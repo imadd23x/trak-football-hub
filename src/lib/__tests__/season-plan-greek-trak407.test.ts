@@ -1,0 +1,58 @@
+/**
+ * TRAK-407 (Languages 2/8): the season plan's own words (where the plan stands, weeks left, what is not shared yet, how
+ * an objective is going, a phase of play) in Greek. English stays word for word as it was.
+ */
+import { afterEach, describe, expect, it } from 'vitest'
+import { i18n, showLanguage, SOURCE_LANGUAGE } from '@/lib/i18n'
+import { changesText, notSharedYet, phaseLabel, planLabel, seasonLeft, type SeasonPlan } from '@/lib/season-plan'
+import { progressLabel } from '@/lib/objective-progress'
+import english from '@/locales/en/seasonPlan.json'
+import greek from '@/locales/el/seasonPlan.json'
+
+afterEach(async () => { await i18n.changeLanguage(SOURCE_LANGUAGE) })
+
+const plan = (over: Partial<SeasonPlan> = {}): SeasonPlan => ({
+  id: 'p', squad: 'U14', starts_on: '2026-09-01', ends_on: '2027-05-31', shared_at: '2026-11-06T10:00:00Z', positions_known: 'yes',
+  watch_rule: null, last_shared_at: null, unshared_parts: [], unshared_players: [], ...over,
+} as SeasonPlan)
+
+describe('TRAK-407: the season plan in Greek', () => {
+  it('has every English word in Greek, with the same {{…}} slots', () => {
+    expect(Object.keys(greek).sort()).toEqual(Object.keys(english).sort())
+    for (const [key, words] of Object.entries(english)) {
+      const slots = (s: string) => [...s.matchAll(/{{(\w+)}}/g)].map(m => m[1]).sort()
+      expect(slots((greek as Record<string, string>)[key]), key).toEqual(slots(words))
+    }
+  })
+
+  it('says it all in English as before', () => {
+    expect(planLabel(plan()).text).toBe('Shared 6 Nov')
+    expect(planLabel(plan({ shared_at: null })).text).toBe('Not shared yet')
+    expect(planLabel(plan({ unshared_parts: ['dates'] })).text).toBe('Changes not shared')
+    expect(seasonLeft(plan(), '2027-05-20')).toBe('2 weeks left')
+    expect(seasonLeft(plan(), '2027-05-30')).toBe('1 week left')
+    expect(seasonLeft(plan(), '2026-08-01')).toBe('starts 1 Sept')
+    expect(seasonLeft(plan(), '2027-06-02')).toBe('season over')
+    expect(notSharedYet(plan({ unshared_parts: ['season_objectives'], unshared_players: ['a', 'b', 'c'] }), id => (id === 'a' ? 'Nikos Papas' : undefined)))
+      .toEqual(['season objectives', 'Nikos’s objectives', '2 other players’ objectives'])
+    expect(changesText(['a', 'b', 'c', 'd'])).toBe('4 changes')
+    expect(progressLabel('some_progress')).toBe('Some progress')
+    expect(progressLabel('unrated')).toBe('Not rated yet')
+    expect(phaseLabel('set_pieces')).toBe('Set pieces')
+    expect(phaseLabel('nonsense')).toBeNull()
+  })
+
+  it('says it in Greek with Greek showing', async () => {
+    await showLanguage('el')
+    expect(planLabel(plan()).text).toMatch(/^Στάλθηκε 6 Νο/)
+    expect(planLabel(plan({ shared_at: null })).text).toBe('Δεν έχει σταλεί')
+    expect(seasonLeft(plan(), '2027-05-20')).toBe('απομένουν 2 εβδομάδες')
+    expect(seasonLeft(plan(), '2027-05-30')).toBe('απομένει 1 εβδομάδα')
+    expect(seasonLeft(plan(), '2027-06-02')).toBe('η σεζόν τελείωσε')
+    expect(notSharedYet(plan({ unshared_parts: ['dates'], unshared_players: ['x'] }), () => undefined))
+      .toEqual(['ημερομηνίες σεζόν', 'στόχοι άλλου παίκτη'])
+    expect(changesText(['a', 'b', 'c', 'd'])).toBe('4 αλλαγές')
+    expect(progressLabel('on_track')).toBe('Σε καλό δρόμο')
+    expect(phaseLabel('transition')).toBe('Μετάβαση')
+  })
+})

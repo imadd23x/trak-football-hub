@@ -7,6 +7,7 @@ import type { WatchAction } from '@/components/coach/season-plan/WatchFirst'
 import { LoadError } from '@/components/trak/LoadError'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { isPosition } from '@/lib/positions'
+import { useTranslation } from '@/lib/i18n'
 import {
   MAX_PLAYER_OBJECTIVES, PLAYER_OBJECTIVE_MAX, addOwnObjective, libraryFor, togglePlayerObjective, type ObjectivePick,
 } from '@/lib/player-objectives'
@@ -19,12 +20,8 @@ import { usePlayerObjectives, useSavePlayerObjectives } from './usePlayerObjecti
    helper lines; a card's second line only when it backs a season objective; Create your own shows an "e.g.". */
 
 /** The season plan page's quick-tap presets (24 Nov): one tap adds it as the coach's own. */
-const QUICK = [
-  { label: 'Scan before receiving', title: 'Scan twice before receiving on the half-turn' },
-  { label: 'Early diagonal switch', title: 'Hit an early diagonal switch to the weak-side winger' },
-  { label: '3-second counter-press', title: 'Counter-press within 3 seconds of losing it' },
-  { label: 'Break lines on first touch', title: 'Break the midfield line with a first touch forward' },
-] as const
+// TRAK-407: in the language showing; one picked is saved as shown, the coach's own from then on.
+const QUICK = [0, 1, 2, 3] as const
 
 const same = (a: ObjectivePick[], b: ObjectivePick[]) =>
   JSON.stringify(a.map(o => [o.title, o.seasonObjectiveId]).sort()) === JSON.stringify(b.map(o => [o.title, o.seasonObjectiveId]).sort())
@@ -33,7 +30,7 @@ const card = (on: boolean) =>
 
 export type ObjectivesPlayer = { id: string; name: string; position: string | null }
 
-export function PlayerObjectivesSheet({ coachId, player, seasonObjectives, open, onOpenChange, saveLabel = 'Save', saveNeedsChange = false, quiet = false, onSaved, watch, returnFocusTo }: {
+export function PlayerObjectivesSheet({ coachId, player, seasonObjectives, open, onOpenChange, saveLabel, saveNeedsChange = false, quiet = false, onSaved, watch, returnFocusTo }: {
   coachId: string
   player: ObjectivesPlayer
   /** The squad's season objectives, so a library objective can say which one it supports. */
@@ -51,15 +48,16 @@ export function PlayerObjectivesSheet({ coachId, player, seasonObjectives, open,
   /** TRAK-679: opened by state on the player's page, so focus goes back to its pencil on close. */
   returnFocusTo?: RefObject<HTMLElement | null>
 }) {
+  const { t } = useTranslation()
   const objectives = usePlayerObjectives(coachId, open)
   const first = player.name.split(' ')[0]
-  return <BottomSheet className="arc" open={open} onOpenChange={onOpenChange} title={`${first}'s objectives`} initialDetent={1} returnFocusTo={returnFocusTo}>
-    {objectives.isError ? <LoadError what={`${first}'s objectives`} onRetry={() => { void objectives.refetch() }} />
-      : !objectives.data ? <LoadingSkeleton label={`Loading ${first}'s objectives…`} lines={3} />
+  return <BottomSheet className="arc" open={open} onOpenChange={onOpenChange} title={t('seasonPlan:playersObjectives', { name: first })} initialDetent={1} returnFocusTo={returnFocusTo}>
+    {objectives.isError ? <LoadError what={t('seasonPlan:playersObjectivesWhat', { name: first })} onRetry={() => { void objectives.refetch() }} />
+      : !objectives.data ? <LoadingSkeleton label={t('seasonPlan:loadingPlayersObjectives', { name: first })} lines={3} />
       // Keyed by player, so Save · next starts the next one fresh.
       : <Picker key={player.id} coachId={coachId} player={player} first={first} seasonObjectives={seasonObjectives}
         saved={objectives.of(player.id).map(({ title, source, seasonObjectiveId }) => ({ title, source, seasonObjectiveId }))}
-        saveLabel={saveLabel} saveNeedsChange={saveNeedsChange} quiet={quiet} onSaved={onSaved} watch={watch} onCancel={() => onOpenChange(false)} />}
+        saveLabel={saveLabel ?? t('seasonPlan:save')} saveNeedsChange={saveNeedsChange} quiet={quiet} onSaved={onSaved} watch={watch} onCancel={() => onOpenChange(false)} />}
   </BottomSheet>
 }
 
@@ -67,6 +65,7 @@ function Picker({ coachId, player, first, seasonObjectives, saved, saveLabel, sa
   coachId: string; player: ObjectivesPlayer; first: string; seasonObjectives: { id: string; title: string }[]; saved: ObjectivePick[]
   saveLabel: string; saveNeedsChange: boolean; quiet: boolean; onSaved: () => void; watch?: WatchAction; onCancel: () => void
 }) {
+  const { t } = useTranslation()
   const [picked, setPicked] = useState<ObjectivePick[]>(saved)
   const [refused, setRefused] = useState(false)
   const [own, setOwn] = useState('')
@@ -76,12 +75,14 @@ function Picker({ coachId, player, first, seasonObjectives, saved, saveLabel, sa
 
   // No position, no objectives: there is no library to pick from (spec TRAK-348).
   if (!isPosition(player.position)) return <div className="grid gap-4 pb-4">
-    <p className="text-sm text-ink-2">Give {first} a position first. Their objectives come from it.</p>
-    <span className="justify-self-start"><Button variant="secondary" onClick={onCancel}>Close</Button></span>
+    <p className="text-sm text-ink-2">{t('seasonPlan:positionFirst', { name: first })}</p>
+    <span className="justify-self-start"><Button variant="secondary" onClick={onCancel}>{t('seasonPlan:close')}</Button></span>
   </div>
 
   const library = libraryFor(player.position, seasonObjectives)
-  const yours = picked.filter(o => o.source === 'own')
+  // Anything picked that isn't one of the six shown: the coach's own, or one saved in another language.
+  const yours = picked.filter(o => !library.some(l => l.title.toLowerCase() === o.title.toLowerCase()))
+  const quick = QUICK.map(i => ({ label: t(`seasonPlan:quick${i}Label`), title: t(`seasonPlan:quick${i}Title`) }))
   const pickedTitle = (title: string) => picked.some(o => o.title.toLowerCase() === title.toLowerCase())
   const toggle = (pick: ObjectivePick) => { const next = togglePlayerObjective(picked, pick); setPicked(next.picked); setRefused(next.refused) }
   const addOwn = () => { const next = addOwnObjective(picked, own, library); setPicked(next.picked); setRefused(next.refused); if (!next.refused) setOwn('') }
@@ -92,49 +93,49 @@ function Picker({ coachId, player, first, seasonObjectives, saved, saveLabel, sa
     if (!changed) { onSaved(); return }
     setFailed(false)
     save.mutate({ id: player.id, picked }, {
-      onSuccess: () => { if (!quiet) toast.success(`Saved ${first}'s objectives`); onSaved() },
+      onSuccess: () => { if (!quiet) toast.success(t('seasonPlan:savedPlayersObjectives', { name: first })); onSaved() },
       onError: () => setFailed(true),
     })
   }
 
   return <form onSubmit={submit} className="grid gap-5 pb-4">
     <div className="grid gap-2">
-      <h3 className="text-base font-medium text-ink">Select one or two objectives for {first}</h3>
-      <p className="text-sm text-ink-3">{picked.length} of {MAX_PLAYER_OBJECTIVES} selected.</p>
+      <h3 className="text-base font-medium text-ink">{t('seasonPlan:selectForPlayer', { name: first })}</h3>
+      <p className="text-sm text-ink-3">{t('seasonPlan:selectedOf', { count: picked.length, max: MAX_PLAYER_OBJECTIVES })}</p>
     </div>
-    <div role="group" aria-label={`Objectives for ${first}`} className="grid gap-2 laptop:grid-cols-2">
+    <div role="group" aria-label={t('seasonPlan:objectivesFor', { name: first })} className="grid gap-2 laptop:grid-cols-2">
       {library.map(o => {
         const on = pickedTitle(o.title)
         return <button key={o.title} type="button" aria-pressed={on} className={card(on)}
           onClick={() => toggle({ title: o.title, source: 'library', seasonObjectiveId: o.seasonObjectiveId })}>
           <span className="text-sm font-medium text-ink">{o.title}</span>
-          {o.supports && <span className="text-xs text-ink-3">Supports: {o.supports}</span>}
+          {o.supports && <span className="text-xs text-ink-3">{t('seasonPlan:supports', { what: o.supports })}</span>}
         </button>
       })}
       {yours.map(o => <button key={o.title} type="button" aria-pressed="true" className={card(true)} onClick={() => toggle(o)}>
         <span className="text-sm font-medium text-ink">{o.title}</span>
       </button>)}
     </div>
-    <p role="status" className="min-h-5 text-sm text-ink-2">{refused ? 'Up to two at once. Untick one first.' : ''}</p>
+    <p role="status" className="min-h-5 text-sm text-ink-2">{refused ? t('seasonPlan:upToTwo') : ''}</p>
 
     <div className="grid gap-2">
-      <label htmlFor={`own-objective-${player.id}`} className="text-sm font-medium text-ink">Create your own</label>
+      <label htmlFor={`own-objective-${player.id}`} className="text-sm font-medium text-ink">{t('seasonPlan:createYourOwn')}</label>
       <div className="flex flex-wrap gap-2">
         <input id={`own-objective-${player.id}`} value={own} maxLength={PLAYER_OBJECTIVE_MAX} onChange={e => setOwn(e.target.value)} onKeyDown={onOwnKey}
-          placeholder="e.g. Scans before the ball arrives"
+          placeholder={t('seasonPlan:ownPlaceholder')}
           className="min-h-11 min-w-0 flex-1 basis-60 rounded-xl border border-line bg-surface px-3 text-[15px] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-        <Button type="button" variant="secondary" onClick={addOwn} disabled={!own.trim()}>Create</Button>
+        <Button type="button" variant="secondary" onClick={addOwn} disabled={!own.trim()}>{t('seasonPlan:create')}</Button>
       </div>
-      <div role="group" aria-label="Quick-tap presets" className="flex flex-wrap gap-2">
-        {QUICK.filter(q => !pickedTitle(q.title)).map(q => (
+      <div role="group" aria-label={t('seasonPlan:quickPresets')} className="flex flex-wrap gap-2">
+        {quick.filter(q => !pickedTitle(q.title)).map(q => (
           <Button key={q.title} type="button" variant="secondary" size="sm" title={q.title} onClick={() => addQuick(q.title)}>+ {q.label}</Button>))}
       </div>
     </div>
 
-    {failed && <Alert tone="danger" title="Couldn't save. Check your connection and try again." />}
+    {failed && <Alert tone="danger" title={t('seasonPlan:couldntSaveShort')} />}
     <div className="flex flex-wrap items-center justify-end gap-3">
-      <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>
-      {watch && <Button type="button" variant="secondary" loading={watch.pending} onClick={watch.onWatch}>{watch.label}</Button>}
+      <Button type="button" variant="ghost" onClick={onCancel}>{t('seasonPlan:cancel')}</Button>
+      {watch && <Button type="button" variant="secondary" loading={watch.pending} onClick={watch.onWatch}>{t(watch.label === 'Keep watching' ? 'coachSquad:keepWatching' : 'coachSquad:watchFirst')}</Button>}
       <Button type="submit" disabled={saveNeedsChange && !changed} loading={save.isPending}>{saveLabel}</Button>
     </div>
   </form>

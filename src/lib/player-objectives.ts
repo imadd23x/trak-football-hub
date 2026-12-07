@@ -1,4 +1,5 @@
-import { SEASON_OBJECTIVE_PRESETS } from '@/lib/season-plan'
+import { i18n } from '@/lib/i18n'
+import { SEASON_OBJECTIVE_PRESETS, shownPreset } from '@/lib/season-plan'
 import type { Position } from '@/lib/positions'
 
 /* TRAK-354 (Season plan 6/18, spec TRAK-348): player objectives. Each placed player works on up to two at once, from
@@ -35,11 +36,14 @@ export const PLAYER_OBJECTIVE_LIBRARY: Record<Position, readonly { title: string
 export type ObjectivePick = { title: string; source: 'library' | 'own'; seasonObjectiveId: string | null }
 export type LibraryObjective = { title: string; seasonObjectiveId: string | null; supports: string | null }
 
-/** A position's six, with the season objective each supports in this squad's plan, those that support one first. */
+/** A position's six, with the season objective each supports in this squad's plan, those that support one first.
+ *  TRAK-407: each in the language showing (picked, it's saved as shown). A season objective picked from the presets
+ *  was saved in the words the coach saw, so it's found by its English or its shown title. */
 export function libraryFor(position: Position, seasonObjectives: { id: string; title: string }[]): LibraryObjective[] {
-  const list = PLAYER_OBJECTIVE_LIBRARY[position].map(({ title, supports }) => {
-    const preset = supports >= 0 ? SEASON_OBJECTIVE_PRESETS[supports].title : null
-    const match = preset ? seasonObjectives.find(o => o.title === preset) : undefined
+  const list = PLAYER_OBJECTIVE_LIBRARY[position].map(({ supports }, index) => {
+    const title = i18n.t(`seasonPlan:lib${position}${index}` as 'seasonPlan:libGoalkeeper0')
+    const preset = supports >= 0 ? [SEASON_OBJECTIVE_PRESETS[supports].title, shownPreset(supports).title] : []
+    const match = seasonObjectives.find(o => preset.includes(o.title))
     return { title, seasonObjectiveId: match?.id ?? null, supports: match?.title ?? null }
   })
   return [...list.filter(o => o.supports), ...list.filter(o => !o.supports)]

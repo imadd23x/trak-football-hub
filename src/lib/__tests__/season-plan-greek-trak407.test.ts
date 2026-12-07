@@ -9,6 +9,8 @@ import { progressLabel } from '@/lib/objective-progress'
 import { evalDay, firstDateLine, nextDateLine, rhythmText, weekdayName } from '@/lib/evaluation'
 import { nextReportText } from '@/lib/season-plan-page'
 import { ruleText, watchState } from '@/lib/watch-first'
+import { libraryFor } from '@/lib/player-objectives'
+import { lineGroupWord, shortWord } from '@/lib/position-words'
 import english from '@/locales/en/seasonPlan.json'
 import greek from '@/locales/el/seasonPlan.json'
 
@@ -61,6 +63,10 @@ describe('TRAK-407: the season plan in Greek', () => {
     const watched = watchState({ since: '2026-11-01T12:00:00Z', rule: 't2', timeZone: 'UTC', now: new Date('2026-11-10T12:00:00Z'),
       sessions: [{ date: '2026-11-03', type: 'training', present: true }] })
     expect(watched).toEqual({ ready: false, why: null, progress: '1 of 2 trainings so far' })
+    expect(shortWord('Defender')).toBe('DEF')
+    expect(lineGroupWord('GK')).toBe('Goalkeepers')
+    const library = libraryFor('Midfielder', [{ id: 's1', title: 'Win it back within 5 seconds' }])
+    expect(library[0]).toEqual({ title: 'Wins it back in midfield within 5 seconds', seasonObjectiveId: 's1', supports: 'Win it back within 5 seconds' })
   })
 
   it('says it in Greek with Greek showing', async () => {
@@ -84,5 +90,11 @@ describe('TRAK-407: the season plan in Greek', () => {
     expect(rhythmText('2w', 3)).toBe('κάθε 2 εβδομάδες, την Τετάρτη')
     expect(ruleText('t2')).toBe('μετά από 2 προπονήσεις')
     expect(nextReportText({ dueOn: null, next: '2026-11-29' }, '2026-11-24')).toMatch(/^Επόμενη αναφορά: .+ \(σε 5 ημέρες\)$/)
+    expect(shortWord('Defender')).toBe('ΑΜΥ')
+    // A season objective picked from the presets in Greek, or saved earlier in English, is still found.
+    for (const title of ['Την ξανακερδίζουμε μέσα σε 5 δευτερόλεπτα', 'Win it back within 5 seconds']) {
+      const [first] = libraryFor('Midfielder', [{ id: 's1', title }])
+      expect(first).toEqual({ title: 'Την ξανακερδίζει στη μεσαία γραμμή μέσα σε 5 δευτερόλεπτα', seasonObjectiveId: 's1', supports: title })
+    }
   })
 })

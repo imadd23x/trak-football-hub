@@ -21,6 +21,7 @@ import {
   shortDate, upperFirst, type SeasonObjective, type SeasonPlan,
 } from '@/lib/season-plan'
 import { useTranslation } from '@/lib/i18n'
+import { POSITION_WORD, shortWord } from '@/lib/position-words'
 import { defaultFormation, missingFirst, nextReportText, pitchOf } from '@/lib/season-plan-page'
 import type { Tables } from '@/integrations/supabase/types'
 import { isWatchRule, ruleText } from '@/lib/watch-first'
@@ -200,7 +201,7 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
         className={`flex w-full items-start justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-raised/60 sm:items-center ${FOCUS}`}>
         <span className="flex min-w-0 items-start gap-3">
           <span aria-hidden="true" className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border text-xs font-black ${has ? 'border-line bg-raised text-ink' : 'border-attention bg-attention/15 text-warning'}`}>
-            {shortOf(player.position)}
+            {shortWord(player.position)}
           </span>
           <span className="grid min-w-0">
             <span className="flex flex-wrap items-center gap-2">
@@ -320,7 +321,7 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
               <div role="group" aria-label={t('seasonPlan:showPosition')} className="flex flex-wrap items-center gap-2">
                 <button type="button" aria-pressed={unit === 'ALL'} className={PILL(unit === 'ALL')} onClick={() => setUnit('ALL')}>{t('seasonPlan:allCount', { count: board.total })}</button>
                 {board.lines.map(line => <button key={line.value} type="button" aria-pressed={unit === line.short} className={PILL(unit === line.short)}
-                  onClick={() => setUnit(line.short)}>{line.short}: {line.players.length}</button>)}
+                  onClick={() => setUnit(line.short)}>{shortWord(line.value)}: {line.players.length}</button>)}
               </div>
               {pitch && <div role="group" aria-label={t('seasonPlan:view')} className="ml-auto flex items-center rounded-xl border-2 border-line bg-surface p-0.5 print:hidden">
                 {(['pitch', 'list'] as const).map(v => <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}
@@ -345,7 +346,7 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
                 <span className="mr-1 text-xs font-black uppercase tracking-wider text-ink-3">{t('seasonPlan:bench', { count: pitch.bench.length })}</span>
                 {pitch.bench.map(p => <button key={p.id} type="button" aria-haspopup="dialog" onClick={() => setOpenId(p.id)}
                   className={`rounded-lg border border-line bg-raised/60 px-2.5 py-1 text-xs font-bold text-ink transition-all hover:border-ink ${FOCUS} ${dim(p) ? 'opacity-30' : ''}`}>
-                  <span className="mr-1 font-extrabold text-ink-3">{shortOf(p.position)}</span>{p.player_name}
+                  <span className="mr-1 font-extrabold text-ink-3">{shortWord(p.position)}</span>{p.player_name}
                 </button>)}
               </div>
             </div>
@@ -365,10 +366,10 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
                           <PlayerFace name={p.player_name} playerId={p.id} size="sm" />
                           <span className="grid">
                             <span className="text-sm font-extrabold text-ink">{p.player_name}</span>
-                            <span className="text-xs font-semibold text-ink-3">{!isPosition(p.position) ? t('seasonPlan:noPositionYet') : !pitch ? p.position : starter ? t('seasonPlan:startingXI') : t('seasonPlan:benchWord')}</span>
+                            <span className="text-xs font-semibold text-ink-3">{!isPosition(p.position) ? t('seasonPlan:noPositionYet') : !pitch ? t(POSITION_WORD[p.position]) : starter ? t('seasonPlan:startingXI') : t('seasonPlan:benchWord')}</span>
                           </span>
                         </span>
-                        <span className="rounded-lg border-2 border-line bg-surface px-2.5 py-1 text-xs font-black text-ink">{shortOf(p.position)}</span>
+                        <span className="rounded-lg border-2 border-line bg-surface px-2.5 py-1 text-xs font-black text-ink">{shortWord(p.position)}</span>
                       </button>
                     </li>
                   })}
@@ -405,7 +406,7 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-attention bg-attention/25 text-warning"><UserX aria-hidden size={20} strokeWidth={2.25} /></span>
                   <span className="grid">
                     <span className="text-xs font-black uppercase tracking-wider text-warning">{t('seasonPlan:actionNeeded')}</span>
-                    <span className="text-base font-extrabold text-ink">{t('seasonPlan:missingObjective', { name: missing[0].player_name, position: shortOf(missing[0].position) })}</span>
+                    <span className="text-base font-extrabold text-ink">{t('seasonPlan:missingObjective', { name: missing[0].player_name, position: shortWord(missing[0].position) })}</span>
                   </span>
                 </span>
                 <button type="button" className={`${BTN_DARK} shrink-0`} aria-haspopup="dialog" onClick={() => setOpenId(missing[0].id)}>

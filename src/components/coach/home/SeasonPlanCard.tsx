@@ -23,6 +23,7 @@ import {
 import { measureObjectives } from '@/lib/season-objective-measure'
 import { DonutChart } from '@/components/arc/donut-chart/donut-chart'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
+import { i18n, useTranslation } from '@/lib/i18n'
 import styles from './season-plan-card.module.css'
 
 /* TRAK-361 (Season plan 13/18, spec TRAK-348): the season plan's card under Needs you, where the academy's switch is
@@ -40,7 +41,6 @@ const card = 'arc grid gap-3 rounded-2xl border border-line bg-surface p-4'
 // TRAK-550: each part of the open card in a light panel, under a small capitals title (the mockup's).
 const panel = 'grid min-w-0 content-start gap-3 rounded-[14px] bg-raised p-4'
 const panelTitle = 'text-[13px] font-medium uppercase tracking-[.06em] text-ink-2'
-const players = (n: number) => `${n} ${n === 1 ? 'player' : 'players'}`
 const storeKey = (coachId: string, squad: string) => `trak.season-plan-card.${coachId}.${squad}`
 function remembered(coachId: string, squad: string) {
   try { return localStorage.getItem(storeKey(coachId, squad)) === 'open' } catch { return false }
@@ -63,34 +63,36 @@ export function SeasonPlanCard({ coachId, squads, squadsReady, squadsFailed, onR
   onPick: (squad: string) => void
   className?: string
 }) {
+  const { t } = useTranslation()
   const { on, known } = useFeatureState('season_plan')
-  if (!known) return <LoadingSkeleton label="Loading your season plan…" lines={2} className={className} />
+  if (!known) return <LoadingSkeleton label={t('seasonPlan:loadingPlan')} lines={2} className={className} />
   if (!on) return null
   if (everySquad && squads.length >= 2) {
-    return <section aria-label="Season plans" className={`grid gap-3 ${className ?? ''}`}>
+    return <section aria-label={t('seasonPlan:seasonPlans')} className={`grid gap-3 ${className ?? ''}`}>
       {squads.map(s => <SquadPlanCard key={s} coachId={coachId} squad={s} onOpen={() => onPick(s)} />)}
     </section>
   }
   const only = squad ?? squads[0] ?? null
   if (!only) {
     // A coach with no players has no squad to plan yet: nothing to show, not a skeleton that never ends.
-    if (squadsFailed) return <section aria-label="Season plan" className={`${card} ${className ?? ''}`}><LoadError what="your season plan" onRetry={onRetry} /></section>
-    return squadsReady ? null : <LoadingSkeleton label="Loading your season plan…" lines={2} className={className} />
+    if (squadsFailed) return <section aria-label={t('seasonPlan:seasonPlan')} className={`${card} ${className ?? ''}`}><LoadError what={t('seasonPlan:yourPlanWhat')} onRetry={onRetry} /></section>
+    return squadsReady ? null : <LoadingSkeleton label={t('seasonPlan:loadingPlan')} lines={2} className={className} />
   }
   return <SquadPlanCard coachId={coachId} squad={only} onOpen={() => undefined} className={className} />
 }
 
 function SquadPlanCard({ coachId, squad, onOpen, className }: { coachId: string; squad: string; onOpen: () => void; className?: string }) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const season = useSeasonPlan(coachId, squad)
   const [open, setOpen] = useState(() => remembered(coachId, squad))
   const wide = useSideMenuScreen()
   const toPlan = () => { onOpen(); navigate('/coach/season-plan') }
   // TRAK-335: a skeleton while it loads, never "Loading…", and nothing shifts once it has.
-  if (season.isPending) return <LoadingSkeleton label={`Loading the ${squad} season plan…`} lines={2} className={className} />
+  if (season.isPending) return <LoadingSkeleton label={t('seasonPlan:loadingSquadPlan', { squad })} lines={2} className={className} />
   if (season.error) {
-    return <section aria-label={`${squad} season plan`} className={`${card} ${className ?? ''}`}>
-      <LoadError what={`the ${squad} season plan`} onRetry={season.retry} />
+    return <section aria-label={t('seasonPlan:squadPlan', { squad })} className={`${card} ${className ?? ''}`}>
+      <LoadError what={t('seasonPlan:squadPlanWhat', { squad })} onRetry={season.retry} />
     </section>
   }
   const plan = season.plan
@@ -98,24 +100,24 @@ function SquadPlanCard({ coachId, squad, onOpen, className }: { coachId: string;
   // TRAK-549 (Season plan card 1/5, Kostas's 21 Nov mockup): before it's shared, the card is one line with its next step
   // on it, Start or Continue, and nothing to fold. TRAK-433 (Tarek, 15 Nov): Start stays compact, never full width.
   if (!plan || !plan.shared_at) {
-    return <section aria-label={`${squad} season plan`} className={`${card} relative overflow-hidden laptop:p-5 ${className ?? ''}`}>
+    return <section aria-label={t('seasonPlan:squadPlan', { squad })} className={`${card} relative overflow-hidden laptop:p-5 ${className ?? ''}`}>
       <PitchLines />
       <div className="relative flex items-center gap-4">
         {/* TRAK-573 (Kostas, 23 Nov): no calendar icon; "Not started" or "Not shared yet" says it. */}
         <div className="grid min-w-0 flex-1 gap-1.5">
           <Title squad={squad} years={plan ? years : null} />
-          <span><Badge tone={plan ? 'warning' : 'neutral'} size="md" dot pill>{plan ? 'Not shared yet' : 'Not started'}</Badge></span>
+          <span><Badge tone={plan ? 'warning' : 'neutral'} size="md" dot pill>{plan ? t('seasonPlan:notSharedYet') : t('seasonPlan:notStarted')}</Badge></span>
         </div>
-        <Button size="sm" onClick={toPlan}>{plan ? 'Continue' : 'Start'}</Button>
+        <Button size="sm" onClick={toPlan}>{plan ? t('seasonPlan:continue') : t('seasonPlan:start')}</Button>
       </div>
     </section>
   }
   const toggle = () => { remember(coachId, squad, !open); setOpen(!open) }
   const label = planLabel(plan)
   const left = seasonLeft(plan)
-  const viewPlan = <Button variant="secondary" size="sm" onClick={toPlan}>View plan</Button>
+  const viewPlan = <Button variant="secondary" size="sm" onClick={toPlan}>{t('seasonPlan:viewPlan')}</Button>
   return (
-    <section aria-label={`${squad} season plan`} className={`${card} laptop:p-5 ${className ?? ''}`}>
+    <section aria-label={t('seasonPlan:squadPlan', { squad })} className={`${card} laptop:p-5 ${className ?? ''}`}>
       {/* TRAK-549: the title and its state open and fold the card; View plan and the arrow sit at the top right. On a
           phone View plan waits at the bottom of the open card, as before. */}
       <div className="flex items-start gap-3">
@@ -130,7 +132,7 @@ function SquadPlanCard({ coachId, squad, onOpen, className }: { coachId: string;
         <div className="flex flex-none items-center gap-2">
           {wide && viewPlan}
           <button type="button" aria-expanded={open} aria-controls={`season-plan-body-${squad}`} onClick={toggle}
-            aria-label={`${open ? 'Fold' : 'Open'} the ${squad} season plan`}
+            aria-label={t(open ? 'seasonPlan:foldPlan' : 'seasonPlan:openPlan', { squad })}
             className="grid size-10 place-items-center rounded-xl text-ink-2 hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             {open ? <ChevronUp size={20} aria-hidden="true" /> : <ChevronDown size={20} aria-hidden="true" />}
           </button>
@@ -146,8 +148,9 @@ function SquadPlanCard({ coachId, squad, onOpen, className }: { coachId: string;
 }
 
 function Title({ squad, years }: { squad: string; years: string | null }) {
+  const { t } = useTranslation()
   return <span className="flex flex-wrap items-baseline gap-x-2">
-    <span className="text-lg font-medium text-ink">{squad} season plan</span>
+    <span className="text-lg font-medium text-ink">{t('seasonPlan:squadPlan', { squad })}</span>
     {years && <span className="text-[15px] text-ink-3">{years}</span>}
   </span>
 }
@@ -155,11 +158,12 @@ function Title({ squad, years }: { squad: string; years: string | null }) {
 /** TRAK-549 (Kostas, 22 Nov: keep it): the season from its first day to its last, filled to today. The words say it
  *  for a screen reader; no bar without both dates. */
 function SeasonBar({ plan, left }: { plan: SeasonPlan; left: string | null }) {
+  const { t } = useTranslation()
   const progress = seasonProgress(plan)
   if (progress == null || !plan.starts_on || !plan.ends_on) return null
   const [from, to] = [shortDate(`${plan.starts_on}T00:00:00`), shortDate(`${plan.ends_on}T00:00:00`)]
   const at = `${Math.round(progress * 1000) / 10}%`
-  return <div role="img" aria-label={`Season from ${from} to ${to}${left ? `, ${left}` : ''}`} className="grid gap-1.5">
+  return <div role="img" aria-label={`${t('seasonPlan:seasonFromTo', { from, to })}${left ? `, ${left}` : ''}`} className="grid gap-1.5">
     <div className="relative h-1.5 rounded-full bg-raised">
       <span className="absolute inset-y-0 left-0 rounded-full bg-brand" style={{ width: at }} />
       <span className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-brand bg-surface" style={{ left: at }} />
@@ -178,6 +182,7 @@ function PitchLines() {
 }
 
 function SharedBody({ coachId, squad, plan }: { coachId: string; squad: string; plan: SeasonPlan }) {
+  const { t } = useTranslation()
   const [playersOpen, setPlayersOpen] = useState(false)
   const objectives = useQuery({ queryKey: seasonObjectivesKey(coachId, plan.id), queryFn: () => loadSeasonObjectives(plan.id) })
   const roster = useSquadRoster({ everySquad: true })
@@ -189,10 +194,10 @@ function SharedBody({ coachId, squad, plan }: { coachId: string; squad: string; 
   // Removed objectives too, so a past match's instruction still says which it carried.
   const removed = useQuery({ queryKey: removedSeasonObjectivesKey(coachId, plan.id), queryFn: () => loadRemovedSeasonObjectives(plan.id) })
   if (objectives.error || roster.error || held.error || progress.error || matches.error || matchPlans.error) {
-    return <LoadError what="how the season is going" onRetry={() => { void objectives.refetch(); roster.retry(); void held.refetch(); void progress.refetch(); matches.retry(); void matchPlans.refetch() }} />
+    return <LoadError what={t('seasonPlan:howSeasonGoingWhat')} onRetry={() => { void objectives.refetch(); roster.retry(); void held.refetch(); void progress.refetch(); matches.retry(); void matchPlans.refetch() }} />
   }
   if (objectives.isPending || roster.isPending || held.isPending || progress.isPending || matches.isPending || (matches.published.length > 0 && matchPlans.isPending)) {
-    return <LoadingSkeleton label="Loading how the season is going…" lines={3} />
+    return <LoadingSkeleton label={t('seasonPlan:loadingHowSeasonGoing')} lines={3} />
   }
   const names = new Map([...(removed.data ?? []), ...(objectives.data ?? [])].map(o => [o.id, o.title]))
 
@@ -203,12 +208,12 @@ function SharedBody({ coachId, squad, plan }: { coachId: string; squad: string; 
   const latest = latestProgress(progress.data ?? [])
   const status = new Map(inSquad.filter(p => held.of(p.id).length > 0).map(p => [p.id, playerProgress(held.of(p.id).map(o => o.id), latest)]))
   const groups = [
-    ...STATUS_ORDER.map(s => ({ label: progressLabel(s), players: inSquad.filter(p => status.get(p.id)?.status === s) })),
-    { label: 'Watching', players: inSquad.filter(p => !held.of(p.id).length && watched.has(p.id)) },
-    { label: 'No objective yet', players: inSquad.filter(p => !held.of(p.id).length && !watched.has(p.id)) },
+    ...STATUS_ORDER.map(s => ({ key: s as GroupKey, label: progressLabel(s), players: inSquad.filter(p => status.get(p.id)?.status === s) })),
+    { key: 'watching' as GroupKey, label: t('seasonPlan:watching'), players: inSquad.filter(p => !held.of(p.id).length && watched.has(p.id)) },
+    { key: 'none' as GroupKey, label: t('seasonPlan:noObjectiveYet'), players: inSquad.filter(p => !held.of(p.id).length && !watched.has(p.id)) },
   ].filter(group => group.players.length > 0)
   const working = status.size
-  const watchCount = groups.find(g => g.label === 'Watching')?.players.length ?? 0
+  const watchCount = groups.find(g => g.key === 'watching')?.players.length ?? 0
 
   return <div className={styles.panels}>
     <SeasonObjectives objectives={objectives.data ?? []} matches={matches} plans={matchPlans.data} wide={!matches.on} />
@@ -218,30 +223,30 @@ function SharedBody({ coachId, squad, plan }: { coachId: string; squad: string; 
     <section aria-labelledby={`season-plan-players-title-${squad}`} className={`${panel} ${styles.wide}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="grid min-w-0 gap-0.5">
-          <h3 id={`season-plan-players-title-${squad}`} className={panelTitle}>Player objectives</h3>
-          <span className="text-sm text-ink-2">{players(working)} working on objectives{watchCount ? ` · ${watchCount} watching` : ''}</span>
+          <h3 id={`season-plan-players-title-${squad}`} className={panelTitle}>{t('seasonPlan:playerObjectivesTitle')}</h3>
+          <span className="text-sm text-ink-2">{t('seasonPlan:workingOnObjectives', { count: working })}{watchCount ? t('seasonPlan:watchingCount', { count: watchCount }) : ''}</span>
         </div>
         {groups.length > 0 && <button type="button" aria-expanded={playersOpen} aria-controls={`season-plan-players-${squad}`} onClick={() => setPlayersOpen(!playersOpen)}
           className="inline-flex min-h-9 flex-none items-center gap-1.5 rounded-[10px] px-2.5 text-sm text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          {playersOpen ? 'Hide players' : 'Show players'}
+          {playersOpen ? t('seasonPlan:hidePlayers') : t('seasonPlan:showPlayers')}
           {playersOpen ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
         </button>}
       </div>
       {groups.length > 0 && <>
-        <div role="img" aria-label={`${groups.map(g => `${g.label} ${g.players.length}`).join(', ')} of ${players(inSquad.length)}`}
+        <div role="img" aria-label={t('seasonPlan:groupsOfSquad', { groups: groups.map(g => t('seasonPlan:groupCount', { label: g.label, count: g.players.length })).join(', '), count: inSquad.length })}
           className="flex h-3 gap-[3px] overflow-hidden rounded-full">
-          {groups.map(g => <span key={g.label} className="h-full" style={{ flex: g.players.length, background: groupColour(g.label) }} />)}
+          {groups.map(g => <span key={g.label} className="h-full" style={{ flex: g.players.length, background: GROUP_COLOUR[g.key] }} />)}
         </div>
         <ul aria-hidden="true" className="m-0 flex list-none flex-wrap gap-x-[18px] gap-y-2 p-0 text-sm text-ink-2">
           {groups.map(g => <li key={g.label} className="inline-flex items-center gap-[7px]">
-            <i className="inline-block size-2.5 rounded-[3px]" style={{ background: groupColour(g.label) }} />{g.label} <b className="font-medium tabular-nums text-ink">{g.players.length}</b>
+            <i className="inline-block size-2.5 rounded-[3px]" style={{ background: GROUP_COLOUR[g.key] }} />{g.label} <b className="font-medium tabular-nums text-ink">{g.players.length}</b>
           </li>)}
         </ul>
       </>}
       {playersOpen && <div id={`season-plan-players-${squad}`} className="grid gap-2.5 [grid-template-columns:repeat(auto-fit,minmax(210px,1fr))]">
         {groups.map(group => <div key={group.label} className="grid content-start gap-2 rounded-[10px] bg-surface p-3">
           <h4 className="flex items-center gap-2 text-sm font-medium text-ink">
-            <i aria-hidden="true" className="inline-block size-2.5 rounded-[3px]" style={{ background: groupColour(group.label) }} />
+            <i aria-hidden="true" className="inline-block size-2.5 rounded-[3px]" style={{ background: GROUP_COLOUR[group.key] }} />
             {group.label} <span className="font-normal text-ink-3">· {group.players.length}</span>
           </h4>
           <ul className="m-0 grid list-none gap-2 p-0">{group.players.map(p => (
@@ -249,8 +254,8 @@ function SharedBody({ coachId, squad, plan }: { coachId: string; squad: string; 
               <PlayerFace name={p.player_name} playerId={p.id} size="sm" />
               <span className="grid min-w-0">
                 <span className="truncate text-sm text-ink">{p.player_name}</span>
-                <span className="truncate text-xs text-ink-3">{held.of(p.id).length ? [TREND[String(status.get(p.id)?.trend)], held.of(p.id).map(o => o.title).join(' · ')].filter(Boolean).join(' · ')
-                  : watched.get(p.id)?.ready ? `${watched.get(p.id)!.why}: time to set them up` : watched.has(p.id) ? `Watching: ${watched.get(p.id)!.progress}` : 'Nothing set yet'}</span>
+                <span className="truncate text-xs text-ink-3">{held.of(p.id).length ? [trendWord(status.get(p.id)?.trend), held.of(p.id).map(o => o.title).join(' · ')].filter(Boolean).join(' · ')
+                  : watched.get(p.id)?.ready ? t('seasonPlan:timeToSetUp', { why: watched.get(p.id)!.why }) : watched.has(p.id) ? t('seasonPlan:watchingProgress', { progress: watched.get(p.id)!.progress }) : t('seasonPlan:nothingSetYet')}</span>
               </span>
             </li>))}
           </ul>
@@ -263,14 +268,15 @@ function SharedBody({ coachId, squad, plan }: { coachId: string; squad: string; 
 /** TRAK-553 (Kostas, 21 Nov: muted): each group's colour in the bar, the legend and its column, from the role tokens:
  *  soft red, amber and green for how players are doing, quieter shades for the rest. */
 const tint = (token: string, share: number) => `color-mix(in oklab, rgb(var(${token})) ${share}%, rgb(var(--t-surface)))`
-const GROUP_COLOUR: Record<string, string> = {
-  'Not yet': tint('--t-danger', 45), 'Some progress': tint('--t-warning', 50), 'On track': tint('--t-success', 50),
-  'Not rated yet': tint('--t-ink-3', 45), Watching: tint('--t-info', 35), 'No objective yet': tint('--t-ink-3', 20),
+type GroupKey = (typeof STATUS_ORDER)[number] | 'watching' | 'none'
+const GROUP_COLOUR: Record<GroupKey, string> = {
+  not_yet: tint('--t-danger', 45), some_progress: tint('--t-warning', 50), on_track: tint('--t-success', 50),
+  unrated: tint('--t-ink-3', 45), watching: tint('--t-info', 35), none: tint('--t-ink-3', 20),
 }
-const groupColour = (label: string) => GROUP_COLOUR[label] ?? tint('--t-ink-3', 20)
 
 /** How a player's worst objective moved since the evaluation before. */
-const TREND: Record<string, string> = { '1': 'Better', '-1': 'Slipped', '0': 'Same' }
+const TREND = { '1': 'seasonPlan:trend_better', '-1': 'seasonPlan:trend_slipped', '0': 'seasonPlan:trend_same' } as const
+const trendWord = (trend: number | null | undefined) => (String(trend) in TREND ? i18n.t(TREND[String(trend) as keyof typeof TREND]) : null)
 
 const RESULTS_SHOWN = 3
 const dayOf = (game: Game) => game.event_date ?? game.starts_at.slice(0, 10)
@@ -313,6 +319,7 @@ function useMatchPlans(coachId: string, ids: string[]) {
 }
 
 const VERDICT_TONE = { Good: 'success', Watch: 'warning', 'At risk': 'danger' } as const
+const VERDICT_WORD = { Good: 'seasonPlan:verdict_good', Watch: 'seasonPlan:verdict_watch', 'At risk': 'seasonPlan:verdict_at_risk' } as const
 /** TRAK-551 (Kostas, 21 Nov: calmer): the donut in shades of Trak green, one per season objective (a plan has at most
  *  three), and the same colour as a square beside each objective, so the two can be matched. */
 const OBJECTIVE_GREENS = ['rgb(var(--t-success))', 'color-mix(in oklab, rgb(var(--t-success)) 55%, rgb(var(--t-surface)))',
@@ -327,6 +334,7 @@ function SeasonObjectives({ objectives, matches, plans, wide }: {
   /** Without Matches there are no Results beside it, so it takes the whole row. */
   wide: boolean
 }) {
+  const { t } = useTranslation()
   const [selected, setSelected] = useState<string | null>(null)
   const measures = measureObjectives(objectives.map(o => o.id), matches.published.map(game => ({
     eventId: game.id, startsAt: game.starts_at, goals: plans?.get(game.id)?.goals, planWorked: plans?.get(game.id)?.planWorked ?? null,
@@ -348,35 +356,35 @@ function SeasonObjectives({ objectives, matches, plans, wide }: {
         <span aria-hidden="true" className="size-3 rounded-[4px]" style={{ background: greenOf(i) }} />
         <span className="grid min-w-0">
           <span className="text-[15px] text-ink">{o.title}</span>
-          <span className="text-[13px] tabular-nums text-ink-3">{m?.matches ? `Worked in ${m.worked} of ${m.matches} ${m.matches === 1 ? 'match' : 'matches'} · ${m.pct}%` : 'No match yet'}</span>
+          <span className="text-[13px] tabular-nums text-ink-3">{m?.matches ? t('seasonPlan:workedIn', { worked: m.worked, count: m.matches, pct: m.pct }) : t('seasonPlan:noMatchYet')}</span>
         </span>
-        {m?.verdict ? <Badge tone={VERDICT_TONE[m.verdict]} size="sm" pill>{m.verdict}</Badge> : <span />}
+        {m?.verdict ? <Badge tone={VERDICT_TONE[m.verdict]} size="sm" pill>{t(VERDICT_WORD[m.verdict])}</Badge> : <span />}
       </button>
     </li>
   })}</ul>
 
   return <section aria-labelledby={titleId} className={`${panel} ${styles.objectives} ${wide ? styles.wide : ''}`}>
-    <div className="flex min-h-8 items-center"><h3 id={titleId} className={panelTitle}>Season objectives</h3></div>
-    {objectives.length === 0 ? <p className="text-sm text-ink-3">None selected.</p> : <>
+    <div className="flex min-h-8 items-center"><h3 id={titleId} className={panelTitle}>{t('seasonPlan:seasonObjectives')}</h3></div>
+    {objectives.length === 0 ? <p className="text-sm text-ink-3">{t('seasonPlan:noneSelected')}</p> : <>
       {measured ? <div className={styles.measure}>
         {/* Arc's donut takes its box's width, so the box is the donut's size and the donut fills it (centred, either would
             shrink to nothing). Kostas, 23 Nov: the middle says "Worked" with the number under it ("Times worked" touched
             the ring). */}
         <div className="grid w-[148px] gap-1">
-          <DonutChart label="Times each season objective worked" totalLabel="Worked" legend={false}
+          <DonutChart label={t('seasonPlan:timesWorkedLabel')} totalLabel={t('seasonPlan:workedTotal')} legend={false}
             data={objectives.map((o, i) => ({ key: o.id, label: o.title, value: measures.get(o.id)?.worked ?? 0, color: greenOf(i) }))}
-            activeKey={selected} onActiveChange={setSelected} size={148} thickness={14} emptyLabel="Nothing worked yet" />
+            activeKey={selected} onActiveChange={setSelected} size={148} thickness={14} emptyLabel={t('seasonPlan:nothingWorkedYet')} />
           {/* TRAK-382: a donut draws no slice for 0, so an objective that has matches but never worked is named here. */}
-          {noneWorked.length > 0 && <p className="max-w-[148px] text-center text-xs text-ink-3">Worked 0 times: {noneWorked.map(o => o.title).join(', ')}</p>}
+          {noneWorked.length > 0 && <p className="max-w-[148px] text-center text-xs text-ink-3">{t('seasonPlan:workedZero', { names: noneWorked.map(o => o.title).join(', ') })}</p>}
         </div>
         {rows}
       </div> : rows}
       {chosen && <div className="grid gap-1.5 rounded-[10px] bg-surface p-3">
-        <h4 className="text-sm font-medium text-ink">{chosen.title}: match by match</h4>
+        <h4 className="text-sm font-medium text-ink">{t('seasonPlan:matchByMatch', { title: chosen.title })}</h4>
         <ul className="m-0 grid list-none gap-1 p-0">{chosenMatches.map(({ game, went }, i) => (
           <li key={`${game.id}-${i}`} className="flex items-baseline justify-between gap-3 text-sm">
             <span className="text-ink">{gameTitle(game)} <span className="text-ink-3">· {gameWhen(game).day}</span></span>
-            <span className="shrink-0 text-ink-3">{went ?? '—'}</span>
+            <span className="shrink-0 text-ink-3">{went ? wentWord(went) : '—'}</span>
           </li>))}
         </ul>
       </div>}
@@ -384,8 +392,8 @@ function SeasonObjectives({ objectives, matches, plans, wide }: {
       {stuck.length > 0 && <div role="status" className="grid grid-cols-[4px_minmax(0,1fr)] gap-3 rounded-[10px] bg-surface p-3">
         <span aria-hidden="true" className="rounded" style={{ background: 'rgb(var(--t-attention))' }} />
         <div className="grid gap-0.5">
-          <h4 className="text-sm font-medium text-ink">Needs your attention</h4>
-          {stuck.map(o => <p key={o.id} className="text-sm text-ink-2">{o.title}: didn’t work in the last two matches.</p>)}
+          <h4 className="text-sm font-medium text-ink">{t('seasonPlan:needsAttention')}</h4>
+          {stuck.map(o => <p key={o.id} className="text-sm text-ink-2">{t('seasonPlan:didntWorkLastTwo', { title: o.title })}</p>)}
         </div>
       </div>}
     </>}
@@ -395,6 +403,7 @@ function SeasonObjectives({ objectives, matches, plans, wide }: {
 function Results({ matches, plans, names }: {
   matches: ReturnType<typeof useSquadMatches>; plans: Map<string, MatchPlan> | undefined; names: Map<string, string>
 }) {
+  const { t } = useTranslation()
   const [all, setAll] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
   const shown = all ? matches.published : matches.published.slice(0, RESULTS_SHOWN)
@@ -402,10 +411,10 @@ function Results({ matches, plans, names }: {
   return <section aria-labelledby={titleId} className={`${panel} gap-2`}>
     {/* TRAK-550: Show all sits at the panel's top right. */}
     <div className="flex min-h-8 items-center justify-between gap-3">
-      <h3 id={titleId} className={panelTitle}>Results</h3>
-      {matches.published.length > RESULTS_SHOWN && <Button variant="ghost" size="sm" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${matches.published.length}`}</Button>}
+      <h3 id={titleId} className={panelTitle}>{t('seasonPlan:results')}</h3>
+      {matches.published.length > RESULTS_SHOWN && <Button variant="ghost" size="sm" onClick={() => setAll(!all)}>{all ? t('seasonPlan:showFewer') : t('seasonPlan:showAll', { count: matches.published.length })}</Button>}
     </div>
-    {matches.published.length === 0 ? <p className="text-sm text-ink-3">No published match yet this season.</p>
+    {matches.published.length === 0 ? <p className="text-sm text-ink-3">{t('seasonPlan:noPublishedMatch')}</p>
       : <ul className="m-0 grid list-none gap-1.5 p-0">{shown.map(game => {
         const scores = matches.scores(game.id)
         return <ResultRow key={game.id} game={game} result={matchResult(scores.ourScore, scores.theirScore)}
@@ -417,6 +426,11 @@ function Results({ matches, plans, names }: {
 
 /** TRAK-552 (4/5): how each instruction went, in its colour: Worked green, Partly amber, Didn't red. */
 const WENT_COLOUR: Record<string, string> = { Worked: 'text-success', Partly: 'text-warning', 'Didn’t': 'text-danger' }
+/** instructionsWent() says how it went in English; this is the word in the language showing. */
+const WENT_WORD: Record<string, 'seasonPlan:went_worked' | 'seasonPlan:went_partly' | 'seasonPlan:went_didnt'> = {
+  Worked: 'seasonPlan:went_worked', Partly: 'seasonPlan:went_partly', 'Didn’t': 'seasonPlan:went_didnt',
+}
+const wentWord = (went: string) => (WENT_WORD[went] ? i18n.t(WENT_WORD[went]) : went)
 const OUTCOME_COLOUR = { success: 'text-success', neutral: 'text-ink-3', danger: 'text-danger' } as const
 
 /** TRAK-362: one published match, folded; opened, how each instruction went. TRAK-552: a white tile that leads with the
@@ -425,6 +439,7 @@ function ResultRow({ game, result, outcome, plan, names, open, onToggle }: {
   game: Game; result: ReturnType<typeof matchResult>; outcome: ReturnType<typeof matchOutcome>; plan: MatchPlan | undefined
   names: Map<string, string>; open: boolean; onToggle: () => void
 }) {
+  const { t } = useTranslation()
   const went = plan ? instructionsWent(plan.goals, plan.planWorked) : null
   const { day } = gameWhen(game)
   return <li className="overflow-hidden rounded-[10px] bg-surface">
@@ -442,16 +457,16 @@ function ResultRow({ game, result, outcome, plan, names, open, onToggle }: {
       {open ? <ChevronUp size={18} aria-hidden="true" className="text-ink-3" /> : <ChevronDown size={18} aria-hidden="true" className="text-ink-3" />}
     </button>
     {open && <div id={`result-${game.id}`} className="px-3 pb-3 laptop:pl-[84px]">
-      {!went ? <LoadingSkeleton label="Loading how the plan went…" lines={1} />
-        : went.length === 0 ? <p className="text-sm text-ink-3">No instructions</p>
+      {!went ? <LoadingSkeleton label={t('seasonPlan:loadingHowPlanWent')} lines={1} />
+        : went.length === 0 ? <p className="text-sm text-ink-3">{t('seasonPlan:noInstructions')}</p>
         : <ul className="m-0 grid list-none gap-2 p-0">{went.map((item, i) => (
           <li key={i} className="flex items-start justify-between gap-3 text-sm">
             <span className="grid min-w-0">
               <span className="text-ink">{item.title}</span>
               {/* TRAK-363: the season objective this instruction carried. */}
-              {item.seasonObjectiveId && <span className="text-xs text-ink-3">Season objective: {names.get(item.seasonObjectiveId) ?? 'removed since'}</span>}
+              {item.seasonObjectiveId && <span className="text-xs text-ink-3">{t('seasonPlan:seasonObjectiveOf', { name: names.get(item.seasonObjectiveId) ?? t('seasonPlan:removedSince') })}</span>}
             </span>
-            <span className={`shrink-0 font-medium ${item.went ? WENT_COLOUR[item.went] ?? 'text-ink-3' : 'text-ink-3'}`}>{item.went ?? '—'}</span>
+            <span className={`shrink-0 font-medium ${item.went ? WENT_COLOUR[item.went] ?? 'text-ink-3' : 'text-ink-3'}`}>{item.went ? wentWord(item.went) : '—'}</span>
           </li>))}
         </ul>}
     </div>}

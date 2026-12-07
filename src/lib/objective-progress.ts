@@ -1,3 +1,5 @@
+import { i18n } from '@/lib/i18n'
+
 /* TRAK-365 (Season plan 17/18, spec TRAK-348): objectives in the evaluation. Each open objective of an evaluated player
    gets Not yet, Some progress or On track; Met closes it. Home groups the players by their worst open objective's latest
    status, worst first, with the way it moved since the evaluation before. The database says who is stuck (three Not yets
@@ -8,7 +10,8 @@ export const PROGRESS_OPTIONS: { value: Progress; label: string }[] = [
   { value: 'not_yet', label: 'Not yet' }, { value: 'some_progress', label: 'Some progress' },
   { value: 'on_track', label: 'On track' }, { value: 'met', label: 'Met' },
 ]
-export const progressLabel = (status: Progress | 'unrated') => status === 'unrated' ? 'Not rated yet' : PROGRESS_OPTIONS.find(o => o.value === status)!.label
+/** TRAK-407: the word in the language showing; PROGRESS_OPTIONS keeps the English. */
+export const progressLabel = (status: Progress | 'unrated') => i18n.t(`seasonPlan:progress_${status}`)
 export const isProgress = (value: unknown): value is Progress => PROGRESS_OPTIONS.some(o => o.value === value)
 
 /** A published status of one objective, on the date of the evaluation that gave it. */

@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client'
 import { useFeatureState } from '@/components/trak/parked'
 import type { Tables } from '@/integrations/supabase/types'
 import { localTodayISO } from '@/lib/event-time'
+import { currentLanguage, i18n, SOURCE_LANGUAGE } from '@/lib/i18n'
 
 /* TRAK-350 (Season plan 2/18, spec TRAK-348): a squad's season plan, set up once. This slice holds the season's dates
    and up to three season objectives, a draft only the squad's coach sees. A squad is the coach's roster rows with one
@@ -30,7 +31,8 @@ export const PHASES = [
   { value: 'transition', label: 'Transition' }, { value: 'set_pieces', label: 'Set pieces' },
 ] as const
 export type Phase = (typeof PHASES)[number]['value']
-export const phaseLabel = (phase: string | null) => PHASES.find(p => p.value === phase)?.label ?? null
+/** TRAK-407: a phase's word in the language showing; PHASES keeps the English. */
+export const phaseLabel = (phase: string | null) => (PHASES.some(p => p.value === phase) ? i18n.t(`seasonPlan:phase_${phase as Phase}`) : null)
 
 /** The mockup's six (2 Nov), each with what it looks like and its phase. */
 export const SEASON_OBJECTIVE_PRESETS: readonly { title: string; looksLike: string; phase: Phase }[] = [
@@ -116,7 +118,8 @@ export async function shareSeasonPlan(planId: string, talked: boolean) {
 export const lastShared = (plan: SeasonPlan) => plan.last_shared_at ?? plan.shared_at
 
 // TRAK-364: a new evaluation rhythm moves every evaluation date.
-const PART_NAMES: Record<string, string> = { dates: 'season dates', season_objectives: 'season objectives', evaluation: 'evaluation dates' }
+const PART_NAMES = { dates: 'seasonPlan:part_dates', season_objectives: 'seasonPlan:part_season_objectives', evaluation: 'seasonPlan:part_evaluation' } as const
+const partName = (part: string) => (part in PART_NAMES ? i18n.t(PART_NAMES[part as keyof typeof PART_NAMES]) : part)
 
 /** What waits under "Not shared yet": the parts, then each player whose objectives changed, by first name. A player
  *  no longer in the squad is counted with the rest of them. */
@@ -124,14 +127,14 @@ export function notSharedYet(plan: SeasonPlan, nameOf: (squadPlayerId: string) =
   const names = plan.unshared_players.map(nameOf)
   const others = names.filter(name => !name).length
   return [
-    ...plan.unshared_parts.map(part => PART_NAMES[part] ?? part),
-    ...names.flatMap(name => (name ? [`${name.split(' ')[0]}’s objectives`] : [])),
-    ...(others ? [others === 1 ? 'another player’s objectives' : `${others} other players’ objectives`] : []),
+    ...plan.unshared_parts.map(partName),
+    ...names.flatMap(name => (name ? [i18n.t('seasonPlan:playerObjectives', { name: name.split(' ')[0] })] : [])),
+    ...(others ? [i18n.t('seasonPlan:otherPlayersObjectives', { count: others })] : []),
   ]
 }
 
 /** The mockup's line: up to three changes by name, more as a count. */
-export const changesText = (changes: string[]) => (changes.length > 3 ? `${changes.length} changes` : changes.join(', '))
+export const changesText = (changes: string[]) => (changes.length > 3 ? i18n.t('seasonPlan:changesCount', { count: changes.length }) : changes.join(', '))
 
 /** The squad a season plan is for: the picked one, or the only one. None under All, or before the squads load. */
 export function planSquad({ squads, squad, everySquad }: { squads: string[]; squad: string | null; everySquad: boolean }): string | null {
@@ -158,8 +161,11 @@ export const dateToIso = (date: Date | undefined) => (date
 
 /** "6 Nov", for "Shared …" and a removed objective's dates. */
 export function shortDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+  return new Date(iso).toLocaleDateString(dateTag(), { day: 'numeric', month: 'short' })
 }
+
+/** English dates as before ("6 Nov"); any other language in its own words. */
+const dateTag = () => (currentLanguage() === SOURCE_LANGUAGE ? 'en-GB' : currentLanguage())
 
 const DAY = 86_400_000
 const dayNumber = (iso: string) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))) / DAY
@@ -167,10 +173,10 @@ const dayNumber = (iso: string) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.
 /** TRAK-361: "34 weeks left", or when the season starts or that it's over, by the device's day. */
 export function seasonLeft(plan: Pick<SeasonPlan, 'starts_on' | 'ends_on'>, today = localTodayISO()): string | null {
   if (!plan.starts_on || !plan.ends_on) return null
-  if (today < plan.starts_on) return `starts ${shortDate(`${plan.starts_on}T00:00:00`)}`
-  if (today > plan.ends_on) return 'season over'
+  if (today < plan.starts_on) return i18n.t('seasonPlan:startsOn', { day: shortDate(`${plan.starts_on}T00:00:00`) })
+  if (today > plan.ends_on) return i18n.t('seasonPlan:seasonOver')
   const weeks = Math.max(1, Math.ceil((dayNumber(plan.ends_on) - dayNumber(today)) / 7))
-  return `${weeks} ${weeks === 1 ? 'week' : 'weeks'} left`
+  return i18n.t('seasonPlan:weeksLeft', { count: weeks })
 }
 
 /** TRAK-361: Home's folded line, where the plan stands and what comes next. */
@@ -182,10 +188,10 @@ export function planState(plan: SeasonPlan, today = localTodayISO()): string {
 /** TRAK-549 (Season plan card 1/5): where a started plan stands, as the card's label: green once shared, amber while
  *  the plan, or a change to it, waits to be shared. "Weeks left" sits beside it (seasonLeft). */
 export function planLabel(plan: SeasonPlan): { text: string; tone: 'success' | 'warning' } {
-  if (!plan.shared_at) return { text: 'Not shared yet', tone: 'warning' }
-  if (plan.unshared_parts.length || plan.unshared_players.length) return { text: 'Changes not shared', tone: 'warning' }
+  if (!plan.shared_at) return { text: i18n.t('seasonPlan:notSharedYet'), tone: 'warning' }
+  if (plan.unshared_parts.length || plan.unshared_players.length) return { text: i18n.t('seasonPlan:changesNotShared'), tone: 'warning' }
   const shared = lastShared(plan)
-  return { text: shared ? `Shared ${shortDate(shared)}` : 'Shared', tone: 'success' }
+  return { text: shared ? i18n.t('seasonPlan:sharedOn', { day: shortDate(shared) }) : i18n.t('seasonPlan:shared'), tone: 'success' }
 }
 
 /** TRAK-549: how far through the season `today` is, from 0 to 1, for the card's season bar. Null without both dates. */
@@ -198,5 +204,5 @@ export function seasonProgress(plan: Pick<SeasonPlan, 'starts_on' | 'ends_on'>, 
 
 /** "1 September", for "since …" lines. */
 export function seasonStartLabel(iso: string): string {
-  return new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })
+  return new Date(`${iso}T00:00:00`).toLocaleDateString(dateTag(), { day: 'numeric', month: 'long' })
 }

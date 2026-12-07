@@ -17,9 +17,10 @@ import { useFormations } from '@/components/coach/squad/formations/useFormations
 import { POSITIONS, isPosition, positionsBoard } from '@/lib/positions'
 import { shortPosition, slotPosition } from '@/lib/squad/formation-board'
 import {
-  changesText, lastShared, loadRemovedSeasonObjectives, notSharedYet, phaseLabel, removedSeasonObjectivesKey, seasonPlanKey, shareSeasonPlan,
-  shortDate, type SeasonObjective, type SeasonPlan,
+  changesText, lastShared, loadRemovedSeasonObjectives, longDate, notSharedYet, phaseLabel, removedSeasonObjectivesKey, seasonPlanKey, shareSeasonPlan,
+  shortDate, upperFirst, type SeasonObjective, type SeasonPlan,
 } from '@/lib/season-plan'
+import { useTranslation } from '@/lib/i18n'
 import { defaultFormation, missingFirst, nextReportText, pitchOf } from '@/lib/season-plan-page'
 import type { Tables } from '@/integrations/supabase/types'
 import { isWatchRule, ruleText } from '@/lib/watch-first'
@@ -43,10 +44,7 @@ import { BTN, BTN_DARK, CARD, FOCUS, GOOD, PILL, SectionHeading, SquadBadge, WAI
    Share Plan shares the changes (no link: the plan is read in the app). Print hides everything but this page. */
 
 type Player = Tables<'squad_players'>
-const SHARE_FAILED = "Couldn't share the changes. Check your connection and try again."
-const WATCH_FAILED = "Couldn't start watching. Check your connection and try again."
 const PREVIEW = 4
-const day = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 const shortOf = (position: string | null) => POSITIONS.find(p => p.value === position)?.short ?? '–'
 const lastName = (name: string) => name.trim().split(/\s+/).slice(-1)[0]
 
@@ -82,6 +80,7 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
   plan: SeasonPlan
   seasonObjectives: SeasonObjective[]
 }) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const client = useQueryClient()
   const roster = useSquadRoster()
@@ -100,9 +99,9 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
     mutationFn: () => shareSeasonPlan(plan.id, false),
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: seasonPlanKey(coachId, squad) })
-      toast.success('Changes shared')
+      toast.success(t('seasonPlan:changesShared'))
     },
-    onError: (error: { code?: string; message?: string }) => setProblem(error.code === 'P0001' && error.message ? error.message : SHARE_FAILED),
+    onError: (error: { code?: string; message?: string }) => setProblem(error.code === 'P0001' && error.message ? error.message : t('seasonPlan:shareFailed')),
   })
 
   // A link to one player (Home's Set up, TRAK-355) opens their sheet once the squad is in.
@@ -120,22 +119,22 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
   const shared = lastShared(plan)
   const board = positionsBoard(roster.players, roster.consentPending)
   const header = (actions: boolean) => (
-    <PageTop title="Season plan" trail={<CoachTrail current="Season plan" />}
+    <PageTop title={t('nav:seasonPlan')} trail={<CoachTrail current={t('nav:seasonPlan')} />}
       pill={<>
         <SquadBadge>
-          {squad}{roster.isPending ? '' : ` · ${board.total} Players`}
+          {roster.isPending ? squad : t('seasonPlan:squadPlayers', { squad, count: board.total })}
         </SquadBadge>
         {changes.length
-          ? <span className={`${WAIT} px-3 py-1.5 sm:text-sm`}><AlertTriangle aria-hidden size={16} strokeWidth={2.5} className="text-warning" />Changes not shared</span>
-          : <span className={`${GOOD} px-3 py-1.5 sm:text-sm`}><CheckCircle2 aria-hidden size={16} strokeWidth={2.5} className="text-success" />Shared{shared ? ` · ${shortDate(shared)}` : ''}</span>}
+          ? <span className={`${WAIT} px-3 py-1.5 sm:text-sm`}><AlertTriangle aria-hidden size={16} strokeWidth={2.5} className="text-warning" />{t('seasonPlan:changesNotShared')}</span>
+          : <span className={`${GOOD} px-3 py-1.5 sm:text-sm`}><CheckCircle2 aria-hidden size={16} strokeWidth={2.5} className="text-success" />{shared ? t('seasonPlan:sharedPill', { day: shortDate(shared) }) : t('seasonPlan:shared')}</span>}
       </>}>
       {actions && <div className="flex flex-wrap items-center gap-2.5 print:hidden">
         <button type="button" className={BTN} disabled={share.isPending}
-          onClick={() => { setProblem(null); if (changes.length) share.mutate(); else toast('Everything is shared.') }}>
-          <Share2 aria-hidden size={16} strokeWidth={2.25} />{share.isPending ? 'Sharing…' : 'Share Plan'}
+          onClick={() => { setProblem(null); if (changes.length) share.mutate(); else toast(t('seasonPlan:everythingShared')) }}>
+          <Share2 aria-hidden size={16} strokeWidth={2.25} />{share.isPending ? t('seasonPlan:sharing') : t('seasonPlan:sharePlan')}
         </button>
         <button type="button" className={BTN} onClick={() => window.print()}>
-          <Printer aria-hidden size={16} strokeWidth={2.25} />Print / Pitch Sheet
+          <Printer aria-hidden size={16} strokeWidth={2.25} />{t('seasonPlan:printSheet')}
         </button>
       </div>}
     </PageTop>
@@ -143,10 +142,10 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
 
   // The pitch is a bonus: a formation that fails to load leaves the list, never the whole plan.
   if (roster.error || objectives.error || removed.error) {
-    return <div id="season-plan-print" className={PAGE}>{header(false)}<LoadError what="your season plan" onRetry={() => { roster.retry(); void objectives.refetch(); void removed.refetch() }} /></div>
+    return <div id="season-plan-print" className={PAGE}>{header(false)}<LoadError what={t('seasonPlan:yourPlanWhat')} onRetry={() => { roster.retry(); void objectives.refetch(); void removed.refetch() }} /></div>
   }
   if (roster.isPending || objectives.isPending || removed.isPending || formations.isPending) {
-    return <div id="season-plan-print" className={PAGE}>{header(false)}<LoadingSkeleton label="Loading your season plan…" lines={4} className="pt-2" /></div>
+    return <div id="season-plan-print" className={PAGE}>{header(false)}<LoadingSkeleton label={t('seasonPlan:loadingPlan')} lines={4} className="pt-2" /></div>
   }
 
   const listed = [...board.lines.flatMap(line => line.players), ...board.unplaced]
@@ -168,21 +167,21 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
   const mine = evaluation.list.find(e => e.squad === squad)
   // The sheets' Watch first, as in the set-up steps: watching (again) closes the sheet.
   const watchAction = (id: string) => ({ label: watchOf.has(id) ? 'Keep watching' as const : 'Watch first' as const, pending: watch.isPending,
-    onWatch: () => watch.mutate([id], { onSuccess: () => setOpenId(null), onError: () => setProblem(WATCH_FAILED) }) })
+    onWatch: () => watch.mutate([id], { onSuccess: () => setOpenId(null), onError: () => setProblem(t('seasonPlan:watchFailed')) }) })
 
   // The keeper stands lower than slotsOf's 8%, so the back line's names never touch the keeper (Rehearsal FC, 25 Nov).
   const place = (spot: NonNullable<typeof pitch>['spots'][number]) => ({ left: `${spot.x}%`, top: `${100 - (spot.slot === 1 ? 2 : spot.y)}%` })
   const dot = (spot: NonNullable<typeof pitch>['spots'][number]) => {
     const p = spot.player
     const role = shortPosition(slotPosition(formation!.shape, spot.slot))
-    if (!p) return <span key={spot.slot} style={place(spot)} aria-label={`${role}, empty place`} role="img"
+    if (!p) return <span key={spot.slot} style={place(spot)} aria-label={t('seasonPlan:emptyPlaceAria', { role })} role="img"
       className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1">
       <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-dashed border-line-strong bg-surface/60 text-xs font-black text-ink-3">{role}</span>
-      <span className="whitespace-nowrap rounded border border-dashed border-line bg-surface/80 px-1.5 py-0.5 text-[11px] font-bold leading-none text-ink-3">Empty</span>
+      <span className="whitespace-nowrap rounded border border-dashed border-line bg-surface/80 px-1.5 py-0.5 text-[11px] font-bold leading-none text-ink-3">{t('seasonPlan:empty')}</span>
     </span>
     const none = count(p) === 0
     return <button key={spot.slot} type="button" aria-haspopup="dialog" onClick={() => setOpenId(p.id)}
-      aria-label={`${p.player_name}, ${role}${none ? ', no objective yet' : ''}`} style={place(spot)}
+      aria-label={t(none ? 'seasonPlan:playerSpotNoObjAria' : 'seasonPlan:playerSpotAria', { name: p.player_name, role })} style={place(spot)}
       className={`absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 rounded-lg transition-all ${FOCUS} ${dim(p) ? 'scale-95 opacity-25' : 'hover:scale-105'}`}>
       <span className={`relative flex h-10 w-10 items-center justify-center rounded-full border-2 bg-surface text-xs font-black text-ink shadow-sm ${none ? 'border-attention ring-2 ring-attention' : 'border-ink'}`}>
         {role}
@@ -206,17 +205,17 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
           <span className="grid min-w-0">
             <span className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-extrabold text-ink">{player.player_name}</span>
-              {has ? <span className="rounded border border-success/25 bg-success/10 px-2 py-0.5 text-[11px] font-bold text-success">{held.length} obj</span>
-                : <span className="rounded border border-attention bg-attention/15 px-2 py-0.5 text-[11px] font-extrabold text-warning">Missing</span>}
+              {has ? <span className="rounded border border-success/25 bg-success/10 px-2 py-0.5 text-[11px] font-bold text-success">{t('seasonPlan:objCount', { count: held.length })}</span>
+                : <span className="rounded border border-attention bg-attention/15 px-2 py-0.5 text-[11px] font-extrabold text-warning">{t('seasonPlan:missing')}</span>}
               <WatchBadge watch={watchOf.get(player.id)} />
             </span>
             <span className={`mt-0.5 text-xs font-semibold ${has ? 'text-ink-2' : 'text-warning'}`}>
-              {has ? held.map(o => o.title).join(' · ') : 'No objective yet. Tap to assign'}
+              {has ? held.map(o => o.title).join(' · ') : t('seasonPlan:noObjectiveTap')}
             </span>
-            {gone.length > 0 && <span className="text-xs text-ink-3">Removed: {gone.map(o => `${o.title} (${shortDate(o.removed)})`).join(' · ')}</span>}
+            {gone.length > 0 && <span className="text-xs text-ink-3">{t('seasonPlan:removedList', { list: gone.map(o => `${o.title} (${shortDate(o.removed)})`).join(' · ') })}</span>}
           </span>
         </span>
-        <ChevronRight aria-hidden size={16} className="mt-2 shrink-0 text-ink-3 sm:mt-0" /><span className="sr-only">Edit</span>
+        <ChevronRight aria-hidden size={16} className="mt-2 shrink-0 text-ink-3 sm:mt-0" /><span className="sr-only">{t('seasonPlan:edit')}</span>
       </button>
     </li>
   }
@@ -234,27 +233,27 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
       {changes.length > 0 && <div className="flex flex-col justify-between gap-3 rounded-xl border-2 border-attention bg-attention/10 p-4 sm:flex-row sm:items-center print:hidden">
         <span className="flex items-center gap-3">
           <AlertTriangle aria-hidden size={20} strokeWidth={2.25} className="shrink-0 text-warning" />
-          <span className="text-base font-extrabold text-ink">Not shared yet: {changesText(changes)}.</span>
+          <span className="text-base font-extrabold text-ink">{t('seasonPlan:notSharedYetLine', { changes: changesText(changes) })}</span>
         </span>
         <button type="button" className={BTN_DARK} disabled={share.isPending} onClick={() => { setProblem(null); share.mutate() }}>
-          {share.isPending ? 'Sharing…' : 'Share the changes'}
+          {share.isPending ? t('seasonPlan:sharing') : t('seasonPlan:shareTheChanges')}
         </button>
       </div>}
       {problem && <p role="alert" className="rounded-xl border-2 border-danger bg-danger/10 p-4 text-sm font-bold text-danger">{problem}</p>}
 
-      <section aria-label="Season schedule" className={`${CARD} flex flex-col justify-between gap-3.5 px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center`}>
+      <section aria-label={t('seasonPlan:seasonSchedule')} className={`${CARD} flex flex-col justify-between gap-3.5 px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center`}>
         <div className="flex flex-col flex-wrap gap-3 sm:flex-row sm:items-center sm:gap-5">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-raised"><CalendarRange aria-hidden size={16} strokeWidth={2.25} className="text-ink" /></span>
-            <span className="text-sm sm:text-base"><span className="font-semibold text-ink-2">Season: </span>
-              <span className="font-extrabold text-ink">{plan.starts_on && plan.ends_on ? `${day(plan.starts_on)} – ${day(plan.ends_on)}` : 'No dates yet'}</span></span>
+            <span className="text-sm sm:text-base"><span className="font-semibold text-ink-2">{t('seasonPlan:seasonLabel')}</span>
+              <span className="font-extrabold text-ink">{plan.starts_on && plan.ends_on ? `${longDate(plan.starts_on)} – ${longDate(plan.ends_on)}` : t('seasonPlan:noDatesYet')}</span></span>
           </div>
           <span aria-hidden="true" className="hidden h-6 w-0.5 bg-raised sm:block" />
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="flex items-center gap-2.5">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-raised"><Clock aria-hidden size={16} strokeWidth={2.25} className="text-ink" /></span>
-              <span className="min-w-0 text-sm sm:text-base"><span className="font-semibold text-ink-2">Reports: </span>
-                <span className="font-bold text-ink">{rhythmText(every, evalDay).replace(/^e/, 'E')}</span></span>
+              <span className="min-w-0 text-sm sm:text-base"><span className="font-semibold text-ink-2">{t('seasonPlan:reportsLabel')}</span>
+                <span className="font-bold text-ink">{upperFirst(rhythmText(every, evalDay))}</span></span>
             </span>
             {mine && <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-attention bg-attention/15 px-3 py-1 text-xs font-extrabold text-warning sm:text-sm">
               <BellRing aria-hidden size={14} strokeWidth={2.5} className="text-warning" />{nextReportText(mine.due, evaluation.today)}
@@ -262,24 +261,24 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
           </div>
         </div>
         <button type="button" className={`${BTN} shrink-0`} onClick={() => navigate('/coach/season-plan/edit/schedule')}>
-          <Pencil aria-hidden size={16} strokeWidth={2.25} />Edit Schedule
+          <Pencil aria-hidden size={16} strokeWidth={2.25} />{t('seasonPlan:editSchedule')}
         </button>
       </section>
 
       <section aria-labelledby="plan-objectives" className="grid gap-3.5 break-inside-avoid">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <SectionHeading id="plan-objectives" bar="bg-success">Core tactical objectives</SectionHeading>
+          <SectionHeading id="plan-objectives" bar="bg-success">{t('seasonPlan:coreObjectives')}</SectionHeading>
           <button type="button" className={BTN} onClick={() => navigate('/coach/season-plan/edit/objectives')}>
-            <SlidersHorizontal aria-hidden size={16} strokeWidth={2.25} />Edit Objectives
+            <SlidersHorizontal aria-hidden size={16} strokeWidth={2.25} />{t('seasonPlan:editObjectives')}
           </button>
         </div>
         {seasonObjectives.length === 0
-          ? <p className={`${CARD} p-5 text-base font-semibold text-ink-2`}>No season objectives yet.</p>
+          ? <p className={`${CARD} p-5 text-base font-semibold text-ink-2`}>{t('seasonPlan:noSeasonObjectivesYet')}</p>
           : <ol className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:gap-5 tablet:grid-cols-3">{seasonObjectives.map((o, index) => {
             const theme = (o.phase && PHASE_THEME[o.phase]) || NO_PHASE_THEME
             const phase = phaseLabel(o.phase)
             return <li key={o.id}>
-              <button type="button" onClick={() => navigate('/coach/season-plan/edit/objectives')} aria-label={`Edit ${o.title}`}
+              <button type="button" onClick={() => navigate('/coach/season-plan/edit/objectives')} aria-label={t('seasonPlan:editWhat', { what: o.title })}
                 className={`group grid h-full w-full content-start gap-3 rounded-2xl border-2 border-t-[6px] border-line ${theme.top} bg-surface p-5 text-left shadow-sm transition-all hover:border-ink hover:shadow-md sm:p-6 ${FOCUS}`}>
                 <span className="flex items-center justify-between gap-2">
                   <span className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-black uppercase tracking-wider ${theme.badge}`}>
@@ -294,39 +293,39 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
             </li>
           })}</ol>}
         {(removed.data ?? []).length > 0 && <div className="grid gap-1">
-          <h3 className="text-xs font-black uppercase tracking-wider text-ink-3">Removed</h3>
+          <h3 className="text-xs font-black uppercase tracking-wider text-ink-3">{t('seasonPlan:removed')}</h3>
           <ul className="m-0 grid list-none gap-1 p-0">{removed.data!.map(o => (
-            <li key={o.id} className="text-sm text-ink-2"><span className="font-bold text-ink">{o.title}</span> · added {shortDate(o.created_at)}, removed {shortDate(o.retired_at)}</li>))}
+            <li key={o.id} className="text-sm text-ink-2"><span className="font-bold text-ink">{o.title}</span>{t('seasonPlan:addedRemoved', { added: shortDate(o.created_at), removed: shortDate(o.retired_at) })}</li>))}
           </ul>
         </div>}
       </section>
 
       <section aria-labelledby="plan-readiness" className="grid gap-3.5">
-        <SectionHeading id="plan-readiness" bar="bg-ink">Squad readiness</SectionHeading>
+        <SectionHeading id="plan-readiness" bar="bg-ink">{t('seasonPlan:squadReadiness')}</SectionHeading>
         <div className="grid grid-cols-1 items-start gap-5 sm:gap-6 xl:grid-cols-2">
 
           <section aria-labelledby="plan-positions" className={`${CARD} grid gap-5 p-5 break-inside-avoid sm:p-6`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <h3 id="plan-positions" className="text-xl font-black tracking-tight text-ink">Positions</h3>
+                <h3 id="plan-positions" className="text-xl font-black tracking-tight text-ink">{t('seasonPlan:positions')}</h3>
                 {board.unplaced.length === 0
-                  ? <span className={GOOD}><Check aria-hidden size={14} strokeWidth={3} />All Placed</span>
-                  : <span className={WAIT}><AlertTriangle aria-hidden size={14} strokeWidth={2.5} className="text-warning" />{board.unplaced.length} Without Position</span>}
+                  ? <span className={GOOD}><Check aria-hidden size={14} strokeWidth={3} />{t('seasonPlan:allPlaced')}</span>
+                  : <span className={WAIT}><AlertTriangle aria-hidden size={14} strokeWidth={2.5} className="text-warning" />{t('seasonPlan:withoutPosition', { count: board.unplaced.length })}</span>}
               </div>
-              <button type="button" className={BTN} onClick={() => navigate('/coach/squad')}>Manage Positions<ArrowUpRight aria-hidden size={16} strokeWidth={2.25} /></button>
+              <button type="button" className={BTN} onClick={() => navigate('/coach/squad')}>{t('seasonPlan:managePositions')}<ArrowUpRight aria-hidden size={16} strokeWidth={2.25} /></button>
             </div>
-            <Meter done={board.placed} of={board.total} label="players placed" good={board.unplaced.length === 0} />
+            <Meter done={board.placed} of={board.total} label={t('seasonPlan:playersPlaced')} good={board.unplaced.length === 0} />
 
             <div className="flex flex-wrap items-center gap-2">
-              <div role="group" aria-label="Show a position" className="flex flex-wrap items-center gap-2">
-                <button type="button" aria-pressed={unit === 'ALL'} className={PILL(unit === 'ALL')} onClick={() => setUnit('ALL')}>ALL: {board.total}</button>
+              <div role="group" aria-label={t('seasonPlan:showPosition')} className="flex flex-wrap items-center gap-2">
+                <button type="button" aria-pressed={unit === 'ALL'} className={PILL(unit === 'ALL')} onClick={() => setUnit('ALL')}>{t('seasonPlan:allCount', { count: board.total })}</button>
                 {board.lines.map(line => <button key={line.value} type="button" aria-pressed={unit === line.short} className={PILL(unit === line.short)}
                   onClick={() => setUnit(line.short)}>{line.short}: {line.players.length}</button>)}
               </div>
-              {pitch && <div role="group" aria-label="View" className="ml-auto flex items-center rounded-xl border-2 border-line bg-surface p-0.5 print:hidden">
+              {pitch && <div role="group" aria-label={t('seasonPlan:view')} className="ml-auto flex items-center rounded-xl border-2 border-line bg-surface p-0.5 print:hidden">
                 {(['pitch', 'list'] as const).map(v => <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}
                   className={`rounded-sm px-3 py-1.5 text-xs font-extrabold transition-colors ${FOCUS} ${view === v ? 'bg-brand text-on-brand' : 'text-ink-2 hover:text-ink'}`}>
-                  {v === 'pitch' ? `${formation!.shape} Pitch` : 'List'}
+                  {v === 'pitch' ? t('seasonPlan:shapePitch', { shape: formation!.shape }) : t('seasonPlan:list')}
                 </button>)}
               </div>}
             </div>
@@ -343,7 +342,7 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
                 <div className="absolute inset-x-4 inset-y-12">{pitch.spots.map(dot)}</div>
               </div>
               <div className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-line bg-surface p-3">
-                <span className="mr-1 text-xs font-black uppercase tracking-wider text-ink-3">Bench ({pitch.bench.length}):</span>
+                <span className="mr-1 text-xs font-black uppercase tracking-wider text-ink-3">{t('seasonPlan:bench', { count: pitch.bench.length })}</span>
                 {pitch.bench.map(p => <button key={p.id} type="button" aria-haspopup="dialog" onClick={() => setOpenId(p.id)}
                   className={`rounded-lg border border-line bg-raised/60 px-2.5 py-1 text-xs font-bold text-ink transition-all hover:border-ink ${FOCUS} ${dim(p) ? 'opacity-30' : ''}`}>
                   <span className="mr-1 font-extrabold text-ink-3">{shortOf(p.position)}</span>{p.player_name}
@@ -352,9 +351,9 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
             </div>
               : <div className="grid gap-2">
                 {formations.isError ? <p className="text-sm font-semibold text-ink-2">
-                  Couldn’t load the pitch. <button type="button" className={`font-bold text-ink underline ${FOCUS}`} onClick={() => void formations.refetch()}>Try again</button>
+                  {t('seasonPlan:couldntLoadPitch')} <button type="button" className={`font-bold text-ink underline ${FOCUS}`} onClick={() => void formations.refetch()}>{t('seasonPlan:tryAgain')}</button>
                 </p> : !formation && <p className="text-sm font-semibold text-ink-2">
-                  No default formation yet. <button type="button" className={`font-bold text-ink underline ${FOCUS}`} onClick={() => navigate('/coach/squad')}>Set one in Squad</button> to see the pitch.
+                  {t('seasonPlan:noDefaultFormation')} <button type="button" className={`font-bold text-ink underline ${FOCUS}`} onClick={() => navigate('/coach/squad')}>{t('seasonPlan:setOneInSquad')}</button>{t('seasonPlan:toSeePitch')}
                 </p>}
                 <ul className="m-0 max-h-[310px] list-none divide-y divide-line overflow-y-auto rounded-xl border-2 border-line p-0">
                   {listed.filter(p => unit === 'ALL' || shortOf(p.position) === unit).map(p => {
@@ -366,7 +365,7 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
                           <PlayerFace name={p.player_name} playerId={p.id} size="sm" />
                           <span className="grid">
                             <span className="text-sm font-extrabold text-ink">{p.player_name}</span>
-                            <span className="text-xs font-semibold text-ink-3">{!isPosition(p.position) ? 'No position yet' : !pitch ? p.position : starter ? 'Starting XI' : 'Bench'}</span>
+                            <span className="text-xs font-semibold text-ink-3">{!isPosition(p.position) ? t('seasonPlan:noPositionYet') : !pitch ? p.position : starter ? t('seasonPlan:startingXI') : t('seasonPlan:benchWord')}</span>
                           </span>
                         </span>
                         <span className="rounded-lg border-2 border-line bg-surface px-2.5 py-1 text-xs font-black text-ink">{shortOf(p.position)}</span>
@@ -378,7 +377,7 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
 
             {/* Home's "Place them" lands here once the plan is shared: each name opens their position. */}
             {board.unplaced.length > 0 && <div className="grid gap-2">
-              <h4 className="text-xs font-black uppercase tracking-wider text-warning">No position yet · {board.unplaced.length}</h4>
+              <h4 className="text-xs font-black uppercase tracking-wider text-warning">{t('seasonPlan:noPositionCount', { count: board.unplaced.length })}</h4>
               <ul className="m-0 flex list-none flex-wrap gap-2 p-0">{board.unplaced.map(p => (
                 <li key={p.id}><button type="button" aria-haspopup="dialog" className={`${BTN} min-h-10 px-3 text-xs`} onClick={() => setOpenId(p.id)}>{p.player_name}</button></li>))}
               </ul>
@@ -388,45 +387,45 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
           <section aria-labelledby="plan-players" className={`${CARD} grid gap-5 p-5 break-inside-avoid sm:p-6`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <h3 id="plan-players" className="text-xl font-black tracking-tight text-ink">Player Objectives</h3>
+                <h3 id="plan-players" className="text-xl font-black tracking-tight text-ink">{t('seasonPlan:playerObjectivesCaps')}</h3>
                 {missing.length
-                  ? <span className={WAIT}><AlertTriangle aria-hidden size={14} strokeWidth={2.5} className="text-warning" />{missing.length} Missing</span>
-                  : <span className={GOOD}><Check aria-hidden size={14} strokeWidth={3} />All Assigned</span>}
+                  ? <span className={WAIT}><AlertTriangle aria-hidden size={14} strokeWidth={2.5} className="text-warning" />{t('seasonPlan:missingCount', { count: missing.length })}</span>
+                  : <span className={GOOD}><Check aria-hidden size={14} strokeWidth={3} />{t('seasonPlan:allAssigned')}</span>}
               </div>
               {placed.length > PREVIEW && <button type="button" className={BTN} aria-expanded={showAll} aria-controls="plan-players-list" onClick={() => setShowAll(!showAll)}>
-                {showAll ? 'Collapse List' : `View All (${placed.length})`}
+                {showAll ? t('seasonPlan:collapseList') : t('seasonPlan:viewAll', { count: placed.length })}
                 <ChevronDown aria-hidden size={16} strokeWidth={2.25} className={`transition-transform ${showAll ? 'rotate-180' : ''}`} />
               </button>}
             </div>
-            <Meter done={placed.length - missing.length} of={placed.length} label="players have 1–2 objectives" good={missing.length === 0} />
+            <Meter done={placed.length - missing.length} of={placed.length} label={t('seasonPlan:playersHaveObjectives')} good={missing.length === 0} />
 
             {missing.length > 0
               ? <div className="flex flex-col justify-between gap-3 rounded-xl border-2 border-attention bg-attention/10 p-4 sm:flex-row sm:items-center">
                 <span className="flex items-start gap-3 sm:items-center">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-attention bg-attention/25 text-warning"><UserX aria-hidden size={20} strokeWidth={2.25} /></span>
                   <span className="grid">
-                    <span className="text-xs font-black uppercase tracking-wider text-warning">Action needed</span>
-                    <span className="text-base font-extrabold text-ink">Missing objective: {missing[0].player_name} ({shortOf(missing[0].position)})</span>
+                    <span className="text-xs font-black uppercase tracking-wider text-warning">{t('seasonPlan:actionNeeded')}</span>
+                    <span className="text-base font-extrabold text-ink">{t('seasonPlan:missingObjective', { name: missing[0].player_name, position: shortOf(missing[0].position) })}</span>
                   </span>
                 </span>
                 <button type="button" className={`${BTN_DARK} shrink-0`} aria-haspopup="dialog" onClick={() => setOpenId(missing[0].id)}>
-                  <Plus aria-hidden size={16} strokeWidth={2.5} />Assign Objective
+                  <Plus aria-hidden size={16} strokeWidth={2.5} />{t('seasonPlan:assignObjective')}
                 </button>
               </div>
               : placed.length > 0 && <div className="flex items-center gap-3 rounded-xl border-2 border-success bg-success/10 p-4">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-success bg-success/15 text-success"><CheckCheck aria-hidden size={20} strokeWidth={2.5} /></span>
                 <span className="grid">
-                  <span className="text-xs font-black uppercase tracking-wider text-success">Squad ready</span>
-                  <span className="text-sm font-extrabold text-ink sm:text-base">All {placed.length} {squad} players have objectives.</span>
+                  <span className="text-xs font-black uppercase tracking-wider text-success">{t('seasonPlan:squadReady')}</span>
+                  <span className="text-sm font-extrabold text-ink sm:text-base">{t('seasonPlan:allHaveObjectives', { count: placed.length, squad })}</span>
                 </span>
               </div>}
 
             {placed.length > 0 && <div className="grid gap-2">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-xs font-black uppercase tracking-wider text-ink-3">
-                  {showAll || placed.length <= PREVIEW ? `Full ${squad} squad (${placed.length})` : `Squad preview (showing ${PREVIEW} of ${placed.length})`}
+                  {showAll || placed.length <= PREVIEW ? t('seasonPlan:fullSquad', { squad, count: placed.length }) : t('seasonPlan:squadPreview', { shown: PREVIEW, count: placed.length })}
                 </span>
-                <span className="text-xs font-semibold text-ink-3 print:hidden">Tap any player to edit</span>
+                <span className="text-xs font-semibold text-ink-3 print:hidden">{t('seasonPlan:tapToEdit')}</span>
               </div>
               <ul id="plan-players-list" className="m-0 list-none divide-y-2 divide-line-soft overflow-hidden rounded-xl border-2 border-line bg-surface p-0">
                 {visible.map(playerRow)}
@@ -438,20 +437,20 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
 
       {watched.length > 0 && <section aria-labelledby="plan-watching" className={`${CARD} grid gap-3 p-5 sm:p-6 print:hidden`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="plan-watching" className="text-xl font-black tracking-tight text-ink">Watching <span className="font-bold text-ink-3">· {watched.length}</span></h2>
-          <button type="button" className={BTN} onClick={() => navigate('/coach/season-plan/edit/reminder')}><Pencil aria-hidden size={16} strokeWidth={2.25} />Edit Reminder</button>
+          <h2 id="plan-watching" className="text-xl font-black tracking-tight text-ink">{t('seasonPlan:watching')} <span className="font-bold text-ink-3">· {watched.length}</span></h2>
+          <button type="button" className={BTN} onClick={() => navigate('/coach/season-plan/edit/reminder')}><Pencil aria-hidden size={16} strokeWidth={2.25} />{t('seasonPlan:editReminder')}</button>
         </div>
-        <p className="text-sm font-semibold text-ink-2">Reminder {ruleText(rule)}, 4 weeks at the latest.</p>
+        <p className="text-sm font-semibold text-ink-2">{t('seasonPlan:reminderLine', { rule: ruleText(rule) })}</p>
         <ul className="m-0 list-none divide-y-2 divide-line-soft p-0">{watched.map(player => {
           const w = watchOf.get(player.id)!
           return <li key={player.id} className="flex items-center gap-3 py-2.5">
             <PlayerFace name={player.player_name} playerId={player.id} size="sm" />
             <span className="grid min-w-0 flex-1">
               <span className="truncate text-sm font-extrabold text-ink">{player.player_name}</span>
-              <span className="text-xs font-semibold text-ink-2">{w.ready ? `${w.why}: time to set them up` : `Since ${shortDate(w.since)} · ${w.progress}`}</span>
+              <span className="text-xs font-semibold text-ink-2">{w.ready ? t('seasonPlan:timeToSetUp', { why: w.why }) : t('seasonPlan:sinceProgress', { day: shortDate(w.since), progress: w.progress })}</span>
             </span>
             <button type="button" className={`${BTN} min-h-10 px-3 text-xs`} aria-haspopup="dialog" onClick={() => setOpenId(player.id)}>
-              {isPosition(player.position) ? 'Give Objectives' : 'Give a Position'}
+              {isPosition(player.position) ? t('seasonPlan:giveObjectives') : t('seasonPlan:giveAPosition')}
             </button>
           </li>
         })}</ul>

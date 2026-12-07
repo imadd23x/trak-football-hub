@@ -97,10 +97,10 @@
   "noMessage": "Χωρίς μήνυμα",
   "privateNoteCaps": "ΠΡΟΣΩΠΙΚΗ ΣΗΜΕΙΩΣΗ · ΜΟΝΟ ΕΣΕΙΣ",
   "changePlayerButton": "Αλλαγή",
-  "stepObjectives": "Objectives",
-  "objectivesCaps": "OBJECTIVES",
-  "objectiveAdded": "Added",
-  "couldntLoadObjectives": "Couldn't load the objectives.",
+  "stepObjectives": "Στόχοι",
+  "objectivesCaps": "ΣΤΟΧΟΙ",
+  "objectiveAdded": "Προστέθηκε",
+  "couldntLoadObjectives": "Δεν ήταν δυνατή η φόρτωση των στόχων.",
   "objectiveNoAnswer": "Χωρίς απάντηση",
   "answerEachObjective": "Απαντήστε σε κάθε στόχο για να αποθηκεύσετε."
 }

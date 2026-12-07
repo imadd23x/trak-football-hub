@@ -13,6 +13,7 @@ import { PlayerHomeBell } from '@/components/player/PlayerAlertsBell'
 import { FamilyLook, useFamilyAcademy, type FramePage } from '@/components/trak/FamilyFrame'
 import { useFeature } from '@/components/trak/parked'
 import { FamilyFramed } from '@/components/trak/NavBar'
+import { PagesWide } from '@/components/trak/MobileShell'
 import { OfflineBanner, PageSaysOffline } from '@/components/player/OfflineBanner'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { useUpcomingEvents, type PlayerEvent } from '@/lib/player-events'
@@ -184,7 +185,8 @@ export function PlayerFrame() {
         active={active} onSelect={go} actions={<div className="flex items-center gap-2">{bell}</div>}>
         {/* The top bar shows the title; the page still has its one heading. */}
         <h1 className="sr-only">{title}</h1>
-        {body}
+        {/* TRAK-782: every tab takes My card's wide page beside the menu, not a phone-like column. */}
+        <PagesWide.Provider value={true}>{body}</PagesWide.Provider>
       </SidebarRail>
     </FamilyLook.Provider></FamilyFramed.Provider></InPlayerFrame.Provider>
   }

@@ -347,9 +347,9 @@
    the sidebar, 32 px from each side. The same query as SIDE_MENU_QUERY in
    src/lib/side-menu-screen.ts. */
 /* Imad, 6 Dec, on a 27-inch screen. The player's and parent's frames (PlayerFrame, FamilyFrame) set data-frame beside
-   data-layout. Their one column grows with the window, 720 px on a 1,440 px laptop up to 1,040 px from 2,080 px
-   (TRAK-771; still one column, his 5 Dec rule for the player look). Their full-width pages (My card, a match or an
-   event, the parent's Home) stop at 1,280 px, Trak's wide limit before TRAK-463; a laptop never reaches it (TRAK-772). */
+   data-layout. The parent's one column grows with the window, 720 px on a 1,440 px laptop up to 1,040 px from
+   2,080 px (TRAK-771). Full-width pages (every player tab since TRAK-782, as My card; a match or an event; the
+   parent's Home) stop at 1,280 px, Trak's wide limit before TRAK-463; a laptop never reaches it (TRAK-772). */
 @media (min-width: 1024px) and (min-height: 500px) {
   :root[data-layout="coach"][data-frame] { --page-w: clamp(720px, 50vw, 1040px); --wide-w: min(calc(100vw - var(--rail-w, 0px)), 1280px); }
 }

@@ -1,4 +1,4 @@
-import { forwardRef, type ReactNode } from 'react'
+import { createContext, forwardRef, useContext, type ReactNode } from 'react'
 
 /** TRAK-307 (Kostas, 29 Oct): ONE column for every page in a coach's menu (Home, Schedule, Squad, Games, Training,
  *  Settings, Library), Squad's and Games': on a tablet or a laptop the page fills the screen beside the menu, 32 px
@@ -11,10 +11,15 @@ export const WIDE_COLUMN = 'mx-auto w-full trak-wide px-5 tablet:px-8'
  *  'wide' is every page in the coach's menu, and lists (TRAK-252, TRAK-307). */
 const COLUMN = { page: 'mx-auto trak-page px-5', read: 'mx-auto trak-read px-5', wide: WIDE_COLUMN } as const
 
+/** TRAK-782 (Dimos, 7 Dec): the player's frame on a laptop gives every tab My card's width, the wide page, instead of a
+ *  phone-like column; PlayerFrame sets it beside its side menu. */
+export const PagesWide = createContext(false)
+
 export const MobileShell = forwardRef<HTMLDivElement, { children: ReactNode; width?: keyof typeof COLUMN }>(
   function MobileShell({ children, width = 'page' }, ref) {
+    const column = useContext(PagesWide) && width === 'page' ? 'wide' : width
     return (
-      <div ref={ref} className={`${COLUMN[width]} min-h-screen bg-ground pb-24`}>
+      <div ref={ref} className={`${COLUMN[column]} min-h-screen bg-ground pb-24`}>
         {children}
       </div>
     )

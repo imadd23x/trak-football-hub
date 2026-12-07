@@ -26,6 +26,7 @@ import { firstDateLine, rhythmOf, type EvalEvery } from '@/lib/evaluation'
 import { localTodayISO } from '@/lib/event-time'
 import { PageTop } from '@/components/coach/PageTop'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
+import { useTranslation } from '@/lib/i18n'
 
 /* TRAK-350 (Season plan 2/18, spec TRAK-348): the season plan's set-up, step 1. The season's dates and up to three
    season objectives (the mockup's six, or the coach's own), each editable and deletable. It saves as a draft only the
@@ -37,13 +38,15 @@ import { useSideMenuScreen } from '@/lib/side-menu-screen'
    how often to evaluate each player, and on which day; the first date shows. */
 
 const STEPS = [
-  { id: 'season', label: 'Season and objectives' }, { id: 'positions', label: 'Positions' },
-  { id: 'objectives', label: 'Player objectives' }, { id: 'share', label: 'Share' },
-]
+  { id: 'season', label: 'seasonPlan:stepSeason' }, { id: 'positions', label: 'seasonPlan:stepPositions' },
+  { id: 'objectives', label: 'seasonPlan:stepObjectives' }, { id: 'share', label: 'seasonPlan:stepShare' },
+] as const
 const STEP_PATHS = ['/coach/season-plan', '/coach/season-plan/positions', '/coach/season-plan/objectives', '/coach/season-plan/share']
-const SAVE_FAILED = "Couldn't save the plan. Check your connection and try again; everything you typed is still here."
-const NO_TITLE = 'Give each objective a title, or delete it.'
-const END_BEFORE_START = 'The season has to end after it starts.'
+// The problems are kept as their words' keys, so a language change while one shows still reads right.
+const SAVE_FAILED = 'seasonPlan:saveFailed'
+const NO_TITLE = 'seasonPlan:noTitle'
+const END_BEFORE_START = 'seasonPlan:endBeforeStart'
+type Problem = typeof SAVE_FAILED | typeof NO_TITLE | typeof END_BEFORE_START
 
 type Objective = { key: string; id?: string; title: string; looksLike: string; phase: string | null }
 type Form = { startsOn: string; endsOn: string; evalEvery: EvalEvery; evalDay: number; objectives: Objective[] }
@@ -60,6 +63,7 @@ const savedKey = (plan: SeasonPlan | null, saved: SeasonObjective[]) =>
   JSON.stringify([plan?.id, plan?.starts_on, plan?.ends_on, plan?.eval_every, plan?.eval_day, saved.map(o => [o.id, o.title, o.looks_like, o.phase])])
 
 export default function CoachSeasonPlan() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
   const { user } = useAuth()
@@ -87,24 +91,24 @@ export default function CoachSeasonPlan() {
         {/* An edit screen has its own heading, and Cancel as its way out (TRAK-422: under the same trail, 20 px down). */}
         {/* Pitch-ready page (24 Nov): View plan draws its own header, with Share and Print. */}
         {shared && user && loaded && !editing && step === 0 ? null
-          : shared && editing ? <CoachTrail className="mt-5" current="Season plan" />
+          : shared && editing ? <CoachTrail className="mt-5" current={t('nav:seasonPlan')} />
           // TRAK-378: on a phone the avatar opens the side menu, where the squad picker is (TRAK-376).
-          : <PageTop title="Season plan" trail={<CoachTrail current="Season plan" />}
-            below={squad && !season.isPending && <p className="-mt-1 text-sm text-ink-3">{sideMenu ? '' : `${squad} · `}{sharedOn ? `Shared ${shortDate(sharedOn)}` : season.plan ? 'Draft, only you see it' : 'Not started'}</p>} />}
-        {!squad ? <p className="text-sm text-ink-2">Select one squad in the menu to plan its season.</p>
+          : <PageTop title={t('nav:seasonPlan')} trail={<CoachTrail current={t('nav:seasonPlan')} />}
+            below={squad && !season.isPending && <p className="-mt-1 text-sm text-ink-3">{sideMenu ? '' : `${squad} · `}{sharedOn ? t('seasonPlan:sharedOn', { day: shortDate(sharedOn) }) : season.plan ? t('seasonPlan:draftOnlyYou') : t('seasonPlan:notStarted')}</p>} />}
+        {!squad ? <p className="text-sm text-ink-2">{t('seasonPlan:pickOneSquad')}</p>
           : season.error || objectives.error ? (
             <div className="arc grid justify-items-start gap-3">
-              <p className="text-sm text-ink-2">Couldn't load your season plan.</p>
-              <Button variant="secondary" onClick={() => { season.retry(); void objectives.refetch() }}>Try again</Button>
+              <p className="text-sm text-ink-2">{t('seasonPlan:couldntLoadPlan')}</p>
+              <Button variant="secondary" onClick={() => { season.retry(); void objectives.refetch() }}>{t('seasonPlan:tryAgain')}</Button>
             </div>)
-          : !loaded ? <LoadingSkeleton label="Loading your season plan…" lines={3} className="pt-2" />
+          : !loaded ? <LoadingSkeleton label={t('seasonPlan:loadingPlan')} lines={3} className="pt-2" />
           : shared && user ? (editing
             ? <div className="pt-4"><PlanEdit key={editing} part={editing} coachId={user.id} squad={squad} plan={shared} seasonObjectives={objectives.data ?? []} /></div>
             : step !== 0 ? <Navigate to={{ pathname: '/coach/season-plan', search: location.search }} replace />
             : <PlanView coachId={user.id} squad={squad} plan={shared} seasonObjectives={objectives.data ?? []} />)
           : editing ? <Navigate to="/coach/season-plan" replace />
           : <div className="arc grid gap-5">
-            <Stepper steps={STEPS} current={step} label="Season plan steps" onStepSelect={goTo} jumpAhead />
+            <Stepper steps={STEPS.map(s => ({ id: s.id, label: t(s.label) }))} current={step} label={t('seasonPlan:stepsLabel')} onStepSelect={goTo} jumpAhead />
             {/* Keyed by squad, not plan: the first save creates the plan, and "Saved" must survive it. */}
             <div className={step === 0 ? undefined : 'hidden'}>
               <SetUp key={squad} squad={squad} plan={season.plan} saved={objectives.data ?? []} onNext={() => goTo(1)} />
@@ -122,11 +126,12 @@ export default function CoachSeasonPlan() {
 }
 
 function SetUp({ squad, plan, saved, onNext }: { squad: string; plan: SeasonPlan | null; saved: SeasonObjective[]; onNext: () => void }) {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const client = useQueryClient()
   const [form, setForm] = useState<Form>(() => toForm(plan, saved))
   const [savedNow, setSavedNow] = useState(false)
-  const [problem, setProblem] = useState<string | null>(null)
+  const [problem, setProblem] = useState<Problem | null>(null)
   const [focusKey, setFocusKey] = useState<string | null>(null)
   // Every change counts, so a save that lands after more typing doesn't say "Saved" for what it never sent.
   const version = useRef(0)
@@ -189,15 +194,15 @@ function SetUp({ squad, plan, saved, onNext }: { squad: string; plan: SeasonPlan
     <div className="arc grid gap-5">
       <div className="grid items-start gap-5 laptop:grid-cols-2">
         <section aria-labelledby="season-dates" className="grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-          <h2 id="season-dates" className="text-lg font-medium text-ink">Your season</h2>
+          <h2 id="season-dates" className="text-lg font-medium text-ink">{t('seasonPlan:yourSeason')}</h2>
           {/* TRAK-503: side by side only while each gets 13rem, the room a whole date and its arrow need. The card is
               half the step on a laptop, so the card's width decides, not the screen's. */}
           <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
-            <DatePicker label="Starts" value={isoToDate(form.startsOn)} onChange={date => change({ ...form, startsOn: dateToIso(date) })} />
-            <DatePicker label="Ends" value={isoToDate(form.endsOn)} onChange={date => change({ ...form, endsOn: dateToIso(date) })}
+            <DatePicker label={t('seasonPlan:starts')} value={isoToDate(form.startsOn)} onChange={date => change({ ...form, startsOn: dateToIso(date) })} />
+            <DatePicker label={t('seasonPlan:ends')} value={isoToDate(form.endsOn)} onChange={date => change({ ...form, endsOn: dateToIso(date) })}
               minDate={isoToDate(form.startsOn)} />
           </div>
-          {datesProblem && <p role="alert" className="text-sm text-danger">{datesProblem}</p>}
+          {datesProblem && <p role="alert" className="text-sm text-danger">{t(datesProblem)}</p>}
           <EvaluationRhythm every={form.evalEvery} day={form.evalDay}
             onChange={({ every, day }) => change({ ...form, evalEvery: every, evalDay: day })}
             line={firstDateLine({ startsOn: form.startsOn || null, endsOn: form.endsOn || null, every: form.evalEvery, day: form.evalDay, today: localTodayISO() })} />
@@ -207,10 +212,10 @@ function SetUp({ squad, plan, saved, onNext }: { squad: string; plan: SeasonPlan
           onChange={objectives => change({ ...form, objectives })} onAdd={add} />
       </div>
 
-      {problem && <Alert tone={problem === SAVE_FAILED ? 'danger' : 'warning'} title={problem} />}
+      {problem && <Alert tone={problem === SAVE_FAILED ? 'danger' : 'warning'} title={t(problem)} />}
       <div className="flex flex-wrap justify-end gap-3">
-        <Button variant="secondary" loading={save.isPending} onClick={() => submit()}>{savedNow ? 'Saved' : 'Save draft'}</Button>
-        <Button disabled={save.isPending} onClick={next}>Next: Positions</Button>
+        <Button variant="secondary" loading={save.isPending} onClick={() => submit()}>{savedNow ? t('seasonPlan:saved') : t('seasonPlan:saveDraft')}</Button>
+        <Button disabled={save.isPending} onClick={next}>{t('seasonPlan:nextPositions')}</Button>
       </div>
     </div>
   )

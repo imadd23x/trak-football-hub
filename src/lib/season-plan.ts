@@ -44,6 +44,13 @@ export const SEASON_OBJECTIVE_PRESETS: readonly { title: string; looksLike: stri
   { title: 'React first', looksLike: 'Win it: look forward. Lose it: get back.', phase: 'transition' },
 ]
 
+/** TRAK-407: a preset in the language showing. Picked, its words are saved as shown: they are the coach's from then on. */
+export const shownPreset = (index: number) => ({
+  ...SEASON_OBJECTIVE_PRESETS[index],
+  title: i18n.t(`seasonPlan:preset${index}Title` as 'seasonPlan:preset0Title'),
+  looksLike: i18n.t(`seasonPlan:preset${index}Looks` as 'seasonPlan:preset0Looks'),
+})
+
 export const seasonPlanKey = (coachId: string | undefined, squad: string | null) => ['coach', coachId, 'season-plan', squad] as const
 export const seasonObjectivesKey = (coachId: string | undefined, planId: string | undefined) => ['coach', coachId, 'season-objectives', planId] as const
 export const removedSeasonObjectivesKey = (coachId: string | undefined, planId: string | undefined) => ['coach', coachId, 'season-objectives', planId, 'removed'] as const

@@ -3,14 +3,14 @@ import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/arc/input/input'
 import { Textarea } from '@/components/arc/textarea/textarea'
 import { Select } from '@/components/arc/select/select'
-import { MAX_SEASON_OBJECTIVES, OBJECTIVE_LINE_MAX, OBJECTIVE_TITLE_MAX, PHASES, SEASON_OBJECTIVE_PRESETS } from '@/lib/season-plan'
+import { MAX_SEASON_OBJECTIVES, OBJECTIVE_LINE_MAX, OBJECTIVE_TITLE_MAX, PHASES, phaseLabel, SEASON_OBJECTIVE_PRESETS, shownPreset } from '@/lib/season-plan'
+import { useTranslation } from '@/lib/i18n'
 
 /* TRAK-350's season objectives card, which TRAK-356's Edit after sharing shares: up to three, each a title and what it
    looks like, from the mockup's six or the coach's own. Before the first share an objective is deleted; after it, it
    is removed, and kept in its history. 24 Nov: each may name its phase of play (the coach's cards only). */
 
 const NO_PHASE = 'none'
-const PHASE_OPTIONS = [{ value: NO_PHASE, label: 'No phase' }, ...PHASES]
 
 export type EditableObjective = { key: string; id?: string; title: string; looksLike: string; phase: string | null }
 
@@ -22,6 +22,10 @@ export function SeasonObjectivesEditor({ objectives, focusKey, removeWord, onCha
   onChange: (next: EditableObjective[]) => void
   onAdd: (title: string, looksLike: string, phase: string | null) => void
 }) {
+  const { t } = useTranslation()
+  const phaseOptions = [{ value: NO_PHASE, label: t('seasonPlan:noPhase') }, ...PHASES.map(p => ({ value: p.value, label: phaseLabel(p.value)! }))]
+  const presets = SEASON_OBJECTIVE_PRESETS.map((_, index) => shownPreset(index))
+  const removeText = t(removeWord === 'Delete' ? 'seasonPlan:delete' : 'seasonPlan:remove')
   const full = objectives.length >= MAX_SEASON_OBJECTIVES
   const chosen = new Set(objectives.map(o => o.title.trim()))
   const set = (key: string, patch: Partial<EditableObjective>) => onChange(objectives.map(o => (o.key === key ? { ...o, ...patch } : o)))
@@ -29,39 +33,39 @@ export function SeasonObjectivesEditor({ objectives, focusKey, removeWord, onCha
   return (
     <section aria-labelledby="season-objectives" className="grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="season-objectives" className="text-lg font-medium text-ink">Season objectives</h2>
-        <span className="text-sm text-ink-3">{objectives.length} of {MAX_SEASON_OBJECTIVES}</span>
+        <h2 id="season-objectives" className="text-lg font-medium text-ink">{t('seasonPlan:seasonObjectives')}</h2>
+        <span className="text-sm text-ink-3">{t('seasonPlan:countOfMax', { count: objectives.length, max: MAX_SEASON_OBJECTIVES })}</span>
       </div>
-      {objectives.length === 0 && <p className="text-sm text-ink-3">None yet.</p>}
+      {objectives.length === 0 && <p className="text-sm text-ink-3">{t('seasonPlan:noneYet')}</p>}
       <ol className="grid gap-4">
         {objectives.map((o, index) => (
           <li key={o.key} className="grid gap-2 rounded-xl border border-line p-3">
-            <Input label={`Objective ${index + 1}`} value={o.title} maxLength={OBJECTIVE_TITLE_MAX} autoFocus={o.key === focusKey}
-              placeholder="e.g. Win the second ball" onChange={event => set(o.key, { title: event.target.value })} />
-            <Textarea label="What it looks like" value={o.looksLike} maxLength={OBJECTIVE_LINE_MAX} rows={2}
+            <Input label={t('seasonPlan:objectiveN', { n: index + 1 })} value={o.title} maxLength={OBJECTIVE_TITLE_MAX} autoFocus={o.key === focusKey}
+              placeholder={t('seasonPlan:objectivePlaceholder')} onChange={event => set(o.key, { title: event.target.value })} />
+            <Textarea label={t('seasonPlan:looksLike')} value={o.looksLike} maxLength={OBJECTIVE_LINE_MAX} rows={2}
               onChange={event => set(o.key, { looksLike: event.target.value })} />
-            <Select label="Phase of play" options={PHASE_OPTIONS} value={o.phase ?? NO_PHASE}
+            <Select label={t('seasonPlan:phaseOfPlay')} options={phaseOptions} value={o.phase ?? NO_PHASE}
               onValueChange={value => set(o.key, { phase: value === NO_PHASE ? null : value })} />
             <span className="justify-self-end">
-              <Button variant="ghost" size="sm" aria-label={`${removeWord} ${o.title.trim() || `objective ${index + 1}`}`}
+              <Button variant="ghost" size="sm" aria-label={t('seasonPlan:removeWhat', { word: removeText, what: o.title.trim() || t('seasonPlan:objectiveNLower', { n: index + 1 }) })}
                 onClick={() => onChange(objectives.filter(other => other.key !== o.key))}>
-                <Trash2 size={16} aria-hidden="true" />{removeWord}
+                <Trash2 size={16} aria-hidden="true" />{removeText}
               </Button>
             </span>
           </li>
         ))}
       </ol>
       <div className="grid gap-2">
-        <h3 className="text-sm font-medium text-ink-2">Add one</h3>
+        <h3 className="text-sm font-medium text-ink-2">{t('seasonPlan:addOne')}</h3>
         <div className="flex flex-wrap gap-2">
-          {SEASON_OBJECTIVE_PRESETS.filter(preset => !chosen.has(preset.title)).map(preset => (
+          {presets.filter(preset => !chosen.has(preset.title)).map(preset => (
             <Button key={preset.title} variant="secondary" size="sm" disabled={full} title={preset.looksLike}
               onClick={() => onAdd(preset.title, preset.looksLike, preset.phase)}>
               <Plus size={16} aria-hidden="true" />{preset.title}
             </Button>
           ))}
           <Button variant="secondary" size="sm" disabled={full} onClick={() => onAdd('', '', null)}>
-            <Plus size={16} aria-hidden="true" />Write your own
+            <Plus size={16} aria-hidden="true" />{t('seasonPlan:writeYourOwn')}
           </Button>
         </div>
       </div>

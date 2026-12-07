@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { NumberField } from '@/components/arc/number-field/number-field'
-import { CUSTOM_WEEKS, EVAL_MONTHS, WEEKDAYS, weeksOf, type EvalEvery } from '@/lib/evaluation'
+import { CUSTOM_WEEKS, EVAL_MONTHS, WEEKDAYS, weekdayName, weeksOf, type EvalEvery } from '@/lib/evaluation'
 import { useTranslation } from '@/lib/i18n'
 
 /* TRAK-364 (Season plan 16/18): "Evaluate each player", the season's rhythm and the day (the last one of the month for
@@ -31,7 +31,7 @@ export function EvaluationRhythm({ every, day, onChange, line }: {
   return (
     <div className="grid gap-3">
       <div role="group" aria-labelledby={`${id}-every`} className="grid gap-2">
-        <span id={`${id}-every`} className="text-sm font-medium text-ink">Send each player a report</span>
+        <span id={`${id}-every`} className="text-sm font-medium text-ink">{t('seasonPlan:sendReport')}</span>
         <div className="flex flex-wrap gap-2">
           {EVAL_MONTHS.map(value => <button key={value} type="button" aria-pressed={every === value} className={chip(every === value, 'grow px-3.5')}
             onClick={() => onChange({ every: value, day })}>{t(MONTH_LABEL[value])}</button>)}
@@ -44,10 +44,10 @@ export function EvaluationRhythm({ every, day, onChange, line }: {
           suffix={` ${t('coachSquad:rhythmWeeksUnit')}`} onValueChange={setWeeks} />
       </div>}
       <div role="group" aria-labelledby={`${id}-day`} className="grid gap-2">
-        <span id={`${id}-day`} className="text-sm font-medium text-ink">{weeks === null ? 'On the last' : 'On a'}</span>
+        <span id={`${id}-day`} className="text-sm font-medium text-ink">{weeks === null ? t('seasonPlan:onTheLast') : t('seasonPlan:onA')}</span>
         <div className="grid grid-cols-7 gap-1">
-          {WEEKDAYS.map((name, index) => <button key={name} type="button" aria-pressed={day === index} aria-label={name} className={chip(day === index, 'min-w-0 px-0')}
-            onClick={() => onChange({ every, day: index })}>{name.slice(0, 3)}</button>)}
+          {WEEKDAYS.map((name, index) => <button key={name} type="button" aria-pressed={day === index} aria-label={weekdayName(index)} className={chip(day === index, 'min-w-0 px-0')}
+            onClick={() => onChange({ every, day: index })}>{weekdayName(index, true)}</button>)}
         </div>
       </div>
       <p className="text-sm text-ink-3">{line}</p>

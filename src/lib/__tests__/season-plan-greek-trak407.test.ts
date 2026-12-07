@@ -4,8 +4,9 @@
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { i18n, showLanguage, SOURCE_LANGUAGE } from '@/lib/i18n'
-import { changesText, notSharedYet, phaseLabel, planLabel, seasonLeft, type SeasonPlan } from '@/lib/season-plan'
+import { changesText, notSharedYet, phaseLabel, planLabel, seasonLeft, shownPreset, type SeasonPlan } from '@/lib/season-plan'
 import { progressLabel } from '@/lib/objective-progress'
+import { evalDay, firstDateLine, nextDateLine, weekdayName } from '@/lib/evaluation'
 import english from '@/locales/en/seasonPlan.json'
 import greek from '@/locales/el/seasonPlan.json'
 
@@ -40,6 +41,13 @@ describe('TRAK-407: the season plan in Greek', () => {
     expect(progressLabel('unrated')).toBe('Not rated yet')
     expect(phaseLabel('set_pieces')).toBe('Set pieces')
     expect(phaseLabel('nonsense')).toBeNull()
+    expect(weekdayName(0)).toBe('Sunday')
+    expect(weekdayName(1, true)).toBe('Mon')
+    expect(evalDay('2026-11-29')).toBe('Sun 29 Nov')
+    expect(firstDateLine({ startsOn: null, endsOn: null, every: 'month', day: 0, today: '2026-11-01' })).toBe('Add the season’s dates to see your report days.')
+    expect(nextDateLine({ dueOn: '2026-11-29', since: '2026-11-01', next: null }, '2026-11-29')).toBe('Due now, since Sun 1 Nov.')
+    expect(nextDateLine({ dueOn: null, since: null, next: null }, '2026-11-29')).toBe('No report is left this season.')
+    expect(shownPreset(3)).toMatchObject({ title: 'Stay compact', looksLike: 'No more than 35 m from back to front.', phase: 'out_of_possession' })
   })
 
   it('says it in Greek with Greek showing', async () => {
@@ -54,5 +62,9 @@ describe('TRAK-407: the season plan in Greek', () => {
     expect(changesText(['a', 'b', 'c', 'd'])).toBe('4 αλλαγές')
     expect(progressLabel('on_track')).toBe('Σε καλό δρόμο')
     expect(phaseLabel('transition')).toBe('Μετάβαση')
+    expect(weekdayName(0)).toBe('Κυριακή')
+    expect(evalDay('2026-11-29')).toMatch(/^Κυρ 29 Νο/)
+    expect(nextDateLine({ dueOn: null, since: null, next: null }, '2026-11-29')).toBe('Δεν απομένει αναφορά αυτή τη σεζόν.')
+    expect(shownPreset(3)).toMatchObject({ title: 'Μένουμε συμπαγείς', phase: 'out_of_possession' })
   })
 })

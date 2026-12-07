@@ -3,17 +3,18 @@
    player attended (from the register); whatever the rule, after 28 days at the latest. Days are the academy's own,
    in its time zone. A cancelled training has no register, so it never counts. Nothing goes out while watching. */
 
+import { i18n } from '@/lib/i18n'
+
 export type WatchRule = 'w1' | 'w2' | 'w4' | 't2' | 't4'
-export const WATCH_RULES: { value: WatchRule; label: string }[] = [
-  { value: 'w1', label: '1 week' }, { value: 'w2', label: '2 weeks' }, { value: 'w4', label: '4 weeks' },
-  { value: 't2', label: '2 trainings' }, { value: 't4', label: '4 trainings' },
-]
+// TRAK-407: each label is read in the language showing when it's shown.
+const rule = (value: WatchRule) => ({ value, get label() { return i18n.t(`seasonPlan:rule_${value}`) } })
+export const WATCH_RULES: { value: WatchRule; readonly label: string }[] = [rule('w1'), rule('w2'), rule('w4'), rule('t2'), rule('t4')]
 export const DEFAULT_WATCH_RULE: WatchRule = 't2'
 export const SAFETY_NET_DAYS = 28
 
 export const isWatchRule = (value: string | null | undefined): value is WatchRule => WATCH_RULES.some(r => r.value === value)
 /** "after 2 trainings" */
-export const ruleText = (rule: WatchRule) => `after ${WATCH_RULES.find(r => r.value === rule)!.label}`
+export const ruleText = (rule: WatchRule) => i18n.t('seasonPlan:afterRule', { rule: WATCH_RULES.find(r => r.value === rule)!.label })
 
 /** A session from the register: its day, whether it was a training, and whether this player was there. */
 export type RegisterSession = { date: string; type: string; present: boolean }
@@ -23,7 +24,6 @@ export function dayIn(timeZone: string, instant: Date): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(instant)
 }
 const dayNumber = (iso: string) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))) / 86_400_000
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 export function watchState({ since, rule, timeZone, sessions, now }: {
   since: string
@@ -42,8 +42,9 @@ export function watchState({ since, rule, timeZone, sessions, now }: {
   const net = days >= SAFETY_NET_DAYS
   return {
     ready: hit || net,
-    why: hit ? `Watched ${plural(n, byTrainings ? 'training' : 'week')}` : net ? '4 weeks, the latest' : null,
-    progress: byTrainings ? `${Math.min(went, n)} of ${plural(n, 'training')} so far` : `${Math.min(Math.floor(days / 7), n)} of ${plural(n, 'week')} so far`,
+    why: hit ? i18n.t(byTrainings ? 'seasonPlan:watchedTrainings' : 'seasonPlan:watchedWeeks', { count: n }) : net ? i18n.t('seasonPlan:fourWeeksLatest') : null,
+    progress: byTrainings ? i18n.t('seasonPlan:trainingsSoFar', { went: Math.min(went, n), count: n })
+      : i18n.t('seasonPlan:weeksSoFar', { went: Math.min(Math.floor(days / 7), n), count: n }),
   }
 }
 

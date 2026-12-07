@@ -48,9 +48,10 @@ export function rhythmOf(plan: { eval_every?: string | null; eval_day?: number |
 
 /** "every month, on the last Sunday", "every 3 months, on the last Sunday", "every 2 weeks, on Saturday" */
 export function rhythmText(every: EvalEvery, day: number): string {
-  const name = WEEKDAYS[day] ?? WEEKDAYS[DEFAULT_EVAL_DAY]
+  const index = WEEKDAYS[day] ? day : DEFAULT_EVAL_DAY
   const months = monthsOf(every)
-  return months ? `every ${months === 1 ? 'month' : `${months} months`}, on the last ${name}` : `every ${weeksOf(every)} weeks, on ${name}`
+  return months ? i18n.t('seasonPlan:rhythmMonths', { count: months, day: i18n.t(`seasonPlan:lastDay_${index}` as 'seasonPlan:lastDay_0') })
+    : i18n.t('seasonPlan:rhythmWeeks', { count: weeksOf(every) ?? 0, day: i18n.t(`seasonPlan:onDay_${index}` as 'seasonPlan:onDay_0') })
 }
 
 const DAY = 86_400_000

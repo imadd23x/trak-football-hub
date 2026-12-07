@@ -172,7 +172,7 @@ export function shortDate(iso: string): string {
 }
 
 /** English dates as before ("6 Nov"); any other language in its own words. */
-const dateTag = () => (currentLanguage() === SOURCE_LANGUAGE ? 'en-GB' : currentLanguage())
+export const dateTag = () => (currentLanguage() === SOURCE_LANGUAGE ? 'en-GB' : currentLanguage())
 
 const DAY = 86_400_000
 const dayNumber = (iso: string) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))) / DAY
@@ -208,6 +208,12 @@ export function seasonProgress(plan: Pick<SeasonPlan, 'starts_on' | 'ends_on'>, 
   if (span <= 0) return null
   return Math.min(1, Math.max(0, (dayNumber(today) - dayNumber(plan.starts_on)) / span))
 }
+
+/** "6 Nov 2026", for the season's dates on View plan. */
+export const longDate = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(dateTag(), { day: 'numeric', month: 'short', year: 'numeric' })
+
+/** A line that starts a sentence: "every month…" → "Every month…". */
+export const upperFirst = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1)
 
 /** "1 September", for "since …" lines. */
 export function seasonStartLabel(iso: string): string {

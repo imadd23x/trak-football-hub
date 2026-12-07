@@ -6,7 +6,9 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { i18n, showLanguage, SOURCE_LANGUAGE } from '@/lib/i18n'
 import { changesText, notSharedYet, phaseLabel, planLabel, seasonLeft, shownPreset, type SeasonPlan } from '@/lib/season-plan'
 import { progressLabel } from '@/lib/objective-progress'
-import { evalDay, firstDateLine, nextDateLine, weekdayName } from '@/lib/evaluation'
+import { evalDay, firstDateLine, nextDateLine, rhythmText, weekdayName } from '@/lib/evaluation'
+import { nextReportText } from '@/lib/season-plan-page'
+import { ruleText, watchState } from '@/lib/watch-first'
 import english from '@/locales/en/seasonPlan.json'
 import greek from '@/locales/el/seasonPlan.json'
 
@@ -48,6 +50,17 @@ describe('TRAK-407: the season plan in Greek', () => {
     expect(nextDateLine({ dueOn: '2026-11-29', since: '2026-11-01', next: null }, '2026-11-29')).toBe('Due now, since Sun 1 Nov.')
     expect(nextDateLine({ dueOn: null, since: null, next: null }, '2026-11-29')).toBe('No report is left this season.')
     expect(shownPreset(3)).toMatchObject({ title: 'Stay compact', looksLike: 'No more than 35 m from back to front.', phase: 'out_of_possession' })
+    expect(rhythmText('month', 0)).toBe('every month, on the last Sunday')
+    expect(rhythmText('3m', 6)).toBe('every 3 months, on the last Saturday')
+    expect(rhythmText('2w', 3)).toBe('every 2 weeks, on Wednesday')
+    expect(ruleText('t2')).toBe('after 2 trainings')
+    expect(ruleText('w1')).toBe('after 1 week')
+    expect(nextReportText({ dueOn: null, next: '2026-11-29' }, '2026-11-24')).toBe('Next report: Sun 29 Nov (in 5 days)')
+    expect(nextReportText({ dueOn: null, next: '2026-11-25' }, '2026-11-24')).toBe('Next report: Wed 25 Nov (tomorrow)')
+    expect(nextReportText({ dueOn: '2026-11-24', next: null }, '2026-11-24')).toBe('Report due now')
+    const watched = watchState({ since: '2026-11-01T12:00:00Z', rule: 't2', timeZone: 'UTC', now: new Date('2026-11-10T12:00:00Z'),
+      sessions: [{ date: '2026-11-03', type: 'training', present: true }] })
+    expect(watched).toEqual({ ready: false, why: null, progress: '1 of 2 trainings so far' })
   })
 
   it('says it in Greek with Greek showing', async () => {
@@ -66,5 +79,10 @@ describe('TRAK-407: the season plan in Greek', () => {
     expect(evalDay('2026-11-29')).toMatch(/^Κυρ 29 Νο/)
     expect(nextDateLine({ dueOn: null, since: null, next: null }, '2026-11-29')).toBe('Δεν απομένει αναφορά αυτή τη σεζόν.')
     expect(shownPreset(3)).toMatchObject({ title: 'Μένουμε συμπαγείς', phase: 'out_of_possession' })
+    expect(rhythmText('month', 0)).toBe('κάθε μήνα, την τελευταία Κυριακή')
+    expect(rhythmText('3m', 6)).toBe('κάθε 3 μήνες, το τελευταίο Σάββατο')
+    expect(rhythmText('2w', 3)).toBe('κάθε 2 εβδομάδες, την Τετάρτη')
+    expect(ruleText('t2')).toBe('μετά από 2 προπονήσεις')
+    expect(nextReportText({ dueOn: null, next: '2026-11-29' }, '2026-11-24')).toMatch(/^Επόμενη αναφορά: .+ \(σε 5 ημέρες\)$/)
   })
 })

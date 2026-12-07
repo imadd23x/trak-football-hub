@@ -1,5 +1,7 @@
 import { slotsOf, type Slot } from '@/lib/games/formations'
 import type { XI } from '@/lib/squad/formation-board'
+import { i18n } from '@/lib/i18n'
+import { dateTag } from '@/lib/season-plan'
 
 /* The season plan's pitch-ready page (Tarek, 24 Nov): the rules behind its Positions pitch, its next-report pill and
    its Player objectives preview. The pitch is the squad's default formation from Squad › Formations (TRAK-357/360). */
@@ -22,12 +24,12 @@ const dayNumber = (iso: string) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.
 
 /** The amber pill: "Next report: Sun 29 Nov (in 5 days)", "Report due now", or none left. */
 export function nextReportText(due: { dueOn: string | null; next: string | null }, today: string): string {
-  if (due.dueOn) return 'Report due now'
-  if (!due.next) return 'No report left this season'
+  if (due.dueOn) return i18n.t('seasonPlan:reportDueNow')
+  if (!due.next) return i18n.t('seasonPlan:noReportLeftShort')
   const days = dayNumber(due.next) - dayNumber(today)
-  const when = days <= 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`
-  const date = new Date(`${due.next}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
-  return `Next report: ${date} (${when})`
+  const when = days <= 0 ? i18n.t('seasonPlan:whenToday') : days === 1 ? i18n.t('seasonPlan:whenTomorrow') : i18n.t('seasonPlan:whenInDays', { count: days })
+  const date = new Date(`${due.next}T00:00:00`).toLocaleDateString(dateTag(), { weekday: 'short', day: 'numeric', month: 'short' })
+  return i18n.t('seasonPlan:nextReportOn', { date, when })
 }
 
 /** Players without an objective first, otherwise in the order given (sort is stable). */

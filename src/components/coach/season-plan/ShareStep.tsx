@@ -8,7 +8,7 @@ import { LoadError } from '@/components/trak/LoadError'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { useSquadRoster } from '@/components/coach/squad/useSquadRoster'
 import { positionsBoard } from '@/lib/positions'
-import { seasonPlanKey, shareSeasonPlan, type SeasonObjective, type SeasonPlan } from '@/lib/season-plan'
+import { seasonPlanKey, shareSeasonPlan, upperFirst, type SeasonObjective, type SeasonPlan } from '@/lib/season-plan'
 import { usePlayerObjectives } from './usePlayerObjectives'
 import { useWatchList } from './useWatching'
 import { WatchRulePicker } from './WatchRulePicker'
@@ -78,7 +78,7 @@ export function ShareStep({ coachId, squad, plan, seasonObjectives, onBack, onSe
             <dd className="m-0 text-sm text-ink">{(() => {
               const { every, day: weekday } = rhythmOf(plan ?? {})
               const first = dated ? evaluationDates({ startsOn: plan!.starts_on, endsOn: plan!.ends_on, every, day: weekday }).find(d => d >= localTodayISO()) : undefined
-              return `${rhythmText(every, weekday).replace(/^e/, 'E')}${first ? ` · first ${evalDay(first, true)}` : ''}`
+              return `${upperFirst(rhythmText(every, weekday))}${first ? ` · first ${evalDay(first, true)}` : ''}`
             })()}</dd>
           </div>
           <div className="grid gap-1 tablet:grid-cols-[12rem_1fr]">

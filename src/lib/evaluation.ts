@@ -1,6 +1,7 @@
 import { format, parseISO } from 'date-fns'
 import { scoreToBand } from '@/lib/rating-engine'
 import { BANDS, type BandConfig } from '@/lib/types'
+import { currentLanguage, dateLocale, i18n, SOURCE_LANGUAGE } from '@/lib/i18n'
 
 /* TRAK-364 (Season plan 16/18, spec TRAK-348): the evaluation. Where the season plan is on, the coach evaluates every
    consented player of a squad on the plan's rhythm (since TRAK-525: every month, 3 months, 6 months or Custom weeks, on a day) instead of
@@ -25,6 +26,11 @@ export function weeksOf(every: string): number | null {
 const monthsOf = (every: EvalEvery) => every === 'month' ? 1 : every === '3m' ? 3 : every === '6m' ? 6 : null
 /** Days of the week as JavaScript counts them, 0 Sunday. */
 export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const
+/** TRAK-407: WEEKDAYS[index] in the language showing, whole ("Sunday") or short ("Sun"). */
+export function weekdayName(index: number, short = false): string {
+  if (currentLanguage() === SOURCE_LANGUAGE) return short ? WEEKDAYS[index].slice(0, 3) : WEEKDAYS[index]
+  return dateLocale()!.localize.day(index as 0, { width: short ? 'abbreviated' : 'wide' })
+}
 /** The mockup's default, and the database's: every month, on the last Sunday. */
 export const DEFAULT_EVAL_EVERY: EvalEvery = 'month'
 export const DEFAULT_EVAL_DAY = 0
@@ -105,7 +111,7 @@ export function evaluationDue({ dates, sharedOn, lastDueOn, today }: {
 }
 
 /** "Sun 29 Nov", and "Sun 29 Nov 2026" with the year. */
-export const evalDay = (iso: string, year = false) => format(parseISO(iso), year ? 'EEE d MMM yyyy' : 'EEE d MMM')
+export const evalDay = (iso: string, year = false) => format(parseISO(iso), year ? 'EEE d MMM yyyy' : 'EEE d MMM', { locale: dateLocale() })
 
 // ── The six ratings ──────────────────────────────────────────────────────────
 /** As the assessment's sliders, in their order and words (CoachAssessPage). */
@@ -171,16 +177,15 @@ export function toPublish(players: string[], entries: Record<string, EvaluationE
 export function firstDateLine({ startsOn, endsOn, every, day, today }: {
   startsOn: string | null; endsOn: string | null; every: EvalEvery; day: number; today: string
 }): string {
-  if (!startsOn || !endsOn || endsOn <= startsOn) return 'Add the season’s dates to see your report days.'
+  if (!startsOn || !endsOn || endsOn <= startsOn) return i18n.t('seasonPlan:addDatesFirst')
   const first = evaluationDates({ startsOn, endsOn, every, day }).find(d => d >= today)
-  return first ? `First report ${evalDay(first, true)}: each player’s six ratings, which give their band. Everyone starts where they were last time.`
-    : 'No report day is left in this season.'
+  return first ? i18n.t('seasonPlan:firstReport', { day: evalDay(first, true) }) : i18n.t('seasonPlan:noReportDayLeft')
 }
 
 /** Once shared: whether one is due, or the next date. */
 export function nextDateLine(due: EvaluationDue, today: string): string {
-  if (due.dueOn) return `Due now${due.since && due.since < today ? `, since ${evalDay(due.since)}` : ''}.`
-  return due.next ? `Next report ${evalDay(due.next, true)}.` : 'No report is left this season.'
+  if (due.dueOn) return due.since && due.since < today ? i18n.t('seasonPlan:dueNowSince', { day: evalDay(due.since) }) : i18n.t('seasonPlan:dueNow')
+  return due.next ? i18n.t('seasonPlan:nextReport', { day: evalDay(due.next, true) }) : i18n.t('seasonPlan:noReportLeft')
 }
 
 /** The academy's calendar day for an instant, as YYYY-MM-DD (watch-first's dayIn, kept here so this file stands alone). */

@@ -360,5 +360,16 @@
   "openAwards": "Δες τα βραβεία σου",
   "seeTheAward": "Δείτε το βραβείο",
   "showWhat": "Εμφάνιση: {{what}}",
-  "hideWhat": "Απόκρυψη: {{what}}"
+  "hideWhat": "Απόκρυψη: {{what}}",
+  "agoJustNow": "Μόλις τώρα",
+  "agoMinutes": "{{n}} λ.",
+  "agoHours": "{{n}} ώ.",
+  "agoYesterday": "Χθες",
+  "updatedJustNow": "Ενημερώθηκε μόλις τώρα.",
+  "updatedMinutes_one": "Ενημερώθηκε πριν από {{count}} λεπτό.",
+  "updatedMinutes_other": "Ενημερώθηκε πριν από {{count}} λεπτά.",
+  "updatedHours_one": "Ενημερώθηκε πριν από {{count}} ώρα.",
+  "updatedHours_other": "Ενημερώθηκε πριν από {{count}} ώρες.",
+  "updatedYesterday": "Ενημερώθηκε χθες.",
+  "updatedDayNote": "Ενημερώθηκε {{day}}."
 }

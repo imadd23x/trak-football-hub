@@ -1,4 +1,5 @@
 import { format } from 'date-fns'
+import { dateLocale, i18n } from '@/lib/i18n'
 import { noteSeenWrite } from '@/lib/seen-marks'
 
 /**
@@ -81,6 +82,20 @@ export function updatedNote(event: { sequence?: number | null; updatedAt?: strin
   if (!event.sequence || !event.updatedAt || event.status === 'cancelled') return null
   const when = relativeLabel(event.updatedAt)
   if (!when) return null
-  const lower = when === 'Just now' || when === 'Yesterday' ? when.toLowerCase() : when
-  return `Updated ${/^\d+[mh]$/.test(when) ? `${when} ago` : lower}.`
+  // TRAK-411: in the language showing (English as before).
+  const ago = /^(\d+)([mh])$/.exec(when)
+  if (ago) return i18n.t(ago[2] === 'm' ? 'common:updatedMinutes' : 'common:updatedHours', { count: Number(ago[1]) })
+  if (when === 'Just now') return i18n.t('common:updatedJustNow')
+  if (when === 'Yesterday') return i18n.t('common:updatedYesterday')
+  return i18n.t('common:updatedDayNote', { day: format(new Date(event.updatedAt), 'd MMM', { locale: dateLocale() }) })
+}
+
+/** relativeLabel as shown: "Just now", "5m", "2h", "Yesterday", "6 Dec", in the language showing (TRAK-411). */
+export function relativeWord(date: string | null, now: Date = new Date()): string {
+  const when = relativeLabel(date, now)
+  const ago = /^(\d+)([mh])$/.exec(when)
+  if (ago) return i18n.t(ago[2] === 'm' ? 'common:agoMinutes' : 'common:agoHours', { n: ago[1] })
+  if (when === 'Just now') return i18n.t('common:agoJustNow')
+  if (when === 'Yesterday') return i18n.t('common:agoYesterday')
+  return when && date ? format(new Date(date), 'd MMM', { locale: dateLocale() }) : when
 }

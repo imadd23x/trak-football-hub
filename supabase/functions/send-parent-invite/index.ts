@@ -51,9 +51,9 @@ serve(async (req) => {
         return data?.full_name ?? null;
       },
       // invited_by: 'player' picks invite-parent.html's "<name> has invited you" version.
-      async sendInvite(email, redirectTo, playerFirstName) {
+      async sendInvite(email, redirectTo, playerFirstName, language) {
         return await admin.auth.admin.inviteUserByEmail(email, {
-          redirectTo, data: { invited_as: 'parent', invited_by: 'player', player_first_name: playerFirstName },
+          redirectTo, data: { invited_as: 'parent', invited_by: 'player', player_first_name: playerFirstName, invite_language: language },
         });
       },
       async labelAccount(email, metadata) {

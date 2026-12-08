@@ -61,7 +61,7 @@ describe('send-roster-invites', () => {
     expect(deps.getCaller).not.toHaveBeenCalled();
     expect(deps.getTargets).toHaveBeenCalledWith(rosterChildId, null, false);
     expect(deps.sendInvite).toHaveBeenCalledWith('g@family.trakfootball.com', 'https://trakfootball.test/onboarding/parent',
-      { invited_as: 'parent', child_first_name: 'Ana', academy_name: 'Invite FC' });
+      { invited_as: 'parent', child_first_name: 'Ana', academy_name: 'Invite FC', invite_language: 'en' });
     expect(deps.markSent).toHaveBeenCalledWith(rosterChildId, guardianTarget);
     expect(await res.json()).toEqual({ sent: 1, failed: 0, results: [{ kind: 'guardian', sent: true, via: 'invite' }] });
   });
@@ -72,7 +72,7 @@ describe('send-roster-invites', () => {
     expect(res.status).toBe(200);
     expect(deps.getTargets).toHaveBeenCalledWith(rosterChildId, guardianId, false);
     expect(deps.sendInvite).toHaveBeenCalledWith('ana@family.trakfootball.com', 'https://trakfootball.test/onboarding/player',
-      { invited_as: 'player', child_first_name: 'Ana', academy_name: 'Invite FC' });
+      { invited_as: 'player', child_first_name: 'Ana', academy_name: 'Invite FC', invite_language: 'en' });
   });
 
   it.each(['not_guardian', 'consent_required'])('refuses a guardian SQL refuses (%s) and sends nothing', async (reason) => {
@@ -104,7 +104,7 @@ describe('send-roster-invites', () => {
     deps.sendInvite.mockResolvedValue({ error: { message: 'A user with this email address has already been registered', code: 'email_exists' } });
     const res = await handleRosterInviteRequest(operator(), deps);
     expect(deps.sendMagicLink).toHaveBeenCalledWith('g@family.trakfootball.com', 'https://trakfootball.test/onboarding/parent',
-      { invited_as: 'parent', child_first_name: 'Ana', academy_name: 'Invite FC' });
+      { invited_as: 'parent', child_first_name: 'Ana', academy_name: 'Invite FC', invite_language: 'en' });
     expect(await res.json()).toMatchObject({ sent: 1, results: [{ kind: 'guardian', sent: true, via: 'magic_link' }] });
   });
 

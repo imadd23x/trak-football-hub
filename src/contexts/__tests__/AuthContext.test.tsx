@@ -368,7 +368,7 @@ describe('account-bound onboarding and auth lifecycle', () => {
     api.session = session('a', { ...pending('A'), parent_email: 'guardian-a@example.test' })
     mount()
     await waitFor(() => expect(api.invite).toHaveBeenCalled())
-    expect(api.invite).toHaveBeenCalledWith('a', 'send-parent-invite', { body: { parent_email: 'guardian-a@example.test' } })
+    expect(api.invite).toHaveBeenCalledWith('a', 'send-parent-invite', { body: { parent_email: 'guardian-a@example.test', language: 'en' } })
   })
 
   it('keeps new signup metadata on the returned account rather than browser-global storage', async () => {

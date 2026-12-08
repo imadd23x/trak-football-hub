@@ -198,7 +198,7 @@ describe('TRAK-11 phase 4: approving a child who has no account yet', () => {
       p_consent_text: consentStatement('Ana'),
     }]))
     expect(await screen.findByText("We've emailed Ana an invitation to join.")).toBeInTheDocument()
-    expect(invites).toEqual([{ roster_child_id: ana.roster_child_id }])
+    expect(invites).toEqual([{ roster_child_id: ana.roster_child_id, language: 'en' }])
   })
 
   it('lets the guardian send the invitation again, and says so when it fails', async () => {

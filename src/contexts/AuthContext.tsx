@@ -6,7 +6,7 @@ import { setTelemetryRole, trackSessionOpen } from '@/lib/telemetry';
 import { createOnboardingSession, type OnboardingSession } from '@/lib/onboarding-session';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { signInAddress, isTechnicalChildAddress } from '@/lib/child-login';
-import { i18n } from '@/lib/i18n';
+import { currentLanguage, i18n } from '@/lib/i18n';
 import { forgetScreens } from '@/lib/screen-memory';
 
 // An account's cached reads and its screens' memory (TRAK-180) go together.
@@ -144,7 +144,8 @@ async function writeProfileFromPendingData(
       // already had a pending invite for a different child (a duplicate-email
       // signup, or a retried repair) and picks that one instead.
       const { data: result, error } = await account.client.functions.invoke('send-parent-invite', {
-        body: { parent_email: data.parent_email },
+        // TRAK-412: the parent's email goes in the language of this screen.
+        body: { parent_email: data.parent_email, language: currentLanguage() },
       });
       let body = result as { sent?: boolean; via?: string; reason?: string; detail?: string } | null;
       if (error && !body) {

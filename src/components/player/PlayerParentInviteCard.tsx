@@ -120,7 +120,7 @@ function PlayerInvitations({ playerUserId, showWhenEmpty, hideWhenLinked }: { pl
       const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
       if (sessionError || sessionData.session?.user.id !== playerUserId) throw new Error('Account changed')
       const { data, error } = await supabase.functions.invoke<DeliveryResult>('send-parent-invite', {
-        body: { invite_id: invite.id, resend: true },
+        body: { invite_id: invite.id, resend: true, language: currentLanguage() },
         // Bind this action to its initiating player even if a shared phone signs in again.
         headers: { Authorization: `Bearer ${sessionData.session.access_token}` },
       })

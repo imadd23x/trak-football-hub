@@ -40,13 +40,18 @@ function render(template: string, data: Data, redirectTo = 'x'): string {
   const parts = template.replace(/<!--[\s\S]*?-->/g, '').split(/(\{\{[\s\S]*?\}\})/)
   let i = 0
   const lookup = (path: string): unknown => path.slice(1).split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], ctx)
-  // TRAK-412: `and (a) (b) (c)`, `or (a) (b)` and `not .X`, as the Greek branches of reset and sign-in use.
+  // TRAK-412: `and (a) (b) (c)`, `or (a) .X` and `not .X`, as the Greek branches of the sign-in emails use.
   const args = (rest: string): string[] => {
     const out: string[] = []
     let depth = 0, start = -1
     for (let k = 0; k < rest.length; k++) {
       if (rest[k] === '(') { if (depth++ === 0) start = k + 1 }
       else if (rest[k] === ')' && --depth === 0) out.push(rest.slice(start, k))
+      else if (depth === 0 && rest[k] === '.') {
+        const field = rest.slice(k).match(/^\.[\w.]+/)![0]
+        out.push(field)
+        k += field.length - 1
+      }
     }
     return out
   }
@@ -388,11 +393,12 @@ describe('the reset and sign-in emails in the language of the screen they were a
 // TRAK-412: Supabase refuses a long subject (Kostas, 8 Dec), so each subject checks only the screen's language.
 describe('the reset and sign-in subjects (TRAK-412)', () => {
   const subjects = [...template('SUBJECTS.md').matchAll(/^ {2}`(.*)`$/gm)].map(m => m[1])
-  const [reset, signIn] = subjects
+  const [reset, signIn, invite] = subjects
 
   it('are short enough for Supabase', () => {
-    expect(subjects).toHaveLength(2)
-    for (const subject of subjects) expect(new TextEncoder().encode(subject).length).toBeLessThanOrEqual(180)
+    expect(subjects).toHaveLength(3)
+    // Supabase's limit is 255 characters; this leaves room.
+    for (const subject of subjects) expect(new TextEncoder().encode(subject).length).toBeLessThanOrEqual(200)
   })
 
   it('are Greek from the Greek screen and English otherwise, invitations included', () => {
@@ -403,5 +409,56 @@ describe('the reset and sign-in subjects (TRAK-412)', () => {
     expect(render(signIn, {}, 'https://trakfootball.com/parent-invite?lang=el')).toBe('Σύνδεση στο Trak')
     expect(render(signIn, {}, 'https://trakfootball.com/parent-invite?lang=en')).toBe('Sign in to Trak')
     expect(render(signIn, { child_first_name: 'Nikos' }, 'https://trakfootball.com/parent-invite?token=abc')).toBe('Sign in to Trak')
+    // TRAK-412 (8 Dec): an invitation sent in Greek has a Greek subject, whatever its link.
+    expect(render(signIn, { child_first_name: 'Nikos', invite_language: 'el' }, 'https://trakfootball.com/onboarding/parent'))
+      .toBe('Σύνδεση στο Trak')
+    expect(render(signIn, { child_first_name: 'Nikos', invite_language: 'en' }, 'https://trakfootball.com/onboarding/parent'))
+      .toBe('Sign in to Trak')
+    expect(render(invite, { invite_language: 'el' })).toBe('Πρόσκληση στο Trak')
+    for (const data of [{}, { invite_language: 'en' }, { language: 'el' }] as Data[]) expect(render(invite, data)).toBe("You're invited to Trak")
+  })
+})
+
+// TRAK-412 (8 Dec): invitations in Greek. The sending function notes invite_language on the login: the screen the
+// child or guardian sent it from, or the academy's language for the academy's own invitations.
+describe('the invitation emails in the language they were sent in (TRAK-412)', () => {
+  const GREEK = /[Ͱ-Ͽ]/
+  const academyParent: Data = { invited_as: 'parent', child_first_name: 'Nikos', academy_name: 'Alimos FC' }
+  const academyPlayer: Data = { invited_as: 'player', child_first_name: 'Nikos', academy_name: 'Alimos FC' }
+  const fromChild: Data = { invited_as: 'parent', invited_by: 'player', player_first_name: 'Nikos' }
+
+  it('a Greek invitation for a new account: a player hears σου, a parent σας, with the code and button', () => {
+    const player = read('invite-parent.html', { ...academyPlayer, invite_language: 'el' })
+    expect(player).toMatch(/^TRAK Γεια σου Nikos, Η ακαδημία Alimos FC σε πρόσθεσε στο Trak\./)
+    expect(player).toContain('481926 Φτιάξε τον λογαριασμό σου')
+    const parent = read('invite-parent.html', { ...academyParent, invite_language: 'el' })
+    expect(parent).toMatch(/^TRAK Γεια σας, Η ακαδημία Alimos FC σάς πρόσθεσε στο Trak ως γονέα ή κηδεμόνα του παιδιού Nikos\./)
+    expect(parent).toContain('481926 Φτιάξτε τον λογαριασμό σας')
+    const child = read('invite-parent.html', { ...fromChild, invite_language: 'el' })
+    expect(child).toMatch(/^TRAK Γεια σας, Το παιδί σας, Nikos, σάς προσκάλεσε στο Trak ως γονέα ή κηδεμόνα\./)
+    for (const greek of [player, parent, child]) expect(greek).not.toMatch(/Hello|Tap the button|spam/)
+  })
+
+  it('a Greek invitation for an existing account comes as a Greek sign-in code naming the child', () => {
+    expect(read('magic-link.html', { ...fromChild, invite_language: 'el' }))
+      .toMatch(/^TRAK Γεια σας, Το παιδί σας, Nikos, σάς προσκάλεσε στο Trak .* Ο κωδικός σας για σύνδεση: 481926 Σύνδεση/)
+    expect(read('magic-link.html', { ...academyPlayer, invite_language: 'el' }))
+      .toMatch(/^TRAK Γεια σου, Η ακαδημία Alimos FC σε προσκάλεσε στο Trak\./)
+    expect(read('magic-link.html', { ...academyParent, invite_language: 'el' }))
+      .toMatch(/^TRAK Γεια σας, Η ακαδημία Alimos FC πρόσθεσε το παιδί Nikos στο Trak\./)
+  })
+
+  it('English, or no note at all, keeps every invitation exactly as before', () => {
+    for (const name of ['invite-parent.html', 'magic-link.html']) {
+      for (const data of [academyParent, academyPlayer, fromChild]) {
+        const before = read(name, data)
+        expect(before).not.toMatch(GREEK)
+        expect(read(name, { ...data, invite_language: 'en' })).toBe(before)
+      }
+    }
+  })
+
+  it('a leftover Greek note does not turn a plain sign-in code Greek: the screen and the account decide that', () => {
+    expect(read('magic-link.html', { invite_language: 'el' })).toMatch(/^TRAK Hello, Sign in to Trak/)
   })
 })

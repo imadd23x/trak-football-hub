@@ -84,7 +84,8 @@ describe('email templates: nothing a link scanner can use up', () => {
   // The screen's language rides on the link back (src/lib/email-language.ts); with no ?lang, the account's language.
   const greekWhen = (link: string) => `or (eq (printf "%v" .RedirectTo) "${link}?lang=el") (and (eq (printf "%v" .Data.language) "el") (ne (printf "%v" .RedirectTo) "${link}?lang=en"))`
   const RESET_GREEK = `{{ if ${greekWhen('https://trakfootball.com/reset-password')} }}`
-  const SIGN_IN_GREEK = `{{ if and (${greekWhen('https://trakfootball.com/parent-invite')}) (ne (printf "%v" .Data.invited_by) "player") (not .Data.child_first_name) }}`
+  // TRAK-412 (8 Dec): after the Greek invitations, which come first and need invite_language el.
+  const SIGN_IN_GREEK = `{{ else if and (${greekWhen('https://trakfootball.com/parent-invite')}) (ne (printf "%v" .Data.invited_by) "player") (not .Data.child_first_name) }}`
   const greekWords = (html: string) => html.replace(/&#x([0-9A-F]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
   it('reset-password.html: Greek for language el, the English word for word otherwise', () => {
     const html = read('reset-password.html')
@@ -98,8 +99,9 @@ describe('email templates: nothing a link scanner can use up', () => {
     expect(before).toContain('>TRAK</p>')
   })
 
-  it('magic-link.html: Greek only for a plain sign-in, never for an invitation', () => {
+  it('magic-link.html: a Greek invitation only when it was sent in Greek; else Greek only for a plain sign-in', () => {
     const html = read('magic-link.html')
+    expect(html).toMatch(/^\{\{ if and \(eq \(printf "%v" \.Data\.invite_language\) "el"\) /m)
     const cond = SIGN_IN_GREEK
     expect(html.split(cond)).toHaveLength(2)
     const greek = html.split(cond)[1].split('{{ else }}')[0]

@@ -82,7 +82,7 @@ describe('player parent invitation recovery', () => {
     fireEvent.click(within(row()).getByRole('button', { name: 'Resend email' }))
     expect(await screen.findByText(/Email sent/)).toBeInTheDocument()
     expect(calls.invoke).toHaveBeenCalledExactlyOnceWith('send-parent-invite', {
-      body: { invite_id: 'first', resend: true }, headers: { Authorization: 'Bearer player-a-token' },
+      body: { invite_id: 'first', resend: true, language: 'en' }, headers: { Authorization: 'Bearer player-a-token' },
     })
     expect(calls.rpc).toHaveBeenCalledTimes(2)
     fireEvent.click(within(row()).getByRole('button', { name: 'Share link' }))
@@ -287,7 +287,7 @@ describe('player parent invitation recovery', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Resend email' }))
     expect(await screen.findByText(/Email sent/)).toBeInTheDocument()
     expect(calls.invoke).toHaveBeenCalledExactlyOnceWith('send-parent-invite', {
-      body: { invite_id: 'first', resend: true }, headers: { Authorization: 'Bearer player-a-token' },
+      body: { invite_id: 'first', resend: true, language: 'en' }, headers: { Authorization: 'Bearer player-a-token' },
     })
     expect(screen.getByText('first@example.test')).toBeInTheDocument()
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()

@@ -15,6 +15,8 @@ import { useReportDayAnswers, useSentOnDay, useSquadEvaluations } from '@/compon
 import { EvaluationSteps } from '@/components/coach/season-plan/Evaluation'
 import { usePlayerObjectives } from '@/components/coach/season-plan/usePlayerObjectives'
 import { PageTop } from '@/components/coach/PageTop'
+import { useTranslation } from '@/lib/i18n'
+import { lineWord } from '@/lib/position-words'
 
 /* TRAK-364 (Season plan 16/18, spec TRAK-348), TRAK-531 (Reports 8/10): report day, behind the season plan's switch
    (App.tsx). It opens on its due date, once the plan is shared, and stays open until the squad's Send (a missed date
@@ -23,6 +25,7 @@ import { PageTop } from '@/components/coach/PageTop'
    with no session since TRAK-500. "Evaluation" is a match's word since TRAK-531; the address stays. */
 
 export default function CoachEvaluation() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
   const { user } = useAuth()
@@ -44,33 +47,33 @@ export default function CoachEvaluation() {
   const answers = useReportDayAnswers(user?.id, { after: lastReportDay, from: plan?.starts_on ?? null, zone: evaluations.zone })
 
   let body
-  if (!squad) body = <p className="text-sm text-ink-2">Select one squad in the menu to send its reports.</p>
-  else if (season.error) body = <LoadError what="your season plan" onRetry={season.retry} />
-  else if (season.isPending) body = <LoadingSkeleton label="Loading your reports…" lines={3} className="pt-2" />
+  if (!squad) body = <p className="text-sm text-ink-2">{t('seasonPlan:rdPickSquad')}</p>
+  else if (season.error) body = <LoadError what={t('seasonPlan:yourPlanWhat')} onRetry={season.retry} />
+  else if (season.isPending) body = <LoadingSkeleton label={t('seasonPlan:rdLoading')} lines={3} className="pt-2" />
   else if (!plan?.shared_at) {
     body = <div className="arc grid justify-items-start gap-3">
-      <p className="text-sm text-ink-2">Reports open once the season plan is shared, on its first date.</p>
-      <Button variant="secondary" onClick={() => navigate('/coach/season-plan')}>Season plan</Button>
+      <p className="text-sm text-ink-2">{t('seasonPlan:rdOpenAfterShare')}</p>
+      <Button variant="secondary" onClick={() => navigate('/coach/season-plan')}>{t('nav:seasonPlan')}</Button>
     </div>
   } else if (evaluations.failed || roster.error || held.isError || sent.isError || answers.isError) {
-    body = <LoadError what="your reports" onRetry={() => { evaluations.retry(); roster.retry(); void held.refetch(); void sent.refetch(); void answers.refetch() }} />
+    body = <LoadError what={t('seasonPlan:rdReportsWhat')} onRetry={() => { evaluations.retry(); roster.retry(); void held.refetch(); void sent.refetch(); void answers.refetch() }} />
   } else if (!evaluations.ready || !mine || roster.isPending || held.isPending || sent.isPending || (!!plan.starts_on && answers.isPending)) {
-    body = <LoadingSkeleton label="Loading your reports…" lines={1} avatar rows={4} className="pt-2" />
+    body = <LoadingSkeleton label={t('seasonPlan:rdLoading')} lines={1} avatar rows={4} className="pt-2" />
   } else if (!due?.dueOn) {
     body = <div className="arc grid gap-4">
-      {published !== null && <Alert tone="success" title={published ? `Sent to ${published} ${published === 1 ? 'player' : 'players'}.` : 'Every report is sent.'} />}
+      {published !== null && <Alert tone="success" title={published ? t('seasonPlan:rdSentTo', { count: published }) : t('seasonPlan:rdAllSent')} />}
       <p className="rounded-2xl border border-line bg-surface p-5 laptop:p-6 text-sm text-ink-2">{due?.next
-        ? `The next reports open ${evalDay(due.next, true)}.`
-        : 'No more reports this season.'}</p>
-      <div><Button variant="secondary" onClick={() => navigate('/coach/home')}>Back to Home</Button></div>
+        ? t('seasonPlan:rdNextOpen', { date: evalDay(due.next, true) })
+        : t('seasonPlan:rdNoMore')}</p>
+      <div><Button variant="secondary" onClick={() => navigate('/coach/home')}>{t('seasonPlan:rdBackHome')}</Button></div>
     </div>
   } else {
     const inSquad = roster.players.filter(p => p.age_group?.trim() === squad)
     const players = inSquad.filter(p => !roster.consentPending.has(p.id))
-      .map(p => ({ id: p.id, name: p.player_name, detail: [p.position, p.shirt_number != null ? `#${p.shirt_number}` : null].filter(Boolean).join(' · ') }))
+      .map(p => ({ id: p.id, name: p.player_name, detail: [p.position ? lineWord(p.position) : null, p.shirt_number != null ? `#${p.shirt_number}` : null].filter(Boolean).join(' · ') }))
     const waiting = inSquad.filter(p => roster.consentPending.has(p.id)).map(p => p.player_name)
     body = <div className="grid gap-4">
-      {due.since && due.since < evaluations.today && <Alert tone="warning" title={`Due since ${evalDay(due.since)}.`} />}
+      {due.since && due.since < evaluations.today && <Alert tone="warning" title={t('seasonPlan:rdDueSince', { date: evalDay(due.since) })} />}
       <EvaluationSteps key={`${plan.id}:${due.dueOn}`} coachId={user!.id} planId={plan.id} squad={squad} dueOn={due.dueOn}
         lastReportDay={lastReportDay} players={players} waiting={waiting} latest={latestRatings(roster.assessments)}
         sent={sent.sent} answersOf={id => answers.data?.get(id)} objectivesOf={held.of}
@@ -81,8 +84,8 @@ export default function CoachEvaluation() {
   return (
     <div className="min-h-screen bg-ground pb-24">
       <div className={WIDE_COLUMN}>
-        <PageTop title="Reports" trail={<CoachTrail current="Reports" />}
-          below={squad && due?.dueOn && <p className="-mt-1 text-sm text-ink-3">{squad} · due {evalDay(due.dueOn)} · only you see them until you send</p>} />
+        <PageTop title={t('seasonPlan:reports')} trail={<CoachTrail current={t('seasonPlan:reports')} />}
+          below={squad && due?.dueOn && <p className="-mt-1 text-sm text-ink-3">{t('seasonPlan:rdBelow', { squad, date: evalDay(due.dueOn) })}</p>} />
         {body}
       </div>
       <NavBar role="coach" activeTab={location.pathname} onNavigate={navigate} />

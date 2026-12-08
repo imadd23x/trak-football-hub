@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client'
 import { assertSettingsAccount, getSettingsAccount } from '@/lib/settings-account'
 import { isTechnicalChildAddress } from '@/lib/child-login'
 import { useTranslation } from '@/lib/i18n'
+import { linkWithLanguage } from '@/lib/email-language'
 
 type Operation = 'name' | 'player' | 'delete' | 'password' | 'signout' | 'photo'
 
@@ -43,7 +44,7 @@ export function useAccountActions(userId: string, beforeDelete?: (client: Awaite
       const account = await getSettingsAccount(userId, isCurrent)
       if (isTechnicalChildAddress(account.user.email)) return
       const { error } = await supabase.auth.resetPasswordForEmail(account.user.email!, {
-        redirectTo: `${window.location.origin}/reset-password`,
+        redirectTo: linkWithLanguage('/reset-password'),
       })
       if (error) throw error
       if (isCurrent()) toast.success(t('settings:resetSent'))

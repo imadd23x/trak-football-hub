@@ -57,6 +57,23 @@ export function deviceLanguage(): Language | null {
   } catch { return null }
 }
 
+/**
+ * TRAK-413 (Languages 8/8): the phone's own language, when Trak speaks it: the first of the phone's languages, in the
+ * person's own order, that Trak has ('el-GR' is Greek). Null when Trak has none of them, or the browser doesn't say.
+ */
+export function phoneLanguage(): Language | null {
+  try {
+    const listed = navigator.languages?.length ? navigator.languages : [navigator.language]
+    for (const tag of listed) {
+      if (typeof tag !== 'string') continue
+      if (isLanguage(tag)) return tag
+      const base = tag.split('-')[0].toLowerCase()
+      if (isLanguage(base)) return base
+    }
+  } catch { /* no navigator: English */ }
+  return null
+}
+
 function rememberOnDevice(code: Language) {
   try { localStorage.setItem(DEVICE_KEY, code) } catch { /* private window: this visit only */ }
 }
@@ -68,20 +85,23 @@ function applyToPage(code: Language) {
 }
 
 /** Show Trak in this language from now on, on this device. Its words load first, so nothing flashes half-translated;
- *  if they can't load (offline), Trak stays as it was and this throws. */
-export async function showLanguage(code: Language) {
+ *  if they can't load (offline), Trak stays as it was and this throws. `remember: false` shows it without keeping it as
+ *  this device's pick (TRAK-413: the phone's own language). */
+export async function showLanguage(code: Language, { remember = true }: { remember?: boolean } = {}) {
   await load(code)
   await i18n.changeLanguage(code)
   applyToPage(code)
-  rememberOnDevice(code)
+  if (remember) rememberOnDevice(code)
 }
 
-/** Before the first screen: the language last picked on this device, else English. The account's own language, once
- *  signed in, follows (AccountLanguage). */
+/** Before the first screen: the language last picked on this device; else (TRAK-413) the phone's own language, when
+ *  Trak speaks it; else English. The phone's is not kept as a pick, so Trak follows the phone until someone picks. The
+ *  account's own language, once signed in, follows (AccountLanguage). */
 export async function startLanguage() {
-  const code = deviceLanguage() ?? SOURCE_LANGUAGE
+  const picked = deviceLanguage()
+  const code = picked ?? phoneLanguage() ?? SOURCE_LANGUAGE
   applyToPage(SOURCE_LANGUAGE)
-  if (code !== SOURCE_LANGUAGE) await showLanguage(code).catch(() => { /* stays English */ })
+  if (code !== SOURCE_LANGUAGE) await showLanguage(code, { remember: picked !== null }).catch(() => { /* stays English */ })
 }
 
 /** The language Trak is showing now. */

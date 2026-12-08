@@ -25,6 +25,7 @@ import { ParkedScreen } from "@/components/trak/ParkedScreen";
 // Landing eagerly loaded so the first paint is instant
 import LandingPage from "./pages/LandingPage";
 import ResetPassword from "./pages/ResetPassword";
+import { WithLanguageSwitch } from "./components/trak/LanguageSwitch";
 import NotFound from "./pages/NotFound";
 
 // Lazy-loaded routes — split bundles so navigating between sections is fast
@@ -167,14 +168,14 @@ const App = () => (
           <Routes>
             {/* Public routes */}
             <Route path="/" element={<LandingPage />} />
-            <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/reset-password" element={<WithLanguageSwitch><ResetPassword /></WithLanguageSwitch>} />
             <Route path="/auth/confirm" element={<AuthConfirm />} />
             <Route path="/auth/code" element={<AuthCode />} />
             {/* TRAK-168: a shared event link; routes each person to that event. */}
             <Route path="/event/:id" element={<EventLink />} />
-            <Route path="/onboarding/:role" element={<OnboardingPage />} />
+            <Route path="/onboarding/:role" element={<WithLanguageSwitch><OnboardingPage /></WithLanguageSwitch>} />
             <Route path="/parent-info" element={<ParentInfoPage />} />
-            <Route path="/parent-invite" element={<ParentOnboarding />} />
+            <Route path="/parent-invite" element={<WithLanguageSwitch><ParentOnboarding /></WithLanguageSwitch>} />
             {DevSetupPage && <Route path="/dev-setup" element={<DevSetupPage />} />}
 
             {/* Player routes. TRAK-441: inside the family frame (a laptop with the academy's family_look on). */}

@@ -8,7 +8,8 @@ import { IconRolePlayer, IconRoleParent } from '@/components/icons/TrakIcons';
 import { Eye, EyeOff } from 'lucide-react';
 import { requireDevPassword } from '@/lib/dev-credentials';
 import { isGuardianCreatedChild, isTechnicalChildAddress } from '@/lib/child-login';
-import { i18n, LANGUAGES, showLanguage, useLanguage, useTranslation } from '@/lib/i18n';
+import { i18n, useTranslation } from '@/lib/i18n';
+import { LanguageSwitch } from '@/components/trak/LanguageSwitch';
 import { linkWithLanguage } from '@/lib/email-language';
 
 const IS_DEV = import.meta.env.DEV;
@@ -405,42 +406,6 @@ function RegisterView({
       >
         {t('signIn:backToSignIn')}
       </button>
-    </div>
-  );
-}
-
-// ─── Language switch (TRAK-410) ──────────────────────────────────────────────
-
-/** Each language by its own name, so someone who reads only that language finds it. The pick is kept on this device. */
-function LanguageSwitch() {
-  const { t, language } = useLanguage();
-  const choose = async (code: typeof LANGUAGES[number]['code']) => {
-    if (code === language) return;
-    try { await showLanguage(code); } catch { toast.error(t('settings:languageLoadError')); }
-  };
-  return (
-    <div role="group" aria-label={t('signIn:languages')} className="relative z-10 flex justify-end gap-1 px-4 pt-4">
-      {LANGUAGES.map(option => {
-        const on = option.code === language;
-        return (
-          <button
-            key={option.code}
-            type="button"
-            lang={option.code}
-            aria-pressed={on}
-            onClick={() => { void choose(option.code); }}
-            className="min-h-11 px-3 rounded-full text-[12px] transition-colors"
-            style={{
-              fontFamily: 'var(--t-font)',
-              color: on ? 'rgb(var(--t-brand))' : 'rgb(var(--t-ink-3))',
-              background: on ? 'rgb(var(--t-brand) / 0.08)' : 'transparent',
-              fontWeight: on ? 600 : 400,
-            }}
-          >
-            {option.name}
-          </button>
-        );
-      })}
     </div>
   );
 }

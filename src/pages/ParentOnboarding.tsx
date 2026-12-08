@@ -8,6 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { passwordHint } from '@/lib/password';
 import { i18n, useTranslation } from '@/lib/i18n';
+import { linkWithLanguage } from '@/lib/email-language';
 import { isTechnicalChildAddress } from '@/lib/child-login';
 import { completeParentInvitation, loadParentInvitations, sendInvitationCode, type ParentInvitation, type ParentInvitationState } from '@/lib/parent-invites';
 
@@ -83,7 +84,8 @@ export default function ParentOnboarding() {
         if (isCurrent()) setEmailSent(true);
         return;
       }
-      const redirect = new URL('/parent-invite', window.location.origin);
+      // TRAK-412: a plain sign-in code comes in this screen's language (an invitation stays as it is).
+      const redirect = new URL(token ? '/parent-invite' : linkWithLanguage('/parent-invite'), window.location.origin);
       if (token) redirect.searchParams.set('token', token);
       const { error } = await supabase.auth.signInWithOtp({
         email: email.trim(),

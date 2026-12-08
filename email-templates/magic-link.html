@@ -1,6 +1,7 @@
 <!--
   Supabase -> Authentication -> Emails -> "Magic link". Subject: see SUBJECTS.md
-  TRAK-412: Greek only for a plain sign-in of an account whose language is Greek (user_metadata.language). An
+  TRAK-412: Greek only for a plain sign-in asked from a Greek screen (the link back ends ?lang=el), or, with no
+  ?lang, of an account whose language is Greek (user_metadata.language). An
   invitation (child or academy details) stays English: it carries consent wording (TRAK-22). Greek is &#x...; (ASCII).
   TRAK-190 (design approved by Imad, 17 Nov; words Kostas's own, 17 Nov): the
   same card as every Trak email. Plain ASCII only: Gmail strips the charset.
@@ -12,7 +13,7 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="max-width:480px;margin:0 auto;background:#FFFFFF;border:1px solid #E2E0D8;border-radius:14px;">
 <tr><td style="padding:24px 22px 18px;font-family:Futura,'Century Gothic','Trebuchet MS',Arial,sans-serif;color:#1A2421;">
   <p style="margin:0 0 18px;font-size:15px;font-weight:700;letter-spacing:4px;color:#0B6623;">TRAK</p>
-{{ if and (eq (printf "%v" .Data.language) "el") (ne (printf "%v" .Data.invited_by) "player") (not .Data.child_first_name) }}
+{{ if and (or (eq (printf "%v" .RedirectTo) "https://trakfootball.com/parent-invite?lang=el") (and (eq (printf "%v" .Data.language) "el") (ne (printf "%v" .RedirectTo) "https://trakfootball.com/parent-invite?lang=en"))) (ne (printf "%v" .Data.invited_by) "player") (not .Data.child_first_name) }}
   <p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:#1A2421;">&#x393;&#x3B5;&#x3B9;&#x3B1; &#x3C3;&#x3B1;&#x3C2;,</p>
   <p style="margin:0 0 14px;font-size:16px;line-height:1.5;font-weight:600;color:#1A2421;">&#x3A3;&#x3CD;&#x3BD;&#x3B4;&#x3B5;&#x3C3;&#x3B7; &#x3C3;&#x3C4;&#x3BF; Trak</p>
   <p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#57615C;">&#x39F; &#x3BA;&#x3C9;&#x3B4;&#x3B9;&#x3BA;&#x3CC;&#x3C2; &#x3C3;&#x3B1;&#x3C2; &#x3B3;&#x3B9;&#x3B1; &#x3C3;&#x3CD;&#x3BD;&#x3B4;&#x3B5;&#x3C3;&#x3B7;:</p>

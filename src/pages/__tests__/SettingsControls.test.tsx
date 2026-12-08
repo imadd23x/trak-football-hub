@@ -125,7 +125,7 @@ describe('settings controls reflect supported behavior', () => {
     const requests: unknown[] = []
     server.use(http.post(`${SUPABASE_URL}/auth/v1/recover`, async ({ request }) => {
       requests.push(await request.json())
-      expect(new URL(request.url).searchParams.get('redirect_to')).toBe(`${window.location.origin}/reset-password`)
+      expect(new URL(request.url).searchParams.get('redirect_to')).toBe(`${window.location.origin}/reset-password?lang=en`) // TRAK-412: the screen language
       return HttpResponse.json({})
     }))
     mount()

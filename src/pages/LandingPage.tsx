@@ -9,6 +9,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { requireDevPassword } from '@/lib/dev-credentials';
 import { isGuardianCreatedChild, isTechnicalChildAddress } from '@/lib/child-login';
 import { i18n, LANGUAGES, showLanguage, useLanguage, useTranslation } from '@/lib/i18n';
+import { linkWithLanguage } from '@/lib/email-language';
 
 const IS_DEV = import.meta.env.DEV;
 
@@ -162,8 +163,9 @@ function SignInForm({ onCreateAccount }: { onCreateAccount: () => void }) {
       toast.info(t('signIn:forgotUsername'));
       return;
     }
+    // TRAK-412: the email comes in this screen's language.
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
+      redirectTo: linkWithLanguage('/reset-password'),
     });
     if (error) toast.error(error.message);
     else toast.success(t('settings:resetSent'));

@@ -35,12 +35,12 @@ const hrefs = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map(m => m
  * if / else if / else / end, eq, ne, not, and, printf "%v", and .Field lookups.
  */
 type Data = Record<string, string | null | undefined>
-function render(template: string, data: Data): string {
-  const ctx = { Data: data, Token: '481926', SiteURL: 'https://trakfootball.com', Email: 'parent@example.test', RedirectTo: 'x', TokenHash: 'h' }
+function render(template: string, data: Data, redirectTo = 'x'): string {
+  const ctx = { Data: data, Token: '481926', SiteURL: 'https://trakfootball.com', Email: 'parent@example.test', RedirectTo: redirectTo, TokenHash: 'h' }
   const parts = template.replace(/<!--[\s\S]*?-->/g, '').split(/(\{\{[\s\S]*?\}\})/)
   let i = 0
   const lookup = (path: string): unknown => path.slice(1).split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], ctx)
-  // TRAK-412: `and (a) (b) (c)` and `not .X`, as the Greek branches of reset and sign-in use.
+  // TRAK-412: `and (a) (b) (c)`, `or (a) (b)` and `not .X`, as the Greek branches of reset and sign-in use.
   const args = (rest: string): string[] => {
     const out: string[] = []
     let depth = 0, start = -1
@@ -52,6 +52,7 @@ function render(template: string, data: Data): string {
   }
   const value = (expr: string): unknown => {
     if (expr.startsWith('and (')) return args(expr.slice(4)).every(arg => !!value(arg))
+    if (expr.startsWith('or (')) return args(expr.slice(3)).some(arg => !!value(arg))
     if (expr.startsWith('not ')) return !value(expr.slice(4))
     let m = expr.match(/^(eq|ne) \(printf "%v" (\.[\w.]+)\) "([^"]*)"$/)
     if (m) return (String(lookup(m[2]) ?? '<nil>') === m[3]) === (m[1] === 'eq')
@@ -91,7 +92,7 @@ function render(template: string, data: Data): string {
   return out
 }
 const template = (name: string) => readFileSync(join(__dirname, '..', '..', 'email-templates', name), 'utf8')
-const read = (name: string, data: Data = {}) => visible(render(template(name), data))
+const read = (name: string, data: Data = {}, redirectTo?: string) => visible(render(template(name), data, redirectTo))
 
 const CODE_LINE = 'Tap the button, then type the code. It works once and expires after an hour.'
 const SPAM = 'To keep Trak emails out of spam, add noreply@trakfootball.com to your contacts.'
@@ -345,5 +346,41 @@ describe('the reset and sign-in emails in Greek for a Greek account (TRAK-412)',
     expect(invited).not.toMatch(/[\u0370-\u03FF]/)
     expect(read('magic-link.html', { language: 'el', invited_by: 'player', player_first_name: 'Nikos' }))
       .toContain('Nikos has invited you to Trak as their parent or guardian.')
+  })
+})
+
+// TRAK-412: the language of the screen the email was asked from comes first (Kostas, 8 Dec: Greek sign-in screen,
+// English reset). It rides on the link back to Trak; with no ?lang, the account's language decides, as before.
+describe('the reset and sign-in emails in the language of the screen they were asked from (TRAK-412)', () => {
+  const RESET = 'https://trakfootball.com/reset-password'
+  const SIGN_IN = 'https://trakfootball.com/parent-invite'
+  const greekReset = /^TRAK Γεια σας, Λάβαμε αίτημα επαναφοράς/
+  const englishReset = /^TRAK Hello, We received a request to reset the password for your Trak account\./
+
+  it('a reset asked from the Greek screen is Greek, whatever the account says', () => {
+    for (const data of [{}, { language: 'en' }, { language: 'el' }] as Data[]) {
+      expect(read('reset-password.html', data, `${RESET}?lang=el`)).toMatch(greekReset)
+    }
+  })
+
+  it('a reset asked from the English screen is English, even for a Greek account', () => {
+    for (const data of [{}, { language: 'en' }, { language: 'el' }] as Data[]) {
+      const english = read('reset-password.html', data, `${RESET}?lang=en`)
+      expect(english).toMatch(englishReset)
+      expect(english).not.toMatch(/[\u0370-\u03FF]/)
+    }
+  })
+
+  it('with no ?lang (an older page), the account decides, as before', () => {
+    expect(read('reset-password.html', { language: 'el' }, RESET)).toMatch(greekReset)
+    expect(read('reset-password.html', {}, RESET)).toMatch(englishReset)
+  })
+
+  it('a plain sign-in code follows the screen too; an invitation stays English', () => {
+    expect(read('magic-link.html', {}, `${SIGN_IN}?lang=el`)).toMatch(/^TRAK Γεια σας, Σύνδεση στο Trak/)
+    expect(read('magic-link.html', { language: 'el' }, `${SIGN_IN}?lang=en`)).toMatch(/^TRAK Hello, Sign in to Trak/)
+    const invited = read('magic-link.html', { academy_name: 'Alimos FC', child_first_name: 'Nikos' }, `${SIGN_IN}?lang=el`)
+    expect(invited).toContain('Alimos FC has added Nikos to Trak.')
+    expect(invited).not.toMatch(/[\u0370-\u03FF]/)
   })
 })

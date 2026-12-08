@@ -78,4 +78,36 @@ describe('email templates: nothing a link scanner can use up', () => {
       expect(nonAscii).toEqual([])
     }
   })
+
+  // TRAK-412: an account whose language is Greek reads the reset and the plain sign-in code in Greek; everyone else
+  // reads the English, unchanged. Invitations stay English (consent wording, TRAK-22).
+  const greekWords = (html: string) => html.replace(/&#x([0-9A-F]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+  it('reset-password.html: Greek for language el, the English word for word otherwise', () => {
+    const html = read('reset-password.html')
+    const [before, rest] = html.split('{{ if eq (printf "%v" .Data.language) "el" }}')
+    expect(rest).toBeDefined()
+    const [greek, english] = rest.split('{{ else }}')
+    expect(greekWords(greek)).toContain('Λάβαμε αίτημα επαναφοράς του κωδικού πρόσβασης για τον λογαριασμό σας στο Trak.')
+    expect(greek).toContain('{{ .Token }}')
+    expect(english).toContain('We received a request to reset the password for your Trak account.')
+    expect(english).toMatch(/\{\{ end \}\}\n<\/td><\/tr><\/table>/)
+    expect(before).toContain('>TRAK</p>')
+  })
+
+  it('magic-link.html: Greek only for a plain sign-in, never for an invitation', () => {
+    const html = read('magic-link.html')
+    const cond = '{{ if and (eq (printf "%v" .Data.language) "el") (ne (printf "%v" .Data.invited_by) "player") (not .Data.child_first_name) }}'
+    expect(html.split(cond)).toHaveLength(2)
+    const greek = html.split(cond)[1].split('{{ else }}')[0]
+    expect(greekWords(greek)).toContain('Σύνδεση στο Trak')
+    expect(greek).not.toContain('.Data.child_first_name')
+    expect(html).toContain('>Sign in to Trak</p>')
+  })
+
+  it('every {{ if }} has its {{ end }}', () => {
+    for (const name of ['invite-parent.html', 'magic-link.html', 'reset-password.html', 'confirm-signup.html']) {
+      const html = read(name)
+      expect(html.match(/\{\{-?\s*if /g)?.length ?? 0, name).toBe(html.match(/\{\{-?\s*end\s*-?\}\}/g)?.length ?? 0)
+    }
+  })
 })

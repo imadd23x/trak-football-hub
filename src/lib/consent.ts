@@ -1,3 +1,5 @@
+import { currentLanguage, i18n, SOURCE_LANGUAGE } from '@/lib/i18n'
+
 /**
  * UI helpers for the existing parental-consent implementation.
  *
@@ -107,4 +109,26 @@ export const CONSENT_STATEMENT_TEMPLATE =
   "Events: your child's training and match schedule is shown in the app and, if you choose, in your phone's calendar through a private link. We email you, and your child, when an event is added, changed or cancelled, and again two days before it. You can turn the reminder off in Settings."
 
 export const withChild = (text: string, firstName: string) => text.split('{child}').join(firstName)
-export const consentStatement = (firstName: string) => withChild(CONSENT_STATEMENT_TEMPLATE, firstName)
+
+/*
+ * 8 Dec (Kostas): the consent wording in the language showing, Greek as well as English, without waiting for counsel
+ * (TRAK-22); counsel can change the words later. The English is word for word the constants above (consent.json, a test
+ * checks), and the database keeps whatever was shown. A notice read in another language is stored with its language on
+ * the version (2026-10-19.1-el), so a past consent can still be matched to the exact text the person read.
+ */
+const withLanguage = (version: string) => {
+  const code = currentLanguage()
+  return code === SOURCE_LANGUAGE ? version : `${version}-${code}`
+}
+export const consentNoticeVersion = () => withLanguage(CONSENT_NOTICE_VERSION)
+export const ownConsentNoticeVersion = () => withLanguage(OWN_CONSENT_NOTICE_VERSION)
+/** What a 15–17 player reads and agrees to, in the language showing. */
+export const ownConsentText = () => i18n.t('consent:ownText')
+/** The sentence beside Approve, in the language showing, with the child's first name. */
+export const consentStatement = (firstName: string) => i18n.t('consent:statement', { child: firstName })
+const PURPOSE_WORDS = {
+  coaching_records: ['consent:purposeCoachingRecords', 'consent:purposeCoachingRecordsDetail'],
+  recognition: ['consent:purposeRecognition', 'consent:purposeRecognitionDetail'],
+} as const
+export const purposeLabel = (key: ConsentPurposeKey) => i18n.t(PURPOSE_WORDS[key][0])
+export const purposeDetail = (key: ConsentPurposeKey, firstName: string) => i18n.t(PURPOSE_WORDS[key][1], { child: firstName })

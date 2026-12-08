@@ -5,6 +5,7 @@ import { useApprovedAwaitingSignup } from '@/hooks/useParentData'
 import { ParentLoadError } from '@/components/parent/ParentFamily'
 import { ConsentButton, consentSkin } from '@/components/parent/ParentConsentWithdrawal'
 import { consentRequest, withdrawRosterConsent } from '@/lib/parent-consent-withdrawal'
+import { i18n, useTranslation } from '@/lib/i18n'
 
 /* TRAK-98 (G6): a guardian approves a rostered child before the child has an
    account. Until the child signs up there is no player_parent_links row, so
@@ -15,16 +16,17 @@ import { consentRequest, withdrawRosterConsent } from '@/lib/parent-consent-with
 
 /** Home: who is approved and still waiting to sign up. */
 export function ApprovedAwaitingList() {
+  const { t } = useTranslation()
   const query = useApprovedAwaitingSignup()
-  if (query.isError) return <ParentLoadError message="Couldn't check the children you've approved." onRetry={() => { void query.refetch() }} />
+  if (query.isError) return <ParentLoadError message={t('consent:approvedFailed')} onRetry={() => { void query.refetch() }} />
   const children = query.data ?? []
   if (!children.length) return null
   return (
-    <section aria-label="Approved, waiting to sign up" className="rounded-xl border border-border bg-card p-4 mb-4 space-y-1">
+    <section aria-label={t('consent:approvedWaitingAria')} className="rounded-xl border border-border bg-card p-4 mb-4 space-y-1">
       {children.map(child => (
-        <p key={child.roster_child_id} className="text-sm text-foreground">Approved. Waiting for {child.first_name} to sign up.</p>
+        <p key={child.roster_child_id} className="text-sm text-foreground">{t('consent:approvedWaiting', { name: child.first_name })}</p>
       ))}
-      <p className="text-xs text-muted-foreground pt-1">You can withdraw an approval from Profile at any time.</p>
+      <p className="text-xs text-muted-foreground pt-1">{t('consent:approvedWithdrawHint')}</p>
     </section>
   )
 }
@@ -34,6 +36,7 @@ type State = 'active' | 'confirm' | 'writing' | 'done' | 'write-error'
 function RosterChildConsent({ parentId, rosterChildId, name, onWithdrawn, look }: {
   parentId: string; rosterChildId: string; name: string; onWithdrawn: (id: string, name: string) => void; look: boolean
 }) {
+  const { t } = useTranslation()
   const cache = useQueryClient()
   const c = consentSkin(look)
   const [state, setState] = useState<State>('active')
@@ -60,25 +63,25 @@ function RosterChildConsent({ parentId, rosterChildId, name, onWithdrawn, look }
     }
   }
 
-  return <section aria-label={`Consent for ${name}`} className={c.box}>
-    <h2 className={c.title}>Consent for {name}</h2>
+  return <section aria-label={t('consent:consentFor', { name })} className={c.box}>
+    <h2 className={c.title}>{t('consent:consentFor', { name })}</h2>
     {state === 'active' && <>
-      <p className={c.quiet}>You approved {name}. They haven't set up their Trak account yet.</p>
-      {c.one(<ConsentButton look={look} className="min-h-11 h-auto whitespace-normal" onClick={() => setState('confirm')}>Withdraw consent for {name}</ConsentButton>)}
+      <p className={c.quiet}>{t('consent:approvedNoAccount', { name })}</p>
+      {c.one(<ConsentButton look={look} className="min-h-11 h-auto whitespace-normal" onClick={() => setState('confirm')}>{t('consent:withdrawFor', { name })}</ConsentButton>)}
     </>}
     {(state === 'confirm' || state === 'writing') && <>
-      <p className={c.text}>Withdraw your approval for {name}? They can still set up their account, but their coach can't record anything about them until a guardian approves again. It does not withdraw another guardian's approval.</p>
+      <p className={c.text}>{t('consent:withdrawAskRoster', { name })}</p>
       <div className={c.actions}>
         <ConsentButton look={look} danger className="min-h-11 h-auto whitespace-normal border-destructive hover:bg-destructive/10" disabled={state === 'writing'} onClick={() => { void withdraw() }}>
-          {state === 'writing' ? 'Withdrawing…' : `Confirm withdrawal for ${name}`}
+          {state === 'writing' ? t('consent:withdrawing') : t('consent:confirmWithdrawal', { name })}
         </ConsentButton>
-        <ConsentButton look={look} className="min-h-11" disabled={state === 'writing'} onClick={() => setState('active')}>Keep consent</ConsentButton>
+        <ConsentButton look={look} className="min-h-11" disabled={state === 'writing'} onClick={() => setState('active')}>{t('consent:keep')}</ConsentButton>
       </div>
     </>}
-    {state === 'done' && <p role="status" className={c.text}>Your consent for {name} has been withdrawn.</p>}
+    {state === 'done' && <p role="status" className={c.text}>{t('consent:withdrawn', { name })}</p>}
     {state === 'write-error' && <>
-      <p role="alert" className={c.text}>Couldn't confirm whether your consent was withdrawn. Check your connection, then check again before retrying.</p>
-      {c.one(<ConsentButton look={look} className="min-h-11" onClick={() => setState('active')}>Check again</ConsentButton>)}
+      <p role="alert" className={c.text}>{t('consent:withdrawUnconfirmedRoster')}</p>
+      {c.one(<ConsentButton look={look} className="min-h-11" onClick={() => setState('active')}>{t('consent:checkAgain')}</ConsentButton>)}
     </>}
   </section>
 }
@@ -90,7 +93,7 @@ export function RosterConsentWithdrawals({ look = false }: { look?: boolean }) {
   // Keep a withdrawn child on screen with its confirmation after the list re-reads.
   const [withdrawn, setWithdrawn] = useState<Record<string, string>>({})
   if (!parentId) return null
-  if (query.isError) return <ParentLoadError message="Couldn't check the children you've approved." onRetry={() => { void query.refetch() }} />
+  if (query.isError) return <ParentLoadError message={i18n.t('consent:approvedFailed')} onRetry={() => { void query.refetch() }} />
   const rows = (query.data ?? []).map(child => ({ id: child.roster_child_id, name: child.first_name }))
   for (const [id, name] of Object.entries(withdrawn)) if (!rows.some(row => row.id === id)) rows.push({ id, name })
   if (!rows.length) return null

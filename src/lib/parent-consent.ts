@@ -1,6 +1,6 @@
 import { supabase } from '@/integrations/supabase/client'
 import { createOnboardingSession } from './onboarding-session'
-import { CONSENT_NOTICE_VERSION, type ConsentPurposeKey } from './consent'
+import { consentNoticeVersion, type ConsentPurposeKey } from './consent'
 import { ChildPasswordError, childPasswordFailure, parseChildLogins, type ChildLoginState } from './child-login'
 
 export interface AwaitingConsentChild {
@@ -141,7 +141,7 @@ export async function recordParentApproval(
     p_player_user_id: approval.playerUserId,
     p_relationship: approval.relationship,
     p_purposes: approval.purposes,
-    p_notice_version: approval.noticeVersion ?? CONSENT_NOTICE_VERSION,
+    p_notice_version: approval.noticeVersion ?? consentNoticeVersion(),
     p_consent_text: approval.statement,
   }).abortSignal(signal).retry(false)
   if (error) throw error
@@ -168,7 +168,7 @@ export async function recordRosterApproval(
     p_roster_child_id: approval.rosterChildId,
     p_relationship: approval.relationship,
     p_purposes: approval.purposes,
-    p_notice_version: CONSENT_NOTICE_VERSION,
+    p_notice_version: consentNoticeVersion(),
     p_consent_text: approval.statement,
   } as never).abortSignal(signal).retry(false)
   if (error) throw error

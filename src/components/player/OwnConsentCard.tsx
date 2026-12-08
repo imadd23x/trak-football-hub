@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { supabase } from '@/integrations/supabase/client'
-import { OWN_CONSENT_NOTICE_VERSION, OWN_CONSENT_TEXT } from '@/lib/consent'
+import { ownConsentNoticeVersion, ownConsentText } from '@/lib/consent'
+import { useTranslation } from '@/lib/i18n'
 import { Button } from '@/components/arc/button/button'
 import { ConsentSurface } from '@/components/trak/ConsentSurface'
 
@@ -9,6 +10,7 @@ import { ConsentSurface } from '@/components/trak/ConsentSurface'
    records the refusal, so Trak keeps nothing new about them (the database
    decides, through player_consent_required). */
 export function OwnConsentCard({ turned, onChange }: { turned: boolean; onChange: () => void }) {
+  const { t } = useTranslation()
   const checkId = useId()
   const [understood, setUnderstood] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -23,7 +25,7 @@ export function OwnConsentCard({ turned, onChange }: { turned: boolean; onChange
   async function choose(agree: boolean) {
     setBusy(true); setError(null)
     const { error } = agree
-      ? await supabase.rpc('give_my_consent', { p_notice_version: OWN_CONSENT_NOTICE_VERSION, p_consent_text: OWN_CONSENT_TEXT })
+      ? await supabase.rpc('give_my_consent', { p_notice_version: ownConsentNoticeVersion(), p_consent_text: ownConsentText() })
       : await supabase.rpc('withdraw_my_consent')
     setBusy(false)
     if (error) { setError(error.message); return }
@@ -34,33 +36,31 @@ export function OwnConsentCard({ turned, onChange }: { turned: boolean; onChange
   const font = { fontFamily: 'var(--t-font)' }
   if (done) return (
     <div role="status" className="rounded-xl border border-primary/30 bg-primary/10 p-4 my-4 text-[13px] text-ink" style={font}>
-      {done === 'agreed'
-        ? 'Thanks, your coach can now record your progress. You can withdraw any time in Settings.'
-        : "Understood. Your coach won't record your progress in Trak, and you still get the same coaching. You can change your mind in Settings."}
+      {t(done === 'agreed' ? 'consent:ownAgreed' : 'consent:ownDeclined')}
     </div>
   )
-  const whose = turned ? "You're 15 or over now, so this is your choice, not your parent's." : "At your age, this is your choice, not your parent's."
+  const whose = t(turned ? 'consent:ownWhoseTurned' : 'consent:ownWhose')
   return (
     <ConsentSurface face={face} labelledBy={`${checkId}-h`} aboveNav>
       {face === 'bar' ? <>
-        <p id={`${checkId}-h`} className="text-[16px] font-medium text-ink" style={font}>Your coach would like to record your progress in Trak.</p>
+        <p id={`${checkId}-h`} className="text-[16px] font-medium text-ink" style={font}>{t('consent:ownBarTitle')}</p>
         <p className="text-[13px] text-ink-2 mt-1" style={font}>{whose}</p>
         <div className="flex gap-2 mt-4">
-          <Button size="lg" className="flex-1" onClick={() => setFace('details')}>Approve</Button>
-          <Button size="lg" variant="secondary" className="flex-1" loading={busy} onClick={() => { void choose(false) }}>Reject</Button>
-          <Button size="lg" variant="ghost" onClick={() => setFace('details')}>Details</Button>
+          <Button size="lg" className="flex-1" onClick={() => setFace('details')}>{t('consent:approve')}</Button>
+          <Button size="lg" variant="secondary" className="flex-1" loading={busy} onClick={() => { void choose(false) }}>{t('consent:reject')}</Button>
+          <Button size="lg" variant="ghost" onClick={() => setFace('details')}>{t('consent:details')}</Button>
         </div>
       </> : <div style={font} onKeyDown={event => { if (event.key === 'Escape') setFace('bar') }}>
-        <h2 id={`${checkId}-h`} ref={heading} tabIndex={-1} className="text-[17px] font-medium text-ink outline-none">Your consent</h2>
+        <h2 id={`${checkId}-h`} ref={heading} tabIndex={-1} className="text-[17px] font-medium text-ink outline-none">{t('consent:ownTitle')}</h2>
         <p className="text-[13px] text-ink-2 mt-2">{whose}</p>
-        <p className="text-[13px] text-ink mt-3 leading-relaxed">{OWN_CONSENT_TEXT}</p>
+        <p className="text-[13px] text-ink mt-3 leading-relaxed">{ownConsentText()}</p>
         <label htmlFor={checkId} className="flex items-start gap-2 mt-3 text-[13px] text-ink">
           <input id={checkId} type="checkbox" checked={understood} onChange={e => setUnderstood(e.target.checked)} className="mt-0.5 h-4 w-4" />
-          I understand and I'm choosing for myself.
+          {t('consent:ownUnderstand')}
         </label>
         <div className="flex gap-2 mt-4">
-          <Button size="lg" className="flex-1" disabled={!understood} loading={busy} onClick={() => { void choose(true) }}>Approve</Button>
-          <Button size="lg" variant="secondary" className="flex-1" disabled={busy} onClick={() => { void choose(false) }}>Reject</Button>
+          <Button size="lg" className="flex-1" disabled={!understood} loading={busy} onClick={() => { void choose(true) }}>{t('consent:approve')}</Button>
+          <Button size="lg" variant="secondary" className="flex-1" disabled={busy} onClick={() => { void choose(false) }}>{t('consent:reject')}</Button>
         </div>
       </div>}
       {error && <p role="alert" className="text-[12px] text-destructive mt-2">{error}</p>}
@@ -70,14 +70,15 @@ export function OwnConsentCard({ turned, onChange }: { turned: boolean; onChange
 
 /** Under the consent age, until a parent approves. Home's, today's and the player frame's (TRAK-698). */
 export function WaitingForParent() {
+  const { t } = useTranslation()
   const font = { fontFamily: 'var(--t-font)' }
   return (
     <div className="rounded-xl border border-primary/30 bg-primary/10 p-4 my-4">
       <p className="text-[13px] text-ink" style={font}>
-        Waiting for your parent
+        {t('consent:waitingParent')}
       </p>
       <p className="text-[12px] text-ink-2 mt-1 leading-relaxed" style={font}>
-        Your account needs a parent or guardian's approval before your coach can record your progress.
+        {t('consent:waitingParentText')}
       </p>
     </div>
   )
@@ -86,6 +87,7 @@ export function WaitingForParent() {
 /* Settings: a player who decides for themselves can withdraw (TRAK-177). The
    open-session watcher then drops coach content, as for a guardian withdrawal. */
 export function OwnConsentSettings({ Section }: { Section: (props: { label: string; children: React.ReactNode }) => JSX.Element }) {
+  const { t } = useTranslation()
   const [status, setStatus] = useState<{ age?: number | null; consent_age?: number; threshold?: number; own_choice?: boolean | null } | null>(null)
   const [confirming, setConfirming] = useState(false)
   const [withdrawn, setWithdrawn] = useState(false)
@@ -106,14 +108,14 @@ export function OwnConsentSettings({ Section }: { Section: (props: { label: stri
   }
   const text = 'text-[12px] text-ink-2 leading-relaxed'
   return (
-    <Section label="Your consent">
-      {withdrawn ? <p role="status" className={text}>You withdrew your consent. Your coach can't record your progress in Trak. You can agree again on Home.</p>
+    <Section label={t('consent:ownTitle')}>
+      {withdrawn ? <p role="status" className={text}>{t('consent:ownWithdrawnNote')}</p>
         : <>
-          <p className={text}>You agreed for yourself that your coach can record your progress in Trak.</p>
+          <p className={text}>{t('consent:ownAgreedNote')}</p>
           {confirming ? <div className="flex gap-2 mt-3">
-            <button type="button" onClick={() => { void withdraw() }} className="min-h-11 px-4 rounded-lg border border-destructive text-sm text-destructive">Yes, withdraw</button>
-            <button type="button" onClick={() => setConfirming(false)} className="min-h-11 px-4 rounded-lg border border-border text-sm text-ink">Cancel</button>
-          </div> : <button type="button" onClick={() => setConfirming(true)} className="min-h-11 px-4 mt-3 rounded-lg border border-border text-sm text-ink">Withdraw my consent</button>}
+            <button type="button" onClick={() => { void withdraw() }} className="min-h-11 px-4 rounded-lg border border-destructive text-sm text-destructive">{t('consent:ownYesWithdraw')}</button>
+            <button type="button" onClick={() => setConfirming(false)} className="min-h-11 px-4 rounded-lg border border-border text-sm text-ink">{t('common:cancel')}</button>
+          </div> : <button type="button" onClick={() => setConfirming(true)} className="min-h-11 px-4 mt-3 rounded-lg border border-border text-sm text-ink">{t('consent:ownWithdraw')}</button>}
         </>}
       {error && <p role="alert" className="text-[12px] text-destructive mt-2">{error}</p>}
     </Section>

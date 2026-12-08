@@ -9,6 +9,7 @@ import { scoreColor, scoreToBand } from '@/lib/rating-engine'
 import { BANDS } from '@/lib/types'
 import type { ParentAssessment } from '@/lib/parent-data'
 import { useTranslation } from '@/lib/i18n'
+import { bandWord } from '@/lib/band-words'
 
 export function ParentLoadError({ onRetry, message }: {
   onRetry: () => void
@@ -112,23 +113,25 @@ export function ParentFamilyContent({ children }: { children: ReactNode }) {
   return <>{children}</>
 }
 
-export function ParentRating({ rating, missing = 'Not rated' }: { rating: number | null | undefined; missing?: string }) {
+export function ParentRating({ rating, missing }: { rating: number | null | undefined; missing?: string }) {
+  const { t } = useTranslation()
   return rating == null || !Number.isFinite(rating)
-    ? <span className="text-xs text-muted-foreground">{missing}</span>
+    ? <span className="text-xs text-muted-foreground">{missing ?? t('family:notRated')}</span>
     : <BandPill band={scoreToBand(rating)} />
 }
 
 /** The six category bands of one assessment. Bands only: parents never see the coach's message (TRAK-63). */
 export function ParentAssessmentBands({ assessment }: { assessment: ParentAssessment }) {
+  const { t } = useTranslation()
   return (
     <div className="space-y-3">
       {[
-        { label: 'Work Rate', score: assessment.work_rate },
-        { label: 'Tactical', score: assessment.tactical },
-        { label: 'Attitude', score: assessment.attitude },
-        { label: 'Technical', score: assessment.technical },
-        { label: 'Physical', score: assessment.physical },
-        { label: 'Coachability', score: assessment.coachability },
+        { label: t('coachAssess:sliderWorkRate'), score: assessment.work_rate },
+        { label: t('coachHome:attributeTactical'), score: assessment.tactical },
+        { label: t('coachHome:attributeAttitude'), score: assessment.attitude },
+        { label: t('coachHome:attributeTechnical'), score: assessment.technical },
+        { label: t('coachHome:attributePhysical'), score: assessment.physical },
+        { label: t('coachAssess:sliderCoachability'), score: assessment.coachability },
       ].map(category => {
         const rated = category.score != null && Number.isFinite(category.score)
         const band = rated ? BANDS.find(item => item.word.toLowerCase() === scoreToBand(category.score)) : null
@@ -137,7 +140,7 @@ export function ParentAssessmentBands({ assessment }: { assessment: ParentAssess
           <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden" aria-hidden="true">
             {rated && <div className="h-full rounded-full" style={{ width: `${Math.max(0, Math.min(10, category.score)) * 10}%`, backgroundColor: scoreColor(category.score) }} />}
           </div>
-          <span className={`text-xs w-20 text-right ${band ? 'text-ink' : 'text-muted-foreground'}`}>{band?.word ?? 'Not assessed'}</span>
+          <span className={`text-xs w-20 text-right ${band ? 'text-ink' : 'text-muted-foreground'}`}>{band ? bandWord(band.word) : t('coachSquad:notAssessed')}</span>
         </div>
       })}
     </div>

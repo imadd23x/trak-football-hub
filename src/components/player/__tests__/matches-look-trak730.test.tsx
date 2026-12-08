@@ -14,7 +14,7 @@ import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { table, rpc, rpcRows } from '../../../../tests/msw/supabase'
 import { localTodayISO } from '@/lib/event-time'
-import { DID_JOB_WORDS } from '@/lib/games/reviews'
+import { didJobWords } from '@/lib/games/reviews'
 import { matchLine, objectivesAt, seasonRecord, type PlayerMatch } from '@/lib/player-matches'
 
 const match = (over: Partial<PlayerMatch>): PlayerMatch => ({
@@ -89,11 +89,11 @@ describe('TRAK-730: the season and a row\'s line', () => {
   })
 
   it('a starter, a substitute, a player left out, a player who didn\'t play', () => {
-    expect(matchLine(LAKESIDE, 'starter', DID_JOB_WORDS)).toBe('Started. You did your job. 1 goal, 1 assist.')
-    expect(matchLine(MARINA, 'bench', DID_JOB_WORDS)).toBe('Came on. You did part of your job. 1 assist.')
-    expect(matchLine(PALM, 'not_selected', DID_JOB_WORDS)).toBe('Not in the squad.')
-    expect(matchLine(HARBOUR, 'bench', DID_JOB_WORDS)).toBe("Didn't play.")
-    expect(matchLine(HARBOUR, undefined, DID_JOB_WORDS)).toBe("Didn't play.")
+    expect(matchLine(LAKESIDE, 'starter', didJobWords())).toBe('Started. You did your job. 1 goal, 1 assist.')
+    expect(matchLine(MARINA, 'bench', didJobWords())).toBe('Came on. You did part of your job. 1 assist.')
+    expect(matchLine(PALM, 'not_selected', didJobWords())).toBe('Not in the squad.')
+    expect(matchLine(HARBOUR, 'bench', didJobWords())).toBe("Didn't play.")
+    expect(matchLine(HARBOUR, undefined, didJobWords())).toBe("Didn't play.")
   })
 
   it('objectives as the evaluation on or before the match left them', () => {

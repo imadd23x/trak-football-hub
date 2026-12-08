@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
+import { currentLanguage, SOURCE_LANGUAGE, useTranslation } from '@/lib/i18n'
 
 interface PlayerParentInvite {
   id: string
@@ -37,6 +38,7 @@ export function PlayerParentInviteCard({ playerUserId, showWhenEmpty = false, hi
 }
 
 function PlayerInvitations({ playerUserId, showWhenEmpty, hideWhenLinked }: { playerUserId: string; showWhenEmpty: boolean; hideWhenLinked: boolean }) {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const mounted = useRef(true)
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -113,7 +115,7 @@ function PlayerInvitations({ playerUserId, showWhenEmpty, hideWhenLinked }: { pl
     setRevealed(null)
     // Rotation precedes email delivery. Hide the old token before starting.
     queryClient.setQueryData<Record<string, string>>(rotationKey, previous => ({ ...previous, [invite.id]: invite.invite_token }))
-    let message = "Couldn't confirm email delivery. Check the invitation status below."
+    let message = t('family:invMsgUnconfirmed')
     try {
       const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
       if (sessionError || sessionData.session?.user.id !== playerUserId) throw new Error('Account changed')
@@ -122,8 +124,8 @@ function PlayerInvitations({ playerUserId, showWhenEmpty, hideWhenLinked }: { pl
         // Bind this action to its initiating player even if a shared phone signs in again.
         headers: { Authorization: `Bearer ${sessionData.session.access_token}` },
       })
-      if (!error && data?.sent === true) message = 'Email sent. Ask your parent to check their inbox and spam folder.'
-      else if (!error && data?.reason === 'already_accepted') message = 'This parent is already linked. No email was sent.'
+      if (!error && data?.sent === true) message = t('family:invMsgSent')
+      else if (!error && data?.reason === 'already_accepted') message = t('family:invMsgAlready')
     } catch { /* A failed response does not prove that token rotation failed. */ }
     finally {
       // Always reload, including HTTP errors and uncertain network outcomes.
@@ -134,10 +136,10 @@ function PlayerInvitations({ playerUserId, showWhenEmpty, hideWhenLinked }: { pl
         const updated = latest.find(row => row.id === invite.id)
         if (mounted.current) reconcileRotations(latest)
         if (!updated || (updated.status === 'pending' && updated.invite_token === invite.invite_token)) {
-          message = "Couldn't confirm the updated link yet. Retry loading before sharing."
+          message = t('family:invMsgLinkUnconfirmed')
         }
       } catch {
-        message = "Couldn't refresh the invitation after this attempt. Retry loading before sharing a link."
+        message = t('family:invMsgRefreshFailed')
       }
       if (mounted.current) {
         setBusyId(null)
@@ -156,11 +158,11 @@ function PlayerInvitations({ playerUserId, showWhenEmpty, hideWhenLinked }: { pl
     const url = `${window.location.origin}/parent-invite?token=${encodeURIComponent(invite.invite_token)}`
     try {
       if (typeof navigator.share === 'function') {
-        await navigator.share({ title: 'Trak', text: 'Follow my progress on Trak', url })
+        await navigator.share({ title: 'Trak', text: t('family:invShareText'), url })
       } else {
         if (!navigator.clipboard) throw new Error('Clipboard unavailable')
         await navigator.clipboard.writeText(url)
-        if (mounted.current) setNotice({ id: invite.id, text: 'Link copied — send it to your parent.' })
+        if (mounted.current) setNotice({ id: invite.id, text: t('family:invCopied') })
       }
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') return
@@ -173,19 +175,19 @@ function PlayerInvitations({ playerUserId, showWhenEmpty, hideWhenLinked }: { pl
   if (hideWhenLinked && !query.isPending && !query.isError && invites.length > 0
     && invites.every(invite => invite.status === 'accepted')) return null
   return (
-    <section aria-label="Parent invitations" className="rounded-xl border border-border bg-card p-4 my-4">
-      <h2 className="text-sm font-medium text-foreground">Parent invitations</h2>
-      <p className="text-sm text-muted-foreground mt-2">Contact your academy to add a guardian or correct their email.</p>
-      {query.isPending && <p role="status" className="text-sm text-muted-foreground mt-2">Loading invitations…</p>}
+    <section aria-label={t('family:invTitle')} className="rounded-xl border border-border bg-card p-4 my-4">
+      <h2 className="text-sm font-medium text-foreground">{t('family:invTitle')}</h2>
+      <p className="text-sm text-muted-foreground mt-2">{t('family:invContact')}</p>
+      {query.isPending && <p role="status" className="text-sm text-muted-foreground mt-2">{t('family:invLoading')}</p>}
       {(query.isError || (!busyId && Object.keys(blockedTokens).length > 0)) && <div role={query.isError ? 'alert' : 'status'} className="mt-2">
         <p className="text-sm text-muted-foreground">{query.isError
-          ? "Couldn't load current invitations. Check your connection and retry."
-          : 'Waiting for an updated invitation link. Sharing and resending are paused until its status is confirmed.'}</p>
+          ? t('family:invLoadFailed')
+          : t('family:invWaiting')}</p>
         {Object.keys(blockedTokens).length > 0 && <p className="text-sm text-muted-foreground mt-2">
-          Retry loading to check for an updated link. If it stays unconfirmed, ask your academy to check this invitation before trying again.
+          {t('family:invRetryHint')}
         </p>}
         <button disabled={!!busyId || query.isFetching} onClick={() => { void refresh() }}
-          className="mt-2 min-h-11 rounded-lg border border-border px-3 text-sm text-foreground disabled:opacity-50">Retry loading</button>
+          className="mt-2 min-h-11 rounded-lg border border-border px-3 text-sm text-foreground disabled:opacity-50">{t('family:invRetry')}</button>
       </div>}
       {invites.map(invite => {
         const valid = Number.isFinite(Date.parse(invite.expires_at)) && Date.parse(invite.expires_at) > now
@@ -195,22 +197,22 @@ function PlayerInvitations({ playerUserId, showWhenEmpty, hideWhenLinked }: { pl
         return <div key={invite.id} role="group" aria-label={invite.parent_email} className="mt-3 pt-3 border-t border-border">
           <p className="text-sm text-foreground break-all">{invite.parent_email}</p>
           <p className="text-xs text-muted-foreground mt-1">
-            {accepted ? 'Parent linked' : !pending ? 'Invitation unavailable'
-              : blockedTokens[invite.id] ? 'Resend unconfirmed — check its status before trying again.'
-              : !valid ? 'Invitation expired — resend to create a new link.'
-                : `Waiting to join · expires ${new Date(invite.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`}
+            {accepted ? t('family:invLinked') : !pending ? t('family:invUnavailable')
+              : blockedTokens[invite.id] ? t('family:invResendUnconfirmed')
+              : !valid ? t('family:invExpired')
+                : t('family:invWaitingJoin', { date: new Date(invite.expires_at).toLocaleDateString(currentLanguage() === SOURCE_LANGUAGE ? 'en-GB' : currentLanguage(), { day: 'numeric', month: 'short' }) })}
           </p>
           {pending && <div className="flex flex-wrap gap-2 mt-3">
             {valid && <button onClick={() => { void share(invite) }} disabled={!canShare}
-              className="min-h-11 rounded-lg bg-primary/20 border border-primary/40 px-3 text-sm text-foreground disabled:opacity-50">Share link</button>}
+              className="min-h-11 rounded-lg bg-primary/20 border border-primary/40 px-3 text-sm text-foreground disabled:opacity-50">{t('family:invShare')}</button>}
             <button onClick={() => { void resend(invite) }} disabled={!!busyId || query.isFetching || query.isError || !!blockedTokens[invite.id]}
               className="min-h-11 rounded-lg border border-border px-3 text-sm text-foreground disabled:opacity-50">
-              {busyId === invite.id ? 'Resending…' : 'Resend email'}
+              {busyId === invite.id ? t('family:invResending') : t('family:invResend')}
             </button>
           </div>}
           {notice?.id === invite.id && <p role="status" className="mt-2 text-sm text-muted-foreground">{notice.text}</p>}
           {revealed === invite.id && canShare && <label className="block mt-3 text-xs text-muted-foreground">
-            Copy this link and send it to your parent
+            {t('family:invCopyHere')}
             <input readOnly value={`${window.location.origin}/parent-invite?token=${encodeURIComponent(invite.invite_token)}`}
               onFocus={event => event.target.select()} className="mt-1 w-full rounded-lg border border-border bg-background p-3 text-sm text-foreground" />
           </label>}

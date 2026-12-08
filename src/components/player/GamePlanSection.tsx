@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { Badge } from '@/components/arc/badge/badge'
+import { useTranslation } from '@/lib/i18n'
 import type { SharedPlan } from '@/lib/games/share'
 
 /* TRAK-286 (Games 4/8): the Game plan on the player's and the parent's event page, once the coach shares it
@@ -21,12 +22,12 @@ export function GamePlanSection({ plan, as, coachName, childName, updated = fals
   /** TRAK-704: the player frame's pop-up puts the player's role first, then what the team will try. */
   jobFirst?: boolean
 }) {
+  const { t } = useTranslation()
   const id = useId()
-  const coach = coachName ? `Coach ${coachName}` : null
   const goals = plan.player?.goals ?? []
   const job = plan.player?.job ?? ''
   const instructions = goals.length > 0 && <div className={panel}>
-    <h3 className="text-[13px] font-medium text-ink">Instructions</h3>
+    <h3 className="text-[13px] font-medium text-ink">{t('family:gpInstructions')}</h3>
     <ol className="mt-2 grid gap-2">
       {goals.map((goal, i) => <li key={i} className="grid gap-1 text-[13px]">
         <span className="text-ink">{i + 1} · {goal.title || goal.looksLike}</span>
@@ -37,23 +38,23 @@ export function GamePlanSection({ plan, as, coachName, childName, updated = fals
   return (
     <section aria-labelledby={id} className="arc grid gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 id={id} className="text-[17px] font-medium text-ink">Game plan</h2>
-        {updated && <Badge size="sm" tone="info">Updated</Badge>}
+        <h2 id={id} className="text-[17px] font-medium text-ink">{t('coachHome:gamePlan')}</h2>
+        {updated && <Badge size="sm" tone="info">{t('common:updated')}</Badge>}
       </div>
       {!jobFirst && instructions}
       <div className={panel}>
-        {plan.role === 'not_selected' ? <p className="text-[13px] font-medium text-ink">Not in the squad this week</p>
+        {plan.role === 'not_selected' ? <p className="text-[13px] font-medium text-ink">{t('common:notInSquadThisWeek')}</p>
           : job ? <>
-              <h3 className="text-[13px] font-medium text-ink">Your job{plan.role === 'bench' ? ' · bench' : ''}</h3>
+              <h3 className="text-[13px] font-medium text-ink">{t('common:yourJob')}{plan.role === 'bench' ? t('family:gpBench') : ''}</h3>
               <p className="mt-2 whitespace-pre-line text-[13px] text-ink-2">{job}</p>
             </>
-          : <p className="text-[13px] font-medium text-ink">{as === 'player' ? '' : `${childName}: `}{plan.role === 'bench' ? 'On the bench' : 'Starting'}</p>}
+          : <p className="text-[13px] font-medium text-ink">{as === 'player' ? '' : `${childName}: `}{plan.role === 'bench' ? t('family:gpOnBench') : t('family:gpStarting')}</p>}
       </div>
       {jobFirst && instructions}
       {/* Imad, 28 Oct: a tinted panel like its neighbours, not Arc's card (a browsable item that lifts on hover), as
           the mockup's note. The parent's line has the mockup's dashed edge. */}
       {plan.player?.note && <div className="rounded-2xl px-4 py-3" style={{ background: 'rgb(var(--t-attention) / 0.15)' }}>
-        <h3 className="text-[13px] font-medium text-ink">From {coach ?? 'your coach'} · just for you</h3>
+        <h3 className="text-[13px] font-medium text-ink">{coachName ? t('family:gpFromCoach', { name: coachName }) : t('family:gpFromYourCoach')}</h3>
         <p className="mt-2 whitespace-pre-line text-[13px] text-ink">{plan.player.note}</p>
       </div>}
     </section>

@@ -4,7 +4,8 @@ import { useAuth } from '@/contexts/AuthContext'
 import type { Tables } from '@/integrations/supabase/types'
 import type { PlayerEvent } from '@/lib/player-events'
 import type { Against, DidJob } from './evaluation'
-import { CONTEXT, EXPECTATIONS, type Expectation } from './lineup'
+import { CONTEXT, type Expectation } from './lineup'
+import { i18n } from '@/lib/i18n'
 import { rosterRows } from './shared-plans'
 
 /* TRAK-289 (Games 7/8): a child's published reviews, read as the child or one of their guardians. The database opens
@@ -37,18 +38,22 @@ export const reviewOf = (row: FamilyRow, player: PlayerRow | null): Review => ({
   coachName: row.coach_name.trim() || null, note: player?.note || null,
 })
 
-export const DID_JOB_WORDS: Record<DidJob, string> = { yes: 'You did your job', partly: 'You did part of your job', not_yet: 'Not this time' }
-export const AGAINST_WORDS: Record<Against, string> = { below: 'Not quite this time', met: 'Did what we asked', above: 'Went beyond what we asked' }
+/** TRAK-411: in the language showing (English as before). */
+export const didJobWords = (): Record<DidJob, string> =>
+  ({ yes: i18n.t('common:didJob_yes'), partly: i18n.t('common:didJob_partly'), not_yet: i18n.t('common:didJob_not_yet') })
+export const againstWords = (): Record<Against, string> =>
+  ({ below: i18n.t('family:againstLine_below'), met: i18n.t('family:againstLine_met'), above: i18n.t('family:againstLine_above') })
 
 /** What was asked: the expectation's sentence, then the context in plain words. */
 export function whatWeAsked(expectation: Expectation, context: string[]) {
-  const asked = EXPECTATIONS.find(e => e.value === expectation)!.description
-  const plain = context.map(value => CONTEXT.find(c => c.value === value)?.label.toLowerCase()).filter(Boolean)
+  const asked = i18n.t(`common:asked_${expectation}`)
+  const plain = context.filter(value => CONTEXT.some(c => c.value === value))
+    .map(value => i18n.t(`coachMatches:context_${value}` as 'coachMatches:context_first_start').toLocaleLowerCase())
   return plain.length ? `${asked} (${plain.join(', ')})` : asked
 }
 
 export const words = (review: Review) =>
-  ({ didJob: review.didJob ? DID_JOB_WORDS[review.didJob] : null, asked: whatWeAsked(review.expectation, review.context), against: AGAINST_WORDS[review.against] })
+  ({ didJob: review.didJob ? didJobWords()[review.didJob] : null, asked: whatWeAsked(review.expectation, review.context), against: againstWords()[review.against] })
 
 const FAMILY_COLUMNS = 'event_id, session_id, our_score, their_score, expectation, context, against_expectation, coach_name'
 

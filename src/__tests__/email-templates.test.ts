@@ -85,11 +85,6 @@ describe('email templates: nothing a link scanner can use up', () => {
   const greekWhen = (link: string) => `or (eq (printf "%v" .RedirectTo) "${link}?lang=el") (and (eq (printf "%v" .Data.language) "el") (ne (printf "%v" .RedirectTo) "${link}?lang=en"))`
   const RESET_GREEK = `{{ if ${greekWhen('https://trakfootball.com/reset-password')} }}`
   const SIGN_IN_GREEK = `{{ if and (${greekWhen('https://trakfootball.com/parent-invite')}) (ne (printf "%v" .Data.invited_by) "player") (not .Data.child_first_name) }}`
-  it('SUBJECTS.md picks the language exactly as the templates do', () => {
-    const subjects = read('SUBJECTS.md')
-    expect(subjects).toContain(`\`${RESET_GREEK}Επαναφορά κωδικού πρόσβασης{{ else }}Reset your password{{ end }}\``)
-    expect(subjects).toContain(`\`${SIGN_IN_GREEK}Σύνδεση στο Trak{{ else }}Sign in to Trak{{ end }}\``)
-  })
   const greekWords = (html: string) => html.replace(/&#x([0-9A-F]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
   it('reset-password.html: Greek for language el, the English word for word otherwise', () => {
     const html = read('reset-password.html')

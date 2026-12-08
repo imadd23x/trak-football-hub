@@ -17,6 +17,7 @@ import { isPosition } from '@/lib/positions'
 import { POSITION_WORD } from '@/lib/position-words'
 import { useTranslation } from '@/lib/i18n'
 import { venueName } from '@/lib/venue-link'
+import { shownTitle } from '@/lib/event-title'
 
 /* TRAK-250: Squad > Availability. Families confirm in the squad's WhatsApp group; the coach reads it
    and ticks each child Confirmed here. Everyone else is Not confirmed, and a guardian's "Can't make it"
@@ -204,7 +205,7 @@ export function AvailabilityTab({ roster }: { roster: SquadRoster }) {
   }
 
   const { date, time } = phoneEventTime(event)
-  const what = isMatch ? (event.opponent ? t('coachSchedule:vsOpponent', { opponent: event.opponent }) : event.title) : event.title
+  const what = isMatch ? (event.opponent ? t('coachSchedule:vsOpponent', { opponent: event.opponent }) : shownTitle(event)) : shownTitle(event)
   const heading = [dayLabel(date), what].filter(Boolean).join(' · ')
   const details = [
     time ? t(isMatch ? 'coachSquad:kickOffAt' : 'coachSquad:startsAt', { time }) : '',

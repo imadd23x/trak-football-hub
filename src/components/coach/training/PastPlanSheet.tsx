@@ -12,6 +12,7 @@ import { useNotes, usePastSessions, type Training } from './useTraining'
 import { yesFirst } from '@/lib/training/next'
 import type { SavedPractice } from '@/lib/training/plans'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { shownTitle } from '@/lib/event-title'
 
 /* TRAK-297 (Training 4/5, spec TRAK-293): copying a past session opens the planner filled in; nothing saves until Save
    the plan. TRAK-339 (Training redo 1/5, spec TRAK-338, 2 Nov prototype): no more "How do you want to plan it?" (Kostas,
@@ -29,7 +30,7 @@ export type PlanToCopy = { title: string; day: string; practices: SavedPractice[
 function useCopyInto() {
   const navigate = useNavigate()
   return (training: Training, plan: PlanToCopy) => navigate(planPath(training.id),
-    { state: { copy: plan.practices, copiedFrom: `${plan.title}, ${plan.day}` } satisfies PlannerState })
+    { state: { copy: plan.practices, copiedFrom: `${shownTitle(plan)}, ${plan.day}` } satisfies PlannerState })
 }
 
 /** Use a past plan, for `training`: every plan the coach has written, the ones they'd run again first, then newest first,
@@ -44,7 +45,7 @@ export function PastPlanSheet({ open, onOpenChange, training }: { open: boolean;
   const again = (id: string) => notes.data?.get(id)?.again === 'yes'
   const shown = yesFirst(searchSessions(others, query), again)
   return <BottomSheet className="arc" open={open} onOpenChange={onOpenChange} detents={[0.92]} title={t('coachTraining:usePastPlan')}
-    description={t('coachTraining:forTraining', { title: training.title, when: when(training) })}>
+    description={t('coachTraining:forTraining', { title: shownTitle(training), when: when(training) })}>
     <div className="grid gap-4 pb-4">
       {past.error ? <LoadError what={t('coachTraining:pastPlansWhat')} onRetry={() => void past.refetch()} retrying={past.isFetching} />
         : past.isPending ? <LoadingSkeleton label={t('coachTraining:loadingPastPlans')} lines={2} rows={3} />
@@ -55,12 +56,12 @@ export function PastPlanSheet({ open, onOpenChange, training }: { open: boolean;
             : <ul aria-label={t('coachTraining:ariaPastPlans')} className="divide-y divide-line rounded-2xl border border-line bg-surface px-4">
               {shown.map(session => <li key={session.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[15px] text-ink break-words"><span className="font-medium">{session.title}</span>
+                  <p className="text-[15px] text-ink break-words"><span className="font-medium">{shownTitle(session)}</span>
                     <span className="text-sm text-ink-3"> · {gameWhen(session).day}</span></p>
                   <p className="text-[13px] text-ink-3 break-words">{sessionSummary(session.practices)}</p>
                   {again(session.id) && <span className="mt-1 inline-block"><Badge size="sm" tone="success">{t('coachTraining:runAgainBadge')}</Badge></span>}
                 </div>
-                <Button size="sm" variant="secondary" aria-label={t('coachTraining:useThisPlanNamed', { title: session.title, day: gameWhen(session).day })}
+                <Button size="sm" variant="secondary" aria-label={t('coachTraining:useThisPlanNamed', { title: shownTitle(session), day: gameWhen(session).day })}
                   onClick={() => { onOpenChange(false); copyInto(training, { ...session, day: gameWhen(session).day }) }}>{t('coachTraining:useThisPlan')}</Button>
               </li>)}
             </ul>}

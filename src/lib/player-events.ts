@@ -6,6 +6,7 @@ import { academyClock, displayEventTime, meetLead, phoneClock, phoneEventTime } 
 import { readKitSnapshot, type EventKitSnapshot } from './kit-templates'
 import { noteSeenWrite } from './seen-marks'
 import { dateLocale, i18n } from './i18n'
+import { shownTitle } from './event-title'
 
 /**
  * What a player sees of their squad's events (J8.7, TRAK-130).
@@ -147,8 +148,9 @@ export function eventHeading(event: PlayerEvent): string {
       ? i18n.t('events:matchVsWhere', { opponent: event.opponent, where: i18n.t(`events:${event.homeAway}`) })
       : i18n.t('events:matchVs', { opponent: event.opponent })
   }
-  // TRAK-407: EVENT_KIND_LABEL keeps the English; the word shown is in the language showing.
-  return event.title?.trim() || kindWord(event.kind)
+  // TRAK-407: EVENT_KIND_LABEL keeps the English; the word shown is in the language showing. TRAK-413: so is Trak's
+  // own "Training", saved for a training the coach left untitled.
+  return shownTitle(event)?.trim() || kindWord(event.kind)
 }
 
 /** "Sat 14 Nov", from the calendar day itself. */

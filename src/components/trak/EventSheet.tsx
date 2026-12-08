@@ -12,6 +12,7 @@ import type { StripEvent } from '@/components/trak/WeekStrip'
 import { KitAnnouncement } from '@/components/trak/kits/KitAnnouncement'
 import { dateLocale, i18n, useTranslation } from '@/lib/i18n'
 import { venueParts } from '@/lib/venue-link'
+import { shownTitle } from '@/lib/event-title'
 
 /* TRAK-182 (Imad, 15 Oct): an event opens in Arc's bottom sheet. Imad's 16 Oct
    layout: the opponent (or the session's name) at top left with Home / Away /
@@ -27,7 +28,8 @@ type SheetRole = 'coach' | 'parent' | 'player'
 
 function sheetTitle(event: StripEvent): string {
   if (event.kind === 'match' && event.opponent) return i18n.t('events:vs', { opponent: event.opponent })
-  return event.title ?? kindWord(event.kind)
+  // TRAK-413: Trak's own "Training" in the language showing; the coach's title as typed.
+  return shownTitle(event) ?? kindWord(event.kind)
 }
 
 function sheetPlace(event: StripEvent): string | null {

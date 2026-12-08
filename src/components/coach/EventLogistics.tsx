@@ -23,6 +23,7 @@ import { Button } from '@/components/arc/button/button'
 import { EditIcon } from '@/components/trak/IconAction'
 import { EventGroupFields, ScopeChoice } from './EventGroupFields'
 import { i18n, useTranslation } from '@/lib/i18n'
+import { shownTitle } from '@/lib/event-title'
 
 /* TRAK-689 (Imad, 2 Dec): an event's details are filled in and changed on its own page, a group at a time. This is the
    Logistics list of a match's page, a training's page and any other event's page: each group with its pencil, which
@@ -168,7 +169,7 @@ export function EventLogistics({ row }: { row: EventRow }) {
   const said: Record<EventGroup, { main: string | null; more?: string }> = {
     what: form.kind === 'match'
       ? { main: form.opponent, more: [form.title, form.homeAway && t(`coachSchedule:${form.homeAway}`), form.competition && t(COMPETITION_WORD[form.competition])].filter(Boolean).join(', ') }
-      : { main: row.title },
+      : { main: shownTitle(row) },
     when: { main: [formatEventDay(form.date), form.time].filter(Boolean).join(', '),
       more: [form.meetTime && `${t('coachSchedule:meet')} ${form.meetTime}`, t('coachSchedule:lengthMinutes', { count: form.duration })].filter(Boolean).join(', ') },
     where: { main: venue?.text || null },

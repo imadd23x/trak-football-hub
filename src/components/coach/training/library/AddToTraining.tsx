@@ -15,6 +15,7 @@ import { LoadError } from '@/components/trak'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { Button } from '@/components/arc/button/button'
+import { shownTitle } from '@/lib/event-title'
 
 /* TRAK-391 (Drill Library 6/11, parent TRAK-384): Add to training, on a drill's page. A pop-up lists the trainings
    coming up (of the squad picked at the top, or all); picking one opens Plan session with the drill added as a new
@@ -92,11 +93,11 @@ function AddToPlan({ name, state, isIt }: { name: string; state: PlannerState; i
               const { day, time } = gameWhen(training)
               return <li key={training.id} className="flex items-center gap-3 px-4 py-3">
                 <span className="grid min-w-0 flex-1 gap-1">
-                  <span className="truncate text-[15px] font-medium text-ink">{training.title}</span>
+                  <span className="truncate text-[15px] font-medium text-ink">{shownTitle(training)}</span>
                   <span className="text-sm text-ink-3">{[day, time, coming.everySquad ? training.squad : null,
                     holds ? t('coachTraining:libHasDrill') : t(STATUS[status])].filter(Boolean).join(' · ')}</span>
                 </span>
-                <Button size="sm" variant="secondary" aria-label={t('coachTraining:libAddToAria', { title: training.title, day })} onClick={() => add(training)}>{t('coachTraining:libAdd')}</Button>
+                <Button size="sm" variant="secondary" aria-label={t('coachTraining:libAddToAria', { title: shownTitle(training), day })} onClick={() => add(training)}>{t('coachTraining:libAdd')}</Button>
               </li>
             })}
           </ul>}

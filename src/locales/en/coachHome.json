@@ -218,5 +218,7 @@
   "eventTodoFailed": "Couldn't add it. Try again.",
   "eventTodoInFrom": "In To-do · {{day}}",
   "upcomingOther": "Other",
-  "upcomingOtherSub": "from today"
+  "upcomingOtherSub": "from today",
+  "bellCantMakeIt": "{{name}} can't make it",
+  "bellOpenEvent": "Open event"
 }

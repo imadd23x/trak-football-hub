@@ -22,6 +22,7 @@ import { isCancelled, type EventRow } from '@/lib/coach-events'
 import type { HomeTodoEvent } from './useHomeTodos'
 import { TodoPreview, type PreviewKind } from './TodoPreview'
 import { useAddTodo, useTickTodo, useUntickTodo } from './useOwnTodos'
+import { shownTitle } from '@/lib/event-title'
 
 /* TRAK-608 (New Home 2/8, spec TRAK-606): Home's To-do. One numbered list in homeTodos()'s order (TRAK-607): an urgent
    to-do has a yellow number, a done one a green tick, and a button that can't be used yet is greyed and says when it
@@ -219,7 +220,7 @@ function OwnEventLine({ row, coachId, onChanged }: { row: EventRow; coachId: str
   const event = toPlayerEvent(row as unknown as Record<string, unknown>)
   const time = when(row)
   const cancelled = isCancelled(row)
-  const text = [row.title, time?.date ? evalDay(time.date) : null, time?.time, row.venue ? venueParts(row.venue).text || null : null].filter(Boolean).join(' · ')
+  const text = [shownTitle(row), time?.date ? evalDay(time.date) : null, time?.time, row.venue ? venueParts(row.venue).text || null : null].filter(Boolean).join(' · ')
   const label = <>{cancelled && <span className="font-medium text-danger">{t('coachHome:noteCancelled')} · </span>}{text}</>
   if (!event) return <span className={`text-sm text-ink-2 ${LINE}`}>{label}</span>
   return <EventSheet event={event} role="coach" trigger={
@@ -290,7 +291,7 @@ function title(todo: Todo, row: EventRow | null, t: T): string {
 
 function line(todo: Todo, row: EventRow | null, t: T): string {
   const time = when(row)
-  const event = [row?.event_type === 'match' ? null : row?.title, time?.time, row?.venue].filter(Boolean).join(' · ')
+  const event = [!row || row.event_type === 'match' ? null : shownTitle(row), time?.time, row?.venue].filter(Boolean).join(' · ')
   switch (todo.kind) {
     case 'training-plan': return todo.step === 'plan' && time?.time ? t('coachHome:todoPlanBefore', { time: time.time }) : event
     case 'match-plan': return todo.step === 'plan' || todo.step === 'logistics'
@@ -298,7 +299,7 @@ function line(todo: Todo, row: EventRow | null, t: T): string {
     // TRAK-615 (Kostas, live check of 27 Nov): which match or training it's for, with its day, so two to-dos with the
     // same title (two matches to evaluate, two trainings' notes) are always told apart.
     case 'evaluate': case 'publish': return [row ? gameTitle(row) : null, time?.date ? evalDay(time.date) : null].filter(Boolean).join(' · ')
-    case 'register': case 'notes': return [row?.title, time?.date ? evalDay(time.date) : null, time?.time].filter(Boolean).join(' · ')
+    case 'register': case 'notes': return [row ? shownTitle(row) : null, time?.date ? evalDay(time.date) : null, time?.time].filter(Boolean).join(' · ')
     case 'reports': return t('coachHome:evaluationDueSince', { day: evalDay(new Date(todo.at).toISOString().slice(0, 10)) })
     case 'next-training': case 'next-match': return [time?.date ? evalDay(time.date) : null, time?.time].filter(Boolean).join(' · ')
     case 'own': return t('coachHome:todoAddedByYou')

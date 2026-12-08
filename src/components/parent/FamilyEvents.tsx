@@ -9,6 +9,7 @@ import { useParentEvents, useParentMatches } from '@/hooks/useParentData'
 import { firstName, parentMatchHref } from '@/lib/parent-data'
 import { isChanged, noteEventsShown, readSeenSequences, timeChangedSinceSeen, type PlayerEvent } from '@/lib/player-events'
 import { venueParts } from '@/lib/venue-link'
+import { shownTitle } from '@/lib/event-title'
 import { useSharedRoles } from '@/lib/games/shared-plans'
 import { useReviews } from '@/lib/games/reviews'
 import { fetchAssessedSessionIds } from '@/lib/parent-assessments'
@@ -98,7 +99,7 @@ export function FamilyEvents() {
                     </span>
                     <span className="grid min-w-0 flex-1 gap-0.5">
                       <span className="truncate text-[15px] font-medium text-ink">
-                        {event.kind === 'match' && event.opponent ? t('events:vs', { opponent: event.opponent }) : event.title || t(KIND_WORD[event.kind])}</span>
+                        {event.kind === 'match' && event.opponent ? t('events:vs', { opponent: event.opponent }) : shownTitle(event) || t(KIND_WORD[event.kind])}</span>
                       <span className="truncate text-sm text-ink-3">{line(event)}</span>
                     </span>
                     {badge(event)}

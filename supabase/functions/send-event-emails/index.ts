@@ -52,6 +52,15 @@ serve(async (req) => {
         must(await admin.rpc('finish_event_change_notice', {
           p_notice_id: noticeId, p_status: outcome, p_failed: failed, p_error: error }));
       },
+      async languages(userIds) {
+        // TRAK-412: read in pages of 100 ids, so the request stays short.
+        const picked = new Map<string, string | null>();
+        for (let i = 0; i < userIds.length; i += 100) {
+          const rows = must(await admin.from('profiles').select('user_id, language').in('user_id', userIds.slice(i, i + 100)));
+          for (const row of (rows ?? []) as { user_id: string; language: string | null }[]) picked.set(row.user_id, row.language);
+        }
+        return picked;
+      },
       send: message => sendPlainEmail(message, sender),
       sleep: ms => new Promise(resolve => setTimeout(resolve, ms)),
       now: () => Date.now(),

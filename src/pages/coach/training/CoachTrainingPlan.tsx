@@ -271,7 +271,7 @@ function PitchView({ training, plan }: { training: Training; plan: Plan | null }
       {note && <p className="text-[15px] text-ink-2 break-words">{t('coachTraining:viewNote', { text: note })}</p>}
     </header>
     {practices.length === 0 ? <p className="text-[17px] text-ink-2">{t('coachTraining:nothingPlannedYet')} <Link to={planPath(training.id)} className={linkClass}>{t('coachTraining:planIt')}</Link></p>
-      : <ol aria-label="Practices to run" className="grid gap-3">
+      : <ol aria-label={t('coachTraining:ariaPracticesToRun')} className="grid gap-3">
         {practices.map((practice, i) => {
           const own = clubOf(practice)
           const lib = practice.source === 'trak' ? libraryDrill(practice.trak_drill ?? undefined) : undefined

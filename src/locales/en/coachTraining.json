@@ -408,5 +408,8 @@
   "viewMatchBefore_other": "{{count}} days before {{opponent}}",
   "viewMatchAfter_one": "The day after {{opponent}}",
   "viewMatchAfter_other": "{{count}} days after {{opponent}}",
-  "viewNote": "Note: {{text}}"
+  "viewNote": "Note: {{text}}",
+  "ariaThePlan": "The plan",
+  "ariaPastPlans": "Past plans",
+  "ariaPracticesToRun": "Practices to run"
 }

@@ -142,7 +142,7 @@ export function PlanRows({ parts, onEdit, onRemove, onReorder, onMove, onDrop, b
   onMove: (index: number, by: -1 | 1) => void; onDrop?: () => void; busy?: boolean
 }) {
   if (!parts.length) return <p className="py-3 text-[15px] text-ink-2">{i18n.t('coachTraining:noPartsYet')}</p>
-  return <Reorder.Group as="ol" axis="y" values={parts} onReorder={onReorder} aria-label="The plan" className="grid divide-y divide-line">
+  return <Reorder.Group as="ol" axis="y" values={parts} onReorder={onReorder} aria-label={i18n.t('coachTraining:ariaThePlan')} className="grid divide-y divide-line">
     {parts.map((part, i) => <PlanRow key={part.key} part={part} index={i} count={parts.length} onEdit={() => onEdit(i)}
       onRemove={() => onRemove(i)} onMove={by => onMove(i, by)} onDrop={onDrop} busy={busy} />)}
   </Reorder.Group>

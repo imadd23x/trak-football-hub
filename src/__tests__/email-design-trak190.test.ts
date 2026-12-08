@@ -22,6 +22,7 @@ function visible(html: string): string {
     .replace(/<br>/g, '\n')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9A-Fa-f]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
     .replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ')
     .trim()
@@ -31,7 +32,7 @@ const hrefs = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map(m => m
 
 /**
  * Enough of Go's text/template (what Supabase Auth runs) for these four files:
- * if / else if / else / end, eq, printf "%v", and .Field lookups.
+ * if / else if / else / end, eq, ne, not, and, printf "%v", and .Field lookups.
  */
 type Data = Record<string, string | null | undefined>
 function render(template: string, data: Data): string {
@@ -39,9 +40,21 @@ function render(template: string, data: Data): string {
   const parts = template.replace(/<!--[\s\S]*?-->/g, '').split(/(\{\{[\s\S]*?\}\})/)
   let i = 0
   const lookup = (path: string): unknown => path.slice(1).split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], ctx)
+  // TRAK-412: `and (a) (b) (c)` and `not .X`, as the Greek branches of reset and sign-in use.
+  const args = (rest: string): string[] => {
+    const out: string[] = []
+    let depth = 0, start = -1
+    for (let k = 0; k < rest.length; k++) {
+      if (rest[k] === '(') { if (depth++ === 0) start = k + 1 }
+      else if (rest[k] === ')' && --depth === 0) out.push(rest.slice(start, k))
+    }
+    return out
+  }
   const value = (expr: string): unknown => {
-    let m = expr.match(/^eq \(printf "%v" (\.[\w.]+)\) "([^"]*)"$/)
-    if (m) return String(lookup(m[1]) ?? '<nil>') === m[2]
+    if (expr.startsWith('and (')) return args(expr.slice(4)).every(arg => !!value(arg))
+    if (expr.startsWith('not ')) return !value(expr.slice(4))
+    let m = expr.match(/^(eq|ne) \(printf "%v" (\.[\w.]+)\) "([^"]*)"$/)
+    if (m) return (String(lookup(m[2]) ?? '<nil>') === m[3]) === (m[1] === 'eq')
     m = expr.match(/^eq (\.[\w.]+) "([^"]*)"$/)
     if (m) return lookup(m[1]) === m[2]
     if (/^\.[\w.]+$/.test(expr)) return lookup(expr)
@@ -305,5 +318,32 @@ describe('sending the designed part', () => {
     expect(emailProblem(message)).toMatch(/trakfootball\.com links/)
     expect(await sendPlainEmail(message, sender(fetch))).toEqual({ sent: false, reason: 'invalid_email' })
     expect(fetch).not.toHaveBeenCalled()
+  })
+})
+
+// ── TRAK-412: the sign-in emails in the language noted on the login ───────────
+
+describe('the reset and sign-in emails in Greek for a Greek account (TRAK-412)', () => {
+  it('an account noted el reads the reset in Greek, with its code and button; nobody else does', () => {
+    const greek = read('reset-password.html', { language: 'el' })
+    expect(greek).toMatch(/^TRAK Γεια σας, Λάβαμε αίτημα επαναφοράς του κωδικού πρόσβασης/)
+    expect(greek).toContain('481926')
+    expect(greek).not.toMatch(/Hello|password/)
+    for (const data of [{}, { language: 'en' }, { language: null }] as Data[]) {
+      const english = read('reset-password.html', data)
+      expect(english).toMatch(/^TRAK Hello, We received a request to reset the password for your Trak account\./)
+      expect(english).toContain(CODE_LINE)
+      expect(english).not.toMatch(/[\u0370-\u03FF]/)
+    }
+  })
+
+  it('a plain sign-in code is Greek for a Greek account; an invitation stays English', () => {
+    expect(read('magic-link.html', { language: 'el' })).toMatch(/^TRAK Γεια σας, Σύνδεση στο Trak Ο κωδικός σας για σύνδεση: 481926 Σύνδεση/)
+    expect(read('magic-link.html', {})).toMatch(/^TRAK Hello, Sign in to Trak Your code to sign in: 481926 Sign in/)
+    const invited = read('magic-link.html', { language: 'el', academy_name: 'Alimos FC', child_first_name: 'Nikos' })
+    expect(invited).toContain('Alimos FC has added Nikos to Trak.')
+    expect(invited).not.toMatch(/[\u0370-\u03FF]/)
+    expect(read('magic-link.html', { language: 'el', invited_by: 'player', player_first_name: 'Nikos' }))
+      .toContain('Nikos has invited you to Trak as their parent or guardian.')
   })
 })

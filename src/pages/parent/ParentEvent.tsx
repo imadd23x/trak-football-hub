@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from '@/lib/i18n'
 import { ChevronLeft } from 'lucide-react'
 import { MobileShell, NavBar } from '@/components/trak'
 import { ParentFamilyContent, ParentLoadError, ParentLoading } from '@/components/parent/ParentFamily'
@@ -26,6 +27,7 @@ export default function ParentEvent() {
   const navigate = useNavigate()
   const backTo = useEventBack('/parent/matches')
   const look = useFamilyLook()
+  const { t } = useTranslation()
   const { parentId, selectedChild } = useParentChildren()
   const childId = selectedChild?.id
   const query = useQuery({
@@ -55,7 +57,7 @@ export default function ParentEvent() {
           <ChevronLeft size={16} /> {backTo.label}
         </button>}
         <ParentFamilyContent>
-          {query.isError ? <ParentLoadError message="Couldn't load this event." onRetry={() => { void query.refetch() }} />
+          {query.isError ? <ParentLoadError message={t('family:evLoadFailed')} onRetry={() => { void query.refetch() }} />
             : query.isPending ? <ParentLoading />
               : inLook ? <FamilyMatch event={inLook} changes={changes?.key === `${childId}:${inLook.id}:${inLook.sequence}` ? changes.lines : []} as="parent" back={backTo}
                 child={{ id: selectedChild!.id, name: selectedChild!.name.split(/\s+/)[0] || selectedChild!.name }}
@@ -70,7 +72,7 @@ export default function ParentEvent() {
                   childName={selectedChild.name.split(/\s+/)[0] || selectedChild.name} as="parent" />}
                 {selectedChild && <CantMakeIt key={selectedChild.id} event={query.data} child={selectedChild} />}
               </>
-                : <p className="text-sm text-muted-foreground">This event isn't available for {selectedChild?.name}.</p>}
+                : <p className="text-sm text-muted-foreground">{t('family:evNotForChild', { name: selectedChild?.name })}</p>}
         </ParentFamilyContent>
       </div>
       <NavBar role="parent" activeTab="/parent/matches" onNavigate={navigate} />

@@ -98,8 +98,8 @@ export function EventFacts({ event, changes }: { event: PlayerEvent; changes: st
     ...(event.familyNote ? [[<NotebookText key="i" size={16} />, t('coachSchedule:notes'), event.familyNote] as [ReactNode, string, string]] : []),
   ]
   return <div className="grid gap-3">
-    {changes.length > 0 && <div role="status" aria-label="What changed" className="rounded-2xl border border-primary/40 px-4 py-3">
-      <p className="text-[13px] font-semibold text-primary">Changed since you last looked</p>
+    {changes.length > 0 && <div role="status" aria-label={t('family:evWhatChanged')} className="rounded-2xl border border-primary/40 px-4 py-3">
+      <p className="text-[13px] font-semibold text-primary">{t('family:evChangedSince')}</p>
       <ul className="mt-1 space-y-1">{changes.map(line => <li key={line} className="text-[13px] text-ink">{line}</li>)}</ul>
     </div>}
     {rows.length > 0 && <ul aria-label={t('common:eventFacts')} className={`m-0 list-none divide-y divide-line p-0 ${card}`}>
@@ -147,9 +147,9 @@ export function MatchPlanLook({ event, childId }: { event: PlayerEvent; childId:
   const query = useSharedPlan(event, childId, true)
   useMarkOpened(childId, 'plan', event.id, !!query.data)
   useScrollTo('game-plan', !!query.data)
-  if (query.isError) return <p className="text-[13px] text-ink-2">Couldn’t load the game plan.{' '}
+  if (query.isError) return <p className="text-[13px] text-ink-2">{t('common:couldntLoadPlan')}{' '}
     <button type="button" onClick={() => void query.refetch()}
-      className="rounded font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-primary">Try again</button>
+      className="rounded font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-primary">{t('coachTraining:tryAgain')}</button>
   </p>
   if (!query.data) return null
   const { plan, coachName, lineUp } = query.data

@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { ChevronLeft } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
+import { useTranslation } from '@/lib/i18n'
 import { MobileShell, NavBar, LoadError } from '@/components/trak'
 import { useOpenedEvent, useReportsOwnAbsence, type EventKind } from '@/lib/player-events'
 import { EventDetails } from '@/components/player/EventDetails'
@@ -30,6 +31,7 @@ export default function PlayerEvent() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const look = useFamilyLook()
+  const { t } = useTranslation()
   const { current, retry } = useOpenedEvent(user?.id, id)
   const forThemselves = useReportsOwnAbsence(user?.id)
   // TRAK-649: opened with no screen before it, Back goes to the event's own tab, the one the bottom menu marks.
@@ -52,14 +54,14 @@ export default function PlayerEvent() {
   let body: JSX.Element
   if (!current) {
     body = (
-      <div className="flex items-center justify-center h-[50vh]" role="status" aria-label="Loading event">
+      <div className="flex items-center justify-center h-[50vh]" role="status" aria-label={t('family:evLoading')}>
         <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
     )
   } else if (current.failed) {
-    body = <LoadError what="this event" onRetry={retry} />
+    body = <LoadError what={t('family:evThisWhat')} onRetry={retry} />
   } else if (!current.event) {
-    body = <p className="text-[13px] text-ink-2">This event isn't available. Your coach may have removed it.</p>
+    body = <p className="text-[13px] text-ink-2">{t('family:evGone')}</p>
   } else {
     body = <>
       <EventDetails event={current.event} changes={changes} updated={updated} />

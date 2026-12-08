@@ -97,13 +97,13 @@ export function PlayerAlertsBell({ userId, events, news = [], assessment, assess
     // Fix 6: a changed event says what moved ("Time: 18:00 → 19:00").
     const alert = eventAlert(event, firstSeen, changesSinceSeen(userId, event))
     return { ...alert, tone: alert.cancelled ? 'warning' : undefined,
-      action: { label: 'Open event', onSelect: () => navigate(eventAt(alert.targetId), { state: { from: pathname } }) } }
+      action: { label: t('family:alOpenEvent'), onSelect: () => navigate(eventAt(alert.targetId), { state: { from: pathname } }) } }
   })
   if (!assessmentLoadFailed && assessment?.userId === userId) alerts.push({
     id: `assessment-${assessment.id}`, title: assessmentAlertTitle(assessment.coachName),
     // TRAK-226: the title already says who and what; this line says what's in it.
-    description: assessment.hasMessage === false ? 'Your ratings to read.' : 'Your ratings and a message to read.', date: assessment.publishedAt,
-    action: { label: 'Open assessment', onSelect: () => navigate(`/player/feedback/${assessment.id}`) },
+    description: assessment.hasMessage === false ? t('family:alRatings') : t('family:alRatingsMessage'), date: assessment.publishedAt,
+    action: { label: t('family:alOpenAssessment'), onSelect: () => navigate(`/player/feedback/${assessment.id}`) },
   })
   if (report) {
     const { path, month, ...alert } = reportAlert(report, userId, userId, 'player')
@@ -163,7 +163,7 @@ export function PlayerAlertsBell({ userId, events, news = [], assessment, assess
   alerts.sort((a, b) => (Date.parse(b.date ?? '') || 0) - (Date.parse(a.date ?? '') || 0))
 
   const failed = [
-    assessmentLoadFailed && onRetry && <LoadError key="assessment" what="assessment alerts" onRetry={onRetry} />,
+    assessmentLoadFailed && onRetry && <LoadError key="assessment" what={t('family:alAssessmentWhat')} onRetry={onRetry} />,
     announcements?.retry && <LoadError key="announcements" what={t('common:theAnnouncements')} onRetry={announcements.retry} />,
   ].filter(Boolean)
   return (

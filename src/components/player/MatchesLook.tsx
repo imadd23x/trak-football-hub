@@ -10,7 +10,7 @@ import { DetailLink } from '@/components/player/DetailOverList'
 import { EventRow } from '@/components/player/EventRow'
 import { ObjectivePath } from '@/components/player/ObjectivePath'
 import { useMarkOpened, wasOpened } from '@/lib/games/news'
-import { AGAINST_WORDS, DID_JOB_WORDS, fetchReview, whatWeAsked } from '@/lib/games/reviews'
+import { againstWords, didJobWords, fetchReview, whatWeAsked } from '@/lib/games/reviews'
 import { useOwnSlots, useSharedRoles } from '@/lib/games/shared-plans'
 import { useMySeason } from '@/lib/my-season'
 import { useReportsOwnAbsence, useUpcomingEvents } from '@/lib/player-events'
@@ -116,7 +116,7 @@ export function PlayedRows({ matches, me, list }: { matches: PlayerMatch[]; me: 
           </span>
           <span className="flex items-start gap-2 text-sm text-ink-2">
             <Shirt size={14} aria-hidden="true" className="mt-0.5 flex-none text-you" />
-            {matchLine(m, roles.data?.get(m.event_id), DID_JOB_WORDS)}
+            {matchLine(m, roles.data?.get(m.event_id), didJobWords())}
           </span>
         </DetailLink>
       </li>
@@ -205,8 +205,8 @@ export function MatchDetailLook({ match, me }: { match: PlayerMatch; me: string 
         <Lock size={14} role="img" aria-label={t('coachMatches:onlyYouSee')} className="text-ink-3" />
       </h2>
       <div className={`${card} divide-y divide-line`}>
-        {job && <Verdict label={t('common:yourJob')} text={job} value={did} words={did ? DID_JOB_WORDS[did] : null} />}
-        {against && <Verdict label={t('common:whatWeAsked')} text={asked} value={against} words={AGAINST_WORDS[against]} />}
+        {job && <Verdict label={t('common:yourJob')} text={job} value={did} words={did ? didJobWords()[did] : null} />}
+        {against && <Verdict label={t('common:whatWeAsked')} text={asked} value={against} words={againstWords()[against]} />}
         {note && <div className="flex items-start gap-3 px-5 py-4">
           {coach && <span aria-hidden="true" className="grid size-8 flex-none place-items-center rounded-full bg-raised text-[12px] font-medium text-ink-2">{initials(coach)}</span>}
           <blockquote className="m-0 grid gap-1">

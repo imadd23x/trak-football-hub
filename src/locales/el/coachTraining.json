@@ -408,5 +408,8 @@
   "viewMatchBefore_other": "{{count}} μέρες πριν από τον αγώνα με {{opponent}}",
   "viewMatchAfter_one": "Μία μέρα μετά τον αγώνα με {{opponent}}",
   "viewMatchAfter_other": "{{count}} μέρες μετά τον αγώνα με {{opponent}}",
-  "viewNote": "Σημείωση: {{text}}"
+  "viewNote": "Σημείωση: {{text}}",
+  "ariaThePlan": "Το πλάνο",
+  "ariaPastPlans": "Προηγούμενα πλάνα",
+  "ariaPracticesToRun": "Ασκήσεις για εκτέλεση"
 }

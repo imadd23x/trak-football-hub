@@ -1,5 +1,6 @@
 import { isRealCalendarDate } from './calendar'
 import { opponentName } from './coach-events'
+import { i18n } from './i18n'
 
 /**
  * League fixtures from a CSV file (J8.6, TRAK-129).
@@ -63,15 +64,17 @@ export const FIXTURE_TEMPLATE_CSV = [
   '',
 ].join('\r\n')
 
-const LABELS: Record<FixtureField, string> = {
-  date: 'Date',
-  kickoff: 'Kick-off',
-  meetTime: 'Meet time',
-  opponent: 'Opponent',
-  homeAway: 'Home or away',
-  venue: 'Venue',
-  kit: 'Kit',
-}
+/** TRAK-407: each column's word in the language showing, for the problems below. */
+const LABEL_KEYS = {
+  date: 'coachSchedule:date',
+  kickoff: 'coachSchedule:fxKickoff',
+  meetTime: 'coachSchedule:fxMeetTime',
+  opponent: 'coachSchedule:opponent',
+  homeAway: 'coachSchedule:homeOrAway',
+  venue: 'coachSchedule:venue',
+  kit: 'coachSchedule:kit',
+} as const satisfies Record<FixtureField, string>
+const label = (field: FixtureField) => i18n.t(LABEL_KEYS[field])
 
 // Header names are compared with case, spaces and punctuation removed, so
 // "Kick-off", "KICK OFF" and "kickoff" are one column.
@@ -85,7 +88,7 @@ const HEADER_ALIASES: Record<string, FixtureField> = {
   kit: 'kit', colours: 'kit', colors: 'kit',
 }
 
-const FIELDS = Object.keys(LABELS) as FixtureField[]
+const FIELDS = Object.keys(LABEL_KEYS) as FixtureField[]
 
 /** RFC 4180 fields: quotes, doubled quotes, separators and line ends inside quotes. */
 function parseTable(text: string, separator: ',' | ';'): { cells: string[]; line: number }[] {
@@ -147,7 +150,7 @@ function pad(n: number): string {
 }
 
 function readDate(raw: string, monthFirstFile: boolean): { value: string } | { problem: string } {
-  if (!raw) return { problem: 'Date is missing.' }
+  if (!raw) return { problem: i18n.t('coachSchedule:fxPDateMissing') }
   let y: number, m: number, d: number
   const iso = ISO_DATE.exec(raw)
   const slash = SLASH_DATE.exec(raw)
@@ -155,33 +158,33 @@ function readDate(raw: string, monthFirstFile: boolean): { value: string } | { p
     y = Number(iso[1]); m = Number(iso[2]); d = Number(iso[3])
   } else if (slash) {
     if (monthFirstFile) {
-      return { problem: 'Date: this file writes dates month first (US style), which can be misread. Use YYYY-MM-DD.' }
+      return { problem: i18n.t('coachSchedule:fxPMonthFirst') }
     }
     d = Number(slash[1]); m = Number(slash[2]); y = Number(slash[3])
   } else {
-    return { problem: `Date "${raw}" can't be read. Use YYYY-MM-DD or DD/MM/YYYY.` }
+    return { problem: i18n.t('coachSchedule:fxPDateUnreadable', { raw }) }
   }
-  if (!isRealCalendarDate(y, m, d)) return { problem: `Date "${raw}" is not a real date.` }
+  if (!isRealCalendarDate(y, m, d)) return { problem: i18n.t('coachSchedule:fxPDateNotReal', { raw }) }
   return { value: `${y}-${pad(m)}-${pad(d)}` }
 }
 
 const TIME_24 = /^(\d{1,2})[:.](\d{2})(?::\d{2})?$/
 const TIME_12 = /^(\d{1,2})(?:[:.](\d{2}))?\s*([ap])\.?\s*m\.?$/i
 
-function readTime(raw: string, label: string): { value: string | null } | { problem: string } {
+function readTime(raw: string, field: 'kickoff' | 'meetTime'): { value: string | null } | { problem: string } {
   if (!raw) return { value: null }
   const t24 = TIME_24.exec(raw)
   const t12 = TIME_12.exec(raw)
   let h: number, min: number
   if (t24) {
     h = Number(t24[1]); min = Number(t24[2])
-    if (h > 23 || min > 59) return { problem: `${label} "${raw}" is not a real time.` }
+    if (h > 23 || min > 59) return { problem: i18n.t('coachSchedule:fxPTimeNotReal', { label: label(field), raw }) }
   } else if (t12) {
     h = Number(t12[1]); min = Number(t12[2] ?? '0')
-    if (h < 1 || h > 12 || min > 59) return { problem: `${label} "${raw}" is not a real time.` }
+    if (h < 1 || h > 12 || min > 59) return { problem: i18n.t('coachSchedule:fxPTimeNotReal', { label: label(field), raw }) }
     h = (h % 12) + (t12[3].toLowerCase() === 'p' ? 12 : 0)
   } else {
-    return { problem: `${label} "${raw}" can't be read. Use 24-hour HH:MM, like 18:30.` }
+    return { problem: i18n.t('coachSchedule:fxPTimeUnreadable', { label: label(field), raw }) }
   }
   return { value: `${pad(h)}:${pad(min)}` }
 }
@@ -191,7 +194,7 @@ function readHomeAway(raw: string): { value: 'home' | 'away' | null } | { proble
   if (!v) return { value: null }
   if (v === 'home' || v === 'h') return { value: 'home' }
   if (v === 'away' || v === 'a') return { value: 'away' }
-  return { problem: `Home or away "${raw}" can't be read. Use Home or Away.` }
+  return { problem: i18n.t('coachSchedule:fxPHomeAway', { raw }) }
 }
 
 /**
@@ -209,9 +212,9 @@ export function validateFixture(values: FixtureValues, line: number, monthFirstF
 
   const date = readDate(v.date, monthFirstFile)
   if ('problem' in date) problems.push(date.problem)
-  const kickoff = readTime(v.kickoff, 'Kick-off')
+  const kickoff = readTime(v.kickoff, 'kickoff')
   if ('problem' in kickoff) problems.push(kickoff.problem)
-  const meet = readTime(v.meetTime, 'Meet time')
+  const meet = readTime(v.meetTime, 'meetTime')
   if ('problem' in meet) problems.push(meet.problem)
   const homeAway = readHomeAway(v.homeAway)
   if ('problem' in homeAway) problems.push(homeAway.problem)
@@ -220,18 +223,18 @@ export function validateFixture(values: FixtureValues, line: number, monthFirstF
   // database refuse one without), so catch it here rather than fail the
   // whole import at save.
   if ('value' in kickoff && !kickoff.value) {
-    problems.push('Kick-off is missing. Add it: every match needs a start time.')
+    problems.push(i18n.t('coachSchedule:fxPKickoffMissing'))
   }
   if ('value' in kickoff && 'value' in meet && kickoff.value && meet.value && meet.value > kickoff.value) {
-    problems.push(`Meet time ${meet.value} is after the kick-off ${kickoff.value}.`)
+    problems.push(i18n.t('coachSchedule:fxPMeetAfter', { meet: meet.value, kickoff: kickoff.value }))
   }
   // Home or away with no opponent is a match whose opponent was left out.
   // Saving it as a training would lose the match without a word.
   if (!v.opponent && v.homeAway) {
-    problems.push('Opponent is missing, but the row says home or away. Add the opponent, or clear home or away for a training.')
+    problems.push(i18n.t('coachSchedule:fxPOpponentMissing'))
   }
   for (const f of ['opponent', 'venue', 'kit'] as const) {
-    if (v[f].length > MAX_TEXT) problems.push(`${LABELS[f]} is too long (over ${MAX_TEXT} characters).`)
+    if (v[f].length > MAX_TEXT) problems.push(i18n.t('coachSchedule:fxPTooLong', { label: label(f), max: MAX_TEXT }))
   }
 
   if (problems.length > 0 || !('value' in date) || !('value' in kickoff) || !('value' in meet) || !('value' in homeAway)) {
@@ -268,7 +271,7 @@ export function readFixturesCsv(text: string): FixturesRead {
   const clean = (text ?? '').replace(/^\uFEFF/, '')
   const table = parseTable(clean, detectSeparator(clean))
     .filter(r => r.cells.some(c => c.trim() !== ''))
-  if (table.length === 0) return { rows: [], monthFirstFile: false, fileErrors: ['The file is empty.'], warnings: [] }
+  if (table.length === 0) return { rows: [], monthFirstFile: false, fileErrors: [i18n.t('coachSchedule:fxPEmpty')], warnings: [] }
 
   const [header, ...body] = table
   const columns: (FixtureField | null)[] = []
@@ -279,17 +282,17 @@ export function readFixturesCsv(text: string): FixturesRead {
     const field = HEADER_ALIASES[name.toLowerCase().replace(/[^a-z]/g, '')] ?? null
     columns.push(field)
     if (field === null) {
-      if (name.trim()) warnings.push(`Column "${name.trim()}" isn't used and will be ignored.`)
+      if (name.trim()) warnings.push(i18n.t('coachSchedule:fxPColumnIgnored', { name: name.trim() }))
     } else if (seen.has(field)) {
-      fileErrors.push(`"${seen.get(field)}" and "${name.trim()}" both look like the ${LABELS[field]} column. Keep one.`)
+      fileErrors.push(i18n.t('coachSchedule:fxPTwoColumns', { first: seen.get(field), second: name.trim(), label: label(field) }))
     } else {
       seen.set(field, name.trim())
     }
   }
-  if (!seen.has('date')) fileErrors.push('The file has no Date column. Start from the template.')
-  if (body.length === 0) fileErrors.push('The file has no fixtures under its header row.')
+  if (!seen.has('date')) fileErrors.push(i18n.t('coachSchedule:fxPNoDateColumn'))
+  if (body.length === 0) fileErrors.push(i18n.t('coachSchedule:fxPNoRows'))
   if (body.length > MAX_FIXTURE_ROWS) {
-    fileErrors.push(`The file has ${body.length} rows; the limit is ${MAX_FIXTURE_ROWS}. Split it into smaller files.`)
+    fileErrors.push(i18n.t('coachSchedule:fxPTooManyRows', { rows: body.length, max: MAX_FIXTURE_ROWS }))
   }
   if (fileErrors.length > 0) return { rows: [], monthFirstFile: false, fileErrors, warnings }
 
@@ -319,7 +322,7 @@ export function checkRows(rows: { line: number; values: FixtureValues }[], month
       const key = fixtureKey(fixture)
       const earlier = firstLineByKey.get(key)
       if (earlier !== undefined) {
-        return { line, values, fixture: null, problems: [`Same fixture as line ${earlier}.`] }
+        return { line, values, fixture: null, problems: [i18n.t('coachSchedule:fxPSameAs', { line: earlier })] }
       }
       firstLineByKey.set(key, line)
     }

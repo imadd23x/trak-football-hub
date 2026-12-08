@@ -1,6 +1,7 @@
 import { formProblem, formToRow, type EventForm, type EventRow } from './coach-events'
 import { displayEventTime } from './event-time'
 import { fixtureKey, type Fixture } from './fixtures-csv'
+import { i18n } from './i18n'
 
 /**
  * League fixtures from a CSV onto the coach's schedule (J8.6, TRAK-129).
@@ -51,7 +52,7 @@ export function fixtureInsertRows(fixtures: Fixture[], coachUserId: string) {
   return fixtures.map(fixture => {
     const form = fixtureToForm(fixture)
     const problem = formProblem(form)
-    if (problem) throw new Error(`Line ${fixture.line}: ${problem}`)
+    if (problem) throw new Error(i18n.t('coachSchedule:fxPLine', { line: fixture.line, problem }))
     return { ...formToRow(form), coach_user_id: coachUserId, published: false, source: 'csv' }
   })
 }

@@ -52,7 +52,7 @@ export function PastPlanSheet({ open, onOpenChange, training }: { open: boolean;
         : <>
           <SearchField label={t('coachTraining:searchPastPlans')} placeholder={t('coachTraining:searchPlansPh')} value={query} onValueChange={setQuery} />
           {shown.length === 0 ? <p className="text-[15px] text-ink-2">No past plan matches “{query.trim()}”.</p>
-            : <ul aria-label="Past plans" className="divide-y divide-line rounded-2xl border border-line bg-surface px-4">
+            : <ul aria-label={t('coachTraining:ariaPastPlans')} className="divide-y divide-line rounded-2xl border border-line bg-surface px-4">
               {shown.map(session => <li key={session.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
                 <div className="min-w-0 flex-1">
                   <p className="text-[15px] text-ink break-words"><span className="font-medium">{session.title}</span>

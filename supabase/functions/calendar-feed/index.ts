@@ -27,6 +27,11 @@ serve(async (req) => {
       if (error) throw new Error('lookup failed');
       return lookupFromRpc(data);
     },
+    async languageFor(token) {
+      const { data, error } = await admin.rpc('calendar_feed_language', { p_token: token });
+      if (error) throw new Error('language lookup failed');
+      return typeof data === 'string' ? data : null;
+    },
   });
   // Outcome only: never the token, the path or any event.
   console.info('calendar-feed: outcome', { status: response.status });

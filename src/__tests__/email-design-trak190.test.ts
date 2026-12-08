@@ -384,3 +384,24 @@ describe('the reset and sign-in emails in the language of the screen they were a
     expect(invited).not.toMatch(/[\u0370-\u03FF]/)
   })
 })
+
+// TRAK-412: Supabase refuses a long subject (Kostas, 8 Dec), so each subject checks only the screen's language.
+describe('the reset and sign-in subjects (TRAK-412)', () => {
+  const subjects = [...template('SUBJECTS.md').matchAll(/^ {2}`(.*)`$/gm)].map(m => m[1])
+  const [reset, signIn] = subjects
+
+  it('are short enough for Supabase', () => {
+    expect(subjects).toHaveLength(2)
+    for (const subject of subjects) expect(new TextEncoder().encode(subject).length).toBeLessThanOrEqual(180)
+  })
+
+  it('are Greek from the Greek screen and English otherwise, invitations included', () => {
+    expect(render(reset, {}, 'https://trakfootball.com/reset-password?lang=el')).toBe('Επαναφορά κωδικού πρόσβασης')
+    for (const link of ['https://trakfootball.com/reset-password?lang=en', 'https://trakfootball.com/reset-password', 'x']) {
+      expect(render(reset, { language: 'el' }, link)).toBe('Reset your password')
+    }
+    expect(render(signIn, {}, 'https://trakfootball.com/parent-invite?lang=el')).toBe('Σύνδεση στο Trak')
+    expect(render(signIn, {}, 'https://trakfootball.com/parent-invite?lang=en')).toBe('Sign in to Trak')
+    expect(render(signIn, { child_first_name: 'Nikos' }, 'https://trakfootball.com/parent-invite?token=abc')).toBe('Sign in to Trak')
+  })
+})

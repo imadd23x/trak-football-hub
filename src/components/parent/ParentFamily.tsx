@@ -8,24 +8,27 @@ import { TeamSwitcher } from '@/components/arc/team-switcher/team-switcher'
 import { scoreColor, scoreToBand } from '@/lib/rating-engine'
 import { BANDS } from '@/lib/types'
 import type { ParentAssessment } from '@/lib/parent-data'
+import { useTranslation } from '@/lib/i18n'
 
-export function ParentLoadError({ onRetry, message = "Couldn't load this child's information." }: {
+export function ParentLoadError({ onRetry, message }: {
   onRetry: () => void
   message?: string
 }) {
+  const { t } = useTranslation()
   return (
     <div role="alert" className="rounded-xl border border-border bg-card p-4 my-4">
-      <p className="text-sm text-foreground">{message}</p>
-      <p className="text-sm text-muted-foreground mt-1">Check your connection and try again.</p>
+      <p className="text-sm text-foreground">{message ?? t('family:childLoadFailed')}</p>
+      <p className="text-sm text-muted-foreground mt-1">{t('family:checkConnection')}</p>
       <button onClick={onRetry} className="mt-3 min-h-11 px-4 rounded-lg border border-border text-sm text-foreground focus-visible:ring-2 focus-visible:ring-primary">
-        Retry
+        {t('common:retry')}
       </button>
     </div>
   )
 }
 
 export function ParentLoading() {
-  return <p role="status" className="py-6 text-sm text-muted-foreground">Loading…</p>
+  const { t } = useTranslation()
+  return <p role="status" className="py-6 text-sm text-muted-foreground">{t('common:loading')}</p>
 }
 
 /* TRAK-181: a family's child picker. A native select (on iPhone a tap opens
@@ -52,12 +55,13 @@ export function FamilySelect({ id, value, onChange, disabled, children }: {
 }
 
 export function ParentChildSelector() {
+  const { t } = useTranslation()
   const { children, selectedChild, selectChild } = useParentChildren()
   const id = useId()
   if (!selectedChild) return null
   return (
     <div className="mb-4">
-      <label htmlFor={id} className="block text-xs text-muted-foreground mb-2">Following</label>
+      <label htmlFor={id} className="block text-xs text-muted-foreground mb-2">{t('family:following')}</label>
       <FamilySelect id={id} value={selectedChild.id} onChange={event => selectChild(event.target.value)}>
         {children.map(child => <option key={child.id} value={child.id}>{child.name}</option>)}
       </FamilySelect>
@@ -68,11 +72,12 @@ export function ParentChildSelector() {
 // TRAK-163: the child's name at the top of parent Home; with siblings it is
 // Arc's dropdown menu and switches the child everywhere, like the selector.
 export function ParentChildSwitcher() {
+  const { t } = useTranslation()
   const { children, selectedChild, selectChild } = useParentChildren()
-  if (!selectedChild) return <HomeTitle>Home</HomeTitle>
+  if (!selectedChild) return <HomeTitle>{t('nav:home')}</HomeTitle>
   if (children.length < 2) return <HomeTitle>{selectedChild.name}</HomeTitle>
   return (
-    <div className="arc min-w-0" role="group" aria-label="Following">
+    <div className="arc min-w-0" role="group" aria-label={t('family:following')}>
       <DropdownMenu label={selectedChild.name}
         items={children.map(child => ({ label: child.name, onSelect: () => selectChild(child.id) }))} />
     </div>
@@ -82,24 +87,26 @@ export function ParentChildSwitcher() {
 /** TRAK-441 slice 2 (spec, Imad 12 Nov): the parent picks the child with the coach's squad switcher, in the side menu
  *  where the coach picks a squad. The pick is the one every parent page follows. */
 export function ChildSwitcher() {
+  const { t } = useTranslation()
   const { children, selectedChild, selectChild } = useParentChildren()
   if (!selectedChild) return null
   const initials = (name: string) => name.split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase()
-  return <TeamSwitcher className="arc" size="compact" manage={false} noun={{ one: 'child', many: 'Children' }} value={selectedChild.id} onSwitch={async () => {}}
+  return <TeamSwitcher className="arc" size="compact" manage={false} noun={{ one: t('family:childOne'), many: t('family:childMany') }} value={selectedChild.id} onSwitch={async () => {}}
     onValueChange={selectChild} workspaces={children.map(child => ({ id: child.id, name: child.name,
       logo: <span aria-hidden="true" style={{ fontSize: '.4em', fontWeight: 500 }}>{initials(child.name)}</span> }))} />
 }
 
 export function ParentFamilyContent({ children }: { children: ReactNode }) {
+  const { t } = useTranslation()
   const family = useParentChildren()
   if (family.loading) return <ParentLoading />
-  if (family.error) return <ParentLoadError message="Couldn't load your linked children." onRetry={family.retry} />
+  if (family.error) return <ParentLoadError message={t('family:linkedFailed')} onRetry={family.retry} />
   if (!family.selectedChild) return (
     <div className="py-8 text-center">
       {/* TRAK-98: roster guardians approve before the child has an account, so
           "open the parent invite" was the wrong instruction. */}
-      <p className="text-foreground">No child has signed up yet</p>
-      <p className="text-sm text-muted-foreground mt-2">Children you approve appear here once they've set up their Trak account.</p>
+      <p className="text-foreground">{t('family:noChildYet')}</p>
+      <p className="text-sm text-muted-foreground mt-2">{t('family:noChildText')}</p>
     </div>
   )
   return <>{children}</>

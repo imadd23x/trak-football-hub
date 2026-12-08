@@ -11,7 +11,7 @@ import { ParentAlertsBell } from '@/components/parent/ParentAlertsBell'
 import { ApprovedAwaitingList } from '@/components/parent/ApprovedAwaitingSignup'
 import { useParentChildren } from '@/contexts/ParentChildrenContext'
 import { useChildrenAwaitingConsent, useParentDevelopment, useParentEvents, useParentMatches, useRosterChildrenAwaitingConsent, useChildLogins } from '@/hooks/useParentData'
-import { formatParentAward, formatParentDate, matchResult } from '@/lib/parent-data'
+import { formatParentDate, matchResult } from '@/lib/parent-data'
 import { CalendarHomePrompt } from '@/components/trak/AddToCalendar'
 import { ParentAssessmentCarousel } from '@/components/parent/ParentAssessmentCarousel'
 import { useProgressLines } from '@/lib/evaluation-progress'
@@ -22,8 +22,12 @@ import { FrameActions, useFamilyLook } from '@/components/trak/FamilyFrame'
 import { ForYou } from '@/components/trak/ForYou'
 import { LatestReport } from '@/components/player/LatestEvaluation'
 import { SeasonSoFar } from '@/components/player/SeasonSoFar'
+import { useTranslation } from '@/lib/i18n'
+import { useAwardName } from '@/lib/player-awards'
 
 export default function ParentHome() {
+  const { t } = useTranslation()
+  const awardName = useAwardName()
   const navigate = useNavigate()
   const location = useLocation()
   const { selectedChild, parentId } = useParentChildren()
@@ -68,10 +72,10 @@ export default function ParentHome() {
     const frame = requestAnimationFrame(() => document.getElementById('recognition')?.scrollIntoView?.({ block: 'start' }))
     return () => cancelAnimationFrame(frame)
   }, [location.hash, location.key, ready])
-  const recognition = award && <section id="recognition" className="mt-5" aria-label="Recognition">
-    <MetadataLabel text="RECOGNITION" />
+  const recognition = award && <section id="recognition" className="mt-5" aria-label={t('family:recognition')}>
+    <MetadataLabel text={t('family:recognitionCaps')} />
     <div className="rounded-xl p-4 mt-2 bg-card border border-border">
-      <p className="text-sm text-foreground">{formatParentAward(award.award_type)}</p>
+      <p className="text-sm text-foreground">{awardName(award.award_type)}</p>
       {award.awarded_for && <p className="text-xs text-muted-foreground mt-2">{award.awarded_for}</p>}
       {award.note && <p className="text-sm text-foreground mt-2 italic">&ldquo;{award.note}&rdquo;</p>}
       <p className="text-xs text-muted-foreground mt-2">{formatParentDate(award.created_at)}</p>
@@ -85,7 +89,7 @@ export default function ParentHome() {
             laptop the bell is in the top bar and the child switcher in the side menu. */}
         {look ? <FrameActions fallback={header}>{bell}</FrameActions> : header}
         {consentQuery.isError || rosterConsentQuery.isError ? (
-          <ParentLoadError message="Couldn't check pending approvals." onRetry={() => { void consentQuery.refetch(); void rosterConsentQuery.refetch() }} />
+          <ParentLoadError message={t('family:approvalsFailed')} onRetry={() => { void consentQuery.refetch(); void rosterConsentQuery.refetch() }} />
         ) : waitingNames.length > 0 && parentId && (
           // TRAK-182 (Imad, 16 Oct): Arc's consent bar at the bottom, not a banner and a page of its own.
           <ParentConsentBar parentId={parentId} />
@@ -93,10 +97,10 @@ export default function ParentHome() {
         {/* TRAK-98: approved children who haven't signed up aren't in the family list yet. */}
         <ApprovedAwaitingList />
         {/* TRAK-111: only for a login still to make; a ready one is listed until the child's first sign-in. */}
-        {loginQuery.isError ? <ParentLoadError message="Couldn't check your children's logins." onRetry={() => {void loginQuery.refetch()}} />
+        {loginQuery.isError ? <ParentLoadError message={t('family:loginsFailed')} onRetry={() => {void loginQuery.refetch()}} />
           : loginQuery.data?.some(login => !login.ready) && <button onClick={()=>navigate('/parent/consent')}
             className="w-full text-left rounded-xl border border-primary/30 bg-primary/10 p-4 mb-4">
-            <p className="text-sm text-foreground">Finish your child's login setup</p>
+            <p className="text-sm text-foreground">{t('family:finishLogin')}</p>
           </button>}
         <ParentFamilyContent>
           {hasError ? <ParentLoadError onRetry={() => { void matchQuery.refetch(); void developmentQuery.refetch() }} />

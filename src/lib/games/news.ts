@@ -6,6 +6,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { eventDay, eventHeading, toPlayerEvent, type PlayerEvent } from '@/lib/player-events'
 import { rosterRows } from './shared-plans'
 import { noteSeenWrite } from '@/lib/seen-marks'
+import { i18n } from '@/lib/i18n'
 
 /* TRAK-441 slice 2 ("For you", Imad 12 Nov) and TRAK-436: what the coach sent a child that the family hasn't opened
    yet: a game plan shared or changed, and a match review published. Read from the same copies the match page reads
@@ -97,29 +98,33 @@ export async function fetchNews(childId: string, asPlayer: boolean, signal: Abor
   })
 }
 
-const ROLE_WORDS: Record<string, string> = { starter: 'starts', bench: 'is on the bench', not_selected: 'isn’t in the squad this week' }
+/** TRAK-411: what the parent's alert says of the child's place in the plan, in the language showing. */
+const ROLE_WORDS: Record<string, 'family:roleStarts' | 'family:roleBench' | 'family:roleNotSelected'> = {
+  starter: 'family:roleStarts', bench: 'family:roleBench', not_selected: 'family:roleNotSelected',
+}
 
 /** The bell's alert for an item: a player reads his own plan and review; a parent what the match page tells them, the
  *  role and how it went, never the job or the note (TRAK-319). Opens the match page at the plan or the review. */
 export function newsAlert(item: NewsItem, as: 'player' | 'parent', childFirst: string) {
   const review = item.kind === 'review'
   const [ours, theirs] = item.score ?? [0, 0]
-  const result = item.score ? `${ours > theirs ? 'won' : ours < theirs ? 'lost' : 'drew'} ${ours}–${theirs}` : null
-  const when = `${eventDay(item.event)}, ${item.event.time ?? 'time to be confirmed'}`
+  const result = item.score ? i18n.t(ours > theirs ? 'family:resultWon' : ours < theirs ? 'family:resultLost' : 'family:resultDrew', { score: `${ours}–${theirs}` }) : null
+  const when = `${eventDay(item.event)}, ${item.event.time ?? i18n.t('family:timeTbcLower')}`
+  const role = i18n.t(ROLE_WORDS[item.role ?? ''] ?? 'family:roleStarts', { name: childFirst })
   const title = as === 'player'
     // Fix 8 (Kostas, 1 Dec): one word for the match's evaluation, everywhere.
-    ? review ? `${item.coachName ? `Coach ${item.coachName}` : 'Your coach'} evaluated your match`
-      : item.kind === 'plan_changed' ? 'Your game plan changed' : 'Your game plan is in'
-    : review ? `How ${childFirst}’s match went`
-      : `${item.kind === 'plan_changed' ? 'Changed: ' : ''}${childFirst} ${ROLE_WORDS[item.role ?? ''] ?? 'starts'}`
+    ? review ? (item.coachName ? i18n.t('family:coachEvaluated', { name: item.coachName }) : i18n.t('family:yourCoachEvaluated'))
+      : i18n.t(item.kind === 'plan_changed' ? 'family:planChanged' : 'family:planIn')
+    : review ? i18n.t('family:howMatchWent', { name: childFirst })
+      : item.kind === 'plan_changed' ? i18n.t('family:changedPrefix', { text: role }) : role
   return {
     id: `news-${review ? 'review' : 'plan'}-${item.eventId}`, title, date: item.at,
     description: [eventHeading(item.event), review ? result : when].filter(Boolean).join(' · '),
     path: `/${as}/event/${item.eventId}#${review ? 'review' : 'game-plan'}`,
-    action: review ? 'Read evaluation' : as === 'player' ? 'Open game plan' : 'Open match',
+    action: i18n.t(review ? 'family:readEvaluation' : as === 'player' ? 'family:openGamePlan' : 'family:openMatch'),
     // Kostas, 1 Dec: in the bell, "Read" (the title already says it's the evaluation), so it fits on one line beside
     // Mark read and Dismiss. A screen reader still hears the whole action.
-    bellLabel: review ? 'Read' : undefined,
+    bellLabel: review ? i18n.t('family:bellRead') : undefined,
   }
 }
 

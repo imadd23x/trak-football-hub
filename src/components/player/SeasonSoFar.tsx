@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
 import { rosterRows } from '@/lib/games/shared-plans'
+import { useTranslation } from '@/lib/i18n'
 
 /** Matches = the coach's records of the child playing (old log or Matches); Starts = those the shared plan said "starter";
  *  Training = attended / counted on the coach's rules (child_training_attendance), or none while nothing counts. */
@@ -41,8 +42,9 @@ export const useTrainingAttendance = (childId: string | undefined) => useQuery({
 
 /** The tiles. TRAK-698: with `to`, each tile is a link there (the player frame's Home, to Stats). */
 export function SeasonSoFarTiles({ data, to }: { data: Awaited<ReturnType<typeof fetchSeasonSoFar>>; to?: string }) {
-  const stats: [string, number | string][] = [['Matches', data.matches], ['Starts', data.starts]]
-  if (data.training) stats.push(['Training', data.training])
+  const { t } = useTranslation()
+  const stats: [string, number | string][] = [[t('family:tileMatches'), data.matches], [t('family:tileStarts'), data.starts]]
+  if (data.training) stats.push([t('family:tileTraining'), data.training])
   const cols = `grid gap-3 ${stats.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`
   const tile = 'block rounded-2xl border border-line bg-surface p-5 laptop:p-6'
   const name = 'block text-sm text-ink-3'
@@ -64,10 +66,11 @@ export function SeasonSoFarTiles({ data, to }: { data: Awaited<ReturnType<typeof
  * shows nothing rather than a zero that isn't true.
  */
 export function SeasonSoFar({ childId }: { childId: string }) {
+  const { t } = useTranslation()
   const { data } = useSeasonSoFar(childId)
   if (!data) return null
   return <section aria-labelledby="season-so-far">
-    <h2 id="season-so-far" className="mb-2 text-lg font-medium text-ink">Season so far</h2>
+    <h2 id="season-so-far" className="mb-2 text-lg font-medium text-ink">{t('common:seasonSoFar')}</h2>
     <SeasonSoFarTiles data={data} />
   </section>
 }

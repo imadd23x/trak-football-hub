@@ -88,7 +88,8 @@ describe('TRAK-762: the day Pine colours', () => {
     expect(css).toMatch(/^:root\.trak-pine\[data-theme="light"\] \[data-event-photo\] \[data-cant-make-it\]:not\(:disabled\) \{ background: rgb\(255 255 255\);/m)
     // Every Can't make it button carries the mark: the pop-up's foot, the row's and the sheet's trigger.
     const button = readFileSync(join(__dirname, '..', '..', 'parent', 'CantMakeIt.tsx'), 'utf8')
-    expect(button.match(/<ArcButton variant="danger"[^\n]*data-cant-make-it=""[^\n]*>Can't make it<\/ArcButton>/g)).toHaveLength(3)
+    // TRAK-411: the words are the language showing's ("Can't make it" in English).
+    expect(button.match(/<ArcButton variant="danger"[^\n]*data-cant-make-it=""[^\n]*>\{(word|t\(`family:cantMakeIt_\$\{who\}`\))\}<\/ArcButton>/g)).toHaveLength(3)
     expect(contrast(hex('#B91C1C'), hex('#FBE4E4'))).toBeGreaterThanOrEqual(4.5)
     expect(contrast(hex('#FBE4E4'), day.surface)).toBeLessThan(1.3) // a pill, not a box: it is the red words that show
   })

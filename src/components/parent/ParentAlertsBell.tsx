@@ -65,7 +65,7 @@ export function ParentAlertsBell() {
 
   return (
     <AlertsBell storageKey={`trak:parent-alerts-seen:${parentId}:${selectedChild.id}`}
-      notice={failed ? <ParentLoadError message="Couldn't load alerts."
+      notice={failed ? <ParentLoadError message={t('family:alertsFailed')}
         onRetry={() => { void development.refetch(); void events.refetch(); void news.refetch() }} />
         : loading ? <ParentLoading /> : undefined}
       onOpen={() => { if (alerts.length) void trackEvent('alert_opened', { count: alerts.length }) }}
@@ -93,7 +93,7 @@ export function ParentAlertsBell() {
           tone: alert.cancelled ? 'warning' as const : undefined,
           details: assessment && <section aria-label="Assessment bands"><ParentAssessmentBands assessment={assessment} /></section>,
           action: alert.kind === 'match' || alert.kind === 'event' ? {
-            label: alert.kind === 'event' ? 'Open event' : 'Open match',
+            label: t(alert.kind === 'event' ? 'family:openEvent' : 'family:openMatch'),
             onSelect: () => navigate(`/parent/${alert.kind}/${alert.targetId}`, { state: { from: pathname } }),
           } : undefined,
         }

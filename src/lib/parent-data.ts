@@ -6,6 +6,7 @@ import type { Tables } from '@/integrations/supabase/types'
 import { eventDay, eventHeading, toPlayerEvent, upcomingEventsFilter, type PlayerEvent } from '@/lib/player-events'
 import { fetchCoachNames, PARENT_ASSESSMENT_COLUMNS, type ParentAssessment } from './parent-assessments'
 import { venueName } from '@/lib/venue-link'
+import { currentLanguage, i18n, SOURCE_LANGUAGE } from '@/lib/i18n'
 export type { ParentAssessment } from './parent-assessments'
 
 export interface ParentChild {
@@ -138,11 +139,11 @@ export function matchResult(match: ParentMatch): 'W' | 'D' | 'L' | null {
 }
 
 export function formatParentDate(value: string | null): string {
-  if (!value) return 'Date unavailable'
+  if (!value) return i18n.t('family:dateUnavailable')
   // A calendar date is not a UTC instant: do not move it to the previous day.
   const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T12:00:00` : value)
-  return Number.isNaN(date.getTime()) ? 'Date unavailable'
-    : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+  return Number.isNaN(date.getTime()) ? i18n.t('family:dateUnavailable')
+    : date.toLocaleDateString(currentLanguage() === SOURCE_LANGUAGE ? 'en-GB' : currentLanguage(), { day: 'numeric', month: 'short' })
 }
 
 export function formatParentAward(type: string): string {
@@ -167,20 +168,20 @@ export interface ParentAlert {
  * that never saw the old version gets "New", and the title never flips back.
  */
 export function eventAlert(event: PlayerEvent, firstSeen: Record<string, number>, changes: string[] = []): ParentAlert {
-  const when = `${eventDay(event)}, ${event.time ?? 'time to be confirmed'}`
+  const when = `${eventDay(event)}, ${event.time ?? i18n.t('family:timeTbcLower')}`
   const heading = eventHeading(event)
   const base = { id: `event-${event.id}`, kind: 'event' as const, targetId: event.id, date: event.updatedAt }
   if (event.status === 'cancelled') {
-    return { ...base, cancelled: true, title: `Cancelled: ${heading}`, description: [when, event.cancelReason].filter(Boolean).join(' · ') }
+    return { ...base, cancelled: true, title: i18n.t('family:alertCancelled', { heading }), description: [when, event.cancelReason].filter(Boolean).join(' · ') }
   }
   const changed = firstSeen[event.id] !== undefined && event.sequence > firstSeen[event.id]
   return {
     ...base,
-    title: `${changed ? 'Changed' : 'New'}: ${heading}`,
+    title: i18n.t(changed ? 'family:alertChanged' : 'family:alertNew', { heading }),
     // Fix 6 (Kostas, 1 Dec): a changed event says what moved, as its page does ("Time: 18:00 → 19:00"), from this
     // device's copy (changesSinceSeen). With no copy to compare, or when something else changed, "Now …" as before.
     description: changed && changes.length ? changes.join(' · ')
-      : [changed ? `Now ${when}` : when, venueName(event.venue)].filter(Boolean).join(' · '),
+      : [changed ? i18n.t('family:alertNow', { when }) : when, venueName(event.venue)].filter(Boolean).join(' · '),
   }
 }
 
@@ -191,7 +192,7 @@ export function eventAlert(event: PlayerEvent, firstSeen: Record<string, number>
  */
 export function assessmentAlertTitle(coachName: string | null | undefined): string {
   const name = coachName?.trim()
-  return name && name !== 'Coach' ? `New assessment from Coach ${name}` : 'New assessment from your coach'
+  return name && name !== 'Coach' ? i18n.t('family:assessmentFrom', { name }) : i18n.t('family:assessmentFromYourCoach')
 }
 
 /** Newest first. Awards are left out on Home's bell while awards are parked (TRAK-31); assessments in the new look,

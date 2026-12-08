@@ -12,13 +12,15 @@
 //   wipe a family's schedule from their phone.
 // A token that never existed gets 404. No response ever contains the token,
 // and nothing may be cached between the app and us.
-import { buildCalendarFeed, FEED_TIME_ZONES, type FeedEvent } from '../_shared/ical-feed.ts';
+import { buildCalendarFeed, FEED_TIME_ZONES, type FeedEvent, type FeedLanguage } from '../_shared/ical-feed.ts';
 
 export type FeedLookup = { found: false } | { found: true; events: FeedEvent[]; childNames: string[] };
 
 export interface CalendarFeedDependencies {
   /** One database call: hash the token, check the link and consent, return the events. */
   feedFor(token: string): Promise<FeedLookup>;
+  /** TRAK-412: the language the link's owner picked in Trak, or null; asked only for a link that exists. */
+  languageFor?(token: string): Promise<string | null>;
 }
 
 const KINDS = new Set(['training', 'match', 'tournament', 'other']);
@@ -104,6 +106,12 @@ export async function handleCalendarFeedRequest(req: Request, deps: CalendarFeed
   }
   if (!lookup.found) return plain(404, 'Not found');
 
-  const body = buildCalendarFeed(lookup.events, { childNames: lookup.childNames });
+  // English when the owner never picked or the lookup fails: the calendar still updates.
+  let language: FeedLanguage = 'en';
+  try {
+    if ((await deps.languageFor?.(token)) === 'el') language = 'el';
+  } catch { /* English this time */ }
+
+  const body = buildCalendarFeed(lookup.events, { childNames: lookup.childNames, language });
   return new Response(req.method === 'HEAD' ? null : body, { status: 200, headers: FEED_HEADERS });
 }

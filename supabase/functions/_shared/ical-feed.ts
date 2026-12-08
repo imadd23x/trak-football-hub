@@ -46,7 +46,66 @@ export interface FeedEvent {
 export interface FeedOptions {
   /** Full names of the children the feed covers and their squads. Any detail containing one is left out. */
   childNames?: string[]
+  /** TRAK-412: the language the link's owner picked in Trak; English when absent. */
+  language?: FeedLanguage
 }
+
+/**
+ * TRAK-412 (Languages 7/8): the feed's own words, in the owner's language.
+ * English word for word as before; Greek uses the app's words (Προπόνηση,
+ * Αγώνας, Σέντρα, Εμφάνιση). Coach-typed text (opponent, venue, kit) stays as
+ * typed. The calendar's name, Trak Football, is a name and stays.
+ */
+export type FeedLanguage = 'en' | 'el'
+interface FeedWords {
+  kind: Record<FeedEventKind, string>
+  vs: (opponent: string) => string
+  side: Record<'home' | 'away', string>
+  cancelledTitle: (title: string) => string
+  cancelledLine: string
+  zone: Record<FeedTimeZone, string>
+  hours: (h: number) => string
+  minutes: (m: number) => string
+  meetAt: (clock: string) => string
+  meetBefore: (lead: string, kickoff: boolean, clock: string) => string
+  kit: (kit: string) => string
+  schedule: (link: string) => string
+  /** The database's own name for a squad it can't name. */
+  squad: string
+}
+const FEED_WORDS: Record<FeedLanguage, FeedWords> = {
+  en: {
+    kind: { training: 'Training', match: 'Match', tournament: 'Tournament', other: 'Event' },
+    vs: opponent => ` vs ${opponent}`,
+    side: { home: 'home', away: 'away' },
+    cancelledTitle: title => `Cancelled: ${title}`,
+    cancelledLine: 'This event is cancelled.',
+    zone: { 'Asia/Dubai': 'Dubai time', 'Europe/Athens': 'Athens time', 'Europe/Madrid': 'Madrid time', 'Europe/Lisbon': 'Lisbon time' },
+    hours: h => `${h} h`,
+    minutes: m => `${m} min`,
+    meetAt: clock => `Meet at ${clock}`,
+    meetBefore: (lead, kickoff, clock) => `Meet ${lead} before ${kickoff ? 'kick-off' : 'the start'} (${clock})`,
+    kit: kit => `Kit: ${kit}`,
+    schedule: link => `Full schedule in Trak: ${link}`,
+    squad: 'Squad',
+  },
+  el: {
+    kind: { training: 'Προπόνηση', match: 'Αγώνας', tournament: 'Τουρνουά', other: 'Δραστηριότητα' },
+    vs: opponent => ` με ${opponent}`,
+    side: { home: 'εντός', away: 'εκτός' },
+    cancelledTitle: title => `Ακυρώθηκε: ${title}`,
+    cancelledLine: 'Αυτή η δραστηριότητα ακυρώθηκε.',
+    zone: { 'Asia/Dubai': 'ώρα Ντουμπάι', 'Europe/Athens': 'ώρα Αθήνας', 'Europe/Madrid': 'ώρα Μαδρίτης', 'Europe/Lisbon': 'ώρα Λισαβόνας' },
+    hours: h => `${h} ${h === 1 ? 'ώρα' : 'ώρες'}`,
+    minutes: m => `${m} ${m === 1 ? 'λεπτό' : 'λεπτά'}`,
+    meetAt: clock => `Συνάντηση στις ${clock}`,
+    meetBefore: (lead, kickoff, clock) => `Συνάντηση ${lead} πριν ${kickoff ? 'τη σέντρα' : 'την έναρξη'} (${clock})`,
+    kit: kit => `Εμφάνιση: ${kit}`,
+    schedule: link => `Όλο το πρόγραμμα στο Trak: ${link}`,
+    squad: 'Ομάδα',
+  },
+}
+const feedWords = (language: FeedLanguage | undefined) => FEED_WORDS[language ?? 'en'] ?? FEED_WORDS.en
 
 /**
  * TRAK-175: the academies' clocks, and how each one keeps time (RFC 5545
@@ -57,13 +116,6 @@ export type FeedTimeZone = 'Asia/Dubai' | 'Europe/Athens' | 'Europe/Madrid' | 'E
 export const FEED_TZID: FeedTimeZone = 'Asia/Dubai'
 export const FEED_TIME_ZONES: readonly FeedTimeZone[] = ['Asia/Dubai', 'Europe/Athens', 'Europe/Madrid', 'Europe/Lisbon']
 
-/** What a family reads after a clock time, e.g. "18:30 Athens time". */
-const ZONE_LABEL: Record<FeedTimeZone, string> = {
-  'Asia/Dubai': 'Dubai time',
-  'Europe/Athens': 'Athens time',
-  'Europe/Madrid': 'Madrid time',
-  'Europe/Lisbon': 'Lisbon time',
-}
 
 const VTIMEZONE: Record<FeedTimeZone, string[]> = {
   // Dubai has had no daylight saving since 1970, so one fixed offset is exact.
@@ -145,12 +197,6 @@ const zoneOf = (event: FeedEvent): FeedTimeZone => event.timeZone ?? FEED_TZID
 const UID_DOMAIN = 'trakfootball.com'
 const TRAK_LINK = 'https://trakfootball.com'
 
-const KIND_LABEL: Record<FeedEventKind, string> = {
-  training: 'Training',
-  match: 'Match',
-  tournament: 'Tournament',
-  other: 'Event',
-}
 
 // Name parts too short or too common to identify a child, and which appear in
 // ordinary venue names ("Al Wasl", "Zayed Bin Sultan").
@@ -225,9 +271,9 @@ function utcStamp(iso: string): string {
 const minutesOf = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5))
 
 /** "1 h 30 min", "1 h", "45 min". */
-function lead(minutes: number): string {
+function lead(minutes: number, words: FeedWords): string {
   const h = Math.floor(minutes / 60), m = minutes % 60
-  return [h ? `${h} h` : '', m ? `${m} min` : ''].filter(Boolean).join(' ')
+  return [h ? words.hours(h) : '', m ? words.minutes(m) : ''].filter(Boolean).join(' ')
 }
 
 /**
@@ -236,30 +282,32 @@ function lead(minutes: number): string {
  * kickoff. Say the meet relative to the start, which holds in any zone, and
  * label the clock time with the academy's zone (TRAK-175).
  */
-function meetLine(meet: string, start: string | null, kind: FeedEventKind, zone: FeedTimeZone): string {
-  const clock = `${meet.slice(0, 5)} ${ZONE_LABEL[zone]}`
-  if (!start) return `Meet at ${clock}`
+/** What a family reads after a clock time, e.g. "18:30 Athens time". */
+function meetLine(meet: string, start: string | null, kind: FeedEventKind, zone: FeedTimeZone, words: FeedWords): string {
+  const clock = `${meet.slice(0, 5)} ${words.zone[zone]}`
+  if (!start) return words.meetAt(clock)
   const before = minutesOf(start) - minutesOf(meet)
-  if (before <= 0) return `Meet at ${clock}`
-  return `Meet ${lead(before)} before ${kind === 'match' ? 'kick-off' : 'the start'} (${clock})`
+  if (before <= 0) return words.meetAt(clock)
+  return words.meetBefore(lead(before, words), kind === 'match', clock)
 }
 
-function eventLines(event: FeedEvent, patterns: RegExp[]): string[] {
+function eventLines(event: FeedEvent, patterns: RegExp[], words: FeedWords): string[] {
   const opponent = clean(event.opponent, patterns)
   const venue = clean(event.venue, patterns)
   const kit = clean(event.kit, patterns)
 
-  let title = `${event.squadLabel} ${KIND_LABEL[event.kind]}`
-  if (event.kind === 'match' && opponent) title += ` vs ${opponent}`
-  if (event.kind === 'match' && event.homeAway) title += ` (${event.homeAway})`
+  const squad = event.squadLabel === FEED_WORDS.en.squad ? words.squad : event.squadLabel
+  let title = `${squad} ${words.kind[event.kind]}`
+  if (event.kind === 'match' && opponent) title += words.vs(opponent)
+  if (event.kind === 'match' && event.homeAway) title += ` (${words.side[event.homeAway]})`
   const cancelled = event.status === 'cancelled'
-  if (cancelled) title = `Cancelled: ${title}`
+  if (cancelled) title = words.cancelledTitle(title)
 
   const details: string[] = []
-  if (cancelled) details.push('This event is cancelled.')
-  if (event.meetTime) details.push(meetLine(event.meetTime, event.startTime, event.kind, zoneOf(event)))
-  if (kit) details.push(`Kit: ${kit}`)
-  details.push(`Full schedule in Trak: ${TRAK_LINK}`)
+  if (cancelled) details.push(words.cancelledLine)
+  if (event.meetTime) details.push(meetLine(event.meetTime, event.startTime, event.kind, zoneOf(event), words))
+  if (kit) details.push(words.kit(kit))
+  details.push(words.schedule(TRAK_LINK))
 
   const stamp = utcStamp(event.updatedAt)
   const out = [
@@ -319,7 +367,7 @@ export function buildCalendarFeed(events: FeedEvent[], options: FeedOptions = {}
     'REFRESH-INTERVAL;VALUE=DURATION:PT1H',
     'X-PUBLISHED-TTL:PT1H',
     ...zones.flatMap(z => VTIMEZONE[z]),
-    ...unique.flatMap(e => eventLines(e, patterns)),
+    ...unique.flatMap(e => eventLines(e, patterns, feedWords(options.language))),
     'END:VCALENDAR',
   ]
   return lines.map(foldLine).join('\r\n') + '\r\n'

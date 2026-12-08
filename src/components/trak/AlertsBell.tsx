@@ -1,6 +1,6 @@
 import { useReducer, type ReactNode } from 'react'
 import { NotificationCenter, type NotificationItem } from '@/components/arc/notification-center/notification-center'
-import { alertKey, dismissAlert, isAlertRead, readBellState, relativeLabel, setAlertRead } from '@/lib/alert-read-state'
+import { alertKey, dismissAlert, isAlertRead, readBellState, relativeWord, setAlertRead } from '@/lib/alert-read-state'
 import { useSeenMarks } from '@/lib/seen-marks'
 import { useTranslation } from '@/lib/i18n'
 
@@ -46,7 +46,7 @@ export function AlertsBell({ alerts, storageKey, notice, onOpen }: {
     id: alert.id,
     title: alert.title,
     description: alert.description,
-    time: relativeLabel(alert.date),
+    time: relativeWord(alert.date),
     read: alert.read || isAlertRead(alert, state),
     tone: alert.tone,
     details: alert.details,

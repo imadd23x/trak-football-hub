@@ -360,5 +360,16 @@
   "openAwards": "See your awards",
   "seeTheAward": "See the award",
   "showWhat": "Show {{what}}",
-  "hideWhat": "Hide {{what}}"
+  "hideWhat": "Hide {{what}}",
+  "agoJustNow": "Just now",
+  "agoMinutes": "{{n}}m",
+  "agoHours": "{{n}}h",
+  "agoYesterday": "Yesterday",
+  "updatedJustNow": "Updated just now.",
+  "updatedMinutes_one": "Updated {{count}}m ago.",
+  "updatedMinutes_other": "Updated {{count}}m ago.",
+  "updatedHours_one": "Updated {{count}}h ago.",
+  "updatedHours_other": "Updated {{count}}h ago.",
+  "updatedYesterday": "Updated yesterday.",
+  "updatedDayNote": "Updated {{day}}."
 }

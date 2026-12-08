@@ -1,5 +1,5 @@
 import { useReducer, type ReactNode } from 'react'
-import { NotificationCenter, type NotificationItem } from '@/components/arc/notification-center/notification-center'
+import { NotificationCenter, type NotificationItem, type NotificationWords } from '@/components/arc/notification-center/notification-center'
 import { alertKey, dismissAlert, isAlertRead, readBellState, relativeWord, setAlertRead } from '@/lib/alert-read-state'
 import { useSeenMarks } from '@/lib/seen-marks'
 import { useTranslation } from '@/lib/i18n'
@@ -52,10 +52,23 @@ export function AlertsBell({ alerts, storageKey, notice, onOpen }: {
     details: alert.details,
     action: alert.action,
   }))
+  // TRAK-413: the panel's own words (Mark read, Dismiss, the tabs, the empty list) in the language showing too.
+  const words: NotificationWords = {
+    unreadOnBell: count => t('events:bellUnreadOnBell', { count }), waiting: count => t('events:bellWaiting', { count }),
+    caughtUp: t('events:bellCaughtUp'), close: t('events:bellClose'), show: t('events:bellShow'),
+    all: t('events:bellAll'), unread: t('events:bellUnread'), markAllRead: t('events:bellMarkAllRead'),
+    allList: t('events:bellAllList'), unreadList: t('events:bellUnreadList'), rowUnread: t('events:bellRowUnread'),
+    showDetails: t('events:bellShowDetails'), hideDetails: t('events:bellHideDetails'),
+    from: name => t('events:bellFrom', { name }), viewDetails: t('events:bellViewDetails'),
+    markRead: t('events:bellMarkRead'), markUnread: t('events:bellMarkUnread'), dismiss: t('events:bellDismiss'),
+    nothingUnread: t('events:bellNothingUnread'), allClear: t('events:bellAllClear'),
+    seenEvery: t('events:bellSeenEvery'), newWillAppear: t('events:bellNewWillAppear'), viewAll: t('events:bellViewAll'),
+    read: count => t('events:bellRead', { count }), clearRead: t('events:bellClearRead'),
+  }
 
   return (
     <div className="arc">
-      <NotificationCenter label={t('events:alerts')} notifications={items} notice={notice}
+      <NotificationCenter label={t('events:alerts')} words={words} notifications={items} notice={notice}
         onOpenChange={open => {
           if (open) { onOpen?.(); return }
           const seen = shown.filter(alert => alert.readOnClose && !isAlertRead(alert, state))

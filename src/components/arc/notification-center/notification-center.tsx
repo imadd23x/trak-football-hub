@@ -34,7 +34,69 @@ export interface NotificationCenterProps {
   avoidCollisions?: boolean;
   /** Trak (TRAK-163): loading or a failed read, shown instead of the list (never as "All clear"). */
   notice?: ReactNode;
+  /** Trak (TRAK-413): the panel's words in the language showing; any left out are English. */
+  words?: Partial<NotificationWords>;
 }
+
+/** Trak (TRAK-413): every word the panel says, so a screen can give them in its own language. English by default. */
+export interface NotificationWords {
+  /** After the bell's name, for a screen reader: ", 2 unread". */
+  unreadOnBell: (count: number) => string;
+  waiting: (count: number) => string;
+  caughtUp: string;
+  close: string;
+  show: string;
+  all: string;
+  unread: string;
+  markAllRead: string;
+  allList: string;
+  unreadList: string;
+  /** After an unread row's title, for a screen reader: ", unread". */
+  rowUnread: string;
+  showDetails: string;
+  hideDetails: string;
+  from: (name: string) => string;
+  viewDetails: string;
+  markRead: string;
+  markUnread: string;
+  dismiss: string;
+  nothingUnread: string;
+  allClear: string;
+  seenEvery: string;
+  newWillAppear: string;
+  viewAll: string;
+  /** After the footer's count: "2 read". */
+  read: (count: number) => string;
+  clearRead: string;
+}
+
+const NOTIFICATION_WORDS: NotificationWords = {
+  unreadOnBell: (count) => `, ${count} unread`,
+  waiting: (count) => `${count} update${count === 1 ? "" : "s"} waiting for you`,
+  caughtUp: "You’re all caught up",
+  close: "Close notifications",
+  show: "Show notifications",
+  all: "All",
+  unread: "Unread",
+  markAllRead: "Mark all read",
+  allList: "All notifications",
+  unreadList: "Unread notifications",
+  rowUnread: ", unread",
+  showDetails: "Show details",
+  hideDetails: "Hide details",
+  from: (name) => `From ${name}`,
+  viewDetails: "View update details",
+  markRead: "Mark read",
+  markUnread: "Mark unread",
+  dismiss: "Dismiss",
+  nothingUnread: "Nothing unread",
+  allClear: "All clear",
+  seenEvery: "You’ve seen every update.",
+  newWillAppear: "New updates will appear here.",
+  viewAll: "View all updates",
+  read: () => "read",
+  clearRead: "Clear read",
+};
 
 type View = "all" | "unread";
 
@@ -113,9 +175,10 @@ function NotificationVisual({ item }: { item: NotificationItem }) {
   </span>;
 }
 
-export function NotificationCenter({ notifications: initial, label = "Notifications", onReadChange, onDismiss, open, onOpenChange, notice, avoidCollisions = true }: NotificationCenterProps) {
+export function NotificationCenter({ notifications: initial, label = "Notifications", words, onReadChange, onDismiss, open, onOpenChange, notice, avoidCollisions = true }: NotificationCenterProps) {
   const reduce = useReducedMotion();
   const layoutId = useId();
+  const w = { ...NOTIFICATION_WORDS, ...words };
   const [internalOpen, setInternalOpen] = useState(false);
   const [items, setItems] = useState(initial);
   // Trak (TRAK-163): alerts load after mount and change with the data, so follow
@@ -133,7 +196,7 @@ export function NotificationCenter({ notifications: initial, label = "Notificati
   const unreadCount = useMemo(() => items.filter((item) => !item.read).length, [items]);
   const readCount = items.length - unreadCount;
   const visible = view === "unread" ? items.filter((item) => !item.read) : items;
-  const summary = unreadCount ? `${unreadCount} update${unreadCount === 1 ? "" : "s"} waiting for you` : "You’re all caught up";
+  const summary = unreadCount ? w.waiting(unreadCount) : w.caughtUp;
 
   function setOpen(next: boolean) {
     if (open === undefined) setInternalOpen(next);
@@ -183,7 +246,7 @@ export function NotificationCenter({ notifications: initial, label = "Notificati
   return <PopoverPrimitive.Root open={isOpen} onOpenChange={setOpen}>
     <PopoverPrimitive.Trigger asChild>
       {/* The trigger anchors the panel, so it gives press feedback with color only; scaling it would shift the panel. */}
-      <button className={styles.trigger} type="button" aria-label={`${label}${unreadCount ? `, ${unreadCount} unread` : ""}`}>
+      <button className={styles.trigger} type="button" aria-label={`${label}${unreadCount ? w.unreadOnBell(unreadCount) : ""}`}>
         <motion.span animate={{ rotate: isOpen && !reduce ? -12 : 0 }} transition={reduce ? instant : motionTokens.spring.snappy}><Bell size={19} strokeWidth={1.75} aria-hidden="true" /></motion.span>
         <AnimatePresence initial={false}>{unreadCount > 0 && <motion.span key="badge" className={styles.badge} aria-hidden="true" initial={reduce ? { opacity: 0 } : { opacity: 0, scale: .6 }} animate={{ opacity: 1, scale: 1 }} exit={reduce ? fadeOut : { opacity: 0, scale: .6, transition: exitFast }} transition={reduce ? instant : motionTokens.spring.snappy}><RollingCount value={unreadCount} display={unreadCount > 9 ? "9+" : String(unreadCount)} reduce={reduce} /></motion.span>}</AnimatePresence>
       </button>
@@ -192,19 +255,19 @@ export function NotificationCenter({ notifications: initial, label = "Notificati
       <PopoverPrimitive.Content className={`arc ${styles.panel}`} align="center" side="bottom" sideOffset={12} collisionPadding={12} avoidCollisions={avoidCollisions} aria-label={label}>
         <div className={styles.header}>
           <div><div className={styles.heading}><h2>{label}</h2><span className={styles.count}><RollingCount value={unreadCount} reduce={reduce} /></span></div><p aria-live="polite"><SwapText reduce={reduce}>{summary}</SwapText></p></div>
-          <PopoverPrimitive.Close className={styles.close} aria-label="Close notifications"><X size={17} strokeWidth={1.75} aria-hidden="true" /></PopoverPrimitive.Close>
+          <PopoverPrimitive.Close className={styles.close} aria-label={w.close}><X size={17} strokeWidth={1.75} aria-hidden="true" /></PopoverPrimitive.Close>
         </div>
 
         <div className={styles.toolbar}>
-          <div className={styles.viewSwitch} role="group" aria-label="Show notifications">
-            {(["all", "unread"] as const).map((next) => <button key={next} ref={next === "unread" ? unreadTabRef : allTabRef} type="button" className={view === next ? styles.viewActive : undefined} aria-pressed={view === next} onClick={() => { setBulk(false); setView(next); setExpandedId(null); }}>{view === next && <motion.span className={styles.viewHighlight} layoutId={`${layoutId}-view`} transition={reduce ? instant : motionTokens.spring.morph} />}<span>{next === "all" ? "All" : "Unread"}</span></button>)}
+          <div className={styles.viewSwitch} role="group" aria-label={w.show}>
+            {(["all", "unread"] as const).map((next) => <button key={next} ref={next === "unread" ? unreadTabRef : allTabRef} type="button" className={view === next ? styles.viewActive : undefined} aria-pressed={view === next} onClick={() => { setBulk(false); setView(next); setExpandedId(null); }}>{view === next && <motion.span className={styles.viewHighlight} layoutId={`${layoutId}-view`} transition={reduce ? instant : motionTokens.spring.morph} />}<span>{next === "all" ? w.all : w.unread}</span></button>)}
           </div>
-          <AnimatePresence initial={false}>{unreadCount > 0 && <motion.button key="mark-all" type="button" className={styles.markAll} onClick={markAllRead} initial={reduce ? { opacity: 0 } : { opacity: 0, filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, filter: "blur(0px)" }} exit={reduce ? fadeOut : { opacity: 0, filter: `blur(${motionTokens.blur.subtle}px)`, transition: exitFast }} transition={reduce ? instant : enter}><CheckCheck size={15} strokeWidth={1.75} aria-hidden="true" /><span>Mark all read</span></motion.button>}</AnimatePresence>
+          <AnimatePresence initial={false}>{unreadCount > 0 && <motion.button key="mark-all" type="button" className={styles.markAll} onClick={markAllRead} initial={reduce ? { opacity: 0 } : { opacity: 0, filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, filter: "blur(0px)" }} exit={reduce ? fadeOut : { opacity: 0, filter: `blur(${motionTokens.blur.subtle}px)`, transition: exitFast }} transition={reduce ? instant : enter}><CheckCheck size={15} strokeWidth={1.75} aria-hidden="true" /><span>{w.markAllRead}</span></motion.button>}</AnimatePresence>
         </div>
 
         {/* Rows collapse their own height on the way out, so the list and the panel close the gap together. */}
         {notice}
-        <div className={styles.list} role="list" aria-label={view === "all" ? "All notifications" : "Unread notifications"}>
+        <div className={styles.list} role="list" aria-label={view === "all" ? w.allList : w.unreadList}>
           <AnimatePresence initial={false} custom={bulk}>
             {visible.map((item, index) => <motion.div key={item.id} role="listitem" className={styles.row} custom={bulk}
               variants={{ exit: (isBulk: boolean) => reduce ? fadeOut : { height: 0, opacity: 0, transition: { height: { ...motionTokens.spring.smooth, delay: isBulk ? cascade(index) : 0 }, opacity: { ...exitFast, delay: isBulk ? cascade(index) : 0 } } } }}
@@ -212,14 +275,14 @@ export function NotificationCenter({ notifications: initial, label = "Notificati
               <article className={[styles.item, item.read ? styles.itemRead : "", expandedId === item.id ? styles.itemExpanded : ""].filter(Boolean).join(" ")} style={{ "--index": Math.min(index, 7) } as CSSProperties}>
                 <div className={styles.itemMain}>
                   <NotificationVisual item={item} />
-                  <button ref={(node) => { if (node) itemRefs.current.set(item.id, node); else itemRefs.current.delete(item.id); }} type="button" className={styles.itemToggle} aria-expanded={expandedId === item.id} aria-label={`${item.title}${item.read ? "" : ", unread"}. ${expandedId === item.id ? "Hide details" : "Show details"}`} onClick={() => setExpandedId((current) => current === item.id ? null : item.id)}>
+                  <button ref={(node) => { if (node) itemRefs.current.set(item.id, node); else itemRefs.current.delete(item.id); }} type="button" className={styles.itemToggle} aria-expanded={expandedId === item.id} aria-label={`${item.title}${item.read ? "" : w.rowUnread}. ${expandedId === item.id ? w.hideDetails : w.showDetails}`} onClick={() => setExpandedId((current) => current === item.id ? null : item.id)}>
                     <span className={styles.itemTitle}><strong>{item.title}</strong>
                       <AnimatePresence initial={false} custom={bulk}>{!item.read && <motion.span key="dot" className={styles.unreadDot} aria-hidden="true" custom={bulk}
                         variants={{ exit: (isBulk: boolean) => reduce ? fadeOut : { opacity: 0, scale: .3, transition: { ...exitFast, delay: isBulk ? cascade(index) : 0 } } }}
                         initial={reduce ? { opacity: 0 } : { opacity: 0, scale: .3 }} animate={{ opacity: 1, scale: 1 }} exit="exit" transition={reduce ? instant : motionTokens.spring.snappy} />}</AnimatePresence>
                     </span>
                     {/* Trak (TRAK-226): opened, the line unfolds in full here rather than being said again below. */}
-                    <span className={expandedId === item.id ? styles.itemPreviewFull : styles.itemPreview} data-full={expandedId === item.id}>{item.description ?? (item.actor ? `From ${item.actor.name}` : "View update details")}</span>
+                    <span className={expandedId === item.id ? styles.itemPreviewFull : styles.itemPreview} data-full={expandedId === item.id}>{item.description ?? (item.actor ? w.from(item.actor.name) : w.viewDetails)}</span>
                   </button>
                   <time className={styles.time}>{item.time}</time>
                 </div>
@@ -230,9 +293,9 @@ export function NotificationCenter({ notifications: initial, label = "Notificati
                       {item.action && <button type="button" aria-label={item.action.name} onClick={() => { if (!item.read) toggleRead(item); setOpen(false); item.action!.onSelect(); }}>{item.action.label}</button>}
                       <button type="button" onClick={() => toggleRead(item)}><MorphWidth reduce={reduce} morphKey={item.read ? "read" : "unread"}>
                         <span className={styles.actionIcon}><AnimatePresence mode="popLayout" initial={false}><Swap key={item.read ? "unread" : "read"} className={styles.actionGlyph} initial={reduce ? { opacity: 0 } : iconIn} animate={shown} exit={reduce ? fadeOut : { ...iconIn, transition: exitFast }} transition={reduce ? instant : motionTokens.spring.snappy}>{item.read ? <CircleDot size={14} strokeWidth={1.75} aria-hidden="true" /> : <Check size={14} strokeWidth={1.75} aria-hidden="true" />}</Swap></AnimatePresence></span>
-                        <SwapText reduce={reduce}>{item.read ? "Mark unread" : "Mark read"}</SwapText>
+                        <SwapText reduce={reduce}>{item.read ? w.markUnread : w.markRead}</SwapText>
                       </MorphWidth></button>
-                      <button type="button" onClick={() => dismiss(item)}><X size={14} strokeWidth={1.75} aria-hidden="true" />Dismiss</button>
+                      <button type="button" onClick={() => dismiss(item)}><X size={14} strokeWidth={1.75} aria-hidden="true" />{w.dismiss}</button>
                     </div>
                   </motion.div>}
                 </AnimatePresence>
@@ -240,13 +303,13 @@ export function NotificationCenter({ notifications: initial, label = "Notificati
             </motion.div>)}
             {/* The empty state opens its height on the same spring the rows close on, so the panel morphs between them instead of stacking both. After a bulk action it waits for the cascade to get going, so the panel never grows before it shrinks. */}
             {visible.length === 0 && !notice && <motion.div key="empty" className={styles.emptyFrame} initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={reduce ? fadeOut : { height: 0, opacity: 0, transition: { height: motionTokens.spring.smooth, opacity: exitFast } }} transition={reduce ? instant : { height: { ...motionTokens.spring.smooth, delay: bulk ? cascade(3) : 0 }, opacity: { ...enter, delay: motionTokens.duration.fast } }}>
-              <motion.div className={styles.empty} initial={reduce ? false : { y: 6 }} animate={{ y: 0 }} transition={reduce ? instant : { ...enter, delay: motionTokens.duration.fast }}><CircleCheck size={24} strokeWidth={1.5} aria-hidden="true" /><strong><SwapText reduce={reduce}>{view === "unread" ? "Nothing unread" : "All clear"}</SwapText></strong><p><SwapText reduce={reduce}>{view === "unread" ? "You’ve seen every update." : "New updates will appear here."}</SwapText></p>{view === "unread" && items.length > 0 && <button type="button" onClick={() => { setBulk(false); setView("all"); }}>View all updates</button>}</motion.div>
+              <motion.div className={styles.empty} initial={reduce ? false : { y: 6 }} animate={{ y: 0 }} transition={reduce ? instant : { ...enter, delay: motionTokens.duration.fast }}><CircleCheck size={24} strokeWidth={1.5} aria-hidden="true" /><strong><SwapText reduce={reduce}>{view === "unread" ? w.nothingUnread : w.allClear}</SwapText></strong><p><SwapText reduce={reduce}>{view === "unread" ? w.seenEvery : w.newWillAppear}</SwapText></p>{view === "unread" && items.length > 0 && <button type="button" onClick={() => { setBulk(false); setView("all"); }}>{w.viewAll}</button>}</motion.div>
             </motion.div>}
           </AnimatePresence>
         </div>
 
         <AnimatePresence initial={false}>{readCount > 0 && <motion.div key="footer" className={styles.footerFrame} initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={reduce ? fadeOut : { height: 0, opacity: 0, transition: { height: motionTokens.spring.smooth, opacity: exitFast } }} transition={height}>
-          <div className={styles.footer}><span><RollingCount value={readCount} reduce={reduce} /> read</span><button type="button" onClick={clearRead}>Clear read</button></div>
+          <div className={styles.footer}><span><RollingCount value={readCount} reduce={reduce} /> {w.read(readCount)}</span><button type="button" onClick={clearRead}>{w.clearRead}</button></div>
         </motion.div>}</AnimatePresence>
       </PopoverPrimitive.Content>
     </PopoverPrimitive.Portal>

@@ -52,10 +52,12 @@ beforeEach(() => {
 })
 afterEach(async () => { cleanup(); await showLanguage('en') })
 
-/** A bell row's toggle, by a line it shows (TRAK-685: several rows are "From Coach" now). */
+/** A bell row's toggle, by a line it shows (TRAK-685: several rows are "From Coach" now). TRAK-413: the bell's own
+ *  words follow the language too, so in Greek a row's name ends "Εμφάνιση λεπτομερειών". */
+const SHOW_DETAILS = /(Show details|Εμφάνιση λεπτομερειών)$/
 const row = async (panel: HTMLElement, text: string) => {
-  await within(panel).findAllByRole('button', { name: /Show details$/ })
-  return within(panel).getAllByRole('button', { name: /Show details$/ }).find(b => b.textContent?.includes(text))!
+  await within(panel).findAllByRole('button', { name: SHOW_DETAILS })
+  return within(panel).getAllByRole('button', { name: SHOW_DETAILS }).find(b => b.textContent?.includes(text))!
 }
 const card = (region: HTMLElement, title: string) =>
   within(region).getAllByRole('article').find(article => within(article).getByRole('heading').textContent === title)!

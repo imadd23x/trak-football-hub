@@ -353,7 +353,8 @@ export function clashMessage(error: unknown): string | null {
   return e?.code === 'P0001' && e.message?.startsWith('This overlaps ') ? e.message : null
 }
 
-export type Clash = { title: string; start: string; end: string }
+/** TRAK-413: the opponent too, so a match's own "vs …" title can show in the language showing (shownTitle). */
+export type Clash = { title: string; opponent?: string; start: string; end: string }
 
 const hhmm = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 
@@ -377,7 +378,7 @@ export function draftClashes(rows: EventRow[]): Map<string, Clash> {
   for (const draft of timed.filter(r => !r.published)) {
     const d = span(draft)
     const hit = live.find(e => e.event_date === draft.event_date && span(e).start < d.end && span(e).end > d.start)
-    if (hit) clashes.set(draft.id, { title: hit.title, start: hhmm(span(hit).start), end: hhmm(span(hit).end) })
+    if (hit) clashes.set(draft.id, { title: hit.title, ...(hit.opponent ? { opponent: hit.opponent } : {}), start: hhmm(span(hit).start), end: hhmm(span(hit).end) })
   }
   return clashes
 }

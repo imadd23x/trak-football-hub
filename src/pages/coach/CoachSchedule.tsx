@@ -62,6 +62,7 @@ import { useNotedTrainings } from '@/components/coach/training/useTraining'
 import { MorphBlock, SkeletonMorph } from '@/components/arc/skeleton-morph/skeleton-morph'
 import { currentLanguage, i18n, useLanguage } from '@/lib/i18n'
 import { PageTitle } from '@/components/coach/PageTop'
+import { shownTitle } from '@/lib/event-title'
 
 /* TRAK-127 (J8.4): the coach creates, edits and cancels events. A save is a
    draft only the coach sees; Publish sends it to families (Imad, 9 Oct). Once
@@ -150,10 +151,10 @@ function clashingWeeks(ids: string[], rows: EventRow[]): ClashingWeek[] {
     .sort((a, b) => a.event_date!.localeCompare(b.event_date!))
     .map(r => ({ date: r.event_date!, clash: clashes.get(r.id)! }))
 }
-const overlapLine = ({ date, clash }: ClashingWeek) => i18n.t('coachSchedule:overlapLine', { day: formatEventDay(date), title: clash.title, start: clash.start, end: clash.end })
+const overlapLine = ({ date, clash }: ClashingWeek) => i18n.t('coachSchedule:overlapLine', { day: formatEventDay(date), title: shownTitle(clash), start: clash.start, end: clash.end })
 /** What to fix: the week's time, or the event it clashes with. */
 function fixLine(weeks: ClashingWeek[]) {
-  const titles = [...new Set(weeks.map(w => w.clash.title))]
+  const titles = [...new Set(weeks.map(w => shownTitle(w.clash)))]
   return i18n.t(weeks.length > 1 ? 'coachSchedule:fixMany' : 'coachSchedule:fixOne', { what: titles.length === 1 ? titles[0] : i18n.t('coachSchedule:whatTheyOverlap') })
 }
 
@@ -380,7 +381,7 @@ export default function CoachSchedule() {
     if (inSeries(row)) { setSheet({ kind: 'series', action: 'publish', row, error: null }); return }
     const { data, error } = await supabase.from('coach_calendar_events')
       .update({ published: true }).eq('id', row.id).select('id')
-    if (failed(error, data)) { toast.error(clashMessage(error) ?? t('coachSchedule:couldntPublish', { title: row.title })); return }
+    if (failed(error, data)) { toast.error(clashMessage(error) ?? t('coachSchedule:couldntPublish', { title: shownTitle(row) })); return }
     askToEmailFamilies() // TRAK-135
     loadData()
     publishedToast(t('coachHome:publishedToSquad'), row.event_type === 'match' ? row.id : undefined)
@@ -483,7 +484,7 @@ export default function CoachSchedule() {
       const weeks = scope === 'following' && clashMessage(error) ? clashingWeeks(drafts.map(r => r.id), coachEvents) : []
       setSheet({ ...sheet, error: weeks.length
         ? t('coachSchedule:noneDraftsWentOut', { count: drafts.length, weeks: weeks.map(overlapLine).join(' '), fix: fixLine(weeks) + t('coachSchedule:thenPublishAgain') })
-        : clashMessage(error) ?? t(action === 'publish' ? 'coachSchedule:couldntPublishCheck' : 'coachSchedule:couldntDeleteCheck', { title: row.title }) })
+        : clashMessage(error) ?? t(action === 'publish' ? 'coachSchedule:couldntPublishCheck' : 'coachSchedule:couldntDeleteCheck', { title: shownTitle(row) }) })
       return
     }
     setSheet({ kind: 'closed' })
@@ -500,7 +501,7 @@ export default function CoachSchedule() {
     if (!canDelete(row)) return
     if (inSeries(row)) { setSheet({ kind: 'series', action: 'delete', row, error: null }); return }
     const { data, error } = await supabase.from('coach_calendar_events').delete().eq('id', row.id).select('id')
-    if (failed(error, data)) { toast.error(t('coachSchedule:couldntDelete', { title: row.title })); return }
+    if (failed(error, data)) { toast.error(t('coachSchedule:couldntDelete', { title: shownTitle(row) })); return }
     loadData()
     toast.success(t('coachSchedule:draftDeleted'))
   }
@@ -621,6 +622,8 @@ export default function CoachSchedule() {
             <div className="grid gap-4">
               {selectedEvents.map((ev, index) => {
                 const row = ev.row
+                // TRAK-413: Trak's own "Training" and "vs …" in the language showing; the coach's title as typed.
+                const evTitle = shownTitle({ title: ev.title, opponent: row?.opponent })
                 const cancelled = !!row && isCancelled(row)
                 // TRAK-255: the state in words and colour; a draft is a dashed card only the coach sees.
                 const state = !row ? null
@@ -642,25 +645,25 @@ export default function CoachSchedule() {
                 const items: ButtonGroupItem[] = []
                 // TRAK-426: where the old log has retired, an old log (no event behind it) is read, no longer edited.
                 if (!row) {
-                  if (!oldLogRetired) items.push({ id: 'edit', label: t('coachSchedule:editNamed', { title: ev.title }), content: t('coachSchedule:edit'), icon: <Pencil />, onSelect: () => navigate(`/coach/sessions/${ev.id}`) })
+                  if (!oldLogRetired) items.push({ id: 'edit', label: t('coachSchedule:editNamed', { title: evTitle }), content: t('coachSchedule:edit'), icon: <Pencil />, onSelect: () => navigate(`/coach/sessions/${ev.id}`) })
                 } else {
-                  if (!row.published && !cancelled) items.push({ id: 'publish', label: t('coachSchedule:publishNamed', { title: row.title }), content: t('coachHome:publish'), icon: <Send />, onSelect: () => publish(row) })
-                  if (!registerProblem(row)) items.push({ id: 'register', label: t('coachSchedule:registerFor', { action: sessionId ? t('coachSchedule:editRegister') : t('coachHome:takeRegister'), title: row.title }),
+                  if (!row.published && !cancelled) items.push({ id: 'publish', label: t('coachSchedule:publishNamed', { title: shownTitle(row) }), content: t('coachHome:publish'), icon: <Send />, onSelect: () => publish(row) })
+                  if (!registerProblem(row)) items.push({ id: 'register', label: t('coachSchedule:registerFor', { action: sessionId ? t('coachSchedule:editRegister') : t('coachHome:takeRegister'), title: shownTitle(row) }),
                     content: sessionId ? t('coachSchedule:register') : t('coachHome:takeRegister'), icon: <ClipboardCheck />, onSelect: guarded(() => setSheet({ kind: 'register', row })) })
                   // TRAK-499: where Games is off, no Log match into the old log either (Imad, 20 Nov).
                   if (row.event_type === 'match' && row.published && !cancelled && started && (games || (sessionId && !oldLogRetired))) items.push(games && evaluations.data?.get(row.id)?.publishedAt
-                    ? { id: 'match', label: t('coachSchedule:viewReviewOf', { title: row.title }), content: t('coachHome:viewReview'), icon: <ClipboardList />, onSelect: () => navigate(`/coach/matches/${row.id}?tab=evaluation`) }
+                    ? { id: 'match', label: t('coachSchedule:viewReviewOf', { title: shownTitle(row) }), content: t('coachHome:viewReview'), icon: <ClipboardList />, onSelect: () => navigate(`/coach/matches/${row.id}?tab=evaluation`) }
                     : sessionId && !oldLogRetired
-                    ? { id: 'match', label: t('coachSchedule:editMatchFor', { title: row.title }), content: t('coachSchedule:editMatch'), icon: <Pencil />, onSelect: () => navigate(`/coach/sessions/${sessionId}`) }
+                    ? { id: 'match', label: t('coachSchedule:editMatchFor', { title: shownTitle(row) }), content: t('coachSchedule:editMatch'), icon: <Pencil />, onSelect: () => navigate(`/coach/sessions/${sessionId}`) }
                     // TRAK-288: where Games is on, the match's evaluation replaces the match log.
-                    : { id: 'match', label: t('coachSchedule:evaluateNamed', { title: row.title }), content: t('coachHome:evaluate'), icon: <ClipboardList />, onSelect: () => navigate(`/coach/matches/${row.id}?tab=evaluation`) })
+                    : { id: 'match', label: t('coachSchedule:evaluateNamed', { title: shownTitle(row) }), content: t('coachHome:evaluate'), icon: <ClipboardList />, onSelect: () => navigate(`/coach/matches/${row.id}?tab=evaluation`) })
                   // TRAK-139, TRAK-168: the phone's share sheet (Viber or WhatsApp; WhatsApp's link without one). Trak sends nothing.
-                  if (shareText) items.push({ id: 'share', label: t('coachSchedule:shareNamed', { title: row.title }), content: t('coachSchedule:share'), icon: <ShareIcon size={16} tight />, onSelect: guarded(() => shareEventText(shareText)) })
+                  if (shareText) items.push({ id: 'share', label: t('coachSchedule:shareNamed', { title: shownTitle(row) }), content: t('coachSchedule:share'), icon: <ShareIcon size={16} tight />, onSelect: guarded(() => shareEventText(shareText)) })
                   // TRAK-230: once started, what families were told is fixed.
-                  if (!cancelled && !startedLocked(row)) items.push({ id: 'edit', label: t('coachSchedule:editNamed', { title: row.title }), content: t('coachSchedule:edit'), icon: <Pencil />, onSelect: guarded(() => navigate(eventPagePath(row.id))) })
-                  if (!cancelled && canDelete(row)) items.push({ id: 'delete', label: t('coachSchedule:deleteNamed', { title: row.title }), content: t('coachSchedule:delete'),
+                  if (!cancelled && !startedLocked(row)) items.push({ id: 'edit', label: t('coachSchedule:editNamed', { title: shownTitle(row) }), content: t('coachSchedule:edit'), icon: <Pencil />, onSelect: guarded(() => navigate(eventPagePath(row.id))) })
+                  if (!cancelled && canDelete(row)) items.push({ id: 'delete', label: t('coachSchedule:deleteNamed', { title: shownTitle(row) }), content: t('coachSchedule:delete'),
                     icon: <Trash2 color="rgb(var(--t-danger))" />, onSelect: () => void deleteDraft(row) })
-                  else if (!cancelled && !startedLocked(row)) items.push({ id: 'cancel', label: t('coachSchedule:cancelNamed', { title: row.title }), content: t('coachSchedule:cancel'),
+                  else if (!cancelled && !startedLocked(row)) items.push({ id: 'cancel', label: t('coachSchedule:cancelNamed', { title: shownTitle(row) }), content: t('coachSchedule:cancel'),
                     icon: <Ban color="rgb(var(--t-danger))" />, onSelect: () => setSheet({ kind: 'cancel', row, reason: '', scope: 'one', error: null }) })
                 }
                 // TRAK-275: icons alone on a phone (content would show the word, so it goes too).
@@ -682,7 +685,7 @@ export default function CoachSchedule() {
                 const sheetEvent: StripEvent | null = base && { ...base, draft: !!row && !row.published, sessionId: row ? undefined : ev.id }
                 const titleText = (
                   <p className={`truncate text-base font-black tracking-tight sm:text-lg ${cancelled ? 'text-ink-3 line-through' : 'text-ink'}`}>
-                    {ev.title}
+                    {evTitle}
                   </p>
                 )
                 return (
@@ -768,7 +771,7 @@ export default function CoachSchedule() {
                       {row && !cancelled && clashes.has(row.id) && (() => {
                         const c = clashes.get(row.id)!
                         return <p className="text-[11px] mt-1 text-warning" style={font}>
-                          {t('coachSchedule:clashLine', { title: c.title, start: c.start, end: c.end })}
+                          {t('coachSchedule:clashLine', { title: shownTitle(c), start: c.start, end: c.end })}
                         </p>
                       })()}
                       {row?.published && !cancelled && user && <EventAbsences coachId={user.id} eventId={row.id} />}
@@ -779,7 +782,7 @@ export default function CoachSchedule() {
                           Edit, Delete and Cancel a quiet outline group of icons (TRAK-275). */}
                       {(items.length > 0 || todoOffered) && (
                         <div className="arc mt-3 flex flex-wrap items-center justify-end gap-2">
-                          {groupItems.length > 0 && <ButtonGroup label={t('coachSchedule:actionsFor', { title: ev.title })} items={groupItems} variant="outline" size="md" />}
+                          {groupItems.length > 0 && <ButtonGroup label={t('coachSchedule:actionsFor', { title: evTitle })} items={groupItems} variant="outline" size="md" />}
                           {/* TRAK-623 (Kostas's 28 Nov mockup): Add to To-do beside the next steps, without opening the event. */}
                           {todoOffered && row && <EventTodoSlot row={row} coachId={user?.id} variant="secondary" size={NEXT_STEP_SMALL} />}
                           {steps.map(item => item.id === 'match' && evaluateState && row
@@ -802,7 +805,7 @@ export default function CoachSchedule() {
       {/* ── Cancel sheet ──────────────────────────────────────────────────── */}
       {sheet.kind === 'cancel' && (
         <Popup label={t('coachSchedule:cancelEvent')} onClose={() => setSheet({ kind: 'closed' })}>
-            <span className="text-[16px] font-medium text-ink block" style={font}>{t('coachSchedule:cancelTitle', { title: sheet.row.title })}</span>
+            <span className="text-[16px] font-medium text-ink block" style={font}>{t('coachSchedule:cancelTitle', { title: shownTitle(sheet.row) })}</span>
             {inSeries(sheet.row) && (
               <ScopeChoice scope={sheet.scope}
                 onChange={scope => setSheet(s => s.kind === 'cancel' ? { ...s, scope, error: null } : s)} />
@@ -868,7 +871,7 @@ export default function CoachSchedule() {
         <Popup label={t('coachHome:takeRegister')} onClose={() => setSheet({ kind: 'closed' })} scroll>
             <div className="flex items-center justify-between gap-3">
               <span className="text-[16px] font-medium text-ink" style={font}>
-                {t('coachSchedule:registerTitle', { title: sheet.row.title, day: formatEventDay(displayEventTime(sheet.row).date) })}
+                {t('coachSchedule:registerTitle', { title: shownTitle(sheet.row), day: formatEventDay(displayEventTime(sheet.row).date) })}
               </span>
               <button onClick={() => setSheet({ kind: 'closed' })} aria-label={t('coachSchedule:close')}>
                 <X size={18} className="text-ink-2" />
@@ -883,7 +886,7 @@ export default function CoachSchedule() {
       {sheet.kind === 'series' && (
         <Popup label={sheet.action === 'publish' ? t('coachSchedule:publishEvent') : t('coachSchedule:deleteDraft')} onClose={() => setSheet({ kind: 'closed' })}>
             <span className="text-[16px] font-medium text-ink block" style={font}>
-              {t(sheet.action === 'publish' ? 'coachSchedule:publishTitle' : 'coachSchedule:deleteTitle', { title: sheet.row.title, day: formatEventDay(sheet.row.event_date!) })}
+              {t(sheet.action === 'publish' ? 'coachSchedule:publishTitle' : 'coachSchedule:deleteTitle', { title: shownTitle(sheet.row), day: formatEventDay(sheet.row.event_date!) })}
             </span>
             {/* TRAK-494 (Kostas, 20 Nov): publishing says nothing more; deleting says what goes. */}
             {sheet.action !== 'publish' && <p className="text-[12px] text-ink-2" style={font}>{t('coachSchedule:seriesDeleteHelp')}</p>}

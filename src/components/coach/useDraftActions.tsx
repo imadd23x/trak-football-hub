@@ -9,6 +9,7 @@ import { failed } from '@/lib/event-edit'
 import { useParked } from '@/components/trak/parked'
 import type { PageHeaderAction } from '@/components/arc/blocks/page-header/page-header'
 import { useTranslation } from '@/lib/i18n'
+import { shownTitle } from '@/lib/event-title'
 
 const icon = { size: 16, strokeWidth: 1.75, 'aria-hidden': true } as const
 
@@ -28,7 +29,7 @@ export function useDraftActions(row: EventRow, back: string): { publish?: PageHe
   const remove = useMutation({
     mutationFn: async () => {
       const { data, error } = await supabase.from('coach_calendar_events').delete().eq('id', row.id).select('id')
-      if (failed(error, data)) throw new Error(t('coachSchedule:couldntDelete', { title: row.title }))
+      if (failed(error, data)) throw new Error(t('coachSchedule:couldntDelete', { title: shownTitle(row) }))
     },
     onSuccess: () => { toast.success(t('coachSchedule:draftDeleted')); navigate(back, { replace: true }); void client.invalidateQueries({ queryKey: ['coach'] }) },
     onError: error => toast.error(error.message),
@@ -36,6 +37,6 @@ export function useDraftActions(row: EventRow, back: string): { publish?: PageHe
   if (!canDelete(row)) return {}
   return {
     publish: { key: 'publish', label: t('coachHome:publish'), icon: <Send {...icon} />, onSelect: () => (parked ? comingSoon() : publish.mutate()), loading: publish.isPending },
-    remove: { key: 'delete', label: t('coachSchedule:deleteDraft'), icon: <Trash2 {...icon} />, onSelect: () => { if (parked) return comingSoon(); if (window.confirm(t('coachSchedule:deleteDraftAsk', { title: row.title }))) remove.mutate() }, loading: remove.isPending },
+    remove: { key: 'delete', label: t('coachSchedule:deleteDraft'), icon: <Trash2 {...icon} />, onSelect: () => { if (parked) return comingSoon(); if (window.confirm(t('coachSchedule:deleteDraftAsk', { title: shownTitle(row) }))) remove.mutate() }, loading: remove.isPending },
   }
 }

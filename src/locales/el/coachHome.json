@@ -218,5 +218,7 @@
   "eventTodoFailed": "Δεν προστέθηκε. Δοκίμασε ξανά.",
   "eventTodoInFrom": "Στις εκκρεμότητες · {{day}}",
   "upcomingOther": "Άλλα",
-  "upcomingOtherSub": "από σήμερα"
+  "upcomingOtherSub": "από σήμερα",
+  "bellCantMakeIt": "Δεν μπορεί να έρθει: {{name}}",
+  "bellOpenEvent": "Άνοιγμα δραστηριότητας"
 }

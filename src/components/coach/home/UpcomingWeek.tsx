@@ -9,6 +9,7 @@ import { TodoAction } from './TodoList'
 import type { UpcomingEvent, UpcomingOther } from './useHomeTodos'
 import { EventTodoSlot } from '@/components/coach/EventTodo'
 import { NEXT_STEP_SIZE } from '@/components/coach/next-step'
+import { shownTitle } from '@/lib/event-title'
 
 /* TRAK-611 (New Home 5/8, spec TRAK-606): Upcoming, in the week strip's place on Home (Schedule keeps the strip). Every
    training and match from tomorrow to 7 days ahead, in two cards, each with its next missing step, as its to-do's
@@ -45,7 +46,7 @@ export function UpcomingWeek({ week, others = null, inTodo, coachId, showSquad, 
             const { date, time } = phoneEventTime(row)
             return <li key={row.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line/60 py-2.5 first:border-t-0">
               <span className="grid min-w-0">
-                <span className="truncate text-sm font-medium text-ink">{kind === 'match' ? gameTitle(row) : row.title}</span>
+                <span className="truncate text-sm font-medium text-ink">{kind === 'match' ? gameTitle(row) : shownTitle(row)}</span>
                 <span className="text-[13px] tabular-nums text-ink-3">{[showSquad ? squadName(row.squad) : null, date ? evalDay(date) : null, time].filter(Boolean).join(' · ')}</span>
               </span>
               {step && inTodo.has(step.todo.key)
@@ -72,7 +73,7 @@ export function UpcomingWeek({ week, others = null, inTodo, coachId, showSquad, 
           const { date, time } = phoneEventTime(row)
           return <li key={row.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line/60 py-2.5 first:border-t-0">
             <span className="grid min-w-0">
-              <span className="truncate text-sm font-medium text-ink">{row.title}</span>
+              <span className="truncate text-sm font-medium text-ink">{shownTitle(row)}</span>
               <span className="text-[13px] tabular-nums text-ink-3">{[showSquad ? squadName(row.squad) : null,
                 today ? t('coachHome:eventTodoToday') : date ? evalDay(date) : null, time].filter(Boolean).join(' · ')}</span>
             </span>

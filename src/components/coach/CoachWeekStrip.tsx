@@ -23,6 +23,7 @@ import { publishEvent } from '@/lib/event-publish'
 import { shareableFromRow, squadLabelFrom, whatsAppShareText } from '@/lib/event-share'
 import { eventHeading, toPlayerEvent } from '@/lib/player-events'
 import type { EventRow } from '@/lib/coach-events'
+import { shownTitle } from '@/lib/event-title'
 import { MorphBlock, SkeletonMorph } from '@/components/arc/skeleton-morph/skeleton-morph'
 import { dateLocale, i18n, useLanguage, useTranslation } from '@/lib/i18n'
 
@@ -153,6 +154,8 @@ export function NextStep({ item, coachId, roster, onChanged, small = false }: {
   const { t } = useTranslation()
   const [publishing, setPublishing] = useState(false)
   const row = item.row
+  // TRAK-413: Trak's own "Training" and "vs …" in the language showing.
+  const title = shownTitle({ title: item.title, opponent: row?.opponent })
   const go = (label: string, onClick?: () => void, disabled = false) =>
     <Button size={small ? NEXT_STEP_SMALL : NEXT_STEP_SIZE} className={small ? undefined : NEXT_STEP_WIDTH} disabled={disabled} onClick={onClick}>{label}</Button>
 
@@ -175,7 +178,7 @@ export function NextStep({ item, coachId, roster, onChanged, small = false }: {
   }
   // Imad, 23 Oct: the register opens here. Schedule shows only the squad last picked, so an event of another squad
   // (Home on All) was never found there, and Schedule stayed on today.
-  if (item.step === 'register' && row) return <StepSheet trigger={go(t('coachHome:takeRegister'))} title={t('coachHome:takeRegister')} description={item.title}>
+  if (item.step === 'register' && row) return <StepSheet trigger={go(t('coachHome:takeRegister'))} title={t('coachHome:takeRegister')} description={title}>
     {close => <TakeRegister eventId={row.id} coachId={coachId} sessionId={null} squad={row.squad ?? null} onSaved={() => { close(); onChanged() }} />}
   </StepSheet>
   // TRAK-288: where Games is on, the match's evaluation on its game page: Evaluate, then Publish once a draft is saved.
@@ -189,7 +192,7 @@ export function NextStep({ item, coachId, roster, onChanged, small = false }: {
   // Imad, 23 Oct: View log shows the log; editing is one tap further, inside it.
   if (item.step === 'view' && item.sessionId) {
     const sessionId = item.sessionId
-    return <StepSheet trigger={go(t('coachHome:viewLog'))} title={item.title} description={t('coachHome:logged')}>{() => <SessionLog sessionId={sessionId} coachId={coachId} />}</StepSheet>
+    return <StepSheet trigger={go(t('coachHome:viewLog'))} title={title} description={t('coachHome:logged')}>{() => <SessionLog sessionId={sessionId} coachId={coachId} />}</StepSheet>
   }
   return null
 }

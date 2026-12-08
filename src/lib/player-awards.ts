@@ -3,7 +3,8 @@ import { format, parseISO } from 'date-fns'
 import { Award, Crown, Medal, Star, Target, TrendingUp, Trophy, type LucideIcon } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
 import { toPlayerEvent } from '@/lib/player-events'
-import { useTranslation } from '@/lib/i18n'
+import { currentLanguage, dateLocale, i18n, useTranslation } from '@/lib/i18n'
+import { shownTitle } from '@/lib/event-title'
 
 /* TRAK-747 (Awards 4/5, index TRAK-743): the player's own awards for My card, newest first. Read through the player's
    roster rows ("Family reads awards only with consent" already allows it). A Player of the match names its match through
@@ -27,12 +28,14 @@ export function useAwardName() {
 /** TRAK-748: `at` and `coach` (the name the coach gave it under) are for the bell. */
 export type PlayerAward = { id: string; type: string; why: string | null; match: string | null; at: string | null; coach: string | null }
 
-/** "vs Lakeside Athletic, 28 Nov", as My card names its best match. */
+/** "vs Lakeside Athletic, 28 Nov", as My card names its best match. TRAK-413: in the language showing, which is part
+ *  of the awards' query key, so another language reads them again. */
 const matchName = (row: Record<string, unknown>) => {
   const e = toPlayerEvent(row)
   if (!e) return null
-  const name = e.opponent ? `${e.homeAway === 'away' ? 'at' : 'vs'} ${e.opponent}` : e.title?.trim() || 'Match'
-  return [e.id, `${name}, ${format(parseISO(e.date), 'd MMM')}`] as const
+  const name = e.opponent ? i18n.t(e.homeAway === 'away' ? 'common:atOpponent' : 'events:vs', { opponent: e.opponent })
+    : shownTitle(e)?.trim() || i18n.t('events:kindMatch')
+  return [e.id, `${name}, ${format(parseISO(e.date), 'd MMM', { locale: dateLocale() })}`] as const
 }
 
 export async function fetchPlayerAwards(userId: string, signal: AbortSignal): Promise<PlayerAward[]> {
@@ -55,7 +58,7 @@ export async function fetchPlayerAwards(userId: string, signal: AbortSignal): Pr
 }
 
 export const usePlayerAwards = (userId: string | undefined) => useQuery({
-  queryKey: ['player-awards', userId],
+  queryKey: ['player-awards', userId, currentLanguage()],
   queryFn: ({ signal }) => fetchPlayerAwards(userId!, signal),
   enabled: !!userId,
 })

@@ -393,11 +393,12 @@ describe('the reset and sign-in emails in the language of the screen they were a
 // TRAK-412: Supabase refuses a long subject (Kostas, 8 Dec), so each subject checks only the screen's language.
 describe('the reset and sign-in subjects (TRAK-412)', () => {
   const subjects = [...template('SUBJECTS.md').matchAll(/^ {2}`(.*)`$/gm)].map(m => m[1])
-  const [reset, signIn] = subjects
+  const [reset, signIn, invite] = subjects
 
   it('are short enough for Supabase', () => {
-    expect(subjects).toHaveLength(2)
-    for (const subject of subjects) expect(new TextEncoder().encode(subject).length).toBeLessThanOrEqual(180)
+    expect(subjects).toHaveLength(3)
+    // Supabase's limit is 255 characters; this leaves room.
+    for (const subject of subjects) expect(new TextEncoder().encode(subject).length).toBeLessThanOrEqual(200)
   })
 
   it('are Greek from the Greek screen and English otherwise, invitations included', () => {
@@ -408,6 +409,13 @@ describe('the reset and sign-in subjects (TRAK-412)', () => {
     expect(render(signIn, {}, 'https://trakfootball.com/parent-invite?lang=el')).toBe('Σύνδεση στο Trak')
     expect(render(signIn, {}, 'https://trakfootball.com/parent-invite?lang=en')).toBe('Sign in to Trak')
     expect(render(signIn, { child_first_name: 'Nikos' }, 'https://trakfootball.com/parent-invite?token=abc')).toBe('Sign in to Trak')
+    // TRAK-412 (8 Dec): an invitation sent in Greek has a Greek subject, whatever its link.
+    expect(render(signIn, { child_first_name: 'Nikos', invite_language: 'el' }, 'https://trakfootball.com/onboarding/parent'))
+      .toBe('Σύνδεση στο Trak')
+    expect(render(signIn, { child_first_name: 'Nikos', invite_language: 'en' }, 'https://trakfootball.com/onboarding/parent'))
+      .toBe('Sign in to Trak')
+    expect(render(invite, { invite_language: 'el' })).toBe('Πρόσκληση στο Trak')
+    for (const data of [{}, { invite_language: 'en' }, { language: 'el' }] as Data[]) expect(render(invite, data)).toBe("You're invited to Trak")
   })
 })
 

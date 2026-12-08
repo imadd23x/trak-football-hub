@@ -15,6 +15,9 @@
 import { namePatterns } from './ical-feed.ts';
 import { LINK, type PlainEmail } from './send-email.ts';
 import { emailDocument, esc, part } from './email-html.ts';
+// TRAK-412: each email in its receiver's language; 'en' when nobody says.
+import { EVENT_WORDS, kindOf, wordsFor, type Kind, type Lang } from './event-words.ts';
+export type { Lang } from './event-words.ts';
 
 /** The event fields an email talks about (trak_private.event_email_fields). */
 export interface EventFields {
@@ -51,18 +54,19 @@ export const LINK_PLACEHOLDER = '(link in the Trak app)';
 export const TRAK_URL = 'https://trakfootball.com';
 /** Imad, 10 Oct: no Reply-To; event questions go to the coach, app questions to Trak.
  *  Kostas's footer (TRAK-190), on every event email and the reminder (TRAK-243). */
-export const IN_THIS_SQUAD = 'You get this email because you or your child is in this squad on Trak.';
-export const whoToAsk = (several: boolean) =>
-  `Questions about ${several ? 'these events' : 'this event'}? Ask your coach or academy.\nQuestions about the app? Email support@trakfootball.com`;
-export const cantMakeIt = (several: boolean) =>
-  `If your child can't make it${several ? ' to any of these' : ''}, tap "Can't make it" in Trak so the coach knows.`;
-export const SEE_SCHEDULE = `See the full schedule: ${TRAK_URL}`;
+export const IN_THIS_SQUAD = EVENT_WORDS.en.inThisSquad;
+export const whoToAsk = (several: boolean, lang: Lang = 'en') => wordsFor(lang).whoToAsk(several);
+export const cantMakeIt = (several: boolean, lang: Lang = 'en') => wordsFor(lang).cantMakeIt(several);
+export const seeSchedule = (lang: Lang = 'en') => `${wordsFor(lang).seeSchedulePrefix}${TRAK_URL}`;
+export const SEE_SCHEDULE = seeSchedule('en');
 /** TRAK-190 (Kostas, 17 Nov): every email opens with "Hello,". */
-export const HELLO = 'Hello,';
+export const HELLO = EVENT_WORDS.en.hello;
 
-/** The words of one email, as HTML: a paragraph of lines, one per <br>. */
-export const linesHtml = (text: string) => text.split('\n').map(line =>
-  line === SEE_SCHEDULE ? `See the full schedule: ${part.link(TRAK_URL)}` : esc(line)).join('<br>');
+/** The words of one email, as HTML: a paragraph of lines, one per <br>; the schedule line's address is a link. */
+export const linesHtml = (text: string) => text.split('\n').map(line => {
+  const words = Object.values(EVENT_WORDS).find(w => line === `${w.seeSchedulePrefix}${TRAK_URL}`);
+  return words ? `${esc(words.seeSchedulePrefix)}${part.link(TRAK_URL)}` : esc(line);
+}).join('<br>');
 const SUBJECT_MAX = 150;
 
 /** Coach-typed text, safe to send: links replaced, one line, trimmed. */
@@ -98,41 +102,52 @@ const eventDate = (e: EventFields) => e.event_date ?? dubaiParts(e.starts_at).da
 const hhmm = (t: string | null) => (t ? t.slice(0, 5) : null);
 const startTime = (e: EventFields) => hhmm(e.start_time) ?? (e.event_date ? null : dubaiParts(e.starts_at).time);
 
-function dayName(date: string | null, style: 'long' | 'short'): string {
-  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return 'date to be confirmed';
-  return new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', {
+function dayName(date: string | null, style: 'long' | 'short', lang: Lang): string {
+  const words = wordsFor(lang);
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return words.dateTbc;
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString(words.locale, {
     weekday: style, day: 'numeric', month: style, timeZone: 'UTC',
   });
 }
-/** "Wednesday 14 October" */
-export const longDay = (date: string | null) => dayName(date, 'long');
-/** "Wed 14 Oct" */
-export const shortDay = (date: string | null) => dayName(date, 'short');
+/** "Wednesday 14 October", "Τετάρτη 14 Οκτωβρίου" */
+export const longDay = (date: string | null, lang: Lang = 'en') => dayName(date, 'long', lang);
+/** "Wed 14 Oct", "Τετ 14 Οκτ" */
+export const shortDay = (date: string | null, lang: Lang = 'en') => dayName(date, 'short', lang);
 
 /** The event emails' own spacing (Kostas, TRAK-190): "18:00 – 19:30". Reminders keep timeRange's. */
 export const spaced = (range: string) => range.replace('–', ' – ');
 
 /** "17:00–18:30", "17:00" or "time to be confirmed". */
-export function timeRange(e: EventFields): string {
+export function timeRange(e: EventFields, lang: Lang = 'en'): string {
   const start = startTime(e);
   const end = hhmm(e.end_time);
-  if (!start) return 'time to be confirmed';
+  if (!start) return wordsFor(lang).timeTbc;
   return end ? `${start}–${end}` : start;
 }
 
-const KIND_LABEL: Record<string, string> = { training: 'Training', match: 'Match', tournament: 'Tournament' };
 /** What kind of event it is: the subject's only word about it. */
-export const kindLabel = (e: EventFields) => KIND_LABEL[e.event_type ?? ''] ?? 'Event';
+export const kindLabel = (e: EventFields, lang: Lang = 'en') => wordsFor(lang).kind[kindOf(e.event_type)];
+
+/**
+ * The coach's title, safe to send. TRAK-412: a title that is only Trak's own
+ * English word for the kind ("Training", the app's default) is that word in
+ * the email's language. English is left exactly as typed.
+ */
+function title(e: EventFields, names: RegExp[], lang: Lang): string {
+  const typed = clean(e.title, names);
+  if (lang === 'en' || typed.toLowerCase() !== EVENT_WORDS.en.kind[kindOf(e.event_type)].toLowerCase()) return typed;
+  return kindLabel(e, lang);
+}
 
 /** What the event is called: the coach's title, or what kind of event it is. */
-export function eventName(e: EventFields, names: RegExp[] = []): string {
-  const title = clean(e.title, names);
-  if (title) return title;
+export function eventName(e: EventFields, names: RegExp[] = [], lang: Lang = 'en'): string {
+  const named = title(e, names, lang);
+  if (named) return named;
   if (e.event_type === 'match') {
     const opponent = clean(e.opponent, names);
-    return opponent ? `Match vs ${opponent}` : 'Match';
+    return opponent ? wordsFor(lang).matchVs(opponent) : kindLabel(e, lang);
   }
-  return kindLabel(e);
+  return kindLabel(e, lang);
 }
 
 export type EventChange = { what: 'cancelled' } | { what: 'changed'; lines: string[] } | { what: 'published' };
@@ -141,7 +156,8 @@ export type EventChange = { what: 'cancelled' } | { what: 'changed'; lines: stri
  * What families need to hear, from the event as they last saw it to now, or
  * null when nothing they'd notice changed (edits that cancelled out).
  */
-export function eventChange(notice: Pick<ClaimedNotice, 'before' | 'event'> & { kind?: ClaimedNotice['kind']; child_names?: string[] }): EventChange | null {
+export function eventChange(notice: Pick<ClaimedNotice, 'before' | 'event'> & { kind?: ClaimedNotice['kind']; child_names?: string[] },
+  lang: Lang = 'en'): EventChange | null {
   const { before, event } = notice;
   // TRAK-135: newly published. Families never saw the draft, so no "old → new";
   // cancelled inside the 15 s window, they never heard of it: nothing to send.
@@ -150,30 +166,33 @@ export function eventChange(notice: Pick<ClaimedNotice, 'before' | 'event'> & { 
   if (event.status === 'cancelled') return before.status === 'cancelled' ? null : { what: 'cancelled' };
   if (event.status !== 'scheduled' || before.status !== 'scheduled') return null;
 
+  const words = wordsFor(lang);
+  const label = words.changeLine;
   const lines: string[] = [];
-  const was = { date: eventDate(before), time: timeRange(before) };
-  const now = { date: eventDate(event), time: timeRange(event) };
-  if (was.date !== now.date) lines.push(`Date: ${shortDay(was.date)} → ${shortDay(now.date)}`);
-  if (was.time !== now.time) lines.push(`Time: ${spaced(was.time)} → ${spaced(now.time)}`);
+  const was = { date: eventDate(before), time: timeRange(before, lang) };
+  const now = { date: eventDate(event), time: timeRange(event, lang) };
+  if (was.date !== now.date) lines.push(`${label.date}: ${shortDay(was.date, lang)} → ${shortDay(now.date, lang)}`);
+  if (was.time !== now.time) lines.push(`${label.time}: ${spaced(was.time)} → ${spaced(now.time)}`);
   const meetWas = hhmm(before.meet_time);
   const meetNow = hhmm(event.meet_time);
-  if (meetWas !== meetNow) lines.push(`Meet: ${meetWas ?? 'not set'} → ${meetNow ?? 'not set'}`);
+  if (meetWas !== meetNow) lines.push(`${label.meet}: ${meetWas ?? words.notSet} → ${meetNow ?? words.notSet}`);
   // Compared as typed; shown only if it names no child.
-  const venue = (e: EventFields) => clean(e.venue, names) || (withoutLinks(e.venue) ? 'see the Trak app' : 'not set');
-  if (withoutLinks(before.venue) !== withoutLinks(event.venue)) lines.push(`Venue: ${venue(before)} → ${venue(event)}`);
+  const venue = (e: EventFields) => clean(e.venue, names) || (withoutLinks(e.venue) ? words.seeTheApp : words.notSet);
+  if (withoutLinks(before.venue) !== withoutLinks(event.venue)) lines.push(`${label.venue}: ${venue(before)} → ${venue(event)}`);
   return lines.length ? { what: 'changed', lines } : null;
 }
 
 // ── Kostas's wording (TRAK-190, 20 Oct) ─────────────────────────────────────
 
 /** What a family is told an event is, the way the app names it: "Match vs Panionios U14 (away)". */
-export function emailEventName(e: EventFields, names: RegExp[]): string {
+export function emailEventName(e: EventFields, names: RegExp[], lang: Lang = 'en'): string {
+  const words = wordsFor(lang);
   if (e.event_type === 'match') {
     const opponent = clean(e.opponent, names);
-    const side = e.home_away === 'home' || e.home_away === 'away' ? ` (${e.home_away})` : '';
-    if (opponent) return `Match vs ${opponent}${side}`;
+    const side = e.home_away === 'home' || e.home_away === 'away' ? ` (${words.side[e.home_away]})` : '';
+    if (opponent) return `${words.matchVs(opponent)}${side}`;
   }
-  return clean(e.title, names) || kindLabel(e);
+  return title(e, names, lang) || kindLabel(e, lang);
 }
 
 /** One email about one event names it only when the opener doesn't already: a plain "Training" goes unnamed. */
@@ -183,81 +202,79 @@ export function namedAlone(e: EventFields, names: RegExp[]): boolean {
   return !!title && title.toLowerCase() !== 'training';
 }
 
-const NOUN: Record<string, { one: string; word: string; many: string }> = {
-  training: { one: 'a training session', word: 'training', many: 'trainings' },
-  match: { one: 'a match', word: 'match', many: 'matches' },
-  tournament: { one: 'a tournament', word: 'tournament', many: 'tournaments' },
+/** The one kind every event is ("trainings"), or null for a mix ("events"). */
+const sameKind = (events: EventFields[]): Kind | null => {
+  const kinds = new Set(events.map(e => kindOf(e.event_type)));
+  return kinds.size === 1 ? [...kinds][0] : null;
 };
-const noun = (e: EventFields) => NOUN[e.event_type ?? ''] ?? { one: 'an event', word: 'event', many: 'events' };
-/** "trainings" when every event is one, else "events". */
-const plural = (events: EventFields[]) => {
-  const kinds = new Set(events.map(e => noun(e).many));
-  return kinds.size === 1 ? [...kinds][0] : 'events';
-};
-
-const VERB = { published: 'added', cancelled: 'CANCELLED', changed: 'CHANGED' } as const;
 
 type Item = { notice: ClaimedNotice; change: EventChange };
 
 /** One event: its name (when it needs one), day and time, venue, then what to bring and when to arrive. */
-function block({ notice, change }: Item, inList: boolean, sharedReason: boolean): string {
+function block({ notice, change }: Item, inList: boolean, sharedReason: boolean, lang: Lang): string {
+  const words = wordsFor(lang);
   const e = notice.event;
   const names = namePatterns(notice.child_names ?? []);
   const venue = clean(e.venue, names);
   const meet = hhmm(e.meet_time);
   const kit = e.event_type === 'match' ? clean(e.kit, names) : '';
   const reason = change.what === 'cancelled' && !sharedReason ? cancelReason(e, names) : null;
-  const day = inList ? shortDay(eventDate(e)) : longDay(eventDate(e));
+  const day = inList ? shortDay(eventDate(e), lang) : longDay(eventDate(e), lang);
   const now = [
-    `${day}, ${spaced(timeRange(e))}`,
+    `${day}, ${spaced(timeRange(e, lang))}`,
     ...(venue ? [venue] : []),
-    ...(change.what !== 'cancelled' && meet ? [`Please arrive by ${meet}`] : []),
-    ...(change.what !== 'cancelled' && kit ? [`Kit: ${kit}`] : []),
-    ...(reason ? [`Reason: ${reason}`] : []),
+    ...(change.what !== 'cancelled' && meet ? [words.arriveBy(meet)] : []),
+    ...(change.what !== 'cancelled' && kit ? [words.kit(kit)] : []),
+    ...(reason ? [words.reason(reason)] : []),
   ];
-  const name = inList || namedAlone(e, names) ? [emailEventName(e, names)] : [];
+  const name = inList || namedAlone(e, names) ? [emailEventName(e, names, lang)] : [];
   if (change.what !== 'changed') return [...name, ...now].join('\n');
-  return [...name, 'What changed:', ...change.lines, '', ...now].join('\n');
+  return [...name, words.whatChanged, ...change.lines, '', ...now].join('\n');
 }
 
 /** The same event as block(), as the designed box. */
-function blockHtml({ notice, change }: Item, inList: boolean, sharedReason: boolean): string {
+function blockHtml({ notice, change }: Item, inList: boolean, sharedReason: boolean, lang: Lang): string {
+  const words = wordsFor(lang);
   const e = notice.event;
   const b = notice.before;
   const names = namePatterns(notice.child_names ?? []);
-  const day = (x: EventFields) => (inList ? shortDay(eventDate(x)) : longDay(eventDate(x)));
+  const day = (x: EventFields) => (inList ? shortDay(eventDate(x), lang) : longDay(eventDate(x), lang));
   const kit = e.event_type === 'match' ? clean(e.kit, names) : '';
   const reason = change.what === 'cancelled' && !sharedReason ? cancelReason(e, names) : null;
-  const name = inList || namedAlone(e, names) ? emailEventName(e, names) : null;
+  const name = inList || namedAlone(e, names) ? emailEventName(e, names, lang) : null;
   const rows: Parameters<typeof part.details>[0] = name ? [{ html: esc(name), strong: true }] : [];
 
   if (change.what === 'changed') {
     // Each value the family last saw that moved: old crossed out, new marked.
     const swap = (was: string, now: string) => (was === now ? esc(now) : `${was ? part.was(esc(was)) : ''}${now ? part.now(esc(now)) : ''}`);
-    const venue = (x: EventFields) => clean(x.venue, names) || (withoutLinks(x.venue) ? 'see the Trak app' : '');
+    const venue = (x: EventFields) => clean(x.venue, names) || (withoutLinks(x.venue) ? words.seeTheApp : '');
     const venueMoved = withoutLinks(b.venue) !== withoutLinks(e.venue);
-    rows.push(`${swap(day(b), day(e))}, ${swap(spaced(timeRange(b)), spaced(timeRange(e)))}`);
+    rows.push(`${swap(day(b), day(e))}, ${swap(spaced(timeRange(b, lang)), spaced(timeRange(e, lang)))}`);
     const where = venueMoved ? swap(venue(b), venue(e)) : esc(clean(e.venue, names));
     if (where) rows.push(where);
     const meet = swap(hhmm(b.meet_time) ?? '', hhmm(e.meet_time) ?? '');
-    if (meet) rows.push(`Please arrive by ${meet}`);
-    if (kit) rows.push(`Kit: ${esc(kit)}`);
+    // The meet time is already HTML here (crossed out and marked): only the words around it are escaped.
+    if (meet) rows.push(esc(words.arriveBy('\u0000')).replace('\u0000', meet));
+    if (kit) rows.push(esc(words.kit(kit)));
     return part.details(rows);
   }
 
   const off = change.what === 'cancelled';
   const venue = clean(e.venue, names);
   const meet = hhmm(e.meet_time);
-  rows.push({ html: esc(`${day(e)}, ${spaced(timeRange(e))}`), off });
+  rows.push({ html: esc(`${day(e)}, ${spaced(timeRange(e, lang))}`), off });
   if (venue) rows.push({ html: esc(venue), off });
-  if (!off && meet) rows.push(`Please arrive by ${esc(meet)}`);
-  if (!off && kit) rows.push(`Kit: ${esc(kit)}`);
-  if (reason) rows.push({ html: esc(`Reason: ${reason}`), strong: true, gap: true });
+  if (!off && meet) rows.push(esc(words.arriveBy(meet)));
+  if (!off && kit) rows.push(esc(words.kit(kit)));
+  if (reason) rows.push({ html: esc(words.reason(reason)), strong: true, gap: true });
   return part.details(rows);
 }
 
 /** "Your coach has CANCELLED a match.", CANCELLED in red. */
-const openerHtml = (opener: string) => part.lead(esc(opener).replace('CANCELLED', part.danger('CANCELLED')));
+const openerHtml = (opener: string, lang: Lang) => {
+  const red = wordsFor(lang).cancelledWord;
+  return part.lead(esc(opener).replace(red, part.danger(red)));
+};
 
 const MAX_LISTED = 5;
 
@@ -272,9 +289,10 @@ const oneLine = (text: string) => {
  * to say are left out; null when none is left. Kostas (TRAK-190): the first 5
  * events are listed, then "...and N more"; the subject keeps the whole count.
  */
-export function composeEventEmail(to: string, notices: ClaimedNotice[]): PlainEmail | null {
+export function composeEventEmail(to: string, notices: ClaimedNotice[], lang: Lang = 'en'): PlainEmail | null {
+  const words = wordsFor(lang);
   const items = notices
-    .map(notice => ({ notice, change: eventChange(notice) }))
+    .map(notice => ({ notice, change: eventChange(notice, lang) }))
     .filter((item): item is Item => item.change !== null)
     .sort((a, b) => (eventDate(a.notice.event) ?? '').localeCompare(eventDate(b.notice.event) ?? ''));
   if (!items.length) return null;
@@ -289,16 +307,11 @@ export function composeEventEmail(to: string, notices: ClaimedNotice[]): PlainEm
   if (single) {
     // Generic, never coach-typed: a subject shows on lock screens and in previews.
     const { notice, change } = items[0];
-    const day = shortDay(eventDate(notice.event));
-    subject = change.what === 'published'
-      ? `New ${noun(notice.event).word} on ${day}`
-      : `${kindLabel(notice.event)} ${change.what} on ${day}`;
+    subject = words.subjectOne(change.what, kindOf(notice.event.event_type), shortDay(eventDate(notice.event), lang));
   } else if (sections.length === 1) {
-    const { what } = sections[0];
-    const kinds = plural(items.map(item => item.notice.event));
-    subject = what === 'published' ? `${items.length} new ${kinds} on Trak` : `${items.length} ${kinds} ${what} on Trak`;
+    subject = words.subjectMany(sections[0].what, items.length, sameKind(items.map(item => item.notice.event)));
   } else {
-    subject = `${items.length} schedule changes on Trak`;
+    subject = words.subjectMixed(items.length);
   }
 
   let room = MAX_LISTED;
@@ -309,29 +322,29 @@ export function composeEventEmail(to: string, notices: ClaimedNotice[]): PlainEm
     if (!shown.length) return [];
     const events = these.map(item => item.notice.event);
     const opener = these.length === 1
-      ? `Your coach has ${VERB[what]} ${noun(events[0]).one}.`
-      : `Your coach has ${VERB[what]} ${these.length} ${plural(events)}${what === 'published' ? ' to the schedule' : ''}.`;
+      ? words.openerOne(what, kindOf(events[0].event_type))
+      : words.openerMany(what, these.length, sameKind(events));
     // Several cancelled for one reason: said once, after them (Kostas, 20 Oct).
     const reasons = what === 'cancelled' && these.length > 1
       ? these.map(item => cancelReason(item.notice.event, namePatterns(item.notice.child_names ?? []))) : [];
     const shared = reasons.length && reasons[0] && reasons.every(r => r === reasons[0]) ? reasons[0] : null;
     htmlBody.push(
-      openerHtml(opener),
-      ...shown.map(item => blockHtml(item, !single, !!shared)),
-      ...(shared ? [part.p(`<strong>${esc(`Reason: ${shared}`)}</strong>`)] : []),
+      openerHtml(opener, lang),
+      ...shown.map(item => blockHtml(item, !single, !!shared, lang)),
+      ...(shared ? [part.p(`<strong>${esc(words.reason(shared))}</strong>`)] : []),
     );
-    return [opener, ...shown.map(item => block(item, !single, !!shared)), ...(shared ? [`Reason: ${shared}`] : [])];
+    return [opener, ...shown.map(item => block(item, !single, !!shared, lang)), ...(shared ? [words.reason(shared)] : [])];
   });
   const hidden = items.length - Math.min(items.length, MAX_LISTED);
-  const more = hidden ? [`...and ${hidden} more. See them all in Trak.`] : [];
+  const more = hidden ? [words.more(hidden)] : [];
 
   const attending = items.some(item => item.change.what !== 'cancelled');
-  const canMakeIt = attending ? [cantMakeIt(!single)] : [];
-  const closing = [...canMakeIt, SEE_SCHEDULE].join('\n');
-  const foot = [IN_THIS_SQUAD, whoToAsk(!single)];
-  const text = [HELLO, ...body, ...more, closing, ...foot].join('\n\n');
+  const canMakeIt = attending ? [cantMakeIt(!single, lang)] : [];
+  const closing = [...canMakeIt, seeSchedule(lang)].join('\n');
+  const foot = [words.inThisSquad, whoToAsk(!single, lang)];
+  const text = [words.hello, ...body, ...more, closing, ...foot].join('\n\n');
   const html = emailDocument(
-    [part.p(HELLO), ...htmlBody, ...more.map(line => part.p(esc(line))), part.p(linesHtml(closing))].join('\n'),
+    [part.p(words.hello), ...htmlBody, ...more.map(line => part.p(esc(line))), part.p(linesHtml(closing))].join('\n'),
     foot.map(linesHtml),
   );
   return { to, subject: oneLine(subject), text, html };

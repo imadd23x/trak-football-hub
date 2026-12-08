@@ -14,7 +14,7 @@
 // minutes. Responses and logs carry no addresses.
 import { composeReminderEmails, type ClaimedReminder } from '../_shared/event-reminder.ts';
 import type { PlainEmail, SendResult } from '../_shared/send-email.ts';
-import { isScheduler, reasonCode, sendPaced } from '../send-event-emails/handler.ts';
+import { emailLanguages, isScheduler, reasonCode, sendPaced } from '../send-event-emails/handler.ts';
 import { corsHeaders, json, sameSecret } from '../send-roster-invites/handler.ts';
 
 export type ReminderOutcome = 'sent' | 'failed' | 'nothing_to_send';
@@ -29,6 +29,8 @@ export interface ReminderDependencies {
   send(message: PlainEmail): Promise<SendResult>;
   sleep(ms: number): Promise<void>;
   now(): number;
+  /** TRAK-412: the language each person picked in Trak (profiles.language), by user id. */
+  languages?(userIds: string[]): Promise<Map<string, string | null>>;
 }
 export interface ReminderReport { reminders: number; emails: number; failed: number }
 
@@ -39,10 +41,11 @@ export async function reminderKey(userId: string, day: string, eventId: string):
 }
 
 export async function deliverReminders(reminders: ClaimedReminder[], deps: ReminderDependencies, report: ReminderReport): Promise<void> {
+  const languageOf = await emailLanguages([...new Set(reminders.map(r => r.user_id))], deps.languages);
   const pace = { last: -Infinity };
   for (const reminder of reminders) {
     report.reminders++;
-    const composed = composeReminderEmails(reminder);
+    const composed = composeReminderEmails(reminder, languageOf(reminder.user_id));
     let outcome: ReminderOutcome = composed.length ? 'sent' : 'nothing_to_send';
     let count = 0;
     let providerId: string | null = null;

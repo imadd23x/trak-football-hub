@@ -1,6 +1,7 @@
 import { draftClashes, isCancelled, type EventRow } from '@/lib/coach-events'
 import { hasStarted, registerProblem } from '@/lib/event-register'
 import { phoneEventTime } from '@/lib/event-time'
+import { shownTitle } from '@/lib/event-title'
 import { fullTime } from '@/lib/games/loop'
 import { i18n } from '@/lib/i18n'
 
@@ -81,7 +82,7 @@ export function coachWeek({ dates, events, sessions, inView, now = new Date(), e
     const base = { id: row.id, date, kind, title: row.title, time, source: row, row }
     const clash = clashes.get(row.id)
     if (isCancelled(row)) items.push({ ...base, state: 'cancelled', note: t('coachHome:noteCancelled'), step: null })
-    else if (!row.published && clash) items.push({ ...base, state: 'clash', note: t('coachHome:noteClash', { title: clash.title, start: clash.start, end: clash.end }), step: null })
+    else if (!row.published && clash) items.push({ ...base, state: 'clash', note: t('coachHome:noteClash', { title: shownTitle(clash), start: clash.start, end: clash.end }), step: null })
     else if (!row.published) items.push({ ...base, state: 'draft', note: t('coachHome:noteDraft'), step: 'publish' })
     else if (!hasStarted(row, now)) items.push({ ...base, state: 'published', note: t('coachHome:notePublished'), step: 'share' })
     else if (kind === 'match' && evaluated) {

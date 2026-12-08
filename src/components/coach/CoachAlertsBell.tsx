@@ -5,6 +5,8 @@ import { supabase } from '@/integrations/supabase/client'
 import { AlertsBell, type BellAlert } from '@/components/trak/AlertsBell'
 import { LoadError } from '@/components/trak/LoadError'
 import { useFeature } from '@/components/trak/parked'
+import { shownTitle } from '@/lib/event-title'
+import { dateLocale, useTranslation } from '@/lib/i18n'
 
 /* TRAK-232 (live run, 20 Oct; bell top right per TRAK-233, Imad 21 Oct): the
    coach's bell says who can't make it. One alert per player per event, from
@@ -13,9 +15,10 @@ import { useFeature } from '@/components/trak/parked'
    its alert goes; a new report is a new alert. Past and cancelled events drop
    out: after the event the register covers it. Read state is per device. */
 type Absence = { event_id: string; squad_player_id: string; reported_at: string }
-type AbsenceEvent = { id: string; title: string; event_date: string | null; status: string | null }
+type AbsenceEvent = { id: string; title: string; opponent: string | null; event_date: string | null; status: string | null }
 
-export interface AbsenceAlert { eventId: string; squadPlayerId: string; firstName: string; event: string; day: string; reportedAt: string }
+/** TRAK-413: the words are put together on screen, in the language showing; here only what was read (firstName '' when unknown). */
+export interface AbsenceAlert { eventId: string; squadPlayerId: string; firstName: string; event: string; opponent: string | null; date: string; reportedAt: string }
 
 async function fetchAbsenceAlerts(coachId: string, today: string, signal: AbortSignal): Promise<AbsenceAlert[]> {
   const absences = await supabase.from('event_absences').select('event_id, squad_player_id, reported_at')
@@ -25,7 +28,7 @@ async function fetchAbsenceAlerts(coachId: string, today: string, signal: AbortS
   if (!rows.length) return []
   const [events, roster] = await Promise.all([
     // Only this coach's own events, even if they are also a guardian.
-    supabase.from('coach_calendar_events').select('id, title, event_date, status').eq('coach_user_id', coachId)
+    supabase.from('coach_calendar_events').select('id, title, opponent, event_date, status').eq('coach_user_id', coachId)
       .in('id', [...new Set(rows.map(row => row.event_id))]).gte('event_date', today)
       .abortSignal(signal).retry(false),
     supabase.from('squad_players').select('id, player_name')
@@ -39,13 +42,14 @@ async function fetchAbsenceAlerts(coachId: string, today: string, signal: AbortS
   return rows.flatMap(row => {
     const event = byId.get(row.event_id)
     if (!event?.event_date || event.event_date < today || event.status === 'cancelled') return []
-    const firstName = names.get(row.squad_player_id)?.trim().split(/\s+/)[0] || 'A player'
-    return [{ eventId: event.id, squadPlayerId: row.squad_player_id, firstName, event: event.title, day: format(parseISO(event.event_date), 'EEE d MMM'), reportedAt: row.reported_at }]
+    const firstName = names.get(row.squad_player_id)?.trim().split(/\s+/)[0] || ''
+    return [{ eventId: event.id, squadPlayerId: row.squad_player_id, firstName, event: event.title, opponent: event.opponent ?? null, date: event.event_date, reportedAt: row.reported_at }]
   })
 }
 
 export function CoachAlertsBell({ coachId }: { coachId: string }) {
   const navigate = useNavigate()
+  const { t } = useTranslation()
   const eventsOn = useFeature('events')
   const today = format(new Date(), 'yyyy-MM-dd')
   const query = useQuery({
@@ -68,10 +72,10 @@ export function CoachAlertsBell({ coachId }: { coachId: string }) {
   // Shown once the switch is known, so a coach who turned them off never sees them flash in.
   const alerts: BellAlert[] = (switchOn.data === true || switchOn.isError ? query.data ?? [] : []).map(alert => ({
     id: `absence-${alert.eventId}-${alert.squadPlayerId}`,
-    title: `${alert.firstName} can't make it`,
-    description: `${alert.event}, ${alert.day}`,
+    title: t('coachHome:bellCantMakeIt', { name: alert.firstName || t('coachSchedule:aPlayer') }),
+    description: `${shownTitle({ title: alert.event, opponent: alert.opponent })}, ${format(parseISO(alert.date), 'EEE d MMM', { locale: dateLocale() })}`,
     date: alert.reportedAt,
-    action: { label: 'Open event', onSelect: () => navigate(`/coach/schedule?event=${alert.eventId}`) },
+    action: { label: t('coachHome:bellOpenEvent'), onSelect: () => navigate(`/coach/schedule?event=${alert.eventId}`) },
   }))
   alerts.sort((a, b) => (Date.parse(b.date ?? '') || 0) - (Date.parse(a.date ?? '') || 0))
 

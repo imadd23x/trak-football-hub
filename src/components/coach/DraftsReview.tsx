@@ -7,6 +7,7 @@ import { formatEventDay, type EventRow } from '@/lib/coach-events'
 import { displayEventTime } from '@/lib/event-time'
 import { draftsByMonth } from '@/lib/draft-review'
 import { currentLanguage, useTranslation } from '@/lib/i18n'
+import { shownTitle } from '@/lib/event-title'
 
 /* TRAK-154 (J8.6): the drafts still to come, always in view at the top of Events, so publishing never depends on the
    coach remembering each draft. Review lists them all, ticked, and publishes the ticked ones in one tap. */
@@ -48,7 +49,7 @@ export function DraftsReviewSheet({ drafts, ticked, problem, publishing, onClose
             <p className="text-[13px] font-medium text-ink-2">{monthName(month)}</p>
             {rows.map(row => {
               const { date, time } = displayEventTime(row)
-              return <Checkbox key={row.id} label={row.title} checked={picked.has(row.id)} onCheckedChange={on => toggle(row.id, on === true)}
+              return <Checkbox key={row.id} label={shownTitle(row)} checked={picked.has(row.id)} onCheckedChange={on => toggle(row.id, on === true)}
                 description={`${formatEventDay(date)} · ${time ?? t('coachSchedule:fxTimeTbc')}`} />
             })}
           </div>)}

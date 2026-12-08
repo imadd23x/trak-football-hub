@@ -19,6 +19,7 @@ import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { Badge } from '@/components/arc/badge/badge'
 import { PageHeader } from '@/components/arc/blocks/page-header/page-header'
 import { useTranslation } from '@/lib/i18n'
+import { shownTitle } from '@/lib/event-title'
 
 /* TRAK-689 (Imad, 2 Dec): an event's own page, for an event that is neither a match nor a training (a team photo, a
    meeting), which had only the 4-step form. The header a match's page has, with no tabs: the page is its Logistics.
@@ -67,7 +68,7 @@ function EventPage({ row }: { row: EventRow }) {
   const { day, time, academy } = gameWhen(row)
   return (
     <PageHeader className="[--ph-bleed:1.25rem] tablet:[--ph-bleed:2rem]" top={wide ? `${RAIL_TOP_BAR}px` : '0px'}
-      title={row.title} crumbs={<CoachTrail current={row.title} />}
+      title={shownTitle(row)} crumbs={<CoachTrail current={shownTitle(row)} />}
       status={isCancelled(row) ? <Badge tone="danger" dot>{t('coachHome:noteCancelled')}</Badge>
         : <Badge tone={row.published ? 'success' : 'neutral'} dot>{row.published ? t('coachHome:notePublished') : t('coachHome:stateDraft')}</Badge>}
       details={<>

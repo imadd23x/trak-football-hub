@@ -16,6 +16,7 @@
 // no addresses.
 import { composeEventEmail, eventChange, type ClaimedNotice } from '../_shared/event-email.ts';
 import type { PlainEmail, SendResult } from '../_shared/send-email.ts';
+import { inviteLanguage, type InviteLanguage } from '../_shared/invite-language.ts';
 import { corsHeaders, json, sameSecret } from '../send-roster-invites/handler.ts';
 
 export type NoticeOutcome = 'sent' | 'failed' | 'nothing_to_send';
@@ -34,6 +35,8 @@ export interface EventEmailDependencies {
   send(message: PlainEmail): Promise<SendResult>;
   sleep(ms: number): Promise<void>;
   now(): number;
+  /** TRAK-412: the language each person picked in Trak (profiles.language), by user id; missing means never picked. */
+  languages?(userIds: string[]): Promise<Map<string, string | null>>;
 }
 export interface SweepReport { notices: number; emails: number; failed: number }
 
@@ -57,6 +60,25 @@ export async function idempotencyKey(noticeIds: string[], userId: string): Promi
   const data = new TextEncoder().encode(`${[...noticeIds].sort().join(',')}:${userId}`);
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
   return `trak-event-${Array.from(digest, b => b.toString(16).padStart(2, '0')).join('')}`;
+}
+
+/**
+ * TRAK-412: each person's email language, from the language they picked in
+ * Trak: Greek for 'el', English for anything else, never picked included (as
+ * the sign-in emails). If the lookup fails, everyone gets English: an email in
+ * the wrong language beats no email (also J8.13's reminders).
+ */
+export async function emailLanguages(userIds: string[],
+  lookup: ((ids: string[]) => Promise<Map<string, string | null>>) | undefined): Promise<(userId: string) => InviteLanguage> {
+  let picked = new Map<string, string | null>();
+  if (lookup && userIds.length) {
+    try {
+      picked = await lookup(userIds);
+    } catch {
+      // English for everyone this time.
+    }
+  }
+  return userId => inviteLanguage(picked.get(userId));
 }
 
 /** Sends one person's email, paced and retried (also J8.13's reminders). */
@@ -87,9 +109,10 @@ export async function deliver(notices: ClaimedNotice[], deps: EventEmailDependen
     }
   }
 
+  const languageOf = await emailLanguages([...people.keys()], deps.languages);
   const pace = { last: -Infinity };
   for (const [userId, person] of people) {
-    const composed = composeEventEmail(person.email, person.notices);
+    const composed = composeEventEmail(person.email, person.notices, languageOf(userId));
     if (!composed) continue;
     const noticeIds = person.notices.map(n => n.notice_id);
     const message = { ...composed, idempotencyKey: await idempotencyKey(noticeIds, userId) };

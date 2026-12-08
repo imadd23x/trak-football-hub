@@ -34,6 +34,7 @@ import { venueName } from '@/lib/venue-link'
 import { useFeature } from '@/components/trak/parked'
 import { WhoAnswered } from '@/components/coach/WhoAnswered'
 import { shortDay } from '@/lib/task-answers'
+import { shownTitle } from '@/lib/event-title'
 
 /* TRAK-295 (Training 2/5, spec TRAK-293, mockup boards 3A and 5): a training's plan; only the coach sees it. TRAK-298
    (Training 5/5): the page runs the loop: Who's here opens the existing register, and the training closes on its own
@@ -149,7 +150,7 @@ function TrainingPage({ training, plan }: { training: Row; plan: Plan | null }) 
     {/* Plan session one column (25 Nov): on a laptop, the Training plan tab drops the header's empty action row, as the
         family pages do, so the plan starts under the title. */}
     <PageHeader className={`[--ph-bleed:1.25rem] tablet:[--ph-bleed:2rem] ${tab === 'plan' && !primary && !secondary.length ? 'laptop:![--ph-bar:0px]' : ''}`} top={wide ? TOP_BAR : '0px'}
-      title={training.title} status={status}
+      title={shownTitle(training)} status={status}
       // TRAK-367: the trail says which training by its day, as a training's name can be long. TRAK-569 (phone review,
       // 23 Nov): no coach avatar beside it (the side menu isn't needed here), as a match's page.
       crumbs={<CoachTrail current={day} />}
@@ -200,7 +201,7 @@ function PlanGotIt({ training, plan }: { training: Row; plan: Plan }) {
   const day = shortDay(plan.updatedAt)
   return <section aria-label={t('coachTasks:whoSaidGotIt')} className="mt-4 mb-5 grid gap-1 rounded-2xl border border-line bg-surface px-5 pt-4 pb-2 laptop:px-6">
     <p className="text-sm text-ink-3">{training.squad ? t('coachTasks:sharedWith', { squad: training.squad, day }) : t('coachTasks:sharedWithSquad', { day })}</p>
-    <WhoAnswered about={training.id} label={t('coachTasks:whoSaidGotIt')} name={training.title} />
+    <WhoAnswered about={training.id} label={t('coachTasks:whoSaidGotIt')} name={shownTitle(training)} />
   </section>
 }
 
@@ -267,7 +268,7 @@ function PitchView({ training, plan }: { training: Training; plan: Plan | null }
     <header className="grid gap-1">
       <p className="text-[11px] font-medium uppercase tracking-[.09em] text-brand">{t('coachTraining:view')}</p>
       <h1 className={INNER_TITLE}>{[day, time].filter(Boolean).join(' · ')}</h1>
-      <p className="text-base text-ink-2 break-words">{[training.title, venueName(training.venue)].filter(Boolean).join(' · ')}</p>
+      <p className="text-base text-ink-2 break-words">{[shownTitle(training), venueName(training.venue)].filter(Boolean).join(' · ')}</p>
       {note && <p className="text-[15px] text-ink-2 break-words">{t('coachTraining:viewNote', { text: note })}</p>}
     </header>
     {practices.length === 0 ? <p className="text-[17px] text-ink-2">{t('coachTraining:nothingPlannedYet')} <Link to={planPath(training.id)} className={linkClass}>{t('coachTraining:planIt')}</Link></p>

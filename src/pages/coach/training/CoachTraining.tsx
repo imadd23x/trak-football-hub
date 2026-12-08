@@ -39,6 +39,7 @@ import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { EditIcon } from '@/components/trak/IconAction'
 import { PageTop } from '@/components/coach/PageTop'
 import { BTN, CARD, FOCUS, GOOD, LOST, QUIET, SectionHeading, SquadBadge, WAIT } from '@/components/coach/pitch-ready'
+import { shownTitle } from '@/lib/event-title'
 
 /* TRAK-294 (Training 1/5, spec TRAK-293): Training home, behind the academy's training switch. Sessions lists the
    coach's trainings from Schedule (Coming up, then Last week); Drills holds My drills, then the Library's tiles.
@@ -176,10 +177,10 @@ function SessionsView() {
 
           {justSaved && <div role="status" className={`${CARD} arc flex flex-wrap items-center gap-3 px-5 py-3.5`}>
             <Check aria-hidden size={18} className="text-success" />
-            <p className="min-w-0 flex-1 text-[15px] text-ink"><span className="font-medium">{t('coachTraining:planSavedFor', { title: justSaved.title, day: gameWhen(justSaved).day })}</span>
-              {nextToPlan && <span className="text-ink-2">{t('coachTraining:nextToPlan', { title: nextToPlan.title, day: gameWhen(nextToPlan).day })}</span>}</p>
+            <p className="min-w-0 flex-1 text-[15px] text-ink"><span className="font-medium">{t('coachTraining:planSavedFor', { title: shownTitle(justSaved), day: gameWhen(justSaved).day })}</span>
+              {nextToPlan && <span className="text-ink-2">{t('coachTraining:nextToPlan', { title: shownTitle(nextToPlan), day: gameWhen(nextToPlan).day })}</span>}</p>
             {nextToPlan && <Button size="sm" onClick={() => navigate(planPath(nextToPlan.id))}>
-              {t(drafts.data?.has(nextToPlan.id) ? 'coachTraining:continueNamed' : 'coachTraining:planNamed', { title: nextToPlan.title })}</Button>}
+              {t(drafts.data?.has(nextToPlan.id) ? 'coachTraining:continueNamed' : 'coachTraining:planNamed', { title: shownTitle(nextToPlan) })}</Button>}
             <button type="button" aria-label={t('coachTraining:closeMessage')} onClick={() => setSavedPlan(null)}
               className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-3 hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><X aria-hidden size={16} /></button>
           </div>}
@@ -187,7 +188,7 @@ function SessionsView() {
           {/* TRAK-577: one column. TRAK-589 (Kostas, 25 Nov): no Open drafts box; a draft is the amber Draft badge on its card and row. */}
           {next ? <NextTraining key={next.training.id} draft={drafts.data?.get(next.training.id)} training={next.training} phase={next.phase} planned={!!planned.data?.has(next.training.id)}
             sessionId={registers.data?.get(next.training.id) ?? null} onStart={() => setNow(Date.now())}
-            onClosed={() => setClosed(next.training.title)} />
+            onClosed={() => setClosed(shownTitle(next.training))} />
             : <div className={`${CARD} arc`}>
               <EmptyState icon={<TrafficCone size={24} strokeWidth={1.5} />} title={t('coachTraining:noTrainingComing')}
                 description={t('coachTraining:addInSchedule')}
@@ -258,7 +259,7 @@ function NextTraining({ training, phase, planned, draft, sessionId, onStart, onC
         <span className={toneBadge(badge.tone)}>{badge.label}</span>
       </div>
       <div className="grid min-w-0 gap-1.5">
-        <p className="text-[22px] font-black tracking-tight text-ink break-words sm:text-2xl">{training.title}</p>
+        <p className="text-[22px] font-black tracking-tight text-ink break-words sm:text-2xl">{shownTitle(training)}</p>
         <p className="text-sm font-semibold text-ink-2">{[phase !== 'before' && phoneEventTime(training).date === localTodayISO() ? t('coachHome:today') : day, time,
           venueName(training.venue), minutes ? t('coachHome:minutes', { count: minutes }) : null].filter(Boolean).join(' · ')}</p>
         {academy && <p className="text-xs font-semibold text-ink-3">{academy}</p>}
@@ -272,7 +273,7 @@ function NextTraining({ training, phase, planned, draft, sessionId, onStart, onC
 
       <PastPlanSheet open={copying} onOpenChange={setCopying} training={training} />
       <BottomSheet className="arc" open={noting} onOpenChange={setNoting} detents={[0.92]} title={t('coachTraining:loopNotes')}
-        description={[training.title, day, time].filter(Boolean).join(' · ')}>
+        description={[shownTitle(training), day, time].filter(Boolean).join(' · ')}>
         <div className="pb-4"><NotesForm training={training} planned={planned} onReview={plan} onClosed={() => { setNoting(false); onClosed() }} /></div>
       </BottomSheet>
     </section>
@@ -297,7 +298,7 @@ function TrainingRow({ training, line, badge }: { training: Training; line: (str
       className={`relative flex items-center justify-between gap-3 overflow-hidden rounded-2xl border-2 border-line bg-surface p-4 pl-6 shadow-sm transition-all hover:border-ink hover:shadow-md active:scale-[.99] motion-reduce:transition-none sm:pl-7 ${FOCUS}`}>
       <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5" style={{ background: EVENT_COLOR.training }} />
       <span className="grid min-w-0">
-        <span className="truncate text-base font-black tracking-tight text-ink sm:text-lg">{training.title}</span>
+        <span className="truncate text-base font-black tracking-tight text-ink sm:text-lg">{shownTitle(training)}</span>
         <span className="truncate text-xs font-semibold text-ink-2">{line.filter(Boolean).join(' · ')}</span>
       </span>
       <span className={`${toneBadge(badge.tone)} shrink-0`}>{shownWord(TRAINING_WORD, badge.label)}</span>

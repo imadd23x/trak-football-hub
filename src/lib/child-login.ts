@@ -1,3 +1,4 @@
+import { i18n } from '@/lib/i18n'
 import type { User } from '@supabase/supabase-js'
 
 export const CHILD_LOGIN_DOMAIN = 'child.trakfootball.com'
@@ -10,7 +11,7 @@ export function isGuardianCreatedChild(user: User | null): boolean {
 }
 export function validateChildUsername(value: string): string | null {
   return /^[a-z0-9._-]{4,30}$/.test(value) && /[0-9]/.test(value)
-    ? null : 'Use 4–30 lowercase letters, numbers, dots, underscores or hyphens, including a number'
+    ? null : i18n.t('consent:loginUsernameRule')
 }
 export function childUsername(email: string | undefined): string {
   return isTechnicalChildAddress(email) ? email!.split('@')[0] : ''

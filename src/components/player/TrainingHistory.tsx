@@ -22,7 +22,7 @@ const ATTENDANCE = { present: 'coachSchedule:present', late: 'family:thLate', ab
 
 export function TrainingHistory({
   playerUserId, reloadOn, assessmentHref, assessedSessions,
-  waitingText = 'Your training history appears once your parent approves.',
+  waitingText,
 }: {
   playerUserId: string; reloadOn?: unknown; waitingText?: string; assessmentHref?: (sessionId: string) => string
   /** TRAK-439: with assessmentHref, only the sessions this returns get a link. A row with none is plain text, as the player's
@@ -74,7 +74,7 @@ export function TrainingHistory({
         <LoadError what={t('family:thWhat')} retrying={retrying} onRetry={() => { setRetrying(true); void load() }} />
       )}
       {state.kind === 'awaiting_consent' && (
-        <p className="text-[13px] text-ink-2">{waitingText}</p>
+        <p className="text-[13px] text-ink-2">{waitingText ?? t('consent:ownTrainingWaiting')}</p>
       )}
       {state.kind === 'ready' && state.rows.length === 0 && (
         <p className="text-[13px] text-ink-2">{t('family:thNone')}</p>

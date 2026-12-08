@@ -114,7 +114,7 @@ export function FamilyEvents() {
               {selectedChild && <TrainingHistory key={selectedChild.id} playerUserId={selectedChild.id}
                 assessmentHref={sessionId => `/parent/session/${encodeURIComponent(sessionId)}/assessment`}
                 assessedSessions={(sessionIds, signal) => fetchAssessedSessionIds(selectedChild.id, sessionIds, signal)}
-                waitingText="Training appears once you approve this child." />}
+                waitingText={t('consent:trainingAfterApproval')} />}
             </div>}
         </ParentFamilyContent>
       </div>

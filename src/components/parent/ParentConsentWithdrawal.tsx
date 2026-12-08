@@ -6,14 +6,13 @@ import { Button as ArcButton } from '@/components/arc/button/button'
 import { Switch } from '@/components/arc/switch/switch'
 import { consentRequest, guardianConsentApplies, ownConsent, withdrawOwnConsent, type OwnConsent } from '@/lib/parent-consent-withdrawal'
 import { recordParentApproval } from '@/lib/parent-consent'
-import { CONSENT_PURPOSES, withChild, type ConsentPurposeKey } from '@/lib/consent'
-
-const AWARDS = CONSENT_PURPOSES.find(purpose => purpose.key === 'recognition')!
+import { purposeDetail, purposeLabel, type ConsentPurposeKey } from '@/lib/consent'
+import { useTranslation } from '@/lib/i18n'
 
 type State = 'hidden' | 'loading' | 'active' | 'confirm' | 'writing' | 'none' | 'done' | 'read-error' | 'write-error'
 
 /** TRAK-441 slice 6: a consent card's classes, today's or, with the family_look switch, the coach's (Arc tokens). The
- *  words stay as they are: consent wording waits on counsel (TRAK-22). */
+ *  words are in consent.json, Greek too (Kostas, 8 Dec: no longer waiting on counsel, TRAK-22). */
 export const consentSkin = (look: boolean) => look
   ? { box: 'grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6', title: 'text-lg font-medium text-ink', quiet: 'text-[15px] text-ink-2', text: 'text-[15px] text-ink', actions: 'flex flex-wrap gap-2',
       /** A lone button keeps its own width in the card's grid. */
@@ -30,6 +29,7 @@ export function ConsentButton({ look, className, danger = false, disabled, onCli
 }
 
 function ChildConsent({ parentId, childId, childName, look }: { parentId: string; childId: string; childName: string; look: boolean }) {
+  const { t } = useTranslation()
   const cache = useQueryClient()
   const c = consentSkin(look)
   const [state, setState] = useState<State>('loading')
@@ -108,37 +108,35 @@ function ChildConsent({ parentId, childId, childName, look }: { parentId: string
   }
 
   if (state === 'hidden') return null
-  return <section aria-label={`Consent for ${childName}`} className={c.box}>
-    <h2 className={c.title}>Consent for {childName}</h2>
-    {state === 'loading' && <p role="status" className={c.quiet}>Checking consent…</p>}
+  return <section aria-label={t('consent:consentFor', { name: childName })} className={c.box}>
+    <h2 className={c.title}>{t('consent:consentFor', { name: childName })}</h2>
+    {state === 'loading' && <p role="status" className={c.quiet}>{t('consent:checking')}</p>}
     {state === 'active' && <>
-      <p className={c.quiet}>You have an active approval for this child.</p>
+      <p className={c.quiet}>{t('consent:activeApproval')}</p>
       {own?.again && <div className="grid gap-1">
         <div className="flex items-center justify-between gap-3">
-          <p id={`awards-${childId}`} className={c.text}>{AWARDS.label}</p>
+          <p id={`awards-${childId}`} className={c.text}>{purposeLabel('recognition')}</p>
           <Switch aria-labelledby={`awards-${childId}`} checked={own.awards} disabled={awards === 'saving'} onCheckedChange={yes => { void answer(yes) }} />
         </div>
-        <p className={c.quiet}>{withChild(AWARDS.detail, childName.split(' ')[0])}</p>
-        {awards === 'error' && <p role="alert" className={c.text}>Couldn't save your answer. Check your connection and try again.</p>}
+        <p className={c.quiet}>{purposeDetail('recognition', childName.split(' ')[0])}</p>
+        {awards === 'error' && <p role="alert" className={c.text}>{t('consent:awardsError')}</p>}
       </div>}
-      {c.one(<ConsentButton look={look} className="min-h-11 h-auto whitespace-normal" onClick={() => setState('confirm')}>Withdraw consent for {childName}</ConsentButton>)}
+      {c.one(<ConsentButton look={look} className="min-h-11 h-auto whitespace-normal" onClick={() => setState('confirm')}>{t('consent:withdrawFor', { name: childName })}</ConsentButton>)}
     </>}
     {(state === 'confirm' || state === 'writing') && <>
-      <p className={c.text}>Withdraw your approval for {childName}? This does not delete their account or past records. It does not withdraw another guardian’s approval.</p>
+      <p className={c.text}>{t('consent:withdrawAsk', { name: childName })}</p>
       <div className={c.actions}>
         <ConsentButton look={look} danger className="min-h-11 h-auto whitespace-normal border-destructive hover:bg-destructive/10" disabled={state === 'writing'} onClick={() => { void withdraw() }}>
-          {state === 'writing' ? 'Withdrawing…' : `Confirm withdrawal for ${childName}`}
+          {state === 'writing' ? t('consent:withdrawing') : t('consent:confirmWithdrawal', { name: childName })}
         </ConsentButton>
-        <ConsentButton look={look} className="min-h-11" disabled={state === 'writing'} onClick={() => setState('active')}>Keep consent</ConsentButton>
+        <ConsentButton look={look} className="min-h-11" disabled={state === 'writing'} onClick={() => setState('active')}>{t('consent:keep')}</ConsentButton>
       </div>
     </>}
-    {state === 'none' && <p role="status" className={c.quiet}>You have no active consent recorded for {childName}.</p>}
-    {state === 'done' && <p role="status" className={c.text}>Your consent for {childName} has been withdrawn.</p>}
+    {state === 'none' && <p role="status" className={c.quiet}>{t('consent:noneRecorded', { name: childName })}</p>}
+    {state === 'done' && <p role="status" className={c.text}>{t('consent:withdrawn', { name: childName })}</p>}
     {(state === 'read-error' || state === 'write-error') && <>
-      <p role="alert" className={c.text}>{state === 'write-error'
-        ? "Couldn't confirm whether your consent was withdrawn. Check its status before trying again."
-        : "Couldn't check your consent. Check your connection and try again."}</p>
-      {c.one(<ConsentButton look={look} className="min-h-11" onClick={() => { void read() }}>Check consent status</ConsentButton>)}
+      <p role="alert" className={c.text}>{t(state === 'write-error' ? 'consent:withdrawUnconfirmed' : 'consent:readError')}</p>
+      {c.one(<ConsentButton look={look} className="min-h-11" onClick={() => { void read() }}>{t('consent:checkStatus')}</ConsentButton>)}
     </>}
   </section>
 }

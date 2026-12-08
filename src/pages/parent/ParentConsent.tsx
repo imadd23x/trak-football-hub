@@ -24,9 +24,11 @@ import type { ChildLoginState } from '@/lib/child-login'
 import {
   CONSENT_PURPOSES,
   consentStatement,
-  withChild,
+  purposeDetail,
+  purposeLabel,
   type ConsentPurposeKey,
 } from '@/lib/consent'
+import { i18n, useTranslation } from '@/lib/i18n'
 
 /* One list for both kinds of waiting child. 'roster' is a child the academy
    rostered who has no account yet (TRAK-11 phase 1): the name is a first name,
@@ -78,6 +80,7 @@ function InfoIcon() {
    comes back only if consent is withdrawn (the child needs approval again).
    The standalone page stays for the sign-up path and child logins. */
 function ParentConsentAccount({ parentId, embedded = false }: { parentId: string; embedded?: boolean }) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
   const client = useQueryClient()
@@ -131,7 +134,7 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
       }
     } catch {
       if (!mounted.current || reading.current !== request || request.signal.aborted) return
-      setLoadError("Couldn't load pending approvals. Check your connection and try again.")
+      setLoadError(i18n.t('consent:loadFailed'))
       setLoading(false)
     }
   }, [navigate, embedded])
@@ -200,7 +203,7 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
       setSavedFor(child.full_name)
       setDraft(null)
       // On Home the bar may fold or move on at once (Kostas, #329), so say it where it can't be missed.
-      if (embedded) toast.success(`Approval saved for ${child.full_name}.`)
+      if (embedded) toast.success(t('consent:savedFor', { name: child.full_name }))
       // An account child is linked now: Home's own reads (children, pending) catch up.
       // A roster child's invitation note stays up until Done, so Home waits for that.
       if (child.kind === 'account') settle()
@@ -221,7 +224,7 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
       // A lost/invalid response does not prove that the server rejected the
       // write. Recheck authoritative state before offering another submission.
       finishAfterRefresh.current = false
-      setLoadError("Couldn't confirm whether your approval was saved. Check its status before trying again.")
+      setLoadError(i18n.t('consent:saveUnconfirmed'))
       setLoading(false)
     } finally {
       submittingNow.current = false
@@ -238,13 +241,13 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
     if (embedded) return (
       <ConsentSurface face="invitation" labelledBy="consent-title" aboveNav>
         <p id="consent-title" role="status" className="text-[15px] text-ink">
-          {state === 'sent' ? `We've emailed ${name} an invitation to join.` : state === 'sending' ? `Emailing ${name}…` : `We couldn't email ${name} yet.`}
+          {t(state === 'sent' ? 'consent:inviteSent' : state === 'sending' ? 'consent:inviteSending' : 'consent:inviteFailed', { name })}
         </p>
-        <p className="text-[13px] text-ink-2 mt-1">Your approval is saved. {name} creates their own account from that email.</p>
+        <p className="text-[13px] text-ink-2 mt-1">{t('consent:inviteSavedShort', { name })}</p>
         <div className="flex gap-2 mt-4">
           <ArcButton size="lg" variant="secondary" className="flex-1" disabled={state === 'sending'}
-            onClick={() => { void inviteChild(invitation.rosterChildId, name) }}>Send again</ArcButton>
-          <ArcButton size="lg" className="flex-1" onClick={() => { setInvitation(null); settle() }}>Done</ArcButton>
+            onClick={() => { void inviteChild(invitation.rosterChildId, name) }}>{t('consent:sendAgain')}</ArcButton>
+          <ArcButton size="lg" className="flex-1" onClick={() => { setInvitation(null); settle() }}>{t('common:done')}</ArcButton>
         </div>
       </ConsentSurface>
     )
@@ -252,17 +255,15 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
       <MobileShell>
         <div className="p-6 flex flex-col gap-3">
           <p role="status" className="text-sm text-foreground">
-            {state === 'sent' ? `We've emailed ${name} an invitation to join.`
-              : state === 'sending' ? `Emailing ${name}…`
-              : `We couldn't email ${name} yet.`}
+            {t(state === 'sent' ? 'consent:inviteSent' : state === 'sending' ? 'consent:inviteSending' : 'consent:inviteFailed', { name })}
           </p>
           <p className="text-xs text-muted-foreground">
-            Your approval is saved. {name} creates their own account from that email; the link only works for the address the academy gave us.
+            {t('consent:inviteSavedLong', { name })}
           </p>
           <Button variant="outline" disabled={state === 'sending'}
-            onClick={() => { void inviteChild(invitation.rosterChildId, name) }}>Send again</Button>
+            onClick={() => { void inviteChild(invitation.rosterChildId, name) }}>{t('consent:sendAgain')}</Button>
           <Button onClick={() => { if (children.length) setInvitation(null); else navigate('/parent/home') }}>
-            {children.length ? 'Approve the next child' : 'Go to home'}
+            {children.length ? t('consent:approveNext') : t('consent:goHome')}
           </Button>
         </div>
       </MobileShell>
@@ -274,16 +275,16 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
 
   if (loadError && embedded) return (
     <ConsentSurface face="error" labelledBy="consent-title" aboveNav>
-      {savedFor && <p role="status" className="text-[13px] text-ink-2 mb-1">Approval saved for {savedFor}.</p>}
+      {savedFor && <p role="status" className="text-[13px] text-ink-2 mb-1">{t('consent:savedFor', { name: savedFor })}</p>}
       <p id="consent-title" role="alert" className="text-[15px] text-ink">{loadError}</p>
-      <ArcButton size="lg" variant="secondary" className="w-full mt-4" onClick={() => { void load() }}>Retry</ArcButton>
+      <ArcButton size="lg" variant="secondary" className="w-full mt-4" onClick={() => { void load() }}>{t('common:retry')}</ArcButton>
     </ConsentSurface>
   )
 
   if (loading) {
     return (
       <MobileShell>
-        <div className="p-6 text-muted-foreground text-sm">Loading…</div>
+        <div className="p-6 text-muted-foreground text-sm">{t('common:loading')}</div>
       </MobileShell>
     )
   }
@@ -292,18 +293,18 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
     return (
       <MobileShell>
         <div className="p-6">
-          {savedFor && <p role="status" className="text-sm text-foreground mb-2">Approval saved for {savedFor}.</p>}
+          {savedFor && <p role="status" className="text-sm text-foreground mb-2">{t('consent:savedFor', { name: savedFor })}</p>}
           <p role="alert" className="text-sm text-foreground mb-4">{loadError}</p>
-          <Button onClick={() => { void load() }} variant="outline">Retry</Button>
+          <Button onClick={() => { void load() }} variant="outline">{t('common:retry')}</Button>
         </div>
       </MobileShell>
     )
   }
 
   if (logins.length > 0 && !child) return <MobileShell><div className="p-6 flex flex-col gap-4">
-    <h1 className="text-xl text-foreground">Your children's logins</h1>
+    <h1 className="text-xl text-foreground">{t('consent:loginsTitle')}</h1>
     {logins.map(item => <Button key={item.roster_child_id} onClick={() => setLoginChild(item)}>
-      {item.ready ? `View ${item.first_name}'s login` : `Create ${item.first_name}'s login`}
+      {t(item.ready ? 'consent:viewLogin' : 'consent:createLogin', { name: item.first_name })}
     </Button>)}
   </div></MobileShell>
 
@@ -311,11 +312,11 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
     return (
       <MobileShell>
         <div className="p-6">
-          <p className="text-sm text-foreground mb-2">Nothing to approve</p>
+          <p className="text-sm text-foreground mb-2">{t('consent:nothingTitle')}</p>
           <p className="text-xs text-muted-foreground mb-4">
-            None of your children are waiting on your approval.
+            {t('consent:nothingText')}
           </p>
-          <Button onClick={() => navigate('/parent/home')} variant="outline">Go to home</Button>
+          <Button onClick={() => navigate('/parent/home')} variant="outline">{t('consent:goHome')}</Button>
         </div>
       </MobileShell>
     )
@@ -324,7 +325,7 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
   const firstName = child.full_name.split(' ')[0]
   if (folded) return (
     <ConsentSurface face="chip" chip aboveNav={embedded}>
-      <button type="button" aria-label={children.length > 1 ? 'Review approvals' : `Review ${firstName}'s approval`} aria-haspopup="dialog"
+      <button type="button" aria-label={children.length > 1 ? t('consent:reviewApprovals') : t('consent:reviewApproval', { name: firstName })} aria-haspopup="dialog"
         onClick={() => { setSkipped([]); setFace('bar') }}
         className="grid size-full place-items-center text-ink focus-visible:ring-2 focus-visible:ring-primary rounded-full">
         <InfoIcon />
@@ -338,7 +339,7 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
      waiting and the coach sees "waiting for a parent". */
   const picker = children.length > 1 && (
     <div>
-      <label htmlFor="approval-child" className="block text-sm text-muted-foreground mb-2">Child to approve</label>
+      <label htmlFor="approval-child" className="block text-sm text-muted-foreground mb-2">{t('consent:childToApprove')}</label>
       <FamilySelect id="approval-child" value={child.key} disabled={submitting}
         onChange={event => {
           if (submittingNow.current) return
@@ -348,7 +349,7 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
           setFace('bar')
         }}>
         {children.map(item => (
-          <option key={item.key} value={item.key}>{item.full_name} · Age {item.age_years}</option>
+          <option key={item.key} value={item.key}>{t('consent:childOption', { name: item.full_name, age: item.age_years })}</option>
         ))}
       </FamilySelect>
     </div>
@@ -357,21 +358,21 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
   const surface = (
       <ConsentSurface face={face} labelledBy="consent-title" aboveNav={embedded}>
         {face === 'bar' ? <>
-          {embedded && children.length > 1 && <p className="text-[13px] text-ink-2 mb-1">{children.indexOf(child) + 1} of {children.length} waiting</p>}
-          <p id="consent-title" className="text-[16px] font-medium text-ink">Approve {firstName}'s Trak account?</p>
-          <p className="text-[14px] text-ink-2 mt-1">Their coach records how they train and play, and you see their progress.</p>
+          {embedded && children.length > 1 && <p className="text-[13px] text-ink-2 mb-1">{t('consent:waitingCount', { index: children.indexOf(child) + 1, count: children.length })}</p>}
+          <p id="consent-title" className="text-[16px] font-medium text-ink">{t('consent:barTitle', { name: firstName })}</p>
+          <p className="text-[14px] text-ink-2 mt-1">{t('consent:barText')}</p>
           <div className="flex gap-2 mt-4">
-            <ArcButton size="lg" className="flex-1" onClick={() => setFace('details')}>Approve</ArcButton>
-            <ArcButton size="lg" variant="secondary" className="flex-1" onClick={reject}>Reject</ArcButton>
-            <ArcButton size="lg" variant="ghost" onClick={() => setFace('details')}>Details</ArcButton>
+            <ArcButton size="lg" className="flex-1" onClick={() => setFace('details')}>{t('consent:approve')}</ArcButton>
+            <ArcButton size="lg" variant="secondary" className="flex-1" onClick={reject}>{t('consent:reject')}</ArcButton>
+            <ArcButton size="lg" variant="ghost" onClick={() => setFace('details')}>{t('consent:details')}</ArcButton>
           </div>
         </> : face === 'details' ? <div onKeyDown={event => { if (event.key === 'Escape') setFace('bar') }}>
           {/* Focus moves into the panel as it opens, so keyboards and screen readers follow it, and Escape works. */}
           {/* Imad, 16 Oct: a way back, as Arc's panel has. */}
           <div className="flex items-start justify-between gap-3">
             <h2 id="consent-title" tabIndex={-1} ref={panelHeading}
-              className="text-[17px] font-medium text-ink outline-none">Approve {firstName}'s Trak account</h2>
-            <button type="button" aria-label="Close details" disabled={submitting} onClick={() => setFace('bar')}
+              className="text-[17px] font-medium text-ink outline-none">{t('consent:panelTitle', { name: firstName })}</h2>
+            <button type="button" aria-label={t('consent:closeDetails')} disabled={submitting} onClick={() => setFace('bar')}
               className="-mr-2 -mt-1 grid size-8 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-raised focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50">
               <X size={16} aria-hidden="true" />
             </button>
@@ -379,38 +380,38 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
           {/* Locked while the approval saves, so the stored choices are the ones on screen. */}
           <fieldset disabled={submitting} className="contents">
           <div className="mt-4">
-            <p className="text-[13px] text-ink-2 mb-2">You are {firstName}'s</p>
-            <SegmentedControl label={`Your relationship to ${firstName}`} value={relationship}
+            <p className="text-[13px] text-ink-2 mb-2">{t('consent:youAre', { name: firstName })}</p>
+            <SegmentedControl label={t('consent:relationship', { name: firstName })} value={relationship}
               onValueChange={value => updateDraft({ relationship: value as ApprovalDraft['relationship'] })}
-              options={[{ value: 'parent', label: 'Parent' }, { value: 'legal_guardian', label: 'Legal guardian' }]} />
+              options={[{ value: 'parent', label: t('consent:parent') }, { value: 'legal_guardian', label: t('consent:legalGuardian') }]} />
           </div>
           <ul className="mt-4 divide-y divide-line border-y border-line">
             {CONSENT_PURPOSES.map(purpose => (
               <li key={purpose.key} className="py-3">
                 <div className="flex items-center justify-between gap-3">
-                  <p id={`purpose-${purpose.key}`} className="text-[15px] text-ink">{purpose.label}</p>
+                  <p id={`purpose-${purpose.key}`} className="text-[15px] text-ink">{purposeLabel(purpose.key)}</p>
                   {purpose.required
-                    ? <span className="text-[12px] text-ink-2">Always on with approval</span>
+                    ? <span className="text-[12px] text-ink-2">{t('consent:alwaysOn')}</span>
                     : <Switch aria-labelledby={`purpose-${purpose.key}`} checked={Boolean(optional[purpose.key])} disabled={submitting}
                         onCheckedChange={checked => updateDraft({ optional: { ...optional, [purpose.key]: checked } })} />}
                 </div>
-                <p className="text-[13px] text-ink-2 mt-1">{withChild(purpose.detail, firstName)}</p>
+                <p className="text-[13px] text-ink-2 mt-1">{purposeDetail(purpose.key, firstName)}</p>
               </li>
             ))}
           </ul>
           </fieldset>
           <p className="text-[12px] text-ink-2 mt-3 leading-relaxed">{consentStatement(firstName)}</p>
           <div className="flex gap-2 mt-4">
-            <ArcButton size="lg" className="flex-1" loading={submitting} onClick={() => { void handleSubmit() }}>Approve</ArcButton>
-            <ArcButton size="lg" variant="secondary" className="flex-1" disabled={submitting} onClick={reject}>Reject</ArcButton>
+            <ArcButton size="lg" className="flex-1" loading={submitting} onClick={() => { void handleSubmit() }}>{t('consent:approve')}</ArcButton>
+            <ArcButton size="lg" variant="secondary" className="flex-1" disabled={submitting} onClick={reject}>{t('consent:reject')}</ArcButton>
           </div>
         </div> : <>
           <p id="consent-title" role="status" className="text-[15px] text-ink">
-            Not approved. {firstName} stays waiting, and nothing about them is recorded. You can approve any time from Home.
+            {t('consent:rejected', { name: firstName })}
           </p>
           <div className="flex gap-2 mt-4">
-            <ArcButton size="lg" className="flex-1" onClick={() => navigate('/parent/home')}>Go to home</ArcButton>
-            <ArcButton size="lg" variant="secondary" className="flex-1" onClick={() => setFace('bar')}>Review again</ArcButton>
+            <ArcButton size="lg" className="flex-1" onClick={() => navigate('/parent/home')}>{t('consent:goHome')}</ArcButton>
+            <ArcButton size="lg" variant="secondary" className="flex-1" onClick={() => setFace('bar')}>{t('consent:reviewAgain')}</ArcButton>
           </div>
         </>}
       </ConsentSurface>
@@ -420,11 +421,11 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
   return (
     <MobileShell>
       <div className="px-6 py-8 flex flex-col gap-5">
-        {savedFor && <p role="status" className="text-sm text-muted-foreground">Approval saved for {savedFor}.</p>}
+        {savedFor && <p role="status" className="text-sm text-muted-foreground">{t('consent:savedFor', { name: savedFor })}</p>}
         {picker}
         <div>
-          <h1 className="text-2xl text-foreground mb-2 break-words">{child.full_name} is waiting for your approval</h1>
-          <p className="text-sm text-muted-foreground">Nothing about {firstName} is recorded until you approve.</p>
+          <h1 className="text-2xl text-foreground mb-2 break-words">{t('consent:pageTitle', { name: child.full_name })}</h1>
+          <p className="text-sm text-muted-foreground">{t('consent:pageText', { name: firstName })}</p>
         </div>
       </div>
 
@@ -444,5 +445,5 @@ export default function ParentConsent() {
   // the current parent's choices. Old promises retain an unmounted instance.
   return user
     ? <ParentConsentAccount key={user.id} parentId={user.id} />
-    : <MobileShell><div className="p-6 text-muted-foreground text-sm">Loading…</div></MobileShell>
+    : <MobileShell><div className="p-6 text-muted-foreground text-sm">{i18n.t('common:loading')}</div></MobileShell>
 }

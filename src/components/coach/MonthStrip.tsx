@@ -92,10 +92,10 @@ export function MonthStrip({ value, onChange, month, onMonthChange, locale, toda
           onClick={() => { if (todayIdle) return; goTo(today); onChange(today) }}>
           {t('coachHome:today')}
         </button>
-        <button type="button" className={NAV} aria-label="Previous month" onClick={() => onMonthChange(new Date(shown.getFullYear(), shown.getMonth() - 1, 1))}>
+        <button type="button" className={NAV} aria-label={t('events:prevMonth')} onClick={() => onMonthChange(new Date(shown.getFullYear(), shown.getMonth() - 1, 1))}>
           <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
         </button>
-        <button type="button" className={NAV} aria-label="Next month" onClick={() => onMonthChange(new Date(shown.getFullYear(), shown.getMonth() + 1, 1))}>
+        <button type="button" className={NAV} aria-label={t('events:nextMonth')} onClick={() => onMonthChange(new Date(shown.getFullYear(), shown.getMonth() + 1, 1))}>
           <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />
         </button>
       </div>

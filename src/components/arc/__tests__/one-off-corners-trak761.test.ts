@@ -10,7 +10,8 @@ const read = (path: string) => readFileSync(join(SRC, path), 'utf8')
 describe('TRAK-761: one-off places follow the corner around them', () => {
   it("season plan › formation › View: the two buttons are 8 px (12 − 2 − 2) inside the 12 px box", () => {
     const view = read('components/coach/season-plan/PlanView.tsx')
-    expect(view).toMatch(/aria-label="View" className="[^"]*rounded-xl border-2[^"]*p-0\.5/)
+    // TRAK-407: the label is the word in the language showing.
+    expect(view).toMatch(/aria-label=\{t\('seasonPlan:view'\)\} className="[^"]*rounded-xl border-2[^"]*p-0\.5/)
     expect(view).toMatch(/className=\{`rounded-sm px-3 py-1\.5 text-xs font-extrabold/)
   })
 

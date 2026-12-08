@@ -11,6 +11,7 @@ import type common from '@/locales/en/common.json'
 import type drillFit from '@/locales/en/drillFit.json'
 import type drillKinds from '@/locales/en/drillKinds.json'
 import type drills from '@/locales/en/drills.json'
+import type events from '@/locales/en/events.json'
 import type howTrakWorks from '@/locales/en/howTrakWorks.json'
 import type nav from '@/locales/en/nav.json'
 import type playItRight from '@/locales/en/playItRight.json'
@@ -37,6 +38,7 @@ declare module 'i18next' {
       drillFit: typeof drillFit
       drillKinds: typeof drillKinds
       drills: typeof drills
+      events: typeof events
       howTrakWorks: typeof howTrakWorks
       nav: typeof nav
       playItRight: typeof playItRight

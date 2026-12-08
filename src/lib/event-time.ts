@@ -1,4 +1,5 @@
 import { daysInMonth } from './calendar'
+import { i18n } from './i18n'
 
 /**
  * Session times, stored as a real instant rather than a naive wall clock.
@@ -348,6 +349,7 @@ export function meetLead(meet: string, start: string, kind: string): string | nu
   const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5))
   const lead = minutes(start) - minutes(meet)
   if (!(lead > 0)) return null
-  const said = lead % 60 === 0 ? `${lead / 60} h` : lead > 60 ? `${Math.floor(lead / 60)} h ${lead % 60} min` : `${lead} min`
-  return `${said} before ${kind === 'match' ? 'kick-off' : 'the start'}`
+  const said = lead % 60 === 0 ? i18n.t('events:hours', { h: lead / 60 }) : lead > 60 ? i18n.t('events:hoursMinutes', { h: Math.floor(lead / 60), m: lead % 60 })
+    : i18n.t('events:minutes', { m: lead })
+  return i18n.t(kind === 'match' ? 'events:meetBeforeKickoff' : 'events:meetBeforeStart', { lead: said })
 }

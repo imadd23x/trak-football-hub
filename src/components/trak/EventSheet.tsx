@@ -7,9 +7,10 @@ import { SheetStateContext, type SheetState } from '@/components/trak/event-shee
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { CANCELLED_COLOR } from '@/lib/coach-events'
 import { updatedNote } from '@/lib/alert-read-state'
-import { academyLine, meetText } from '@/lib/player-events'
+import { academyLine, kindWord, meetText } from '@/lib/player-events'
 import type { StripEvent } from '@/components/trak/WeekStrip'
 import { KitAnnouncement } from '@/components/trak/kits/KitAnnouncement'
+import { dateLocale, i18n, useTranslation } from '@/lib/i18n'
 import { venueParts } from '@/lib/venue-link'
 
 /* TRAK-182 (Imad, 15 Oct): an event opens in Arc's bottom sheet. Imad's 16 Oct
@@ -24,37 +25,36 @@ import { venueParts } from '@/lib/venue-link'
 type SheetRole = 'coach' | 'parent' | 'player'
 
 
-const KIND_NAME: Record<StripEvent['kind'], string> = { training: 'Training', match: 'Match', tournament: 'Tournament', other: 'Event' }
-
 function sheetTitle(event: StripEvent): string {
-  if (event.kind === 'match' && event.opponent) return `vs ${event.opponent}`
-  return event.title ?? KIND_NAME[event.kind]
+  if (event.kind === 'match' && event.opponent) return i18n.t('events:vs', { opponent: event.opponent })
+  return event.title ?? kindWord(event.kind)
 }
 
 function sheetPlace(event: StripEvent): string | null {
-  if (event.kind === 'match') return event.homeAway === 'home' ? 'Home' : event.homeAway === 'away' ? 'Away' : null
-  return event.kind === 'training' ? 'Training ground' : null
+  if (event.kind === 'match') return event.homeAway === 'home' ? i18n.t('events:placeHome') : event.homeAway === 'away' ? i18n.t('events:placeAway') : null
+  return event.kind === 'training' ? i18n.t('events:trainingGround') : null
 }
 
 /** Only what the buttons don't already say: Cancelled, Logged, or the coach's Draft. */
 function sheetStatus(event: StripEvent, role: SheetRole): { text: string; tone: 'ok' | 'draft' | 'cancelled' } | null {
-  if (event.status === 'cancelled') return { text: 'Cancelled.', tone: 'cancelled' }
-  if (event.sessionId) return { text: 'Logged.', tone: 'ok' }
-  return role === 'coach' && event.draft ? { text: 'Draft. Only you see this.', tone: 'draft' } : null
+  if (event.status === 'cancelled') return { text: i18n.t('events:statusCancelled'), tone: 'cancelled' }
+  if (event.sessionId) return { text: i18n.t('events:statusLogged'), tone: 'ok' }
+  return role === 'coach' && event.draft ? { text: i18n.t('events:statusDraft'), tone: 'draft' } : null
 }
 
 /** "Kick-off" (or "Starts") over the start time, the sheet's headline. */
 function TimeRow({ event }: { event: StripEvent }) {
+  const { t } = useTranslation()
   // A logged session has no start time of its own; a logged match shows its event's kick-off (TRAK-182).
   if (event.sessionId && !event.time) return null
   // Imad, 23 Oct: the time is this phone's; the academy's own time shows under it only when the clocks differ.
   const academy = academyLine(event)
   return (
     <div>
-      <p className="text-[13px] text-ink-2">{event.kind === 'match' ? 'Kick-off' : 'Starts'}</p>
+      <p className="text-[13px] text-ink-2">{event.kind === 'match' ? t('events:kickoff') : t('events:starts')}</p>
       {event.time
         ? <p className="text-[40px] leading-[1.1] font-medium tracking-[-0.02em] text-ink">{event.time}</p>
-        : <p className="text-[17px] text-ink mt-1">Time to be confirmed</p>}
+        : <p className="text-[17px] text-ink mt-1">{t('events:timeTbc')}</p>}
       {event.time && academy && <p className="text-[13px] text-ink-2">{academy}</p>}
     </div>
   )
@@ -71,6 +71,7 @@ export function EventSheet({ event, role, trigger, squad, children }: {
   squad?: string | null
   children?: ReactNode
 }) {
+  const { t } = useTranslation()
   const { pathname } = useLocation()
   const [state, setState] = useState<SheetState>(null)
   const status = sheetStatus(event, role)
@@ -83,27 +84,27 @@ export function EventSheet({ event, role, trigger, squad, children }: {
   // TRAK-225: a pasted Maps link opens that place; the line shows the name without it.
   const venue = event.venue ? venueParts(event.venue) : null
   const rows = ([
-    cancelled && event.cancelReason ? ['Reason', event.cancelReason] : null,
-    meet ? ['Meet', meetText(event, meet)] : null,
-    venue ? ['Where', <>
+    cancelled && event.cancelReason ? [t('events:rowReason'), event.cancelReason] : null,
+    meet ? [t('events:rowMeet'), meetText(event, meet)] : null,
+    venue ? [t('events:rowWhere'), <>
       {venue.text && <span className="block">{venue.text}</span>}
       {!cancelled && (
         <a href={venue.mapsUrl} target="_blank" rel="noopener noreferrer"
           className="-mb-3 -mt-1.5 inline-flex min-h-11 items-center gap-1.5 text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-primary rounded-md">
-          <MapPin size={14} aria-hidden="true" />Open in Maps
+          <MapPin size={14} aria-hidden="true" />{t('events:openInMaps')}
         </a>
       )}
     </>] : null,
-    event.kit && !event.kitSnapshot ? ['Kit', event.kit] : null,
-    event.familyNote && !past ? ['Note', event.familyNote] : null,
+    event.kit && !event.kitSnapshot ? [t('events:rowKit'), event.kit] : null,
+    event.familyNote && !past ? [t('events:rowNote'), event.familyNote] : null,
   ] as ([string, ReactNode] | null)[]).filter((row): row is [string, ReactNode] => !!row)
   const Icon = status?.tone === 'cancelled' ? Ban : status?.tone === 'draft' ? CircleDashed : CircleCheck
   const color = status?.tone === 'cancelled' ? CANCELLED_COLOR : status?.tone === 'draft' ? 'rgb(var(--t-ink-2))' : 'rgb(var(--t-success))'
 
-  const date = format(parseISO(event.date), 'EEE d MMM')
+  const date = format(parseISO(event.date), 'EEE d MMM', { locale: dateLocale() })
   // TRAK-554: the date at top right, and under it "Published" when the coach's part says so.
   const aside = state === 'published' && !cancelled
-    ? <span className="grid justify-items-end gap-1.5">{date}<Badge pill tone="success" size="sm" icon={<Check size={12} aria-hidden="true" />}>Published</Badge></span>
+    ? <span className="grid justify-items-end gap-1.5">{date}<Badge pill tone="success" size="sm" icon={<Check size={12} aria-hidden="true" />}>{t('events:published')}</Badge></span>
     : date
   return (
     <SheetStateContext.Provider value={setState}>
@@ -133,7 +134,7 @@ export function EventSheet({ event, role, trigger, squad, children }: {
           // TRAK-182: the page's Back returns here in one step.
           <Link to={`/${role}/event/${event.id}`} state={{ from: pathname }}
             className="inline-flex min-h-11 items-center gap-2 text-[14px] text-primary focus-visible:ring-2 focus-visible:ring-primary rounded-md">
-            <CalendarPlus size={16} aria-hidden="true" />Open event page
+            <CalendarPlus size={16} aria-hidden="true" />{t('events:openEventPage')}
           </Link>
         )}
         {children}

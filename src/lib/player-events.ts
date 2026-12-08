@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client'
 import { academyClock, displayEventTime, meetLead, phoneClock, phoneEventTime } from './event-time'
 import { readKitSnapshot, type EventKitSnapshot } from './kit-templates'
 import { noteSeenWrite } from './seen-marks'
+import { dateLocale, i18n } from './i18n'
 
 /**
  * What a player sees of their squad's events (J8.7, TRAK-130).
@@ -136,17 +137,24 @@ export function useUpcomingEvents(childId: string) {
 }
 
 /** "Match vs Rivals FC (away)", the coach's title, or the type. */
+/** TRAK-407: 'training' -> "Training", in the language showing. */
+export const kindWord = (kind: EventKind) => i18n.t(KIND_WORD[kind])
+const KIND_WORD = { training: 'events:kindTraining', match: 'events:kindMatch', tournament: 'events:kindTournament', other: 'events:kindEvent' } as const
+
 export function eventHeading(event: PlayerEvent): string {
   if (event.kind === 'match' && event.opponent) {
-    return `Match vs ${event.opponent}${event.homeAway ? ` (${event.homeAway})` : ''}`
+    return event.homeAway === 'home' || event.homeAway === 'away'
+      ? i18n.t('events:matchVsWhere', { opponent: event.opponent, where: i18n.t(`events:${event.homeAway}`) })
+      : i18n.t('events:matchVs', { opponent: event.opponent })
   }
-  return event.title?.trim() || EVENT_KIND_LABEL[event.kind]
+  // TRAK-407: EVENT_KIND_LABEL keeps the English; the word shown is in the language showing.
+  return event.title?.trim() || kindWord(event.kind)
 }
 
 /** "Sat 14 Nov", from the calendar day itself. */
-export const eventDay = (event: PlayerEvent) => format(parseISO(event.date), 'EEE d MMM')
+export const eventDay = (event: PlayerEvent) => format(parseISO(event.date), 'EEE d MMM', { locale: dateLocale() })
 /** The coach's time, or "Time to be confirmed": never midnight. */
-export const eventTime = (event: PlayerEvent) => event.time ?? 'Time to be confirmed'
+export const eventTime = (event: PlayerEvent) => event.time ?? i18n.t('events:timeTbc')
 
 /** "16:15, 45 min before kick-off", on this phone's clock as the start is (Imad, 23 Oct). */
 export function meetText(event: PlayerEvent, meet: string): string {

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { i18n } from '@/lib/i18n'
 
 export const KIT_SLOTS = ['home', 'away', 'alternate'] as const
 export type KitSlot = typeof KIT_SLOTS[number]
@@ -34,8 +35,9 @@ export function snapshotKit(kits: TeamKitSet, slot: KitSlot): EventKitSnapshot {
   return eventKitSnapshotSchema.parse({ version: 1, slot, design: kits[slot] })
 }
 
+/** Saved on the event as its kit text, so in English whatever the coach's language (TRAK-407: saved words stay). */
 export function describeEventKit(snapshot: EventKitSnapshot): string {
-  return `${KIT_SLOT_LABELS[snapshot.slot]} kit: ${describeKit(snapshot.design)}`
+  return `${KIT_SLOT_LABELS[snapshot.slot]} kit: ${describeKitSaved(snapshot.design)}`
 }
 export type KitColorPart = Exclude<keyof KitDesign, 'pattern'>
 
@@ -58,7 +60,7 @@ export function kitColorName(hex: string): string {
   return KIT_COLORS.find(color => color.hex.toLowerCase() === hex.toLowerCase())?.name ?? hex.toUpperCase()
 }
 
-export function describeKit(kit: KitDesign): string {
+function describeKitSaved(kit: KitDesign): string {
   const pattern = kit.pattern === 'solid' ? '' : ` with ${kitColorName(kit.secondary).toLowerCase()} ${KIT_PATTERN_LABELS[kit.pattern].toLowerCase()}`
   return `${kitColorName(kit.shirt)} shirt${pattern}, ${kitColorName(kit.trim).toLowerCase()} trim, ${kitColorName(kit.shorts).toLowerCase()} shorts, ${kitColorName(kit.socks).toLowerCase()} socks`
 }
@@ -96,4 +98,26 @@ export const BLANK_KIT: KitDesign = {
 /** Copy a catalog entry before editing; never mutate the shared templates. */
 export function copyKitSet(kits: TeamKitSet): TeamKitSet {
   return teamKitSetSchema.parse(kits)
+}
+
+/* TRAK-407: the words shown for a kit, in the language showing. The constants above keep the English. */
+const word = (key: string) => i18n.t(`events:${key}` as 'events:alerts')
+/** 'home' -> "Home". */
+export const slotWord = (slot: KitSlot) => word(`slot_${slot}`)
+/** 'home' -> "Home kit". */
+export const slotKitWord = (slot: KitSlot) => word(`slotKit_${slot}`)
+export const patternWord = (pattern: KitDesign['pattern']) => word(`pattern_${pattern}`)
+export const partWord = (part: KitColorPart) => word(`part_${part}`)
+/** A colour's name, or its hex when it isn't one of KIT_COLORS. */
+export function colorWord(hex: string): string {
+  const color = KIT_COLORS.find(c => c.hex.toLowerCase() === hex.toLowerCase())
+  return color ? word(`color_${color.name}`) : hex.toUpperCase()
+}
+export const collectionWord = (id: string) => word(`set_${id}`)
+
+/** "Burgundy shirt with white stripes, gold trim, white shorts, burgundy socks", in the language showing. */
+export function describeKit(kit: KitDesign): string {
+  const lower = (hex: string) => colorWord(hex).toLowerCase()
+  const pattern = kit.pattern === 'solid' ? '' : i18n.t('events:describePattern', { color: lower(kit.secondary), pattern: patternWord(kit.pattern).toLowerCase() })
+  return i18n.t('events:describe', { shirt: colorWord(kit.shirt), pattern, trim: lower(kit.trim), shorts: lower(kit.shorts), socks: lower(kit.socks) })
 }

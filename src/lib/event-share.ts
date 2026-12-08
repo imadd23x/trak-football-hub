@@ -1,5 +1,8 @@
+import { format, parseISO } from 'date-fns'
 import { displayEventTime } from './event-time'
 import type { EventRow } from './coach-events'
+import { currentLanguage, dateLocale, i18n } from './i18n'
+import type englishWords from '@/locales/en/coachSchedule.json'
 
 /**
  * "Share to WhatsApp" (J8.16, TRAK-139): the event's details, pre-written for
@@ -83,29 +86,21 @@ export function familyNoteProblem(note: string, childNames: string[] | null): 'l
   return namePatterns(childNames ?? []).some(p => p.test(value)) ? 'name' : null
 }
 
-const KIND_LABEL: Record<ShareableEvent['kind'], string> = {
-  training: 'Training',
-  match: 'Match',
-  tournament: 'Tournament',
-  other: 'Event',
-}
-const KIND_HEAD: Record<ShareableEvent['kind'], string> = {
-  training: '⚽ TRAINING',
-  match: '⚔️ MATCH',
-  tournament: '🏆 TOURNAMENT',
-  other: '📣 EVENT',
-}
-const CANCELLED_NOUN: Record<ShareableEvent['kind'], string> = {
-  training: 'training',
-  match: 'match',
-  tournament: 'tournament',
-  other: 'event',
-}
+// TRAK-412 (Languages 7/8): the message is in the language the coach's Trak is
+// showing, since the coach is the one who sends it (coachSchedule:wa*). English
+// is Tarek's wording, word for word as before.
+const KIND = { training: 'Training', match: 'Match', tournament: 'Tournament', other: 'Other' } as const
+type WaKey = Extract<keyof typeof englishWords, `wa${string}`>
+// One key's own type stands in for all of them, as elsewhere in lib/ (position-words, evaluation).
+const w = (key: WaKey, values: Record<string, string> = {}): string =>
+  i18n.t(`coachSchedule:${key}` as 'coachSchedule:waVenue', values as { venue: string })
+const kindWord = (prefix: 'waHead' | 'waKind' | 'waOff', kind: ShareableEvent['kind']) => w(`${prefix}${KIND[kind]}`)
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-/** "Tue, 13 Oct", from the calendar date itself, so no time zone can move the day. */
+/** "Tue, 13 Oct" ("Τρί, 13 Οκτ"), from the calendar date itself, so no time zone can move the day. */
 function dayLabel(date: string): string {
+  if (currentLanguage() !== 'en') return format(parseISO(date), 'EEE, d MMM', { locale: dateLocale() })
   const [y, m, d] = date.split('-').map(Number)
   const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay()
   return `${WEEKDAYS[weekday]}, ${d} ${MONTHS[m - 1]}`
@@ -124,23 +119,24 @@ export function whatsAppShareText(event: ShareableEvent, options: ShareOptions):
   const venue = clean(event.venue)
   const isMatch = event.kind === 'match'
 
-  let what = `${event.squadLabel} ${KIND_LABEL[event.kind]}`
-  if (isMatch && opponent) what += ` vs ${opponent}`
+  let what = `${event.squadLabel} ${kindWord('waKind', event.kind)}`
+  if (isMatch && opponent) what += w('waVs', { opponent })
   const day = dayLabel(event.date)
-  const start = event.startTime ? clock(event.startTime) : 'time to be confirmed'
+  const start = event.startTime ? clock(event.startTime) : w('waTimeTbc')
+  const link = eventLink(event.id)
 
-  const side = isMatch ? (event.homeAway === 'home' ? ' (Home)' : event.homeAway === 'away' ? ' (Away)' : '') : ''
+  const side = isMatch ? (event.homeAway === 'home' ? w('waHome') : event.homeAway === 'away' ? w('waAway') : '') : ''
 
   // TRAK-168: Tarek's cancellation wording (option A, 18 Oct). What is off and
   // when sit in the first two lines, which is what the chat list shows. No
   // venue (Imad, 18 Oct): the event is off, so where it was doesn't matter.
   if (event.status === 'cancelled') {
     return [
-      `*❌ CANCELLED | ${what}${side}*`,
-      event.startTime ? `📅 ${day} @ ${start}` : `📅 ${day}`,
-      reason && `📌 Reason: ${reason}`,
-      `This ${CANCELLED_NOUN[event.kind]} won't go ahead.`,
-      `🔗 Event details: ${eventLink(event.id)}`,
+      `*${w('waCancelled')} | ${what}${side}*`,
+      event.startTime ? `📅 ${w('waDayAt', { day, time: start })}` : `📅 ${day}`,
+      reason && w('waReason', { reason }),
+      kindWord('waOff', event.kind),
+      w('waDetails', { link }),
     ].filter(Boolean).join('\n')
   }
 
@@ -148,12 +144,12 @@ export function whatsAppShareText(event: ShareableEvent, options: ShareOptions):
     const meet = text(event.meetTime)
     const kit = clean(event.kit)
     return [
-      `*${KIND_HEAD.match} | ${what}${side}*`,
-      `📅 When: ${day}`,
-      meet ? `⏰ Meet Time: ${clock(meet)} | Kick-off: ${start}` : `⏰ Kick-off: ${start}`,
-      venue && `🏟️ Venue: ${venue}`,
-      kit && `👕 Kit: ${kit}`,
-      `🔗 Confirm availability: ${eventLink(event.id)}`,
+      `*${kindWord('waHead', 'match')} | ${what}${side}*`,
+      w('waWhen', { when: day }),
+      meet ? w('waMeetKickoff', { meet: clock(meet), start }) : w('waKickoff', { start }),
+      venue && w('waVenue', { venue }),
+      kit && w('waKit', { kit }),
+      w('waConfirm', { link }),
     ].filter(Boolean).join('\n')
   }
 
@@ -162,11 +158,11 @@ export function whatsAppShareText(event: ShareableEvent, options: ShareOptions):
   const meetAt = text(event.meetTime) ? clock(text(event.meetTime)) : ''
   const meet = event.startTime && meetAt !== start ? meetAt : ''
   return [
-    `*${KIND_HEAD[event.kind]} | ${what}*`,
-    meet ? `📅 When: ${day}` : `📅 When: ${day} @ ${start}`,
-    meet && `⏰ Meet Time: ${meet} | Start: ${start}`,
-    venue && `🏟️ Venue: ${venue}`,
-    `🔗 Event details & Availability: ${eventLink(event.id)}`,
+    `*${kindWord('waHead', event.kind)} | ${what}*`,
+    w('waWhen', { when: meet ? day : w(event.startTime ? 'waDayAt' : 'waDayTbc', { day, time: start }) }),
+    meet && w('waMeetStart', { meet, start }),
+    venue && w('waVenue', { venue }),
+    w('waDetailsAvailability', { link }),
   ].filter(Boolean).join('\n')
 }
 
@@ -203,7 +199,7 @@ export function squadLabelFrom(rows: { age_group: string | null, status?: string
     const label = (row.age_group ?? '').trim()
     if (label) counts.set(label, (counts.get(label) ?? 0) + 1)
   }
-  let best = 'Squad'
+  let best = i18n.t('coachSchedule:waSquad')
   let top = 0
   for (const [label, n] of counts) if (n > top) { best = label; top = n }
   return best

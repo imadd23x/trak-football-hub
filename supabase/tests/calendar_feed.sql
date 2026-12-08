@@ -239,12 +239,34 @@ SELECT pg_temp.cf_refused(format('SELECT public.calendar_feed_for_token(%L)', pg
   'a signed-out caller cannot call the feed function');
 RESET ROLE;
 
+-- ── 8. TRAK-412: the feed's language is its owner's pick ───────────────────
+UPDATE public.profiles SET language = 'el' WHERE user_id = pg_temp.cf(20);
+UPDATE public.profiles SET language = NULL WHERE user_id = pg_temp.cf(30);
+SET LOCAL ROLE service_role;
+SELECT pg_temp.cf_check(public.calendar_feed_language(pg_temp.cf_token('player')) = 'el',
+  'a link answers the language its owner picked');
+SELECT pg_temp.cf_check(public.calendar_feed_language(pg_temp.cf_token('parent')) IS NULL,
+  'an owner who never picked answers null (English)');
+SELECT pg_temp.cf_check(public.calendar_feed_language(repeat('A', 43)) IS NULL
+  AND public.calendar_feed_language('not-a-token') IS NULL AND public.calendar_feed_language(NULL) IS NULL,
+  'an unknown, malformed or missing token answers null');
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.cf_as(20);
+SELECT pg_temp.cf_refused(format('SELECT public.calendar_feed_language(%L)', pg_temp.cf_token('parent')), '42501',
+  'a signed-in user cannot read a link''s language');
+RESET ROLE;
+SET LOCAL ROLE anon;
+SELECT pg_temp.cf_refused(format('SELECT public.calendar_feed_language(%L)', pg_temp.cf_token('parent')), '42501',
+  'a signed-out caller cannot read a link''s language');
+RESET ROLE;
+
 DO $test$
 DECLARE failed integer; total integer;
 BEGIN
   SELECT count(*) FILTER (WHERE NOT passed), count(*) INTO failed, total FROM pg_temp.cf_results;
-  IF total <> 25 THEN
-    RAISE EXCEPTION 'Calendar feed: % assertions ran; expected exactly 25 (% failed: %)', total, failed,
+  IF total <> 30 THEN
+    RAISE EXCEPTION 'Calendar feed: % assertions ran; expected exactly 30 (% failed: %)', total, failed,
       (SELECT string_agg(description || ' [' || coalesce(detail, '') || ']', ' || ') FROM pg_temp.cf_results WHERE NOT passed);
   END IF;
   IF failed > 0 THEN

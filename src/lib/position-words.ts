@@ -15,6 +15,12 @@ export const lineWord = (line: string) => (line === 'Forward' ? i18n.t('coachSqu
 
 const SHORT_WORD = { Goalkeeper: 'coachSquad:filterGK', Defender: 'coachSquad:filterDEF', Midfielder: 'coachSquad:filterMID', Attacker: 'coachSquad:filterATT' } as const
 
+/** A position's short word ("GK", in Greek ΤΕΡ); '–' for none. */
+export const shortWord = (position: string | null) => (isPosition(position) ? i18n.t(SHORT_WORD[position]) : '–')
+
+/** A line of the squad by its short ("DEF"): "Defenders", in the language showing. */
+export const lineGroupWord = (short: string) => i18n.t(`coachSquad:group${short}` as 'coachSquad:groupGK')
+
 /** A player's positions, main first, as a bench shows them ("MID / DEF"), in the language showing. */
 export const positionsShown = (position: string | null, also: readonly string[] = []) =>
   [position, ...also].filter(isPosition).map(p => i18n.t(SHORT_WORD[p])).join(' / ') || i18n.t('coachSquad:fmNoPosition')

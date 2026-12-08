@@ -17,6 +17,9 @@ import { POSITIONS, isPosition, positionsBoard, type Position } from '@/lib/posi
 import { loadSeasonPlan, seasonPlanKey, type PositionsKnown, type SeasonPlan } from '@/lib/season-plan'
 import type { Tables } from '@/integrations/supabase/types'
 import { ruleText } from '@/lib/watch-first'
+import { useTranslation } from '@/lib/i18n'
+import { lineGroupWord, shortWord } from '@/lib/position-words'
+import { ROLE_WORD, shown } from '@/lib/squad/trait-words'
 import { WatchBadge } from './WatchFirst'
 import { WatchRulePicker } from './WatchRulePicker'
 import { useWatchList, useWatchPlayers } from './useWatching'
@@ -32,15 +35,11 @@ import { useWatchList, useWatchPlayers } from './useWatching'
 type Player = Tables<'squad_players'>
 
 // TRAK-494 (Kostas, 20 Nov): the answers alone, no line under each.
-const ANSWERS: { value: PositionsKnown; label: string }[] = [
-  { value: 'yes', label: 'Yes' },
-  { value: 'some', label: 'Some of them' },
-  { value: 'not_yet', label: 'Not yet' },
-]
-const PLACE_FAILED = (name: string) => `Couldn't save ${name}'s position. Check your connection and tap again.`
-const ANSWER_FAILED = "Couldn't save your answer. Check your connection and try again."
-const WATCH_FAILED = "Couldn't start watching. Check your connection and try again."
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+const ANSWERS = [
+  { value: 'yes', label: 'seasonPlan:answerYes' },
+  { value: 'some', label: 'seasonPlan:answerSome' },
+  { value: 'not_yet', label: 'seasonPlan:answerNotYet' },
+] as const satisfies readonly { value: PositionsKnown; label: string }[]
 
 export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
   coachId: string
@@ -50,6 +49,7 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
   /** TRAK-354: on to step 3, Player objectives. */
   onNext: () => void
 }) {
+  const { t } = useTranslation()
   const client = useQueryClient()
   const roster = useSquadRoster()
   const answer = (plan?.positions_known ?? null) as PositionsKnown | null
@@ -83,7 +83,7 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
       return loadSeasonPlan(coachId, squad)
     },
     onSuccess: saved => { client.setQueryData(seasonPlanKey(coachId, squad), saved); setAsking(false); setProblem(null) },
-    onError: () => setProblem(ANSWER_FAILED),
+    onError: () => setProblem(t('seasonPlan:answerFailed')),
   })
 
   // The roster everyone shares (Home, Squad): a tap shows at once and puts it back if the save fails.
@@ -96,24 +96,24 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
       if (error) throw error
     },
     onMutate: ({ player, position }) => { setProblem(null); setPosition(player.id, position); return { before: player.position } },
-    onError: (_error, { player }, context) => { setPosition(player.id, context?.before ?? null); setProblem(PLACE_FAILED(player.player_name)) },
+    onError: (_error, { player }, context) => { setPosition(player.id, context?.before ?? null); setProblem(t('seasonPlan:placeFailed', { name: player.player_name })) },
     // A tap onto a position the player could also play takes it off Can also play (TRAK-353).
     onSuccess: () => { void client.invalidateQueries({ queryKey: playerRolesKey(coachId) }) },
   })
 
   const footer = (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <Button variant="ghost" onClick={onBack}><ChevronLeft size={16} aria-hidden="true" />Season and objectives</Button>
-      <Button variant={answer ? 'primary' : 'secondary'} onClick={onNext}>{answer ? 'Next: Player objectives' : 'Skip for now'}</Button>
+      <Button variant="ghost" onClick={onBack}><ChevronLeft size={16} aria-hidden="true" />{t('seasonPlan:backSeason')}</Button>
+      <Button variant={answer ? 'primary' : 'secondary'} onClick={onNext}>{answer ? t('seasonPlan:nextPlayerObjectives') : t('seasonPlan:skipForNow')}</Button>
     </div>
   )
 
-  if (roster.error) return <LoadError what="your squad" onRetry={roster.retry} />
-  if (roster.isPending) return <LoadingSkeleton label="Loading your squad" lines={4} className="pt-2" />
+  if (roster.error) return <LoadError what={t('seasonPlan:yourSquadWhat')} onRetry={roster.retry} />
+  if (roster.isPending) return <LoadingSkeleton label={t('seasonPlan:loadingSquad')} lines={4} className="pt-2" />
   const board = positionsBoard(roster.players, roster.consentPending)
   const listedIds = [...board.unplaced, ...board.lines.flatMap(line => line.players)].map(p => p.id)
   const waitingLine = board.waiting > 0 && (
-    <p className="text-sm text-ink-3">{board.waiting === 1 ? '1 player is' : `${board.waiting} players are`} waiting for consent. They join this list once it's given.</p>
+    <p className="text-sm text-ink-3">{t('seasonPlan:waitingConsent', { count: board.waiting })}</p>
   )
 
   if (!answer || asking) {
@@ -121,19 +121,19 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
       <div className="arc grid gap-6 laptop:gap-8">
         <section aria-labelledby="positions-question" className="grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
           <div className="grid gap-2">
-            <h2 id="positions-question" className="text-lg font-medium text-ink">Do you know where they play yet?</h2>
-            <p className="text-sm text-ink-2">{plural(board.total, 'player')} in {squad}. You can change your answer any time.</p>
+            <h2 id="positions-question" className="text-lg font-medium text-ink">{t('seasonPlan:knowWhereTheyPlay')}</h2>
+            <p className="text-sm text-ink-2">{t('seasonPlan:playersInSquad', { count: board.total, squad })}</p>
           </div>
-          <RadioCards aria-labelledby="positions-question" options={ANSWERS} value={choice} onValueChange={value => setChoice(value as PositionsKnown)}
+          <RadioCards aria-labelledby="positions-question" options={ANSWERS.map(a => ({ value: a.value, label: t(a.label) }))} value={choice} onValueChange={value => setChoice(value as PositionsKnown)}
             layout="grid" minColumnWidth={200} />
           {waitingLine}
           <span className="flex flex-wrap gap-3">
             <Button disabled={!choice} loading={saveAnswer.isPending || watch.isPending} onClick={() => {
               if (!choice) return
               // Not yet watches everyone listed (TRAK-355); nothing goes out.
-              saveAnswer.mutate(choice, { onSuccess: () => { if (choice === 'not_yet') watch.mutate(listedIds, { onError: () => setProblem(WATCH_FAILED) }) } })
-            }}>Continue</Button>
-            {asking && <Button variant="ghost" onClick={() => { setAsking(false); setChoice(answer) }}>Cancel</Button>}
+              saveAnswer.mutate(choice, { onSuccess: () => { if (choice === 'not_yet') watch.mutate(listedIds, { onError: () => setProblem(t('seasonPlan:watchFailed')) }) } })
+            }}>{t('seasonPlan:continue')}</Button>
+            {asking && <Button variant="ghost" onClick={() => { setAsking(false); setChoice(answer) }}>{t('seasonPlan:cancel')}</Button>}
           </span>
         </section>
         {problem && <Alert tone="danger" title={problem} />}
@@ -142,17 +142,17 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
     )
   }
 
-  const change = <Button variant="ghost" size="sm" onClick={() => { setChoice(answer); setAsking(true) }}>Change your answer</Button>
+  const change = <Button variant="ghost" size="sm" onClick={() => { setChoice(answer); setAsking(true) }}>{t('seasonPlan:changeAnswer')}</Button>
   if (answer === 'not_yet') {
     return (
       <div className="arc grid gap-6 laptop:gap-8">
         <section aria-labelledby="positions-later" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-          <h2 id="positions-later" className="text-lg font-medium text-ink">You'll place them later</h2>
-          <p className="text-sm text-ink-2">Nobody is placed.</p>
-          {watching.list.length > 0 && <p className="text-sm text-ink-2">Watching {plural(watching.list.length, 'player')} first. Nothing goes out until you share the plan.</p>}
-          <WatchRulePicker coachId={coachId} squad={squad} plan={plan} label="Remind me to set them up" />
+          <h2 id="positions-later" className="text-lg font-medium text-ink">{t('seasonPlan:placeLater')}</h2>
+          <p className="text-sm text-ink-2">{t('seasonPlan:nobodyPlaced')}</p>
+          {watching.list.length > 0 && <p className="text-sm text-ink-2">{t('seasonPlan:watchingFirst', { count: watching.list.length })}</p>}
+          <WatchRulePicker coachId={coachId} squad={squad} plan={plan} label={t('seasonPlan:remindToSetUp')} />
           <span className="flex flex-wrap gap-3">
-            <Button variant="secondary" loading={saveAnswer.isPending} onClick={() => saveAnswer.mutate('some')}>Place some now</Button>
+            <Button variant="secondary" loading={saveAnswer.isPending} onClick={() => saveAnswer.mutate('some')}>{t('seasonPlan:placeSomeNow')}</Button>
             {change}
           </span>
         </section>
@@ -165,8 +165,8 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
   // As the mockup's rows: their roles, or No role yet, and who they can also play as.
   const detail = (player: Player) => {
     const { also, roles: held } = roles.of(player.id)
-    return [player.shirt_number != null && `#${player.shirt_number}`, isPosition(player.position) && (held.length ? held.join(', ') : 'No role yet'),
-      also.length > 0 && `also ${also.map(p => POSITIONS.find(x => x.value === p)!.short).join(', ')}`].filter(Boolean).join(' · ')
+    return [player.shirt_number != null && `#${player.shirt_number}`, isPosition(player.position) && (held.length ? held.map(role => shown(ROLE_WORD, role)).join(', ') : t('seasonPlan:noRoleYet')),
+      also.length > 0 && t('seasonPlan:alsoPlays', { list: also.map(shortWord).join(', ') })].filter(Boolean).join(' · ')
   }
   const row = (player: Player) => (
     <li key={player.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
@@ -182,12 +182,12 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
           <span className="truncate text-xs text-ink-3">{detail(player)}</span>
         </span>
       </button>
-      <span role="group" aria-label={`${player.player_name}'s position`} className="flex gap-2">
+      <span role="group" aria-label={t('seasonPlan:playersPosition', { name: player.player_name })} className="flex gap-2">
         {POSITIONS.map(position => (
           <Button key={position.value} size="sm" variant={player.position === position.value ? 'primary' : 'secondary'}
             aria-pressed={player.position === position.value} aria-label={position.value} title={position.value}
             className="min-w-[52px]" onClick={() => place.mutate({ player, position: position.value })}>
-            {position.short}
+            {shortWord(position.value)}
           </Button>
         ))}
       </span>
@@ -207,14 +207,14 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
     <div className="arc grid gap-6 laptop:gap-8">
       {opened && <PositionAndRolesSheet coachId={coachId} player={{ id: opened.id, name: opened.player_name, position: opened.position }}
         open onOpenChange={open => { if (!open) setOpenId(null) }} quiet
-        saveLabel={next ? `Save · next: ${next.player_name}` : 'Save · back to Positions'} onSaved={() => setOpenId(next?.id ?? null)}
+        saveLabel={next ? t('seasonPlan:saveNext', { name: next.player_name }) : t('seasonPlan:saveBackPositions')} onSaved={() => setOpenId(next?.id ?? null)}
         watch={{ label: openedWatch ? 'Keep watching' : 'Watch first', pending: watch.isPending, onWatch: () => watch.mutate([opened.id], {
-          onSuccess: () => setOpenId(next?.id ?? null), onError: () => setProblem(WATCH_FAILED),
+          onSuccess: () => setOpenId(next?.id ?? null), onError: () => setProblem(t('seasonPlan:watchFailed')),
         }) }} />}
-      {watching.list.some(w => !w.ready) && <p className="text-sm text-ink-3">Watching {plural(watching.list.filter(w => !w.ready).length, 'player')}: Trak reminds you {ruleText(watching.list[0].rule)}, or after 4 weeks at the latest.</p>}
+      {watching.list.some(w => !w.ready) && <p className="text-sm text-ink-3">{t('seasonPlan:watchingReminds', { count: watching.list.filter(w => !w.ready).length, rule: ruleText(watching.list[0].rule) })}</p>}
       <section aria-labelledby="positions-progress" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="positions-progress" className="text-lg font-medium text-ink">{board.placed} of {board.total} placed</h2>
+          <h2 id="positions-progress" className="text-lg font-medium text-ink">{t('seasonPlan:placedOf', { placed: board.placed, count: board.total })}</h2>
           {change}
         </div>
         {/* Named by the heading above it; a visible label would say the count twice. */}
@@ -224,9 +224,9 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
       {problem && <Alert tone="danger" title={problem} />}
 
       <section aria-labelledby="positions-unplaced" className="grid gap-2 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-        <h3 id="positions-unplaced" className="text-base font-medium text-ink">No position yet <span className="font-normal text-ink-3">· {board.unplaced.length}</span></h3>
+        <h3 id="positions-unplaced" className="text-base font-medium text-ink">{t('seasonPlan:noPositionYet')} <span className="font-normal text-ink-3">· {board.unplaced.length}</span></h3>
         {board.unplaced.length === 0
-          ? <p className="text-sm text-ink-2">Everyone is placed.</p>
+          ? <p className="text-sm text-ink-2">{t('seasonPlan:everyonePlaced')}</p>
           : <>
             <ul className="divide-y divide-line">{board.unplaced.map(row)}</ul>
           </>}
@@ -235,8 +235,8 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
       <div className="grid items-start gap-4 laptop:grid-cols-2">
         {board.lines.map(line => (
           <section key={line.value} aria-labelledby={`positions-${line.short}`} className="grid gap-2 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-            <h3 id={`positions-${line.short}`} className="text-base font-medium text-ink">{line.line} <span className="font-normal text-ink-3">· {line.players.length}</span></h3>
-            {line.players.length === 0 ? <p className="text-sm text-ink-3">None yet.</p> : <ul className="divide-y divide-line">{line.players.map(row)}</ul>}
+            <h3 id={`positions-${line.short}`} className="text-base font-medium text-ink">{lineGroupWord(line.short)} <span className="font-normal text-ink-3">· {line.players.length}</span></h3>
+            {line.players.length === 0 ? <p className="text-sm text-ink-3">{t('seasonPlan:noneYet')}</p> : <ul className="divide-y divide-line">{line.players.map(row)}</ul>}
           </section>
         ))}
       </div>

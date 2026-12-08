@@ -51,7 +51,7 @@ describe('parent invite email request boundary', () => {
     expect(deps.getCaller).toHaveBeenCalledWith('player-session');
     expect(deps.getRole).toHaveBeenCalledWith('player-session', playerId);
     expect(deps.listInvites).toHaveBeenCalledWith('player-session');
-    expect(deps.sendInvite).toHaveBeenCalledWith(pending.parent_email, 'https://trakfootball.test/parent-invite', 'Nikos');
+    expect(deps.sendInvite).toHaveBeenCalledWith(pending.parent_email, 'https://trakfootball.test/parent-invite', 'Nikos', 'en');
     expect(deps.resendInvite).not.toHaveBeenCalled();
   });
 
@@ -62,10 +62,10 @@ describe('parent invite email request boundary', () => {
     deps.getFirstName.mockResolvedValue('  Eleni   Synthetic ');
     await handleInviteRequest(request(), deps);
     expect(deps.getFirstName).toHaveBeenCalledWith('player-session', playerId);
-    expect(deps.sendInvite).toHaveBeenLastCalledWith(pending.parent_email, 'https://trakfootball.test/parent-invite', 'Eleni');
+    expect(deps.sendInvite).toHaveBeenLastCalledWith(pending.parent_email, 'https://trakfootball.test/parent-invite', 'Eleni', 'en');
     deps.getFirstName.mockRejectedValue(new Error('profile read failed'));
     expect((await handleInviteRequest(request(), deps)).status).toBe(200);
-    expect(deps.sendInvite).toHaveBeenLastCalledWith(pending.parent_email, 'https://trakfootball.test/parent-invite', '');
+    expect(deps.sendInvite).toHaveBeenLastCalledWith(pending.parent_email, 'https://trakfootball.test/parent-invite', '', 'en');
   });
 
   it('rejects missing or invalid authentication before reading invitations', async () => {
@@ -125,7 +125,7 @@ describe('parent invite email request boundary', () => {
       deps.listInvites.mockResolvedValue({ data: [otherChildInvite, pending], error: null });
       const response = await handleInviteRequest(request({ parent_email: pending.parent_email }), deps);
       expect(response.status).toBe(200);
-      expect(deps.sendInvite).toHaveBeenCalledWith(pending.parent_email, 'https://trakfootball.test/parent-invite', 'Nikos');
+      expect(deps.sendInvite).toHaveBeenCalledWith(pending.parent_email, 'https://trakfootball.test/parent-invite', 'Nikos', 'en');
     });
 
     it('CONTROL: the positive case really does send (a handler that never sends cannot pass the negative for the right reason)', async () => {
@@ -162,7 +162,7 @@ describe('parent invite email request boundary', () => {
         request({ parent_email: `  ${pending.parent_email.toUpperCase()}  ` }), deps,
       );
       expect(response.status).toBe(200);
-      expect(deps.sendInvite).toHaveBeenCalledWith(pending.parent_email, 'https://trakfootball.test/parent-invite', 'Nikos');
+      expect(deps.sendInvite).toHaveBeenCalledWith(pending.parent_email, 'https://trakfootball.test/parent-invite', 'Nikos', 'en');
     });
 
     it('reports the matching invite as expired rather than falling through to no_invite', async () => {
@@ -198,7 +198,7 @@ describe('parent invite email request boundary', () => {
       { ...pending, id: otherId, status: 'accepted', parent_email: 'already-joined@example.test' }, pending,
     ], error: null });
     expect((await handleInviteRequest(request(), deps)).status).toBe(200);
-    expect(deps.sendInvite).toHaveBeenCalledWith(pending.parent_email, 'https://trakfootball.test/parent-invite', 'Nikos');
+    expect(deps.sendInvite).toHaveBeenCalledWith(pending.parent_email, 'https://trakfootball.test/parent-invite', 'Nikos', 'en');
   });
 
   it.each([undefined, { invite_id: inviteId }])('does not implicitly renew expired invitations', async body => {

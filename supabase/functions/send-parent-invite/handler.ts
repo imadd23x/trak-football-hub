@@ -1,3 +1,5 @@
+import { inviteLanguage, validLanguageField, type InviteLanguage } from '../_shared/invite-language.ts';
+
 export const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
@@ -24,7 +26,7 @@ export interface InviteDeliveryDependencies {
   resendInvite(jwt: string, inviteId: string): Promise<Result<DeliveryInvite[] | null>>;
   /** The player's full name, for "Nikos has invited you" (Kostas, 21 Oct). Optional: the email says "Your child" without it. */
   getFirstName?(jwt: string, userId: string): Promise<string | null>;
-  sendInvite(email: string, redirectTo: string, playerFirstName: string): Promise<{ error: DeliveryError | null }>;
+  sendInvite(email: string, redirectTo: string, playerFirstName: string, language: InviteLanguage): Promise<{ error: DeliveryError | null }>;
   sendMagicLink(email: string, redirectTo: string): Promise<{ error: DeliveryError | null }>;
   /**
    * TRAK-475: save on an existing account who invited them, before the sign-in
@@ -37,16 +39,16 @@ export interface InviteDeliveryDependencies {
 
 export interface InvitedByChild {
   invited_as: 'parent'; invited_by: 'player'; player_first_name: string | null;
-  child_first_name: null; academy_name: null;
+  child_first_name: null; academy_name: null; invite_language: InviteLanguage;
 }
 /**
  * What the sign-in code email needs to say "<child> has invited you to Trak as
  * their parent or guardian": the inviting child, and none of an earlier
  * academy invitation's details, which would name a different child.
  */
-export const invitedByChild = (playerFirstName: string): InvitedByChild => ({
+export const invitedByChild = (playerFirstName: string, language: InviteLanguage = 'en'): InvitedByChild => ({
   invited_as: 'parent', invited_by: 'player', player_first_name: playerFirstName || null,
-  child_first_name: null, academy_name: null,
+  child_first_name: null, academy_name: null, invite_language: language,
 });
 
 export const json = (body: Record<string, unknown>, status = 200) => new Response(JSON.stringify(body), {
@@ -77,13 +79,14 @@ export async function handleInviteRequest(req: Request, deps: InviteDeliveryDepe
     if (roleError) return json({ sent: false, error: 'Could not verify your player account', detail: roleError.message }, 500);
     if (role !== 'player') return json({ sent: false, error: 'Only players can send parent invitations', reason: 'player_required' }, 403);
 
-    let body: { invite_id?: string; resend?: boolean; parent_email?: string };
+    let body: { invite_id?: string; resend?: boolean; parent_email?: string; language?: string };
     try {
       const text = await req.text();
       const value: unknown = text.trim() ? JSON.parse(text) : {};
       if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid body');
       const input = value as Record<string, unknown>;
-      if (Object.keys(input).some(key => key !== 'invite_id' && key !== 'resend' && key !== 'parent_email') ||
+      if (Object.keys(input).some(key => key !== 'invite_id' && key !== 'resend' && key !== 'parent_email' && key !== 'language') ||
+          !validLanguageField(input.language) ||
           (input.invite_id !== undefined && (typeof input.invite_id !== 'string' ||
             !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.invite_id))) ||
           (input.resend !== undefined && typeof input.resend !== 'boolean') ||
@@ -147,7 +150,9 @@ export async function handleInviteRequest(req: Request, deps: InviteDeliveryDepe
     // must not stop the invitation: it then says "Your child".
     const fullName = await deps.getFirstName?.(jwt, caller.id).catch(() => null);
     const firstName = fullName?.trim().split(/\s+/)[0] ?? '';
-    const { error: inviteError } = await deps.sendInvite(invite.parent_email, redirectTo, firstName);
+    // TRAK-412: the email goes in the language of the screen the child sent it from.
+    const language = inviteLanguage(body.language);
+    const { error: inviteError } = await deps.sendInvite(invite.parent_email, redirectTo, firstName, language);
     if (!inviteError) return json({ sent: true, via: 'invite', redirectTo });
 
     const existingAccount = inviteError.code === 'email_exists' || inviteError.code === 'user_already_exists' ||
@@ -171,7 +176,7 @@ export async function handleInviteRequest(req: Request, deps: InviteDeliveryDepe
     }
 
     // A failed write still sends the code, with the template's plain wording.
-    await deps.labelAccount?.(current.parent_email, invitedByChild(firstName)).catch(() => {});
+    await deps.labelAccount?.(current.parent_email, invitedByChild(firstName, language)).catch(() => {});
     const { error: magicError } = await deps.sendMagicLink(current.parent_email, redirectTo);
     if (magicError) return json({ sent: false, reason: 'magic_link_rejected', detail: magicError.message, redirectTo }, 502);
     return json({ sent: true, via: 'magic_link', reason: 'already_registered', redirectTo });

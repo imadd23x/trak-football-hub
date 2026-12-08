@@ -7,6 +7,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import {
   corsHeaders, forAcademySignIn, GUARDIAN_INVITE_WINDOW_MS, handleRosterInviteRequest, invitedElsewhereWithin, json, keyValues,
 } from './handler.ts';
+import { inviteLanguage } from '../_shared/invite-language.ts';
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -53,6 +54,12 @@ serve(async (req) => {
           .select('roster_child_id, invited_at').eq('email', email).is('parent_user_id', null).not('invited_at', 'is', null);
         if (error) return { data: false, error };
         return { data: invitedElsewhereWithin(data ?? [], rosterChildId, Date.now(), GUARDIAN_INVITE_WINDOW_MS), error: null };
+      },
+      async academyLanguage(rosterChildId) {
+        const { data } = await admin.from('roster_children')
+          .select('organizations(language)').eq('id', rosterChildId).maybeSingle();
+        const org = (data as { organizations?: { language?: unknown } | null } | null)?.organizations;
+        return inviteLanguage(org?.language);
       },
       async sendMagicLink(email, redirectTo, data) {
         // TRAK-118: the Magic Link template can only print the account's

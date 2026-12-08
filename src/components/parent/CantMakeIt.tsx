@@ -6,6 +6,7 @@ import { Button as ArcButton } from '@/components/arc/button/button'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { eventHeading, type PlayerEvent } from '@/lib/player-events'
 import { ABSENCE_REASONS, absenceReasonWord, type AbsenceReason } from '@/lib/absence-reasons'
+import { dateLocale, useTranslation } from '@/lib/i18n'
 
 /* TRAK-137 (J8.14, Imad 8 Oct): like a school register, everyone counts as
    coming; a guardian reports the exception (or, since TRAK-183, a player at or
@@ -33,6 +34,9 @@ export const closed = (event: PlayerEvent) => event.status === 'cancelled' || ev
 export function CantMakeIt({ event, child, self = false, onDone, full = false }: { event: PlayerEvent; child: { id: string; name: string }; self?: boolean; onDone?: () => void
   /** TRAK-729 (player look): the event pop-up's foot, where the answer is only a full-width Can't make it. */
   full?: boolean }) {
+  const { t } = useTranslation()
+  // TRAK-411: a player reporting for themselves reads "you" (σου in Greek); a guardian reads the child's name (σας).
+  const who = self ? 'you' : 'parent'
   const reasonId = useId()
   const client = useQueryClient()
   const [writing, setWriting] = useState(!!onDone)
@@ -56,19 +60,19 @@ export function CantMakeIt({ event, child, self = false, onDone, full = false }:
 
   return (
     // No box: one line and its button (Imad, 16 Oct: the box took space for nothing).
-    <section aria-label="Attendance" className="arc">
+    <section aria-label={t('family:attendance')} className="arc">
       {absence.isError ? <>
-        <p className="text-sm text-foreground">Couldn't check whether {self ? "you're" : `${child.name} is`} coming.</p>
-        <button type="button" onClick={() => { void absence.refetch() }} className={`${button} mt-3`}>Retry</button>
-      </> : absence.isPending ? <p role="status" className="text-sm text-muted-foreground">Loading…</p>
+        <p className="text-sm text-foreground">{t(`family:checkFailed_${who}`, { name: child.name })}</p>
+        <button type="button" onClick={() => { void absence.refetch() }} className={`${button} mt-3`}>{t('common:retry')}</button>
+      </> : absence.isPending ? <p role="status" className="text-sm text-muted-foreground">{t('common:loading')}</p>
         : absence.data ? <>
-          <p className="text-sm text-foreground">You told the coach {self ? 'you' : child.name} can't make it.</p>
+          <p className="text-sm text-foreground">{t(`family:told_${who}`, { name: child.name })}</p>
           {absenceReasonWord(absence.data.reason) && <p className="text-sm text-muted-foreground mt-1">{absenceReasonWord(absence.data.reason)}</p>}
-          <button type="button" disabled={change.isPending} onClick={() => change.mutate(false)} className={`${button} mt-3`}>Undo</button>
+          <button type="button" disabled={change.isPending} onClick={() => change.mutate(false)} className={`${button} mt-3`}>{t('common:undoAnswer')}</button>
           {refusal}
         </> : writing ? <>
           {/* TRAK-249 (Imad, 21 Oct; list 13 Nov): a fixed choice, no text box, so no health details can be typed. */}
-          <p id={reasonId} className="text-sm text-ink mb-2">Reason (optional, the coach sees it)</p>
+          <p id={reasonId} className="text-sm text-ink mb-2">{t('family:reasonLabel')}</p>
           <div role="radiogroup" aria-labelledby={reasonId} className="flex flex-wrap gap-2">
             {ABSENCE_REASONS.map(key => <label key={key} className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-sm text-ink focus-within:ring-2 focus-within:ring-primary ${reason === key ? 'border-brand bg-brand/10' : 'border-line'}`}>
               <input type="radio" name={reasonId} value={key} checked={reason === key} onChange={() => setReason(key)} className="sr-only" />
@@ -76,15 +80,15 @@ export function CantMakeIt({ event, child, self = false, onDone, full = false }:
             </label>)}
           </div>
           <div className="flex gap-2 mt-3">
-            <button type="button" disabled={change.isPending} onClick={() => change.mutate(true)} className={button}>Tell the coach</button>
-            <button type="button" onClick={() => { change.reset(); if (onDone) onDone(); else setWriting(false) }} className={button}>Cancel</button>
+            <button type="button" disabled={change.isPending} onClick={() => change.mutate(true)} className={button}>{t(`family:tellCoach_${who}`)}</button>
+            <button type="button" onClick={() => { change.reset(); if (onDone) onDone(); else setWriting(false) }} className={button}>{t('common:cancel')}</button>
           </div>
           {refusal}
-        </> : full ? <ArcButton variant="danger" data-cant-make-it="" className="w-full" onClick={() => setWriting(true)}>Can't make it</ArcButton> : <>
+        </> : full ? <ArcButton variant="danger" data-cant-make-it="" className="w-full" onClick={() => setWriting(true)}>{t(`family:cantMakeIt_${who}`)}</ArcButton> : <>
           <div className="flex items-center justify-between gap-3">
-            <p className="text-sm text-muted-foreground">Everyone counts as coming. Only say if {self ? 'you' : child.name} can't.</p>
+            <p className="text-sm text-muted-foreground">{t(`family:everyone_${who}`, { name: child.name })}</p>
             {/* Arc's danger button (Imad, 16 Oct): the one action here that changes the default. */}
-            <ArcButton variant="danger" data-cant-make-it="" className="shrink-0" onClick={() => setWriting(true)}>Can't make it</ArcButton>
+            <ArcButton variant="danger" data-cant-make-it="" className="shrink-0" onClick={() => setWriting(true)}>{t(`family:cantMakeIt_${who}`)}</ArcButton>
           </div>
         </>}
     </section>
@@ -94,11 +98,13 @@ export function CantMakeIt({ event, child, self = false, onDone, full = false }:
 /** TRAK-441 (mockup, 12 Nov): the family week's red Can't make it beside Details, for an event not yet reported.
  *  The reasons open in a sheet; Undo stays in Details. */
 export function CantMakeItButton({ event, child, self = false }: { event: PlayerEvent & { absent?: boolean }; child: { id: string; name: string }; self?: boolean }) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   if (event.absent || closed(event)) return null
-  return <BottomSheet open={open} onOpenChange={setOpen} title="Can't make it" description={eventHeading(event)}
-    aside={format(parseISO(event.date), 'EEE d MMM')} className="arc"
-    trigger={<ArcButton variant="danger" size="sm" data-cant-make-it="">Can't make it</ArcButton>}>
+  const word = t(self ? 'family:cantMakeIt_you' : 'family:cantMakeIt_parent')
+  return <BottomSheet open={open} onOpenChange={setOpen} title={word} description={eventHeading(event)}
+    aside={format(parseISO(event.date), 'EEE d MMM', { locale: dateLocale() })} className="arc"
+    trigger={<ArcButton variant="danger" size="sm" data-cant-make-it="">{word}</ArcButton>}>
     <div className="pb-4"><CantMakeIt event={event} child={child} self={self} onDone={() => setOpen(false)} /></div>
   </BottomSheet>
 }

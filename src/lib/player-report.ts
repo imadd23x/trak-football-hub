@@ -76,7 +76,7 @@ export async function loadFamilyReports(childId: string, asPlayer: boolean, sign
 /** TRAK-530: the bell's title for a sent report, as for an assessment (TRAK-202). */
 export function reportAlertTitle(coachName: string | null | undefined): string {
   const name = coachName?.trim()
-  return name && name !== 'Coach' ? `New report from Coach ${name}` : 'New report from your coach'
+  return name && name !== 'Coach' ? i18n.t('family:reportFrom', { name }) : i18n.t('family:reportFromYourCoach')
 }
 
 /** TRAK-530: the latest sent report as a bell alert, read once the report has shown on this device. */

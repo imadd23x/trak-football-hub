@@ -299,9 +299,10 @@ export function changesSinceSeen(userId: string, event: PlayerEvent): string[] {
   const before = copyBeforeChange(userId, event)
   if (!before) return []
   const lines: string[] = []
-  if (before.date !== event.date) lines.push(`Moved: ${format(parseISO(before.date), 'EEE d MMM')} → ${eventDay(event)}`)
-  if (before.time !== event.time) lines.push(`Time: ${before.time ?? 'to be confirmed'} → ${event.time ?? 'to be confirmed'}`)
-  if ((before.venue ?? '') !== (event.venue ?? '')) lines.push(`Venue: ${before.venue || 'not set'} → ${event.venue || 'not set'}`)
+  const tbc = i18n.t('family:toBeConfirmed'), unset = i18n.t('family:notSet')
+  if (before.date !== event.date) lines.push(i18n.t('family:changeMoved', { from: format(parseISO(before.date), 'EEE d MMM', { locale: dateLocale() }), to: eventDay(event) }))
+  if (before.time !== event.time) lines.push(i18n.t('family:changeTime', { from: before.time ?? tbc, to: event.time ?? tbc }))
+  if ((before.venue ?? '') !== (event.venue ?? '')) lines.push(i18n.t('family:changeVenue', { from: before.venue || unset, to: event.venue || unset }))
   return lines
 }
 

@@ -2,6 +2,7 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase, SUPABASE_PUBLISHABLE_KEY, SUPABASE_FUNCTIONS_URL } from '@/integrations/supabase/client';
 import { createOnboardingSession, type OnboardingSession } from './onboarding-session';
 import { validatePassword } from './password';
+import { currentLanguage } from './i18n';
 
 export interface ParentInvitation {
   invite_id: string;
@@ -26,7 +27,7 @@ export type ParentInvitationState =
  */
 export async function sendInvitationCode(token: string, email: string): Promise<boolean> {
   try {
-    const { data, error } = await supabase.functions.invoke('send-parent-invite-code', { body: { token, email } });
+    const { data, error } = await supabase.functions.invoke('send-parent-invite-code', { body: { token, email, language: currentLanguage() } });
     return !error && (data as { sent?: unknown } | null)?.sent === true;
   } catch {
     return false;

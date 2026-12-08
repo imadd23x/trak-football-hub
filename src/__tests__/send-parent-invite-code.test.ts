@@ -16,7 +16,7 @@ const pending: TokenInvite = {
 };
 const childLabel = {
   invited_as: 'parent', invited_by: 'player', player_first_name: 'Nikos',
-  child_first_name: null, academy_name: null,
+  child_first_name: null, academy_name: null, invite_language: 'en',
 };
 
 function dependencies(invite: TokenInvite | null = pending) {
@@ -117,7 +117,7 @@ describe('TRAK-482: the page falls back to a plain code', () => {
     const { sendInvitationCode } = await import('@/lib/parent-invites');
     invoke.mockResolvedValueOnce(result);
     expect(await sendInvitationCode(token, 'guardian@example.test')).toBe(expected);
-    expect(invoke).toHaveBeenLastCalledWith('send-parent-invite-code', { body: { token, email: 'guardian@example.test' } });
+    expect(invoke).toHaveBeenLastCalledWith('send-parent-invite-code', { body: { token, email: 'guardian@example.test', language: 'en' } });
   });
 
   it('a network failure', async () => {

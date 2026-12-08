@@ -13,6 +13,7 @@
 // only someone holding the invitation's secret token whether they typed the
 // invited address. Codes keep Auth's own per-address limits.
 import { corsHeaders, invitedByChild, json, type InvitedByChild } from '../send-parent-invite/handler.ts';
+import { inviteLanguage, validLanguageField } from '../_shared/invite-language.ts';
 
 export { corsHeaders };
 
@@ -39,15 +40,16 @@ export async function handleInviteCodeRequest(req: Request, deps: InviteCodeDepe
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ sent: false, reason: 'method_not_allowed' }, 405);
 
-  let token: string; let email: string;
+  let token: string; let email: string; let language: unknown;
   try {
     const body: unknown = JSON.parse(await req.text());
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error('Invalid body');
     const input = body as Record<string, unknown>;
-    if (Object.keys(input).some(key => key !== 'token' && key !== 'email') ||
+    if (Object.keys(input).some(key => key !== 'token' && key !== 'email' && key !== 'language') ||
+        !validLanguageField(input.language) ||
         typeof input.token !== 'string' || !TOKEN.test(input.token) ||
         typeof input.email !== 'string' || !input.email.includes('@') || input.email.length > 320) throw new Error('Invalid body');
-    token = input.token; email = normalizeEmail(input.email);
+    token = input.token; email = normalizeEmail(input.email); language = input.language;
   } catch {
     return json({ sent: false, reason: 'invalid_request' }, 400);
   }
@@ -60,7 +62,8 @@ export async function handleInviteCodeRequest(req: Request, deps: InviteCodeDepe
         normalizeEmail(invite.parent_email) !== email) return json({ sent: false, reason: 'no_match' });
 
     const fullName = await deps.getPlayerName(invite.player_user_id).catch(() => null);
-    const metadata = invitedByChild(fullName?.trim().split(/\s+/)[0] ?? '');
+    // TRAK-412: in the language of the screen the parent typed their email on.
+    const metadata = invitedByChild(fullName?.trim().split(/\s+/)[0] ?? '', inviteLanguage(language));
     // Tokenless, as send-parent-invite: the page lists every invitation for the verified email.
     const redirectTo = `${deps.siteUrl.replace(/\/+$/, '')}/parent-invite`;
 

@@ -1,5 +1,6 @@
 import { supabase } from '@/integrations/supabase/client'
 import { createOnboardingSession } from './onboarding-session'
+import { currentLanguage } from './i18n'
 import { CONSENT_NOTICE_VERSION, type ConsentPurposeKey } from './consent'
 import { ChildPasswordError, childPasswordFailure, parseChildLogins, type ChildLoginState } from './child-login'
 
@@ -180,7 +181,7 @@ export async function recordRosterApproval(
     when the email went; the database decides whether this guardian may ask. */
 export async function requestChildInvitation(expectedParentId: string, rosterChildId: string, signal: AbortSignal): Promise<boolean> {
   const client = await verifiedParentClient(expectedParentId, signal)
-  const { data, error } = await client.functions.invoke('send-roster-invites', { body: { roster_child_id: rosterChildId } })
+  const { data, error } = await client.functions.invoke('send-roster-invites', { body: { roster_child_id: rosterChildId, language: currentLanguage() } })
   const sent = (data as { sent?: unknown } | null)?.sent
   return !error && typeof sent === 'number' && sent > 0
 }

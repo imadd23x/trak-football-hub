@@ -5,6 +5,7 @@
 // roster_invite_targets(); this file authenticates, delivers, records and
 // reports. Responses and logs carry no email addresses.
 import { isUnmailableAddress } from '../_shared/unmailable.ts';
+import { inviteLanguage, validLanguageField, type InviteLanguage } from '../_shared/invite-language.ts';
 
 export const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -35,6 +36,8 @@ export interface RosterInviteDependencies {
   sendMagicLink(email: string, redirectTo: string, data: Record<string, string | null>): Promise<{ error: DeliveryError | null }>;
   /** TRAK-97: has this guardian address had an invitation for another of their roster children within the window? */
   recentGuardianInvite(rosterChildId: string, email: string): Promise<Result<boolean>>;
+  /** TRAK-412: the academy's language, for the operator's invitations. English when unknown. */
+  academyLanguage?(rosterChildId: string): Promise<InviteLanguage>;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -120,15 +123,20 @@ export async function handleRosterInviteRequest(req: Request, deps: RosterInvite
     // another. A guardian's own call stays { roster_child_id } only.
     let rosterChildId: string;
     let onlyUninvited = false;
+    let requestedLanguage: unknown;
     try {
       const body: unknown = JSON.parse(await req.text());
       const keys = body && typeof body === 'object' && !Array.isArray(body) ? Object.keys(body) : [];
-      const { roster_child_id: id, only_uninvited: only } = (body ?? {}) as { roster_child_id?: unknown; only_uninvited?: unknown };
-      const allowed = isOperator ? ['roster_child_id', 'only_uninvited'] : ['roster_child_id'];
+      const { roster_child_id: id, only_uninvited: only, language } =
+        (body ?? {}) as { roster_child_id?: unknown; only_uninvited?: unknown; language?: unknown };
+      // TRAK-412: a guardian's call says the language of their screen.
+      const allowed = isOperator ? ['roster_child_id', 'only_uninvited'] : ['roster_child_id', 'language'];
       if (!keys.includes('roster_child_id') || keys.some(k => !allowed.includes(k))
-        || typeof id !== 'string' || !UUID.test(id) || (only !== undefined && typeof only !== 'boolean')) throw new Error('Invalid body');
+        || typeof id !== 'string' || !UUID.test(id) || (only !== undefined && typeof only !== 'boolean')
+        || !validLanguageField(language)) throw new Error('Invalid body');
       rosterChildId = id;
       onlyUninvited = only === true;
+      requestedLanguage = language;
     } catch {
       return json({ sent: 0, error: 'Send { roster_child_id } only', reason: 'invalid_request' }, 400);
     }
@@ -141,6 +149,10 @@ export async function handleRosterInviteRequest(req: Request, deps: RosterInvite
     }
     if (!targets?.length) return json({ sent: 0, failed: 0, results: [], reason: 'nothing_to_send' });
 
+    // TRAK-412: the guardian's screen language, or for the operator the academy's.
+    const language: InviteLanguage = isOperator
+      ? await (deps.academyLanguage?.(rosterChildId) ?? Promise.resolve<InviteLanguage>('en')).catch(() => 'en' as const)
+      : inviteLanguage(requestedLanguage);
     const site = deps.siteUrl.replace(/\/+$/, '');
     const results: Record<string, unknown>[] = [];
     for (const target of targets) {
@@ -164,7 +176,7 @@ export async function handleRosterInviteRequest(req: Request, deps: RosterInvite
         }
       }
       let via: 'invite' | 'magic_link' | null = 'invite';
-      const data = { invited_as: role, child_first_name: target.first_name, academy_name: target.academy };
+      const data = { invited_as: role, child_first_name: target.first_name, academy_name: target.academy, invite_language: language };
       const { error: inviteError } = await deps.sendInvite(target.email, redirectTo, data);
       if (inviteError) {
         via = alreadyRegistered(inviteError) && !(await deps.sendMagicLink(target.email, redirectTo, data)).error ? 'magic_link' : null;

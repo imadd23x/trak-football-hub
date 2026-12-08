@@ -1,6 +1,7 @@
 import { Component, type ReactNode } from 'react'
 import * as Sentry from '@sentry/react'
 import { isStaleBuildError, reloadForNewBuild } from '@/lib/stale-build'
+import { i18n } from '@/lib/i18n'
 
 interface Props {
   children: ReactNode
@@ -35,13 +36,13 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError && this.state.staleBuild) {
       return (
         <div className="mx-auto max-w-[430px] min-h-screen bg-ground px-5 flex flex-col items-center justify-center gap-4">
-          <p className="text-lg text-ink font-light">Trak has just been updated</p>
-          <p className="text-xs text-ink-3 text-center max-w-[280px]">Reload to get the latest version.</p>
+          <p className="text-lg text-ink font-light">{i18n.t('events:updatedTitle')}</p>
+          <p className="text-xs text-ink-3 text-center max-w-[280px]">{i18n.t('events:updatedText')}</p>
           <button
             onClick={() => window.location.reload()}
             className="px-6 py-2.5 rounded-xl bg-brand text-on-brand text-sm font-bold active:scale-[0.97] transition-transform"
           >
-            Reload
+            {i18n.t('events:reload')}
           </button>
         </div>
       )
@@ -52,15 +53,15 @@ export class ErrorBoundary extends Component<Props, State> {
           <div className="w-16 h-16 rounded-full bg-[hsl(0,65%,55%)]/10 flex items-center justify-center">
             <span className="text-2xl">!</span>
           </div>
-          <p className="text-lg text-ink font-light">Something went wrong</p>
+          <p className="text-lg text-ink font-light">{i18n.t('events:wentWrong')}</p>
           <p className="text-xs text-ink-3 text-center max-w-[280px]">
-            {this.state.error?.message || 'An unexpected error occurred'}
+            {this.state.error?.message || i18n.t('events:unexpected')}
           </p>
           <button
             onClick={() => { this.setState({ hasError: false }); window.location.reload() }}
             className="px-6 py-2.5 rounded-xl bg-brand text-on-brand text-sm font-bold active:scale-[0.97] transition-transform"
           >
-            Reload
+            {i18n.t('events:reload')}
           </button>
         </div>
       )

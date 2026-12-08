@@ -64,17 +64,17 @@ export function WeekStrip({ events, renderSheet, refresh = () => {}, today = new
   const chosen = onDay(day)
 
   return (
-    <section aria-label="This week" className="arc mb-5">
-      <SegmentedControl className="arc-week" label="This week" value={day} onValueChange={setDay}
+    <section aria-label={i18n.t('events:thisWeek')} className="arc mb-5">
+      <SegmentedControl className="arc-week" label={i18n.t('events:thisWeek')} value={day} onValueChange={setDay}
         options={weekDays(today).map(value => {
           const date = parseISO(value)
           const dots = onDay(value)
           // M T W T F S S, as in the Therabody strip; the full date is read out.
           return {
             value,
-            label: format(date, 'EEEEE'),
+            label: format(date, 'EEEEE', { locale: dateLocale() }),
             // TRAK-171 (Tarek, 16 Oct): today stays marked after another day is picked.
-            accessory: <><span className={value === todayValue ? 'sr-only trak-today' : 'sr-only'}>{format(date, 'EEEE d MMMM')}{value === todayValue && ', today'}</span>{dots.length > 0 && <span className="inline-flex gap-1" aria-label={`${dots.length} ${dots.length === 1 ? 'event' : 'events'}`}>
+            accessory: <><span className={value === todayValue ? 'sr-only trak-today' : 'sr-only'}>{format(date, 'EEEE d MMMM', { locale: dateLocale() })}{value === todayValue && i18n.t('events:todayAfter')}</span>{dots.length > 0 && <span className="inline-flex gap-1" aria-label={i18n.t('events:dots', { count: dots.length })}>
               {dots.slice(0, 3).map(event => <span key={event.id} aria-hidden="true" className="w-[6px] h-[6px] rounded-full"
                 data-absent={event.absent || undefined} style={dotStyle(event)} />)}
             </span>}
@@ -98,18 +98,18 @@ export function DayEvents({ day, today = false, events, renderSheet, refresh = (
 }) {
   return <>
     <p className="text-[11px] tracking-[0.08em] uppercase text-ink-3 mt-3 mb-1" style={{ fontFamily: 'var(--t-font-mono)' }}>
-      {today && 'Today · '}{format(parseISO(day), 'EEEE d MMMM')}
+      {today && i18n.t('events:todayDot')}{format(parseISO(day), 'EEEE d MMMM', { locale: dateLocale() })}
     </p>
-    {events.length === 0 ? <p className="text-[13px] text-ink-3 py-2">Nothing planned.</p> : (
+    {events.length === 0 ? <p className="text-[13px] text-ink-3 py-2">{i18n.t('events:nothingPlanned')}</p> : (
       <ul className="divide-y divide-line border-y border-line">
         {events.map(event => {
           const label = <>
             <span aria-hidden="true" className="w-[7px] h-[7px] rounded-full shrink-0" style={dotStyle(event)} />
-            <span className="w-12 shrink-0 text-[13px] text-ink-2">{event.sessionId ? 'Logged' : event.time ?? 'TBC'}</span>
+            <span className="w-12 shrink-0 text-[13px] text-ink-2">{event.sessionId ? i18n.t('events:logged') : event.time ?? i18n.t('events:tbc')}</span>
             <span className="flex-1 min-w-0 truncate text-[14px] text-ink">{eventHeading(event)}</span>
-            {event.status === 'cancelled' && <span className="text-[12px] text-danger">Cancelled</span>}
-            {event.draft && <span className="text-[12px] text-ink-3">Draft</span>}
-            {event.absent && event.status !== 'cancelled' && <span className="text-[12px] text-ink-2">Can't make it</span>}
+            {event.status === 'cancelled' && <span className="text-[12px] text-danger">{i18n.t('events:cancelled')}</span>}
+            {event.draft && <span className="text-[12px] text-ink-3">{i18n.t('events:draft')}</span>}
+            {event.absent && event.status !== 'cancelled' && <span className="text-[12px] text-ink-2">{i18n.t('events:cantMakeIt')}</span>}
             <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-ink-3" />
           </>
           const row = 'w-full flex items-center gap-3 min-h-12 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md'
@@ -227,7 +227,7 @@ function FamilyWeekPicker({ dates, offset, onOffset, events, renderSheet, render
       .map(event => ({ id: event.id, kind: event.kind, title: eventHeading(event), time: event.time,
         state: event.status === 'cancelled' ? 'cancelled' : 'published',
         note: event.status === 'cancelled' ? i18n.t('coachHome:noteCancelled') : changed?.has(event.id) ? updatedWords(event.updatedAt, changed.get(event.id))
-          : event.absent ? "Can't make it" : planned?.has(event.id) ? i18n.t('common:planReady') : venueName(event.venue) })),
+          : event.absent ? i18n.t('events:cantMakeIt') : planned?.has(event.id) ? i18n.t('common:planReady') : venueName(event.venue) })),
   }))
   return <WeekPicker family key={dates[0]} title={weekTitle(offset, dates[0])}
     subtitle={`${format(parseISO(dates[0]), 'd')}–${format(parseISO(dates[6]), 'd MMMM', { locale })}`}

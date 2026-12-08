@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { supabase } from '@/integrations/supabase/client'
 import { LoadError } from '@/components/trak'
 import { formatParentDate } from '@/lib/parent-data'
+import { useTranslation } from '@/lib/i18n'
 
 /* TRAK-76 (J6): the trainings a child was recorded at, from
    family_training_history(): date, focus labels and their own attendance.
@@ -17,7 +18,7 @@ type State =
   | { kind: 'failed' }
   | { kind: 'awaiting_consent' }
 
-const ATTENDANCE: Record<string, string> = { present: 'Present', late: 'Late', absent: 'Absent' }
+const ATTENDANCE = { present: 'coachSchedule:present', late: 'family:thLate', absent: 'coachSchedule:absent' } as const
 
 export function TrainingHistory({
   playerUserId, reloadOn, assessmentHref, assessedSessions,
@@ -28,6 +29,7 @@ export function TrainingHistory({
    *  is, and so is every row while it loads or if it fails: never a link to an empty page. */
   assessedSessions?: (sessionIds: string[], signal: AbortSignal) => Promise<Set<string>>
 }) {
+  const { t } = useTranslation()
   const [state, setState] = useState<State>({ kind: 'loading' })
   const [assessed, setAssessed] = useState<Set<string>>(new Set())
   const [retrying, setRetrying] = useState(false)
@@ -61,21 +63,21 @@ export function TrainingHistory({
   useEffect(() => { void load() }, [playerUserId, reloadOn])
 
   return (
-    <section aria-label="Training" className="mt-6">
+    <section aria-label={t('family:thTraining')} className="mt-6">
       <div className="text-[10px] tracking-[0.1em] uppercase text-ink-3 mb-2" style={{ fontFamily: 'var(--t-font-mono)' }}>
-        Training
+        {t('family:thTraining')}
       </div>
       {state.kind === 'loading' && (
-        <div role="status" aria-label="Loading training" className="h-12 rounded-xl bg-raised animate-pulse" />
+        <div role="status" aria-label={t('family:thLoading')} className="h-12 rounded-xl bg-raised animate-pulse" />
       )}
       {state.kind === 'failed' && (
-        <LoadError what="your training" retrying={retrying} onRetry={() => { setRetrying(true); void load() }} />
+        <LoadError what={t('family:thWhat')} retrying={retrying} onRetry={() => { setRetrying(true); void load() }} />
       )}
       {state.kind === 'awaiting_consent' && (
         <p className="text-[13px] text-ink-2">{waitingText}</p>
       )}
       {state.kind === 'ready' && state.rows.length === 0 && (
-        <p className="text-[13px] text-ink-2">No training recorded yet.</p>
+        <p className="text-[13px] text-ink-2">{t('family:thNone')}</p>
       )}
       {state.kind === 'ready' && state.rows.length > 0 && (
         <ul className="space-y-2">
@@ -95,11 +97,13 @@ export function TrainingHistory({
 }
 
 function TrainingRow({ row }: { row: Row }) {
+  const { t } = useTranslation()
+  const attendance = ATTENDANCE[row.attendance as keyof typeof ATTENDANCE]
   return <>
     <div className="min-w-0">
-      <div className="text-[13px] text-ink">{row.focus?.length ? row.focus.join(' · ') : 'Training'}</div>
+      <div className="text-[13px] text-ink">{row.focus?.length ? row.focus.join(' · ') : t('family:thTraining')}</div>
       <div className="text-[11px] text-ink-3" style={{ fontFamily: 'var(--t-font-mono)' }}>{formatParentDate(row.session_date)}</div>
     </div>
-    <span className="text-[11px] text-ink-2 shrink-0">{ATTENDANCE[row.attendance] ?? row.attendance}</span>
+    <span className="text-[11px] text-ink-2 shrink-0">{attendance ? t(attendance) : row.attendance}</span>
   </>
 }

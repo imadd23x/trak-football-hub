@@ -98,7 +98,7 @@ export function FamilyEvents() {
                     </span>
                     <span className="grid min-w-0 flex-1 gap-0.5">
                       <span className="truncate text-[15px] font-medium text-ink">
-                        {event.kind === 'match' && event.opponent ? `vs ${event.opponent}` : event.title || t(KIND_WORD[event.kind])}</span>
+                        {event.kind === 'match' && event.opponent ? t('events:vs', { opponent: event.opponent }) : event.title || t(KIND_WORD[event.kind])}</span>
                       <span className="truncate text-sm text-ink-3">{line(event)}</span>
                     </span>
                     {badge(event)}

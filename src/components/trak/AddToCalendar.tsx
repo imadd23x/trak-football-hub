@@ -2,6 +2,8 @@ import { useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarPlus } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
+import { format } from 'date-fns'
+import { dateLocale, i18n, useTranslation } from '@/lib/i18n'
 import { isGuardianCreatedChild } from '@/lib/child-login'
 import { relativeLabel } from '@/lib/alert-read-state'
 import {
@@ -18,8 +20,9 @@ const font = { fontFamily: 'var(--t-font)' }
 // A guardian-created child login has no mailbox, and change emails skip it
 // (TRAK-135), so it's never promised one (Kostas, #286).
 // TRAK-494 (Kostas, 20 Nov): one short line for everyone.
-const howItWorks = (_childLogin: boolean) => 'Same-day changes can take a few hours to show.'
-const LINK_FAILED = "Couldn't make your calendar link. Check your connection and try again."
+const howItWorks = (_childLogin: boolean) => i18n.t('family:calHowItWorks')
+// TRAK-411: a player reads Greek in the informal σου, a parent in the formal σας; English is the same for both.
+const useWho = () => (useAuth().profile?.role === 'player' ? 'you' : 'parent')
 
 const statusKey = (userId: string | undefined) => ['calendar-link', userId]
 
@@ -37,6 +40,8 @@ export function useCalendarLinkStatus(wanted = true) {
 /** The buttons, the device's own calendar first. Makes the link on the first tap only. */
 function AddToCalendarButtons({ onAdded, compact = false }: { onAdded?: () => void, compact?: boolean }) {
   const { user } = useAuth()
+  const { t } = useTranslation()
+  const who = useWho()
   const queryClient = useQueryClient()
   const links = useRef<FeedLinks | null>(null)
   const [busy, setBusy] = useState(false)
@@ -55,7 +60,7 @@ function AddToCalendarButtons({ onAdded, compact = false }: { onAdded?: () => vo
       void queryClient.invalidateQueries({ queryKey: statusKey(user?.id) })
       return links.current
     } catch {
-      setError(LINK_FAILED)
+      setError(t(`family:calLinkFailed_${who}`))
       return null
     }
   }
@@ -88,7 +93,7 @@ function AddToCalendarButtons({ onAdded, compact = false }: { onAdded?: () => vo
       setCopied(true)
       onAdded?.()
     } catch {
-      setError("Couldn't copy the link. Try one of the calendar buttons instead.")
+      setError(t(`family:calCopyFailed_${who}`))
     }
   }
 
@@ -96,7 +101,7 @@ function AddToCalendarButtons({ onAdded, compact = false }: { onAdded?: () => vo
     <button key={app} type="button" disabled={busy} onClick={() => void add(l => l[app], CALENDAR_APP_LABEL[app], app !== 'apple')}
       className="w-full py-3 rounded-xl text-[14px] font-medium disabled:opacity-60"
       style={{ ...font, background: primary ? 'rgb(var(--t-brand))' : 'rgb(var(--t-raised))', color: primary ? 'rgb(var(--t-on-brand))' : 'rgb(var(--t-ink))' }}>
-      Add to {CALENDAR_APP_LABEL[app]}
+      {t('family:calAddTo', { app: CALENDAR_APP_LABEL[app] })}
     </button>
   )
 
@@ -105,24 +110,24 @@ function AddToCalendarButtons({ onAdded, compact = false }: { onAdded?: () => vo
       {button(first, true)}
       {!showOthers ? (
         <button type="button" onClick={() => setShowOthers(true)}
-          className="w-full py-2 text-[13px] text-ink-2" style={font}>Other calendar</button>
+          className="w-full py-2 text-[13px] text-ink-2" style={font}>{t('family:calOther')}</button>
       ) : <>
-      <p className="pt-1 text-[11px] text-ink-3" style={font}>Other calendar</p>
+      <p className="pt-1 text-[11px] text-ink-3" style={font}>{t('family:calOther')}</p>
       {others.map(app => button(app))}
       <button type="button" disabled={busy} onClick={() => void add(l => l.outlookWork, 'Outlook', true)}
         className="w-full py-2.5 rounded-xl text-[13px] disabled:opacity-60"
         style={{ ...font, background: 'rgb(var(--t-raised))', color: 'rgb(var(--t-ink))' }}>
-        Add to Outlook (work or school)
+        {t('family:calOutlookWork')}
       </button>
       <button type="button" disabled={busy} onClick={() => void copy()}
         className="w-full py-2.5 text-[13px] text-ink-2 disabled:opacity-60" style={font}>
-        {copied ? 'Link copied' : 'Copy calendar link'}
+        {copied ? t('family:calCopied') : t('family:calCopy')}
       </button>
       </>}
       {blocked && <p className="text-[12px] text-ink-2" style={font}>
-        Your browser stopped the new tab.{' '}
+        {t(`family:calBlocked_${who}`)}{' '}
         <a href={blocked.url} target="_blank" rel="noopener noreferrer" onClick={() => onAdded?.()}
-          className="font-medium text-brand underline">Open {blocked.label}</a>
+          className="font-medium text-brand underline">{t('family:calOpen', { app: blocked.label })}</a>
       </p>}
       {error && <p role="alert" className="text-[12px] text-danger" style={font}>{error}</p>}
     </div>
@@ -130,17 +135,22 @@ function AddToCalendarButtons({ onAdded, compact = false }: { onAdded?: () => vo
 }
 
 /** "Last synced 2h ago", "Last synced yesterday", or that no calendar has asked yet. */
-function syncedText(lastFetchedAt: string | null): string {
-  if (!lastFetchedAt) return 'Added; no calendar has synced yet'
+function syncedText(lastFetchedAt: string | null, look = false): string {
+  if (!lastFetchedAt) return i18n.t(look ? 'family:calSyncedNeverLook' : 'family:calSyncedNever')
   const label = relativeLabel(lastFetchedAt)
-  if (/^\d+[mh]$/.test(label)) return `Last synced ${label} ago`
-  return `Last synced ${label === 'Just now' ? 'just now' : label === 'Yesterday' ? 'yesterday' : label}`
+  const ago = /^(\d+)([mh])$/.exec(label)
+  if (ago) return i18n.t(ago[2] === 'm' ? 'family:calSyncedMinutes' : 'family:calSyncedHours', { count: Number(ago[1]) })
+  if (label === 'Just now') return i18n.t('family:calSyncedJustNow')
+  if (label === 'Yesterday') return i18n.t('family:calSyncedYesterday')
+  return i18n.t('family:calSyncedOn', { day: format(new Date(lastFetchedAt), 'd MMM', { locale: dateLocale() }) })
 }
 
 /** Settings → Calendar, for players and parents. TRAK-765: `look`, a player's Profile › Calendar page in the player look:
  *  the same status, buttons and new link, with "Get a new link" as a row of its own (a line and its New link button). */
 export function CalendarSettings({ look = false }: { look?: boolean }) {
   const { user } = useAuth()
+  const { t } = useTranslation()
+  const who = useWho()
   const queryClient = useQueryClient()
   const status = useCalendarLinkStatus()
   const [revoking, setRevoking] = useState(false)
@@ -158,7 +168,7 @@ export function CalendarSettings({ look = false }: { look?: boolean }) {
       setVisit(v => v + 1)
       await queryClient.invalidateQueries({ queryKey: statusKey(user?.id) })
     } catch {
-      setError("Couldn't stop your old link. Check your connection and try again.")
+      setError(t(`family:calRevokeFailed_${who}`))
     } finally {
       setRevoking(false)
     }
@@ -166,20 +176,20 @@ export function CalendarSettings({ look = false }: { look?: boolean }) {
 
   if (look) return <div className="grid gap-4">
     <p role="status" className="m-0 text-[15px] text-ink">
-      {status.isPending ? 'Checking…'
-        : status.isError ? "Couldn't check your calendar link."
-          : status.data ? `${syncedText(status.data.lastFetchedAt).replace('Added; n', 'Added. N')}.` : 'Not added yet.'}
+      {status.isPending ? t('family:calChecking')
+        : status.isError ? t('family:calCheckFailed')
+          : `${status.data ? syncedText(status.data.lastFetchedAt, true) : t('family:calNotAdded')}.`}
     </p>
-    {revoked && <p role="status" className="m-0 text-sm text-ink-2">Your old link no longer works. Add Trak to your calendars again below.</p>}
+    {revoked && <p role="status" className="m-0 text-sm text-ink-2">{t(`family:calOldGone_${who}`)}</p>}
     <AddToCalendarButtons key={visit} />
     {status.data && <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-5 py-4">
       <span className="grid flex-1 gap-0.5">
-        <span className="text-[15px] text-ink">Get a new link</span>
-        <span className="text-sm text-ink-3">Calendars you added before stop updating</span>
+        <span className="text-[15px] text-ink">{t('family:calGetNew')}</span>
+        <span className="text-sm text-ink-3">{t('family:calGetNewHint')}</span>
       </span>
       <button type="button" disabled={revoking} onClick={() => void newLink()}
         className="min-h-9 flex-none rounded-full border border-line px-4 text-sm font-medium text-ink hover:bg-raised disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-primary">
-        New link
+        {t('family:calNewLink')}
       </button>
     </div>}
     {error && <p role="alert" className="m-0 text-sm text-danger">{error}</p>}
@@ -188,24 +198,24 @@ export function CalendarSettings({ look = false }: { look?: boolean }) {
   return (
     <div className="py-3.5 space-y-3">
       <p className="text-[13px] text-ink" style={font}>
-        {status.isPending ? 'Checking…'
-          : status.isError ? "Couldn't check your calendar link."
-            : status.data ? syncedText(status.data.lastFetchedAt) : 'Not added yet'}
+        {status.isPending ? t('family:calChecking')
+          : status.isError ? t('family:calCheckFailed')
+            : status.data ? syncedText(status.data.lastFetchedAt) : t('family:calNotAdded')}
       </p>
       <p className="text-[12px] text-ink-2 leading-relaxed" style={font}>{howItWorks(isGuardianCreatedChild(user))}</p>
       {status.data && !revoked && (
         <p className="text-[12px] text-ink-2 leading-relaxed" style={font}>
-          Adding Trak again gives you a new link: calendars you added before stop updating until you add them again.
+          {t(`family:calAgainWarn_${who}`)}
         </p>
       )}
       {revoked && <p role="status" className="text-[12px] text-ink-2" style={font}>
-        Your old link no longer works. Add Trak to your calendars again below.
+        {t(`family:calOldGone_${who}`)}
       </p>}
       <AddToCalendarButtons key={visit} />
       {status.data && (
         <button type="button" disabled={revoking} onClick={() => void newLink()}
           className="w-full py-2.5 text-[13px] disabled:opacity-60" style={{ ...font, color: 'rgb(var(--t-danger))' }}>
-          Get a new link
+          {t('family:calGetNew')}
         </button>
       )}
       {error && <p role="alert" className="text-[12px] text-danger" style={font}>{error}</p>}
@@ -224,6 +234,8 @@ function writeSkipped(userId: string) {
 /** The card on Home after setup: shown once there are events to see and no calendar added yet. */
 export function CalendarHomePrompt({ hasEvents }: { hasEvents: boolean }) {
   const { user } = useAuth()
+  const { t } = useTranslation()
+  const who = useWho()
   const [hidden, setHidden] = useState(() => (user ? readSkipped(user.id) : false))
   // Ask about the link only when the card could show: no request on a Home with no events.
   const status = useCalendarLinkStatus(hasEvents && !hidden)
@@ -232,15 +244,15 @@ export function CalendarHomePrompt({ hasEvents }: { hasEvents: boolean }) {
 
   const hide = () => { writeSkipped(user.id); setHidden(true) }
   return (
-    <section aria-label="Add Trak to your calendar" className="rounded-xl border p-4 my-4 space-y-3"
+    <section aria-label={t(`family:calPrompt_${who}`)} className="rounded-xl border p-4 my-4 space-y-3"
       style={{ borderColor: 'rgb(var(--t-brand) / 0.3)', background: 'rgb(var(--t-brand) / 0.06)' }}>
       <div className="flex items-center gap-2">
         <CalendarPlus size={16} color="rgb(var(--t-brand))" aria-hidden="true" />
-        <p className="text-[14px] font-medium text-ink" style={font}>Add Trak to your calendar</p>
+        <p className="text-[14px] font-medium text-ink" style={font}>{t(`family:calPrompt_${who}`)}</p>
       </div>
       <p className="text-[12px] text-ink-2 leading-relaxed" style={font}>{howItWorks(isGuardianCreatedChild(user))}</p>
       <AddToCalendarButtons onAdded={hide} compact />
-      <button type="button" onClick={hide} className="w-full py-2 text-[13px] text-ink-2" style={font}>Not now</button>
+      <button type="button" onClick={hide} className="w-full py-2 text-[13px] text-ink-2" style={font}>{t('coachSchedule:notNow')}</button>
     </section>
   )
 }

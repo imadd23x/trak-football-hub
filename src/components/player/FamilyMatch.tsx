@@ -66,7 +66,7 @@ export function FamilyMatch({ event, changes, updated, child, as, back, under, c
   const isMatch = event.kind === 'match'
   const plan = useSharedPlan(event, child.id, asPlayer)
   const review = useReview(event, child.id, asPlayer)
-  const title = event.opponent ? `vs ${event.opponent}` : eventHeading(event)
+  const title = event.opponent ? t('events:vs', { opponent: event.opponent }) : eventHeading(event)
   const inTopBar = useFrameTrail(title, under)
   const [picked, setPicked] = useState<Tab | null>(null)
   // The tab with news, as it was when the page opened: showing it marks it opened, and "New" stays for this visit.

@@ -16,6 +16,7 @@ import { remember, remembered } from '@/lib/screen-memory'
 import { trackEvent } from '@/lib/telemetry'
 import { BANDS } from '@/lib/types'
 import { useTranslation } from '@/lib/i18n'
+import { refusalText } from '@/lib/refusal-words'
 import { bandWord } from '@/lib/band-words'
 import {
   NOTE_MAX, RATINGS, bandMove, bandOf, evalDay, ratingsAverage, sameRatings, startEntry, toPublish,
@@ -162,7 +163,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
     },
     onError: (error: { code?: string; message?: string }) => {
       // The database says why it refused (a child waiting for a parent, already sent) in words for the coach.
-      setProblem((error.code === 'P0001' || error.code === '42501') && error.message ? t('seasonPlan:rdRefused', { message: error.message }) : t('seasonPlan:rdSendFailed'))
+      setProblem((error.code === 'P0001' || error.code === '42501') && error.message ? t('seasonPlan:rdRefused', { message: refusalText(error.message) }) : t('seasonPlan:rdSendFailed'))
       if (error.code === '42501') onRefused()
     },
   })

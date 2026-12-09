@@ -16,6 +16,7 @@ import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { isPosition } from '@/lib/positions'
 import { POSITION_WORD } from '@/lib/position-words'
 import { useTranslation } from '@/lib/i18n'
+import { refusalText } from '@/lib/refusal-words'
 import { venueName } from '@/lib/venue-link'
 import { shownTitle } from '@/lib/event-title'
 
@@ -245,7 +246,7 @@ export function AvailabilityTab({ roster }: { roster: SquadRoster }) {
       {toggle.error && (
         <p role="alert" className="mt-3.5 rounded-xl px-4 py-3 text-[13px] text-ink"
           style={{ background: 'rgb(var(--t-danger) / 0.1)', border: '1px solid rgb(var(--t-danger) / 0.35)' }}>
-          {toggle.error.message || t('coachSquad:couldntUpdateConfirmation')}
+          {refusalText(toggle.error.message) || t('coachSquad:couldntUpdateConfirmation')}
         </p>
       )}
 

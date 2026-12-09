@@ -7,6 +7,7 @@ import { createOnboardingSession, type OnboardingSession } from '@/lib/onboardin
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { signInAddress, isTechnicalChildAddress } from '@/lib/child-login';
 import { currentLanguage, i18n } from '@/lib/i18n';
+import { refusalText } from '@/lib/refusal-words';
 import { forgetScreens } from '@/lib/screen-memory';
 
 // An account's cached reads and its screens' memory (TRAK-180) go together.
@@ -248,11 +249,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // TRAK-48 slice 3: the roster does not name this email. Retrying cannot
         // help until the academy adds it, so say what will.
         if ((err as { code?: string })?.code === '42501' && message === ACADEMY_HAS_NOT_ADDED) {
-          toast.error(`${message}. Ask your academy to add it, then sign in again.`);
+          toast.error(i18n.t('signIn:notAddedYet', { message: refusalText(message) }));
         } else {
           toast.error(isTechnicalChildAddress(session.user.email)
-            ? 'Account setup hit a problem. Sign in again to retry, or ask your guardian for help.'
-            : `Account setup hit a problem: ${message || 'unknown error'}. Pull to refresh or sign in again to retry.`);
+            ? i18n.t('signIn:setupProblemChild')
+            : i18n.t('signIn:setupProblem', { message: refusalText(message) || i18n.t('signIn:unknownError') }));
         }
       } finally {
         if (isCurrent()) {

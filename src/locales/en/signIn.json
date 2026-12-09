@@ -167,5 +167,9 @@
   "inviteErrFullName": "Enter your full name (2–80 characters).",
   "inviteErrSaveFailed": "Could not save your account details. Please retry.",
   "signOutStillIn": "Could not sign out. You are still signed in on this device. Check your connection and try again.",
-  "resetNotSent": "Couldn't send the email. Wait a minute and try again."
+  "resetNotSent": "Couldn't send the email. Wait a minute and try again.",
+  "notAddedYet": "{{message}}. Ask your academy to add it, then sign in again.",
+  "setupProblemChild": "Account setup hit a problem. Sign in again to retry, or ask your guardian for help.",
+  "setupProblem": "Account setup hit a problem: {{message}}. Pull to refresh or sign in again to retry.",
+  "unknownError": "unknown error"
 }

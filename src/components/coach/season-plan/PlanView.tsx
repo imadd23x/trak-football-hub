@@ -21,6 +21,7 @@ import {
   shortDate, upperFirst, type SeasonObjective, type SeasonPlan,
 } from '@/lib/season-plan'
 import { useTranslation } from '@/lib/i18n'
+import { refusalText } from '@/lib/refusal-words'
 import { POSITION_WORD, shortWord } from '@/lib/position-words'
 import { defaultFormation, missingFirst, nextReportText, pitchOf } from '@/lib/season-plan-page'
 import type { Tables } from '@/integrations/supabase/types'
@@ -103,7 +104,7 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
       await client.invalidateQueries({ queryKey: seasonPlanKey(coachId, squad) })
       toast.success(t('seasonPlan:changesShared'))
     },
-    onError: (error: { code?: string; message?: string }) => setProblem(error.code === 'P0001' && error.message ? error.message : t('seasonPlan:shareFailed')),
+    onError: (error: { code?: string; message?: string }) => setProblem(error.code === 'P0001' && error.message ? refusalText(error.message) : t('seasonPlan:shareFailed')),
   })
 
   // A link to one player (Home's Set up, TRAK-355) opens their sheet once the squad is in.

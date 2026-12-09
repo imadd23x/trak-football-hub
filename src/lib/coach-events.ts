@@ -262,10 +262,10 @@ export function startedLocked(row: Pick<EventRow, 'starts_at' | 'start_time'>, n
   return Date.parse(row.starts_at) + (row.start_time ? 0 : 86_400_000) <= now
 }
 export const STARTED_LOCKED = "This event has started, so it can't be changed. Use its register or match log instead."
-/** The database's refusal of a change to a started event, said as it is. */
+/** The database's refusal of a change to a started event, in the language showing (TRAK-791; English: its own words). */
 export function lockedMessage(error: unknown): string | null {
   const e = error as { code?: string, message?: string } | null
-  return e?.code === 'P0001' && e.message === STARTED_LOCKED ? e.message : null
+  return e?.code === 'P0001' && e.message === STARTED_LOCKED ? i18n.t('coachSchedule:startedLocked') : null
 }
 
 /* TRAK-128 (J8.5): weekly repeat. A series is stored as one row per date, all

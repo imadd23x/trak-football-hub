@@ -1,4 +1,5 @@
 import { currentLanguage, useTranslation } from '@/lib/i18n'
+import { refusalText } from '@/lib/refusal-words'
 import { appearanceWord, bandWord } from '@/lib/band-words'
 import { useEffect, useState, useMemo, useRef } from 'react'
 import { PlayerFace } from '@/components/trak/PlayerFace'
@@ -435,7 +436,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
             toast.error(t('coachAssess:notSavedNoAccess'))
           }
         } else {
-          toast.error(t('coachAssess:couldNotSave', { error: saveError.message }))
+          toast.error(t('coachAssess:couldNotSave', { error: refusalText(saveError.message) }))
         }
         setSaving(false)
         return
@@ -469,7 +470,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
           console.error('Note save failed:', noteError)
           const alsoMessage = writeShared ? t('coachAssess:alsoMessage', { name: firstName }) : ''
           toast.error(
-            t('coachAssess:noteNotSaved', { also: alsoMessage, error: noteError.message }),
+            t('coachAssess:noteNotSaved', { also: alsoMessage, error: refusalText(noteError.message) }),
             { duration: 12000 },
           )
           return
@@ -503,7 +504,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
             (draft
               ? t('coachAssess:scoresDraft', { note: note.trim() ? t('coachAssess:andPrivateNote') : '' })
               : t('coachAssess:scoresPublished', { note: note.trim() ? t('coachAssess:andPrivateNote') : '', name: firstName })) +
-              t('coachAssess:messageNotSaved', { name: firstName, error: sharedError.message }),
+              t('coachAssess:messageNotSaved', { name: firstName, error: refusalText(sharedError.message) }),
             { duration: 12000 },
           )
           setExistingId(saved.id)
@@ -562,7 +563,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
       if (!isCurrent()) return
       if (error) {
         console.error('Unpublish failed:', error)
-        toast.error(t('coachAssess:notUnpublished', { error: error.message, name: firstName }), { duration: 12000 })
+        toast.error(t('coachAssess:notUnpublished', { error: refusalText(error.message), name: firstName }), { duration: 12000 })
         return
       }
       // No row back means nothing changed: the message may have been removed,

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { ownConsentNoticeVersion, ownConsentText } from '@/lib/consent'
 import { useTranslation } from '@/lib/i18n'
+import { refusalText } from '@/lib/refusal-words'
 import { Button } from '@/components/arc/button/button'
 import { ConsentSurface } from '@/components/trak/ConsentSurface'
 
@@ -28,7 +29,7 @@ export function OwnConsentCard({ turned, onChange }: { turned: boolean; onChange
       ? await supabase.rpc('give_my_consent', { p_notice_version: ownConsentNoticeVersion(), p_consent_text: ownConsentText() })
       : await supabase.rpc('withdraw_my_consent')
     setBusy(false)
-    if (error) { setError(error.message); return }
+    if (error) { setError(refusalText(error.message)); return }
     setDone(agree ? 'agreed' : 'declined')
     onChange()
   }
@@ -103,7 +104,7 @@ export function OwnConsentSettings({ Section }: { Section: (props: { label: stri
   async function withdraw() {
     setError(null)
     const { error } = await supabase.rpc('withdraw_my_consent')
-    if (error) { setError(error.message); return }
+    if (error) { setError(refusalText(error.message)); return }
     setWithdrawn(true)
   }
   const text = 'text-[12px] text-ink-2 leading-relaxed'

@@ -8,6 +8,7 @@ import { LoadError } from '@/components/trak/LoadError'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { isPosition } from '@/lib/positions'
 import { useTranslation } from '@/lib/i18n'
+import { sameObjective, shownObjective } from '@/lib/objective-words'
 import {
   MAX_PLAYER_OBJECTIVES, PLAYER_OBJECTIVE_MAX, addOwnObjective, libraryFor, togglePlayerObjective, type ObjectivePick,
 } from '@/lib/player-objectives'
@@ -80,10 +81,11 @@ function Picker({ coachId, player, first, seasonObjectives, saved, saveLabel, sa
   </div>
 
   const library = libraryFor(player.position, seasonObjectives)
-  // Anything picked that isn't one of the six shown: the coach's own, or one saved in another language.
-  const yours = picked.filter(o => !library.some(l => l.title.toLowerCase() === o.title.toLowerCase()))
-  const quick = QUICK.map(i => ({ label: t(`seasonPlan:quick${i}Label`), title: t(`seasonPlan:quick${i}Title`) }))
-  const pickedTitle = (title: string) => picked.some(o => o.title.toLowerCase() === title.toLowerCase())
+  // Anything picked that isn't one of the six shown: the coach's own. TRAK-784: one of the six saved in another
+  // language is that one, ticked.
+  const yours = picked.filter(o => !library.some(l => sameObjective(l.title, o.title)))
+  const quick = QUICK.map(i => ({ label: t(`seasonPlan:quick${i}Label`), title: t(`objectives:quick${i}Title`) }))
+  const pickedTitle = (title: string) => picked.some(o => sameObjective(o.title, title))
   const toggle = (pick: ObjectivePick) => { const next = togglePlayerObjective(picked, pick); setPicked(next.picked); setRefused(next.refused) }
   const addOwn = () => { const next = addOwnObjective(picked, own, library); setPicked(next.picked); setRefused(next.refused); if (!next.refused) setOwn('') }
   const addQuick = (title: string) => { const next = addOwnObjective(picked, title, library); setPicked(next.picked); setRefused(next.refused) }
@@ -113,7 +115,7 @@ function Picker({ coachId, player, first, seasonObjectives, saved, saveLabel, sa
         </button>
       })}
       {yours.map(o => <button key={o.title} type="button" aria-pressed="true" className={card(true)} onClick={() => toggle(o)}>
-        <span className="text-sm font-medium text-ink">{o.title}</span>
+        <span className="text-sm font-medium text-ink">{shownObjective(o.title)}</span>
       </button>)}
     </div>
     <p role="status" className="min-h-5 text-sm text-ink-2">{refused ? t('seasonPlan:upToTwo') : ''}</p>

@@ -4,6 +4,7 @@ import { ObjectiveStatusChip } from '@/components/player/ObjectiveStatusChip'
 import { objectiveWord, useMySeason } from '@/lib/my-season'
 import { firstName, type ParentChild } from '@/lib/parent-data'
 import { useTranslation } from '@/lib/i18n'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-399 (Season plan 18/18 build 4/8, spec TRAK-366): the Season plan card on the family Home, for the child chosen
    in the picker (the read is keyed by the child, so it follows the picker). The squad's objectives as words, then the
@@ -29,7 +30,7 @@ export function FamilySeasonCard({ child }: { child: ParentChild }) {
       <div className="grid gap-2.5">
         <h3 className="text-[15px] font-medium text-ink-2" style={font}>{t('family:squadObjectives')}</h3>
         <ul className="m-0 grid list-none gap-2.5 p-0">
-          {plan.season_objectives.map(o => <li key={o.id} className="text-[16px] font-medium text-ink" style={font}>{o.title}</li>)}
+          {plan.season_objectives.map(o => <li key={o.id} className="text-[16px] font-medium text-ink" style={font}>{shownObjective(o.title)}</li>)}
         </ul>
       </div>
       <hr className="m-0 border-0 border-t border-line" />
@@ -39,7 +40,7 @@ export function FamilySeasonCard({ child }: { child: ParentChild }) {
           {plan.objectives.map(o => {
             const word = objectiveWord(o)
             return <li key={o.id} className="flex items-start justify-between gap-2.5">
-              <span className="text-[16px] font-medium text-ink" style={font}>{o.title}</span>
+              <span className="text-[16px] font-medium text-ink" style={font}>{shownObjective(o.title)}</span>
               {word && <ObjectiveStatusChip status={word} />}
             </li>
           })}

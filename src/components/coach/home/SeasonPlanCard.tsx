@@ -25,6 +25,7 @@ import { DonutChart } from '@/components/arc/donut-chart/donut-chart'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { i18n, useTranslation } from '@/lib/i18n'
 import styles from './season-plan-card.module.css'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-361 (Season plan 13/18, spec TRAK-348): the season plan's card under Needs you, where the academy's switch is
    on. Folded, one line: the state and what comes next ("Shared 3 Nov · 34 weeks left"). Open: the season objectives,
@@ -199,7 +200,7 @@ function SharedBody({ coachId, squad, plan }: { coachId: string; squad: string; 
   if (objectives.isPending || roster.isPending || held.isPending || progress.isPending || matches.isPending || (matches.published.length > 0 && matchPlans.isPending)) {
     return <LoadingSkeleton label={t('seasonPlan:loadingHowSeasonGoing')} lines={3} />
   }
-  const names = new Map([...(removed.data ?? []), ...(objectives.data ?? [])].map(o => [o.id, o.title]))
+  const names = new Map([...(removed.data ?? []), ...(objectives.data ?? [])].map(o => [o.id, shownObjective(o.title)]))
 
   const inSquad = roster.players.filter(p => p.age_group?.trim() === squad && !roster.consentPending.has(p.id))
   const watched = new Map(watching.list.map(w => [w.playerId, w]))
@@ -254,7 +255,7 @@ function SharedBody({ coachId, squad, plan }: { coachId: string; squad: string; 
               <PlayerFace name={p.player_name} playerId={p.id} size="sm" />
               <span className="grid min-w-0">
                 <span className="truncate text-sm text-ink">{p.player_name}</span>
-                <span className="truncate text-xs text-ink-3">{held.of(p.id).length ? [trendWord(status.get(p.id)?.trend), held.of(p.id).map(o => o.title).join(' · ')].filter(Boolean).join(' · ')
+                <span className="truncate text-xs text-ink-3">{held.of(p.id).length ? [trendWord(status.get(p.id)?.trend), held.of(p.id).map(o => shownObjective(o.title)).join(' · ')].filter(Boolean).join(' · ')
                   : watched.get(p.id)?.ready ? t('seasonPlan:timeToSetUp', { why: watched.get(p.id)!.why }) : watched.has(p.id) ? t('seasonPlan:watchingProgress', { progress: watched.get(p.id)!.progress }) : t('seasonPlan:nothingSetYet')}</span>
               </span>
             </li>))}
@@ -355,7 +356,7 @@ function SeasonObjectives({ objectives, matches, plans, wide }: {
         className={`grid min-h-11 w-full grid-cols-[12px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-[10px] border bg-surface px-2.5 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-default ${selected === o.id ? 'border-ink-3' : 'border-transparent enabled:hover:border-line-strong'}`}>
         <span aria-hidden="true" className="size-3 rounded-[4px]" style={{ background: greenOf(i) }} />
         <span className="grid min-w-0">
-          <span className="text-[15px] text-ink">{o.title}</span>
+          <span className="text-[15px] text-ink">{shownObjective(o.title)}</span>
           <span className="text-[13px] tabular-nums text-ink-3">{m?.matches ? t('seasonPlan:workedIn', { worked: m.worked, count: m.matches, pct: m.pct }) : t('seasonPlan:noMatchYet')}</span>
         </span>
         {m?.verdict ? <Badge tone={VERDICT_TONE[m.verdict]} size="sm" pill>{t(VERDICT_WORD[m.verdict])}</Badge> : <span />}
@@ -372,15 +373,15 @@ function SeasonObjectives({ objectives, matches, plans, wide }: {
             the ring). */}
         <div className="grid w-[148px] gap-1">
           <DonutChart label={t('seasonPlan:timesWorkedLabel')} totalLabel={t('seasonPlan:workedTotal')} legend={false}
-            data={objectives.map((o, i) => ({ key: o.id, label: o.title, value: measures.get(o.id)?.worked ?? 0, color: greenOf(i) }))}
+            data={objectives.map((o, i) => ({ key: o.id, label: shownObjective(o.title), value: measures.get(o.id)?.worked ?? 0, color: greenOf(i) }))}
             activeKey={selected} onActiveChange={setSelected} size={148} thickness={14} emptyLabel={t('seasonPlan:nothingWorkedYet')} />
           {/* TRAK-382: a donut draws no slice for 0, so an objective that has matches but never worked is named here. */}
-          {noneWorked.length > 0 && <p className="max-w-[148px] text-center text-xs text-ink-3">{t('seasonPlan:workedZero', { names: noneWorked.map(o => o.title).join(', ') })}</p>}
+          {noneWorked.length > 0 && <p className="max-w-[148px] text-center text-xs text-ink-3">{t('seasonPlan:workedZero', { names: noneWorked.map(o => shownObjective(o.title)).join(', ') })}</p>}
         </div>
         {rows}
       </div> : rows}
       {chosen && <div className="grid gap-1.5 rounded-[10px] bg-surface p-3">
-        <h4 className="text-sm font-medium text-ink">{t('seasonPlan:matchByMatch', { title: chosen.title })}</h4>
+        <h4 className="text-sm font-medium text-ink">{t('seasonPlan:matchByMatch', { title: shownObjective(chosen.title) })}</h4>
         <ul className="m-0 grid list-none gap-1 p-0">{chosenMatches.map(({ game, went }, i) => (
           <li key={`${game.id}-${i}`} className="flex items-baseline justify-between gap-3 text-sm">
             <span className="text-ink">{gameTitle(game)} <span className="text-ink-3">· {gameWhen(game).day}</span></span>
@@ -393,7 +394,7 @@ function SeasonObjectives({ objectives, matches, plans, wide }: {
         <span aria-hidden="true" className="rounded" style={{ background: 'rgb(var(--t-attention))' }} />
         <div className="grid gap-0.5">
           <h4 className="text-sm font-medium text-ink">{t('seasonPlan:needsAttention')}</h4>
-          {stuck.map(o => <p key={o.id} className="text-sm text-ink-2">{t('seasonPlan:didntWorkLastTwo', { title: o.title })}</p>)}
+          {stuck.map(o => <p key={o.id} className="text-sm text-ink-2">{t('seasonPlan:didntWorkLastTwo', { title: shownObjective(o.title) })}</p>)}
         </div>
       </div>}
     </>}
@@ -462,7 +463,7 @@ function ResultRow({ game, result, outcome, plan, names, open, onToggle }: {
         : <ul className="m-0 grid list-none gap-2 p-0">{went.map((item, i) => (
           <li key={i} className="flex items-start justify-between gap-3 text-sm">
             <span className="grid min-w-0">
-              <span className="text-ink">{item.title}</span>
+              <span className="text-ink">{shownObjective(item.title)}</span>
               {/* TRAK-363: the season objective this instruction carried. */}
               {item.seasonObjectiveId && <span className="text-xs text-ink-3">{t('seasonPlan:seasonObjectiveOf', { name: names.get(item.seasonObjectiveId) ?? t('seasonPlan:removedSince') })}</span>}
             </span>

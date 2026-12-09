@@ -3,6 +3,7 @@ import { format, parseISO } from 'date-fns'
 import { progressLabel } from '@/lib/objective-progress'
 import type { EvaluationObjective } from '@/lib/evaluation-progress'
 import { useTranslation } from '@/lib/i18n'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-401, TRAK-402 (Season plan 18/18 builds 6 and 7, spec TRAK-366): the Progress on one published evaluation, shared by
    the player's evaluation page and the family's assessment. Each objective with its word at this evaluation and, once
@@ -21,7 +22,7 @@ export function EvaluationProgressCard({ objectives, look = false }: { objective
         {objectives.map(o => (
           <li key={o.id} className="grid gap-1">
             <div className="flex items-start justify-between gap-2.5">
-              <span className="text-[16px] font-medium text-ink" style={font}>{o.title}</span>
+              <span className="text-[16px] font-medium text-ink" style={font}>{shownObjective(o.title)}</span>
               <ObjectiveStatusChip status={o.status} />
             </div>
             {o.history.length > 1 && (

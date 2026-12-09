@@ -20,6 +20,7 @@ import {
   sentReportsKey, withEntry,
   type PlayerReport as Report, type ReportAssessment, type ReportRatings,
 } from '@/lib/player-report'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-527 (Reports 4/10, Imad 21 Nov): Squad › a player's page › View report. The report the squad's plan is working
    towards, as it fills up: the coach's alone until Reports 5/10 sends it. The mockup's second report, with the 21 Nov
@@ -280,7 +281,7 @@ function Objectives({ report }: { report: Report }) {
     {report.objectives.length === 0 ? <p className="text-sm text-ink-3">{t('coachSquad:reportNoObjectives')}</p>
       : <ul className="m-0 grid list-none p-0">
         {report.objectives.map(o => <li key={o.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 border-t border-line py-2.5 first:border-t-0">
-          <span className="break-words text-sm font-medium text-ink">{o.title}</span>
+          <span className="break-words text-sm font-medium text-ink">{shownObjective(o.title)}</span>
           <span className="text-right text-sm">
             {report.last_report_day && o.at_last_report !== o.now && <span className="text-ink-3">{progressLabel(o.at_last_report ?? 'unrated')} → </span>}
             <span className="font-medium text-ink">{progressLabel(o.now ?? 'unrated')}</span>

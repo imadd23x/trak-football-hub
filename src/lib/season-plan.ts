@@ -47,8 +47,8 @@ export const SEASON_OBJECTIVE_PRESETS: readonly { title: string; looksLike: stri
 /** TRAK-407: a preset in the language showing. Picked, its words are saved as shown: they are the coach's from then on. */
 export const shownPreset = (index: number) => ({
   ...SEASON_OBJECTIVE_PRESETS[index],
-  title: i18n.t(`seasonPlan:preset${index}Title` as 'seasonPlan:preset0Title'),
-  looksLike: i18n.t(`seasonPlan:preset${index}Looks` as 'seasonPlan:preset0Looks'),
+  title: i18n.t(`objectives:preset${index}Title` as 'objectives:preset0Title'),
+  looksLike: i18n.t(`objectives:preset${index}Looks` as 'objectives:preset0Looks'),
 })
 
 export const seasonPlanKey = (coachId: string | undefined, squad: string | null) => ['coach', coachId, 'season-plan', squad] as const

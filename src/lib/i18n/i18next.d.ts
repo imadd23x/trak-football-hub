@@ -16,6 +16,7 @@ import type events from '@/locales/en/events.json'
 import type family from '@/locales/en/family.json'
 import type howTrakWorks from '@/locales/en/howTrakWorks.json'
 import type nav from '@/locales/en/nav.json'
+import type objectives from '@/locales/en/objectives.json'
 import type playItRight from '@/locales/en/playItRight.json'
 import type seasonPlan from '@/locales/en/seasonPlan.json'
 import type settings from '@/locales/en/settings.json'
@@ -45,6 +46,7 @@ declare module 'i18next' {
       family: typeof family
       howTrakWorks: typeof howTrakWorks
       nav: typeof nav
+      objectives: typeof objectives
       playItRight: typeof playItRight
       seasonPlan: typeof seasonPlan
       settings: typeof settings

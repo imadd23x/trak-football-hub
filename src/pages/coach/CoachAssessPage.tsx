@@ -31,6 +31,7 @@ import { loadSeasonPlan, seasonPlanKey } from '@/lib/season-plan'
 import { usePlayerObjectives } from '@/components/coach/season-plan/usePlayerObjectives'
 import { ObjectivesSection } from '@/components/coach/season-plan/Evaluation'
 import { allRated, emptyObjectives, isProgress, progressLabel, type ObjectivesEntry, type Progress } from '@/lib/objective-progress'
+import { shownObjective } from '@/lib/objective-words'
 
 /** TRAK-559 (phone review, 23 Nov): 3 steps, not 5. The player and the bands; then the objectives (TRAK-526, only where
     the player's squad has a shared season plan) with the message and the private note, still two boxes (Imad, 16 Oct):
@@ -306,7 +307,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
   // Until the plan is read, it isn't known which Save this is: Save waits.
   const planKnown = !seasonPlanOn || !squad || plan.isSuccess
   const playerObjectives = usePlayerObjectives(userId, asksObjectives)
-  const openObjectives = asksObjectives ? playerObjectives.of(playerId).map(o => ({ id: o.id, title: o.title })) : []
+  const openObjectives = asksObjectives ? playerObjectives.of(playerId).map(o => ({ id: o.id, title: shownObjective(o.title) })) : []
   const [checkIn, setCheckIn] = useState<ObjectivesEntry>(emptyObjectives)
   type SavedAnswer = { player_objective_id: string | null; status: string | null; added_title: string | null; applied_at: string | null; player_objectives: { title: string } | null }
   const savedCheckIn = useQuery({
@@ -724,7 +725,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
           {finalCheckIn ? <section aria-labelledby="assess-objectives" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
               <h3 id="assess-objectives" className="text-lg font-medium text-ink">{t('coachAssess:stepObjectives')}</h3>
               <ul className="m-0 grid list-none gap-2 p-0">{finalCheckIn.map(row => <li key={row.player_objective_id ?? row.added_title} className="flex justify-between gap-3 text-sm text-ink">
-                <span className="min-w-0">{row.added_title ?? row.player_objectives?.title}</span>
+                <span className="min-w-0">{shownObjective(row.added_title ?? row.player_objectives?.title)}</span>
                 <span className="shrink-0 text-ink-3">{row.added_title ? t('coachAssess:objectiveAdded') : isProgress(row.status) ? progressLabel(row.status) : ''}</span>
               </li>)}</ul>
             </section>
@@ -821,7 +822,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
               [t('coachAssess:stepObjectives'), !asksObjectives || !(finalCheckIn || playerObjectives.isSuccess) ? null
                 : <ul aria-label={t('coachAssess:stepObjectives')} className="m-0 grid list-none gap-1 p-0">
                   {(finalCheckIn
-                    ? finalCheckIn.map(row => [row.added_title ?? row.player_objectives?.title ?? '', row.added_title ? t('coachAssess:objectiveAdded') : isProgress(row.status) ? progressLabel(row.status) : ''] as const)
+                    ? finalCheckIn.map(row => [shownObjective(row.added_title ?? row.player_objectives?.title ?? ''), row.added_title ? t('coachAssess:objectiveAdded') : isProgress(row.status) ? progressLabel(row.status) : ''] as const)
                     : [...openObjectives.map(o => [o.title, checkIn.progress[o.id] ? progressLabel(checkIn.progress[o.id]) : null] as const),
                       ...checkIn.add.map(title => [title, t('coachAssess:objectiveAdded')] as const)]
                   ).map(([title, answer]) => <li key={title} className="flex justify-between gap-3">

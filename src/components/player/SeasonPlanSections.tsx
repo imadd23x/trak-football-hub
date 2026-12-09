@@ -4,6 +4,7 @@ import { familyCard, familyColumns, familyH2, familyStack } from '@/components/t
 import { useTranslation } from '@/lib/i18n'
 import { evalDay } from '@/lib/evaluation'
 import { nextEvaluation, objectiveWord, type MySeason } from '@/lib/my-season'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-398, TRAK-400 (Season plan 18/18 builds 3 and 5, spec TRAK-366): the body of the season page, shared by the
    player's My season and the family's "Alex's season". Same read, same words; only the headings change. `child` is the
@@ -36,8 +37,8 @@ export function SeasonPlanSections({ plan, child }: { plan: MySeason; child?: st
       <ul className="m-0 grid list-none gap-2.5 p-0">
         {plan.season_objectives.map(o => (
           <li key={o.id} className="grid gap-1">
-            <span className="text-[16px] font-medium text-ink" style={font}>{o.title}</span>
-            {o.looks_like && <span className="text-[14px] text-ink-2" style={font}>{o.looks_like}</span>}
+            <span className="text-[16px] font-medium text-ink" style={font}>{shownObjective(o.title)}</span>
+            {o.looks_like && <span className="text-[14px] text-ink-2" style={font}>{shownObjective(o.looks_like)}</span>}
           </li>
         ))}
       </ul>
@@ -51,11 +52,11 @@ export function SeasonPlanSections({ plan, child }: { plan: MySeason; child?: st
             return (
               <li key={o.id} className="grid gap-1.5">
                 <div className="flex items-start justify-between gap-2.5">
-                  <span className="text-[16px] font-medium text-ink" style={font}>{o.title}</span>
+                  <span className="text-[16px] font-medium text-ink" style={font}>{shownObjective(o.title)}</span>
                   {word && <ObjectiveStatusChip status={word} />}
                 </div>
                 {o.history.length > 0 && (
-                  <ul aria-label={`History of ${o.title}`} className="m-0 grid list-none gap-1 p-0">
+                  <ul aria-label={`History of ${shownObjective(o.title)}`} className="m-0 grid list-none gap-1 p-0">
                     {o.history.map(h => (
                       <li key={h.due_on} className="flex items-center justify-between gap-2 text-[14px] text-ink-2" style={font}>
                         <span>{evalDay(h.due_on)}</span>
@@ -90,15 +91,15 @@ export function SeasonCards({ plan, child }: { plan: MySeason; child?: string })
         {plan.objectives.map(o => {
           const word = objectiveWord(o)
           return <li key={o.id} className="flex items-center justify-between gap-3 py-3">
-            <span className="text-[15px] text-ink">{o.title}</span>{word && <ObjectiveStatusChip status={word} />}
+            <span className="text-[15px] text-ink">{shownObjective(o.title)}</span>{word && <ObjectiveStatusChip status={word} />}
           </li>
         })}
       </ul>)}
     </div>
     {card(t('common:squadObjectives'), <ul className="mt-3 grid gap-4">
       {plan.season_objectives.map(o => <li key={o.id} className="grid gap-1">
-        <span className="text-[15px] font-medium text-ink">{o.title}</span>
-        {o.looks_like && <span className="text-[14px] text-ink-2">{o.looks_like}</span>}
+        <span className="text-[15px] font-medium text-ink">{shownObjective(o.title)}</span>
+        {o.looks_like && <span className="text-[14px] text-ink-2">{shownObjective(o.looks_like)}</span>}
       </li>)}
     </ul>)}
   </div>

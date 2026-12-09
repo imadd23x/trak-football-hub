@@ -3,6 +3,7 @@ import { useTranslation } from '@/lib/i18n'
 import { Button } from '@/components/arc/button/button'
 import { ObjectiveStatusChip } from '@/components/player/ObjectiveStatusChip'
 import { objectiveWord, useMarkSeen, useMySeason } from '@/lib/my-season'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-397 (Season plan 18/18 build 2/8, spec TRAK-366): the player's My season card on Home. The squad's objectives
    as words, then the player's own with their latest word. New, with a green outline, until the player taps Got it or
@@ -28,7 +29,7 @@ export function MySeasonCard() {
       <div className="grid gap-2.5">
         <h3 className="text-[15px] font-medium text-ink-2" style={font}>{t('common:squadObjectives')}</h3>
         <ul className="m-0 grid list-none gap-2.5 p-0">
-          {plan.season_objectives.map(o => <li key={o.id} className="text-[16px] font-medium text-ink" style={font}>{o.title}</li>)}
+          {plan.season_objectives.map(o => <li key={o.id} className="text-[16px] font-medium text-ink" style={font}>{shownObjective(o.title)}</li>)}
         </ul>
       </div>
       <hr className="m-0 border-0 border-t border-line" />
@@ -38,7 +39,7 @@ export function MySeasonCard() {
           {plan.objectives.map(o => {
             const word = objectiveWord(o)
             return <li key={o.id} className="flex items-start justify-between gap-2.5">
-              <span className="text-[16px] font-medium text-ink" style={font}>{o.title}</span>
+              <span className="text-[16px] font-medium text-ink" style={font}>{shownObjective(o.title)}</span>
               {word && <ObjectiveStatusChip status={word} />}
             </li>
           })}

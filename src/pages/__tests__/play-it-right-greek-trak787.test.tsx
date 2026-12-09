@@ -51,7 +51,8 @@ describe('TRAK-787: the Greek', () => {
   it('is Greek, keeps the names, and has no < or & (the old page puts some of it in as HTML)', () => {
     const texts = (v: unknown): string[] => typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(texts) : []
     expect(texts([G.code, G.moments, G.senior]).join(' ')).not.toMatch(/[<&]/)
-    expect(texts([G.code, G.senior]).join(' ')).not.toMatch(/[A-Za-z]/)
+    // The six stories keep their people's names (Dan, Kofi…); TRAK-790's test checks those.
+    expect(texts([G.code, G.senior.stepsLabel, G.senior.tipLabel]).join(' ')).not.toMatch(/[A-Za-z]/)
     for (const { id, sec: _sec, wk: _wk, type: _type, ...words } of COMMIT) {
       const said = texts(G.moments[id]).join(' ')
       const english = new Set(texts(words).join(' ').match(/[A-Za-z]+/g))
@@ -161,7 +162,7 @@ describe('TRAK-787: the old page in Greek', () => {
     expect(errors).toEqual([])
   })
 
-  it('Library, Coach notes and Ages 17–20: their own words in Greek; the stories wait for step 4', async () => {
+  it('Library, Coach notes and Ages 17–20: their own words in Greek (the stories themselves: TRAK-790)', async () => {
     const { doc, errors, click, view } = open('?lang=el')
     await vi.waitFor(() => expect(view().childElementCount).toBeGreaterThan(0))
 
@@ -264,21 +265,6 @@ describe('TRAK-787: in Trak, in Greek', () => {
     expect(screen.getByText('Για τον σύλλογο')).toBeInTheDocument()
     expect(screen.getByText(c.why.you)).toBeInTheDocument()
     expect(screen.getByText(c.tip)).toBeInTheDocument()
-  }, 20_000)
-
-  it('a part not in Greek yet keeps its moments in English, under its Greek name', async () => {
-    await showLanguage('el')
-    const user = userEvent.setup()
-    player()
-    renderApp('/player/development/play-it-right')
-    // The first part whose moments wait for a later step. Step 4 (TRAK-790) retires this test.
-    const later = PARTS.find(p => partCalls(p).every(m => !G.moments[m.id]))!
-    await user.click(await screen.findByRole('link', { name: new RegExp(G.code[later.id].name) }, { timeout: 8000 }))
-    const [next] = partCalls(later)
-    const moment = await screen.findByRole('article', { name: next.title })
-    expect(moment).toHaveTextContent(`${G.code[later.id].name} · Στιγμή αγώνα`)
-    expect(within(screen.getByRole('list', { name: next.q })).getAllByRole('button').map(b => b.textContent))
-      .toEqual(shownOrder(next.id, next.opts.length).map(i => next.opts[i]))
   }, 20_000)
 
   it('Trainings: its words in Greek, and Play It Right told to show its Greek', async () => {

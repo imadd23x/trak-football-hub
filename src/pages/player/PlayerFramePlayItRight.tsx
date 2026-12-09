@@ -11,26 +11,32 @@ import { PARTS, partById, shownOrder, type Moment } from '@/lib/library/play-it-
 import { CALLS, PLAY_IT_RIGHT, nextAfter, partCalls, partOfWeek, planWeek, playMomentPath, runOf, toPlay, usePlayed, weekCalls }
   from '@/lib/play-it-right-player'
 import { useTranslation } from '@/lib/i18n'
+import { usePlayItRightWords } from '@/lib/library/play-it-right-words'
 
 /* TRAK-776 (Stats and Development 3/6, index TRAK-773; mockup Dsj7R9UmG1NQJPHjk77jdN): Development › Play It Right, the
    player's own practice, any time. This week's part of the code in kit lettering with the code's line for it; a bar per
    moment of the week and "N of M moments this week"; all six parts with "This week" on this week's; the line on who to
    talk to. The moments themselves open in TRAK-777; progress is kept in TRAK-778. Private to the player: nothing here
-   reaches a coach (Kostas, 5 Dec). The content is the academy's code in English (as the coach's Play It Right). Only
-   with the player look on; without it, Development.
+   reaches a coach (Kostas, 5 Dec). The content is the academy's code (as the coach's Play It Right). Only with the
+   player look on; without it, Development.
    TRAK-777: Play a moment opens the week's next moment, and a part's row its next. A moment: the strip of captions and
    who says or thinks what, the question, the calls in the old page's fixed shuffle; a pick shows Your call and The best
    call with their feedback, then What the coach saw, Why it matters and the Tip; Next moment through the week (or the
-   part), Done at its end. Only "played" is kept, never which call (no scores). */
+   part), Done at its end. Only "played" is kept, never which call (no scores).
+   TRAK-787 (Play It Right in Greek 1/4, index TRAK-786): the content shows in the reader's language where it has it
+   (play-it-right-words.ts), part by part; the rest stays English until its step. The page waits for the words, so it
+   never shows English first. Ids, order and Next stay the content's own. */
+
+type Words = ReturnType<typeof usePlayItRightWords>
 
 const card = 'rounded-2xl border border-line bg-surface'
 const focus = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 /** This week: the part, its line, the week's bars and count. */
-function ThisWeek({ week, played }: { week: number; played: ReadonlySet<string> }) {
+function ThisWeek({ week, played, words }: { week: number; played: ReadonlySet<string>; words: Words }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const part = partOfWeek(week)
+  const part = words.part(partOfWeek(week))
   const calls = weekCalls(week)
   const total = calls.length
   const done = calls.filter(m => played.has(m.id)).length
@@ -51,7 +57,7 @@ function ThisWeek({ week, played }: { week: number; played: ReadonlySet<string> 
 }
 
 /** All six parts, any time: the part's number, name, and "This week" or how many moments it has. */
-function AllParts({ week, played }: { week: number; played: ReadonlySet<string> }) {
+function AllParts({ week, played, words }: { week: number; played: ReadonlySet<string>; words: Words }) {
   const { t } = useTranslation()
   const now = partOfWeek(week)
   return <section aria-labelledby="pir-parts" className="grid gap-3">
@@ -64,7 +70,7 @@ function AllParts({ week, played }: { week: number; played: ReadonlySet<string> 
           <Link to={playMomentPath(next)} className={`flex w-full items-center gap-3 px-5 py-3.5 text-left hover:bg-raised laptop:px-6 ${focus}`}>
             <span aria-hidden="true" className="grid size-8 flex-none place-items-center rounded-full bg-raised text-sm font-medium text-ink-2">{p.n}</span>
             <span className="grid min-w-0 flex-1">
-              <span className="text-[15px] font-medium text-ink">{p.name}</span>
+              <span className="text-[15px] font-medium text-ink">{words.part(p).name}</span>
               <span className="text-sm text-ink-3">{p.id === now.id ? t('playItRight:thisWeek') : t('playItRight:moments', { count: partCalls(p).length })}</span>
             </span>
             <ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
@@ -128,10 +134,13 @@ function AfterPick({ moment, next }: { moment: Moment; next: Moment | null }) {
 }
 
 /** A moment: the strip, the question and the calls; a pick marks it played and shows the rest. */
-function PlayMoment({ moment, week, played, markPlayed }: {
-  moment: Moment; week: number; played: ReadonlySet<string>; markPlayed: (id: string) => void
+function PlayMoment({ moment, week, played, markPlayed, words }: {
+  moment: Moment; week: number; played: ReadonlySet<string>; markPlayed: (id: string) => void; words: Words
 }) {
   const { t } = useTranslation()
+  // What the moment says, in the reader's language; `moment` itself still leads (id, shuffle, Next).
+  const shown = words.moment(moment)
+  const part = partById(moment.sec)
   const [picked, setPicked] = useState<number | null>(null)
   // Next is fixed when the call is made, so marking this one played doesn't move it.
   const [next, setNext] = useState<Moment | null>(null)
@@ -145,15 +154,15 @@ function PlayMoment({ moment, week, played, markPlayed }: {
       <ChevronLeft size={18} aria-hidden="true" />{t('playItRight:tab')}
     </Link>
     <div className="grid gap-1">
-      <p className="m-0 text-sm text-ink-3">{t('playItRight:matchMoment', { part: partById(moment.sec)?.name ?? '' })}</p>
-      <h2 id="pir-moment" className="m-0 text-[22px] font-medium leading-tight text-ink">{moment.title}</h2>
+      <p className="m-0 text-sm text-ink-3">{t('playItRight:matchMoment', { part: part ? words.part(part).name : '' })}</p>
+      <h2 id="pir-moment" className="m-0 text-[22px] font-medium leading-tight text-ink">{shown.title}</h2>
     </div>
-    <ol className="m-0 grid list-none gap-2 p-0">{moment.panels.map((p, i) => <StripLine key={i} panel={p} />)}</ol>
-    <h3 className="m-0 text-[17px] font-medium text-ink">{moment.q}</h3>
-    <ul aria-label={moment.q} className="m-0 grid list-none gap-2 p-0">
-      {shownOrder(moment.id, moment.opts.length).map(i => <Call key={i} moment={moment} i={i} picked={picked} onPick={pick} />)}
+    <ol className="m-0 grid list-none gap-2 p-0">{shown.panels.map((p, i) => <StripLine key={i} panel={p} />)}</ol>
+    <h3 className="m-0 text-[17px] font-medium text-ink">{shown.q}</h3>
+    <ul aria-label={shown.q} className="m-0 grid list-none gap-2 p-0">
+      {shownOrder(moment.id, moment.opts.length).map(i => <Call key={i} moment={shown} i={i} picked={picked} onPick={pick} />)}
     </ul>
-    {picked !== null && <AfterPick moment={moment} next={next} />}
+    {picked !== null && <AfterPick moment={shown} next={next} />}
   </article>
 }
 
@@ -163,7 +172,8 @@ export default function PlayerFramePlayItRight() {
   const { momentId } = useParams()
   const look = useFeatureState('player_look')
   const { played, markPlayed } = usePlayed(user?.id)
-  if (!user || !look.known) return null
+  const words = usePlayItRightWords()
+  if (!user || !look.known || !words.ready) return null
   if (!look.on) return <Navigate to="/player/development" replace />
   const week = planWeek(user.created_at ? new Date(user.created_at) : null)
   const moment = momentId ? CALLS.find(m => m.id === momentId) : undefined
@@ -173,11 +183,11 @@ export default function PlayerFramePlayItRight() {
       <DevelopmentTabs active="play-it-right" look />
       {momentId ? moment
         // A new moment starts fresh (no call made yet).
-        ? <PlayMoment key={moment.id} moment={moment} week={week} played={played} markPlayed={markPlayed} />
+        ? <PlayMoment key={moment.id} moment={moment} week={week} played={played} markPlayed={markPlayed} words={words} />
         : <p className="m-0 text-[15px] text-ink-2">{t('playItRight:notFound')}</p>
         : <>
-          <ThisWeek week={week} played={played} />
-          <AllParts week={week} played={played} />
+          <ThisWeek week={week} played={played} words={words} />
+          <AllParts week={week} played={played} words={words} />
           <p className="m-0 text-sm text-ink-3">{t('playItRight:talk')}</p>
         </>}
     </div>

@@ -580,6 +580,40 @@ function recallDue(answers, recalls, nowMs) {
   return best;
 }
 
+/* ---------- language (TRAK-787) ---------- */
+/* Play It Right in Greek (TRAK-786). For a reader who reads Greek, the Trainings page adds ?lang=el to this page's
+   address; the page then reads play-it-right.el.json (scripts/play-it-right-data.mjs copies it from
+   src/lib/library/play-it-right.el.json): its own words, and each part, moment and story that has Greek so far.
+   tx() gives the Greek for the English it is given, or else the English itself, so English reads exactly as before.
+   If the Greek can't be read, the page stays in English. */
+const CONF_WAS = ["You were guessing.", "You were fairly sure.", "You were certain."];
+let WORDS = {}, NOTES = null, LETTERS = "ABCD", LOCALE = undefined;
+function tx(en, vars) {
+  const s = WORDS[en] || en;
+  return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : s;
+}
+function said(p) { return tx(p.think ? "{who} thinks: {text}" : "{who} says: {text}", { who: p.who, text: p.say || p.think }); }
+function whyHtml(why) { return `<div><b>${tx("For you")}</b>${why.you}</div><div><b>${tx("For the club")}</b>${why.club}</div><div><b>${tx("For football")}</b>${why.game}</div>`; }
+function useGreek(g) {
+  WORDS = (g.page && g.page.words) || {};
+  NOTES = (g.page && g.page.notes) || null;
+  LETTERS = "ΑΒΓΔ"; LOCALE = "el-GR";
+  CODE.forEach(c => Object.assign(c, g.code && g.code[c.id]));
+  ACADEMY.forEach(sc => Object.assign(sc, g.moments && g.moments[sc.id]));
+  const s = g.senior || {};
+  if (s.stepsLabel) SENIOR.stepsLabel = s.stepsLabel;
+  if (s.tipLabel) SENIOR.tipLabel = s.tipLabel;
+  Object.keys(s.pillars || {}).forEach(id => { if (SENIOR.pillars[id]) Object.assign(SENIOR.pillars[id], s.pillars[id]); });
+  /* The page's own markup: the header, the tabs and the footer. */
+  document.documentElement.lang = "el";
+  const walk = document.createTreeWalker(document.getElementById("app"), NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const key = n.nodeValue.trim();
+    if (key && WORDS[key]) n.nodeValue = n.nodeValue.replace(key, () => WORDS[key]);
+  }
+  document.querySelectorAll("#app [aria-label]").forEach(e => { const k = e.getAttribute("aria-label"); if (WORDS[k]) e.setAttribute("aria-label", WORDS[k]); });
+}
+
 /* ---------- state ---------- */
 const LS_KEY = "play-it-right-v2";
 const S = {
@@ -642,18 +676,18 @@ function render() {
 function renderTell() {
   const box = document.getElementById("tell");
   box.innerHTML = "";
-  box.appendChild(el("h2", null, "Need to talk to someone?"));
-  box.appendChild(el("p", null, "This part is never scored and nothing you read here is recorded. <b>You will never be in trouble for telling.</b>"));
+  box.appendChild(el("h2", null, tx("Need to talk to someone?")));
+  box.appendChild(el("p", null, tx("This part is never scored and nothing you read here is recorded. <b>You will never be in trouble for telling.</b>")));
   const c = S.cfg || {};
   const contacts = el("div", "contacts");
   const add = (label, value) => { if (!value) return; const d = el("div", "contact"); d.appendChild(txt("b", null, label)); d.appendChild(txt("span", null, value)); contacts.appendChild(d); };
-  add("Safeguarding lead", c.safeguardingLead);
-  add("Player care", c.playerCare);
-  add("Helpline", c.helpline);
-  if (!contacts.children.length) contacts.appendChild(txt("p", "muted", "Your academy will add names here. Until then, tell a parent, your coach, or any academy staff member you trust."));
+  add(tx("Safeguarding lead"), c.safeguardingLead);
+  add(tx("Player care"), c.playerCare);
+  add(tx("Helpline"), c.helpline);
+  if (!contacts.children.length) contacts.appendChild(txt("p", "muted", tx("Your academy will add names here. Until then, tell a parent, your coach, or any academy staff member you trust.")));
   box.appendChild(contacts);
-  box.appendChild(el("p", null, "<b>Always tell a trusted adult if:</b>"));
-  box.appendChild(el("ul", null, "<li>An adult at the club asks you to keep messages, gifts or meetings secret.</li><li>Someone online offers you trials, money or gifts, or asks for photos or your number.</li><li>Someone hurts you, threatens you, or makes you feel unsafe.</li><li>You’re being bullied, in person or online.</li><li>You feel low, worried, or not like yourself.</li>"));
+  box.appendChild(el("p", null, tx("<b>Always tell a trusted adult if:</b>")));
+  box.appendChild(el("ul", null, tx("<li>An adult at the club asks you to keep messages, gifts or meetings secret.</li><li>Someone online offers you trials, money or gifts, or asks for photos or your number.</li><li>Someone hurts you, threatens you, or makes you feel unsafe.</li><li>You’re being bullied, in person or online.</li><li>You feel low, worried, or not like yourself.</li>")));
 }
 document.getElementById("tell-btn").onclick = () => {
   const box = document.getElementById("tell"); box.hidden = !box.hidden;
@@ -663,21 +697,21 @@ document.getElementById("tell-btn").onclick = () => {
 
 function academyView() {
   const root = el("div", "view");
-  root.appendChild(el("p", "promise", "<b>Your answers are private.</b> Staff only see squad totals, never names, and nothing here is part of your review or retention decisions."));
+  root.appendChild(el("p", "promise", tx("<b>Your answers are private.</b> Staff only see squad totals, never names, and nothing here is part of your review or retention decisions.")));
 
   /* Corner progress */
   const corner = el("section", "corner");
-  corner.appendChild(el("div", "eyebrow", "Your psychological and social corner"));
+  corner.appendChild(el("div", "eyebrow", tx("Your psychological and social corner")));
   const tiles = el("div", "tiles");
   CODE.forEach(c => {
     const lv = masteryOf(c.id, S.prog.answers, S.prog.recalls);
     const t = el("div", "tile");
     t.appendChild(txt("span", "nm", c.name));
-    t.appendChild(txt("span", "lvl " + lv.toLowerCase().replace(" ", "-"), lv));
+    t.appendChild(txt("span", "lvl " + lv.toLowerCase().replace(" ", "-"), tx(lv)));
     tiles.appendChild(t);
   });
   corner.appendChild(tiles);
-  corner.appendChild(el("p", "muted small", "Learning → Secure (5+ answered, 70% best calls) → Leading (15+ answered, 80% best calls, 2 correct recalls)."));
+  corner.appendChild(el("p", "muted small", tx("Learning → Secure (5+ answered, 70% best calls) → Leading (15+ answered, 80% best calls, 2 correct recalls).")));
   root.appendChild(corner);
 
   /* Squad strip */
@@ -688,10 +722,10 @@ function academyView() {
     const calls = weekCalls(S.picks, w), need = weekNeed(w, size);
     const sq = el("section", "squad");
     const left = el("div");
-    left.appendChild(txt("div", "eyebrow", (S.cfg.squadName || "Squad") + " streak"));
-    left.appendChild(el("div", "big", `${st} <span class="muted small">week${st === 1 ? "" : "s"}</span>`));
+    left.appendChild(txt("div", "eyebrow", S.cfg.squadName ? tx("{name} streak", { name: S.cfg.squadName }) : tx("Squad streak")));
+    left.appendChild(el("div", "big", `${st} <span class="muted small">${st === 1 ? tx("week") : tx("weeks")}</span>`));
     sq.appendChild(left);
-    sq.appendChild(el("p", "muted small", `This week the squad has made <b>${calls}</b> calls. <b>${need}</b> between you keeps the streak going (60% of ${size} players × 10 moments).`));
+    sq.appendChild(el("p", "muted small", tx("This week the squad has made <b>{calls}</b> calls. <b>{need}</b> between you keeps the streak going (60% of {size} players × 10 moments).", { calls, need, size })));
     root.appendChild(sq);
   }
 
@@ -704,14 +738,14 @@ function academyView() {
   const n = unlocked();
   const list = el("section", "drops");
   if (n === 0) {
-    list.appendChild(el("div", "eyebrow", "Match moments"));
-    list.appendChild(txt("p", "locked", "The first 10 match moments drop on " + new Date(S.cfg.startsOn + "T00:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) + "."));
+    list.appendChild(el("div", "eyebrow", tx("Match moments")));
+    list.appendChild(txt("p", "locked", tx("The first 10 match moments drop on {date}.", { date: new Date(S.cfg.startsOn + "T00:00:00").toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" }) })));
     root.appendChild(list); root.appendChild(suggestBox());
     return root;
   }
   if (!S.viewWeek || S.viewWeek > n) S.viewWeek = w ? Math.min(w, n) : 1;
   const vw = S.viewWeek;
-  const rail = el("div", "rail"); rail.setAttribute("aria-label", "Weeks");
+  const rail = el("div", "rail"); rail.setAttribute("aria-label", tx("Weeks"));
   for (let k = n; k >= 1; k--) {
     const done = WEEKS[k - 1].filter(id => S.prog.answers[id]).length;
     const b = el("button", "chip" + (done === 10 ? " done" : ""), `<span class="n">${k}</span>${weekSec(k).name} · ${done}/10`);
@@ -720,27 +754,27 @@ function academyView() {
     b.onclick = () => { S.viewWeek = k; S.open = null; render(); };
     rail.appendChild(b);
   }
-  list.appendChild(el("div", "eyebrow", w == null ? "All 18 weeks open (no season start set)" : `This is week ${w} of 18`));
+  list.appendChild(el("div", "eyebrow", w == null ? tx("All 18 weeks open (no season start set)") : tx("This is week {w} of 18", { w })));
   list.appendChild(rail);
   const ids = WEEKS[vw - 1];
   const doneN = ids.filter(id => S.prog.answers[id]).length;
-  list.appendChild(el("h3", null, `Week ${vw}: ${weekSec(vw).name}`));
-  list.appendChild(el("p", "muted small", `${doneN} of 10 done. Aim for two a day, Monday to Friday.`));
+  list.appendChild(el("h3", null, tx("Week {w}: {name}", { w: vw, name: weekSec(vw).name })));
+  list.appendChild(el("p", "muted small", tx("{done} of 10 done. Aim for two a day, Monday to Friday.", { done: doneN })));
   if (!S.open || !ids.includes(S.open)) S.open = ids.find(id => !S.prog.answers[id]) || ids[0];
   ids.forEach((sid, i) => {
     const sc = BY_ID[sid];
     const b = el("button", "drop");
     b.id = "drop-" + sid;
     b.setAttribute("aria-current", String(sid === S.open));
-    const status = S.prog.answers[sid] ? `<span class="st done">Done</span>` : `<span class="st todo">To do</span>`;
-    const kind = sc.type === "rank" ? "Rank three" : "Make the call";
-    b.innerHTML = `<span class="wk">${vw}.${i + 1}</span><span class="tt"><b>${sc.title}</b><span>${kind}${sc.next ? " · with a follow-up" : ""}</span></span>${status}`;
+    const status = S.prog.answers[sid] ? `<span class="st done">${tx("Done")}</span>` : `<span class="st todo">${tx("To do")}</span>`;
+    const kind = sc.type === "rank" ? tx("Rank three") : tx("Make the call");
+    b.innerHTML = `<span class="wk">${vw}.${i + 1}</span><span class="tt"><b>${sc.title}</b><span>${kind}${sc.next ? " · " + tx("with a follow-up") : ""}</span></span>${status}`;
     b.onclick = () => { S.open = sid; render(); document.getElementById("scen").scrollIntoView({ block: "start", behavior: "smooth" }); };
     list.appendChild(b);
   });
   if (w != null && n < 18 && S.cfg && S.cfg.startsOn) {
     const next = new Date(new Date(S.cfg.startsOn + "T00:00:00").getTime() + n * 7 * DAY);
-    list.appendChild(txt("p", "locked", `Next drop: week ${n + 1} (${weekSec(n + 1).name}), on ${next.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}.`));
+    list.appendChild(txt("p", "locked", tx("Next drop: week {n} ({name}), on {date}.", { n: n + 1, name: weekSec(n + 1).name, date: next.toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" }) })));
   }
   root.appendChild(list);
 
@@ -751,7 +785,7 @@ function academyView() {
 
 function avatar(name) {
   const a = el("span", "av");
-  a.textContent = name.replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "?";
+  a.textContent = name.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2).toUpperCase() || "?";
   a.style.background = AV_COLORS[hash(name) % AV_COLORS.length];
   a.setAttribute("aria-hidden", "true");
   return a;
@@ -759,7 +793,7 @@ function avatar(name) {
 function strip(sc) {
   const s = el("div", "strip");
   s.setAttribute("role", "img");
-  s.setAttribute("aria-label", "Comic strip: " + sc.panels.map(p => p.cap || `${p.who} ${p.think ? "thinks" : "says"}: ${p.say || p.think}`).join(" "));
+  s.setAttribute("aria-label", tx("Comic strip: {text}", { text: sc.panels.map(p => p.cap || said(p)).join(" ") }));
   sc.panels.forEach(p => {
     const pn = el("div", "panel");
     if (p.cap) pn.appendChild(txt("div", "cap", p.cap));
@@ -767,7 +801,7 @@ function strip(sc) {
       const row = el("div", "who");
       row.appendChild(avatar(p.who));
       const b = el("div", "bubble" + (p.think ? " think" : ""));
-      b.appendChild(txt("span", "nm", p.who + (p.think ? " (thinking)" : "")));
+      b.appendChild(txt("span", "nm", p.think ? tx("{who} (thinking)", { who: p.who }) : p.who));
       b.appendChild(document.createTextNode(p.say || p.think));
       row.appendChild(b);
       pn.appendChild(row);
@@ -784,12 +818,13 @@ function speak(sc) {
     speechSynthesis.cancel();
     const a = S.prog.answers[sc.id];
     const shown = order(sc.id, sc.opts.length);
-    const parts = sc.panels.map(p => p.cap || `${p.who} ${p.think ? "thinks" : "says"}: ${p.say || p.think}`);
+    const parts = sc.panels.map(p => p.cap || said(p));
     parts.push(sc.q);
-    shown.forEach((oi, pos) => parts.push(`Option ${"ABCD"[pos]}: ${sc.opts[oi]}.`));
-    if (a) parts.push("What the coach saw. " + sc.coach + " " + sc.tip);
+    shown.forEach((oi, pos) => parts.push(tx("Option {k}: {text}.", { k: LETTERS[pos], text: sc.opts[oi] })));
+    if (a) parts.push(tx("What the coach saw.") + " " + sc.coach + " " + sc.tip);
     const u = new SpeechSynthesisUtterance(parts.join(" "));
     u.rate = 0.95;
+    if (LOCALE) u.lang = LOCALE;
     u.onend = u.onerror = () => { S.speaking = null; scheduleRender(); };
     S.speaking = sc.id; speechSynthesis.speak(u); render();
   } catch (e) { S.speaking = null; }
@@ -798,13 +833,13 @@ function speak(sc) {
 function scenarioView(sc) {
   const box = el("article", "scen"); box.id = "scen";
   const head = el("div", "scen-head");
-  head.appendChild(txt("div", "eyebrow", `Week ${weekOfScenario(sc.id)} · Section ${secOf(sc.sec).n}: ${secOf(sc.sec).name}`));
+  head.appendChild(txt("div", "eyebrow", tx("Week {w} · Section {n}: {name}", { w: weekOfScenario(sc.id), n: secOf(sc.sec).n, name: secOf(sc.sec).name })));
   head.appendChild(txt("h2", null, sc.title));
   box.appendChild(head);
   box.appendChild(strip(sc));
   if ("speechSynthesis" in window) {
     const tools = el("div", "tools");
-    const rb = el("button", "ghost", S.speaking === sc.id ? "Stop reading" : "Read it to me");
+    const rb = el("button", "ghost", S.speaking === sc.id ? tx("Stop reading") : tx("Read it to me"));
     rb.id = "read-" + sc.id; rb.onclick = () => speak(sc);
     tools.appendChild(rb); box.appendChild(tools);
   }
@@ -822,7 +857,7 @@ function asking(sc) {
     const b = el("button", "opt");
     b.id = `opt-${sc.id}-${oi}`;
     if (sc.type === "mcq") {
-      b.innerHTML = `<span class="k">${"ABCD"[pos]}</span><span></span>`;
+      b.innerHTML = `<span class="k">${LETTERS[pos]}</span><span></span>`;
       if (d.pick === oi) b.classList.add("sel");
       b.setAttribute("aria-pressed", String(d.pick === oi));
       b.onclick = () => { d.pick = oi; render(); };
@@ -830,25 +865,25 @@ function asking(sc) {
       const r = d.order.indexOf(oi);
       b.innerHTML = `<span class="rk">${r >= 0 ? r + 1 : ""}</span><span></span>`;
       if (r >= 0) b.classList.add("sel");
-      b.setAttribute("aria-label", sc.opts[oi] + (r >= 0 ? `, ranked ${r + 1}` : ", not ranked yet"));
+      b.setAttribute("aria-label", sc.opts[oi] + (r >= 0 ? tx(", ranked {n}", { n: r + 1 }) : tx(", not ranked yet")));
       b.onclick = () => { if (r >= 0) d.order.splice(r, 1); else if (d.order.length < 3) d.order.push(oi); render(); };
     }
     b.lastChild.textContent = sc.opts[oi];
     opts.appendChild(b);
   });
   q.appendChild(opts);
-  if (sc.type === "rank") q.appendChild(txt("p", "muted small", "Tap the best option first, then second, then third. Tap again to undo."));
+  if (sc.type === "rank") q.appendChild(txt("p", "muted small", tx("Tap the best option first, then second, then third. Tap again to undo.")));
   const conf = el("div", "conf");
-  conf.appendChild(txt("span", "small", "How sure are you?"));
+  conf.appendChild(txt("span", "small", tx("How sure are you?")));
   CONF.forEach((c, i) => {
-    const b = txt("button", "chipb", c); b.id = `conf-${sc.id}-${i}`;
+    const b = txt("button", "chipb", tx(c)); b.id = `conf-${sc.id}-${i}`;
     b.setAttribute("aria-pressed", String(d.conf === i));
     b.onclick = () => { d.conf = i; render(); };
     conf.appendChild(b);
   });
   q.appendChild(conf);
   const ready = (sc.type === "mcq" ? d.pick != null : d.order.length === 3) && d.conf != null;
-  const lock = txt("button", "lock", "Lock in my call");
+  const lock = txt("button", "lock", tx("Lock in my call"));
   lock.id = "lock-" + sc.id; lock.disabled = !ready;
   lock.onclick = () => lockIn(sc);
   q.appendChild(lock);
@@ -879,7 +914,7 @@ function answered(sc, a) {
   const opts = el("div", "opts");
   if (sc.type === "mcq") {
     order(sc.id, sc.opts.length).forEach((oi, pos) => {
-      const b = el("button", "opt", `<span class="k">${"ABCD"[pos]}</span><span></span>`);
+      const b = el("button", "opt", `<span class="k">${LETTERS[pos]}</span><span></span>`);
       b.lastChild.textContent = sc.opts[oi];
       b.disabled = true;
       b.classList.add(oi === 0 ? "right" : oi === a.pick ? "wrong" : "dim");
@@ -889,7 +924,7 @@ function answered(sc, a) {
     [0, 1, 2].forEach(oi => {
       const yours = a.order.indexOf(oi) + 1;
       const b = el("button", "opt", `<span class="rk">${oi + 1}</span><span></span>`);
-      b.lastChild.textContent = `${sc.opts[oi]}  (you ranked it ${yours})`;
+      b.lastChild.textContent = `${sc.opts[oi]}  ${tx("(you ranked it {n})", { n: yours })}`;
       b.disabled = true;
       b.classList.add(yours === oi + 1 ? "right" : "wrong");
       opts.appendChild(b);
@@ -899,30 +934,30 @@ function answered(sc, a) {
 
   const good = isGood(sc, a), exact = isExact(sc, a);
   const fb = el("div", "fb " + (good ? "good" : "miss"));
-  const verdict = exact ? "Best call." : good ? "Close. You selected the best option first." : "Not the best call this time.";
-  fb.appendChild(txt("p", "verdict", verdict + "  You were " + CONF[a.conf].toLowerCase() + "."));
+  const verdict = exact ? tx("Best call.") : good ? tx("Close. You selected the best option first.") : tx("Not the best call this time.");
+  fb.appendChild(txt("p", "verdict", verdict + "  " + tx(CONF_WAS[a.conf])));
   if (sc.type === "mcq") {
     if (a.pick !== 0) fb.appendChild(txt("p", null, sc.fb[a.pick]));
-    fb.appendChild(txt("p", null, (a.pick !== 0 ? "Better: " + sc.opts[0] + ". " : "") + sc.fb[0]));
+    fb.appendChild(txt("p", null, (a.pick !== 0 ? tx("Better: {text}.", { text: sc.opts[0] }) + " " : "") + sc.fb[0]));
   } else {
     [0, 1, 2].forEach(i => fb.appendChild(txt("p", null, `${i + 1}. ${sc.fb[i]}`)));
   }
-  if (!good && a.conf === 2) fb.appendChild(txt("p", "muted", "You were certain and it wasn’t the best call. That’s a good one to talk about in the huddle."));
+  if (!good && a.conf === 2) fb.appendChild(txt("p", "muted", tx("You were certain and it wasn’t the best call. That’s a good one to talk about in the huddle.")));
   wrap.appendChild(fb);
 
   const coach = el("section", "coach");
-  coach.appendChild(txt("div", "eyebrow", "What the coach saw"));
+  coach.appendChild(txt("div", "eyebrow", tx("What the coach saw")));
   coach.appendChild(txt("p", null, sc.coach));
-  coach.appendChild(el("div", "why", `<div><b>For you</b>${sc.why.you}</div><div><b>For the club</b>${sc.why.club}</div><div><b>For football</b>${sc.why.game}</div>`));
+  coach.appendChild(el("div", "why", whyHtml(sc.why)));
   coach.appendChild(txt("p", "tip", sc.tip));
   wrap.appendChild(coach);
 
   wrap.appendChild(squadSplit(sc));
 
   const why = el("div", "conf");
-  why.appendChild(txt("span", "small", "Why did you select your answer?"));
+  why.appendChild(txt("span", "small", tx("Why did you select your answer?")));
   REASONS.forEach((r, i) => {
-    const b = txt("button", "chipb", r); b.id = `reason-${sc.id}-${i}`;
+    const b = txt("button", "chipb", tx(r)); b.id = `reason-${sc.id}-${i}`;
     b.setAttribute("aria-pressed", String(a.reason === i));
     b.onclick = async () => {
       a.reason = i; render(); saveProg();
@@ -938,35 +973,35 @@ function answered(sc, a) {
 
 function squadSplit(sc) {
   const box = el("section", "split");
-  box.appendChild(txt("div", "eyebrow", "How the squad called it"));
-  if (!S.live) { box.appendChild(txt("p", "muted small", "The squad split appears when Play It Right is connected for your squad.")); return box; }
+  box.appendChild(txt("div", "eyebrow", tx("How the squad called it")));
+  if (!S.live) { box.appendChild(txt("p", "muted small", tx("The squad split appears when Play It Right is connected for your squad."))); return box; }
   const mine = S.picks.filter(p => p.s === sc.id);
-  if (mine.length < 3) { box.appendChild(txt("p", "muted small", `Shows once 3 or more players have answered. So far: ${mine.length}.`)); return box; }
+  if (mine.length < 3) { box.appendChild(txt("p", "muted small", tx("Shows once 3 or more players have answered. So far: {n}.", { n: mine.length }))); return box; }
   if (sc.type === "mcq") {
     const shown = order(sc.id, sc.opts.length);
     const counts = shown.map(oi => mine.filter(p => p.v === oi).length);
     const max = Math.max(...counts, 1);
     shown.forEach((oi, pos) => {
       const r = el("div", "bar" + (oi === 0 ? " best" : ""));
-      r.innerHTML = `<span class="k">${"ABCD"[pos]}</span><span class="tr"><span class="fl" style="display:block;width:${Math.round(100 * counts[pos] / max)}%"></span></span><span class="n">${counts[pos]}</span>`;
+      r.innerHTML = `<span class="k">${LETTERS[pos]}</span><span class="tr"><span class="fl" style="display:block;width:${Math.round(100 * counts[pos] / max)}%"></span></span><span class="n">${counts[pos]}</span>`;
       box.appendChild(r);
     });
   } else {
     const first = mine.filter(p => String(p.v)[0] === "0").length;
-    box.appendChild(txt("p", "small", `${first} of ${mine.length} players put the best option first.`));
+    box.appendChild(txt("p", "small", tx("{first} of {total} players put the best option first.", { first, total: mine.length })));
   }
-  box.appendChild(txt("p", "muted small", "Where the squad disagrees is a good place to start the huddle."));
+  box.appendChild(txt("p", "muted small", tx("Where the squad disagrees is a good place to start the huddle.")));
   return box;
 }
 
 function followUp(sc, a) {
   const n = sc.next;
   const box = el("section", "q");
-  box.appendChild(txt("div", "eyebrow", "What happens next"));
+  box.appendChild(txt("div", "eyebrow", tx("What happens next")));
   box.appendChild(txt("p", "stem", n.q));
   const opts = el("div", "opts");
   order(sc.id + "-next", n.opts.length).forEach((oi, pos) => {
-    const b = el("button", "opt", `<span class="k">${"ABC"[pos]}</span><span></span>`);
+    const b = el("button", "opt", `<span class="k">${LETTERS[pos]}</span><span></span>`);
     b.id = `next-${sc.id}-${oi}`;
     b.lastChild.textContent = n.opts[oi];
     if (a.next != null) { b.disabled = true; b.classList.add(oi === 0 ? "right" : oi === a.next ? "wrong" : "dim"); }
@@ -976,9 +1011,9 @@ function followUp(sc, a) {
   box.appendChild(opts);
   if (a.next != null) {
     const fb = el("div", "fb " + (a.next === 0 ? "good" : "miss"));
-    fb.appendChild(txt("p", "verdict", a.next === 0 ? "Best call." : "Not quite."));
+    fb.appendChild(txt("p", "verdict", a.next === 0 ? tx("Best call.") : tx("Not quite.")));
     if (a.next !== 0) fb.appendChild(txt("p", null, n.fb[a.next]));
-    fb.appendChild(txt("p", null, (a.next !== 0 ? "Better: " + n.opts[0] + ". " : "") + n.fb[0]));
+    fb.appendChild(txt("p", null, (a.next !== 0 ? tx("Better: {text}.", { text: n.opts[0] }) + " " : "") + n.fb[0]));
     box.appendChild(fb);
   }
   return box;
@@ -987,12 +1022,12 @@ function followUp(sc, a) {
 function recallCard(sid) {
   const sc = BY_ID[sid];
   const box = el("section", "recall");
-  box.appendChild(txt("div", "eyebrow", "Remember this one?"));
-  box.appendChild(txt("p", null, `Week ${weekOfScenario(sid)}: ${sc.title}. ` + sc.panels.map(p => p.cap || "").filter(Boolean).join(" ")));
-  box.appendChild(txt("p", "stem", sc.type === "mcq" ? sc.q : "Which option was the best?"));
+  box.appendChild(txt("div", "eyebrow", tx("Remember this one?")));
+  box.appendChild(txt("p", null, tx("Week {w}: {title}.", { w: weekOfScenario(sid), title: sc.title }) + " " + sc.panels.map(p => p.cap || "").filter(Boolean).join(" ")));
+  box.appendChild(txt("p", "stem", sc.type === "mcq" ? sc.q : tx("Which option was the best?")));
   const opts = el("div", "opts");
   order(sid + "-recall", sc.opts.length).forEach((oi, pos) => {
-    const b = el("button", "opt", `<span class="k">${"ABCD"[pos]}</span><span></span>`);
+    const b = el("button", "opt", `<span class="k">${LETTERS[pos]}</span><span></span>`);
     b.id = `recall-${sid}-${oi}`;
     b.lastChild.textContent = sc.opts[oi];
     b.onclick = () => { S.prog.recalls[sid] = { at: Date.now(), ok: oi === 0 }; S.recallMsg = { sid, ok: oi === 0 }; render(); saveProg(); };
@@ -1004,10 +1039,10 @@ function recallCard(sid) {
 function recallResult() {
   const sc = BY_ID[S.recallMsg.sid];
   const box = el("section", "recall");
-  box.appendChild(txt("div", "eyebrow", "Remember this one?"));
-  box.appendChild(txt("p", "verdict", S.recallMsg.ok ? "You remembered it." : "Not quite. Here’s the best call again."));
+  box.appendChild(txt("div", "eyebrow", tx("Remember this one?")));
+  box.appendChild(txt("p", "verdict", S.recallMsg.ok ? tx("You remembered it.") : tx("Not quite. Here’s the best call again.")));
   box.appendChild(txt("p", null, sc.opts[0] + ". " + sc.tip));
-  const ok = txt("button", "ghost", "Got it");
+  const ok = txt("button", "ghost", tx("Got it"));
   ok.id = "recall-done"; ok.onclick = () => { S.recallMsg = null; render(); };
   box.appendChild(ok);
   return box;
@@ -1015,28 +1050,28 @@ function recallResult() {
 
 function suggestBox() {
   const box = el("section", "suggest");
-  box.appendChild(el("h3", null, "Got a situation we should add?"));
-  if (!DB || !UID) { box.appendChild(txt("p", "muted small", "Suggestions open when Play It Right is connected for your squad.")); return box; }
-  box.appendChild(txt("p", "muted small", "Coaches read every suggestion before it goes in. Don’t include anyone’s real name."));
+  box.appendChild(el("h3", null, tx("Got a situation we should add?")));
+  if (!DB || !UID) { box.appendChild(txt("p", "muted small", tx("Suggestions open when Play It Right is connected for your squad."))); return box; }
+  box.appendChild(txt("p", "muted small", tx("Coaches read every suggestion before it goes in. Don’t include anyone’s real name.")));
   const ta = document.createElement("textarea");
   ta.id = "suggest-text"; ta.maxLength = 400; ta.value = S.suggestDraft;
-  ta.setAttribute("aria-label", "Your suggestion");
-  ta.placeholder = "Something that happened at training, on a trip, or online…";
+  ta.setAttribute("aria-label", tx("Your suggestion"));
+  ta.placeholder = tx("Something that happened at training, on a trip, or online…");
   ta.oninput = () => { S.suggestDraft = ta.value; };
   box.appendChild(ta);
-  const send = txt("button", "lock", "Send to coaches");
+  const send = txt("button", "lock", tx("Send to coaches"));
   send.id = "suggest-send";
   send.onclick = async () => {
     const t = S.suggestDraft.trim();
-    if (t.length < 10) { S.suggestMsg = "Write a little more so coaches understand the situation."; render(); return; }
+    if (t.length < 10) { S.suggestMsg = tx("Write a little more so coaches understand the situation."); render(); return; }
     try {
       const ref = DB.doc("suggestions/" + UID);
       const snap = await ref.get();
       const prev = snap.exists && Array.isArray(snap.data().items) ? snap.data().items.slice(-9) : [];
       prev.push({ t: t.slice(0, 400), at: Date.now() });
       await ref.set({ items: prev });
-      S.suggestDraft = ""; S.suggestMsg = "Sent. Thanks. Coaches will read it before the next drop.";
-    } catch (e) { S.suggestMsg = "That didn’t send. Your squad may not be set up for suggestions yet."; }
+      S.suggestDraft = ""; S.suggestMsg = tx("Sent. Thanks. Coaches will read it before the next drop.");
+    } catch (e) { S.suggestMsg = tx("That didn’t send. Your squad may not be set up for suggestions yet."); }
     render();
   };
   box.appendChild(send);
@@ -1060,18 +1095,18 @@ function seniorView() {
   const root = el("div", "view");
   const score = el("div", "score");
   const rate = s.answered ? Math.round(100 * s.correct / s.answered) : 0;
-  score.appendChild(el("div", null, `<div class="eyebrow">Judgement rate</div><div class="big">${rate}% <span style="font-size:15px;color:var(--muted)">${s.answered}/18 decisions</span></div>`));
+  score.appendChild(el("div", null, `<div class="eyebrow">${tx("Judgement rate")}</div><div class="big">${rate}% <span style="font-size:15px;color:var(--muted)">${tx("{n}/18 decisions", { n: s.answered })}</span></div>`));
   const right = el("div"); right.style.display = "grid"; right.style.gap = "6px"; right.style.justifyItems = "end";
   const badges = el("div", "badges");
   CODE.forEach(c => badges.appendChild(el("span", "badge" + (s.done[c.id].all ? " on" : ""), c.name)));
   right.appendChild(badges);
-  const reset = el("button", "reset", "Start this group again"); reset.id = "senior-reset";
+  const reset = el("button", "reset", tx("Start this group again")); reset.id = "senior-reset";
   reset.onclick = () => { S.senior = {}; saveLocal(); render(); };
   right.appendChild(reset);
   score.appendChild(right);
   root.appendChild(score);
 
-  const rail = el("div", "rail"); rail.setAttribute("role", "tablist"); rail.setAttribute("aria-label", "Parts of the code");
+  const rail = el("div", "rail"); rail.setAttribute("role", "tablist"); rail.setAttribute("aria-label", tx("Parts of the code"));
   CODE.forEach(c => {
     const b = el("button", "chip" + (s.done[c.id].all ? " done" : ""), `<span class="n">${c.n}</span>${c.name}`);
     b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(c.id === pid)); b.id = `chip-senior-${c.id}`;
@@ -1081,33 +1116,33 @@ function seniorView() {
   root.appendChild(rail);
 
   const head = el("div", "pillar-head");
-  head.appendChild(el("div", "eyebrow", `Section ${P.n} of 6 · Ages 17–20`));
+  head.appendChild(el("div", "eyebrow", tx("Section {n} of 6 · Ages 17–20", { n: P.n })));
   head.appendChild(el("h2", null, P.name));
-  head.appendChild(el("p", "code-line", `<b>The code says:</b> ${P.line}`));
+  head.appendChild(el("p", "code-line", `<b>${tx("The code says:")}</b> ${P.line}`));
   root.appendChild(head);
 
   const ex = el("article", "example");
-  ex.appendChild(el("div", "eyebrow", "Worked example"));
+  ex.appendChild(el("div", "eyebrow", tx("Worked example")));
   ex.appendChild(el("h3", null, data.title));
   ex.appendChild(el("p", null, data.scene));
   const steps = el("div", "steps");
   data.steps.forEach((t, i) => steps.appendChild(el("div", "step", `<span class="lab">${T.stepsLabel[i]}</span><span>${t}</span>`)));
   ex.appendChild(steps);
-  ex.appendChild(el("div", "eyebrow", "Why it matters"));
-  ex.appendChild(el("div", "why", `<div><b>For you</b>${data.why.you}</div><div><b>For the club</b>${data.why.club}</div><div><b>For football</b>${data.why.game}</div>`));
+  ex.appendChild(el("div", "eyebrow", tx("Why it matters")));
+  ex.appendChild(el("div", "why", whyHtml(data.why)));
   ex.appendChild(el("p", "tip", `<b>${T.tipLabel}:</b> ${data.tip}`));
   root.appendChild(ex);
 
   const qs = el("section", "qs");
-  qs.appendChild(el("h3", null, "Your call"));
+  qs.appendChild(el("h3", null, tx("Your call")));
   data.qs.forEach((q, i) => {
     const key = pid + ":" + i; const chosen = S.senior[key];
     const box = el("div", "sq");
-    box.appendChild(el("span", "qn", `Decision ${i + 1}`));
+    box.appendChild(el("span", "qn", tx("Decision {n}", { n: i + 1 })));
     box.appendChild(el("p", "stem", q.q));
     const opts = el("div", "opts");
     order("senior" + key, 4).forEach((oi, pos) => {
-      const b = el("button", "opt", `<span class="k">${"ABCD"[pos]}</span><span>${q.opts[oi]}</span>`);
+      const b = el("button", "opt", `<span class="k">${LETTERS[pos]}</span><span>${q.opts[oi]}</span>`);
       b.id = `sopt-${pid}-${i}-${oi}`;
       if (chosen != null) { b.disabled = true; b.classList.add(oi === 0 ? "right" : oi === chosen ? "wrong" : "dim"); }
       b.onclick = () => { S.senior[key] = oi; saveLocal(); render(); };
@@ -1117,17 +1152,17 @@ function seniorView() {
     if (chosen != null) {
       const ok = chosen === 0;
       const fb = el("div", "fb " + (ok ? "good" : "miss"));
-      fb.appendChild(el("p", "verdict", ok ? "Best call." : "Not the best call."));
+      fb.appendChild(el("p", "verdict", ok ? tx("Best call.") : tx("Not the best call.")));
       if (!ok) fb.appendChild(el("p", null, q.fb[chosen]));
-      fb.appendChild(el("p", null, (ok ? "" : "<b>Better:</b> " + q.opts[0] + ". ") + q.fb[0]));
-      fb.appendChild(el("p", "reflect", "Think about it: " + q.reflect));
+      fb.appendChild(el("p", null, (ok ? "" : "<b>" + tx("Better:") + "</b> " + q.opts[0] + ". ") + q.fb[0]));
+      fb.appendChild(el("p", "reflect", tx("Think about it:") + " " + q.reflect));
       box.appendChild(fb);
     }
     qs.appendChild(box);
   });
   const idx = CODE.findIndex(c => c.id === pid);
   if (s.done[pid].all && idx < CODE.length - 1) {
-    const nb = el("button", "next", `Next: ${CODE[idx + 1].name} →`); nb.id = "senior-next";
+    const nb = el("button", "next", tx("Next: {name} →", { name: CODE[idx + 1].name })); nb.id = "senior-next";
     nb.onclick = () => { S.seniorPillar = CODE[idx + 1].id; render(); };
     qs.appendChild(nb);
   }
@@ -1139,8 +1174,8 @@ function seniorView() {
 S.lib = { wk: "", sec: "", type: "", q: "" };
 function libraryView() {
   const root = el("div", "lib");
-  root.appendChild(el("h2", null, "Scenario library"));
-  root.appendChild(el("p", "muted", "Every match moment in the first half of the season: 18 weeks, 10 a week, 180 in total. Open one to see the strip, every option with its feedback, and what the coach saw. Players never see this tab."));
+  root.appendChild(el("h2", null, tx("Scenario library")));
+  root.appendChild(el("p", "muted", tx("Every match moment in the first half of the season: 18 weeks, 10 a week, 180 in total. Open one to see the strip, every option with its feedback, and what the coach saw. Players never see this tab.")));
   const f = el("div", "filters");
   const sel = (id, label, opts) => {
     const l = el("label"); l.appendChild(document.createTextNode(label));
@@ -1150,11 +1185,11 @@ function libraryView() {
     s2.onchange = () => { S.lib[id] = s2.value; fill(); };
     l.appendChild(s2); f.appendChild(l);
   };
-  sel("wk", "Week", [["", "All weeks"]].concat(WEEKS.map((_, i) => [String(i + 1), `Week ${i + 1}: ${weekSec(i + 1).name}`])));
-  sel("sec", "Section", [["", "All sections"]].concat(CODE.map(c => [c.id, c.name])));
-  sel("type", "Type", [["", "All types"], ["mcq", "Make the call"], ["rank", "Rank three"], ["next", "Has a follow-up"]]);
-  const l = el("label"); l.appendChild(document.createTextNode("Search"));
-  const inp = document.createElement("input"); inp.type = "search"; inp.id = "lib-q"; inp.value = S.lib.q; inp.placeholder = "e.g. physio, referee";
+  sel("wk", tx("Week"), [["", tx("All weeks")]].concat(WEEKS.map((_, i) => [String(i + 1), tx("Week {w}: {name}", { w: i + 1, name: weekSec(i + 1).name })])));
+  sel("sec", tx("Section"), [["", tx("All sections")]].concat(CODE.map(c => [c.id, c.name])));
+  sel("type", tx("Type"), [["", tx("All types")], ["mcq", tx("Make the call")], ["rank", tx("Rank three")], ["next", tx("Has a follow-up")]]);
+  const l = el("label"); l.appendChild(document.createTextNode(tx("Search")));
+  const inp = document.createElement("input"); inp.type = "search"; inp.id = "lib-q"; inp.value = S.lib.q; inp.placeholder = tx("e.g. physio, referee");
   inp.oninput = () => { S.lib.q = inp.value; fill(); };
   l.appendChild(inp); f.appendChild(l);
   root.appendChild(f);
@@ -1167,12 +1202,12 @@ function libraryView() {
       (!S.lib.type || (S.lib.type === "next" ? !!sc.next : sc.type === S.lib.type)) &&
       (!q || JSON.stringify(sc).toLowerCase().includes(q))
     ).sort((a, b) => a.wk - b.wk || WEEKS[a.wk - 1].indexOf(a.id) - WEEKS[b.wk - 1].indexOf(b.id));
-    count.textContent = `Showing ${items.length} of ${ACADEMY.length}`;
+    count.textContent = tx("Showing {n} of {total}", { n: items.length, total: ACADEMY.length });
     list.innerHTML = "";
-    if (!items.length) list.appendChild(txt("p", "muted", "No scenarios match. Clear a filter to see more."));
+    if (!items.length) list.appendChild(txt("p", "muted", tx("No scenarios match. Clear a filter to see more.")));
     items.forEach(sc => {
       const d = el("details", "lib-item"); d.id = "lib-" + sc.id;
-      const sm = el("summary", null, `<span class="wk">${sc.wk}.${WEEKS[sc.wk - 1].indexOf(sc.id) + 1}</span><span class="tt"><b></b><span>${secOf(sc.sec).name}</span></span><span class="kind">${sc.type === "rank" ? "Rank three" : "Make the call"}${sc.next ? " +1" : ""}</span>`);
+      const sm = el("summary", null, `<span class="wk">${sc.wk}.${WEEKS[sc.wk - 1].indexOf(sc.id) + 1}</span><span class="tt"><b></b><span>${secOf(sc.sec).name}</span></span><span class="kind">${sc.type === "rank" ? tx("Rank three") : tx("Make the call")}${sc.next ? " +1" : ""}</span>`);
       sm.querySelector("b").textContent = sc.title;
       d.appendChild(sm);
       d.addEventListener("toggle", () => { if (d.open && d.children.length === 1) d.appendChild(libBody(sc)); });
@@ -1189,26 +1224,26 @@ function libBody(sc) {
   const opts = el("div", "opts");
   sc.opts.forEach((o, i) => {
     const r = el("div", "lib-opt" + (i === 0 ? " best" : ""));
-    r.appendChild(txt("span", "tag", sc.type === "rank" ? `Rank ${i + 1}` : i === 0 ? "Best" : "Other"));
+    r.appendChild(txt("span", "tag", sc.type === "rank" ? tx("Rank {n}", { n: i + 1 }) : i === 0 ? tx("Best") : tx("Other")));
     const t = el("div"); t.appendChild(txt("p", null, o)); t.appendChild(txt("p", null, sc.fb[i]));
     r.appendChild(t); opts.appendChild(r);
   });
   b.appendChild(opts);
   const coach = el("section", "coach");
-  coach.appendChild(txt("div", "eyebrow", "What the coach saw"));
+  coach.appendChild(txt("div", "eyebrow", tx("What the coach saw")));
   coach.appendChild(txt("p", null, sc.coach));
   const why = el("div", "why");
-  [["For you", sc.why.you], ["For the club", sc.why.club], ["For football", sc.why.game]].forEach(([h, v]) => { const d = el("div"); d.appendChild(txt("b", null, h)); d.appendChild(document.createTextNode(v)); why.appendChild(d); });
+  [[tx("For you"), sc.why.you], [tx("For the club"), sc.why.club], [tx("For football"), sc.why.game]].forEach(([h, v]) => { const d = el("div"); d.appendChild(txt("b", null, h)); d.appendChild(document.createTextNode(v)); why.appendChild(d); });
   coach.appendChild(why);
   coach.appendChild(txt("p", "tip", sc.tip));
   b.appendChild(coach);
   if (sc.next) {
     const n = el("section", "q");
-    n.appendChild(txt("div", "eyebrow", "Follow-up"));
+    n.appendChild(txt("div", "eyebrow", tx("Follow-up")));
     n.appendChild(txt("p", "stem", sc.next.q));
     sc.next.opts.forEach((o, i) => {
       const r = el("div", "lib-opt" + (i === 0 ? " best" : ""));
-      r.appendChild(txt("span", "tag", i === 0 ? "Best" : "Other"));
+      r.appendChild(txt("span", "tag", i === 0 ? tx("Best") : tx("Other")));
       const t = el("div"); t.appendChild(txt("p", null, o)); t.appendChild(txt("p", null, sc.next.fb[i]));
       r.appendChild(t); n.appendChild(r);
     });
@@ -1223,13 +1258,13 @@ function coachView() {
   const w = week();
 
   const totals = el("section");
-  totals.appendChild(el("h2", null, "Squad totals"));
-  if (!S.live) totals.appendChild(txt("p", "muted", "Squad totals appear when Play It Right is connected. Players’ own answers are never visible to staff, only these counts."));
+  totals.appendChild(el("h2", null, tx("Squad totals")));
+  if (!S.live) totals.appendChild(txt("p", "muted", tx("Squad totals appear when Play It Right is connected. Players’ own answers are never visible to staff, only these counts.")));
   else {
-    totals.appendChild(txt("p", "muted small", "Counts only. Answers are stored without names, and each player’s own progress is private to them."));
+    totals.appendChild(txt("p", "muted small", tx("Counts only. Answers are stored without names, and each player’s own progress is private to them.")));
     const wrapT = el("div", "tbl-wrap");
     const t = el("table");
-    t.innerHTML = "<thead><tr><th>Week</th><th>Section</th><th>Calls made</th><th>Best calls</th><th>Huddle choice: most split</th></tr></thead>";
+    t.innerHTML = `<thead><tr><th>${tx("Week")}</th><th>${tx("Section")}</th><th>${tx("Calls made")}</th><th>${tx("Best calls")}</th><th>${tx("Huddle choice: most split")}</th></tr></thead>`;
     const tb = el("tbody");
     const isBest = (sc, p) => sc.type === "mcq" ? p.v === 0 : String(p.v)[0] === "0";
     WEEKS.forEach((ids, i) => {
@@ -1244,7 +1279,7 @@ function coachView() {
         if (r < low) { low = r; split = BY_ID[id].title; }
       });
       const tr = el("tr", null, `<td class="num">${i + 1}</td><td>${weekSec(i + 1).name}</td><td class="num">${mine.length}</td><td class="num">${mine.length ? best : "–"}</td><td></td>`);
-      tr.lastChild.textContent = split ? `${split} (${Math.round(low * 100)}% best)` : "Needs 3+ answers";
+      tr.lastChild.textContent = split ? tx("{title} ({n}% best)", { title: split, n: Math.round(low * 100) }) : tx("Needs 3+ answers");
       tb.appendChild(tr);
     });
     t.appendChild(tb); wrapT.appendChild(t); totals.appendChild(wrapT);
@@ -1253,8 +1288,8 @@ function coachView() {
 
   if (S.canEdit && DB) {
     const set = el("section");
-    set.appendChild(el("h2", null, "Academy settings"));
-    set.appendChild(txt("p", "muted small", "Only staff with edit access can change these. Contacts appear on every player’s “Need to talk to someone?” panel."));
+    set.appendChild(el("h2", null, tx("Academy settings")));
+    set.appendChild(txt("p", "muted small", tx("Only staff with edit access can change these. Contacts appear on every player’s “Need to talk to someone?” panel.")));
     const c = Object.assign({ squadName: "", squadSize: 20, startsOn: "", safeguardingLead: "", playerCare: "", helpline: "" }, S.cfg || {});
     const form = el("form", "form"); form.id = "cfg-form";
     const field = (id, label, type, value, wide) => {
@@ -1263,23 +1298,23 @@ function coachView() {
       if (type === "number") { i.min = 1; i.max = 60; }
       l.appendChild(i); form.appendChild(l);
     };
-    field("squadName", "Squad name", "text", c.squadName);
-    field("squadSize", "Players in the squad", "number", c.squadSize);
-    field("startsOn", "Week 1 starts on (a Monday)", "date", c.startsOn);
-    field("safeguardingLead", "Safeguarding lead (name and how to reach them)", "text", c.safeguardingLead, true);
-    field("playerCare", "Player care contact", "text", c.playerCare, true);
-    field("helpline", "Helpline (optional)", "text", c.helpline, true);
-    const save = txt("button", "lock", "Save settings"); save.type = "submit"; save.id = "cfg-save";
+    field("squadName", tx("Squad name"), "text", c.squadName);
+    field("squadSize", tx("Players in the squad"), "number", c.squadSize);
+    field("startsOn", tx("Week 1 starts on (a Monday)"), "date", c.startsOn);
+    field("safeguardingLead", tx("Safeguarding lead (name and how to reach them)"), "text", c.safeguardingLead, true);
+    field("playerCare", tx("Player care contact"), "text", c.playerCare, true);
+    field("helpline", tx("Helpline (optional)"), "text", c.helpline, true);
+    const save = txt("button", "lock", tx("Save settings")); save.type = "submit"; save.id = "cfg-save";
     form.appendChild(save);
     form.onsubmit = async ev => {
       ev.preventDefault();
       const v = id => document.getElementById("cfg-" + id).value.trim();
       const size = parseInt(v("squadSize"), 10);
-      if (!(size >= 1 && size <= 60)) { S.cfgMsg = "Squad size must be between 1 and 60."; render(); return; }
-      if (v("startsOn") && weekFrom(v("startsOn"), Date.now()) == null) { S.cfgMsg = "Select a valid start date."; render(); return; }
+      if (!(size >= 1 && size <= 60)) { S.cfgMsg = tx("Squad size must be between 1 and 60."); render(); return; }
+      if (v("startsOn") && weekFrom(v("startsOn"), Date.now()) == null) { S.cfgMsg = tx("Select a valid start date."); render(); return; }
       const next = { squadName: v("squadName").slice(0, 40), squadSize: size, startsOn: v("startsOn"), safeguardingLead: v("safeguardingLead").slice(0, 200), playerCare: v("playerCare").slice(0, 200), helpline: v("helpline").slice(0, 200) };
-      try { await DB.doc("config/squad").set(next); S.cfgMsg = "Saved. Players see the changes straight away."; }
-      catch (e) { S.cfgMsg = "Couldn’t save. Only staff with edit access can change settings."; }
+      try { await DB.doc("config/squad").set(next); S.cfgMsg = tx("Saved. Players see the changes straight away."); }
+      catch (e) { S.cfgMsg = tx("Couldn’t save. Only staff with edit access can change settings."); }
       render();
     };
     set.appendChild(form);
@@ -1287,12 +1322,12 @@ function coachView() {
     n.appendChild(set);
 
     const sg = el("section");
-    sg.appendChild(el("h2", null, "Scenario suggestions from players"));
+    sg.appendChild(el("h2", null, tx("Scenario suggestions from players")));
     const items = S.suggestions.flatMap(d => Array.isArray(d.items) ? d.items : []).sort((a, b) => b.at - a.at);
-    if (!items.length) sg.appendChild(txt("p", "muted", "No suggestions yet. Players can send one from the bottom of the Academy tab."));
+    if (!items.length) sg.appendChild(txt("p", "muted", tx("No suggestions yet. Players can send one from the bottom of the Academy tab.")));
     items.forEach(it => {
       const d = el("div", "sugg");
-      d.appendChild(txt("span", "eyebrow", new Date(it.at).toLocaleDateString()));
+      d.appendChild(txt("span", "eyebrow", new Date(it.at).toLocaleDateString(LOCALE)));
       d.appendChild(txt("p", null, String(it.t || "")));
       sg.appendChild(d);
     });
@@ -1300,7 +1335,7 @@ function coachView() {
   }
 
   const rest = el("div", "notes");
-  rest.innerHTML = `
+  rest.innerHTML = NOTES || `
   <section>
     <h2>How the academy track works</h2>
     <ol class="plan">
@@ -1356,7 +1391,10 @@ document.querySelectorAll(".track-btn").forEach(b => b.onclick = () => {
   try { speechSynthesis.cancel(); } catch (e) {}
   S.speaking = null; render();
 });
-render();
+/* TRAK-787: in Greek the first screen waits for the Greek, or shows English if it can't be read. */
+if (new URLSearchParams(location.search).get("lang") === "el") {
+  fetch("/trainings/play-it-right.el.json").then(r => (r.ok ? r.json() : null)).then(g => { if (g) useGreek(g); }).catch(() => {}).then(render);
+} else render();
 
 (async () => {
   try {

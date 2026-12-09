@@ -5,26 +5,32 @@ import { useFamilyLook } from '@/components/trak/FamilyFrame'
 import { FamilyPageTitle } from '@/components/trak/FamilyPageTitle'
 import { TeamTraining } from '@/components/player/TeamTraining'
 import { useAuth } from '@/contexts/AuthContext'
-import { useTranslation } from '@/lib/i18n'
+import { SOURCE_LANGUAGE, useLanguage, useTranslation } from '@/lib/i18n'
 import { TRAINING_THEMES, type TrainingTheme } from '@/lib/training-theme'
 
 /* The two training pages are static HTML in public/trainings, kept exactly as
    designed (white, their own fonts and scripts). vercel.json lets only
    /trainings/* run inline scripts and be framed, and only by this site.
    Unlike the rest of the app, the frame is not held to the 430px phone
-   column: on a tablet or desktop it spans the whole window. */
+   column: on a tablet or desktop it spans the whole window.
+   TRAK-787: the words around them are in the reader's language, and Play It Right is told the language (?lang=el),
+   so it shows its Greek; the catalogue stays English for now, at its own address. */
 const PAGES = [
-  { id: 'sessions', tab: 'Coaching sessions', title: 'Coaching Session Catalogue', src: '/trainings/coaching-session-catalogue.html' },
-  { id: 'play-it-right', tab: 'Play It Right', title: 'Play It Right', src: '/trainings/play-it-right.html' },
+  { id: 'sessions', tab: 'common:coachingSessions', title: 'common:sessionCatalogue', src: '/trainings/coaching-session-catalogue.html' },
+  { id: 'play-it-right', tab: 'playItRight:tab', title: 'playItRight:tab', src: '/trainings/play-it-right.html' },
 ] as const
 
 export default function TrainingsPage({ role }: { role: 'coach' | 'player' }) {
+  const { t, language } = useLanguage()
   const navigate = useNavigate()
   const look = useFamilyLook()
   const [params, setParams] = useSearchParams()
   const page = PAGES.find(p => p.id === params.get('page')) ?? PAGES[0]
   // New event's theme link: the catalogue opens on that library.
   const lib = page.id === 'sessions' ? params.get('lib') : null
+  // TRAK-787: Play It Right is told the language showing; in English its address is as it always was.
+  const lang = page.id === 'play-it-right' && language !== SOURCE_LANGUAGE ? language : null
+  const query = new URLSearchParams({ ...(lib ? { lib } : {}), ...(lang ? { lang } : {}) }).toString()
 
   // TRAK-441 slice 7, behind family_look: the tab opens on Team training and the libraries; a library opens the catalogue.
   if (look && role === 'player' && !params.has('page') && !params.has('lib')) return <FamilyTrainings />
@@ -36,9 +42,9 @@ export default function TrainingsPage({ role }: { role: 'coach' | 'player' }) {
           className="text-[16px] font-medium text-ink tracking-tight text-center"
           style={{ fontFamily: 'var(--t-font)' }}
         >
-          Trainings
+          {t('nav:trainings')}
         </h1>
-        <div role="tablist" aria-label="Training pages" className="grid grid-cols-2 gap-2">
+        <div role="tablist" aria-label={t('common:trainingPages')} className="grid grid-cols-2 gap-2">
           {PAGES.map(p => {
             const selected = p.id === page.id
             return (
@@ -57,7 +63,7 @@ export default function TrainingsPage({ role }: { role: 'coach' | 'player' }) {
                   color: selected ? 'rgb(var(--t-brand))' : 'rgb(var(--t-ink-2))',
                 }}
               >
-                {p.tab}
+                {t(p.tab)}
               </button>
             )
           })}
@@ -66,8 +72,8 @@ export default function TrainingsPage({ role }: { role: 'coach' | 'player' }) {
 
       <iframe
         key={page.id}
-        title={page.title}
-        src={lib ? `${page.src}?${new URLSearchParams({ lib })}` : page.src}
+        title={t(page.title)}
+        src={query ? `${page.src}?${query}` : page.src}
         sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
         // TRAK-199: beside a coach's laptop side menu there is no bottom bar, so the frame runs to the bottom (index.css).
         className="trak-trainings-frame block w-full h-[calc(100dvh-186px)] border-0 bg-surface"

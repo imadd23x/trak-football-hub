@@ -94,10 +94,11 @@ export function shownOrder(key: string, n: number): number[] {
   return idx
 }
 
-/** A speaker's round badge: their initials, in one of the band colours (the same one every time). */
+/** A speaker's round badge: their initials (in any alphabet: TRAK-787), in one of the band colours (the same one
+ *  every time). */
 export function speaker(name: string) {
   const colours = Object.values(TILE_TONES).map(t => t.text)
   let h = 0
   for (const c of name) h = (h * 31 + c.charCodeAt(0)) | 0
-  return { initials: name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?', colour: colours[Math.abs(h) % colours.length] }
+  return { initials: name.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2).toUpperCase() || '?', colour: colours[Math.abs(h) % colours.length] }
 }

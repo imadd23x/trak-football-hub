@@ -91,10 +91,11 @@ describe('TRAK-407: the season plan in Greek', () => {
     expect(ruleText('t2')).toBe('μετά από 2 προπονήσεις')
     expect(nextReportText({ dueOn: null, next: '2026-11-29' }, '2026-11-24')).toMatch(/^Επόμενη αναφορά: .+ \(σε 5 ημέρες\)$/)
     expect(shortWord('Defender')).toBe('ΑΜΥ')
-    // A season objective picked from the presets in Greek, or saved earlier in English, is still found.
+    // A season objective picked from the presets in Greek, or saved earlier in English, is still found, and named in
+    // Greek (TRAK-784).
     for (const title of ['Την ξανακερδίζουμε μέσα σε 5 δευτερόλεπτα', 'Win it back within 5 seconds']) {
       const [first] = libraryFor('Midfielder', [{ id: 's1', title }])
-      expect(first).toEqual({ title: 'Την ξανακερδίζει στη μεσαία γραμμή μέσα σε 5 δευτερόλεπτα', seasonObjectiveId: 's1', supports: title })
+      expect(first).toEqual({ title: 'Την ξανακερδίζει στη μεσαία γραμμή μέσα σε 5 δευτερόλεπτα', seasonObjectiveId: 's1', supports: 'Την ξανακερδίζουμε μέσα σε 5 δευτερόλεπτα' })
     }
   })
 })

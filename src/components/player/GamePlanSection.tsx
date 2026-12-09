@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { Badge } from '@/components/arc/badge/badge'
 import { useTranslation } from '@/lib/i18n'
 import type { SharedPlan } from '@/lib/games/share'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-286 (Games 4/8): the Game plan on the player's and the parent's event page, once the coach shares it
    (TRAK-282). The player reads the goals and their job, or, left out, the coach's note to them. TRAK-319 (Imad, 30 Oct):
@@ -30,8 +31,8 @@ export function GamePlanSection({ plan, as, coachName, childName, updated = fals
     <h3 className="text-[13px] font-medium text-ink">{t('family:gpInstructions')}</h3>
     <ol className="mt-2 grid gap-2">
       {goals.map((goal, i) => <li key={i} className="grid gap-1 text-[13px]">
-        <span className="text-ink">{i + 1} · {goal.title || goal.looksLike}</span>
-        {goal.title && goal.looksLike && <span className="text-ink-2">{goal.looksLike}</span>}
+        <span className="text-ink">{i + 1} · {shownObjective(goal.title || goal.looksLike)}</span>
+        {goal.title && goal.looksLike && <span className="text-ink-2">{shownObjective(goal.looksLike)}</span>}
       </li>)}
     </ol>
   </div>

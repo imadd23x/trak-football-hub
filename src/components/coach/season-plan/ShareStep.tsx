@@ -15,6 +15,7 @@ import { useWatchList } from './useWatching'
 import { WatchRulePicker } from './WatchRulePicker'
 import { evalDay, evaluationDates, rhythmOf, rhythmText } from '@/lib/evaluation'
 import { localTodayISO } from '@/lib/event-time'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-356 (Season plan 8/18, spec TRAK-348): step 4, Share. What goes out: the season's dates, the season objectives,
    positions and player objectives; it shares with none. The face-to-face tick shows only when there's something to
@@ -84,7 +85,7 @@ export function ShareStep({ coachId, squad, plan, seasonObjectives, onBack, onSe
           <div className="grid gap-1 tablet:grid-cols-[12rem_1fr]">
             <dt className="text-sm text-ink-3">{t('seasonPlan:seasonObjectives')}</dt>
             <dd className="m-0 text-sm text-ink">{seasonObjectives.length
-              ? <ul className="m-0 grid list-none gap-1 p-0">{seasonObjectives.map(o => <li key={o.id}>{o.title}</li>)}</ul>
+              ? <ul className="m-0 grid list-none gap-1 p-0">{seasonObjectives.map(o => <li key={o.id}>{shownObjective(o.title)}</li>)}</ul>
               : t('seasonPlan:none')}</dd>
           </div>
           <div className="grid gap-1 tablet:grid-cols-[12rem_1fr]">

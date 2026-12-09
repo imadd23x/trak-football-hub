@@ -18,6 +18,7 @@ import {
   againstOf, didJobOf, letterOf, matchDay, matchLine, matchTitle, objectivesAt, seasonRecord, type Letter, type PlayerMatch,
 } from '@/lib/player-matches'
 import { useTranslation } from '@/lib/i18n'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-730 (Player look 7/15, index TRAK-723): Matches in the player look, score first. On top the squad's season (Won,
    Drew, Lost in kit lettering and the last five as W/D/L squares), then the next match as Events' row (TRAK-728) with
@@ -224,9 +225,9 @@ export function MatchDetailLook({ match, me }: { match: PlayerMatch; me: string 
           <Link to={`/player/development/objectives/${encodeURIComponent(o.id)}`}
             className="grid gap-2 px-5 py-4 hover:bg-raised focus-visible:bg-raised">
             <span className="flex items-center justify-between gap-3 text-[15px] font-medium text-ink">
-              {o.title}<ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
+              {shownObjective(o.title)}<ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
             </span>
-            <ObjectivePath label={o.title} now={o.now} before={o.before} />
+            <ObjectivePath label={shownObjective(o.title)} now={o.now} before={o.before} />
           </Link>
         </li>)}
       </ul>

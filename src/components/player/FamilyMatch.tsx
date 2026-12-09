@@ -21,6 +21,7 @@ import { LockIcon } from '@/components/icons/LockIcon'
 import { EventDetails } from './EventDetails'
 import { LineUpCard } from './LineUpCard'
 import { useSeenMarks } from '@/lib/seen-marks'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-441 slice 3.3 (Imad, 12 Nov): a match as a player and a parent read it, in the coach's look: his match header
    (the match said once: who, day, kick-off, venue, and a badge) over tabs. A player: Logistics, Game plan, Evaluation.
@@ -167,8 +168,8 @@ function Plan({ query, eventId, childId }: { query: ReturnType<typeof useSharedP
         <h2 className={h2}>{t('common:teamInstructions')}</h2>
         <ol className="mt-3 grid gap-4">{goals.map((goal, i) => <li key={i} className="flex gap-3">
           <span aria-hidden="true" className="grid size-7 flex-none place-items-center rounded-full bg-ink text-[13px] font-medium text-surface">{i + 1}</span>
-          <span className="grid"><span className="text-[15px] font-medium text-ink">{goal.title || goal.looksLike}</span>
-            {goal.title && goal.looksLike && <span className="text-[14px] text-ink-2">{goal.looksLike}</span>}</span>
+          <span className="grid"><span className="text-[15px] font-medium text-ink">{shownObjective(goal.title || goal.looksLike)}</span>
+            {goal.title && goal.looksLike && <span className="text-[14px] text-ink-2">{shownObjective(goal.looksLike)}</span>}</span>
         </li>)}</ol>
       </section>}
     </div>

@@ -29,6 +29,7 @@ import { useOnline } from '@/lib/online'
 import { useSeenMarks } from '@/lib/seen-marks'
 import { updatedWords } from '@/components/trak/UpdatedBadge'
 import { dateLocale, useTranslation } from '@/lib/i18n'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-736 (Player look 13/15, index TRAK-723): Home in the player look, answering "what's next for me?" first. The
    parts, in this order on phone and laptop (L13): the next match on the stadium photo (else the next event of any kind
@@ -253,9 +254,9 @@ export function WorkingOn() {
           <Link to={`/player/development/objectives/${encodeURIComponent(objective.id)}`}
             className="grid gap-3 px-5 py-4 hover:bg-raised focus-visible:bg-raised">
             <span className="flex items-center justify-between gap-3 text-[15px] font-medium text-ink">
-              {objective.title}<ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
+              {shownObjective(objective.title)}<ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
             </span>
-            <ObjectivePath label={objective.title} now={now} before={before} />
+            <ObjectivePath label={shownObjective(objective.title)} now={now} before={before} />
           </Link>
         </li>
       })}

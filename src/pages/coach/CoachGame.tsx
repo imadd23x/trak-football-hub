@@ -27,6 +27,7 @@ import { Badge } from '@/components/arc/badge/badge'
 import { PageHeader, PageHeaderPanel, type PageHeaderAction, type PageHeaderTab } from '@/components/arc/blocks/page-header/page-header'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { venueName } from '@/lib/venue-link'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-283 (Games 1/8): a game's page. Its header says where it is in the loop; Logistics, Game plan and
    Evaluation are peer panels of the one game, and the panel lives in the URL (?tab=). TRAK-284 to
@@ -213,7 +214,7 @@ function Game({ row, plan, players, sharedAt, evaluation }: { row: EventRow; pla
             ? <div className="pt-4"><LoadError what={t('coachMatches:evaluationWhat')} onRetry={() => { void evaluation.refetch(); void plan.refetch(); void players.refetch() }}
                 retrying={evaluation.isFetching || plan.isFetching || players.isFetching} /></div>
             : <Evaluation game={row} opensAt={now < whistle ? format(new Date(whistle), 'HH:mm') : null} who={who}
-                plans={lockedPlan.players} planGoals={formToPlan(lockedPlan).goals.map((goal, i) => goal.title || goal.looks_like || t('coachMatches:instructionN', { n: i + 1 }))}
+                plans={lockedPlan.players} planGoals={formToPlan(lockedPlan).goals.map((goal, i) => shownObjective(goal.title || goal.looks_like) || t('coachMatches:instructionN', { n: i + 1 }))}
                 form={evaluationForm} draft={evaluationDraft}
                 step={evaluationStep} onStep={setEvaluationStep} savedAt={evaluation.data?.evaluation?.saved_at ?? null}
                 publishedAt={publishedAt} planCreatedAt={plan.data?.created_at ?? null} />}

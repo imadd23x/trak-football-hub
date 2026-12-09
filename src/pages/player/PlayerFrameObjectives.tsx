@@ -19,6 +19,7 @@ import { useFeature } from '@/components/trak/parked'
 import { ObjectivePath } from '@/components/player/ObjectivePath'
 import { ObjectiveCard, SquadObjectives } from '@/components/player/ObjectivesLook'
 import { objectiveSteps } from '@/lib/my-season'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-701 (Player frame 8/14, index TRAK-690; Imad, 2 Dec): Development › Objectives in the player frame, from
    development.js (objectivesPage, objectiveRow, objectiveModal). Your objectives (the open ones, with their word), the
@@ -50,7 +51,7 @@ function ObjectiveRows({ objectives }: { objectives: MyObjective[] }) {
       const word = objectiveWord(o)
       return <li key={o.id}>
         <DetailLink to={`${LIST}/${encodeURIComponent(o.id)}`} className={`${row} hover:bg-raised focus-visible:bg-raised`}>
-          <span className="flex-1 font-medium">{o.title}</span>
+          <span className="flex-1 font-medium">{shownObjective(o.title)}</span>
           {word && <ObjectiveStatusChip status={word} />}
           <ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
         </DetailLink>
@@ -85,7 +86,7 @@ function ObjectiveDetail({ objective, childId, zone, look = false }: { objective
       <div className="grid gap-3 justify-items-start">
         <dt className={term}>{t('common:objectiveStatus')}</dt>
         {/* TRAK-731: in the look, the status is its path. */}
-        <dd className={look ? 'm-0 w-full' : 'm-0'}>{look ? <ObjectivePath label={objective.title} {...pathOf(objective)} />
+        <dd className={look ? 'm-0 w-full' : 'm-0'}>{look ? <ObjectivePath label={shownObjective(objective.title)} {...pathOf(objective)} />
           : word ? <ObjectiveStatusChip status={word} /> : <span className="text-[15px] text-ink-2">{progressLabel('unrated')}</span>}</dd>
       </div>
       {(met ?? set) && <div className="grid gap-3">
@@ -141,11 +142,11 @@ export default function PlayerFrameObjectives() {
         </div>
         <Section label={t('common:squadObjectives')} read={season} what={t('common:yourSeason')}
           empty={t('common:noSquadObjectives')} isEmpty={p => !p?.season_objectives.length}>
-          {p => <ul className={rows}>{p!.season_objectives.map(o => <li key={o.id} className={row}>{o.title}</li>)}</ul>}
+          {p => <ul className={rows}>{p!.season_objectives.map(o => <li key={o.id} className={row}>{shownObjective(o.title)}</li>)}</ul>}
         </Section>
       </div>
     </div>}
-    <DetailOverList list={LIST} title={shown?.title ?? t('common:yourObjectives')}>
+    <DetailOverList list={LIST} title={shownObjective(shown?.title) ?? t('common:yourObjectives')}>
       {shown ? <ObjectiveDetail objective={shown} childId={user.id} zone={plan!.time_zone} look={look} />
         : season.isError ? <LoadError what={t('common:yourSeason')} onRetry={() => { void season.refetch() }} retrying={season.isFetching} />
           : plan === undefined ? <Skeleton loading lines={3} label={t('common:loading')}>{null}</Skeleton>

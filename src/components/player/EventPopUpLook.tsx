@@ -13,6 +13,7 @@ import type { LineUp } from '@/lib/games/share'
 import { eventHeading, meetText, type PlayerEvent } from '@/lib/player-events'
 import { venueParts } from '@/lib/venue-link'
 import { dateLocale, useTranslation } from '@/lib/i18n'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-729 (Player look 6/15, index TRAK-723): an event's pop-up in the player look, in a player's order: when, am I
    playing, what's my job, who's with me. The top is the event's photo (one per kind, L12), darkened from the look's
@@ -165,8 +166,8 @@ export function MatchPlanLook({ event, childId }: { event: PlayerEvent; childId:
       <h2 id="team-instructions" className="m-0 text-[17px] font-medium text-ink">{t('common:teamInstructions')}</h2>
       <ul className={`m-0 list-none divide-y divide-line p-0 ${card}`}>
         {goals.map((goal, i) => <li key={i} className="grid gap-1 px-5 py-4">
-          <span className="text-[15px] font-medium text-ink">{goal.title || goal.looksLike}</span>
-          {goal.title && goal.looksLike && <span className="text-sm text-ink-2">{goal.looksLike}</span>}
+          <span className="text-[15px] font-medium text-ink">{shownObjective(goal.title || goal.looksLike)}</span>
+          {goal.title && goal.looksLike && <span className="text-sm text-ink-2">{shownObjective(goal.looksLike)}</span>}
         </li>)}
       </ul>
     </section>}

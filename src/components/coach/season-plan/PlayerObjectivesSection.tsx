@@ -11,6 +11,7 @@ import { EditIcon } from '@/components/trak/IconAction'
 import { SECTION_TITLE } from '@/components/coach/pitch-ready'
 import { useTranslation } from '@/lib/i18n'
 import { dateTag } from '@/lib/season-plan'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-354 (Season plan 6/18): a player's objectives on their own page, with one edit for both, under the same rules
    as step 3. Each says since when (TRAK-567: not which season objective it supports). No position, no
@@ -65,7 +66,7 @@ export function PlayerObjectivesSection({ coachId, id, name, position, squad }: 
       : <>{held.length === 0 ? <p className="text-sm text-ink-2">{t('seasonPlan:noObjectiveYetDot')}</p> : <ul className="m-0 grid list-none gap-3 p-0">
         {held.map(o => (
           <li key={o.id} className="grid gap-1 border-t border-line pt-2.5">
-            <span className="text-[17px] font-extrabold text-ink">{o.title}</span>
+            <span className="text-[17px] font-extrabold text-ink">{shownObjective(o.title)}</span>
             {/* TRAK-567 (phone review, 23 Nov): no "Supports: <season objective>" here any more, only since when. */}
             <span className="text-sm text-ink-3">{t('seasonPlan:sinceDay', { day: since(o.since) })}</span>
           </li>
@@ -74,7 +75,7 @@ export function PlayerObjectivesSection({ coachId, id, name, position, squad }: 
       {gone.length > 0 && <div className="grid gap-1 border-t border-line pt-2.5">
         <h5 className="text-sm font-medium text-ink-2">{t('seasonPlan:removed')}</h5>
         <ul className="m-0 grid list-none gap-1 p-0">{gone.map(o => (
-          <li key={o.id} className="text-sm text-ink-3"><span className="text-ink-2">{o.title}</span>{t('seasonPlan:givenRemoved', { given: since(o.since), removed: since(o.removed) })}</li>))}
+          <li key={o.id} className="text-sm text-ink-3"><span className="text-ink-2">{shownObjective(o.title)}</span>{t('seasonPlan:givenRemoved', { given: since(o.since), removed: since(o.removed) })}</li>))}
         </ul>
       </div>}</>}
     {placed && <PlayerObjectivesSheet coachId={coachId} player={{ id, name, position }} seasonObjectives={plan} open={editing} onOpenChange={setEditing}

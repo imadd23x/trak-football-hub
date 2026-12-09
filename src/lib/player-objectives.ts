@@ -1,5 +1,5 @@
 import { i18n } from '@/lib/i18n'
-import { SEASON_OBJECTIVE_PRESETS, shownPreset } from '@/lib/season-plan'
+import { objectiveKey, sameObjective, shownObjective } from '@/lib/objective-words'
 import type { Position } from '@/lib/positions'
 
 /* TRAK-354 (Season plan 6/18, spec TRAK-348): player objectives. Each placed player works on up to two at once, from
@@ -38,20 +38,20 @@ export type LibraryObjective = { title: string; seasonObjectiveId: string | null
 
 /** A position's six, with the season objective each supports in this squad's plan, those that support one first.
  *  TRAK-407: each in the language showing (picked, it's saved as shown). A season objective picked from the presets
- *  was saved in the words the coach saw, so it's found by its English or its shown title. */
+ *  was saved in the words the coach saw, so it's found in whichever language that was (TRAK-784). */
 export function libraryFor(position: Position, seasonObjectives: { id: string; title: string }[]): LibraryObjective[] {
   const list = PLAYER_OBJECTIVE_LIBRARY[position].map(({ supports }, index) => {
-    const title = i18n.t(`seasonPlan:lib${position}${index}` as 'seasonPlan:libGoalkeeper0')
-    const preset = supports >= 0 ? [SEASON_OBJECTIVE_PRESETS[supports].title, shownPreset(supports).title] : []
-    const match = seasonObjectives.find(o => preset.includes(o.title))
-    return { title, seasonObjectiveId: match?.id ?? null, supports: match?.title ?? null }
+    const title = i18n.t(`objectives:lib${position}${index}` as 'objectives:libGoalkeeper0')
+    const match = supports >= 0 ? seasonObjectives.find(o => objectiveKey(o.title) === `preset${supports}Title`) : undefined
+    return { title, seasonObjectiveId: match?.id ?? null, supports: match ? shownObjective(match.title) : null }
   })
   return [...list.filter(o => o.supports), ...list.filter(o => !o.supports)]
 }
 
-/** Ticks or unticks one. A third is refused and the picks stay as they were. */
+/** Ticks or unticks one. A third is refused and the picks stay as they were. TRAK-784: a ready-made one saved in
+ *  another language is the same one. */
 export function togglePlayerObjective(picked: ObjectivePick[], pick: ObjectivePick) {
-  const same = (o: ObjectivePick) => o.title.toLowerCase() === pick.title.toLowerCase()
+  const same = (o: ObjectivePick) => sameObjective(o.title, pick.title)
   if (picked.some(same)) return { picked: picked.filter(o => !same(o)), refused: false }
   if (picked.length >= MAX_PLAYER_OBJECTIVES) return { picked, refused: true }
   return { picked: [...picked, pick], refused: false }
@@ -61,8 +61,8 @@ export function togglePlayerObjective(picked: ObjectivePick[], pick: ObjectivePi
 export function addOwnObjective(picked: ObjectivePick[], text: string, library: LibraryObjective[]) {
   const title = text.trim().replace(/\s+/g, ' ')
   if (!title) return { picked, refused: false }
-  const hit = library.find(o => o.title.toLowerCase() === title.toLowerCase())
+  const hit = library.find(o => sameObjective(o.title, title))
   const pick: ObjectivePick = hit ? { title: hit.title, source: 'library', seasonObjectiveId: hit.seasonObjectiveId } : { title, source: 'own', seasonObjectiveId: null }
-  if (picked.some(o => o.title.toLowerCase() === pick.title.toLowerCase())) return { picked, refused: false }
+  if (picked.some(o => sameObjective(o.title, pick.title))) return { picked, refused: false }
   return togglePlayerObjective(picked, pick)
 }

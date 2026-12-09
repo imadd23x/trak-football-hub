@@ -15,6 +15,7 @@ import { reportDate, reportMonth, reportSummary, useFamilyReports, useReportShow
 import { nextEvaluation, useMySeason } from '@/lib/my-season'
 import { PINE_BANDS } from '@/lib/types'
 import { dateLocale, useTranslation } from '@/lib/i18n'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-764 (Imad, 5 Dec): the Full report, the coach's report as sent, the player's own copy (report_for_player), in the
    player look, one column at every size. Under its name and period: the four numbers (Overall with the last report's
@@ -117,8 +118,8 @@ export function FullReport({ one, reports, next }: { one: FamilyReport; reports:
       {report.objectives.length === 0 ? <p className="m-0 text-[15px] text-ink-3">{t('coachSquad:reportNoObjectives')}</p>
         : <ul className="m-0 grid list-none gap-3 p-0">
           {report.objectives.map(o => <li key={o.id} className={`${card} grid gap-2 p-4`}>
-            <span className="text-[15px] font-medium text-ink">{o.title}</span>
-            <ObjectivePath label={o.title} now={o.now} before={o.at_last_report} />
+            <span className="text-[15px] font-medium text-ink">{shownObjective(o.title)}</span>
+            <ObjectivePath label={shownObjective(o.title)} now={o.now} before={o.at_last_report} />
           </li>)}
         </ul>}
     </Part>

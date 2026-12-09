@@ -51,7 +51,7 @@ import { hasStarted, registerProblem } from '@/lib/event-register'
 import { TakeRegister } from '@/components/coach/TakeRegister'
 import { EventAbsences } from '@/components/coach/EventAbsences'
 import { EventKitField } from '@/components/trak/kits/EventKitField'
-import { describeEventKit } from '@/lib/kit-templates'
+import { describeEventKit, shownEventKit } from '@/lib/kit-templates'
 import { withAlpha } from '@/lib/with-alpha'
 import { ScopeChoice } from '@/components/coach/EventGroupFields'
 import {
@@ -741,8 +741,9 @@ export default function CoachSchedule() {
                           return ev.time || row ? rest : rest.replace(/^ · /, '')
                         })()}
                       </p>
+                      {/* TRAK-792 part 2: a team kit's line reads in the coach's language; English and typed kits as saved. */}
                       {row?.kit && (
-                        <p className="mt-1 text-xs font-semibold text-ink-2">{t('coachSchedule:kitLine', { kit: row.kit })}</p>
+                        <p className="mt-1 text-xs font-semibold text-ink-2">{t('coachSchedule:kitLine', { kit: shownEventKit(row.kit, row.kit_snapshot) })}</p>
                       )}
                       {/* TRAK-255 (TRAK-225's link): the venue opens in Maps from the coach's day too. */}
                       {place && (

@@ -10,6 +10,7 @@ import { useSquadRoster } from '@/components/coach/squad/useSquadRoster'
 import { positionsBoard } from '@/lib/positions'
 import { longDate, seasonPlanKey, shareSeasonPlan, upperFirst, type SeasonObjective, type SeasonPlan } from '@/lib/season-plan'
 import { useTranslation } from '@/lib/i18n'
+import { refusalText } from '@/lib/refusal-words'
 import { usePlayerObjectives } from './usePlayerObjectives'
 import { useWatchList } from './useWatching'
 import { WatchRulePicker } from './WatchRulePicker'
@@ -51,7 +52,7 @@ export function ShareStep({ coachId, squad, plan, seasonObjectives, onBack, onSe
       onShared()
     },
     // The database says why it held a share back (the dates, the talk) in words for the coach.
-    onError: (error: { code?: string; message?: string }) => setProblem(error.code === 'P0001' && error.message ? error.message : t('seasonPlan:shareFailedPlan')),
+    onError: (error: { code?: string; message?: string }) => setProblem(error.code === 'P0001' && error.message ? refusalText(error.message) : t('seasonPlan:shareFailedPlan')),
   })
 
   if (roster.error || objectives.error) return <LoadError what={t('seasonPlan:whatGoesOutWhat')} onRetry={() => { roster.retry(); void objectives.refetch() }} />

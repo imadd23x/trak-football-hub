@@ -1,4 +1,5 @@
 import { useTranslation } from '@/lib/i18n'
+import { refusalText } from '@/lib/refusal-words'
 import { partName, partNote } from '@/lib/training/words'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -239,7 +240,7 @@ function PlannerBody({ training, saved, draft, past, players, open, logistics, c
         // Training, which offers the next one to plan.
         navigate(TRAINING_PATH, { replace: true, state: { savedPlan: training.id } })
       },
-      onError: error => { done.current = false; setProblem('code' in error && error.code === 'P0001' ? `${error.message}.` : t('coachTraining:planSaveFailed')) },
+      onError: error => { done.current = false; setProblem('code' in error && error.code === 'P0001' ? `${refusalText(error.message)}.` : t('coachTraining:planSaveFailed')) },
     })
   }
   const leave = () => navigate(TRAINING_PATH)

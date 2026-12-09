@@ -7,6 +7,7 @@ import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { eventHeading, type PlayerEvent } from '@/lib/player-events'
 import { ABSENCE_REASONS, absenceReasonWord, type AbsenceReason } from '@/lib/absence-reasons'
 import { dateLocale, useTranslation } from '@/lib/i18n'
+import { refusalText } from '@/lib/refusal-words'
 
 /* TRAK-137 (J8.14, Imad 8 Oct): like a school register, everyone counts as
    coming; a guardian reports the exception (or, since TRAK-183, a player at or
@@ -55,7 +56,7 @@ export function CantMakeIt({ event, child, self = false, onDone, full = false }:
   })
 
   if (closed(event)) return null
-  const refusal = change.error && <p role="alert" className="text-sm text-destructive mt-2">{change.error.message}</p>
+  const refusal = change.error && <p role="alert" className="text-sm text-destructive mt-2">{refusalText(change.error.message)}</p>
   const button = 'min-h-11 shrink-0 px-4 rounded-full border border-border text-sm text-foreground focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50'
 
   return (
@@ -123,6 +124,6 @@ export function UndoCantMakeIt({ event, child, label }: { event: PlayerEvent; ch
   if (closed(event)) return null
   return <span className="grid justify-items-end gap-1">
     <ArcButton variant="secondary" size="sm" loading={undo.isPending} onClick={() => undo.mutate()}>{label}</ArcButton>
-    {undo.error && <span role="alert" className="text-sm text-danger">{undo.error.message}</span>}
+    {undo.error && <span role="alert" className="text-sm text-danger">{refusalText(undo.error.message)}</span>}
   </span>
 }

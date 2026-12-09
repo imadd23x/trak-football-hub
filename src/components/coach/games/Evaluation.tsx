@@ -1,4 +1,5 @@
 import { i18n, useTranslation } from '@/lib/i18n'
+import { refusalText } from '@/lib/refusal-words'
 import { useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ClipboardCheck } from 'lucide-react'
@@ -35,7 +36,7 @@ const steps = () => [{ id: 'result', label: i18n.t('coachMatches:evStepResult') 
 const next = (step: number) => (step === 0 ? i18n.t('coachMatches:nextPlayers') : i18n.t('coachMatches:nextPublish'))
 // The database says why it refused: not full time yet, published, a missing answer, or a child who can't be recorded.
 const said = (error: { code?: string; message?: string }, otherwise: string) =>
-  (error.code === 'P0001' || error.code === '42501') && error.message ? error.message : otherwise
+  (error.code === 'P0001' || error.code === '42501') && error.message ? refusalText(error.message) : otherwise
 
 /** Who the evaluation is about: the line-up as it locked at kick-off, among players who can still be recorded. */
 export function evaluationLineUp(plans: PlayerPlans, players: ReturnType<typeof useWhoCanCome>['players']) {

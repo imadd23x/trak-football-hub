@@ -18,6 +18,7 @@ import type howTrakWorks from '@/locales/en/howTrakWorks.json'
 import type nav from '@/locales/en/nav.json'
 import type objectives from '@/locales/en/objectives.json'
 import type playItRight from '@/locales/en/playItRight.json'
+import type refusals from '@/locales/en/refusals.json'
 import type seasonPlan from '@/locales/en/seasonPlan.json'
 import type settings from '@/locales/en/settings.json'
 import type signIn from '@/locales/en/signIn.json'
@@ -48,6 +49,7 @@ declare module 'i18next' {
       nav: typeof nav
       objectives: typeof objectives
       playItRight: typeof playItRight
+      refusals: typeof refusals
       seasonPlan: typeof seasonPlan
       settings: typeof settings
       signIn: typeof signIn

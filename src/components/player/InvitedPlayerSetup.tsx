@@ -9,6 +9,7 @@ import { POSITIONS } from '@/lib/constants'
 import { validatePassword, passwordHint } from '@/lib/password'
 import { isGuardianCreatedChild } from '@/lib/child-login'
 import { useTranslation } from '@/lib/i18n'
+import { refusalText } from '@/lib/refusal-words'
 import { forgetPasswordJustSet, passwordJustSet } from '@/lib/password-recovery'
 import { createOnboardingSession } from '@/lib/onboarding-session'
 
@@ -96,7 +97,7 @@ export function InvitedPlayerSetup({ role = 'player' }: { role?: 'player' | 'par
         setBusy(false)
         // 42501 carries the academy's own reason (not on the roster, or waiting
         // for a guardian's approval); anything else is a fault, not a rule.
-        setProblem(error.code === '42501' ? error.message : t('signIn:setupFinishFailed'))
+        setProblem(error.code === '42501' ? refusalText(error.message) : t('signIn:setupFinishFailed'))
         return
       }
       forgetPasswordJustSet()

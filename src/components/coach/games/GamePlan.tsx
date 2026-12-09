@@ -1,4 +1,5 @@
 import { i18n, useTranslation } from '@/lib/i18n'
+import { refusalText } from '@/lib/refusal-words'
 import { useDefaultFormation, useFormationCopy } from './useDefaultFormation'
 import { useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -103,7 +104,7 @@ export function useGamePlanDraft({ game, form, onFormChange, sharedAt, who, onSa
       if (sent.version === version.current) setSavedNow(true)
       await refresh(true)
     },
-    onError: (error: { code?: string; message?: string }) => setShareProblem(error.code === 'P0001' && error.message ? error.message : i18n.t('coachMatches:planShareFailed')),
+    onError: (error: { code?: string; message?: string }) => setShareProblem(error.code === 'P0001' && error.message ? refusalText(error.message) : i18n.t('coachMatches:planShareFailed')),
   })
   const shareNow = (talked: boolean) => {
     setShareProblem(null)
@@ -121,7 +122,7 @@ export function useGamePlanDraft({ game, form, onFormChange, sharedAt, who, onSa
       if (sent.version === version.current) setSavedNow(true)
       await refresh(true)
     },
-    onError: (error: { code?: string; message?: string }) => setShareProblem(error.code === 'P0001' && error.message ? error.message : i18n.t('coachMatches:planScheduleFailed')),
+    onError: (error: { code?: string; message?: string }) => setShareProblem(error.code === 'P0001' && error.message ? refusalText(error.message) : i18n.t('coachMatches:planScheduleFailed')),
   })
   const scheduleAt = (at: string, talked: boolean) => {
     setShareProblem(null)

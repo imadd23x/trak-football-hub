@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { useTranslation } from '@/lib/i18n'
+import { refusalText } from '@/lib/refusal-words'
 import { Alert } from '@/components/arc/alert/alert'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { Button } from '@/components/arc/button/button'
@@ -54,7 +55,7 @@ export function StuckSheet({ coachId, target, onClose, onSwapped }: {
             </div>
           </form>
         )}
-        {problem && <Alert tone="danger" title={problem.message && ['P0001', '22023', '42501'].includes(problem.code ?? '') ? `${problem.message}.` : t('seasonPlan:couldntSaveThat')} />}
+        {problem && <Alert tone="danger" title={problem.message && ['P0001', '22023', '42501'].includes(problem.code ?? '') ? `${refusalText(problem.message)}.` : t('seasonPlan:couldntSaveThat')} />}
       </div>
     </BottomSheet>
   )

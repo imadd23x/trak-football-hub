@@ -8,12 +8,13 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { passwordHint } from '@/lib/password';
 import { i18n, useTranslation } from '@/lib/i18n';
+import { refusalText } from '@/lib/refusal-words';
 import { linkWithLanguage } from '@/lib/email-language';
 import { isTechnicalChildAddress } from '@/lib/child-login';
 import { completeParentInvitation, loadParentInvitations, sendInvitationCode, type ParentInvitation, type ParentInvitationState } from '@/lib/parent-invites';
 
-const messageOf = (error: unknown) => error instanceof Error ? error.message
-  : (error as { message?: string })?.message || i18n.t('signIn:tryAgain');
+const messageOf = (error: unknown) => refusalText(error instanceof Error ? error.message
+  : (error as { message?: string })?.message || i18n.t('signIn:tryAgain'));
 
 export default function ParentOnboarding() {
   const [searchParams] = useSearchParams();

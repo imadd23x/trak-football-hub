@@ -6,6 +6,7 @@ import { consentRequired } from '@/lib/consent-pending'
 import { refusalWithNames, registerStart, type RegisterPlayer } from '@/lib/event-register'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { i18n, useTranslation } from '@/lib/i18n'
+import { refusalText } from '@/lib/refusal-words'
 import { absenceReasonWord } from '@/lib/absence-reasons'
 
 /**
@@ -106,7 +107,7 @@ export function TakeRegister({ eventId, coachId, sessionId, squad: eventSquad = 
     if (rpcErr) {
       // A rule refusal carries a sentence for the coach; saving again gets the
       // same answer, so show it. Anything else is the connection.
-      setError(rpcErr.code === 'P0001' || rpcErr.code === '42501' ? refusalWithNames(rpcErr.message, names) : t('coachSchedule:registerSaveFailed'))
+      setError(rpcErr.code === 'P0001' || rpcErr.code === '42501' ? refusalWithNames(refusalText(rpcErr.message), names) : t('coachSchedule:registerSaveFailed'))
       return
     }
     toast.success(t('coachSchedule:registerSaved', { count: present.size }))

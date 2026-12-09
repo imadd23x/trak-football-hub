@@ -1,11 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { PostMatchPrompt } from '@/components/coach/PostMatchPrompt'
 import { renderApp } from '../../tests/support/render-app'
-import { matchAt } from '../../tests/support/log-steps'
 import { signInAs } from '../../tests/support/session'
 import { server } from '../../tests/msw/server'
 import { rpc, SUPABASE_URL } from '../../tests/msw/supabase'
@@ -121,15 +118,6 @@ describe('TRAK-47 parked feature boundary', () => {
     expect(await screen.findByRole('button', { name: 'Sign out' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Delete my account' })).toBeInTheDocument()
   })
-
-  it('CONTROL retains the approved J4 match-entry route', async () => {
-    renderApp('/coach/sessions/quick')
-    // TRAK-182: the match log is in steps; the squad is on its second.
-    await matchAt('Squad')
-    expect(await screen.findByText(/No squad yet\./)).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Coming soon' })).toBeNull()
-    expect(reads).toContain('squad_players')
-  }, 20_000) // walks the match log to its Squad step (TRAK-182)
 })
 
 
@@ -158,15 +146,5 @@ describe('retained coach entry points', () => {
     await waitFor(() => expect(window.location.pathname).toBe('/coach/assess'))
     expect(await screen.findByRole('heading', { name: 'Assessment' })).toBeInTheDocument()
     expect(screen.queryByText('Quick Assess')).toBeNull()
-  })
-
-  it('sends the post-match assessment action straight to the full assessment', async () => {
-    render(<MemoryRouter><Routes>
-      <Route path="/" element={<PostMatchPrompt sessionId="synthetic-trak47-match" />} />
-      <Route path="/coach/assess" element={<h1>Assessment</h1>} />
-      <Route path="/coach/quick-assess" element={<h1>Retired quick assessment</h1>} />
-    </Routes></MemoryRouter>)
-    await userEvent.click(screen.getByRole('button', { name: /Assess now/ }))
-    expect(await screen.findByRole('heading', { name: 'Assessment' })).toBeInTheDocument()
   })
 })

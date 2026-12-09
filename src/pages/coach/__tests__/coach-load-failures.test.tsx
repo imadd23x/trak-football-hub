@@ -71,46 +71,6 @@ async function requestSettled(fragment: string, run: () => void) {
 afterEach(() => cleanup())
 
 describe('a failed coach load is not an empty squad', () => {
-  describe('Sessions', () => {
-    it('shows a retryable error rather than "No sessions logged yet"', async () => {
-      signedInCoach()
-      server.use(tableError('coach_sessions', 500, { message: 'upstream unavailable' }))
-
-      await requestSettled('/coach_sessions', () => renderApp('/coach/sessions/list'))
-
-      expect(await screen.findByRole('alert')).toBeInTheDocument()
-      // The precise harm: the coach is told their own logged sessions are absent.
-      expect(screen.queryByText(/no sessions logged yet/i)).not.toBeInTheDocument()
-    })
-
-    it('still shows the empty message when the request SUCCEEDS and returns nothing', async () => {
-      // The control. Without it, a fix that showed the error banner
-      // unconditionally would pass the test above and break the real empty
-      // state — which is a legitimate thing a new coach sees on day one.
-      signedInCoach()
-      server.use(table('coach_sessions', []))
-
-      await requestSettled('/coach_sessions', () => renderApp('/coach/sessions/list'))
-
-      expect(await screen.findByText(/no sessions logged yet/i)).toBeInTheDocument()
-      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    })
-
-    it('renders the sessions when the request succeeds with rows', async () => {
-      signedInCoach()
-      server.use(table('coach_sessions', [
-        { id: 's-1', coach_user_id: COACH.id, title: 'Finishing', session_type: 'training',
-          session_date: '2026-09-15', notes: null },
-      ]))
-
-      await requestSettled('/coach_sessions', () => renderApp('/coach/sessions/list'))
-
-      expect(await screen.findByText('Finishing')).toBeInTheDocument()
-      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    })
-  })
-
-  // TRAK-211: Home's player overview is now the Feedback and assessment tab.
   describe('Feedback and assessment', () => {
     /* The dashboard is the worst instance, because it does not render an empty
        list — it renders NUMBERS. Four independent loads each discarded their

@@ -36,8 +36,9 @@ import { useLanguage, useTranslation } from '@/lib/i18n'
    every drill Get ready → Technical → Skill → Game related. Every picture is fitted to the coach's squad at the standard
    level. Searches and filters live in the address, so Back returns to the same spot. No coach-made drills (Kostas,
    8 Nov). TRAK-394 (Drill Library 9/11): Change any practice joins the links under the kinds, and the old FA Library's
-   tiles left (Play It Right was only reached through them). The FA Library still opens at /coach/trainings for an
-   academy with Training off, and players keep Play It Right; nothing is deleted. No Programmes link (Kostas, 8 Nov). */
+   tiles left (Play It Right was only reached through them); players keep Play It Right. No Programmes link (Kostas,
+   8 Nov). TRAK-783 (Kostas, 8 Dec): the FA Library's own pages at /coach/trainings, kept for an academy with Training
+   off, are gone; their address opens Drills. */
 
 type PracticeKind = Exclude<Kind, 'warmup'>
 // TRAK-408: the screens' words in the language showing; the drills' own wording (names, kinds, types) is TRAK-409.

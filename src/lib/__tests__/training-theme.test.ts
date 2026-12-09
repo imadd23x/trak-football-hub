@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { TRAINING_THEMES, catalogueLink, trainingThemeFrom, trainingThemesFrom } from '@/lib/training-theme'
+import { TRAINING_THEMES, trainingThemeFrom, trainingThemesFrom } from '@/lib/training-theme'
 import { blankForm, formToRow, rowToForm, type EventRow } from '@/lib/coach-events'
 
 /**
@@ -28,12 +28,6 @@ describe('the seven themes are the catalogue libraries', () => {
     expect(TRAINING_THEMES.map(t => t.label)).toEqual([
       'Technical', 'Attacking', 'Defending', 'Transition', 'Goalkeeping', 'Physical & movement', 'Psychological & social',
     ])
-  })
-
-  it('links to the Library opened on a theme, or on its first page (TRAK-264)', () => {
-    expect(catalogueLink('defending')).toBe('/coach/trainings/defending')
-    expect(catalogueLink(null)).toBe('/coach/trainings')
-    expect(catalogueLink('')).toBe('/coach/trainings')
   })
 
   it('reads back only a known theme', () => {

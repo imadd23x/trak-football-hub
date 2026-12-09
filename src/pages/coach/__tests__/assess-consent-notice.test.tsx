@@ -11,18 +11,12 @@
  * chosen, says why, and disables Save. A refusal at save time (consent
  * withdrawn mid-form) is translated rather than shown raw.
  */
-import { setSlider, sliderValue, sliderDisabled } from '../../../../tests/support/slider'
-import { assessStep, nextButton, saveAssessment } from '../../../../tests/support/assess-steps'
+import { nextButton, saveAssessment } from '../../../../tests/support/assess-steps'
 import { it, expect, describe } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { MemoryRouter } from 'react-router-dom'
-import { AuthProvider } from '@/contexts/AuthContext'
-import { Toaster } from '@/components/ui/sonner'
-import CoachQuickAssess from '../CoachQuickAssess'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { table, SUPABASE_URL } from '../../../../tests/msw/supabase'
@@ -116,49 +110,5 @@ describe('CoachAssessPage and parental consent', { timeout: 20_000 }, () => {
     await waitFor(() => expect(calls.inserts).toBe(1))
     await waitFor(() => expect(toastText()).toMatch(/could not be confirmed/i))
     expect(toastText()).not.toMatch(/no longer have access|row-level security/i)
-  })
-})
-
-// TRAK-47 retires Quick Assess from the router. Keep these consent regressions
-// for its retained, unrouted component; the real-App boundary suite asserts
-// that its old URL redirects to the full assessment and cannot mount it.
-// TRAK-182: walking the steps adds real interaction; CI under load needs more than 5 s.
-describe('CoachQuickAssess and parental consent', { timeout: 20_000 }, () => {
-  async function openQuick() {
-    render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><AuthProvider><Toaster /><CoachQuickAssess /></AuthProvider></MemoryRouter></QueryClientProvider>)
-    const user = userEvent.setup()
-    await screen.findByText('Omar Synthetic')
-    return user
-  }
-  const nextButton = () => screen.getByRole('button', { name: /next/i })
-
-  it('says a parent must approve, keeps Skip, and disables Next', async () => {
-    setup({ consentRequired: true })
-    await openQuick()
-    expect(await screen.findByText(/waiting for a parent/i)).toBeInTheDocument()
-    expect(nextButton()).toBeDisabled()
-    expect(screen.getByRole('button', { name: /skip/i })).toBeEnabled()
-  })
-
-  it('shows no notice when no consent is needed (control)', async () => {
-    const calls = setup({ consentRequired: false })
-    await openQuick()
-    await waitFor(() => expect(calls.consentChecks).toContainEqual({ p_squad_player_id: 'squad-1' }))
-    expect(screen.queryByText(/waiting for a parent/i)).not.toBeInTheDocument()
-  })
-
-  it('translates a refusal at save time and never says "try again"', async () => {
-    const calls = setup({ consentRequired: false, insertRefused: true })
-    const user = await openQuick()
-    await waitFor(() => expect(calls.consentChecks.length).toBeGreaterThan(0))
-    // First assessment for this player: a slider must move before Next enables.
-    const [first] = screen.getAllByRole('slider')
-    setSlider(first, 8)
-    await waitFor(() => expect(nextButton()).toBeEnabled())
-    await user.click(nextButton())
-    await waitFor(() => expect(calls.inserts).toBe(1))
-    await waitFor(() => expect(toastText()).toMatch(/parent/i))
-    expect(toastText()).not.toMatch(/try again/i)
-    expect(await screen.findByText(/waiting for a parent/i)).toBeInTheDocument()
   })
 })

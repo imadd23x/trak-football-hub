@@ -1,6 +1,5 @@
 import content from './play-it-right.json'
 import { TILE_TONES, type TileTone } from '@/lib/types'
-import { LIBRARY_PATH } from './library'
 
 /* TRAK-268 (Kostas, 23 Oct): Play It Right in Trak's look. Its content is the old
    page's own (public/trainings/play-it-right.html), copied by
@@ -102,7 +101,3 @@ export function speaker(name: string) {
   for (const c of name) h = (h * 31 + c.charCodeAt(0)) | 0
   return { initials: name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?', colour: colours[Math.abs(h) % colours.length] }
 }
-
-export const PIR_PATH = `${LIBRARY_PATH}/play-it-right`
-export const partPath = (part: Part, ages: Ages = '13-16') => `${PIR_PATH}/${part.id}${ages === '17-20' ? '?ages=17-20' : ''}`
-export const momentPath = (moment: Moment) => `${PIR_PATH}/moment/${moment.id}`

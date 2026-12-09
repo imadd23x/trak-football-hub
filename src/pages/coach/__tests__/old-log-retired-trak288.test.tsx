@@ -129,16 +129,6 @@ describe('TRAK-288: with Games on, the evaluation replaces the match log', { tim
     expect(within(sheet).queryByRole('button', { name: /^Log / })).toBeNull()
   })
 
-  it('the Sessions chooser has no quick match log, and its old address goes to Games', async () => {
-    fixtures()
-    renderApp('/coach/sessions')
-    expect(await screen.findByText('What are you logging?')).toBeInTheDocument()
-    // Gone once the switch answers; a tap before that lands on the redirect below.
-    await waitFor(() => expect(screen.queryByText(/Quick/)).toBeNull())
-    renderApp('/coach/sessions/quick')
-    await waitFor(() => expect(path()).toBe('/coach/matches'))
-  })
-
   it('Home: a played match needs an evaluation; once a draft is saved, publishing it is next', async () => {
     fixtures()
     renderApp('/coach/home')

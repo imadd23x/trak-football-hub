@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
+import { describe, it, expect, afterEach, beforeEach } from 'vitest'
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -9,7 +9,6 @@ import { server } from '../../../../tests/msw/server'
 import { table, rpc, SUPABASE_URL } from '../../../../tests/msw/supabase'
 import { forgetScreens } from '@/lib/screen-memory'
 import { pickTime } from '../../../../tests/support/arc-pickers'
-import { saveLog, trainingAt } from '../../../../tests/support/log-steps'
 import { TakeRegister } from '@/components/coach/TakeRegister'
 import { EventSheetCoach } from '@/components/coach/EventSheetCoach'
 import type { StripEvent } from '@/components/trak/WeekStrip'
@@ -17,9 +16,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import { localTodayISO, toInstant } from '@/lib/event-time'
 import { listOptions } from '@/test/arc-select'
-
-// TRAK-426: the event sheet asks whether the old log has retired; rendered on its own here, without the signed-in frame.
-vi.mock('@/components/coach/old-log', () => ({ useOldLogRetired: () => ({ retired: false, known: true }) }))
 
 /**
  * TRAK-176 (Imad, 14 Oct): the pilot coach runs U14 and U16 with one login.
@@ -118,37 +114,6 @@ describe('TRAK-176: one coach, two squads', { timeout: 20_000 }, () => {
     expect(inserted[0]).toMatchObject({ coach_user_id: COACH.id, squad: 'U16', published: false })
   })
 
-  it('a logged training lists the squad picked and is saved for it', async () => {
-    signInAs({ id: 'coach-176-log' })
-    coachReads(TWO.map(p => ({ ...p, coach_user_id: 'coach-176-log' })))
-    localStorage.setItem('trak:coach-squad:coach-176-log', 'U16')
-    renderApp('/coach/sessions/add')
-    await trainingAt('Attendance')
-    expect(await screen.findByRole('button', { name: /Bo Lind/ })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Ade Okafor/ })).toBeNull()
-    await saveLog('Save session')
-    await waitFor(() => expect(sessionsInserted).toHaveLength(1))
-    expect(sessionsInserted[0]).toMatchObject({ coach_user_id: 'coach-176-log', squad: 'U16' })
-  })
-
-  it("a failed squads read is a failed roster with a retry, never the whole roster", async () => {
-    signInAs({ id: 'coach-176-fail' })
-    coachReads(TWO.map(p => ({ ...p, coach_user_id: 'coach-176-fail' })))
-    let squadsFail = true
-    server.use(http.get(`${SUPABASE_URL}/rest/v1/squad_players`, ({ request }) =>
-      squadsFail && new URL(request.url).searchParams.get('select') === 'age_group,status'
-        ? HttpResponse.json({ message: 'unavailable' }, { status: 500 })
-        : HttpResponse.json(TWO.map(p => ({ ...p, coach_user_id: 'coach-176-fail' })))))
-    renderApp('/coach/sessions/add')
-    await trainingAt('Attendance')
-    expect(await screen.findByText(/Couldn't load your squad/, undefined, { timeout: 5000 })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Ade Okafor/ })).toBeNull()
-    squadsFail = false
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
-    expect(await screen.findByRole('button', { name: /Ade Okafor/ })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Bo Lind/ })).toBeNull()
-  })
-
   it("an event's register lists that squad only", async () => {
     coachReads(TWO)
     render(<TakeRegister eventId="ev-u14" coachId={COACH.id} sessionId={null} squad="U14" onSaved={() => {}} />)
@@ -167,21 +132,6 @@ describe('TRAK-176: one coach, two squads', { timeout: 20_000 }, () => {
     </MemoryRouter></QueryClientProvider>)
     await userEvent.click(await screen.findByRole('button', { name: 'Show names: Attending' }))
     expect(within(screen.getByRole('list', { name: 'Attending' })).getAllByRole('listitem').map(li => li.textContent)).toEqual(['Ade Okafor'])
-  })
-
-  it('Sessions lists the squad picked and whole-roster sessions', async () => {
-    coachReads(TWO)
-    server.use(http.get(`${SUPABASE_URL}/rest/v1/coach_sessions`, () => HttpResponse.json([
-      { id: 's1', coach_user_id: COACH.id, title: 'U14 session', session_type: 'training', session_date: '2026-10-10', squad: 'U14' },
-      { id: 's2', coach_user_id: COACH.id, title: 'U16 session', session_type: 'training', session_date: '2026-10-11', squad: 'U16' },
-      { id: 's3', coach_user_id: COACH.id, title: 'Whole roster session', session_type: 'training', session_date: '2026-10-12', squad: null },
-    ])))
-    localStorage.setItem(`trak:coach-squad:${COACH.id}`, 'U16')
-    localStorage.setItem(`trak:coach-squad-all:${COACH.id}`, '0')
-    renderApp('/coach/sessions/list')
-    expect(await screen.findByText('U16 session')).toBeInTheDocument()
-    expect(screen.getByText('Whole roster session')).toBeInTheDocument()
-    expect(screen.queryByText('U14 session')).toBeNull()
   })
 
   it('Assess offers the squad picked', async () => {

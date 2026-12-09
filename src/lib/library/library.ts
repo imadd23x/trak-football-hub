@@ -65,11 +65,6 @@ export const LIBRARIES: Library[] = LIBRARY_BANDS.map(([key, label, word]) => {
   return { key, label, name: TRAINING_THEMES.find(t => t.key === key)!.library, colour: band.text, tint: band.bg }
 })
 
-/** The Library's address: the coach frame's Library tab (TRAK-259). */
-export const LIBRARY_PATH = '/coach/trainings'
-export const libraryPath = (key: string) => `${LIBRARY_PATH}/${key}`
-export const sessionPath = (s: LibrarySession) => `${LIBRARY_PATH}/${s.is_programme ? 'programme' : 'session'}/${s.id}`
-
 export const libraryByKey = (key: string | undefined) => LIBRARIES.find(l => l.key === key)
 export const libraryOf = (session: LibrarySession) => LIBRARIES.find(l => l.name === session.library)!
 export const sessionById = (id: string | undefined) => SESSIONS.find(s => s.id === id)

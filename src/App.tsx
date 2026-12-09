@@ -17,8 +17,8 @@ import { FamilyFrame } from "@/components/trak/FamilyFrame";
 import { PlayerSection } from "@/components/player/PlayerFrame";
 import { OldEventLink, OldPlayerLink, OldReportLink, OldTrainingsLink } from "@/components/player/OldPlayerLink";
 import { CoachFrame } from "@/components/coach/CoachFrame";
-import { OldLog } from "@/components/coach/OldLog";
-import { COACH_HOW_PATH } from "@/lib/coach-places";
+import { COACH_HOW_PATH, COACH_SCREEN_PATH, PAST_TRAININGS_PATH } from "@/lib/coach-places";
+import { drillsLink } from "@/lib/training-theme";
 import { ErrorBoundary } from "@/components/trak/ErrorBoundary";
 import { ParkedScreen } from "@/components/trak/ParkedScreen";
 
@@ -81,13 +81,8 @@ const CoachHomePage = lazy(() => import("./pages/coach/CoachHomePage"));
 const CoachSquadPage = lazy(() => import("./pages/coach/CoachSquadPage"));
 const CoachFeedbackPage = lazy(() => import("./pages/coach/CoachFeedbackPage"));
 const CoachAssessPage = lazy(() => import("./pages/coach/CoachAssessPage"));
-const CoachSessionsPage = lazy(() => import("./pages/coach/CoachSessionsPage"));
-const CoachAddSession = lazy(() => import("./pages/coach/CoachAddSession"));
-const CoachSessionsChooser = lazy(() => import("./pages/coach/CoachSessionsChooser"));
-const CoachSessionEdit = lazy(() => import("./pages/coach/CoachSessionEdit"));
 const CoachHowTrakWorks = lazy(() => import("./pages/coach/CoachHowTrakWorks"));
 const TrainingsPage = lazy(() => import("./pages/TrainingsPage"));
-const CoachLibrary = lazy(() => import("./pages/coach/library/CoachLibrary"));
 
 const ParentHome = lazy(() => import("./pages/parent/ParentHome"));
 const ParentSeason = lazy(() => import("./pages/parent/ParentSeason"));
@@ -128,6 +123,13 @@ const ClubRadar = lazy(() => import("./pages/club/ClubRadar"));
 function PlayerPageMoved() {
   const { id } = useParams();
   return <Navigate to={`/coach/squad/player/${id}`} replace />;
+}
+
+/** TRAK-783: the old Library is gone. Its addresses open Training › Drills, and a theme's address that theme's drills,
+ *  as they already did wherever Training is on (TRAK-419). Its coach-only Play It Right pages open Drills too. */
+function OldLibraryMoved() {
+  const { "*": rest = "" } = useParams();
+  return <Navigate to={drillsLink(rest.split("/")[0])} replace />;
 }
 
 const queryClient = new QueryClient({
@@ -225,24 +227,20 @@ const App = () => (
             <Route path="/coach/assess" element={<RouteGuard allowedRole="coach"><CoachAssessPage /></RouteGuard>} />
             <Route path="/coach/feedback" element={<RouteGuard allowedRole="coach"><CoachFeedbackPage /></RouteGuard>} />
             <Route path="/coach/feedback/:assessmentId" element={<RouteGuard allowedRole="coach"><ParkedScreen><CoachReviewFeedback /></ParkedScreen></RouteGuard>} />
-            {/* TRAK-426: where Training and Matches are both on, the old log's pages retire (OldLog says where each goes). */}
-            <Route path="/coach/sessions" element={<RouteGuard allowedRole="coach"><OldLog to="new-training"><CoachSessionsChooser /></OldLog></RouteGuard>} />
-            <Route path="/coach/sessions/list" element={<RouteGuard allowedRole="coach"><OldLog to="past"><CoachSessionsPage /></OldLog></RouteGuard>} />
-            {/* Quick match log now resolves to the full session screen, preset to Match.
-                 It wrote identical inputs for every attending player — 90 minutes, no
-                 goals, no assists — so a squad's computed bands varied only by position.
-                 CoachAddSession asks for exactly the same required fields and defaults
-                 each player the same way, with per-player detail available where it
-                 matters. CoachQuickMatchLog.tsx is left in the repo, unrouted. */}
-            <Route path="/coach/sessions/quick" element={<RouteGuard allowedRole="coach"><CoachAddSession /></RouteGuard>} />
-            <Route path="/coach/sessions/add" element={<RouteGuard allowedRole="coach"><OldLog to="new-training"><CoachAddSession /></OldLog></RouteGuard>} />
-            {/* TRAK-102: a history row opens its session; training and other are editable. */}
-            <Route path="/coach/sessions/:id" element={<RouteGuard allowedRole="coach"><OldLog to="past"><CoachSessionEdit /></OldLog></RouteGuard>} />
+            {/* TRAK-783 (Kostas, 8 Dec): the old log's pages are gone (TRAK-426 had retired them wherever Training and
+                Matches are on, which is every academy). Old links and bookmarks land where each went: the Log page and
+                Full session on Training, the quick match log on Matches (TRAK-288), Sessions history and a session's
+                page on Past trainings. */}
+            <Route path="/coach/sessions" element={<RouteGuard allowedRole="coach"><Navigate to={COACH_SCREEN_PATH.training} replace /></RouteGuard>} />
+            <Route path="/coach/sessions/add" element={<RouteGuard allowedRole="coach"><Navigate to={COACH_SCREEN_PATH.training} replace /></RouteGuard>} />
+            <Route path="/coach/sessions/quick" element={<RouteGuard allowedRole="coach"><Navigate to={COACH_SCREEN_PATH.games} replace /></RouteGuard>} />
+            <Route path="/coach/sessions/*" element={<RouteGuard allowedRole="coach"><Navigate to={PAST_TRAININGS_PATH} replace /></RouteGuard>} />
             {/* TRAK-418: the old Profile and the old coach manual are gone; old links and bookmarks land on Settings and
                 on the coach's How Trak works. */}
             <Route path="/coach/profile" element={<Navigate to="/settings" replace />} />
-            {/* TRAK-264: the coach's Library (the frame's Library tab) and the pages it opens. */}
-            <Route path="/coach/trainings/*" element={<RouteGuard allowedRole="coach"><CoachLibrary /></RouteGuard>} />
+            {/* TRAK-783 (Kostas, 8 Dec): the old Library (TRAK-264) is gone; Training › Drills replaced it (TRAK-294,
+                TRAK-394). Old links and bookmarks land on Drills. */}
+            <Route path="/coach/trainings/*" element={<RouteGuard allowedRole="coach"><OldLibraryMoved /></RouteGuard>} />
             <Route path="/coach/manual" element={<Navigate to={COACH_HOW_PATH} replace />} />
             <Route path={COACH_HOW_PATH} element={<RouteGuard allowedRole="coach"><CoachHowTrakWorks /></RouteGuard>} />
             <Route path="/coach/quick-assess" element={<RouteGuard allowedRole="coach"><Navigate to="/coach/assess" replace /></RouteGuard>} />

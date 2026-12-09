@@ -42,7 +42,7 @@ async function signedInCoach(page: Page) {
     if (url.pathname === '/rest/v1/telemetry_events') return route.fulfill({ status: 201, body: '' })
     if (url.pathname === '/rest/v1/profiles') return json([{ id: coach, user_id: coach, role: 'coach', full_name: 'Synthetic Coach', avatar_url: null }])
     if (url.pathname === '/rest/v1/coach_details') return json([{ user_id: coach, organization_id: null, team: 'U14' }])
-    // TRAK-288: Games off, so the session screen still offers the match log this measures.
+    // TRAK-288: Games off. (The old match log this once measured went in TRAK-783.)
     if (url.pathname === '/rest/v1/rpc/feature_on') return json(request.postDataJSON()?.p_feature !== 'games')
     // TRAK-350: the season plan's switch is on here, so Home asks for the squad's plan; there is none.
     if (url.pathname === '/rest/v1/season_plans') return json([])
@@ -77,12 +77,6 @@ test.describe('TRAK-178 on a phone', () => {
     expect(eventForm.map(b => b.box)).toEqual(expect.arrayContaining(['Title']))
     for (const { box, px } of eventForm) expect(px, `event form: ${box}`).toBeGreaterThanOrEqual(16)
 
-    // The match log's big boxes keep their size; its small ones grow.
-    await page.goto('/coach/sessions/add')
-    await page.getByRole('button', { name: 'Match', exact: true }).click()
-    const matchLog = await boxSizes(page)
-    for (const { box, px } of matchLog) expect(px, `match log: ${box}`).toBeGreaterThanOrEqual(16)
-    expect(Math.max(...matchLog.map(b => b.px)), 'the score keeps its 28px').toBe(28)
     expect(unexpected).toEqual([])
   })
 })

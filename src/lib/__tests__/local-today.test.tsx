@@ -8,13 +8,7 @@
  * and the schedule importer resolved "next Saturday" from the wrong day.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { calendarFields, displayEventTime, localTodayISO, toInstant } from '@/lib/event-time'
-import { renderApp } from '../../../tests/support/render-app'
-import { signInAs } from '../../../tests/support/session'
-import { server } from '../../../tests/msw/server'
-import { table } from '../../../tests/msw/supabase'
 
 const realTZ = process.env.TZ
 function at(tz: string, utcInstant: string) {
@@ -33,22 +27,6 @@ describe('localTodayISO', () => {
   ])('%s at %s is %s', (tz, instant, expected) => {
     at(tz, instant)
     expect(localTodayISO()).toBe(expected)
-  })
-})
-
-describe('the add-session screen defaults to the coach\'s local day', () => {
-  it('in Dubai at 01:30 local, today is the 2nd, not the UTC 1st', async () => {
-    at('Asia/Dubai', '2026-10-01T21:30:00Z')
-    signInAs({ id: 'coach-s7' })
-    server.use(
-      table('profiles', [{ id: 'p', user_id: 'coach-s7', role: 'coach', full_name: 'Coach', nationality: 'AE', invite_code: 'ABCD' }]),
-      table('squad_players', []), table('coach_details', []), table('coach_sessions', []), table('coach_calendar_events', []),
-    )
-    renderApp('/coach/sessions/add')
-    // TRAK-157: the training log's date is Arc's picker; the selected day is the date it holds.
-    await userEvent.click(await screen.findByRole('button', { name: /^Session date\b/ }))
-    const dialog = await screen.findByRole('dialog', { name: 'Session date calendar' })
-    expect(dialog.querySelector('[data-present] [aria-selected="true"]')?.getAttribute('data-date')).toBe('2026-10-02')
   })
 })
 

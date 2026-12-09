@@ -91,13 +91,14 @@ describe('TRAK-294: Training home', { timeout: 20_000 }, () => {
     expect(screen.queryByText('No training coming up')).toBeNull()
   })
 
-  it('with the switch off, the nav keeps Library and Training is parked', async () => {
+  // TRAK-783: the old Library that kept Training's place is gone.
+  it('with the switch off, Training is parked and the nav has neither Training nor Library', async () => {
     server.use(rpc('feature_on', ({ p_feature }) => p_feature === 'events'))
     eventsRead([])
     renderApp('/coach/training')
     expect(await screen.findByRole('note', { name: 'This screen is coming soon' })).toBeInTheDocument()
     const nav = screen.getByRole('tablist', { name: 'Coach' })
-    expect(within(nav).getByRole('tab', { name: 'Library' })).toBeInTheDocument()
+    expect(within(nav).queryByRole('tab', { name: 'Library' })).toBeNull()
     expect(within(nav).queryByRole('tab', { name: 'Training' })).toBeNull()
   })
 })

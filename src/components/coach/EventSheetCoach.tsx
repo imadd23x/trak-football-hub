@@ -16,7 +16,6 @@ import { startedLocked, type EventRow } from '@/lib/coach-events'
 import { hasStarted, registerProblem } from '@/lib/event-register'
 import { shareableFromRow, squadLabelFrom, whatsAppShareText } from '@/lib/event-share'
 import { ShareEventButton, ShareIcon } from '@/components/coach/ShareEventButton'
-import { useOldLogRetired } from '@/components/coach/old-log'
 import type { StripEvent } from '@/components/trak/WeekStrip'
 import { updatedNote } from '@/lib/alert-read-state'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
@@ -115,7 +114,6 @@ export function People({ heading, people }: { heading: string; people: Person[] 
 export function EventSheetCoach({ event, coachId, onChanged }: { event: StripEvent; coachId: string; onChanged: () => void }) {
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const { retired: oldLogRetired } = useOldLogRetired()
   const client = useQueryClient()
   const [registering, setRegistering] = useState(false)
   const details = useQuery({ queryKey: ['coach', 'event', event.id], queryFn: ({ signal }) => fetchEvent(event.id, signal) })
@@ -173,11 +171,6 @@ export function EventSheetCoach({ event, coachId, onChanged }: { event: StripEve
           )}
           {/* TRAK-623: an "Other" event goes into the coach's To-do from here too, or says it's In To-do. */}
           {row?.event_type === 'other' && <EventTodoSlot row={row} coachId={coachId} variant="secondary" size="md" />}
-          {/* TRAK-185: a logged match is corrected from its event (score, goals, assists, cards). */}
-          {/* TRAK-426: where the old log has retired, a match is corrected in its evaluation, not here. TRAK-455: a pencil. */}
-          {!cancelled && row?.event_type === 'match' && sessionId && !oldLogRetired && (
-            <EditIcon label={t('coachSchedule:editMatch')} onClick={() => navigate(`/coach/sessions/${sessionId}`)} />
-          )}
           {/* TRAK-230 (Kostas, 21 Oct): once it has started, what families were told is fixed. */}
           {/* TRAK-494: once started there's simply no Edit; no "It has started, so its details are fixed." */}
           {!cancelled && row && startedLocked(row) ? null : !cancelled && <>

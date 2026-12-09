@@ -28,7 +28,7 @@ import { usePlansReady } from '@/lib/player-plans'
 import { objectiveWord, useMySeason, type MySeason } from '@/lib/my-season'
 import { bandChange, overallOf, ratingsOn, reportDate, useFamilyReports } from '@/lib/player-report'
 import { eventDay, eventHeading, eventTime, useUpcomingEvents, type PlayerEvent } from '@/lib/player-events'
-import { KIT_SLOT_LABELS } from '@/lib/kit-templates'
+import { shownEventKit, slotKitWord } from '@/lib/kit-templates'
 import { localTodayISO } from '@/lib/event-time'
 import { rosterSquad } from '@/lib/roster-squad'
 import { wasOpened } from '@/lib/games/news'
@@ -68,7 +68,7 @@ function TodayLine({ events }: { events: PlayerEvent[] | undefined }) {
   const event = events?.find(e => e.date === today && e.status !== 'cancelled')
   if (!event) return null
   const what = eventHeading(event)
-  const kit = event.kit ?? (event.kitSnapshot ? `${KIT_SLOT_LABELS[event.kitSnapshot.slot]} kit` : null)
+  const kit = shownEventKit(event.kit, event.kitSnapshot) ?? (event.kitSnapshot ? slotKitWord(event.kitSnapshot.slot) : null)
   return <p className="flex items-center gap-2.5 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink-2">
     <Info size={18} aria-hidden="true" className="flex-none text-brand" />
     <span>{event.time ? t('common:homeToday', { what, time: event.time }) : t('common:homeTodayUntimed', { what })}

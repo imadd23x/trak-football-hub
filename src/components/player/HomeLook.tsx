@@ -22,7 +22,7 @@ import { localTodayISO } from '@/lib/event-time'
 import { matchDay, seasonTotals, usePlayerMatches, type PlayerMatch } from '@/lib/player-matches'
 import { reportDate, useFamilyReports } from '@/lib/player-report'
 import { meetText, useReportsOwnAbsence, type PlayerEvent } from '@/lib/player-events'
-import { KIT_SLOT_LABELS } from '@/lib/kit-templates'
+import { shownEventKit, slotKitWord } from '@/lib/kit-templates'
 import { venueParts } from '@/lib/venue-link'
 import { fromCoach, taskGroup, tasksToShow, useAnswerTask, useMyTasks, type MyTask } from '@/lib/tasks'
 import { useOnline } from '@/lib/online'
@@ -108,7 +108,7 @@ export function HomeLead({ event, childId, zone, matchday }: { event: PlayerEven
 export function MatchdayDetails({ event, childId }: { event: PlayerEvent; childId: string }) {
   const { t } = useTranslation()
   const plan = useSharedPlan(event, childId, true)
-  const kit = event.kit ?? (event.kitSnapshot ? `${KIT_SLOT_LABELS[event.kitSnapshot.slot]} kit` : null)
+  const kit = shownEventKit(event.kit, event.kitSnapshot) ?? (event.kitSnapshot ? slotKitWord(event.kitSnapshot.slot) : null)
   const facts = ([
     [<Clock key="i" size={16} />, t('coachSchedule:meet'), event.meetTime ? meetText(event, event.meetTime) : null],
     [<Shirt key="i" size={16} />, t('coachSchedule:kit'), kit],

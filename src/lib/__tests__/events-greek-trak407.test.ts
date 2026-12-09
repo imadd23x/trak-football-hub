@@ -39,7 +39,8 @@ describe('TRAK-407: an event in Greek', () => {
     expect(eventHeading(event({ kind: 'training' }))).toBe('Προπόνηση')
     expect(meetLead('17:15', '18:00', 'match')).toBe('45 λεπ. πριν τη σέντρα')
     expect(colorWord('#781D32')).toBe('Μπορντό')
-    expect(describeKit(kit)).toBe('Φανέλα Μπορντό με ρίγες λευκό, τελείωμα χρυσό, σορτς λευκό, κάλτσες μπορντό')
+    // TRAK-792: each colour after «σε», so no colour has to agree with the part it colours.
+    expect(describeKit(kit)).toBe('Φανέλα σε μπορντό με ρίγες σε λευκό, τελείωμα σε χρυσό, σορτς σε λευκό, κάλτσες σε μπορντό')
     expect(describeEventKit({ version: 1, slot: 'home', design: kit }))
       .toBe('Home kit: Burgundy shirt with white stripes, gold trim, white shorts, burgundy socks')
   })

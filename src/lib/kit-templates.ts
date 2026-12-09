@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { i18n } from '@/lib/i18n'
+import { currentLanguage, i18n, SOURCE_LANGUAGE } from '@/lib/i18n'
 
 export const KIT_SLOTS = ['home', 'away', 'alternate'] as const
 export type KitSlot = typeof KIT_SLOTS[number]
@@ -100,8 +100,10 @@ export function copyKitSet(kits: TeamKitSet): TeamKitSet {
   return teamKitSetSchema.parse(kits)
 }
 
-/* TRAK-407: the words shown for a kit, in the language showing. The constants above keep the English. */
-const word = (key: string) => i18n.t(`events:${key}` as 'events:alerts')
+/* TRAK-407: the words shown for a kit, in the language showing. The constants above keep the English. TRAK-792: the
+   area goes in on its own, not as "events:" in front of the key: i18next reads a key with a space in it ("color_Royal
+   blue") as a sentence, looks for "events:color_Royal blue" in the wrong place and shows that instead of the colour. */
+const word = (key: string) => i18n.t(key as 'alerts', { ns: 'events' })
 /** 'home' -> "Home". */
 export const slotWord = (slot: KitSlot) => word(`slot_${slot}`)
 /** 'home' -> "Home kit". */
@@ -115,9 +117,36 @@ export function colorWord(hex: string): string {
 }
 export const collectionWord = (id: string) => word(`set_${id}`)
 
-/** "Burgundy shirt with white stripes, gold trim, white shorts, burgundy socks", in the language showing. */
+/**
+ * "Burgundy shirt with white stripes, gold trim, white shorts, burgundy socks", in the language showing. TRAK-792:
+ * every named colour goes in lower case and the sentence's first letter is raised after, so a language can put the
+ * shirt's colour anywhere in its sentence ("Φανέλα σε μπορντό με ρίγες σε λευκό, …"). A colour Trak has no name
+ * for stays its hex, as before; each pattern has its own word for the sentence (patternIn_*).
+ */
 export function describeKit(kit: KitDesign): string {
   const lower = (hex: string) => colorWord(hex).toLowerCase()
-  const pattern = kit.pattern === 'solid' ? '' : i18n.t('events:describePattern', { color: lower(kit.secondary), pattern: patternWord(kit.pattern).toLowerCase() })
-  return i18n.t('events:describe', { shirt: colorWord(kit.shirt), pattern, trim: lower(kit.trim), shorts: lower(kit.shorts), socks: lower(kit.socks) })
+  const named = (hex: string) => KIT_COLORS.some(color => color.hex.toLowerCase() === hex.toLowerCase())
+  const pattern = kit.pattern === 'solid' ? '' : i18n.t('events:describePattern', { color: lower(kit.secondary), pattern: word(`patternIn_${kit.pattern}`) })
+  const said = i18n.t('events:describe', {
+    shirt: named(kit.shirt) ? lower(kit.shirt) : colorWord(kit.shirt), pattern, trim: lower(kit.trim), shorts: lower(kit.shorts), socks: lower(kit.socks),
+  })
+  return said.charAt(0).toUpperCase() + said.slice(1)
+}
+
+/**
+ * TRAK-792: an event's kit line, "Home kit: Burgundy shirt with white stripes, …", in the language showing. English is
+ * the text Trak saves on the event (describeEventKit), so English readers see exactly what they always have.
+ */
+export function kitLine(snapshot: EventKitSnapshot): string {
+  if (currentLanguage() === SOURCE_LANGUAGE) return describeEventKit(snapshot)
+  return i18n.t('events:kitLine', { slotKit: slotKitWord(snapshot.slot), kit: describeKit(snapshot.design) })
+}
+
+/**
+ * The kit an event shows: when the coach picked one of the team's kits, Trak's kit line in the language showing;
+ * otherwise the event's kit text as saved, so a coach's own words stay as typed. Null when the event has none.
+ */
+export function shownEventKit(kit: string | null | undefined, snapshot: unknown): string | null {
+  const chosen = readKitSnapshot(snapshot)
+  return chosen && currentLanguage() !== SOURCE_LANGUAGE ? kitLine(chosen) : kit ?? null
 }

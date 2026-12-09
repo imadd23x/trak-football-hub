@@ -17,6 +17,7 @@ import { LINK, type PlainEmail } from './send-email.ts';
 import { emailDocument, esc, part } from './email-html.ts';
 // TRAK-412: each email in its receiver's language; 'en' when nobody says.
 import { EVENT_WORDS, kindOf, wordsFor, type Kind, type Lang } from './event-words.ts';
+import { kitLine } from './kit-line.ts';
 export type { Lang } from './event-words.ts';
 
 /** The event fields an email talks about (trak_private.event_email_fields). */
@@ -217,7 +218,8 @@ function block({ notice, change }: Item, inList: boolean, sharedReason: boolean,
   const names = namePatterns(notice.child_names ?? []);
   const venue = clean(e.venue, names);
   const meet = hhmm(e.meet_time);
-  const kit = e.event_type === 'match' ? clean(e.kit, names) : '';
+  // TRAK-792: Trak's kit line in the reader's language; a coach's own words as typed.
+  const kit = e.event_type === 'match' ? kitLine(clean(e.kit, names), lang) : '';
   const reason = change.what === 'cancelled' && !sharedReason ? cancelReason(e, names) : null;
   const day = inList ? shortDay(eventDate(e), lang) : longDay(eventDate(e), lang);
   const now = [
@@ -239,7 +241,8 @@ function blockHtml({ notice, change }: Item, inList: boolean, sharedReason: bool
   const b = notice.before;
   const names = namePatterns(notice.child_names ?? []);
   const day = (x: EventFields) => (inList ? shortDay(eventDate(x), lang) : longDay(eventDate(x), lang));
-  const kit = e.event_type === 'match' ? clean(e.kit, names) : '';
+  // TRAK-792: Trak's kit line in the reader's language; a coach's own words as typed.
+  const kit = e.event_type === 'match' ? kitLine(clean(e.kit, names), lang) : '';
   const reason = change.what === 'cancelled' && !sharedReason ? cancelReason(e, names) : null;
   const name = inList || namedAlone(e, names) ? emailEventName(e, names, lang) : null;
   const rows: Parameters<typeof part.details>[0] = name ? [{ html: esc(name), strong: true }] : [];

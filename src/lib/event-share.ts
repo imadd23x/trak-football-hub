@@ -2,6 +2,7 @@ import { format, parseISO } from 'date-fns'
 import { displayEventTime } from './event-time'
 import type { EventRow } from './coach-events'
 import { currentLanguage, dateLocale, i18n } from './i18n'
+import { shownEventKit } from './kit-templates'
 import type englishWords from '@/locales/en/coachSchedule.json'
 
 /**
@@ -185,7 +186,8 @@ export function shareableFromRow(row: EventRow, squadLabel: string): ShareableEv
     opponent: row.opponent ?? null,
     homeAway: row.home_away === 'home' || row.home_away === 'away' ? row.home_away : null,
     venue: row.venue ?? null,
-    kit: row.kit ?? null,
+    // TRAK-792: a team kit in the coach's language; the coach's own words as typed.
+    kit: shownEventKit(row.kit, row.kit_snapshot),
     status: row.status === 'cancelled' ? 'cancelled' : 'scheduled',
     cancelReason: row.cancel_reason ?? null,
   }

@@ -35,9 +35,10 @@ const wordsOf = ({ id: _id, sec: _sec, wk: _wk, type: _type, ...words }: Moment)
 const NAMES = new Set(STEP.flatMap(m => texts(G.moments[m.id]).join(' ').match(LATIN) ?? []))
 
 describe('TRAK-788: the Greek', () => {
-  it('has Commitment, Behaviour and attitude and Sportsmanship, and no other part yet', () => {
+  it('has Commitment, Behaviour and attitude and Sportsmanship', () => {
     expect(STEP).toHaveLength(60)
-    expect(Object.keys(G.moments).sort()).toEqual(MOMENTS.filter(m => DONE.has(m.sec)).map(m => m.id).sort())
+    // Later steps add their parts (TRAK-789 on); each step's test checks its own.
+    expect(Object.keys(G.moments)).toEqual(expect.arrayContaining(MOMENTS.filter(m => DONE.has(m.sec)).map(m => m.id)))
   })
 
   it('makes each of the 60 moments just as its English is, the follow-up too', () => {

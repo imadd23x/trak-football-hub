@@ -15,7 +15,7 @@ import {
 import {
   COMPETITION_WORD, EVENT_GROUPS, KIND_WORD, canRepeat, draftOf, failed, groupColumns, groupProblem, inSeries, repeatDays, type EventGroup, type GroupDraft,
 } from '@/lib/event-edit'
-import { describeEventKit } from '@/lib/kit-templates'
+import { kitLine } from '@/lib/kit-templates'
 import { venueParts } from '@/lib/venue-link'
 import { KitAnnouncement } from '@/components/trak/kits/KitAnnouncement'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
@@ -173,7 +173,7 @@ export function EventLogistics({ row }: { row: EventRow }) {
     when: { main: [formatEventDay(form.date), form.time].filter(Boolean).join(', '),
       more: [form.meetTime && `${t('coachSchedule:meet')} ${form.meetTime}`, t('coachSchedule:lengthMinutes', { count: form.duration })].filter(Boolean).join(', ') },
     where: { main: venue?.text || null },
-    kit: { main: form.kitSnapshot ? describeEventKit(form.kitSnapshot) : form.kit.trim() || null },
+    kit: { main: form.kitSnapshot ? kitLine(form.kitSnapshot) : form.kit.trim() || null },
     message: { main: form.familyNote.trim() || null },
   }
   const group = (name: EventGroup) => {

@@ -10,6 +10,8 @@ import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { table, rpc, rpcRows } from '../../../../tests/msw/supabase'
 import { localTodayISO } from '@/lib/event-time'
+import { i18n, showLanguage, SOURCE_LANGUAGE } from '@/lib/i18n'
+import { KIT_COLLECTIONS, snapshotKit } from '@/lib/kit-templates'
 import { bandChange, type PlayerReport } from '@/lib/player-report'
 
 const today = localTodayISO()
@@ -117,4 +119,20 @@ describe('TRAK-698: the level against the report before', () => {
       .toMatchObject({ way: 'same' })
     expect(bandChange(report({ last_report_day: null }))).toBeNull()
   })
+})
+
+describe('TRAK-792: today\'s line in Greek', () => {
+  afterEach(async () => { await i18n.changeLanguage(SOURCE_LANGUAGE) })
+
+  it('a team kit reads in Greek, though the event keeps it in English', async () => {
+    const kits = KIT_COLLECTIONS.find(collection => collection.id === 'red-white')!.kits
+    server.use(rpcRows('child_events', [{
+      id: 'ev-today', event_type: 'training', title: null, event_date: today, start_time: '17:00:00', status: 'scheduled', sequence: 1,
+      kit: 'Home kit: Red shirt with white stripes, white trim, white shorts, red socks', kit_snapshot: snapshotKit(kits, 'home'),
+    }]))
+    await showLanguage('el')
+    renderApp('/player/home')
+    expect(await screen.findByText('Προπόνηση σήμερα στις 17:00. Φέρε: Εμφάνιση εντός: Φανέλα σε κόκκινο με ρίγες σε λευκό, '
+      + 'τελείωμα σε λευκό, σορτς σε λευκό, κάλτσες σε κόκκινο.', undefined, { timeout: 8000 })).toBeInTheDocument()
+  }, 20_000)
 })

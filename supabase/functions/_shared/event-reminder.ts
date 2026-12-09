@@ -17,6 +17,7 @@ import { emailDocument, esc, part } from './email-html.ts';
 import type { PlainEmail } from './send-email.ts';
 // TRAK-412: each reminder in its receiver's language; 'en' when nobody says.
 import { EVENT_WORDS, kindOf, wordsFor, type Lang } from './event-words.ts';
+import { kitLine } from './kit-line.ts';
 
 export const TURN_OFF = EVENT_WORDS.en.turnOff;
 
@@ -58,8 +59,8 @@ function composeOne(reminder: ClaimedReminder, e: ReminderEvent, lang: Lang): Pl
   const names = namePatterns(e.child_names ?? []);
   const venue = clean(e.venue, names);
   const meet = hhmm(e.meet_time);
-  // Kit is for matches only (J8.4).
-  const kit = e.event_type === 'match' ? clean(e.kit, names) : '';
+  // Kit is for matches only (J8.4); TRAK-792: Trak's kit line in the reader's language.
+  const kit = e.event_type === 'match' ? kitLine(clean(e.kit, names), lang) : '';
   const details = [
     `${longDay(reminder.day, lang)}, ${spaced(timeRange(e, lang))}`,
     ...(venue ? [venue] : []),

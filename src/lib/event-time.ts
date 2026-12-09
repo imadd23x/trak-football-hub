@@ -1,5 +1,6 @@
+import { format } from 'date-fns'
 import { daysInMonth } from './calendar'
-import { i18n } from './i18n'
+import { dateLocale, i18n } from './i18n'
 
 /**
  * Session times, stored as a real instant rather than a naive wall clock.
@@ -258,13 +259,17 @@ export function calendarFieldsFromInstant(
   }
 }
 
-/** The academies' clocks (organizations_time_zone_supported) and what a screen writes after a time on one. */
-const ACADEMY_ZONES: Record<string, string> = {
-  'Asia/Dubai': 'Dubai time',
-  'Europe/Athens': 'Athens time',
-  'Europe/Madrid': 'Madrid time',
-  'Europe/Lisbon': 'Lisbon time',
-}
+/**
+ * The academies' clocks (organizations_time_zone_supported) and what a screen writes after a time on one: its word
+ * in the language showing (TRAK-792, events:zone_*), "Athens time" or «ώρα Αθήνας».
+ */
+const ACADEMY_ZONES = {
+  'Asia/Dubai': 'zone_dubai',
+  'Europe/Athens': 'zone_athens',
+  'Europe/Madrid': 'zone_madrid',
+  'Europe/Lisbon': 'zone_lisbon',
+} as const
+type AcademyZone = keyof typeof ACADEMY_ZONES
 
 const zoneFormats = new Map<string, Intl.DateTimeFormat>()
 
@@ -305,11 +310,11 @@ export function phoneEventTime(row: { event_date?: string | null; start_time?: s
  * Lisbon, Madrid and Athens are 0/1/2 h in winter and 1/2/3 h in summer, and Dubai 4 h: never two zones on one gap.
  * (The old offset-only table read Madrid's summer as Athens and Lisbon's summer as Madrid.) Null when no zone fits.
  */
-function academyZone(date: string, time: string, startsAt: string): string | null {
+function academyZone(date: string, time: string, startsAt: string): AcademyZone | null {
   const at = Date.parse(startsAt)
   const gap = Math.round((Date.parse(`${date}T${time}:00Z`) - at) / 60_000)
   if (Number.isNaN(gap)) return null
-  return Object.keys(ACADEMY_ZONES).find(zone => zoneOffsetAt(zone, at) === gap) ?? null
+  return (Object.keys(ACADEMY_ZONES) as AcademyZone[]).find(zone => zoneOffsetAt(zone, at) === gap) ?? null
 }
 
 /** Another of an event's academy times (its meet time) on this phone's clock: moved by the same gap as its start. */
@@ -338,10 +343,11 @@ export function academyClock(event: { date: string; time: string | null; startsA
   const academy = academyZone(event.date, event.time, event.startsAt)
   const instant = new Date(event.startsAt)
   if (academy === null || -instant.getTimezoneOffset() === zoneOffsetAt(academy, instant.getTime())) return null
-  const zone = ACADEMY_ZONES[academy]
-  const day = instant.toLocaleDateString('en-CA') === event.date ? ''
-    : `${new Date(`${event.date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' })} `
-  return `${day}${event.time} ${zone}`
+  const zone = i18n.t(`events:${ACADEMY_ZONES[academy]}`)
+  if (instant.toLocaleDateString('en-CA') === event.date) return i18n.t('events:academyTime', { time: event.time, zone })
+  // TRAK-792: the academy's day in the language showing ("Wed", «Τετ»), from the day itself wherever the phone is.
+  const day = format(new Date(`${event.date}T12:00:00`), 'EEE', { locale: dateLocale() })
+  return i18n.t('events:academyDayTime', { day, time: event.time, zone })
 }
 
 /** "45 min before kick-off" (or "before the start"): a meet time against its event's start, both academy time. */

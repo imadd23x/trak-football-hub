@@ -16,6 +16,8 @@
 // The fields that do go in (opponent, venue, kit) are dropped if they contain
 // a rostered child's name.
 
+import { kitLine } from './kit-line.ts'
+
 export type FeedEventKind = 'training' | 'match' | 'tournament' | 'other'
 
 export interface FeedEvent {
@@ -291,10 +293,11 @@ function meetLine(meet: string, start: string | null, kind: FeedEventKind, zone:
   return words.meetBefore(lead(before, words), kind === 'match', clock)
 }
 
-function eventLines(event: FeedEvent, patterns: RegExp[], words: FeedWords): string[] {
+function eventLines(event: FeedEvent, patterns: RegExp[], words: FeedWords, language: FeedLanguage): string[] {
   const opponent = clean(event.opponent, patterns)
   const venue = clean(event.venue, patterns)
-  const kit = clean(event.kit, patterns)
+  // TRAK-792: Trak's kit line in the owner's language; a coach's own words as typed.
+  const kit = kitLine(clean(event.kit, patterns) ?? '', language)
 
   const squad = event.squadLabel === FEED_WORDS.en.squad ? words.squad : event.squadLabel
   let title = `${squad} ${words.kind[event.kind]}`
@@ -367,7 +370,7 @@ export function buildCalendarFeed(events: FeedEvent[], options: FeedOptions = {}
     'REFRESH-INTERVAL;VALUE=DURATION:PT1H',
     'X-PUBLISHED-TTL:PT1H',
     ...zones.flatMap(z => VTIMEZONE[z]),
-    ...unique.flatMap(e => eventLines(e, patterns, feedWords(options.language))),
+    ...unique.flatMap(e => eventLines(e, patterns, feedWords(options.language), options.language ?? 'en')),
     'END:VCALENDAR',
   ]
   return lines.map(foldLine).join('\r\n') + '\r\n'

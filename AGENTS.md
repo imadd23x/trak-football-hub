@@ -52,8 +52,11 @@ explicitly open; an issue being Done does not prove a newer requirement passed.
 | Use-case contracts | `docs/use-cases/registry.yaml`, `docs/use-cases/OPEN-QUESTIONS.md` |
 
 Read the actual route and its callers before editing a component.
-`CoachQuickMatchLog` is not the routed J4 match entry. `/coach/quick-assess`
-remains hidden; the pilot uses `/coach/assess`. Existing AI handlers return
+`/coach/quick-assess` only forwards to `/coach/assess`, which the pilot uses.
+The old log's pages (`/coach/sessions/*`) and the old Library
+(`/coach/trainings/*`) are gone (TRAK-783); their addresses forward to the
+pages that replaced them (Training, Past trainings, Drills, Matches).
+Existing AI handlers return
 `PILOT_FEATURE_DISABLED`; their presence is not permission to enable them.
 
 ## Data and UI conventions

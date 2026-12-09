@@ -24,6 +24,7 @@ import { useSeenMarks } from '@/lib/seen-marks'
 import { useFeatureState } from '@/components/trak/parked'
 import { ReportRowsLook } from '@/components/player/ReportsLook'
 import { ReportPage, ReportStory, StoryScreen } from '@/components/player/ReportStory'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-700 (Player frame 7/14, index TRAK-690; Imad, 2 Dec): Development › Reports in the player frame, from
    development.js (subtabs, assessmentsPage, assessmentModal, bandLadder). Development opens here, with the Reports |
@@ -103,7 +104,7 @@ function ReportDetail({ one, readerId }: { one: FamilyReport; readerId: string }
     {one.report.objectives.length > 0 && <Part label={t('common:objectivesInReport')}>
       <ul className="m-0 grid list-none gap-3 p-0">
         {one.report.objectives.map(o => <li key={o.id} className="flex items-center justify-between gap-3 text-[15px] text-ink">
-          <span className="min-w-0 break-words">{o.title}</span>
+          <span className="min-w-0 break-words">{shownObjective(o.title)}</span>
           {o.now ? <ObjectiveStatusChip status={o.now} /> : <span className="text-ink-3">{progressLabel('unrated')}</span>}
         </li>)}
       </ul>

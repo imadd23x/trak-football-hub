@@ -7,6 +7,7 @@ import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/arc/input/input'
 import { PLAYER_OBJECTIVE_MAX } from '@/lib/player-objectives'
 import { useResolveStuck } from './useObjectiveProgress'
+import { sameObjective, shownObjective } from '@/lib/objective-words'
 
 /* TRAK-365 (Season plan 17/18, spec TRAK-348): an objective with Not yet in three evaluations in a row. The coach
    chooses: Make it simpler (an easier version takes its place), Keep going, or Swap it (it closes, and the player's page
@@ -33,11 +34,11 @@ export function StuckSheet({ coachId, target, onClose, onSwapped }: {
   const problem = resolve.error as { code?: string; message?: string } | null
   return (
     <BottomSheet className="arc" open onOpenChange={open => { if (!open) close() }} title={t('seasonPlan:stuckTitle', { name: first })}
-      description={t('seasonPlan:stuckWhy', { objective: target.objective })}>
+      description={t('seasonPlan:stuckWhy', { objective: shownObjective(target.objective) })}>
       <div className="grid gap-4">
         {easier === null ? (
           <div className="grid gap-3">
-            <Button onClick={() => setEasier(target.objective)}>{t('seasonPlan:makeSimpler')}</Button>
+            <Button onClick={() => setEasier(shownObjective(target.objective))}>{t('seasonPlan:makeSimpler')}</Button>
             <p className="-mt-1 text-sm text-ink-3">{t('seasonPlan:makeSimplerWhy')}</p>
             <Button variant="secondary" loading={resolve.isPending} onClick={() => choose({ choice: 'keep_going' }, t('seasonPlan:keepingGoing'))}>{t('seasonPlan:keepGoing')}</Button>
             <p className="-mt-1 text-sm text-ink-3">{t('seasonPlan:keepGoingWhy')}</p>
@@ -49,7 +50,7 @@ export function StuckSheet({ coachId, target, onClose, onSwapped }: {
             <Input label={t('seasonPlan:easierVersion')} value={easier} maxLength={PLAYER_OBJECTIVE_MAX} autoFocus onChange={event => setEasier(event.target.value)} />
             <div className="flex justify-between gap-3">
               <Button type="button" variant="ghost" onClick={() => setEasier(null)}>{t('seasonPlan:back')}</Button>
-              <Button type="submit" loading={resolve.isPending} disabled={!title || title.toLowerCase() === target.objective.toLowerCase()}>{t('seasonPlan:save')}</Button>
+              <Button type="submit" loading={resolve.isPending} disabled={!title || sameObjective(title, target.objective)}>{t('seasonPlan:save')}</Button>
             </div>
           </form>
         )}

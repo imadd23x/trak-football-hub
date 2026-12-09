@@ -105,14 +105,13 @@ describe('TRAK-171: coach Home week includes logged sessions', () => {
 
     expect(await screen.findByRole('button', { name: /Planned training/ })).toBeInTheDocument()
     // TRAK-182 (Imad, 16 Oct): a logged session opens its sheet too, which says so. Imad, 23 Oct: the sheet shows
-    // the log, read only, with Edit log (it used to say only who came, with Open session).
+    // the log, read only (it used to say only who came, with Open session). TRAK-783: no Edit log; its page is gone.
     database.rpc.mockResolvedValue(ok([{ user_id: 'u-1', player_name: 'Bukayo Saka', competition: 'League', venue: 'Home', opponent: 'Rovers',
       goals: 1, assists: 0, card_received: 'None', team_score: 2, opponent_score: 0, played: true }]))
     for (const [title, id] of [['Logged training', 'saved-training'], ['Logged match', 'saved-match']]) {
       await openDetails(new RegExp(title))
       const sheet = await screen.findByRole('dialog', { name: title })
       expect(within(sheet).getByText('Logged.')).toBeInTheDocument()
-      expect(await within(sheet).findByRole('link', { name: 'Edit log' })).toHaveAttribute('href', `/coach/sessions/${id}`)
       if (id === 'saved-training') {
         // TRAK-182 (live run 3): who came and who didn't, from the saved register.
         expect(await within(sheet).findByText('Attended · 1')).toBeInTheDocument()
@@ -121,9 +120,10 @@ describe('TRAK-171: coach Home week includes logged sessions', () => {
         expect(within(within(sheet).getByRole('list', { name: "Didn't come" })).getByText('Beth Mead')).toBeInTheDocument()
       } else {
         // A match's log: the score and who scored.
-        expect(within(sheet).getByText('2–0')).toBeInTheDocument()
+        expect(await within(sheet).findByText('2–0')).toBeInTheDocument()
         expect(within(sheet).getByText('1 goal')).toBeInTheDocument()
       }
+      expect(within(sheet).queryByRole('link', { name: 'Edit log' })).toBeNull()
       fireEvent.keyDown(sheet, { key: 'Escape' })
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     }
@@ -162,7 +162,9 @@ describe('TRAK-171: coach Home week includes logged sessions', () => {
     expect(screen.queryByRole('button', { name: /Planned training/ })).not.toBeInTheDocument()
     await openDetails(/Completed training/)
     const sheet = await screen.findByRole('dialog', { name: 'Completed training' })
-    expect(await within(sheet).findByRole('link', { name: 'Edit log' })).toHaveAttribute('href', '/coach/sessions/completed-training')
+    // The log has loaded (its date row), read only.
+    expect(await within(sheet).findByText('Date')).toBeInTheDocument()
+    expect(within(sheet).queryByRole('link', { name: 'Edit log' })).toBeNull()
     expect(within(sheet).queryByText(/18:00|Time to be confirmed/)).not.toBeInTheDocument()
   })
 

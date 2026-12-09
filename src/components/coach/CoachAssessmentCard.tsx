@@ -11,6 +11,7 @@ import { scoreToBand } from '@/lib/rating-engine'
 import { BANDS } from '@/lib/types'
 import { progressLabel } from '@/lib/objective-progress'
 import type { AssessmentObjective } from '@/lib/coach-assessments'
+import { shownObjective } from '@/lib/objective-words'
 
 export interface CoachAssessment {
   id: string
@@ -99,7 +100,7 @@ export function CoachAssessmentCard({ assessment, playerName, message, messageFa
           : objectives.length > 0 && <div>
             <MetadataLabel text={t('coachAssess:objectivesCaps')} />
             <ul className="mt-1 grid list-none gap-1 p-0">{objectives.map(o => <li key={`${o.status}:${o.title}`} className="flex justify-between gap-3 text-foreground">
-              <span className="min-w-0">{o.title}</span>
+              <span className="min-w-0">{shownObjective(o.title)}</span>
               <span className="shrink-0 text-muted-foreground">{o.status === 'added' ? t('coachAssess:objectiveAdded') : progressLabel(o.status)}</span>
             </li>)}</ul>
           </div>}

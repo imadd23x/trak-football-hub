@@ -30,6 +30,7 @@ import { StuckSheet, type StuckTarget } from '@/components/coach/season-plan/Stu
 import { Button } from '@/components/arc/button/button'
 import { NEXT_STEP_SIZE, NEXT_STEP_WIDTH } from '@/components/coach/next-step'
 import { useLanguage } from '@/lib/i18n'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-262 (Imad, 22 Oct): coach Home on Arc. Squad pills (each squad, then All, which is Home's only); the week
    in Tarek's colour key with one next step per event; the Squad shape radar; Needs you. "Assess a player" and
@@ -100,7 +101,7 @@ export default function CoachHomePage() {
       title: t('coachHome:stuckTitle', { name: player.player_name.split(' ')[0] }),
       when: '',
       squad: coachSquad.squads.length >= 2 ? squad : null,
-      reason: t('coachHome:stuckWhy', { objective: objective.title }),
+      reason: t('coachHome:stuckWhy', { objective: shownObjective(objective.title) }),
       action: <span className="arc"><Button size={NEXT_STEP_SIZE} className={NEXT_STEP_WIDTH} onClick={() => setStuckTarget({ objectiveId: objective.id, objective: objective.title, playerId: player.id, playerName: player.player_name })}>{t('coachHome:choose')}</Button></span>,
     }]
   })

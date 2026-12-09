@@ -11,6 +11,7 @@ import {
 } from '@/lib/player-report'
 import { BANDS } from '@/lib/types'
 import { dateLocale, useTranslation } from '@/lib/i18n'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-733 (Player look 10/15, index TRAK-723): a report in the player look, told one thing at a time on a phone.
    1 Your level: the band in kit lettering on the "you" colour, the change from the report before, the band in five
@@ -98,8 +99,8 @@ function Did({ one, heading = true }: { one: FamilyReport; heading?: boolean }) 
     </dl>}
     {one.report.objectives.length > 0 && <ul aria-label={t('common:objectivesInReport')} className="m-0 grid list-none gap-3 p-0">
       {one.report.objectives.map(o => <li key={o.id} className={`${tile} gap-2`}>
-        <span className="text-[15px] font-medium text-ink">{o.title}</span>
-        <ObjectivePath label={o.title} now={o.now} before={o.at_last_report} />
+        <span className="text-[15px] font-medium text-ink">{shownObjective(o.title)}</span>
+        <ObjectivePath label={shownObjective(o.title)} now={o.now} before={o.at_last_report} />
       </li>)}
     </ul>}
   </section>

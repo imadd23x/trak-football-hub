@@ -2,12 +2,10 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { renderApp, renderAppWithState } from '../../../../tests/support/render-app'
+import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { table, rpc, SUPABASE_URL } from '../../../../tests/msw/supabase'
-import { pickTime } from '../../../../tests/support/arc-pickers'
-import { logStep, saveLog } from '../../../../tests/support/log-steps'
 
 // The import is parked for coaches (schedule-import-parked-j86); switched on here, as schedule-import-j86 does.
 vi.mock('@/lib/fixture-import', async importOriginal => ({
@@ -17,26 +15,17 @@ vi.mock('@/lib/fixture-import', async importOriginal => ({
 
 /**
  * TRAK-176 (Tarek's #356 review): the save paths most pilot events take. With
- * U16 picked, Schedule's Save draft and a fixture import save squad U16. A match
- * logged from its event takes the event's squad, not the one picked on Home.
- * Schedule shows only the picked squad's events and whole-roster ones, so the
- * case that tells them apart is a whole-roster match: it lists every squad and
- * saves no squad, though U16 is picked.
+ * U16 picked, Schedule's Save draft and a fixture import save squad U16.
+ * (A match logged from its event in the old log was checked here too; the old
+ * log's pages went in TRAK-783.)
  */
 const COACH = { id: 'coach-176-saves' }
-const DAY = '2026-10-14'
 const NOW = new Date('2026-10-14T14:00:00Z') // 18:00 in Dubai, after the match
 const EVENTS = `${SUPABASE_URL}/rest/v1/coach_calendar_events`
 const ROSTER = [
   { id: 'sp-14', coach_user_id: COACH.id, player_name: 'Ade Okafor', position: 'Midfielder', age_group: 'U14', status: 'active', linked_player_id: 'pl-14' },
   { id: 'sp-16', coach_user_id: COACH.id, player_name: 'Bo Lind', position: 'Defender', age_group: 'U16', status: 'active', linked_player_id: 'pl-16' },
 ]
-const ROSTER_MATCH = {
-  id: 'match-all', coach_user_id: COACH.id, title: 'vs Synthetic Rovers', event_type: 'match', opponent: 'Synthetic Rovers',
-  home_away: 'away', event_date: DAY, start_time: '15:00:00', starts_at: '2026-10-14T11:00:00Z', ends_at: null,
-  venue: 'Rovers Park', notes: null, published: true, source: 'manual', meet_time: null, kit: null,
-  status: 'scheduled', cancel_reason: null, series_id: null, squad: null,
-}
 
 let eventInserts: Record<string, unknown>[]
 let sessionInserts: Record<string, unknown>[]
@@ -93,29 +82,4 @@ describe('TRAK-176: the squad picked is saved on every way an event is made', { 
     expect(eventInserts[0]).toMatchObject({ source: 'csv', opponent: 'Al Wasl FC', squad: 'U16' })
   })
 
-  it("a whole-roster match logged from its event lists every squad and saves no squad, though U16 is picked", async () => {
-    fixtures([ROSTER_MATCH])
-    const user = userEvent.setup()
-    // TRAK-499: Events no longer offers "Log match"; the old log opens from its address with what that button passed.
-    renderAppWithState('/coach/sessions/quick', { fromEvent: { eventId: ROSTER_MATCH.id, date: ROSTER_MATCH.event_date,
-      opponent: ROSTER_MATCH.opponent, homeAway: ROSTER_MATCH.home_away, squad: null } })
-    await waitFor(() => expect(screen.getByPlaceholderText('Opponent name')).toHaveValue('Synthetic Rovers'))
-    const [us, them] = screen.getAllByPlaceholderText('0')
-    await user.type(us, '1')
-    await user.type(them, '0')
-    await logStep('Squad')
-    expect(await screen.findByText('Ade Okafor')).toBeInTheDocument()
-    expect(screen.getByText('Bo Lind')).toBeInTheDocument()
-    // J4: every player's facts are typed (Log match from an event asks no minutes, TRAK-198).
-    // From its event, a player who came may already be marked played.
-    for (const name of ['Ade Okafor', 'Bo Lind']) {
-      const details = screen.getByRole('button', { name: `Details for ${name}` })
-      if (details.getAttribute('aria-expanded') !== 'true') await user.click(details)
-      await user.click(screen.getByRole('button', { name: `One fewer goals for ${name}` }))
-      await user.click(screen.getByRole('button', { name: `One fewer assists for ${name}` }))
-    }
-    await saveLog('Save match')
-    await waitFor(() => expect(sessionInserts).toHaveLength(1))
-    expect(sessionInserts[0]).toMatchObject({ coach_user_id: COACH.id, session_type: 'match', event_id: 'match-all', squad: null })
-  })
 })

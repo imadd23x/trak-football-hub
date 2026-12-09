@@ -17,6 +17,7 @@ import { WatchRulePicker } from './WatchRulePicker'
 import { useWatchList, useWatchPlayers } from './useWatching'
 import { PlayerObjectivesSheet } from './PlayerObjectivesSheet'
 import { usePlayerObjectives } from './usePlayerObjectives'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-354 (Season plan 6/18, spec TRAK-348): step 3, Player objectives. Every placed, consented player, by line;
    a name opens their objectives, and Save · next goes on to the next player with none. The step saves with none.
@@ -84,7 +85,7 @@ export function ObjectivesStep({ coachId, squad, plan, seasonObjectives, onBack,
             <span className="truncate text-sm font-medium text-ink">{player.player_name}</span>
             <WatchBadge watch={watchOf.get(player.id)} />
           </span>
-          <span className={`text-xs ${held.length || watchOf.has(player.id) ? 'text-ink-3' : 'text-warning'}`}>{held.length ? held.map(o => o.title).join(' · ')
+          <span className={`text-xs ${held.length || watchOf.has(player.id) ? 'text-ink-3' : 'text-warning'}`}>{held.length ? held.map(o => shownObjective(o.title)).join(' · ')
             : watchOf.get(player.id)?.ready ? t('seasonPlan:timeToSetUp', { why: watchOf.get(player.id)!.why })
             : watchOf.has(player.id) ? t('seasonPlan:watchingProgress', { progress: watchOf.get(player.id)!.progress }) : t('seasonPlan:noObjectiveYet')}</span>
         </span>

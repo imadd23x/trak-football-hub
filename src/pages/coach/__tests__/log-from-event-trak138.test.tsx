@@ -1,9 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { screen } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
-import { renderApp, renderAppWithState } from '../../../../tests/support/render-app'
-import { logStep, saveLog } from '../../../../tests/support/log-steps'
+import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { table, rpc, SUPABASE_URL } from '../../../../tests/msw/supabase'
@@ -66,31 +64,6 @@ function fixtures() {
   )
 }
 
-const toastText = () => [...document.querySelectorAll('[data-sonner-toast]')].map(t => t.textContent ?? '').join(' | ')
-
-/** TRAK-499: Events no longer offers "Log match"; the old log still opens from its address with what that button
- *  passed, the event. */
-const openEventLog = () => renderAppWithState('/coach/sessions/quick',
-  { fromEvent: { eventId: MATCH.id, date: MATCH.event_date, opponent: MATCH.opponent, homeAway: MATCH.home_away, squad: null } })
-
-/** The match's log from its event → the match's score → its Squad step. */
-async function logFromEvent(user: ReturnType<typeof userEvent.setup>) {
-  openEventLog()
-  await waitFor(() => expect(screen.getByPlaceholderText('Opponent name')).toHaveValue('Synthetic Rovers'))
-  const [us, them] = screen.getAllByPlaceholderText('0')
-  await user.type(us, '1')
-  await user.type(them, '0')
-  await logStep('Squad')
-}
-
-/** No goals or assists for each player already marked played (the quick log asks no minutes, TRAK-198). */
-async function completePlayed(user: ReturnType<typeof userEvent.setup>, names: string[]) {
-  for (const name of names) {
-    await user.click(screen.getByRole('button', { name: `One fewer goals for ${name}` }))
-    await user.click(screen.getByRole('button', { name: `One fewer assists for ${name}` }))
-  }
-}
-
 describe('TRAK-138: a match logged from its event is that event', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] })
@@ -98,58 +71,6 @@ describe('TRAK-138: a match logged from its event is that event', () => {
     signInAs(COACH)
   })
   afterEach(() => vi.useRealTimers())
-
-  it('opens with everyone marked played except a "Can\'t make it"', async () => {
-    fixtures()
-    const user = userEvent.setup()
-    await logFromEvent(user)
-    await waitFor(() => expect(screen.getByText(/SQUAD · 2 played/)).toBeInTheDocument())
-    expect(screen.getAllByRole('button', { name: 'Remove' })).toHaveLength(2)
-    expect(screen.getAllByRole('button', { name: 'Mark played' })).toHaveLength(1)
-  }, 30_000)
-
-  // #334 review: a failed "Can't make it" read must not guess who played. It
-  // pre-marks nobody, so the coach marks each player who did.
-  it('pre-marks nobody as played when the "Can\'t make it" read fails', async () => {
-    fixtures()
-    server.use(http.get(`${SUPABASE_URL}/rest/v1/event_absences`, () =>
-      HttpResponse.json({ message: 'Synthetic failure' }, { status: 500 })))
-    const user = userEvent.setup()
-    await logFromEvent(user)
-    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Mark played' })).toHaveLength(3))
-    expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull()
-  }, 30_000)
-
-  it('saves one session that carries the event id', async () => {
-    fixtures()
-    const user = userEvent.setup()
-    await logFromEvent(user)
-    await waitFor(() => expect(screen.getByText(/SQUAD · 2 played/)).toBeInTheDocument())
-    // The rows open so their facts can be typed; J4 still invents none.
-    for (const name of ['Ade Okafor', 'Cal Moss']) {
-      await user.click(screen.getByRole('button', { name: `Details for ${name}` }))
-    }
-    await completePlayed(user, ['Ade Okafor', 'Cal Moss'])
-    await saveLog('Save match')
-    await waitFor(() => expect(logged).toHaveLength(2))
-    expect(inserted).toHaveLength(1)
-    expect(inserted[0].event_id).toBe('match-1')
-  }, 30_000)
-
-  it('a second log of the same event is refused by name, and no player is logged twice', async () => {
-    fixtures()
-    insertReply = () => HttpResponse.json(
-      { code: '23505', message: 'duplicate key value violates unique constraint "coach_sessions_one_per_event"' },
-      { status: 409 })
-    const user = userEvent.setup()
-    await logFromEvent(user)
-    await waitFor(() => expect(screen.getByText(/SQUAD · 2 played/)).toBeInTheDocument())
-    for (const name of ['Ade Okafor', 'Cal Moss']) await user.click(screen.getByRole('button', { name: `Details for ${name}` }))
-    await completePlayed(user, ['Ade Okafor', 'Cal Moss'])
-    await saveLog('Save match')
-    await waitFor(() => expect(toastText()).toContain('This match is already logged'))
-    expect(logged).toHaveLength(0)
-  }, 30_000)
 
   it('once logged, the event offers no second Log match and says it is logged', async () => {
     fixtures()
@@ -159,63 +80,4 @@ describe('TRAK-138: a match logged from its event is that event', () => {
     expect(await screen.findByText('Match logged')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Log match for vs Synthetic Rovers' })).toBeNull()
   }, 20_000)
-})
-
-describe('TRAK-138: a logged training starts with everyone present', () => {
-  beforeEach(() => signInAs(COACH))
-
-  it('Log training opens Attendance with the whole ready squad ticked', async () => {
-    fixtures()
-    const user = userEvent.setup()
-    renderApp('/coach/sessions/add')
-    await user.click(await screen.findByRole('button', { name: /^Technical/ }))
-    await logStep('Attendance')
-    expect(await screen.findByText('ATTENDED · 3/3')).toBeInTheDocument()
-  }, 20_000)
-})
-
-// TRAK-235 (20 Oct live run): logging a planned match left its opponent
-// editable, so the log could name a different team from the event it belongs to.
-describe('TRAK-235: a match logged from its event keeps the event\'s opponent', () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(NOW)
-    signInAs(COACH)
-  })
-  afterEach(() => vi.useRealTimers())
-
-  it('shows the opponent read-only and saves the event\'s name', async () => {
-    fixtures()
-    const user = userEvent.setup()
-    openEventLog()
-    const opponent = await screen.findByRole('textbox', { name: 'Opponent' })
-    await waitFor(() => expect(opponent).toHaveValue('Synthetic Rovers'))
-    expect(opponent).toHaveAttribute('readonly')
-    await user.type(opponent, ' Reserves')
-    expect(opponent).toHaveValue('Synthetic Rovers')
-    expect(screen.getByText(/from the planned match/i)).toBeInTheDocument()
-
-    const [us, them] = screen.getAllByPlaceholderText('0')
-    await user.type(us, '1')
-    await user.type(them, '0')
-    await logStep('Squad')
-    await waitFor(() => expect(screen.getByText(/SQUAD · 2 played/)).toBeInTheDocument())
-    for (const name of ['Ade Okafor', 'Cal Moss']) await user.click(screen.getByRole('button', { name: `Details for ${name}` }))
-    await completePlayed(user, ['Ade Okafor', 'Cal Moss'])
-    await saveLog('Save match')
-    await waitFor(() => expect(logged).toHaveLength(2))
-    expect(inserted[0]).toMatchObject({ event_id: 'match-1', title: 'vs Synthetic Rovers' })
-    expect(logged.map(call => call.p_opponent)).toEqual(['Synthetic Rovers', 'Synthetic Rovers'])
-  }, 30_000)
-
-  it('a match logged without an event still takes a typed opponent', async () => {
-    fixtures()
-    const user = userEvent.setup()
-    renderApp('/coach/sessions/add')
-    await user.click(await screen.findByRole('button', { name: 'Match' }))
-    const opponent = await screen.findByRole('textbox', { name: 'Opponent' })
-    expect(opponent).not.toHaveAttribute('readonly')
-    await user.type(opponent, 'Olympiakos U14')
-    expect(opponent).toHaveValue('Olympiakos U14')
-  }, 30_000)
 })

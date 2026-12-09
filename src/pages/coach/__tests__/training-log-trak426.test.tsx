@@ -6,14 +6,12 @@
  * rendered app, the clock pinned to 18:00 in Dubai (as TRAK-288's checks). Test people are named after footballers.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { table, rpc, SUPABASE_URL } from '../../../../tests/msw/supabase'
-import { pickDate, pickTime } from '../../../../tests/support/arc-pickers'
 
 const DAY = '2026-10-14'
 const YESTERDAY = '2026-10-13'
@@ -81,8 +79,6 @@ beforeEach(() => {
 })
 afterEach(() => { vi.useRealTimers(); server.events.removeAllListeners() })
 
-const path = () => window.location.pathname + window.location.search
-
 describe('TRAK-426: Log training follows Training\'s way', { timeout: 30_000 }, () => {
   // TRAK-689: a new training is added from Training (its Add training opens "+" › New event).
   it('the old log\'s addresses open Training, or Past trainings', async () => {
@@ -93,12 +89,5 @@ describe('TRAK-426: Log training follows Training\'s way', { timeout: 30_000 }, 
       await waitFor(() => expect(window.location.pathname, from).toBe(to))
       view.unmount()
     }
-  })
-
-  it('with Matches off, the old log stays: it still records that academy\'s matches', async () => {
-    fixtures({ games: false })
-    renderApp('/coach/sessions')
-    expect(await screen.findByText('What are you logging?')).toBeInTheDocument()
-    expect(path()).toBe('/coach/sessions')
   })
 })

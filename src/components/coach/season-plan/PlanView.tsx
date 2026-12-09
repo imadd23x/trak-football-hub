@@ -32,6 +32,7 @@ import { WatchBadge } from './WatchFirst'
 import { useSquadEvaluations } from './useEvaluation'
 import { rhythmOf, rhythmText } from '@/lib/evaluation'
 import { BTN, BTN_DARK, CARD, FOCUS, GOOD, PILL, SectionHeading, SquadBadge, WAIT } from '@/components/coach/pitch-ready'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-356 (Season plan 8/18, spec TRAK-348): View plan. Once shared, the set-up never comes back: the plan reads part
    by part, each with its Edit. Edits save straight away and wait under "Not shared yet" until the coach shares the
@@ -211,9 +212,9 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
               <WatchBadge watch={watchOf.get(player.id)} />
             </span>
             <span className={`mt-0.5 text-xs font-semibold ${has ? 'text-ink-2' : 'text-warning'}`}>
-              {has ? held.map(o => o.title).join(' · ') : t('seasonPlan:noObjectiveTap')}
+              {has ? held.map(o => shownObjective(o.title)).join(' · ') : t('seasonPlan:noObjectiveTap')}
             </span>
-            {gone.length > 0 && <span className="text-xs text-ink-3">{t('seasonPlan:removedList', { list: gone.map(o => `${o.title} (${shortDate(o.removed)})`).join(' · ') })}</span>}
+            {gone.length > 0 && <span className="text-xs text-ink-3">{t('seasonPlan:removedList', { list: gone.map(o => `${shownObjective(o.title)} (${shortDate(o.removed)})`).join(' · ') })}</span>}
           </span>
         </span>
         <ChevronRight aria-hidden size={16} className="mt-2 shrink-0 text-ink-3 sm:mt-0" /><span className="sr-only">{t('seasonPlan:edit')}</span>
@@ -279,7 +280,7 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
             const theme = (o.phase && PHASE_THEME[o.phase]) || NO_PHASE_THEME
             const phase = phaseLabel(o.phase)
             return <li key={o.id}>
-              <button type="button" onClick={() => navigate('/coach/season-plan/edit/objectives')} aria-label={t('seasonPlan:editWhat', { what: o.title })}
+              <button type="button" onClick={() => navigate('/coach/season-plan/edit/objectives')} aria-label={t('seasonPlan:editWhat', { what: shownObjective(o.title) })}
                 className={`group grid h-full w-full content-start gap-3 rounded-2xl border-2 border-t-[6px] border-line ${theme.top} bg-surface p-5 text-left shadow-sm transition-all hover:border-ink hover:shadow-md sm:p-6 ${FOCUS}`}>
                 <span className="flex items-center justify-between gap-2">
                   <span className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-black uppercase tracking-wider ${theme.badge}`}>
@@ -288,15 +289,15 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
                   </span>
                   <Pencil aria-hidden size={16} className="text-ink-3 group-hover:text-ink print:hidden" />
                 </span>
-                <span className="text-xl font-black leading-snug tracking-tight text-ink sm:text-2xl">{o.title}</span>
-                {o.looks_like && <span className="text-base font-semibold leading-relaxed text-ink-2">{o.looks_like}</span>}
+                <span className="text-xl font-black leading-snug tracking-tight text-ink sm:text-2xl">{shownObjective(o.title)}</span>
+                {o.looks_like && <span className="text-base font-semibold leading-relaxed text-ink-2">{shownObjective(o.looks_like)}</span>}
               </button>
             </li>
           })}</ol>}
         {(removed.data ?? []).length > 0 && <div className="grid gap-1">
           <h3 className="text-xs font-black uppercase tracking-wider text-ink-3">{t('seasonPlan:removed')}</h3>
           <ul className="m-0 grid list-none gap-1 p-0">{removed.data!.map(o => (
-            <li key={o.id} className="text-sm text-ink-2"><span className="font-bold text-ink">{o.title}</span>{t('seasonPlan:addedRemoved', { added: shortDate(o.created_at), removed: shortDate(o.retired_at) })}</li>))}
+            <li key={o.id} className="text-sm text-ink-2"><span className="font-bold text-ink">{shownObjective(o.title)}</span>{t('seasonPlan:addedRemoved', { added: shortDate(o.created_at), removed: shortDate(o.retired_at) })}</li>))}
           </ul>
         </div>}
       </section>

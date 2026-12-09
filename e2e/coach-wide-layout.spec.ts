@@ -93,9 +93,10 @@ for (const [label, width, height, pageWidth] of [
     // TRAK-653: the new Home (TRAK-606) opens on the To-do.
     await expect(page.getByRole('heading', { name: 'To-do', level: 2 })).toBeVisible()
 
-    // TRAK-259: Home, Squad and Library, with the "+" merged in at the right; no Calendar, Feedback or Profile tab.
+    // TRAK-259: Home and Squad, with the "+" merged in at the right; no Calendar, Feedback or Profile tab. TRAK-783:
+    // Training is off here, and the old Library that stood in its place is gone.
     const bar = page.getByRole('tablist', { name: 'Coach' })
-    await expect(bar.getByRole('tab')).toHaveText(['Home', 'Squad', 'Library'])
+    await expect(bar.getByRole('tab')).toHaveText(['Home', 'Squad'])
     const shell = await box(page, '.trak-wide')
     expect(Math.round(shell.width)).toBe(pageWidth)
     expect(Math.round(shell.x + shell.width / 2)).toBe(Math.round(width / 2))
@@ -121,10 +122,11 @@ test('coach Home on a laptop: the sidebar on the left, "+ Create" at the top rig
   // TRAK-653: the new Home (TRAK-606) opens on the To-do.
   await expect(page.getByRole('heading', { name: 'To-do', level: 2 })).toBeVisible()
 
-  // TRAK-259: Arc's sidebar rail. The club, then Home, Calendar, Squad, Library; Settings and the coach at the bottom.
+  // TRAK-259: Arc's sidebar rail. The club, then Home, Calendar, Squad; Settings and the coach at the bottom. TRAK-783:
+  // Training is off here, and the old Library that stood in its place is gone.
   const sidebar = page.getByRole('navigation', { name: 'Your academy' })
   const rows = sidebar.getByRole('button')
-  await expect(rows).toHaveText(['Home', 'Events', 'Squad', 'Library', 'Settings']) // TRAK-255; TRAK-449
+  await expect(rows).toHaveText(['Home', 'Events', 'Squad', 'Settings']) // TRAK-255; TRAK-449
   const rail = await sidebar.evaluate(el => el.closest('[id$="-sidebar"]')!.getBoundingClientRect().toJSON() as DOMRect)
   expect([rail.x, rail.y, rail.width, rail.height].map(Math.round)).toEqual([0, 0, RAIL, 900])
   const [first, last] = [(await rows.first().boundingBox())!, (await rows.last().boundingBox())!]
@@ -469,7 +471,7 @@ test("a phone's sidebar sheet closes while a page's code is still on its way", a
 test("a laptop's breadcrumb names the page, one title after several moves", async ({ page, context }) => {
   const { errors } = await open(page, context, 'coach', '/coach/home', 1440, 900)
   const side = page.getByRole('navigation', { name: 'Your academy' })
-  for (const name of ['Squad', 'Events', 'Library', 'Home']) {
+  for (const name of ['Squad', 'Events', 'Home']) {
     await side.getByRole('button', { name, exact: true }).click()
     await page.waitForTimeout(300)
   }
@@ -523,7 +525,7 @@ const MENU_PAGES = [
   ['Home', '/coach/home', ['events', 'games', 'training']], ['Schedule', '/coach/schedule', ['events', 'games', 'training']],
   ['Squad', '/coach/squad', ['events', 'games', 'training']], ['Matches', '/coach/matches', ['events', 'games', 'training']],
   ['Training', '/coach/training', ['events', 'games', 'training']], ['Drills', '/coach/training/drills', ['events', 'games', 'training']],
-  ['Settings', '/settings', ['events', 'games', 'training']], ['Library', '/coach/trainings', ['events']], // Library: Training off
+  ['Settings', '/settings', ['events', 'games', 'training']],
 ] as const
 for (const [label, width, height] of [['a phone', 390, 844], ['an upright tablet', 820, 1180], ['a laptop', 1440, 900], ['a big screen', 1920, 1080], ['a 2,560 px monitor', 2560, 1440]] as const) {
   test(`TRAK-307: every page in the coach's menu takes the same width on ${label}`, async ({ browser }, testInfo) => {

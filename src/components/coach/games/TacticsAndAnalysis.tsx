@@ -11,6 +11,7 @@ import { Input } from '@/components/arc/input/input'
 import { RadioGroup } from '@/components/arc/radio-group/radio-group'
 import { Textarea } from '@/components/arc/textarea/textarea'
 import { OnlyYou } from './OnlyYou'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-284 (Games 2/8): plan step 1 (TRAK-282). TRAK-287: locked at kick-off, the fields read only, the picker becomes
    words, and nothing can be added or removed. TRAK-328 (Imad, 2 Nov): the step is Tactics & analysis; the goals are
@@ -39,9 +40,9 @@ function Written({ goals, names }: { goals: Goal[]; names: Map<string, string> }
   return <ol className="grid gap-4">
     {written.map((goal, index) => <li key={index} className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-3 gap-y-1">
       <span aria-hidden="true" className="row-span-2 grid size-7 place-items-center rounded-full bg-ink text-sm font-medium text-surface">{index + 1}</span>
-      {goal.title.trim() && <p className="self-center text-base font-medium text-ink">{goal.title}</p>}
+      {goal.title.trim() && <p className="self-center text-base font-medium text-ink">{shownObjective(goal.title)}</p>}
       {goal.seasonObjectiveId && <span className="col-start-2"><ObjectiveTag goal={goal} names={names} /></span>}
-      {goal.looksLike.trim() && <p className="col-start-2 whitespace-pre-line text-[15px] text-ink-2">{goal.looksLike}</p>}
+      {goal.looksLike.trim() && <p className="col-start-2 whitespace-pre-line text-[15px] text-ink-2">{shownObjective(goal.looksLike)}</p>}
     </li>)}
   </ol>
 }
@@ -59,7 +60,7 @@ export function TacticsAndAnalysis({ eventId, opponent, squad = null, form, onFo
     queryFn: () => loadSeasonObjectives(season.plan!.id),
     enabled: !!season.plan,
   })
-  const names = new Map((seasonObjectives.data ?? []).map(o => [o.id, o.title]))
+  const names = new Map((seasonObjectives.data ?? []).map(o => [o.id, shownObjective(o.title)]))
   const picks = (seasonObjectives.data ?? []).filter(o => !form.goals.some(goal => goal.seasonObjectiveId === o.id))
   const change = (next: Partial<PlanForm>) => onFormChange({ ...form, ...next })
   const setGoal = (index: number, next: Partial<Goal>) => change({ goals: form.goals.map((goal, i) => i === index ? { ...goal, ...next } : goal) })
@@ -90,9 +91,9 @@ export function TacticsAndAnalysis({ eventId, opponent, squad = null, form, onFo
           {form.goals.length < MAX_GOALS && !locked && picks.length > 0 && <div className="grid gap-2">
             <h3 className="text-sm font-medium text-ink-2">{t('coachMatches:fromSeasonPlan')}</h3>
             <div className="flex flex-wrap gap-2">{picks.map(o => (
-              <Button key={o.id} variant="secondary" size="sm" title={o.looks_like || undefined}
-                onClick={() => change({ goals: [...form.goals, { title: o.title, looksLike: o.looks_like, seasonObjectiveId: o.id }] })}>
-                <Plus size={16} aria-hidden="true" />{o.title}
+              <Button key={o.id} variant="secondary" size="sm" title={shownObjective(o.looks_like) || undefined}
+                onClick={() => change({ goals: [...form.goals, { title: shownObjective(o.title), looksLike: shownObjective(o.looks_like), seasonObjectiveId: o.id }] })}>
+                <Plus size={16} aria-hidden="true" />{shownObjective(o.title)}
               </Button>))}
             </div>
           </div>}

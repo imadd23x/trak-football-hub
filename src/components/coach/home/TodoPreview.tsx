@@ -7,6 +7,7 @@ import { fromSaved, plannedMinutes, practiceLine } from '@/lib/training/plans'
 import { THEME_WORD } from '@/lib/event-edit'
 import { trainingThemesFrom } from '@/lib/training-theme'
 import { useTranslation } from '@/lib/i18n'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-609 (New Home 3/8, spec TRAK-606): a to-do's Preview dropdown, in place of a View button (Kostas, 26 Nov). It
    reads only when opened, and only what the coach already sees: a training's parts and minutes, a match's formation,
@@ -56,7 +57,7 @@ function MatchPlan({ eventId }: { eventId: string }) {
   const plan = useGamePlan(eventId)
   const players = useGamePlayers(eventId)
   if (plan.data === undefined || !players.data) return <Waiting query={plan.isError ? plan : players} what={t('coachHome:planWhat')} />
-  const goals = Array.isArray(plan.data?.goals) ? (plan.data!.goals as { title?: string }[]).map(g => g.title?.trim()).filter(Boolean) as string[] : []
+  const goals = Array.isArray(plan.data?.goals) ? (plan.data!.goals as { title?: string }[]).map(g => shownObjective(g.title?.trim())).filter(Boolean) as string[] : []
   const starters = players.data.filter(p => p.role === 'starter').length, bench = players.data.filter(p => p.role === 'bench').length
   return <Box label={t('coachHome:previewPlan')}>
     {plan.data?.formation && <Row name={t('coachHome:formation')} value={plan.data.formation} />}

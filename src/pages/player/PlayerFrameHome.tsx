@@ -34,6 +34,7 @@ import { rosterSquad } from '@/lib/roster-squad'
 import { wasOpened } from '@/lib/games/news'
 import { useTranslation } from '@/lib/i18n'
 import { useSeenMarks } from '@/lib/seen-marks'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-698 (Player frame 4/14, index TRAK-690; Imad, 2 Dec): Home inside the player frame, in home.js's order: today's
    line, This week, My tasks, This season, My development, Season so far, Latest from your coach. Structure only (R1):
@@ -159,7 +160,7 @@ function MyDevelopment() {
         {openObjectives(plan).map(o => {
           const word = objectiveWord(o)
           return <li key={o.id} className="flex items-start justify-between gap-2.5">
-            <span className="text-[15px] font-medium text-ink">{o.title}</span>
+            <span className="text-[15px] font-medium text-ink">{shownObjective(o.title)}</span>
             {word && <ObjectiveStatusChip status={word} />}
           </li>
         })}

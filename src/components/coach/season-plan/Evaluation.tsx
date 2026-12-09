@@ -29,6 +29,7 @@ import { MAX_PLAYER_OBJECTIVES, PLAYER_OBJECTIVE_MAX } from '@/lib/player-object
 import { seasonEvaluationsKey, sentOnDayKey } from './useEvaluation'
 import { objectiveProgressKey, stuckObjectivesKey } from './useObjectiveProgress'
 import { playerObjectivesKey } from './usePlayerObjectives'
+import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-364 (Season plan 16/18, spec TRAK-348; mockup: Evaluation, Players → Publish), TRAK-531 (Reports 8/10, Imad
    21 Nov): report day. Every consented player of the squad, each starting from his latest assessment: his six ratings,
@@ -288,7 +289,7 @@ export function ObjectivesSection({ name, open, entry, onChange }: {
   const { t } = useTranslation()
   const [text, setText] = useState('')
   const room = openAfter(open, entry) < MAX_PLAYER_OBJECTIVES
-  const addition = cleanAddition(text, [...open.map(o => o.title), ...entry.add], PLAYER_OBJECTIVE_MAX)
+  const addition = cleanAddition(text, [...open.flatMap(o => [o.title, shownObjective(o.title)]), ...entry.add], PLAYER_OBJECTIVE_MAX)
   if (open.length === 0 && !room) return null
   return (
     <section aria-labelledby="evaluation-objectives" className="grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
@@ -298,9 +299,9 @@ export function ObjectivesSection({ name, open, entry, onChange }: {
       </div>
       {open.map(o => (
         <div key={o.id} className="grid gap-2">
-          <p className="text-sm font-medium text-ink">{o.title}</p>
+          <p className="text-sm font-medium text-ink">{shownObjective(o.title)}</p>
           {/* TRAK-534: four answers don't fit a phone's card in one row, so there they sit two by two instead of scrolling out of view. */}
-          <SegmentedControl label={t('seasonPlan:rdProgressOn', { title: o.title })} options={PROGRESS_OPTIONS.map(p => ({ value: p.value, label: progressLabel(p.value) }))} value={entry.progress[o.id] ?? ''}
+          <SegmentedControl label={t('seasonPlan:rdProgressOn', { title: shownObjective(o.title) })} options={PROGRESS_OPTIONS.map(p => ({ value: p.value, label: progressLabel(p.value) }))} value={entry.progress[o.id] ?? ''}
             className="[&>div]:grid [&>div]:grid-cols-2 tablet:[&>div]:flex"
             onValueChange={value => { if (isProgress(value)) onChange({ ...entry, progress: { ...entry.progress, [o.id]: value } }) }} />
         </div>

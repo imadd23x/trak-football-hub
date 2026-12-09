@@ -7,6 +7,8 @@ import { scoreToBand } from '@/lib/rating-engine'
 import { parentMatchHref } from '@/lib/parent-data'
 import { useReviews } from '@/lib/games/reviews'
 import { ChevronLeft } from 'lucide-react'
+import { useTranslation } from '@/lib/i18n'
+import { dateTag } from '@/lib/season-plan'
 
 /* Also the parent's match detail (TRAK-73): `role` picks the nav and the way
    back, and `limitedFor` says whether a child's match shows only what the
@@ -16,6 +18,7 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
   limitedFor?: (childId: string) => boolean
   playerUserId?: string
 }) {
+  const { t } = useTranslation()
   const matchesPath = `/${role}/matches`
   const { id } = useParams()
   const navigate = useNavigate()
@@ -52,7 +55,7 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
 
   if (!currentResult) return (
     <MobileShell>
-      <div className="flex items-center justify-center h-[60vh]" role="status" aria-label="Loading match">
+      <div className="flex items-center justify-center h-[60vh]" role="status" aria-label={t('family:mdLoading')}>
         <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
     </MobileShell>
@@ -63,14 +66,14 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
     <MobileShell>
       <div className="pt-12 pb-4 space-y-4">
         {currentResult.failed ? (
-          <LoadError what="this match" onRetry={() => setReloadKey(k => k + 1)} />
+          <LoadError what={t('family:mdThisWhat')} onRetry={() => setReloadKey(k => k + 1)} />
         ) : (
-          <p className="text-center text-[13px] text-ink-2" role="status">This match is unavailable.</p>
+          <p className="text-center text-[13px] text-ink-2" role="status">{t('family:mdUnavailable')}</p>
         )}
         <button onClick={() => navigate(matchesPath)}
           className="flex items-center gap-2 mx-auto px-4 py-2 rounded-xl text-[12px] text-ink-2 border border-line">
           <ChevronLeft size={14} />
-          Back to matches
+          {t('family:mdBack')}
         </button>
       </div>
       <NavBar role={role} activeTab={matchesPath} onNavigate={navigate} />
@@ -80,10 +83,12 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
   const limited = limitedFor?.(match.user_id) ?? false
   const band = match.computed_rating == null ? null : scoreToBand(match.computed_rating)
   const reviewEvent = match.session_id ? reviews.data?.bySession.get(match.session_id) : undefined
-  const resultLabel = match.team_score > match.opponent_score ? 'W'
+  const outcome: 'W' | 'L' | 'D' = match.team_score > match.opponent_score ? 'W'
     : match.team_score < match.opponent_score ? 'L' : 'D'
-  const resultColor = resultLabel === 'W' ? 'rgb(var(--t-success))' : resultLabel === 'L' ? 'rgb(var(--t-danger))' : 'rgb(var(--t-info))'
-  const formattedDate = new Date(match.created_at).toLocaleDateString('en-GB', {
+  const resultColor = outcome === 'W' ? 'rgb(var(--t-success))' : outcome === 'L' ? 'rgb(var(--t-danger))' : 'rgb(var(--t-info))'
+  // TRAK-785: the result's letter and the date in the language showing.
+  const resultLabel = t(`common:letter_${outcome}`)
+  const formattedDate = new Date(match.created_at).toLocaleDateString(dateTag(), {
     weekday: 'short', day: 'numeric', month: 'long', year: 'numeric',
   })
 
@@ -114,7 +119,7 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
                 </div>
                 {match.opponent && (
                   <p className="text-[11px] text-ink-3 mt-1" style={{ fontFamily: 'var(--t-font-mono)' }}>
-                    vs {match.opponent}
+                    {t('events:vs', { opponent: match.opponent })}
                   </p>
                 )}
               </div>
@@ -125,20 +130,20 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
 
         {reviewEvent && <Link to={`/${role}/event/${reviewEvent}`}
           className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-primary">
-          See the coach’s evaluation</Link>}
+          {t(role === 'parent' ? 'family:mdSeeEvaluation_parent' : 'family:mdSeeEvaluation_you')}</Link>}
 
         {/* Match info */}
         <div className="rounded-2xl p-4 space-y-3"
           style={{ background: 'rgb(var(--t-surface))', border: '1px solid rgb(var(--t-line))' }}>
-          <MetadataLabel text="MATCH INFO" />
+          <MetadataLabel text={t('family:mdMatchInfo')} />
           {[
-            { label: 'Competition', value: match.competition },
-            { label: 'Venue', value: match.venue },
+            { label: t('family:mdCompetition'), value: match.competition },
+            { label: t('family:mdVenue'), value: match.venue },
             ...(limited ? [] : [
-              { label: 'Position', value: match.position },
-              { label: 'Age Group', value: match.age_group },
+              { label: t('common:position'), value: match.position },
+              { label: t('family:mdAgeGroup'), value: match.age_group },
               // TRAK-198: a quick-logged match has no minutes recorded; no row, never "0'".
-              ...(match.minutes_played == null ? [] : [{ label: 'Minutes', value: `${match.minutes_played}'` }]),
+              ...(match.minutes_played == null ? [] : [{ label: t('family:mdMinutes'), value: `${match.minutes_played}'` }]),
             ]),
           ].map(row => (
             <div key={row.label} className="flex items-center justify-between">
@@ -153,8 +158,8 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
         {/* Goal contributions */}
         {!limited && <div className="grid grid-cols-2 gap-2">
           {[
-            { label: 'Goals', value: match.goals ?? 0 },
-            { label: 'Assists', value: match.assists ?? 0 },
+            { label: t('common:goals'), value: match.goals ?? 0 },
+            { label: t('common:assists'), value: match.assists ?? 0 },
           ].map(stat => (
             <div key={stat.label} className="rounded-2xl py-4 px-3 text-center"
               style={{ background: 'rgb(var(--t-surface))', border: '1px solid rgb(var(--t-line))' }}>
@@ -168,8 +173,8 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
 
         {role === 'parent' && !reviewEvent && (match.session_id
           ? <Link to={parentMatchHref(match)} state={{ matchId: match.id, childId: ownerId }}
-              className="inline-flex min-h-11 items-center text-sm text-primary focus-visible:ring-2 focus-visible:ring-primary">Coach assessment</Link>
-          : <p className="text-sm text-muted-foreground">No assessment link is available for this match.</p>)}
+              className="inline-flex min-h-11 items-center text-sm text-primary focus-visible:ring-2 focus-visible:ring-primary">{t('family:mdCoachAssessment')}</Link>
+          : <p className="text-sm text-muted-foreground">{t('family:mdNoAssessment')}</p>)}
 
       </div>
       <NavBar role={role} activeTab={matchesPath} onNavigate={navigate} />

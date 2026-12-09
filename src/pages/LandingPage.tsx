@@ -8,7 +8,7 @@ import { IconRolePlayer, IconRoleParent } from '@/components/icons/TrakIcons';
 import { Eye, EyeOff } from 'lucide-react';
 import { requireDevPassword } from '@/lib/dev-credentials';
 import { isGuardianCreatedChild, isTechnicalChildAddress } from '@/lib/child-login';
-import { i18n, useTranslation } from '@/lib/i18n';
+import { currentLanguage, i18n, SOURCE_LANGUAGE, useTranslation } from '@/lib/i18n';
 import { LanguageSwitch } from '@/components/trak/LanguageSwitch';
 import { linkWithLanguage } from '@/lib/email-language';
 
@@ -168,7 +168,9 @@ function SignInForm({ onCreateAccount }: { onCreateAccount: () => void }) {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: linkWithLanguage('/reset-password'),
     });
-    if (error) toast.error(error.message);
+    // TRAK-785: the email service words its refusal in English (most often "wait before asking again"); English shows it
+    // as it is, another language says so in its own words.
+    if (error) toast.error(currentLanguage() === SOURCE_LANGUAGE ? error.message : t('signIn:resetNotSent'));
     else toast.success(t('settings:resetSent'));
   };
 

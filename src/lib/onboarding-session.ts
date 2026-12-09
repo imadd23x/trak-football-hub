@@ -1,6 +1,7 @@
 import { createClient, type Session } from '@supabase/supabase-js';
 import { supabase, SUPABASE_PUBLISHABLE_KEY, SUPABASE_FUNCTIONS_URL } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
+import { i18n } from '@/lib/i18n';
 
 const supabaseUrl = SUPABASE_FUNCTIONS_URL.replace(/\/functions\/v1$/, '');
 
@@ -11,7 +12,7 @@ export async function createOnboardingSession(session: Session) {
   const { data, error } = await supabase.auth.getUser(accessToken);
   if (error) throw error;
   if (!data.user || data.user.id !== session.user.id) {
-    throw new Error('Your account changed. Please sign in again to finish setup.');
+    throw new Error(i18n.t('signIn:accountChangedSignIn'));
   }
 
   // The SDK's accessToken option never reads or refreshes the shared browser

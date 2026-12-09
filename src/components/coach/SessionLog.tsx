@@ -5,14 +5,12 @@ import { dateLocale, i18n, useTranslation } from '@/lib/i18n'
 import { supabase } from '@/integrations/supabase/client'
 import { LoadError } from '@/components/trak/LoadError'
 import { LoggedAttendance } from '@/components/coach/LoggedAttendance'
-import { useOldLogRetired } from '@/components/coach/old-log'
 import { parseTrainingNotes, parseTrainingTitle } from '@/lib/session-form'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
-import { EditIcon } from '@/components/trak/IconAction'
 
-/* Imad, 23 Oct: "View log" on Home shows the log, read only; Edit log opens the edit page. A training: its focus,
-   length, intensity and notes, and who came. A match: the score and each player's goals, assists and card, from
-   the same logged_match read the edit page uses (TRAK-185). */
+/* Imad, 23 Oct: "View log" on Home shows the log, read only. A training: its focus, length, intensity and notes, and
+   who came. A match: the score and each player's goals, assists and card, from logged_match (TRAK-185). TRAK-783: the
+   old log's edit page is gone (TRAK-426 had retired it), so there's no Edit log. */
 
 type Session = { id: string; session_type: string; title: string; session_date: string | null; training_type: string | null; notes: string | null }
 type MatchRow = {
@@ -72,7 +70,6 @@ export function SessionLog({ sessionId, coachId }: { sessionId: string; coachId:
           </ul>}
       </section>
       {absent.length > 0 && <p className="text-ink-2">{t('coachSchedule:didntPlay', { names: absent.map(r => r.player_name ?? t('nav:player')).join(', ') })}</p>}
-      <EditLog sessionId={sessionId} />
     </div>
   }
 
@@ -88,7 +85,6 @@ export function SessionLog({ sessionId, coachId }: { sessionId: string; coachId:
       {notes.trim() && <Row label={t('coachSchedule:notes')}><span className="whitespace-pre-line">{notes.trim()}</span></Row>}
     </dl>
     <LoggedAttendance sessionId={sessionId} coachId={coachId} />
-    <EditLog sessionId={sessionId} />
   </div>
 }
 
@@ -99,11 +95,3 @@ function cardWord(card: string) {
   return i18n.t('coachSchedule:cardNamed', { card })
 }
 
-function EditLog({ sessionId }: { sessionId: string }) {
-  const { t } = useTranslation()
-  // TRAK-426: where the old log has retired, a training is changed on its own page (Who's here, notes) and a match in
-  // its evaluation; Edit session is gone. TRAK-455: a pencil, its name read out.
-  const { retired } = useOldLogRetired()
-  if (retired) return null
-  return <EditIcon label={t('coachSchedule:editLog')} to={`/coach/sessions/${sessionId}`} />
-}

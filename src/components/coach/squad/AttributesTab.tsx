@@ -117,12 +117,13 @@ export function AttributesTab({ roster }: { roster: SquadRoster }) {
               <p className="text-[12px] font-medium text-ink-3">{t('coachSquad:focusThisWeek')}</p>
               <h3 className="mt-1 text-[24px] font-medium tracking-[-0.01em] text-ink">{t(ATTRIBUTE_WORD[focus.row.key])}</h3>
               <p className="mt-1.5 text-[13px] text-ink-2">{focus.sentence}</p>
-              {/* TRAK-419: where Training is on, Drills is the one library. */}
-              <Link to={drills ? DRILLS_PATH : '/coach/trainings'}
+              {/* TRAK-419: where Training is on, Drills is the one library. TRAK-783: the old Library that opened where
+                  Training is off is gone, so the button shows only with Training. */}
+              {drills && <Link to={DRILLS_PATH}
                 className="mt-3.5 inline-flex min-h-11 w-full items-center justify-center rounded-xl px-3 text-[14px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 style={{ background: 'rgb(var(--t-brand))', color: 'rgb(var(--t-on-brand))' }}>
-                {t(drills ? 'coachSquad:openDrills' : 'coachSquad:openTrainings')}
-              </Link>
+                {t('coachSquad:openDrills')}
+              </Link>}
             </section>
             <p className="rounded-xl bg-raised p-3 text-[12px] text-ink-3">
               {t('coachSquad:coachOnlyNote')}

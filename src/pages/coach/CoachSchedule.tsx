@@ -30,11 +30,10 @@ import {
   isCancelled, pastDateProblem, seriesDates, thisAndFollowing, whatProblem,
   type Clash, type EventKind, type EventRow, type Repeat,
 } from '@/lib/coach-events'
-import { TRAINING_THEMES, catalogueLink, type TrainingTheme } from '@/lib/training-theme'
+import { TRAINING_THEMES, type TrainingTheme } from '@/lib/training-theme'
 import { FixtureImport } from '@/components/coach/FixtureImport'
 import { DraftsReviewSheet } from '@/components/coach/DraftsReview'
 import { publishDrafts, upcomingDrafts } from '@/lib/draft-review'
-import { useOldLogRetired } from '@/components/coach/old-log'
 import { DatePicker } from '@/components/arc/date-picker/date-picker'
 import { MonthStrip } from '@/components/coach/MonthStrip'
 import { BTN, BTN_DARK, CARD, SectionHeading, SquadBadge } from '@/components/coach/pitch-ready'
@@ -197,7 +196,6 @@ export default function CoachSchedule() {
   const games = useFeature('games')
   const trainingOn = useFeature('training')
   const eventsOn = useFeature('events')
-  const { retired: oldLogRetired } = useOldLogRetired()
   // TRAK-289: a published evaluation is final, so its match opens the review, never the match log's editor.
   const evaluations = useGameEvaluations(games)
   const navigate = useNavigate()
@@ -643,19 +641,15 @@ export default function CoachSchedule() {
                 // right, the next step first and Cancel or Delete last. A phone shows the icons only; a laptop adds
                 // the words. Each keeps its full name ("Publish Shooting") as its accessible name and tooltip.
                 const items: ButtonGroupItem[] = []
-                // TRAK-426: where the old log has retired, an old log (no event behind it) is read, no longer edited.
-                if (!row) {
-                  if (!oldLogRetired) items.push({ id: 'edit', label: t('coachSchedule:editNamed', { title: evTitle }), content: t('coachSchedule:edit'), icon: <Pencil />, onSelect: () => navigate(`/coach/sessions/${ev.id}`) })
-                } else {
+                // TRAK-426, TRAK-783: an old log (no event behind it) is read, no longer edited; its editor is gone.
+                if (row) {
                   if (!row.published && !cancelled) items.push({ id: 'publish', label: t('coachSchedule:publishNamed', { title: shownTitle(row) }), content: t('coachHome:publish'), icon: <Send />, onSelect: () => publish(row) })
                   if (!registerProblem(row)) items.push({ id: 'register', label: t('coachSchedule:registerFor', { action: sessionId ? t('coachSchedule:editRegister') : t('coachHome:takeRegister'), title: shownTitle(row) }),
                     content: sessionId ? t('coachSchedule:register') : t('coachHome:takeRegister'), icon: <ClipboardCheck />, onSelect: guarded(() => setSheet({ kind: 'register', row })) })
                   // TRAK-499: where Games is off, no Log match into the old log either (Imad, 20 Nov).
-                  if (row.event_type === 'match' && row.published && !cancelled && started && (games || (sessionId && !oldLogRetired))) items.push(games && evaluations.data?.get(row.id)?.publishedAt
+                  // TRAK-288: where Games is on, the match's evaluation replaces the match log.
+                  if (row.event_type === 'match' && row.published && !cancelled && started && games) items.push(evaluations.data?.get(row.id)?.publishedAt
                     ? { id: 'match', label: t('coachSchedule:viewReviewOf', { title: shownTitle(row) }), content: t('coachHome:viewReview'), icon: <ClipboardList />, onSelect: () => navigate(`/coach/matches/${row.id}?tab=evaluation`) }
-                    : sessionId && !oldLogRetired
-                    ? { id: 'match', label: t('coachSchedule:editMatchFor', { title: shownTitle(row) }), content: t('coachSchedule:editMatch'), icon: <Pencil />, onSelect: () => navigate(`/coach/sessions/${sessionId}`) }
-                    // TRAK-288: where Games is on, the match's evaluation replaces the match log.
                     : { id: 'match', label: t('coachSchedule:evaluateNamed', { title: shownTitle(row) }), content: t('coachHome:evaluate'), icon: <ClipboardList />, onSelect: () => navigate(`/coach/matches/${row.id}?tab=evaluation`) })
                   // TRAK-139, TRAK-168: the phone's share sheet (Viber or WhatsApp; WhatsApp's link without one). Trak sends nothing.
                   if (shareText) items.push({ id: 'share', label: t('coachSchedule:shareNamed', { title: shownTitle(row) }), content: t('coachSchedule:share'), icon: <ShareIcon size={16} tight />, onSelect: guarded(() => shareEventText(shareText)) })
@@ -671,9 +665,9 @@ export default function CoachSchedule() {
                 // TRAK-508 (Imad, 20 Nov): the next steps (Publish, Take register, Evaluate, Share) are the green next-step
                 // buttons at the card's bottom right (TRAK-497); Edit, Delete and Cancel stay a quiet group of icons beside them.
                 const STEPS = ['publish', 'register', 'match', 'share']
-                const steps = items.filter(item => STEPS.includes(item.id) && !(item.id === 'match' && item.content === t('coachSchedule:editMatch')))
+                const steps = items.filter(item => STEPS.includes(item.id))
                 const tools = items.filter(item => !steps.includes(item))
-                const groupItems = tools.map(item => (wide && item.icon && !(item.content === t('coachSchedule:edit') || item.content === t('coachSchedule:editMatch')) ? item : { ...item, iconOnly: true, content: undefined }))
+                const groupItems = tools.map(item => (wide && item.icon && item.content !== t('coachSchedule:edit') ? item : { ...item, iconOnly: true, content: undefined }))
                 // Evaluate is Matches' split button, as on Home: the evaluation, with the match's other pages behind its arrow.
                 const evaluateState = row && steps.some(item => item.id === 'match' && item.content === t('coachHome:evaluate'))
                   ? (evaluations.data?.get(row.id) ? 'evaluationDraft' as const : 'fullTime' as const) : null
@@ -712,12 +706,12 @@ export default function CoachSchedule() {
                           {/* A logged session's sheet says so, shows who came and opens its record, as on coach Home. */}
                           {sheetEvent.sessionId
                             ? <>
-                                {/* TRAK-426: where the old log has retired, a training opens on its own page; anything
-                                    else shows who came, below, and no longer opens the old editor. */}
-                                {(!oldLogRetired || row?.event_type === 'training') && <Link
-                                  to={oldLogRetired ? `/coach/training/${row!.id}` : `/coach/sessions/${sheetEvent.sessionId}`}
+                                {/* TRAK-426: a training opens on its own page; anything else shows who came, below, and
+                                    no longer opens the old editor (gone since TRAK-783). */}
+                                {row?.event_type === 'training' && <Link
+                                  to={`/coach/training/${row.id}`}
                                   className="flex min-h-11 w-full items-center justify-center rounded-xl bg-raised text-[14px] font-medium text-ink focus-visible:ring-2 focus-visible:ring-primary">
-                                  {oldLogRetired ? t('coachSchedule:openTraining') : t('coachSchedule:openSession')}
+                                  {t('coachSchedule:openTraining')}
                                 </Link>}
                                 {user && <LoggedAttendance sessionId={sheetEvent.sessionId} coachId={user.id} />}
                               </>

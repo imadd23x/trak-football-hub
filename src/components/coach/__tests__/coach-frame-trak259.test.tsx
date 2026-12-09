@@ -10,10 +10,12 @@ import { BARLESS, placeOf } from '@/lib/coach-places'
 
 /**
  * TRAK-259 (Imad, 22 Oct): the coach's frame. Phone: a glass tab bar (Home,
- * Squad, Library) with the "+" at its right; on Home the avatar (top left)
- * opens the side menu, and the calendar sits beside the bell. Laptop: the
- * sidebar (the club, Home, Calendar, Squad, Library, Settings, the coach) and
- * "+ Create" at the top right. Feedback and Profile left the nav, not the app.
+ * Squad, then Matches and Training where their switches are on) with the "+" at
+ * its right; on Home the avatar (top left) opens the side menu, and the calendar
+ * sits beside the bell. Laptop: the sidebar (the club, Home, Calendar, Squad,
+ * Settings, the coach) and "+ Create" at the top right. Feedback and Profile left
+ * the nav, not the app. TRAK-783: the old Library that stood in Training's place
+ * where Training is off is gone.
  * TRAK-305: a coach with two squads picks All or one: in the sidebar on a laptop,
  * in the side menu on a phone (TRAK-376); the sidebar has no squad rows.
  */
@@ -58,18 +60,15 @@ beforeEach(() => {
 afterEach(() => { window.matchMedia = realMatchMedia; vi.restoreAllMocks() })
 
 describe('TRAK-259: the coach\'s frame', { timeout: 20_000 }, () => {
-  it('on a phone: Home, Squad and Library in the glass tab bar, with the "+" beside them', async () => {
+  it('on a phone: Home and Squad in the glass tab bar (Training off), with the "+" beside them', async () => {
     screenIs(false)
     renderApp('/coach/home')
     const tabs = await screen.findByRole('tablist', { name: 'Coach' })
-    expect(within(tabs).getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Squad', 'Library'])
+    expect(within(tabs).getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Squad'])
     expect(within(tabs).getByRole('tab', { name: 'Home' })).toHaveAttribute('aria-selected', 'true')
     const nav = tabs.closest('nav')!
     expect(within(nav).getByRole('button', { name: 'Quick add' })).toBeInTheDocument()
     expect(screen.queryByRole('tab', { name: /Feedback|Profile|Calendar|Events/ })).toBeNull()
-
-    await userEvent.click(within(tabs).getByRole('tab', { name: 'Library' }))
-    await waitFor(() => expect(window.location.pathname).toBe('/coach/trainings'))
   })
 
   it('on a phone: Home\'s avatar opens the side menu; the calendar sits beside the bell', async () => {
@@ -83,7 +82,7 @@ describe('TRAK-259: the coach\'s frame', { timeout: 20_000 }, () => {
     const menu = await screen.findByRole('dialog', { name: 'Menu' })
     expect(await within(menu).findByText('Rehearsal FC')).toBeInTheDocument()
     // TRAK-376: the menu also holds the squad picker ("Squad: All squads…"), so each row is matched whole.
-    for (const row of ['Home', 'Events', 'Squad', 'Library', 'Settings']) {
+    for (const row of ['Home', 'Events', 'Squad', 'Settings']) {
       expect(within(menu).getByRole('button', { name: new RegExp(`^${row}(,|$)`) })).toBeInTheDocument()
     }
     expect(within(menu).queryByRole('button', { name: 'U16' })).toBeNull()
@@ -125,31 +124,8 @@ describe('TRAK-259: the coach\'s frame', { timeout: 20_000 }, () => {
     }
   })
 
-  it('TRAK-379 (Imad, 5 Nov): on a phone Sessions and a Library page have the avatar that opens the menu too', async () => {
-    screenIs(false)
-    // Training and Matches off, so the old Sessions list is still a page (TRAK-426).
-    for (const path of ['/coach/sessions/list', '/coach/trainings/technical']) {
-      renderApp(path)
-      await userEvent.click(await screen.findByRole('button', { name: 'Open menu' }, { timeout: 5000 }))
-      const menu = await screen.findByRole('dialog', { name: 'Menu' })
-      // The squad picker is in it, so the coach can switch squads without leaving the page.
-      expect(await within(menu).findByRole('button', { name: /^Squad: / }, { timeout: 5000 })).toBeInTheDocument()
-      cleanup()
-    }
-  })
-
-  it('TRAK-379: on a laptop Sessions and a Library page have no avatar (the sidebar is there)', async () => {
-    screenIs(true)
-    for (const path of ['/coach/sessions/list', '/coach/trainings/technical']) {
-      renderApp(path)
-      await screen.findByRole('navigation', { name: 'Rehearsal FC' })
-      expect(screen.queryByRole('button', { name: 'Open menu' })).toBeNull()
-      cleanup()
-    }
-  })
-
   // TRAK-433 (Imad, 16 Nov): every coach page has the avatar on a phone, inner Training pages included.
-  const TRAINING_INNER = ['/coach/training/past', '/coach/training/drills/mine', '/coach/training/drills/all', '/coach/trainings/play-it-right']
+  const TRAINING_INNER = ['/coach/training/past', '/coach/training/drills/mine', '/coach/training/drills/all']
 
   it('TRAK-433: on a phone the inner Training pages have the avatar that opens the menu too', async () => {
     screenIs(false)
@@ -177,7 +153,7 @@ describe('TRAK-259: the coach\'s frame', { timeout: 20_000 }, () => {
     screenIs(true)
     renderApp('/coach/home')
     const sidebar = await screen.findByRole('navigation', { name: 'Rehearsal FC' })
-    for (const row of ['Home', 'Events', 'Squad', 'Library', 'Settings']) {
+    for (const row of ['Home', 'Events', 'Squad', 'Settings']) {
       expect(within(sidebar).getByRole('button', { name: new RegExp(`^${row}`) })).toBeInTheDocument()
     }
     expect(within(sidebar).queryByRole('button', { name: /Feedback|Profile/ })).toBeNull()
@@ -205,9 +181,9 @@ describe('TRAK-259: the coach\'s frame', { timeout: 20_000 }, () => {
   })
 
   // TRAK-430: the squad picker stays in the sidebar on the pages with no phone bar, or the rows under it jump 64 px.
-  it('TRAK-430: on a laptop the squad picker stays on Settings, a player\'s page and a session', async () => {
+  it('TRAK-430: on a laptop the squad picker stays on Settings and a player\'s page', async () => {
     screenIs(true)
-    for (const path of ['/settings', '/coach/squad/player/sq-1', '/coach/sessions/new']) {
+    for (const path of ['/settings', '/coach/squad/player/sq-1']) {
       renderApp(path)
       await screen.findByRole('navigation', { name: 'Rehearsal FC' })
       // Present is enough: the squad picked in an earlier test holds.
@@ -234,9 +210,9 @@ describe('TRAK-259: the coach\'s frame', { timeout: 20_000 }, () => {
 
   // TRAK-425 (Imad, 11 Nov): Assess joined them. Its own Back and Next bar is the one bar at the bottom of a phone.
   it('keeps the phone bar off pages that had none: their own actions sit at the bottom', async () => {
-    for (const path of ['/settings', '/coach/how-trak-works', '/coach/squad/player/sp-1', '/coach/sessions/add', '/coach/sessions/quick', '/coach/sessions/abc', '/coach/assess'])
+    for (const path of ['/settings', '/coach/how-trak-works', '/coach/squad/player/sp-1', '/coach/assess'])
       expect(BARLESS.test(path)).toBe(true)
-    for (const path of ['/coach/home', '/coach/sessions', '/coach/sessions/list', '/coach/squad', '/coach/trainings'])
+    for (const path of ['/coach/home', '/coach/squad', '/coach/training'])
       expect(BARLESS.test(path)).toBe(false)
     screenIs(false)
     renderApp('/settings')
@@ -249,37 +225,37 @@ describe('TRAK-259: the coach\'s frame', { timeout: 20_000 }, () => {
     screenIs(false)
     renderApp('/coach/home')
     const offTabs = await screen.findByRole('tablist', { name: 'Coach' })
-    expect(within(offTabs).getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Squad', 'Library'])
+    expect(within(offTabs).getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Squad'])
     cleanup()
     screenIs(true)
     renderApp('/coach/home')
     const offSidebar = await screen.findByRole('navigation', { name: 'Rehearsal FC' })
-    expect(within(offSidebar).getByRole('button', { name: /^Library/ })).toBeInTheDocument()
+    expect(within(offSidebar).getByRole('button', { name: /^Squad/ })).toBeInTheDocument()
     expect(within(offSidebar).queryByRole('button', { name: /^Matches/ })).toBeNull()
     cleanup()
     vi.restoreAllMocks()
 
-    // On: the phone's bar is Home · Squad · Games · Library, and Games opens Games home. The app keeps a switch's
-    // answer for 30 s, so the academy whose switch is on is another coach's.
+    // On: the phone's bar is Home · Squad · Games, and Games opens Games home. The app keeps a switch's answer for
+    // 30 s, so the academy whose switch is on is another coach's.
     signInAs({ id: 'coach-frame-games' })
-    // TRAK-294: Training stays off here, so Library keeps its place (training-home-trak294 covers Training on).
+    // TRAK-294: Training stays off here (training-home-trak294 covers Training on).
     server.use(rpc('feature_on', ({ p_feature }) => p_feature !== 'training'))
     screenIs(false)
     renderApp('/coach/home')
     const tabs = await screen.findByRole('tablist', { name: 'Coach' })
-    await waitFor(() => expect(within(tabs).getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Squad', 'Matches', 'Library']))
+    await waitFor(() => expect(within(tabs).getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Squad', 'Matches']))
     await userEvent.click(within(tabs).getByRole('tab', { name: 'Matches' }))
     await waitFor(() => expect(window.location.pathname).toBe('/coach/matches'))
     await waitFor(() => expect(within(screen.getByRole('tablist', { name: 'Coach' })).getByRole('tab', { name: 'Matches' })).toHaveAttribute('aria-selected', 'true'))
     cleanup()
 
-    // The sidebar: Home · Schedule · Squad · Games · Library.
+    // The sidebar: Home · Schedule · Squad · Games.
     screenIs(true)
     renderApp('/coach/home')
     const sidebar = await screen.findByRole('navigation', { name: 'Rehearsal FC' })
     const games = await within(sidebar).findByRole('button', { name: /^Matches/ })
     const order = within(sidebar).getAllByRole('button').map(button => button.textContent ?? '')
-    const rows = ['Home', 'Events', 'Squad', 'Matches', 'Library'].map(row => order.findIndex(text => text.startsWith(row)))
+    const rows = ['Home', 'Events', 'Squad', 'Matches'].map(row => order.findIndex(text => text.startsWith(row)))
     expect(rows.every(index => index >= 0)).toBe(true)
     expect(rows).toEqual([...rows].sort((a, b) => a - b))
     await userEvent.click(games)
@@ -309,15 +285,20 @@ describe('TRAK-259: the coach\'s frame', { timeout: 20_000 }, () => {
     expect(icon(within(sidebar).getByRole('button', { name: /^Matches/ }))).toBe('pitch')
   })
 
-  it('TRAK-306: with Training off, Library takes its place with the cone, so the nav never shows the pitch twice', async () => {
+  it('TRAK-783: with Training off, neither Training nor the old Library is in the nav', async () => {
     signInAs({ id: 'coach-frame-icons-library' })
     server.use(rpc('feature_on', ({ p_feature }) => p_feature !== 'training'))
     screenIs(false)
     renderApp('/coach/home')
     const tabs = await screen.findByRole('tablist', { name: 'Coach' })
-    await waitFor(() => expect(within(tabs).getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Squad', 'Matches', 'Library']))
-    expect(within(tabs).getByRole('tab', { name: 'Library' }).querySelector('svg')).toHaveClass('lucide-traffic-cone')
+    await waitFor(() => expect(within(tabs).getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Squad', 'Matches']))
     expect(within(tabs).getByRole('tab', { name: 'Matches' }).querySelector('svg')).toHaveAttribute('viewBox', '0 0 128 128')
+    cleanup()
+    screenIs(true)
+    renderApp('/coach/home')
+    const sidebar = await screen.findByRole('navigation', { name: 'Rehearsal FC' })
+    await within(sidebar).findByRole('button', { name: /^Matches/ })
+    expect(within(sidebar).queryByRole('button', { name: /^(Library|Training)/ })).toBeNull()
   })
 
   it('knows which row a page belongs to', () => {
@@ -325,9 +306,7 @@ describe('TRAK-259: the coach\'s frame', { timeout: 20_000 }, () => {
     expect(placeOf('/coach/matches/ev-1')).toEqual({ screen: 'games', title: 'Matches' })
     expect(placeOf('/coach/training')).toEqual({ screen: 'training', title: 'Training' }) // TRAK-294
     expect(placeOf('/coach/training/drills')).toEqual({ screen: 'training', title: 'Drills' }) // TRAK-367
-    expect(placeOf('/coach/trainings/defending')).toEqual({ screen: 'library', title: 'Library' })
     expect(placeOf('/coach/squad/player/abc')).toEqual({ screen: 'squad', title: 'Player' }) // TRAK-368: the only player page
-    expect(placeOf('/coach/sessions/list')).toEqual({ screen: 'home', title: 'Log' })
     expect(placeOf('/coach/schedule')).toEqual({ screen: 'calendar', title: 'Events' }) // TRAK-255; TRAK-449
     expect(placeOf('/coach/homework')).toEqual({ screen: null, title: 'Trak' })
   })

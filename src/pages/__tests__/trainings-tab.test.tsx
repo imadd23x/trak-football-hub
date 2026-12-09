@@ -192,13 +192,6 @@ describe('the catalogue opens on a theme from New event', () => {
     return { errors, lib: selected?.dataset.lib }
   }
 
-  it("a coach's old theme link opens that library in the Library (TRAK-264)", async () => {
-    coach()
-    renderApp(`/coach/trainings?lib=${encodeURIComponent(DEFENDING)}`)
-    expect(await screen.findByRole('heading', { level: 1, name: 'Defending' })).toBeInTheDocument()
-    expect(window.location.pathname).toBe('/coach/trainings/defending')
-  }, 20_000)
-
   // TRAK-419 (11 Nov review): where Training is on, Drills is the one library; an old Library address opens it.
   it('with Training on, the old Library address opens Training › Drills, and a theme its drills', async () => {
     coach({ training: true })

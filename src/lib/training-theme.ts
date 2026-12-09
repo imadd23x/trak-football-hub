@@ -31,11 +31,6 @@ export function trainingThemesFrom(values: readonly (string | null)[] | null | u
   return TRAINING_THEMES.filter(t => picked.has(t.key)).map(t => t.key)
 }
 
-/** The coach's Library, opened on a theme's library when there is one (TRAK-264: a theme's key is its library's address). */
-export function catalogueLink(theme: TrainingTheme | '' | null | undefined): string {
-  return TRAINING_THEMES.some(t => t.key === theme) ? `/coach/trainings/${theme}` : '/coach/trainings'
-}
-
 /* TRAK-419 (11 Nov review): where Training is on, Drills is the one library, so a theme's link opens Training › Drills,
    filtered as near to the theme as Drills can: Technical and Goalkeeping are filters of All drills; Attacking,
    Defending and Transition are searches (the address keeps them, so Back returns to them). Drills has no physical or

@@ -153,9 +153,6 @@ describe('step 2 review fixes', () => {
     expect(TOP_BAR).toBe(64)
     for (const file of ['pages/coach/CoachGame.tsx', 'pages/coach/training/CoachTrainingPlan.tsx', 'components/player/FamilyMatch.tsx', 'components/trak/FamilyPage.tsx'])
       expect([file, source(file)]).not.toEqual([file, expect.stringContaining("'60px'")])
-    const library = source('pages/coach/library/parts.tsx')
-    expect(library).toContain('const STICK = TOP_BAR + 12')
-    expect(library).toContain('top-[76px]')
   })
 
   it('a peek on a narrow window does not change the remembered fold', async () => {

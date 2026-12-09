@@ -29,7 +29,8 @@ import { FamilyFrame } from '@/components/trak/FamilyFrame'
    sheet. Feedback and Profile left the nav; their pages still open.
    TRAK-283: Games sits after Squad, on a laptop and a phone, only where the
    academy's games switch is on. TRAK-294: where the training switch is on,
-   Training takes Library's place; the Library's pages open from Training.
+   Training takes Library's place. TRAK-783: the old Library is gone; Training
+   shows only where its switch is on, as Games does.
    TRAK-305 (Kostas, 28 Oct): a coach with two squads or more picks All or one
    squad here, once, and every coach page shows only that: in the sidebar on a
    laptop, and in the sheet on a phone (TRAK-376, Imad 5 Nov: no row on the page). TRAK-347 (Imad, 3 Nov): a laptop's top bar is the
@@ -83,8 +84,7 @@ function Framed({ userId, name }: { userId: string; name: string }) {
   // TRAK-347: the trail a page hands up on a laptop; until it does (its name still loading), its nav row's name.
   const [trail, setTrail] = useState<Trail | null>(null)
   const listeners = useRef(new Set<() => void>())
-  const { screen: place, title } = placeOf(pathname)
-  const screen = training && place === 'library' ? 'training' : place
+  const { screen, title } = placeOf(pathname)
 
   const frame = useMemo<Frame>(() => ({
     openMenu: () => setSheetOpen(true),
@@ -101,9 +101,10 @@ function Framed({ userId, name }: { userId: string; name: string }) {
     { id: 'home', label: t('nav:home'), icon: House },
     { id: 'calendar', label: t('nav:events'), icon: CalendarDays }, // TRAK-255, TRAK-449: the coach's is called Events, as the parent's is
     { id: 'squad', label: t('nav:squad'), icon: Users },
-    // TRAK-306 (Kostas, 28 Oct): Imad's pitch (TRAK-265) for Games; a cone for Training, and for Library in its place.
+    // TRAK-306 (Kostas, 28 Oct): Imad's pitch (TRAK-265) for Games; a cone for Training. TRAK-783: the old Library that
+    // stood in Training's place where Training is off is gone, so Training follows its switch as Matches does.
     ...(games ? [{ id: 'games', label: t('nav:matches'), icon: PitchIcon }] : []),
-    training ? { id: 'training', label: t('nav:training'), icon: TrafficCone } : { id: 'library', label: t('nav:library'), icon: TrafficCone },
+    ...(training ? [{ id: 'training', label: t('nav:training'), icon: TrafficCone }] : []),
     // TRAK-670 (Kostas, 2 Dec): what the coach posted and sent from "+", a row each, with the icons "+" uses. A phone's
     // and an upright tablet's bottom bar keeps its four; these sit in the menu behind the coach's initials, as Events does.
     ...(announcements ? [{ id: 'announcements', label: t('nav:announcements'), icon: Megaphone }] : []),
@@ -119,7 +120,7 @@ function Framed({ userId, name }: { userId: string; name: string }) {
   const switcher = <SquadSwitcher coachId={userId} />
 
   return <CoachFrameContext.Provider value={frame}><CoachTrailProvider tabs={tabs} topBar={wide ? setTrail : null}>
-    <SidebarRail label={club} title={trail?.current ?? (place ? tabOf(pathname).label : title)} narrow={!wide}
+    <SidebarRail label={club} title={trail?.current ?? (screen ? tabOf(pathname).label : title)} narrow={!wide}
       trail={trail?.crumbs.map(crumb => <TrailLink key={crumb.href} crumb={crumb} />)} sheetOpen={sheetOpen} onSheetOpenChange={setSheetOpen} onWidthChange={setRail}
       brand={{ name: club, logo: <Avatar name={club} src={identity?.logo ?? undefined} size="sm" /> }}
       items={items} footerItem={{ id: 'settings', label: t('nav:settings'), icon: Settings }}
@@ -140,7 +141,7 @@ function Framed({ userId, name }: { userId: string; name: string }) {
           { value: 'home', label: t('nav:home'), icon: <House /> },
           { value: 'squad', label: t('nav:squad'), icon: <Users /> },
           ...(games ? [{ value: 'games', label: t('nav:matches'), icon: <PitchIcon /> }] : []),
-          training ? { value: 'training', label: t('nav:training'), icon: <TrafficCone /> } : { value: 'library', label: t('nav:library'), icon: <TrafficCone /> },
+          ...(training ? [{ value: 'training', label: t('nav:training'), icon: <TrafficCone /> }] : []),
         ]}
         actionNode={<CoachCreate placement="bar" onSaved={saved} />} />
     </div>}

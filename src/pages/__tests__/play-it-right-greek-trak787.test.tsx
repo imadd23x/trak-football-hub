@@ -39,7 +39,8 @@ describe('TRAK-787: the Greek', () => {
   it('has the six parts and all 30 Commitment moments, each just as its English is made', () => {
     expect(Object.keys(G.code).sort()).toEqual(PARTS.map(p => p.id).sort())
     expect(COMMIT).toHaveLength(30)
-    expect(Object.keys(G.moments).sort()).toEqual(COMMIT.map(m => m.id).sort())
+    // Later steps add their parts (TRAK-788 on); each step's test checks its own.
+    expect(Object.keys(G.moments)).toEqual(expect.arrayContaining(COMMIT.map(m => m.id)))
     // The same fields, lists of the same length, a caption where the English has one: only the words differ.
     const shape = (v: unknown): unknown => Array.isArray(v) ? v.map(shape)
       : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, shape(x)])) : typeof v
@@ -270,11 +271,12 @@ describe('TRAK-787: in Trak, in Greek', () => {
     const user = userEvent.setup()
     player()
     renderApp('/player/development/play-it-right')
-    const attitude = PARTS.find(p => p.id === 'attitude')!
-    await user.click(await screen.findByRole('link', { name: new RegExp(G.code.attitude.name) }, { timeout: 8000 }))
-    const [next] = partCalls(attitude)
+    // The first part whose moments wait for a later step. Step 4 (TRAK-790) retires this test.
+    const later = PARTS.find(p => partCalls(p).every(m => !G.moments[m.id]))!
+    await user.click(await screen.findByRole('link', { name: new RegExp(G.code[later.id].name) }, { timeout: 8000 }))
+    const [next] = partCalls(later)
     const moment = await screen.findByRole('article', { name: next.title })
-    expect(moment).toHaveTextContent(`${G.code.attitude.name} · Στιγμή αγώνα`)
+    expect(moment).toHaveTextContent(`${G.code[later.id].name} · Στιγμή αγώνα`)
     expect(within(screen.getByRole('list', { name: next.q })).getAllByRole('button').map(b => b.textContent))
       .toEqual(shownOrder(next.id, next.opts.length).map(i => next.opts[i]))
   }, 20_000)

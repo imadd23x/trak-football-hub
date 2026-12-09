@@ -152,5 +152,20 @@
   "inviteSetUpText": "Set up your parent account to connect {{names}}. This connects all active invitations sent to your verified email.",
   "fullName": "Full name",
   "inviteSaving": "Saving...",
-  "inviteSetUp": "Set up parent account"
+  "inviteSetUp": "Set up parent account",
+  "setupTitle": "Finishing account setup",
+  "setupBody": "Your account isn't fully set up yet. This can happen if something interrupted sign-up. Tap retry to finish setting up your account.",
+  "setupRetry": "Retry setup",
+  "setupRetrying": "Retrying…",
+  "accountChangedRetry": "Your account changed. Please try again.",
+  "accountChangedSignIn": "Your account changed. Please sign in again to finish setup.",
+  "inviteErrUnread": "Could not read your invitations. Please retry.",
+  "inviteErrVerify": "Verify your email before accepting an invitation.",
+  "inviteErrWrongAccount": "Sign in with the parent account that received the invitation.",
+  "inviteErrNotYours": "This invitation is not available for your account.",
+  "inviteErrExpired": "This invitation is unavailable or expired. Ask for a new invitation.",
+  "inviteErrFullName": "Enter your full name (2–80 characters).",
+  "inviteErrSaveFailed": "Could not save your account details. Please retry.",
+  "signOutStillIn": "Could not sign out. You are still signed in on this device. Check your connection and try again.",
+  "resetNotSent": "Couldn't send the email. Wait a minute and try again."
 }

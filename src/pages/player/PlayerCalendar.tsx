@@ -14,6 +14,8 @@ import { CANCELLED_COLOR, EVENT_COLOR } from '@/lib/coach-events'
 import { toPlayerEvent } from '@/lib/player-events'
 import { SeenOnOpen } from '@/lib/tasks'
 import { PlanInSheet } from '@/components/player/TrainingPlan'
+import { useTranslation } from '@/lib/i18n'
+import { dateTag } from '@/lib/season-plan'
 
 const day = (date: Date) => format(date, 'yyyy-MM-dd')
 
@@ -24,6 +26,7 @@ const day = (date: Date) => format(date, 'yyyy-MM-dd')
  * read path. A failed read is an error with Retry, never an empty month.
  */
 export default function PlayerCalendar() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { user } = useAuth()
   const [selected, setSelected] = useState(() => day(new Date()))
@@ -68,16 +71,16 @@ export default function PlayerCalendar() {
     <MobileShell>
       <div className="pt-3 pb-24 space-y-4">
         <Link to="/player/home" className="inline-flex min-h-11 items-center gap-1 text-[13px] text-ink-2 focus-visible:ring-2 focus-visible:ring-primary rounded-md">
-          <ChevronLeft size={16} aria-hidden="true" /> Home
+          <ChevronLeft size={16} aria-hidden="true" /> {t('nav:home')}
         </Link>
-        <h1 className="text-[22px] font-medium tracking-[-0.01em] text-ink">Calendar</h1>
-        {failed ? <LoadError what="your calendar" onRetry={() => setAttempt(n => n + 1)} /> : <>
+        <h1 className="text-[22px] font-medium tracking-[-0.01em] text-ink">{t('common:calendar')}</h1>
+        {failed ? <LoadError what={t('family:calYourWhat')} onRetry={() => setAttempt(n => n + 1)} /> : <>
           <div className="arc rounded-2xl border border-line overflow-hidden flex justify-center px-3 pt-2" style={{ background: 'rgb(var(--t-surface))' }}>
-            <Calendar locale="en-GB" showToday value={new Date(`${selected}T12:00:00`)} onChange={date => setSelected(day(date))}
+            <Calendar locale={dateTag()} showToday value={new Date(`${selected}T12:00:00`)} onChange={date => setSelected(day(date))}
               month={month} onMonthChange={next => setMonth(startOfMonth(next))}
               marks={date => onDay(day(date)).map(e => e.status === 'cancelled' ? { color: CANCELLED_COLOR, hollow: true } : EVENT_COLOR[e.kind])} />
           </div>
-          <section aria-label="Day" className="arc">
+          <section aria-label={t('family:calDay')} className="arc">
             {events
               ? <DayEvents day={selected} events={onDay(selected)} renderSheet={(event, trigger) => (
                   <EventSheet event={event} role="player" trigger={trigger}>
@@ -86,7 +89,7 @@ export default function PlayerCalendar() {
                     {forThemselves && user && <CantMakeIt event={event} child={{ id: user.id, name: 'you' }} self />}
                   </EventSheet>
                 )} />
-              : <p role="status" className="text-[13px] text-ink-3 py-2">Loading…</p>}
+              : <p role="status" className="text-[13px] text-ink-3 py-2">{t('common:loading')}</p>}
           </section>
         </>}
       </div>

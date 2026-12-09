@@ -411,7 +411,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const error = cause instanceof Error ? cause : new Error('Sign-out failed');
       if (mounted.current && generation.current === version) {
         setLoading(false);
-        toast.error('Could not sign out. You are still signed in on this device. Check your connection and try again.');
+        toast.error(i18n.t('signIn:signOutStillIn'));
       }
       return { error };
     } finally {

@@ -28,9 +28,11 @@ import { ParentAssessmentCarousel } from '@/components/parent/ParentAssessmentCa
 import { progressSummary, useEvaluationProgress } from '@/lib/evaluation-progress'
 import { useMySeason } from '@/lib/my-season'
 import { rosterSquad, type RosterRow } from '@/lib/roster-squad'
+import { useTranslation } from '@/lib/i18n'
 
 
 export default function PlayerHome() {
+  const { t } = useTranslation()
   const { user, profile } = useAuth()
   const look = useFamilyLook()
   // TRAK-580: events the coach changed since the player opened them, from the same read as My tasks.
@@ -343,10 +345,10 @@ export default function PlayerHome() {
           <div className="rounded-xl border p-4 my-4" role="status"
             style={{ borderColor: 'rgb(var(--t-line))', background: 'rgb(var(--t-raised))' }}>
             <p className="text-[13px] text-ink" style={{ fontFamily: 'var(--t-font)' }}>
-              Is anything missing?
+              {t('family:missingTitle')}
             </p>
             <p className="text-[12px] text-ink-2 mt-1 leading-relaxed" style={{ fontFamily: 'var(--t-font)' }}>
-              Ask your coach to check your name is spelled right.
+              {t('family:missingBody')}
             </p>
           </div>
         )}

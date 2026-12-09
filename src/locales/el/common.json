@@ -371,5 +371,8 @@
   "updatedHours_one": "Ενημερώθηκε πριν από {{count}} ώρα.",
   "updatedHours_other": "Ενημερώθηκε πριν από {{count}} ώρες.",
   "updatedYesterday": "Ενημερώθηκε χθες.",
-  "updatedDayNote": "Ενημερώθηκε {{day}}."
+  "updatedDayNote": "Ενημερώθηκε {{day}}.",
+  "notFoundTitle": "Δεν βρίσκουμε αυτή τη σελίδα",
+  "notFoundBody": "Η διεύθυνση μπορεί να είναι λάθος ή η σελίδα να έχει μετακινηθεί.",
+  "notFoundHome": "Μετάβαση στην Αρχική"
 }

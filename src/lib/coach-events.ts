@@ -12,6 +12,7 @@ import { describeEventKit, readKitSnapshot, type EventKitSnapshot } from '@/lib/
 import { trainingThemesFrom, type TrainingTheme } from '@/lib/training-theme'
 import { currentLanguage, i18n } from '@/lib/i18n'
 import { splitVenue } from '@/lib/venue-link'
+import { shownTitle } from '@/lib/event-title'
 
 export type EventKind = 'training' | 'match' | 'other'
 export const EVENT_KINDS: EventKind[] = ['training', 'match', 'other']
@@ -347,10 +348,18 @@ export function savedVenues(rows: Pick<EventRow, 'venue' | 'starts_at'>[]): { na
 }
 
 /** TRAK-158: the database refuses an overlapping live event with a sentence
-    for the coach, naming the clash; saving again won't help, so show it. */
+    for the coach, naming the clash; saving again won't help, so show it.
+    TRAK-785: the database words it in English; it is said again in the language showing, with the other event's title as
+    a screen shows it (Trak's own "Training" and "vs …" in that language, the coach's own as typed). */
+const CLASH = /^This overlaps (.+), (\d{2}:\d{2})–(\d{2}:\d{2})\. Change the time or cancel one\.$/s
 export function clashMessage(error: unknown): string | null {
   const e = error as { code?: string, message?: string } | null
-  return e?.code === 'P0001' && e.message?.startsWith('This overlaps ') ? e.message : null
+  if (e?.code !== 'P0001' || !e.message?.startsWith('This overlaps ')) return null
+  const clash = CLASH.exec(e.message)
+  if (!clash) return e.message
+  const [, title, from, to] = clash
+  const shown = shownTitle({ title, opponent: title.startsWith('vs ') ? title.slice(3) : null })
+  return i18n.t('coachSchedule:clashWith', { title: shown, from, to })
 }
 
 /** TRAK-413: the opponent too, so a match's own "vs …" title can show in the language showing (shownTitle). */

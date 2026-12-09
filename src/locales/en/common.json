@@ -371,5 +371,8 @@
   "updatedHours_one": "Updated {{count}}h ago.",
   "updatedHours_other": "Updated {{count}}h ago.",
   "updatedYesterday": "Updated yesterday.",
-  "updatedDayNote": "Updated {{day}}."
+  "updatedDayNote": "Updated {{day}}.",
+  "notFoundTitle": "We can't find that page",
+  "notFoundBody": "The address may be wrong, or the page may have moved.",
+  "notFoundHome": "Go to Home"
 }

@@ -180,5 +180,22 @@
   "evThisWhat": "this event",
   "evGone": "This event isn't available. Your coach may have removed it.",
   "evLoadFailed": "Couldn't load this event.",
-  "evNotForChild": "This event isn't available for {{name}}."
+  "evNotForChild": "This event isn't available for {{name}}.",
+  "mdLoading": "Loading match",
+  "mdThisWhat": "this match",
+  "mdUnavailable": "This match is unavailable.",
+  "mdBack": "Back to matches",
+  "mdSeeEvaluation_you": "See the coach’s evaluation",
+  "mdSeeEvaluation_parent": "See the coach’s evaluation",
+  "mdMatchInfo": "MATCH INFO",
+  "mdCompetition": "Competition",
+  "mdVenue": "Venue",
+  "mdAgeGroup": "Age Group",
+  "mdMinutes": "Minutes",
+  "mdCoachAssessment": "Coach assessment",
+  "mdNoAssessment": "No assessment link is available for this match.",
+  "calDay": "Day",
+  "calYourWhat": "your calendar",
+  "missingTitle": "Is anything missing?",
+  "missingBody": "Ask your coach to check your name is spelled right."
 }

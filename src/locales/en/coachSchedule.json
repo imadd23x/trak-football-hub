@@ -349,5 +349,7 @@
   "waConfirm": "🔗 Confirm availability: {{link}}",
   "waMeetStart": "⏰ Meet Time: {{meet}} | Start: {{start}}",
   "waDetailsAvailability": "🔗 Event details & Availability: {{link}}",
-  "waSquad": "Squad"
+  "waSquad": "Squad",
+  "clashWith": "This overlaps {{title}}, {{from}}–{{to}}. Change the time or cancel one.",
+  "publishFailed": "Couldn't publish. Try again."
 }

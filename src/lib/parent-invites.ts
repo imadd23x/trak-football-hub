@@ -2,7 +2,7 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase, SUPABASE_PUBLISHABLE_KEY, SUPABASE_FUNCTIONS_URL } from '@/integrations/supabase/client';
 import { createOnboardingSession, type OnboardingSession } from './onboarding-session';
 import { validatePassword } from './password';
-import { currentLanguage } from './i18n';
+import { currentLanguage, i18n } from './i18n';
 
 export interface ParentInvitation {
   invite_id: string;
@@ -45,7 +45,7 @@ const rpc =async (account: OnboardingSession, name: string, args?: Record<string
 async function getAccount(expectedUserId: string): Promise<ParentAccount> {
   const { data, error } = await supabase.auth.getSession();
   if (error) throw error;
-  if (!data.session || data.session.user.id !== expectedUserId) throw new Error('Your account changed. Please try again.');
+  if (!data.session || data.session.user.id !== expectedUserId) throw new Error(i18n.t('signIn:accountChangedRetry'));
   const account = await createOnboardingSession(data.session);
   if (!account.user.email_confirmed_at || !account.user.email) {
     return { ...account, session: data.session, profile: null };
@@ -58,7 +58,7 @@ async function getAccount(expectedUserId: string): Promise<ParentAccount> {
 
 async function getInvites(account: ParentAccount): Promise<ParentInvitation[]> {
   const data = await rpc(account, 'get_my_pending_parent_invites');
-  if (!Array.isArray(data)) throw new Error('Could not read your invitations. Please retry.');
+  if (!Array.isArray(data)) throw new Error(i18n.t('signIn:inviteErrUnread'));
   return (data as ParentInvitation[]).filter(invite =>
     typeof invite.invite_id === 'string' && typeof invite.player_name === 'string'
     && typeof invite.parent_email === 'string'
@@ -91,17 +91,17 @@ export async function completeParentInvitation(
   // Re-check at submit time: a previous request may have finished setup, or the
   // browser may now belong to another account. All writes retain this JWT.
   const account = await getAccount(expectedUserId);
-  const assertCurrent = () => { if (!isCurrent()) throw new Error('Your account changed. Please try again.'); };
+  const assertCurrent = () => { if (!isCurrent()) throw new Error(i18n.t('signIn:accountChangedRetry')); };
   assertCurrent();
-  if (!account.user.email_confirmed_at || !account.user.email) throw new Error('Verify your email before accepting an invitation.');
-  if (account.profile && account.profile.role !== 'parent') throw new Error('Sign in with the parent account that received the invitation.');
-  if (normalizeEmail(invite.parent_email) !== normalizeEmail(account.user.email)) throw new Error('This invitation is not available for your account.');
+  if (!account.user.email_confirmed_at || !account.user.email) throw new Error(i18n.t('signIn:inviteErrVerify'));
+  if (account.profile && account.profile.role !== 'parent') throw new Error(i18n.t('signIn:inviteErrWrongAccount'));
+  if (normalizeEmail(invite.parent_email) !== normalizeEmail(account.user.email)) throw new Error(i18n.t('signIn:inviteErrNotYours'));
 
   if (!account.profile) {
     const pending = await getInvites(account);
     assertCurrent();
-    if (!pending.some(row => row.invite_id === invite.invite_id)) throw new Error('This invitation is unavailable or expired. Ask for a new invitation.');
-    if (!setup || setup.fullName.trim().length < 2 || setup.fullName.trim().length > 80) throw new Error('Enter your full name (2–80 characters).');
+    if (!pending.some(row => row.invite_id === invite.invite_id)) throw new Error(i18n.t('signIn:inviteErrExpired'));
+    if (!setup || setup.fullName.trim().length < 2 || setup.fullName.trim().length > 80) throw new Error(i18n.t('signIn:inviteErrFullName'));
     const passwordError = validatePassword(setup.password);
     if (passwordError) throw new Error(passwordError);
     const pendingProfile = { role: 'parent', full_name: setup.fullName.trim(), nationality: null };
@@ -110,7 +110,7 @@ export async function completeParentInvitation(
       headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${account.session.access_token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ password: setup.password, data: { trak_onboarding: pendingProfile } }),
     });
-    if (!response.ok) throw new Error('Could not save your account details. Please retry.');
+    if (!response.ok) throw new Error(i18n.t('signIn:inviteErrSaveFailed'));
     assertCurrent();
     // Provisioning connects all active invitations for this verified address.
     await rpc(account, 'provision_my_profile', { p: pendingProfile });

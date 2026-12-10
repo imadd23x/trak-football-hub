@@ -19,9 +19,11 @@ import type { MyTask } from '@/lib/tasks'
    the day into the academy's midnight; the player sees it in My tasks (TRAK-579). A player waiting for consent isn't
    offered, since the database would refuse them. Nothing here or anywhere counts who answered.
    TRAK-669 (rename 2/6): the contract's name and place, src/pages/coach/CoachTaskCompose.tsx (was components/coach/
-   SendTask.tsx). It has no route of its own: it is "+" › Send a task's face in QuickAdd.
+   SendTask.tsx). It has no route of its own: it is "+" › Send a task's face in QuickAdd (on a laptop since TRAK-793).
    Makis's P18 (Kostas, 1 Dec): once there are words, the task is previewed as the player will see it in My tasks, from
-   the same TaskCard, in a box like theirs. Nothing in it can be pressed. */
+   the same TaskCard, in a box like theirs. Nothing in it can be pressed.
+   TRAK-793 (Kostas, 10 Dec): also the New task card on Tasks (CoachSentTasks.tsx), as AnnouncementForm is on
+   Announcements; there it stays after Send, so Send empties it. */
 
 /** The task as the player's My tasks will show it: due by the end of the day picked, on this phone's clock. */
 function previewOf(title: string, kind: string, day: string, coachName: string | null): MyTask {
@@ -62,6 +64,7 @@ export function CoachTaskCompose({ className, onSent }: { className?: string; on
     setSending(false)
     if (failed) { setError(t('coachTasks:couldntSend')); return }
     toast.success(t('coachTasks:sentTo', { who: to === SQUAD ? squad : players.find(p => p.id === to)?.player_name ?? '' }))
+    setTo(SQUAD); setKind('got_it'); setWhat(''); setDay('')
     onSent()
   }
 

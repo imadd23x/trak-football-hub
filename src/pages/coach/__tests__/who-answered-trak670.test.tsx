@@ -129,7 +129,7 @@ describe('TRAK-670: who answered an announcement', { timeout: 20_000 }, () => {
   })
 })
 
-describe('TRAK-670: Sent tasks', { timeout: 20_000 }, () => {
+describe('TRAK-670, TRAK-793: Tasks (was Sent tasks)', { timeout: 20_000 }, () => {
   const lines = () => screen.getAllByRole('article').map(card => card.querySelector('p')!.textContent)
 
   it('lists every task sent from "+", newest first, past ones too, each with who answered', async () => {
@@ -139,8 +139,8 @@ describe('TRAK-670: Sent tasks', { timeout: 20_000 }, () => {
       sentTask('t-2', "Watch the clip of Saturday's press", 'ready_for_review', 'Paolo Maldini', now + 5 * DAY, now - DAY),
       sentTask('t-3', "Ten minutes of stretching after Saturday's match", 'done', null, now - 2 * DAY, now - 4 * DAY))
     answers['t-1'] = [answer('Alexander Isak', 'sp-4', 'got_it', now - HOUR), answer('Paolo Maldini', 'sp-1', 'got_it', now - DAY)]
-    renderApp('/coach/sent-tasks')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Sent tasks' })).toBeInTheDocument()
+    renderApp('/coach/tasks')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Tasks' })).toBeInTheDocument()
     await waitFor(() => expect(lines()).toEqual([
       `Whole squad · Got it · due ${day(now + 3 * DAY - 1)}`,
       `Paolo Maldini · Ready for review · due ${day(now + 5 * DAY - 1)}`,
@@ -162,7 +162,7 @@ describe('TRAK-670: Sent tasks', { timeout: 20_000 }, () => {
     squads.push({ id: 'sp-9', coach_user_id: COACH.id, player_name: 'Kaká', age_group: 'U16', status: 'active', linked_player_id: 'u-9' })
     tasks.push(sentTask('t-1', 'U18 kit check', 'got_it', null, now + DAY, now - HOUR, 'U18'),
       sentTask('t-2', 'U16 kit check', 'done', null, now + DAY, now - 2 * HOUR, 'U16'))
-    renderApp('/coach/sent-tasks')
+    renderApp('/coach/tasks')
     await waitFor(() => expect(lines()).toEqual([
       `U18 · Whole squad · Got it · due ${day(now + DAY - 1)}`, `U16 · Whole squad · Done · due ${day(now + DAY - 1)}`]))
   })
@@ -174,12 +174,12 @@ describe('TRAK-670: Sent tasks', { timeout: 20_000 }, () => {
     localStorage.setItem(`trak:coach-squad-all:${COACH.id}`, '0')
     tasks.push(sentTask('t-1', 'U18 kit check', 'got_it', null, now + DAY, now - HOUR, 'U18'),
       sentTask('t-2', 'U16 kit check', 'done', null, now + DAY, now - 2 * HOUR, 'U16'))
-    renderApp('/coach/sent-tasks')
+    renderApp('/coach/tasks')
     await waitFor(() => expect(lines()).toEqual([`Whole squad · Done · due ${day(now + DAY - 1)}`]))
   })
 
   it('says so when nothing has been sent', async () => {
-    renderApp('/coach/sent-tasks')
+    renderApp('/coach/tasks')
     expect(await screen.findByText('Nothing sent yet.')).toBeInTheDocument()
   })
 })
@@ -191,12 +191,12 @@ describe('TRAK-670: the coach’s menu', { timeout: 20_000 }, () => {
     return within(sheet).getAllByRole('button').map(b => b.textContent?.trim()).filter(Boolean)
   }
 
-  it('has a row each for Announcements and Sent tasks, under Training, and marks the page open', async () => {
+  it('has a row each for Announcements and Tasks (TRAK-793: was Sent tasks), under Training, and marks the page open', async () => {
     switches.push('training')
-    renderApp('/coach/sent-tasks')
+    renderApp('/coach/tasks')
     const rows = await menuRows()
-    expect(rows.slice(rows.indexOf('Home'), rows.indexOf('Settings') + 1)).toEqual(['Home', 'Events', 'Squad', 'Training', 'Announcements', 'Sent tasks', 'Settings'])
-    expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Sent tasks' })).toHaveAttribute('aria-current', 'page')
+    expect(rows.slice(rows.indexOf('Home'), rows.indexOf('Settings') + 1)).toEqual(['Home', 'Events', 'Squad', 'Training', 'Announcements', 'Tasks', 'Settings'])
+    expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Tasks' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('leaves each row out where its switch is off', async () => {
@@ -204,7 +204,7 @@ describe('TRAK-670: the coach’s menu', { timeout: 20_000 }, () => {
     renderApp('/coach/announcements')
     const rows = await menuRows()
     expect(rows).toContain('Announcements')
-    expect(rows).not.toContain('Sent tasks')
+    expect(rows).not.toContain('Tasks')
   })
 })
 

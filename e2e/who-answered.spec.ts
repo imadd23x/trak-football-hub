@@ -1,7 +1,7 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
 // TRAK-670 (coach–player; Tarek's mockup, 1 Dec; Kostas, 2 Dec): the coach sees who answered, in a real browser at
-// 390 (phone) and 1280 (laptop). Sent tasks and Announcements are rows in the coach's menu: behind the initials on a
+// 390 (phone) and 1280 (laptop). Tasks (TRAK-793: was Sent tasks) and Announcements are rows in the coach's menu: behind the initials on a
 // phone, on the left on a laptop. Each list opens to names, newest first, with the day, and no count; Announcements from
 // the menu opens at what was posted. Nothing scrolls sideways. Production build, synthetic intercepted backend.
 const ids = { coach: '97670000-0000-4000-8000-000000000001', player: '97670000-0000-4000-8000-000000000002', parent: '97670000-0000-4000-8000-000000000003' }
@@ -107,11 +107,14 @@ async function fromMenu(page: Page, wide: boolean, name: string) {
 
 for (const [width, height, label] of [[390, 844, 'phone'], [1280, 800, 'laptop']] as const) {
   const wide = width >= 1024
-  test(`Sent tasks from the menu lists who answered, on a ${label}`, async ({ page, context }) => {
+  test(`Tasks from the menu has the New task form and lists who answered, on a ${label}`, async ({ page, context }) => {
     const { unexpected, errors } = await open(page, context, width, height)
-    await fromMenu(page, wide, 'Sent tasks')
-    await expect(page).toHaveURL(/\/coach\/sent-tasks$/)
-    await expect(page.getByRole('heading', { level: 1, name: 'Sent tasks' })).toBeVisible()
+    await fromMenu(page, wide, 'Tasks')
+    await expect(page).toHaveURL(/\/coach\/tasks$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'Tasks' })).toBeVisible()
+    // TRAK-793: the New task form on top, what was sent under Sent.
+    await expect(page.getByRole('region', { name: 'New task' }).getByRole('button', { name: 'Send' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: 'Sent' })).toBeVisible()
     const card = page.getByRole('article').filter({ hasText: 'Bring your boots for the team photo' })
     await expect(card.locator('p').first()).toHaveText(/^Whole squad · Got it · due /)
     await expect(page.getByRole('article').nth(1).locator('p').first()).toHaveText(/^Paolo Maldini · Ready for review · due /)

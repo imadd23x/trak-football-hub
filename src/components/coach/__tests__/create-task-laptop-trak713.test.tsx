@@ -39,6 +39,7 @@ beforeEach(() => {
     rpc('coach_squad_players_consent_pending', () => []),
     rpc('feature_on', ({ p_feature }) => p_feature === 'events' || p_feature === 'tasks'),
     rpc('create_task', args => { sent.push(args); return 'task-1' }),
+    rpc('coach_tasks', () => []),
   )
 })
 afterEach(() => { cleanup(); window.matchMedia = realMatchMedia })
@@ -95,14 +96,17 @@ describe('TRAK-713: Send a task on a laptop opens in the pop-up', { timeout: 20_
     await waitFor(() => expect(screen.getByRole('button', { name: 'Create' })).toHaveFocus())
   })
 
-  it('a phone keeps the form growing out of the "+"', async () => {
+  // TRAK-793 (Kostas, 10 Dec): a phone no longer grows the form out of the "+"; it opens Tasks, at its form.
+  it('a phone opens Tasks, with its New task form, instead of a form in the "+"', async () => {
     screenIs(false)
     renderApp('/coach/schedule')
     await userEvent.click(await screen.findByRole('button', { name: 'Quick add' }, { timeout: 5_000 }))
     const menu = await screen.findByRole('menu', { name: 'Quick add' })
     await userEvent.click(await within(menu).findByRole('menuitem', { name: 'Send a task' }))
     const what = await screen.findByRole('textbox', { name: 'What to do' })
-    expect(what.closest('[data-face]')).not.toBeNull()
+    expect(what.closest('[data-face]')).toBeNull()
     expect(what.closest('[data-card]')).toBeNull()
+    expect(what.closest('section')).toHaveAccessibleName('New task')
+    expect(window.location.pathname).toBe('/coach/tasks')
   })
 })

@@ -20,6 +20,7 @@ import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { useCoachSquad } from '@/lib/coach-squad'
 import { useCreateSaved } from './coach-frame-context'
+import { COACH_SCREEN_PATH } from '@/lib/coach-places'
 import { CoachTaskCompose } from '@/pages/coach/CoachTaskCompose'
 import { AnnouncementForm } from './AnnouncementForm'
 import { GiveAwardForm } from './GiveAwardForm'
@@ -190,7 +191,10 @@ export function CoachCreate({ placement, onSaved }: { placement: 'bar' | 'top'; 
     // TRAK-715: on a laptop it opens in the pop-up over the page; a phone still goes to the Assessment page.
     if (id === 'assess') { if (laptop) show('assess'); else go('/coach/assess') }
     else if (id === 'event') { if (eventsOn) show('event'); else { close(); comingSoon() } }
-    else if (id === 'task' || id === 'award') show(id)
+    // TRAK-793 (Kostas, 10 Dec): on a laptop Send a task opens in the pop-up; a phone goes to Tasks, at its form, as
+    // Post announcement goes to Announcements.
+    else if (id === 'task') { if (laptop) show('task'); else go(COACH_SCREEN_PATH.sentTasks, { state: { write: true } }) }
+    else if (id === 'award') show(id)
     // TRAK-670: from "+", the page stays on its form; its menu row opens it at what was posted.
     // TRAK-714: on a laptop it opens in the pop-up and the coach stays on their page; a phone still goes to the page.
     else if (id === 'announcement') { if (laptop) show('announcement'); else go('/coach/announcements', { state: { write: true } }) }
@@ -243,7 +247,7 @@ export function CoachCreate({ placement, onSaved }: { placement: 'bar' | 'top'; 
   // TRAK-406: "+ Create" is as wide as its word in the language showing ("+ Δημιουργία" is wider), at least 104 px.
   const topWidth = useTopButtonWidth(t('nav:create'))
   const faces: MorphFace[] = [{ id: 'event', title: t('coachSchedule:newEvent'), content: eventFace },
-    { id: 'task', title: t('coachTasks:sendTask'), content: <CoachTaskCompose className={pickers} onSent={close} /> },
+    ...(laptop ? [{ id: 'task', title: t('coachTasks:sendTask'), content: <CoachTaskCompose className={pickers} onSent={close} /> }] : []),
     { id: 'award', title: t('coachTasks:giveAnAward'), content: <GiveAwardForm className={pickers} onGiven={close} /> },
     // Posted: the pop-up closes, and Announcements reads its list again when it next shows.
     ...(laptop ? [{ id: 'announcement', title: t('coachTasks:newAnnouncement'), content: <AnnouncementForm inPopup squads={coachSquad.squads}

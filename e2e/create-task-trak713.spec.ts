@@ -109,7 +109,9 @@ test('on a laptop, Send a task opens in the pop-up; its list and calendar open w
   expect(unexpected).toEqual([])
 })
 
-test('on a phone, Send a task still grows out of the "+"', async ({ page, context }) => {
+// TRAK-793 (Kostas, 10 Dec): a phone's Send a task opens Tasks, at its New task form, as Post announcement opens
+// Announcements; it no longer grows out of the "+".
+test('on a phone, Send a task opens Tasks at its New task form', async ({ page, context }) => {
   const unexpected: string[] = [], errors: string[] = [], posted: Record<string, unknown>[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.setViewportSize({ width: 390, height: 844 })
@@ -117,8 +119,10 @@ test('on a phone, Send a task still grows out of the "+"', async ({ page, contex
   await page.goto('/coach/schedule')
   await page.getByRole('button', { name: 'Quick add' }).click()
   await page.getByRole('menu', { name: 'Quick add' }).getByRole('menuitem', { name: 'Send a task' }).click()
-  await expect(page.getByRole('textbox', { name: 'What to do' })).toBeVisible()
-  await expect(page.locator('[data-face="task"]')).toBeVisible()
+  await expect(page).toHaveURL(/\/coach\/tasks$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Tasks' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'New task' }).getByRole('textbox', { name: 'What to do' })).toBeInViewport()
+  await expect(page.locator('[data-face="task"]')).toHaveCount(0)
   await expect(page.locator('[data-card]')).toHaveCount(0)
   expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
   expect(errors).toEqual([])

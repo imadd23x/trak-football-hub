@@ -12,7 +12,8 @@ import { localTodayISO } from '@/lib/event-time'
  * Coach–player P18: from the coach's "+", Send a task to the whole squad or one player on it, asking for Got it, Done
  * or Ready for review by a day. Only where the academy's tasks switch is on; a player waiting for consent isn't
  * offered; the coach writes what to do (80 characters at most) and picks a day from today on. Test people are named
- * after footballers.
+ * after footballers. TRAK-793 (10 Dec): on a phone (as here), "+" › Send a task opens the Tasks page, at its New task
+ * form; the form and its rules are the same.
  */
 
 // A new id per test: the app's query cache is keyed by user, so a shared id would carry one test's switch into the next.
@@ -44,6 +45,7 @@ beforeEach(() => {
     rpc('coach_squad_players_consent_pending', () => ['sp-2']),
     rpc('feature_on', ({ p_feature }) => p_feature === 'events' || (p_feature === 'tasks' && tasksOn)),
     rpc('create_task', args => { sent.push(args); return 'task-1' }),
+    rpc('coach_tasks', () => []),
   )
 })
 

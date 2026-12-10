@@ -9,7 +9,7 @@ export const COACH_HOW_PATH = '/coach/how-trak-works'
 
 export const COACH_SCREEN_PATH: Record<CoachScreen, string> = {
   home: '/coach/home', calendar: '/coach/schedule', squad: '/coach/squad', games: '/coach/matches', training: '/coach/training',
-  announcements: '/coach/announcements', sentTasks: '/coach/sent-tasks', settings: '/settings',
+  announcements: '/coach/announcements', sentTasks: '/coach/tasks', settings: '/settings',
 }
 
 /** Training › Past trainings: where the old log's Sessions history and session pages send old links (TRAK-426, TRAK-783). */
@@ -35,8 +35,9 @@ const PLACES: [prefix: string, screen: CoachScreen | null, title: PlaceName][] =
   ['/coach/assess', null, 'assess'],
   // TRAK-602: opened from "+", like Assess player. TRAK-670 (Kostas, 2 Dec): and from its own row in the menu.
   ['/coach/announcements', 'announcements', 'announcements'],
-  // TRAK-670 (Kostas, 2 Dec): every task the coach sent from "+", and who answered, from its own row in the menu.
-  ['/coach/sent-tasks', 'sentTasks', 'sentTasks'],
+  // TRAK-670 (Kostas, 2 Dec): every task the coach sent, and who answered, from its own row in the menu.
+  // TRAK-793 (Kostas, 10 Dec): called Tasks, with the New task form on top; was /coach/sent-tasks.
+  ['/coach/tasks', 'sentTasks', 'sentTasks'],
   // TRAK-364: the squad's evaluation opens from Home's Needs you.
   ['/coach/evaluation', 'home', 'evaluation'],
   // TRAK-433: the season plan opens from the same place on Home, so Home stays marked on it too.

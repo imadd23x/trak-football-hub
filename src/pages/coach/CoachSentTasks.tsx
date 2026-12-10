@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { NavBar, WIDE_COLUMN } from '@/components/trak'
@@ -12,11 +12,15 @@ import { useCoachSquad } from '@/lib/coach-squad'
 import { squadName } from '@/lib/coach-week'
 import { sentLine, useSentTasks, type SentTask } from '@/lib/task-answers'
 import { useTranslation } from '@/lib/i18n'
+import { CoachTaskCompose } from '@/pages/coach/CoachTaskCompose'
 
 /* TRAK-670 board 3 (Tarek's mockup, 1 Dec; Kostas, 2 Dec): Sent tasks, its own row in the coach's menu. Every task
    the coach sent from "+", newest first, past ones included, each with who answered (WhoAnswered). It shows the squad
-   picked in the menu, as every coach page does (TRAK-305), rather than squad buttons of its own. Sending stays in "+";
-   a task sent from there while this page is open joins the list. Behind the academy's tasks switch (App.tsx). */
+   picked in the menu, as every coach page does (TRAK-305), rather than squad buttons of its own. A task sent
+   from "+" while this page is open joins the list. Behind the academy's tasks switch (App.tsx).
+   TRAK-793 (Kostas, 10 Dec; mockup 49w5zUqeDLPQhyfLLMiBxe): called Tasks, at /coach/tasks. The New task form sits on
+   top, the same form as "+" › Send a task, as Announcements has its New announcement form; what was sent is below,
+   under Sent. On a phone, "+" › Send a task comes here. */
 
 export default function CoachSentTasks() {
   const { t } = useTranslation()
@@ -29,6 +33,12 @@ export default function CoachSentTasks() {
   const [now] = useState(() => Date.now())
   const title = t('coachTasks:sentTasks')
   const shown = sent.data?.filter(task => coachSquad.inSquad(task.squad))
+  // "+" › Send a task on a phone while this page is open: back to the form.
+  const fromCreate = (location.state as { write?: boolean } | null)?.write === true
+  const firstVisit = useRef(location.key)
+  useEffect(() => {
+    if (fromCreate && location.key !== firstVisit.current) document.getElementById('new-task')?.scrollIntoView?.({ block: 'nearest' })
+  }, [fromCreate, location.key])
 
   let list
   if (sent.isError) list = <LoadError what={t('coachTasks:yourSentTasks')} onRetry={() => void sent.refetch()} retrying={sent.isFetching} />
@@ -41,7 +51,16 @@ export default function CoachSentTasks() {
       <div className={WIDE_COLUMN}>
         {/* A menu page, as Matches and Training: no trail, and the squad in view beside the title. */}
         <PageTop title={title} pill={<SquadBadge>{coachSquad.everySquad ? t('coachHome:allSquads') : squadName(coachSquad.squad)}</SquadBadge>} />
-        <div className="grid gap-3">{list}</div>
+        <div className="grid gap-6">
+          <section aria-labelledby="new-task" className="grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+            <h2 id="new-task" className="text-lg font-medium text-ink">{t('coachTasks:newTask')}</h2>
+            <CoachTaskCompose className="grid gap-4" onSent={() => void sent.refetch()} />
+          </section>
+          <section aria-labelledby="sent-tasks" className="grid gap-3">
+            <h2 id="sent-tasks" className="text-lg font-medium text-ink">{t('coachTasks:sent')}</h2>
+            {list}
+          </section>
+        </div>
       </div>
       <NavBar role="coach" activeTab={location.pathname} onNavigate={navigate} />
     </div>

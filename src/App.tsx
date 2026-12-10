@@ -257,8 +257,10 @@ const App = () => (
             {/* TRAK-364: the squad's evaluation, where the season plan is on; Home's Evaluation due card opens it. */}
             <Route path="/coach/evaluation" element={<RouteGuard allowedRole="coach"><ParkedScreen unless="season_plan"><CoachEvaluation /></ParkedScreen></RouteGuard>} />
             <Route path="/coach/announcements" element={<RouteGuard allowedRole="coach"><ParkedScreen unless="announcements"><CoachAnnouncement /></ParkedScreen></RouteGuard>} />
-            {/* TRAK-670: the tasks the coach sent from "+", and who answered; a row in the coach's menu. */}
-            <Route path="/coach/sent-tasks" element={<RouteGuard allowedRole="coach"><ParkedScreen unless="tasks"><CoachSentTasks /></ParkedScreen></RouteGuard>} />
+            {/* TRAK-670: the tasks the coach sent, and who answered; a row in the coach's menu. TRAK-793: called Tasks, with
+                the New task form on top; the old address still opens it. */}
+            <Route path={COACH_SCREEN_PATH.sentTasks} element={<RouteGuard allowedRole="coach"><ParkedScreen unless="tasks"><CoachSentTasks /></ParkedScreen></RouteGuard>} />
+            <Route path="/coach/sent-tasks" element={<RouteGuard allowedRole="coach"><Navigate to={COACH_SCREEN_PATH.sentTasks} replace /></RouteGuard>} />
             {/* TRAK-592: played matches, behind Matches' Past matches button. */}
             <Route path="/coach/matches/past" element={<RouteGuard allowedRole="coach"><ParkedScreen unless="games"><CoachPastMatches /></ParkedScreen></RouteGuard>} />
             <Route path="/coach/matches/:eventId" element={<RouteGuard allowedRole="coach"><ParkedScreen unless="games"><CoachGame /></ParkedScreen></RouteGuard>} />

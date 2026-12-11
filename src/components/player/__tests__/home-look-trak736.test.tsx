@@ -5,7 +5,7 @@
  * TRAK-763: the week picker left Home for Events.
  * Test people are footballers.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, screen, within } from '@testing-library/react'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
@@ -13,6 +13,12 @@ import { server } from '../../../../tests/msw/server'
 import { table, rpc, rpcRows } from '../../../../tests/msw/supabase'
 import { localTodayISO } from '@/lib/event-time'
 
+// TRAK-796: the phone is in the academy's zone (Dubai, as the season below says), whatever the computer running the
+// test is set to. The lead counts days on the academy's clock and Today on the phone's, so with the computer in Athens
+// both failed from 22:00 to midnight (20:00 on a UTC runner), when Dubai is already on tomorrow. Set before `today`.
+const realZone = process.env.TZ
+process.env.TZ = 'Asia/Dubai'
+afterAll(() => { if (realZone === undefined) delete process.env.TZ; else process.env.TZ = realZone })
 const today = localTodayISO()
 const inDays = (d: number) => { const day = new Date(`${today}T12:00:00`); day.setDate(day.getDate() + d); return day.toISOString().slice(0, 10) }
 const MATCH = { id: 'ev-match', event_type: 'match', title: null, event_date: inDays(3), start_time: '16:00:00', status: 'scheduled', sequence: 1, opponent: 'Palm City', home_away: 'away' }

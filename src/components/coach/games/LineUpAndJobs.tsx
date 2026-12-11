@@ -195,9 +195,11 @@ export function LineUpAndJobs({ form, onFormChange, who, locked = false, copy = 
           </>}
         <div className="grid gap-5 tablet:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] tablet:items-start">
           {/* On a laptop the pitch stays pinned under the match header's tabs, capped to the screen's height, so a drop
-              onto a long list's tab still finds it (TRAK-323, TRAK-358). */}
+              onto a long list's tab still finds it (TRAK-323, TRAK-358). TRAK-794: on a short laptop window (a MacBook at
+              ~690 px tall) that cap fell to ~165 px, so it never goes below 320 px, or below what still fits under the
+              pinned header with its key (7rem). Windows taller than ~880 px keep exactly the old width. */}
           <div className="grid gap-3 laptop:sticky laptop:top-[calc(var(--ph-pinned,0px)+1rem)]">
-            <Pitch shape={shape} format={form.format} starters={starters} swap={drag} className="laptop:max-w-[min(460px,calc((100dvh_-_var(--ph-pinned,0px)_-_20rem)*0.8))]"
+            <Pitch shape={shape} format={form.format} starters={starters} swap={drag} className="laptop:max-w-[min(460px,max(calc((100dvh_-_var(--ph-pinned,0px)_-_20rem)*0.8),min(320px,calc((100dvh_-_var(--ph-pinned,0px)_-_7rem)*0.8))))]"
               selected={target?.kind === 'slot' ? target.slot : target ? playerPlan(form.players, target.id).slot : null}
               onSelect={slot => setTarget(starters.has(slot) ? { kind: 'player', id: starters.get(slot)!.id } : { kind: 'slot', slot })} />
             <DragGhost drag={drag?.drag ?? null} />

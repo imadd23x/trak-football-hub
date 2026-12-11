@@ -107,8 +107,9 @@ async function drag(page: Page, from: Locator, to: Locator) {
   await page.mouse.up()
 }
 
-for (const [width, height] of [[1440, 900], [1280, 800], [834, 1112], [390, 844]] as const) {
-  test(`the line-up at ${width} px: the pitch and its tabs fit, with no sideways scroll; real drags onto a place and a tab`, async ({ context, page }, testInfo) => {
+// TRAK-794: 1440 x 690 is a MacBook's browser in full screen, where the pinned pitch once shrank to ~165 px.
+for (const [width, height] of [[1440, 900], [1440, 690], [1280, 800], [834, 1112], [390, 844]] as const) {
+  test(`the line-up at ${width} x ${height}: the pitch and its tabs fit, with no sideways scroll; real drags onto a place and a tab`, async ({ context, page }, testInfo) => {
     const unexpected: string[] = [], errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     const lineUp = await backend(context, unexpected)
@@ -140,7 +141,9 @@ for (const [width, height] of [[1440, 900], [1280, 800], [834, 1112], [390, 844]
     // Beside the pitch on a laptop and, since TRAK-513's Formations card, a tablet; under it on a phone.
     if (width >= 768) expect(tabsBox.x).toBeGreaterThanOrEqual(pitchBox.x + pitchBox.width)
     else expect(tabsBox.y).toBeGreaterThanOrEqual(pitchBox.y + pitchBox.height)
-    await page.screenshot({ path: testInfo.outputPath(`lineup-${width}.png`) })
+    // TRAK-794: on a short laptop window the pitch keeps at least 320 px of width (it was ~165 px at 690 px tall).
+    if (width >= 1024) expect(pitchBox.width, 'the pitch keeps a usable size on a short laptop window').toBeGreaterThanOrEqual(319)
+    await page.screenshot({ path: testInfo.outputPath(`lineup-${width}x${height}.png`) })
 
     // A real drag: the second keeper from the bench onto the keeper's place; the keeper goes to the bench.
     await drag(page, page.getByRole('group', { name: 'Bench' }).getByRole('button', { name: /^Synthetic Goalkeeper 02, bench/ }), place(page, 1))
@@ -156,7 +159,7 @@ for (const [width, height] of [[1440, 900], [1280, 800], [834, 1112], [390, 844]
     await expect(page.getByRole('group', { name: 'Bench', exact: true })).toBeHidden()
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await page.waitForTimeout(400)
-    await page.screenshot({ path: testInfo.outputPath(`lineup-dragged-${width}.png`) })
+    await page.screenshot({ path: testInfo.outputPath(`lineup-dragged-${width}x${height}.png`) })
 
     // Saved as the pitch shows it.
     if (width > 560) await page.getByRole('button', { name: 'Save draft' }).click()

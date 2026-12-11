@@ -4,6 +4,7 @@
    in its time zone. A cancelled training has no register, so it never counts. Nothing goes out while watching. */
 
 import { i18n } from '@/lib/i18n'
+import { isPosition } from '@/lib/positions'
 
 export type WatchRule = 'w1' | 'w2' | 'w4' | 't2' | 't4'
 // TRAK-407: each label is read in the language showing when it's shown.
@@ -48,10 +49,12 @@ export function watchState({ since, rule, timeZone, sessions, now }: {
   }
 }
 
-export type WatchedPlayer = { playerId: string; name: string; since: string; ready: boolean; why: string | null; progress: string; step: 'positions' | 'objectives' }
+/** TRAK-795: a watched player has no position, so the step that sets them up is always Positions. */
+export type WatchedPlayer = { playerId: string; name: string; since: string; ready: boolean; why: string | null; progress: string; step: 'positions' }
 
-/** Every watched player without objectives (one with objectives is set up), with whether they're due and where the
- *  coach sets them up: Positions while they have none, else Player objectives. Oldest watch first. */
+/** Every watched player without a position or objectives, with whether they're due. Oldest watch first. TRAK-795
+ *  (Kostas, 11 Dec): watching means "no position yet", so a placed player isn't watched, even by a watch left from
+ *  before the database ended them on placing. */
 export function watchedPlayers({ players, watches, objectives, sessions, rule, timeZone, now }: {
   players: { id: string; player_name: string; position: string | null }[]
   watches: { squad_player_id: string; since: string }[]
@@ -65,12 +68,12 @@ export function watchedPlayers({ players, watches, objectives, sessions, rule, t
 }): WatchedPlayer[] {
   const byId = new Map(players.map(p => [p.id, p]))
   return watches
-    .filter(w => byId.has(w.squad_player_id) && !objectives.has(w.squad_player_id))
+    .filter(w => byId.has(w.squad_player_id) && !objectives.has(w.squad_player_id) && !isPosition(byId.get(w.squad_player_id)!.position))
     .sort((a, b) => a.since.localeCompare(b.since))
     .map(w => {
       const player = byId.get(w.squad_player_id)!
       const state = watchState({ since: w.since, rule, timeZone, sessions: sessions[player.id] ?? [], now })
-      return { playerId: player.id, name: player.player_name, since: w.since, ...state, step: player.position ? 'objectives' : 'positions' }
+      return { playerId: player.id, name: player.player_name, since: w.since, ...state, step: 'positions' as const }
     })
 }
 

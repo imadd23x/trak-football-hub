@@ -297,6 +297,8 @@ describe('TRAK-356 once shared', () => {
   }, 30_000)
 
   it('names who is watched first on the Share step, with the reminder', async () => {
+    // TRAK-795: a watched player has no position yet.
+    server.use(table('squad_players', [child('pat', 'Pat Synthetic', 'Defender'), child('quinn', 'Quinn Synthetic', null)]))
     watches = [{ squad_player_id: 'quinn', since: new Date(Date.now() - 2 * 86400_000).toISOString() }]
     renderApp('/coach/season-plan/share')
     const watching = await screen.findByRole('region', { name: /^Watching first/ })
@@ -306,6 +308,8 @@ describe('TRAK-356 once shared', () => {
 
   it('once shared: Watching lists who is watched, and the reminder is one screen that never waits to be shared', async () => {
     sharedPlan()
+    // TRAK-795: a watched player has no position yet.
+    server.use(table('squad_players', [child('pat', 'Pat Synthetic', 'Defender'), child('quinn', 'Quinn Synthetic', null)]))
     watches = [{ squad_player_id: 'quinn', since: new Date(Date.now() - 2 * 86400_000).toISOString() }]
     renderApp('/coach/season-plan')
     const watching = await screen.findByRole('region', { name: /^Watching/ })
@@ -332,14 +336,16 @@ describe('TRAK-356 once shared', () => {
 
   it('once shared, Home’s Set up for a due watched player opens their sheet on the plan', async () => {
     sharedPlan()
+    // TRAK-795: a watched player has no position yet, so Set up opens their position sheet.
+    server.use(table('squad_players', [child('pat', 'Pat Synthetic', null), child('quinn', 'Quinn Synthetic', 'Midfielder')]))
     watches = [{ squad_player_id: 'pat', since: new Date(Date.now() - 30 * 86400_000).toISOString() }]
     renderApp('/coach/home')
     expect(await screen.findByText('Watched 2 weeks')).toBeInTheDocument()
     expect(screen.getByText('Set Pat up')).toBeInTheDocument()
     await user().click(screen.getByRole('button', { name: 'Set up' }))
-    const sheet = await screen.findByRole('dialog', { name: "Pat's objectives" })
+    const sheet = await screen.findByRole('dialog', { name: "Pat's position and roles" })
     expect(window.location.pathname).toBe('/coach/season-plan')
-    expect(within(sheet).getByRole('button', { name: 'Keep watching' })).toBeInTheDocument()
+    expect(await within(sheet).findByRole('button', { name: 'Keep watching' })).toBeInTheDocument()
   }, 30_000)
 })
 

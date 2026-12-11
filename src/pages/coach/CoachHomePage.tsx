@@ -73,11 +73,15 @@ export default function CoachHomePage() {
   const todos = useHomeTodos({ coachId: user?.id, inView, reports, trainingOn, gamesOn })
   const todosChanged = () => todos.refresh()
   const needsReady = evaluations.ready
-  // TRAK-352: where the season plan is on, one card per squad with consented players still to place. A newly
-  // consented child has no position, so they join it.
-  // Under All, a card picks its squad as the switcher does (TRAK-361): the season plan is one squad's, so All has to go.
   const seasonPlanOn = useFeature('season_plan')
-  const positionEvents: OwedEvent[] = !seasonPlanOn || !loaded ? [] : unplacedBySquad(roster.players, roster.consentPending).map(({ squad, count }) => ({
+  // TRAK-355: who is watched. Read before the positions card, which leaves them out (TRAK-795).
+  const watching = useWatchList(user?.id, roster, seasonPlanOn)
+  // TRAK-352: where the season plan is on, one card per squad with consented players still to place. A newly
+  // consented child has no position, so they join it. TRAK-795: a player being watched (Not yet, Watch first) is
+  // left out: the watched card brings them back when their reminder is due.
+  // Under All, a card picks its squad as the switcher does (TRAK-361): the season plan is one squad's, so All has to go.
+  const positionEvents: OwedEvent[] = !seasonPlanOn || !loaded || !(watching.ready || watching.failed) ? []
+    : unplacedBySquad(roster.players, new Set([...roster.consentPending, ...watching.list.map(w => w.playerId)])).map(({ squad, count }) => ({
     id: `positions:${squad ?? ''}`,
     title: t('coachHome:needPosition', { count }),
     when: '',
@@ -85,8 +89,6 @@ export default function CoachHomePage() {
     reason: t('coachHome:needPositionWhy'),
     action: <span className="arc"><Button size={NEXT_STEP_SIZE} className={NEXT_STEP_WIDTH} onClick={() => { if (everySquad && squad) coachSquad.pick(squad); navigate('/coach/season-plan/positions') }}>{t('coachHome:placeThem')}</Button></span>,
   }))
-  // TRAK-355: a watched player whose reminder is due comes back, one card each, opening the step where they were left.
-  const watching = useWatchList(user?.id, roster, seasonPlanOn)
   // TRAK-365: an objective with Not yet three evaluations in a row, one card each. Asked only where an evaluation exists.
   const [stuckTarget, setStuckTarget] = useState<StuckTarget | null>(null)
   const stuck = useStuckObjectives(user?.id, seasonPlanOn && evaluations.evaluated.size > 0)
@@ -105,6 +107,7 @@ export default function CoachHomePage() {
       action: <span className="arc"><Button size={NEXT_STEP_SIZE} className={NEXT_STEP_WIDTH} onClick={() => setStuckTarget({ objectiveId: objective.id, objective: objective.title, playerId: player.id, playerName: player.player_name })}>{t('coachHome:choose')}</Button></span>,
     }]
   })
+  // TRAK-355: a watched player whose reminder is due comes back, one card each, opening Positions (TRAK-795).
   const watchEvents: OwedEvent[] = !seasonPlanOn ? [] : watching.list.filter(w => w.ready).map(w => ({
     id: `watch:${w.playerId}`,
     // TRAK-494 (Kostas, 20 Nov): the title says why they're back; the line under it, who to set up.

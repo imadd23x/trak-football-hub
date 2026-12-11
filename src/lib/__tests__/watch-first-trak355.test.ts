@@ -54,7 +54,7 @@ describe('TRAK-355 watch first', () => {
 describe('TRAK-355 who is watched, and who is due', () => {
   const players = [
     { id: 'p1', player_name: 'Synthetic Omar', position: null },
-    { id: 'p2', player_name: 'Synthetic Bea', position: 'Defender' },
+    { id: 'p2', player_name: 'Synthetic Bea', position: null },
     { id: 'p3', player_name: 'Synthetic Cal', position: 'Attacker' },
     { id: 'p4', player_name: 'Synthetic Dee', position: 'Midfielder' },
   ]
@@ -62,12 +62,14 @@ describe('TRAK-355 who is watched, and who is due', () => {
     { squad_player_id: 'p1', since: '2026-10-19T06:00:00Z' }, // watched four weeks and more: the net
     { squad_player_id: 'p2', since: since }, // watched since 2 Nov
     { squad_player_id: 'p3', since: '2026-10-19T06:00:00Z' }, // has objectives now: set up, not watched
+    { squad_player_id: 'p4', since: '2026-10-19T06:00:00Z' }, // TRAK-795: placed since, so not watched
   ]
   const list = (now: string, rule: 'w2' | 't2' = 'w2', sessions: Record<string, { date: string; type: string; present: boolean }[]> = {}) =>
     watchedPlayers({ players, watches, objectives: new Set(['p3']), sessions, rule, timeZone: 'Asia/Dubai', now: at(now) })
 
-  it('lists only watched players without objectives, each with where to set them up', () => {
-    expect(list('2026-11-05T08:00:00Z').map(w => [w.playerId, w.ready, w.step])).toEqual([['p1', true, 'positions'], ['p2', false, 'objectives']])
+  // TRAK-795 (Kostas, 11 Dec): watching means "no position yet".
+  it('lists only watched players without a position or objectives, each set up in Positions', () => {
+    expect(list('2026-11-05T08:00:00Z').map(w => [w.playerId, w.ready, w.step])).toEqual([['p1', true, 'positions'], ['p2', false, 'positions']])
   })
 
   it('a player comes back once their own rule is met', () => {

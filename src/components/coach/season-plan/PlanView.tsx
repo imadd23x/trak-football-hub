@@ -168,7 +168,8 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
   const dim = (p: Player) => unit !== 'ALL' && shortOf(p.position) !== unit
   const { every, day: evalDay } = rhythmOf(plan)
   const mine = evaluation.list.find(e => e.squad === squad)
-  // The sheets' Watch first, as in the set-up steps: watching (again) closes the sheet.
+  // The position sheet's Watch first, as in the set-up steps: watching (again) closes the sheet. TRAK-795: only a player
+  // with no position is watched, so the objectives sheet has none.
   const watchAction = (id: string) => ({ label: watchOf.has(id) ? 'Keep watching' as const : 'Watch first' as const, pending: watch.isPending,
     onWatch: () => watch.mutate([id], { onSuccess: () => setOpenId(null), onError: () => setProblem(t('seasonPlan:watchFailed')) }) })
 
@@ -228,8 +229,7 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
       {header(true)}
       {opened && (isPosition(opened.position)
         ? <PlayerObjectivesSheet coachId={coachId} player={{ id: opened.id, name: opened.player_name, position: opened.position }}
-          seasonObjectives={plain} open onOpenChange={open => { if (!open) setOpenId(null) }} saveNeedsChange onSaved={() => setOpenId(null)}
-          watch={objectives.of(opened.id).length ? undefined : watchAction(opened.id)} />
+          seasonObjectives={plain} open onOpenChange={open => { if (!open) setOpenId(null) }} saveNeedsChange onSaved={() => setOpenId(null)} />
         : <PositionAndRolesSheet coachId={coachId} player={{ id: opened.id, name: opened.player_name, position: opened.position }}
           open onOpenChange={open => { if (!open) setOpenId(null) }} saveNeedsChange onSaved={() => setOpenId(null)} watch={watchAction(opened.id)} />)}
 

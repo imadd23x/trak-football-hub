@@ -3,7 +3,6 @@ import { toast } from 'sonner'
 import { Alert } from '@/components/arc/alert/alert'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { Button } from '@/components/arc/button/button'
-import type { WatchAction } from '@/components/coach/season-plan/WatchFirst'
 import { LoadError } from '@/components/trak/LoadError'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { isPosition } from '@/lib/positions'
@@ -31,7 +30,7 @@ const card = (on: boolean) =>
 
 export type ObjectivesPlayer = { id: string; name: string; position: string | null }
 
-export function PlayerObjectivesSheet({ coachId, player, seasonObjectives, open, onOpenChange, saveLabel, saveNeedsChange = false, quiet = false, onSaved, watch, returnFocusTo }: {
+export function PlayerObjectivesSheet({ coachId, player, seasonObjectives, open, onOpenChange, saveLabel, saveNeedsChange = false, quiet = false, onSaved, returnFocusTo }: {
   coachId: string
   player: ObjectivesPlayer
   /** The squad's season objectives, so a library objective can say which one it supports. */
@@ -44,8 +43,6 @@ export function PlayerObjectivesSheet({ coachId, player, seasonObjectives, open,
   /** In step 3 the next player opening says it saved; elsewhere a toast does. */
   quiet?: boolean
   onSaved: () => void
-  /** TRAK-355: in a set-up step, Watch first (or Keep watching) instead of setting them up now. */
-  watch?: WatchAction
   /** TRAK-679: opened by state on the player's page, so focus goes back to its pencil on close. */
   returnFocusTo?: RefObject<HTMLElement | null>
 }) {
@@ -58,13 +55,13 @@ export function PlayerObjectivesSheet({ coachId, player, seasonObjectives, open,
       // Keyed by player, so Save · next starts the next one fresh.
       : <Picker key={player.id} coachId={coachId} player={player} first={first} seasonObjectives={seasonObjectives}
         saved={objectives.of(player.id).map(({ title, source, seasonObjectiveId }) => ({ title, source, seasonObjectiveId }))}
-        saveLabel={saveLabel ?? t('seasonPlan:save')} saveNeedsChange={saveNeedsChange} quiet={quiet} onSaved={onSaved} watch={watch} onCancel={() => onOpenChange(false)} />}
+        saveLabel={saveLabel ?? t('seasonPlan:save')} saveNeedsChange={saveNeedsChange} quiet={quiet} onSaved={onSaved} onCancel={() => onOpenChange(false)} />}
   </BottomSheet>
 }
 
-function Picker({ coachId, player, first, seasonObjectives, saved, saveLabel, saveNeedsChange, quiet, onSaved, watch, onCancel }: {
+function Picker({ coachId, player, first, seasonObjectives, saved, saveLabel, saveNeedsChange, quiet, onSaved, onCancel }: {
   coachId: string; player: ObjectivesPlayer; first: string; seasonObjectives: { id: string; title: string }[]; saved: ObjectivePick[]
-  saveLabel: string; saveNeedsChange: boolean; quiet: boolean; onSaved: () => void; watch?: WatchAction; onCancel: () => void
+  saveLabel: string; saveNeedsChange: boolean; quiet: boolean; onSaved: () => void; onCancel: () => void
 }) {
   const { t } = useTranslation()
   const [picked, setPicked] = useState<ObjectivePick[]>(saved)
@@ -137,7 +134,6 @@ function Picker({ coachId, player, first, seasonObjectives, saved, saveLabel, sa
     {failed && <Alert tone="danger" title={t('seasonPlan:couldntSaveShort')} />}
     <div className="flex flex-wrap items-center justify-end gap-3">
       <Button type="button" variant="ghost" onClick={onCancel}>{t('seasonPlan:cancel')}</Button>
-      {watch && <Button type="button" variant="secondary" loading={watch.pending} onClick={watch.onWatch}>{t(watch.label === 'Keep watching' ? 'coachSquad:keepWatching' : 'coachSquad:watchFirst')}</Button>}
       <Button type="submit" disabled={saveNeedsChange && !changed} loading={save.isPending}>{saveLabel}</Button>
     </div>
   </form>

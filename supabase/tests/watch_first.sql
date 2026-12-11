@@ -1,7 +1,8 @@
 -- @trak-suite mode=--watch-first in-all=true
 -- TRAK-355 (Season plan 7/18, spec TRAK-348): watch first. A coach watches consented players instead of setting them
 -- up now, through watch_players() only, with the season_plan switch on; watching again restarts the clock. A player
--- with objectives is set up, so isn't watched, and giving one objectives ends the watch. The squad's reminder rule
+-- with objectives is set up, so isn't watched, and giving one objectives ends the watch. TRAK-795: watching means "no
+-- position yet": a placed player isn't watched, and placing one ends the watch. The squad's reminder rule
 -- sits on its season plan. Only the player's coach reads a watch. Other coaches, other academies, admins, players,
 -- guardians and anon write and read nothing. Synthetic fixtures; the suite rolls back.
 BEGIN;
@@ -51,7 +52,7 @@ $$;
 -- ── Fixtures ───────────────────────────────────────────────────────────────
 -- Academy On (100) has the season plan; Academy Off (101) hasn't. Coach One (10) and Coach Two (11) coach in On;
 -- Coach Three (12) in Off. Admin On (1) runs On. Coach One has a U16 plan (50); Coach Two has a U16 plan too (51).
--- Coach One's U16: Pat (squad 40, child 20, consent from guardian Gina 30, a Defender), Quinn (41, child 21, guardian
+-- Coach One's U16: Pat (squad 40, child 20, consent from guardian Gina 30, no position yet), Quinn (41, child 21, guardian
 -- Gus 31 hasn't consented), Rae (42, on the roster with no account yet), Ola (44, adult 23, no position yet), Dev (45,
 -- adult 24, whose coach has left). Coach Two's U16: Nia (46, adult 25). Coach Three's Sam (43, adult 22) is in the
 -- academy that's off.
@@ -77,7 +78,7 @@ INSERT INTO public.player_details(user_id,date_of_birth) VALUES
 INSERT INTO public.player_parent_links(player_user_id,parent_user_id) VALUES
  (pg_temp.wf355id(20),pg_temp.wf355id(30)),(pg_temp.wf355id(21),pg_temp.wf355id(31));
 INSERT INTO public.squad_players(id,coach_user_id,player_name,age_group,linked_player_id,position) VALUES
- (pg_temp.wf355id(40),pg_temp.wf355id(10),'Synthetic Player Pat','U16',pg_temp.wf355id(20),'Defender'),
+ (pg_temp.wf355id(40),pg_temp.wf355id(10),'Synthetic Player Pat','U16',pg_temp.wf355id(20),NULL),
  (pg_temp.wf355id(41),pg_temp.wf355id(10),'Synthetic Player Quinn','U16',pg_temp.wf355id(21),NULL),
  (pg_temp.wf355id(42),pg_temp.wf355id(10),'Synthetic Player Rae','U16',NULL,NULL),
  (pg_temp.wf355id(43),pg_temp.wf355id(12),'Synthetic Player Sam','U16',pg_temp.wf355id(22),NULL),
@@ -96,7 +97,7 @@ SELECT pg_temp.wf355actor(30);
 SELECT public.record_parental_consent(pg_temp.wf355id(20), 'parent', '{"coaching_records":true}'::jsonb, 'synthetic-v1', 'Synthetic disposable consent.');
 RESET ROLE;
 
--- 1. The coach watches consented players, placed or not; watching again restarts the clock.
+-- 1. The coach watches consented players with no position yet; watching again restarts the clock.
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.wf355actor(10);
 SELECT pg_temp.wf355check(public.watch_players(ARRAY[pg_temp.wf355id(40), pg_temp.wf355id(44)]) = 2 AND pg_temp.wf355watched() = '40,44',
@@ -111,32 +112,50 @@ SELECT public.watch_players(ARRAY[pg_temp.wf355id(44)]);
 SELECT pg_temp.wf355check(pg_temp.wf355count(format('SELECT count(*) FROM public.player_watches WHERE squad_player_id = %L AND since > now() - interval ''1 minute''', pg_temp.wf355id(44))) = 1,
   '1 keep watching restarts Ola''s clock');
 
--- 2. A player with objectives is set up: giving them ends the watch, and a set-up player isn't watched.
-SELECT public.save_player_objectives(pg_temp.wf355id(40), '[{"title":"Wins their headers","source":"library"}]'::jsonb);
-SELECT pg_temp.wf355check(pg_temp.wf355watched() = '44', '2 giving Pat an objective ends the watch');
+-- 2. TRAK-795: placing a player ends their watch, and a placed player isn't watched. Objectives need a position, so a
+-- player with objectives is placed too; a watch left from before still ends when they're given objectives.
+SELECT public.set_player_position(pg_temp.wf355id(40), 'Defender');
+SELECT pg_temp.wf355check(pg_temp.wf355watched() = '44', '2 placing Pat ends the watch');
 SELECT pg_temp.wf355check(public.watch_players(ARRAY[pg_temp.wf355id(40)]) = 0 AND pg_temp.wf355watched() = '44',
-  '2 a player with objectives isn''t watched');
+  '2 a placed player isn''t watched');
+RESET ROLE;
+INSERT INTO public.player_watches(squad_player_id, since) VALUES (pg_temp.wf355id(40), now() - interval '3 days');
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.wf355actor(10);
+SELECT public.set_player_position(pg_temp.wf355id(40), 'Defender');
+SELECT pg_temp.wf355check(pg_temp.wf355watched() = '44', '2 placing a player again in the same position ends a watch left from before');
+SELECT public.save_player_objectives(pg_temp.wf355id(44), '[]'::jsonb);
+SELECT pg_temp.wf355check(pg_temp.wf355watched() = '44', '2 saving no objectives leaves the watch running');
+SELECT public.save_player_position_and_roles(pg_temp.wf355id(44), 'Midfielder', '{}'::text[], '{}'::text[]);
+SELECT pg_temp.wf355check(pg_temp.wf355watched() = '', '2 placing Ola from the position and roles sheet ends the watch too');
+RESET ROLE;
+INSERT INTO public.player_watches(squad_player_id, since) VALUES (pg_temp.wf355id(40), now() - interval '3 days');
+UPDATE public.squad_players SET position = NULL WHERE id = pg_temp.wf355id(44);
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.wf355actor(10);
+SELECT public.save_player_objectives(pg_temp.wf355id(40), '[{"title":"Wins their headers","source":"library"}]'::jsonb);
+SELECT pg_temp.wf355check(pg_temp.wf355watched() = '', '2 giving Pat an objective ends a watch left from before');
 SELECT public.save_player_objectives(pg_temp.wf355id(40), '[]'::jsonb);
-SELECT public.watch_players(ARRAY[pg_temp.wf355id(40)]);
-SELECT public.save_player_objectives(pg_temp.wf355id(40), '[]'::jsonb);
-SELECT pg_temp.wf355check(pg_temp.wf355watched() = '40,44', '2 saving no objectives leaves the watch running');
+SELECT public.watch_players(ARRAY[pg_temp.wf355id(44)]);
+SELECT pg_temp.wf355check(pg_temp.wf355watched() = '44', '2 Ola, with no position again, is watched again');
 
 -- 3. A child waiting for consent isn't watched, and one refusal saves nothing.
 SELECT pg_temp.wf355check(pg_temp.wf355refused(pg_temp.wf355watch(41), '42501') AND pg_temp.wf355refused(pg_temp.wf355watch(42), '42501'),
   '3 a child waiting for a guardian, or with no account yet, isn''t watched');
 RESET ROLE;
-DELETE FROM public.player_watches WHERE squad_player_id = pg_temp.wf355id(44);
+UPDATE public.player_watches SET since = now() - interval '20 days' WHERE squad_player_id = pg_temp.wf355id(44);
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.wf355actor(10);
-SELECT pg_temp.wf355check(pg_temp.wf355refused(pg_temp.wf355watch(44, 41), '42501') AND pg_temp.wf355watched() = '40',
-  '3 watching everyone stops at one who can''t be watched, and watches no one');
+SELECT pg_temp.wf355check(pg_temp.wf355refused(pg_temp.wf355watch(44, 41), '42501') AND pg_temp.wf355watched() = '44'
+  AND pg_temp.wf355count(format('SELECT count(*) FROM public.player_watches WHERE squad_player_id = %L AND since < now() - interval ''19 days''', pg_temp.wf355id(44))) = 1,
+  '3 watching everyone stops at one who can''t be watched, and watches or restarts no one');
 
 -- 4. Not the coach's player: another academy, a squad they've left, a made-up id, another coach.
 SELECT pg_temp.wf355check(pg_temp.wf355refused(pg_temp.wf355watch(43), '42501') AND pg_temp.wf355refused(pg_temp.wf355watch(45), '42501')
   AND pg_temp.wf355refused(pg_temp.wf355watch(99), '42501') AND pg_temp.wf355refused(pg_temp.wf355watch(46), '42501'),
   '4 the coach can''t watch another academy''s player, one from a squad they''ve left, a made-up one, or another coach''s');
 SELECT pg_temp.wf355actor(11);
-SELECT pg_temp.wf355check(pg_temp.wf355refused(pg_temp.wf355watch(40), '42501') AND pg_temp.wf355watched() = '',
+SELECT pg_temp.wf355check(pg_temp.wf355refused(pg_temp.wf355watch(44), '42501') AND pg_temp.wf355watched() = '',
   '4 another coach in the academy watches none of Coach One''s players and reads none of their watches');
 SELECT pg_temp.wf355actor(12);
 SELECT pg_temp.wf355check(pg_temp.wf355refused(pg_temp.wf355watch(43), '42501'),
@@ -180,14 +199,14 @@ SELECT pg_temp.wf355actor(10);
 SELECT pg_temp.wf355check(pg_temp.wf355refused(pg_temp.wf355watch(44), '42501')
   AND pg_temp.wf355changed(format('UPDATE public.season_plans SET watch_rule = ''t4'' WHERE id = %L', pg_temp.wf355id(50))) = 0,
   '8 switched off, the coach watches no one and the rule stays');
-SELECT pg_temp.wf355check(pg_temp.wf355watched() = '40', '8 switched off, the coach still reads who is watched');
+SELECT pg_temp.wf355check(pg_temp.wf355watched() = '44', '8 switched off, the coach still reads who is watched');
 RESET ROLE;
 SELECT pg_temp.wf355check((SELECT watch_rule FROM public.season_plans WHERE id = pg_temp.wf355id(50)) = 'w4', '8 the refusals changed nothing');
 
 DO $$ DECLARE failures text; total integer;
 BEGIN
  SELECT count(*) INTO total FROM pg_temp.wf355_results;
- IF total <> 23 THEN RAISE EXCEPTION 'Watch first: % checks ran; expected 23', total; END IF;
+ IF total <> 27 THEN RAISE EXCEPTION 'Watch first: % checks ran; expected 27', total; END IF;
  SELECT string_agg(label, E'\n') INTO failures FROM pg_temp.wf355_results WHERE NOT ok;
  IF failures IS NOT NULL THEN RAISE EXCEPTION 'Watch first checks failed:%', E'\n' || failures; END IF;
  RAISE NOTICE 'Watch first: % of % passed', total, total;

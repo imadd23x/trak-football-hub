@@ -29,8 +29,8 @@ let holdPlans: Promise<void> | null = null
 const param = (url: URL, key: string) => url.searchParams.get(key)?.replace(/^eq\./, '') ?? null
 const recentlyAssessed = (...ids: string[]) => table('coach_assessments', ids.map(id => ({ squad_player_id: id, coach_user_id: COACH.id,
   created_at: new Date(Date.now() - 86400_000).toISOString(), published_at: new Date(Date.now() - 86400_000).toISOString() })))
-const child = (id: string, name: string, squad = 'U16') => ({
-  id, coach_user_id: COACH.id, player_name: name, age_group: squad, status: 'active', shirt_number: 4, position: 'Defender',
+const child = (id: string, name: string, squad = 'U16', position: string | null = 'Defender') => ({
+  id, coach_user_id: COACH.id, player_name: name, age_group: squad, status: 'active', shirt_number: 4, position,
   created_at: '2026-10-01T08:00:00Z', linked_player_id: `child-${id}`,
 })
 const shared = (id: string, squad: string): Plan => ({
@@ -42,7 +42,8 @@ beforeEach(() => {
   localStorage.clear()
   COACH = { id: `coach-361-${++n}` }
   plans = [shared('plan-16', 'U16')]
-  squadPlayers = [child('pat', 'Pat Synthetic'), child('quinn', 'Quinn Synthetic'), child('rae', 'Rae Synthetic')]
+  // TRAK-795: a watched player has no position yet.
+  squadPlayers = [child('pat', 'Pat Synthetic'), child('quinn', 'Quinn Synthetic', 'U16', null), child('rae', 'Rae Synthetic')]
   held = [{ id: 'po-1', squad_player_id: 'pat', title: 'Wins their headers', source: 'library', season_objective_id: null, created_at: '2026-11-01T10:00:00Z', status: 'open', retired_at: null }]
   watches = [{ squad_player_id: 'quinn', since: new Date(Date.now() - 2 * 86400_000).toISOString() }]
   holdPlans = null
@@ -243,7 +244,8 @@ describe('TRAK-361 the Season plan card', () => {
 
   // TRAK-610: the watched player is a suggestion once nobody is due an assessment.
   it('under All, the watched player’s Set up opens that squad’s plan, not "pick one squad"', async () => {
-    squadPlayers = [...squadPlayers, child('uri', 'Uri Synthetic', 'U14')]
+    // Everyone else placed, so no player waits for a position (that suggestion comes first).
+    squadPlayers = [child('pat', 'Pat Synthetic'), child('quinn', 'Quinn Synthetic'), child('rae', 'Rae Synthetic'), child('uri', 'Uri Synthetic', 'U14', null)]
     server.use(recentlyAssessed('pat', 'quinn', 'rae', 'uri'))
     plans = [{ ...shared('plan-16', 'U16'), shared_at: null, last_shared_at: null }, { ...shared('plan-14', 'U14'), shared_at: null, last_shared_at: null }]
     watches = [{ squad_player_id: 'uri', since: new Date(Date.now() - 30 * 86400_000).toISOString() }]

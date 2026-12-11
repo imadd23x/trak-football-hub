@@ -156,7 +156,8 @@ function Panel({ coachId, player, first, saved, own, saveLabel, saveNeedsChange,
     {failed && <Alert tone="danger" title={t('coachSquad:couldntSave')} />}
     <div className="flex flex-wrap items-center justify-end gap-3">
       <Button type="button" variant="ghost" onClick={onCancel}>{t('coachSchedule:cancel')}</Button>
-      {watch && <Button type="button" variant="secondary" loading={watch.pending} onClick={watch.onWatch}>{watch.label === 'Watch first' ? t('coachSquad:watchFirst') : t('coachSquad:keepWatching')}</Button>}
+      {/* TRAK-795: watching means "no position yet", so it's offered only until a position is picked. */}
+      {watch && !main && <Button type="button" variant="secondary" loading={watch.pending} onClick={watch.onWatch}>{watch.label === 'Watch first' ? t('coachSquad:watchFirst') : t('coachSquad:keepWatching')}</Button>}
       <Button type="submit" disabled={!main || tooMany || (saveNeedsChange && !changed)} loading={save.isPending}>{saveLabel}</Button>
     </div>
   </form>

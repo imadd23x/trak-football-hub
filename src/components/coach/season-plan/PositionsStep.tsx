@@ -30,7 +30,9 @@ import { useWatchList, useWatchPlayers } from './useWatching'
    Not yet saves with nobody placed. TRAK-353: a name opens the player's position, roles and Can also play, and
    Save · next goes on to the next player without a role. TRAK-355: Not yet watches everyone, with the squad's
    reminder picked there; Watch first on one player does the same for them; Save · next passes over a watched player
-   until their reminder is due; and Home's card opens a due player here (?player=). */
+   until their reminder is due; and Home's card opens a due player here (?player=). TRAK-795 (Kostas, 11 Dec):
+   watching means "no position yet". Not yet watches only the players with none, placing a player ends their watch
+   (the database does), and the sheet offers Watch first only until a position is picked. */
 
 type Player = Tables<'squad_players'>
 
@@ -111,7 +113,8 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
   if (roster.error) return <LoadError what={t('seasonPlan:yourSquadWhat')} onRetry={roster.retry} />
   if (roster.isPending) return <LoadingSkeleton label={t('seasonPlan:loadingSquad')} lines={4} className="pt-2" />
   const board = positionsBoard(roster.players, roster.consentPending)
-  const listedIds = [...board.unplaced, ...board.lines.flatMap(line => line.players)].map(p => p.id)
+  // TRAK-795: Not yet watches only the players still without a position.
+  const unplacedIds = board.unplaced.map(p => p.id)
   const waitingLine = board.waiting > 0 && (
     <p className="text-sm text-ink-3">{t('seasonPlan:waitingConsent', { count: board.waiting })}</p>
   )
@@ -130,8 +133,8 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
           <span className="flex flex-wrap gap-3">
             <Button disabled={!choice} loading={saveAnswer.isPending || watch.isPending} onClick={() => {
               if (!choice) return
-              // Not yet watches everyone listed (TRAK-355); nothing goes out.
-              saveAnswer.mutate(choice, { onSuccess: () => { if (choice === 'not_yet') watch.mutate(listedIds, { onError: () => setProblem(t('seasonPlan:watchFailed')) }) } })
+              // Not yet watches everyone without a position (TRAK-355, TRAK-795); nothing goes out.
+              saveAnswer.mutate(choice, { onSuccess: () => { if (choice === 'not_yet' && unplacedIds.length) watch.mutate(unplacedIds, { onError: () => setProblem(t('seasonPlan:watchFailed')) }) } })
             }}>{t('seasonPlan:continue')}</Button>
             {asking && <Button variant="ghost" onClick={() => { setAsking(false); setChoice(answer) }}>{t('seasonPlan:cancel')}</Button>}
           </span>

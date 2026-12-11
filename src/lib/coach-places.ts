@@ -44,6 +44,15 @@ const PLACES: [prefix: string, screen: CoachScreen | null, title: PlaceName][] =
   ['/coach/season-plan', 'home', 'seasonPlan'],
 ]
 
+/** TRAK-797 (Kostas, 12 Dec): pages whose steps have their own address (the season plan's four, TRAK-352, and its edit
+ *  pages). A step is the same page, as a ?tab= or ?step= is (TRAK-334), so moving through them adds nothing to the
+ *  trail: Share read "Home / Season plan / Season plan / Season plan / Season plan". */
+const STEPPED_PAGES = ['/coach/season-plan']
+const within = (path: string, page: string) => path === page || path.startsWith(`${page}/`)
+
+/** Whether two paths are the same coach page: the same address, or two steps of one stepped page. */
+export const samePage = (a: string, b: string) => a === b || STEPPED_PAGES.some(page => within(a, page) && within(b, page))
+
 export function placeOf(path: string): { screen: CoachScreen | null; title: string } {
   const hit = PLACES.find(([prefix]) => path === prefix || path.startsWith(`${prefix}/`) || path.startsWith(`${prefix}?`))
   // In the language showing; a screen that shows it re-renders when the language changes (useTranslation).

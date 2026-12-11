@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useNavigationType, type Location } from
 import { Breadcrumb } from '@/components/arc/breadcrumb/breadcrumb'
 import { ArcProvider, type ArcLinkProps } from '@/components/arc/lib/arc-provider'
 import { ChevronLeft } from 'lucide-react'
-import { placeOf, tabOf } from '@/lib/coach-places'
+import { placeOf, samePage, tabOf } from '@/lib/coach-places'
 import { useTranslation } from '@/lib/i18n'
 
 /* TRAK-334 (Imad, 2 Nov, Matches round 2 item 1): "anything I click … is easy to go back to where I was before
@@ -47,12 +47,13 @@ export function CoachTrailProvider({ tabs, topBar = null, children }: { tabs: st
     // The first page of the visit, or back and forward to an entry this visit never saw: the page's own nav row.
     if (!from || type === 'POP') return undefined
     const before = trails.get(from.key)
-    // The same page on another tab or step, or a redirect standing in for the page before: the same trail.
-    if (from.pathname === to.pathname || type === 'REPLACE') return before
+    // The same page on another tab or step (TRAK-797: a step with its own address too), or a redirect standing in for
+    // the page before: the same trail.
+    if (samePage(from.pathname, to.pathname) || type === 'REPLACE') return before
     const crumbs = [...(before ?? (tabs.includes(from.pathname) ? [] : [tabOf(from.pathname)])),
       { label: names.get(from.key) ?? placeOf(from.pathname).title, href: from.pathname + from.search, at: at.get(from.key) }]
     // Back to a page already on the trail: the trail ends before it.
-    const again = crumbs.findIndex(crumb => crumb.href.split('?')[0] === to.pathname)
+    const again = crumbs.findIndex(crumb => samePage(crumb.href.split('?')[0], to.pathname))
     return again < 0 ? crumbs : crumbs.slice(0, again)
   }
   // Worked out once per entry, as it's first shown; a render React repeats changes nothing.

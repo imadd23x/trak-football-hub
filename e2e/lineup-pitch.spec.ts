@@ -133,6 +133,11 @@ for (const [width, height] of [[1440, 900], [1440, 690], [1280, 800], [834, 1112
     })
     expect(outside, 'every place and marker stays inside the pitch').toBe(0)
     await expect(pitch(page).locator('[data-spot^="slot:"]')).toHaveCount(11)
+    // TRAK-798: the box a face's ring is drawn around is exactly the face, so the ring is round. On a phone it was a
+    // pixel taller than wide, and an iPhone drew the Stretch and out-of-position rings egg-shaped.
+    const uneven = await pitch(page).evaluate(el => [...el.querySelectorAll('[role="img"]')].map(face => [face.getBoundingClientRect(), face.parentElement!.getBoundingClientRect()])
+      .filter(([f, ring]) => Math.abs(ring.width - f.width) > 0.5 || Math.abs(ring.height - f.height) > 0.5).length)
+    expect(uneven, "every face's ring fits it exactly").toBe(0)
     const [pitchBox, tabsBox] = [(await pitch(page).boundingBox())!, (await page.getByRole('tablist', { name: 'Off the pitch' }).boundingBox())!]
     expect(tabsBox.x + tabsBox.width).toBeLessThanOrEqual(width)
     // TRAK-359: all three tabs sit inside the card, so none is clipped behind the tab list's scroll arrows.

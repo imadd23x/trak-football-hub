@@ -108,3 +108,20 @@ for (const [palette, name, want] of THEMES) {
     })
   }
 }
+
+// TRAK-803: on Light, choosing another theme keeps Light, and every swatch shows its theme's day ground.
+test('Profile on a phone: choosing Hellenic Olympic keeps Light; the swatches show light colours', async ({ page, context }, info) => {
+  const { unexpected, errors } = await open(page, context, 390, 844, 'light', 'nextgen')
+  await page.goto('/player/profile')
+  const themes = page.getByRole('radiogroup', { name: 'Application theme' })
+  await expect(themes).toBeVisible({ timeout: 15_000 })
+  await themes.getByRole('radio', { name: /Hellenic Olympic/ }).click()
+  await expect.poll(() => page.evaluate(() => [document.documentElement.dataset.palette, document.documentElement.dataset.theme])).toEqual(['hellenic', 'light'])
+  await expect(page.getByRole('group', { name: 'Appearance' }).getByRole('button', { name: 'Light' })).toHaveAttribute('aria-pressed', 'true')
+  const grounds = await themes.locator('[data-swatch]').evaluateAll(els => els.map(el => getComputedStyle(el).backgroundColor))
+  expect(grounds).toEqual([rgb('#EEF2EC'), rgb('#F3F6FA'), rgb('#ECF2F9'), rgb('#FAF6ED')])
+  await themes.scrollIntoViewIfNeeded()
+  await page.screenshot({ path: info.outputPath('profile-hellenic-light-phone.png'), fullPage: true })
+  expect(errors).toEqual([])
+  expect(unexpected).toEqual([])
+})

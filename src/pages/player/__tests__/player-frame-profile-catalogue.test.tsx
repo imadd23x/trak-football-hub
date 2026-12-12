@@ -3,6 +3,8 @@
  * only; the shirt number is his own until the coach puts one on the roster. The Application theme offers Trak (the
  * default), Next-gen, Hellenic Olympic and Gold where the academy's player look is on. Calendar and "Who can see your Trak" are gone.
  */
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -77,7 +79,8 @@ describe('Profile: a catalogue of options', () => {
     expect(html().dataset.palette).toBeUndefined()
   }, 15_000)
 
-  it('TRAK-754: Dark and Light sit beside the Application theme; choosing a theme turns Dark back on', async () => {
+  // TRAK-803 (Kostas, 12 Dec): every theme has a Light now (TRAK-799), so choosing a theme keeps Dark or Light.
+  it('TRAK-754: Dark and Light sit beside the Application theme; choosing a theme keeps Dark or Light (TRAK-803)', async () => {
     renderApp('/player/profile')
     const mode = await screen.findByRole('group', { name: 'Appearance' }, { timeout: 5000 })
     expect(within(mode).getByRole('button', { name: 'Dark' })).toHaveAttribute('aria-pressed', 'true')
@@ -91,7 +94,29 @@ describe('Profile: a catalogue of options', () => {
     await userEvent.click(within(screen.getByRole('radiogroup', { name: 'Application theme' })).getByRole('radio', { name: /Gold/ }))
     await waitFor(() => expect(html()).toHaveClass('trak-nextgen'))
     expect(html().dataset.palette).toBe('gold')
-    expect(within(mode).getByRole('button', { name: 'Dark' })).toHaveAttribute('aria-pressed', 'true')
+    expect(html().dataset.theme).toBe('light')
+    expect(localStorage.getItem('trak.player-theme')).toBe('light')
+    expect(within(mode).getByRole('button', { name: 'Light' })).toHaveAttribute('aria-pressed', 'true')
+  }, 15_000)
+
+  it("TRAK-803: with Light on, each theme's swatch shows its light colours; Dark keeps the dark ones", () => {
+    const css = readFileSync(join(__dirname, '..', '..', '..', 'index.css'), 'utf8')
+    const swatch = (selector: string) => {
+      const line = css.split('\n').find(l => l.startsWith(`${selector} {`))
+      return line && Object.fromEntries([...line.matchAll(/--sw-(\w+):\s*(\d+ \d+ \d+);/g)].map(m => [m[1], m[2]]))
+    }
+    expect({
+      trak: swatch(':root[data-theme="light"] [data-swatch="trak"]'),
+      nextgen: swatch(':root[data-theme="light"] [data-swatch="nextgen"]'),
+      hellenic: swatch(':root[data-theme="light"] [data-swatch="hellenic"]'),
+      gold: swatch(':root[data-theme="light"] [data-swatch="gold"]'),
+    }).toEqual({
+      trak: { ground: '238 242 236', brand: '20 61 48', second: '255 107 53' },
+      nextgen: { ground: '243 246 250', brand: '8 112 94', second: '242 201 76' },
+      hellenic: { ground: '236 242 249', brand: '122 92 0', second: '56 189 248' },
+      gold: { ground: '250 246 237', brand: '128 94 8', second: '56 189 248' },
+    })
+    expect(swatch('[data-swatch="gold"]')).toEqual({ ground: '11 10 8', brand: '229 184 75', second: '250 246 237' })
   }, 15_000)
 
   it('without the player look there is no Application theme', async () => {

@@ -536,6 +536,49 @@
   --border: 43 75% 60% / 0.18; --input: 42.8 47.5% 35.9%; --ring: 42.5 74.8% 59.6%;
   --radius: 8px;
 }
+/* TRAK-799 (Kostas, 12 Dec): Light gives every Application theme its own day colours, as Light Pine does for Trak
+   (TRAK-762). PlayerFrame sets data-theme="light" beside .trak-nextgen (and data-palette for Hellenic Olympic and Gold);
+   fonts, kit lettering, corners, the section marks and the page's glow stay. The main colour is a deeper shade than at
+   night, as bright mint and gold can't be read as words on white; "you" stays bright, as it is a filled badge with dark
+   words. Bands and event kinds take Light Pine's day shades. player-light-themes-trak799.test.tsx checks every word.
+   TRAK-800: Next-gen's day colours, a cool white ground, white cards, near-black words, deep mint-teal. */
+:root.trak-nextgen[data-theme="light"] {
+  color-scheme: light;
+  --t-ground: 243 246 250; --t-surface: 255 255 255; --t-raised: 232 237 244; --t-rail: 255 255 255;
+  --t-ink: 14 17 22; --t-ink-2: 55 63 77; --t-ink-3: 84 94 110;
+  --t-line: 221 226 234; --t-line-soft: 235 239 244; --t-line-strong: 124 133 148;
+  --t-brand: 8 112 94; --t-on-brand: 255 255 255;
+  --t-you: 242 201 76; --t-on-you: 7 21 18;
+  --t-danger: 185 28 28; --t-success: 17 107 57; --t-pitch: 14 44 34; --t-info: 29 78 216;
+  --t-warning: 146 64 14; --t-attention: 176 120 0; --t-orange: 154 52 18;
+  --t-on-bright: 255 255 255;
+  --t-band-exceptional: 109 40 217; --t-band-exceptional-text: 109 40 217;
+  --t-band-good: 21 128 61; --t-band-good-text: 22 101 52;
+  --t-band-steady: 176 120 0; --t-band-steady-text: 138 90 0;
+  --t-band-developing: 217 80 11; --t-band-developing-text: 178 63 6;
+  --t-band-difficult: 220 38 38; --t-band-difficult-text: 185 28 28;
+  --t-event-training: 77 140 15; --t-event-match: 105 21 194; --t-event-other: 11 127 124;
+  --background: 214.3 41.2% 96.7%; --foreground: 217.5 22.2% 7.1%;
+  --card: 0 0% 100%; --card-foreground: 217.5 22.2% 7.1%;
+  --popover: 0 0% 100%; --popover-foreground: 217.5 22.2% 7.1%;
+  --primary: 169.6 86.7% 23.5%; --primary-foreground: 0 0% 100%;
+  --secondary: 215 35.3% 93.3%; --secondary-foreground: 217.5 22.2% 7.1%;
+  --muted: 215 35.3% 93.3%; --muted-foreground: 216.9 13.4% 38%;
+  --accent: 169.6 86.7% 23.5%; --accent-foreground: 0 0% 100%;
+  --destructive: 0 73.7% 41.8%; --destructive-foreground: 0 0% 100%;
+  --border: 216.9 23.6% 89.2%; --input: 217.5 10.1% 53.3%; --ring: 169.6 86.7% 23.5%;
+}
+/* The match photo stays dark in the day look, so its white time and buttons keep their contrast. */
+:root.trak-nextgen[data-theme="light"] [data-event-photo] {
+  --t-ground: 14 17 22; --t-surface: 22 26 34; --t-raised: 29 34 44; --t-ink: 243 246 250; --t-ink-2: 197 206 219; --t-ink-3: 139 149 165;
+  --t-line: 48 51 58; --t-line-soft: 36 40 47; --t-line-strong: 107 115 128;
+  --t-brand: 60 227 194; --t-on-brand: 7 21 18;
+  --t-event-training: 127 212 33; --t-event-match: 180 140 255; --t-event-other: 45 212 209;
+}
+/* Can't make it is a pale red pill with red words on a white card; on the photo it stays white with red words. */
+:root.trak-nextgen[data-theme="light"] [data-cant-make-it]:not(:disabled) { color: rgb(185 28 28); background: rgb(251 228 228); border-color: rgb(251 228 228); }
+:root.trak-nextgen[data-theme="light"] [data-cant-make-it]:hover:not(:disabled) { border-color: rgb(185 28 28); }
+:root.trak-nextgen[data-theme="light"] [data-event-photo] [data-cant-make-it]:not(:disabled) { background: rgb(255 255 255); border-color: rgb(255 255 255); }
 /* Profile's Application theme: each choice shows its own ground, main colour and second colour, whatever theme is on. */
 [data-swatch="trak"] { --sw-ground: 20 61 48; --sw-brand: 238 242 236; --sw-second: 255 107 53; }
 [data-swatch="nextgen"] { --sw-ground: 14 17 22; --sw-brand: 60 227 194; --sw-second: 242 201 76; }

@@ -124,12 +124,12 @@ export function PlayerFrame() {
   // bar's glass, scrims, badges) their dark set; Tailwind's dark: needs .dark, untouched.
   // The Application theme (Profile, src/lib/player-theme.ts) chooses which dark: Trak, the default, is dark Pine as
   // TRAK-723 planned it (.trak-pine); Next-gen, Hellenic Olympic and Gold are .trak-nextgen, the last two with data-palette.
-  // Light, chosen beside it in Profile (TRAK-754): with Trak it is the same Pine look in day colours (TRAK-762, Imad,
-  // 5 Dec: .trak-pine with data-theme="light"); with the other themes it turns the look's dark colours off.
+  // Light, chosen beside it in Profile (TRAK-754), is each theme's look in day colours: Trak's since TRAK-762 (Imad,
+  // 5 Dec), the other three's since TRAK-799 (Kostas, 12 Dec), with data-theme="light" beside the theme's class.
   const look = useFeature('player_look')
   const palette = usePlayerPalette()
   const playerTheme = usePlayerTheme()
-  const mode = !look ? null : playerTheme === 'dark' ? 'dark' : palette === 'trak' ? 'light' : null
+  const mode = !look ? null : playerTheme
   useLayoutEffect(() => {
     if (!mode) return
     const root = document.documentElement

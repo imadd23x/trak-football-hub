@@ -4,8 +4,8 @@ import { useSyncExternalStore } from 'react'
    Trak, the default, is dark Pine with Instrument Sans, as TRAK-723 to TRAK-727 built it (.trak-pine in src/index.css).
    Next-gen (obsidian and mint), Hellenic Olympic (Aegean night and Olympic gold) and Gold (warm obsidian and
    championship gold) come from the three player app proposals (.trak-nextgen, the last two with data-palette).
-   Dark or Light sits beside it in Profile (TRAK-754): with Trak, Light is the same Pine look in day colours (TRAK-762);
-   with the other themes it turns the look's dark colours off. Choosing a theme turns
+   Dark or Light sits beside it in Profile (TRAK-754): Light is each theme's look in day colours (Trak's TRAK-762, the
+   other three's TRAK-799). Choosing a theme turns
    Dark back on, so the choice shows at once. Both are kept on this device, so every open part of the frame changes
    together. */
 

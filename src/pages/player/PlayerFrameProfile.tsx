@@ -302,8 +302,8 @@ function DarkOrLight() {
   </div>
 }
 
-/** The Application theme: four choices, each with its own colours, Trak first. Kept on this device; choosing one
-    turns Dark back on. */
+/** The Application theme: four choices, each with its own colours (its light ones when Light is on), Trak first.
+    Kept on this device; choosing one keeps Dark or Light (TRAK-803). */
 function ThemeChoice() {
   const { t } = useLanguage()
   const palette = usePlayerPalette()

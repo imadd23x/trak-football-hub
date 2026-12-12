@@ -652,6 +652,11 @@
 [data-swatch="nextgen"] { --sw-ground: 14 17 22; --sw-brand: 60 227 194; --sw-second: 242 201 76; }
 [data-swatch="hellenic"] { --sw-ground: 8 18 36; --sw-brand: 232 190 75; --sw-second: 56 189 248; }
 [data-swatch="gold"] { --sw-ground: 11 10 8; --sw-brand: 229 184 75; --sw-second: 250 246 237; }
+/* TRAK-803: with Light on, each choice shows its day colours (Light Pine, TRAK-762; the others, TRAK-799). */
+:root[data-theme="light"] [data-swatch="trak"] { --sw-ground: 238 242 236; --sw-brand: 20 61 48; --sw-second: 255 107 53; }
+:root[data-theme="light"] [data-swatch="nextgen"] { --sw-ground: 243 246 250; --sw-brand: 8 112 94; --sw-second: 242 201 76; }
+:root[data-theme="light"] [data-swatch="hellenic"] { --sw-ground: 236 242 249; --sw-brand: 122 92 0; --sw-second: 56 189 248; }
+:root[data-theme="light"] [data-swatch="gold"] { --sw-ground: 250 246 237; --sw-brand: 128 94 8; --sw-second: 56 189 248; }
 /* Their corners are the proposals' 10 px cards and 8 px boxes, where Next-gen has 8 and 6. */
 :root.trak-nextgen[data-palette] .arc { --radius-control: 8px; --radius-panel: 10px; --radius-surface: 10px; }
 :root.trak-nextgen[data-palette] .rounded-2xl, :root.trak-nextgen[data-palette] .rounded-3xl { border-radius: 10px; }

@@ -2,7 +2,7 @@
  * TRAK-799 (Kostas, 12 Dec): Light gives every Application theme its own day colours, as Light Pine does for Trak
  * (TRAK-762). Each theme's light block sets the tokens its dark block sets; every word reads; the bands and event kinds
  * take Light Pine's day shades; the match photo keeps the theme's dark colours; Can't make it is a pale red pill.
- * TRAK-800: Light turns on for every theme, with Next-gen's day colours.
+ * TRAK-800: Light turns on for every theme, with Next-gen's day colours. TRAK-801: Hellenic Olympic's.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -36,6 +36,9 @@ const pineDay = tokensOf(':root.trak-pine[data-theme="light"]')
 const THEMES = [
   ['Next-gen', ':root.trak-nextgen[data-theme="light"]', ':root.trak-nextgen',
     { ground: '#F3F6FA', surface: '#FFFFFF', ink: '#0E1116', brand: '#08705E', 'on-brand': '#FFFFFF', you: '#F2C94C', 'on-you': '#071512', line: '#DDE2EA' }],
+  // TRAK-801: pale Aegean blue, navy words, deep Olympic gold, gold lines; the sky-blue "you" stays bright.
+  ['Hellenic Olympic', ':root.trak-nextgen[data-palette="hellenic"][data-theme="light"]', ':root.trak-nextgen[data-palette="hellenic"]',
+    { ground: '#ECF2F9', surface: '#FFFFFF', ink: '#081224', brand: '#7A5C00', 'on-brand': '#FFFFFF', you: '#38BDF8', 'on-you': '#091220', line: '#E4D8B4' }],
 ] as const
 
 describe.each(THEMES)('%s Light', (_name, light, darkSelector, colours) => {

@@ -77,6 +77,7 @@ const rgb = (hex: string) => `rgb(${[1, 3, 5].map(i => parseInt(hex.slice(i, i +
 // Each theme: its day ground, and the dark ground its match photo keeps.
 const THEMES = [
   ['nextgen', 'Next-gen', { ground: '#F3F6FA', photo: '14 17 22' }],
+  ['hellenic', 'Hellenic Olympic', { ground: '#ECF2F9', photo: '8 18 36' }],
 ] as const
 
 for (const [palette, name, want] of THEMES) {

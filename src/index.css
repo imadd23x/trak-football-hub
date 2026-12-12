@@ -579,6 +579,40 @@
 :root.trak-nextgen[data-theme="light"] [data-cant-make-it]:not(:disabled) { color: rgb(185 28 28); background: rgb(251 228 228); border-color: rgb(251 228 228); }
 :root.trak-nextgen[data-theme="light"] [data-cant-make-it]:hover:not(:disabled) { border-color: rgb(185 28 28); }
 :root.trak-nextgen[data-theme="light"] [data-event-photo] [data-cant-make-it]:not(:disabled) { background: rgb(255 255 255); border-color: rgb(255 255 255); }
+/* TRAK-801: Hellenic Olympic's day colours: pale Aegean blue, white cards, navy words, deep Olympic gold and gold lines; the sky-blue "you" stays bright. More specific than Next-gen's day block, so it wins. */
+:root.trak-nextgen[data-palette="hellenic"][data-theme="light"] {
+  color-scheme: light;
+  --t-ground: 236 242 249; --t-surface: 255 255 255; --t-raised: 224 232 243; --t-rail: 255 255 255;
+  --t-ink: 8 18 36; --t-ink-2: 46 61 90; --t-ink-3: 72 88 116;
+  --t-line: 228 216 180; --t-line-soft: 234 238 244; --t-line-strong: 150 122 40;
+  --t-brand: 122 92 0; --t-on-brand: 255 255 255;
+  --t-you: 56 189 248; --t-on-you: 9 18 32;
+  --t-danger: 185 28 28; --t-success: 17 107 57; --t-pitch: 14 44 34; --t-info: 29 78 216;
+  --t-warning: 146 64 14; --t-attention: 176 120 0; --t-orange: 154 52 18;
+  --t-on-bright: 255 255 255;
+  --t-band-exceptional: 109 40 217; --t-band-exceptional-text: 109 40 217;
+  --t-band-good: 21 128 61; --t-band-good-text: 22 101 52;
+  --t-band-steady: 176 120 0; --t-band-steady-text: 138 90 0;
+  --t-band-developing: 217 80 11; --t-band-developing-text: 178 63 6;
+  --t-band-difficult: 220 38 38; --t-band-difficult-text: 185 28 28;
+  --t-event-training: 77 140 15; --t-event-match: 105 21 194; --t-event-other: 11 127 124;
+  --background: 212.3 52% 95.1%; --foreground: 218.6 63.6% 8.6%;
+  --card: 0 0% 100%; --card-foreground: 218.6 63.6% 8.6%;
+  --popover: 0 0% 100%; --popover-foreground: 218.6 63.6% 8.6%;
+  --primary: 45.2 100% 23.9%; --primary-foreground: 0 0% 100%;
+  --secondary: 214.7 44.2% 91.6%; --secondary-foreground: 218.6 63.6% 8.6%;
+  --muted: 214.7 44.2% 91.6%; --muted-foreground: 218.2 23.4% 36.9%;
+  --accent: 45.2 100% 23.9%; --accent-foreground: 0 0% 100%;
+  --destructive: 0 73.7% 41.8%; --destructive-foreground: 0 0% 100%;
+  --border: 45 47.1% 80%; --input: 44.7 57.9% 37.3%; --ring: 45.2 100% 23.9%;
+}
+/* Its match photo keeps Hellenic Olympic's dark colours. */
+:root.trak-nextgen[data-palette="hellenic"][data-theme="light"] [data-event-photo] {
+  --t-ground: 8 18 36; --t-surface: 13 26 46; --t-raised: 18 34 58; --t-ink: 244 247 251; --t-ink-2: 199 212 230; --t-ink-3: 143 163 191;
+  --t-line: 61 62 52; --t-line-soft: 34 46 65; --t-line-strong: 133 116 62;
+  --t-brand: 232 190 75; --t-on-brand: 9 18 32;
+  --t-event-training: 127 212 33; --t-event-match: 180 140 255; --t-event-other: 45 212 209;
+}
 /* Profile's Application theme: each choice shows its own ground, main colour and second colour, whatever theme is on. */
 [data-swatch="trak"] { --sw-ground: 20 61 48; --sw-brand: 238 242 236; --sw-second: 255 107 53; }
 [data-swatch="nextgen"] { --sw-ground: 14 17 22; --sw-brand: 60 227 194; --sw-second: 242 201 76; }

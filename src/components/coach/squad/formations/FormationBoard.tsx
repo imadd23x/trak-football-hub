@@ -85,7 +85,9 @@ export type FaceMarks = { name: string; ring?: string; done?: boolean; context?:
 /** A drawn face in its ring. TRAK-358: a ✓ bottom right, an i top right, and a "can't make it" warning top left. The
  *  marks are drawn only; the face's button says them in words. */
 export function BoardFace({ name, ring = '', done = false, context = false, absent = false, size }: FaceMarks & { size: 'sm' | 'md' }) {
-  return <span className={`relative rounded-full ${ring}`}>
+  // TRAK-798: a grid, so the box is exactly the face. As a line of text it was a pixel taller than wide on a phone,
+  // and the ring drawn around it came out egg-shaped on an iPhone.
+  return <span className={`relative grid rounded-full ${ring}`}>
     <PlayerFace name={name} size={size} aria-hidden="true" />
     {absent && <TriangleAlert size={14} aria-hidden="true" data-mark="absent" className="absolute -left-1.5 -top-1.5 rounded-full bg-surface text-warning" />}
     {context && <span aria-hidden="true" data-mark="context" className={`${MARK} -right-1.5 -top-1.5 bg-ink font-serif italic text-surface`}>i</span>}

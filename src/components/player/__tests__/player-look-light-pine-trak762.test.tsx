@@ -147,14 +147,14 @@ describe('TRAK-762: Light in the player frame', () => {
     expect(root().dataset.theme).toBeUndefined()
   }, 15_000)
 
-  it('Next-gen + Light: unchanged, the look\'s colours stay off', async () => {
+  // TRAK-800: Light no longer turns the look off for the other themes; they have day colours of their own.
+  it('Next-gen + Light: the look stays on, in day colours (TRAK-800)', async () => {
     localStorage.setItem('trak.player-theme', 'light')
     localStorage.setItem('trak.player-palette', 'nextgen')
     renderApp('/player/home')
     await screen.findByRole('tablist', { name: 'Player' }, { timeout: 5000 })
-    await new Promise(resolve => setTimeout(resolve, 300))
-    expect(root()).not.toHaveClass('trak-nextgen')
+    await waitFor(() => expect(root().dataset.theme).toBe('light'))
+    expect(root()).toHaveClass('trak-nextgen')
     expect(root()).not.toHaveClass('trak-pine')
-    expect(root().dataset.theme).toBeUndefined()
   }, 15_000)
 })

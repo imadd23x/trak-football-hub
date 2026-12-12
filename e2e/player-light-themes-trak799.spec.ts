@@ -78,6 +78,7 @@ const rgb = (hex: string) => `rgb(${[1, 3, 5].map(i => parseInt(hex.slice(i, i +
 const THEMES = [
   ['nextgen', 'Next-gen', { ground: '#F3F6FA', photo: '14 17 22' }],
   ['hellenic', 'Hellenic Olympic', { ground: '#ECF2F9', photo: '8 18 36' }],
+  ['gold', 'Gold', { ground: '#FAF6ED', photo: '11 10 8' }],
 ] as const
 
 for (const [palette, name, want] of THEMES) {

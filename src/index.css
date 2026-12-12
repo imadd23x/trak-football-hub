@@ -613,6 +613,40 @@
   --t-brand: 232 190 75; --t-on-brand: 9 18 32;
   --t-event-training: 127 212 33; --t-event-match: 180 140 255; --t-event-other: 45 212 209;
 }
+/* TRAK-802: Gold's day colours: warm ivory, white cards, warm black words, bronze gold and warm gold lines; a sky-blue "you". More specific than Next-gen's day block, so it wins. */
+:root.trak-nextgen[data-palette="gold"][data-theme="light"] {
+  color-scheme: light;
+  --t-ground: 250 246 237; --t-surface: 255 255 255; --t-raised: 243 236 220; --t-rail: 255 255 255;
+  --t-ink: 20 16 5; --t-ink-2: 74 64 44; --t-ink-3: 100 90 68;
+  --t-line: 234 222 192; --t-line-soft: 243 237 222; --t-line-strong: 150 122 48;
+  --t-brand: 128 94 8; --t-on-brand: 255 255 255;
+  --t-you: 56 189 248; --t-on-you: 20 16 5;
+  --t-danger: 185 28 28; --t-success: 17 107 57; --t-pitch: 14 44 34; --t-info: 29 78 216;
+  --t-warning: 146 64 14; --t-attention: 176 120 0; --t-orange: 154 52 18;
+  --t-on-bright: 255 255 255;
+  --t-band-exceptional: 109 40 217; --t-band-exceptional-text: 109 40 217;
+  --t-band-good: 21 128 61; --t-band-good-text: 22 101 52;
+  --t-band-steady: 176 120 0; --t-band-steady-text: 138 90 0;
+  --t-band-developing: 217 80 11; --t-band-developing-text: 178 63 6;
+  --t-band-difficult: 220 38 38; --t-band-difficult-text: 185 28 28;
+  --t-event-training: 77 140 15; --t-event-match: 105 21 194; --t-event-other: 11 127 124;
+  --background: 41.5 56.5% 95.5%; --foreground: 44 60% 4.9%;
+  --card: 0 0% 100%; --card-foreground: 44 60% 4.9%;
+  --popover: 0 0% 100%; --popover-foreground: 44 60% 4.9%;
+  --primary: 43 88.2% 26.7%; --primary-foreground: 0 0% 100%;
+  --secondary: 41.7 48.9% 90.8%; --secondary-foreground: 44 60% 4.9%;
+  --muted: 41.7 48.9% 90.8%; --muted-foreground: 41.3 19% 32.9%;
+  --accent: 43 88.2% 26.7%; --accent-foreground: 0 0% 100%;
+  --destructive: 0 73.7% 41.8%; --destructive-foreground: 0 0% 100%;
+  --border: 42.9 50% 83.5%; --input: 43.5 51.5% 38.8%; --ring: 43 88.2% 26.7%;
+}
+/* Its match photo keeps Gold's dark colours. */
+:root.trak-nextgen[data-palette="gold"][data-theme="light"] [data-event-photo] {
+  --t-ground: 11 10 8; --t-surface: 21 19 15; --t-raised: 30 27 21; --t-ink: 250 246 237; --t-ink-2: 207 199 180; --t-ink-3: 153 143 122;
+  --t-line: 58 49 26; --t-line-soft: 40 34 20; --t-line-strong: 135 110 48;
+  --t-brand: 229 184 75; --t-on-brand: 20 16 5;
+  --t-event-training: 127 212 33; --t-event-match: 180 140 255; --t-event-other: 45 212 209;
+}
 /* Profile's Application theme: each choice shows its own ground, main colour and second colour, whatever theme is on. */
 [data-swatch="trak"] { --sw-ground: 20 61 48; --sw-brand: 238 242 236; --sw-second: 255 107 53; }
 [data-swatch="nextgen"] { --sw-ground: 14 17 22; --sw-brand: 60 227 194; --sw-second: 242 201 76; }

@@ -37,7 +37,7 @@ look the same. Each theme should get a day version of its own dark colours, as T
   |---|---|---|---|---|---|---|
   | Next-gen | #F3F6FA | #FFFFFF | #0E1116 | #08705E | #DDE2EA | #F2C94C |
   | Hellenic Olympic | #ECF2F9 | #FFFFFF | #081224 | #7A5C00 | #E4D8B4 | #38BDF8 |
-  | Gold | #FAF6ED | #FFFFFF | #140F05 | #805E08 | #EADEC0 | #38BDF8 |
+  | Gold | #FAF6ED | #FFFFFF | #141005 | #805E08 | #EADEC0 | #38BDF8 |
 
 - The main colour is a deeper shade than in dark, because bright mint and gold can't be read as words on white. "You"
   stays bright, because it is almost always a filled badge with dark writing.

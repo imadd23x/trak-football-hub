@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
 import { format, endOfMonth, startOfMonth } from 'date-fns'
 import { ChevronLeft } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
@@ -11,7 +10,7 @@ import { DayEvents, type StripEvent } from '@/components/trak/WeekStrip'
 import { EventSheet } from '@/components/trak/EventSheet'
 import { CantMakeIt } from '@/components/parent/CantMakeIt'
 import { CANCELLED_COLOR, EVENT_COLOR } from '@/lib/coach-events'
-import { toPlayerEvent } from '@/lib/player-events'
+import { toPlayerEvent, useReportsOwnAbsence } from '@/lib/player-events'
 import { SeenOnOpen } from '@/lib/tasks'
 import { PlanInSheet } from '@/components/player/TrainingPlan'
 import { useTranslation } from '@/lib/i18n'
@@ -50,19 +49,8 @@ export default function PlayerCalendar() {
     return () => { stale = true }
   }, [user, month, attempt])
 
-  // TRAK-183: at or above their academy's consent age, a player says "Can't make it" for themselves,
-  // as on Home, once their consent is in place (no button that can only fail).
-  const consent = useQuery({
-    queryKey: ['player', 'consent-status', user?.id],
-    enabled: Boolean(user),
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc('my_consent_status' as never)
-      if (error) throw error
-      return data as { required?: boolean; age?: number | null; consent_age?: number | null } | null
-    },
-  })
-  const forThemselves = consent.data?.required === false && consent.data.age != null && consent.data.consent_age != null
-    && consent.data.age >= consent.data.consent_age
+  // TRAK-183, TRAK-808: from 13 a player says "Can't make it" for themselves, as on Home and Events.
+  const forThemselves = useReportsOwnAbsence(user?.id)
 
   const events = loaded?.month === day(month) ? loaded.events : null
   const onDay = (date: string) => (events ?? []).filter(e => e.date === date).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))

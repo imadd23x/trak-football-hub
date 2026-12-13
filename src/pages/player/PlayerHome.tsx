@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell, NavBar, MetadataLabel, LoadError } from '@/components/trak'
 import { CardSkeleton, MatchCardSkeleton, Skeleton } from '@/components/trak'
-import { toPlayerEvent, upcomingEventsFilter, type PlayerEvent } from '@/lib/player-events'
+import { reportsOwnAbsence, toPlayerEvent, upcomingEventsFilter, type PlayerEvent } from '@/lib/player-events'
 import { PlayerHomeBell, type PublishedAssessmentAlert } from '@/components/player/PlayerAlertsBell'
 import { HomeHeader, HomeTitle } from '@/components/trak/HomeHeader'
 import { FrameActions, useFamilyLook } from '@/components/trak/FamilyFrame'
@@ -58,10 +58,9 @@ export default function PlayerHome() {
   // TRAK-177: from the academy's consent age (15 in Greece) until 18 the player decides.
   const decidesForSelf = consent?.age != null && consent.consent_age != null
     && consent.age >= consent.consent_age && consent.age < (consent.threshold ?? 18)
-  // TRAK-183: from the consent age (18 included) a player says Can't make it
-  // themselves, once their consent is in place (no button that can only fail).
-  const reportsForSelf = consent?.required === false && consent.age != null && consent.consent_age != null
-    && consent.age >= consent.consent_age
+  // TRAK-183, TRAK-808: from 13 a player says Can't make it themselves, once
+  // their consent is in place (no button that can only fail).
+  const reportsForSelf = reportsOwnAbsence(consent)
 
   // Under the digital-consent age nothing can be recorded about this player
   // until a parent approves. Without this they would sign in to a dashboard

@@ -1,9 +1,9 @@
 -- @trak-suite mode=--own-absence-review in-all=true
--- TRAK-183 (J8.14 follow-up, Imad 15 Oct): a player who consents for
--- themselves (at or above their academy's consent age, TRAK-177) says "Can't
--- make it" for their own events, as a guardian does. Under that age a guardian
--- still reports, even when consent is in place. One player never reports for
--- another. Every other check of absence_target stays. Synthetic records, real
+-- TRAK-183 (J8.14 follow-up, Imad 15 Oct), TRAK-808 (Kostas, 13 Dec): a
+-- player aged 13 or over says "Can't make it" for their own events, as a
+-- guardian does, whatever their academy's consent age (TRAK-177). Under 13 a
+-- guardian reports, even when consent is in place. Nothing is recorded until
+-- consent is in place. One player never reports for another. Every other check of absence_target stays. Synthetic records, real
 -- roles, disposable database only; the whole suite rolls back.
 BEGIN;
 SET LOCAL TIME ZONE 'UTC';
@@ -52,15 +52,17 @@ GRANT EXECUTE ON FUNCTION pg_temp.oa_seen() TO authenticated;
 -- Greek academy 100 (consent age 15): admin 1, coach 3. UAE academy 101
 -- (18): admin 2, coach 4. Players: 10 Greek 16 (consents for themselves),
 -- 11 Greek 14 (guardian 20 consented), 12 UAE 18 (needs nobody), 13 Greek 16
--- (consents for themselves), 14 Greek 16 (has not chosen yet).
+-- (consents for themselves), 14 Greek 16 (has not chosen yet), 15 UAE 13
+-- (guardian 21 consented), 16 Greek 12 (guardian 20 consented).
 INSERT INTO auth.users(id, email, email_confirmed_at)
-  SELECT pg_temp.oa(n), 'own-absence-' || n || '@synthetic.invalid', now() FROM unnest(ARRAY[1,2,3,4,10,11,12,13,14,20]) n;
+  SELECT pg_temp.oa(n), 'own-absence-' || n || '@synthetic.invalid', now() FROM unnest(ARRAY[1,2,3,4,10,11,12,13,14,15,16,20,21]) n;
 INSERT INTO public.profiles(user_id, role, full_name) VALUES
   (pg_temp.oa(1),'club','Greek Admin'),(pg_temp.oa(2),'club','UAE Admin'),
   (pg_temp.oa(3),'coach','Greek Coach'),(pg_temp.oa(4),'coach','UAE Coach'),
   (pg_temp.oa(10),'player','Greek Sixteen'),(pg_temp.oa(11),'player','Greek Fourteen'),
   (pg_temp.oa(12),'player','UAE Eighteen'),(pg_temp.oa(13),'player','Greek Sixteen Too'),
-  (pg_temp.oa(14),'player','Greek Undecided'),(pg_temp.oa(20),'parent','Guardian');
+  (pg_temp.oa(14),'player','Greek Undecided'),(pg_temp.oa(15),'player','UAE Thirteen'),
+  (pg_temp.oa(16),'player','Greek Twelve'),(pg_temp.oa(20),'parent','Guardian'),(pg_temp.oa(21),'parent','UAE Guardian');
 INSERT INTO public.organizations(id, admin_user_id, name, join_code) VALUES
   (pg_temp.oa(100), pg_temp.oa(1), 'Own Absence GR', 'OA183G'),
   (pg_temp.oa(101), pg_temp.oa(2), 'Own Absence AE', 'OA183A');
@@ -73,14 +75,19 @@ INSERT INTO public.player_details(user_id, date_of_birth) VALUES
   (pg_temp.oa(11), (current_date - interval '14 years 1 month')::date),
   (pg_temp.oa(12), (current_date - interval '18 years 1 month')::date),
   (pg_temp.oa(13), (current_date - interval '16 years 1 month')::date),
-  (pg_temp.oa(14), (current_date - interval '16 years 1 month')::date);
-INSERT INTO public.player_parent_links(player_user_id, parent_user_id) VALUES (pg_temp.oa(11), pg_temp.oa(20));
+  (pg_temp.oa(14), (current_date - interval '16 years 1 month')::date),
+  (pg_temp.oa(15), (current_date - interval '13 years 1 month')::date),
+  (pg_temp.oa(16), (current_date - interval '12 years 11 months')::date);
+INSERT INTO public.player_parent_links(player_user_id, parent_user_id) VALUES
+  (pg_temp.oa(11), pg_temp.oa(20)), (pg_temp.oa(15), pg_temp.oa(21)), (pg_temp.oa(16), pg_temp.oa(20));
 INSERT INTO public.squad_players(id, coach_user_id, player_name, linked_player_id) VALUES
   (pg_temp.oa(30), pg_temp.oa(3), 'Greek Sixteen',     pg_temp.oa(10)),
   (pg_temp.oa(31), pg_temp.oa(3), 'Greek Fourteen',    pg_temp.oa(11)),
   (pg_temp.oa(32), pg_temp.oa(4), 'UAE Eighteen',      pg_temp.oa(12)),
   (pg_temp.oa(33), pg_temp.oa(3), 'Greek Sixteen Too', pg_temp.oa(13)),
-  (pg_temp.oa(34), pg_temp.oa(3), 'Greek Undecided',   pg_temp.oa(14));
+  (pg_temp.oa(34), pg_temp.oa(3), 'Greek Undecided',   pg_temp.oa(14)),
+  (pg_temp.oa(35), pg_temp.oa(4), 'UAE Thirteen',      pg_temp.oa(15)),
+  (pg_temp.oa(36), pg_temp.oa(3), 'Greek Twelve',      pg_temp.oa(16));
 -- 800 the Greek coach's future training; 801 the UAE coach's.
 INSERT INTO public.coach_calendar_events(id, coach_user_id, title, starts_at, event_date, start_time, published) VALUES
   (pg_temp.oa(800), pg_temp.oa(3), 'GR training', now() + interval '2 days',
@@ -95,8 +102,11 @@ SELECT pg_temp.oa_as(13);
 SELECT public.give_my_consent('synthetic-own', 'I agree to my coaching records being kept.');
 SELECT pg_temp.oa_as(20);
 SELECT public.record_parental_consent(pg_temp.oa(11), 'parent', '{"coaching_records":true}'::jsonb, 'synthetic-v1', 'Synthetic disposable consent.');
+SELECT public.record_parental_consent(pg_temp.oa(16), 'parent', '{"coaching_records":true}'::jsonb, 'synthetic-v1', 'Synthetic disposable consent.');
+SELECT pg_temp.oa_as(21);
+SELECT public.record_parental_consent(pg_temp.oa(15), 'parent', '{"coaching_records":true}'::jsonb, 'synthetic-v1', 'Synthetic disposable consent.');
 
--- ── 1. A player who consents for themselves reports, reads it and undoes ──
+-- ── 1. A player from 13 reports, reads it and undoes ────────────────────
 SELECT pg_temp.oa_as(10);
 SELECT pg_temp.oa_ok(pg_temp.oa_report(800,10), '1 a 16-year-old at a consent-age-15 academy says they can''t make it');
 SELECT pg_temp.oa_check(pg_temp.oa_seen() = '800:10', '1 they read their own absence', pg_temp.oa_seen());
@@ -105,10 +115,13 @@ SELECT pg_temp.oa_check(pg_temp.oa_seen() = 'none', '1 the undone absence is gon
 SELECT pg_temp.oa_ok(pg_temp.oa_report(800,10), '1 they report again (kept for the checks below)');
 SELECT pg_temp.oa_as(12);
 SELECT pg_temp.oa_ok(pg_temp.oa_report(801,12), '1 an 18-year-old at a consent-age-18 academy reports too');
+SELECT pg_temp.oa_as(15);
+SELECT pg_temp.oa_ok(pg_temp.oa_report(801,15), '1 a 13-year-old at a consent-age-18 academy reports for themselves (TRAK-808)');
+SELECT pg_temp.oa_check(pg_temp.oa_seen() = '801:15', '1 and reads their own absence', pg_temp.oa_seen());
 
 -- ── 2. Refused ──────────────────────────────────────────────────────────────
-SELECT pg_temp.oa_as(11);
-SELECT pg_temp.oa_refused(pg_temp.oa_report(800,11), '2 a 14-year-old there is refused, consent or not: a guardian reports', 'guardian');
+SELECT pg_temp.oa_as(16);
+SELECT pg_temp.oa_refused(pg_temp.oa_report(800,16), '2 a 12-year-old is refused, consent or not: a guardian reports', 'from age 13');
 SELECT pg_temp.oa_as(13);
 SELECT pg_temp.oa_refused(pg_temp.oa_report(800,10), '2 one player cannot report another', 'guardian');
 SELECT pg_temp.oa_refused(pg_temp.oa_undo(800,10), '2 nor undo another''s', 'guardian');
@@ -124,9 +137,15 @@ SELECT pg_temp.oa_refused(pg_temp.oa_report(801,10), '2 another academy''s event
 SELECT pg_temp.oa_as(20);
 SELECT pg_temp.oa_ok(pg_temp.oa_report(800,11), '3 a guardian still reports their 14-year-old');
 SELECT pg_temp.oa_as(11);
-SELECT pg_temp.oa_check(pg_temp.oa_seen() = 'none', '3 a 14-year-old reads no absences (their guardian does)', pg_temp.oa_seen());
+SELECT pg_temp.oa_check(pg_temp.oa_seen() = '800:11', '3 a 14-year-old reads the absence their guardian reported for them', pg_temp.oa_seen());
+SELECT pg_temp.oa_ok(pg_temp.oa_undo(800,11), '3 and may undo it');
+SELECT pg_temp.oa_as(20);
+SELECT pg_temp.oa_ok(pg_temp.oa_report(800,11), '3 the guardian reports again (kept for the coach check)');
+SELECT pg_temp.oa_ok(pg_temp.oa_report(800,16), '3 a guardian reports their 12-year-old');
+SELECT pg_temp.oa_as(16);
+SELECT pg_temp.oa_check(pg_temp.oa_seen() = 'none', '3 a 12-year-old reads no absences (their guardian does)', pg_temp.oa_seen());
 SELECT pg_temp.oa_as(3);
-SELECT pg_temp.oa_check(pg_temp.oa_seen() = '800:10,800:11', '3 the coach sees the player''s own report and the guardian''s', pg_temp.oa_seen());
+SELECT pg_temp.oa_check(pg_temp.oa_seen() = '800:10,800:11,800:16', '3 the coach sees the player''s own report and the guardian''s', pg_temp.oa_seen());
 RESET ROLE;
 SELECT pg_temp.oa_check((SELECT reported_by = pg_temp.oa(10) AND reason = 'school' FROM public.event_absences
   WHERE event_id = pg_temp.oa(800) AND squad_player_id = pg_temp.oa(30)), '3 readback: the player is recorded as the reporter');
@@ -134,7 +153,7 @@ SELECT pg_temp.oa_check((SELECT reported_by = pg_temp.oa(10) AND reason = 'schoo
 DO $$ DECLARE failures text; n integer; BEGIN
   SELECT string_agg(label||coalesce(': '||detail,''),E'\n') INTO failures FROM pg_temp.oa_results WHERE ok IS DISTINCT FROM true;
   SELECT count(*) INTO n FROM pg_temp.oa_results;
-  IF n <> 17 THEN RAISE EXCEPTION 'Own absences: % checks ran; expected exactly 17', n; END IF;
+  IF n <> 23 THEN RAISE EXCEPTION 'Own absences: % checks ran; expected exactly 23', n; END IF;
   IF failures IS NOT NULL THEN RAISE EXCEPTION USING MESSAGE='Own absences failed',DETAIL=failures; END IF;
   RAISE NOTICE 'Own absences: % checks passed', n;
 END $$;

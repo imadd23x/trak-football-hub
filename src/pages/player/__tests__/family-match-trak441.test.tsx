@@ -100,8 +100,8 @@ describe('TRAK-441: the player\'s match page in the coach\'s look', { timeout: 3
     expect(document.body.textContent).not.toMatch(/expect|take charge|big ask|normal game/i)
   })
 
-  it('Logistics holds what the header doesn\'t say: the meeting time and the kit, and no Can\'t make it below the consent age', async () => {
-    setup()
+  it('Logistics holds what the header doesn\'t say: the meeting time and the kit, and no Can\'t make it under 13 (TRAK-808)', async () => {
+    setup({ age: 12 })
     renderApp('/player/event/g1')
     await userEvent.click(await screen.findByRole('tab', { name: 'Logistics' }))
     const rows = within(screen.getByRole('tabpanel')).getByRole('list', { name: 'Event details' })

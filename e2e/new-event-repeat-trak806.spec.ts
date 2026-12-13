@@ -104,3 +104,79 @@ for (const [device, size, open] of [
     expect(unexpected).toEqual([])
   })
 }
+
+// TRAK-807 (Kostas's live check, 13 Dec): an off switch could only be seen with the mouse over it, as its track was the
+// pop-up's own grey; it now has an outline at least 3:1 against what is behind it.
+for (const [device, size, open] of [
+  ['laptop', { width: 1280, height: 800 }, (page: Page) => page.getByRole('button', { name: 'Create', exact: true }).click()
+    .then(() => page.getByRole('menu', { name: 'Create' }).getByRole('menuitem', { name: 'New event' }).click())],
+  ['phone', { width: 390, height: 844 }, (page: Page) => page.getByRole('button', { name: 'Quick add' }).click()
+    .then(() => page.getByRole('menu', { name: 'Quick add' }).getByRole('menuitem', { name: 'New event' }).click())],
+] as const) {
+  test(`on a ${device}, an off Repeats weekly switch is visible without hovering`, async ({ page, context }) => {
+    const unexpected: string[] = []
+    await page.setViewportSize(size)
+    await backend(context, [], unexpected)
+    await page.goto('/coach/schedule')
+    await open(page)
+    const repeat = page.getByRole('switch', { name: 'Repeats weekly' })
+    await expect(repeat).not.toBeChecked()
+    await page.mouse.move(0, 0)
+    const contrast = await repeat.evaluate(button => {
+      const track = button.firstElementChild as HTMLElement
+      const rgb = (text: string) => (text.match(/rgba?\(([^)]+)\)/)?.[1] ?? '').split(',').slice(0, 3).map(Number)
+      // What is behind the switch: the nearest box with a background of its own.
+      let behind: Element | null = button.parentElement
+      while (behind && /rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(behind).backgroundColor)) behind = behind.parentElement
+      const light = ([r, g, b]: number[]) => [r, g, b].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 })
+        .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
+      const edge = rgb(getComputedStyle(track).boxShadow)
+      if (edge.length < 3) return 0
+      const [a, b] = [light(edge), light(rgb(getComputedStyle(behind!).backgroundColor))].sort((x, y) => y - x)
+      return (a + 0.05) / (b + 0.05)
+    })
+    expect(contrast).toBeGreaterThanOrEqual(3)
+    expect(unexpected).toEqual([])
+  })
+}
+
+// TRAK-807: on a short laptop screen the New event pop-up, made tall by the repeat, scrolls so Save can be reached.
+test('on a short laptop, the New event pop-up scrolls to Save once Repeats weekly is on', async ({ page, context }) => {
+  const unexpected: string[] = [], errors: string[] = [], posted: Record<string, unknown>[][] = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.setViewportSize({ width: 1280, height: 600 })
+  await backend(context, posted, unexpected)
+  await page.goto('/coach/schedule')
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  await page.getByRole('menu', { name: 'Create' }).getByRole('menuitem', { name: 'New event' }).click()
+  const dialog = page.getByRole('dialog', { name: 'New event' })
+  await page.waitForTimeout(500)
+  await dialog.getByRole('textbox', { name: 'Title' }).fill('Finishing in the box')
+  await dialog.getByRole('button', { name: /^Start/ }).click()
+  await page.getByRole('option', { name: '18:00' }).click()
+  await dialog.getByRole('switch', { name: 'Repeats weekly' }).click()
+  // The coach scrolls with the mouse over the pop-up, as a person would.
+  const box = (await dialog.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, Math.min(box.y + box.height / 2, 600))
+  await page.mouse.wheel(0, 1200)
+  await page.waitForTimeout(400)
+  await expect(dialog.getByRole('button', { name: /^Save/ })).toBeInViewport({ ratio: 1 })
+  await expect(dialog.getByRole('button', { name: /^Ends on/ })).toBeInViewport({ ratio: 1 })
+  // The end date's calendar still opens whole, on screen.
+  await dialog.getByRole('button', { name: /^Ends on/ }).click()
+  const calendar = page.getByRole('dialog', { name: 'Ends on calendar' })
+  await page.waitForTimeout(600)
+  await expect(calendar).toBeInViewport({ ratio: 1 })
+  await calendar.getByRole('button', { name: 'Next month' }).click()
+  await page.waitForTimeout(600)
+  await calendar.locator('[data-present] [data-date]').last().click()
+  await expect(calendar).toBeHidden()
+  const save = dialog.getByRole('button', { name: /^Save \d+ drafts$/ })
+  await save.scrollIntoViewIfNeeded()
+  await expect(save).toBeInViewport({ ratio: 1 })
+  await save.click()
+  await expect.poll(() => posted.length).toBe(1)
+  expect(posted[0].length).toBeGreaterThan(3)
+  expect(errors).toEqual([])
+  expect(unexpected).toEqual([])
+})

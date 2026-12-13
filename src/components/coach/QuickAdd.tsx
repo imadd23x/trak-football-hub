@@ -8,12 +8,17 @@ import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { localTodayISO } from '@/lib/event-time'
 import { askToEmailFamilies } from '@/lib/event-emails'
-import { eventPagePath } from '@/lib/event-edit'
-import { blankForm, clashMessage, dateAsDay, dayAsDate, formProblem, formToRow, newDraftFields, pastDateProblem, type EventForm } from '@/lib/coach-events'
+import { WEEKDAY_WORD, eventPagePath, repeatDays } from '@/lib/event-edit'
+import {
+  WEEKDAYS, blankForm, blankRepeat, clashMessage, dateAsDay, dayAsDate, formProblem, formToRow, newDraftFields, pastDateProblem, repeatProblem,
+  seriesDates, seriesRows, type EventForm, type Repeat,
+} from '@/lib/coach-events'
 import { useFeature, useParked } from '@/components/trak/parked'
 import { Button } from '@/components/arc/button/button'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { DatePicker } from '@/components/arc/date-picker/date-picker'
+import { ChipGroup } from '@/components/arc/chip-group/chip-group'
+import { Switch } from '@/components/arc/switch/switch'
 import { TimePicker } from '@/components/arc/time-picker/time-picker'
 import { ActionMorph, type MorphFace, type MorphRow } from '@/components/arc/action-morph/action-morph'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
@@ -40,7 +45,10 @@ import { currentLanguage, useTranslation } from '@/lib/i18n'
    A training is planned and registered in Training, a match evaluated in Matches; "+" is Assess player and New event.
    TRAK-689 (Imad, 2 Dec): New event makes an Other event too. More details saves the draft and opens the event's own
    page, where the rest is filled in a group at a time; the 4-step form is gone. A match already played or a training
-   already held is saved published and opened on its evaluation or its register, as that form did (TRAK-288, TRAK-426). */
+   already held is saved published and opened on its evaluation or its register, as that form did (TRAK-288, TRAK-426).
+   TRAK-806 (Kostas, 13 Dec): Repeats weekly is asked here too, for a training or an Other event still to come, so a coach
+   sees it before publishing; until then it sat only behind the event page's When pencil, which Save draft never opens.
+   On, Save makes every week as drafts in one series, in one write: all of them or none. */
 type Kind = 'training' | 'match' | 'other'
 type View = 'fab' | 'menu' | 'event' | 'task' | 'announcement' | 'assess' | 'award'
 
@@ -123,6 +131,8 @@ export function CoachCreate({ placement, onSaved }: { placement: 'bar' | 'top'; 
   const [kind, setKind] = useState<Kind>('training')
   const [date, setDate] = useState(localTodayISO)
   const [time, setTime] = useState('')
+  // TRAK-806: the weekly repeat; until the coach turns it on, its weekday follows the date.
+  const [repeat, setRepeat] = useState<Repeat>(() => blankRepeat(localTodayISO()))
   // TRAK-635: a training needs its title here too; an Other event is named by it.
   const [title, setTitle] = useState('')
   const [opponent, setOpponent] = useState('')
@@ -136,7 +146,7 @@ export function CoachCreate({ placement, onSaved }: { placement: 'bar' | 'top'; 
   // TRAK-424: New event opens on the day picked in Schedule's calendar, else today.
   const show = useCallback((next: string) => {
     setError(null)
-    if (next === 'event') setDate(createDay() ?? localTodayISO())
+    if (next === 'event') { const day = createDay() ?? localTodayISO(); setDate(day); setRepeat(blankRepeat(day)) }
     if (next !== 'fab' && next !== 'menu') opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     setView(next as View)
   }, [])
@@ -154,6 +164,13 @@ export function CoachCreate({ placement, onSaved }: { placement: 'bar' | 'top'; 
   // TRAK-407: the date pickers name days and months in the language showing (English as before).
   const dates = currentLanguage() === 'en' ? 'en-GB' : currentLanguage()
   const eventForm = (): EventForm => ({ ...blankForm(date), kind, time, title: kind === 'match' ? '' : title, opponent: kind === 'match' ? opponent : '', homeAway: kind === 'match' ? homeAway : '', squad })
+  // TRAK-806: a match never repeats, and a past date is saved as published at once or not at all. The event's own day is one of
+  // the repeat's days, as on the event's page.
+  const canRepeat = kind !== 'match' && !datePassed
+  const repeating = repeat.on && canRepeat
+  const weekly: Repeat = { ...repeat, days: repeatDays({ form: eventForm(), repeat }) }
+  const weeks = repeating ? seriesDates(date, weekly.until, weekly.days).length : 1
+  const pickDay = (day: string) => { setDate(day); if (!repeat.on) setRepeat(blankRepeat(day)); setError(null) }
   // Leaving closes the shape first: on a page that doesn't remount it would otherwise stay open (Tarek, #319).
   const go = (to: string, options?: NavigateOptions) => { close(); navigate(to, options) }
   /** Saves the draft: a new event starts unpublished, and families never see a draft. `page` then opens the event's
@@ -161,12 +178,14 @@ export function CoachCreate({ placement, onSaved }: { placement: 'bar' | 'top'; 
   const save = async (then: 'stay' | 'page') => {
     if (!user || saving) return
     const draft = eventForm()
-    const problem = formProblem(draft) ?? (held ? null : pastDateProblem(draft.date, localTodayISO()))
+    const problem = formProblem(draft) ?? (held ? null : pastDateProblem(draft.date, localTodayISO())) ?? (repeating ? repeatProblem(draft, weekly) : null)
     if (problem) { setError(problem); return }
     if (!coachSquad.ready) { setError(coachSquad.retry()); return }
     setSaving(true)
     const events = () => supabase.from('coach_calendar_events')
-    const { data, error: failed } = await events().insert([{ ...formToRow(draft), ...newDraftFields(user.id, squad) }]).select('id')
+    // A repeat that ends on its first day is one event, as on the event's page.
+    const made = weeks > 1 ? seriesRows(draft, weekly, crypto.randomUUID()) : [formToRow(draft)]
+    const { data, error: failed } = await events().insert(made.map(row => ({ ...row, ...newDraftFields(user.id, squad) }))).select('id')
     const id = data?.[0]?.id
     if (failed || !id) { setSaving(false); setError(clashMessage(failed) ?? t('coachSchedule:couldntSaveDraft')); return }
     let to = then === 'page' ? eventPagePath(id) : null
@@ -177,13 +196,14 @@ export function CoachCreate({ placement, onSaved }: { placement: 'bar' | 'top'; 
       else { askToEmailFamilies(); to = kind === 'training' ? `/coach/training/${id}/here` : `/coach/matches/${id}?tab=evaluation` }
     }
     setSaving(false)
-    setTime(''); setTitle(''); setOpponent(''); setHomeAway('')
+    setTime(''); setTitle(''); setOpponent(''); setHomeAway(''); setRepeat(blankRepeat(date))
     onSaved?.()
     // More details: the draft is saved before its page opens, and says so.
-    if (to && !held) toast.success(t('coachSchedule:draftSaved'))
+    if (made.length > 1) toast.success(t('coachSchedule:savedSeriesDrafts', { count: made.length }))
+    else if (to && !held) toast.success(t('coachSchedule:draftSaved'))
     if (to) return go(to)
     close()
-    toast.success(t('coachSchedule:draftSavedPublish'))
+    if (made.length === 1) toast.success(t('coachSchedule:draftSavedPublish'))
   }
 
   const choose = (id: string) => {
@@ -231,16 +251,27 @@ export function CoachCreate({ placement, onSaved }: { placement: 'bar' | 'top'; 
     </>}
     {/* One per row: each picker's panel opens across the form's full width. */}
     <DatePicker label={t('coachSchedule:date')} className="arc-trak-field" value={dayAsDate(date)} clearable={false}
-      onChange={d => { if (d) { setDate(dateAsDay(d)); setError(null) } }} placeholder={t('coachSchedule:pickDate')}
+      onChange={d => { if (d) pickDay(dateAsDay(d)) }} placeholder={t('coachSchedule:pickDate')}
       format={{ weekday: 'short', day: 'numeric', month: 'short' }} locale={dates} />
     <TimePicker label={kind === 'match' ? t('coachSchedule:kickoff') : t('coachSchedule:start')} className="arc-trak-field" value={time}
       onChange={picked => { setTime(picked); setError(null) }} minuteStep={5} format="24h" placeholder={t('coachSchedule:pickTime')} emptyAt="17:00" />
+    {/* TRAK-806: the same repeat as the event page's When pencil, asked before anything is saved. */}
+    {canRepeat && <div className="grid gap-3">
+      <Switch label={t('coachSchedule:repeatsWeekly')} checked={repeat.on} onCheckedChange={on => { setRepeat({ ...repeat, on }); setError(null) }} />
+      {repeat.on && <>
+        <ChipGroup label={t('coachSchedule:repeatOn')} options={WEEKDAYS.map((_, day) => ({ value: String(day), label: t(WEEKDAY_WORD[day]) }))}
+          value={weekly.days.map(String)} onValueChange={next => { setRepeat({ ...repeat, days: next.map(Number) }); setError(null) }} />
+        <DatePicker label={t('coachSchedule:endsOn')} className="arc-trak-field" value={dayAsDate(repeat.until)} clearable={false}
+          onChange={d => { if (d) { setRepeat({ ...repeat, until: dateAsDay(d) }); setError(null) } }} placeholder={t('coachSchedule:pickLastDate')}
+          format={{ weekday: 'short', day: 'numeric', month: 'short' }} locale={dates} />
+      </>}
+    </div>}
     {/* TRAK-127: New event is for what's coming, except a match already played or a training already held (`held`). */}
     {(held ? error : datePassed ?? error) && <p role="alert" className="text-[12px] text-danger">{held ? error : datePassed ?? error}</p>}
     {held ? <Button size="md" className="w-full" loading={saving} onClick={() => void save('page')}>{kind === 'match' ? t('coachSchedule:saveAndEvaluate') : t('coachSchedule:saveAndTakeRegister')}</Button>
       : <div className="flex gap-2">
         <Button size="md" variant="ghost" className="flex-1" disabled={!!datePassed || saving} onClick={() => void save('page')}>{t('coachSchedule:moreDetails')}</Button>
-        <Button size="md" className="flex-1" loading={saving} disabled={!!datePassed} onClick={() => void save('stay')}>{t('coachSchedule:saveDraft')}</Button>
+        <Button size="md" className="flex-1" loading={saving} disabled={!!datePassed} onClick={() => void save('stay')}>{weeks > 1 ? t('coachSchedule:saveDrafts', { count: weeks }) : t('coachSchedule:saveDraft')}</Button>
       </div>}
   </div>
 

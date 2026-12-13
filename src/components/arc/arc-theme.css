@@ -114,6 +114,8 @@
   --control-glyph: rgb(var(--t-on-brand));
   --control-track: rgb(var(--t-raised));
   --control-track-hover: rgb(var(--t-line-strong));
+  /* TRAK-807 (Kostas, 13 Dec): an off switch was only seen with the mouse over it, its track the pop-up's own grey. */
+  --control-track-edge: rgb(var(--t-line-strong));
   --control-fill: rgb(var(--t-brand));
   --success: rgb(var(--t-success));
   --warning: rgb(var(--t-warning));

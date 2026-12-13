@@ -136,13 +136,32 @@ function Card({ title, description, aside, closeLabel = "Close", className, wide
     body.addEventListener("scroll", update, { passive: true });
     return () => body.removeEventListener("scroll", update);
   }, []);
+  // Trak (TRAK-807): a short form keeps room for its pickers (nothing clips, so a calendar opens over the card's edge).
+  // Once it is taller than the screen (New event with Repeats weekly on a short laptop) it would run off the bottom with
+  // nothing to scroll, as the dialog keeps the wheel inside the card: it then scrolls inside, as a tall form does, and
+  // its pickers fit within that scroll area (side-with-room). Measured from the content, so the switch doesn't flicker.
+  const [fits, setFits] = useState(true);
+  useLayoutEffect(() => {
+    const body = bodyRef.current, card = cardRef.current;
+    if (!roomForPickers || !body || !card) return;
+    const check = () => {
+      const header = card.firstElementChild as HTMLElement | null;
+      const top = Math.min(96, Math.max(32, window.innerHeight * .1));
+      setFits((header?.offsetHeight ?? 0) + body.scrollHeight + 2 + top + 32 <= window.innerHeight);
+    };
+    check();
+    const resized = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(check);
+    for (const child of Array.from(body.children)) resized?.observe(child);
+    window.addEventListener("resize", check);
+    return () => { resized?.disconnect(); window.removeEventListener("resize", check); };
+  }, [roomForPickers, children]);
   const grow = reduced ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 };
   const small = reduced ? { opacity: 0 } : { opacity: 0, scale: .96, y: 8 };
   return <>
     <DialogPrimitive.Overlay asChild forceMount>
       <motion.div className={styles.overlay} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade} />
     </DialogPrimitive.Overlay>
-    <div className={styles.cardFrame} data-room-for-pickers={roomForPickers || undefined}>
+    <div className={styles.cardFrame} data-room-for-pickers={(roomForPickers && fits) || undefined}>
       <DialogPrimitive.Content
         asChild
         forceMount

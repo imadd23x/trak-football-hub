@@ -1,7 +1,8 @@
 /**
- * TRAK-183 (Imad, 15 Oct): a player who consents for themselves (at or above
- * their academy's consent age) says "Can't make it" on their own event page,
- * as a guardian does. Younger players don't see it: their guardian reports.
+ * TRAK-183 (Imad, 15 Oct), TRAK-808 (Kostas, 13 Dec): a player aged 13 or
+ * over says "Can't make it" on their own event page, as a guardian does,
+ * whatever their academy's consent age. Under 13 they don't see it: their
+ * guardian reports. Nor before their consent is in place: nothing is recorded.
  * The database decides (absence_target); the page shows its answer.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -33,7 +34,7 @@ let reported: Record<string, unknown>[]
 let absent: boolean
 let statusAsked: boolean
 
-function setup(age: number, consentAge: number) {
+function setup(age: number, consentAge: number, required = false) {
   reported = []
   absent = false
   statusAsked = false
@@ -47,7 +48,7 @@ function setup(age: number, consentAge: number) {
     rpcRows('child_events', [EVENT]),
     rpc('my_consent_status', () => {
       statusAsked = true
-      return { required: false, age, consent_age: consentAge, threshold: 18, own_choice: true }
+      return { required, age, consent_age: consentAge, threshold: 18, own_choice: true }
     }),
     http.get(`${SUPABASE_URL}/rest/v1/squad_players`, () => HttpResponse.json([{ id: 'squad-1' }])),
     // TRAK-436: Home's bell reads his game plans and reviews.
@@ -81,8 +82,31 @@ describe('TRAK-183: a player who consents for themselves says Can\'t make it', (
     expect(await within(attendance).findByText("You told the coach you can't make it.")).toBeInTheDocument()
   })
 
-  it('a 14-year-old there sees no button: their guardian reports', async () => {
+  async function reportsOnEventPage() {
+    const user = userEvent.setup()
+    renderApp('/player/event/ev-1')
+    const attendance = await screen.findByRole('region', { name: 'Attendance' })
+    await user.click(await within(attendance).findByRole('button', { name: "Can't make it" }))
+    await user.click(within(attendance).getByRole('radio', { name: 'Family' }))
+    await user.click(within(attendance).getByRole('button', { name: 'Tell the coach' }))
+    await waitFor(() => expect(reported).toEqual([{ p_event_id: 'ev-1', p_child: PLAYER.id, p_reason: 'family' }]))
+  }
+
+  it('TRAK-808: a 13-year-old at a consent-age-18 academy reports for themselves', async () => {
+    setup(13, 18)
+    await reportsOnEventPage()
+  })
+
+  it('TRAK-808: a 14-year-old at a consent-age-15 academy reports for themselves', async () => {
     setup(14, 15)
+    await reportsOnEventPage()
+  })
+
+  it.each([
+    ['a 12-year-old sees no button: their guardian reports', 12, false],
+    ['a 16-year-old whose consent is not in place yet sees no button', 16, true],
+  ])('%s', async (_name, age, required) => {
+    setup(age, 15, required)
     renderApp('/player/event/ev-1')
     expect(await screen.findByText('Main pitch', { exact: false })).toBeInTheDocument()
     // The page has its answer before we look for the button.

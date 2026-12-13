@@ -77,7 +77,7 @@
   "trainingNotYours": "This training is not on your schedule",
   "trainingCancelled": "This training was cancelled",
   "absenceReason": "Choose a reason from the list, or none",
-  "absenceWho": "Only a linked guardian, or a player old enough to consent for themselves, can say a child can't make it",
+  "absenceWho": "Only a linked guardian, or the player themselves from age 13, can say a child can't make it",
   "absenceStarted": "This event has started; tell the coach directly",
   "absenceNotForChild": "This event is not available for this child",
   "eventsOff": "Events are switched off for this academy",

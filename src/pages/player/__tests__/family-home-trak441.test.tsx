@@ -97,9 +97,9 @@ describe('TRAK-441: the player Home in the coach\'s look', () => {
     expect(screen.queryByRole('region', { name: 'Latest report' })).toBeNull()
   })
 
-  // Slice 2.6b (Imad, 13 Nov): a player who reports for themselves gets the parent's red Can't make it; one under the
-  // academy's consent age still can't report, so has none.
-  for (const [who, age, shown] of [['at the consent age', 16, 1], ['under it', 13, 0]] as const) {
+  // Slice 2.6b (Imad, 13 Nov): a player who reports for themselves gets the parent's red Can't make it. TRAK-808: that
+  // is from 13, under the academy's consent age too; under 13 a guardian reports, so the player has none.
+  for (const [who, age, shown] of [['at the consent age', 16, 1], ['of 13, under the consent age', 13, 1], ['under 13', 12, 0]] as const) {
     it(`the week's red Can't make it, for a player ${who}`, async () => {
       server.use(
         rpcRows('child_events', [{ ...MATCH, id: 'today', event_date: new Date().toLocaleDateString('en-CA'), start_time: '23:30:00' }]),

@@ -225,8 +225,17 @@ export function useOpenedEvent(userId: string | undefined, id: string | undefine
   return { current, retry: () => setReloadKey(k => k + 1) }
 }
 
-/** TRAK-183: at or above their academy's consent age, a player says "Can't make it" for themselves, as a guardian does.
- *  A failed check says no. */
+/** TRAK-808 (Kostas, 13 Dec): the age from which a player says "Can't make it" for themselves, whatever their academy's
+ *  consent age. The database's trak_private.own_absence_age() says the same. */
+export const OWN_ABSENCE_AGE = 13
+
+/** TRAK-183, TRAK-808: from 13 a player says "Can't make it" for themselves, as a guardian does, once their consent is
+ *  in place (no button that can only fail). No date of birth, or no answer yet: no. */
+export function reportsOwnAbsence(status: { required?: boolean; age?: number | null } | null | undefined): boolean {
+  return status?.required === false && status.age != null && status.age >= OWN_ABSENCE_AGE
+}
+
+/** Whether this player says "Can't make it" for themselves (reportsOwnAbsence). A failed check says no. */
 export function useReportsOwnAbsence(userId: string | undefined): boolean {
   const consent = useQuery({
     queryKey: ['player', 'consent-status', userId],
@@ -234,10 +243,10 @@ export function useReportsOwnAbsence(userId: string | undefined): boolean {
     queryFn: async () => {
       const { data, error } = await supabase.rpc('my_consent_status' as never)
       if (error) throw error
-      return data as { age?: number | null; consent_age?: number | null } | null
+      return data as { required?: boolean; age?: number | null } | null
     },
   })
-  return consent.data?.age != null && consent.data.consent_age != null && consent.data.age >= consent.data.consent_age
+  return reportsOwnAbsence(consent.data)
 }
 
 export function markEventOpened(userId: string, event: PlayerEvent) {

@@ -108,8 +108,9 @@ describe('TRAK-704: an event in its pop-up', () => {
     expect(within(dialog).getByText('Updated 3 Dec')).toBeInTheDocument()
   }, 20_000)
 
-  it("under the academy's consent age: no Can't make it", async () => {
-    age = 14
+  // TRAK-808: from 13 a player reports for themselves; under 13 a guardian does.
+  it("under 13: no Can't make it", async () => {
+    age = 12
     renderApp('/player/events/ev-m')
     const dialog = await popUp(/Harbour Athletic/)
     await within(dialog).findByRole('region', { name: 'Game plan' })

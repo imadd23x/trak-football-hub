@@ -57,7 +57,11 @@ export function CantMakeIt({ event, child, self = false, onDone, full = false }:
 
   if (closed(event)) return null
   const refusal = change.error && <p role="alert" className="text-sm text-destructive mt-2">{refusalText(change.error.message)}</p>
-  const button = 'min-h-11 shrink-0 px-4 rounded-full border border-border text-sm text-foreground focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50'
+  // TRAK-808 (Kostas, 13 Dec): the actions are plain buttons, not pills like the reasons: the event's boxes' corners
+  // and border, and Tell the coach filled.
+  const action = 'min-h-11 shrink-0 px-5 rounded-2xl border text-sm font-semibold focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50'
+  const button = `${action} border-line bg-surface text-ink`
+  const send = `${action} border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-foreground)]`
 
   return (
     // No box: one line and its button (Imad, 16 Oct: the box took space for nothing).
@@ -81,7 +85,7 @@ export function CantMakeIt({ event, child, self = false, onDone, full = false }:
             </label>)}
           </div>
           <div className="flex gap-2 mt-3">
-            <button type="button" disabled={change.isPending} onClick={() => change.mutate(true)} className={button}>{t(`family:tellCoach_${who}`)}</button>
+            <button type="button" disabled={change.isPending} onClick={() => change.mutate(true)} className={send}>{t(`family:tellCoach_${who}`)}</button>
             <button type="button" onClick={() => { change.reset(); if (onDone) onDone(); else setWriting(false) }} className={button}>{t('common:cancel')}</button>
           </div>
           {refusal}

@@ -70,7 +70,8 @@ async function coachBackend(context: BrowserContext, unexpected: string[], withM
     if (path.startsWith('/rest/v1/rpc/coach_squad_players_consent_pending')) return json([])
     if (path === '/rest/v1/rpc/my_session_is_live') return json(true)
     // TRAK-716: these screens are the clustered Squad list, so the picture tiles and pictures stay off.
-    if (path === '/rest/v1/rpc/feature_on') return json(!['squad_grid', 'player_pictures'].includes(req.postDataJSON()?.p_feature))
+    // TRAK-813: idp and badges stay off too, so Assess here is the six areas (the TRAK-813 tests below turn idp on).
+    if (path === '/rest/v1/rpc/feature_on') return json(!['squad_grid', 'player_pictures', 'idp', 'badges'].includes(req.postDataJSON()?.p_feature))
     // TRAK-350: the season plan's switch is on here, so Home asks for the squad's plan; there is none.
     if (path === '/rest/v1/season_plans') return json([])
     // TRAK-355: who the coach is watching; no one.
@@ -300,6 +301,86 @@ test.describe('TRAK-182 coach screens', () => {
     await expect(page.getByText('Great pressing today.')).toBeVisible()
     await page.waitForTimeout(400)
     await page.screenshot({ path: testInfo.outputPath('coach-assess-review.png'), fullPage: true })
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
+  })
+})
+
+// TRAK-813 (IDP 3/27): with the academy's idp switch, Assess rates the four rating bands, 0 to 10; in a U12 squad each one
+// is one of three stages instead, and Next waits until all four are picked. Work rate and coachability are saved empty.
+test.describe('TRAK-813 Assess with the four rating bands', () => {
+  test.use({ timezoneId: 'Asia/Dubai', viewport: { width: 390, height: 844 } })
+
+  async function idpBackend(context: BrowserContext, unexpected: string[], ageGroup: string, saved: Record<string, unknown>[]) {
+    await coachBackend(context, unexpected)
+    // Registered after coachBackend, so these answer first; anything else falls back to it.
+    await context.route(url => url.pathname === '/rest/v1/rpc/feature_on', route => route.fulfill({ contentType: 'application/json',
+      body: JSON.stringify(!['squad_grid', 'player_pictures', 'badges'].includes(route.request().postDataJSON()?.p_feature)) }))
+    await context.route(url => url.pathname === '/rest/v1/squad_players', route => {
+      const one = new URL(route.request().url()).searchParams.get('id')?.replace(/^eq\./, '')
+      const rows = players.map(p => ({ ...p, age_group: ageGroup })).filter(p => !one || p.id === one)
+      return route.fulfill({ contentType: 'application/json', body: JSON.stringify(rows), headers: { 'content-range': '0-0/1' } })
+    })
+    await context.route(url => url.pathname === '/rest/v1/coach_assessments', route => {
+      if (route.request().method() !== 'POST') return route.fallback()
+      saved.push(route.request().postDataJSON())
+      return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ id: 'as-new' }) })
+    })
+  }
+
+  test('from U13 up: four sliders, and the save leaves work rate and coachability empty', async ({ page, context }, testInfo) => {
+    const unexpected: string[] = [], errors: string[] = [], saved: Record<string, unknown>[] = []
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+    await idpBackend(context, unexpected, 'U16', saved)
+    await page.goto('/coach/assess')
+    await page.getByRole('combobox', { name: 'Player' }).click()
+    await page.getByRole('option', { name: 'Bukayo Saka' }).click()
+    for (const area of ['Technical', 'Tactical', 'Physical', 'Attitude']) await expect(page.getByRole('slider', { name: area })).toBeVisible()
+    await expect(page.getByRole('slider', { name: 'Work Rate' })).toHaveCount(0)
+    await expect(page.getByRole('slider', { name: 'Coachability' })).toHaveCount(0)
+    const technical = page.getByRole('slider', { name: 'Technical' })
+    await technical.focus()
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight')
+    await expect(technical).toHaveAttribute('aria-valuenow', '8')
+    await page.screenshot({ path: testInfo.outputPath('assess-four-bands.png'), fullPage: true })
+    await page.getByRole('button', { name: 'Next' }).click()
+    await page.getByRole('button', { name: 'Next' }).click()
+    await expect(page.getByText('Technical 8 · Tactical 5 · Physical 5 · Attitude 5')).toBeVisible()
+    // The overall is the four's average: (8 + 5 + 5 + 5) / 4.
+    await expect(page.getByText(/· 5\.8$/)).toBeVisible()
+    await page.getByRole('button', { name: /^(Publish|Save)$/ }).click()
+    await expect.poll(() => saved.length).toBe(1)
+    expect(saved[0]).toMatchObject({ technical: 8, tactical: 5, physical: 5, attitude: 5, work_rate: null, coachability: null, scale: 'bands' })
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
+  })
+
+  test('U12 and under: three stages for each, Next waits for all four, and no overall band', async ({ page, context }, testInfo) => {
+    const unexpected: string[] = [], errors: string[] = [], saved: Record<string, unknown>[] = []
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+    await idpBackend(context, unexpected, 'U12', saved)
+    await page.goto('/coach/assess')
+    await page.getByRole('combobox', { name: 'Player' }).click()
+    await page.getByRole('option', { name: 'Bukayo Saka' }).click()
+    await expect(page.getByRole('slider')).toHaveCount(0)
+    const next = page.getByRole('button', { name: 'Next' })
+    const areas = ['Technical', 'Tactical', 'Physical', 'Attitude']
+    for (const [i, area] of areas.entries()) {
+      const group = page.getByRole('group', { name: area })
+      await expect(group.getByRole('button')).toHaveCount(3)
+      await expect(next).toBeDisabled()
+      await group.getByRole('button', { name: i === 0 ? /^Consistent/ : /^Emerging/ }).click()
+      await expect(group.getByRole('button', { name: i === 0 ? /^Consistent/ : /^Emerging/ })).toHaveAttribute('aria-pressed', 'true')
+    }
+    await expect(next).toBeEnabled()
+    await page.screenshot({ path: testInfo.outputPath('assess-stages.png'), fullPage: true })
+    await next.click()
+    await page.getByRole('button', { name: 'Next' }).click()
+    await expect(page.getByText('Technical Consistent · Tactical Emerging · Physical Emerging · Attitude Emerging')).toBeVisible()
+    await expect(page.getByText('Overall', { exact: true })).toHaveCount(0)
+    await page.getByRole('button', { name: /^(Publish|Save)$/ }).click()
+    await expect.poll(() => saved.length).toBe(1)
+    expect(saved[0]).toMatchObject({ technical: 2, tactical: 1, physical: 1, attitude: 1, work_rate: null, coachability: null, scale: 'stages' })
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
   })

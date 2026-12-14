@@ -1,6 +1,7 @@
 import { format, parseISO } from 'date-fns'
 import { scoreToBand } from '@/lib/rating-engine'
 import { BANDS, type BandConfig } from '@/lib/types'
+import { SIX_AREAS, isStage, startValue, type Scheme } from '@/lib/rating-areas'
 import { currentLanguage, dateLocale, i18n, SOURCE_LANGUAGE } from '@/lib/i18n'
 
 /* TRAK-364 (Season plan 16/18, spec TRAK-348): the evaluation. Where the season plan is on, the coach evaluates every
@@ -114,8 +115,9 @@ export function evaluationDue({ dates, sharedOn, lastDueOn, today }: {
 /** "Sun 29 Nov", and "Sun 29 Nov 2026" with the year. */
 export const evalDay = (iso: string, year = false) => format(parseISO(iso), year ? 'EEE d MMM yyyy' : 'EEE d MMM', { locale: dateLocale() })
 
-// ── The six ratings ──────────────────────────────────────────────────────────
-/** As the assessment's sliders, in their order and words (CoachAssessPage). */
+// ── The ratings ──────────────────────────────────────────────────────────────
+/** The six areas, as the assessment's sliders had them. TRAK-813: what a squad rates now is a Scheme (rating-areas):
+ *  the six, or the four rating bands in bands or stages. Each helper below takes one; six is the default. */
 export const RATINGS = [
   { key: 'work_rate', label: 'Work Rate' }, { key: 'tactical', label: 'Tactical' }, { key: 'attitude', label: 'Attitude' },
   { key: 'technical', label: 'Technical' }, { key: 'physical', label: 'Physical' }, { key: 'coachability', label: 'Coachability' },
@@ -127,30 +129,35 @@ export const START_RATING = 5
 /** TRAK-531: the note to the player and parents, as report_for_player's check. */
 export const NOTE_MAX = 600
 
-export const startRatings = (): Ratings => Object.fromEntries(RATINGS.map(r => [r.key, START_RATING])) as Ratings
-export const ratingsAverage = (r: Ratings) => RATINGS.reduce((sum, { key }) => sum + r[key], 0) / RATINGS.length
-export const sameRatings = (a: Ratings, b: Ratings) => RATINGS.every(({ key }) => a[key] === b[key])
-/** The band six ratings give, as BANDS has it. */
-export function bandOf(r: Ratings): BandConfig {
-  const band = scoreToBand(ratingsAverage(r))
+export const startRatings = (scheme: Scheme = SIX_AREAS): Ratings =>
+  Object.fromEntries(RATINGS.map(r => [r.key, scheme === SIX_AREAS ? START_RATING : startValue(scheme)])) as Ratings
+export const ratingsAverage = (r: Ratings, scheme: Scheme = SIX_AREAS) => scheme.keys.reduce((sum, key) => sum + r[key], 0) / scheme.keys.length
+export const sameRatings = (a: Ratings, b: Ratings, scheme: Scheme = SIX_AREAS) => scheme.keys.every(key => a[key] === b[key])
+/** Every area the scheme rates has a value (a stage starts unset). */
+export const allSet = (r: Ratings, scheme: Scheme) => scheme.scale === 'bands' || scheme.keys.every(key => isStage(r[key]))
+/** The band the ratings give, as BANDS has it. Stages have none: call it for bands only. */
+export function bandOf(r: Ratings, scheme: Scheme = SIX_AREAS): BandConfig {
+  const band = scoreToBand(ratingsAverage(r, scheme))
   return BANDS.find(b => b.word.toLowerCase() === band) ?? BANDS[BANDS.length - 1]
 }
-/** Up (1), down (-1) or the same band (0) as `before`. */
-export function bandMove(now: Ratings, before: Ratings | null): number {
-  if (!before) return 0
-  return Math.sign(bandOf(now).minScore - bandOf(before).minScore)
+/** Up (1), down (-1) or the same band (0) as `before`; always 0 in stages, which have no band. */
+export function bandMove(now: Ratings, before: Ratings | null, scheme: Scheme = SIX_AREAS): number {
+  if (!before || scheme.scale === 'stages') return 0
+  return Math.sign(bandOf(now, scheme).minScore - bandOf(before, scheme).minScore)
 }
 
-type AssessmentRow = { squad_player_id: string; created_at: string | null } & Partial<Record<RatingKey, number | null>>
+type AssessmentRow = { squad_player_id: string; created_at: string | null; scale?: string | null } & Partial<Record<RatingKey, number | null>>
 
-/** Each player's latest six ratings, however they were given (a session's assessment or an evaluation). */
-export function latestRatings(assessments: AssessmentRow[]): Map<string, Ratings> {
+/** Each player's latest ratings in the scheme's areas and scale, however they were given (a session's assessment or an
+ *  evaluation). TRAK-813: the four rating bands start from a six-area assessment's four; stages only from stages. */
+export function latestRatings(assessments: AssessmentRow[], scheme: Scheme = SIX_AREAS): Map<string, Ratings> {
   const latest = new Map<string, { at: string; ratings: Ratings }>()
   for (const row of assessments) {
-    if (!row.created_at || RATINGS.some(({ key }) => typeof row[key] !== 'number')) continue
+    if (!row.created_at || (row.scale ?? 'bands') !== scheme.scale || scheme.keys.some(key => typeof row[key] !== 'number')) continue
     const seen = latest.get(row.squad_player_id)
     if (seen && seen.at >= row.created_at) continue
-    latest.set(row.squad_player_id, { at: row.created_at, ratings: Object.fromEntries(RATINGS.map(({ key }) => [key, row[key]])) as Ratings })
+    const start = startRatings(scheme)
+    latest.set(row.squad_player_id, { at: row.created_at, ratings: Object.fromEntries(RATINGS.map(({ key }) => [key, scheme.keys.includes(key) ? row[key] : start[key]])) as Ratings })
   }
   return new Map([...latest].map(([id, { ratings }]) => [id, ratings]))
 }
@@ -159,16 +166,19 @@ export function latestRatings(assessments: AssessmentRow[]): Map<string, Ratings
  *  ratings from before is rated from the start; one without has to be rated first (no band is made up for them). */
 export type EvaluationEntry = { ratings: Ratings; note: string; rated: boolean }
 
-export function startEntry(before: Ratings | undefined): EvaluationEntry {
-  return before ? { ratings: { ...before }, note: '', rated: true } : { ratings: startRatings(), note: '', rated: false }
+export function startEntry(before: Ratings | undefined, scheme: Scheme = SIX_AREAS): EvaluationEntry {
+  return before ? { ratings: { ...before }, note: '', rated: true } : { ratings: startRatings(scheme), note: '', rated: false }
 }
 
 /** What publish_evaluation_with_objectives() is sent: each player once, the six ratings and the note to the player
  *  and parents, trimmed. `report_note`, not `note`: `note` is the old message to the player alone (TRAK-531). */
-export function toPublish(players: string[], entries: Record<string, EvaluationEntry>) {
+export function toPublish(players: string[], entries: Record<string, EvaluationEntry>, scheme: Scheme = SIX_AREAS) {
   return players.map(id => {
     const entry = entries[id]
-    return { squad_player_id: id, ...entry.ratings, report_note: entry.note.trim() }
+    // TRAK-813: the four rating bands send the four and the scale; work_rate and coachability stay out (TRAK-812).
+    const ratings = scheme === SIX_AREAS ? entry.ratings
+      : { ...Object.fromEntries(scheme.keys.map(key => [key, entry.ratings[key]])), scale: scheme.scale }
+    return { squad_player_id: id, ...ratings, report_note: entry.note.trim() }
   })
 }
 

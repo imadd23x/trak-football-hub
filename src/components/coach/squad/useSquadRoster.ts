@@ -33,7 +33,7 @@ async function loadAssessments(ids: string[]): Promise<AssessmentRow[]> {
   if (ids.length === 0) return []
   const { data, error } = await supabase
     .from('coach_assessments')
-    .select('squad_player_id, coach_rating, created_at, work_rate, technical, physical, coachability, attitude, tactical, published_at')
+    .select('squad_player_id, coach_rating, created_at, work_rate, technical, physical, coachability, attitude, tactical, published_at, scale')
     .in('squad_player_id', ids)
     .order('created_at', { ascending: false })
   if (error) throw error

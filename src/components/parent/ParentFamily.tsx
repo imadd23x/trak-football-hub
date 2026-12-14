@@ -123,22 +123,25 @@ export function ParentRating({ rating, missing }: { rating: number | null | unde
 /** The six category bands of one assessment. Bands only: parents never see the coach's message (TRAK-63). */
 export function ParentAssessmentBands({ assessment }: { assessment: ParentAssessment }) {
   const { t } = useTranslation()
+  // TRAK-813: a four-area assessment leaves work rate and coachability empty, so those two aren't shown for it.
+  const four = assessment.work_rate == null && assessment.coachability == null
   return (
     <div className="space-y-3">
       {[
-        { label: t('coachAssess:sliderWorkRate'), score: assessment.work_rate },
+        { label: t('coachAssess:sliderWorkRate'), score: assessment.work_rate, six: true },
         { label: t('coachHome:attributeTactical'), score: assessment.tactical },
         { label: t('coachHome:attributeAttitude'), score: assessment.attitude },
         { label: t('coachHome:attributeTechnical'), score: assessment.technical },
         { label: t('coachHome:attributePhysical'), score: assessment.physical },
-        { label: t('coachAssess:sliderCoachability'), score: assessment.coachability },
-      ].map(category => {
-        const rated = category.score != null && Number.isFinite(category.score)
-        const band = rated ? BANDS.find(item => item.word.toLowerCase() === scoreToBand(category.score)) : null
+        { label: t('coachAssess:sliderCoachability'), score: assessment.coachability, six: true },
+      ].filter(category => !(four && 'six' in category)).map(category => {
+        const score = category.score
+        const rated = score != null && Number.isFinite(score)
+        const band = rated ? BANDS.find(item => item.word.toLowerCase() === scoreToBand(score)) : null
         return <div key={category.label} className="flex items-center gap-3">
           <span className="w-24 text-xs text-muted-foreground">{category.label}</span>
           <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden" aria-hidden="true">
-            {rated && <div className="h-full rounded-full" style={{ width: `${Math.max(0, Math.min(10, category.score)) * 10}%`, backgroundColor: scoreColor(category.score) }} />}
+            {rated && <div className="h-full rounded-full" style={{ width: `${Math.max(0, Math.min(10, score)) * 10}%`, backgroundColor: scoreColor(score) }} />}
           </div>
           <span className={`text-xs w-20 text-right ${band ? 'text-ink' : 'text-muted-foreground'}`}>{band ? bandWord(band.word) : t('coachSquad:notAssessed')}</span>
         </div>

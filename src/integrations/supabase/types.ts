@@ -279,25 +279,26 @@ export type Database = {
           coach_name_snapshot: string | null
           coach_rating: number | null
           coach_user_id: string
-          coachability: number
-          consistency: number
+          coachability: number | null
+          consistency: number | null
           created_at: string | null
           evaluation_id: string | null
           flag: string | null
           id: string
-          impact: number
+          impact: number | null
           organization_id: string | null
           physical: number
           published_at: string | null
+          scale: string
           private_note: string | null
           session_id: string | null
-          spirit: number
+          spirit: number | null
           squad_player_id: string
           tactical: number
           technical: number
-          technique: number
-          work_rate: number
-          workrate: number
+          technique: number | null
+          work_rate: number | null
+          workrate: number | null
         }
         Insert: {
           appearance?: string | null
@@ -305,25 +306,26 @@ export type Database = {
           coach_name_snapshot?: string | null
           coach_rating?: number | null
           coach_user_id: string
-          coachability?: number
-          consistency?: number
+          coachability?: number | null
+          consistency?: number | null
           created_at?: string | null
           evaluation_id?: string | null
           flag?: string | null
           id?: string
-          impact?: number
+          impact?: number | null
           organization_id?: string | null
           physical?: number
           published_at?: string | null
+          scale?: string
           private_note?: string | null
           session_id?: string | null
-          spirit?: number
+          spirit?: number | null
           squad_player_id: string
           tactical?: number
           technical?: number
-          technique?: number
-          work_rate?: number
-          workrate?: number
+          technique?: number | null
+          work_rate?: number | null
+          workrate?: number | null
         }
         Update: {
           appearance?: string | null
@@ -331,25 +333,26 @@ export type Database = {
           coach_name_snapshot?: string | null
           coach_rating?: number | null
           coach_user_id?: string
-          coachability?: number
-          consistency?: number
+          coachability?: number | null
+          consistency?: number | null
           created_at?: string | null
           evaluation_id?: string | null
           flag?: string | null
           id?: string
-          impact?: number
+          impact?: number | null
           organization_id?: string | null
           physical?: number
           published_at?: string | null
+          scale?: string
           private_note?: string | null
           session_id?: string | null
-          spirit?: number
+          spirit?: number | null
           squad_player_id?: string
           tactical?: number
           technical?: number
-          technique?: number
-          work_rate?: number
-          workrate?: number
+          technique?: number | null
+          work_rate?: number | null
+          workrate?: number | null
         }
         Relationships: [
           {

@@ -12,6 +12,8 @@ import { format, parseISO } from 'date-fns'
 import { MobileShell, BandPill, NavBar } from '@/components/trak'
 import { QuickAdd } from '@/components/coach/QuickAdd'
 import { SliderInput } from '@/components/trak/SliderInput'
+import { StageButtons } from '@/components/trak/StageButtons'
+import { AREA_WORD, SIX_AREAS, fourLine, isStage, ratingColumns, schemeFor, schemeOf, type AreaKey, type Scheme } from '@/lib/rating-areas'
 import { scoreToBand } from '@/lib/rating-engine'
 import { BANDS } from '@/lib/types'
 import type { BandType } from '@/lib/types'
@@ -100,6 +102,8 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
   const [technical, setTechnical]       = useState(5)
   const [physical, setPhysical]         = useState(5)
   const [coachability, setCoachability] = useState(5)
+  // TRAK-813: an opened assessment keeps its own shape (six areas, four rating bands or stages); null for a new one.
+  const [openedScheme, setOpenedScheme] = useState<Scheme | null>(null)
   const [note, setNote] = useState('')
 
   // Shared feedback (K9). Deliberately separate state from `note`, mirroring
@@ -179,12 +183,12 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
     setSaving(false)
     setLoadState({ scope, status: 'loading' })
     // A new assessment starts blank: nothing to read (TRAK-500).
-    if (userId && playerId && !openedRowId) setLoadState({ scope, status: 'ready' })
+    if (userId && playerId && !openedRowId) { setOpenedScheme(null); setLoadState({ scope, status: 'ready' }) }
     if (userId && playerId && openedRowId) {
       void (async () => {
         try {
           const { data, error } = await supabase.from('coach_assessments')
-            .select('id, work_rate, tactical, attitude, technical, physical, coachability, appearance, published_at')
+            .select('id, work_rate, tactical, attitude, technical, physical, coachability, appearance, published_at, scale')
             .eq('coach_user_id', userId).eq('squad_player_id', playerId).eq('id', openedRowId)
             .abortSignal(controller.signal).maybeSingle()
           if (cancelled) return
@@ -205,9 +209,10 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
             const sf = sharedResult.data as { body: string; published_at: string | null } | null
             setExistingId(data.id)
             setAssessmentPublished(data.published_at != null)
-            setWorkRate(data.work_rate); setTactical(data.tactical)
+            setWorkRate(data.work_rate ?? 5); setTactical(data.tactical)
             setAttitude(data.attitude); setTechnical(data.technical)
-            setPhysical(data.physical); setCoachability(data.coachability)
+            setPhysical(data.physical); setCoachability(data.coachability ?? 5)
+            setOpenedScheme(schemeOf(data))
             setAppearance(data.appearance ?? null)
             setNote(privateResult.data?.note ?? '')
             setNoteExists(privateResult.data != null)
@@ -259,10 +264,6 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
   }, [userId, loadAttempt])
 
   /* --- computed --- */
-  const avg = (workRate + tactical + attitude + technical + physical + coachability) / 6
-  const band = scoreToBand(avg)
-  const overallCfg = bandConfig(band)
-
   const selectedPlayer = useMemo(
     () => players.find(p => p.id === playerId),
     [players, playerId],
@@ -287,7 +288,6 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
      if this check fails we do not block on a guess. */
   const [consentWait, setConsentWait] = useState(false)
   // TRAK-425: step 1 is done once the player can be assessed; only then may the steps be jumped (ahead as well as back).
-  const playerReady = !!playerId && formReady && !consentWait
   // TRAK-182 (Imad, 15 Oct): one step per screen; the review step saves.
   const [step, setStep] = useState(0)
   // TRAK-559: the coach has gone past step 1 for this player, so a lock that comes later keeps the bands on screen.
@@ -300,6 +300,22 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
   const queryClient = useQueryClient()
   const seasonPlanOn = useFeatureState('season_plan').on
   const squad = (selectedPlayer?.age_group as string | undefined)?.trim() || null
+  // TRAK-813: what this squad rates (six areas, or with idp the four rating bands, in stages for U12 and under).
+  const idp = useFeatureState('idp')
+  const scheme = openedScheme ?? schemeFor(idp.on, squad)
+  const stages = scheme.scale === 'stages'
+  const values: Record<AreaKey, number> = { work_rate: workRate, tactical, attitude, technical, physical, coachability }
+  const setters: Record<AreaKey, (value: number) => void> = {
+    work_rate: setWorkRate, tactical: setTactical, attitude: setAttitude, technical: setTechnical, physical: setPhysical, coachability: setCoachability,
+  }
+  const avg = scheme.keys.reduce((sum, key) => sum + values[key], 0) / scheme.keys.length
+  const band = scoreToBand(avg)
+  const overallCfg = bandConfig(band)
+  const stagesSet = !stages || scheme.keys.every(key => isStage(values[key]))
+  // Until the switch answers, it isn't known whether this squad rates six or four: Next waits.
+  const playerReady = !!playerId && formReady && !consentWait && stagesSet && idp.known
+  const ratingsLine = scheme === SIX_AREAS ? t('coachAssess:ratingsLine', { workRate, tactical, attitude, technical, physical, coachability })
+    : fourLine(values, scheme)
   const plan = useQuery({ queryKey: seasonPlanKey(userId, squad), queryFn: () => loadSeasonPlan(userId!, squad!), enabled: seasonPlanOn && !!userId && !!squad })
   const asksObjectives = seasonPlanOn && !!plan.data?.shared_at
   // TRAK-532 (Imad, 21 Nov): there, one Save (no Publish, no Save draft) and no message to the player; the private
@@ -381,19 +397,15 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
     const isCurrent = () => !controller.signal.aborted && currentScope.current === scope
     setSaving(true)
     try {
-      const cardStats = deriveCardStats({ workRate, tactical, attitude, technical, physical, coachability })
+      // TRAK-813: six areas send the card stats as before; four send theirs empty (TRAK-812).
+      const cardStats = scheme === SIX_AREAS ? deriveCardStats({ workRate, tactical, attitude, technical, physical, coachability }) : {}
       const payload = {
         coach_user_id: user.id,
         coach_name_snapshot: profile?.full_name || null,
         squad_player_id: playerId,
         // No session_id or appearance (TRAK-500): a new row has neither, and an edit keeps what it was saved with.
-        // raw coach inputs
-        work_rate: workRate,
-        tactical,
-        attitude,
-        technical,
-        physical,
-        coachability,
+        // raw coach inputs: the scheme's areas, the others empty, and its scale
+        ...ratingColumns(scheme, values),
         // derived card stats
         ...cardStats,
         // TRAK-200: Save draft hides the bands from the family; Publish shows them.
@@ -524,7 +536,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
         // J7 counts distinct assessments per coach, checked against this row.
         assessment_id: saved.id,
         squad_player_id: playerId,
-        band,
+        band: stages ? null : band,
         updated: existingId !== null,
         has_note: note.trim().length > 0,
         duration_ms: timerRef.current?.() ?? null,
@@ -685,16 +697,13 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
         {stepId === 'player' && formReady && (!consentWait || started) && <>
         {/* ---- 5. sliders on a light card (TRAK-229); each fill takes its band's colour ---- */}
         <div className="rounded-2xl bg-surface border border-line p-[14px_16px] space-y-5 tablet:space-y-0 tablet:grid tablet:grid-cols-2 tablet:gap-x-10 tablet:gap-y-5">
-          <SliderInput label={t('coachAssess:sliderWorkRate')} value={workRate}     onChange={setWorkRate} disabled={!formReady || saving || consentWait} />
-          <SliderInput label={t('coachHome:attributeTactical')} value={tactical}     onChange={setTactical} disabled={!formReady || saving || consentWait} />
-          <SliderInput label={t('coachHome:attributeAttitude')} value={attitude}     onChange={setAttitude} disabled={!formReady || saving || consentWait} />
-          <SliderInput label={t('coachHome:attributeTechnical')} value={technical}    onChange={setTechnical} disabled={!formReady || saving || consentWait} />
-          <SliderInput label={t('coachHome:attributePhysical')} value={physical}     onChange={setPhysical} disabled={!formReady || saving || consentWait} />
-          <SliderInput label={t('coachAssess:sliderCoachability')} value={coachability} onChange={setCoachability} disabled={!formReady || saving || consentWait} />
+          {scheme.keys.map(key => stages
+            ? <StageButtons key={key} label={t(AREA_WORD[key])} value={values[key]} onChange={setters[key]} disabled={!formReady || saving || consentWait} />
+            : <SliderInput key={key} label={t(AREA_WORD[key])} value={values[key]} onChange={setters[key]} disabled={!formReady || saving || consentWait} />)}
         </div>
 
-        {/* ---- 6. overall band card, in the band's light tint (TRAK-229) ---- */}
-        <div
+        {/* ---- 6. overall band card, in the band's light tint (TRAK-229); stages have none (TRAK-813) ---- */}
+        {!stages && <div
           className="flex flex-col items-center gap-2 py-5 rounded-2xl"
           style={{
             background: `linear-gradient(${overallCfg.bg}, ${overallCfg.bg}), rgb(var(--t-surface))`,
@@ -719,7 +728,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
           <span className="text-[13px] text-ink-2 font-medium">
             {(Math.round(avg * 10) / 10).toFixed(1)}
           </span>
-        </div>
+        </div>}
 
         </>}
         {stepId === 'notes' && asksObjectives && <div className="arc">
@@ -818,8 +827,8 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
               // TRAK-500: only an opened row saved with a session or Started/Sub shows them.
               [t('coachAssess:sessionFallback'), openedSession ? sessionLabel(openedSession) : null],
               [t('coachAssess:appearance'), appearance ? appearanceWord(appearance) : null],
-              [t('coachAssess:overall'), `${bandWord(overallCfg.word)} · ${(Math.round(avg * 10) / 10).toFixed(1)}`],
-              [t('coachAssess:stepRatings'), t('coachAssess:ratingsLine', { workRate, tactical, attitude, technical, physical, coachability })],
+              [t('coachAssess:overall'), stages ? null : `${bandWord(overallCfg.word)} · ${(Math.round(avg * 10) / 10).toFixed(1)}`],
+              [t('coachAssess:stepRatings'), ratingsLine],
               [t('coachAssess:stepObjectives'), !asksObjectives || !(finalCheckIn || playerObjectives.isSuccess) ? null
                 : <ul aria-label={t('coachAssess:stepObjectives')} className="m-0 grid list-none gap-1 p-0">
                   {(finalCheckIn
@@ -872,12 +881,12 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
               one it would take it back (Kostas, #313). That stays Unpublish's job. */}
           {!oneSave && message && !sharedPublished ? <>
             <Button size="lg" variant="secondary" className="flex-1" loading={saving}
-              disabled={!playerId || !formReady || consentWait || !objectivesReady || !planKnown} onClick={() => void handleSave(true)}>{t('coachSchedule:saveDraft')}</Button>
+              disabled={!playerId || !formReady || consentWait || !objectivesReady || !planKnown || !stagesSet} onClick={() => void handleSave(true)}>{t('coachSchedule:saveDraft')}</Button>
             <Button size="lg" className="flex-1" loading={saving}
-              disabled={!playerId || !formReady || consentWait || !objectivesReady || !planKnown} onClick={() => void handleSave()}>{t('coachHome:publish')}</Button>
+              disabled={!playerId || !formReady || consentWait || !objectivesReady || !planKnown || !stagesSet} onClick={() => void handleSave()}>{t('coachHome:publish')}</Button>
           </> : (
             <Button size="lg" className="flex-1" loading={saving}
-              disabled={!playerId || !formReady || consentWait || !objectivesReady || !planKnown} onClick={() => void handleSave()}>
+              disabled={!playerId || !formReady || consentWait || !objectivesReady || !planKnown || !stagesSet} onClick={() => void handleSave()}>
               {!oneSave && message && !liveUnchanged ? t('coachHome:publish') : t('common:save')}
             </Button>
           )}

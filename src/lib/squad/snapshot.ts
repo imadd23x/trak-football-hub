@@ -8,12 +8,15 @@ export type AssessmentRow = {
   squad_player_id: string
   coach_rating: number | null
   created_at: string
-  work_rate: number
+  /** TRAK-812: empty in a four-area assessment, with coachability. */
+  work_rate: number | null
   technical: number
   physical: number
-  coachability: number
+  coachability: number | null
   attitude: number
   tactical: number
+  /** TRAK-812: 'bands' (0 to 10) or 'stages' (0 to 2, U12 and under, no overall band). */
+  scale?: string
   /** TRAK-200: null while it's the coach's draft. */
   published_at?: string | null
 }

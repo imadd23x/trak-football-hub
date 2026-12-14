@@ -102,5 +102,13 @@
   "objectiveAdded": "Προστέθηκε",
   "couldntLoadObjectives": "Δεν ήταν δυνατή η φόρτωση των στόχων.",
   "objectiveNoAnswer": "Χωρίς απάντηση",
-  "answerEachObjective": "Απαντήστε σε κάθε στόχο για να αποθηκεύσετε."
+  "answerEachObjective": "Απαντήστε σε κάθε στόχο για να αποθηκεύσετε.",
+  "stage_exploring": "Ανακαλύπτει",
+  "stage_emerging": "Αναδεικνύεται",
+  "stage_consistent": "Συνεπής",
+  "stage_exploring_hint": "Όχι ακόμη στους αγώνες",
+  "stage_emerging_hint": "Σε μερικούς αγώνες",
+  "stage_consistent_hint": "Στους περισσότερους αγώνες",
+  "ratingsLineFour": "Τεχνική {{technical}} · Τακτική {{tactical}} · Φυσική κατάσταση {{physical}} · Συμπεριφορά {{attitude}}",
+  "noOverallStages": "Τα στάδια δεν έχουν συνολική βαθμίδα"
 }

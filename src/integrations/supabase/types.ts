@@ -1318,6 +1318,38 @@ export type Database = {
         }
         Relationships: []
       }
+      homework_done: {
+        Row: {
+          created_at: string
+          done_on: string
+          homework_id: string
+          id: string
+          week: number
+        }
+        Insert: {
+          created_at?: string
+          done_on: string
+          homework_id: string
+          id?: string
+          week: number
+        }
+        Update: {
+          created_at?: string
+          done_on?: string
+          homework_id?: string
+          id?: string
+          week?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "homework_done_homework_id_fkey"
+            columns: ["homework_id"]
+            isOneToOne: false
+            referencedRelation: "player_homework"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       matches: {
         Row: {
           age_group: string
@@ -1510,6 +1542,60 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      player_homework: {
+        Row: {
+          area: string
+          created_at: string
+          created_by: string | null
+          drill: string
+          ends_on: string
+          evaluation_id: string
+          id: string
+          per_week: number
+          squad_player_id: string
+          starts_on: string
+        }
+        Insert: {
+          area: string
+          created_at?: string
+          created_by?: string | null
+          drill: string
+          ends_on: string
+          evaluation_id: string
+          id?: string
+          per_week: number
+          squad_player_id: string
+          starts_on: string
+        }
+        Update: {
+          area?: string
+          created_at?: string
+          created_by?: string | null
+          drill?: string
+          ends_on?: string
+          evaluation_id?: string
+          id?: string
+          per_week?: number
+          squad_player_id?: string
+          starts_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_homework_evaluation_id_fkey"
+            columns: ["evaluation_id"]
+            isOneToOne: false
+            referencedRelation: "season_evaluations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_homework_squad_player_id_fkey"
+            columns: ["squad_player_id"]
+            isOneToOne: false
+            referencedRelation: "squad_players"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       player_objectives: {
         Row: {
@@ -3002,6 +3088,10 @@ export type Database = {
       send_reflection: {
         Args: { p_answers: Json; p_report_day: string | null; p_squad_player_id: string }
         Returns: string
+      }
+      mark_homework_done: {
+        Args: { p_homework_id: string }
+        Returns: number
       }
       remind_reflections: {
         Args: { p_report_day: string; p_squad: string }

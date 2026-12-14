@@ -16,8 +16,8 @@ import { i18n } from '@/lib/i18n'
 export type News = { kind: 'plan' | 'plan_changed' | 'review'; eventId: string; at: string }
 /** With its match, the child's role in the plan (starter, bench, not_selected), the coach's name and the score. */
 export type NewsItem = News & { event: PlayerEvent; role: string | null; coachName: string | null; score: [number, number] | null }
-/** TRAK-706: 'card' is My card's "Your card was updated", shown once per report. */
-type Opened = 'plan' | 'review' | 'evaluation' | 'report' | 'card'
+/** TRAK-706: 'card' is My card's "Your card was updated", shown once per report. TRAK-832: 'welcome', a squad's welcome. */
+type Opened = 'plan' | 'review' | 'evaluation' | 'report' | 'card' | 'welcome'
 
 // ponytail: a fixed window, so a first visit isn't every past match; a per-reader "seen since" if families ask for older.
 const RECENT_MS = 14 * 86_400_000

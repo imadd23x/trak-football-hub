@@ -57,7 +57,7 @@ function backend({ rows = [running()], idp = true, look = true, refuse = false }
   server.use(
     table('profiles', [{ id: 'p', user_id: me.id, role: 'player', full_name: 'Pedri González' }]),
     table('player_details', [{ current_club: null, age_group: 'U16' }]),
-    table('squad_players', [{ id: 'sq-827', coach_user_id: 'coach-827', age_group: 'U16', status: 'active' }]),
+    table('squad_players', [{ id: 'sq-827', coach_user_id: 'coach-827', age_group: 'U16', status: 'active', player_reflections: [{ report_day: null }] }]),
     table('matches', []), table('coach_assessments', []), table('game_for_family', []), table('game_review_for_family', []),
     table('game_for_player', []), table('event_absences', []), table('report_for_player', []), table('report_for_family', []),
     table('player_reflections', []), table('game_lineup_for_players', []),

@@ -8,7 +8,7 @@ import { useFamilyFeature } from '@/components/trak/parked'
 import { useAuth } from '@/contexts/AuthContext'
 import { useMySeason } from '@/lib/my-season'
 import { youngSquad } from '@/lib/rating-areas'
-import { reflectionDay, useMyReflections } from '@/lib/self-reflection'
+import { reflectionDay, useJoining, useMyReflections } from '@/lib/self-reflection'
 import { reportDate, reportPeriod, useLockedReports, type FamilyReport } from '@/lib/player-report'
 import { dateLocale, useTranslation } from '@/lib/i18n'
 
@@ -20,6 +20,9 @@ import { dateLocale, useTranslation } from '@/lib/i18n'
    the self-reflection for that day; sending it opens the report. */
 
 export const SELF_REFLECTION = '/player/home/self-reflection'
+/** TRAK-832: the questions on joining a squad, and the same after its welcome. */
+export const JOINING = `${SELF_REFLECTION}?joining`
+export const JOINING_WELCOME = `${JOINING}&welcome`
 export const reportPath = (id: string) => `/player/development/reports/${encodeURIComponent(id)}`
 
 const coachOf = (one: FamilyReport) => {
@@ -93,5 +96,20 @@ export function SelfReflectionCard() {
       <Users size={16} aria-hidden="true" />{t('reflection:withParent')}
     </span>}
     <Button onClick={() => navigate(SELF_REFLECTION)}>{t('reflection:start')}</Button>
+  </section>
+}
+
+/** TRAK-832 (IDP 22/27): Home's ask until the player answers their coach's three questions on joining the squad. */
+export function JoiningCard() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const joining = useJoining(useFamilyFeature('idp'))
+  if (!joining) return null
+  return <section aria-labelledby="home-joining" className="arc grid gap-3.5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+    <p className="m-0 text-sm text-ink-3">{t('reflection:threeQuestions')}</p>
+    <h2 id="home-joining" className="m-0 text-[22px] font-medium leading-tight text-ink">
+      {joining.coach ? t('reflection:tellCoach', { name: joining.coach }) : t('reflection:tellCoachUnnamed')}
+    </h2>
+    <Button onClick={() => navigate(JOINING)}>{t('reflection:start')}</Button>
   </section>
 }

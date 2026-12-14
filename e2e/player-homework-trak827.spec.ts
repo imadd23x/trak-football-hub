@@ -24,7 +24,7 @@ async function backend(context: BrowserContext, unexpected: string[]) {
   const homework = { id: 'hw-827', area: 'physical', drill: 'hop-and-stick', per_week: 2, starts_on: iso(-4), ends_on: iso(24), homework_done: [] as { week: number }[] }
   const rows: Record<string, unknown> = {
     '/rest/v1/profiles': [{ user_id: PLAYER, id: PLAYER, role: 'player', full_name: 'Pedri González' }],
-    '/rest/v1/squad_players': [{ id: 'sq-827', coach_user_id: 'coach-827', age_group: 'U16', status: 'active', shirt_number: 8 }],
+    '/rest/v1/squad_players': [{ id: 'sq-827', coach_user_id: 'coach-827', age_group: 'U16', status: 'active', shirt_number: 8, player_reflections: [{ report_day: null }] }],
     '/rest/v1/player_details': { shirt_number: null },
     '/rest/v1/rpc/season_plan_for_player': [PLAN],
     '/rest/v1/rpc/my_consent_status': { required: false, granted: true, invited_parent: null },

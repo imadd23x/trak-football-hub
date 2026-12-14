@@ -3,12 +3,12 @@ import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns'
 import { supabase } from '@/integrations/supabase/client'
 import type { Json, Tables } from '@/integrations/supabase/types'
 import { evaluationDates, rhythmOf, squadEvaluation } from '@/lib/evaluation'
-import { mySeasonKey, type MySeason } from '@/lib/my-season'
+import { mySeasonKey, useMySeason, type MySeason } from '@/lib/my-season'
 import { familyReportsKey } from '@/lib/player-report'
 import { objectiveKey, shownObjective, type ObjectiveKey } from '@/lib/objective-words'
 import { PLAYER_OBJECTIVE_LIBRARY } from '@/lib/player-objectives'
 import type { Progress } from '@/lib/objective-progress'
-import type { Position } from '@/lib/positions'
+import { isPosition, type Position } from '@/lib/positions'
 import { useAuth } from '@/contexts/AuthContext'
 
 /* TRAK-819 (IDP 9/27, index TRAK-810; spec docs/superpowers/specs/2026-12-14-idp-v7-design.md): the player's
@@ -100,17 +100,69 @@ export function useMyReflections(squadPlayerId: string | undefined) {
   })
 }
 
-/** Sends it; Home then reads "sent", and the coach's Remind task closes (the database closes it). */
+/* TRAK-832 (IDP 22/27): joining a squad. The coach's three questions (best at, hard, what to work on), sent as the
+   self-reflection with no report day. Players read their own squad rows and answers; their coach's name only through
+   the shared season plan, so "your coach" until then. */
+export type Joining = { squadPlayerId: string; squad: string; position: Position | null; joinedAt: string; coach: string | null }
+
+const joiningKey = (userId: string | undefined) => ['my-joining', userId] as const
+
+/** A coach's name to show, or null: none on file, or the "Coach" placeholder. */
+const coachName = (name: string | null | undefined) => {
+  const named = name?.trim()
+  return named && named !== 'Coach' ? named : null
+}
+
+/** The squad still waiting for the player's answers: their oldest active squad row with none. Null with none, when
+ *  `enabled` is false (the idp switch) or while consent is needed; undefined while it's read. */
+export function useJoining(enabled: boolean): Joining | null | undefined {
+  const { user } = useAuth()
+  const on = enabled && !!user
+  // The same read as useReportsOwnAbsence (player-events.ts).
+  const consent = useQuery({
+    queryKey: ['player', 'consent-status', user?.id],
+    enabled: on,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('my_consent_status' as never)
+      if (error) throw error
+      return data as { required?: boolean } | null
+    },
+  })
+  const rows = useQuery({
+    queryKey: joiningKey(user?.id),
+    enabled: on,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('squad_players').select('id, age_group, position, created_at, player_reflections(report_day)')
+        .eq('linked_player_id', user!.id).eq('status', 'active').order('created_at')
+      if (error) throw error
+      return data
+    },
+  })
+  const plan = useMySeason(undefined, on).data
+  if (!on || consent.isError || rows.isError) return null
+  if (!consent.data || !rows.data) return consent.data === null ? null : undefined
+  if (consent.data.required !== false) return null
+  const row = rows.data.find(r => !r.player_reflections.some(answer => answer.report_day == null))
+  if (!row) return null
+  return {
+    squadPlayerId: row.id, squad: row.age_group?.trim() ?? '', position: isPosition(row.position) ? row.position : null,
+    joinedAt: row.created_at ?? '', coach: plan?.squad_player_id === row.id ? coachName(plan.coach_name) : null,
+  }
+}
+
+/** Sends it; Home then reads "sent", and the coach's Remind task closes (the database closes it). A null report day:
+ *  the answers on joining. */
 export function useSendReflection() {
   const { user } = useAuth()
   const client = useQueryClient()
   return useMutation({
-    mutationFn: async ({ squadPlayerId, reportDay, answers }: { squadPlayerId: string; reportDay: string; answers: ReflectionAnswers }) => {
+    mutationFn: async ({ squadPlayerId, reportDay, answers }: { squadPlayerId: string; reportDay: string | null; answers: ReflectionAnswers }) => {
       const { error } = await supabase.rpc('send_reflection', { p_squad_player_id: squadPlayerId, p_report_day: reportDay, p_answers: answers as unknown as Json })
       if (error) throw error
     },
     onSuccess: (_, { squadPlayerId }) => Promise.all([
       client.invalidateQueries({ queryKey: reflectionsKey(user?.id, squadPlayerId) }),
+      client.invalidateQueries({ queryKey: joiningKey(user?.id) }),
       client.invalidateQueries({ queryKey: ['my-tasks', user?.id] }),
       client.invalidateQueries({ queryKey: mySeasonKey(user?.id) }),
       // TRAK-820: the report waiting for it opens, before the flow moves on to it.

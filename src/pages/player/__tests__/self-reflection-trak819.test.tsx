@@ -65,7 +65,7 @@ function backend(season: ReturnType<typeof plan>, sent: { report_day: string | n
   server.use(
     table('profiles', [{ id: 'p', user_id: me.id, role: 'player', full_name: 'Pedri González' }]),
     table('player_details', [{ current_club: null, age_group: season.squad }]),
-    table('squad_players', [{ id: 'sq-819', coach_user_id: 'coach-819', age_group: season.squad, status: 'active' }]),
+    table('squad_players', [{ id: 'sq-819', coach_user_id: 'coach-819', age_group: season.squad, status: 'active', player_reflections: [{ report_day: null }] }]),
     table('matches', []), table('coach_assessments', []), table('game_for_family', []), table('game_review_for_family', []),
     table('game_for_player', []), table('event_absences', []), table('report_for_player', []), table('report_for_family', []),
     rpcRows('child_events', []), rpcRows('child_training_attendance', [{ attended: 0, total: 0 }]), rpcRows('child_training_plan', []),

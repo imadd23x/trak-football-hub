@@ -59,7 +59,7 @@ function AssessmentHistory() {
                   <Link to={`/parent/assessment/${encodeURIComponent(row.id)}`} className="flex items-center justify-between gap-3 min-h-11 py-4 focus-visible:ring-2 focus-visible:ring-primary">
                     {/* TRAK-194: the date leads; the coach isn't named. */}
                     <p className="min-w-0 text-sm text-foreground">{formatParentDate(row.created_at)}</p>
-                    <ParentRating rating={row.coach_rating} missing="Not assessed" />
+                    {row.scale !== 'stages' && <ParentRating rating={row.coach_rating} missing="Not assessed" />}
                   </Link>
                 </li>)}
               </ul>}

@@ -35,6 +35,20 @@ export function schemeOf(row: { work_rate?: number | null; scale?: string | null
   return typeof row.work_rate === 'number' ? SIX_AREAS : FOUR_BANDS
 }
 
+/** TRAK-814: the areas a saved row holds, in the order screens show them: six in the cards' order (work rate first, as
+ *  ATTRIBUTES), or the four rating bands as the coach rates them. */
+export const SIX_SHOWN = ['work_rate', 'technical', 'physical', 'coachability', 'attitude', 'tactical'] as const satisfies readonly AreaKey[]
+export const areasOf = (row: { work_rate?: number | null; scale?: string | null }): readonly AreaKey[] =>
+  schemeOf(row) === SIX_AREAS ? SIX_SHOWN : FOUR_BANDS.keys
+/** The areas a squad shows before its first assessment: six, or with idp the four. */
+export const areasFor = (scheme: Scheme): readonly AreaKey[] => (scheme === SIX_AREAS ? SIX_SHOWN : scheme.keys)
+/** The overall of a saved row's areas, rounded as coach_rating is; none in stages. */
+export function overallOfRow(row: Partial<Record<AreaKey, number | null>> & { scale?: string | null }): number | null {
+  if (row.scale === 'stages') return null
+  const values = areasOf(row as { work_rate?: number | null }).map(key => row[key]).filter((v): v is number => typeof v === 'number')
+  return values.length ? Math.round(values.reduce((sum, v) => sum + v, 0) / values.length * 10) / 10 : null
+}
+
 /** Where a new rating starts: 5 on a band slider; a stage starts unset (the coach picks one). */
 export const startValue = (scheme: Scheme) => (scheme.scale === 'stages' ? -1 : 5)
 export const STAGE_COUNT = 3

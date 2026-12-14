@@ -9,14 +9,15 @@ import { CategoryBar } from '@/components/trak/CategoryBar'
 import { LoadError } from '@/components/trak/LoadError'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { useSquadEvaluations } from '@/components/coach/season-plan/useEvaluation'
-import { ATTRIBUTES } from '@/lib/squad/attributes'
 import { ATTRIBUTE_WORD } from '@/lib/squad/attribute-words'
+import { useFeature } from '@/components/trak/parked'
+import { SIX_SHOWN, areasFor, areasOf, schemeFor, type AreaKey } from '@/lib/rating-areas'
 import { progressLabel, type Progress } from '@/lib/objective-progress'
 import { useTranslation } from '@/lib/i18n'
 import { BANDS } from '@/lib/types'
 import { scoreColor } from '@/lib/rating-engine'
 import {
-  bandOfScore, loadPlayerReport, loadSentReports, movedUp, overallOf, playerReportKey, reportDate, reportDayOf, reportMonth, reportSummary,
+  bandOfScore, inStages, loadPlayerReport, loadSentReports, movedUp, overallOf, playerReportKey, reportDate, reportDayOf, reportMonth, reportSummary,
   sentReportsKey, withEntry,
   type PlayerReport as Report, type ReportAssessment, type ReportRatings,
 } from '@/lib/player-report'
@@ -35,6 +36,7 @@ export function PlayerReport({ playerId, name, squad, coachId }: { playerId: str
   const { t } = useTranslation()
   const first = name.split(' ')[0]
   const evaluations = useSquadEvaluations(coachId, squad ? [squad] : [])
+  const empty = areasFor(schemeFor(useFeature('idp'), squad))
   const mine = evaluations.list.find(e => e.squad === squad)
   const days = mine ? reportDayOf(mine.plan, mine.due, mine.sentDays) : null
   const report = useQuery({
@@ -48,7 +50,7 @@ export function PlayerReport({ playerId, name, squad, coachId }: { playerId: str
   if (!evaluations.ready || (days && !report.data)) return <LoadingSkeleton label={t('coachSquad:loadingReport', { name: first })} lines={4} />
   // Reports follow the evaluation: a squad whose plan isn't shared, or has no dates, has no report.
   if (!days || !report.data) return <p className="text-sm text-ink-2">{t('coachSquad:noReportYet')}</p>
-  return <ReportBody report={report.data} name={name} />
+  return <ReportBody report={report.data} name={name} empty={empty} />
 }
 
 /** TRAK-531: report day's Preview, the report as Send will store it: the ratings and answers on screen, and the note. */
@@ -58,10 +60,11 @@ export function ReportPreview({ playerId, name, coachId, reportDay, lastReportDa
 }) {
   const { t } = useTranslation()
   const first = name.split(' ')[0]
+  const idp = useFeature('idp')
   const report = useQuery({ queryKey: playerReportKey(coachId, playerId, reportDay), queryFn: () => loadPlayerReport(playerId, reportDay, lastReportDay) })
   if (report.isError) return <LoadError what={t('coachSquad:reportWhat', { name: first })} onRetry={() => { void report.refetch() }} />
   if (!report.data) return <LoadingSkeleton label={t('coachSquad:loadingReport', { name: first })} lines={4} />
-  return <ReportBody report={withEntry(report.data, ratings, progress)} name={name} note={note} />
+  return <ReportBody report={withEntry(report.data, ratings, progress)} name={name} note={note} empty={areasFor(schemeFor(idp, report.data.squad))} />
 }
 
 /** Who reads a report: the coach; the player, his own copy (TRAK-529); a parent, the parents' copy, which never shows
@@ -70,20 +73,27 @@ export type ReportReader = 'coach' | 'player' | 'parent'
 
 /** A report: as it fills up, or, with `sentAt`, as it was sent (TRAK-528); with the note to the player and parents. A
  *  family's page has its own header (TRAK-529), so the body starts at the tiles. */
-export function ReportBody({ report, name, sentAt, note, reader = 'coach' }: { report: Report; name: string; sentAt?: string; note?: string; reader?: ReportReader }) {
+/** `empty`: the areas shown before a first assessment (the coach's, by the squad's scheme; six otherwise). */
+export function ReportBody({ report, name, sentAt, note, reader = 'coach', empty = SIX_SHOWN }: {
+  report: Report; name: string; sentAt?: string; note?: string; reader?: ReportReader; empty?: readonly AreaKey[]
+}) {
   const { t } = useTranslation()
   const first = name.split(' ')[0]
   const s = reportSummary(report)
+  // TRAK-814: stages (U12 and under) have no overall band, so no Overall tile and no band ladder.
+  const stages = inStages(s.now)
+  const ladder = report.assessments.some(a => overallOf(a) != null)
   const period = `${reportDate(report.period_from)} – ${reportDate(report.report_day)}`
   const was = s.overallBefore ? t('coachSquad:reportWas', { band: s.overallBefore.word }) : t('coachSquad:reportNoLast')
   const jobs = reader !== 'parent'
   const said = note?.trim()
-  const tiles = <dl className={`m-0 grid grid-cols-2 gap-3 ${jobs ? 'laptop:grid-cols-4' : 'laptop:grid-cols-3'}`}>
-    {/* Three tiles (a parent's) on a phone: Overall takes the first row, so none sits alone. */}
-    <Tile label={t('coachSquad:reportOverall')} sub={was} className={jobs ? '' : 'col-span-2 laptop:col-span-1'}>
+  const count = (stages ? 0 : 1) + (jobs ? 1 : 0) + 2
+  const tiles = <dl className={`m-0 grid grid-cols-2 gap-3 ${count === 4 ? 'laptop:grid-cols-4' : count === 3 ? 'laptop:grid-cols-3' : ''}`}>
+    {/* Three tiles on a phone: the first takes the first row, so none sits alone. */}
+    {!stages && <Tile label={t('coachSquad:reportOverall')} sub={was} className={count === 3 ? 'col-span-2 laptop:col-span-1' : ''}>
       {s.overall ? <span style={{ color: s.overall.text }}>{s.overall.word}</span> : '—'}
-    </Tile>
-    {jobs && <Tile label={t('coachSquad:reportJobs')} sub={t('coachSquad:reportJobsSub')}>
+    </Tile>}
+    {jobs && <Tile label={t('coachSquad:reportJobs')} sub={t('coachSquad:reportJobsSub')} className={stages && count === 3 ? 'col-span-2 laptop:col-span-1' : ''}>
       {s.jobs.played ? t('coachSquad:reportOutOf', { n: s.jobs.done, total: s.jobs.played }) : '—'}
     </Tile>}
     <Tile label={t('coachSquad:reportObjectives')} sub={t('coachSquad:reportObjectivesSub')}>
@@ -117,12 +127,12 @@ export function ReportBody({ report, name, sentAt, note, reader = 'coach' }: { r
     </section>}
 
     <div className="grid gap-4 laptop:grid-cols-2 laptop:items-start">
-      <ThenAndNow report={report} now={s.now} before={s.before} first={first} />
-      <section aria-labelledby={`season-${report.squad_player_id}`} className={CARD}>
+      <ThenAndNow report={report} now={s.now} before={s.before} first={first} empty={empty} />
+      {(ladder || !report.assessments.length) && <section aria-labelledby={`season-${report.squad_player_id}`} className={CARD}>
         <h3 id={`season-${report.squad_player_id}`} className={TITLE}>{t('coachSquad:seasonSoFar')}</h3>
-        {report.assessments.length ? <SeasonLadder report={report} />
+        {ladder ? <SeasonLadder report={report} />
           : <p className="text-sm text-ink-3">{t('coachSquad:noSeasonAssessment')}</p>}
-      </section>
+      </section>}
     </div>
 
     <div className="grid gap-4 laptop:grid-cols-2 laptop:items-start">
@@ -162,12 +172,13 @@ export function SentReports({ playerId, name, coachId, onOpen }: { playerId: str
 /** TRAK-528: one report he was sent, by its report day's evaluation, as it was sent. */
 export function SentReport({ playerId, evaluationId, name, coachId }: { playerId: string; evaluationId: string; name: string; coachId: string }) {
   const { t } = useTranslation()
+  const idp = useFeature('idp')
   const first = name.split(' ')[0]
   const sent = useQuery({ queryKey: sentReportsKey(coachId, playerId), queryFn: () => loadSentReports(playerId) })
   if (sent.isError) return <LoadError what={t('coachSquad:reportWhat', { name: first })} onRetry={() => { void sent.refetch() }} />
   if (!sent.data) return <LoadingSkeleton label={t('coachSquad:loadingReport', { name: first })} lines={4} />
   const one = sent.data.find(r => r.evaluation_id === evaluationId)
-  return one ? <ReportBody report={one.report} name={name} sentAt={one.sent_at} note={one.note} />
+  return one ? <ReportBody report={one.report} name={name} sentAt={one.sent_at} note={one.note} empty={areasFor(schemeFor(idp, one.report.squad))} />
     : <p className="text-sm text-ink-2">{t('coachSquad:reportNotFound')}</p>
 }
 
@@ -181,14 +192,18 @@ function Tile({ label, sub, className = '', children }: { label: string; sub: st
   </div>
 }
 
-const sixOf = (a: ReportAssessment) => Object.fromEntries(ATTRIBUTES.map(([k]) => [k, a[k]]))
+/** The values of `areas`, for the radar; an area the row leaves empty has none. */
+const valuesOf = (a: ReportAssessment, areas: readonly AreaKey[]) => Object.fromEntries(areas.map(k => [k, a[k] ?? undefined]))
 
-/** The six areas at the last report and now, as one radar of both (TRAK-547: no band list under it). */
-function ThenAndNow({ report, now, before, first }: { report: Report; now: ReportAssessment | null; before: ReportAssessment | null; first: string }) {
+/** The areas at the last report and now, as one radar of both (TRAK-547: no band list under it). TRAK-814: the areas
+ *  this report's latest assessment holds, six or four; in stages, a bar of three steps each, no radar. */
+function ThenAndNow({ report, now, before, first, empty }: { report: Report; now: ReportAssessment | null; before: ReportAssessment | null; first: string; empty: readonly AreaKey[] }) {
   const { t } = useTranslation()
   const id = `then-${report.squad_player_id}`
   // TRAK-529: what moved up a band since the last report, in words.
   const up = now ? movedUp(now, before) : []
+  const areas = now ? areasOf(now) : empty
+  const last = before && inStages(before) === inStages(now) ? before : null
   return <section aria-labelledby={id} className={CARD}>
     <div className="grid gap-1">
       <h3 id={id} className={TITLE}>{t('coachSquad:reportThenNow')}</h3>
@@ -196,14 +211,17 @@ function ThenAndNow({ report, now, before, first }: { report: Report; now: Repor
         ? t('coachSquad:reportAgainst', { date: reportDate(report.last_report_day) }) : t('coachSquad:reportFirst')}</p>
     </div>
     {!now ? <div role="group" aria-label={t('coachSquad:noAssessmentYet')} className="grid gap-2.5">
-        {ATTRIBUTES.map(([k]) => <CategoryBar key={k} label={t(ATTRIBUTE_WORD[k])} />)}
+        {areas.map(k => <CategoryBar key={k} label={t(ATTRIBUTE_WORD[k])} />)}
+      </div>
+      : inStages(now) ? <div className="grid gap-2.5 border-t border-line pt-3">
+        {areas.map(k => <CategoryBar key={k} label={t(ATTRIBUTE_WORD[k])} stage={now[k]} />)}
       </div>
       // TRAK-547 (Kostas, 22 Nov): the hexagon alone; no list of the six bands under it.
       : <div className="border-t border-line pt-3">
           <RadarChart label={t('coachSquad:reportRadar', { name: first })} size={240} rings={5} max={10}
-            axes={ATTRIBUTES.map(([k]) => ({ key: k, label: t(ATTRIBUTE_WORD[k]) }))}
-            series={[{ key: 'now', label: t('coachSquad:reportNow'), values: sixOf(now) },
-              ...(before ? [{ key: 'last', label: t('coachSquad:reportLast'), values: sixOf(before) }] : [])]}
+            axes={areas.map(k => ({ key: k, label: t(ATTRIBUTE_WORD[k]) }))}
+            series={[{ key: 'now', label: t('coachSquad:reportNow'), values: valuesOf(now, areas) },
+              ...(last ? [{ key: 'last', label: t('coachSquad:reportLast'), values: valuesOf(last, areas) }] : [])]}
             formatValue={value => bandOfScore(value).word} />
         </div>}
     {up.length > 0 && <p className="text-sm text-ink">{t('coachSquad:reportMovedUp', { areas: up.map(k => t(ATTRIBUTE_WORD[k])).join(', ') })}</p>}
@@ -218,7 +236,8 @@ function SeasonLadder({ report }: { report: Report }) {
   const day = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000
   const d0 = day(report.season_starts_on), d1 = Math.max(day(report.report_day), d0 + 1)
   const x = (iso: string) => L + (day(iso) - d0) / (d1 - d0) * (W - L - R)
-  const points = report.assessments.map(a => ({ day: a.day, score: overallOf(a) }))
+  // TRAK-814: an assessment in stages has no overall, so no dot.
+  const points = report.assessments.flatMap(a => { const score = overallOf(a); return score == null ? [] : [{ day: a.day, score }] })
   // TRAK-556: an average rounds before it takes a band, so a band starts half a point under its whole score (Good at
   // 6.5); the lines sit there, so every dot sits between its own band's lines.
   const floor = (b: { minScore: number }) => Math.max(0, b.minScore - 0.5)

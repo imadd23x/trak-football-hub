@@ -3,6 +3,7 @@ import { BANDS, PINE_BANDS } from '@/lib/types'
 import { scoreColor, scoreToBand } from '@/lib/rating-engine'
 import { useFeature } from '@/components/trak/parked'
 import { useTranslation } from '@/lib/i18n'
+import { STAGES, STAGE_COUNT, isStage, stageColours } from '@/lib/rating-areas'
 
 interface CategoryBarProps {
   label: string
@@ -12,9 +13,12 @@ interface CategoryBarProps {
   steps?: boolean
   /** With steps: the band moved up (1) or down (-1) since the report before. */
   move?: -1 | 0 | 1
+  /** TRAK-814: a stage, 0 to 2 (U12 and under), drawn as three steps with its word instead of a band. */
+  stage?: number | null
 }
 
-export function CategoryBar({ label, score, steps, move = 0 }: CategoryBarProps) {
+export function CategoryBar({ label, score, steps, move = 0, stage }: CategoryBarProps) {
+  if (stage !== undefined) return <StageSteps label={label} stage={stage} />
   const config = score == null ? null : BANDS.find(b => b.word.toLowerCase() === scoreToBand(score))!
   if (steps) return <BandSteps label={label} band={config} move={move} />
 
@@ -35,6 +39,28 @@ export function CategoryBar({ label, score, steps, move = 0 }: CategoryBarProps)
           className="h-full rounded-full"
           style={{ width: `${(score / 10) * 100}%`, backgroundColor: scoreColor(score) }}
         />}
+      </div>
+    </div>
+  )
+}
+
+/** TRAK-814: Exploring fills one step of three, Consistent all three, in the stage's colour. A screen reader hears
+ *  "Technical: Emerging". */
+function StageSteps({ label, stage }: { label: string; stage: number | null }) {
+  const { t } = useTranslation()
+  const set = stage != null && isStage(stage)
+  const word = set ? t(STAGES[stage].word) : null
+  const colour = set ? stageColours(stage).color : null
+  return (
+    <div role="img" aria-label={word ? `${label}: ${word}` : label} className="space-y-1.5">
+      <div aria-hidden="true" className="flex justify-between items-center min-h-4 gap-3">
+        <span className="text-sm font-medium text-ink-3">{label}</span>
+        {word && <span className="text-sm text-ink">{word}</span>}
+      </div>
+      <div aria-hidden="true" className="grid grid-cols-3 gap-1">
+        {Array.from({ length: STAGE_COUNT }, (_, i) => set && i <= stage
+          ? <div key={i} data-filled="" className="h-1.5 rounded-full" style={{ backgroundColor: colour! }} />
+          : <div key={i} className="h-1.5 rounded-full bg-line" />)}
       </div>
     </div>
   )

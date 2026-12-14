@@ -16,9 +16,10 @@ import { ATTRIBUTE_WORD } from '@/lib/squad/attribute-words'
 const WEEKS = 6
 const dateOf = (iso: string) => localParts(iso).date
 
-/** Shade of a recorded value: the brand token at an opacity that grows with the value. */
-function shade(value: number) {
-  const alpha = heatAlpha(value)
+/** Shade of a recorded value: the brand token at an opacity that grows with the value. A stage (0 to 2) is shaded as
+ *  its place on the 0-to-10 scale. */
+function shade(value: number, stages = false) {
+  const alpha = heatAlpha(stages ? value * 5 : value)
   return {
     background: `rgb(var(--t-brand) / ${alpha.toFixed(2)})`,
     color: alpha > 0.5 ? 'rgb(var(--t-on-brand))' : 'rgb(var(--t-ink))',
@@ -54,7 +55,7 @@ function Row({ row, focus }: { row: AttributeRow; focus: boolean }) {
       </th>
       {row.weeks.map((v, i) => v === null
         ? <Cell key={i} style={{ background: 'rgb(var(--t-raised))', color: 'rgb(var(--t-ink-3))', ...ring }}><Missing /></Cell>
-        : <Cell key={i} style={{ ...shade(v), ...ring }}>{v.toFixed(1)}</Cell>)}
+        : <Cell key={i} style={{ ...shade(v, row.stages), ...ring }}>{v.toFixed(1)}</Cell>)}
       <Cell style={{ background: 'rgb(var(--t-raised))', color: 'rgb(var(--t-ink))', fontSize: 13 }}>
         {row.range === null ? <Missing /> : (
           <>

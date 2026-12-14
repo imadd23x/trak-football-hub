@@ -15,7 +15,8 @@ export function ParentAssessmentCard({ assessment, active = true, showOpenLink =
   return <div className="rounded-xl bg-card border border-border p-5">
     <div className="flex items-center justify-between gap-2 mb-4">
       <p className="min-w-0 text-sm text-foreground">{formatParentDate(assessment.created_at)}</p>
-      <ParentRating rating={assessment.coach_rating} missing="Not assessed" />
+      {/* TRAK-815: stages have no overall band. */}
+      {assessment.scale !== 'stages' && <ParentRating rating={assessment.coach_rating} missing="Not assessed" />}
     </div>
     <ParentAssessmentBands assessment={assessment} />
     {progressLine && <p className="mt-3 text-sm text-muted-foreground">{progressLine}</p>}

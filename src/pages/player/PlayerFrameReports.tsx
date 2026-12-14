@@ -17,7 +17,7 @@ import { ObjectiveStatusChip } from '@/components/player/ObjectiveStatusChip'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { openedAt } from '@/lib/games/news'
 import { progressLabel } from '@/lib/objective-progress'
-import { bandChange, overallOf, ratingsOn, reportDate, reportMonth, useFamilyReports, useReportShown, type FamilyReport } from '@/lib/player-report'
+import { bandChange, inStages, overallOf, ratingsOn, reportDate, reportMonth, useFamilyReports, useReportShown, type FamilyReport } from '@/lib/player-report'
 import { BANDS } from '@/lib/types'
 import { useTranslation } from '@/lib/i18n'
 import { useSeenMarks } from '@/lib/seen-marks'
@@ -64,7 +64,8 @@ function ReportRows({ reports, readerId }: { reports: FamilyReport[]; readerId: 
               <span className="font-medium">{reportMonth(r.report.report_day)}</span>
               {tag && <Badge tone={tag === 'new' ? 'success' : 'info'} size="sm">{t(`common:${tag}`)}</Badge>}
             </span>
-            <CategoryBar label={reportDate(r.report.report_day)} score={now ? overallOf(now) : undefined} />
+            {/* TRAK-815: a report in stages has no overall band to draw. */}
+            {!inStages(now) && <CategoryBar label={reportDate(r.report.report_day)} score={(now && overallOf(now)) ?? undefined} />}
           </span>
           <ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
         </DetailLink>
@@ -91,7 +92,7 @@ function ReportDetail({ one, readerId }: { one: FamilyReport; readerId: string }
   return <div className="grid gap-6 pb-6">
     <Part label={t('common:yourLevel')}>
       <div className="grid gap-1">
-        <CategoryBar label={t('common:overall')} score={now ? overallOf(now) : undefined} />
+        {!inStages(now) && <CategoryBar label={t('common:overall')} score={(now && overallOf(now)) ?? undefined} />}
         {change && <p className="text-sm text-ink-3">
           {t(`common:level${change.way === 'up' ? 'Up' : change.way === 'down' ? 'Down' : 'Same'}`, { band: change.before.word, month: change.month })}
         </p>}

@@ -65,7 +65,7 @@ describe('attributeHeatmap', () => {
 })
 
 const ar = (key: AttributeRow['key'], label: string, weeks: (number | null)[], range: AttributeRow['range'], fallingWeeks = 0): AttributeRow =>
-  ({ key, label, weeks, range, trend: null, fallingWeeks })
+  ({ key, label, weeks, range, trend: null, fallingWeeks, stages: false })
 
 describe('focusAttribute', () => {
   const rows = [

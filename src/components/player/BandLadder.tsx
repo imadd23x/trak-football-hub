@@ -15,7 +15,9 @@ export function BandLadder({ reports }: { reports: SentReport[] }) {
   // A report sent without ratings has no band, so no dot.
   const levels = reports.flatMap(r => {
     const now = ratingsOn(r.report, r.report.report_day)
-    return now ? [{ day: r.report.report_day, band: bandOfScore(overallOf(now)) }] : []
+    // TRAK-815: stages have no band either.
+    const overall = now ? overallOf(now) : null
+    return overall != null ? [{ day: r.report.report_day, band: bandOfScore(overall) }] : []
   }).sort((a, b) => a.day.localeCompare(b.day))
   const first = LEFT + 8, span = W - RIGHT - 8 - first
   const x = (i: number) => levels.length === 1 ? first : first + i * span / (levels.length - 1)

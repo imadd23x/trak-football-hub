@@ -162,6 +162,10 @@ export function latestRatings(assessments: AssessmentRow[], scheme: Scheme = SIX
   return new Map([...latest].map(([id, { ratings }]) => [id, ratings]))
 }
 
+/** TRAK-814: the ratings as the report will hold them once saved: four leave work rate and coachability empty. */
+export const asSaved = (r: Ratings, scheme: Scheme = SIX_AREAS) =>
+  scheme === SIX_AREAS ? r : { ...r, work_rate: null, coachability: null, scale: scheme.scale }
+
 /** One player in the evaluation: the ratings on screen, the note, and whether the coach has rated them. A player with
  *  ratings from before is rated from the start; one without has to be rated first (no band is made up for them). */
 export type EvaluationEntry = { ratings: Ratings; note: string; rated: boolean }

@@ -155,7 +155,8 @@ export function PlayerFrame() {
   const badge = (small?: boolean) => <ShirtBadge shirt={shirt?.shirt} name={name} small={small} />
   const toCard = <Link to="/player/card" aria-label={t('nav:myCard')} className="grid min-h-11 min-w-11 flex-none place-items-center rounded-xl">{badge()}</Link>
   const rated = latest ? ratingsOn(latest.report, latest.report.report_day) : null
-  const band = rated ? bandOfScore(overallOf(rated)).word : null
+  const overall = rated ? overallOf(rated) : null
+  const band = overall != null ? bandOfScore(overall).word : null
   const cardLine = band ? [band, position?.toLowerCase()].filter(Boolean).join(', ') : position
   const label = (section: Section) => t(`nav:${section.word}`)
   const active = page?.under ? sectionOf(page.under) : sectionOf(pathname)

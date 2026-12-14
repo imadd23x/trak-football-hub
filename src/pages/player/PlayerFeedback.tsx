@@ -71,7 +71,7 @@ function FeedbackMessage({ account, assessmentId }: { account: { id: string } | 
             .select('body').eq('assessment_id', assessmentId)
             .not('published_at', 'is', null).abortSignal(controller.signal).returns<{ body: unknown }[]>().maybeSingle(),
           supabase.from('coach_assessments')
-            .select('work_rate, tactical, attitude, technical, physical, coachability, evaluation_id, created_at, coach_user_id')
+            .select('work_rate, tactical, attitude, technical, physical, coachability, scale, evaluation_id, created_at, coach_user_id')
             .eq('id', assessmentId).abortSignal(controller.signal).maybeSingle(),
         ])
         if (!current) return

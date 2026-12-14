@@ -20,7 +20,7 @@ import { useTranslation } from '@/lib/i18n'
 import { refusalText } from '@/lib/refusal-words'
 import { bandWord } from '@/lib/band-words'
 import {
-  NOTE_MAX, allSet, bandMove, bandOf, evalDay, ratingsAverage, sameRatings, startEntry, toPublish,
+  NOTE_MAX, allSet, asSaved, bandMove, bandOf, evalDay, ratingsAverage, sameRatings, startEntry, toPublish,
   type EvaluationEntry, type Ratings,
 } from '@/lib/evaluation'
 import { AREA_WORD, SIX_AREAS, fourLine, type Scheme } from '@/lib/rating-areas'
@@ -181,7 +181,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
           <ChevronLeft size={16} aria-hidden="true" />{open.name}
         </button>
         <ReportPreview playerId={open.id} name={open.name} coachId={coachId} reportDay={dueOn} lastReportDay={lastReportDay}
-          ratings={entry.ratings} progress={objectivesEntry(open.id).progress} note={entry.note} />
+          ratings={asSaved(entry.ratings, scheme)} progress={objectivesEntry(open.id).progress} note={entry.note} />
       </div>
     )
   }

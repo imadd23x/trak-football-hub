@@ -34,7 +34,7 @@ async function backend(context: BrowserContext, unexpected: string[]) {
   await context.addInitScript(session => localStorage.setItem('sb-xbykbqolvqyqmipikuae-auth-token', JSON.stringify(session)),
     { access_token: token, refresh_token: 'synthetic-idp823-refresh', expires_in: 3600, expires_at: exp, token_type: 'bearer', user })
   const rows: Record<string, unknown> = {
-    '/rest/v1/squad_players': [{ id: 'sq-823', coach_user_id: 'coach-823', age_group: 'U16', status: 'active', shirt_number: 8 }],
+    '/rest/v1/squad_players': [{ id: 'sq-823', coach_user_id: 'coach-823', age_group: 'U16', status: 'active', shirt_number: 8, player_reflections: [{ report_day: null }] }],
     '/rest/v1/player_details': { shirt_number: null },
     '/rest/v1/report_for_player': [REPORT],
     '/rest/v1/rpc/my_consent_status': { required: false, granted: true, invited_parent: null },

@@ -38,7 +38,7 @@ function common(profile: Record<string, unknown> | Record<string, unknown>[]) {
   server.use(
     http.get(`${SUPABASE_URL}/rest/v1/profiles`, ({ request }) => HttpResponse.json(request.url.includes('coach-823')
       ? [{ user_id: 'coach-823', full_name: 'Xabi Alonso' }] : profile)),
-    table('squad_players', [{ id: 'sq-823', coach_user_id: 'coach-823', age_group: 'U16', status: 'active' }]),
+    table('squad_players', [{ id: 'sq-823', coach_user_id: 'coach-823', age_group: 'U16', status: 'active', player_reflections: [{ report_day: null }] }]),
     table('report_for_player', [ROW]), table('report_for_family', [ROW]), rpc('my_locked_reports', () => []),
     rpc('family_feature_on', ({ p_feature }) => FEATURES.includes(p_feature as string)),
     rpcRows('family_academy', [{ name: 'Crescent Park', logo_url: null }]),

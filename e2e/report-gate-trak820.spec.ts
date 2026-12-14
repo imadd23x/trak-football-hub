@@ -31,7 +31,7 @@ async function backend(context: BrowserContext, unexpected: string[]) {
   const calls: unknown[] = []
   let locked = ['ev-new']
   const rows: Record<string, unknown> = {
-    '/rest/v1/squad_players': [{ id: 'sq-820', coach_user_id: 'coach-820', age_group: 'U16', status: 'active', shirt_number: 8 }],
+    '/rest/v1/squad_players': [{ id: 'sq-820', coach_user_id: 'coach-820', age_group: 'U16', status: 'active', shirt_number: 8, player_reflections: [{ report_day: null }] }],
     '/rest/v1/player_details': { shirt_number: null },
     '/rest/v1/report_for_player': [report('ev-new', REPORT_DAY, LAST_DAY), report('ev-old', LAST_DAY, null)],
     '/rest/v1/rpc/season_plan_for_player': [PLAN],

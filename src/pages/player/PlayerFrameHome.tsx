@@ -1,12 +1,12 @@
 import { cloneElement, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Info } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { LoadError, MobileShell } from '@/components/trak'
 import { Skeleton } from '@/components/arc/skeleton/skeleton'
-import { useFeature } from '@/components/trak/parked'
+import { useFamilyFeature, useFeature } from '@/components/trak/parked'
 import {
   AfterMatch, FromCoach, HomeLead, MatchdayDetails, NextMatchRow, TodayEvents, WorkingOn, YourSeason, leadOf, useAcademyZone,
 } from '@/components/player/HomeLook'
@@ -18,7 +18,7 @@ import { PlayerFace } from '@/components/trak/PlayerFace'
 import { LoadedWeekStrip } from '@/components/trak/WeekStrip'
 import { Section, type SectionRead } from '@/components/player/Section'
 import { MyTasks } from '@/components/player/MyTasks'
-import { SelfReflectionCard } from '@/components/player/SelfReflectionCard'
+import { JOINING_WELCOME, JoiningCard, SelfReflectionCard } from '@/components/player/SelfReflectionCard'
 import { OwnConsentCard, WaitingForParent } from '@/components/player/OwnConsentCard'
 import { PlayerParentInviteCard } from '@/components/player/PlayerParentInviteCard'
 import { ObjectiveStatusChip } from '@/components/player/ObjectiveStatusChip'
@@ -32,7 +32,8 @@ import { eventDay, eventHeading, eventTime, useUpcomingEvents, type PlayerEvent 
 import { shownEventKit, slotKitWord } from '@/lib/kit-templates'
 import { localTodayISO } from '@/lib/event-time'
 import { rosterSquad } from '@/lib/roster-squad'
-import { wasOpened } from '@/lib/games/news'
+import { openedAt, wasOpened } from '@/lib/games/news'
+import { useJoining } from '@/lib/self-reflection'
 import { useTranslation } from '@/lib/i18n'
 import { useSeenMarks } from '@/lib/seen-marks'
 import { shownObjective } from '@/lib/objective-words'
@@ -221,9 +222,13 @@ function HomeLook({ userId }: { userId: string }) {
   const day = upcoming.data && results ? homeDay(upcoming.data, results, new Date(), zone) : undefined
   const lead = day?.kind === 'usual' ? leadOf(upcoming.data!) : undefined
   const fromCoach = <FromCoach childId={userId} />
+  // TRAK-832: a squad's first open shows its welcome.
+  const joining = useJoining(useFamilyFeature('idp'))
+  if (joining && openedAt(userId, userId, 'welcome', joining.squadPlayerId) == null) return <Navigate to={JOINING_WELCOME} replace />
   return <MobileShell width="page">
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 pb-4 laptop:pt-6">
       <SelfReflectionCard />
+      <JoiningCard />
       {upcoming.isError && !upcoming.data ? <LoadError what={t('common:yourEvents')} onRetry={() => { void upcoming.refetch() }} retrying={upcoming.isFetching} />
         : !day ? <Skeleton loading lines={4} label={t('common:loading')}>{null}</Skeleton>
         : day.kind === 'matchday' ? <>

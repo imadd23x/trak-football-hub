@@ -4,6 +4,8 @@ import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 // player look and the idp switch on: Home asks for the self-reflection five days before a report day; Start opens it,
 // one question a screen, and Send keeps it; Home then says it's sent. Nothing scrolls sideways on any screen. Production
 // build, synthetic intercepted backend that remembers what's sent. Test people are footballers.
+// TRAK-832 (IDP 22/27): a player who hasn't answered their coach's three questions on joining: the first Home opens the
+// welcome; Later leaves the questions on Home and in From Coach; Start asks them and Send keeps them with no report day.
 const PLAYER = '97819000-0000-4000-8000-000000000001'
 const iso = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10)
 const REPORT_DAY = iso(5)
@@ -15,7 +17,7 @@ const PLAN = {
   objectives: [objective('o1', 'Scans before receiving'), objective('o2', 'Holds the line together')],
 }
 
-async function backend(context: BrowserContext, unexpected: string[]) {
+async function backend(context: BrowserContext, unexpected: string[], { joined = true, plan = PLAN }: { joined?: boolean; plan?: typeof PLAN } = {}) {
   const user = { id: PLAYER, email: 'player@reflect819.test', email_confirmed_at: '2026-10-01T00:00:00Z',
     created_at: '2026-10-01T00:00:00Z', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} }
   const exp = Math.floor(Date.now() / 1000) + 3600
@@ -23,13 +25,12 @@ async function backend(context: BrowserContext, unexpected: string[]) {
     .map(value => Buffer.from(JSON.stringify(value)).toString('base64url')).join('.') + '.synthetic'
   await context.addInitScript(session => localStorage.setItem('sb-xbykbqolvqyqmipikuae-auth-token', JSON.stringify(session)),
     { access_token: token, refresh_token: 'synthetic-reflect819-refresh', expires_in: 3600, expires_at: exp, token_type: 'bearer', user })
-  const sent: { report_day: string; sent_at: string }[] = []
+  const sent: { report_day: string | null; sent_at: string }[] = []
   const calls: unknown[] = []
   const rows: Record<string, unknown> = {
     '/rest/v1/profiles': [{ user_id: PLAYER, id: PLAYER, role: 'player', full_name: 'Pedri González' }],
-    '/rest/v1/squad_players': [{ id: 'sq-819', coach_user_id: 'coach-819', age_group: 'U16', status: 'active', shirt_number: 8 }],
     '/rest/v1/player_details': { shirt_number: null },
-    '/rest/v1/rpc/season_plan_for_player': [PLAN],
+    '/rest/v1/rpc/season_plan_for_player': [plan],
     '/rest/v1/rpc/my_consent_status': { required: false, granted: true, invited_parent: null },
     '/rest/v1/rpc/my_session_is_live': true,
     '/rest/v1/rpc/feature_on': false,
@@ -46,6 +47,8 @@ async function backend(context: BrowserContext, unexpected: string[]) {
     if (path === '/rest/v1/telemetry_events') return route.fulfill({ status: 201, body: '' })
     if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame', 'player_look', 'idp'].includes(req.postDataJSON()?.p_feature))
     if (path === '/rest/v1/player_reflections') return json(sent)
+    if (path === '/rest/v1/squad_players') return json([{ id: 'sq-819', coach_user_id: 'coach-819', age_group: 'U16', status: 'active', shirt_number: 8,
+      position: 'Midfielder', created_at: '2026-12-14T08:00:00Z', player_reflections: joined ? [{ report_day: null }] : sent.filter(r => r.report_day === null) }])
     if (path === '/rest/v1/rpc/send_reflection') {
       const body = req.postDataJSON()
       calls.push(body)
@@ -115,6 +118,64 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
       best: ['Long passing', 'Reading the game'], hard: ['Going up for headers'], next: { title: 'Wins their headers', band: 'physical' }, why: 'Taller players',
     } }])
     await page.screenshot({ path: `test-results/trak819-sent-${name}.png` })
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
+  })
+}
+
+// TRAK-832: before the season starts, so Home asks nothing else.
+const JOINING_PLAN = { ...PLAN, starts_on: iso(20), ends_on: iso(200), last_evaluation_on: null, objectives: [] }
+
+for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']] as const) {
+  test(`${name}: joining a squad, the welcome once, then the three questions from Home`, async ({ page, context }) => {
+    const unexpected: string[] = [], errors: string[] = []
+    page.on('pageerror', error => errors.push(error.message))
+    await page.setViewportSize({ width, height })
+    const calls = await backend(context, unexpected, { joined: false, plan: JOINING_PLAN })
+    await page.goto('/player/home')
+    await expect(page.getByRole('heading', { level: 1, name: 'Welcome to Crescent Park U16, Pedri' })).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('region', { name: 'Coach Xabi Alonso wants to know' }).getByRole('listitem')).toHaveCount(3)
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    await page.screenshot({ path: `test-results/trak832-welcome-${name}.png` })
+    await page.getByRole('button', { name: 'Later' }).click()
+
+    await expect(page).toHaveURL(/\/player\/home$/)
+    const ask = page.getByRole('region', { name: 'Tell Coach Xabi Alonso about your game' })
+    await expect(ask).toBeVisible()
+    await expect(page.getByRole('region', { name: /^From Coach Xabi Alonso/ }).getByText('3 questions')).toBeVisible()
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    await page.screenshot({ path: `test-results/trak832-home-${name}.png` })
+    // Seen once: Home again stays Home.
+    await page.reload()
+    await expect(ask).toBeVisible({ timeout: 15_000 })
+    await expect(page).toHaveURL(/\/player\/home$/)
+
+    await page.getByRole('link', { name: 'Start: About your game' }).click()
+    const question = (title: string) => expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+    const next = () => page.getByRole('button', { name: 'Next' }).click()
+    await question('What are you best at?')
+    await page.getByRole('button', { name: 'Long passing' }).click()
+    await next()
+    await question('What do you find hard, or stay away from?')
+    await page.getByRole('button', { name: 'Going up for headers' }).click()
+    await next()
+    await question('What do you want to work on?')
+    await expect(page.getByText('This season')).toBeVisible()
+    await page.getByRole('radio', { name: /Wins their headers/ }).click()
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    await next()
+    await question('Send it to Coach Xabi Alonso')
+    await page.waitForTimeout(600)
+    await page.screenshot({ path: `test-results/trak832-send-${name}.png` })
+    await page.getByRole('button', { name: 'Send to Coach Xabi Alonso' }).click()
+
+    await expect(page).toHaveURL(/\/player\/home$/)
+    await expect(page.getByRole('heading', { name: 'Your season' })).toBeVisible()
+    await expect(ask).toHaveCount(0)
+    await expect(page.getByText('About your game')).toHaveCount(0)
+    expect(calls).toEqual([{ p_squad_player_id: 'sq-819', p_report_day: null, p_answers: {
+      objectives: [], best: ['Long passing'], hard: ['Going up for headers'], next: { title: 'Wins their headers', band: 'physical' },
+    } }])
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
   })

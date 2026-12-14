@@ -2,7 +2,7 @@ import { useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { differenceInCalendarDays, format, parseISO } from 'date-fns'
-import { ChartLine, ChevronRight, Clock, Eye, MapPin, Shirt } from 'lucide-react'
+import { ChartLine, ChevronRight, Clock, Eye, MapPin, MessageCircleQuestion, Shirt } from 'lucide-react'
 import { toast } from 'sonner'
 import { fetchOwnAbsences } from '@/components/trak/WeekStrip'
 import { TaskCard } from '@/components/trak/TaskCard'
@@ -25,6 +25,9 @@ import { meetText, useReportsOwnAbsence, type PlayerEvent } from '@/lib/player-e
 import { shownEventKit, slotKitWord } from '@/lib/kit-templates'
 import { venueParts } from '@/lib/venue-link'
 import { HomeworkRow, useRunningHomework } from '@/components/player/Homework'
+import { JOINING } from '@/components/player/SelfReflectionCard'
+import { useFamilyFeature } from '@/components/trak/parked'
+import { useJoining } from '@/lib/self-reflection'
 import { doneThisWeek } from '@/lib/training/library/homework'
 import { fromCoach, taskGroup, tasksToShow, useAnswerTask, useMyTasks, type MyTask } from '@/lib/tasks'
 import { useOnline } from '@/lib/online'
@@ -168,7 +171,7 @@ export function WeekDayRows({ childId, events, changed }: { childId: string; eve
 type Waiting = { at: string; key: string; node: ReactNode }
 
 /** One thing waiting that opens elsewhere: its icon, what it is, a line under it, and Open. */
-function OpenRow({ icon, title, line, to, label }: { icon: ReactNode; title: string; line: string; to: string; label: string }) {
+function OpenRow({ icon, title, line, to, label, action }: { icon: ReactNode; title: string; line: string; to: string; label: string; action?: string }) {
   const { t } = useTranslation()
   return <div className="flex items-center gap-3 px-5 py-4">
     <span aria-hidden="true" className="grid size-10 flex-none place-items-center rounded-xl bg-raised text-ink-2">{icon}</span>
@@ -176,9 +179,9 @@ function OpenRow({ icon, title, line, to, label }: { icon: ReactNode; title: str
       <span className="text-[15px] font-medium text-ink">{title}</span>
       <span className="text-sm text-ink-3">{line}</span>
     </span>
-    <Link to={to} aria-label={`${t('coachHome:open')}: ${label}`}
+    <Link to={to} aria-label={`${action ?? t('coachHome:open')}: ${label}`}
       className="inline-flex min-h-9 items-center rounded-full bg-ink px-4 text-sm font-medium text-surface hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary">
-      {t('coachHome:open')}
+      {action ?? t('coachHome:open')}
     </Link>
   </div>
 }
@@ -190,7 +193,8 @@ const unopenedEvaluation = (childId: string, latest: PlayerMatch | undefined) =>
     && !wasOpened(childId, childId, 'review', latest.event_id, new Date(0).toISOString()) ? latest : null
 
 /** What the coach sent that's waiting, newest first: the latest report while unopened, the newest match's Coach's
- *  Evaluation while unopened (TRAK-737), the tasks not answered yet, and the homework not done for this week (TRAK-827).
+ *  Evaluation while unopened (TRAK-737), the tasks not answered yet, the homework not done for this week (TRAK-827) and
+ *  the questions on joining the squad until answered (TRAK-832).
  *  A task answered here stays, with its Undo, until the tasks change or Home opens again (as My tasks keeps it). With
  *  nothing waiting, nothing. */
 export function FromCoach({ childId }: { childId: string }) {
@@ -208,6 +212,7 @@ export function FromCoach({ childId }: { childId: string }) {
   const { running, today } = useRunningHomework()
   // Homework comes from the squad's coach.
   const coach = useMySeason().data?.coach_name
+  const joining = useJoining(useFamilyFeature('idp'))
   // The tasks and homework waiting when the list last changed; one answered or done since keeps its place.
   const ids = [...all.map(task => task.task_id), ...running.map(h => h.id)].sort().join(',')
   const kept = useRef<{ ids: string; waiting: Set<string> }>()
@@ -230,9 +235,12 @@ export function FromCoach({ childId }: { childId: string }) {
     ...waiting.map(task => ({ at: task.sent_at, key: `task-${task.task_id}`,
       node: <TaskCard task={task} offline={!online} line={false} onAnswer={undo => send(task, undo)} /> })),
     ...homework.map(h => ({ at: h.starts_on, key: `homework-${h.id}`, node: <HomeworkRow homework={h} today={today} line={false} /> })),
+    ...(joining ? [{ at: joining.joinedAt, key: `joining-${joining.squadPlayerId}`, node: <OpenRow icon={<MessageCircleQuestion size={18} />}
+      title={t('reflection:aboutYourGame')} line={t('reflection:threeQuestions')} to={JOINING} label={t('reflection:aboutYourGame')}
+      action={t('reflection:start')} /> }] : []),
   ].sort((a, b) => b.at.localeCompare(a.at))
   if (!items.length) return null
-  const names = [...new Set([fresh?.coachName, evaluation?.coach_name, ...waiting.map(task => task.coach_name), homework.length ? coach : undefined].map(name => name?.trim()).filter(Boolean))]
+  const names = [...new Set([fresh?.coachName, evaluation?.coach_name, ...waiting.map(task => task.coach_name), homework.length ? coach : undefined, joining?.coach].map(name => name?.trim()).filter(Boolean))]
   const heading = names.length > 1 ? t('common:fromYourCoaches') : fromCoach(names[0])
   return <section aria-labelledby="home-from-coach" className="arc grid gap-3">
     <SectionLabel id="home-from-coach"><span className="inline-flex items-center gap-2">

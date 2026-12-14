@@ -52,8 +52,10 @@ export function attributeHeatmap(rows: AssessmentRow[], weeks: string[], dateOf:
   return ATTRIBUTES.map(([key, label]) => {
     const sums = weeks.map(() => ({ total: 0, n: 0 }))
     for (const { row, week } of placed) {
-      if (week < 0) continue
-      sums[week].total += row[key]
+      // TRAK-813: an area a four-area assessment leaves empty, and stages (0 to 2), aren't on this 0-to-10 map.
+      const value = row[key]
+      if (week < 0 || value == null || row.scale === 'stages') continue
+      sums[week].total += value
       sums[week].n += 1
     }
     const cells = sums.map(s => (s.n > 0 ? round1(s.total / s.n) : null))
@@ -63,7 +65,7 @@ export function attributeHeatmap(rows: AssessmentRow[], weeks: string[], dateOf:
       const seen = latest.get(row.squad_player_id)
       if (!seen || row.created_at > seen.created_at) latest.set(row.squad_player_id, row)
     }
-    const values = [...latest.values()].map(r => r[key])
+    const values = [...latest.values()].flatMap(r => (r[key] != null && r.scale !== 'stages' ? [r[key] as number] : []))
     const range = values.length === 0 ? null : (() => {
       const min = Math.min(...values)
       const max = Math.max(...values)

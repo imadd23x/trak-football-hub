@@ -4,6 +4,8 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useCoachSquad } from '@/lib/coach-squad'
 import { planSquad, useSeasonPlan } from '@/lib/season-plan'
 import { evalDay, latestRatings } from '@/lib/evaluation'
+import { schemeFor } from '@/lib/rating-areas'
+import { useFeatureState } from '@/components/trak/parked'
 import { NavBar, WIDE_COLUMN } from '@/components/trak'
 import { LoadError } from '@/components/trak/LoadError'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
@@ -45,6 +47,9 @@ export default function CoachEvaluation() {
   const lastReportDay = mine?.lastDueOn ?? null
   // TRAK-531: each player's objectives start from his latest answers since the last report day.
   const answers = useReportDayAnswers(user?.id, { after: lastReportDay, from: plan?.starts_on ?? null, zone: evaluations.zone })
+  // TRAK-813: with idp, the four rating bands (stages for U12 and under) instead of six areas.
+  const idp = useFeatureState('idp')
+  const scheme = schemeFor(idp.on, squad)
 
   let body
   if (!squad) body = <p className="text-sm text-ink-2">{t('seasonPlan:rdPickSquad')}</p>
@@ -57,7 +62,7 @@ export default function CoachEvaluation() {
     </div>
   } else if (evaluations.failed || roster.error || held.isError || sent.isError || answers.isError) {
     body = <LoadError what={t('seasonPlan:rdReportsWhat')} onRetry={() => { evaluations.retry(); roster.retry(); void held.refetch(); void sent.refetch(); void answers.refetch() }} />
-  } else if (!evaluations.ready || !mine || roster.isPending || held.isPending || sent.isPending || (!!plan.starts_on && answers.isPending)) {
+  } else if (!evaluations.ready || !mine || roster.isPending || held.isPending || sent.isPending || !idp.known || (!!plan.starts_on && answers.isPending)) {
     body = <LoadingSkeleton label={t('seasonPlan:rdLoading')} lines={1} avatar rows={4} className="pt-2" />
   } else if (!due?.dueOn) {
     body = <div className="arc grid gap-4">
@@ -74,8 +79,8 @@ export default function CoachEvaluation() {
     const waiting = inSquad.filter(p => roster.consentPending.has(p.id)).map(p => p.player_name)
     body = <div className="grid gap-4">
       {due.since && due.since < evaluations.today && <Alert tone="warning" title={t('seasonPlan:rdDueSince', { date: evalDay(due.since) })} />}
-      <EvaluationSteps key={`${plan.id}:${due.dueOn}`} coachId={user!.id} planId={plan.id} squad={squad} dueOn={due.dueOn}
-        lastReportDay={lastReportDay} players={players} waiting={waiting} latest={latestRatings(roster.assessments)}
+      <EvaluationSteps key={`${plan.id}:${due.dueOn}:${scheme.keys.length}${scheme.scale}`} coachId={user!.id} planId={plan.id} squad={squad} dueOn={due.dueOn}
+        lastReportDay={lastReportDay} players={players} waiting={waiting} latest={latestRatings(roster.assessments, scheme)} scheme={scheme}
         sent={sent.sent} answersOf={id => answers.data?.get(id)} objectivesOf={held.of}
         onPublished={setPublished} onRefused={roster.retry} />
     </div>

@@ -13,6 +13,8 @@ import { squadName } from '@/lib/coach-week'
 import { sentLine, useSentTasks, type SentTask } from '@/lib/task-answers'
 import { useTranslation } from '@/lib/i18n'
 import { CoachTaskCompose } from '@/pages/coach/CoachTaskCompose'
+import { SentHomework } from '@/components/coach/season-plan/HomeworkParts'
+import { useFeature } from '@/components/trak/parked'
 
 /* TRAK-670 board 3 (Tarek's mockup, 1 Dec; Kostas, 2 Dec): Sent tasks, its own row in the coach's menu. Every task
    the coach sent from "+", newest first, past ones included, each with who answered (WhoAnswered). It shows the squad
@@ -20,7 +22,8 @@ import { CoachTaskCompose } from '@/pages/coach/CoachTaskCompose'
    from "+" while this page is open joins the list. Behind the academy's tasks switch (App.tsx).
    TRAK-793 (Kostas, 10 Dec; mockup 49w5zUqeDLPQhyfLLMiBxe): called Tasks, at /coach/tasks. The New task form sits on
    top, the same form as "+" › Send a task, as Announcements has its New announcement form; what was sent is below,
-   under Sent. On a phone, "+" › Send a task comes here. */
+   under Sent. On a phone, "+" › Send a task comes here.
+   TRAK-826: with idp, the homework given on report day sits between them, under Homework. */
 
 export default function CoachSentTasks() {
   const { t } = useTranslation()
@@ -29,6 +32,7 @@ export default function CoachSentTasks() {
   const { user } = useAuth()
   const coachSquad = useCoachSquad(user?.id)
   const sent = useSentTasks(user?.id)
+  const idp = useFeature('idp')
   useCreateSaved(() => void sent.refetch())
   const [now] = useState(() => Date.now())
   const title = t('coachTasks:sentTasks')
@@ -56,6 +60,7 @@ export default function CoachSentTasks() {
             <h2 id="new-task" className="text-lg font-medium text-ink">{t('coachTasks:newTask')}</h2>
             <CoachTaskCompose className="grid gap-4" onSent={() => void sent.refetch()} />
           </section>
+          {idp && <SentHomework coachId={user?.id} inSquad={coachSquad.inSquad} />}
           <section aria-labelledby="sent-tasks" className="grid gap-3">
             <h2 id="sent-tasks" className="text-lg font-medium text-ink">{t('coachTasks:sent')}</h2>
             {list}

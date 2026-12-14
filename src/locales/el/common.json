@@ -384,5 +384,7 @@
   "nextObjectives": "Στόχοι της επόμενης περιόδου",
   "periodDates": "{{from}} έως {{to}}",
   "yourChoice": "Δική σου επιλογή",
-  "nameChoice": "Επιλογή: {{name}}"
+  "nameChoice": "Επιλογή: {{name}}",
+  "homework": "Ασκήσεις για το σπίτι",
+  "homeworkOften": "{{times}}× την εβδομάδα έως {{date}}"
 }

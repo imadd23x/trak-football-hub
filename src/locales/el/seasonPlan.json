@@ -437,5 +437,21 @@
   "rdTwoAtATime": "Δύο κάθε φορά. Σημειώστε έναν ως Επιτεύχθηκε ή αφαιρέστε έναν.",
   "rdWordHidden": "Η λέξη για {{name}} φαίνεται όταν βάλετε τη δική σας",
   "rdSameWord": "Ίδια λέξη",
-  "rdTalkFirst": "Συζητήστε το πρώτα"
+  "rdTalkFirst": "Συζητήστε το πρώτα",
+  "hwGive": "Δώστε άσκηση για το σπίτι",
+  "hwGiveFor": "Δώστε άσκηση για το σπίτι: {{band}}",
+  "hwLast": "Τελευταία άσκηση για το σπίτι: {{drill}}, έγινε {{done}} από {{total}}",
+  "hwChange": "Αλλαγή άσκησης: {{band}}",
+  "hwRemove": "Αφαίρεση άσκησης: {{band}}",
+  "hwTitle": "Άσκηση για το σπίτι · {{band}}",
+  "hwUntil": "Έως {{date}}",
+  "hwDrill": "Άσκηση",
+  "hwMinutes": "{{minutes}} λεπτά · {{step}}",
+  "hwHowOften": "Πόσο συχνά",
+  "hwTimes": "{{times}}× την εβδομάδα",
+  "hwSet": "Ορισμός άσκησης",
+  "hwWho": "{{player}} · {{band}}",
+  "hwThisWeek": "Αυτή την εβδομάδα {{done}} από {{times}}",
+  "hwDoneOf": "Έγινε {{done}} από {{total}}",
+  "hwWhat": "τις ασκήσεις για το σπίτι"
 }

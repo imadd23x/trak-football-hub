@@ -11,7 +11,7 @@ import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { useSquadEvaluations } from '@/components/coach/season-plan/useEvaluation'
 import { ATTRIBUTE_WORD } from '@/lib/squad/attribute-words'
 import { useFeature } from '@/components/trak/parked'
-import { NextObjectives, ObjectiveItem, ProgressChart, nextDates, readerOf, type Reader } from '@/components/player/ReportIdp'
+import { NextObjectives, ObjectiveItem, ProgressChart, ReportHomework, nextDates, readerOf, type Reader } from '@/components/player/ReportIdp'
 import { useAuth } from '@/contexts/AuthContext'
 import { SIX_SHOWN, areasFor, areasOf, schemeFor, type AreaKey } from '@/lib/rating-areas'
 import { progressLabel, type Progress } from '@/lib/objective-progress'
@@ -58,11 +58,13 @@ export function PlayerReport({ playerId, name, squad, coachId }: { playerId: str
 }
 
 /** TRAK-531: report day's Preview, the report as Send will store it: the ratings and answers on screen, and the note. */
-export function ReportPreview({ playerId, name, coachId, reportDay, lastReportDay, ratings, progress, note, add = [], choice }: {
+export function ReportPreview({ playerId, name, coachId, reportDay, lastReportDay, ratings, progress, note, add = [], choice, homework }: {
   playerId: string; name: string; coachId: string; reportDay: string; lastReportDay: string | null
   ratings: ReportRatings; progress: Partial<Record<string, Progress>>; note: string
   /** TRAK-823: the objectives added on report day, and the player's own choice among them. */
   add?: string[]; choice?: string | null
+  /** TRAK-826: the homework Send will give. */
+  homework?: Report['homework']
 }) {
   const { t } = useTranslation()
   const first = name.split(' ')[0]
@@ -71,7 +73,7 @@ export function ReportPreview({ playerId, name, coachId, reportDay, lastReportDa
   const report = useQuery({ queryKey: playerReportKey(coachId, playerId, reportDay), queryFn: () => loadPlayerReport(playerId, reportDay, lastReportDay) })
   if (report.isError) return <LoadError what={t('coachSquad:reportWhat', { name: first })} onRetry={() => { void report.refetch() }} />
   if (!report.data) return <LoadingSkeleton label={t('coachSquad:loadingReport', { name: first })} lines={4} />
-  return <ReportBody report={withEntry(report.data, ratings, progress, add, choice)} name={name} note={note}
+  return <ReportBody report={withEntry(report.data, ratings, progress, add, choice, homework)} name={name} note={note}
     empty={areasFor(schemeFor(idp, report.data.squad))} idp={idp} coach={coach} />
 }
 
@@ -156,6 +158,12 @@ export function ReportBody({ report, name, sentAt, note, reader = 'coach', empty
       <Matches report={report} jobs={jobs} />
       <Objectives report={report} words={words} />
     </div>
+
+    {/* TRAK-826: the homework given with it; the parents' copy has none. */}
+    {!!report.homework?.length && <section aria-labelledby={`homework-${report.squad_player_id}`} className={CARD}>
+      <h3 id={`homework-${report.squad_player_id}`} className={TITLE}>{t('common:homework')}</h3>
+      <ReportHomework report={report} />
+    </section>}
 
     {dates && words && <section aria-labelledby={`next-${report.squad_player_id}`} className={CARD}>
       <div className="grid gap-1">

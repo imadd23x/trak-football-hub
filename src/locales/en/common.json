@@ -384,5 +384,7 @@
   "nextObjectives": "Next period’s objectives",
   "periodDates": "{{from}} to {{to}}",
   "yourChoice": "Your choice",
-  "nameChoice": "{{name}}’s choice"
+  "nameChoice": "{{name}}’s choice",
+  "homework": "Homework",
+  "homeworkOften": "{{times}}× a week until {{date}}"
 }

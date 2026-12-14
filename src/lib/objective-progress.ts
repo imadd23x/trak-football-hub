@@ -1,4 +1,6 @@
 import { i18n } from '@/lib/i18n'
+import type { Band } from '@/lib/self-reflection'
+import type { HomeworkId } from '@/lib/training/library/homework'
 
 /* TRAK-365 (Season plan 17/18, spec TRAK-348): objectives in the evaluation. Each open objective of an evaluated player
    gets Not yet, Some progress or On track; Met closes it. Home groups the players by their worst open objective's latest
@@ -45,8 +47,12 @@ export function playerProgress(openIds: string[], latest: Map<string, { now: Pro
 
 export const STATUS_ORDER: PlayerProgress['status'][] = ['not_yet', 'some_progress', 'on_track', 'unrated']
 
-/** What the evaluation sends for one player: how each open objective is going, and the coach's own new ones. */
-export type ObjectivesEntry = { progress: Record<string, Progress>; add: string[] }
+/** TRAK-826: homework for a band rated low: one drill, 1 to 3 times a week, until the next report day. */
+export type HomeworkPick = { drill: HomeworkId; per_week: 1 | 2 | 3 }
+
+/** What the evaluation sends for one player: how each open objective is going, the coach's own new ones, and homework
+ *  by band. */
+export type ObjectivesEntry = { progress: Record<string, Progress>; add: string[]; homework?: Partial<Record<Band, HomeworkPick>> }
 export const emptyObjectives = (): ObjectivesEntry => ({ progress: {}, add: [] })
 
 /** The objectives still open after Met and adds, and so whether another can be added (a player keeps two at most). */
@@ -64,12 +70,20 @@ export function cleanAddition(text: string, taken: string[], max = 120): string 
   return title
 }
 
-/** What publish_evaluation_with_objectives() is sent: only players who have objectives, or add one. */
-export function toObjectivesPayload(players: string[], open: (id: string) => { id: string }[], entries: Record<string, ObjectivesEntry>) {
+/** TRAK-826: the homework Send gives: only for the bands still rated low, so raising a band drops its homework. */
+export const homeworkToSend = (entry: ObjectivesEntry, low: readonly Band[]) =>
+  low.flatMap(area => { const pick = entry.homework?.[area]; return pick ? [{ area, ...pick }] : [] })
+
+/** What publish_evaluation_with_objectives() is sent: only players who have objectives, add one, or get homework
+ *  (TRAK-826: for the bands `low` names at send time). */
+export function toObjectivesPayload(players: string[], open: (id: string) => { id: string }[], entries: Record<string, ObjectivesEntry>,
+  low: (id: string) => readonly Band[] = () => []) {
   return players.flatMap(id => {
     const entry = entries[id] ?? emptyObjectives()
     const list = open(id)
-    if (list.length === 0 && entry.add.length === 0) return []
-    return [{ squad_player_id: id, progress: list.map(o => ({ player_objective_id: o.id, status: entry.progress[o.id] })), add: entry.add }]
+    const homework = homeworkToSend(entry, low(id))
+    if (list.length === 0 && entry.add.length === 0 && homework.length === 0) return []
+    return [{ squad_player_id: id, progress: list.map(o => ({ player_objective_id: o.id, status: entry.progress[o.id] })), add: entry.add,
+      ...(homework.length ? { homework } : {}) }]
   })
 }

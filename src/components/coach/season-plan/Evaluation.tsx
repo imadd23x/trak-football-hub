@@ -24,18 +24,20 @@ import {
   NOTE_MAX, allSet, asSaved, bandMove, bandOf, evalDay, ratingsAverage, sameRatings, startEntry, toPublish,
   type EvaluationEntry, type Ratings,
 } from '@/lib/evaluation'
-import { AREA_WORD, SIX_AREAS, fourLine, type Scheme } from '@/lib/rating-areas'
+import { AREA_WORD, SIX_AREAS, fourLine, lowBands, type Scheme } from '@/lib/rating-areas'
 import {
-  PROGRESS_OPTIONS, allRated, progressLabel, cleanAddition, emptyObjectives, isProgress, openAfter, toObjectivesPayload,
-  type ObjectivesEntry, type Progress,
+  PROGRESS_OPTIONS, allRated, progressLabel, cleanAddition, emptyObjectives, homeworkToSend, isProgress, openAfter, toObjectivesPayload,
+  type HomeworkPick, type ObjectivesEntry, type Progress,
 } from '@/lib/objective-progress'
 import { MAX_PLAYER_OBJECTIVES, PLAYER_OBJECTIVE_MAX } from '@/lib/player-objectives'
 import { seasonEvaluationsKey, sentOnDayKey } from './useEvaluation'
 import { objectiveProgressKey, stuckObjectivesKey } from './useObjectiveProgress'
 import { playerObjectivesKey } from './usePlayerObjectives'
 import { shownObjective } from '@/lib/objective-words'
-import type { Reflection } from '@/lib/self-reflection'
+import type { Band, Reflection } from '@/lib/self-reflection'
 import { ReflectionCard, ReflectionsCount, TheirWord } from './ReflectionParts'
+import { BandHomework, type LastHomework } from './HomeworkParts'
+import { coachHomeworkKey } from './useHomework'
 
 /* TRAK-364 (Season plan 16/18, spec TRAK-348; mockup: Evaluation, Players → Publish), TRAK-531 (Reports 8/10, Imad
    21 Nov): report day. Every consented player of the squad, each starting from his latest assessment: his six ratings,
@@ -47,7 +49,8 @@ import { ReflectionCard, ReflectionsCount, TheirWord } from './ReflectionParts'
    rated. A send writes all its players or nothing: a failed one keeps everything entered, on the screen and while the
    coach is away from it.
    TRAK-821: with idp, the day's self-reflections: how many are in with Remind, each player's on their page with Add for
-   their choice, and their word on each objective once the coach has picked theirs (ReflectionParts). */
+   their choice, and their word on each objective once the coach has picked theirs (ReflectionParts).
+   TRAK-826: with idp, homework under each band rated low, until the next report day, and last time's (HomeworkParts). */
 
 const first = (name: string) => name.trim().split(/\s+/)[0] || name
 const average = (r: Ratings, scheme: Scheme) => ratingsAverage(r, scheme).toFixed(1)
@@ -70,7 +73,7 @@ function BandChip({ ratings, scheme, move = 0 }: { ratings: Ratings; scheme: Sch
 
 /** The report day `dueOn`, Players then Send. `players` are the consented players of the squad; `latest` each one's
  *  latest ratings; `sent` those already sent their report on this day. `scheme`: what the squad rates (TRAK-813). */
-export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = null, lastReportDay, players, waiting, latest, sent, answersOf, objectivesOf, onPublished, onRefused, scheme = SIX_AREAS, reflections }: {
+export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = null, lastReportDay, players, waiting, latest, sent, answersOf, objectivesOf, onPublished, onRefused, scheme = SIX_AREAS, reflections, homeworkUntil = null, lastHomework }: {
   coachId: string
   planId: string
   squad: string
@@ -94,6 +97,10 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = n
   scheme?: Scheme
   /** TRAK-821: the day's self-reflections by player, with the idp switch on; none without it. */
   reflections?: Map<string, Reflection>
+  /** TRAK-826: the next report day, which homework runs until; none at the season's last, or without idp. */
+  homeworkUntil?: string | null
+  /** TRAK-826: last report day's homework by band, with how much was done. */
+  lastHomework?: (playerId: string) => Partial<Record<Band, LastHomework>> | undefined
 }) {
   const { t } = useTranslation()
   const client = useQueryClient()
@@ -125,6 +132,14 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = n
     remember(`${memory}:objectives`, coachId, all)
     setProblem(null)
   }
+  const setHomework = (id: string, band: Band, pick: HomeworkPick | undefined) => {
+    const now = objectivesEntry(id), homework = { ...now.homework }
+    if (pick) homework[band] = pick
+    else delete homework[band]
+    changeObjectives(id, { ...now, homework })
+  }
+  // Homework goes only for a band still rated low when it's sent: raising the band takes it away.
+  const lowOf = (id: string) => (homeworkUntil ? lowBands(entryOf(id).ratings, scheme) : [])
   const toSend = players.filter(p => !sent.has(p.id))
   const moved = (id: string) => { const before = latest.get(id); return !before || !sameRatings(entryOf(id).ratings, before, scheme) }
   const changed = toSend.filter(p => latest.has(p.id) && moved(p.id))
@@ -137,7 +152,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = n
     mutationFn: async ({ ids, close }: { ids: string[]; close: boolean }) => {
       const { data, error } = await supabase.rpc('publish_evaluation_with_objectives', {
         p_plan_id: planId, p_due_on: dueOn, p_players: toPublish(ids, Object.fromEntries(ids.map(id => [id, entryOf(id)])), scheme),
-        p_objectives: toObjectivesPayload(ids, objectivesOf, Object.fromEntries(ids.map(id => [id, objectivesEntry(id)]))),
+        p_objectives: toObjectivesPayload(ids, objectivesOf, Object.fromEntries(ids.map(id => [id, objectivesEntry(id)])), lowOf),
         p_close: close,
       })
       if (error) throw error
@@ -163,6 +178,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = n
         client.invalidateQueries({ queryKey: objectiveProgressKey(coachId) }),
         client.invalidateQueries({ queryKey: stuckObjectivesKey(coachId) }),
         client.invalidateQueries({ queryKey: playerObjectivesKey(coachId) }),
+        client.invalidateQueries({ queryKey: coachHomeworkKey(coachId) }),
         client.invalidateQueries({ queryKey: ['coach', coachId, 'squad-roster'] }),
         ...ids.map(id => client.invalidateQueries({ queryKey: ['coach', coachId, 'sent-reports', id] })),
       ])
@@ -174,8 +190,9 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = n
       }
     },
     onError: (error: { code?: string; message?: string }) => {
-      // The database says why it refused (a child waiting for a parent, already sent) in words for the coach.
-      setProblem((error.code === 'P0001' || error.code === '42501') && error.message ? t('seasonPlan:rdRefused', { message: refusalText(error.message) }) : t('seasonPlan:rdSendFailed'))
+      // The database says why it refused (a child waiting for a parent, already sent; TRAK-826: homework on a band no
+      // longer low, after the season's last report day) in words for the coach.
+      setProblem((error.code === 'P0001' || error.code === '42501' || error.code === '22023') && error.message ? t('seasonPlan:rdRefused', { message: refusalText(error.message) }) : t('seasonPlan:rdSendFailed'))
       if (error.code === '42501') onRefused()
     },
   })
@@ -191,7 +208,8 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = n
         </button>
         <ReportPreview playerId={open.id} name={open.name} coachId={coachId} reportDay={dueOn} lastReportDay={lastReportDay}
           ratings={asSaved(entry.ratings, scheme)} progress={objectivesEntry(open.id).progress} note={entry.note}
-          add={objectivesEntry(open.id).add} choice={reflections?.get(open.id)?.next_title} />
+          add={objectivesEntry(open.id).add} choice={reflections?.get(open.id)?.next_title}
+          homework={homeworkUntil ? homeworkToSend(objectivesEntry(open.id), lowOf(open.id)).map(h => ({ ...h, id: h.area, ends_on: homeworkUntil })) : undefined} />
       </div>
     )
   }
@@ -235,8 +253,13 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = n
           <div className="grid gap-5">
             {scheme.keys.map(key => {
               const set = (value: number) => change(open.id, { ratings: { ...entry.ratings, [key]: value } })
-              return stages ? <StageButtons key={key} label={t(AREA_WORD[key])} value={entry.ratings[key]} onChange={set} />
-                : <SliderInput key={key} label={t(AREA_WORD[key])} value={entry.ratings[key]} onChange={set} />
+              const band = key as Band, last = lastHomework?.(open.id)?.[band]
+              return <div key={key} className="grid gap-2">
+                {stages ? <StageButtons label={t(AREA_WORD[key])} value={entry.ratings[key]} onChange={set} />
+                  : <SliderInput label={t(AREA_WORD[key])} value={entry.ratings[key]} onChange={set} />}
+                {scheme !== SIX_AREAS && <BandHomework band={band} low={lowOf(open.id).includes(band)} pick={objectivesEntry(open.id).homework?.[band]}
+                  until={homeworkUntil ?? ''} last={last} onChange={pick => setHomework(open.id, band, pick)} />}
+              </div>
             })}
           </div>
         </section>

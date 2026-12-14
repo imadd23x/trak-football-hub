@@ -437,5 +437,21 @@
   "rdTwoAtATime": "Two at a time. Mark one Met, or remove one.",
   "rdWordHidden": "{{name}}'s word shows once you set yours",
   "rdSameWord": "Same word",
-  "rdTalkFirst": "Talk about this first"
+  "rdTalkFirst": "Talk about this first",
+  "hwGive": "Give homework",
+  "hwGiveFor": "Give homework for {{band}}",
+  "hwLast": "Last homework: {{drill}}, done {{done}} of {{total}}",
+  "hwChange": "Change {{band}} homework",
+  "hwRemove": "Remove {{band}} homework",
+  "hwTitle": "Homework · {{band}}",
+  "hwUntil": "Until {{date}}",
+  "hwDrill": "Drill",
+  "hwMinutes": "{{minutes}} min · {{step}}",
+  "hwHowOften": "How often",
+  "hwTimes": "{{times}}× a week",
+  "hwSet": "Set homework",
+  "hwWho": "{{player}} · {{band}}",
+  "hwThisWeek": "This week {{done}} of {{times}}",
+  "hwDoneOf": "Done {{done}} of {{total}}",
+  "hwWhat": "your players’ homework"
 }

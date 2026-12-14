@@ -18,7 +18,7 @@ import { setSlider } from '../../../../tests/support/slider'
 import { server } from '../../../../tests/msw/server'
 import { table, rpc, SUPABASE_URL } from '../../../../tests/msw/supabase'
 import { forgetScreens } from '@/lib/screen-memory'
-import { evalDay, squadEvaluation } from '@/lib/evaluation'
+import { evalDay, evaluationDates, squadEvaluation } from '@/lib/evaluation'
 import { reportPeriod } from '@/lib/player-report'
 
 const ZONE = 'Asia/Dubai'
@@ -42,6 +42,8 @@ let reads: string[] = []
 let idpOn = false
 let reflections: Record<string, unknown>[] = []
 let reminded: Record<string, unknown>[] = []
+// TRAK-826: the homework the coach's players were given.
+let homework: Record<string, unknown>[] = []
 
 const child = (id: string, name: string, position: string) => ({
   id, coach_user_id: COACH.id, player_name: name, age_group: 'U16', status: 'active', shirt_number: 4, position,
@@ -74,6 +76,7 @@ beforeEach(() => {
   idpOn = false
   reflections = []
   reminded = []
+  homework = []
   signInAs(COACH)
   server.events.on('request:start', ({ request }) => { reads.push(new URL(request.url).pathname) })
   server.use(
@@ -85,6 +88,7 @@ beforeEach(() => {
     rpc('feature_on', ({ p_feature }) => p_feature === 'season_plan' ? seasonOn : p_feature === 'idp' ? idpOn : false),
     http.get(`${SUPABASE_URL}/rest/v1/player_reflections`, () => HttpResponse.json(reflections)),
     rpc('remind_reflections', args => { reminded.push(args); return 1 }),
+    http.get(`${SUPABASE_URL}/rest/v1/player_homework`, () => HttpResponse.json(homework)),
     http.get(`${SUPABASE_URL}/rest/v1/season_plans`, () => HttpResponse.json([plan])),
     http.patch(`${SUPABASE_URL}/rest/v1/season_plans`, async ({ request }) => {
       const body = await request.json() as Record<string, unknown>
@@ -507,5 +511,105 @@ describe('TRAK-821: the coach reads the self-reflections', () => {
     expect(screen.queryByRole('region', { name: "Pat's self-reflection" })).toBeNull()
     expect(screen.queryByText(/self-reflections$/)).toBeNull()
     expect(reads).not.toContain('/rest/v1/player_reflections')
+  }, 30_000)
+})
+
+describe('TRAK-826: the coach gives homework', () => {
+  const objectivesOf = () => (published[0] as { p_objectives: unknown }).p_objectives
+  const openPat = async () => {
+    renderApp('/coach/evaluation')
+    await user().click(await screen.findByRole('button', { name: /^Pat Synthetic/ }, { timeout: 5000 }))
+    return screen.findByRole('slider', { name: 'Technical' })
+  }
+
+  it('is offered only on a low band: a drill and how often, until the next report day, and it goes with the report', async () => {
+    idpOn = true
+    const technical = await openPat()
+    expect(screen.queryByRole('button', { name: /^Give homework/ })).toBeNull()
+    setSlider(technical, 4)
+    expect(await screen.findAllByRole('button', { name: /^Give homework/ })).toHaveLength(1)
+    await user().click(screen.getByRole('button', { name: 'Give homework for Technical' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Homework · Technical' })
+    const set = within(sheet).getByRole('button', { name: 'Set homework' })
+    expect(set).toBeDisabled()
+    await user().click(within(sheet).getByRole('radio', { name: 'Wall passes, weaker foot' }))
+    await user().click(within(sheet).getByRole('button', { name: '3× a week' }))
+    await user().click(set)
+    const next = evaluationDates({ startsOn: plan.starts_on as string, endsOn: plan.ends_on as string, every: '4w' }).find(d => d > expected().due.dueOn!)!
+    expect(await screen.findByText('Wall passes, weaker foot')).toBeInTheDocument()
+    expect(screen.getByText(`3× a week until ${evalDay(next)}`)).toBeInTheDocument()
+    // Preview shows it in the report, as Send will give it.
+    server.use(rpc('coach_player_report', ({ p_report_day }) => ({
+      squad_player_id: 'pat', player_name: 'Pat Synthetic', squad: 'U16', season_starts_on: plan.starts_on, period_from: plan.starts_on,
+      report_day: p_report_day, last_report_day: null, assessments: [], before_season: null, matches: [], objectives: [],
+      trainings: { attended: 0, total: 0 }, homework: [], last_homework: [] })))
+    await user().click(screen.getByRole('button', { name: 'Preview' }))
+    const inReport = await screen.findByRole('list', { name: 'Homework' })
+    expect(inReport).toHaveTextContent('Technical')
+    expect(inReport).toHaveTextContent('Wall passes, weaker foot')
+    expect(inReport).toHaveTextContent(`3× a week until ${evalDay(next)}`)
+    await user().click(screen.getByRole('button', { name: 'Pat Synthetic' }))
+    await user().click(await screen.findByRole('button', { name: 'Send Pat’s report' }))
+    await waitFor(() => expect(published).toHaveLength(1))
+    expect(objectivesOf()).toEqual([{ squad_player_id: 'pat', progress: [], add: [], homework: [{ area: 'technical', drill: 'wall-passes', per_week: 3 }] }])
+  }, 30_000)
+
+  it('raising the band removes it, and the bin takes it away', async () => {
+    idpOn = true
+    const technical = await openPat()
+    setSlider(technical, 3)
+    await user().click(await screen.findByRole('button', { name: 'Give homework for Technical' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Homework · Technical' })
+    await user().click(within(sheet).getByRole('radio', { name: 'Sole-roll turns' }))
+    await user().click(within(sheet).getByRole('button', { name: 'Set homework' }))
+    expect(await screen.findByText('Sole-roll turns')).toBeInTheDocument()
+    setSlider(technical, 5)
+    expect(screen.queryByText('Sole-roll turns')).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Give homework/ })).toBeNull()
+    setSlider(technical, 4)
+    await user().click(await screen.findByRole('button', { name: 'Remove Technical homework' }))
+    expect(screen.getByRole('button', { name: 'Give homework for Technical' })).toBeInTheDocument()
+    setSlider(technical, 5)
+    await user().click(screen.getByRole('button', { name: 'Send Pat’s report' }))
+    await waitFor(() => expect(published).toHaveLength(1))
+    expect(objectivesOf()).toEqual([])
+  }, 30_000)
+
+  it('shows last time\'s homework under its band with how much was done', async () => {
+    idpOn = true
+    const dates = evaluationDates({ startsOn: plan.starts_on as string, endsOn: plan.ends_on as string, every: '4w' })
+    const past = dates.filter(d => d <= daysFromNow(0))
+    evaluations = [{ id: 'ev-0', plan_id: 'plan-1', due_on: past.at(-2)!, closed_at: new Date().toISOString() }]
+    homework = [{ id: 'h1', squad_player_id: 'pat', area: 'physical', drill: 'skipping', per_week: 3, starts_on: past.at(-2), ends_on: past.at(-1),
+      homework_done: [{ week: 0 }, { week: 0 }, { week: 2 }], squad_players: { player_name: 'Pat Synthetic', age_group: 'U16' } }]
+    await openPat()
+    expect(await screen.findByText('Last homework: Skipping, 3 × 1 minute, done 3 of 12')).toBeInTheDocument()
+  }, 30_000)
+
+  it('none at the season\'s last report day: there is no next one to run until', async () => {
+    idpOn = true
+    plan = { ...plan, ends_on: daysFromNow(-1) }
+    setSlider(await openPat(), 2)
+    expect(screen.getByRole('slider', { name: 'Technical' })).toHaveAttribute('aria-valuenow', '2')
+    expect(screen.queryByRole('button', { name: /^Give homework/ })).toBeNull()
+  }, 30_000)
+
+  it('a refusal says why, in the coach\'s words', async () => {
+    idpOn = true
+    server.use(http.post(`${SUPABASE_URL}/rest/v1/rpc/publish_evaluation_with_objectives`, () =>
+      HttpResponse.json({ code: '22023', message: "No homework after the season's last report day" }, { status: 400 })))
+    setSlider(await openPat(), 4)
+    await user().click(await screen.findByRole('button', { name: 'Give homework for Technical' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Homework · Technical' })
+    await user().click(within(sheet).getByRole('radio', { name: 'Keepy-ups, both feet' }))
+    await user().click(within(sheet).getByRole('button', { name: 'Set homework' }))
+    await user().click(await screen.findByRole('button', { name: 'Send Pat’s report' }))
+    expect(await screen.findByText(/No homework after the season's last report day/)).toBeInTheDocument()
+  }, 30_000)
+
+  it('none with idp off, and nothing read', async () => {
+    setSlider(await openPat(), 2)
+    expect(screen.queryByRole('button', { name: /^Give homework/ })).toBeNull()
+    expect(reads).not.toContain('/rest/v1/player_homework')
   }, 30_000)
 })

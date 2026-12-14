@@ -4,7 +4,7 @@ import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 // on and the squad's plan shared, Home shows one Reports ready card (TRAK-531; a missed date stays due) and no
 // per-player Assess card; Open opens the squad's report day. Pat starts from last time; Quinn has no ratings and holds
 // Send back until rated; a note goes to Quinn and his parents. A failed publish keeps everything; the retry sends the same. Production
-// build, synthetic intercepted backend. Dates are worked out from today: shared 90 days ago, every 2 weeks.
+// build, synthetic intercepted backend. Dates are worked out from today: shared 90 days ago, every 4 weeks.
 const coachId = '97364000-0000-4000-8000-000000000001'
 type Row = Record<string, unknown>
 const DAY = 86_400_000
@@ -17,7 +17,7 @@ async function backend(context: BrowserContext, unexpected: string[]) {
       status: 'active', linked_player_id: `child-${id}`, created_at: '2026-08-01T08:00:00Z' }))
   const shared = new Date(Date.now() - 90 * DAY).toISOString()
   const plan: Row = { id: 'plan-1', squad: 'U16', starts_on: dayFromNow(-120), ends_on: dayFromNow(200), shared_at: shared, last_shared_at: shared,
-    positions_known: 'yes', watch_rule: 't2', unshared_parts: [], unshared_players: [], eval_every: '2w', eval_day: 0 }
+    positions_known: 'yes', watch_rule: 't2', unshared_parts: [], unshared_players: [], eval_every: '4w' }
   const lastTime = { id: 'as-old', squad_player_id: 'pat', coach_user_id: coachId, created_at: '2026-08-20T10:00:00Z', published_at: '2026-08-20T10:00:00Z',
     coach_rating: 6.2, work_rate: 7, tactical: 6, attitude: 6, technical: 6, physical: 6, coachability: 6 }
   const evaluations: Row[] = []

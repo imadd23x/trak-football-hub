@@ -105,7 +105,7 @@ INSERT INTO public.season_plans(id,coach_user_id,squad,starts_on,ends_on) VALUES
 INSERT INTO public.season_plans(id,coach_user_id,squad,starts_on,ends_on,shared_at,last_shared_at,
   shared_starts_on,shared_ends_on,shared_eval_every,shared_eval_day) VALUES
  (pg_temp.sp396id(52),pg_temp.sp396id(12),'U16',pg_temp.sp396today() - 60,pg_temp.sp396today() + 200,now(),now(),
-  pg_temp.sp396today() - 60,pg_temp.sp396today() + 200,'month',0);
+  pg_temp.sp396today() - 60,pg_temp.sp396today() + 200,'6w',0);
 INSERT INTO public.player_objectives(squad_player_id,slot,title,source,shared_at)
  VALUES(pg_temp.sp396id(46),1,'Z','own',now());
 -- Every guardian gives consent, as in the other suites.
@@ -149,7 +149,7 @@ SELECT pg_temp.sp396check(jsonb_array_length(pg_temp.sp396read(20)) = 1
   AND pg_temp.sp396read(20) -> 0 ->> 'time_zone' IS NOT NULL
   AND (pg_temp.sp396read(20) -> 0 ->> 'starts_on')::date = pg_temp.sp396today() - 60
   AND (pg_temp.sp396read(20) -> 0 ->> 'ends_on')::date = pg_temp.sp396today() + 200
-  AND pg_temp.sp396read(20) -> 0 ->> 'eval_every' = 'month' AND pg_temp.sp396read(20) -> 0 ->> 'eval_day' = '0'
+  AND pg_temp.sp396read(20) -> 0 ->> 'eval_every' = '6w' AND pg_temp.sp396read(20) -> 0 ->> 'eval_day' = '0'
   AND pg_temp.sp396read(20) -> 0 ->> 'last_evaluation_on' IS NULL,
   '3 the child reads their squad, coach, season dates and evaluation rhythm as shared');
 SELECT pg_temp.sp396check(pg_temp.sp396read(20) -> 0 ->> 'position' = 'Attacker'

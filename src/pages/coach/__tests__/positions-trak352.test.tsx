@@ -190,8 +190,8 @@ describe('TRAK-352 positions', () => {
 
     await user().click(screen.getByRole('button', { name: 'Next: Positions' }))
     expect(await screen.findByRole('heading', { name: 'Do you know where they play yet?' })).toBeInTheDocument()
-    // TRAK-364: step 1 saves the evaluation's rhythm with the dates (the default: every month, on the last Sunday).
-    expect(planWrites).toEqual([{ squad: 'U16', starts_on: null, ends_on: null, eval_every: 'month', eval_day: 0 }])
+    // TRAK-364: step 1 saves the evaluation's rhythm with the dates (TRAK-816's default: every 6 weeks).
+    expect(planWrites).toEqual([{ squad: 'U16', starts_on: null, ends_on: null, eval_every: '6w' }])
   })
 
   // TRAK-610: a suggestion once nobody is due an assessment (the Players jobs' order).

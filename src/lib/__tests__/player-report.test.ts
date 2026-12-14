@@ -22,7 +22,8 @@ describe('TRAK-527 report days', () => {
   it('has no last report until one is sent, and is the season\'s last once none is left', () => {
     expect(reportDayOf(plan, { dueOn: null, since: null, next: '2026-09-27' }, [])).toEqual({ reportDay: '2026-09-27', lastReportDay: null })
     expect(reportDayOf(plan, { dueOn: null, since: null, next: '2026-11-29' }, [])).toEqual({ reportDay: '2026-11-29', lastReportDay: null })
-    expect(reportDayOf(plan, { dueOn: null, since: null, next: null }, sent)?.reportDay).toBe('2027-06-27')
+    // TRAK-816: the last report day is the season's last day.
+    expect(reportDayOf(plan, { dueOn: null, since: null, next: null }, sent)?.reportDay).toBe('2027-06-30')
     expect(reportDayOf({ ...plan, ends_on: null }, { dueOn: null, since: null, next: null }, sent)).toBeNull()
   })
 })

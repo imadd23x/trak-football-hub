@@ -126,7 +126,7 @@ export async function loadSentReports(playerId: string): Promise<SentReport[]> {
  *  none is left), and the last report actually sent before it (`sentDays`, the published evaluations' dates), as
  *  send_reports counts. Not the rhythm's date before it: a rhythm changed mid-season no longer matches the days sent
  *  (TRAK-545). None sent, and the report runs from the season's first day. Null without a date. */
-export function reportDayOf(plan: { starts_on: string | null; ends_on: string | null; eval_every?: string | null; eval_day?: number | null },
+export function reportDayOf(plan: { starts_on: string | null; ends_on: string | null; eval_every?: string | null },
   due: EvaluationDue, sentDays: readonly string[]): { reportDay: string; lastReportDay: string | null } | null {
   const dates = evaluationDates({ startsOn: plan.starts_on, endsOn: plan.ends_on, ...rhythmOf(plan) })
   const reportDay = due.dueOn ?? due.next ?? dates.at(-1) ?? null

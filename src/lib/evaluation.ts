@@ -2,94 +2,52 @@ import { format, parseISO } from 'date-fns'
 import { scoreToBand } from '@/lib/rating-engine'
 import { BANDS, type BandConfig } from '@/lib/types'
 import { SIX_AREAS, isStage, startValue, type Scheme } from '@/lib/rating-areas'
-import { currentLanguage, dateLocale, i18n, SOURCE_LANGUAGE } from '@/lib/i18n'
+import { dateLocale, i18n } from '@/lib/i18n'
 
 /* TRAK-364 (Season plan 16/18, spec TRAK-348): the evaluation. Where the season plan is on, the coach evaluates every
-   consented player of a squad on the plan's rhythm (since TRAK-525: every month, 3 months, 6 months or Custom weeks, on a day) instead of
-   being reminded one player at a time. The dates come from the season's dates, as the mockup's evalDates(): every 2 or
-   6 weeks, the first one on the day after a full gap from the start; every month, the last such day of each month at
-   least 20 days into the season. They count from the day the plan was first shared, after the last evaluation, in the
+   consented player of a squad on the plan's rhythm instead of being reminded one player at a time. The dates come from
+   the season's dates (since TRAK-816: every 4, 6, 8 or 12 weeks, counted back from its last day). They count from the
+   day the plan was first shared, after the last evaluation, in the
    academy's time zone. A missed date stays due; when several have passed, one evaluation closes them all. Each player
    starts from their latest six ratings, however they were given, which give the band (BANDS, scoreToBand). */
 
-/* TRAK-525 (Reports 2/10, Imad 21 Nov): the rhythm is every month, every 3 months, every 6 months, or Custom: a number
-   of weeks, 2 to 26, stored in the same column as '2w' to '26w'. So a plan saved as every 2 or 6 weeks ('2w', '6w')
-   is Custom with its dates unchanged, and the shared copy carries the weeks with no column of its own. */
-export type EvalEvery = 'month' | '3m' | '6m' | `${number}w`
-/** The month choices, in their order; Custom follows them. */
-export const EVAL_MONTHS = ['month', '3m', '6m'] as const satisfies readonly EvalEvery[]
-export const CUSTOM_WEEKS = { min: 2, max: 26, start: 6 } as const
-/** Custom's number of weeks, or null for a month choice. */
-export function weeksOf(every: string): number | null {
-  const weeks = /^\d+w$/.test(every) ? Number(every.slice(0, -1)) : NaN
-  return weeks >= CUSTOM_WEEKS.min && weeks <= CUSTOM_WEEKS.max ? weeks : null
-}
-const monthsOf = (every: EvalEvery) => every === 'month' ? 1 : every === '3m' ? 3 : every === '6m' ? 6 : null
-/** Days of the week as JavaScript counts them, 0 Sunday. */
-export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const
-/** TRAK-407: WEEKDAYS[index] in the language showing, whole ("Sunday") or short ("Sun"). */
-export function weekdayName(index: number, short = false): string {
-  if (currentLanguage() === SOURCE_LANGUAGE) return short ? WEEKDAYS[index].slice(0, 3) : WEEKDAYS[index]
-  return dateLocale()!.localize.day(index as 0, { width: short ? 'abbreviated' : 'wide' })
-}
-/** The mockup's default, and the database's: every month, on the last Sunday. */
-export const DEFAULT_EVAL_EVERY: EvalEvery = 'month'
-export const DEFAULT_EVAL_DAY = 0
+/* TRAK-816 (IDP 6/27, Imad 14 Dec): report days come every 4, 6, 8 or 12 weeks, counted back from the season's last
+   day, so the last report goes out on it (and on its day of the week). A day less than half a gap after the season's
+   first day is dropped: too soon to judge. Month, 3 months, 6 months and Custom went; the migration moved every plan
+   (20261214180000_report_days_back), and rhythmOf moves anything older the same way. */
+export const EVAL_WEEKS = [4, 6, 8, 12] as const
+export type EvalEvery = `${typeof EVAL_WEEKS[number]}w`
+export const DEFAULT_EVAL_EVERY: EvalEvery = '6w'
+export const weeksOf = (every: EvalEvery) => Number(every.slice(0, -1))
+export const isEvalEvery = (value: unknown): value is EvalEvery => EVAL_WEEKS.some(weeks => `${weeks}w` === value)
 
-export const isEvalEvery = (value: unknown): value is EvalEvery =>
-  typeof value === 'string' && ((EVAL_MONTHS as readonly string[]).includes(value) || weeksOf(value) !== null)
-/** A plan's rhythm, with the defaults where a row (or an older reply) has none. */
-export function rhythmOf(plan: { eval_every?: string | null; eval_day?: number | null }): { every: EvalEvery; day: number } {
-  const day = plan.eval_day
-  return {
-    every: isEvalEvery(plan.eval_every) ? plan.eval_every : DEFAULT_EVAL_EVERY,
-    day: typeof day === 'number' && Number.isInteger(day) && day >= 0 && day <= 6 ? day : DEFAULT_EVAL_DAY,
-  }
+/** A plan's rhythm: one of the four, an older value moved as the migration moved it, or the default. */
+export function rhythmOf(plan: { eval_every?: string | null }): { every: EvalEvery } {
+  const value = plan.eval_every
+  if (isEvalEvery(value)) return { every: value }
+  if (value === 'month') return { every: '4w' }
+  if (value === '3m' || value === '6m') return { every: '12w' }
+  const weeks = /^\d+w$/.test(value ?? '') ? Number(value!.slice(0, -1)) : null
+  if (weeks === null) return { every: DEFAULT_EVAL_EVERY }
+  return { every: weeks <= 5 ? '4w' : weeks <= 7 ? '6w' : weeks <= 10 ? '8w' : '12w' }
 }
 
-/** "every month, on the last Sunday", "every 3 months, on the last Sunday", "every 2 weeks, on Saturday" */
-export function rhythmText(every: EvalEvery, day: number): string {
-  const index = WEEKDAYS[day] ? day : DEFAULT_EVAL_DAY
-  const months = monthsOf(every)
-  return months ? i18n.t('seasonPlan:rhythmMonths', { count: months, day: i18n.t(`seasonPlan:lastDay_${index}` as 'seasonPlan:lastDay_0') })
-    : i18n.t('seasonPlan:rhythmWeeks', { count: weeksOf(every) ?? 0, day: i18n.t(`seasonPlan:onDay_${index}` as 'seasonPlan:onDay_0') })
+/** "every 6 weeks, on Sunday", the day being the season's last day's; "every 6 weeks" with no end date yet. */
+export function rhythmText(every: EvalEvery, endsOn?: string | null): string {
+  const count = weeksOf(every)
+  return endsOn ? i18n.t('seasonPlan:rhythmWeeks', { count, day: i18n.t(`seasonPlan:onDay_${parseISO(endsOn).getDay()}` as 'seasonPlan:onDay_0') })
+    : i18n.t('seasonPlan:rhythmWeeksOnly', { count })
 }
 
 const DAY = 86_400_000
 const dayNumber = (iso: string) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))) / DAY
 const isoOf = (n: number) => new Date(n * DAY).toISOString().slice(0, 10)
-const weekdayOf = (n: number) => new Date(n * DAY).getUTCDay()
 
-/** Every evaluation date of the season, as YYYY-MM-DD, oldest first. None without both dates. */
-export function evaluationDates({ startsOn, endsOn, every, day }: {
-  startsOn: string | null; endsOn: string | null; every: EvalEvery; day: number
-}): string[] {
+/** Every report day of the season, as YYYY-MM-DD, oldest first. None without both dates. */
+export function evaluationDates({ startsOn, endsOn, every }: { startsOn: string | null; endsOn: string | null; every: EvalEvery }): string[] {
   if (!startsOn || !endsOn || endsOn <= startsOn) return []
-  const start = dayNumber(startsOn), end = dayNumber(endsOn), out: string[] = []
-  const months = monthsOf(every)
-  if (months) {
-    // TRAK-525: every 3 or 6 months is every third or sixth month of the season, the season's first month counted as 1.
-    const year = Number(startsOn.slice(0, 4)), month = Number(startsOn.slice(5, 7)) - 1
-    for (let m = month + months - 1; out.length < 24 && m < month + 36; m += months) {
-      // The month's last day (Date.UTC rolls the month over), then back to the day of the week.
-      let d = Date.UTC(year, m + 1, 0) / DAY
-      while (weekdayOf(d) !== day) d -= 1
-      if (d > end) break
-      if (d - start >= 20) out.push(isoOf(d))
-    }
-  } else {
-    // Custom, as every 2 and 6 weeks were: the first on the day after a full gap from the start.
-    const gap = (weeksOf(every) ?? CUSTOM_WEEKS.start) * 7
-    let d = start + gap - 1
-    while (weekdayOf(d) !== day) d += 1
-    for (; d <= end && out.length < 40; d += gap) out.push(isoOf(d))
-  }
-  // TRAK-525: the season ends with a report. When the rhythm leaves its last four weeks without one, the last chosen
-  // day of the week on or before the season's end is added.
-  let last = end
-  while (weekdayOf(last) !== day) last -= 1
-  const latest = out.length ? dayNumber(out[out.length - 1]) : null
-  if (last > start && (latest === null || latest < end - 28)) out.push(isoOf(last))
+  const start = dayNumber(startsOn), gap = weeksOf(every) * 7, out: string[] = []
+  for (let d = dayNumber(endsOn); d - start > gap / 2; d -= gap) out.unshift(isoOf(d))
   return out
 }
 
@@ -189,11 +147,11 @@ export function toPublish(players: string[], entries: Record<string, EvaluationE
 // ── What the season plan says about the rhythm ───────────────────────────────
 /** Step 1 and Share, before the plan is shared: the first date the rhythm gives from `today` (the plan counts from the
  *  day it's shared, so no earlier date will be due). */
-export function firstDateLine({ startsOn, endsOn, every, day, today }: {
-  startsOn: string | null; endsOn: string | null; every: EvalEvery; day: number; today: string
+export function firstDateLine({ startsOn, endsOn, every, today }: {
+  startsOn: string | null; endsOn: string | null; every: EvalEvery; today: string
 }): string {
   if (!startsOn || !endsOn || endsOn <= startsOn) return i18n.t('seasonPlan:addDatesFirst')
-  const first = evaluationDates({ startsOn, endsOn, every, day }).find(d => d >= today)
+  const first = evaluationDates({ startsOn, endsOn, every }).find(d => d >= today)
   return first ? i18n.t('seasonPlan:firstReport', { day: evalDay(first, true) }) : i18n.t('seasonPlan:noReportDayLeft')
 }
 
@@ -210,12 +168,12 @@ export const dayInZone = (timeZone: string, instant: Date) =>
 /** A shared plan's evaluation at `now`, every day counted in the academy's `zone`: from the day it was first shared,
  *  after its last evaluation (`lastDueOn`). */
 export function squadEvaluation({ plan, lastDueOn, zone, now }: {
-  plan: { starts_on: string | null; ends_on: string | null; shared_at: string; eval_every?: string | null; eval_day?: number | null }
+  plan: { starts_on: string | null; ends_on: string | null; shared_at: string; eval_every?: string | null }
   lastDueOn: string | null
   zone: string
   now: Date
 }): { due: EvaluationDue; sharedOn: string; today: string } {
-  const { every, day } = rhythmOf(plan)
+  const { every } = rhythmOf(plan)
   const today = dayInZone(zone, now), sharedOn = dayInZone(zone, new Date(plan.shared_at))
-  return { today, sharedOn, due: evaluationDue({ dates: evaluationDates({ startsOn: plan.starts_on, endsOn: plan.ends_on, every, day }), sharedOn, lastDueOn, today }) }
+  return { today, sharedOn, due: evaluationDue({ dates: evaluationDates({ startsOn: plan.starts_on, endsOn: plan.ends_on, every }), sharedOn, lastDueOn, today }) }
 }

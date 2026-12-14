@@ -49,18 +49,17 @@ const END_BEFORE_START = 'seasonPlan:endBeforeStart'
 type Problem = typeof SAVE_FAILED | typeof NO_TITLE | typeof END_BEFORE_START
 
 type Objective = { key: string; id?: string; title: string; looksLike: string; phase: string | null }
-type Form = { startsOn: string; endsOn: string; evalEvery: EvalEvery; evalDay: number; objectives: Objective[] }
+type Form = { startsOn: string; endsOn: string; evalEvery: EvalEvery; objectives: Objective[] }
 
 const toForm = (plan: SeasonPlan | null, saved: SeasonObjective[]): Form => ({
   startsOn: plan?.starts_on ?? '',
   endsOn: plan?.ends_on ?? '',
   evalEvery: rhythmOf(plan ?? {}).every,
-  evalDay: rhythmOf(plan ?? {}).day,
   objectives: saved.map(o => ({ key: o.id, id: o.id, title: o.title, looksLike: o.looks_like, phase: o.phase })),
 })
 /** What a form built from the saved plan shows, to tell when the saved plan has moved on. */
 const savedKey = (plan: SeasonPlan | null, saved: SeasonObjective[]) =>
-  JSON.stringify([plan?.id, plan?.starts_on, plan?.ends_on, plan?.eval_every, plan?.eval_day, saved.map(o => [o.id, o.title, o.looks_like, o.phase])])
+  JSON.stringify([plan?.id, plan?.starts_on, plan?.ends_on, plan?.eval_every, saved.map(o => [o.id, o.title, o.looks_like, o.phase])])
 
 export default function CoachSeasonPlan() {
   const { t } = useTranslation()
@@ -160,7 +159,7 @@ function SetUp({ squad, plan, saved, onNext }: { squad: string; plan: SeasonPlan
 
   const save = useMutation({
     mutationFn: async (sent: { form: Form; version: number }) => {
-      const dates = { starts_on: sent.form.startsOn || null, ends_on: sent.form.endsOn || null, eval_every: sent.form.evalEvery, eval_day: sent.form.evalDay }
+      const dates = { starts_on: sent.form.startsOn || null, ends_on: sent.form.endsOn || null, eval_every: sent.form.evalEvery }
       let planId = plan?.id
       if (planId) {
         const { error } = await supabase.from('season_plans').update(dates).eq('id', planId)
@@ -203,9 +202,9 @@ function SetUp({ squad, plan, saved, onNext }: { squad: string; plan: SeasonPlan
               minDate={isoToDate(form.startsOn)} />
           </div>
           {datesProblem && <p role="alert" className="text-sm text-danger">{t(datesProblem)}</p>}
-          <EvaluationRhythm every={form.evalEvery} day={form.evalDay}
-            onChange={({ every, day }) => change({ ...form, evalEvery: every, evalDay: day })}
-            line={firstDateLine({ startsOn: form.startsOn || null, endsOn: form.endsOn || null, every: form.evalEvery, day: form.evalDay, today: localTodayISO() })} />
+          <EvaluationRhythm every={form.evalEvery} startsOn={form.startsOn || null} endsOn={form.endsOn || null}
+            onChange={every => change({ ...form, evalEvery: every })}
+            line={firstDateLine({ startsOn: form.startsOn || null, endsOn: form.endsOn || null, every: form.evalEvery, today: localTodayISO() })} />
         </section>
 
         <SeasonObjectivesEditor objectives={form.objectives} focusKey={focusKey} removeWord="Delete"

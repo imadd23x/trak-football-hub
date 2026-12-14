@@ -61,7 +61,7 @@ export const objectiveWord = (o: Pick<MyObjective, 'status' | 'current'>): Progr
 export function nextEvaluation(plan: MySeason): string | null {
   if (!plan.shared_at) return null
   const { due } = squadEvaluation({
-    plan: { starts_on: plan.starts_on, ends_on: plan.ends_on, shared_at: plan.shared_at, eval_every: plan.eval_every, eval_day: plan.eval_day },
+    plan: { starts_on: plan.starts_on, ends_on: plan.ends_on, shared_at: plan.shared_at, eval_every: plan.eval_every },
     lastDueOn: plan.last_evaluation_on, zone: plan.time_zone, now: new Date(),
   })
   return due.next && !due.dueOn ? due.next : null

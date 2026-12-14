@@ -25,7 +25,7 @@ const DAY = 86_400_000
 const dayIn = (instant: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: ZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(instant)
 const daysFromNow = (n: number) => dayIn(new Date(Date.now() + n * DAY))
 
-type Plan = Record<string, unknown> & { id: string; shared_at: string | null; unshared_parts: string[]; eval_every: string; eval_day: number }
+type Plan = Record<string, unknown> & { id: string; shared_at: string | null; unshared_parts: string[]; eval_every: string }
 let n = 0
 let COACH = { id: 'coach-364' }
 let seasonOn = true
@@ -55,10 +55,10 @@ beforeEach(() => {
   localStorage.clear()
   COACH = { id: `coach-364-${++n}` }
   seasonOn = true
-  // Shared 90 days ago; every 2 weeks on Sunday; nothing evaluated yet, so it's been due for a while.
+  // Shared 90 days ago; every 4 weeks; nothing evaluated yet, so it's been due for a while.
   plan = { id: 'plan-1', squad: 'U16', starts_on: daysFromNow(-120), ends_on: daysFromNow(200), shared_at: new Date(Date.now() - 90 * DAY).toISOString(),
     last_shared_at: new Date(Date.now() - 90 * DAY).toISOString(), positions_known: 'yes', watch_rule: 't2', unshared_parts: [], unshared_players: [],
-    eval_every: '2w', eval_day: 0 }
+    eval_every: '4w' }
   evaluations = []
   sentRows = []
   answers = []
@@ -80,7 +80,7 @@ beforeEach(() => {
       const body = await request.json() as Record<string, unknown>
       patches.push(body)
       // As the database: once shared, a new rhythm waits to be shared.
-      const moved = (body.eval_every !== undefined && body.eval_every !== plan.eval_every) || (body.eval_day !== undefined && body.eval_day !== plan.eval_day)
+      const moved = body.eval_every !== undefined && body.eval_every !== plan.eval_every
       plan = { ...plan, ...body, unshared_parts: plan.shared_at && moved && !plan.unshared_parts.includes('evaluation') ? [...plan.unshared_parts, 'evaluation'] : plan.unshared_parts }
       return new HttpResponse(null, { status: 204 })
     }),
@@ -238,18 +238,18 @@ describe('TRAK-364 the evaluation', () => {
 })
 
 describe('TRAK-364 the rhythm', () => {
-  it('step 1 asks how often and on which day, shows the first date, and saves it', async () => {
-    plan = { ...plan, shared_at: null, last_shared_at: null, eval_every: 'month', eval_day: 0 }
+  it('step 1 asks how often, shows the report days and the first, and saves it', async () => {
+    // TRAK-816: a plan saved as every month reads as every 4 weeks, as the migration moved it.
+    plan = { ...plan, shared_at: null, last_shared_at: null, eval_every: 'month' }
     renderApp('/coach/season-plan')
-    const every = await screen.findByRole('group', { name: 'Send each player a report' })
-    expect(within(every).getByRole('button', { name: 'Every month' })).toHaveAttribute('aria-pressed', 'true')
-    expect(within(screen.getByRole('group', { name: 'On the last' })).getByRole('button', { name: 'Sunday' })).toHaveAttribute('aria-pressed', 'true')
+    const every = await screen.findByRole('group', { name: 'Report day every' })
+    expect(within(every).getByRole('button', { name: '4 weeks' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('img', { name: /^Report days: .+ \(next\), .+ \(last\)$/ })).toBeInTheDocument()
     expect(screen.getByText(/^First report \w{3} \d+ \w{3} \d{4}: each player’s six ratings/)).toBeInTheDocument()
-    // TRAK-525: the choices are every month, every 3 months, every 6 months and Custom.
-    await user().click(within(every).getByRole('button', { name: 'Every 3 months' }))
-    await user().click(within(screen.getByRole('group', { name: 'On the last' })).getByRole('button', { name: 'Saturday' }))
+    await user().click(within(every).getByRole('button', { name: '12 weeks' }))
     await user().click(screen.getByRole('button', { name: 'Save draft' }))
-    await waitFor(() => expect(patches.at(-1)).toMatchObject({ eval_every: '3m', eval_day: 6 }))
+    await waitFor(() => expect(patches.at(-1)).toMatchObject({ eval_every: '12w' }))
+    expect(patches.at(-1)).not.toHaveProperty('eval_day')
   }, 30_000)
 
   it('after sharing, View plan says it with an Edit; a new rhythm waits under Not shared yet as the evaluation dates', async () => {
@@ -257,16 +257,17 @@ describe('TRAK-364 the rhythm', () => {
     renderApp('/coach/season-plan')
     // 24 Nov (pitch-ready page): the schedule strip, its next-report pill, and one Edit schedule screen.
     const season = await screen.findByRole('region', { name: 'Season schedule' })
-    expect(within(season).getByText('Every 2 weeks, on Sunday')).toBeInTheDocument()
+    expect(within(season).getByText(/^Every 4 weeks, on \w+day$/)).toBeInTheDocument()
+    // TRAK-816: the report days on a line, the one due ringed.
+    expect(within(season).getByRole('img', { name: /^Report days: .+ \(next\)/ })).toBeInTheDocument()
     expect(await within(season).findByText(/^Next report: /)).toBeInTheDocument()
     await user().click(within(season).getByRole('button', { name: 'Edit Schedule' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Season schedule' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
-    // TRAK-525: every 2 weeks is now Custom; every 6 months is one of the new choices.
-    await user().click(screen.getByRole('button', { name: 'Every 6 months' }))
+    await user().click(screen.getByRole('button', { name: '8 weeks' }))
     await user().click(screen.getByRole('button', { name: 'Save' }))
     expect(await screen.findByText('Not shared yet: evaluation dates.')).toBeInTheDocument()
-    expect(patches).toEqual([{ eval_every: '6m', eval_day: 0 }])
+    expect(patches).toEqual([{ eval_every: '8w' }])
   }, 30_000)
 })
 

@@ -1,4 +1,11 @@
 {
+  "title": "Badges",
+  "yours": "your badges",
+  "nextUp": "Next up",
+  "of": "{{n}} of {{total}}",
+  "newBadge": "New badge",
+  "earned": "Earned",
+  "firstBadge": "Your first badge",
   "set_start": "Getting started",
   "set_match": "Matches",
   "set_train": "Training",

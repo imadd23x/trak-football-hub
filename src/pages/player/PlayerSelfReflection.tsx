@@ -13,6 +13,7 @@ import { useFamilyFeature } from '@/components/trak/parked'
 import { useFamilyAcademy } from '@/components/trak/FamilyFrame'
 import { PROGRESS_TONE } from '@/components/player/ObjectivePath'
 import { reportPath } from '@/components/player/SelfReflectionCard'
+import { FirstBadge } from '@/components/player/Badges'
 import { useAuth } from '@/contexts/AuthContext'
 import { markOpened } from '@/lib/games/news'
 import { useMySeason, type MyObjective, type MySeason } from '@/lib/my-season'
@@ -223,6 +224,7 @@ function Welcome({ joining, onStart }: { joining: Joining; onStart: () => void }
   const questions = ['reflection:bestAt', 'reflection:hardOrAvoid', youngSquad(joining.squad) ? 'reflection:whereNext' : 'reflection:workOn'] as const
   useEffect(() => { if (user) markOpened(user.id, user.id, 'welcome', joining.squadPlayerId) }, [user, joining.squadPlayerId])
   return <div className="grid gap-6">
+    <FirstBadge />
     <h1 className="m-0 py-6 text-center font-kit text-[34px] leading-none text-ink">
       {first ? t('reflection:welcome', { squad, name: first }) : t('reflection:welcomeSquad', { squad })}
     </h1>

@@ -18,6 +18,7 @@ import { PlayerFace } from '@/components/trak/PlayerFace'
 import { LoadedWeekStrip } from '@/components/trak/WeekStrip'
 import { Section, type SectionRead } from '@/components/player/Section'
 import { MyTasks } from '@/components/player/MyTasks'
+import { HomeBadges } from '@/components/player/Badges'
 import { JOINING_WELCOME, JoiningCard, SelfReflectionCard } from '@/components/player/SelfReflectionCard'
 import { OwnConsentCard, WaitingForParent } from '@/components/player/OwnConsentCard'
 import { PlayerParentInviteCard } from '@/components/player/PlayerParentInviteCard'
@@ -247,6 +248,7 @@ function HomeLook({ userId }: { userId: string }) {
       <PlayerParentInviteCard playerUserId={userId} hideWhenLinked />
       {day && day.kind !== 'after' && fromCoach}
       <WorkingOn />
+      <HomeBadges />
       <YourSeason childId={userId} />
     </div>
   </MobileShell>

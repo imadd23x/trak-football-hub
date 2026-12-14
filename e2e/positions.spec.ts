@@ -10,13 +10,14 @@ type Row = Record<string, unknown>
 // TRAK-653: they joined the squad 5 days ago, so none is due an assessment yet. Home's "If you have time" offers one
 // Players job, and assessing comes before placing players (TRAK-610).
 const JOINED = new Date(Date.now() - 5 * 86_400_000).toISOString()
-async function backend(context: BrowserContext, unexpected: string[]) {
+async function backend(context: BrowserContext, unexpected: string[], idp = false) {
   const players: Row[] = Array.from({ length: 24 }, (_, i) => ({
     id: `sq-${i + 1}`, coach_user_id: coachId, player_name: `Synthetic Player ${String(i + 1).padStart(2, '0')}`, position: null,
     age_group: 'U16', shirt_number: i + 1, status: 'active', linked_player_id: `child-${i + 1}`, created_at: JOINED,
   }))
   const waiting = new Set(['sq-23', 'sq-24'])
   const plans: Row[] = []
+  let roles: Row[] = []
   const user = { id: coachId, email: 'coach@positions352.test', email_confirmed_at: '2026-10-01T00:00:00Z',
     created_at: '2026-10-01T00:00:00Z', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} }
   const exp = Math.floor(Date.now() / 1000) + 3600
@@ -37,7 +38,15 @@ async function backend(context: BrowserContext, unexpected: string[]) {
     if (path === '/rest/v1/coach_details') return json([{ user_id: coachId, organization_id: 'org-352', coach_role: 'Head Coach', team: 'U16' }])
     if (path === '/rest/v1/squad_players') return json(players)
     if (path === '/rest/v1/rpc/my_session_is_live') return json(true)
-    if (path === '/rest/v1/rpc/feature_on') return json(['events', 'season_plan'].includes(req.postDataJSON()?.p_feature))
+    if (path === '/rest/v1/rpc/feature_on') return json(['events', 'season_plan', ...(idp ? ['idp'] : [])].includes(req.postDataJSON()?.p_feature))
+    // TRAK-831: the pitch saves the position, Can also play and roles in one go.
+    if (path === '/rest/v1/rpc/save_player_position_and_roles') {
+      const body = req.postDataJSON(), id = body.p_squad_player_id
+      roles = [...roles.filter(r => r.squad_player_id !== id), ...body.p_roles.map((role: string) => ({ squad_player_id: id, role }))]
+      Object.assign(players.find(p => p.id === id) ?? {}, { position: body.p_position })
+      return route.fulfill({ status: 204, body: '' })
+    }
+    if (path === '/rest/v1/squad_player_roles') return json(roles)
     if (path === '/rest/v1/rpc/coach_squad_player_consent_required') return json(waiting.has(req.postDataJSON()?.p_squad_player_id))
     // TRAK-312: the whole roster in one check; the ids still waiting.
     if (path === '/rest/v1/rpc/coach_squad_players_consent_pending') return json((req.postDataJSON()?.p_squad_player_ids ?? []).filter((id: string) => waiting.has(id)))
@@ -106,6 +115,54 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
     await page.goto('/coach/home')
     await expect(page.getByRole('heading', { name: 'To-do', level: 2 })).toBeVisible()
     await expect(page.getByText(/players? needs? a position$/)).toHaveCount(0)
+    expect(unexpected).toEqual([])
+  })
+}
+
+// TRAK-831 (IDP 21/27): with idp on, the step is a pitch. Select a player, select a line, then roles. All 22 placed on a
+// laptop and a phone, a role picked, a move that takes it away, every control by keyboard, no sideways scroll.
+for (const [width, height] of [[1280, 800], [390, 844]] as const) {
+  test(`positions on a pitch at ${width} px: all 22 placed, a role, a move`, async ({ context, page }, testInfo) => {
+    const unexpected: string[] = []
+    await backend(context, unexpected, true)
+    await page.setViewportSize({ width, height })
+    await page.goto('/coach/season-plan/positions')
+    await page.getByRole('radio', { name: /^Yes/ }).click()
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await expect(page.getByRole('heading', { name: '0 of 22 placed' })).toBeVisible()
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: testInfo.outputPath(`pitch-empty-${width}.png`), fullPage: true })
+
+    const lane = { Goalkeeper: 'Goalkeepers', Defender: 'Defenders', Midfielder: 'Midfielders', Attacker: 'Attackers' } as const
+    for (const [i, position] of PICKS.entries()) {
+      const name = `Synthetic Player ${String(i + 1).padStart(2, '0')}`
+      await page.getByRole('region', { name: /^No position yet/ }).getByRole('button', { name }).click()
+      await page.getByRole('button', { name: `Move Synthetic to ${lane[position as keyof typeof lane]}` }).click()
+      await expect(page.getByRole('heading', { name: `${i + 1} of 22 placed` })).toBeVisible()
+    }
+    await expect(page.getByRole('region', { name: /^No position yet/ })).toHaveCount(0)
+    for (const [line, count] of [['Attackers', 6], ['Midfielders', 7], ['Defenders', 7], ['Goalkeepers', 2]] as const)
+      await expect(page.locator(`section[data-line]`).filter({ has: page.getByText(new RegExp(`^${line.slice(0, 3).toUpperCase()}|^GK$`)) }).first()).toBeVisible()
+
+    // The last one placed is still picked: an attacker's roles.
+    const panel = page.getByRole('region', { name: 'Synthetic Player 22’s roles' })
+    await panel.getByRole('button', { name: 'Winger' }).click()
+    await expect(page.getByRole('region', { name: 'Attackers · 6' }).getByRole('button', { name: 'Synthetic Player 22' })).toContainText('Winger')
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: testInfo.outputPath(`pitch-roles-${width}.png`), fullPage: true })
+    expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
+
+    // Moved to midfield, Winger goes.
+    await page.getByRole('button', { name: 'Move Synthetic to Midfielders' }).click()
+    await expect(page.getByRole('region', { name: 'Midfielders · 8' }).getByRole('button', { name: 'Synthetic Player 22' })).not.toContainText('Winger')
+    await expect(panel.getByRole('button', { name: 'Box-to-box' })).toBeVisible()
+
+    // By keyboard: a chip, then its line.
+    await page.getByRole('region', { name: 'Goalkeepers · 2' }).getByRole('button', { name: 'Synthetic Player 01' }).focus()
+    await page.keyboard.press('Enter')
+    await page.getByRole('button', { name: 'Move Synthetic to Defenders' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('region', { name: 'Defenders · 8' }).getByRole('button', { name: 'Synthetic Player 01' })).toBeVisible()
     expect(unexpected).toEqual([])
   })
 }

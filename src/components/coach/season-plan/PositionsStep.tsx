@@ -23,6 +23,8 @@ import { ROLE_WORD, shown } from '@/lib/squad/trait-words'
 import { WatchBadge } from './WatchFirst'
 import { WatchRulePicker } from './WatchRulePicker'
 import { useWatchList, useWatchPlayers } from './useWatching'
+import { PositionsPitch } from './PositionsPitch'
+import { useFeature } from '@/components/trak/parked'
 
 /* TRAK-352 (Season plan 4/18, spec TRAK-348): step 2, Positions. One question first, then every consented player
    with four big buttons. A tap saves at once through set_player_position(), so nothing waits to be saved. Players
@@ -63,6 +65,8 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
   const watching = useWatchList(coachId, roster)
   const watchOf = new Map(watching.list.map(w => [w.playerId, w]))
   const watch = useWatchPlayers(coachId)
+  // TRAK-831: with idp, the players go on a pitch in place of the lists.
+  const pitch = useFeature('idp')
   // Home's card for a due player opens their sheet here, once.
   const [params, setParams] = useSearchParams()
   const asked = useRef(params.get('player'))
@@ -226,6 +230,8 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
       </section>
       {problem && <Alert tone="danger" title={problem} />}
 
+      {pitch ? <PositionsPitch coachId={coachId} unplaced={board.unplaced} lines={board.lines} rolesOf={roles.of} onMore={setOpenId}
+        onFailed={name => setProblem(t('seasonPlan:placeFailed', { name }))} /> : <>
       <section aria-labelledby="positions-unplaced" className="grid gap-2 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
         <h3 id="positions-unplaced" className="text-base font-medium text-ink">{t('seasonPlan:noPositionYet')} <span className="font-normal text-ink-3">· {board.unplaced.length}</span></h3>
         {board.unplaced.length === 0
@@ -243,6 +249,7 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
           </section>
         ))}
       </div>
+      </>}
       {footer}
     </div>
   )

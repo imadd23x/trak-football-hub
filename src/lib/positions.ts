@@ -47,6 +47,11 @@ export function roleGroups(main: Position | null, also: Position[], chosen: stri
   return yours.length ? [...groups, { heading: 'Yours', roles: yours }] : groups
 }
 
+/** TRAK-831: roles follow the line. On a move, a preset role stays only while its line is one the player plays (the main
+ *  position or a Can also play); the coach's own roles aren't tied to a line and stay. */
+export const followLine = (roles: string[], main: Position, also: Position[]) =>
+  roles.filter(role => !PRESETS.has(role) || [main, ...also].some(line => ROLES[line].includes(role)))
+
 /** The coach's own roles: those their players hold that aren't presets, each once. A role written for one player
  *  shows for the rest this way. */
 export const ownRoles = (held: string[]) => [...new Set(held.filter(r => !PRESETS.has(r)))].sort((a, b) => a.localeCompare(b))

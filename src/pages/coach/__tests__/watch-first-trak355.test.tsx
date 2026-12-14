@@ -55,7 +55,7 @@ beforeEach(() => {
     table('organizations', [{ id: 'org-1', name: 'Rehearsal FC', logo_url: null, time_zone: 'Asia/Dubai' }]),
     http.get(`${SUPABASE_URL}/rest/v1/squad_players`, () => HttpResponse.json(squad)),
     rpc('coach_squad_player_consent_required', () => false),
-    rpc('feature_on', args => args.p_feature !== 'squad_grid'), // TRAK-716: the clustered list, not the picture tiles
+    rpc('feature_on', args => args.p_feature !== 'squad_grid' && args.p_feature !== 'idp'), // TRAK-716: the clustered list, not the picture tiles; TRAK-831: idp off, the lists
     http.get(`${SUPABASE_URL}/rest/v1/season_plans`, () => HttpResponse.json([plan])),
     http.patch(`${SUPABASE_URL}/rest/v1/season_plans`, async ({ request }) => {
       const body = await request.json() as { watch_rule?: string }

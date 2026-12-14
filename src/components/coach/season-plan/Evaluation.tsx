@@ -34,6 +34,8 @@ import { seasonEvaluationsKey, sentOnDayKey } from './useEvaluation'
 import { objectiveProgressKey, stuckObjectivesKey } from './useObjectiveProgress'
 import { playerObjectivesKey } from './usePlayerObjectives'
 import { shownObjective } from '@/lib/objective-words'
+import type { Reflection } from '@/lib/self-reflection'
+import { ReflectionCard, ReflectionsCount, TheirWord } from './ReflectionParts'
 
 /* TRAK-364 (Season plan 16/18, spec TRAK-348; mockup: Evaluation, Players → Publish), TRAK-531 (Reports 8/10, Imad
    21 Nov): report day. Every consented player of the squad, each starting from his latest assessment: his six ratings,
@@ -43,7 +45,9 @@ import { shownObjective } from '@/lib/objective-words'
    list then says Sent. "Send to N players" sends the rest, and closes the day. A player with no ratings yet starts at 5
    each, as the assessment does, and has to be opened before he is sent: no band is made up for a child the coach hasn't
    rated. A send writes all its players or nothing: a failed one keeps everything entered, on the screen and while the
-   coach is away from it. */
+   coach is away from it.
+   TRAK-821: with idp, the day's self-reflections: how many are in with Remind, each player's on their page with Add for
+   their choice, and their word on each objective once the coach has picked theirs (ReflectionParts). */
 
 const first = (name: string) => name.trim().split(/\s+/)[0] || name
 const average = (r: Ratings, scheme: Scheme) => ratingsAverage(r, scheme).toFixed(1)
@@ -66,7 +70,7 @@ function BandChip({ ratings, scheme, move = 0 }: { ratings: Ratings; scheme: Sch
 
 /** The report day `dueOn`, Players then Send. `players` are the consented players of the squad; `latest` each one's
  *  latest ratings; `sent` those already sent their report on this day. `scheme`: what the squad rates (TRAK-813). */
-export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = null, lastReportDay, players, waiting, latest, sent, answersOf, objectivesOf, onPublished, onRefused, scheme = SIX_AREAS }: {
+export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = null, lastReportDay, players, waiting, latest, sent, answersOf, objectivesOf, onPublished, onRefused, scheme = SIX_AREAS, reflections }: {
   coachId: string
   planId: string
   squad: string
@@ -88,6 +92,8 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = n
   /** The database refused a player (consent withdrawn, a player gone): read the squad again. */
   onRefused: () => void
   scheme?: Scheme
+  /** TRAK-821: the day's self-reflections by player, with the idp switch on; none without it. */
+  reflections?: Map<string, Reflection>
 }) {
   const { t } = useTranslation()
   const client = useQueryClient()
@@ -191,6 +197,16 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = n
   if (open) {
     const entry = entryOf(open.id), before = latest.get(open.id) ?? null, name = first(open.name)
     const oneBlocked = allRated(objectivesOf(open.id), objectivesEntry(open.id)) ? null : t('seasonPlan:rdObjectivesFirst', { name })
+    const reflection = reflections?.get(open.id)
+    const choice = reflection?.next_title?.toLowerCase()
+    const added = !!choice && [...objectivesOf(open.id).map(o => o.title), ...objectivesEntry(open.id).add].some(title => title.toLowerCase() === choice)
+    // Two at a time, as the report day's own Add: false when there's no room.
+    const addChoice = () => {
+      const now = objectivesEntry(open.id)
+      if (!reflection?.next_title || openAfter(objectivesOf(open.id), now) >= MAX_PLAYER_OBJECTIVES) return false
+      changeObjectives(open.id, { ...now, add: [...now.add, reflection.next_title] })
+      return true
+    }
     return (
       <div className="arc grid gap-5">
         <button type="button" onClick={() => setOpenId(null)}
@@ -205,6 +221,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = n
             {open.detail && <p className="text-sm text-ink-3">{open.detail}</p>}
           </div>
         </header>
+        {reflections && <ReflectionCard name={name} squad={squad} reflection={reflection} added={added} onAdd={addChoice} />}
         <section aria-labelledby="evaluation-ratings" className="grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
           <div className="flex items-center justify-between gap-3">
             <h3 id="evaluation-ratings" className="text-lg font-medium text-ink">{t('seasonPlan:rdRatings')}</h3>
@@ -222,7 +239,8 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = n
             })}
           </div>
         </section>
-        <ObjectivesSection name={name} open={objectivesOf(open.id)} entry={objectivesEntry(open.id)} onChange={next => changeObjectives(open.id, next)} />
+        <ObjectivesSection name={name} open={objectivesOf(open.id)} entry={objectivesEntry(open.id)} onChange={next => changeObjectives(open.id, next)}
+          theirs={reflection && Object.fromEntries(reflection.objectives.map(o => [o.objective_id, o.word]))} />
         <Textarea label={t('seasonPlan:rdNoteLabel', { name })} rows={3}
           maxLength={NOTE_MAX} value={entry.note} placeholder={t('seasonPlan:rdNotePlaceholder')}
           onChange={event => change(open.id, { note: event.target.value.slice(0, NOTE_MAX) })} />
@@ -245,6 +263,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = n
         current={step} onStepSelect={setStep} label={t('seasonPlan:rdStepsLabel')} jumpAhead />
       {step === 0 ? (
         <section aria-labelledby="evaluation-players" className="grid gap-4">
+          {reflections && <ReflectionsCount squad={squad} reportDay={dueOn} done={players.filter(p => reflections.has(p.id)).length} total={players.length} />}
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <div className="grid gap-2">
               <h2 id="evaluation-players" className="text-lg font-medium text-ink">{t('seasonPlan:rdHowEach')}</h2>
@@ -273,7 +292,8 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = n
                     <PlayerFace name={p.name} playerId={p.id} size="sm" aria-hidden />
                     <span className="grid min-w-0 flex-1">
                       <span className="truncate text-sm font-medium text-ink">{p.name}</span>
-                      <span className={`truncate text-xs ${rated ? 'text-ink-3' : 'text-warning'}`}>{line}</span>
+                      <span className={`truncate text-xs ${rated ? 'text-ink-3' : 'text-warning'}`}>{line}
+                        {reflections?.has(p.id) && <span className="text-success"> · {t('seasonPlan:rdReflectionDone')}</span>}</span>
                     </span>
                     {rated && <BandChip ratings={entry.ratings} scheme={scheme} move={bandMove(entry.ratings, before, scheme)} />}
                   </button>
@@ -295,8 +315,10 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = n
 
 /** TRAK-365: a player's open objectives, each Not yet, Some progress, On track or Met (which closes it), and room to add
  *  another while they keep fewer than two open. */
-export function ObjectivesSection({ name, open, entry, onChange }: {
+export function ObjectivesSection({ name, open, entry, onChange, theirs }: {
   name: string; open: { id: string; title: string }[]; entry: ObjectivesEntry; onChange: (next: ObjectivesEntry) => void
+  /** TRAK-821: the player's own word on each objective, from their self-reflection. */
+  theirs?: Partial<Record<string, Progress>>
 }) {
   const { t } = useTranslation()
   const [text, setText] = useState('')
@@ -316,6 +338,7 @@ export function ObjectivesSection({ name, open, entry, onChange }: {
           <SegmentedControl label={t('seasonPlan:rdProgressOn', { title: shownObjective(o.title) })} options={PROGRESS_OPTIONS.map(p => ({ value: p.value, label: progressLabel(p.value) }))} value={entry.progress[o.id] ?? ''}
             className="[&>div]:grid [&>div]:grid-cols-2 tablet:[&>div]:flex"
             onValueChange={value => { if (isProgress(value)) onChange({ ...entry, progress: { ...entry.progress, [o.id]: value } }) }} />
+          {theirs?.[o.id] && <TheirWord title={shownObjective(o.title)} name={name} mine={entry.progress[o.id]} theirs={theirs[o.id]!} />}
         </div>
       ))}
       {entry.add.length > 0 && <ul className="m-0 grid list-none gap-2 p-0">{entry.add.map(title => (

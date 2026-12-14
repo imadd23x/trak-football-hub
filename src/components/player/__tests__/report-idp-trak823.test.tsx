@@ -116,6 +116,35 @@ describe('TRAK-823: the player reads it as a story', () => {
   }, 20_000)
 })
 
+describe('TRAK-827: the story shows the homework', () => {
+  beforeEach(() => {
+    const me = { id: `player-827-${++n}` }
+    signInAs(me)
+    common([{ id: 'p', user_id: me.id, role: 'player', full_name: 'Pedri González' }])
+    const given = { ...ROW, report: { ...report(), homework: [{ id: 'hw-1', area: 'physical', drill: 'hop-and-stick', per_week: 2, ends_on: '2027-01-17' }] } }
+    server.use(
+      table('report_for_player', [given]),
+      table('player_details', [{ current_club: null, age_group: 'U16' }]),
+      table('matches', []), table('coach_assessments', []), table('game_for_family', []), table('game_review_for_family', []),
+      table('game_for_player', []), table('event_absences', []), table('player_reflections', []),
+      rpcRows('child_events', []), rpcRows('child_training_attendance', [{ attended: 0, total: 0 }]), rpcRows('child_training_plan', []),
+      rpc('family_training_history', () => []), rpc('get_player_invites_for_current_user', () => []), rpcRows('matches_for_player', []),
+      rpc('my_tasks', () => []), rpcRows('season_plan_for_player', []),
+    )
+  })
+
+  it("after the coach's message: the band, the drill, and how often until the next report day", async () => {
+    renderApp('/player/development/reports/ev-dec')
+    const pop = await screen.findByRole('dialog', {}, { timeout: 8000 })
+    expect(await within(pop).findByRole('list', { name: 'Step 1 of 5' }, { timeout: 8000 })).toBeInTheDocument()
+    for (let i = 0; i < 3; i++) fireEvent.click(within(pop).getByRole('button', { name: 'Next' }))
+    const homework = (await within(pop).findByRole('heading', { level: 2, name: 'Homework' })).closest('section')!
+    expect(within(homework).getByRole('list', { name: 'Homework' })).toHaveTextContent('PhysicalHop and stick2× a week until Sun 17 Jan')
+    fireEvent.click(within(pop).getByRole('button', { name: 'Next' }))
+    expect(await within(pop).findByRole('heading', { level: 2, name: 'Next period’s objectives' })).toBeInTheDocument()
+  }, 20_000)
+})
+
 describe('TRAK-823: a parent reads the same report', () => {
   beforeEach(() => {
     const me = { id: `parent-823-${++n}` }

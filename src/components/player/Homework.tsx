@@ -1,0 +1,60 @@
+import { Link } from 'react-router-dom'
+import { Check } from 'lucide-react'
+import { toast } from 'sonner'
+import { Button } from '@/components/arc/button/button'
+import { useFamilyFeature } from '@/components/trak/parked'
+import { useMarkHomeworkDone, useMyHomework, type MyHomework } from '@/lib/my-homework'
+import { useAcademyZone } from '@/lib/my-season'
+import { refusalText } from '@/lib/refusal-words'
+import { doneThisWeek, drillName, homeworkRuns } from '@/lib/training/library/homework'
+import { useOnline } from '@/lib/online'
+import { dayIn } from '@/lib/watch-first'
+import { useTranslation } from '@/lib/i18n'
+
+/* TRAK-827 (IDP 17/27, index TRAK-810): the homework a player was given with a report, in their tasks on Home (From
+   Coach in the new look, My tasks in the old) and on its own page with the drill's steps. Done counts up to the weekly
+   number, then says "Done for this week"; it runs until the next report day, in the academy's days. */
+
+export const homeworkPath = (id: string) => `/player/home/homework/${encodeURIComponent(id)}`
+
+/** The academy's today, and the homework running on it; none with idp off. */
+export function useRunningHomework() {
+  const idp = useFamilyFeature('idp')
+  const read = useMyHomework(idp)
+  const today = dayIn(useAcademyZone(), new Date())
+  return { read, today, running: idp ? (read.data ?? []).filter(h => homeworkRuns(h, today)) : [] }
+}
+
+/** Done, until this week's number is done; then "Done for this week". */
+export function HomeworkDone({ homework, today, wide = false }: { homework: MyHomework; today: string; wide?: boolean }) {
+  const { t } = useTranslation()
+  const mark = useMarkHomeworkDone()
+  const online = useOnline()
+  if (doneThisWeek(homework, today) >= homework.per_week) {
+    return <span className={`flex items-center gap-1.5 text-sm font-medium text-ink ${wide ? 'justify-center' : ''}`}>
+      <Check size={16} aria-hidden="true" />{t('common:homeworkWeekDone')}
+    </span>
+  }
+  const done = () => mark.mutate(homework.id, {
+    onError: (error: { code?: string; message?: string }) =>
+      toast(error.code === 'P0001' || error.code === '42501' ? refusalText(error.message ?? '') : t('common:taskDidntSave')),
+  })
+  return <Button size={wide ? 'lg' : 'sm'} className={wide ? 'w-full' : undefined} disabled={!online} loading={mark.isPending}
+    aria-label={`${t('common:taskDone')}: ${drillName(homework.drill)}`} onClick={done}>{t('common:taskDone')}</Button>
+}
+
+/** One homework in the player's tasks: the drill (it opens its page), this week's count, and Done. */
+export function HomeworkRow({ homework, today, line = true }: { homework: MyHomework; today: string; line?: boolean }) {
+  const { t } = useTranslation()
+  return <article className="grid gap-3 px-5 py-4" style={line ? { borderTop: '1px solid var(--border-subtle)' } : undefined}>
+    <div className="grid min-w-0 gap-1.5">
+      <h3 className="break-words text-base font-medium text-ink">
+        <Link to={homeworkPath(homework.id)} className="rounded-md underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-brand">
+          {drillName(homework.drill)}
+        </Link>
+      </h3>
+      <p className="text-sm text-ink-3">{t('common:homeworkWeekLine', { done: doneThisWeek(homework, today), times: homework.per_week })}</p>
+    </div>
+    <div><HomeworkDone homework={homework} today={today} /></div>
+  </article>
+}

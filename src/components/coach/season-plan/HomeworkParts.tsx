@@ -8,11 +8,11 @@ import { evalDay } from '@/lib/evaluation'
 import { dayIn } from '@/lib/watch-first'
 import { LoadError } from '@/components/trak/LoadError'
 import { AREA_WORD } from '@/lib/rating-areas'
-import { drillName, homeworkFor, homeworkTotal, homeworkWeek, type HomeworkId } from '@/lib/training/library/homework'
+import { doneThisWeek, drillName, homeworkFor, homeworkRuns, homeworkTotal, type HomeworkId } from '@/lib/training/library/homework'
 import type { HomeworkPick } from '@/lib/objective-progress'
 import type { Band } from '@/lib/self-reflection'
 import { useTranslation } from '@/lib/i18n'
-import { useCoachHomework } from './useHomework'
+import { useCoachHomework, type GivenHomework } from './useHomework'
 import { useAcademyTimeZone } from './useWatching'
 
 /* TRAK-826 (IDP 16/27, index TRAK-810; v7 mockup, review): under a rating band on report day. Last time's homework for
@@ -94,13 +94,13 @@ export function SentHomework({ coachId, inSquad }: { coachId: string | undefined
   const today = dayIn(zone.zone, now)
   const rows = homework.data?.filter(h => inSquad(h.squad))
   if (!homework.isError && !rows?.length) return null
-  const running = (h: { ends_on: string }) => today < h.ends_on
+  const running = (h: GivenHomework) => homeworkRuns(h, today)
   return <section aria-labelledby="sent-homework" className="grid gap-3">
     <h2 id="sent-homework" className="text-lg font-medium text-ink">{t('common:homework')}</h2>
     {homework.isError ? <LoadError what={t('seasonPlan:hwWhat')} onRetry={() => void homework.refetch()} retrying={homework.isFetching} />
       : <ul className="m-0 grid list-none divide-y divide-line rounded-2xl border border-line bg-surface px-4 py-1 laptop:px-5">
         {[...rows!.filter(running), ...rows!.filter(h => !running(h))].map(h => {
-          const on = running(h), week = homeworkWeek(h, today)
+          const on = running(h)
           return <li key={h.id} className="flex items-center gap-3 py-3">
             <span className="grid min-w-0 flex-1">
               <span className="break-words text-sm text-ink-3">{t('seasonPlan:hwWho', { player: h.player, band: t(AREA_WORD[h.area]) })}</span>
@@ -108,7 +108,7 @@ export function SentHomework({ coachId, inSquad }: { coachId: string | undefined
               <span className="text-sm text-ink-3">{on ? t('common:homeworkOften', { times: h.per_week, date: evalDay(h.ends_on) }) : t('seasonPlan:hwUntil', { date: evalDay(h.ends_on) })}</span>
             </span>
             <span className="shrink-0 text-right text-sm text-ink-2">{on
-              ? t('seasonPlan:hwThisWeek', { done: h.weeks.filter(w => w === week).length, times: h.per_week })
+              ? t('seasonPlan:hwThisWeek', { done: doneThisWeek(h, today), times: h.per_week })
               : t('seasonPlan:hwDoneOf', { done: h.weeks.length, total: homeworkTotal(h) })}</span>
           </li>
         })}

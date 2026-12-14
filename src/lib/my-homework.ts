@@ -1,0 +1,39 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { supabase } from '@/integrations/supabase/client'
+import { useAuth } from '@/contexts/AuthContext'
+import type { Band } from '@/lib/self-reflection'
+
+/* TRAK-827 (IDP 17/27, index TRAK-810): the player's homework (row security shows the player their own, never a parent),
+   with the week of each Done, and Done itself. mark_homework_done() counts no more than the weekly number in a week and
+   nothing once it has ended (TRAK-824). */
+
+export type MyHomework = { id: string; area: Band; drill: string; per_week: number; starts_on: string; ends_on: string; weeks: number[] }
+
+export const myHomeworkKey = (userId: string | undefined) => ['player', userId, 'homework'] as const
+
+export function useMyHomework(enabled = true) {
+  const { user } = useAuth()
+  return useQuery({
+    queryKey: myHomeworkKey(user?.id), enabled: !!user && enabled,
+    queryFn: async (): Promise<MyHomework[]> => {
+      const { data, error } = await supabase.from('player_homework')
+        .select('id, area, drill, per_week, starts_on, ends_on, homework_done(week)').order('starts_on', { ascending: false }).order('area')
+      if (error) throw error
+      return (data ?? []).map(row => ({ id: row.id, area: row.area as Band, drill: row.drill, per_week: row.per_week,
+        starts_on: row.starts_on, ends_on: row.ends_on, weeks: (row.homework_done ?? []).map(done => done.week) }))
+    },
+  })
+}
+
+/** Done, once; the list is read again either way, so a refusal ("Done for this week") shows what is true. */
+export function useMarkHomeworkDone() {
+  const { user } = useAuth()
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (homeworkId: string) => {
+      const { error } = await supabase.rpc('mark_homework_done', { p_homework_id: homeworkId })
+      if (error) throw error
+    },
+    onSettled: () => client.invalidateQueries({ queryKey: myHomeworkKey(user?.id) }),
+  })
+}

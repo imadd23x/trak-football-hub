@@ -93,7 +93,7 @@ beforeEach(() => {
     table('notification_settings', []),
     table('training_plans', []),
     rpc('game_plan_changes', () => []),
-    rpc('feature_on', () => true),
+    rpc('feature_on', ({ p_feature }) => p_feature !== 'idp'),
   )
 })
 afterEach(() => cleanup())

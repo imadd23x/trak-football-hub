@@ -1,40 +1,62 @@
+import { useState } from 'react'
 import { useTranslation } from '@/lib/i18n'
 import { optionWords } from '@/lib/games/match-words'
-import { EVALUATION_LIMITS, PLAN_WORKED, hasPlayed, setPlayed, startInstead, whoPlayed, withScore, type EvaluationForm, type PlanWorked, type ScoredGoal } from '@/lib/games/evaluation'
+import { EVALUATION_LIMITS, PLAN_WORKED, hasPlayed, movesOf, setCameOn, setMoves, setPlayed, startInstead, startLine, whoPlayed, withScore,
+  type EvaluationForm, type PlanWorked, type ScoredGoal } from '@/lib/games/evaluation'
+import type { PlayerPlans } from '@/lib/games/lineup'
+import { isPosition } from '@/lib/positions'
 import { Checkbox } from '@/components/arc/checkbox/checkbox'
 import { NumberField } from '@/components/arc/number-field/number-field'
 import { RadioGroup } from '@/components/arc/radio-group/radio-group'
 import { Select } from '@/components/arc/select/select'
 import { Textarea } from '@/components/arc/textarea/textarea'
 import { OnlyYou } from './OnlyYou'
+import { LineButton, WherePlayedSheet } from './WherePlayed'
 
 /* TRAK-288 (Games 6/8): the evaluation's Result step (TRAK-282). The score; for each of our goals, who scored and who
    assisted, from the players who played; how they scored, only the coach's; and who played: the starters ticked until
    the coach unticks them, the bench ticked when they came on. No minutes (Imad, 29 Oct). TRAK-374 (Imad, 5 Nov): "Did
    the plan work?" for each instruction as it locked (the Team step's, gone); How they scored only once they scored,
-   with the Scouting lock. */
+   with the Scouting lock. TRAK-829: with idp, where each one played (WherePlayed.tsx). */
 
 const NONE = 'none'
 const OWN = 'own'
 const card = 'grid min-w-0 content-start gap-4 rounded-2xl border border-line bg-surface p-5'
-type Listed = { id: string; name: string }
+type Listed = { id: string; name: string; position?: string | null }
 
-export function ResultStep({ eventId, form, onFormChange, starters, bench, goals }: {
+export function ResultStep({ eventId, form, onFormChange, starters, bench, goals, plans, shape, lines = false }: {
   eventId: string; form: EvaluationForm; onFormChange: (form: EvaluationForm) => void; starters: Listed[]; bench: Listed[]
   /** The plan's instructions in order, as they locked at kick-off. */
   goals: string[]
+  /** TRAK-829: the line-up and its shape as they locked, for where each one started; `lines` with idp on. */
+  plans: PlayerPlans; shape: string | null; lines?: boolean
 }) {
   const { t } = useTranslation()
+  const [where, setWhere] = useState<Listed | null>(null)
   const played = whoPlayed(form, starters, bench)
-  const instead = new Set(Object.values(form.instead))
-  const cameOn = bench.filter(player => !instead.has(player.id))
+  const taken = new Set(Object.values(form.instead))
+  const cameOn = bench.filter(player => !taken.has(player.id))
   const setGoal = (index: number, next: Partial<ScoredGoal>) =>
     onFormChange({ ...form, goals: form.goals.map((goal, i) => i === index ? { ...goal, ...next } : goal) })
   const pick = (value: string) => value === NONE ? null : value
   const answer = (index: number, value: PlanWorked) =>
     onFormChange({ ...form, planWorked: goals.map((_, i) => i === index ? value : form.planWorked[i] ?? null) })
-  const tick = (player: Listed, starter: boolean) => <Checkbox key={player.id} label={player.name}
-    checked={hasPlayed(form, player.id, starter)} onCheckedChange={next => onFormChange(setPlayed(form, player.id, next === true))} />
+  // TRAK-829: a bench player ticked on came on at their profile's position, until the coach says otherwise.
+  const play = (player: Listed, on: boolean) => {
+    const next = setPlayed(form, player.id, on)
+    return lines && on && !form.lines?.[player.id] && isPosition(player.position) ? setCameOn(next, player.id, player.position) : next
+  }
+  const lineButton = (player: Listed) => {
+    const start = startLine(form, player.id, plans, shape)
+    return <LineButton name={player.name} line={start.line} moves={movesOf(form, player.id)} onOpen={() => setWhere(player)} />
+  }
+  const tick = (player: Listed, starter: boolean) => {
+    const box = <Checkbox key={player.id} label={player.name}
+      checked={hasPlayed(form, player.id, starter)} onCheckedChange={next => onFormChange(play(player, next === true))} />
+    return lines && hasPlayed(form, player.id, starter)
+      ? <div key={player.id} className="flex items-center justify-between gap-3">{box}{lineButton(player)}</div> : box
+  }
+  const instead = (starter: Listed) => bench.find(b => b.id === form.instead[starter.id])
 
   return (
     <div className="grid gap-4 tablet:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] tablet:items-start">
@@ -89,11 +111,12 @@ export function ResultStep({ eventId, form, onFormChange, starters, bench, goals
             {starters.map(player => <div key={player.id} className="grid gap-2">
               {tick(player, true)}
               {/* TRAK-519 (Imad, 21 Nov): a starter who didn't show, and who started in their place. */}
-              {!hasPlayed(form, player.id, true) && <div className="pl-8">
-                <Select label={t('coachMatches:startedInsteadOf', { name: player.name.split(/\s+/)[0] })} value={form.instead[player.id] ?? NONE}
+              {!hasPlayed(form, player.id, true) && <div className="flex items-end gap-3 pl-8">
+                <div className="min-w-0 flex-1"><Select label={t('coachMatches:startedInsteadOf', { name: player.name.split(/\s+/)[0] })} value={form.instead[player.id] ?? NONE}
                   onValueChange={value => onFormChange(startInstead(form, player.id, pick(value)))}
                   options={[{ value: NONE, label: t('coachMatches:nobodyInstead') },
-                    ...bench.filter(b => !instead.has(b.id) || form.instead[player.id] === b.id).map(b => ({ value: b.id, label: b.name }))]} />
+                    ...bench.filter(b => !taken.has(b.id) || form.instead[player.id] === b.id).map(b => ({ value: b.id, label: b.name }))]} /></div>
+                {lines && instead(player) && lineButton(instead(player)!)}
               </div>}
             </div>)}
           </fieldset>}
@@ -103,6 +126,12 @@ export function ResultStep({ eventId, form, onFormChange, starters, bench, goals
           </fieldset>}
         </>}
       </section>
+      {where && (() => {
+        const start = startLine(form, where.id, plans, shape)
+        return <WherePlayedSheet name={where.name} line={start.line} locked={start.locked} moves={movesOf(form, where.id)}
+          onCameOn={line => onFormChange(setCameOn(form, where.id, line))} onMoves={moves => onFormChange(setMoves(form, where.id, moves))}
+          onClose={() => setWhere(null)} />
+      })()}
     </div>
   )
 }

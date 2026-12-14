@@ -3,7 +3,8 @@ import { COMPETITION_WORD } from '@/lib/games/match-words'
 import { useState } from 'react'
 import { COMPETITIONS, type Competition } from '@/lib/coach-events'
 import type { PlayerPlans } from '@/lib/games/lineup'
-import { hasPlayed, planAnswered, previewReview, publishSummary, type EvaluationForm } from '@/lib/games/evaluation'
+import { hasPlayed, movesOf, planAnswered, previewReview, publishSummary, startLine, withoutLine, type EvaluationForm } from '@/lib/games/evaluation'
+import { shortWord } from '@/lib/position-words'
 import { GameReviewSection } from '@/components/player/GameReviewSection'
 import { PlanReview, type ReviewRow } from '@/components/arc/blocks/plan-review/plan-review'
 import { Button } from '@/components/arc/button/button'
@@ -22,8 +23,10 @@ const first = (name: string) => name.split(/\s+/)[0] || name
 type Listed = { id: string; name: string; starter: boolean }
 export type PublishChoices = { competition: Competition | ''; homeAway: 'home' | 'away' | '' }
 
-export function PublishStep({ eventId, form, listed, plans, goals, askCompetition, askHomeAway, onPublish, publishing, problem, onStep }: {
+export function PublishStep({ eventId, form, listed, plans, goals, askCompetition, askHomeAway, onPublish, publishing, problem, onStep, shape = null, lines = false }: {
   eventId: string; form: EvaluationForm; listed: Listed[]; plans: PlayerPlans
+  /** TRAK-829: with idp, who came on and who moved, and no publishing until the bench's lines are in. */
+  shape?: string | null; lines?: boolean
   /** How many goals the plan had: each needs a "Did the plan work?" answer. */
   goals: number
   /** The match has no competition, or no home or away, yet: ask it here. */
@@ -51,6 +54,21 @@ export function PublishStep({ eventId, form, listed, plans, goals, askCompetitio
       detail: summary.left ? t('coachMatches:answeredOf', { answered: summary.players - summary.left, goals: summary.players })
         : t('coachMatches:notesCount', { count: summary.notes }) },
   ]
+  // TRAK-829 (v7 mockup): who came on, at which line, and who moved, by surname: "Karagounis (MID)", "Basinas (MID → DEF)".
+  const missing = lines ? withoutLine(form, listed, plans, shape) : []
+  if (lines) {
+    const surname = (name: string) => name.trim().split(/\s+/).at(-1) ?? name
+    const chain = (id: string) => [startLine(form, id, plans, shape).line, ...movesOf(form, id)].map(shortWord).join(' → ')
+    const played = listed.filter(p => hasPlayed(form, p.id, p.starter))
+    const cameOn = played.filter(p => !startLine(form, p.id, plans, shape).locked)
+    const moved = played.filter(p => movesOf(form, p.id).length && startLine(form, p.id, plans, shape).line)
+    const nobody = t('coachMatches:nobodyInstead')
+    rows.splice(2, 0,
+      { id: 'came-on', label: t('coachMatches:cameOn'), status: missing.length ? 'risk' : 'good', onEdit: () => onStep(0),
+        detail: cameOn.map(p => `${surname(p.name)} (${shortWord(startLine(form, p.id, plans, shape).line)})`).join(', ') || nobody },
+      { id: 'moved', label: t('coachMatches:moved'), status: 'good', onEdit: () => onStep(0),
+        detail: moved.map(p => `${surname(p.name)} (${chain(p.id)})`).join(', ') || nobody })
+  }
   const incomplete = rows.filter(row => row.status !== 'good').length
   const band = incomplete === 0 ? { status: 'good' as const, label: t('coachMatches:readyToPublish') }
     : { status: rows.some(row => row.status === 'risk') ? 'risk' as const : 'watch' as const, label: t('coachMatches:incompleteCount', { count: incomplete }) }
@@ -58,6 +76,7 @@ export function PublishStep({ eventId, form, listed, plans, goals, askCompetitio
     : askCompetition && !choices.competition ? t('coachMatches:blockedCompetition')
     : askHomeAway && !choices.homeAway ? t('coachMatches:blockedHomeAway')
     : summary.players === 0 ? t('coachMatches:blockedPlayed')
+    : missing.length ? t('coachMatches:blockedLines', { count: missing.length })
     : summary.left ? t('coachMatches:blockedAnswers', { count: summary.left }) : null
   return (
     <div className="arc">

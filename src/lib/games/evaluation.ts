@@ -1,5 +1,7 @@
 import { i18n } from '@/lib/i18n'
 import type { Tables } from '@/integrations/supabase/types'
+import { isPosition, type Position } from '@/lib/positions'
+import { lineName } from './formations'
 import { playerPlan, type PlayerPlans } from './lineup'
 import type { Review } from './reviews'
 
@@ -24,6 +26,10 @@ export type EvaluationForm = {
   answers: Record<string, Answer>
   /** TRAK-519: who started in place of a starter who didn't play: the starter's squad row → the player's. */
   instead: Record<string, string>
+  /** TRAK-829: where a bench player came on, by squad row. A starter's line is the line-up's. */
+  lines?: Record<string, Position>
+  /** TRAK-829: the lines a player moved to after it, in order. */
+  moved?: Record<string, Position[]>
 }
 
 /** TRAK-374 (Imad, 5 Nov): "Did the job?" reads No, Partly, Yes. The saved values stay; players still read "Not this
@@ -64,7 +70,7 @@ export function lineUpAtKickOff<P extends { id: string }>(plans: PlayerPlans, el
 type Saved = {
   evaluation: Pick<Tables<'game_evaluations'>, 'our_score' | 'their_score' | 'goals' | 'how_they_scored' | 'plan_worked'> | null
   players: (Pick<Tables<'game_evaluation_players'>, 'squad_player_id' | 'played' | 'did_job' | 'against_expectation'>
-    & Partial<Pick<Tables<'game_evaluation_players'>, 'started_for'>>)[]
+    & Partial<Pick<Tables<'game_evaluation_players'>, 'started_for' | 'line' | 'moved_to'>>)[]
   notes: Pick<Tables<'game_evaluation_notes'>, 'squad_player_id' | 'note'>[]
 }
 
@@ -81,6 +87,8 @@ export function evaluationToForm({ evaluation, players, notes }: Saved): Evaluat
     answers: Object.fromEntries(players.filter(p => p.played).map(p => [p.squad_player_id,
       { didJob: p.did_job as DidJob, against: p.against_expectation as Against, note: note.get(p.squad_player_id) ?? '' }])),
     instead: Object.fromEntries(players.filter(p => p.started_for).map(p => [p.started_for!, p.squad_player_id])),
+    lines: Object.fromEntries(players.filter(p => p.played && isPosition(p.line)).map(p => [p.squad_player_id, p.line as Position])),
+    moved: Object.fromEntries(players.filter(p => p.moved_to?.length).map(p => [p.squad_player_id, p.moved_to!.filter(isPosition)])),
   }
 }
 
@@ -127,10 +135,37 @@ export function formToSave(eventId: string, form: EvaluationForm, listed: { id: 
       if (!played.has(id)) return { id, played: false }
       const answer = answerOf(form, id)
       return { id, played: true, did_job: answer.didJob, against_expectation: answer.against, note: answer.note.trim(),
-        ...(startedFor.has(id) && { started_for: startedFor.get(id) }) }
+        ...(startedFor.has(id) && { started_for: startedFor.get(id) }),
+        // TRAK-829: the database takes a starter's line from the line-up.
+        ...(form.lines?.[id] && { line: form.lines[id] }), ...(movesOf(form, id).length && { moved_to: movesOf(form, id) }) }
     }),
   }
 }
+
+/** TRAK-829: a line-up slot's line in the profile's words (the front line is Attacker); null without a shape or slot. */
+export function slotPosition(shape: string | null, slot: number | null): Position | null {
+  if (!shape || slot == null) return null
+  const line = lineName(shape, slot)
+  return line === 'Forward' ? 'Attacker' : isPosition(line) ? line : null
+}
+
+/** TRAK-829: a starter's line, or the no-show's for who started in their place (both locked); else where they came on. */
+export function startLine(form: EvaluationForm, id: string, plans: PlayerPlans, shape: string | null): { line: Position | null; locked: boolean } {
+  const starter = playerPlan(plans, id).role === 'starter' ? id : Object.entries(form.instead).find(([, player]) => player === id)?.[0]
+  return starter ? { line: slotPosition(shape, playerPlan(plans, starter).slot), locked: true } : { line: form.lines?.[id] ?? null, locked: false }
+}
+export const movesOf = (form: EvaluationForm, id: string) => form.moved?.[id] ?? []
+/** Where a bench player came on; a move to that line goes. */
+export const setCameOn = (form: EvaluationForm, id: string, line: Position): EvaluationForm =>
+  ({ ...form, lines: { ...form.lines, [id]: line }, moved: { ...form.moved, [id]: movesOf(form, id).filter(move => move !== line) } })
+/** The moves as marked: the ones kept stay in their order, a new one goes last. */
+export const setMoves = (form: EvaluationForm, id: string, lines: Position[]): EvaluationForm => {
+  const moves = movesOf(form, id)
+  return { ...form, moved: { ...form.moved, [id]: [...moves.filter(move => lines.includes(move)), ...lines.filter(line => !moves.includes(line))] } }
+}
+/** Who played and has no line yet: a bench player before the coach says where they came on. */
+export const withoutLine = <P extends { id: string; starter: boolean }>(form: EvaluationForm, listed: P[], plans: PlayerPlans, shape: string | null) =>
+  listed.filter(p => { const start = startLine(form, p.id, plans, shape); return hasPlayed(form, p.id, p.starter) && !start.locked && !start.line })
 
 /** TRAK-289: the Publish step's line: who played, how many still wait for an answer (TRAK-518), and how many notes. */
 export function publishSummary(form: EvaluationForm, listed: { id: string; starter: boolean }[], plans: PlayerPlans) {

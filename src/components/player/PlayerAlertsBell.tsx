@@ -53,12 +53,14 @@ type BellProps = {
   frame?: boolean
   /** TRAK-748 (Awards 5/5): his awards, in the frame where the academy's awards switch is on. Each opens My card's Awards. */
   awards?: PlayerAward[]
+  /** TRAK-819: the report day Home asks the self-reflection for, if any; the coach's Remind for it opens it. */
+  askDay?: string | null
 }
 
 /** Home's bell: reads his game plans and reviews itself, so their arrival re-renders the bell, not Home under it.
  *  TRAK-530: in the new look, his latest report in place of the assessment (no family screen opens one any more).
  *  TRAK-603: and his squads' announcements, with My tasks' read and answer, so the two never disagree. */
-export function PlayerHomeBell({ look = false, ...props }: Omit<BellProps, 'news' | 'report' | 'announcements' | 'awards'> & { look?: boolean }) {
+export function PlayerHomeBell({ look = false, ...props }: Omit<BellProps, 'news' | 'report' | 'announcements' | 'awards' | 'askDay'> & { look?: boolean }) {
   // TRAK-681 fix 11: draw again when what was seen arrives from the account.
   useSeenMarks()
   const { t } = useTranslation()
@@ -67,6 +69,7 @@ export function PlayerHomeBell({ look = false, ...props }: Omit<BellProps, 'news
   const awardsOn = useFamilyFeature('awards')
   const awards = usePlayerAwards(props.frame && awardsOn ? props.userId : undefined).data
   const reports = useFamilyReports(look ? props.userId : undefined, true)
+  const askDay = reflectionDay(useMySeason(undefined, !!props.frame).data)
   const read = useMyAnnouncements(props.userId)
   const tasks = useMyTasks().data
   const answer = useAnswerTask()
@@ -75,16 +78,15 @@ export function PlayerHomeBell({ look = false, ...props }: Omit<BellProps, 'news
     gotIt: (taskId: string, undo = false) => answer.mutate({ taskId, undo }, { onError: () => toast(t('common:taskDidntSave')) }),
     retry: read.isError ? () => void read.refetch() : undefined,
   }
-  return look ? <PlayerAlertsBell {...props} assessment={null} assessmentLoadFailed={false} news={news} report={reports.data?.[0]} announcements={announcements} awards={awards} />
-    : <PlayerAlertsBell {...props} news={news} announcements={announcements} awards={awards} />
+  return look ? <PlayerAlertsBell {...props} assessment={null} assessmentLoadFailed={false} news={news} report={reports.data?.[0]} announcements={announcements} awards={awards} askDay={askDay} />
+    : <PlayerAlertsBell {...props} news={news} announcements={announcements} awards={awards} askDay={askDay} />
 }
 
-export function PlayerAlertsBell({ userId, events, news = [], assessment, assessmentLoadFailed, onRetry, report, announcements, frame = false, awards }: BellProps) {
+export function PlayerAlertsBell({ userId, events, news = [], assessment, assessmentLoadFailed, onRetry, report, announcements, frame = false, awards, askDay }: BellProps) {
   // TRAK-681 fix 11: draw again when what was seen arrives from the account.
   useSeenMarks()
   const { t } = useTranslation()
   const awardName = useAwardName()
-  const askDay = reflectionDay(useMySeason(undefined, frame).data)
   const navigate = useNavigate()
   const eventAt = (id: string) => frame ? `/player/events/${encodeURIComponent(id)}` : `/player/event/${id}`
   // TRAK-707: in the frame, a task's answer is AnswerButton, Got it and Undo, which waits while the device is offline.

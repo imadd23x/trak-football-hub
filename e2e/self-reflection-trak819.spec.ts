@@ -91,6 +91,7 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     await page.getByRole('button', { name: 'Long passing' }).click()
     await page.getByRole('button', { name: 'Reading the game' }).click()
     expect(await sideways(page)).toBeLessThanOrEqual(0)
+    await page.waitForTimeout(600) // the chips' check settles
     await page.screenshot({ path: `test-results/trak819-best-${name}.png` })
     await next()
     await question('What did you find hard, or stay away from?')
@@ -103,7 +104,8 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     await next()
     await question('Send it to Coach Xabi Alonso')
     expect(await sideways(page)).toBeLessThanOrEqual(0)
-    await page.screenshot({ path: `test-results/trak819-send-${name}.png`, fullPage: true })
+    await page.waitForTimeout(600)
+    await page.screenshot({ path: `test-results/trak819-send-${name}.png` })
     await page.getByRole('button', { name: 'Send to Coach Xabi Alonso' }).click()
 
     await expect(page).toHaveURL(/\/player\/home$/)

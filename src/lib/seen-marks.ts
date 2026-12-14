@@ -9,7 +9,8 @@ import type { Json } from '@/integrations/supabase/types'
  *   - on sign-in, and when the page comes back into view, the account's marks are read and merged into this browser's;
  *   - each time a mark changes here, it's merged with the account's copy and saved back (a second later, once).
  * Which marks: the bell's read and dismissed alerts (player, parent, coach), the bell's first-seen list (New or
- * Changed) and the opened marks behind "New" on reports, evaluations, plans and reviews. Each key carries its owner's
+ * Changed), the opened marks behind "New" on reports, evaluations, plans and reviews, and (TRAK-834) the badges a
+ * player has seen, for "New badge". Each key carries its owner's
  * id, and only the signed-in person's own keys move; the table (user_seen_marks) refuses any other.
  * Not here: the per-event change numbers and copies behind a parent's "Changed" badge and "Time: 18:00 → 19:00".
  * A new browser starts those from what it first shows, so it says less, never something wrong.
@@ -62,6 +63,8 @@ const KINDS: [RegExp, Merge][] = [
   [new RegExp(`^trak:(player|parent|coach)-alerts-seen:${ID}(:${ID})?:dismissed$`), both],
   [new RegExp(`^trak:(player|parent)-alerts-events:${ID}$`), keepEarliest],
   [new RegExp(`^trak:family-news-opened:${ID}$`), keepLatest],
+  // TRAK-834: badge → when it was first seen; the earliest counts.
+  [new RegExp(`^trak:badges-seen:${ID}$`), keepEarliest],
 ]
 
 /** How a mark merges, or null when the key isn't one that moves with the account. */

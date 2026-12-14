@@ -51,6 +51,12 @@ const ANSWER_OBJECTIVE: Partial<Record<AnswerKey, ObjectiveKey>> = {
   a_reading: 'libMidfielder3', a_crosses: 'libGoalkeeper3', a_playingOut: 'libGoalkeeper1',
 }
 
+/** TRAK-834: a ready-made objective's rating band; none for a coach's own words. */
+export const objectiveBand = (title: string): Band | undefined => {
+  const key = objectiveKey(title)
+  return key ? LIBRARY_BAND[key] : undefined
+}
+
 const POSITION_KEYS = (position: Position) => PLAYER_OBJECTIVE_LIBRARY[position].map(o => objectiveKey(o.title)!)
 
 /** What a player can choose to work on next: one from their own hard answers first, then their position's (a

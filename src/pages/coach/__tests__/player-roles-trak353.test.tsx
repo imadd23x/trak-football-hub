@@ -52,7 +52,8 @@ beforeEach(() => {
     table('organizations', [{ id: 'org-1', name: 'Rehearsal FC', logo_url: null }]),
     http.get(`${SUPABASE_URL}/rest/v1/squad_players`, () => HttpResponse.json(squad)),
     rpc('coach_squad_player_consent_required', () => false),
-    rpc('feature_on', args => args.p_feature !== 'season_plan' || switchOn),
+    // TRAK-831: idp off, the lists; the pitch is positions-pitch-trak831.
+    rpc('feature_on', args => args.p_feature !== 'idp' && (args.p_feature !== 'season_plan' || switchOn)),
     http.get(`${SUPABASE_URL}/rest/v1/squad_player_also_plays`, () => HttpResponse.json(also)),
     http.get(`${SUPABASE_URL}/rest/v1/squad_player_roles`, () => HttpResponse.json(roles)),
     http.get(`${SUPABASE_URL}/rest/v1/squad_position_history`, ({ request }) =>

@@ -274,6 +274,8 @@
   "watchingReminds_one": "Παρακολουθείτε {{count}} παίκτη: το Trak θα σας το θυμίσει {{rule}} ή το αργότερο σε 4 εβδομάδες.",
   "watchingReminds_other": "Παρακολουθείτε {{count}} παίκτες: το Trak θα σας το θυμίσει {{rule}} ή το αργότερο σε 4 εβδομάδες.",
   "placedOf": "{{placed}} από {{count}} με θέση",
+  "moveTo": "{{name}}: μετακίνηση στους {{line}}",
+  "rolesOf": "Ρόλοι: {{name}}",
   "everyonePlaced": "Όλοι έχουν θέση.",
   "squadObjectivesWhat": "τους στόχους της ομάδας σας",
   "loadingSquadObjectives": "Φόρτωση των στόχων της ομάδας σας",

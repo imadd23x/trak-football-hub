@@ -274,6 +274,8 @@
   "watchingReminds_one": "Watching {{count}} player: Trak reminds you {{rule}}, or after 4 weeks at the latest.",
   "watchingReminds_other": "Watching {{count}} players: Trak reminds you {{rule}}, or after 4 weeks at the latest.",
   "placedOf": "{{placed}} of {{count}} placed",
+  "moveTo": "Move {{name}} to {{line}}",
+  "rolesOf": "{{name}}’s roles",
   "everyonePlaced": "Everyone is placed.",
   "squadObjectivesWhat": "your squad's objectives",
   "loadingSquadObjectives": "Loading your squad's objectives",

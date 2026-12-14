@@ -55,7 +55,7 @@ beforeEach(() => {
     table('organizations', [{ id: 'org-1', name: 'Rehearsal FC', logo_url: null }]),
     http.get(`${SUPABASE_URL}/rest/v1/squad_players`, () => HttpResponse.json(squad)),
     rpc('coach_squad_player_consent_required', args => waiting.has(String(args.p_squad_player_id))),
-    rpc('feature_on', args => { if (args.p_feature === 'season_plan') switchAnswered = true; return args.p_feature !== 'squad_grid' && (args.p_feature !== 'season_plan' || switchOn) }), // TRAK-716: no picture tiles
+    rpc('feature_on', args => { if (args.p_feature === 'season_plan') switchAnswered = true; return args.p_feature !== 'squad_grid' && args.p_feature !== 'idp' && (args.p_feature !== 'season_plan' || switchOn) }), // TRAK-716: no picture tiles; TRAK-831: idp off, the lists
     http.post(`${SUPABASE_URL}/rest/v1/rpc/set_player_position`, async ({ request }) => {
       const { p_squad_player_id: id, p_position: position } = await request.json() as { p_squad_player_id: string; p_position: string }
       if (failPlacing) return HttpResponse.json({ message: 'down' }, { status: 503 })

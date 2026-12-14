@@ -14,6 +14,7 @@ import type drillKinds from '@/locales/en/drillKinds.json'
 import type drills from '@/locales/en/drills.json'
 import type events from '@/locales/en/events.json'
 import type family from '@/locales/en/family.json'
+import type badges from '@/locales/en/badges.json'
 import type homework from '@/locales/en/homework.json'
 import type howTrakWorks from '@/locales/en/howTrakWorks.json'
 import type nav from '@/locales/en/nav.json'
@@ -47,6 +48,7 @@ declare module 'i18next' {
       drills: typeof drills
       events: typeof events
       family: typeof family
+      badges: typeof badges
       homework: typeof homework
       howTrakWorks: typeof howTrakWorks
       nav: typeof nav

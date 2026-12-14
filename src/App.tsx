@@ -56,6 +56,7 @@ function OldGamesLink() {
 
 const PlayerHome = lazy(() => import("./pages/player/PlayerHome"));
 const PlayerFrameHome = lazy(() => import("./pages/player/PlayerFrameHome"));
+const PlayerSelfReflection = lazy(() => import("./pages/player/PlayerSelfReflection"));
 const PlayerMatches = lazy(() => import("./pages/player/PlayerMatches"));
 const PlayerMatchDetail = lazy(() => import("./pages/player/PlayerMatchDetail"));
 const PlayerEvent = lazy(() => import("./pages/player/PlayerEvent"));
@@ -185,6 +186,7 @@ const App = () => (
             {/* TRAK-695: with the academy's player_frame switch on, a section's route is the new frame's section (PlayerSection);
                 off, Home, Matches and Profile are today's pages, and the new sections open Home. */}
             <Route path="/player/home" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerFrameHome />}><PlayerHome /></PlayerSection></RouteGuard>} />
+            <Route path="/player/home/self-reflection" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerSelfReflection />} /></RouteGuard>} />
             <Route path="/player/events/:id?" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerFrameEvents />} /></RouteGuard>} />
             {/* TRAK-700: Development opens on Reports. Shown in place, not redirected: a change of address closes More. */}
             <Route path="/player/development" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerFrameDevelopment />} /></RouteGuard>} />

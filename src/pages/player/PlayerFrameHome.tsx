@@ -18,6 +18,7 @@ import { PlayerFace } from '@/components/trak/PlayerFace'
 import { LoadedWeekStrip } from '@/components/trak/WeekStrip'
 import { Section, type SectionRead } from '@/components/player/Section'
 import { MyTasks } from '@/components/player/MyTasks'
+import { SelfReflectionCard } from '@/components/player/SelfReflectionCard'
 import { OwnConsentCard, WaitingForParent } from '@/components/player/OwnConsentCard'
 import { PlayerParentInviteCard } from '@/components/player/PlayerParentInviteCard'
 import { ObjectiveStatusChip } from '@/components/player/ObjectiveStatusChip'
@@ -222,6 +223,7 @@ function HomeLook({ userId }: { userId: string }) {
   const fromCoach = <FromCoach childId={userId} />
   return <MobileShell width="page">
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 pb-4 laptop:pt-6">
+      <SelfReflectionCard />
       {upcoming.isError && !upcoming.data ? <LoadError what={t('common:yourEvents')} onRetry={() => { void upcoming.refetch() }} retrying={upcoming.isFetching} />
         : !day ? <Skeleton loading lines={4} label={t('common:loading')}>{null}</Skeleton>
         : day.kind === 'matchday' ? <>

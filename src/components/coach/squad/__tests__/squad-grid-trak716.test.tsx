@@ -144,3 +144,13 @@ describe('TRAK-716: the coach adds and removes a picture', () => {
     await waitFor(() => expect(messages.error).toHaveBeenCalledWith('Couldn\'t save. Check your connection and try again.'))
   })
 })
+
+describe('TRAK-809: Squad tiles in Safari 18', () => {
+  // Safari 18.6 doesn't stretch the picture area across the tile (a <button> laid out as a column), and with only
+  // absolutely placed things inside, it was 0 px wide, so 0 px tall: no face, no shirt number, only the name.
+  // Chrome and newer Safari stretch it. A set width draws the tile the same everywhere (checked in Safari 18.6).
+  it('gives the picture area the full width of the tile', () => {
+    render(<SquadGrid players={SQUAD} title="U18 players" pictures={new Map()} onOpen={() => {}} />)
+    for (const tile of tiles()) expect(tile.firstElementChild!.className.split(' ')).toContain('w-full')
+  })
+})

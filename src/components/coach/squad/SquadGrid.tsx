@@ -79,7 +79,8 @@ export function SquadGrid({ players, title, pictures, onOpen }: {
                 <button type="button" onClick={() => onOpen(p.id)}
                   aria-label={p.shirt != null ? t('coachSquad:playerTile', { name: p.name, shirt: p.shirt }) : t('coachSquad:playerTileNoShirt', { name: p.name })}
                   className={`flex size-full flex-col overflow-hidden rounded-2xl border-2 border-line bg-surface text-left shadow-sm transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-ink motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${FOCUS} ${key === 'WAITING' ? 'opacity-60' : ''}`}>
-                  <span className="relative block aspect-[1/0.86] overflow-hidden bg-raised">
+                  {/* w-full: Safari 18 doesn't stretch it across the tile, and its contents don't give it a width (TRAK-809). */}
+                  <span className="relative block aspect-[1/0.86] w-full overflow-hidden bg-raised">
                     {picture ? <img src={picture} alt="" loading="lazy" decoding="async" data-picture="" className="absolute inset-0 size-full object-cover" />
                       : <span className="absolute left-1/2 top-1/2 block aspect-square h-[68%] -translate-x-1/2 -translate-y-1/2"><FaceDrawing name={p.name} playerId={p.id} /></span>}
                     {p.shirt != null && <span aria-hidden="true" className="absolute left-1.5 top-1.5 grid h-6 min-w-6 place-items-center rounded-full bg-surface/90 px-1.5 text-xs sm:left-2.5 sm:top-2.5 sm:h-7 sm:min-w-7 sm:px-2 sm:text-sm font-bold tabular-nums text-ink">

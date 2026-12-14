@@ -20,6 +20,7 @@ import { Button } from '@/components/arc/button/button'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
 import { Stepper } from '@/components/arc/stepper/stepper'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { useFeature } from '@/components/trak/parked'
 
 /* TRAK-288 (Games 6/8): the Evaluation tab. It opens at full time; before that it says when. Its steps,
    read against the plan as it locked at kick-off, as one draft only the coach sees: Save draft saves
@@ -112,13 +113,15 @@ export function useEvaluationDraft({ game, form, onFormChange, listed, onSaved }
   }
 }
 
-export function Evaluation({ game, opensAt, who, plans, planGoals, form, draft, step, onStep, savedAt, publishedAt, planCreatedAt }: {
+export function Evaluation({ game, opensAt, who, plans, shape = null, planGoals, form, draft, step, onStep, savedAt, publishedAt, planCreatedAt }: {
   game: EventRow
   /** Full time as the header shows it ("12:30") while it's still to come; null once it has passed. */
   opensAt: string | null
   who: ReturnType<typeof useWhoCanCome>
   /** The line-up and the plan's goals, as they locked at kick-off. */
   plans: PlayerPlans; planGoals: string[]
+  /** TRAK-829: the line-up's shape ('4-4-2'), for the line each starter started on. */
+  shape?: string | null
   form: EvaluationForm; draft: ReturnType<typeof useEvaluationDraft>; step: number; onStep: (step: number) => void
   /** When the draft was last saved, and when it was published; null before. */
   savedAt: string | null; publishedAt: string | null
@@ -127,6 +130,7 @@ export function Evaluation({ game, opensAt, who, plans, planGoals, form, draft, 
 }) {
   const { profile } = useAuth()
   const { t } = useTranslation()
+  const lines = useFeature('idp')
   const { change, published } = draft
   if (opensAt !== null) {
     // TRAK-516 (Imad, 20 Nov): the title says when it opens; the line explaining the evaluation under it went.
@@ -136,7 +140,7 @@ export function Evaluation({ game, opensAt, who, plans, planGoals, form, draft, 
   if (who.isPending) return <LoadingSkeleton label={t('coachMatches:loadingWhoPlayed')} lines={1} avatar rows={4} className="pt-6" />
 
   const { starters, bench, listed } = evaluationLineUp(plans, who.players)
-  const named = (players: typeof starters) => players.map(p => ({ id: p.id, name: p.name }))
+  const named = (players: typeof starters) => players.map(p => ({ id: p.id, name: p.name, position: p.position }))
   const played = whoPlayed(form, starters, bench)
   const coachName = profile?.full_name?.trim() || null
 
@@ -164,9 +168,10 @@ export function Evaluation({ game, opensAt, who, plans, planGoals, form, draft, 
   return (
     <div className="grid gap-5 pt-4">
       <Stepper steps={steps()} current={step} onStepSelect={onStep} label={t('nav:evaluation')} jumpAhead />
-      {step === 0 ? <ResultStep eventId={game.id} form={form} onFormChange={change} starters={named(starters)} bench={named(bench)} goals={planGoals} />
+      {step === 0 ? <ResultStep eventId={game.id} form={form} onFormChange={change} starters={named(starters)} bench={named(bench)} goals={planGoals}
+          plans={plans} shape={shape} lines={lines} />
         : step === 1 ? <PlayersStep eventId={game.id} form={form} onFormChange={change} played={named(played)} plans={plans} />
-        : <PublishStep eventId={game.id} form={form} listed={listed} plans={plans} goals={planGoals.length} onStep={onStep}
+        : <PublishStep eventId={game.id} form={form} listed={listed} plans={plans} goals={planGoals.length} onStep={onStep} shape={shape} lines={lines}
             askCompetition={!game.competition} askHomeAway={game.home_away !== 'home' && game.home_away !== 'away'}
             onPublish={draft.publish} publishing={draft.publishing} problem={draft.publishProblem} />}
       <div className="flex flex-wrap items-center gap-3">

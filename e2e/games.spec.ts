@@ -122,13 +122,13 @@ async function backend(context: BrowserContext, unexpected: string[], plans: Pla
       const drafts = [...plans.entries()].filter(([key]) => key.startsWith('evaluation:')).map(([, draft]) => draft)
       const one = url.searchParams.get('event_id')?.replace(/^eq\./, '')
       const mine = drafts.filter(draft => !one || draft.p_event_id === one)
-      const listed = mine.flatMap(draft => draft.p_players as { id: string; played: boolean; did_job?: string; against_expectation?: string; note?: string }[])
+      const listed = mine.flatMap(draft => draft.p_players as { id: string; played: boolean; did_job?: string; against_expectation?: string; note?: string; line?: string; moved_to?: string[] }[])
       if (path === '/rest/v1/game_evaluations') return json(mine.map(draft => ({ event_id: draft.p_event_id, our_score: draft.p_our_score,
         their_score: draft.p_their_score, goals: draft.p_goals, how_they_scored: draft.p_how_they_scored, plan_worked: draft.p_plan_worked,
         saved_at: draft.saved_at, published_at: draft.published_at ?? null })))
       // TRAK-518: as save_game_evaluation keeps it, an answer not given stays empty.
       if (path === '/rest/v1/game_evaluation_players') return json(listed.map(p => ({ squad_player_id: p.id, played: p.played,
-        did_job: p.did_job ?? null, against_expectation: p.against_expectation ?? null })))
+        did_job: p.did_job ?? null, against_expectation: p.against_expectation ?? null, line: p.line ?? null, moved_to: p.moved_to ?? [] })))
       if (path === '/rest/v1/game_evaluation_notes') return json(listed.filter(p => p.note).map(p => ({ squad_player_id: p.id, note: p.note })))
     }
     if (path === '/rest/v1/game_shares') return json([...plans.entries()].filter(([key]) => key.startsWith('share:')).map(([, share]) => share))
@@ -878,7 +878,10 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await page.getByRole('button', { name: 'Next: Publish' }).click()
     // TRAK-375 (Imad, 5 Nov): one Evaluation review card, with no preview or "Who sees what".
     const review = page.getByRole('region', { name: 'Evaluation review' })
-    await expect(review.getByRole('list', { name: 'The plan' }).getByRole('listitem')).toHaveCount(4)
+    // TRAK-829: idp is on here, so who came on and who moved are listed too; nobody, in this match.
+    await expect(review.getByRole('list', { name: 'The plan' }).getByRole('listitem')).toHaveCount(6)
+    await expect(review.getByRole('listitem').filter({ hasText: /^Came on/ })).toHaveText('Came onNobody')
+    await expect(review.getByRole('listitem').filter({ hasText: /^Moved/ })).toHaveText('MovedNobody')
     await expect(review.getByText('Won 2–1 · 1 goal without a scorer', { exact: true })).toBeVisible()
     await expect(page.getByRole('region', { name: 'Preview' })).toHaveCount(0)
     await expect(page.getByRole('region', { name: 'Who sees what' })).toHaveCount(0)
@@ -915,6 +918,67 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     expect(kid.unexpected).toEqual([])
     expect(kid.errors).toEqual([])
     await player.close()
+  })
+}
+
+// TRAK-829 (IDP 19/27, v7 "Where they played"): with idp on, Who played says where each player played. Zagorakis started
+// at the back (slot 4 of a 4-4-2), locked; Charisteas came on from the bench as a midfielder (his profile), the coach
+// makes it attacker, then he moved back to midfield. Saved, reloaded, and listed on the Publish step.
+for (const [width, height] of [[390, 844], [1440, 900]] as const) {
+  test(`where they played at ${width} px: a locked starter, the bench player's line and moves, saved and listed`, async ({ page, context }, testInfo) => {
+    const plans: Plans = new Map([
+      ['m-past', { event_id: 'm-past', strength: 'similar', their_formation: '4-3-3', key_players: [], scouting: '', format: 11, formation: '4-4-2',
+        goals: [{ title: 'Win it back in their half', looks_like: '' }], created_at: '2026-10-20T17:00:00Z', updated_at: '2026-10-20T17:40:00Z' }],
+      ['line-up:m-past:sq-1', { event_id: 'm-past', squad_player_id: 'sq-1', role: 'starter', slot: 4, job: 'Stay tight to their winger.',
+        note: '', context: [], expectation: 'usual' }],
+    ])
+    const { unexpected, errors } = await open(page, context, '/coach/matches/m-past?tab=evaluation', width, height, plans)
+    const played = page.getByRole('region', { name: 'Who played' })
+    const starter = played.getByRole('button', { name: 'Where Theodoros played' })
+    await expect(starter).toHaveText('DEF')
+    await starter.click()
+    const locked = page.getByRole('dialog', { name: 'Where Theodoros played' })
+    await expect(locked.getByText('Line-up', { exact: true })).toBeVisible()
+    await expect(locked.getByRole('group', { name: 'Came on as' })).toHaveCount(0)
+    await page.waitForTimeout(500)
+    await page.screenshot({ path: testInfo.outputPath(`where-starter-${width}.png`) })
+    await page.keyboard.press('Escape')
+    await expect(locked).toHaveCount(0)
+
+    await played.getByRole('checkbox', { name: 'Angelos Charisteas' }).click()
+    const bench = played.getByRole('button', { name: 'Where Angelos played' })
+    await expect(bench).toHaveText('MID')
+    await bench.click()
+    const sheet = page.getByRole('dialog', { name: 'Where Angelos played' })
+    await sheet.getByRole('group', { name: 'Came on as' }).getByText('Attacker').click()
+    await sheet.getByRole('group', { name: 'Then moved to' }).getByRole('button', { name: 'Midfielder' }).click()
+    await page.waitForTimeout(500)
+    await page.screenshot({ path: testInfo.outputPath(`where-bench-${width}.png`) })
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    await sheet.getByRole('button', { name: 'Done' }).click()
+    await expect(bench).toHaveText('ATT → MID')
+    await page.getByRole('group', { name: 'Win it back in their half' }).getByText('Worked').click()
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: testInfo.outputPath(`where-who-played-${width}.png`), fullPage: true })
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    const keyboard = await everyControlByKeyboard(page, '[role="tabpanel"]:not([hidden])', true)
+    expect(keyboard.missed).toEqual([])
+
+    await saveDraft(page)
+    const draft = plans.get('evaluation:m-past') as { p_players: { id: string }[] }
+    expect(draft.p_players.find(p => p.id === 'sq-2')).toMatchObject({ played: true, line: 'Attacker', moved_to: ['Midfielder'] })
+    await page.reload()
+    await expect(page.getByRole('region', { name: 'Who played' }).getByRole('button', { name: 'Where Angelos played' })).toHaveText('ATT → MID')
+
+    await page.getByRole('button', { name: 'Next: Player evaluation' }).click()
+    await page.getByRole('button', { name: 'Next: Publish' }).click()
+    const review = page.getByRole('region', { name: 'Evaluation review' })
+    await expect(review.getByRole('listitem').filter({ hasText: /^Came on/ })).toHaveText('Came onCharisteas (ATT)')
+    await expect(review.getByRole('listitem').filter({ hasText: /^Moved/ })).toHaveText('MovedCharisteas (ATT → MID)')
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: testInfo.outputPath(`where-publish-${width}.png`), fullPage: true })
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
   })
 }
 

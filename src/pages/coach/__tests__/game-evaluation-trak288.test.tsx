@@ -100,7 +100,7 @@ beforeEach(() => {
     table('training_plans', []),
     table('game_shares', [{ event_id: 'g1', shared_at: '2026-10-27T15:30:00Z' }]),
     rpc('game_plan_changes', () => []),
-    rpc('feature_on', () => true),
+    rpc('feature_on', ({ p_feature }) => p_feature !== 'idp'),
   )
 })
 afterEach(() => { vi.useRealTimers(); cleanup(); localStorage.clear() })

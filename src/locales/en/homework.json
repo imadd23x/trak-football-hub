@@ -1,0 +1,50 @@
+{
+  "wall-passes": {
+    "name": "Wall passes, weaker foot",
+    "steps": ["Stand 3 metres from a wall", "Pass and control with your weaker foot only", "Three sets of 20, then step back a metre"]
+  },
+  "sole-roll-turns": {
+    "name": "Sole-roll turns",
+    "steps": ["Roll the ball across you with your sole", "Turn and go the other way", "Ten each side, then speed up"]
+  },
+  "keepy-ups": {
+    "name": "Keepy-ups, both feet",
+    "steps": ["Left, right, left: one touch each", "Count your best run", "Beat it before training"]
+  },
+  "spot-the-six": {
+    "name": "Watch and spot: the number 6",
+    "steps": ["Watch 15 minutes of any match", "Count how often the 6 checks over a shoulder before the ball arrives", "Tell your coach your number at training"]
+  },
+  "spot-runs-in-behind": {
+    "name": "Watch and spot: runs in behind",
+    "steps": ["Watch 15 minutes of any match", "Count the runs behind the back line", "Which ones got the ball? Tell your coach"]
+  },
+  "look-before": {
+    "name": "Look before you get it",
+    "steps": ["In any kickabout, look over your shoulder before every pass you get", "Say “turn” or “man on” in your head", "Count how many you remembered"]
+  },
+  "hop-and-stick": {
+    "name": "Hop and stick",
+    "steps": ["Hop forward and land on one leg", "Hold it still for 3 seconds", "Five each leg, three rounds"]
+  },
+  "quick-feet": {
+    "name": "Quick feet, chalk ladder",
+    "steps": ["Draw a ladder with chalk or use lines", "In and out of each box, both feet", "Three runs, rest, three more"]
+  },
+  "skipping": {
+    "name": "Skipping, 3 × 1 minute",
+    "steps": ["Skip for one minute", "Rest for one minute", "Three rounds"]
+  },
+  "pir-match": {
+    "name": "Play It Right: Match day",
+    "steps": ["Open Play It Right in Development", "Read the Match day moments", "Choose one to do on Saturday"]
+  },
+  "pir-train": {
+    "name": "Play It Right: Training conduct",
+    "steps": ["Open Play It Right in Development", "Read the Training conduct moments", "Choose one to do at training"]
+  },
+  "pir-sport": {
+    "name": "Play It Right: Sportsmanship",
+    "steps": ["Open Play It Right in Development", "Read the Sportsmanship moments", "Choose one to do on Saturday"]
+  }
+}

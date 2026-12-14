@@ -85,25 +85,26 @@ function ScheduleEdit({ coachId, squad, plan }: { coachId: string; squad: string
   const client = useQueryClient()
   const [startsOn, setStartsOn] = useState(plan.starts_on ?? '')
   const [endsOn, setEndsOn] = useState(plan.ends_on ?? '')
-  const saved = rhythmOf(plan)
-  const [rhythm, setRhythm] = useState<{ every: EvalEvery; day: number }>(saved)
+  const saved = rhythmOf(plan).every
+  const [every, setEvery] = useState<EvalEvery>(saved)
   const [problem, setProblem] = useState<string | null>(null)
   const evaluation = useSquadEvaluations(coachId, [squad])
   const mine = evaluation.list.find(e => e.squad === squad)
   const datesChanged = startsOn !== (plan.starts_on ?? '') || endsOn !== (plan.ends_on ?? '')
-  const rhythmChanged = rhythm.every !== saved.every || rhythm.day !== saved.day
+  const rhythmChanged = every !== saved
   // Share needed both dates, so a shared plan keeps them.
   const bad = !startsOn || !endsOn ? t('seasonPlan:keepBothDates') : endsOn <= startsOn ? t('seasonPlan:endBeforeStart') : null
   // As Home will work it out once saved: from the day the plan was shared, after the last evaluation, the academy's day.
-  const line = mine ? nextDateLine(evaluationDue({
-    dates: evaluationDates({ startsOn: startsOn || null, endsOn: endsOn || null, every: rhythm.every, day: rhythm.day }),
+  const due = mine && evaluationDue({
+    dates: evaluationDates({ startsOn: startsOn || null, endsOn: endsOn || null, every }),
     sharedOn: mine.sharedOn, lastDueOn: mine.lastDueOn, today: evaluation.today,
-  }), evaluation.today) : evaluation.failed ? t('seasonPlan:couldntWorkOutNext') : t('seasonPlan:workingOutNext')
+  })
+  const line = due ? nextDateLine(due, evaluation.today) : evaluation.failed ? t('seasonPlan:couldntWorkOutNext') : t('seasonPlan:workingOutNext')
   const save = useMutation({
     mutationFn: async () => {
       const { error } = await supabase.from('season_plans').update({
         ...(datesChanged ? { starts_on: startsOn, ends_on: endsOn } : {}),
-        ...(rhythmChanged ? { eval_every: rhythm.every, eval_day: rhythm.day } : {}),
+        ...(rhythmChanged ? { eval_every: every } : {}),
       }).eq('id', plan.id)
       if (error) throw error
     },
@@ -126,7 +127,8 @@ function ScheduleEdit({ coachId, squad, plan }: { coachId: string; squad: string
         {datesChanged && bad && <p role="alert" className="text-sm text-danger">{bad}</p>}
       </section>
       <section aria-label={t('seasonPlan:reports')} className="grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-        <EvaluationRhythm every={rhythm.every} day={rhythm.day} line={line} onChange={next => { setRhythm(next); setProblem(null) }} />
+        <EvaluationRhythm every={every} line={line} startsOn={startsOn || null} endsOn={endsOn || null}
+          current={due ? due.since ?? due.next : undefined} onChange={next => { setEvery(next); setProblem(null) }} />
       </section>
     </EditScreen>
   )

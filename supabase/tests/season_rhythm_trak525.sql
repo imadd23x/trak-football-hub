@@ -1,8 +1,8 @@
 -- @trak-suite mode=--season-rhythm in-all=true
--- TRAK-525 (Reports 2/10, Imad 21 Nov): the season plan's rhythm is every month, every 3 months, every 6 months, or
--- Custom: a number of weeks from 2 to 26, stored as '2w' to '26w'. Plans saved as every 2 or 6 weeks stay valid. The
--- coach sets a draft's rhythm; once shared, a new rhythm waits under Not shared yet as 'evaluation', as before. The
--- shared copy (written by share_season_plan(), the table owner) takes the same values. Anything else is refused.
+-- TRAK-816 (IDP 6/27, Imad 14 Dec), replacing TRAK-525's choices: the season plan's rhythm is every 4, 6, 8 or 12
+-- weeks ('4w' to '12w'), counted back from the season's last day. The coach sets a draft's rhythm; once shared, a new
+-- rhythm waits under Not shared yet as 'evaluation', as before. The shared copy (written by share_season_plan(), the
+-- table owner) takes the same values. Anything else, the old month choices included, is refused.
 -- Synthetic fixtures; the suite rolls back.
 BEGIN;
 SET LOCAL TIME ZONE 'UTC';
@@ -59,22 +59,22 @@ UPDATE public.season_plans SET shared_at = now() - interval '30 days', last_shar
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',pg_temp.r525id(10))::text,true);
 SELECT pg_temp.r525check((SELECT bool_and(pg_temp.r525changed(pg_temp.r525set(50, every)) = 1)
-  FROM unnest(ARRAY['3m','6m','2w','12w','26w','6w','month']) every), '1 every month, 3 months, 6 months, and 2 to 26 weeks');
+  FROM unnest(ARRAY['4w','8w','12w','6w']) every), '1 every 4, 6, 8 and 12 weeks');
 SELECT pg_temp.r525check((SELECT bool_and(pg_temp.r525refused(pg_temp.r525set(50, every), '23514'))
-  FROM unnest(ARRAY['1w','27w','0w','02w','12m','2m','weekly','3m ','']) every), '1 nothing else: 1 or 27 weeks, other months, other words');
+  FROM unnest(ARRAY['month','3m','6m','2w','5w','26w','04w','weekly','6w ','']) every), '1 nothing else: the month choices, other weeks, other words');
 
 -- 2. Once shared, a new rhythm waits under Not shared yet, as before.
-SELECT pg_temp.r525check(pg_temp.r525changed(pg_temp.r525set(51, '3m')) = 1, '2 the coach sets a shared plan to every 3 months');
+SELECT pg_temp.r525check(pg_temp.r525changed(pg_temp.r525set(51, '12w')) = 1, '2 the coach sets a shared plan to every 12 weeks');
 RESET ROLE;
-SELECT pg_temp.r525check((SELECT unshared_parts = '{evaluation}' AND eval_every = '3m' AND shared_eval_every = 'month'
-  FROM public.season_plans WHERE id = pg_temp.r525id(51)), '2 it waits under Not shared yet; families still read every month');
+SELECT pg_temp.r525check((SELECT unshared_parts = '{evaluation}' AND eval_every = '12w' AND shared_eval_every = '6w'
+  FROM public.season_plans WHERE id = pg_temp.r525id(51)), '2 it waits under Not shared yet; families still read every 6 weeks');
 
 -- 3. The shared copy, as share_season_plan() writes it, takes the same values and refuses the rest.
 SELECT pg_temp.r525check((SELECT bool_and(pg_temp.r525changed(format(
   'UPDATE public.season_plans SET shared_eval_every = %L WHERE id = %L', every, pg_temp.r525id(51))) = 1)
-  FROM unnest(ARRAY['3m','6m','9w','26w','2w']) every), '3 the shared copy carries the new choices and the weeks');
+  FROM unnest(ARRAY['4w','8w','12w','6w']) every), '3 the shared copy carries the four choices');
 SELECT pg_temp.r525check(pg_temp.r525refused(format(
-  'UPDATE public.season_plans SET shared_eval_every = ''27w'' WHERE id = %L', pg_temp.r525id(51)), '23514'), '3 and refuses anything else');
+  'UPDATE public.season_plans SET shared_eval_every = ''month'' WHERE id = %L', pg_temp.r525id(51)), '23514'), '3 and refuses anything else');
 
 DO $$ DECLARE failures text; total integer;
 BEGIN

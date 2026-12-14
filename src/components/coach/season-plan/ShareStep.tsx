@@ -78,9 +78,9 @@ export function ShareStep({ coachId, squad, plan, seasonObjectives, onBack, onSe
           <div className="grid gap-1 tablet:grid-cols-[12rem_1fr]">
             <dt className="text-sm text-ink-3">{t('seasonPlan:reports')}</dt>
             <dd className="m-0 text-sm text-ink">{(() => {
-              const { every, day: weekday } = rhythmOf(plan ?? {})
-              const first = dated ? evaluationDates({ startsOn: plan!.starts_on, endsOn: plan!.ends_on, every, day: weekday }).find(d => d >= localTodayISO()) : undefined
-              return `${upperFirst(rhythmText(every, weekday))}${first ? t('seasonPlan:firstOn', { day: evalDay(first, true) }) : ''}`
+              const { every } = rhythmOf(plan ?? {})
+              const first = dated ? evaluationDates({ startsOn: plan!.starts_on, endsOn: plan!.ends_on, every }).find(d => d >= localTodayISO()) : undefined
+              return `${upperFirst(rhythmText(every, plan?.ends_on))}${first ? t('seasonPlan:firstOn', { day: evalDay(first, true) }) : ''}`
             })()}</dd>
           </div>
           <div className="grid gap-1 tablet:grid-cols-[12rem_1fr]">

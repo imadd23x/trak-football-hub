@@ -31,7 +31,8 @@ import { usePlayerObjectives } from './usePlayerObjectives'
 import { useWatchList, useWatchPlayers } from './useWatching'
 import { WatchBadge } from './WatchFirst'
 import { useSquadEvaluations } from './useEvaluation'
-import { rhythmOf, rhythmText } from '@/lib/evaluation'
+import { evaluationDates, rhythmOf, rhythmText } from '@/lib/evaluation'
+import { ReportDaysLine } from './ReportDaysLine'
 import { BTN, BTN_DARK, CARD, FOCUS, GOOD, PILL, SectionHeading, SquadBadge, WAIT } from '@/components/coach/pitch-ready'
 import { shownObjective } from '@/lib/objective-words'
 
@@ -166,7 +167,7 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
   const pitch = formation ? pitchOf(formation, listed) : null
   const showPitch = !!pitch && view === 'pitch'
   const dim = (p: Player) => unit !== 'ALL' && shortOf(p.position) !== unit
-  const { every, day: evalDay } = rhythmOf(plan)
+  const { every } = rhythmOf(plan)
   const mine = evaluation.list.find(e => e.squad === squad)
   // The position sheet's Watch first, as in the set-up steps: watching (again) closes the sheet. TRAK-795: only a player
   // with no position is watched, so the objectives sheet has none.
@@ -244,28 +245,33 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
       </div>}
       {problem && <p role="alert" className="rounded-xl border-2 border-danger bg-danger/10 p-4 text-sm font-bold text-danger">{problem}</p>}
 
-      <section aria-label={t('seasonPlan:seasonSchedule')} className={`${CARD} flex flex-col justify-between gap-3.5 px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center`}>
-        <div className="flex flex-col flex-wrap gap-3 sm:flex-row sm:items-center sm:gap-5">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-raised"><CalendarRange aria-hidden size={16} strokeWidth={2.25} className="text-ink" /></span>
-            <span className="text-sm sm:text-base"><span className="font-semibold text-ink-2">{t('seasonPlan:seasonLabel')}</span>
-              <span className="font-extrabold text-ink">{plan.starts_on && plan.ends_on ? `${longDate(plan.starts_on)} – ${longDate(plan.ends_on)}` : t('seasonPlan:noDatesYet')}</span></span>
+      <section aria-label={t('seasonPlan:seasonSchedule')} className={`${CARD} grid gap-3.5 px-4 py-3.5 sm:px-5`}>
+        <div className="flex flex-col justify-between gap-3.5 lg:flex-row lg:items-center">
+          <div className="flex flex-col flex-wrap gap-3 sm:flex-row sm:items-center sm:gap-5">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-raised"><CalendarRange aria-hidden size={16} strokeWidth={2.25} className="text-ink" /></span>
+              <span className="text-sm sm:text-base"><span className="font-semibold text-ink-2">{t('seasonPlan:seasonLabel')}</span>
+                <span className="font-extrabold text-ink">{plan.starts_on && plan.ends_on ? `${longDate(plan.starts_on)} – ${longDate(plan.ends_on)}` : t('seasonPlan:noDatesYet')}</span></span>
+            </div>
+            <span aria-hidden="true" className="hidden h-6 w-0.5 bg-raised sm:block" />
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-raised"><Clock aria-hidden size={16} strokeWidth={2.25} className="text-ink" /></span>
+                <span className="min-w-0 text-sm sm:text-base"><span className="font-semibold text-ink-2">{t('seasonPlan:reportsLabel')}</span>
+                  <span className="font-bold text-ink">{upperFirst(rhythmText(every, plan.ends_on))}</span></span>
+              </span>
+              {mine && <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-attention bg-attention/15 px-3 py-1 text-xs font-extrabold text-warning sm:text-sm">
+                <BellRing aria-hidden size={14} strokeWidth={2.5} className="text-warning" />{nextReportText(mine.due, evaluation.today)}
+              </span>}
+            </div>
           </div>
-          <span aria-hidden="true" className="hidden h-6 w-0.5 bg-raised sm:block" />
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-raised"><Clock aria-hidden size={16} strokeWidth={2.25} className="text-ink" /></span>
-              <span className="min-w-0 text-sm sm:text-base"><span className="font-semibold text-ink-2">{t('seasonPlan:reportsLabel')}</span>
-                <span className="font-bold text-ink">{upperFirst(rhythmText(every, evalDay))}</span></span>
-            </span>
-            {mine && <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-attention bg-attention/15 px-3 py-1 text-xs font-extrabold text-warning sm:text-sm">
-              <BellRing aria-hidden size={14} strokeWidth={2.5} className="text-warning" />{nextReportText(mine.due, evaluation.today)}
-            </span>}
-          </div>
+          <button type="button" className={`${BTN} shrink-0`} onClick={() => navigate('/coach/season-plan/edit/schedule')}>
+            <Pencil aria-hidden size={16} strokeWidth={2.25} />{t('seasonPlan:editSchedule')}
+          </button>
         </div>
-        <button type="button" className={`${BTN} shrink-0`} onClick={() => navigate('/coach/season-plan/edit/schedule')}>
-          <Pencil aria-hidden size={16} strokeWidth={2.25} />{t('seasonPlan:editSchedule')}
-        </button>
+        {/* TRAK-816: every report day on one line, the one due or next ringed. */}
+        {plan.starts_on && plan.ends_on && <ReportDaysLine startsOn={plan.starts_on} endsOn={plan.ends_on} today={evaluation.today}
+          days={evaluationDates({ startsOn: plan.starts_on, endsOn: plan.ends_on, every })} current={mine ? mine.due.since ?? mine.due.next : null} />}
       </section>
 
       <section aria-labelledby="plan-objectives" className="grid gap-3.5 break-inside-avoid">

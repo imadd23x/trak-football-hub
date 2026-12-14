@@ -14,7 +14,7 @@ import { currentLanguage, i18n, SOURCE_LANGUAGE } from '@/lib/i18n'
 export type SeasonPlan = Pick<Tables<'season_plans'>, 'id' | 'squad' | 'starts_on' | 'ends_on' | 'shared_at' | 'positions_known' | 'watch_rule'
   | 'last_shared_at' | 'unshared_parts' | 'unshared_players'>
   /** TRAK-364: the evaluation's rhythm. A plan read before it has none: rhythmOf() (src/lib/evaluation.ts) gives the default. */
-  & Partial<Pick<Tables<'season_plans'>, 'eval_every' | 'eval_day'>>
+  & Partial<Pick<Tables<'season_plans'>, 'eval_every'>>
 /** TRAK-352: the answer to "Do you know where they play yet?" */
 export type PositionsKnown = 'yes' | 'some' | 'not_yet'
 export type SeasonObjective = Pick<Tables<'season_objectives'>, 'id' | 'place' | 'title' | 'looks_like' | 'phase'>
@@ -57,7 +57,7 @@ export const removedSeasonObjectivesKey = (coachId: string | undefined, planId: 
 
 export async function loadSeasonPlan(coachId: string, squad: string): Promise<SeasonPlan | null> {
   const { data, error } = await supabase.from('season_plans')
-    .select('id, squad, starts_on, ends_on, shared_at, positions_known, watch_rule, last_shared_at, unshared_parts, unshared_players, eval_every, eval_day')
+    .select('id, squad, starts_on, ends_on, shared_at, positions_known, watch_rule, last_shared_at, unshared_parts, unshared_players, eval_every')
     // TanStack Query owns retries (TRAK-364: Home's Needs you waits for this read, so it must not back off on its own).
     .eq('coach_user_id', coachId).eq('squad', squad).retry(false).maybeSingle()
   if (error) throw error

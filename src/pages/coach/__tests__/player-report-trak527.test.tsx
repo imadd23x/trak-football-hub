@@ -13,6 +13,7 @@ import { server } from '../../../../tests/msw/server'
 import { table, rpc, rpcRows } from '../../../../tests/msw/supabase'
 import { forgetScreens } from '@/lib/screen-memory'
 import type { PlayerReport } from '@/lib/player-report'
+import { DEFAULT_EVAL_EVERY, evaluationDates } from '@/lib/evaluation'
 
 let COACH = { id: 'coach-527' }
 let n = 0
@@ -127,9 +128,8 @@ describe('TRAK-527 a player\'s report', () => {
     renderApp('/coach/squad/player/s1/report')
     await screen.findByRole('article', { name: 'Nikos’s November report' })
     expect(asked[0].p_squad_player_id).toBe('s1')
-    // Every month on the last Sunday: the report day is a Sunday, and the last report the one before it.
-    const day = new Date(`${asked[0].p_report_day}T12:00:00Z`)
-    expect(day.getUTCDay()).toBe(0)
+    // TRAK-816: the report day is one of the plan's (every 6 weeks back from 30 Jun), and the last report the one before it.
+    expect(evaluationDates({ startsOn: '2026-09-01', endsOn: '2027-06-30', every: DEFAULT_EVAL_EVERY })).toContain(asked[0].p_report_day)
     if (asked[0].p_last_report_day) expect(String(asked[0].p_last_report_day) < String(asked[0].p_report_day)).toBe(true)
   })
 

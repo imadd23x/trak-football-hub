@@ -121,23 +121,23 @@ RESET ROLE;
 
 -- 1. The rhythm.
 SELECT pg_temp.ev364check(pg_temp.ev364count(format(
-  'SELECT count(*) FROM public.season_plans WHERE id = %L AND eval_every = ''month'' AND eval_day = 0', pg_temp.ev364id(50))) = 1,
-  '1 a plan evaluates every month, on the last Sunday, until the coach says otherwise');
+  'SELECT count(*) FROM public.season_plans WHERE id = %L AND eval_every = ''6w''', pg_temp.ev364id(50))) = 1,
+  '1 a plan reports every 6 weeks until the coach says otherwise (TRAK-816)');
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.ev364actor(10);
-SELECT pg_temp.ev364check(pg_temp.ev364changed(format('UPDATE public.season_plans SET eval_every = ''2w'', eval_day = 6 WHERE id = %L', pg_temp.ev364id(53))) = 1,
+SELECT pg_temp.ev364check(pg_temp.ev364changed(format('UPDATE public.season_plans SET eval_every = ''4w'' WHERE id = %L', pg_temp.ev364id(53))) = 1,
   '1 the coach sets a draft''s rhythm');
 SELECT pg_temp.ev364check(pg_temp.ev364refused(format('UPDATE public.season_plans SET eval_every = ''weekly'' WHERE id = %L', pg_temp.ev364id(53)), '23514')
   AND pg_temp.ev364refused(format('UPDATE public.season_plans SET eval_day = 7 WHERE id = %L', pg_temp.ev364id(53)), '23514'),
-  '1 only every 2 weeks, every month or every 6 weeks, on a day of the week');
-UPDATE public.season_plans SET eval_every = '6w' WHERE id = pg_temp.ev364id(50);
-UPDATE public.season_plans SET eval_day = 3 WHERE id = pg_temp.ev364id(50);
+  '1 only every 4, 6, 8 or 12 weeks, and no day past Saturday');
+UPDATE public.season_plans SET eval_every = '8w' WHERE id = pg_temp.ev364id(50);
+UPDATE public.season_plans SET eval_every = '12w' WHERE id = pg_temp.ev364id(50);
 RESET ROLE;
 SELECT pg_temp.ev364check(pg_temp.ev364count(format(
   'SELECT count(*) FROM public.season_plans WHERE id = %L AND unshared_parts = ''{}''', pg_temp.ev364id(53))) = 1,
   '1 a draft''s rhythm waits for nothing');
 SELECT pg_temp.ev364check(pg_temp.ev364count(format(
-  'SELECT count(*) FROM public.season_plans WHERE id = %L AND unshared_parts = ''{evaluation}'' AND eval_every = ''6w'' AND eval_day = 3',
+  'SELECT count(*) FROM public.season_plans WHERE id = %L AND unshared_parts = ''{evaluation}'' AND eval_every = ''12w''',
   pg_temp.ev364id(50))) = 1, '1 once shared, a new rhythm waits under Not shared yet, listed once');
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.ev364actor(10);

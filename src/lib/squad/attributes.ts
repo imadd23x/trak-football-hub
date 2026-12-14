@@ -32,6 +32,8 @@ export type AttributeRow = {
   range: { min: number; max: number; wide: boolean } | null
   trend: number | null
   fallingWeeks: number
+  /** TRAK-814: the values are stages, 0 to 2 (U12 and under), not 0 to 10. */
+  stages: boolean
 }
 
 /**
@@ -39,7 +41,12 @@ export type AttributeRow = {
  * child's latest value, the change from the first to the last recorded week, and the run of weekly drops.
  * `dateOf` turns an assessment timestamp into the calendar date (YYYY-MM-DD) it belongs to.
  */
-export function attributeHeatmap(rows: AssessmentRow[], weeks: string[], dateOf: (iso: string) => string): AttributeRow[] {
+export function attributeHeatmap(all: AssessmentRow[], weeks: string[], dateOf: (iso: string) => string): AttributeRow[] {
+  // TRAK-814: one scale on the map, the squad's newest assessment's: 0 to 10, or stages 0 to 2. An area a four-area
+  // assessment leaves empty has no value; a row of the map with none at all is left out.
+  const newest = all.reduce<AssessmentRow | null>((a, r) => (!a || r.created_at > a.created_at ? r : a), null)
+  const stages = newest?.scale === 'stages'
+  const rows = all.filter(r => (r.scale === 'stages') === stages)
   const weekIndex = (iso: string) => {
     const date = dateOf(iso)
     for (let i = weeks.length - 1; i >= 0; i--) {
@@ -52,9 +59,8 @@ export function attributeHeatmap(rows: AssessmentRow[], weeks: string[], dateOf:
   return ATTRIBUTES.map(([key, label]) => {
     const sums = weeks.map(() => ({ total: 0, n: 0 }))
     for (const { row, week } of placed) {
-      // TRAK-813: an area a four-area assessment leaves empty, and stages (0 to 2), aren't on this 0-to-10 map.
       const value = row[key]
-      if (week < 0 || value == null || row.scale === 'stages') continue
+      if (week < 0 || value == null) continue
       sums[week].total += value
       sums[week].n += 1
     }
@@ -65,11 +71,12 @@ export function attributeHeatmap(rows: AssessmentRow[], weeks: string[], dateOf:
       const seen = latest.get(row.squad_player_id)
       if (!seen || row.created_at > seen.created_at) latest.set(row.squad_player_id, row)
     }
-    const values = [...latest.values()].flatMap(r => (r[key] != null && r.scale !== 'stages' ? [r[key] as number] : []))
+    const values = [...latest.values()].flatMap(r => (r[key] != null ? [r[key] as number] : []))
     const range = values.length === 0 ? null : (() => {
       const min = Math.min(...values)
       const max = Math.max(...values)
-      return { min, max, wide: max - min >= 5 }
+      // Wide: half the scale or more apart (Exploring and Consistent, in stages).
+      return { min, max, wide: max - min >= (stages ? 2 : 5) }
     })()
 
     const recorded = cells.filter((c): c is number => c !== null)
@@ -77,8 +84,8 @@ export function attributeHeatmap(rows: AssessmentRow[], weeks: string[], dateOf:
     let fallingWeeks = 0
     for (let i = recorded.length - 1; i > 0 && recorded[i] < recorded[i - 1]; i--) fallingWeeks++
 
-    return { key, label, weeks: cells, range, trend, fallingWeeks }
-  })
+    return { key, label, weeks: cells, range, trend, fallingWeeks, stages }
+  }).filter((row, _, map) => row.range || row.weeks.some(v => v !== null) || map.every(r => !r.range && r.weeks.every(v => v === null)))
 }
 
 /** Opacity of the brand colour behind a recorded value: pale at 4 and below, strong from 8.4. */

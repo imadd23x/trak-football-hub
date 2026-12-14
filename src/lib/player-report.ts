@@ -7,7 +7,8 @@ import { scoreToBand } from '@/lib/rating-engine'
 import { BANDS, bandConfig, type BandConfig } from '@/lib/types'
 import { evaluationDates, rhythmOf, type EvaluationDue } from '@/lib/evaluation'
 import type { Progress } from '@/lib/objective-progress'
-import { ATTRIBUTES, type AttributeKey } from '@/lib/squad/attributes'
+import type { AttributeKey } from '@/lib/squad/attributes'
+import { areasOf, overallOfRow } from '@/lib/rating-areas'
 import { fetchCoachNames } from '@/lib/parent-assessments'
 import { markOpened, wasOpened } from '@/lib/games/news'
 import { trackEvent } from '@/lib/telemetry'
@@ -17,7 +18,9 @@ import { trackEvent } from '@/lib/telemetry'
    day. coach_player_report() gathers the period's facts; this file turns them into what the page shows, with the same
    bands as the player's page (scoreToBand, the overall rounded to one decimal as coach_rating is). */
 
-export type ReportRatings = Record<AttributeKey, number>
+/** TRAK-814: a four-area assessment leaves work rate and coachability empty; `scale` stages is 0 to 2 (U12 and under).
+ *  A report sent before TRAK-812 has no scale: six areas, in bands. */
+export type ReportRatings = Record<AttributeKey, number | null> & { scale?: 'bands' | 'stages' }
 export type ReportAssessment = { id: string; day: string } & ReportRatings
 export type ReportMatch = {
   event_id: string; day: string; opponent: string | null; home_away: string | null
@@ -141,8 +144,9 @@ export function withEntry(report: PlayerReport, ratings: ReportRatings, progress
   }
 }
 
-const round1 = (n: number) => Math.round(n * 10) / 10
-export const overallOf = (r: ReportRatings) => round1(ATTRIBUTES.reduce((sum, [key]) => sum + r[key], 0) / ATTRIBUTES.length)
+/** The overall of the areas it holds, as coach_rating; null in stages, which have no band. */
+export const overallOf = (r: ReportRatings): number | null => overallOfRow(r)
+export const inStages = (r: ReportRatings | null | undefined) => r?.scale === 'stages'
 export const bandOfScore = (score: number): BandConfig => bandConfig(scoreToBand(score))
 
 /** His six ratings on `day`: the latest assessment on or before it, from before the season if none since. */
@@ -151,11 +155,21 @@ export function ratingsOn(report: PlayerReport, day: string): ReportAssessment |
   return all.filter(a => a.day <= day).at(-1) ?? null
 }
 
-/** TRAK-529: the areas whose band went up since the last report, in the radar's order. None at the first report. */
-export const movedUp = (now: ReportRatings, before: ReportRatings | null): AttributeKey[] =>
-  before ? ATTRIBUTES.map(([key]) => key).filter(key => bandOfScore(now[key]).minScore > bandOfScore(before[key]).minScore) : []
+/** TRAK-529: the areas whose band went up since the last report, in the radar's order. None at the first report.
+ *  TRAK-814: only the areas both hold, on one scale; in stages, a stage up. */
+export const movedUp = (now: ReportRatings, before: ReportRatings | null): AttributeKey[] => moved(now, before, 1)
+function moved(now: ReportRatings, before: ReportRatings | null, way: 1 | -1): AttributeKey[] {
+  if (!before || inStages(now) !== inStages(before)) return []
+  const level = (value: number) => (inStages(now) ? value : bandOfScore(value).minScore)
+  return areasOf(now).filter(key => {
+    const a = now[key], b = before[key]
+    return typeof a === 'number' && typeof b === 'number' && Math.sign(level(a) - level(b)) === way
+  })
+}
 
 const onTrack = (status: Progress | null) => status === 'on_track' || status === 'met'
+
+const bandOrNull = (r: ReportRatings | null) => { const overall = r ? overallOf(r) : null; return overall == null ? null : bandOfScore(overall) }
 
 /** The four tiles and the two sets of bands. */
 export function reportSummary(report: PlayerReport) {
@@ -164,8 +178,8 @@ export function reportSummary(report: PlayerReport) {
   const played = report.matches.filter(m => m.played)
   return {
     now, before,
-    overall: now ? bandOfScore(overallOf(now)) : null,
-    overallBefore: before ? bandOfScore(overallOf(before)) : null,
+    overall: bandOrNull(now),
+    overallBefore: bandOrNull(before),
     jobs: { done: played.filter(m => m.did_job === 'yes').length, played: played.length },
     objectives: { onTrack: report.objectives.filter(o => onTrack(o.now)).length, total: report.objectives.length },
     trainings: report.trainings,
@@ -194,8 +208,9 @@ export const reportDate = (day: string) => format(parseISO(day), 'd MMM', { loca
  *  Steady in October"), or null at the first report. */
 export function levelOf(reports: FamilyReport[]) {
   const latest = reports.find(r => ratingsOn(r.report, r.report.report_day))
-  if (!latest) return null
-  const band = reportSummary(latest.report).overall!
+  // TRAK-814: stages have no band, so no level.
+  const band = latest ? reportSummary(latest.report).overall : null
+  if (!latest || !band) return null
   const change = bandChange(latest.report)
   const line = change ? i18n.t(`common:level${change.way === 'up' ? 'Up' : change.way === 'down' ? 'Down' : 'Same'}`, { band: change.before.word, month: change.month }) : null
   return { band, way: change?.way ?? null, line }
@@ -208,15 +223,15 @@ export const bandStep = (band: BandConfig) => BANDS.length - BANDS.findIndex(b =
 export function seasonColumns(reports: FamilyReport[]) {
   return reports.flatMap(r => {
     const now = ratingsOn(r.report, r.report.report_day)
-    if (!now) return []
-    const band = bandOfScore(overallOf(now))
+    const overall = now ? overallOf(now) : null
+    if (overall == null) return []
+    const band = bandOfScore(overall)
     return [{ id: r.evaluation_id, band, step: bandStep(band), month: format(parseISO(r.report.report_day), 'LLL', { locale: dateLocale() }) }]
   }).reverse()
 }
 
 /** TRAK-733: the areas whose band went down since the last report, in the radar's order. None at the first report. */
-export const movedDown = (now: ReportRatings, before: ReportRatings | null): AttributeKey[] =>
-  before ? ATTRIBUTES.map(([key]) => key).filter(key => bandOfScore(now[key]).minScore < bandOfScore(before[key]).minScore) : []
+export const movedDown = (now: ReportRatings, before: ReportRatings | null): AttributeKey[] => moved(now, before, -1)
 
 /** TRAK-733 (Player look 10/15): a report's story on a phone: Your level, Your game, What you did, then From your coach
  *  when the coach wrote a message. */

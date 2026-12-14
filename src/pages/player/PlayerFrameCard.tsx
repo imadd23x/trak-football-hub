@@ -67,8 +67,9 @@ function Front({ who, latest }: { who: Who; latest: FamilyReport }) {
       </div>
     </div>
     {now && <div className="grid gap-4">
-      <CategoryBar label={t('common:level')} score={overallOf(now)} />
-      <div className="border-t border-line pt-4"><BandBars assessment={now} /></div>
+      {/* TRAK-815: stages have no level. */}
+      {overallOf(now) != null && <CategoryBar label={t('common:level')} score={overallOf(now)!} />}
+      <div className={overallOf(now) != null ? 'border-t border-line pt-4' : undefined}><BandBars assessment={now} /></div>
     </div>}
   </div>
 }
@@ -137,7 +138,7 @@ function LookCard({ who, latest, matches, awards }: { who: Who; latest?: FamilyR
   const c = seasonTotals(matches)
   return <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
     <ShirtCard name={who.name} academy={who.academy} squad={who.squad} shirt={who.shirt} position={who.position}
-      level={now ? overallOf(now) : undefined} counts={{ matches: c.played, goals: c.goals, assists: c.assists }} />
+      level={(now && overallOf(now)) ?? undefined} counts={{ matches: c.played, goals: c.goals, assists: c.assists }} />
     <div className="grid gap-6">
       {latest && now && <section aria-labelledby="your-game" className="grid gap-3">
         <div className="flex items-baseline justify-between gap-3">

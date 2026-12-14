@@ -6,7 +6,8 @@ import { ScrollArea } from '@/components/arc/scroll-area/scroll-area'
 import { BandChip, type SquadPlayer } from '@/components/arc/blocks/team-directory/squad-directory'
 import { CoachAssessmentCard } from '@/components/coach/CoachAssessmentCard'
 import { LoadError } from '@/components/trak/LoadError'
-import { ATTRIBUTES } from '@/lib/squad/attributes'
+import { areasFor, schemeFor } from '@/lib/rating-areas'
+import { useFeature } from '@/components/trak/parked'
 import { bornLine } from '@/lib/squad/format'
 import { loadPlayerAssessments } from '@/lib/coach-assessments'
 import { PlayerFactsEditor } from './PlayerFactsEditor'
@@ -51,6 +52,12 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
     <dt className="text-sm font-bold text-ink-2">{label}</dt>
     <dd className="m-0 min-w-0 text-[15px] font-extrabold text-ink">{children}</dd>
   </div>
+}
+
+/** TRAK-814: before a first assessment, the areas the squad rates, empty: six, or with idp the four. */
+function NoAssessmentBars({ squad }: { squad: string | null }) {
+  const { t } = useTranslation()
+  return <>{areasFor(schemeFor(useFeature('idp'), squad)).map(k => <CategoryBar key={k} label={t(ATTRIBUTE_WORD[k])} />)}</>
 }
 
 /**
@@ -183,7 +190,7 @@ export function PlayerProfile({ player, squad, coachId, picture, facts, factsFai
         </div>
         {/* TRAK-501 (Imad, 19 Nov): before the first assessment, the six bands empty, where the first card will be. */}
         {list.length === 0 ? <div role="group" aria-label={t('coachSquad:noAssessmentYet')} className={`${INNER} grid gap-2.5 laptop:w-[calc(50%-6px)]`}>
-            {ATTRIBUTES.map(([k]) => <CategoryBar key={k} label={t(ATTRIBUTE_WORD[k])} />)}
+            <NoAssessmentBars squad={squad} />
           </div>
           : all && list.length > SHOWN ? <ol className="m-0 grid list-none gap-3 p-0 laptop:grid-cols-2" aria-label={t('coachSquad:allAssessmentsOf', { name: first })}>
             {list.map(assessment => <li key={assessment.id} className="min-w-0">{card(assessment)}</li>)}

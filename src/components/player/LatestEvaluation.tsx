@@ -9,6 +9,7 @@ import { bandOfScore, ratingsOn, reportDate, reportMonth, useFamilyReports } fro
 import { FamilyRows, familyH2 } from '@/components/trak/FamilyPage'
 import type { ParentAssessment } from '@/lib/parent-assessments'
 import { useSeenMarks } from '@/lib/seen-marks'
+import { FOUR_BANDS, SIX_AREAS, schemeOf } from '@/lib/rating-areas'
 
 /** The six parts in the bars' order, with their words (TRAK-733's Moved up and Moved down follow it too). */
 export const CATEGORIES = [['coachAssess:sliderWorkRate', 'work_rate'], ['coachHome:attributeTactical', 'tactical'], ['coachHome:attributeAttitude', 'attitude'],
@@ -16,14 +17,18 @@ export const CATEGORIES = [['coachAssess:sliderWorkRate', 'work_rate'], ['coachH
 
 /** The six bands as the coach's bars: the bar in the band's colour and the band's word, no number (Imad, 12 Nov). A
  *  category the coach left out has no bar. Home's Latest report, the evaluation page and Profile's My card. */
-type Bands = Pick<ParentAssessment, typeof CATEGORIES[number][1]>
-/** TRAK-727 (player look): `steps` draws each as five steps, with an arrow where its band moved since `before`. */
+type Bands = { [K in typeof CATEGORIES[number][1]]?: ParentAssessment[K] | null } & { scale?: string | null }
+/** TRAK-727 (player look): `steps` draws each as five steps, with an arrow where its band moved since `before`.
+ *  TRAK-815: a four-area assessment shows its four as the coach rates them; stages (U12 and under) as three steps. */
 export function BandBars({ assessment, steps, before }: { assessment: Bands; steps?: boolean; before?: Bands | null }) {
   const { t } = useTranslation()
+  const scheme = schemeOf(assessment)
+  const shown = scheme === SIX_AREAS ? CATEGORIES : FOUR_BANDS.keys.map(key => CATEGORIES.find(([, k]) => k === key)!)
   return <div className={steps ? 'space-y-4' : 'space-y-2.5'}>
-    {CATEGORIES.map(([label, key]) => {
-      const score = assessment[key], then = before?.[key]
+    {shown.map(([label, key]) => {
+      const score = assessment[key], then = (before?.scale ?? 'bands') === (assessment.scale ?? 'bands') ? before?.[key] : null
       if (score == null || !Number.isFinite(score)) return null
+      if (scheme.scale === 'stages') return <CategoryBar key={key} label={t(label)} stage={score} />
       const move = then == null ? 0 : Math.sign(bandOfScore(score).minScore - bandOfScore(then).minScore) as -1 | 0 | 1
       return <CategoryBar key={key} label={t(label)} score={score} steps={steps} move={move} />
     })}

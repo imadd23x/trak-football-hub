@@ -1,4 +1,6 @@
 import { useId, type ChangeEventHandler, type ReactNode } from 'react'
+import { AREA_WORD, FOUR_STAGES } from '@/lib/rating-areas'
+import { CategoryBar } from '@/components/trak/CategoryBar'
 import { ChevronDown } from 'lucide-react'
 import { useParentChildren } from '@/contexts/ParentChildrenContext'
 import { BandPill } from '@/components/trak'
@@ -125,6 +127,10 @@ export function ParentAssessmentBands({ assessment }: { assessment: ParentAssess
   const { t } = useTranslation()
   // TRAK-813: a four-area assessment leaves work rate and coachability empty, so those two aren't shown for it.
   const four = assessment.work_rate == null && assessment.coachability == null
+  // TRAK-815: stages (U12 and under), each as three steps.
+  if (assessment.scale === 'stages') return <div className="space-y-3">
+    {FOUR_STAGES.keys.map(key => <CategoryBar key={key} label={t(AREA_WORD[key])} stage={assessment[key]} />)}
+  </div>
   return (
     <div className="space-y-3">
       {[

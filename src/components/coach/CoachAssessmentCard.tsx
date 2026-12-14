@@ -12,17 +12,17 @@ import { BANDS } from '@/lib/types'
 import { progressLabel } from '@/lib/objective-progress'
 import type { AssessmentObjective } from '@/lib/coach-assessments'
 import { shownObjective } from '@/lib/objective-words'
+import { AREA_WORD, areasOf, overallOfRow } from '@/lib/rating-areas'
 
 export interface CoachAssessment {
   id: string
   created_at: string
   published_at: string | null
-  work_rate: number; tactical: number; attitude: number; technical: number; physical: number; coachability: number
+  /** TRAK-812: work rate and coachability are empty in a four-area assessment; `scale` stages is 0 to 2. */
+  work_rate: number | null; tactical: number; attitude: number; technical: number; physical: number; coachability: number | null
+  scale?: string | null
   coach_sessions?: { title: string | null; session_date: string | null } | null
 }
-
-const average = (a: CoachAssessment) =>
-  (a.work_rate + a.tactical + a.attitude + a.technical + a.physical + a.coachability) / 6
 
 /**
  * TRAK-200 (Imad, 18 Oct): one assessment as Arc's card. Top left says Draft
@@ -49,8 +49,10 @@ export function CoachAssessmentCard({ assessment, playerName, message, messageFa
   const { t } = useTranslation()
   const [published, setPublished] = useState(assessment.published_at != null)
   const [busy, setBusy] = useState(false)
-  const band = scoreToBand(average(assessment))
-  const bandName = BANDS.find(b => b.word.toLowerCase() === band)?.word ?? null
+  // TRAK-814: the overall of the areas it holds; stages have none, so no band.
+  const overall = overallOfRow(assessment)
+  const stages = assessment.scale === 'stages'
+  const bandName = overall == null ? null : BANDS.find(b => b.word.toLowerCase() === scoreToBand(overall))?.word ?? null
   const date = new Date(assessment.created_at).toLocaleDateString(currentLanguage() === 'en' ? 'en-GB' : currentLanguage(), { day: 'numeric', month: 'short' })
   const label = published ? t('coachHome:notePublished') : t('coachHome:stateDraft')
 
@@ -84,7 +86,7 @@ export function CoachAssessmentCard({ assessment, playerName, message, messageFa
       corner={date}
       description={playerName}
       // TRAK-557 (Imad, 23 Nov): the overall band in the pill a player's page shows at its top right.
-      meta={<BandChip band={bandName} />}
+      meta={stages ? undefined : <BandChip band={bandName} />}
       action={<SplitButton
         label={published ? t('coachHome:notePublished') : t('coachHome:publish')}
         // TRAK-497 (Imad, 20 Nov): green like Evaluate once published too (it turned grey).
@@ -115,12 +117,10 @@ export function CoachAssessmentCard({ assessment, playerName, message, messageFa
       </div>}
     >
       <div className="space-y-2.5 mt-2">
-        <CategoryBar label={t('coachAssess:sliderWorkRate')} score={assessment.work_rate} />
-        <CategoryBar label={t('coachHome:attributeTechnical')} score={assessment.technical} />
-        <CategoryBar label={t('coachHome:attributePhysical')} score={assessment.physical} />
-        <CategoryBar label={t('coachAssess:sliderCoachability')} score={assessment.coachability} />
-        <CategoryBar label={t('coachHome:attributeAttitude')} score={assessment.attitude} />
-        <CategoryBar label={t('coachHome:attributeTactical')} score={assessment.tactical} />
+        {/* TRAK-814: the areas it holds: six, four, or four in stages. */}
+        {areasOf(assessment).map(key => stages
+          ? <CategoryBar key={key} label={t(AREA_WORD[key])} stage={assessment[key]} />
+          : <CategoryBar key={key} label={t(AREA_WORD[key])} score={assessment[key] ?? undefined} />)}
       </div>
     </Card>
   )

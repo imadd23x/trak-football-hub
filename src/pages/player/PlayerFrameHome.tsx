@@ -134,8 +134,8 @@ function ThisSeason({ childId, name, upcoming }: { childId: string; name: string
             {(position || squad.data) && <p className="text-sm text-ink-3">{[position, squad.data].filter(Boolean).join(', ')}</p>}
           </div>
         </div>
-        {now && <div className="grid gap-1 border-t border-line pt-4">
-          <CategoryBar label={t('common:levelNow')} score={overallOf(now)} />
+        {now && overallOf(now) != null && <div className="grid gap-1 border-t border-line pt-4">
+          <CategoryBar label={t('common:levelNow')} score={overallOf(now)!} />
           {change && <p className="text-sm text-ink-3">
             {t(`common:level${change.way === 'up' ? 'Up' : change.way === 'down' ? 'Down' : 'Same'}`, { band: change.before.word, month: change.month })}
           </p>}
@@ -193,7 +193,7 @@ function LatestFromCoach({ childId }: { childId: string }) {
           <h3 className="text-[15px] font-medium text-ink">{t('common:reportOn', { date: reportDate(latest.report.report_day) })}</h3>
           {fresh && <Badge tone="success" size="sm">{t('common:new')}</Badge>}
         </div>
-        {now && <CategoryBar label={t('common:overall')} score={overallOf(now)} />}
+        {now && overallOf(now) != null && <CategoryBar label={t('common:overall')} score={overallOf(now)!} />}
         {note && <blockquote className="m-0 grid gap-1 border-l-2 border-line pl-3">
           <p className="whitespace-pre-line text-[15px] leading-relaxed text-ink">{note}</p>
           {latest.coachName && <footer className="text-sm text-ink-3">{latest.coachName}</footer>}

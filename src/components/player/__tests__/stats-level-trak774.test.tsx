@@ -10,7 +10,9 @@ import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { table, rpc, rpcRows } from '../../../../tests/msw/supabase'
+import { format, parseISO } from 'date-fns'
 import type { FamilyReport, PlayerReport, ReportAssessment } from '@/lib/player-report'
+import { nextEvaluation, type MySeason } from '@/lib/my-season'
 
 /** The six areas all at one score: 5 is Steady, 7 Good. */
 const rated = (day: string, score: number): ReportAssessment => ({ id: `a-${day}`, day,
@@ -71,7 +73,10 @@ describe('TRAK-774: Stats with the look on', () => {
     const jobs = screen.getByRole('region', { name: 'Your jobs' })
     const thisSeason = await screen.findByRole('region', { name: 'This season' })
     const columns = within(thisSeason).getByRole('list', { name: 'This season' })
-    expect(within(columns).getAllByRole('listitem').map(c => c.getAttribute('aria-label'))).toEqual(['Oct: Steady', 'Nov: Good', 'Next: Dec'])
+    // The next report as the page works it out from today: none while one is due.
+    const next = nextEvaluation(PLAN as unknown as MySeason)
+    expect(within(columns).getAllByRole('listitem').map(c => c.getAttribute('aria-label')))
+      .toEqual(['Oct: Steady', 'Nov: Good', ...(next ? [`Next: ${format(parseISO(next), 'LLL')}`] : [])])
 
     before(level, season)
     before(season, jobs)

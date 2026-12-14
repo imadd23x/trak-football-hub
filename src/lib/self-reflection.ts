@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns'
 import { supabase } from '@/integrations/supabase/client'
-import type { Json } from '@/integrations/supabase/types'
+import type { Json, Tables } from '@/integrations/supabase/types'
 import { evaluationDates, rhythmOf, squadEvaluation } from '@/lib/evaluation'
 import { mySeasonKey, type MySeason } from '@/lib/my-season'
 import { familyReportsKey } from '@/lib/player-report'
@@ -116,5 +116,37 @@ export function useSendReflection() {
       // TRAK-820: the report waiting for it opens, before the flow moves on to it.
       client.invalidateQueries({ queryKey: familyReportsKey(user?.id ?? '', true), refetchType: 'all' }),
     ]),
+  })
+}
+
+/* TRAK-821 (IDP 11/27): the coach reads the self-reflections of a report day, and reminds who hasn't sent. */
+export type Reflection = Pick<Tables<'player_reflections'>, 'squad_player_id' | 'best' | 'hard' | 'hard_why' | 'next_title' | 'next_position' | 'sent_at'>
+  & { objectives: { objective_id: string; word: Progress }[]; next_band: Band | null }
+
+const dayReflectionsKey = (coachId: string | undefined, reportDay: string | null | undefined) => ['coach', coachId, 'reflections', reportDay] as const
+
+/** Every self-reflection the coach's players sent for `reportDay`, by squad row (the coach reads only their players'). */
+export function useReflectionsOn(coachId: string | undefined, reportDay: string | null | undefined) {
+  return useQuery({
+    queryKey: dayReflectionsKey(coachId, reportDay),
+    enabled: !!coachId && !!reportDay,
+    queryFn: async ({ signal }) => {
+      const { data, error } = await supabase.from('player_reflections')
+        .select('squad_player_id, objectives, best, hard, hard_why, next_title, next_band, next_position, sent_at')
+        .eq('report_day', reportDay!).abortSignal(signal)
+      if (error) throw error
+      return new Map((data as unknown as Reflection[]).map(r => [r.squad_player_id, r]))
+    },
+  })
+}
+
+/** Remind: a task for each player of the squad who hasn't sent theirs for the day (once each). */
+export function useRemindReflections() {
+  return useMutation({
+    mutationFn: async ({ squad, reportDay }: { squad: string; reportDay: string }) => {
+      const { data, error } = await supabase.rpc('remind_reflections', { p_squad: squad, p_report_day: reportDay })
+      if (error) throw error
+      return data
+    },
   })
 }

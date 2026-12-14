@@ -20,6 +20,7 @@ import { usePlayerObjectives } from '@/components/coach/season-plan/usePlayerObj
 import { PageTop } from '@/components/coach/PageTop'
 import { useTranslation } from '@/lib/i18n'
 import { lineWord } from '@/lib/position-words'
+import { useReflectionsOn } from '@/lib/self-reflection'
 
 /* TRAK-364 (Season plan 16/18, spec TRAK-348), TRAK-531 (Reports 8/10): report day, behind the season plan's switch
    (App.tsx). It opens on its due date, once the plan is shared, and stays open until the squad's Send (a missed date
@@ -51,6 +52,8 @@ export default function CoachEvaluation() {
   // TRAK-813: with idp, the four rating bands (stages for U12 and under) instead of six areas.
   const idp = useFeatureState('idp')
   const scheme = schemeFor(idp.on, squad)
+  // TRAK-821: the day's self-reflections; a failed read leaves them out, never the day.
+  const reflections = useReflectionsOn(idp.on ? user?.id : undefined, due?.dueOn)
 
   let body
   if (!squad) body = <p className="text-sm text-ink-2">{t('seasonPlan:rdPickSquad')}</p>
@@ -84,7 +87,7 @@ export default function CoachEvaluation() {
         periodStart={plan.starts_on ? periodFrom(lastReportDay, plan.starts_on) : null}
         lastReportDay={lastReportDay} players={players} waiting={waiting} latest={latestRatings(roster.assessments, scheme)} scheme={scheme}
         sent={sent.sent} answersOf={id => answers.data?.get(id)} objectivesOf={held.of}
-        onPublished={setPublished} onRefused={roster.retry} />
+        onPublished={setPublished} onRefused={roster.retry} reflections={idp.on ? reflections.data : undefined} />
     </div>
   }
 

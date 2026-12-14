@@ -137,9 +137,24 @@ SELECT pg_temp.r531check(pg_temp.r531refused(format('SELECT public.publish_evalu
   '3 a note over 600 characters is refused');
 
 -- ── 4. The squad's Send sends the rest and closes the day ──────────────────
-INSERT INTO pg_temp.r531_kept SELECT 'rest', public.publish_evaluation_with_objectives(pg_temp.r531id(50), current_date - 1,
-  jsonb_build_array(pg_temp.r531player(43, 'report_note', repeat('z', 600)), pg_temp.r531player(44)), '[]'::jsonb);
+-- TRAK-821: Zoe's self-reflection for this day chose what to work on next; her coach adds it, and one of his own for Ivo.
 RESET ROLE;
+INSERT INTO public.player_reflections(squad_player_id, report_day, best, hard, next_title, next_band) VALUES
+ (pg_temp.r531id(43), current_date - 1, ARRAY['Passing'], ARRAY['Heading'], 'Plays forward on the half-turn', 'technical'),
+ (pg_temp.r531id(44), current_date - 30, ARRAY['Passing'], ARRAY['Heading'], 'Shoots early', 'technical');
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.r531actor(10);
+INSERT INTO pg_temp.r531_kept SELECT 'rest', public.publish_evaluation_with_objectives(pg_temp.r531id(50), current_date - 1,
+  jsonb_build_array(pg_temp.r531player(43, 'report_note', repeat('z', 600)), pg_temp.r531player(44)),
+  jsonb_build_array(jsonb_build_object('squad_player_id', pg_temp.r531id(43), 'progress', '[]'::jsonb, 'add', jsonb_build_array('plays forward on the half-turn')),
+    jsonb_build_object('squad_player_id', pg_temp.r531id(44), 'progress', '[]'::jsonb, 'add', jsonb_build_array('Shoots early'))));
+RESET ROLE;
+SELECT pg_temp.r531check((SELECT string_agg(right(squad_player_id::text, 2) || '=' || source, ',' ORDER BY squad_player_id) FROM public.player_objectives
+    WHERE squad_player_id IN (pg_temp.r531id(43), pg_temp.r531id(44))) = '43=player,44=own',
+  '4 TRAK-821 Zoe''s own choice for this day, added by her coach, is hers; one matching an older day''s choice is the coach''s',
+  (SELECT string_agg(right(squad_player_id::text, 2) || '=' || source, ',' ORDER BY squad_player_id) FROM public.player_objectives
+    WHERE squad_player_id IN (pg_temp.r531id(43), pg_temp.r531id(44))));
+DELETE FROM public.player_objectives WHERE squad_player_id IN (pg_temp.r531id(43), pg_temp.r531id(44));
 SELECT pg_temp.r531check(pg_temp.r531eval('rest') = pg_temp.r531eval('kai') AND pg_temp.r531sent('kai') = '42,43,44/3'
   AND (SELECT count(*) FROM public.coach_assessments WHERE evaluation_id = pg_temp.r531eval('kai') AND squad_player_id = pg_temp.r531id(42)) = 1,
   '4 the squad''s Send sends Zoe and Ivo in the same day, and Kai once', pg_temp.r531sent('kai'));
@@ -169,6 +184,6 @@ DECLARE failed text;
 BEGIN
  SELECT string_agg(label || coalesce(' [' || detail || ']', ''), '; ') INTO failed FROM pg_temp.r531_results WHERE NOT ok;
  IF failed IS NOT NULL THEN RAISE EXCEPTION 'Report day checks failed: %', failed; END IF;
- IF (SELECT count(*) FROM pg_temp.r531_results) < 17 THEN RAISE EXCEPTION 'Report day: only % checks ran', (SELECT count(*) FROM pg_temp.r531_results); END IF;
+ IF (SELECT count(*) FROM pg_temp.r531_results) < 18 THEN RAISE EXCEPTION 'Report day: only % checks ran', (SELECT count(*) FROM pg_temp.r531_results); END IF;
 END $$;
 ROLLBACK;

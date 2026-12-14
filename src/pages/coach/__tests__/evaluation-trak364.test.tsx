@@ -38,6 +38,10 @@ let published: unknown[] = []
 let failNext = 0
 let patches: Record<string, unknown>[] = []
 let reads: string[] = []
+// TRAK-821: the idp switch, the day's self-reflections, and who Remind was asked for.
+let idpOn = false
+let reflections: Record<string, unknown>[] = []
+let reminded: Record<string, unknown>[] = []
 
 const child = (id: string, name: string, position: string) => ({
   id, coach_user_id: COACH.id, player_name: name, age_group: 'U16', status: 'active', shirt_number: 4, position,
@@ -67,6 +71,9 @@ beforeEach(() => {
   failNext = 0
   patches = []
   reads = []
+  idpOn = false
+  reflections = []
+  reminded = []
   signInAs(COACH)
   server.events.on('request:start', ({ request }) => { reads.push(new URL(request.url).pathname) })
   server.use(
@@ -75,7 +82,9 @@ beforeEach(() => {
     table('organizations', [{ id: 'org-1', name: 'Rehearsal FC', logo_url: null, time_zone: ZONE }]),
     table('squad_players', [child('pat', 'Pat Synthetic', 'Defender'), child('quinn', 'Quinn Synthetic', 'Midfielder'), child('rae', 'Rae Synthetic', 'Attacker')]),
     rpc('coach_squad_player_consent_required', ({ p_squad_player_id }) => p_squad_player_id === 'rae'),
-    rpc('feature_on', ({ p_feature }) => p_feature === 'season_plan' ? seasonOn : false),
+    rpc('feature_on', ({ p_feature }) => p_feature === 'season_plan' ? seasonOn : p_feature === 'idp' ? idpOn : false),
+    http.get(`${SUPABASE_URL}/rest/v1/player_reflections`, () => HttpResponse.json(reflections)),
+    rpc('remind_reflections', args => { reminded.push(args); return 1 }),
     http.get(`${SUPABASE_URL}/rest/v1/season_plans`, () => HttpResponse.json([plan])),
     http.patch(`${SUPABASE_URL}/rest/v1/season_plans`, async ({ request }) => {
       const body = await request.json() as Record<string, unknown>
@@ -421,4 +430,82 @@ describe('TRAK-531 report day', () => {
       ], add: [] }],
     })
   }, 45_000)
+})
+
+describe('TRAK-821: the coach reads the self-reflections', () => {
+  const objective = (id: string, title: string) => ({ id, squad_player_id: 'pat', title, source: 'library', season_objective_id: null,
+    created_at: '2026-09-01T08:00:00Z', status: 'open', retired_at: null })
+  const pats = (next: Record<string, unknown> = { next_title: 'Wins their headers', next_band: 'physical', next_position: null }) => ({
+    squad_player_id: 'pat', objectives: [{ objective_id: 'o1', word: 'some_progress' }], best: ['Long passing'], hard: ['Going up for headers'],
+    hard_why: 'Taller players', sent_at: new Date().toISOString(), ...next })
+
+  it('the day shows how many are in; Remind asks for the rest, once; each row says who has sent', async () => {
+    idpOn = true
+    reflections = [pats()]
+    renderApp('/coach/evaluation')
+    const count = await screen.findByRole('region', { name: '1 of 2 self-reflections' }, { timeout: 5000 })
+    const list = screen.getByRole('list', { name: 'Players' })
+    expect(within(list).getByRole('button', { name: /^Pat Synthetic/ })).toHaveTextContent('Self-reflection done')
+    expect(within(list).getByRole('button', { name: /^Quinn Synthetic/ })).not.toHaveTextContent('Self-reflection done')
+    await user().click(within(count).getByRole('button', { name: 'Remind 1' }))
+    expect(await within(count).findByText('Reminded')).toBeInTheDocument()
+    expect(within(count).queryByRole('button', { name: /Remind/ })).toBeNull()
+    expect(reminded).toEqual([{ p_squad: 'U16', p_report_day: expected().due.dueOn }])
+  }, 30_000)
+
+  it("a player's page: theirs in full; Add makes their choice an objective, and it goes with the report", async () => {
+    idpOn = true
+    reflections = [pats()]
+    server.use(table('player_objectives', [objective('o1', 'Scans before receiving')]))
+    renderApp('/coach/evaluation')
+    await user().click(await screen.findByRole('button', { name: /^Pat Synthetic/ }, { timeout: 5000 }))
+    const theirs = await screen.findByRole('region', { name: "Pat's self-reflection" })
+    expect(within(theirs).getByText('Went best')).toBeInTheDocument()
+    expect(within(theirs).getByText('Long passing')).toBeInTheDocument()
+    expect(within(theirs).getByText('Found hard, or stays away from')).toBeInTheDocument()
+    expect(within(theirs).getByText('Taller players')).toBeInTheDocument()
+    expect(within(theirs).getByText('Wants to work on · Physical')).toBeInTheDocument()
+    await user().click(within(theirs).getByRole('button', { name: 'Add' }))
+    expect(within(theirs).getByText('Added')).toBeInTheDocument()
+    expect(screen.getByText('New: Wins their headers')).toBeInTheDocument()
+
+    // His word on the objective waits for the coach's.
+    expect(screen.getByText("Pat's word shows once you set yours")).toBeInTheDocument()
+    const progress = screen.getByRole('group', { name: 'Progress on Scans before receiving' })
+    await user().click(within(progress).getByRole('button', { name: 'On track' }))
+    expect(screen.queryByText("Pat's word shows once you set yours")).toBeNull()
+    expect(screen.getByRole('img', { name: /^Pat: Scans before receiving: Some progress/ })).toBeInTheDocument()
+    expect(screen.getByText('Talk about this first')).toBeInTheDocument()
+    await user().click(within(progress).getByRole('button', { name: 'Some progress' }))
+    expect(screen.getByText('Same word')).toBeInTheDocument()
+
+    await user().click(screen.getByRole('button', { name: 'Send Pat’s report' }))
+    await waitFor(() => expect(published).toHaveLength(1))
+    expect((published[0] as { p_objectives: unknown }).p_objectives).toEqual([
+      { squad_player_id: 'pat', progress: [{ player_objective_id: 'o1', status: 'some_progress' }], add: ['Wins their headers'] }])
+  }, 30_000)
+
+  it('Add is refused with two objectives set; a player who hasn\'t sent: Not in yet', async () => {
+    idpOn = true
+    reflections = [pats()]
+    server.use(table('player_objectives', [objective('o1', 'Scans before receiving'), objective('o2', 'Holds the line together')]))
+    renderApp('/coach/evaluation')
+    await user().click(await screen.findByRole('button', { name: /^Pat Synthetic/ }, { timeout: 5000 }))
+    const theirs = await screen.findByRole('region', { name: "Pat's self-reflection" })
+    await user().click(within(theirs).getByRole('button', { name: 'Add' }))
+    expect(within(theirs).getByText('Two at a time. Mark one Met, or remove one.')).toBeInTheDocument()
+    expect(screen.queryByText('New: Wins their headers')).toBeNull()
+    await user().click(screen.getByRole('button', { name: 'All players' }))
+    await user().click(await screen.findByRole('button', { name: /^Quinn Synthetic/ }))
+    expect(within(await screen.findByRole('region', { name: "Quinn's self-reflection" })).getByText('Not in yet')).toBeInTheDocument()
+  }, 30_000)
+
+  it('with idp off, none of it, and nothing read', async () => {
+    reflections = [pats()]
+    renderApp('/coach/evaluation')
+    await user().click(await screen.findByRole('button', { name: /^Pat Synthetic/ }, { timeout: 5000 }))
+    expect(screen.queryByRole('region', { name: "Pat's self-reflection" })).toBeNull()
+    expect(screen.queryByText(/self-reflections$/)).toBeNull()
+    expect(reads).not.toContain('/rest/v1/player_reflections')
+  }, 30_000)
 })

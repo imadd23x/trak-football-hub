@@ -138,22 +138,56 @@ SELECT pg_temp.r531check(pg_temp.r531refused(format('SELECT public.publish_evalu
 
 -- ── 4. The squad's Send sends the rest and closes the day ──────────────────
 -- TRAK-821: Zoe's self-reflection for this day chose what to work on next; her coach adds it, and one of his own for Ivo.
+-- TRAK-822: Zoe already works on one objective, and her self-reflection gave it her own word. Ivo is rated in stages.
 RESET ROLE;
-INSERT INTO public.player_reflections(squad_player_id, report_day, best, hard, next_title, next_band) VALUES
- (pg_temp.r531id(43), current_date - 1, ARRAY['Passing'], ARRAY['Heading'], 'Plays forward on the half-turn', 'technical'),
- (pg_temp.r531id(44), current_date - 30, ARRAY['Passing'], ARRAY['Heading'], 'Shoots early', 'technical');
+INSERT INTO public.player_objectives(id, squad_player_id, slot, title, source, shared_at, created_at) VALUES
+ (pg_temp.r531id(60), pg_temp.r531id(43), 1, 'Scans before receiving', 'own', now() - interval '40 days', now() - interval '40 days');
+INSERT INTO public.player_reflections(squad_player_id, report_day, objectives, best, hard, hard_why, next_title, next_band) VALUES
+ (pg_temp.r531id(43), current_date - 1, jsonb_build_array(jsonb_build_object('objective_id', pg_temp.r531id(60), 'word', 'on_track')),
+  ARRAY['Passing'], ARRAY['Heading'], 'Wind on the far side', 'Plays forward on the half-turn', 'technical'),
+ (pg_temp.r531id(44), current_date - 30, '[]'::jsonb, ARRAY['Passing'], ARRAY['Heading'], NULL, 'Shoots early', 'technical');
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.r531actor(10);
 INSERT INTO pg_temp.r531_kept SELECT 'rest', public.publish_evaluation_with_objectives(pg_temp.r531id(50), current_date - 1,
-  jsonb_build_array(pg_temp.r531player(43, 'report_note', repeat('z', 600)), pg_temp.r531player(44)),
-  jsonb_build_array(jsonb_build_object('squad_player_id', pg_temp.r531id(43), 'progress', '[]'::jsonb, 'add', jsonb_build_array('plays forward on the half-turn')),
+  jsonb_build_array(pg_temp.r531player(43, 'report_note', repeat('z', 600)), jsonb_build_object('squad_player_id', pg_temp.r531id(44),
+    'tactical', 1, 'attitude', 2, 'technical', 1, 'physical', 2, 'scale', 'stages')),
+  jsonb_build_array(jsonb_build_object('squad_player_id', pg_temp.r531id(43), 'add', jsonb_build_array('plays forward on the half-turn'),
+      'progress', jsonb_build_array(jsonb_build_object('player_objective_id', pg_temp.r531id(60), 'status', 'some_progress'))),
     jsonb_build_object('squad_player_id', pg_temp.r531id(44), 'progress', '[]'::jsonb, 'add', jsonb_build_array('Shoots early'))));
 RESET ROLE;
 SELECT pg_temp.r531check((SELECT string_agg(right(squad_player_id::text, 2) || '=' || source, ',' ORDER BY squad_player_id) FROM public.player_objectives
-    WHERE squad_player_id IN (pg_temp.r531id(43), pg_temp.r531id(44))) = '43=player,44=own',
+    WHERE squad_player_id IN (pg_temp.r531id(43), pg_temp.r531id(44)) AND id <> pg_temp.r531id(60)) = '43=player,44=own',
   '4 TRAK-821 Zoe''s own choice for this day, added by her coach, is hers; one matching an older day''s choice is the coach''s',
   (SELECT string_agg(right(squad_player_id::text, 2) || '=' || source, ',' ORDER BY squad_player_id) FROM public.player_objectives
-    WHERE squad_player_id IN (pg_temp.r531id(43), pg_temp.r531id(44))));
+    WHERE squad_player_id IN (pg_temp.r531id(43), pg_temp.r531id(44)) AND id <> pg_temp.r531id(60)));
+-- TRAK-822: each sent copy as "scale|objective=coach's word/player's word/source|next period's objectives|next period".
+CREATE FUNCTION pg_temp.r531idp(r jsonb) RETURNS text LANGUAGE sql IMMUTABLE AS $$
+ SELECT (r ->> 'scale') || '|' || coalesce((SELECT string_agg((o ->> 'title') || '=' || coalesce(o ->> 'now', '-') || '/'
+     || coalesce(o ->> 'player_word', '-') || '/' || (o ->> 'source'), ',' ORDER BY i) FROM jsonb_array_elements(r -> 'objectives') WITH ORDINALITY x(o, i)), '')
+   || '|' || coalesce((SELECT string_agg((o ->> 'title') || '/' || (o ->> 'source'), ',' ORDER BY i)
+     FROM jsonb_array_elements(r -> 'next_objectives') WITH ORDINALITY x(o, i)), '')
+   || '|' || coalesce((r -> 'next_period' ->> 'from') || '..' || (r -> 'next_period' ->> 'to'), '-')
+$$;
+CREATE FUNCTION pg_temp.r531copy(tbl text, n integer) RETURNS jsonb LANGUAGE plpgsql STABLE AS $$
+DECLARE r jsonb;
+BEGIN
+ EXECUTE format('SELECT report FROM public.%I WHERE evaluation_id = $1 AND squad_player_id = $2', tbl)
+  INTO r USING pg_temp.r531eval('rest'), pg_temp.r531id(n);
+ RETURN r;
+END $$;
+-- The season runs to 200 days from today, a report every six weeks: the next report day is in 32 days.
+SELECT pg_temp.r531check(pg_temp.r531idp(pg_temp.r531copy('report_for_player', 43)) = 'bands|Scans before receiving=some_progress/on_track/own|'
+    || 'Scans before receiving/own,plays forward on the half-turn/player|' || to_char(current_date, 'YYYY-MM-DD') || '..' || to_char(current_date + 32, 'YYYY-MM-DD'),
+  '4 TRAK-822 Zoe''s copy keeps the scale, her word beside her coach''s, and the next period''s objectives with their dates',
+  pg_temp.r531idp(pg_temp.r531copy('report_for_player', 43)));
+SELECT pg_temp.r531check(pg_temp.r531idp(pg_temp.r531copy('report_for_family', 43)) = pg_temp.r531idp(pg_temp.r531copy('report_for_player', 43)),
+  '4 TRAK-822 her parents'' copy keeps the same', pg_temp.r531idp(pg_temp.r531copy('report_for_family', 43)));
+SELECT pg_temp.r531check(NOT (pg_temp.r531copy('report_for_family', 43)::text ~ 'Passing|Heading|Wind on')
+    AND NOT (pg_temp.r531copy('report_for_player', 43)::text ~ 'Passing|Heading|Wind on'),
+  '4 TRAK-822 neither copy holds what went best, what was hard or why', pg_temp.r531copy('report_for_family', 43)::text);
+SELECT pg_temp.r531check(pg_temp.r531idp(pg_temp.r531copy('report_for_family', 44)) = 'stages||Shoots early/own|'
+    || to_char(current_date, 'YYYY-MM-DD') || '..' || to_char(current_date + 32, 'YYYY-MM-DD'),
+  '4 TRAK-822 Ivo''s copy is in stages, with no word of his for a day he didn''t reflect on', pg_temp.r531idp(pg_temp.r531copy('report_for_family', 44)));
 DELETE FROM public.player_objectives WHERE squad_player_id IN (pg_temp.r531id(43), pg_temp.r531id(44));
 SELECT pg_temp.r531check(pg_temp.r531eval('rest') = pg_temp.r531eval('kai') AND pg_temp.r531sent('kai') = '42,43,44/3'
   AND (SELECT count(*) FROM public.coach_assessments WHERE evaluation_id = pg_temp.r531eval('kai') AND squad_player_id = pg_temp.r531id(42)) = 1,
@@ -184,6 +218,6 @@ DECLARE failed text;
 BEGIN
  SELECT string_agg(label || coalesce(' [' || detail || ']', ''), '; ') INTO failed FROM pg_temp.r531_results WHERE NOT ok;
  IF failed IS NOT NULL THEN RAISE EXCEPTION 'Report day checks failed: %', failed; END IF;
- IF (SELECT count(*) FROM pg_temp.r531_results) < 18 THEN RAISE EXCEPTION 'Report day: only % checks ran', (SELECT count(*) FROM pg_temp.r531_results); END IF;
+ IF (SELECT count(*) FROM pg_temp.r531_results) < 22 THEN RAISE EXCEPTION 'Report day: only % checks ran', (SELECT count(*) FROM pg_temp.r531_results); END IF;
 END $$;
 ROLLBACK;

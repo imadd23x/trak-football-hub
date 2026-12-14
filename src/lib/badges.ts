@@ -3,7 +3,8 @@ import { supabase } from '@/integrations/supabase/client'
 import { openedAt } from '@/lib/games/news'
 import { movedUp, ratingsOn, useFamilyReports, type FamilyReport } from '@/lib/player-report'
 import { objectiveBand, type Band } from '@/lib/self-reflection'
-import { useSeenMarks } from '@/lib/seen-marks'
+import { noteSeenWrite, useSeenMarks } from '@/lib/seen-marks'
+import type { SectionRead } from '@/components/player/Section'
 
 /* TRAK-834 (IDP 24/27, index TRAK-810; spec docs/superpowers/specs/2026-12-14-idp-v7-design.md): the player's badges.
    43 in 8 sets (the v7 mockup's; the plan said 42), each earned by a count the player can already see; none compares
@@ -66,8 +67,9 @@ export function badgeCounts({ met_objectives, ...server }: ServerCounts, reports
   }
 }
 
-/** The player's counts; null for anyone else, with the switch off or consent missing; undefined while they're read. */
-export function useBadgeCounts(userId: string | undefined, enabled: boolean): BadgeCounts | null | undefined {
+/** The player's counts, as a section reads them: null for anyone else, with the switch off or consent missing. Reports
+ *  that fail to load count for nothing; a failed count read is the section's Retry. */
+export function useBadgeCounts(userId: string | undefined, enabled: boolean): SectionRead<BadgeCounts | null> {
   useSeenMarks()
   const on = enabled && !!userId
   const server = useQuery({
@@ -80,9 +82,34 @@ export function useBadgeCounts(userId: string | undefined, enabled: boolean): Ba
     },
   })
   const reports = useFamilyReports(on ? userId : undefined, true)
-  if (!on || server.isError || server.data === null) return null
-  // Reports that failed to load count for nothing; the rest still shows.
   const list = reports.data ?? (reports.isError ? [] : undefined)
-  if (!server.data || !list) return undefined
-  return badgeCounts(server.data, list, userId)
+  const data = !on || server.data === null ? null : server.data && list ? badgeCounts(server.data, list, userId!) : undefined
+  return { data, isError: on && server.isError, isFetching: server.isFetching, refetch: () => server.refetch() }
 }
+
+/* TRAK-835: the badges a player has opened, badge → when, on their account (seen-marks.ts). */
+const seenKey = (userId: string) => `trak:badges-seen:${userId}`
+
+export function seenBadges(userId: string): Record<string, number> {
+  try {
+    const seen = JSON.parse(localStorage.getItem(seenKey(userId)) ?? '{}')
+    return seen && typeof seen === 'object' && !Array.isArray(seen) ? seen : {}
+  } catch { return {} }
+}
+
+export function markBadgesSeen(userId: string, ids: string[], now = Date.now()) {
+  const seen = seenBadges(userId)
+  const add = ids.filter(id => seen[id] === undefined)
+  if (!add.length) return
+  try { localStorage.setItem(seenKey(userId), JSON.stringify({ ...seen, ...Object.fromEntries(add.map(id => [id, now])) })) } catch { return }
+  noteSeenWrite(seenKey(userId))
+}
+
+/** Home's "New badge": earned and not opened yet. None before anything is seen: what's earned when badges first show
+ *  is just there (the welcome shows Kick-off). */
+export const freshBadges = (seen: Record<string, number>, counts: BadgeCounts) =>
+  Object.keys(seen).length ? BADGES.filter(badge => earned(badge, counts) && seen[badge.id] === undefined) : []
+
+/** My card's Next up: the three badges with a number to reach that are closest to it. */
+export const nextUp = (counts: BadgeCounts) => BADGES.filter(badge => badge.target > 1 && !earned(badge, counts))
+  .sort((a, b) => progressOf(b, counts) / b.target - progressOf(a, counts) / a.target).slice(0, 3)

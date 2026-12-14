@@ -45,7 +45,7 @@ import { shownObjective } from '@/lib/objective-words'
 
 export const eventPath = (event: { id: string }) => `/player/events/${encodeURIComponent(event.id)}`
 const card = 'rounded-2xl border border-line bg-surface'
-const headLink = 'rounded-md text-sm font-medium text-ink-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary'
+export const headLink = 'rounded-md text-sm font-medium text-ink-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary'
 const match = (event: PlayerEvent) => event.kind === 'match' || event.kind === 'tournament'
 /** TRAK-827: moved to my-season, for Home's homework. */
 export { useAcademyZone } from '@/lib/my-season'

@@ -123,6 +123,8 @@ export default {
           from: { opacity: "0", transform: "translateY(10px)" },
           to: { opacity: "1", transform: "translateY(0)" },
         },
+        // TRAK-835: an opened badge turns in, then settles (the v7 mockup's).
+        "badge-turn": { from: { transform: "rotateY(-540deg) scale(.4)", opacity: "0" } },
         shake: {
           "0%, 100%": { transform: "translateX(0)" },
           "20%":       { transform: "translateX(-6px)" },
@@ -132,6 +134,7 @@ export default {
         },
       },
       animation: {
+        "badge-turn": "badge-turn .95s cubic-bezier(.2,.8,.2,1) both",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "fade-in": "fade-in 0.4s ease-out forwards",

@@ -1,0 +1,164 @@
+import { test, expect, type BrowserContext, type Page } from '@playwright/test'
+
+// TRAK-835 (IDP 25/27, index TRAK-810): in a real browser on a phone (390 × 844) and a laptop (1280 × 800), with the
+// player look and the badges switch on: a badge earned since the player last looked waits on Home as "New badge" until
+// it's opened, and its opening is saved on the account; My card has how many of all, Next up and every badge by set,
+// each opening its sheet. The first time badges show, what's already earned is just there. The welcome to a squad shows
+// Kick-off. Switch off: no badges anywhere, no count read. Production build, synthetic intercepted backend. Test people
+// are footballers.
+const PLAYER = '97835000-0000-4000-8000-000000000001'
+const SEEN = `trak:badges-seen:${PLAYER}`
+const ZERO = Object.fromEntries(['about', 'task1', 'apps', 'starts', 'goals', 'assists', 'hat', 'above', 'homeaway', 'tr', 'fullmonth', 'ever',
+  'met', 'hw', 'hwweek', 'hwall', 'looks', 'early', 'picks', 'always', 'bday', 'opener', 'moved', 'pos', 'moct', 'mnov', 'mdec'].map(k => [k, 0]))
+// Earned: Kick-off, First match, First goal. Next up: 10 trainings (9 of 10), October (2 of 3), 5 starts (3 of 5).
+const COUNTS = { ...ZERO, apps: 4, starts: 3, goals: 1, tr: 9, moct: 2, met_objectives: [] }
+
+type Seen = { badges: boolean; joining?: boolean; seen?: Record<string, number> }
+
+async function backend(context: BrowserContext, unexpected: string[], { badges, joining, seen }: Seen) {
+  const user = { id: PLAYER, email: 'player@badges835.test', email_confirmed_at: '2026-10-01T00:00:00Z',
+    created_at: '2026-10-01T00:00:00Z', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} }
+  const exp = Math.floor(Date.now() / 1000) + 3600
+  const token = [{ alg: 'HS256', typ: 'JWT' }, { sub: PLAYER, exp, role: 'authenticated' }]
+    .map(value => Buffer.from(JSON.stringify(value)).toString('base64url')).join('.') + '.synthetic'
+  await context.addInitScript(([session, key, marks]) => {
+    localStorage.setItem('sb-xbykbqolvqyqmipikuae-auth-token', JSON.stringify(session))
+    if (marks && !sessionStorage.getItem('seeded')) { localStorage.setItem(key as string, JSON.stringify(marks)); sessionStorage.setItem('seeded', '1') }
+  }, [{ access_token: token, refresh_token: 'synthetic-badges835-refresh', expires_in: 3600, expires_at: exp, token_type: 'bearer', user }, SEEN, seen ?? null] as const)
+  const calls = { counts: 0, saved: [] as { mark_key: string; value: Record<string, number> }[] }
+  const rows: Record<string, unknown> = {
+    '/rest/v1/profiles': [{ user_id: PLAYER, id: PLAYER, role: 'player', full_name: 'Lamine Yamal' }],
+    '/rest/v1/squad_players': [{ id: 'sq-835', coach_user_id: 'coach-835', age_group: 'U16', status: 'active', shirt_number: 19,
+      player_reflections: joining ? [] : [{ report_day: null }] }],
+    '/rest/v1/player_details': { shirt_number: null },
+    '/rest/v1/rpc/my_consent_status': { required: false, granted: true, invited_parent: null },
+    '/rest/v1/rpc/my_session_is_live': true,
+    '/rest/v1/rpc/feature_on': false,
+    '/rest/v1/rpc/family_academy': [{ name: 'Crescent Park', logo_url: null }],
+  }
+  await context.route('**/*', async route => {
+    const req = route.request(), url = new URL(req.url())
+    if (url.origin === 'http://127.0.0.1:4189') return route.continue()
+    if (url.hostname === 'fonts.googleapis.com') return route.fulfill({ contentType: 'text/css', body: '' })
+    const json = (body: unknown) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(body), headers: { 'content-range': '0-0/1' } })
+    if (url.hostname !== 'xbykbqolvqyqmipikuae.supabase.co') { unexpected.push(req.url()); return route.abort() }
+    const path = url.pathname
+    if (path === '/auth/v1/user') return json(user)
+    if (path === '/rest/v1/telemetry_events') return route.fulfill({ status: 201, body: '' })
+    if (path === '/rest/v1/rpc/family_feature_on') {
+      return json(['events', 'family_look', 'player_frame', 'player_look', 'idp', ...(badges ? ['badges'] : [])].includes(req.postDataJSON()?.p_feature))
+    }
+    if (path === '/rest/v1/rpc/my_badge_counts') { calls.counts++; return json(badges ? COUNTS : null) }
+    if (path in rows) return json(rows[path])
+    if (path === '/rest/v1/user_seen_marks') {
+      if (req.method() === 'GET') return json([])
+      calls.saved.push(...[req.postDataJSON()].flat())
+      return route.fulfill({ status: 201, body: '' })
+    }
+    // Every other read is empty.
+    if (path.startsWith('/rest/v1/')) return json(req.method() === 'GET' || path.startsWith('/rest/v1/rpc/') ? [] : null)
+    unexpected.push(`${req.method()} ${path}`)
+    return route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"Unmocked request blocked"}' })
+  })
+  return calls
+}
+
+const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+const seenHere = (page: Page) => page.evaluate(key => Object.keys(JSON.parse(localStorage.getItem(key) ?? '{}')).sort(), SEEN)
+
+for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']] as const) {
+  test(`${name}: a new badge waits on Home until it's opened; My card has Next up and every badge`, async ({ page, context }) => {
+    const unexpected: string[] = [], errors: string[] = []
+    page.on('pageerror', error => errors.push(error.message))
+    await page.setViewportSize({ width, height })
+    const calls = await backend(context, unexpected, { badges: true, seen: { kickoff: 1, debut: 1 } })
+    await page.goto('/player/home')
+    const home = page.getByRole('region', { name: 'Badges' })
+    const fresh = home.getByRole('button', { name: /New badge\s*First goal/ })
+    await expect(fresh).toBeVisible({ timeout: 15_000 })
+    await home.scrollIntoViewIfNeeded()
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    await page.screenshot({ path: `test-results/trak835-home-${name}.png` })
+    await fresh.click()
+    const sheet = page.getByRole('dialog', { name: 'Matches' })
+    await expect(sheet).toContainText('First goal')
+    await expect(sheet).toContainText('Score your first goal.')
+    await expect(sheet).toContainText('Earned')
+    await page.waitForTimeout(1000)
+    await page.screenshot({ path: `test-results/trak835-sheet-${name}.png` })
+    await page.keyboard.press('Escape')
+    await expect(sheet).toBeHidden()
+    // Opened: no longer new, the last four earned and how many instead; saved here and on the account.
+    await expect(fresh).toHaveCount(0)
+    await expect(home.getByRole('link', { name: 'Badges, 3 of 43' })).toBeVisible()
+    expect(await seenHere(page)).toEqual(['debut', 'goal1', 'kickoff'])
+    await expect.poll(() => calls.saved.filter(row => row.mark_key === SEEN).pop()?.value.goal1).toBeGreaterThan(1)
+    await page.reload()
+    await expect(page.getByRole('region', { name: 'Badges' }).getByRole('link', { name: 'Badges, 3 of 43' })).toBeVisible({ timeout: 15_000 })
+
+    await page.goto('/player/card')
+    const card = page.getByRole('region', { name: 'Badges' })
+    await expect(card).toContainText('3 of 43', { timeout: 15_000 })
+    const next = card.getByRole('heading', { name: 'Next up' }).locator('..')
+    await expect(next.getByRole('button')).toHaveText([/10 trainings\s*9 of 10/, /October\s*2 of 3/, /5 starts\s*3 of 5/])
+    for (const set of ['Getting started', 'Matches', 'Training', 'Objectives', 'Homework', 'Self-reflection', 'Moments', 'Monthly challenges']) {
+      await expect(card.getByRole('heading', { name: set, level: 3 })).toBeVisible()
+    }
+    await expect(card.getByRole('button', { name: 'Kick-off, Earned' })).toBeVisible()
+    await expect(card.getByRole('button', { name: /^Hat-trick$/ })).toBeVisible()
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    await card.scrollIntoViewIfNeeded()
+    await page.screenshot({ path: `test-results/trak835-card-${name}.png`, fullPage: true })
+    await card.getByRole('button', { name: /^25 matches/ }).click()
+    const matches = page.getByRole('dialog', { name: 'Matches' })
+    await expect(matches).toContainText('Play 25 matches.')
+    await expect(matches).toContainText('4 of 25')
+    await expect(matches).not.toContainText('Earned')
+    expect(calls.counts).toBeGreaterThan(0)
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
+  })
+}
+
+test('the first time badges show, what is already earned is just there', async ({ page, context }) => {
+  const unexpected: string[] = []
+  await page.setViewportSize({ width: 390, height: 844 })
+  await backend(context, unexpected, { badges: true })
+  await page.goto('/player/home')
+  const home = page.getByRole('region', { name: 'Badges' })
+  await expect(home.getByRole('link', { name: 'Badges, 3 of 43' })).toBeVisible({ timeout: 15_000 })
+  await expect(home.getByText('New badge')).toHaveCount(0)
+  await expect.poll(() => seenHere(page)).toEqual(['debut', 'goal1', 'kickoff'])
+  expect(unexpected).toEqual([])
+})
+
+test('the welcome to a squad shows Kick-off', async ({ page, context }) => {
+  const unexpected: string[] = []
+  await page.setViewportSize({ width: 390, height: 844 })
+  await backend(context, unexpected, { badges: true, joining: true })
+  await page.goto('/player/home')
+  await expect(page).toHaveURL(/self-reflection\?joining&welcome/, { timeout: 15_000 })
+  await expect(page.getByText('Your first badge')).toBeVisible()
+  await expect(page.getByText('Kick-off', { exact: true })).toBeVisible()
+  await page.waitForTimeout(1000)
+  await page.screenshot({ path: 'test-results/trak835-welcome-phone.png' })
+  expect(unexpected).toEqual([])
+})
+
+test('switch off: no badges on Home, My card or the welcome, and no count read', async ({ page, context }) => {
+  const unexpected: string[] = []
+  await page.setViewportSize({ width: 390, height: 844 })
+  const calls = await backend(context, unexpected, { badges: false, joining: true })
+  await page.goto('/player/home')
+  await expect(page).toHaveURL(/self-reflection\?joining&welcome/, { timeout: 15_000 })
+  await expect(page.getByRole('heading', { name: /^Welcome to Crescent Park U16/ })).toBeVisible()
+  await expect(page.getByText('Your first badge')).toHaveCount(0)
+  await page.goto('/player/card')
+  await expect(page.getByRole('heading', { name: 'Badges' })).toHaveCount(0)
+  // The welcome has shown once, so Home stays Home.
+  await page.goto('/player/home')
+  await expect(page.getByRole('heading', { name: 'Working on' })).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole('region', { name: 'Badges' })).toHaveCount(0)
+  expect(calls.counts).toBe(0)
+  expect(unexpected).toEqual([])
+})

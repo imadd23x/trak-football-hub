@@ -10,6 +10,7 @@ import { useFamilyAcademy } from '@/components/trak/FamilyFrame'
 import { familyH2 } from '@/components/trak/FamilyPage'
 import { useFamilyFeature, useFeature } from '@/components/trak/parked'
 import { ShirtCard } from '@/components/player/ShirtCard'
+import { CardBadges } from '@/components/player/Badges'
 import { Section, type SectionRead } from '@/components/player/Section'
 import { BandBars } from '@/components/player/LatestEvaluation'
 import { useTrainingAttendance, type Attendance } from '@/components/player/SeasonSoFar'
@@ -30,7 +31,8 @@ import { useSideMenuScreen } from '@/lib/side-menu-screen'
    level; the opened marks remember it, on the account since TRAK-681, so it shows once across devices. Below: the report behind it. No numbers, comparisons, tiers, character values,
    streak or badges (TRAK-691; R1). Switch off: no Card tab (PlayerSection opens Home); /player/passport stays parked.
    TRAK-747 (Awards 4/5): the badges come back as Awards, under Your game, with its own read; the back lists them. Only
-   where the academy's awards switch is on (Tarek, 5 Dec). */
+   where the academy's awards switch is on (Tarek, 5 Dec). TRAK-835 (IDP): the player's own badges under Awards, where the
+   badges switch is on; each from a count the player can already see, none comparing players. */
 
 const card = 'rounded-2xl border border-line bg-surface p-5 laptop:p-6'
 const link = 'rounded-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
@@ -150,6 +152,7 @@ function LookCard({ who, latest, matches, awards }: { who: Who; latest?: FamilyR
         <div className={card}><BandBars assessment={now} before={before} steps /></div>
       </section>}
       {awards && <Awards read={awards} />}
+      <CardBadges />
       {best && <section aria-labelledby="best-match" className="grid gap-3">
         <h2 id="best-match" className={`${familyH2} m-0`}>{t('common:bestMatch')}</h2>
         <Link to={`/player/matches/${encodeURIComponent(best.event_id)}`} className={`${card} ${link} flex items-center justify-between gap-3 text-[15px] text-ink`}>

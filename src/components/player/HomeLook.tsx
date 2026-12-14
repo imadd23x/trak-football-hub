@@ -203,7 +203,8 @@ export function FromCoach({ childId }: { childId: string }) {
   const answer = useAnswerTask()
   const online = useOnline()
   const now = Date.now()
-  const all = tasksToShow(tasks.data ?? [], now)
+  // TRAK-819: a Remind for the self-reflection is Home's card, not a second row here.
+  const all = tasksToShow(tasks.data ?? [], now).filter(task => task.source_type !== 'reflection')
   // The tasks waiting when the list last changed; one answered since keeps its place.
   const ids = all.map(task => task.task_id).sort().join(',')
   const kept = useRef<{ ids: string; waiting: Set<string> }>()

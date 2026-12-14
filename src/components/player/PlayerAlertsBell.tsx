@@ -10,7 +10,11 @@ import { assessmentAlertTitle, eventAlert } from '@/lib/parent-data'
 import { changesSinceSeen, noteEventSnapshots, noteFirstSeen, readFirstSeen, type PlayerEvent } from '@/lib/player-events'
 import { newsAlert, useFamilyNews, type NewsItem } from '@/lib/games/news'
 import { reportAlert, useFamilyReports, type FamilyReport } from '@/lib/player-report'
-import { useTranslation } from '@/lib/i18n'
+import { format, parseISO } from 'date-fns'
+import { dateLocale, useTranslation } from '@/lib/i18n'
+import { useMySeason } from '@/lib/my-season'
+import { reflectionDay } from '@/lib/self-reflection'
+import { SELF_REFLECTION } from '@/components/player/SelfReflectionCard'
 import { useSeenMarks } from '@/lib/seen-marks'
 import { useFamilyFeature } from '@/components/trak/parked'
 import { useAwardName, usePlayerAwards, type PlayerAward } from '@/lib/player-awards'
@@ -80,6 +84,7 @@ export function PlayerAlertsBell({ userId, events, news = [], assessment, assess
   useSeenMarks()
   const { t } = useTranslation()
   const awardName = useAwardName()
+  const askDay = reflectionDay(useMySeason(undefined, frame).data)
   const navigate = useNavigate()
   const eventAt = (id: string) => frame ? `/player/events/${encodeURIComponent(id)}` : `/player/event/${id}`
   // TRAK-707: in the frame, a task's answer is AnswerButton, Got it and Undo, which waits while the device is offline.
@@ -110,6 +115,11 @@ export function PlayerAlertsBell({ userId, events, news = [], assessment, assess
     const at = frame ? `/player/development/reports/${encodeURIComponent(report.evaluation_id)}` : path
     alerts.push({ ...alert, description: t('coachSquad:sentReportName', { month }), action: { label: t('common:openReport'), onSelect: () => navigate(at) } })
   }
+  // TRAK-819: the coach's Remind for the self-reflection, with its report day, opens it.
+  const ask = frame ? announcements?.tasks.find(task => task.source_type === 'reflection') : undefined
+  if (ask && askDay) alerts.push({ id: `reflection-${ask.task_id}`, title: fromCoach(ask.coach_name), readOnClose: true, date: ask.sent_at,
+    description: [t('reflection:yourReflection'), t('reflection:reportDay', { date: format(parseISO(askDay), 'EEE d MMM', { locale: dateLocale() }) })].join(' · '),
+    action: { label: t('reflection:open'), onSelect: () => navigate(SELF_REFLECTION) } })
   for (const item of news) {
     const { path, action, bellLabel, ...alert } = newsAlert(item, 'player', '')
     // In the frame, a game plan is on its event's pop-up and an evaluation on its match's pop-up in Matches (TRAK-702).

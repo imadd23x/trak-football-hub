@@ -11,6 +11,8 @@ import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { useSquadEvaluations } from '@/components/coach/season-plan/useEvaluation'
 import { ATTRIBUTE_WORD } from '@/lib/squad/attribute-words'
 import { useFeature } from '@/components/trak/parked'
+import { NextObjectives, ObjectiveItem, ProgressChart, nextDates, readerOf, type Reader } from '@/components/player/ReportIdp'
+import { useAuth } from '@/contexts/AuthContext'
 import { SIX_SHOWN, areasFor, areasOf, schemeFor, type AreaKey } from '@/lib/rating-areas'
 import { progressLabel, type Progress } from '@/lib/objective-progress'
 import { useTranslation } from '@/lib/i18n'
@@ -36,7 +38,9 @@ export function PlayerReport({ playerId, name, squad, coachId }: { playerId: str
   const { t } = useTranslation()
   const first = name.split(' ')[0]
   const evaluations = useSquadEvaluations(coachId, squad ? [squad] : [])
-  const empty = areasFor(schemeFor(useFeature('idp'), squad))
+  const idp = useFeature('idp')
+  const coach = useAuth().profile?.full_name
+  const empty = areasFor(schemeFor(idp, squad))
   const mine = evaluations.list.find(e => e.squad === squad)
   const days = mine ? reportDayOf(mine.plan, mine.due, mine.sentDays) : null
   const report = useQuery({
@@ -50,21 +54,25 @@ export function PlayerReport({ playerId, name, squad, coachId }: { playerId: str
   if (!evaluations.ready || (days && !report.data)) return <LoadingSkeleton label={t('coachSquad:loadingReport', { name: first })} lines={4} />
   // Reports follow the evaluation: a squad whose plan isn't shared, or has no dates, has no report.
   if (!days || !report.data) return <p className="text-sm text-ink-2">{t('coachSquad:noReportYet')}</p>
-  return <ReportBody report={report.data} name={name} empty={empty} />
+  return <ReportBody report={report.data} name={name} empty={empty} idp={idp} coach={coach} />
 }
 
 /** TRAK-531: report day's Preview, the report as Send will store it: the ratings and answers on screen, and the note. */
-export function ReportPreview({ playerId, name, coachId, reportDay, lastReportDay, ratings, progress, note }: {
+export function ReportPreview({ playerId, name, coachId, reportDay, lastReportDay, ratings, progress, note, add = [], choice }: {
   playerId: string; name: string; coachId: string; reportDay: string; lastReportDay: string | null
   ratings: ReportRatings; progress: Partial<Record<string, Progress>>; note: string
+  /** TRAK-823: the objectives added on report day, and the player's own choice among them. */
+  add?: string[]; choice?: string | null
 }) {
   const { t } = useTranslation()
   const first = name.split(' ')[0]
   const idp = useFeature('idp')
+  const coach = useAuth().profile?.full_name
   const report = useQuery({ queryKey: playerReportKey(coachId, playerId, reportDay), queryFn: () => loadPlayerReport(playerId, reportDay, lastReportDay) })
   if (report.isError) return <LoadError what={t('coachSquad:reportWhat', { name: first })} onRetry={() => { void report.refetch() }} />
   if (!report.data) return <LoadingSkeleton label={t('coachSquad:loadingReport', { name: first })} lines={4} />
-  return <ReportBody report={withEntry(report.data, ratings, progress)} name={name} note={note} empty={areasFor(schemeFor(idp, report.data.squad))} />
+  return <ReportBody report={withEntry(report.data, ratings, progress, add, choice)} name={name} note={note}
+    empty={areasFor(schemeFor(idp, report.data.squad))} idp={idp} coach={coach} />
 }
 
 /** Who reads a report: the coach; the player, his own copy (TRAK-529); a parent, the parents' copy, which never shows
@@ -73,12 +81,17 @@ export type ReportReader = 'coach' | 'player' | 'parent'
 
 /** A report: as it fills up, or, with `sentAt`, as it was sent (TRAK-528); with the note to the player and parents. A
  *  family's page has its own header (TRAK-529), so the body starts at the tiles. */
-/** `empty`: the areas shown before a first assessment (the coach's, by the squad's scheme; six otherwise). */
-export function ReportBody({ report, name, sentAt, note, reader = 'coach', empty = SIX_SHOWN }: {
+/** `empty`: the areas shown before a first assessment (the coach's, by the squad's scheme; six otherwise). TRAK-823:
+ *  with `idp`, Progress replaces Then and now, the objectives show the player's word beside the coach's (`coach`, his
+ *  name), and Next period's objectives follow. */
+export function ReportBody({ report, name, sentAt, note, reader = 'coach', empty = SIX_SHOWN, idp = false, coach }: {
   report: Report; name: string; sentAt?: string; note?: string; reader?: ReportReader; empty?: readonly AreaKey[]
+  idp?: boolean; coach?: string | null
 }) {
   const { t } = useTranslation()
   const first = name.split(' ')[0]
+  const words = idp ? readerOf(reader, name, coach) : null
+  const dates = idp ? nextDates(report) : null
   const s = reportSummary(report)
   // TRAK-814: stages (U12 and under) have no overall band, so no Overall tile and no band ladder.
   const stages = inStages(s.now)
@@ -127,7 +140,11 @@ export function ReportBody({ report, name, sentAt, note, reader = 'coach', empty
     </section>}
 
     <div className="grid gap-4 laptop:grid-cols-2 laptop:items-start">
-      <ThenAndNow report={report} now={s.now} before={s.before} first={first} empty={empty} />
+      {idp ? <section aria-labelledby={`progress-${report.squad_player_id}`} className={CARD}>
+          <h3 id={`progress-${report.squad_player_id}`} className={TITLE}>{t('common:progress')}</h3>
+          <ProgressChart report={report} />
+        </section>
+        : <ThenAndNow report={report} now={s.now} before={s.before} first={first} empty={empty} />}
       {(ladder || !report.assessments.length) && <section aria-labelledby={`season-${report.squad_player_id}`} className={CARD}>
         <h3 id={`season-${report.squad_player_id}`} className={TITLE}>{t('coachSquad:seasonSoFar')}</h3>
         {ladder ? <SeasonLadder report={report} />
@@ -137,8 +154,16 @@ export function ReportBody({ report, name, sentAt, note, reader = 'coach', empty
 
     <div className="grid gap-4 laptop:grid-cols-2 laptop:items-start">
       <Matches report={report} jobs={jobs} />
-      <Objectives report={report} />
+      <Objectives report={report} words={words} />
     </div>
+
+    {dates && words && <section aria-labelledby={`next-${report.squad_player_id}`} className={CARD}>
+      <div className="grid gap-1">
+        <h3 id={`next-${report.squad_player_id}`} className={TITLE}>{t('common:nextObjectives')}</h3>
+        <p className="text-sm text-ink-3">{dates}</p>
+      </div>
+      <NextObjectives report={report} reader={words} />
+    </section>}
   </div>
 }
 
@@ -173,12 +198,14 @@ export function SentReports({ playerId, name, coachId, onOpen }: { playerId: str
 export function SentReport({ playerId, evaluationId, name, coachId }: { playerId: string; evaluationId: string; name: string; coachId: string }) {
   const { t } = useTranslation()
   const idp = useFeature('idp')
+  const coach = useAuth().profile?.full_name
   const first = name.split(' ')[0]
   const sent = useQuery({ queryKey: sentReportsKey(coachId, playerId), queryFn: () => loadSentReports(playerId) })
   if (sent.isError) return <LoadError what={t('coachSquad:reportWhat', { name: first })} onRetry={() => { void sent.refetch() }} />
   if (!sent.data) return <LoadingSkeleton label={t('coachSquad:loadingReport', { name: first })} lines={4} />
   const one = sent.data.find(r => r.evaluation_id === evaluationId)
-  return one ? <ReportBody report={one.report} name={name} sentAt={one.sent_at} note={one.note} empty={areasFor(schemeFor(idp, one.report.squad))} />
+  return one ? <ReportBody report={one.report} name={name} sentAt={one.sent_at} note={one.note} empty={areasFor(schemeFor(idp, one.report.squad))}
+    idp={idp} coach={coach} />
     : <p className="text-sm text-ink-2">{t('coachSquad:reportNotFound')}</p>
 }
 
@@ -291,15 +318,16 @@ function Matches({ report, jobs }: { report: Report; jobs: boolean }) {
   </section>
 }
 
-/** Each objective's answer at the last report and now. */
-function Objectives({ report }: { report: Report }) {
+/** Each objective's answer at the last report and now; TRAK-823, with `words`, the coach's beside the player's. */
+function Objectives({ report, words }: { report: Report; words: Reader | null }) {
   const { t } = useTranslation()
   const id = `objectives-${report.squad_player_id}`
   return <section aria-labelledby={id} className={CARD}>
     <h3 id={id} className={TITLE}>{t('coachSquad:reportObjectivesTitle')}</h3>
     {report.objectives.length === 0 ? <p className="text-sm text-ink-3">{t('coachSquad:reportNoObjectives')}</p>
       : <ul className="m-0 grid list-none p-0">
-        {report.objectives.map(o => <li key={o.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 border-t border-line py-2.5 first:border-t-0">
+        {report.objectives.map(o => words ? <li key={o.id} className="border-t border-line py-3 first:border-t-0 first:pt-0"><ObjectiveItem o={o} reader={words} /></li>
+          : <li key={o.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 border-t border-line py-2.5 first:border-t-0">
           <span className="break-words text-sm font-medium text-ink">{shownObjective(o.title)}</span>
           <span className="text-right text-sm">
             {report.last_report_day && o.at_last_report !== o.now && <span className="text-ink-3">{progressLabel(o.at_last_report ?? 'unrated')} → </span>}

@@ -40,6 +40,8 @@ export type PlayerReport = {
    *  and newly added) and that period's dates (null after the season's last report day). */
   scale?: Scale; next_period?: { from: string; to: string } | null
   next_objectives?: { id: string; title: string; source: string }[]
+  /** TRAK-823: the season's report days, for the progress chart. */
+  report_days?: string[]
 }
 
 export const playerReportKey = (coachId: string | undefined, playerId: string, reportDay: string | null) =>
@@ -165,11 +167,18 @@ export function reportDayOf(plan: { starts_on: string | null; ends_on: string | 
 
 /** TRAK-531: Preview on report day, the report as Send will store it: the ratings on screen as the report day's
  *  assessment, and each objective's answer on screen as its answer now. */
-export function withEntry(report: PlayerReport, ratings: ReportRatings, progress: Partial<Record<string, Progress>>): PlayerReport {
+export function withEntry(report: PlayerReport, ratings: ReportRatings, progress: Partial<Record<string, Progress>>,
+  add: string[] = [], choice?: string | null): PlayerReport {
   return {
     ...report,
     assessments: [...report.assessments, { id: 'preview', day: report.report_day, ...ratings }],
     objectives: report.objectives.map(o => ({ ...o, now: progress[o.id] ?? o.now })),
+    // TRAK-823: the next period's objectives as Send will leave them: Met ones off, the added ones on (the player's
+    // own choice marked, as publish marks it).
+    ...(report.next_objectives && { next_objectives: [
+      ...report.next_objectives.filter(o => progress[o.id] !== 'met'),
+      ...add.map((title, i) => ({ id: `add-${i}`, title, source: title.toLowerCase() === choice?.toLowerCase() ? 'player' : 'own' })),
+    ] }),
   }
 }
 
@@ -269,7 +278,14 @@ export const movedDown = (now: ReportRatings, before: ReportRatings | null): Att
 
 /** TRAK-733 (Player look 10/15): a report's story on a phone: Your level, Your game, What you did, then From your coach
  *  when the coach wrote a message. */
-export type StoryStep = 'level' | 'game' | 'did' | 'coach'
-export const storySteps = (note: string): StoryStep[] => ['level', 'game', 'did', ...(note.trim() ? ['coach' as const] : [])]
+export type StoryStep = 'level' | 'game' | 'did' | 'coach' | 'progress' | 'objectives' | 'next'
+/** TRAK-823: with idp the story opens on progress, then the objectives, the coach's message and the next period's
+ *  objectives, each only when the report has it. */
+export const storySteps = (note: string, idp?: PlayerReport): StoryStep[] => {
+  const coach = note.trim() ? ['coach' as const] : []
+  if (!idp) return ['level', 'game', 'did', ...coach]
+  return ['progress', ...(idp.objectives.length ? ['objectives' as const] : []), ...coach,
+    ...(idp.next_period && idp.next_objectives?.length ? ['next' as const] : [])]
+}
 /** The step after a tap or an arrow key: on or back, within the story. */
 export const stepAfter = (at: number, way: 1 | -1, count: number) => Math.min(count - 1, Math.max(0, at + way))

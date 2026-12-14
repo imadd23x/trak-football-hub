@@ -190,7 +190,8 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = n
           <ChevronLeft size={16} aria-hidden="true" />{open.name}
         </button>
         <ReportPreview playerId={open.id} name={open.name} coachId={coachId} reportDay={dueOn} lastReportDay={lastReportDay}
-          ratings={asSaved(entry.ratings, scheme)} progress={objectivesEntry(open.id).progress} note={entry.note} />
+          ratings={asSaved(entry.ratings, scheme)} progress={objectivesEntry(open.id).progress} note={entry.note}
+          add={objectivesEntry(open.id).add} choice={reflections?.get(open.id)?.next_title} />
       </div>
     )
   }

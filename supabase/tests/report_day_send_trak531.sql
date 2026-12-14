@@ -188,6 +188,11 @@ SELECT pg_temp.r531check(NOT (pg_temp.r531copy('report_for_family', 43)::text ~ 
 SELECT pg_temp.r531check(pg_temp.r531idp(pg_temp.r531copy('report_for_family', 44)) = 'stages||Shoots early/own|'
     || to_char(current_date, 'YYYY-MM-DD') || '..' || to_char(current_date + 32, 'YYYY-MM-DD'),
   '4 TRAK-822 Ivo''s copy is in stages, with no word of his for a day he didn''t reflect on', pg_temp.r531idp(pg_temp.r531copy('report_for_family', 44)));
+-- TRAK-823: and the season's report days, six weeks apart back from its last; the first comes over three weeks in.
+SELECT pg_temp.r531check((SELECT string_agg((d::date - current_date)::text, ',' ORDER BY d::date)
+    FROM jsonb_array_elements_text(pg_temp.r531copy('report_for_family', 43) -> 'report_days') d) = '-10,32,74,116,158,200',
+  '4 TRAK-823 the copy keeps the season''s report days, from today''s count',
+  (SELECT string_agg((d::date - current_date)::text, ',' ORDER BY d::date) FROM jsonb_array_elements_text(pg_temp.r531copy('report_for_family', 43) -> 'report_days') d));
 DELETE FROM public.player_objectives WHERE squad_player_id IN (pg_temp.r531id(43), pg_temp.r531id(44));
 SELECT pg_temp.r531check(pg_temp.r531eval('rest') = pg_temp.r531eval('kai') AND pg_temp.r531sent('kai') = '42,43,44/3'
   AND (SELECT count(*) FROM public.coach_assessments WHERE evaluation_id = pg_temp.r531eval('kai') AND squad_player_id = pg_temp.r531id(42)) = 1,
@@ -218,6 +223,6 @@ DECLARE failed text;
 BEGIN
  SELECT string_agg(label || coalesce(' [' || detail || ']', ''), '; ') INTO failed FROM pg_temp.r531_results WHERE NOT ok;
  IF failed IS NOT NULL THEN RAISE EXCEPTION 'Report day checks failed: %', failed; END IF;
- IF (SELECT count(*) FROM pg_temp.r531_results) < 22 THEN RAISE EXCEPTION 'Report day: only % checks ran', (SELECT count(*) FROM pg_temp.r531_results); END IF;
+ IF (SELECT count(*) FROM pg_temp.r531_results) < 23 THEN RAISE EXCEPTION 'Report day: only % checks ran', (SELECT count(*) FROM pg_temp.r531_results); END IF;
 END $$;
 ROLLBACK;

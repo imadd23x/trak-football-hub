@@ -76,7 +76,7 @@ describe('TRAK-820: the report opens after the self-reflection', () => {
 
     expect(await screen.findByRole('heading', { name: 'Self-reflection first' })).toBeInTheDocument()
     expect(screen.getByText(/^How did .+ go\? Then read Coach Xabi Alonso's report\.$/)).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Your level' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Your progress' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Start' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'What went best?' })).toBeInTheDocument()
@@ -88,7 +88,7 @@ describe('TRAK-820: the report opens after the self-reflection', () => {
     await user.click(screen.getByRole('button', { name: 'Next' }))
     await user.click(screen.getByRole('button', { name: 'Send to Coach Xabi Alonso' }))
 
-    expect(await screen.findByRole('heading', { name: 'Your level' }, { timeout: 8000 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Your progress' }, { timeout: 8000 })).toBeInTheDocument()
     expect(sends).toHaveLength(1)
     expect(sends[0]).toMatchObject({ p_squad_player_id: 'sq-820', p_report_day: NEW.report.report_day })
     expect(screen.queryByText('Self-reflection first')).not.toBeInTheDocument()

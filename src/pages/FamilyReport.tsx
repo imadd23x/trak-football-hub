@@ -9,6 +9,7 @@ import { FamilyPage } from '@/components/trak/FamilyPage'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { Badge } from '@/components/arc/badge/badge'
 import { ReportBody } from '@/components/coach/squad/PlayerReport'
+import { useFamilyFeature } from '@/components/trak/parked'
 import { reportMonth, reportPeriod, useFamilyReports, useReportShown } from '@/lib/player-report'
 import { wasOpened } from '@/lib/games/news'
 import { firstName } from '@/lib/parent-data'
@@ -24,6 +25,7 @@ function Report({ as, childId, readerId, childName }: { as: As; childId: string;
   const { evaluationId = '' } = useParams<{ evaluationId: string }>()
   const { t } = useTranslation()
   const reports = useFamilyReports(childId, as === 'player')
+  const idp = useFamilyFeature('idp')
   const one = reports.data?.find(r => r.evaluation_id === evaluationId)
   // "New" as the page opened: showing it marks it opened for Home's card, and New stays for this visit. Marked no
   // earlier than its sending, so a phone whose clock runs slow still clears it.
@@ -41,7 +43,7 @@ function Report({ as, childId, readerId, childName }: { as: As; childId: string;
     </>}>
     {reports.isError ? <p role="alert" className="text-[15px] text-ink-2">{t('common:couldntLoadReport')}{' '}
       <button type="button" onClick={() => { void reports.refetch() }} className="font-medium text-brand">{t('coachTraining:tryAgain')}</button></p>
-      : one ? <ReportBody report={one.report} name={one.report.player_name} note={one.note} reader={as} />
+      : one ? <ReportBody report={one.report} name={one.report.player_name} note={one.note} reader={as} idp={idp} coach={one.coachName} />
       : <p className="text-[15px] text-ink-2">{t('coachSquad:reportNotFound')}</p>}
   </FamilyPage>
 }

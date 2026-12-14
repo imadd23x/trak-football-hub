@@ -6,11 +6,12 @@ import { useAuth } from '@/contexts/AuthContext'
 import { LoadError, MobileShell } from '@/components/trak'
 import { Skeleton } from '@/components/arc/skeleton/skeleton'
 import { SectionLabel } from '@/components/trak/standard/SectionLabel'
-import { useFeatureState } from '@/components/trak/parked'
+import { useFamilyFeature, useFeatureState } from '@/components/trak/parked'
 import { BandBars } from '@/components/player/LatestEvaluation'
 import { ObjectivePath } from '@/components/player/ObjectivePath'
 import { SeasonColumns } from '@/components/player/ReportsLook'
 import { CoachCard } from '@/components/player/ReportStory'
+import { NextObjectives, ObjectiveItem, ProgressChart, nextDates, readerOf } from '@/components/player/ReportIdp'
 import { reportMonth, reportPeriod, reportSummary, useFamilyReports, useReportShown, type FamilyReport } from '@/lib/player-report'
 import { nextEvaluation, useMySeason } from '@/lib/my-season'
 import { PINE_BANDS } from '@/lib/types'
@@ -24,7 +25,9 @@ import { shownObjective } from '@/lib/objective-words'
    dashed while this is the latest); Match by match (the job and whether it was done, or that he didn't play); and
    Objectives, each as a path from the last report. Back goes to Reports. Opened from the story's last step, the laptop
    page's foot and the old /player/report/<id>. Opening it marks the report read, as the story does. With the look off,
-   the report opens as it does today. */
+   the report opens as it does today.
+   TRAK-823 (IDP 13/27): with idp, Progress (the chart) replaces Then and now, each objective shows the player's word
+   beside the coach's, and Next period's objectives close the page with their dates. */
 
 const LIST = '/player/development/reports'
 const card = 'rounded-2xl border border-line bg-surface'
@@ -59,9 +62,11 @@ function OutOf({ n, total }: { n: number; total: number }) {
     : <span className="font-kit text-[44px] leading-none text-ink-3">—</span>
 }
 
-export function FullReport({ one, reports, next }: { one: FamilyReport; reports: FamilyReport[]; next: string | null }) {
+export function FullReport({ one, reports, next, idp = false }: { one: FamilyReport; reports: FamilyReport[]; next: string | null; idp?: boolean }) {
   const { t } = useTranslation()
   const { report } = one
+  const reader = readerOf('player', report.player_name, one.coachName)
+  const dates = idp ? nextDates(report) : null
   const s = reportSummary(report)
   // This report and the ones before it; the next one only while this is the latest.
   const season = reports.filter(r => r.report.report_day <= report.report_day)
@@ -85,11 +90,12 @@ export function FullReport({ one, reports, next }: { one: FamilyReport; reports:
 
     {one.note.trim() && <Part label={t('common:fromYourCoach')}><CoachCard one={one} /></Part>}
 
-    <Part label={t('coachSquad:reportThenNow')}
-      line={report.last_report_day ? t('coachSquad:reportAgainst', { date: dayOf(report.last_report_day) }) : t('coachSquad:reportFirst')}>
-      {s.now ? <div className={`${card} p-5`}><BandBars assessment={s.now} before={s.before} steps /></div>
-        : <p className="m-0 text-[15px] text-ink-3">{t('coachSquad:noAssessmentYet')}</p>}
-    </Part>
+    {idp ? <Part label={t('common:progress')}><div className={`${card} p-4`}><ProgressChart report={report} /></div></Part>
+      : <Part label={t('coachSquad:reportThenNow')}
+        line={report.last_report_day ? t('coachSquad:reportAgainst', { date: dayOf(report.last_report_day) }) : t('coachSquad:reportFirst')}>
+        {s.now ? <div className={`${card} p-5`}><BandBars assessment={s.now} before={s.before} steps /></div>
+          : <p className="m-0 text-[15px] text-ink-3">{t('coachSquad:noAssessmentYet')}</p>}
+      </Part>}
 
     {season.length > 0 && <Part label={t('coachSquad:seasonSoFar')}>
       <SeasonColumns reports={season} next={latest ? next : null} />
@@ -118,18 +124,25 @@ export function FullReport({ one, reports, next }: { one: FamilyReport; reports:
       {report.objectives.length === 0 ? <p className="m-0 text-[15px] text-ink-3">{t('coachSquad:reportNoObjectives')}</p>
         : <ul className="m-0 grid list-none gap-3 p-0">
           {report.objectives.map(o => <li key={o.id} className={`${card} grid gap-2 p-4`}>
-            <span className="text-[15px] font-medium text-ink">{shownObjective(o.title)}</span>
-            <ObjectivePath label={shownObjective(o.title)} now={o.now} before={o.at_last_report} />
+            {idp ? <ObjectiveItem o={o} reader={reader} /> : <>
+              <span className="text-[15px] font-medium text-ink">{shownObjective(o.title)}</span>
+              <ObjectivePath label={shownObjective(o.title)} now={o.now} before={o.at_last_report} />
+            </>}
           </li>)}
         </ul>}
     </Part>
+
+    {dates && <Part label={t('common:nextObjectives')} line={dates}>
+      <div className={`${card} p-4`}><NextObjectives report={report} reader={reader} /></div>
+    </Part>}
   </article>
 }
 
 function Shown({ one, reports, readerId }: { one: FamilyReport; reports: FamilyReport[]; readerId: string }) {
   useReportShown(one, readerId, readerId, 'player')
   const season = useMySeason(undefined, true)
-  return <FullReport one={one} reports={reports} next={season.data ? nextEvaluation(season.data) : null} />
+  const idp = useFamilyFeature('idp')
+  return <FullReport one={one} reports={reports} next={season.data ? nextEvaluation(season.data) : null} idp={idp} />
 }
 
 export default function PlayerFullReport() {

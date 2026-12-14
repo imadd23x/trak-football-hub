@@ -6,8 +6,10 @@ import { ArrowDown, ArrowRight, ArrowUp, FileText, IdCard, X } from 'lucide-reac
 import { Button } from '@/components/arc/button/button'
 import { BandBars, CATEGORIES } from '@/components/player/LatestEvaluation'
 import { ObjectivePath } from '@/components/player/ObjectivePath'
+import { NextObjectives, ObjectiveItem, ProgressChart, nextDates, readerOf } from '@/components/player/ReportIdp'
+import { useFamilyFeature } from '@/components/trak/parked'
 import {
-  bandStep, fullReportPath, levelOf, movedDown, movedUp, ratingsOn, reportSummary, stepAfter, storySteps, type FamilyReport, type StoryStep,
+  bandStep, fullReportPath, levelOf, movedDown, movedUp, ratingsOn, reportPeriod, reportSummary, stepAfter, storySteps, type FamilyReport, type StoryStep,
 } from '@/lib/player-report'
 import { BANDS } from '@/lib/types'
 import { dateLocale, useTranslation } from '@/lib/i18n'
@@ -24,7 +26,10 @@ import { shownObjective } from '@/lib/objective-words'
    pop-up (report_for_player); no goals and assists, which the report doesn't carry.
    TRAK-764 (Imad, 5 Dec): on a phone the story fills the screen, like a story on Instagram (no sheet, nothing behind
    it), with × at the top. Its last step, and the laptop page's foot, have Full report (the main button, opening the
-   coach's report as sent) and See my card. No Done: × closes. */
+   coach's report as sent) and See my card. No Done: × closes.
+   TRAK-823 (IDP 13/27, v7): with idp the story opens on Your progress (the report period and the progress chart),
+   then Your objectives (the coach's word and the player's own), From your coach and Next period's objectives with
+   their dates; the laptop page shows the same, in that order. */
 
 const tile = 'grid content-start gap-1 rounded-2xl border border-line bg-surface p-4'
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]!.toUpperCase()).join('')
@@ -106,6 +111,44 @@ function Did({ one, heading = true }: { one: FamilyReport; heading?: boolean }) 
   </section>
 }
 
+function Heading({ id, big, children }: { id: string; big: boolean; children: ReactNode }) {
+  return big ? <StepHeading><span id={id}>{children}</span></StepHeading> : <h2 id={id} className="m-0 text-[17px] font-medium text-ink">{children}</h2>
+}
+
+/** TRAK-823: the report period and the progress chart. */
+function Progress({ one, heading = true }: { one: FamilyReport; heading?: boolean }) {
+  const { t } = useTranslation()
+  return <section aria-labelledby="story-progress" data-story="progress" className="grid content-start gap-4">
+    <Heading id="story-progress" big={heading}>{t('common:yourProgress')}</Heading>
+    <p className="m-0 text-sm text-ink-3">{reportPeriod(one.report.period_from, one.report.report_day)}</p>
+    <div className="rounded-2xl border border-line bg-surface p-4"><ProgressChart report={one.report} /></div>
+  </section>
+}
+
+/** TRAK-823: each objective, the coach's word beside the player's own. */
+function Objectives({ one, heading = true }: { one: FamilyReport; heading?: boolean }) {
+  const { t } = useTranslation()
+  const reader = readerOf('player', one.report.player_name, one.coachName)
+  return <section aria-labelledby="story-objectives" data-story="objectives" className="grid content-start gap-4">
+    <Heading id="story-objectives" big={heading}>{t('common:yourObjectives')}</Heading>
+    <ul className="m-0 grid list-none gap-3 p-0">
+      {one.report.objectives.map(o => <li key={o.id} className={tile}><ObjectiveItem o={o} reader={reader} /></li>)}
+    </ul>
+  </section>
+}
+
+/** TRAK-823: the next period's objectives, with its dates. */
+function Next({ one, heading = true }: { one: FamilyReport; heading?: boolean }) {
+  const { t } = useTranslation()
+  return <section aria-labelledby="story-next" data-story="next" className="grid content-start gap-4">
+    <Heading id="story-next" big={heading}>{t('common:nextObjectives')}</Heading>
+    <p className="m-0 text-sm text-ink-3">{nextDates(one.report)}</p>
+    <div className="rounded-2xl border border-line bg-surface p-4">
+      <NextObjectives report={one.report} reader={readerOf('player', one.report.player_name, one.coachName)} />
+    </div>
+  </section>
+}
+
 /** The coach's name and message, in a card: the laptop page's and the Full report's (TRAK-764). */
 export function CoachCard({ one }: { one: FamilyReport }) {
   return <CoachSaid one={one} big={false} />
@@ -133,6 +176,10 @@ function Coach({ one, heading = true }: { one: FamilyReport; heading?: boolean }
   </section>
 }
 
+const STEPS: Record<StoryStep, (props: { one: FamilyReport; heading?: boolean }) => ReactNode> = {
+  level: Level, game: Game, did: Did, coach: Coach, progress: Progress, objectives: Objectives, next: Next,
+}
+
 /** Full report (the main button) and See my card: one under the other in the story, side by side on a laptop. */
 function Finish({ one, side = false }: { one: FamilyReport; side?: boolean }) {
   const { t } = useTranslation()
@@ -146,7 +193,8 @@ function Finish({ one, side = false }: { one: FamilyReport; side?: boolean }) {
 /** A phone's story. Taps on the step's own controls do what they say; anywhere else, right half on, left half back. */
 export function ReportStory({ one, onClose }: { one: FamilyReport; onClose: () => void }) {
   const { t } = useTranslation()
-  const steps = storySteps(one.note)
+  const idp = useFamilyFeature('idp')
+  const steps = storySteps(one.note, idp ? one.report : undefined)
   const [at, setAt] = useState(0)
   const go = (way: 1 | -1) => setAt(now => stepAfter(now, way, steps.length))
   useEffect(() => {
@@ -162,8 +210,10 @@ export function ReportStory({ one, onClose }: { one: FamilyReport; onClose: () =
     const box = e.currentTarget.getBoundingClientRect()
     go(e.clientX - box.left < box.width / 2 ? -1 : 1)
   }
-  const step: StoryStep = steps[at]
-  const last = at === steps.length - 1
+  // The switch can answer after the story opened, with fewer steps: stay within them.
+  const step: StoryStep = steps[Math.min(at, steps.length - 1)]
+  const Step = STEPS[step]
+  const last = step === steps.at(-1)
   return <div className="grid h-full grid-rows-[auto_1fr_auto] gap-4">
     <div className="flex items-center gap-3">
       <ol aria-label={t('common:storyStep', { n: at + 1, total: steps.length })} className="m-0 grid flex-1 list-none gap-1 p-0"
@@ -179,7 +229,7 @@ export function ReportStory({ one, onClose }: { one: FamilyReport; onClose: () =
     {/* A tap anywhere but a control moves; the keyboard and a screen reader use the arrows and the buttons below. */}
     <div onClick={tap} data-testid="story-body" className="grid cursor-pointer select-none">
       <div key={step} className="grid motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-4 motion-safe:duration-200">
-        {step === 'level' ? <Level one={one} /> : step === 'game' ? <Game one={one} /> : step === 'did' ? <Did one={one} /> : <Coach one={one} />}
+        <Step one={one} />
       </div>
     </div>
     <div className="grid gap-3">
@@ -196,11 +246,9 @@ export function ReportStory({ one, onClose }: { one: FamilyReport; onClose: () =
 
 /** A laptop's page: everything at once, in one column. */
 export function ReportPage({ one }: { one: FamilyReport }) {
+  const idp = useFamilyFeature('idp')
   return <div className="grid gap-6 pb-6">
-    <Level one={one} />
-    <Game one={one} heading={false} />
-    <Did one={one} heading={false} />
-    {one.note.trim() && <Coach one={one} heading={false} />}
+    {storySteps(one.note, idp ? one.report : undefined).map(s => { const Step = STEPS[s]; return <Step key={s} one={one} heading={false} /> })}
     <Finish one={one} side />
   </div>
 }

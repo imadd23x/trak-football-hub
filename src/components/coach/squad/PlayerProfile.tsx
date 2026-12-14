@@ -17,6 +17,7 @@ import { MorphBlock, SkeletonMorph } from '@/components/arc/skeleton-morph/skele
 import { PlayerObjectivesSection } from '@/components/coach/season-plan/PlayerObjectivesSection'
 import { isPosition } from '@/lib/positions'
 import { PositionAndRolesSheet } from './PositionAndRolesSheet'
+import { MatchesByPosition, alsoWithPlayed, useLinesPlayed } from './MatchesByPosition'
 import { SentReports } from './PlayerReport'
 import { usePlayerRoles } from './usePlayerRoles'
 import { useTranslation } from '@/lib/i18n'
@@ -233,7 +234,11 @@ function PositionAndRoles({ coachId, id, name, position, onEdit, pencil }: {
   const { t } = useTranslation()
   const roles = usePlayerRoles(coachId)
   const first = name.split(' ')[0]
-  const { also, roles: held } = roles.of(id)
+  const { also: own, roles: held } = roles.of(id)
+  // TRAK-830: with idp, Can also play adds every line played and a small pitch counts the matches at each. Display only.
+  const lines = useLinesPlayed(coachId, id, useFeature('idp'))
+  const also = lines ? alsoWithPlayed(own, lines, position) : own
+  const played = lines && Object.keys(lines).length ? lines : null
   return <section aria-labelledby={`position-${id}`} className="grid gap-2">
     <div className="flex items-baseline justify-between gap-3">
       <h4 id={`position-${id}`} className={TITLE}>{t('coachSquad:positionAndRoles')}</h4>
@@ -245,5 +250,6 @@ function PositionAndRoles({ coachId, id, name, position, onEdit, pencil }: {
         <Fact label={t('coachSquad:roles')}>{held.length ? held.map(role => shown(ROLE_WORD, role)).join(', ') : <span className="font-semibold text-ink-3">{t('coachSquad:noRoleYet')}</span>}</Fact>
         <Fact label={t('coachSquad:canAlsoPlay')}>{also.length ? also.map(p => t(POSITION_WORD[p])).join(', ') : <span className="font-semibold text-ink-3">{t('coachSquad:noneYet')}</span>}</Fact>
       </dl>}</Grows>}
+    {played && <MatchesByPosition played={played} main={position} />}
   </section>
 }

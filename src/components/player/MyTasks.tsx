@@ -3,6 +3,7 @@ import { ChevronDown } from 'lucide-react'
 import { toast } from 'sonner'
 import { LoadError } from '@/components/trak/LoadError'
 import { TaskCard } from '@/components/trak/TaskCard'
+import { HomeworkRow, useRunningHomework } from '@/components/player/Homework'
 import { answerWord, taskGroup, tasksToShow, useAnswerTask, useMyTasks, type MyTask, type TaskGroup } from '@/lib/tasks'
 import { offlineLine, useOnline } from '@/lib/online'
 import { useSaysOffline } from '@/components/player/OfflineBanner'
@@ -15,7 +16,8 @@ import { useTranslation } from '@/lib/i18n'
    TRAK-669: each card is TaskCard, its button ConfirmButton (src/components/trak/, Makis's contract).
    TRAK-677: in the language showing.
    Kostas, 1 Dec: one box; what's still to answer, soonest due first (the order says the priority, no headings; a task
-   due today says so in the warning colour); answered ones fold away under "Answered" at the foot. */
+   due today says so in the warning colour); answered ones fold away under "Answered" at the foot.
+   TRAK-827: the homework running this week, after what's still to answer. */
 
 export function MyTasks() {
   const { t } = useTranslation()
@@ -27,6 +29,7 @@ export function MyTasks() {
   const [now, setNow] = useState(Date.now)
   const [said, setSaid] = useState('')
   const [answeredOpen, setAnsweredOpen] = useState(false)
+  const { running, today } = useRunningHomework()
   const sorted = tasksToShow(data ?? [], now)
   // Kostas, 1 Dec: a task stays in its place and group when it's answered, so the player sees their tick. The order and
   // the groups are set again when a task arrives or leaves, and on the next visit.
@@ -55,7 +58,7 @@ export function MyTasks() {
         <LoadError what={t('common:yourTasks')} onRetry={() => refetch()} retrying={isFetching} /></div></section>
       : null
   }
-  if (!shown.length) return null
+  if (!shown.length && !running.length) return null
 
   const send = (task: MyTask, undo: boolean) => {
     const what = `${answerWord(task.answer_kind)}: ${task.title}`
@@ -73,6 +76,7 @@ export function MyTasks() {
         </div>
         {placed.filter(row => row.group !== 'answered').map(row =>
           <TaskCard key={row.task.task_id} task={row.task} offline={!online} onAnswer={undo => send(row.task, undo)} />)}
+        {running.map(h => <HomeworkRow key={h.id} homework={h} today={today} />)}
         {answeredRows.length > 0 && <div role="group" aria-labelledby="my-tasks-answered">
           <button type="button" id="my-tasks-answered" aria-expanded={answeredOpen} onClick={() => setAnsweredOpen(open => !open)}
             className="flex min-h-11 w-full items-center justify-between gap-2 px-5 py-2.5 text-left text-[13px] font-medium text-ink-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"

@@ -116,5 +116,8 @@
   "homeworkLowBand": "Homework is for a band rated Developing or lower",
   "homeworkOneDrill": "Homework is one drill a band, 1 to 3 times a week",
   "homeworkOff": "Homework is switched off for your academy",
-  "homeworkLastDay": "No homework after the season's last report day"
+  "homeworkLastDay": "No homework after the season's last report day",
+  "homeworkPlayerOnly": "Only the player marks their own homework done",
+  "homeworkEnded": "This homework has ended",
+  "homeworkWeekDone": "Done for this week"
 }

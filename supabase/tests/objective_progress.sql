@@ -207,6 +207,11 @@ SELECT pg_temp.ob365check(pg_temp.ob365count(format(
   'SELECT count(*) FROM public.player_objectives WHERE squad_player_id = %L AND status = ''open'' AND source = ''own'' AND slot IN (1, 2)', pg_temp.ob365id(41))) = 2
   AND pg_temp.ob365count(format('SELECT count(DISTINCT slot) FROM public.player_objectives WHERE squad_player_id = %L AND status = ''open''', pg_temp.ob365id(41))) = 2,
   '3 the freed place takes an added objective, up to two open');
+-- TRAK-838: what Send adds is shared as it is sent; one saved in the plan after sharing still waits for the next share.
+SELECT pg_temp.ob365check(pg_temp.ob365count(format(
+  'SELECT count(*) FROM public.player_objectives WHERE squad_player_id = %L AND title IN (''D'', ''E'') AND shared_at IS NOT NULL', pg_temp.ob365id(41))) = 2
+  AND pg_temp.ob365count(format('SELECT count(*) FROM public.player_objectives WHERE id = %L AND shared_at IS NULL', pg_temp.ob365obj(40, 'A'))) = 1,
+  '3 objectives added at Send are shared; one saved in the plan waits for the next share');
 SELECT pg_temp.ob365check(pg_temp.ob365count('SELECT count(*) FROM public.stuck_player_objectives()') = 1
   AND pg_temp.ob365count(format('SELECT count(*) FROM public.stuck_player_objectives() WHERE player_objective_id = %L', pg_temp.ob365obj(40, 'A'))) = 1,
   '3 three Not yets in a row make A stuck; B (Not yet, Some progress, Not yet) and the met C are not');
@@ -290,7 +295,7 @@ RESET ROLE;
 DO $$ DECLARE failures text; total integer;
 BEGIN
  SELECT count(*) INTO total FROM pg_temp.ob365_results;
- IF total <> 34 THEN RAISE EXCEPTION 'Objective progress: % checks ran; expected 34', total; END IF;
+ IF total <> 35 THEN RAISE EXCEPTION 'Objective progress: % checks ran; expected 35', total; END IF;
  SELECT string_agg(label, E'\n') INTO failures FROM pg_temp.ob365_results WHERE NOT ok;
  IF failures IS NOT NULL THEN RAISE EXCEPTION 'Objective progress checks failed:%', E'\n' || failures; END IF;
  RAISE NOTICE 'Objective progress: % of % passed', total, total;

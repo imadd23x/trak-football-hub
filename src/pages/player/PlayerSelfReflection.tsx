@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { ChevronLeft } from 'lucide-react'
 import { toast } from 'sonner'
 import { MobileShell } from '@/components/trak'
@@ -11,6 +11,7 @@ import { Textarea } from '@/components/arc/textarea/textarea'
 import { SectionLabel } from '@/components/trak/standard/SectionLabel'
 import { useFamilyFeature } from '@/components/trak/parked'
 import { PROGRESS_TONE } from '@/components/player/ObjectivePath'
+import { reportPath } from '@/components/player/SelfReflectionCard'
 import { useMySeason, type MyObjective, type MySeason } from '@/lib/my-season'
 import { PROGRESS_OPTIONS, progressLabel, type Progress } from '@/lib/objective-progress'
 import { shownObjective } from '@/lib/objective-words'
@@ -56,7 +57,7 @@ function Question({ eyebrow, title, children }: { eyebrow?: string; title: strin
   </section>
 }
 
-function Flow({ plan, day }: { plan: MySeason; day: string }) {
+function Flow({ plan, day, done }: { plan: MySeason; day: string; done: string }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const send = useSendReflection()
@@ -104,7 +105,7 @@ function Flow({ plan, day }: { plan: MySeason; day: string }) {
     ...(young ? { where: where! } : { next: { title: choice!.title, band: choice!.band }, why: why.trim() || undefined }),
   })
   const submit = () => send.mutate({ squadPlayerId: plan.squad_player_id, reportDay: day, answers: answers() }, {
-    onSuccess: () => { toast(named('sentToast')); navigate(HOME, { replace: true }) },
+    onSuccess: () => { toast(named('sentToast')); navigate(done, { replace: true }) },
     onError: () => toast(t('reflection:didntSend')),
   })
 
@@ -201,14 +202,18 @@ function Flow({ plan, day }: { plan: MySeason; day: string }) {
   </div>
 }
 
+/** TRAK-820: from a report's lock, `?day=` is that report's day and `&report=` the report, which opens once it's sent. */
 export default function PlayerSelfReflection() {
   const idp = useFamilyFeature('idp')
   const plan = useMySeason()
-  const day = reflectionDay(plan.data)
+  const [params] = useSearchParams()
+  const asked = params.get('day'), report = params.get('report')
+  const day = asked && /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : reflectionDay(plan.data)
+  const done = report ? reportPath(report) : HOME
   const sent = useMyReflections(day ? plan.data?.squad_player_id : undefined)
   if (!idp || plan.isLoading || (day && !sent.data)) return null
-  if (!plan.data || !day || sent.data!.some(r => r.report_day === day)) return <Navigate to={HOME} replace />
+  if (!plan.data || !day || sent.data!.some(r => r.report_day === day)) return <Navigate to={done} replace />
   return <MobileShell>
-    <div className="arc grid gap-6 pb-4 laptop:pt-6"><Flow plan={plan.data} day={day} /></div>
+    <div className="arc grid gap-6 pb-4 laptop:pt-6"><Flow plan={plan.data} day={day} done={done} /></div>
   </MobileShell>
 }

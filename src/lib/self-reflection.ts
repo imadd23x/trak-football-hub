@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client'
 import type { Json } from '@/integrations/supabase/types'
 import { evaluationDates, rhythmOf, squadEvaluation } from '@/lib/evaluation'
 import { mySeasonKey, type MySeason } from '@/lib/my-season'
+import { familyReportsKey } from '@/lib/player-report'
 import { objectiveKey, shownObjective, type ObjectiveKey } from '@/lib/objective-words'
 import { PLAYER_OBJECTIVE_LIBRARY } from '@/lib/player-objectives'
 import type { Progress } from '@/lib/objective-progress'
@@ -112,6 +113,8 @@ export function useSendReflection() {
       client.invalidateQueries({ queryKey: reflectionsKey(user?.id, squadPlayerId) }),
       client.invalidateQueries({ queryKey: ['my-tasks', user?.id] }),
       client.invalidateQueries({ queryKey: mySeasonKey(user?.id) }),
+      // TRAK-820: the report waiting for it opens, before the flow moves on to it.
+      client.invalidateQueries({ queryKey: familyReportsKey(user?.id ?? '', true), refetchType: 'all' }),
     ]),
   })
 }

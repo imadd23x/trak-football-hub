@@ -4,7 +4,9 @@
 -- and what to work on next or where to play next. Only the linked player sends, with the academy's idp switch on and
 -- consent in place. The player and their coach read it; parents, teammates, other coaches and the admin never do.
 -- The coach's Remind asks the players who haven't sent, once each, and sending closes the ask. The export has them and
--- deleting the account removes them. Synthetic fixtures; the suite rolls back.
+-- deleting the account removes them. TRAK-820: a report sent since the switch went on waits for the player's
+-- self-reflection for its report day (my_locked_reports); parents' and coaches' copies never wait. Synthetic fixtures;
+-- the suite rolls back.
 BEGIN;
 SET LOCAL TIME ZONE 'UTC';
 DO $$ BEGIN
@@ -267,11 +269,46 @@ SELECT pg_temp.rf818check((SELECT count(*) FROM public.player_reflections WHERE 
   AND (SELECT count(*) FROM public.player_reflections) = 1,
   '6 deleting her account removes her self-reflections, and only hers');
 
+-- ── 7. The report waits for the self-reflection (TRAK-820) ──────────────────
+-- Kai's reports: for day 3 (he has sent his self-reflection for it), for day -30 (not yet), and for day -45, sent
+-- before the switch went on an hour ago.
+INSERT INTO public.season_evaluations(id,plan_id,due_on) VALUES
+ (pg_temp.rf818id(70),pg_temp.rf818id(50),pg_temp.rf818day(3)),
+ (pg_temp.rf818id(71),pg_temp.rf818id(50),pg_temp.rf818day(-30)),
+ (pg_temp.rf818id(72),pg_temp.rf818id(50),pg_temp.rf818day(-45));
+INSERT INTO public.report_for_player(evaluation_id,squad_player_id,report,sent_at) VALUES
+ (pg_temp.rf818id(70),pg_temp.rf818id(42),jsonb_build_object('report_day',pg_temp.rf818day(3)),now()),
+ (pg_temp.rf818id(71),pg_temp.rf818id(42),jsonb_build_object('report_day',pg_temp.rf818day(-30)),now()),
+ (pg_temp.rf818id(72),pg_temp.rf818id(42),jsonb_build_object('report_day',pg_temp.rf818day(-45)),now() - interval '1 day');
+UPDATE public.academy_features SET switched_on_at = now() - interval '1 hour' WHERE organization_id = pg_temp.rf818id(100) AND feature = 'idp';
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.rf818actor(22);
+SELECT pg_temp.rf818check((SELECT array_agg(id) FROM public.my_locked_reports() AS id) = ARRAY[pg_temp.rf818id(71)],
+  '7 the player''s new report waits for their self-reflection; not one they have sent it for, nor one sent before the switch',
+  (SELECT array_agg(id)::text FROM public.my_locked_reports() AS id));
+SELECT pg_temp.rf818actor(30);
+SELECT pg_temp.rf818check(NOT EXISTS (SELECT 1 FROM public.my_locked_reports()), '7 his parent''s copy never waits');
+SELECT pg_temp.rf818actor(10);
+SELECT pg_temp.rf818check(NOT EXISTS (SELECT 1 FROM public.my_locked_reports()), '7 nor his coach''s');
+SELECT pg_temp.rf818actor(22);
+SELECT public.send_reflection(pg_temp.rf818id(42), pg_temp.rf818day(-30), pg_temp.rf818answer('[]'));
+SELECT pg_temp.rf818check(NOT EXISTS (SELECT 1 FROM public.my_locked_reports()), '7 sending it opens the report');
+RESET ROLE;
+DELETE FROM public.player_reflections WHERE squad_player_id = pg_temp.rf818id(42) AND report_day = pg_temp.rf818day(-30);
+DELETE FROM public.academy_features WHERE organization_id = pg_temp.rf818id(100) AND feature = 'idp';
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.rf818actor(22);
+SELECT pg_temp.rf818check(NOT EXISTS (SELECT 1 FROM public.my_locked_reports()), '7 with the switch off, nothing waits');
+RESET ROLE;
+SET LOCAL ROLE anon;
+SELECT pg_temp.rf818check(pg_temp.rf818refused('SELECT * FROM public.my_locked_reports()', '42501'), '7 a signed-out caller can''t ask');
+RESET ROLE;
+
 DO $$
 DECLARE failed text;
 BEGIN
  SELECT string_agg(label || coalesce(' [' || detail || ']', ''), '; ') INTO failed FROM pg_temp.rf818_results WHERE NOT ok;
  IF failed IS NOT NULL THEN RAISE EXCEPTION 'Self-reflection checks failed: %', failed; END IF;
- IF (SELECT count(*) FROM pg_temp.rf818_results) < 33 THEN RAISE EXCEPTION 'Self-reflections: only % checks ran', (SELECT count(*) FROM pg_temp.rf818_results); END IF;
+ IF (SELECT count(*) FROM pg_temp.rf818_results) < 39 THEN RAISE EXCEPTION 'Self-reflections: only % checks ran', (SELECT count(*) FROM pg_temp.rf818_results); END IF;
 END $$;
 ROLLBACK;

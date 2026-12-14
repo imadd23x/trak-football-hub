@@ -56,8 +56,20 @@ export const familyReportsKey = (childId: string, asPlayer: boolean) => ['family
 /** TRAK-529 (Reports 6/10): a child's sent reports, the latest report day first. The player reads his own copy; a
  *  guardian reads the parents' copy (no job or "Did the job?", and only the report's note to the player and parents,
  *  TRAK-531) and never asks for the player's, whose note can be an older message for him alone. */
-/** TRAK-530: with the name of the coach who sent it, for the bell. */
-export type FamilyReport = SentReport & { coachName: string | null }
+/** TRAK-530: with the name of the coach who sent it, for the bell. TRAK-820: `locked` while it waits for the
+ *  player's self-reflection for its report day (the player's copy only). */
+export type FamilyReport = SentReport & { coachName: string | null; locked?: boolean }
+
+/** TRAK-820: the player's reports waiting for their self-reflection. A failed read opens them all: the lock asks for
+ *  the self-reflection, it guards nothing. */
+async function lockedReports(signal: AbortSignal): Promise<Set<string>> {
+  try {
+    const { data, error } = await supabase.rpc('my_locked_reports').abortSignal(signal)
+    return new Set(error ? [] : data ?? [])
+  } catch {
+    return new Set()
+  }
+}
 
 export async function loadFamilyReports(childId: string, asPlayer: boolean, signal: AbortSignal): Promise<FamilyReport[]> {
   const squads = await supabase.from('squad_players').select('id, coach_user_id').eq('linked_player_id', childId).abortSignal(signal)
@@ -65,15 +77,16 @@ export async function loadFamilyReports(childId: string, asPlayer: boolean, sign
   const coachOf = new Map((squads.data ?? []).map(row => [row.id, row.coach_user_id as string | null]))
   const ids = [...coachOf.keys()]
   if (!ids.length) return []
-  const { data, error } = asPlayer
-    ? await supabase.from('report_for_player').select('evaluation_id, sent_at, report, note').in('squad_player_id', ids).abortSignal(signal)
-    : await supabase.from('report_for_family').select('evaluation_id, sent_at, report, note').in('squad_player_id', ids).abortSignal(signal)
+  const [{ data, error }, locked] = await Promise.all([asPlayer
+    ? supabase.from('report_for_player').select('evaluation_id, sent_at, report, note').in('squad_player_id', ids).abortSignal(signal)
+    : supabase.from('report_for_family').select('evaluation_id, sent_at, report, note').in('squad_player_id', ids).abortSignal(signal),
+  asPlayer ? lockedReports(signal) : new Set<string>()])
   if (error) throw error
   const sent = latestFirst(data as unknown as SentReport[])
   const coaches = sent.map(r => coachOf.get(r.report.squad_player_id)).filter((id): id is string => !!id)
   // The name only words the bell; a failed read of it leaves "your coach", never hides a report.
   const names = await fetchCoachNames(coaches, signal).catch(() => ({} as Record<string, string>))
-  return sent.map(r => ({ ...r, coachName: names[coachOf.get(r.report.squad_player_id) ?? ''] ?? null }))
+  return sent.map(r => ({ ...r, coachName: names[coachOf.get(r.report.squad_player_id) ?? ''] ?? null, locked: locked.has(r.evaluation_id) }))
 }
 
 /** TRAK-530: the bell's title for a sent report, as for an assessment (TRAK-202). */
@@ -106,12 +119,21 @@ export function useReportShown(one: SentReport | undefined, readerId: string, ch
   }, [shownId]) // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-/** Home's Latest report and the report's page share one read. */
-export const useFamilyReports = (childId: string | undefined, asPlayer: boolean) => useQuery({
+const opened = (rows: FamilyReport[]) => rows.filter(r => !r.locked)
+const waiting = (rows: FamilyReport[]) => rows.filter(r => r.locked)
+const familyReports = (childId: string | undefined, asPlayer: boolean, select: (rows: FamilyReport[]) => FamilyReport[]) => ({
   queryKey: familyReportsKey(childId ?? '', asPlayer),
-  queryFn: ({ signal }) => loadFamilyReports(childId!, asPlayer, signal),
+  queryFn: ({ signal }: { signal: AbortSignal }) => loadFamilyReports(childId!, asPlayer, signal),
   enabled: !!childId,
+  select,
 })
+
+/** Home's Latest report and the report's page share one read. TRAK-820: a report waiting for the self-reflection is
+ *  left out everywhere (the level, My card, the bell), and only Home and Reports show it, locked (useLockedReports). */
+export const useFamilyReports = (childId: string | undefined, asPlayer: boolean) => useQuery(familyReports(childId, asPlayer, opened))
+
+/** TRAK-820: the player's reports waiting for their self-reflection, the latest report day first. */
+export const useLockedReports = (childId: string | undefined) => useQuery(familyReports(childId, true, waiting))
 
 export const sentReportsKey = (coachId: string | undefined, playerId: string) => ['coach', coachId, 'sent-reports', playerId] as const
 

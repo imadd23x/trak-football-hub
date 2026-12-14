@@ -17,13 +17,14 @@ import { ObjectiveStatusChip } from '@/components/player/ObjectiveStatusChip'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { openedAt } from '@/lib/games/news'
 import { progressLabel } from '@/lib/objective-progress'
-import { bandChange, inStages, overallOf, ratingsOn, reportDate, reportMonth, useFamilyReports, useReportShown, type FamilyReport } from '@/lib/player-report'
+import { bandChange, inStages, overallOf, ratingsOn, reportDate, reportMonth, useFamilyReports, useLockedReports, useReportShown, type FamilyReport } from '@/lib/player-report'
 import { BANDS } from '@/lib/types'
 import { useTranslation } from '@/lib/i18n'
 import { useSeenMarks } from '@/lib/seen-marks'
 import { useFeatureState } from '@/components/trak/parked'
 import { ReportRowsLook } from '@/components/player/ReportsLook'
 import { ReportPage, ReportStory, StoryScreen } from '@/components/player/ReportStory'
+import { ReportGate, ReportWaitingCard } from '@/components/player/SelfReflectionCard'
 import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-700 (Player frame 7/14, index TRAK-690; Imad, 2 Dec): Development › Reports in the player frame, from
@@ -151,6 +152,10 @@ export default function PlayerFrameReports() {
   const { id } = useParams()
   const reports = useFamilyReports(user?.id, true)
   const shown = id ? reports.data?.find(r => r.evaluation_id === id) : undefined
+  // TRAK-820: a report waiting for the self-reflection shows locked, above the list and when opened.
+  const locked = useLockedReports(user?.id).data ?? []
+  const gated = id && !shown ? locked.find(r => r.evaluation_id === id) : undefined
+  const waiting = locked.map(one => <ReportWaitingCard key={one.evaluation_id} one={one} />)
   const lookState = useFeatureState('player_look')
   const look = lookState.on
   const close = useCloseReport()
@@ -160,11 +165,13 @@ export default function PlayerFrameReports() {
     {look ? <div className="arc grid gap-6 pb-4 laptop:gap-8">
       {/* TRAK-775: the reports alone, in one column (TRAK-752); the level is on Stats (TRAK-774). */}
       <DevelopmentTabs active="reports" look />
+      {waiting}
       <Section label={t('common:reports')} read={reports} what={t('common:yourReports')} empty={t('common:noReportYet')}>
         {data => <ReportRowsLook reports={data} list={LIST} tagOf={r => tagOf(user.id, r)} />}
       </Section>
     </div> : <div className="arc grid gap-6 pb-4">
       <DevelopmentTabs active="reports" />
+      {waiting}
       <div className={familyColumns}>
         <Section label={t('common:reports')} read={reports} what={t('common:yourReports')} empty={t('common:noReportYet')}>
           {data => <ReportRows reports={data} readerId={user.id} />}
@@ -179,8 +186,10 @@ export default function PlayerFrameReports() {
       </div>
     </div>}
     {(() => {
-      const title = shown ? t('coachSquad:sentReportName', { month: reportMonth(shown.report.report_day) }) : t('common:reports')
+      const one = shown ?? gated
+      const title = one ? t('coachSquad:sentReportName', { month: reportMonth(one.report.report_day) }) : t('common:reports')
       const body = shown ? look ? <LookReport one={shown} readerId={user.id} wide={wide} /> : <ReportDetail one={shown} readerId={user.id} />
+        : gated ? <ReportGate one={gated} />
         : reports.isError ? <LoadError what={t('common:yourReports')} onRetry={() => { void reports.refetch() }} retrying={reports.isFetching} />
           : reports.data === undefined ? <Skeleton loading lines={4} label={t('common:loadingReport')}>{null}</Skeleton>
             : <p className="m-0 pb-6 text-[15px] text-ink-2">{t('coachSquad:reportNotFound')}</p>

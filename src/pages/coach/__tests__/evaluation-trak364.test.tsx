@@ -19,6 +19,7 @@ import { server } from '../../../../tests/msw/server'
 import { table, rpc, SUPABASE_URL } from '../../../../tests/msw/supabase'
 import { forgetScreens } from '@/lib/screen-memory'
 import { evalDay, squadEvaluation } from '@/lib/evaluation'
+import { reportPeriod } from '@/lib/player-report'
 
 const ZONE = 'Asia/Dubai'
 const DAY = 86_400_000
@@ -171,6 +172,9 @@ describe('TRAK-364 the evaluation', () => {
     expect(within(list).getByRole('button', { name: /^Pat Synthetic/ })).toHaveTextContent('Steady · 6.2')
     expect(within(list).getByRole('button', { name: /^Quinn Synthetic/ })).toHaveTextContent('Not rated yet')
     expect(within(list).queryByText('Rae Synthetic')).toBeNull()
+    // TRAK-817: the page names its period, the first from the season's first day.
+    const period = reportPeriod(plan.starts_on as string, due.dueOn!)
+    expect(screen.getByText(`U16 · ${period} · only you see them until you send`)).toBeInTheDocument()
     // TRAK-531: no helper lines under the list or the note.
     expect(screen.queryByText(/^Not in this evaluation/)).toBeNull()
 
@@ -182,6 +186,7 @@ describe('TRAK-364 the evaluation', () => {
     // Quinn: 5 each to start, Technical up to 8, a note, Done.
     await user().click(await screen.findByRole('button', { name: /^Quinn Synthetic/ }))
     expect(await screen.findByText(/^No ratings yet: each starts at 5\./)).toBeInTheDocument()
+    expect(screen.getByText(period)).toBeInTheDocument()
     setSlider(screen.getAllByRole('slider')[3], 8)
     await user().type(screen.getByLabelText('Note to Quinn and parents'), 'Great first month.')
     expect(screen.queryByText(/Only Quinn sees it/)).toBeNull()

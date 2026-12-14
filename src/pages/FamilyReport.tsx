@@ -9,7 +9,7 @@ import { FamilyPage } from '@/components/trak/FamilyPage'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { Badge } from '@/components/arc/badge/badge'
 import { ReportBody } from '@/components/coach/squad/PlayerReport'
-import { reportDate, reportMonth, useFamilyReports, useReportShown } from '@/lib/player-report'
+import { reportMonth, reportPeriod, useFamilyReports, useReportShown } from '@/lib/player-report'
 import { wasOpened } from '@/lib/games/news'
 import { firstName } from '@/lib/parent-data'
 import { useTranslation } from '@/lib/i18n'
@@ -36,7 +36,7 @@ function Report({ as, childId, readerId, childName }: { as: As; childId: string;
   return <FamilyPage title={title} from={{ label: t('nav:home'), href: `/${as}/home` }}
     status={fresh.current ? <Badge tone="success" dot>{t('common:new')}</Badge> : undefined}
     details={one && <>
-      <span><strong>{`${reportDate(one.report.period_from)} – ${reportDate(one.report.report_day)}`}</strong></span>
+      <span><strong>{reportPeriod(one.report.period_from, one.report.report_day)}</strong></span>
       {childName && <span><UserRound size={14} strokeWidth={1.75} aria-hidden="true" />{childName}</span>}
     </>}>
     {reports.isError ? <p role="alert" className="text-[15px] text-ink-2">{t('common:couldntLoadReport')}{' '}

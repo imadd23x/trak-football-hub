@@ -95,7 +95,7 @@ describe('TRAK-529: the report a player and his parents read', () => {
     screenIs(false)
     renderApp('/player/report/ev-oct')
     expect(await screen.findByRole('heading', { name: 'October report', level: 1 }, { timeout: 5000 })).toBeInTheDocument()
-    expect(screen.getByText('28 Sep – 25 Oct')).toBeInTheDocument()
+    expect(screen.getByText('Report period 28 Sep to 25 Oct')).toBeInTheDocument()
     const note = screen.getByRole('region', { name: 'From your coach' })
     expect(within(note).getByText('Keep talking to Nesta.')).toBeInTheDocument()
     expect(screen.getByText('Moved up: Attitude, Tactical')).toBeInTheDocument()

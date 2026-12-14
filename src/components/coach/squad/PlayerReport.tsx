@@ -17,7 +17,7 @@ import { useTranslation } from '@/lib/i18n'
 import { BANDS } from '@/lib/types'
 import { scoreColor } from '@/lib/rating-engine'
 import {
-  bandOfScore, inStages, loadPlayerReport, loadSentReports, movedUp, overallOf, playerReportKey, reportDate, reportDayOf, reportMonth, reportSummary,
+  bandOfScore, inStages, loadPlayerReport, loadSentReports, movedUp, overallOf, playerReportKey, reportDate, reportDayOf, reportMonth, reportPeriod, reportSummary,
   sentReportsKey, withEntry,
   type PlayerReport as Report, type ReportAssessment, type ReportRatings,
 } from '@/lib/player-report'
@@ -83,7 +83,7 @@ export function ReportBody({ report, name, sentAt, note, reader = 'coach', empty
   // TRAK-814: stages (U12 and under) have no overall band, so no Overall tile and no band ladder.
   const stages = inStages(s.now)
   const ladder = report.assessments.some(a => overallOf(a) != null)
-  const period = `${reportDate(report.period_from)} – ${reportDate(report.report_day)}`
+  const period = reportPeriod(report.period_from, report.report_day)
   const was = s.overallBefore ? t('coachSquad:reportWas', { band: s.overallBefore.word }) : t('coachSquad:reportNoLast')
   const jobs = reader !== 'parent'
   const said = note?.trim()

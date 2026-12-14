@@ -82,7 +82,7 @@ describe('TRAK-527 a player\'s report', () => {
 
     const card = await screen.findByRole('article', { name: 'Nikos’s November report' })
     expect(within(card).getByRole('heading', { name: 'Nikos’s November report' })).toBeInTheDocument()
-    expect(within(card).getByText('26 Oct – 29 Nov')).toBeInTheDocument()
+    expect(within(card).getByText('Report period 26 Oct to 29 Nov')).toBeInTheDocument()
     expect(within(card).getByText('In progress · send on 29 Nov')).toBeInTheDocument()
     // The tiles: the band now (7, 7, 7, 7, 7 and 8 average 7.2) and at the last report (6), jobs done of the matches
     // played, objectives on track, trainings attended.

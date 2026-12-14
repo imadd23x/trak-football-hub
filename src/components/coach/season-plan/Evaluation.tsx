@@ -13,6 +13,7 @@ import { PlayerFace } from '@/components/trak/PlayerFace'
 import { SliderInput } from '@/components/trak/SliderInput'
 import { StageButtons } from '@/components/trak/StageButtons'
 import { ReportPreview } from '@/components/coach/squad/PlayerReport'
+import { reportPeriod } from '@/lib/player-report'
 import { remember, remembered } from '@/lib/screen-memory'
 import { trackEvent } from '@/lib/telemetry'
 import { BANDS } from '@/lib/types'
@@ -65,11 +66,13 @@ function BandChip({ ratings, scheme, move = 0 }: { ratings: Ratings; scheme: Sch
 
 /** The report day `dueOn`, Players then Send. `players` are the consented players of the squad; `latest` each one's
  *  latest ratings; `sent` those already sent their report on this day. `scheme`: what the squad rates (TRAK-813). */
-export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, players, waiting, latest, sent, answersOf, objectivesOf, onPublished, onRefused, scheme = SIX_AREAS }: {
+export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = null, lastReportDay, players, waiting, latest, sent, answersOf, objectivesOf, onPublished, onRefused, scheme = SIX_AREAS }: {
   coachId: string
   planId: string
   squad: string
   dueOn: string
+  /** TRAK-817: the period's first day, for "Report period 9 Nov to 20 Dec"; without it, the day due. */
+  periodStart?: string | null
   /** The last report day sent before this one, which the report counts from. */
   lastReportDay: string | null
   players: EvaluationPlayer[]
@@ -197,7 +200,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
         <header className="flex items-center gap-4">
           <PlayerFace name={open.name} playerId={open.id} size="lg" aria-hidden />
           <div className="grid gap-1">
-            <p className="text-sm text-ink-3">{t('seasonPlan:rdReportDue', { date: evalDay(dueOn) })}</p>
+            <p className="text-sm text-ink-3">{periodStart ? reportPeriod(periodStart, dueOn) : t('seasonPlan:rdReportDue', { date: evalDay(dueOn) })}</p>
             <h2 className="text-[22px] font-medium tracking-[-0.01em] text-ink">{open.name}</h2>
             {open.detail && <p className="text-sm text-ink-3">{open.detail}</p>}
           </div>

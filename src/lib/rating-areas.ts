@@ -1,6 +1,7 @@
 import { ageGroupCeiling } from '@/lib/age-group'
 import { BANDS, type BandConfig } from '@/lib/types'
 import { i18n } from '@/lib/i18n'
+import type { Band } from '@/lib/self-reflection'
 
 /* TRAK-813 (IDP 3/27, index TRAK-810): the one list of what a coach rates. With the academy's `idp` switch off, the
    six areas, 0 to 10. With it on, the four rating bands (Technical, Tactical, Physical, Attitude), 0 to 10, and in a
@@ -71,6 +72,11 @@ export function ratingColumns(scheme: Scheme, values: Record<AreaKey, number>) {
     consistency: null, impact: null, workrate: null, technique: null, spirit: null,
   }
 }
+
+/** TRAK-826: the rating bands low enough for homework: Developing or Difficult (4 or under), or Exploring in stages.
+ *  None with six areas (idp off). */
+export const lowBands = (values: Record<AreaKey, number>, scheme: Scheme) => scheme === SIX_AREAS ? []
+  : scheme.keys.filter(key => scheme.scale === 'stages' ? values[key] === 0 : values[key] <= 4) as Band[]
 
 /** "Technical 7 · Tactical 6 · Physical 8 · Attitude 7", or each one's stage; a stage not picked yet is left blank. */
 export function fourLine(values: Record<AreaKey, number>, scheme: Scheme): string {

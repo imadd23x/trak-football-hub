@@ -1,4 +1,5 @@
 import type { Band } from '@/lib/self-reflection'
+import { i18n } from '@/lib/i18n'
 import type TEXT from '@/locales/en/homework.json'
 
 /* TRAK-825 (IDP 15/27, index TRAK-810): the homework a coach gives on report day for a band rated low (TRAK-824), from
@@ -34,3 +35,15 @@ export const HOMEWORK: readonly Homework[] = [
 
 export const homeworkFor = (band: Band) => HOMEWORK.filter(h => h.band === band)
 export const homeworkById = (id: string | undefined) => HOMEWORK.find(h => h.id === id)
+/** TRAK-826: a drill's name in the language showing, or its id for one the app no longer lists. */
+export const drillName = (drill: string) => (homeworkById(drill) ? i18n.t(`homework:${drill as HomeworkId}.name`) : drill)
+
+/* TRAK-826: how much of a given homework is done, as player_report() counts it. Its week runs from the report day it
+   was given on (week 0 is the first seven days), in the academy's days; it ends on the next report day. */
+const DAY = 86_400_000
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / DAY)
+type Given = { per_week: number; starts_on: string; ends_on: string }
+/** "done 3 of 12": the weekly number times its weeks. */
+export const homeworkTotal = (h: Given) => h.per_week * Math.ceil(daysBetween(h.starts_on, h.ends_on) / 7)
+/** The homework's week on `today`. */
+export const homeworkWeek = (h: Given, today: string) => Math.floor(daysBetween(h.starts_on, today) / 7)

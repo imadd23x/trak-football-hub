@@ -170,11 +170,13 @@ export function reportDayOf(plan: { starts_on: string | null; ends_on: string | 
 }
 
 /** TRAK-531: Preview on report day, the report as Send will store it: the ratings on screen as the report day's
- *  assessment, and each objective's answer on screen as its answer now. */
+ *  assessment, and each objective's answer on screen as its answer now. TRAK-826: `homework`, the homework Send will
+ *  give. */
 export function withEntry(report: PlayerReport, ratings: ReportRatings, progress: Partial<Record<string, Progress>>,
-  add: string[] = [], choice?: string | null): PlayerReport {
+  add: string[] = [], choice?: string | null, homework?: PlayerReport['homework']): PlayerReport {
   return {
     ...report,
+    ...(homework && { homework }),
     assessments: [...report.assessments, { id: 'preview', day: report.report_day, ...ratings }],
     objectives: report.objectives.map(o => ({ ...o, now: progress[o.id] ?? o.now })),
     // TRAK-823: the next period's objectives as Send will leave them: Met ones off, the added ones on (the player's

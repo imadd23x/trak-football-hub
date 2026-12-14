@@ -2,7 +2,9 @@ import { format, parseISO } from 'date-fns'
 import { Badge } from '@/components/arc/badge/badge'
 import { ObjectivePath } from '@/components/player/ObjectivePath'
 import { ATTRIBUTE_WORD } from '@/lib/squad/attribute-words'
-import { STAGES, areasOf, isStage, stageColours, type AreaKey } from '@/lib/rating-areas'
+import { AREA_WORD, STAGES, areasOf, isStage, stageColours, type AreaKey } from '@/lib/rating-areas'
+import { evalDay } from '@/lib/evaluation'
+import { drillName } from '@/lib/training/library/homework'
 import { bandOfScore, ratingsOn, reportDate, type PlayerReport, type ReportAssessment, type ReportObjective } from '@/lib/player-report'
 import { dateLocale, i18n, useTranslation } from '@/lib/i18n'
 import { shownObjective } from '@/lib/objective-words'
@@ -11,7 +13,8 @@ import { shownObjective } from '@/lib/objective-words'
    ProgressChart replaces Then and now: a row per rating band (six areas on an older report) with this report's word
    under its name, a column per report day of the season, a dot in the band's or stage's colour on each day up to this
    report, the later days empty. The word sits under the name, not at the row's end, so ten report days fit a phone. ObjectiveWords: the coach's word and the player's own side by side, once the player
-   has given one. NextObjectives: the objectives carried into the next period. */
+   has given one. NextObjectives: the objectives carried into the next period.
+   TRAK-826: ReportHomework, the homework given with the report (the player's and the coach's copies; parents' have none). */
 
 /** The chart's columns: the season's report days as the report kept them, or, on a report sent before TRAK-823, the
  *  last report day and the next one; this report's day always among them. */
@@ -126,6 +129,18 @@ export function NextObjectives({ report, reader }: { report: PlayerReport; reade
     {(report.next_objectives ?? []).map(o => <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0">
       <span className="min-w-0 break-words text-[15px] font-medium text-ink">{shownObjective(o.title)}</span>
       <ChoiceTag o={o} reader={reader} />
+    </li>)}
+  </ul>
+}
+
+/** TRAK-826: the homework given with this report: its band, the drill, and how often until the next report day. */
+export function ReportHomework({ report }: { report: PlayerReport }) {
+  const { t } = useTranslation()
+  return <ul aria-label={t('common:homework')} className="m-0 grid list-none divide-y divide-line p-0">
+    {(report.homework ?? []).map(h => <li key={h.id} className="grid gap-0.5 py-3 first:pt-0 last:pb-0">
+      <span className="text-sm text-ink-3">{t(AREA_WORD[h.area as AreaKey])}</span>
+      <span className="break-words text-[15px] font-medium text-ink">{drillName(h.drill)}</span>
+      <span className="text-sm text-ink-3">{t('common:homeworkOften', { times: h.per_week, date: evalDay(h.ends_on) })}</span>
     </li>)}
   </ul>
 }

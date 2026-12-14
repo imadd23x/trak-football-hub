@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCoachSquad } from '@/lib/coach-squad'
 import { planSquad, useSeasonPlan } from '@/lib/season-plan'
-import { evalDay, latestRatings } from '@/lib/evaluation'
+import { evalDay, evaluationDates, latestRatings, rhythmOf } from '@/lib/evaluation'
 import { periodFrom, reportPeriod } from '@/lib/player-report'
 import { schemeFor } from '@/lib/rating-areas'
 import { useFeatureState } from '@/components/trak/parked'
@@ -17,6 +17,8 @@ import { useSquadRoster } from '@/components/coach/squad/useSquadRoster'
 import { useReportDayAnswers, useSentOnDay, useSquadEvaluations } from '@/components/coach/season-plan/useEvaluation'
 import { EvaluationSteps } from '@/components/coach/season-plan/Evaluation'
 import { usePlayerObjectives } from '@/components/coach/season-plan/usePlayerObjectives'
+import { useCoachHomework } from '@/components/coach/season-plan/useHomework'
+import { homeworkTotal } from '@/lib/training/library/homework'
 import { PageTop } from '@/components/coach/PageTop'
 import { useTranslation } from '@/lib/i18n'
 import { lineWord } from '@/lib/position-words'
@@ -54,6 +56,14 @@ export default function CoachEvaluation() {
   const scheme = schemeFor(idp.on, squad)
   // TRAK-821: the day's self-reflections; a failed read leaves them out, never the day.
   const reflections = useReflectionsOn(idp.on ? user?.id : undefined, due?.dueOn)
+  // TRAK-826: homework runs until the next report day, so none at the season's last; last time's shows under each band.
+  // A failed read leaves last time's out, never the day.
+  const homework = useCoachHomework(user?.id, idp.on)
+  const homeworkUntil = idp.on && plan && due?.dueOn
+    ? evaluationDates({ startsOn: plan.starts_on, endsOn: plan.ends_on, every: rhythmOf(plan).every }).find(day => day > due.dueOn!) ?? null : null
+  const lastHomework = (id: string) => (lastReportDay ? Object.fromEntries((homework.data ?? [])
+    .filter(h => h.playerId === id && h.starts_on === lastReportDay)
+    .map(h => [h.area, { drill: h.drill, done: h.weeks.length, total: homeworkTotal(h) }])) : undefined)
 
   let body
   if (!squad) body = <p className="text-sm text-ink-2">{t('seasonPlan:rdPickSquad')}</p>
@@ -87,7 +97,8 @@ export default function CoachEvaluation() {
         periodStart={plan.starts_on ? periodFrom(lastReportDay, plan.starts_on) : null}
         lastReportDay={lastReportDay} players={players} waiting={waiting} latest={latestRatings(roster.assessments, scheme)} scheme={scheme}
         sent={sent.sent} answersOf={id => answers.data?.get(id)} objectivesOf={held.of}
-        onPublished={setPublished} onRefused={roster.retry} reflections={idp.on ? reflections.data : undefined} />
+        onPublished={setPublished} onRefused={roster.retry} reflections={idp.on ? reflections.data : undefined}
+        homeworkUntil={homeworkUntil} lastHomework={lastHomework} />
     </div>
   }
 

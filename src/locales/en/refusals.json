@@ -112,5 +112,9 @@
   "inviteParentEmail": "Your parent's email must be different from yours",
   "assessmentNotAuthorized": "Not authorized for this assessment",
   "assessmentNothingSaved": "Nothing was saved",
-  "assessmentNoSharedPlan": "This squad has no shared season plan"
+  "assessmentNoSharedPlan": "This squad has no shared season plan",
+  "homeworkLowBand": "Homework is for a band rated Developing or lower",
+  "homeworkOneDrill": "Homework is one drill a band, 1 to 3 times a week",
+  "homeworkOff": "Homework is switched off for your academy",
+  "homeworkLastDay": "No homework after the season's last report day"
 }

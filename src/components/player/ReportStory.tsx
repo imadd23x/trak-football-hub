@@ -6,7 +6,7 @@ import { ArrowDown, ArrowRight, ArrowUp, FileText, IdCard, X } from 'lucide-reac
 import { Button } from '@/components/arc/button/button'
 import { BandBars, CATEGORIES } from '@/components/player/LatestEvaluation'
 import { ObjectivePath } from '@/components/player/ObjectivePath'
-import { NextObjectives, ObjectiveItem, ProgressChart, nextDates, readerOf } from '@/components/player/ReportIdp'
+import { NextObjectives, ObjectiveItem, ProgressChart, ReportHomework, nextDates, readerOf } from '@/components/player/ReportIdp'
 import { useFamilyFeature } from '@/components/trak/parked'
 import {
   bandStep, fullReportPath, levelOf, movedDown, movedUp, ratingsOn, reportPeriod, reportSummary, stepAfter, storySteps, type FamilyReport, type StoryStep,
@@ -149,6 +149,15 @@ function Next({ one, heading = true }: { one: FamilyReport; heading?: boolean })
   </section>
 }
 
+/** TRAK-827: the homework given with the report. */
+function Homework({ one, heading = true }: { one: FamilyReport; heading?: boolean }) {
+  const { t } = useTranslation()
+  return <section aria-labelledby="story-homework" data-story="homework" className="grid content-start gap-4">
+    <Heading id="story-homework" big={heading}>{t('common:homework')}</Heading>
+    <div className="rounded-2xl border border-line bg-surface p-4"><ReportHomework report={one.report} /></div>
+  </section>
+}
+
 /** The coach's name and message, in a card: the laptop page's and the Full report's (TRAK-764). */
 export function CoachCard({ one }: { one: FamilyReport }) {
   return <CoachSaid one={one} big={false} />
@@ -177,7 +186,7 @@ function Coach({ one, heading = true }: { one: FamilyReport; heading?: boolean }
 }
 
 const STEPS: Record<StoryStep, (props: { one: FamilyReport; heading?: boolean }) => ReactNode> = {
-  level: Level, game: Game, did: Did, coach: Coach, progress: Progress, objectives: Objectives, next: Next,
+  level: Level, game: Game, did: Did, coach: Coach, progress: Progress, objectives: Objectives, homework: Homework, next: Next,
 }
 
 /** Full report (the main button) and See my card: one under the other in the story, side by side on a laptop. */

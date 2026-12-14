@@ -47,3 +47,7 @@ type Given = { per_week: number; starts_on: string; ends_on: string }
 export const homeworkTotal = (h: Given) => h.per_week * Math.ceil(daysBetween(h.starts_on, h.ends_on) / 7)
 /** The homework's week on `today`. */
 export const homeworkWeek = (h: Given, today: string) => Math.floor(daysBetween(h.starts_on, today) / 7)
+/** TRAK-827: how many times it was done in `today`'s week, from the week of each Done. */
+export const doneThisWeek = (h: Given & { weeks: number[] }, today: string) => h.weeks.filter(w => w === homeworkWeek(h, today)).length
+/** TRAK-827: running on `today`, from the report day it was given on until the next. */
+export const homeworkRuns = (h: Given, today: string) => h.starts_on <= today && today < h.ends_on

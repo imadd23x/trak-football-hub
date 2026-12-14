@@ -284,13 +284,14 @@ export const movedDown = (now: ReportRatings, before: ReportRatings | null): Att
 
 /** TRAK-733 (Player look 10/15): a report's story on a phone: Your level, Your game, What you did, then From your coach
  *  when the coach wrote a message. */
-export type StoryStep = 'level' | 'game' | 'did' | 'coach' | 'progress' | 'objectives' | 'next'
-/** TRAK-823: with idp the story opens on progress, then the objectives, the coach's message and the next period's
- *  objectives, each only when the report has it. */
+export type StoryStep = 'level' | 'game' | 'did' | 'coach' | 'progress' | 'objectives' | 'homework' | 'next'
+/** TRAK-823: with idp the story opens on progress, then the objectives, the coach's message, the homework (TRAK-827)
+ *  and the next period's objectives, each only when the report has it. */
 export const storySteps = (note: string, idp?: PlayerReport): StoryStep[] => {
   const coach = note.trim() ? ['coach' as const] : []
   if (!idp) return ['level', 'game', 'did', ...coach]
   return ['progress', ...(idp.objectives.length ? ['objectives' as const] : []), ...coach,
+    ...(idp.homework?.length ? ['homework' as const] : []),
     ...(idp.next_period && idp.next_objectives?.length ? ['next' as const] : [])]
 }
 /** The step after a tap or an arrow key: on or back, within the story. */

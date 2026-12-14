@@ -24,6 +24,8 @@ import { reportDate, useFamilyReports } from '@/lib/player-report'
 import { meetText, useReportsOwnAbsence, type PlayerEvent } from '@/lib/player-events'
 import { shownEventKit, slotKitWord } from '@/lib/kit-templates'
 import { venueParts } from '@/lib/venue-link'
+import { HomeworkRow, useRunningHomework } from '@/components/player/Homework'
+import { doneThisWeek } from '@/lib/training/library/homework'
 import { fromCoach, taskGroup, tasksToShow, useAnswerTask, useMyTasks, type MyTask } from '@/lib/tasks'
 import { useOnline } from '@/lib/online'
 import { useSeenMarks } from '@/lib/seen-marks'
@@ -42,10 +44,8 @@ export const eventPath = (event: { id: string }) => `/player/events/${encodeURIC
 const card = 'rounded-2xl border border-line bg-surface'
 const headLink = 'rounded-md text-sm font-medium text-ink-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary'
 const match = (event: PlayerEvent) => event.kind === 'match' || event.kind === 'tournament'
-const phoneZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone
-
-/** The academy's time zone, from the season plan; the phone's until it's read. */
-export const useAcademyZone = () => useMySeason().data?.time_zone || phoneZone()
+/** TRAK-827: moved to my-season, for Home's homework. */
+export { useAcademyZone } from '@/lib/my-season'
 
 /** What leads Home: the next match; with none coming, the next event of any kind; with none, nothing. */
 export function leadOf(events: PlayerEvent[]) {
@@ -190,7 +190,7 @@ const unopenedEvaluation = (childId: string, latest: PlayerMatch | undefined) =>
     && !wasOpened(childId, childId, 'review', latest.event_id, new Date(0).toISOString()) ? latest : null
 
 /** What the coach sent that's waiting, newest first: the latest report while unopened, the newest match's Coach's
- *  Evaluation while unopened (TRAK-737), and the tasks not answered yet.
+ *  Evaluation while unopened (TRAK-737), the tasks not answered yet, and the homework not done for this week (TRAK-827).
  *  A task answered here stays, with its Undo, until the tasks change or Home opens again (as My tasks keeps it). With
  *  nothing waiting, nothing. */
 export function FromCoach({ childId }: { childId: string }) {
@@ -205,11 +205,16 @@ export function FromCoach({ childId }: { childId: string }) {
   const now = Date.now()
   // TRAK-819: a Remind for the self-reflection is Home's card, not a second row here.
   const all = tasksToShow(tasks.data ?? [], now).filter(task => task.source_type !== 'reflection')
-  // The tasks waiting when the list last changed; one answered since keeps its place.
-  const ids = all.map(task => task.task_id).sort().join(',')
+  const { running, today } = useRunningHomework()
+  // Homework comes from the squad's coach.
+  const coach = useMySeason().data?.coach_name
+  // The tasks and homework waiting when the list last changed; one answered or done since keeps its place.
+  const ids = [...all.map(task => task.task_id), ...running.map(h => h.id)].sort().join(',')
   const kept = useRef<{ ids: string; waiting: Set<string> }>()
-  if (kept.current?.ids !== ids) kept.current = { ids, waiting: new Set(all.filter(task => taskGroup(task, now) !== 'answered').map(task => task.task_id)) }
+  if (kept.current?.ids !== ids) kept.current = { ids, waiting: new Set([...all.filter(task => taskGroup(task, now) !== 'answered').map(task => task.task_id),
+    ...running.filter(h => doneThisWeek(h, today) < h.per_week).map(h => h.id)]) }
   const waiting = all.filter(task => kept.current!.waiting.has(task.task_id))
+  const homework = running.filter(h => kept.current!.waiting.has(h.id))
   const latest = reports.data?.[0]
   const fresh = latest && !wasOpened(childId, childId, 'report', latest.evaluation_id, latest.sent_at) ? latest : null
   const send = (task: MyTask, undo: boolean) => answer.mutate({ taskId: task.task_id, undo }, { onError: () => toast(t('common:taskDidntSave')) })
@@ -224,9 +229,10 @@ export function FromCoach({ childId }: { childId: string }) {
       to={`/player/matches/${encodeURIComponent(evaluation.event_id)}`} label={t('common:coachsEvaluation')} /> }] : []),
     ...waiting.map(task => ({ at: task.sent_at, key: `task-${task.task_id}`,
       node: <TaskCard task={task} offline={!online} line={false} onAnswer={undo => send(task, undo)} /> })),
+    ...homework.map(h => ({ at: h.starts_on, key: `homework-${h.id}`, node: <HomeworkRow homework={h} today={today} line={false} /> })),
   ].sort((a, b) => b.at.localeCompare(a.at))
   if (!items.length) return null
-  const names = [...new Set([fresh?.coachName, evaluation?.coach_name, ...waiting.map(task => task.coach_name)].map(name => name?.trim()).filter(Boolean))]
+  const names = [...new Set([fresh?.coachName, evaluation?.coach_name, ...waiting.map(task => task.coach_name), homework.length ? coach : undefined].map(name => name?.trim()).filter(Boolean))]
   const heading = names.length > 1 ? t('common:fromYourCoaches') : fromCoach(names[0])
   return <section aria-labelledby="home-from-coach" className="arc grid gap-3">
     <SectionLabel id="home-from-coach"><span className="inline-flex items-center gap-2">

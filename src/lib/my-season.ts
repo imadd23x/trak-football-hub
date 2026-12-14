@@ -26,6 +26,9 @@ export type MySeason = Omit<Row, 'objectives' | 'season_objectives'> & { objecti
 
 export const mySeasonKey = (userId: string | undefined, child?: string) => ['season-plan-for-player', userId, child ?? null] as const
 
+/** The academy's time zone, from the season plan; the phone's until it's read. */
+export const useAcademyZone = () => useMySeason().data?.time_zone || Intl.DateTimeFormat().resolvedOptions().timeZone
+
 /** `enabled` false asks for nothing: a guardian with no child chosen yet must not ask for a plan of their own. */
 export function useMySeason(child?: string, enabled = true) {
   const { user } = useAuth()

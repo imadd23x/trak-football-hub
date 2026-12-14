@@ -386,5 +386,11 @@
   "yourChoice": "Δική σου επιλογή",
   "nameChoice": "Επιλογή: {{name}}",
   "homework": "Ασκήσεις για το σπίτι",
-  "homeworkOften": "{{times}}× την εβδομάδα έως {{date}}"
+  "homeworkOften": "{{times}}× την εβδομάδα έως {{date}}",
+  "homeworkBand": "Άσκηση για το σπίτι · {{band}}",
+  "homeworkWeekLine": "Άσκηση για το σπίτι · {{done}} από {{times}} αυτή την εβδομάδα",
+  "homeworkWeekDone": "Έγινε για αυτή την εβδομάδα",
+  "homeworkMinutes": "{{minutes}} λεπτά",
+  "homeworkThisWeek": "Αυτή την εβδομάδα",
+  "homeworkOfTimes": "{{done}} από {{times}}"
 }

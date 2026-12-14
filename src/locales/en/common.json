@@ -386,5 +386,11 @@
   "yourChoice": "Your choice",
   "nameChoice": "{{name}}’s choice",
   "homework": "Homework",
-  "homeworkOften": "{{times}}× a week until {{date}}"
+  "homeworkOften": "{{times}}× a week until {{date}}",
+  "homeworkBand": "Homework · {{band}}",
+  "homeworkWeekLine": "Homework · {{done}} of {{times}} this week",
+  "homeworkWeekDone": "Done for this week",
+  "homeworkMinutes": "{{minutes}} min",
+  "homeworkThisWeek": "This week",
+  "homeworkOfTimes": "{{done}} of {{times}}"
 }

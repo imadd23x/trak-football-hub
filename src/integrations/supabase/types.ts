@@ -2645,6 +2645,7 @@ export type Database = {
         Returns: { created_at: string; last_fetched_at: string | null }[]
       }
       revoke_my_calendar_link: { Args: never; Returns: boolean }
+      my_locked_reports: { Args: never; Returns: string[] }
       feature_on: { Args: { p_feature: string }; Returns: boolean }
       family_academy: {
         Args: { p_child: string }

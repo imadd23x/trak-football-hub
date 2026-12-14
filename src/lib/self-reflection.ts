@@ -177,25 +177,37 @@ export type Reflection = Pick<Tables<'player_reflections'>, 'squad_player_id' | 
 
 const dayReflectionsKey = (coachId: string | undefined, reportDay: string | null | undefined) => ['coach', coachId, 'reflections', reportDay] as const
 
+/** The coach's players' self-reflections for a report day, or with `null` their answers on joining, by squad row. */
+async function loadReflections(reportDay: string | null, signal: AbortSignal) {
+  const all = supabase.from('player_reflections').select('squad_player_id, objectives, best, hard, hard_why, next_title, next_band, next_position, sent_at')
+  const { data, error } = await (reportDay ? all.eq('report_day', reportDay) : all.is('report_day', null)).abortSignal(signal)
+  if (error) throw error
+  return new Map((data as unknown as Reflection[]).map(r => [r.squad_player_id, r]))
+}
+
 /** Every self-reflection the coach's players sent for `reportDay`, by squad row (the coach reads only their players'). */
 export function useReflectionsOn(coachId: string | undefined, reportDay: string | null | undefined) {
   return useQuery({
     queryKey: dayReflectionsKey(coachId, reportDay),
     enabled: !!coachId && !!reportDay,
-    queryFn: async ({ signal }) => {
-      const { data, error } = await supabase.from('player_reflections')
-        .select('squad_player_id, objectives, best, hard, hard_why, next_title, next_band, next_position, sent_at')
-        .eq('report_day', reportDay!).abortSignal(signal)
-      if (error) throw error
-      return new Map((data as unknown as Reflection[]).map(r => [r.squad_player_id, r]))
-    },
+    queryFn: ({ signal }) => loadReflections(reportDay!, signal),
   })
 }
 
-/** Remind: a task for each player of the squad who hasn't sent theirs for the day (once each). */
+/** TRAK-833 (IDP 23/27): what the coach's players told them on joining, by squad row. */
+export function useJoiningAnswers(coachId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: dayReflectionsKey(coachId, 'joining'),
+    enabled: !!coachId && enabled,
+    queryFn: ({ signal }) => loadReflections(null, signal),
+  })
+}
+
+/** Remind: a task for each player of the squad who hasn't sent theirs for the day (once each); a null day, those who
+ *  haven't answered on joining. */
 export function useRemindReflections() {
   return useMutation({
-    mutationFn: async ({ squad, reportDay }: { squad: string; reportDay: string }) => {
+    mutationFn: async ({ squad, reportDay }: { squad: string; reportDay: string | null }) => {
       const { data, error } = await supabase.rpc('remind_reflections', { p_squad: squad, p_report_day: reportDay })
       if (error) throw error
       return data

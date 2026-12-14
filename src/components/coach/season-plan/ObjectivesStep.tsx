@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { ChevronLeft } from 'lucide-react'
+import { useMutation } from '@tanstack/react-query'
+import { ChevronLeft, Pointer } from 'lucide-react'
+import { Alert } from '@/components/arc/alert/alert'
 import { Button } from '@/components/arc/button/button'
 import { Progress } from '@/components/arc/progress/progress'
 import { LoadError } from '@/components/trak/LoadError'
@@ -12,15 +14,19 @@ import type { Tables } from '@/integrations/supabase/types'
 import { useTranslation } from '@/lib/i18n'
 import { lineGroupWord } from '@/lib/position-words'
 import { PlayerObjectivesSheet } from './PlayerObjectivesSheet'
-import { usePlayerObjectives } from './usePlayerObjectives'
-import { shownObjective } from '@/lib/objective-words'
+import { usePlayerObjectives, useSavePlayerObjectives } from './usePlayerObjectives'
+import { sameObjective, shownObjective } from '@/lib/objective-words'
+import { MAX_PLAYER_OBJECTIVES, type ObjectivePick } from '@/lib/player-objectives'
+import { useJoiningAnswers } from '@/lib/self-reflection'
+import { useFeature } from '@/components/trak/parked'
 
 /* TRAK-354 (Season plan 6/18, spec TRAK-348): step 3, Player objectives. Every placed, consented player, by line;
    a name opens their objectives, and Save · next goes on to the next player with none. The step saves with none.
    No position, no objectives: those players are named apart, with the way back to Positions. Players waiting for
    consent are counted, never listed, as in Positions. A link with ?player= opens that player's sheet. TRAK-795
    (Kostas, 11 Dec): watching means "no position yet", so nobody here is watched: every player stays in their line,
-   and the sheet has no Watch first. Watching lives in Positions. */
+   and the sheet has no Watch first. Watching lives in Positions. TRAK-833 (IDP 23/27): what each player chose to work
+   on when they joined comes first in their sheet, and "Add each player's choice" adds it wherever a place is free. */
 
 type Player = Tables<'squad_players'>
 
@@ -36,6 +42,9 @@ export function ObjectivesStep({ coachId, seasonObjectives, onBack, onPositions,
   const objectives = usePlayerObjectives(coachId)
   const { t } = useTranslation()
   const [openId, setOpenId] = useState<string | null>(null)
+  const answers = useJoiningAnswers(coachId, useFeature('idp')).data
+  const save = useSavePlayerObjectives(coachId)
+  const addChoices = useMutation({ mutationFn: (list: { id: string; picked: ObjectivePick[] }[]) => Promise.all(list.map(one => save.mutateAsync(one))) })
   // A link to a player opens their sheet here, once.
   const [params, setParams] = useSearchParams()
   const asked = useRef(params.get('player'))
@@ -51,6 +60,14 @@ export function ObjectivesStep({ coachId, seasonObjectives, onBack, onPositions,
   const board = positionsBoard(roster.players, roster.consentPending)
   const placed = board.lines.flatMap(line => line.players)
   const withSome = placed.filter(p => objectives.of(p.id).length > 0).length
+  // A player's choice on joining, while it isn't theirs already and a place is free.
+  const choiceOf = (id: string) => answers?.get(id)?.next_title ?? undefined
+  const picks = (id: string): ObjectivePick[] => objectives.of(id).map(({ title, source, seasonObjectiveId }) => ({ title, source, seasonObjectiveId }))
+  const choices = placed.flatMap(p => {
+    const choice = choiceOf(p.id), held = objectives.of(p.id)
+    return choice && held.length < MAX_PLAYER_OBJECTIVES && !held.some(o => sameObjective(o.title, choice))
+      ? [{ id: p.id, picked: [...picks(p.id), { title: choice, source: 'own' as const, seasonObjectiveId: null }] }] : []
+  })
 
   // Save · next: the next placed player after this one with no objective yet.
   const opened = placed.find(p => p.id === openId)
@@ -74,7 +91,7 @@ export function ObjectivesStep({ coachId, seasonObjectives, onBack, onPositions,
   return (
     <div className="arc grid gap-6 laptop:gap-8">
       {opened && <PlayerObjectivesSheet coachId={coachId} player={{ id: opened.id, name: opened.player_name, position: opened.position }}
-        seasonObjectives={seasonObjectives} open onOpenChange={open => { if (!open) setOpenId(null) }} quiet
+        seasonObjectives={seasonObjectives} choice={choiceOf(opened.id)} open onOpenChange={open => { if (!open) setOpenId(null) }} quiet
         saveLabel={next ? t('seasonPlan:saveNext', { name: next.player_name }) : t('seasonPlan:saveBackList')} onSaved={() => setOpenId(next?.id ?? null)} />}
 
       <section aria-labelledby="objectives-progress" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
@@ -84,6 +101,10 @@ export function ObjectivesStep({ coachId, seasonObjectives, onBack, onPositions,
         {board.waiting > 0 && <p className="text-sm text-ink-3">{t('seasonPlan:waitingConsent', { count: board.waiting })}</p>}
       </section>
 
+      {choices.length > 0 && <Button variant="ghost" className="w-full" loading={addChoices.isPending} onClick={() => addChoices.mutate(choices)}>
+        <Pointer size={16} aria-hidden="true" />{t('seasonPlan:addChoices', { count: choices.length })}
+      </Button>}
+      {addChoices.isError && <Alert tone="danger" title={t('seasonPlan:couldntSaveShort')} />}
 
       {board.unplaced.length > 0 && <section aria-labelledby="objectives-unplaced" className="grid gap-2 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
         <h3 id="objectives-unplaced" className="text-base font-medium text-ink">{t('seasonPlan:noPositionYet')} <span className="font-normal text-ink-3">· {board.unplaced.length}</span></h3>

@@ -18,6 +18,8 @@ import { Stepper } from '@/components/arc/stepper/stepper'
 import { PositionsStep } from '@/components/coach/season-plan/PositionsStep'
 import { ObjectivesStep } from '@/components/coach/season-plan/ObjectivesStep'
 import { ShareStep } from '@/components/coach/season-plan/ShareStep'
+import { JoiningCount } from '@/components/coach/season-plan/ReflectionParts'
+import { useFeature } from '@/components/trak/parked'
 import { PlanView } from '@/components/coach/season-plan/PlanView'
 import { PlanEdit } from '@/components/coach/season-plan/PlanEdit'
 import { SeasonObjectivesEditor } from '@/components/coach/season-plan/SeasonObjectivesEditor'
@@ -82,6 +84,7 @@ export default function CoachSeasonPlan() {
   const step = onPositions ? 1 : onObjectives ? 2 : onShare ? 3 : 0
   const goTo = (index: number) => navigate(STEP_PATHS[index])
   const shared = season.plan?.shared_at ? season.plan : null
+  const idp = useFeature('idp')
   const sharedOn = shared ? lastShared(shared) : null
 
   return (
@@ -107,6 +110,8 @@ export default function CoachSeasonPlan() {
             : <PlanView coachId={user.id} squad={squad} plan={shared} seasonObjectives={objectives.data ?? []} />)
           : editing ? <Navigate to="/coach/season-plan" replace />
           : <div className="arc grid gap-5">
+            {/* TRAK-833 (IDP 23/27): who has told the coach about their game, with Remind, over every step. */}
+            {idp && user && <JoiningCount coachId={user.id} squad={squad} />}
             <Stepper steps={STEPS.map(s => ({ id: s.id, label: t(s.label) }))} current={step} label={t('seasonPlan:stepsLabel')} onStepSelect={goTo} jumpAhead />
             {/* Keyed by squad, not plan: the first save creates the plan, and "Saved" must survive it. */}
             <div className={step === 0 ? undefined : 'hidden'}>

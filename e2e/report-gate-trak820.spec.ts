@@ -110,7 +110,7 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     await page.getByRole('button', { name: 'Send to Coach Xabi Alonso' }).click()
 
     await expect(page).toHaveURL(/\/player\/development\/reports\/ev-new$/)
-    await expect(page.getByRole('heading', { name: 'Your level' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Your progress' })).toBeVisible()
     expect(calls).toEqual([{ p_squad_player_id: 'sq-820', p_report_day: REPORT_DAY, p_answers: {
       objectives: [], best: ['Long passing'], hard: ['Going up for headers'], next: { title: 'Wins their headers', band: 'physical' },
     } }])

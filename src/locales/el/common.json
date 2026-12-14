@@ -378,5 +378,11 @@
   "notFoundTitle": "Δεν βρίσκουμε αυτή τη σελίδα",
   "notFoundBody": "Η διεύθυνση μπορεί να είναι λάθος ή η σελίδα να έχει μετακινηθεί.",
   "notFoundHome": "Μετάβαση στην Αρχική",
-  "reportPeriod": "Περίοδος αναφοράς {{from}} έως {{to}}"
+  "reportPeriod": "Περίοδος αναφοράς {{from}} έως {{to}}",
+  "yourProgress": "Η πρόοδός σου",
+  "progressChart": "Η πρόοδος σε κάθε ημέρα αναφοράς",
+  "nextObjectives": "Στόχοι της επόμενης περιόδου",
+  "periodDates": "{{from}} έως {{to}}",
+  "yourChoice": "Δική σου επιλογή",
+  "nameChoice": "Επιλογή: {{name}}"
 }

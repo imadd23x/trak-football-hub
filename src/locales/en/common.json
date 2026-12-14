@@ -378,5 +378,11 @@
   "notFoundTitle": "We can't find that page",
   "notFoundBody": "The address may be wrong, or the page may have moved.",
   "notFoundHome": "Go to Home",
-  "reportPeriod": "Report period {{from}} to {{to}}"
+  "reportPeriod": "Report period {{from}} to {{to}}",
+  "yourProgress": "Your progress",
+  "progressChart": "Progress on each report day",
+  "nextObjectives": "Next period’s objectives",
+  "periodDates": "{{from}} to {{to}}",
+  "yourChoice": "Your choice",
+  "nameChoice": "{{name}}’s choice"
 }

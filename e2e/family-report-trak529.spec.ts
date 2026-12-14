@@ -56,7 +56,7 @@ async function backend(context: BrowserContext, as: 'player' | 'parent', unexpec
     if (path === '/rest/v1/rpc/guardian_consent_applies') return json(true)
     if (path === '/rest/v1/rpc/my_session_is_live') return json(true)
     if (path === '/rest/v1/rpc/my_consent_status') return json({ required: false, invited_parent: null })
-    if (path === '/rest/v1/rpc/family_feature_on') return json(req.postDataJSON()?.p_feature !== 'player_frame') // TRAK-695: the player frame (player_frame) stays off here.
+    if (path === '/rest/v1/rpc/family_feature_on') return json(!['player_frame', 'idp'].includes(req.postDataJSON()?.p_feature)) // TRAK-695: the player frame (player_frame) stays off here; TRAK-823: idp too, so the report keeps Then and now.
     if (path === '/rest/v1/player_details') return rows([{ position: 'Defender', current_club: 'Rehearsal FC', age_group: 'U16' }])
     if (path === '/rest/v1/squad_players') return rows([{ id: 'sq-529', coach_user_id: 'coach-529' }])
     if (path === '/rest/v1/report_for_player' || path === '/rest/v1/report_for_family') {

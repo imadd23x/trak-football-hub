@@ -17,7 +17,8 @@ import { usePlayerObjectives, useSavePlayerObjectives } from './usePlayerObjecti
    panel, Tarek 5 Nov), opened from a name in step 3 and from the player's page. Up to two: the six for their position,
    those supporting the squad's season objectives first, or the coach's own. A third is refused with the reason. One
    Save writes the list; Players see them once the plan is shared (TRAK-356, TRAK-366). TRAK-512 (Imad, 20 Nov): no
-   helper lines; a card's second line only when it backs a season objective; Create your own shows an "e.g.". */
+   helper lines; a card's second line only when it backs a season objective; Create your own shows an "e.g.". TRAK-833:
+   in step 3, what the player chose on joining comes first, named as theirs. */
 
 /** The season plan page's quick-tap presets (24 Nov): one tap adds it as the coach's own. */
 // TRAK-407: in the language showing; one picked is saved as shown, the coach's own from then on.
@@ -30,11 +31,13 @@ const card = (on: boolean) =>
 
 export type ObjectivesPlayer = { id: string; name: string; position: string | null }
 
-export function PlayerObjectivesSheet({ coachId, player, seasonObjectives, open, onOpenChange, saveLabel, saveNeedsChange = false, quiet = false, onSaved, returnFocusTo }: {
+export function PlayerObjectivesSheet({ coachId, player, seasonObjectives, choice, open, onOpenChange, saveLabel, saveNeedsChange = false, quiet = false, onSaved, returnFocusTo }: {
   coachId: string
   player: ObjectivesPlayer
   /** The squad's season objectives, so a library objective can say which one it supports. */
   seasonObjectives: { id: string; title: string }[]
+  /** TRAK-833: what the player chose to work on when they joined. */
+  choice?: string
   open: boolean
   onOpenChange: (open: boolean) => void
   saveLabel?: string
@@ -53,14 +56,14 @@ export function PlayerObjectivesSheet({ coachId, player, seasonObjectives, open,
     {objectives.isError ? <LoadError what={t('seasonPlan:playersObjectivesWhat', { name: first })} onRetry={() => { void objectives.refetch() }} />
       : !objectives.data ? <LoadingSkeleton label={t('seasonPlan:loadingPlayersObjectives', { name: first })} lines={3} />
       // Keyed by player, so Save · next starts the next one fresh.
-      : <Picker key={player.id} coachId={coachId} player={player} first={first} seasonObjectives={seasonObjectives}
+      : <Picker key={player.id} coachId={coachId} player={player} first={first} seasonObjectives={seasonObjectives} choice={choice}
         saved={objectives.of(player.id).map(({ title, source, seasonObjectiveId }) => ({ title, source, seasonObjectiveId }))}
         saveLabel={saveLabel ?? t('seasonPlan:save')} saveNeedsChange={saveNeedsChange} quiet={quiet} onSaved={onSaved} onCancel={() => onOpenChange(false)} />}
   </BottomSheet>
 }
 
-function Picker({ coachId, player, first, seasonObjectives, saved, saveLabel, saveNeedsChange, quiet, onSaved, onCancel }: {
-  coachId: string; player: ObjectivesPlayer; first: string; seasonObjectives: { id: string; title: string }[]; saved: ObjectivePick[]
+function Picker({ coachId, player, first, seasonObjectives, choice, saved, saveLabel, saveNeedsChange, quiet, onSaved, onCancel }: {
+  coachId: string; player: ObjectivesPlayer; first: string; seasonObjectives: { id: string; title: string }[]; choice?: string; saved: ObjectivePick[]
   saveLabel: string; saveNeedsChange: boolean; quiet: boolean; onSaved: () => void; onCancel: () => void
 }) {
   const { t } = useTranslation()
@@ -77,8 +80,11 @@ function Picker({ coachId, player, first, seasonObjectives, saved, saveLabel, sa
     <span className="justify-self-start"><Button variant="secondary" onClick={onCancel}>{t('seasonPlan:close')}</Button></span>
   </div>
 
-  const library = libraryFor(player.position, seasonObjectives)
-  // Anything picked that isn't one of the six shown: the coach's own. TRAK-784: one of the six saved in another
+  // TRAK-833: the player's choice first, one of the six or their own words.
+  const six = libraryFor(player.position, seasonObjectives)
+  const theirs = choice ? six.find(l => sameObjective(l.title, choice)) ?? { title: choice, seasonObjectiveId: null, supports: null } : undefined
+  const library = theirs ? [theirs, ...six.filter(l => l !== theirs)] : six
+  // Anything picked that isn't one of those shown: the coach's own. TRAK-784: one of the six saved in another
   // language is that one, ticked.
   const yours = picked.filter(o => !library.some(l => sameObjective(l.title, o.title)))
   const quick = QUICK.map(i => ({ label: t(`seasonPlan:quick${i}Label`), title: t(`objectives:quick${i}Title`) }))
@@ -106,9 +112,11 @@ function Picker({ coachId, player, first, seasonObjectives, saved, saveLabel, sa
       {library.map(o => {
         const on = pickedTitle(o.title)
         return <button key={o.title} type="button" aria-pressed={on} className={card(on)}
-          onClick={() => toggle({ title: o.title, source: 'library', seasonObjectiveId: o.seasonObjectiveId })}>
-          <span className="text-sm font-medium text-ink">{o.title}</span>
-          {o.supports && <span className="text-xs text-ink-3">{t('seasonPlan:supports', { what: o.supports })}</span>}
+          onClick={() => toggle({ title: o.title, source: six.includes(o) ? 'library' : 'own', seasonObjectiveId: o.seasonObjectiveId })}>
+          <span className="text-sm font-medium text-ink">{shownObjective(o.title)}</span>
+          {(o === theirs || o.supports) && <span className="text-xs text-ink-3">
+            {[o === theirs && t('seasonPlan:playersChoice', { name: first }), o.supports && t('seasonPlan:supports', { what: o.supports })].filter(Boolean).join(' · ')}
+          </span>}
         </button>
       })}
       {yours.map(o => <button key={o.title} type="button" aria-pressed="true" className={card(true)} onClick={() => toggle(o)}>

@@ -14,7 +14,7 @@ import { format, parseISO } from 'date-fns'
 import { dateLocale, useTranslation } from '@/lib/i18n'
 import { useMySeason } from '@/lib/my-season'
 import { reflectionDay } from '@/lib/self-reflection'
-import { SELF_REFLECTION } from '@/components/player/SelfReflectionCard'
+import { JOINING, SELF_REFLECTION } from '@/components/player/SelfReflectionCard'
 import { useSeenMarks } from '@/lib/seen-marks'
 import { useFamilyFeature } from '@/components/trak/parked'
 import { useAwardName, usePlayerAwards, type PlayerAward } from '@/lib/player-awards'
@@ -117,8 +117,14 @@ export function PlayerAlertsBell({ userId, events, news = [], assessment, assess
     const at = frame ? `/player/development/reports/${encodeURIComponent(report.evaluation_id)}` : path
     alerts.push({ ...alert, description: t('coachSquad:sentReportName', { month }), action: { label: t('common:openReport'), onSelect: () => navigate(at) } })
   }
-  // TRAK-819: the coach's Remind for the self-reflection, with its report day, opens it.
-  const ask = frame ? announcements?.tasks.find(task => task.source_type === 'reflection') : undefined
+  // TRAK-819: the coach's Remind for the self-reflection, with its report day, opens it. TRAK-833: one for the answers
+  // on joining names the squad row; it opens those.
+  const reflectionTasks = frame ? announcements?.tasks.filter(task => task.source_type === 'reflection') ?? [] : []
+  const ask = reflectionTasks.find(task => !task.source_id)
+  const joining = reflectionTasks.find(task => task.source_id)
+  if (joining) alerts.push({ id: `reflection-${joining.task_id}`, title: fromCoach(joining.coach_name), readOnClose: true, date: joining.sent_at,
+    description: [t('reflection:aboutYourGame'), t('reflection:threeQuestions')].join(' · '),
+    action: { label: t('reflection:start'), onSelect: () => navigate(JOINING) } })
   if (ask && askDay) alerts.push({ id: `reflection-${ask.task_id}`, title: fromCoach(ask.coach_name), readOnClose: true, date: ask.sent_at,
     description: [t('reflection:yourReflection'), t('reflection:reportDay', { date: format(parseISO(askDay), 'EEE d MMM', { locale: dateLocale() }) })].join(' · '),
     action: { label: t('reflection:open'), onSelect: () => navigate(SELF_REFLECTION) } })

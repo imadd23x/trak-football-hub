@@ -3104,7 +3104,7 @@ export type Database = {
         Returns: number
       }
       remind_reflections: {
-        Args: { p_report_day: string; p_squad: string }
+        Args: { p_report_day: string | null; p_squad: string }
         Returns: number
       }
     }

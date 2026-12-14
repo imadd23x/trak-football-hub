@@ -455,5 +455,8 @@
   "hwWho": "{{player}} · {{band}}",
   "hwThisWeek": "This week {{done}} of {{times}}",
   "hwDoneOf": "Done {{done}} of {{total}}",
-  "hwWhat": "your players’ homework"
+  "hwWhat": "your players’ homework",
+  "joiningCount": "{{count}} of {{total}} told you about their game",
+  "addChoices": "Add each player’s choice ({{count}})",
+  "playersChoice": "{{name}}’s choice"
 }

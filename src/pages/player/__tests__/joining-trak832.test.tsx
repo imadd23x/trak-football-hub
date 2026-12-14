@@ -19,7 +19,7 @@ const season = (squad: string) => ({
 })
 
 let n = 0
-function backend({ squad = 'U16', shared = true, idp = true, consent = false } = {}) {
+function backend({ squad = 'U16', shared = true, idp = true, consent = false, tasks = [] as Record<string, unknown>[] } = {}) {
   const me = { id: `player-832-${++n}` }
   signInAs(me)
   const calls: Record<string, unknown>[] = []
@@ -40,7 +40,7 @@ function backend({ squad = 'U16', shared = true, idp = true, consent = false } =
     rpc('my_consent_status', () => ({ required: consent, invited_parent: null })),
     rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame', 'player_look', ...(idp ? ['idp'] : [])].includes(p_feature as string)),
     rpcRows('family_academy', [{ name: 'Crescent Park', logo_url: null }]),
-    rpc('my_tasks', () => []), rpcRows('season_plan_for_player', shared ? [season(squad)] : []),
+    rpc('my_tasks', () => tasks), rpcRows('season_plan_for_player', shared ? [season(squad)] : []),
     http.get(`${SUPABASE_URL}/rest/v1/player_reflections`, () => HttpResponse.json(answers)),
     rpc('send_reflection', args => { calls.push(args); answers.push({ report_day: null }); return 'r-832' }),
   )
@@ -50,6 +50,23 @@ function backend({ squad = 'U16', shared = true, idp = true, consent = false } =
 afterEach(() => { cleanup(); localStorage.clear() })
 
 describe('TRAK-832: joining a squad', () => {
+  // TRAK-833 (IDP 23/27): the coach's Remind on joining names the squad row; it rings the bell and opens the questions.
+  it('the coach\'s Remind on joining rings the bell and opens the three questions', async () => {
+    const user = userEvent.setup()
+    backend({ tasks: [{ task_id: 't-833', title: 'About your game', source_type: 'reflection', source_id: 'sq-832', answer_kind: 'done',
+      answered: false, outdated: false, updated: false, due_at: null, time_zone: 'UTC', coach_name: 'Otto Rehhagel', sent_at: new Date().toISOString() }] })
+    renderApp('/player/home')
+    await user.click(await screen.findByRole('button', { name: 'Later' }, { timeout: 8000 }))
+    await user.click(await screen.findByRole('button', { name: /^Alerts/ }))
+    const panel = await screen.findByRole('dialog', { name: 'Alerts' })
+    expect(within(panel).getByText('About your game · 3 questions')).toBeInTheDocument()
+    expect(within(panel).queryByText(/Your self-reflection/)).toBeNull()
+    await user.click(within(panel).getByRole('button', { name: /^From Coach Otto Rehhagel, .*Show details$/ }))
+    await user.click(within(panel).getByRole('button', { name: 'Start' }))
+    await waitFor(() => expect(window.location.search).toBe('?joining'))
+    expect(await screen.findByRole('heading', { name: 'What are you best at?' })).toBeInTheDocument()
+  })
+
   it('the first Home opens the welcome; Later leaves the questions on Home and in From Coach, and the welcome doesn\'t come back', async () => {
     const user = userEvent.setup()
     backend()

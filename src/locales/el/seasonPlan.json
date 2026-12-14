@@ -455,5 +455,8 @@
   "hwWho": "{{player}} · {{band}}",
   "hwThisWeek": "Αυτή την εβδομάδα {{done}} από {{times}}",
   "hwDoneOf": "Έγινε {{done}} από {{total}}",
-  "hwWhat": "τις ασκήσεις για το σπίτι"
+  "hwWhat": "τις ασκήσεις για το σπίτι",
+  "joiningCount": "{{count}} από {{total}} σας είπαν για το παιχνίδι τους",
+  "addChoices": "Προσθέστε την επιλογή κάθε παίκτη ({{count}})",
+  "playersChoice": "Επιλογή: {{name}}"
 }

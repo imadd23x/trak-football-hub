@@ -5,8 +5,9 @@
 -- consent in place. The player and their coach read it; parents, teammates, other coaches and the admin never do.
 -- The coach's Remind asks the players who haven't sent, once each, and sending closes the ask. The export has them and
 -- deleting the account removes them. TRAK-820: a report sent since the switch went on waits for the player's
--- self-reflection for its report day (my_locked_reports); parents' and coaches' copies never wait. Synthetic fixtures;
--- the suite rolls back.
+-- self-reflection for its report day (my_locked_reports); parents' and coaches' copies never wait. TRAK-833: Remind with
+-- no report day asks who hasn't answered on joining, answering closes it, and a player's own choice saved among their
+-- objectives stays theirs. Synthetic fixtures; the suite rolls back.
 BEGIN;
 SET LOCAL TIME ZONE 'UTC';
 DO $$ BEGIN
@@ -226,9 +227,44 @@ SET LOCAL ROLE authenticated;
 SELECT pg_temp.rf818actor(10);
 SELECT pg_temp.rf818check(public.remind_reflections('U16', pg_temp.rf818day(3)) = 0,
   '4 nobody is asked for a day they''ve all sent');
-SELECT pg_temp.rf818check(pg_temp.rf818refused(format('SELECT public.remind_reflections(''U16'', %L)', current_date + 300), '22023')
-  AND pg_temp.rf818refused('SELECT public.remind_reflections(''U16'', NULL)', '22023'),
+SELECT pg_temp.rf818check(pg_temp.rf818refused(format('SELECT public.remind_reflections(''U16'', %L)', current_date + 300), '22023'),
   '4 a day outside the season is refused');
+-- TRAK-833: no report day reminds who hasn't answered on joining: Kai (Ola has; Zoe has no consent).
+INSERT INTO pg_temp.rf818_kept SELECT 'joining', to_jsonb(public.remind_reflections('U16', NULL));
+INSERT INTO pg_temp.rf818_kept SELECT 'joining-again', to_jsonb(public.remind_reflections('U16', NULL));
+SELECT pg_temp.rf818check(pg_temp.rf818kept('joining') = '1' AND pg_temp.rf818kept('joining-again') = '0',
+  '4 TRAK-833: Remind on joining asks only who hasn''t answered, once', pg_temp.rf818kept('joining')::text || ' then ' || pg_temp.rf818kept('joining-again')::text);
+RESET ROLE;
+SELECT pg_temp.rf818check((SELECT array_agg(t.squad_player_id::text || ' ' || t.title || ' ' || t.source_id::text) FROM public.trak_tasks t
+    WHERE t.source_type = 'reflection' AND t.source_fingerprint = 'joining' AND t.status = 'open' AND t.answer_kind = 'done')
+    = ARRAY[pg_temp.rf818id(42)::text || ' About your game ' || pg_temp.rf818id(42)::text],
+  '4 TRAK-833: Kai''s ask is About your game, from his squad row');
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.rf818actor(22);
+SELECT public.send_reflection(pg_temp.rf818id(42), NULL, pg_temp.rf818answer('[]'));
+RESET ROLE;
+SELECT pg_temp.rf818check((SELECT string_agg(t.source_fingerprint || '=' || t.status, ',' ORDER BY t.source_fingerprint) FROM public.trak_tasks t
+    WHERE t.source_type = 'reflection' AND t.squad_player_id = pg_temp.rf818id(42))
+    = pg_temp.rf818day(17)::text || '=open,joining=closed',
+  '4 TRAK-833: answering on joining closes that ask, not the report day''s');
+-- TRAK-833: the player's own choice (Kai's on joining, Ola's on report day 3) saved among their objectives is theirs,
+-- added now (Kai) or already there as the coach's (Ola), and stays theirs when the list is saved again.
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.rf818actor(10);
+SELECT public.save_player_objectives(pg_temp.rf818id(42), '[{"title": "Talk to the back line", "source": "library"}, {"title": "Win more headers", "source": "own"}]');
+SELECT public.save_player_objectives(pg_temp.rf818id(42), '[{"title": "Talk to the back line", "source": "library"}, {"title": "Win more headers", "source": "own"}]');
+SELECT public.save_player_objectives(pg_temp.rf818id(40), '[{"title": "Scan before receiving", "source": "library"}, {"title": "Win more headers", "source": "own"}]');
+RESET ROLE;
+SELECT pg_temp.rf818check((SELECT string_agg(po.squad_player_id::text || ' ' || po.title || '=' || po.source, ',' ORDER BY po.squad_player_id, po.slot)
+    FROM public.player_objectives po WHERE po.squad_player_id IN (pg_temp.rf818id(40), pg_temp.rf818id(42)) AND po.status = 'open')
+    = pg_temp.rf818id(40)::text || ' Scan before receiving=library,' || pg_temp.rf818id(40)::text || ' Win more headers=player,'
+      || pg_temp.rf818id(42)::text || ' Talk to the back line=library,' || pg_temp.rf818id(42)::text || ' Win more headers=player',
+  '4 TRAK-833: a player''s own choice among their objectives is theirs, and stays theirs');
+-- Kai back as the later sections expect: one self-reflection, one objective.
+DELETE FROM public.player_reflections WHERE squad_player_id = pg_temp.rf818id(42) AND report_day IS NULL;
+DELETE FROM public.player_objectives WHERE squad_player_id = pg_temp.rf818id(42) AND title = 'Win more headers';
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.rf818actor(10);
 SELECT pg_temp.rf818actor(11);
 SELECT pg_temp.rf818check(pg_temp.rf818refused(format('SELECT public.remind_reflections(''U16'', %L)', pg_temp.rf818day(24)), '22023'),
   '4 another coach can''t remind a squad that isn''t his');
@@ -309,6 +345,6 @@ DECLARE failed text;
 BEGIN
  SELECT string_agg(label || coalesce(' [' || detail || ']', ''), '; ') INTO failed FROM pg_temp.rf818_results WHERE NOT ok;
  IF failed IS NOT NULL THEN RAISE EXCEPTION 'Self-reflection checks failed: %', failed; END IF;
- IF (SELECT count(*) FROM pg_temp.rf818_results) < 39 THEN RAISE EXCEPTION 'Self-reflections: only % checks ran', (SELECT count(*) FROM pg_temp.rf818_results); END IF;
+ IF (SELECT count(*) FROM pg_temp.rf818_results) < 43 THEN RAISE EXCEPTION 'Self-reflections: only % checks ran', (SELECT count(*) FROM pg_temp.rf818_results); END IF;
 END $$;
 ROLLBACK;

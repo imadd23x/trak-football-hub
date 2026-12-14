@@ -4,7 +4,8 @@ import { Lock } from 'lucide-react'
 import { Badge } from '@/components/arc/badge/badge'
 import { Button } from '@/components/arc/button/button'
 import { ObjectivePath } from '@/components/player/ObjectivePath'
-import { useRemindReflections, type Reflection } from '@/lib/self-reflection'
+import { useJoiningAnswers, useRemindReflections, type Reflection } from '@/lib/self-reflection'
+import { useSquadRoster } from '@/components/coach/squad/useSquadRoster'
 import { AREA_WORD, youngSquad } from '@/lib/rating-areas'
 import { lineWord } from '@/lib/position-words'
 import type { Progress } from '@/lib/objective-progress'
@@ -17,14 +18,15 @@ import { dateLocale, useTranslation } from '@/lib/i18n'
 
 const card = 'grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6'
 
-/** "9 of 16 self-reflections", and Remind for the players who haven't sent theirs. */
-export function ReflectionsCount({ squad, reportDay, done, total }: { squad: string; reportDay: string; done: number; total: number }) {
+/** "9 of 16 self-reflections", and Remind for the players who haven't sent theirs. TRAK-833: with no report day, "7 of
+ *  12 told you about their game", their answers on joining. */
+export function ReflectionsCount({ squad, reportDay, done, total }: { squad: string; reportDay: string | null; done: number; total: number }) {
   const { t } = useTranslation()
   const remind = useRemindReflections()
   const left = total - done
   return <section aria-labelledby="rd-reflections" className={card}>
     <div className="flex min-h-9 items-center justify-between gap-3">
-      <h3 id="rd-reflections" className="text-[15px] font-medium text-ink">{t('seasonPlan:rdReflectionsCount', { count: done, total })}</h3>
+      <h3 id="rd-reflections" className="text-[15px] font-medium text-ink">{t(reportDay ? 'seasonPlan:rdReflectionsCount' : 'seasonPlan:joiningCount', { count: done, total })}</h3>
       {left > 0 && (remind.isSuccess ? <Badge tone="success" size="sm">{t('seasonPlan:rdReminded')}</Badge>
         : <Button size="sm" variant="secondary" loading={remind.isPending} onClick={() => remind.mutate({ squad, reportDay })}>{t('seasonPlan:rdRemind', { count: left })}</Button>)}
     </div>
@@ -33,6 +35,16 @@ export function ReflectionsCount({ squad, reportDay, done, total }: { squad: str
     </div>
     {remind.isError && <p role="alert" className="text-sm text-danger">{t('seasonPlan:rdRemindFailed')}</p>}
   </section>
+}
+
+/** TRAK-833: at the top of the season plan's set-up, who has answered on joining: the squad's active players with an
+ *  account and consent, as Remind counts them. */
+export function JoiningCount({ coachId, squad }: { coachId: string; squad: string }) {
+  const roster = useSquadRoster()
+  const answers = useJoiningAnswers(coachId).data
+  const asked = roster.players.filter(p => p.status === 'active' && p.linked_player_id && !roster.consentPending.has(p.id))
+  if (roster.isPending || roster.rosterError || !answers || !asked.length) return null
+  return <ReflectionsCount squad={squad} reportDay={null} done={asked.filter(p => answers.has(p.id)).length} total={asked.length} />
 }
 
 /** A player's self-reflection on their report day page. `onAdd` adds their choice to next period's objectives, false

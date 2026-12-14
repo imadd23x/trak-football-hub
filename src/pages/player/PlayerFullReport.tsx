@@ -11,7 +11,7 @@ import { BandBars } from '@/components/player/LatestEvaluation'
 import { ObjectivePath } from '@/components/player/ObjectivePath'
 import { SeasonColumns } from '@/components/player/ReportsLook'
 import { CoachCard } from '@/components/player/ReportStory'
-import { reportDate, reportMonth, reportSummary, useFamilyReports, useReportShown, type FamilyReport } from '@/lib/player-report'
+import { reportMonth, reportPeriod, reportSummary, useFamilyReports, useReportShown, type FamilyReport } from '@/lib/player-report'
 import { nextEvaluation, useMySeason } from '@/lib/my-season'
 import { PINE_BANDS } from '@/lib/types'
 import { dateLocale, useTranslation } from '@/lib/i18n'
@@ -69,7 +69,7 @@ export function FullReport({ one, reports, next }: { one: FamilyReport; reports:
   return <article aria-labelledby="full-report" className="grid gap-8">
     <header className="grid gap-1">
       <h1 id="full-report" className="m-0 text-[26px] font-medium leading-tight text-ink">{t('coachSquad:sentReportName', { month: reportMonth(report.report_day) })}</h1>
-      <p className="m-0 text-sm text-ink-3">{reportDate(report.period_from)} – {reportDate(report.report_day)}</p>
+      <p className="m-0 text-sm text-ink-3">{reportPeriod(report.period_from, report.report_day)}</p>
     </header>
 
     <dl className="m-0 grid grid-cols-2 gap-3 laptop:grid-cols-4">

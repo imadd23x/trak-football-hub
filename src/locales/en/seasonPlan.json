@@ -356,7 +356,7 @@
   "rdNoMore": "No more reports this season.",
   "rdBackHome": "Back to Home",
   "rdDueSince": "Due since {{date}}.",
-  "rdBelow": "{{squad}} · due {{date}} · only you see them until you send",
+  "rdBelow": "{{squad}} · {{period}} · only you see them until you send",
   "rdStepPlayers": "Players",
   "rdStepSend": "Send",
   "rdSendFailed": "Couldn't send the reports. Check your connection and try again; everything you entered is still here.",

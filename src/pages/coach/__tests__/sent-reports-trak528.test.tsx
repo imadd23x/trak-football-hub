@@ -74,7 +74,7 @@ describe('TRAK-528 a player\'s sent reports', () => {
     await user.click(within(rows[0]).getByRole('button', { name: 'Open Nikos’s October report' }))
     await waitFor(() => expect(window.location.pathname).toBe('/coach/squad/player/s1/report/ev-oct'))
     const card = await screen.findByRole('article', { name: 'Nikos’s October report' })
-    expect(within(card).getByText(/^28 Sept? – 25 Oct$/)).toBeInTheDocument()
+    expect(within(card).getByText(/^Report period 28 Sept? to 25 Oct$/)).toBeInTheDocument()
     expect(within(card).getByText('Sent 25 Oct')).toBeInTheDocument()
     expect(within(card).queryByText(/In progress/)).toBeNull()
     expect(within(screen.getByRole('region', { name: 'Match by match' })).getByText('Job: Press their left back')).toBeInTheDocument()

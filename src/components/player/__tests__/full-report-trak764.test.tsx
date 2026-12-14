@@ -66,7 +66,7 @@ describe('TRAK-764: the Full report', () => {
   it('its parts in order: the four numbers, From your coach, Then and now, Season so far, Match by match, Objectives', async () => {
     renderApp('/player/development/reports/ev-nov/full')
     const full = await page()
-    expect(within(full).getByText('31 Oct – 30 Nov')).toBeInTheDocument()
+    expect(within(full).getByText('Report period 31 Oct to 30 Nov')).toBeInTheDocument()
     const numbers = within(full).getAllByRole('term').map(dt => [dt.textContent, dt.nextElementSibling?.textContent])
     expect(numbers).toEqual([
       ['Overall', 'SteadyLast report: Steady'],

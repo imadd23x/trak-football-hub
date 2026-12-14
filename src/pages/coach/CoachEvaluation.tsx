@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useCoachSquad } from '@/lib/coach-squad'
 import { planSquad, useSeasonPlan } from '@/lib/season-plan'
 import { evalDay, latestRatings } from '@/lib/evaluation'
+import { periodFrom, reportPeriod } from '@/lib/player-report'
 import { schemeFor } from '@/lib/rating-areas'
 import { useFeatureState } from '@/components/trak/parked'
 import { NavBar, WIDE_COLUMN } from '@/components/trak'
@@ -80,6 +81,7 @@ export default function CoachEvaluation() {
     body = <div className="grid gap-4">
       {due.since && due.since < evaluations.today && <Alert tone="warning" title={t('seasonPlan:rdDueSince', { date: evalDay(due.since) })} />}
       <EvaluationSteps key={`${plan.id}:${due.dueOn}:${scheme.keys.length}${scheme.scale}`} coachId={user!.id} planId={plan.id} squad={squad} dueOn={due.dueOn}
+        periodStart={plan.starts_on ? periodFrom(lastReportDay, plan.starts_on) : null}
         lastReportDay={lastReportDay} players={players} waiting={waiting} latest={latestRatings(roster.assessments, scheme)} scheme={scheme}
         sent={sent.sent} answersOf={id => answers.data?.get(id)} objectivesOf={held.of}
         onPublished={setPublished} onRefused={roster.retry} />
@@ -90,7 +92,7 @@ export default function CoachEvaluation() {
     <div className="min-h-screen bg-ground pb-24">
       <div className={WIDE_COLUMN}>
         <PageTop title={t('seasonPlan:reports')} trail={<CoachTrail current={t('seasonPlan:reports')} />}
-          below={squad && due?.dueOn && <p className="-mt-1 text-sm text-ink-3">{t('seasonPlan:rdBelow', { squad, date: evalDay(due.dueOn) })}</p>} />
+          below={squad && due?.dueOn && plan?.starts_on && <p className="-mt-1 text-sm text-ink-3">{t('seasonPlan:rdBelow', { squad, period: reportPeriod(periodFrom(lastReportDay, plan.starts_on), due.dueOn) })}</p>} />
         {body}
       </div>
       <NavBar role="coach" activeTab={location.pathname} onNavigate={navigate} />

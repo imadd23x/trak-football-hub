@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { format, parseISO } from 'date-fns'
+import { addDays, format, parseISO } from 'date-fns'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
 import { dateLocale, i18n } from '@/lib/i18n'
@@ -201,6 +201,11 @@ export const fullReportPath = (id: string) => `/player/development/reports/${enc
 /** The month a report is named for (the report day's), and a day as the report shows it ("29 Nov"). */
 export const reportMonth = (day: string) => format(parseISO(day), 'LLLL', { locale: dateLocale() })
 export const reportDate = (day: string) => format(parseISO(day), 'd MMM', { locale: dateLocale() })
+/** TRAK-817 (IDP 7/27): "Report period 9 Nov to 20 Dec". A period runs from the day after the last report day, or the
+ *  season's first day, to this report day, as coach_player_report() counts it. */
+export const reportPeriod = (from: string, to: string) => i18n.t('common:reportPeriod', { from: reportDate(from), to: reportDate(to) })
+export const periodFrom = (lastReportDay: string | null, seasonStart: string) =>
+  lastReportDay ? format(addDays(parseISO(lastReportDay), 1), 'yyyy-MM-dd') : seasonStart
 
 /* TRAK-732 (Player look 9/15, index TRAK-723): Reports in the look. */
 

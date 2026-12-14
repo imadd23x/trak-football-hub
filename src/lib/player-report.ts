@@ -8,7 +8,7 @@ import { BANDS, bandConfig, type BandConfig } from '@/lib/types'
 import { evaluationDates, rhythmOf, type EvaluationDue } from '@/lib/evaluation'
 import type { Progress } from '@/lib/objective-progress'
 import type { AttributeKey } from '@/lib/squad/attributes'
-import { areasOf, overallOfRow } from '@/lib/rating-areas'
+import { areasOf, overallOfRow, type Scale } from '@/lib/rating-areas'
 import { fetchCoachNames } from '@/lib/parent-assessments'
 import { markOpened, wasOpened } from '@/lib/games/news'
 import { trackEvent } from '@/lib/telemetry'
@@ -27,12 +27,19 @@ export type ReportMatch = {
   our_score: number | null; their_score: number | null; job: string; played: boolean
   did_job: 'yes' | 'partly' | 'not_yet' | null; against_expectation: 'below' | 'met' | 'above' | null
 }
-export type ReportObjective = { id: string; title: string; at_last_report: Progress | null; now: Progress | null }
+/** TRAK-822: `source` 'player' is the player's own choice; `player_word` is theirs from the self-reflection, if any. */
+export type ReportObjective = {
+  id: string; title: string; at_last_report: Progress | null; now: Progress | null; source?: string; player_word?: Progress | null
+}
 export type PlayerReport = {
   squad_player_id: string; player_name: string; squad: string
   season_starts_on: string; period_from: string; report_day: string; last_report_day: string | null
   assessments: ReportAssessment[]; before_season: ReportAssessment | null
   matches: ReportMatch[]; objectives: ReportObjective[]; trainings: { attended: number; total: number }
+  /** TRAK-822, absent from reports sent before: the report's scale, the objectives carried into the next period (unmet
+   *  and newly added) and that period's dates (null after the season's last report day). */
+  scale?: Scale; next_period?: { from: string; to: string } | null
+  next_objectives?: { id: string; title: string; source: string }[]
 }
 
 export const playerReportKey = (coachId: string | undefined, playerId: string, reportDay: string | null) =>

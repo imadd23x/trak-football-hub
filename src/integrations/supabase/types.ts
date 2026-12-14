@@ -1568,6 +1568,56 @@ export type Database = {
           },
         ]
       }
+      player_reflections: {
+        Row: {
+          best: string[]
+          hard: string[]
+          hard_why: string | null
+          id: string
+          next_band: string | null
+          next_position: string | null
+          next_title: string | null
+          objectives: Json
+          report_day: string | null
+          sent_at: string
+          squad_player_id: string
+        }
+        Insert: {
+          best: string[]
+          hard: string[]
+          hard_why?: string | null
+          id?: string
+          next_band?: string | null
+          next_position?: string | null
+          next_title?: string | null
+          objectives?: Json
+          report_day?: string | null
+          sent_at?: string
+          squad_player_id: string
+        }
+        Update: {
+          best?: string[]
+          hard?: string[]
+          hard_why?: string | null
+          id?: string
+          next_band?: string | null
+          next_position?: string | null
+          next_title?: string | null
+          objectives?: Json
+          report_day?: string | null
+          sent_at?: string
+          squad_player_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_reflections_squad_player_id_fkey"
+            columns: ["squad_player_id"]
+            isOneToOne: false
+            referencedRelation: "squad_players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       player_watches: {
         Row: {
           since: string
@@ -2947,6 +2997,14 @@ export type Database = {
       withdraw_my_consent: {
         Args: never
         Returns: undefined
+      }
+      send_reflection: {
+        Args: { p_answers: Json; p_report_day: string | null; p_squad_player_id: string }
+        Returns: string
+      }
+      remind_reflections: {
+        Args: { p_report_day: string; p_squad: string }
+        Returns: number
       }
     }
     Enums: {

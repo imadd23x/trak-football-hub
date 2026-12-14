@@ -128,8 +128,10 @@ SELECT pg_temp.r528check(NOT (pg_temp.r528copy('family', 'first', 40)->'report'-
   AND pg_temp.r528copy('family', 'first', 40)->'report'->'matches'->0 @> '{"opponent":"North FC","against_expectation":"above"}'::jsonb,
   '2 the parents'' copy has no job and no Did the job?, but Below, Met or Above');
 -- TRAK-531: the parents' copy has a note since; a message written to the player, as here, never goes in it.
+-- TRAK-824: nor the homework.
 SELECT pg_temp.r528check(pg_temp.r528copy('family', 'first', 40)->>'note' = ''
-  AND (pg_temp.r528copy('family', 'first', 40)->'report') - 'matches' = (pg_temp.r528copy('player', 'first', 40)->'report') - 'matches',
+  AND (pg_temp.r528copy('family', 'first', 40)->'report') - 'matches'
+    = (pg_temp.r528copy('player', 'first', 40)->'report') - 'matches' - 'homework' - 'last_homework',
   '2 the parents'' copy has no note to the player, and otherwise the same report');
 
 -- ── 3. A sent report never changes ──────────────────────────────────────────

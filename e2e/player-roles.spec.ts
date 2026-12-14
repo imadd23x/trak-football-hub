@@ -7,7 +7,7 @@ import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 const coachId = '97353000-0000-4000-8000-000000000001'
 type Row = Record<string, unknown>
 
-async function backend(context: BrowserContext, unexpected: string[]) {
+async function backend(context: BrowserContext, unexpected: string[], idp = false) {
   const players: Row[] = ['Defender', 'Midfielder', 'Attacker', 'Goalkeeper'].map((position, i) => ({
     id: `sq-${i + 1}`, coach_user_id: coachId, player_name: `Synthetic Player ${String(i + 1).padStart(2, '0')}`, position,
     age_group: 'U16', shirt_number: i + 1, status: 'active', linked_player_id: `child-${i + 1}`, created_at: '2026-10-01T08:00:00Z',
@@ -34,7 +34,10 @@ async function backend(context: BrowserContext, unexpected: string[]) {
     if (path === '/rest/v1/coach_details') return json([{ user_id: coachId, organization_id: 'org-353', coach_role: 'Head Coach', team: 'U16' }])
     if (path === '/rest/v1/squad_players') return json(players)
     if (path === '/rest/v1/rpc/my_session_is_live') return json(true)
-    if (path === '/rest/v1/rpc/feature_on') return json(['events', 'season_plan'].includes(req.postDataJSON()?.p_feature))
+    if (path === '/rest/v1/rpc/feature_on') return json(['events', 'season_plan', ...(idp ? ['idp'] : [])].includes(req.postDataJSON()?.p_feature))
+    // TRAK-830: the lines Synthetic Player 01 has played, from published match evaluations.
+    if (path === '/rest/v1/rpc/coach_player_lines') return json(idp && req.postDataJSON()?.p_squad_player_id === 'sq-1'
+      ? [{ line: 'Defender', matches: 6 }, { line: 'Midfielder', matches: 3 }, { line: 'Attacker', matches: 1 }] : [])
     if (path === '/rest/v1/rpc/coach_squad_player_consent_required') return json(false)
     // TRAK-312: the whole roster in one check; the ids still waiting.
     if (path === '/rest/v1/rpc/coach_squad_players_consent_pending') return json([])
@@ -100,6 +103,31 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
     await expect(section).toContainText('Midfielder')
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
     await page.screenshot({ path: testInfo.outputPath(`roles-player-page-${width}.png`) })
+    expect(unexpected).toEqual([])
+  })
+}
+
+// TRAK-830 (IDP 20/27): with idp on, the player's page adds the lines played to Can also play and counts the matches at
+// each line on a small pitch, the main position outlined. Display only: nothing is saved.
+for (const [width, height] of [[1280, 800], [390, 844]] as const) {
+  test(`lines played at ${width} px: Can also play and the small pitch on the player's page`, async ({ context, page }, testInfo) => {
+    const unexpected: string[] = []
+    const saves = await backend(context, unexpected, true)
+    await page.setViewportSize({ width, height })
+    await page.goto('/coach/squad/player/sq-1')
+    const section = page.getByRole('region', { name: 'Position and roles' })
+    await expect(section.getByText('Midfielder, Attacker', { exact: true })).toBeVisible()
+    const pitch = section.getByRole('img', { name: 'Matches by position: Goalkeeper 0, Defender 6, Midfielder 3, Attacker 1' })
+    await expect(pitch).toBeVisible()
+    await expect(pitch.locator('[data-line="Defender"]')).toHaveText('DEF · Main6matches')
+    const box = await pitch.boundingBox()
+    expect(box!.height).toBeGreaterThan(100)
+    expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
+    await section.scrollIntoViewIfNeeded()
+    await page.waitForTimeout(400)
+    await section.screenshot({ path: testInfo.outputPath(`lines-played-${width}.png`) })
+    await page.screenshot({ path: testInfo.outputPath(`player-page-${width}.png`), fullPage: true })
+    expect(saves).toEqual([])
     expect(unexpected).toEqual([])
   })
 }

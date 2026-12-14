@@ -30,9 +30,10 @@ export function useParked() {
    TRAK-695: player_frame, the player app's seven sections in one frame, read for a player as family_look is.
    TRAK-716: squad_grid, Squad's players as picture tiles; player_pictures, a coach's pictures of their players.
    TRAK-724: player_look, the player frame in the next-gen look, read for a player as player_frame is.
-   TRAK-744: awards, a coach giving awards again (coach-side, through feature_on). */
+   TRAK-744: awards, a coach giving awards again (coach-side, through feature_on).
+   TRAK-811: idp, the player development flow (IDP v7, index TRAK-810); badges, the player's badges on My card and Home. */
 export type Feature = 'events' | 'games' | 'training' | 'season_plan' | 'family_look' | 'tasks' | 'announcements' | 'player_frame'
-  | 'squad_grid' | 'player_pictures' | 'player_look' | 'awards'
+  | 'squad_grid' | 'player_pictures' | 'player_look' | 'awards' | 'idp' | 'badges'
 
 export function useFeature(feature?: Feature): boolean {
   return useFeatureState(feature).on

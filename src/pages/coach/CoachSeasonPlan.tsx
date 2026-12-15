@@ -91,7 +91,7 @@ export default function CoachSeasonPlan() {
     <div className="min-h-screen bg-ground pb-24">
       <div className={WIDE_COLUMN}>
         {/* An edit screen has its own heading, and Cancel as its way out (TRAK-422: under the same trail, 20 px down). */}
-        {/* Pitch-ready page (24 Nov): View plan draws its own header, with Share and Print. */}
+        {/* View plan draws its own header (TRAK-845: Share only when there is something new to share). */}
         {shared && user && loaded && !editing && step === 0 ? null
           : shared && editing ? <CoachTrail className="mt-5" current={t('nav:seasonPlan')} />
           // TRAK-378: on a phone the avatar opens the side menu, where the squad picker is (TRAK-376).
@@ -105,7 +105,7 @@ export default function CoachSeasonPlan() {
             </div>)
           : !loaded ? <LoadingSkeleton label={t('seasonPlan:loadingPlan')} lines={3} className="pt-2" />
           : shared && user ? (editing
-            ? <div className="pt-4"><PlanEdit key={editing} part={editing} coachId={user.id} squad={squad} plan={shared} seasonObjectives={objectives.data ?? []} /></div>
+            ? <div className="pt-4"><PlanEdit key={editing} part={editing} coachId={user.id} squad={squad} plan={shared} /></div>
             : step !== 0 ? <Navigate to={{ pathname: '/coach/season-plan', search: location.search }} replace />
             : <PlanView coachId={user.id} squad={squad} plan={shared} seasonObjectives={objectives.data ?? []} />)
           : editing ? <Navigate to="/coach/season-plan" replace />

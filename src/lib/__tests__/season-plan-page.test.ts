@@ -1,17 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { defaultFormation, missingFirst, nextReportText, pitchOf } from '@/lib/season-plan-page'
+import { defaultFormation, missingFirst, nextReportText } from '@/lib/season-plan-page'
 
 describe('season plan pitch-ready page', () => {
   it('picks the default formation, the biggest format first, and none without a default', () => {
     expect(defaultFormation([{ id: 'a', isDefault: true, format: 7 }, { id: 'b', isDefault: true, format: 11 }, { id: 'c', isDefault: false, format: 11 }])?.id).toBe('b')
     expect(defaultFormation([{ id: 'c', isDefault: false, format: 11 }])).toBeNull()
-  })
-
-  it('keeps every place of the shape: starters on it, empty places and a starter who left as empty, the rest on the bench', () => {
-    const players = [{ id: 'gk' }, { id: 'd1' }, { id: 'sub' }]
-    const { spots, bench } = pitchOf({ shape: '2-2', starters: { 1: 'gk', 2: 'd1', 3: 'gone' } }, players)
-    expect(spots.map(s => [s.slot, s.player?.id ?? null])).toEqual([[1, 'gk'], [2, 'd1'], [3, null], [4, null], [5, null]])
-    expect(bench.map(p => p.id)).toEqual(['sub'])
   })
 
   it('words the next report', () => {

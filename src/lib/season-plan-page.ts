@@ -1,23 +1,12 @@
-import { slotsOf, type Slot } from '@/lib/games/formations'
-import type { XI } from '@/lib/squad/formation-board'
 import { i18n } from '@/lib/i18n'
 import { dateTag } from '@/lib/season-plan'
 
-/* The season plan's pitch-ready page (Tarek, 24 Nov): the rules behind its Positions pitch, its next-report pill and
-   its Player objectives preview. The pitch is the squad's default formation from Squad › Formations (TRAK-357/360). */
+/* The season plan's page (Tarek, 24 Nov): the rules behind its next-report pill and its Player objectives list, and
+   the squad's default formation, which a match's evaluation starts from. TRAK-845: the plan shows no formation. */
 
 /** The squad's default formation: the biggest format's when it has defaults for more than one. Null when none. */
 export function defaultFormation<F extends { isDefault: boolean; format: number }>(formations: F[]): F | null {
   return formations.filter(f => f.isDefault).sort((a, b) => b.format - a.format)[0] ?? null
-}
-
-/** Every place of the shape, with who stands there (null for an empty place, or a starter who left the squad), and
- *  everyone else on the bench. Empty places still show, so the shape reads as itself (Rehearsal FC, 25 Nov). */
-export function pitchOf<P extends { id: string }>(formation: { shape: string; starters: XI }, players: P[]) {
-  const byId = new Map(players.map(p => [p.id, p]))
-  const spots: (Slot & { player: P | null })[] = slotsOf(formation.shape).map(slot => ({ ...slot, player: byId.get(formation.starters[slot.slot]) ?? null }))
-  const onPitch = new Set(spots.flatMap(s => (s.player ? [s.player.id] : [])))
-  return { spots, bench: players.filter(p => !onPitch.has(p.id)) }
 }
 
 const dayNumber = (iso: string) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))) / 86_400_000

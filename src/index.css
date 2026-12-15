@@ -342,20 +342,21 @@
 }
 
 /* Tablet sideways and laptop: a coach's pages sit right of the sidebar (TRAK-259,
-   CoachFrame, which sets --rail-w to its width). TRAK-463 (11 Nov walk-through,
-   replaces TRAK-307's 1,280 px cap here): the wide column fills the screen beside
-   the sidebar, 32 px from each side. The same query as SIDE_MENU_QUERY in
-   src/lib/side-menu-screen.ts. */
+   CoachFrame, which sets --rail-w to its width). The wide column takes the screen
+   beside the sidebar, 32 px from each side, up to 1,280 px, centred: TRAK-840
+   (Imad, 15 Dec, on a 27-inch screen) put back the cap TRAK-463 took off, as
+   TRAK-772 did for players and parents. A laptop never reaches it. The same query
+   as SIDE_MENU_QUERY in src/lib/side-menu-screen.ts. */
 /* Imad, 6 Dec, on a 27-inch screen. The player's and parent's frames (PlayerFrame, FamilyFrame) set data-frame beside
    data-layout. The parent's one column grows with the window, 720 px on a 1,440 px laptop up to 1,040 px from
    2,080 px (TRAK-771). Full-width pages (every player tab since TRAK-782, as My card; a match or an event; the
-   parent's Home) stop at 1,280 px, Trak's wide limit before TRAK-463; a laptop never reaches it (TRAK-772). */
+   parent's Home) stop at 1,280 px like a coach's, below (TRAK-772). */
 @media (min-width: 1024px) and (min-height: 500px) {
-  :root[data-layout="coach"][data-frame] { --page-w: clamp(720px, 50vw, 1040px); --wide-w: min(calc(100vw - var(--rail-w, 0px)), 1280px); }
+  :root[data-layout="coach"][data-frame] { --page-w: clamp(720px, 50vw, 1040px); }
 }
 
 @media (min-width: 1024px) and (min-height: 500px) {
-  :root[data-layout="coach"] { --wide-w: calc(100vw - var(--rail-w, 0px)); }
+  :root[data-layout="coach"] { --wide-w: min(calc(100vw - var(--rail-w, 0px)), 1280px); }
   /* With no bottom bar, the room kept for it goes: Assess's Back and Next sit at
      the bottom, and the Trainings frame runs down to it (below the frame's 64 px
      top bar and its own 105 px header). */

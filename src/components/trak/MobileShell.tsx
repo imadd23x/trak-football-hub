@@ -1,8 +1,8 @@
 import { createContext, forwardRef, useContext, type ReactNode } from 'react'
 
 /** TRAK-307 (Kostas, 29 Oct): ONE column for every page in a coach's menu (Home, Schedule, Squad, Games, Training,
- *  Settings, Library), Squad's and Games': on a tablet or a laptop the page fills the screen beside the menu, 32 px
- *  from each side, up to 1,280 px (--wide-w in src/index.css); a phone keeps the phone column. A menu page that
+ *  Settings, Library), Squad's and Games': on a tablet or a laptop the page takes the screen beside the menu, 32 px
+ *  from each side, up to 1,280 px and centred (--wide-w in src/index.css, TRAK-840); a phone keeps the phone column. A menu page that
  *  isn't a MobileShell takes these classes itself. */
 export const WIDE_COLUMN = 'mx-auto w-full trak-wide px-5 tablet:px-8'
 

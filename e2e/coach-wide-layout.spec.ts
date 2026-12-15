@@ -531,8 +531,8 @@ for (const [label, width, height] of [['a phone', 390, 844], ['an upright tablet
   test(`TRAK-307: every page in the coach's menu takes the same width on ${label}`, async ({ browser }, testInfo) => {
     const rail = width >= 1024 ? RAIL : 0
     const margin = width >= 768 ? 32 : 20
-    // TRAK-463 (11 Nov walk-through): beside a laptop's sidebar the column fills the screen; a tablet keeps 1,280 px.
-    const column = rail ? width - rail : Math.min(1280, width)
+    // TRAK-840 (Imad, 15 Dec): beside a laptop's sidebar too, the column stops at 1,280 px, centred.
+    const column = Math.min(1280, width - rail)
     const start = rail + (width - rail - column) / 2
     const found: Record<string, string> = {}, wanted: Record<string, string> = {}
     for (const [name, path, features] of MENU_PAGES) {
@@ -583,9 +583,10 @@ for (const [width, height, label] of [[1440, 900, 'a laptop'], [390, 844, 'a pho
   })
 }
 
-// TRAK-463: on a wide monitor the page fills the screen, so Squad's players flow into columns instead of 2,000 px rows.
-// TRAK-654: since Squad groups its players by position (24 Nov), the position groups sit two across from a laptop up,
-// each a grid of tiles that fills its half; a phone stacks the groups in one column.
+// TRAK-463: Squad's players flow into columns of tiles instead of long rows. TRAK-654: since Squad groups its players by
+// position (24 Nov), the position groups sit two across from a laptop up, each a grid of tiles that fills its half; a
+// phone stacks the groups in one column. TRAK-840: on a 2,560 px monitor the page stops at 1,280 px, centred beside the
+// menu, so the tiles keep a laptop's size.
 test('TRAK-463: Squad lists its players in columns on a 2,560 px monitor, one column of groups on a phone', async ({ page, context }) => {
   const { unexpected, errors } = await open(page, context, 'coach', '/coach/squad', 2560, 1440)
   const tiles = page.getByRole('region', { name: 'Players', exact: true }).getByRole('list').first()
@@ -593,7 +594,10 @@ test('TRAK-463: Squad lists its players in columns on a 2,560 px monitor, one co
   const groups = () => tiles.evaluate(el => getComputedStyle(el.closest('section')!.parentElement!).gridTemplateColumns.split(' ').length)
   const tileColumns = () => tiles.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length)
   await expect.poll(groups).toBe(2)
-  await expect.poll(tileColumns).toBeGreaterThan(8)
+  await expect.poll(tileColumns).toBe(5)
+  const players = await page.getByRole('region', { name: 'Players', exact: true }).boundingBox()
+  expect(players!.width).toBeLessThanOrEqual(1280 - 64)
+  expect(Math.round(players!.x + players!.width / 2)).toBe(Math.round(RAIL + (2560 - RAIL) / 2))
   await page.setViewportSize({ width: 390, height: 844 })
   await expect.poll(groups).toBe(1)
   expect(unexpected).toEqual([])

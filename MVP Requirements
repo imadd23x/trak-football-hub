@@ -67,7 +67,7 @@ Custom, every 6 weeks.
 | Assess over weeks | Sessions 1–2 observe only; every later score cites what the coach saw, in the private note | Built (process rule) |
 | Growth-spurt context | Growth stage (before, during or after PHV) in the private note; a Physical score during the spurt is tracking only, never a selection concern | Built (private note) |
 | Review cycle | Season-plan rhythm Custom every 2 weeks on the Session 6 day; every 6 weeks afterwards | Built |
-| Player self-reflection | Two questions before the review: "What did I learn and what was hardest?" and "What do I want to work on next?" | To build (B3) |
+| Player self-reflection | In the week before each report day: a word for each open objective, what went best and what was hard, and what to work on next (where to play next for U12 and younger). The report opens once it is sent. It reaches the player and their coach only; parents see the player's word on each objective, in the report | Built (B3, TRAK-818–821) |
 | Review dialogue | A short coach–player talk offline; the coach then updates the objectives (Met, or a new one) | Built |
 | Priorities in training | Training plans from the Drill Library around the objectives, answered Got it | Built |
 | Psychological and social practice | Play It Right homework from the assessment | To build (B1, B2) |
@@ -77,17 +77,19 @@ sign-off, the pathway signal, bio-band groups, the position log and unit
 pairing.
 
 **Scoring rubric.** The screens and the `BANDS` words are unchanged; this is
-coach guidance for the briefing and How Trak works. Every area is scored under
-opposition.
+coach guidance for the briefing and How Trak works. Every rating band is scored
+under opposition.
 
-| Area | IDP pillar | The coach looks for | Play It Right part |
+| Rating band | What it covers | The coach looks for | Report-day homework when low |
 |---|---|---|---|
-| Technical | Technical, under pressure | First touch on the half-turn against active defenders; passing weight with both feet; 1v1 execution. Never scored unopposed | None (training plan) |
-| Tactical | Tactical/cognitive, role fluency | Scanning before receiving; the third man; the free player; explaining their own role | None (training plan) |
-| Physical | Physical, read with growth stage | Movement quality, agility, repeated sprints | None |
-| Work Rate | Effort and composure under stress | Keeps working when tired or benched; body language after errors; refocuses quickly | 1 Commitment, 4 Training Conduct |
-| Attitude | Team-focused resilience | Supports teammates when things go wrong; talks constructively when losing; accepts a role for the team | 2 Behaviour and Attitude, 3 Sportsmanship |
-| Coachability | Learning-focused resilience | Asks for feedback; repeats a hard skill after failing; handles rotation constructively | 4 Training Conduct, 5 Match Day |
+| Technical | Technical, under pressure | First touch on the half-turn against active defenders; passing weight with both feet; 1v1 execution. Never scored unopposed | A home drill |
+| Tactical | Tactical/cognitive, role fluency | Scanning before receiving; the third man; the free player; explaining their own role | A home drill |
+| Physical | Physical, read with growth stage | Movement quality, agility, repeated sprints | A home drill |
+| Attitude | Effort, composure and learning | Keeps working when tired or benched; body language after errors; supports teammates when things go wrong; asks for feedback; handles rotation constructively | A Play It Right part |
+
+A squad whose age group is U12 or younger rates the same four in three stages
+instead: Exploring, Emerging, Consistent. Older six-area assessments and sent
+reports keep their six areas.
 
 The five bands match the IDP's 1–5 levels: Exceptional (10) = 5, Good (7–9) =
 4, Steady (5–6) = 3 (age-group standard), Developing (3–4) = 2, Difficult
@@ -115,14 +117,16 @@ a pass.
 - **C6 Set IDP priorities:** 1–2 objectives per player, each observable in a
   session.
 - **C7 Squad assessment to squad homework:** the coach reads the squad average
-  band per area (B2) and sends the squad one Play It Right homework for its
-  lowest of Work Rate, Attitude and Coachability (B1).
-- **C8 Player assessment to player homework:** a player with Work Rate,
-  Attitude or Coachability at 0–4 gets one homework for that area's part (B1).
+  band per rating band (B2) and sends the squad one Play It Right homework
+  (B1).
+- **C8 Player assessment to player homework:** on report day, a rating band
+  rated Developing or Difficult can come with one homework: a home drill for
+  Technical, Tactical or Physical, a Play It Right part for Attitude, or the
+  coach's own (TRAK-824–826).
 - **C9 Evidence check:** reassess each player whose priority was trained that
   week, citing what was seen; answer each objective Not yet, Some progress or
   On track; see who marked homework Done.
-- **C10 Read reflections and review:** read each reflection (B3), hold the
+- **C10 Read self-reflections and review:** read each self-reflection (B3), hold the
   review, update the objectives.
 - **C11 Report day:** rate every player from their latest assessment, answer
   each objective, preview and send; the report shows homework done out of set
@@ -137,15 +141,16 @@ a pass.
 - **P2 Training plan:** open the shared plan and drills, Got it; asked again
   after a change.
 - **P3 Squad objectives:** read them and what each looks like.
-- **P4 Read my assessment:** the overall band and six areas, never the private
-  note.
+- **P4 Read my assessment:** the overall band and the four rating bands (three
+  stages for U12 and younger), never the private note.
 - **P5 Read my priorities:** Development › Objectives with the 1–2 objectives,
   what each looks like and the latest progress.
 - **P6 Do Play It Right homework:** the card opens the right part, the player
   plays its moments and taps Done; answers stay private (B1).
 - **P7 Answer the coach:** tasks and announcements with Got it or Done, and
   Undo.
-- **P8 Write my reflection** before the review (B3).
+- **P8 Write my self-reflection** in the week before each report day; the
+  report opens after it (B3).
 - **P9 See my progress:** each objective's new status and the movement since
   the baseline.
 - **P10 Read my report:** from the bell, as a story and as the full report,
@@ -177,7 +182,8 @@ maturers. Baseline and 1–2 priorities in Session 2. Training plans and homewor
 carry the priorities in Sessions 3–6. Evidence and reflection in Session 4.
 Review and report in Sessions 5–6.
 
-**Assessment.** Six areas scored 0–10 and shown as the five `BANDS` words
+**Assessment.** Four rating bands (Technical, Tactical, Physical, Attitude)
+scored 0–10 and shown as the five `BANDS` words
 (`BANDS`, TRAK-556): Exceptional (10), Good (7–9), Steady (5–6), Developing
 (3–4) and Difficult (0–2). Assess player has three steps and needs no session
 (J5). Because the squad's season plan is shared, one Save publishes the
@@ -190,26 +196,25 @@ Sportsmanship, Training Conduct, Match Day and Off the Field. It sits in the
 redesigned player app's Development tab, and no coach sees any of it (Kostas,
 5 Dec). The pilot sets it as homework:
 
-- **Squad homework (C7):** after the baseline, the squad gets one homework for
-  the lowest squad average of Work Rate, Attitude and Coachability, on that
-  area's part. Off the Field is available as squad homework only.
-- **Player homework (C8):** a player with one of those areas at 0–4 gets one
-  homework for that area's part; where two are low, the one matching the
-  player's objective comes first.
+- **Squad homework (C7):** after the baseline, the squad gets one Play It Right
+  homework. Off the Field is available as squad homework only.
+- **Player homework (C8):** on report day, a player with Attitude rated
+  Developing or Difficult can get one Play It Right part as homework.
 - **Size and limits:** one homework is 5 "make the call" moments from one part,
   due by the next session; at most two homework items a week per player, squad
   and player homework together.
 - **Privacy:** the player's answers stay private. The coach sees only whether
   the player tapped Done on the homework card, as with any task.
-- Technical, tactical and physical priorities get no Play It Right homework;
-  they are trained through the training plan and may be set as a Done task.
+- Technical, Tactical and Physical get no Play It Right homework; when one is
+  rated low, the homework is a home drill (TRAK-825).
 
 **Reporting.** The report day is the Session 6 day. The report covers the pilot
-period: the overall band now and at the baseline; the six bands then and now;
+period: the overall band now and at the baseline; the four rating bands then and now;
 trainings attended; each objective's answer then and now, and those on track or
 met; any match jobs and evaluations; Play It Right homework done out of set
 (B4); and the optional "Note to {name} and parents" (up to 600 characters). The
-reflection and the private note never appear in it. The player reads it as a
+private note never appears in it, and of the self-reflection only the player's
+word on each objective does, beside the coach's. The player reads it as a
 story and as the full report. J7 counts assessment and report opens.
 
 **Who sees what (coach and player only):**
@@ -219,7 +224,7 @@ story and as the full report. J7 counts assessment and report opens.
 | Squad objectives, published sessions, shared training plan | Yes | Yes | Yes |
 | Scores, bands, own objectives and progress | Yes | Own | No |
 | Private note, including growth stage and evidence | Its coach | No | No |
-| Squad average per area (B2) | Yes | No | No |
+| Squad average per rating band (B2) | Yes | No | No |
 | Reflection (B3) | The player's coach | Own | No |
 | Homework set and Done | Yes, by name | Own | No |
 | Play It Right answers | Never | Own | No |
@@ -235,12 +240,12 @@ is rehearsed on the deployed build with a synthetic U16 squad before Session 1.
   Done. `trak_tasks` already has `source_type`/`source_id` for the object a
   player opens from the card; this adds a source. The coach sees Done, never
   the answers.
-- **B2 Squad average per area (Session 3):** on the coach's Squad page, each
-  area's average band over the squad's latest assessments, with the lowest
-  psychological area marked. Coach only.
-- **B3 Player reflection (Session 4):** the two questions in Development before
-  a report day, readable by the player's coach and the player only; never in
-  the report or shown to parents.
+- **B2 Squad average per rating band (Session 3):** on the coach's Squad page,
+  each rating band's average over the squad's latest assessments. Coach only.
+- **B3 Player self-reflection (Session 4):** asked on Home in the week before a
+  report day (built, TRAK-818–821). What the player writes reaches the player
+  and their coach only; parents see the player's word on each objective, in the
+  report, and nothing else from it.
 - **B4 Homework in the report (Session 6):** homework done out of set for the
   report's period.
 
@@ -307,7 +312,7 @@ a saved one (TRAK-69) updates it in place. `/coach/assess` is the pilot
 assessment screen; Quick Assess remains hidden.
 
 Where the squad has a shared season plan, which the pilot squad has, Assess
-player runs in three steps: the player and the six scores; the objectives and
+player runs in three steps: the player and the four rating bands; the objectives and
 the private note; review (TRAK-526, TRAK-532, TRAK-559). Step 2 asks Not yet,
 Some progress, On track or Met for every open objective, and the coach can add
 one. Met closes an objective; an added one starts when the assessment is saved,
@@ -326,7 +331,7 @@ the rhythm leaves the season's last four weeks without a date, a last one is
 added on or before the season's end. Dates count in the academy's time zone.
 Home shows one Reports ready card for the squad (TRAK-531). A missed date stays
 due, and one report day covers every date that has passed. Report day rates
-every consented player on the six scores, each starting from their latest
+every consented player on the four rating bands, each starting from their latest
 assessment, with the objectives' answers since the last report day. A player
 with no ratings yet must be rated before they are sent. Each player may get a
 note of up to 600 characters, "Note to {name} and parents". Preview shows the
@@ -341,7 +346,7 @@ report covers the day after the last report day (or the season's first day) to
 its own report day. Before it is sent, View report shows the coach the report as
 it fills. It contains the overall band now and at the last report; match jobs
 done of the matches played; objectives on track or met; trainings attended; the
-six bands then and now; each assessment of the season on the band ladder; each
+four rating bands then and now; each assessment of the season on the band ladder; each
 published match evaluation of the period; each objective's answer then and now;
 and, from B4, Play It Right homework done out of set. Bands show as words.
 

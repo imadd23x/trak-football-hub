@@ -56,6 +56,10 @@ UPDATE public.organizations SET time_zone = 'Europe/Athens' WHERE id = pg_temp.b
 INSERT INTO public.academy_features(organization_id,feature)
  SELECT pg_temp.b834id(100), f FROM unnest(ARRAY['games','season_plan','idp','badges']) f
  UNION ALL SELECT pg_temp.b834id(101), f FROM unnest(ARRAY['games','season_plan']) f ON CONFLICT DO NOTHING;
+-- TRAK-837: a new academy now starts with the player frame, idp and badges. Keep this suite's setup as it was: the
+-- other academy has none of them, and the badge academy has idp and badges without the frame.
+DELETE FROM public.academy_features WHERE (organization_id = pg_temp.b834id(101) AND feature IN ('player_frame','idp','badges'))
+  OR (organization_id = pg_temp.b834id(100) AND feature = 'player_frame');
 INSERT INTO public.coach_details(user_id,organization_id) VALUES (pg_temp.b834id(10),pg_temp.b834id(100)),(pg_temp.b834id(11),pg_temp.b834id(101));
 INSERT INTO public.player_details(user_id,date_of_birth) VALUES
  (pg_temp.b834id(20), make_date(1984, 10, 10)), (pg_temp.b834id(21), current_date - interval '14 years'),

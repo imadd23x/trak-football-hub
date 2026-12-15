@@ -1,6 +1,6 @@
 -- @trak-suite mode=--idp-switches in-all=true
--- TRAK-811 (IDP 1/27, index TRAK-810): the 'idp' and 'badges' switches exist, belong to one academy, and a new
--- academy starts without them. Test people are named after footballers. Synthetic fixtures; the suite rolls back.
+-- TRAK-811 (IDP 1/27, index TRAK-810): the 'idp' and 'badges' switches exist and belong to one academy. Since TRAK-837
+-- a new academy starts with them, and the operator can still switch them off. Test people are named after footballers. Synthetic fixtures; the suite rolls back.
 BEGIN;
 SET LOCAL TIME ZONE 'UTC';
 DO $$ BEGIN
@@ -29,8 +29,10 @@ INSERT INTO public.profiles(user_id,role,full_name) VALUES
 INSERT INTO public.organizations(id,admin_user_id,name,join_code) VALUES
  (pg_temp.ip(100),pg_temp.ip(1),'IDP On Academy','I811N1'),
  (pg_temp.ip(101),pg_temp.ip(2),'IDP Off Academy','I811F1');
-SELECT pg_temp.ip_check(NOT EXISTS (SELECT 1 FROM public.academy_features WHERE feature IN ('idp','badges')
-  AND organization_id IN (pg_temp.ip(100),pg_temp.ip(101))),'1 a new academy starts without idp and badges');
+SELECT pg_temp.ip_check((SELECT count(*) FROM public.academy_features WHERE feature IN ('idp','badges')
+  AND organization_id IN (pg_temp.ip(100),pg_temp.ip(101)))=4,'1 a new academy starts with idp and badges (TRAK-837)');
+-- Both switched off by the operator, so the rest tests the switches from off.
+DELETE FROM public.academy_features WHERE feature IN ('idp','badges') AND organization_id IN (pg_temp.ip(100),pg_temp.ip(101));
 INSERT INTO public.academy_features(organization_id,feature) VALUES (pg_temp.ip(100),'idp'),(pg_temp.ip(100),'badges');
 SELECT pg_temp.ip_check(true,'2 both names are allowed switches');
 INSERT INTO public.coach_details(user_id,organization_id) VALUES (pg_temp.ip(10),pg_temp.ip(100)),(pg_temp.ip(11),pg_temp.ip(101));

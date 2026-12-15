@@ -16,9 +16,10 @@ export type FormationDraft = Omit<Formation, 'id' | 'isDefault' | 'copies'>
 export const formationsKey = (coachId: string, squad: string) => ['coach', coachId, 'formations', squad] as const
 const starterRows = (xi: XI) => Object.entries(xi).map(([slot, id]) => ({ slot: Number(slot), squad_player_id: id }))
 
-export function useFormations(coachId: string, squad: string) {
+export function useFormations(coachId: string, squad: string, enabled = true) {
   return useQuery({
     queryKey: formationsKey(coachId, squad),
+    enabled,
     queryFn: async (): Promise<Formation[]> => {
       const { data, error } = await supabase.from('formations')
         .select('id, name, format, shape, is_default, formation_players(slot, squad_player_id), formation_copies(event_id, copied_at, not_coming, skipped, coach_calendar_events(opponent, title))')

@@ -119,5 +119,7 @@
   "homeworkLastDay": "No homework after the season's last report day",
   "homeworkPlayerOnly": "Only the player marks their own homework done",
   "homeworkEnded": "This homework has ended",
-  "homeworkWeekDone": "Done for this week"
+  "homeworkWeekDone": "Done for this week",
+  "matchSizeOnly": "A match is 5, 7, 9 or 11 a side",
+  "tooManyStarters": "Too many starters: the match is {{size}} a side"
 }

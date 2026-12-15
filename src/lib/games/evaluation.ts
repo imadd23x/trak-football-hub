@@ -1,7 +1,7 @@
 import { i18n } from '@/lib/i18n'
 import type { Tables } from '@/integrations/supabase/types'
 import { isPosition, type Position } from '@/lib/positions'
-import { lineName } from './formations'
+import { lineName, type Format } from './formations'
 import { playerPlan, type PlayerPlans } from './lineup'
 import type { Review } from './reviews'
 
@@ -30,6 +30,10 @@ export type EvaluationForm = {
   lines?: Record<string, Position>
   /** TRAK-829: the lines a player moved to after it, in order. */
   moved?: Record<string, Position[]>
+  /** TRAK-844: with no line-up, who the coach marked as starting, by squad row. */
+  started?: Record<string, boolean>
+  /** TRAK-844: with no line-up, the match's size, once the coach marks a starter or picks it. */
+  size?: Format
 }
 
 /** TRAK-374 (Imad, 5 Nov): "Did the job?" reads No, Partly, Yes. The saved values stay; players still read "Not this
@@ -68,9 +72,10 @@ export function lineUpAtKickOff<P extends { id: string }>(plans: PlayerPlans, el
 }
 
 type Saved = {
-  evaluation: Pick<Tables<'game_evaluations'>, 'our_score' | 'their_score' | 'goals' | 'how_they_scored' | 'plan_worked'> | null
+  evaluation: (Pick<Tables<'game_evaluations'>, 'our_score' | 'their_score' | 'goals' | 'how_they_scored' | 'plan_worked'>
+    & Partial<Pick<Tables<'game_evaluations'>, 'size'>>) | null
   players: (Pick<Tables<'game_evaluation_players'>, 'squad_player_id' | 'played' | 'did_job' | 'against_expectation'>
-    & Partial<Pick<Tables<'game_evaluation_players'>, 'started_for' | 'line' | 'moved_to'>>)[]
+    & Partial<Pick<Tables<'game_evaluation_players'>, 'started_for' | 'line' | 'moved_to' | 'started'>>)[]
   notes: Pick<Tables<'game_evaluation_notes'>, 'squad_player_id' | 'note'>[]
 }
 
@@ -89,6 +94,8 @@ export function evaluationToForm({ evaluation, players, notes }: Saved): Evaluat
     instead: Object.fromEntries(players.filter(p => p.started_for).map(p => [p.started_for!, p.squad_player_id])),
     lines: Object.fromEntries(players.filter(p => p.played && isPosition(p.line)).map(p => [p.squad_player_id, p.line as Position])),
     moved: Object.fromEntries(players.filter(p => p.moved_to?.length).map(p => [p.squad_player_id, p.moved_to!.filter(isPosition)])),
+    started: Object.fromEntries(players.filter(p => p.played && p.started).map(p => [p.squad_player_id, true])),
+    ...(evaluation?.size && { size: evaluation.size as Format }),
   }
 }
 
@@ -100,7 +107,8 @@ export const withScore = (form: EvaluationForm, ourScore: number): EvaluationFor
 export function setPlayed(form: EvaluationForm, id: string, played: boolean): EvaluationForm {
   const goals = played ? form.goals
     : form.goals.map(goal => ({ scorer: goal.scorer === id ? null : goal.scorer, assist: goal.assist === id ? null : goal.assist }))
-  const next = { ...form, played: { ...form.played, [id]: played }, goals }
+  // TRAK-844: who didn't play didn't start.
+  const next = { ...form, played: { ...form.played, [id]: played }, goals, ...(!played && form.started?.[id] && { started: { ...form.started, [id]: false } }) }
   // TRAK-519: a starter ticked again needs nobody in their place.
   return played && form.instead[id] ? startInstead(next, id, null) : next
 }
@@ -125,19 +133,23 @@ export function whoPlayed<P extends { id: string }>(form: EvaluationForm, starte
  *  only if they did (TRAK-374: the box hides at 0). */
 export function formToSave(eventId: string, form: EvaluationForm, listed: { id: string; starter: boolean }[]) {
   const played = new Set(listed.filter(p => hasPlayed(form, p.id, p.starter)).map(p => p.id))
+  // TRAK-844: with a line-up, its starters started; without one, who the coach marked, up to the match's size.
+  const noLineUp = !listed.some(p => p.starter)
   const who = (id: string | null) => (id && played.has(id) ? id : null)
   const startedFor = new Map(Object.entries(form.instead).filter(([starter]) => !played.has(starter)).map(([starter, id]) => [id, starter]))
   return {
     p_event_id: eventId, p_our_score: form.ourScore, p_their_score: form.theirScore,
     p_goals: form.goals.map(goal => goal.own ? { scorer: null, assist: null, own: true } : { scorer: who(goal.scorer), assist: who(goal.assist) }),
     p_how_they_scored: form.theirScore > 0 ? form.howTheyScored.trim() : '', p_plan_worked: form.planWorked,
+    ...(noLineUp && form.size && { p_size: form.size }),
     p_players: listed.map(({ id }) => {
       if (!played.has(id)) return { id, played: false }
       const answer = answerOf(form, id)
       return { id, played: true, did_job: answer.didJob, against_expectation: answer.against, note: answer.note.trim(),
         ...(startedFor.has(id) && { started_for: startedFor.get(id) }),
         // TRAK-829: the database takes a starter's line from the line-up.
-        ...(form.lines?.[id] && { line: form.lines[id] }), ...(movesOf(form, id).length && { moved_to: movesOf(form, id) }) }
+        ...(form.lines?.[id] && { line: form.lines[id] }), ...(movesOf(form, id).length && { moved_to: movesOf(form, id) }),
+        ...(noLineUp && form.started?.[id] && { started: true }) }
     }),
   }
 }
@@ -155,6 +167,12 @@ export function startLine(form: EvaluationForm, id: string, plans: PlayerPlans, 
   return starter ? { line: slotPosition(shape, playerPlan(plans, starter).slot), locked: true } : { line: form.lines?.[id] ?? null, locked: false }
 }
 export const movesOf = (form: EvaluationForm, id: string) => form.moved?.[id] ?? []
+/** TRAK-844: with no line-up, who the coach marked as starting and who played. */
+export const markedStarters = <P extends { id: string }>(form: EvaluationForm, players: P[]) =>
+  players.filter(p => form.started?.[p.id] && hasPlayed(form, p.id, false))
+/** TRAK-844: started, or came on; the size shown goes with it, so the save says the size the coach saw. */
+export const setStarted = (form: EvaluationForm, id: string, on: boolean, size: Format): EvaluationForm =>
+  ({ ...form, started: { ...form.started, [id]: on }, size: form.size ?? size })
 /** Where a bench player came on; a move to that line goes. */
 export const setCameOn = (form: EvaluationForm, id: string, line: Position): EvaluationForm =>
   ({ ...form, lines: { ...form.lines, [id]: line }, moved: { ...form.moved, [id]: movesOf(form, id).filter(move => move !== line) } })

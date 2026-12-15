@@ -21,7 +21,7 @@ const BLANK = /\{\{(\w+)\}\}/g
 /** What the database fills each blank with, as it would. */
 const VALUES: Record<string, string> = {
   squad: 'U14', player: 'sp-3', goals: '3', assists: '2', s: 's', score: '1', total: '9', minutes: '10', max: '4',
-  team: '2', opponent: '1', date: '9 Dec',
+  team: '2', opponent: '1', date: '9 Dec', size: '7',
 }
 const fill = (text: string, values: Record<string, string>) => text.replace(BLANK, (_, blank: string) => values[blank])
 /** The sentence as the database says it. */

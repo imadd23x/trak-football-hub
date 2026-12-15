@@ -29,4 +29,7 @@
 .option strong { color: var(--text-secondary); font-size: var(--text-sm); font-weight: 500; transition: color var(--duration-standard) var(--ease-standard); }
 .option:has(input:checked) strong { color: var(--foreground); }
 .option small { margin-top: 2px; color: var(--text-muted); font-size: var(--text-xs); }
+/* Trak (TRAK-844): an option switched off takes no press; its mark and label fade, the reason under them stays readable. */
+.option:has(input:disabled) { pointer-events: none; }
+.option:has(input:disabled) .mark, .option:has(input:disabled) strong { opacity: .5; }
 @media (prefers-reduced-motion: reduce) { .option, .mark, .mark::after, .option strong { transition: none; } .option:active .mark { transform: none; } }

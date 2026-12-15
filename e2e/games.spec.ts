@@ -122,13 +122,14 @@ async function backend(context: BrowserContext, unexpected: string[], plans: Pla
       const drafts = [...plans.entries()].filter(([key]) => key.startsWith('evaluation:')).map(([, draft]) => draft)
       const one = url.searchParams.get('event_id')?.replace(/^eq\./, '')
       const mine = drafts.filter(draft => !one || draft.p_event_id === one)
-      const listed = mine.flatMap(draft => draft.p_players as { id: string; played: boolean; did_job?: string; against_expectation?: string; note?: string; line?: string; moved_to?: string[] }[])
+      const listed = mine.flatMap(draft => draft.p_players as { id: string; played: boolean; did_job?: string; against_expectation?: string; note?: string; line?: string; moved_to?: string[]; started?: boolean }[])
       if (path === '/rest/v1/game_evaluations') return json(mine.map(draft => ({ event_id: draft.p_event_id, our_score: draft.p_our_score,
         their_score: draft.p_their_score, goals: draft.p_goals, how_they_scored: draft.p_how_they_scored, plan_worked: draft.p_plan_worked,
-        saved_at: draft.saved_at, published_at: draft.published_at ?? null })))
+        saved_at: draft.saved_at, published_at: draft.published_at ?? null, size: draft.p_size ?? null })))
       // TRAK-518: as save_game_evaluation keeps it, an answer not given stays empty.
       if (path === '/rest/v1/game_evaluation_players') return json(listed.map(p => ({ squad_player_id: p.id, played: p.played,
-        did_job: p.did_job ?? null, against_expectation: p.against_expectation ?? null, line: p.line ?? null, moved_to: p.moved_to ?? [] })))
+        did_job: p.did_job ?? null, against_expectation: p.against_expectation ?? null, line: p.line ?? null, moved_to: p.moved_to ?? [],
+        started: p.started ?? false })))
       if (path === '/rest/v1/game_evaluation_notes') return json(listed.filter(p => p.note).map(p => ({ squad_player_id: p.id, note: p.note })))
     }
     if (path === '/rest/v1/game_shares') return json([...plans.entries()].filter(([key]) => key.startsWith('share:')).map(([, share]) => share))
@@ -977,6 +978,79 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await expect(review.getByRole('listitem').filter({ hasText: /^Moved/ })).toHaveText('MovedCharisteas (ATT → MID)')
     await page.waitForTimeout(400)
     await page.screenshot({ path: testInfo.outputPath(`where-publish-${width}.png`), fullPage: true })
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
+  })
+}
+
+// TRAK-844 (coach fixes 5/6): a match with no game plan has no line-up, so Who played asks who started. The coach picks
+// 5 a side, marks five starters in their sheets, and Started is then off for the sixth, saying why. Saved, reloaded,
+// and listed on the Publish step apart from who came on.
+for (const [width, height] of [[390, 844], [1440, 900], [2560, 1440]] as const) {
+  test(`who started with no line-up at ${width} px: the size, the count and Started off at the limit`, async ({ page, context }, testInfo) => {
+    const plans: Plans = new Map()
+    const { unexpected, errors } = await open(page, context, '/coach/matches/m-past?tab=evaluation', width, height, plans)
+    const played = page.getByRole('region', { name: 'Who played' })
+    const size = played.getByRole('combobox', { name: 'Match size' })
+    await expect(size).toContainText('11 a side')
+    await expect(played.getByText('Started 0 of 11')).toBeVisible()
+    await size.click()
+    await page.getByRole('option', { name: '5 a side' }).click()
+    await expect(played.getByText('Started 0 of 5')).toBeVisible()
+
+    const five = [['Theodoros Zagorakis', 'Theodoros'], ['Angelos Charisteas', 'Angelos'], ['Traianos Dellas', 'Traianos'],
+      ['Giourkas Seitaridis', 'Giourkas'], ['Michalis Kapsis', 'Michalis']]
+    for (const [name, first] of five) {
+      await played.getByRole('checkbox', { name }).click()
+      await played.getByRole('button', { name: `Where ${first} played` }).click()
+      const sheet = page.getByRole('dialog', { name: `Where ${first} played` })
+      await sheet.getByRole('group', { name: 'Started or came on' }).getByText('Started', { exact: true }).click()
+      await expect(sheet.getByRole('group', { name: 'Started as' })).toBeVisible()
+      if (first === 'Theodoros') {
+        await page.waitForTimeout(500)
+        await page.screenshot({ path: testInfo.outputPath(`started-sheet-${width}.png`) })
+      }
+      await sheet.getByRole('button', { name: 'Done' }).click()
+      await expect(sheet).toHaveCount(0)
+    }
+    await expect(played.getByText('Started 5 of 5: the side is full')).toBeVisible()
+    await expect(played.getByRole('group', { name: 'Started' }).getByRole('checkbox')).toHaveCount(5)
+
+    await played.getByRole('checkbox', { name: 'Takis Fyssas' }).click()
+    await played.getByRole('button', { name: 'Where Takis played' }).click()
+    const full = page.getByRole('dialog', { name: 'Where Takis played' })
+    await expect(full.getByRole('radio', { name: /^Started/ })).toBeDisabled()
+    await expect(full.getByText('Started 5 of 5: the side is full')).toBeVisible()
+    await expect(full.getByRole('group', { name: 'Came on as' })).toBeVisible()
+    await page.waitForTimeout(500)
+    await page.screenshot({ path: testInfo.outputPath(`started-full-${width}.png`) })
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    await page.keyboard.press('Escape')
+    await expect(full).toHaveCount(0)
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: testInfo.outputPath(`started-who-played-${width}.png`), fullPage: true })
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    const keyboard = await everyControlByKeyboard(page, '[role="tabpanel"]:not([hidden])', true)
+    expect(keyboard.missed).toEqual([])
+
+    await saveDraft(page)
+    const draft = plans.get('evaluation:m-past') as { p_size: number; p_players: { id: string; started?: boolean }[] }
+    expect(draft.p_size).toBe(5)
+    expect(draft.p_players.filter(p => p.started).map(p => p.id)).toEqual(['sq-1', 'sq-2', 'sq-4', 'sq-5', 'sq-6'])
+    expect(draft.p_players.find(p => p.id === 'sq-7')).toMatchObject({ played: true, line: 'Midfielder' })
+    await page.reload()
+    const again = page.getByRole('region', { name: 'Who played' })
+    await expect(again.getByText('Started 5 of 5: the side is full')).toBeVisible()
+    await expect(again.getByRole('combobox', { name: 'Match size' })).toContainText('5 a side')
+
+    await page.getByRole('button', { name: 'Next: Player evaluation' }).click()
+    await page.getByRole('button', { name: 'Next: Publish' }).click()
+    const review = page.getByRole('region', { name: 'Evaluation review' })
+    await expect(review.getByRole('listitem').filter({ hasText: /^Started/ }))
+      .toHaveText('StartedZagorakis (MID), Charisteas (MID), Dellas (MID), Seitaridis (MID), Kapsis (MID)')
+    await expect(review.getByRole('listitem').filter({ hasText: /^Came on/ })).toHaveText('Came onFyssas (MID)')
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: testInfo.outputPath(`started-publish-${width}.png`), fullPage: true })
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
   })

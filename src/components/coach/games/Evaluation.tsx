@@ -21,6 +21,9 @@ import { EmptyState } from '@/components/arc/empty-state/empty-state'
 import { Stepper } from '@/components/arc/stepper/stepper'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { useFeature } from '@/components/trak/parked'
+import { useFormations } from '@/components/coach/squad/formations/useFormations'
+import type { Format } from '@/lib/games/formations'
+import { defaultFormation } from '@/lib/season-plan-page'
 
 /* TRAK-288 (Games 6/8): the Evaluation tab. It opens at full time; before that it says when. Its steps,
    read against the plan as it locked at kick-off, as one draft only the coach sees: Save draft saves
@@ -113,7 +116,7 @@ export function useEvaluationDraft({ game, form, onFormChange, listed, onSaved }
   }
 }
 
-export function Evaluation({ game, opensAt, who, plans, shape = null, planGoals, form, draft, step, onStep, savedAt, publishedAt, planCreatedAt }: {
+export function Evaluation({ game, opensAt, who, plans, shape = null, planFormat = null, planGoals, form, draft, step, onStep, savedAt, publishedAt, planCreatedAt }: {
   game: EventRow
   /** Full time as the header shows it ("12:30") while it's still to come; null once it has passed. */
   opensAt: string | null
@@ -122,15 +125,19 @@ export function Evaluation({ game, opensAt, who, plans, shape = null, planGoals,
   plans: PlayerPlans; planGoals: string[]
   /** TRAK-829: the line-up's shape ('4-4-2'), for the line each starter started on. */
   shape?: string | null
+  /** TRAK-844: the plan's format; null with no plan, when a match with no line-up starts from the squad's default formation. */
+  planFormat?: Format | null
   form: EvaluationForm; draft: ReturnType<typeof useEvaluationDraft>; step: number; onStep: (step: number) => void
   /** When the draft was last saved, and when it was published; null before. */
   savedAt: string | null; publishedAt: string | null
   /** For the History: when the plan was first saved; null without one. */
   planCreatedAt: string | null
 }) {
-  const { profile } = useAuth()
+  const { user, profile } = useAuth()
   const { t } = useTranslation()
   const lines = useFeature('idp')
+  const formations = useFormations(user?.id ?? '', game.squad ?? '', lines && planFormat === null && !!game.squad && !!user)
+  const defaultSize = planFormat ?? defaultFormation(formations.data ?? [])?.format ?? 11
   const { change, published } = draft
   if (opensAt !== null) {
     // TRAK-516 (Imad, 20 Nov): the title says when it opens; the line explaining the evaluation under it went.
@@ -169,7 +176,7 @@ export function Evaluation({ game, opensAt, who, plans, shape = null, planGoals,
     <div className="grid gap-5 pt-4">
       <Stepper steps={steps()} current={step} onStepSelect={onStep} label={t('nav:evaluation')} jumpAhead />
       {step === 0 ? <ResultStep eventId={game.id} form={form} onFormChange={change} starters={named(starters)} bench={named(bench)} goals={planGoals}
-          plans={plans} shape={shape} lines={lines} />
+          plans={plans} shape={shape} lines={lines} defaultSize={defaultSize} />
         : step === 1 ? <PlayersStep eventId={game.id} form={form} onFormChange={change} played={named(played)} plans={plans} />
         : <PublishStep eventId={game.id} form={form} listed={listed} plans={plans} goals={planGoals.length} onStep={onStep} shape={shape} lines={lines}
             askCompetition={!game.competition} askHomeAway={game.home_away !== 'home' && game.home_away !== 'away'}

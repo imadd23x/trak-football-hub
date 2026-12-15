@@ -7,7 +7,7 @@ import { SeasonSoFar } from '../SeasonSoFar'
 
 /**
  * TRAK-441 slice 2.5b (mockup, 12 Nov): Season so far on the family Home. Matches = the matches the coach recorded for
- * the child (who played, old log or Matches); Starts = those where the shared plan said "starter". No rating.
+ * the child (who played, old log or Matches); Starts = those they started (TRAK-844: from the published review). No rating.
  */
 
 function show() {
@@ -20,9 +20,8 @@ describe('TRAK-441: Season so far', () => {
     server.use(
       table('squad_players', [{ id: 'sp-1' }]),
       table('matches', [{ id: 'm1' }, { id: 'm2' }, { id: 'm3' }]),
-      table('game_review_for_family', [{ event_id: 'e1' }, { event_id: 'e2' }]),
-      // Started e1 and played it; on the bench for e2; named to start e3 but didn't play (no review), so not a start.
-      table('game_for_family', [{ event_id: 'e1', role: 'starter' }, { event_id: 'e2', role: 'bench' }, { event_id: 'e3', role: 'starter' }]),
+      // TRAK-844: started e1, came on in e2; a match they didn't play has no review, so it never counts.
+      table('game_review_for_family', [{ event_id: 'e1', started: true }, { event_id: 'e2', started: false }]),
       rpcRows('child_training_attendance', [{ attended: 21, total: 24 }]),
     )
     show()

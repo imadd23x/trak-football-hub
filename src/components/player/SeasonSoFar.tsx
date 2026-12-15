@@ -4,22 +4,21 @@ import { supabase } from '@/integrations/supabase/client'
 import { rosterRows } from '@/lib/games/shared-plans'
 import { useTranslation } from '@/lib/i18n'
 
-/** Matches = the coach's records of the child playing (old log or Matches); Starts = those the shared plan said "starter";
+/** Matches = the coach's records of the child playing (old log or Matches); Starts = the published matches they started
+ *  (TRAK-844: the line-up's starters, who started in their place, and with no line-up who the coach marked);
  *  Training = attended / counted on the coach's rules (child_training_attendance), or none while nothing counts. */
 async function fetchSeasonSoFar(childId: string, signal: AbortSignal) {
   const ids = (await rosterRows(childId, signal)).map(row => row.id)
-  const [matches, reviews, plans, training] = await Promise.all([
+  const [matches, reviews, training] = await Promise.all([
     supabase.from('matches').select('id').eq('user_id', childId).eq('logged_by_role', 'coach').abortSignal(signal).retry(false),
-    ids.length ? supabase.from('game_review_for_family').select('event_id').in('squad_player_id', ids).abortSignal(signal).retry(false) : null,
-    ids.length ? supabase.from('game_for_family').select('event_id, role').in('squad_player_id', ids).abortSignal(signal).retry(false) : null,
+    ids.length ? supabase.from('game_review_for_family').select('started').in('squad_player_id', ids).abortSignal(signal).retry(false) : null,
     supabase.rpc('child_training_attendance', { p_child: childId }).abortSignal(signal).retry(false),
   ])
-  for (const read of [matches, reviews, plans, training]) if (read?.error) throw read.error
-  const played = new Set((reviews?.data ?? []).map(row => row.event_id))
+  for (const read of [matches, reviews, training]) if (read?.error) throw read.error
   const counted = training.data?.[0]
   return {
     matches: matches.data?.length ?? 0,
-    starts: (plans?.data ?? []).filter(row => row.role === 'starter' && played.has(row.event_id)).length,
+    starts: (reviews?.data ?? []).filter(row => row.started).length,
     training: counted ? `${counted.attended}/${counted.total}` : null,
   }
 }

@@ -60,12 +60,16 @@ export function PublishStep({ eventId, form, listed, plans, goals, askCompetitio
     const surname = (name: string) => name.trim().split(/\s+/).at(-1) ?? name
     const chain = (id: string) => [startLine(form, id, plans, shape).line, ...movesOf(form, id)].map(shortWord).join(' → ')
     const played = listed.filter(p => hasPlayed(form, p.id, p.starter))
-    const cameOn = played.filter(p => !startLine(form, p.id, plans, shape).locked)
+    // TRAK-844: with no line-up, who the coach marked as starting is listed apart from who came on.
+    const began = listed.some(p => p.starter) ? [] : played.filter(p => form.started?.[p.id])
+    const cameOn = played.filter(p => !startLine(form, p.id, plans, shape).locked && !began.includes(p))
+    const at = (p: Listed) => `${surname(p.name)} (${shortWord(startLine(form, p.id, plans, shape).line)})`
     const moved = played.filter(p => movesOf(form, p.id).length && startLine(form, p.id, plans, shape).line)
     const nobody = t('coachMatches:nobodyInstead')
     rows.splice(2, 0,
+      ...(began.length ? [{ id: 'started', label: t('coachMatches:started'), status: 'good' as const, onEdit: () => onStep(0), detail: began.map(at).join(', ') }] : []),
       { id: 'came-on', label: t('coachMatches:cameOn'), status: missing.length ? 'risk' : 'good', onEdit: () => onStep(0),
-        detail: cameOn.map(p => `${surname(p.name)} (${shortWord(startLine(form, p.id, plans, shape).line)})`).join(', ') || nobody },
+        detail: cameOn.map(at).join(', ') || nobody },
       { id: 'moved', label: t('coachMatches:moved'), status: 'good', onEdit: () => onStep(0),
         detail: moved.map(p => `${surname(p.name)} (${chain(p.id)})`).join(', ') || nobody })
   }

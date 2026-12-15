@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from '@/lib/i18n'
 import { optionWords } from '@/lib/games/match-words'
-import { EVALUATION_LIMITS, PLAN_WORKED, hasPlayed, movesOf, setCameOn, setMoves, setPlayed, startInstead, startLine, whoPlayed, withScore,
-  type EvaluationForm, type PlanWorked, type ScoredGoal } from '@/lib/games/evaluation'
+import { EVALUATION_LIMITS, PLAN_WORKED, hasPlayed, markedStarters, movesOf, setCameOn, setMoves, setPlayed, setStarted, startInstead, startLine,
+  whoPlayed, withScore, type EvaluationForm, type PlanWorked, type ScoredGoal } from '@/lib/games/evaluation'
+import { FORMATS, type Format } from '@/lib/games/formations'
 import type { PlayerPlans } from '@/lib/games/lineup'
 import { isPosition } from '@/lib/positions'
 import { Checkbox } from '@/components/arc/checkbox/checkbox'
@@ -17,25 +18,33 @@ import { LineButton, WherePlayedSheet } from './WherePlayed'
    assisted, from the players who played; how they scored, only the coach's; and who played: the starters ticked until
    the coach unticks them, the bench ticked when they came on. No minutes (Imad, 29 Oct). TRAK-374 (Imad, 5 Nov): "Did
    the plan work?" for each instruction as it locked (the Team step's, gone); How they scored only once they scored,
-   with the Scouting lock. TRAK-829: with idp, where each one played (WherePlayed.tsx). */
+   with the Scouting lock. TRAK-829: with idp, where each one played (WherePlayed.tsx). TRAK-844: with idp and no line-up,
+   the match's size and who started, up to it. */
 
 const NONE = 'none'
 const OWN = 'own'
 const card = 'grid min-w-0 content-start gap-4 rounded-2xl border border-line bg-surface p-5'
 type Listed = { id: string; name: string; position?: string | null }
 
-export function ResultStep({ eventId, form, onFormChange, starters, bench, goals, plans, shape, lines = false }: {
+export function ResultStep({ eventId, form, onFormChange, starters, bench, goals, plans, shape, lines = false, defaultSize = 11 }: {
   eventId: string; form: EvaluationForm; onFormChange: (form: EvaluationForm) => void; starters: Listed[]; bench: Listed[]
   /** The plan's instructions in order, as they locked at kick-off. */
   goals: string[]
   /** TRAK-829: the line-up and its shape as they locked, for where each one started; `lines` with idp on. */
   plans: PlayerPlans; shape: string | null; lines?: boolean
+  /** TRAK-844: the size a match with no line-up starts from (the plan's, else the squad's default formation's). */
+  defaultSize?: Format
 }) {
   const { t } = useTranslation()
   const [where, setWhere] = useState<Listed | null>(null)
   const played = whoPlayed(form, starters, bench)
   const taken = new Set(Object.values(form.instead))
-  const cameOn = bench.filter(player => !taken.has(player.id))
+  // TRAK-844: with no line-up, the coach says who started, up to the match's size.
+  const free = lines && starters.length === 0
+  const size = form.size ?? defaultSize
+  const marked = free ? markedStarters(form, bench) : []
+  const count = t(marked.length >= size ? 'coachMatches:startedFull' : 'coachMatches:startedCount', { n: marked.length, size })
+  const cameOn = bench.filter(player => !taken.has(player.id) && !marked.includes(player))
   const setGoal = (index: number, next: Partial<ScoredGoal>) =>
     onFormChange({ ...form, goals: form.goals.map((goal, i) => i === index ? { ...goal, ...next } : goal) })
   const pick = (value: string) => value === NONE ? null : value
@@ -106,6 +115,16 @@ export function ResultStep({ eventId, form, onFormChange, starters, bench, goals
       <section aria-labelledby="evaluation-played" className={card}>
         <h2 id="evaluation-played" className="text-lg font-medium text-ink">{t('coachMatches:whoPlayed')}</h2>
         {starters.length + bench.length === 0 ? <p className="text-sm text-ink-2">{t('coachMatches:nobodyRecordable')}</p> : <>
+          {free && <div className="grid gap-2">
+            {/* A size below who already started can't be picked: the coach unmarks first. */}
+            <Select label={t('coachMatches:matchSize')} value={String(size)} onValueChange={value => onFormChange({ ...form, size: Number(value) as Format })}
+              options={FORMATS.map(f => ({ value: String(f), label: t('coachMatches:aSide', { size: f }), disabled: f < marked.length }))} />
+            <p aria-live="polite" className="text-sm text-ink-2">{count}</p>
+          </div>}
+          {marked.length > 0 && <fieldset className="grid gap-2">
+            <legend className="mb-2 text-sm font-medium text-ink">{t('coachMatches:started')}</legend>
+            {marked.map(player => tick(player, false))}
+          </fieldset>}
           {starters.length > 0 && <fieldset className="grid gap-2">
             <legend className="mb-2 text-sm font-medium text-ink">{t('coachMatches:started')}</legend>
             {starters.map(player => <div key={player.id} className="grid gap-2">
@@ -121,14 +140,17 @@ export function ResultStep({ eventId, form, onFormChange, starters, bench, goals
             </div>)}
           </fieldset>}
           {cameOn.length > 0 && <fieldset className="grid gap-2">
-            <legend className="mb-2 text-sm font-medium text-ink">{starters.length ? t('coachMatches:cameOn') : t('coachMatches:played')}</legend>
+            <legend className="mb-2 text-sm font-medium text-ink">{starters.length || marked.length ? t('coachMatches:cameOn') : t('coachMatches:played')}</legend>
             {cameOn.map(player => tick(player, false))}
           </fieldset>}
         </>}
       </section>
       {where && (() => {
         const start = startLine(form, where.id, plans, shape)
+        const on = !!form.started?.[where.id]
         return <WherePlayedSheet name={where.name} line={start.line} locked={start.locked} moves={movesOf(form, where.id)}
+          start={free ? { on, full: !on && marked.length >= size ? count : null } : undefined}
+          onStart={next => onFormChange(setStarted(form, where.id, next, size))}
           onCameOn={line => onFormChange(setCameOn(form, where.id, line))} onMoves={moves => onFormChange(setMoves(form, where.id, moves))}
           onClose={() => setWhere(null)} />
       })()}

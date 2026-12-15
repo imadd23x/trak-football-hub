@@ -11,6 +11,7 @@ import { NavBar, WIDE_COLUMN } from '@/components/trak'
 import { LoadError } from '@/components/trak/LoadError'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { CoachTrail } from '@/components/coach/CoachTrail'
+import { TriangleAlert } from 'lucide-react'
 import { Alert } from '@/components/arc/alert/alert'
 import { Button } from '@/components/arc/button/button'
 import { useSquadRoster } from '@/components/coach/squad/useSquadRoster'
@@ -92,9 +93,7 @@ export default function CoachEvaluation() {
       .map(p => ({ id: p.id, name: p.player_name, detail: [p.position ? lineWord(p.position) : null, p.shirt_number != null ? `#${p.shirt_number}` : null].filter(Boolean).join(' · ') }))
     const waiting = inSquad.filter(p => roster.consentPending.has(p.id)).map(p => p.player_name)
     body = <div className="grid gap-4">
-      {due.since && due.since < evaluations.today && <Alert tone="warning" title={t('seasonPlan:rdDueSince', { date: evalDay(due.since) })} />}
       <EvaluationSteps key={`${plan.id}:${due.dueOn}:${scheme.keys.length}${scheme.scale}`} coachId={user!.id} planId={plan.id} squad={squad} dueOn={due.dueOn}
-        periodStart={plan.starts_on ? periodFrom(lastReportDay, plan.starts_on) : null}
         lastReportDay={lastReportDay} players={players} waiting={waiting} latest={latestRatings(roster.assessments, scheme)} scheme={scheme}
         sent={sent.sent} answersOf={id => answers.data?.get(id)} objectivesOf={held.of}
         onPublished={setPublished} onRefused={roster.retry} reflections={idp.on ? reflections.data : undefined}
@@ -106,7 +105,12 @@ export default function CoachEvaluation() {
     <div className="min-h-screen bg-ground pb-24">
       <div className={WIDE_COLUMN}>
         <PageTop title={t('seasonPlan:reports')} trail={<CoachTrail current={t('seasonPlan:reports')} />}
-          below={squad && due?.dueOn && plan?.starts_on && <p className="-mt-1 text-sm text-ink-3">{t('seasonPlan:rdBelow', { squad, period: reportPeriod(periodFrom(lastReportDay, plan.starts_on), due.dueOn) })}</p>} />
+          below={squad && due?.dueOn && plan?.starts_on && <p className="-mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-3">
+            {t('seasonPlan:rdBelow', { squad, period: reportPeriod(periodFrom(lastReportDay, plan.starts_on), due.dueOn) })}
+            {/* TRAK-842: a missed date as a small mark beside the period, not a box of its own. */}
+            {due.since && due.since < evaluations.today && <span className="inline-flex items-center gap-1 font-medium text-warning">
+              <TriangleAlert size={14} aria-hidden="true" />{t('seasonPlan:rdDueSince', { date: evalDay(due.since) })}</span>}
+          </p>} />
         {body}
       </div>
       <NavBar role="coach" activeTab={location.pathname} onNavigate={navigate} />

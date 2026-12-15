@@ -39,12 +39,3 @@ export const PITCH = {
 /** TRAK-387: the Drill Library's three tiles (8 Nov mockup), white text on each (5.3:1 or more): Technical slate,
  *  Skill green, Game related deep green. The same in every theme, as the Library's other tiles are. */
 export const PRACTICE_KIND_COLOURS = { technical: '#516D7C', skill: '#227632', game: '#084D1A' } as const
-/** TRAK-835: the badges' own artwork (the v7 mockup), the same in every theme as a medal is: each set's colour, and the
- *  white, shine, ring and shadow drawn on it. */
-export const BADGE_COLOURS = {
-  start: '#DB2777', match: '#6915C2', train: '#4D8C0F', obj: '#FF6B35', hw: '#0369A1', look: '#5B7CF0', moment: '#0B7F7C', month: '#B07800',
-} as const
-export const BADGE_ART = {
-  on: '#FFFFFF', shine: 'rgb(255 255 255 / 0.4)', clear: 'rgb(255 255 255 / 0)', light: '#FFFFFF', dark: '#000000',
-  ring: '#06140F', edge: 'rgb(255 255 255 / 0.35)', shadow: 'rgb(0 0 0 / 0.28)',
-} as const

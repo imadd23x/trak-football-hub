@@ -21,22 +21,21 @@ export type CountKey = 'kickoff' | 'about' | 'task1' | 'report1' | 'apps' | 'sta
   | 'picks' | 'always' | 'bday' | 'opener' | 'moved' | 'pos' | 'moct' | 'mnov' | 'mdec'
 export type BadgeCounts = Record<CountKey, number>
 
-/** `number`: the badge shows its target as its mark (5 starts, 25 matches). */
-export type Badge = { id: string; set: BadgeSet; count: CountKey; target: number; number?: true }
+export type Badge = { id: string; set: BadgeSet; count: CountKey; target: number }
 
-const b = (id: string, set: BadgeSet, count: CountKey, target = 1, number?: true): Badge => ({ id, set, count, target, ...(number && { number }) })
+const b = (id: string, set: BadgeSet, count: CountKey, target = 1): Badge => ({ id, set, count, target })
 
 export const BADGES: readonly Badge[] = [
   b('kickoff', 'start', 'kickoff'), b('about', 'start', 'about'), b('task1', 'start', 'task1'), b('report1', 'start', 'report1'),
-  b('debut', 'match', 'apps'), b('starts5', 'match', 'starts', 5, true), b('starts10', 'match', 'starts', 10, true),
-  b('apps25', 'match', 'apps', 25, true), b('apps50', 'match', 'apps', 50, true), b('goal1', 'match', 'goals'),
+  b('debut', 'match', 'apps'), b('starts5', 'match', 'starts', 5), b('starts10', 'match', 'starts', 10),
+  b('apps25', 'match', 'apps', 25), b('apps50', 'match', 'apps', 50), b('goal1', 'match', 'goals'),
   b('assist1', 'match', 'assists'), b('hat', 'match', 'hat'), b('above3', 'match', 'above', 3), b('homeaway', 'match', 'homeaway', 5),
-  b('train10', 'train', 'tr', 10, true), b('train25', 'train', 'tr', 25, true), b('train50', 'train', 'tr', 50, true),
-  b('train100', 'train', 'tr', 100, true), b('fullmonth', 'train', 'fullmonth'), b('ever', 'train', 'ever'),
-  b('obj1', 'obj', 'met'), b('obj3', 'obj', 'met', 3, true), b('obj5', 'obj', 'met', 5, true), b('all4', 'obj', 'pillars', 4),
+  b('train10', 'train', 'tr', 10), b('train25', 'train', 'tr', 25), b('train50', 'train', 'tr', 50),
+  b('train100', 'train', 'tr', 100), b('fullmonth', 'train', 'fullmonth'), b('ever', 'train', 'ever'),
+  b('obj1', 'obj', 'met'), b('obj3', 'obj', 'met', 3), b('obj5', 'obj', 'met', 5), b('all4', 'obj', 'pillars', 4),
   b('up', 'obj', 'up'),
-  b('hw1', 'hw', 'hw'), b('hwweek', 'hw', 'hwweek'), b('hw10', 'hw', 'hw', 10, true), b('hw25', 'hw', 'hw', 25, true), b('hwall', 'hw', 'hwall'),
-  b('look1', 'look', 'looks'), b('look3', 'look', 'looks', 3, true), b('early', 'look', 'early'), b('choice', 'look', 'picks'),
+  b('hw1', 'hw', 'hw'), b('hwweek', 'hw', 'hwweek'), b('hw10', 'hw', 'hw', 10), b('hw25', 'hw', 'hw', 25), b('hwall', 'hw', 'hwall'),
+  b('look1', 'look', 'looks'), b('look3', 'look', 'looks', 3), b('early', 'look', 'early'), b('choice', 'look', 'picks'),
   b('always', 'look', 'always'),
   b('bday', 'moment', 'bday'), b('opener', 'moment', 'opener'), b('moved', 'moment', 'moved'), b('pos3', 'moment', 'pos', 3),
   b('pos4', 'moment', 'pos', 4),

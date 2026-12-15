@@ -1,4 +1,4 @@
-import { test, expect, type BrowserContext, type Page } from '@playwright/test'
+import { test, expect, type BrowserContext, type Locator, type Page } from '@playwright/test'
 
 // TRAK-835 (IDP 25/27, index TRAK-810): in a real browser on a phone (390 × 844) and a laptop (1280 × 800), with the
 // player look and the badges switch on: a badge earned since the player last looked waits on Home as "New badge" until
@@ -63,6 +63,10 @@ async function backend(context: BrowserContext, unexpected: string[], { badges, 
   return calls
 }
 
+async function expectPinLoaded(pin: Locator) {
+  await expect.poll(() => pin.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+}
+
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
 const seenHere = (page: Page) => page.evaluate(key => Object.keys(JSON.parse(localStorage.getItem(key) ?? '{}')).sort(), SEEN)
 
@@ -76,6 +80,7 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     const home = page.getByRole('region', { name: 'Badges' })
     const fresh = home.getByRole('button', { name: /New badge\s*First goal/ })
     await expect(fresh).toBeVisible({ timeout: 15_000 })
+    await expectPinLoaded(fresh.locator('img'))
     await home.scrollIntoViewIfNeeded()
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await page.screenshot({ path: `test-results/trak835-home-${name}.png` })
@@ -84,6 +89,10 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     await expect(sheet).toContainText('First goal')
     await expect(sheet).toContainText('Score your first goal.')
     await expect(sheet).toContainText('Earned')
+    const earnedPin = sheet.locator('img')
+    await expectPinLoaded(earnedPin)
+    await expect(earnedPin.locator('..')).toHaveCSS('animation-name', 'badge-turn')
+    await expect(earnedPin.locator('..')).not.toHaveCSS('filter', /grayscale/)
     await page.waitForTimeout(1000)
     await page.screenshot({ path: `test-results/trak835-sheet-${name}.png` })
     await page.keyboard.press('Escape')
@@ -106,14 +115,31 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     }
     await expect(card.getByRole('button', { name: 'Kick-off, Earned' })).toBeVisible()
     await expect(card.getByRole('button', { name: /^Hat-trick$/ })).toBeVisible()
+    const sources = await card.getByRole('button').locator('img').evaluateAll(async (pins: HTMLImageElement[]) => {
+      const urls = [...new Set(pins.map(pin => pin.src))]
+      await Promise.all(urls.map(async src => {
+        const image = new Image()
+        image.src = src
+        await image.decode()
+      }))
+      return urls
+    })
+    expect(sources).toHaveLength(43)
+    const monthly = card.getByRole('heading', { name: 'Monthly challenges' }).locator('..')
+    await expect(monthly.getByRole('button')).toHaveText([/^October/, /^November/, /^December/])
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await card.scrollIntoViewIfNeeded()
     await page.screenshot({ path: `test-results/trak835-card-${name}.png`, fullPage: true })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await card.getByRole('button', { name: /^25 matches/ }).click()
     const matches = page.getByRole('dialog', { name: 'Matches' })
     await expect(matches).toContainText('Play 25 matches.')
     await expect(matches).toContainText('4 of 25')
     await expect(matches).not.toContainText('Earned')
+    const unearnedPin = matches.locator('img')
+    await expectPinLoaded(unearnedPin)
+    await expect(unearnedPin.locator('..')).toHaveCSS('filter', 'grayscale(1)')
+    await expect(unearnedPin.locator('..')).toHaveCSS('animation-name', 'none')
     expect(calls.counts).toBeGreaterThan(0)
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
@@ -132,18 +158,29 @@ test('the first time badges show, what is already earned is just there', async (
   expect(unexpected).toEqual([])
 })
 
-test('the welcome to a squad shows Kick-off', async ({ page, context }) => {
-  const unexpected: string[] = []
-  await page.setViewportSize({ width: 390, height: 844 })
-  await backend(context, unexpected, { badges: true, joining: true })
-  await page.goto('/player/home')
-  await expect(page).toHaveURL(/self-reflection\?joining&welcome/, { timeout: 15_000 })
-  await expect(page.getByText('Your first badge')).toBeVisible()
-  await expect(page.getByText('Kick-off', { exact: true })).toBeVisible()
-  await page.waitForTimeout(1000)
-  await page.screenshot({ path: 'test-results/trak835-welcome-phone.png' })
-  expect(unexpected).toEqual([])
-})
+for (const [width, height, device] of [[390, 844, 'phone'], [1280, 800, 'laptop']] as const) {
+  test(`${device}: the welcome to a squad shows Kick-off`, async ({ page, context }) => {
+    const unexpected: string[] = []
+    await page.setViewportSize({ width, height })
+    await backend(context, unexpected, { badges: true, joining: true })
+    await page.goto('/player/home')
+    await expect(page).toHaveURL(/self-reflection\?joining&welcome/, { timeout: 15_000 })
+    await expect(page.getByText('Your first badge')).toBeVisible()
+    await expect(page.getByText('Kick-off', { exact: true })).toBeVisible()
+    const image = page.locator('img[src*="kickoff"]')
+    await expectPinLoaded(image)
+    const pin = image.locator('..')
+    await expect(pin).toHaveCSS('animation-name', 'badge-turn')
+    await expect(pin.locator('span')).toHaveCSS('animation-name', 'badge-sheen')
+    await page.waitForTimeout(1000)
+    await page.screenshot({ path: `test-results/trak835-welcome-${device}.png` })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect(pin).toHaveCSS('animation-name', 'none')
+    await expect(pin.locator('span')).toHaveCSS('animation-name', 'none')
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    expect(unexpected).toEqual([])
+  })
+}
 
 test('switch off: no badges on Home, My card or the welcome, and no count read', async ({ page, context }) => {
   const unexpected: string[] = []

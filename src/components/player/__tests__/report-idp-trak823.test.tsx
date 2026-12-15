@@ -181,10 +181,12 @@ describe('TRAK-823: a parent reads the same report', () => {
     )
   })
 
-  it("progress in place of Then and now, Pedri's word beside the coach's, and the next period", async () => {
+  it("the rating bands over the season so far in place of Then and now, Pedri's word beside the coach's, and the next period", async () => {
     renderApp('/parent/report/ev-dec')
-    const progress = await screen.findByRole('region', { name: 'Progress' }, { timeout: 8000 })
-    expect(within(progress).getByRole('table', { name: 'Progress on each report day' })).toBeInTheDocument()
+    // TRAK-843: a tile per rating band and the overall, and the season so far from the first report day he was rated.
+    const ratings = await screen.findByRole('region', { name: 'Ratings' }, { timeout: 8000 })
+    expect(within(ratings).getAllByRole('tab')).toHaveLength(5)
+    expect(within(ratings).getByRole('img', { name: 'Overall, season so far: 25 Oct Steady, 6 Dec Good' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Then and now' })).toBeNull()
     const objectives = screen.getByRole('region', { name: 'Objectives' })
     expect(within(objectives).getByRole('img', { name: /^Pedri: Scan before you receive: Some progress/ })).toBeInTheDocument()

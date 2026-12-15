@@ -1,8 +1,9 @@
 /**
  * TRAK-527 (Reports 4/10, Imad 21 Nov): Squad › a player's page has "View report" under Assess where the squad's season
  * plan is shared. It opens the report the plan is working towards, as it fills up: the title, the period and "In
- * progress · send on", four tiles, then and now, the season so far, match by match and the objectives. Bands as words.
- * A squad with no shared plan keeps Assess as it is. Phone width; synthetic people.
+ * progress · send on". TRAK-843: a tile per area and the overall over one chart of the season so far, then match by
+ * match, the objectives and trainings, each only when it has something. Bands as words. A squad with no shared plan
+ * keeps Assess as it is. Phone width; synthetic people.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, screen, waitFor, within } from '@testing-library/react'
@@ -84,23 +85,22 @@ describe('TRAK-527 a player\'s report', () => {
     expect(within(card).getByRole('heading', { name: 'Nikos’s November report' })).toBeInTheDocument()
     expect(within(card).getByText('Report period 26 Oct to 29 Nov')).toBeInTheDocument()
     expect(within(card).getByText('In progress · send on 29 Nov')).toBeInTheDocument()
-    // The tiles: the band now (7, 7, 7, 7, 7 and 8 average 7.2) and at the last report (6), jobs done of the matches
-    // played, objectives on track, trainings attended.
-    const tile = (label: string) => within(card).getByText(label).closest('div')!
-    expect(within(tile('Overall')).getByText('Good')).toBeInTheDocument()
-    expect(within(tile('Overall')).getByText('Last report: Steady')).toBeInTheDocument()
-    expect(within(tile('Match jobs done')).getByText('1 of 2')).toBeInTheDocument()
-    expect(within(tile('Objectives on track')).getByText('1 of 2')).toBeInTheDocument()
-    expect(within(tile('Trainings attended')).getByText('7 of 8')).toBeInTheDocument()
+    // TRAK-843: a tile per area and the overall: the band now (7, 7, 7, 7, 7 and 8 average 7.2, Good), up from the last
+    // report's (6, Steady). One chart under them, the overall first; a tile picks its band.
+    const tabs = within(screen.getByRole('tablist', { name: 'Rating bands' })).getAllByRole('tab')
+    expect(tabs.map(tab => tab.textContent)).toEqual(['Overall', 'Work rate', 'Technical', 'Physical', 'Coachability', 'Attitude', 'Tactical']
+      .map(area => `${area}Up from SteadyGood`))
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('img', { name: 'Overall, season so far: 10 Oct Steady, 15 Nov Good, 29 Nov Good' })).toBeInTheDocument()
+    await user.click(tabs[4])
+    expect(tabs[4]).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('img', { name: 'Coachability, season so far: 10 Oct Steady, 15 Nov Good, 29 Nov Good' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Then and now' })).toBeNull()
 
-    const then = screen.getByRole('region', { name: 'Then and now' })
-    expect(within(then).getByText('Now, against the report of 25 Oct')).toBeInTheDocument()
-    // TRAK-547 (Kostas, 22 Nov): the hexagon alone, now against the last report; no list of the six bands under it.
-    expect(within(then).getByRole('figure', { name: /Nikos’s six areas/ })).toBeInTheDocument()
-    expect(within(then).queryAllByRole('definition')).toEqual([])
-    expect(within(then).queryByText(/→/)).toBeNull()
-
-    expect(within(screen.getByRole('region', { name: 'Season so far' })).getByRole('img', { name: '2 assessments this season' })).toBeInTheDocument()
+    // The parts, each with its count: jobs done of the matches played, objectives on track, trainings attended.
+    expect(within(screen.getByRole('region', { name: 'Match by match' })).getByText('Did the job in 1 of 2 played')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Objectives' })).getByText('1 of 2 on track or met')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Trainings attended' })).getByText('7 of 8')).toBeInTheDocument()
 
     const matches = within(screen.getByRole('region', { name: 'Match by match' })).getAllByRole('listitem')
     expect(matches).toHaveLength(3)
@@ -133,17 +133,25 @@ describe('TRAK-527 a player\'s report', () => {
     if (asked[0].p_last_report_day) expect(String(asked[0].p_last_report_day) < String(asked[0].p_report_day)).toBe(true)
   })
 
-  it('shows empty bands for a player never assessed, and says when there are no matches or objectives', async () => {
+  it('a player never assessed, with no matches or objectives: nothing shown empty, and the report says so', async () => {
     squad({ shared: true, report: { ...REPORT, last_report_day: null, period_from: '2026-09-01', assessments: [], matches: [], objectives: [],
       trainings: { attended: 0, total: 0 } } })
     renderApp('/coach/squad/player/s1/report')
-    const card = await screen.findByRole('article', { name: 'Nikos’s November report' })
-    expect(within(card).getByText('First report')).toBeInTheDocument()
-    const then = screen.getByRole('region', { name: 'Then and now' })
-    expect(within(then).getByText('The first report: the starting point')).toBeInTheDocument()
-    expect(within(then).getByRole('group', { name: 'No assessment yet.' })).toBeInTheDocument()
-    expect(screen.getByText('No match evaluated in this period yet.')).toBeInTheDocument()
-    expect(screen.getByText('No objectives yet.')).toBeInTheDocument()
+    expect(await screen.findByRole('article', { name: 'Nikos’s November report' })).toBeInTheDocument()
+    expect(screen.getByText('Nothing in this report yet.')).toBeInTheDocument()
+    expect(screen.queryByRole('tablist')).toBeNull()
+    for (const part of ['Match by match', 'Objectives', 'Trainings attended']) expect(screen.queryByRole('region', { name: part })).toBeNull()
+    expect(screen.queryByText('—')).toBeNull()
+  })
+
+  it('an assessment with no matches yet: the tiles, and no empty match card', async () => {
+    squad({ shared: true, report: { ...REPORT, last_report_day: null, period_from: '2026-09-01', matches: [] } })
+    renderApp('/coach/squad/player/s1/report')
+    await screen.findByRole('article', { name: 'Nikos’s November report' })
+    // The first report: no way up or down to show.
+    expect(within(screen.getByRole('tablist', { name: 'Rating bands' })).getAllByRole('tab')[0]).toHaveTextContent(/^OverallGood$/)
+    expect(screen.queryByRole('region', { name: 'Match by match' })).toBeNull()
+    expect(screen.getByRole('region', { name: 'Objectives' })).toBeInTheDocument()
   })
 
   it('a squad with no shared plan keeps Assess as it is: no View report', async () => {

@@ -47,8 +47,9 @@ export function playerProgress(openIds: string[], latest: Map<string, { now: Pro
 
 export const STATUS_ORDER: PlayerProgress['status'][] = ['not_yet', 'some_progress', 'on_track', 'unrated']
 
-/** TRAK-826: homework for a band rated low: one drill, 1 to 3 times a week, until the next report day. */
-export type HomeworkPick = { drill: HomeworkId; per_week: 1 | 2 | 3 }
+/** TRAK-826: homework for a band rated low: one drill, 1 to 3 times a week, until the next report day. TRAK-841: or the
+ *  coach's own, a name and what to do. */
+export type HomeworkPick = ({ drill: HomeworkId } | { title: string; steps: string }) & { per_week: 1 | 2 | 3 }
 
 /** What the evaluation sends for one player: how each open objective is going, the coach's own new ones, and homework
  *  by band. */

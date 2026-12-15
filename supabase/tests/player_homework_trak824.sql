@@ -220,8 +220,8 @@ SELECT pg_temp.hw824check(pg_temp.hw824seen() = '1/1', '3 CONTROL Declan reads h
 SELECT pg_temp.hw824actor(10);
 INSERT INTO pg_temp.hw824_kept SELECT 'next', public.coach_player_report(pg_temp.hw824id(40), current_date + 34, current_date - 8);
 SELECT pg_temp.hw824check(pg_temp.hw824kept('next') -> 'last_homework' = '[
-    {"area": "physical", "drill": "sprint-ladder", "per_week": 1, "done": 1, "total": 6},
-    {"area": "technical", "drill": "wall-passes", "per_week": 2, "done": 3, "total": 12}]'::jsonb
+    {"area": "physical", "drill": "sprint-ladder", "title": null, "per_week": 1, "done": 1, "total": 6},
+    {"area": "technical", "drill": "wall-passes", "title": null, "per_week": 2, "done": 3, "total": 12}]'::jsonb
   AND pg_temp.hw824kept('next') -> 'homework' = '[]'::jsonb,
   '4 the coach reads "done 3 of 12" on the next report day', pg_temp.hw824kept('next') ->> 'last_homework');
 RESET ROLE;

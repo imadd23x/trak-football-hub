@@ -1003,6 +1003,7 @@ export type Database = {
           moved_to: string[]
           played: boolean
           squad_player_id: string
+          started: boolean
           started_for: string | null
         }
         Insert: {
@@ -1013,6 +1014,7 @@ export type Database = {
           moved_to?: string[]
           played: boolean
           squad_player_id: string
+          started?: boolean
           started_for?: string | null
         }
         Update: {
@@ -1023,6 +1025,7 @@ export type Database = {
           moved_to?: string[]
           played?: boolean
           squad_player_id?: string
+          started?: boolean
           started_for?: string | null
         }
         Relationships: []
@@ -1037,6 +1040,7 @@ export type Database = {
           published_at: string | null
           remind_at: string | null
           saved_at: string
+          size: number | null
           their_score: number | null
         }
         Insert: {
@@ -1048,6 +1052,7 @@ export type Database = {
           published_at?: string | null
           remind_at?: string | null
           saved_at?: string
+          size?: number | null
           their_score?: number | null
         }
         Update: {
@@ -1059,6 +1064,7 @@ export type Database = {
           published_at?: string | null
           remind_at?: string | null
           saved_at?: string
+          size?: number | null
           their_score?: number | null
         }
         Relationships: []
@@ -1245,6 +1251,7 @@ export type Database = {
           published_at: string
           session_id: string | null
           squad_player_id: string
+          started: boolean
           their_score: number
         }
         Insert: {
@@ -1260,6 +1267,7 @@ export type Database = {
           published_at?: string
           session_id?: string | null
           squad_player_id: string
+          started?: boolean
           their_score: number
         }
         Update: {
@@ -1275,6 +1283,7 @@ export type Database = {
           published_at?: string
           session_id?: string | null
           squad_player_id?: string
+          started?: boolean
           their_score?: number
         }
         Relationships: []
@@ -2780,6 +2789,7 @@ export type Database = {
           p_how_they_scored: string
           p_plan_worked: (string | null)[]
           p_players: Json
+          p_size?: number
         }
         Returns: string
       }

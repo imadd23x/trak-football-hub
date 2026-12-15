@@ -214,7 +214,7 @@ function Game({ row, plan, players, sharedAt, evaluation }: { row: EventRow; pla
             ? <div className="pt-4"><LoadError what={t('coachMatches:evaluationWhat')} onRetry={() => { void evaluation.refetch(); void plan.refetch(); void players.refetch() }}
                 retrying={evaluation.isFetching || plan.isFetching || players.isFetching} /></div>
             : <Evaluation game={row} opensAt={now < whistle ? format(new Date(whistle), 'HH:mm') : null} who={who}
-                plans={lockedPlan.players} shape={lockedPlan.formation} planGoals={formToPlan(lockedPlan).goals.map((goal, i) => shownObjective(goal.title || goal.looks_like) || t('coachMatches:instructionN', { n: i + 1 }))}
+                plans={lockedPlan.players} shape={lockedPlan.formation} planFormat={plan.data ? lockedPlan.format : null} planGoals={formToPlan(lockedPlan).goals.map((goal, i) => shownObjective(goal.title || goal.looks_like) || t('coachMatches:instructionN', { n: i + 1 }))}
                 form={evaluationForm} draft={evaluationDraft}
                 step={evaluationStep} onStep={setEvaluationStep} savedAt={evaluation.data?.evaluation?.saved_at ?? null}
                 publishedAt={publishedAt} planCreatedAt={plan.data?.created_at ?? null} />}

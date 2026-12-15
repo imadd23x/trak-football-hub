@@ -9,7 +9,8 @@ import { useTranslation } from '@/lib/i18n'
 
 /* TRAK-829 (IDP 19/27, index TRAK-810, v7 "Where they played"): in Who played, where each player played. A starter's
    line is the line-up's, locked, as is the no-show's for who started in their place; the coach says where the bench
-   came on (their profile's position to begin with) and who moved, in the order they moved. */
+   came on (their profile's position to begin with) and who moved, in the order they moved. TRAK-844: with no line-up,
+   the sheet asks first whether they started or came on; Started is off once the side is full, and says why. */
 
 const first = (name: string) => name.split(/\s+/)[0] || name
 
@@ -23,8 +24,10 @@ export function LineButton({ name, line, moves, onOpen }: { name: string; line: 
   </button>
 }
 
-export function WherePlayedSheet({ name, line, locked, moves, onCameOn, onMoves, onClose }: {
+export function WherePlayedSheet({ name, line, locked, moves, start, onStart, onCameOn, onMoves, onClose }: {
   name: string; line: Position | null; locked: boolean; moves: Position[]
+  /** TRAK-844: with no line-up, whether they started; `full` is why Started is off for them, null while it's open. */
+  start?: { on: boolean; full: string | null }; onStart?: (on: boolean) => void
   onCameOn: (line: Position) => void; onMoves: (lines: Position[]) => void; onClose: () => void
 }) {
   const { t } = useTranslation()
@@ -39,8 +42,14 @@ export function WherePlayedSheet({ name, line, locked, moves, onCameOn, onMoves,
             <span className="inline-flex items-center gap-2 font-medium">{line ? t(POSITION_WORD[line]) : '–'}<Lock size={14} aria-hidden="true" className="text-ink-3" /></span>
           </p>
         </div>
-        : <RadioGroup label={t('coachMatches:cameOnAs')} name="came-on-as" value={line ?? ''} onValueChange={value => onCameOn(value as Position)}
-          options={POSITIONS.map(p => ({ value: p.value, label: t(POSITION_WORD[p.value]) }))} />}
+        : <>
+          {start && <RadioGroup label={t('coachMatches:startedOrCameOn')} name="started-or-came-on" value={start.on ? 'started' : 'came-on'}
+            onValueChange={value => onStart?.(value === 'started')}
+            options={[{ value: 'started', label: t('coachMatches:started'), disabled: !!start.full, ...(start.full && { description: start.full }) },
+              { value: 'came-on', label: t('coachMatches:cameOn') }]} />}
+          <RadioGroup label={start?.on ? t('coachMatches:startedAs') : t('coachMatches:cameOnAs')} name="came-on-as" value={line ?? ''}
+            onValueChange={value => onCameOn(value as Position)} options={POSITIONS.map(p => ({ value: p.value, label: t(POSITION_WORD[p.value]) }))} />
+        </>}
       {line && <div className="grid gap-2">
         <p aria-hidden="true" className="text-sm text-ink-3">{t('coachMatches:movedTo')}</p>
         <ChipGroup label={t('coachMatches:movedTo')} value={moves} onValueChange={value => onMoves(value as Position[])}

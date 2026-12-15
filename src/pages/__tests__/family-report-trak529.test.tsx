@@ -1,7 +1,7 @@
 /**
  * TRAK-529 (Reports 6/10, Imad 21 Nov): the report a player and his parents read, from the copies Reports 5/10 stores.
- * The player reads his own copy: the coach's note, where he is now (the overall band, what moved up, the radar), the
- * season so far, match by match with his job, objectives and trainings. A parent reads the parents' copy: the same,
+ * The player reads his own copy: the coach's note, where he is now (TRAK-843: a tile per area and the overall, each
+ * up, down or level), the season so far, match by match with his job, objectives and trainings. A parent reads the parents' copy: the same,
  * with no job and no "Did the job?", and the report's note to the player and parents (TRAK-531, Imad 21 Nov), never
  * the player's copy, whose note can be an older message for him alone. Words, no scores. Test people are footballers.
  */
@@ -98,8 +98,11 @@ describe('TRAK-529: the report a player and his parents read', () => {
     expect(screen.getByText('Report period 28 Sep to 25 Oct')).toBeInTheDocument()
     const note = screen.getByRole('region', { name: 'From your coach' })
     expect(within(note).getByText('Keep talking to Nesta.')).toBeInTheDocument()
-    expect(screen.getByText('Moved up: Attitude, Tactical')).toBeInTheDocument()
-    expect(screen.getByRole('figure', { name: 'Paolo’s six areas, now and at the last report' })).toBeInTheDocument()
+    // TRAK-843: what moved, on the tiles: Attitude and Tactical up a band, the rest level.
+    const tabs = within(screen.getByRole('tablist', { name: 'Rating bands' })).getAllByRole('tab')
+    expect(tabs.map(tab => tab.textContent)).toEqual(['OverallSame band as the last reportGood', 'Work rateSame band as the last reportGood', 'TechnicalSame band as the last reportGood',
+      'PhysicalSame band as the last reportGood', 'CoachabilitySame band as the last reportGood', 'AttitudeUp from SteadyGood', 'TacticalUp from SteadyGood'])
+    expect(screen.getByRole('img', { name: 'Overall, season so far: 27 Sep Good, 25 Oct Good' })).toBeInTheDocument()
     const matches = screen.getByRole('region', { name: 'Match by match' })
     expect(within(matches).getByText('Job: Win every header')).toBeInTheDocument()
     expect(within(matches).getByText('Partly')).toBeInTheDocument()
@@ -108,8 +111,8 @@ describe('TRAK-529: the report a player and his parents read', () => {
     const objectives = screen.getByRole('region', { name: 'Objectives' })
     expect(within(objectives).getByText('Talk to the back line')).toBeInTheDocument()
     expect(within(objectives).getByText('On track')).toBeInTheDocument()
-    expect(screen.getByText('Match jobs done')).toBeInTheDocument()
-    expect(screen.getByText('Trainings attended').nextElementSibling).toHaveTextContent('7 of 8')
+    expect(within(matches).getByText('Did the job in 0 of 1 played')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Trainings attended' })).getByText('7 of 8')).toBeInTheDocument()
     // Words, never a score.
     expect(document.body.textContent).not.toMatch(/\b\d\.\d\b/)
     expect(asked.every(read => read.startsWith('report_for_player?'))).toBe(true)
@@ -124,12 +127,12 @@ describe('TRAK-529: the report a player and his parents read', () => {
     screenIs(false)
     renderApp('/parent/report/ev-oct')
     expect(await screen.findByRole('heading', { name: 'October report', level: 1 }, { timeout: 5000 })).toBeInTheDocument()
-    expect(screen.getByText('Moved up: Attitude, Tactical')).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /^Attitude/ })).toHaveTextContent('AttitudeUp from SteadyGood')
     const matches = screen.getByRole('region', { name: 'Match by match' })
     expect(within(matches).getByText('Above')).toBeInTheDocument()
     expect(within(matches).queryByText('Partly')).toBeNull()
     expect(within(matches).getByText('Didn’t play')).toBeInTheDocument()
-    expect(screen.queryByText('Match jobs done')).toBeNull()
+    expect(screen.queryByText(/Did the job/)).toBeNull()
     expect(within(screen.getByRole('region', { name: 'Note from the coach' })).getByText('A big month for Paolo.')).toBeInTheDocument()
     const shown = document.body.textContent ?? ''
     // The jobs, and the player's own message from his copy.

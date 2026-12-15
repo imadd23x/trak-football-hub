@@ -56,7 +56,7 @@ async function backend(context: BrowserContext, as: 'player' | 'parent', unexpec
     if (path === '/rest/v1/rpc/guardian_consent_applies') return json(true)
     if (path === '/rest/v1/rpc/my_session_is_live') return json(true)
     if (path === '/rest/v1/rpc/my_consent_status') return json({ required: false, invited_parent: null })
-    if (path === '/rest/v1/rpc/family_feature_on') return json(!['player_frame', 'idp'].includes(req.postDataJSON()?.p_feature)) // TRAK-695: the player frame (player_frame) stays off here; TRAK-823: idp too, so the report keeps Then and now.
+    if (path === '/rest/v1/rpc/family_feature_on') return json(!['player_frame', 'idp'].includes(req.postDataJSON()?.p_feature)) // TRAK-695: the player frame (player_frame) stays off here; TRAK-823: idp too (a report from before it).
     if (path === '/rest/v1/player_details') return rows([{ position: 'Defender', current_club: 'Rehearsal FC', age_group: 'U16' }])
     if (path === '/rest/v1/squad_players') return rows([{ id: 'sq-529', coach_user_id: 'coach-529' }])
     if (path === '/rest/v1/report_for_player' || path === '/rest/v1/report_for_family') {
@@ -81,7 +81,6 @@ for (const as of ['player', 'parent'] as const) for (const [width, height] of [[
     const unexpected: string[] = [], errors: string[] = [], reads: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     await backend(context, as, unexpected, reads)
-    // The radar grows in once scrolled to; drawn at once, so the full-page pictures show it.
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width, height })
     await page.goto(`/${as}/home`)
@@ -94,7 +93,9 @@ for (const as of ['player', 'parent'] as const) for (const [width, height] of [[
 
     await expect(page).toHaveURL(new RegExp(`/${as}/report/ev-oct$`))
     await expect(page.getByRole('heading', { name: 'October report', level: 1 })).toBeVisible()
-    await expect(page.getByText('Moved up: Attitude, Tactical')).toBeVisible()
+    // TRAK-843: what moved, on the tiles: Attitude and Tactical up a band.
+    await expect(page.getByRole('tab', { name: /^Attitude/ })).toContainText('Up from Steady')
+    await expect(page.getByRole('tab', { name: /^Tactical/ })).toContainText('Up from Steady')
     const matches = page.getByRole('region', { name: 'Match by match' })
     await expect(matches.getByText('Above')).toBeVisible()
     if (as === 'player') {

@@ -7,7 +7,7 @@ import { Button } from '@/components/arc/button/button'
 import { BandBars, CATEGORIES } from '@/components/player/LatestEvaluation'
 import { ObjectivePath } from '@/components/player/ObjectivePath'
 import { NextObjectives, ObjectiveItem, ProgressChart, ReportHomework, nextDates, readerOf } from '@/components/player/ReportIdp'
-import { useFamilyFeature } from '@/components/trak/parked'
+import { useFamilyFeatureState } from '@/components/trak/parked'
 import {
   bandStep, fullReportPath, levelOf, movedDown, movedUp, ratingsOn, reportPeriod, reportSummary, stepAfter, storySteps, type FamilyReport, type StoryStep,
 } from '@/lib/player-report'
@@ -202,8 +202,9 @@ function Finish({ one, side = false }: { one: FamilyReport; side?: boolean }) {
 /** A phone's story. Taps on the step's own controls do what they say; anywhere else, right half on, left half back. */
 export function ReportStory({ one, onClose }: { one: FamilyReport; onClose: () => void }) {
   const { t } = useTranslation()
-  const idp = useFamilyFeature('idp')
-  const steps = storySteps(one.note, idp ? one.report : undefined)
+  // TRAK-823: no steps until the idp switch answers, or the old story shows first (live check, 15 Dec).
+  const idp = useFamilyFeatureState('idp')
+  const steps = idp.known ? storySteps(one.note, idp.on ? one.report : undefined) : []
   const [at, setAt] = useState(0)
   const go = (way: 1 | -1) => setAt(now => stepAfter(now, way, steps.length))
   useEffect(() => {
@@ -220,9 +221,9 @@ export function ReportStory({ one, onClose }: { one: FamilyReport; onClose: () =
     go(e.clientX - box.left < box.width / 2 ? -1 : 1)
   }
   // The switch can answer after the story opened, with fewer steps: stay within them.
-  const step: StoryStep = steps[Math.min(at, steps.length - 1)]
-  const Step = STEPS[step]
-  const last = step === steps.at(-1)
+  const step: StoryStep | undefined = steps[Math.min(at, steps.length - 1)]
+  const Step = step && STEPS[step]
+  const last = step != null && step === steps.at(-1)
   return <div className="grid h-full grid-rows-[auto_1fr_auto] gap-4">
     <div className="flex items-center gap-3">
       <ol aria-label={t('common:storyStep', { n: at + 1, total: steps.length })} className="m-0 grid flex-1 list-none gap-1 p-0"
@@ -236,10 +237,10 @@ export function ReportStory({ one, onClose }: { one: FamilyReport; onClose: () =
       </button>
     </div>
     {/* A tap anywhere but a control moves; the keyboard and a screen reader use the arrows and the buttons below. */}
-    <div onClick={tap} data-testid="story-body" className="grid cursor-pointer select-none">
-      <div key={step} className="grid motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-4 motion-safe:duration-200">
+    <div onClick={tap} data-testid="story-body" aria-busy={!Step} className="grid cursor-pointer select-none">
+      {Step && <div key={step} className="grid motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-4 motion-safe:duration-200">
         <Step one={one} />
-      </div>
+      </div>}
     </div>
     <div className="grid gap-3">
       {last && <Finish one={one} />}
@@ -255,9 +256,9 @@ export function ReportStory({ one, onClose }: { one: FamilyReport; onClose: () =
 
 /** A laptop's page: everything at once, in one column. */
 export function ReportPage({ one }: { one: FamilyReport }) {
-  const idp = useFamilyFeature('idp')
-  return <div className="grid gap-6 pb-6">
-    {storySteps(one.note, idp ? one.report : undefined).map(s => { const Step = STEPS[s]; return <Step key={s} one={one} heading={false} /> })}
+  const idp = useFamilyFeatureState('idp')
+  return <div className="grid gap-6 pb-6" aria-busy={!idp.known}>
+    {idp.known && storySteps(one.note, idp.on ? one.report : undefined).map(s => { const Step = STEPS[s]; return <Step key={s} one={one} heading={false} /> })}
     <Finish one={one} side />
   </div>
 }

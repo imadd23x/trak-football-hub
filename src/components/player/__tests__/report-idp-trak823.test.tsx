@@ -114,6 +114,24 @@ describe('TRAK-823: the player reads it as a story', () => {
     expect(within(list).getAllByRole('listitem').map(li => li.textContent)).toEqual(['Scan before you receive', 'Win the first headerYour choice'])
     expect(within(pop).getByRole('button', { name: 'Full report' })).toBeInTheDocument()
   }, 20_000)
+
+  // Live check 15 Dec: with the idp switch still loading, a U12 report opened on the old "Your level —" card.
+  it('waits for the idp switch: never the old story first', async () => {
+    let release = () => {}
+    const answered = new Promise<void>(resolve => { release = resolve })
+    server.use(http.post(`${SUPABASE_URL}/rest/v1/rpc/family_feature_on`, async ({ request }) => {
+      const { p_feature } = (await request.json()) as { p_feature: string }
+      if (p_feature === 'idp') await answered
+      return HttpResponse.json(FEATURES.includes(p_feature))
+    }))
+    renderApp('/player/development/reports/ev-dec')
+    const pop = await screen.findByRole('dialog', {}, { timeout: 8000 })
+    await new Promise(resolve => setTimeout(resolve, 300))
+    expect(within(pop).queryByRole('heading', { name: 'Your level' })).toBeNull()
+    release()
+    expect(await within(pop).findByRole('heading', { level: 2, name: 'Your progress' }, { timeout: 8000 })).toBeInTheDocument()
+    expect(within(pop).getByRole('list', { name: 'Step 1 of 4' })).toBeInTheDocument()
+  }, 20_000)
 })
 
 describe('TRAK-827: the story shows the homework', () => {

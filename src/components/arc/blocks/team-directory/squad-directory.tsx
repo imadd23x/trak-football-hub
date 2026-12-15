@@ -25,6 +25,8 @@ export interface SquadPlayer {
   shirt: number | null;
   /** Latest band word, or null before a first assessment. */
   band: string | null;
+  /** TRAK-814: assessed in stages (U12 and under), which have no overall band. */
+  staged?: boolean;
   /** Against the player's own previous assessment. */
   move: -1 | 0 | 1;
   /** Trak: waiting for consent, so nothing can be recorded about them yet. */
@@ -40,10 +42,12 @@ const FILTERS = ["All", ...GROUP_ORDER] as const;
 const FILTER_WORD = { All: "coachSquad:filterAll", GK: "coachSquad:filterGK", DEF: "coachSquad:filterDEF", MID: "coachSquad:filterMID", ATT: "coachSquad:filterATT" } as const;
 type Filter = (typeof FILTERS)[number];
 
-export function BandChip({ band, move = 0, waiting = false }: { band: string | null; move?: -1 | 0 | 1; waiting?: boolean }) {
+export function BandChip({ band, move = 0, waiting = false, staged = false }: { band: string | null; move?: -1 | 0 | 1; waiting?: boolean; staged?: boolean }) {
   const { t } = useTranslation();
   const config = BANDS.find(entry => entry.word === band);
   if (waiting) return <span className={styles.chip} data-tone="needs">{t("coachSquad:waitingForConsent")}</span>;
+  // TRAK-814: stages have no overall band, so a U12 player assessed in stages is not "Not assessed".
+  if (!config && staged) return null;
   if (!config) return <span className={styles.chip} data-empty="" data-tone="neutral">{t("coachSquad:notAssessed")}</span>;
   return <span className={styles.chip} style={{ background: config.bg, borderColor: config.border, color: config.text }}>
     {bandWord(config.word)}

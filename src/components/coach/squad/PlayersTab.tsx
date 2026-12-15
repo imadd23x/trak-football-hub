@@ -86,6 +86,7 @@ export function PlayersTab({ roster, openId = null, report = false, sent = null,
     return {
       id: p.id, name: p.player_name, position: positionOf(p), group: GROUP[p.position ?? ''] ?? null, shirt: p.shirt_number,
       band: move ? BANDS.find(b => b.word.toLowerCase() === move.band)?.word ?? null : null, move: move?.move ?? 0,
+      staged: roster.assessments.some(a => a.squad_player_id === p.id && a.scale === 'stages'),
       waiting: roster.consentPending.has(p.id),
       flag: watchOf.has(p.id) ? <WatchBadge watch={watchOf.get(p.id)} />
         // TRAK-423: a state, like Draft; the Assess button is on the player's page.

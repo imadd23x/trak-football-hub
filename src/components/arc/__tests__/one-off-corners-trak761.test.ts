@@ -8,13 +8,6 @@ const SRC = join(__dirname, '..', '..', '..')
 const read = (path: string) => readFileSync(join(SRC, path), 'utf8')
 
 describe('TRAK-761: one-off places follow the corner around them', () => {
-  it("season plan › formation › View: the two buttons are 8 px (12 − 2 − 2) inside the 12 px box", () => {
-    const view = read('components/coach/season-plan/PlanView.tsx')
-    // TRAK-407: the label is the word in the language showing.
-    expect(view).toMatch(/aria-label=\{t\('seasonPlan:view'\)\} className="[^"]*rounded-xl border-2[^"]*p-0\.5/)
-    expect(view).toMatch(/className=\{`rounded-sm px-3 py-1\.5 text-xs font-extrabold/)
-  })
-
   it('drill card bookmark: 10 px on a phone, 8 px on a tablet', () => {
     const bookmark = read('components/coach/training/library/BookmarkButton.tsx')
     expect(bookmark).toMatch(/absolute right-1\.5 top-1\.5 [^"]*rounded-\[10px\] tablet:rounded-sm [^"]*tablet:right-2 tablet:top-2/)

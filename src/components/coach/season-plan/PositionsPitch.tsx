@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Pencil, Plus } from 'lucide-react'
 import { ROLES, followLine, isPosition, type Position } from '@/lib/positions'
 import { useSavePositionAndRoles, type PlayerRoles } from '@/components/coach/squad/usePlayerRoles'
-import { lineGroupWord, shortWord } from '@/lib/position-words'
+import { lineGroupWord } from '@/lib/position-words'
 import { ROLE_WORD, shown } from '@/lib/squad/trait-words'
 import { useTranslation } from '@/lib/i18n'
 import type { Tables } from '@/integrations/supabase/types'
@@ -10,7 +10,8 @@ import type { Tables } from '@/integrations/supabase/types'
 /* TRAK-831 (IDP 21/27, index TRAK-810, v7 "a new squad, set up once"): with idp on, step 2 of the set-up is a pitch.
    Select a player, select a line, then their roles. Attack at the top, the goalkeeper at the bottom. Each change saves
    at once through save_player_position_and_roles; on a move, roles follow the line (followLine). The full panel
-   (Can also play, the coach's own roles, Watch first) is one pencil away. */
+   (Can also play, the coach's own roles, Watch first) is one pencil away. TRAK-845: each line by its name and count
+   ("Defenders · 4"), and the same pitch on View plan. */
 
 type Player = Tables<'squad_players'>
 type Line = { value: Position; short: string; players: Player[] }
@@ -63,11 +64,11 @@ export function PositionsPitch({ coachId, unplaced, lines, rolesOf, onMore, onFa
       {[...lines].reverse().map(line => {
         const here = player && line.value !== main
         return <section key={line.value} aria-label={`${lineGroupWord(line.short)} · ${line.players.length}`} data-line={line.value}
-          className={`relative grid min-h-[84px] grid-cols-[44px_minmax(0,1fr)] items-center gap-2 px-3 py-2.5 [&+&]:border-t-2 [&+&]:border-pitch/30 ${here ? 'bg-pitch/5' : ''}`}>
+          className={`relative grid min-h-[84px] content-start gap-2 px-3 py-2.5 [&+&]:border-t-2 [&+&]:border-pitch/30 ${here ? 'bg-pitch/5' : ''}`}>
           {/* Behind the chips, an empty spot on the line takes a selected player too: for a pointer only, the + is the button. */}
           {here && <button type="button" tabIndex={-1} aria-hidden="true" onClick={() => place(line.value)}
             className="absolute inset-0 z-0 outline-dashed outline-2 -outline-offset-4 outline-pitch/50 hover:bg-pitch/10" />}
-          <span aria-hidden="true" className="pointer-events-none relative text-xs font-bold tracking-wide text-ink-2">{shortWord(line.value)}</span>
+          <span aria-hidden="true" className="pointer-events-none relative text-xs font-semibold text-ink-2">{lineGroupWord(line.short)} · {line.players.length}</span>
           <span className="flex min-w-0 flex-wrap gap-2">
             {line.players.map(chip)}
             {here && <button type="button" onClick={() => place(line.value)}
@@ -85,16 +86,17 @@ export function PositionsPitch({ coachId, unplaced, lines, rolesOf, onMore, onFa
       <span className="flex flex-wrap gap-2">{unplaced.map(chip)}</span>
     </section>}
 
-    {player && main && held && <section aria-labelledby="pitch-roles" className="grid gap-3 rounded-2xl border border-line bg-surface p-4 laptop:p-5">
+    {/* TRAK-845: one with no position yet gets the pencil too, to the full panel and its Watch first. */}
+    {player && held && <section aria-labelledby="pitch-roles" className="grid gap-3 rounded-2xl border border-line bg-surface p-4 laptop:p-5">
       <div className="flex items-center justify-between gap-3">
-        <h3 id="pitch-roles" className="text-base font-medium text-ink">{t('seasonPlan:rolesOf', { name: player.player_name })}</h3>
+        <h3 id="pitch-roles" className="text-base font-medium text-ink">{t(main ? 'seasonPlan:rolesOf' : 'seasonPlan:pickALine', { name: player.player_name })}</h3>
         <button type="button" onClick={() => onMore(player.id)} aria-haspopup="dialog"
           aria-label={t('coachSquad:editPositionRoles', { name: firstName(player.player_name) })}
           className="grid size-10 place-items-center rounded-full text-ink-2 hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <Pencil size={16} aria-hidden="true" />
         </button>
       </div>
-      <span role="group" aria-labelledby="pitch-roles" className="flex flex-wrap gap-2">
+      {main && <span role="group" aria-labelledby="pitch-roles" className="flex flex-wrap gap-2">
         {[...ROLES[main], ...held.roles.filter(role => !ROLES[main].includes(role))].map(role => {
           const on = held.roles.includes(role)
           return <button key={role} type="button" aria-pressed={on} onClick={() => toggleRole(role)}
@@ -102,7 +104,7 @@ export function PositionsPitch({ coachId, unplaced, lines, rolesOf, onMore, onFa
             {shown(ROLE_WORD, role)}
           </button>
         })}
-      </span>
+      </span>}
     </section>}
   </div>
 }

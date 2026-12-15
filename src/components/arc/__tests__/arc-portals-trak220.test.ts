@@ -52,7 +52,9 @@ describe('TRAK-220: every Arc panel opened into <body> carries the arc class', (
       'src/components/coach/games/LineUpAndJobs.tsx',
       'src/components/coach/games/WherePlayed.tsx',
       'src/components/coach/season-plan/HomeworkParts.tsx', // TRAK-826: report day's Give homework.
-      'src/components/coach/season-plan/PlayerObjectivesSheet.tsx', 'src/components/coach/season-plan/StuckSheet.tsx',
+      'src/components/coach/season-plan/PlayerObjectivesSheet.tsx',
+      'src/components/coach/season-plan/SeasonObjectivesPart.tsx', // TRAK-845: View plan's Edit objectives pop-up.
+      'src/components/coach/season-plan/StuckSheet.tsx',
       'src/components/coach/squad/PlayerAvatarEditor.tsx', // TRAK-617: a player's avatar.
       'src/components/coach/squad/PlayerFactsEditor.tsx', 'src/components/coach/squad/PositionAndRolesSheet.tsx',
       'src/components/coach/squad/formations/NameSheet.tsx', 'src/components/coach/squad/formations/UseForMatchesSheet.tsx',

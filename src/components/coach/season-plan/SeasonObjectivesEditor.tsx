@@ -14,8 +14,10 @@ const NO_PHASE = 'none'
 
 export type EditableObjective = { key: string; id?: string; title: string; looksLike: string; phase: string | null }
 
-export function SeasonObjectivesEditor({ objectives, focusKey, removeWord, onChange, onAdd }: {
+export function SeasonObjectivesEditor({ objectives, focusKey, removeWord, onChange, onAdd, bare = false }: {
   objectives: EditableObjective[]
+  /** TRAK-845: inside View plan's pop-up, whose title already names them: no card and no heading of its own. */
+  bare?: boolean
   /** The one just added to write, which takes the focus. */
   focusKey: string | null
   removeWord: 'Delete' | 'Remove'
@@ -31,9 +33,9 @@ export function SeasonObjectivesEditor({ objectives, focusKey, removeWord, onCha
   const set = (key: string, patch: Partial<EditableObjective>) => onChange(objectives.map(o => (o.key === key ? { ...o, ...patch } : o)))
 
   return (
-    <section aria-labelledby="season-objectives" className="grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+    <section aria-labelledby="season-objectives" className={bare ? 'grid gap-4' : 'grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6'}>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="season-objectives" className="text-lg font-medium text-ink">{t('seasonPlan:seasonObjectives')}</h2>
+        <h2 id="season-objectives" className={bare ? 'sr-only' : 'text-lg font-medium text-ink'}>{t('seasonPlan:seasonObjectives')}</h2>
         <span className="text-sm text-ink-3">{t('seasonPlan:countOfMax', { count: objectives.length, max: MAX_SEASON_OBJECTIVES })}</span>
       </div>
       {objectives.length === 0 && <p className="text-sm text-ink-3">{t('seasonPlan:noneYet')}</p>}

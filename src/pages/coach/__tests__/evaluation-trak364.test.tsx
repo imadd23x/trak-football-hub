@@ -279,13 +279,13 @@ describe('TRAK-364 the rhythm', () => {
   it('after sharing, View plan says it with an Edit; a new rhythm waits under Not shared yet as the evaluation dates', async () => {
     evaluations = [{ plan_id: 'plan-1', due_on: expected().due.dueOn! }]
     renderApp('/coach/season-plan')
-    // 24 Nov (pitch-ready page): the schedule strip, its next-report pill, and one Edit schedule screen.
-    const season = await screen.findByRole('region', { name: 'Season schedule' })
+    // 24 Nov: the schedule, its next-report pill, and one Edit schedule screen (TRAK-845: the part is "Season").
+    const season = await screen.findByRole('region', { name: 'Season' })
     expect(within(season).getByText(/^Every 4 weeks, on \w+day$/)).toBeInTheDocument()
     // TRAK-816: the report days on a line, the one due ringed.
     expect(within(season).getByRole('img', { name: /^Report days: .+ \(next\)/ })).toBeInTheDocument()
     expect(await within(season).findByText(/^Next report: /)).toBeInTheDocument()
-    await user().click(within(season).getByRole('button', { name: 'Edit Schedule' }))
+    await user().click(within(season).getByRole('button', { name: 'Edit schedule' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Season schedule' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
     await user().click(screen.getByRole('button', { name: '8 weeks' }))

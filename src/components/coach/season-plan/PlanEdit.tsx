@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -7,12 +7,8 @@ import { supabase } from '@/integrations/supabase/client'
 import { Alert } from '@/components/arc/alert/alert'
 import { Button } from '@/components/arc/button/button'
 import { DatePicker } from '@/components/arc/date-picker/date-picker'
-import {
-  dateToIso, isoToDate, removedSeasonObjectivesKey, seasonObjectivesKey, seasonPlanKey, writeSeasonObjectives,
-  type SeasonObjective, type SeasonPlan,
-} from '@/lib/season-plan'
+import { dateToIso, isoToDate, seasonPlanKey, type SeasonPlan } from '@/lib/season-plan'
 import { DEFAULT_WATCH_RULE, effectiveRule, isWatchRule, rulesFor, type WatchRule } from '@/lib/watch-first'
-import { SeasonObjectivesEditor, type EditableObjective } from './SeasonObjectivesEditor'
 import { trainsIn, useSetWatchRule, useTrainingSquads } from './useWatching'
 import { EvaluationRhythm } from './EvaluationRhythm'
 import { useSquadEvaluations } from './useEvaluation'
@@ -23,9 +19,10 @@ import { i18n, useTranslation } from '@/lib/i18n'
    leaves it as it was; Save keeps the change, which waits under "Not shared yet" until the coach shares the changes.
    Removing a season objective here retires it: it stays in the plan's history, with its dates. The watching reminder
    (TRAK-355) is the coach's alone, so it never waits to be shared. TRAK-364: the evaluation's rhythm, which waits
-   under "Not shared yet" as the evaluation dates, as the season's dates do. */
+   under "Not shared yet" as the evaluation dates, as the season's dates do. TRAK-845: the season objectives are edited
+   on View plan itself (one in place, or all in a pop-up); their old address goes back to the plan. */
 
-const PLAN_PARTS = { schedule: 'seasonPlan:part_schedule', objectives: 'seasonPlan:part_objectives', reminder: 'seasonPlan:part_reminder' } as const
+const PLAN_PARTS = { schedule: 'seasonPlan:part_schedule', reminder: 'seasonPlan:part_reminder' } as const
 type Part = keyof typeof PLAN_PARTS
 const isPart = (part: string): part is Part => part in PLAN_PARTS
 // The two screens Edit schedule replaced (24 Nov) keep their addresses.
@@ -36,18 +33,10 @@ const PLAN = '/coach/season-plan'
 const saveFailed = () => i18n.t('seasonPlan:editSaveFailed')
 const savedShareLater = () => i18n.t('seasonPlan:savedShareLater')
 
-export function PlanEdit({ part, coachId, squad, plan, seasonObjectives }: {
-  part: string
-  coachId: string
-  squad: string
-  plan: SeasonPlan
-  seasonObjectives: SeasonObjective[]
-}) {
+export function PlanEdit({ part, coachId, squad, plan }: { part: string; coachId: string; squad: string; plan: SeasonPlan }) {
   if (OLD_PARTS[part]) return <Navigate to={`${PLAN}/edit/${OLD_PARTS[part]}`} replace />
   if (!isPart(part)) return <Navigate to={PLAN} replace />
-  return part === 'schedule' ? <ScheduleEdit coachId={coachId} squad={squad} plan={plan} />
-    : part === 'reminder' ? <ReminderEdit coachId={coachId} squad={squad} plan={plan} />
-    : <ObjectivesEdit coachId={coachId} squad={squad} plan={plan} saved={seasonObjectives} />
+  return part === 'schedule' ? <ScheduleEdit coachId={coachId} squad={squad} plan={plan} /> : <ReminderEdit coachId={coachId} squad={squad} plan={plan} />
 }
 
 function EditScreen({ part, problem, saving, canSave, onSave, children }: {
@@ -130,45 +119,6 @@ function ScheduleEdit({ coachId, squad, plan }: { coachId: string; squad: string
         <EvaluationRhythm every={every} line={line} startsOn={startsOn || null} endsOn={endsOn || null}
           current={due ? due.since ?? due.next : undefined} onChange={next => { setEvery(next); setProblem(null) }} />
       </section>
-    </EditScreen>
-  )
-}
-
-function ObjectivesEdit({ coachId, squad, plan, saved }: { coachId: string; squad: string; plan: SeasonPlan; saved: SeasonObjective[] }) {
-  const { t } = useTranslation()
-  const navigate = useNavigate()
-  const client = useQueryClient()
-  const [list, setList] = useState<EditableObjective[]>(() => saved.map(o => ({ key: o.id, id: o.id, title: o.title, looksLike: o.looks_like, phase: o.phase })))
-  const [focusKey, setFocusKey] = useState<string | null>(null)
-  const [problem, setProblem] = useState<string | null>(null)
-  const nextKey = useRef(0)
-  const changed = JSON.stringify(list.map(o => [o.id, o.title.trim(), o.looksLike.trim(), o.phase])) !== JSON.stringify(saved.map(o => [o.id, o.title, o.looks_like, o.phase]))
-  const refresh = () => Promise.all([
-    client.invalidateQueries({ queryKey: seasonObjectivesKey(coachId, plan.id) }),
-    client.invalidateQueries({ queryKey: removedSeasonObjectivesKey(coachId, plan.id) }),
-    client.invalidateQueries({ queryKey: seasonPlanKey(coachId, squad) }),
-  ])
-  const save = useMutation({
-    mutationFn: () => writeSeasonObjectives(plan.id, saved, list, true),
-    onSuccess: async () => {
-      await refresh()
-      toast.success(savedShareLater())
-      navigate(PLAN)
-    },
-    // Part of it may have gone through: what's saved is read again, and what's typed stays.
-    onError: () => { setProblem(saveFailed()); void refresh() },
-  })
-  const change = (next: EditableObjective[]) => { setList(next); setProblem(null) }
-  const add = (title: string, looksLike: string, phase: string | null) => {
-    const key = `new-${(nextKey.current += 1)}`
-    change([...list, { key, title, looksLike, phase }])
-    if (!title) setFocusKey(key)
-  }
-  const submit = () => (list.some(o => !o.title.trim()) ? setProblem(t('seasonPlan:titleOrRemove')) : save.mutate())
-
-  return (
-    <EditScreen part="objectives" problem={problem} saving={save.isPending} canSave={changed} onSave={submit}>
-      <SeasonObjectivesEditor objectives={list} focusKey={focusKey} removeWord="Remove" onChange={change} onAdd={add} />
     </EditScreen>
   )
 }

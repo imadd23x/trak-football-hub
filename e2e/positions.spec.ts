@@ -142,7 +142,7 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
     }
     await expect(page.getByRole('region', { name: /^No position yet/ })).toHaveCount(0)
     for (const [line, count] of [['Attackers', 6], ['Midfielders', 7], ['Defenders', 7], ['Goalkeepers', 2]] as const)
-      await expect(page.locator(`section[data-line]`).filter({ has: page.getByText(new RegExp(`^${line.slice(0, 3).toUpperCase()}|^GK$`)) }).first()).toBeVisible()
+      await expect(page.locator('section[data-line]').getByText(`${line} · ${count}`, { exact: true })).toBeVisible()
 
     // The last one placed is still picked: an attacker's roles.
     const panel = page.getByRole('region', { name: 'Synthetic Player 22’s roles' })

@@ -120,8 +120,9 @@ for (const [width, height, name] of [[1280, 800, 'laptop'], [390, 844, 'phone']]
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await page.getByRole('list', { name: 'Homework' }).scrollIntoViewIfNeeded()
     await page.screenshot({ path: `test-results/trak826-preview-${name}.png` })
-    await page.getByRole('button', { name: 'Pedri González' }).click()
-    await page.getByRole('button', { name: 'Send Pedri’s report' }).click()
+    await page.getByRole('button', { name: 'Pedri González', exact: true }).click()
+    await page.getByRole('button', { name: 'Done', exact: true }).click()
+    await page.getByRole('button', { name: 'Send 1 ready report' }).click()
     await expect.poll(() => published.length).toBe(1)
     expect(published[0].p_objectives).toEqual([{ squad_player_id: 'pedri', progress: [], add: [],
       homework: [{ area: 'technical', drill: 'wall-passes', per_week: 3 }] }])
@@ -170,8 +171,9 @@ for (const [width, height, name] of [[1280, 800, 'laptop'], [390, 844, 'phone']]
 
     await page.getByRole('button', { name: 'Preview' }).click()
     await expect(page.getByRole('list', { name: 'Homework' })).toContainText('Juggling against the garage door')
-    await page.getByRole('button', { name: 'Pedri González' }).click()
-    await page.getByRole('button', { name: 'Send Pedri’s report' }).click()
+    await page.getByRole('button', { name: 'Pedri González', exact: true }).click()
+    await page.getByRole('button', { name: 'Done', exact: true }).click()
+    await page.getByRole('button', { name: 'Send 1 ready report' }).click()
     await expect.poll(() => published.length).toBe(1)
     expect(published[0].p_objectives).toEqual([{ squad_player_id: 'pedri', progress: [], add: [],
       homework: [{ area: 'technical', title: 'Juggling against the garage door', steps: 'Weaker foot only.\nCount your best run.', per_week: 2 }] }])

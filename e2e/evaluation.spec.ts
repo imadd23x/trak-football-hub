@@ -88,37 +88,42 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
     await page.screenshot({ path: testInfo.outputPath(`home-${width}.png`) })
     await card.getByRole('button', { name: 'Open' }).click()
 
-    // Players: Pat from last time, Quinn not rated yet; Rae waits for a parent, with no helper line (TRAK-531).
+    // TRAK-842: nobody is ready until the coach presses Done; Rae waits for a parent, named under the list.
     await expect(page).toHaveURL(/\/coach\/evaluation$/)
     const list = page.getByRole('list', { name: 'Players' })
-    await expect(list.getByRole('button', { name: /^Pat Synthetic/ })).toContainText('Steady · 6.2')
-    await expect(list.getByRole('button', { name: /^Quinn Synthetic/ })).toContainText('Not rated yet')
+    await expect(list.getByRole('button', { name: /^Pat Synthetic/ })).toContainText('To do')
+    await expect(list.getByRole('button', { name: /^Quinn Synthetic/ })).toContainText('To do')
     await expect(list.getByText('Rae Synthetic')).toHaveCount(0)
+    await expect(page.getByText('Waiting for a parent, so not in it: Rae Synthetic')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Send the ready reports' })).toBeDisabled()
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
     await page.screenshot({ path: testInfo.outputPath(`players-${width}.png`) })
 
-    // Quinn alone: Technical from 5 to 8, a note to Quinn and his parents, Done.
+    // Quinn: Technical from 5 to 8, a note to Quinn and his parents, Done.
     await list.getByRole('button', { name: /^Quinn Synthetic/ }).click()
-    await expect(page.getByRole('button', { name: 'Preview' })).toBeVisible()
-    const technical = page.getByRole('slider').nth(3)
+    await expect(page.getByRole('heading', { name: 'Quinn Synthetic' })).toBeVisible()
+    const technical = page.getByRole('slider', { name: 'Technical' })
     await technical.focus()
     for (let i = 0; i < 3; i++) await technical.press('ArrowRight')
     await page.getByLabel('Note to Quinn and parents').fill('Great first month.')
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
     await page.screenshot({ path: testInfo.outputPath(`player-${width}.png`) })
-    await page.getByRole('button', { name: 'Done' }).click()
+    await page.getByRole('button', { name: 'Done', exact: true }).click()
+    // Pat: as last time, Done. On a laptop he opens by himself, the next still to do.
+    if (width < 1024) await list.getByRole('button', { name: /^Pat Synthetic/ }).click()
+    await expect(page.getByRole('heading', { name: 'Pat Synthetic' })).toBeVisible()
+    await page.getByRole('button', { name: 'Done', exact: true }).click()
 
     // Send: fails once, keeps everything, then goes.
-    await page.getByRole('button', { name: 'Next: Send' }).click()
-    await expect(page.getByRole('region', { name: 'Bands' })).toBeVisible()
-    await page.getByRole('button', { name: 'Send to 2 players' }).click()
+    const send = page.getByRole('button', { name: 'Send 2 ready reports' })
+    await send.click()
     await expect(page.getByText("Couldn't send the reports. Check your connection and try again; everything you entered is still here.")).toBeVisible()
     await page.screenshot({ path: testInfo.outputPath(`publish-failed-${width}.png`) })
-    await page.getByRole('button', { name: 'Send to 2 players' }).click()
+    await send.click()
     await expect(page.getByText('Sent to 2 players.')).toBeVisible()
     expect(published).toHaveLength(2)
     expect(published[1]).toEqual(published[0])
-    expect(published[0]).toMatchObject({ p_plan_id: 'plan-1', p_players: [
+    expect(published[0]).toMatchObject({ p_plan_id: 'plan-1', p_close: true, p_players: [
       { squad_player_id: 'pat', work_rate: 7, tactical: 6, attitude: 6, technical: 6, physical: 6, coachability: 6, report_note: '' },
       { squad_player_id: 'quinn', work_rate: 5, tactical: 5, attitude: 5, technical: 8, physical: 5, coachability: 5, report_note: 'Great first month.' },
     ] })

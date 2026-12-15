@@ -1,11 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, ChevronLeft } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
 import { Alert } from '@/components/arc/alert/alert'
-import { Badge } from '@/components/arc/badge/badge'
 import { Button } from '@/components/arc/button/button'
-import { Stepper } from '@/components/arc/stepper/stepper'
 import { Textarea } from '@/components/arc/textarea/textarea'
 import { Input } from '@/components/arc/input/input'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
@@ -13,18 +11,19 @@ import { PlayerFace } from '@/components/trak/PlayerFace'
 import { SliderInput } from '@/components/trak/SliderInput'
 import { StageButtons } from '@/components/trak/StageButtons'
 import { ReportPreview } from '@/components/coach/squad/PlayerReport'
-import { reportPeriod } from '@/lib/player-report'
 import { remember, remembered } from '@/lib/screen-memory'
 import { trackEvent } from '@/lib/telemetry'
 import { BANDS } from '@/lib/types'
-import { useTranslation } from '@/lib/i18n'
+import { scoreToBand } from '@/lib/rating-engine'
+import { useSideMenuScreen } from '@/lib/side-menu-screen'
+import { i18n, useTranslation } from '@/lib/i18n'
 import { refusalText } from '@/lib/refusal-words'
 import { bandWord } from '@/lib/band-words'
 import {
-  NOTE_MAX, allSet, asSaved, bandMove, bandOf, evalDay, ratingsAverage, sameRatings, startEntry, toPublish,
+  NOTE_MAX, allSet, asSaved, bandMove, bandOf, ratingsAverage, startEntry, toPublish,
   type EvaluationEntry, type Ratings,
 } from '@/lib/evaluation'
-import { AREA_WORD, SIX_AREAS, fourLine, lowBands, type Scheme } from '@/lib/rating-areas'
+import { AREA_WORD, SIX_AREAS, STAGES, isStage, lowBands, type Scheme } from '@/lib/rating-areas'
 import {
   PROGRESS_OPTIONS, allRated, progressLabel, cleanAddition, emptyObjectives, homeworkToSend, isProgress, openAfter, toObjectivesPayload,
   type HomeworkPick, type ObjectivesEntry, type Progress,
@@ -35,8 +34,9 @@ import { objectiveProgressKey, stuckObjectivesKey } from './useObjectiveProgress
 import { playerObjectivesKey } from './usePlayerObjectives'
 import { shownObjective } from '@/lib/objective-words'
 import type { Band, Reflection } from '@/lib/self-reflection'
-import { ReflectionCard, ReflectionsCount, TheirWord } from './ReflectionParts'
+import { ReflectionCard, TheirWord } from './ReflectionParts'
 import { BandHomework, type LastHomework } from './HomeworkParts'
+import { BandChip, DayList, DaySummary, type DayFilter, type DayRow, type DayState } from './ReportDayList'
 import { coachHomeworkKey } from './useHomework'
 
 /* TRAK-364 (Season plan 16/18, spec TRAK-348; mockup: Evaluation, Players → Publish), TRAK-531 (Reports 8/10, Imad
@@ -50,36 +50,35 @@ import { coachHomeworkKey } from './useHomework'
    coach is away from it.
    TRAK-821: with idp, the day's self-reflections: how many are in with Remind, each player's on their page with Add for
    their choice, and their word on each objective once the coach has picked theirs (ReflectionParts).
-   TRAK-826: with idp, homework under each band rated low, until the next report day, and last time's (HomeworkParts). */
+   TRAK-826: with idp, homework under each band rated low, until the next report day, and last time's (HomeworkParts).
+   TRAK-842 (coach fixes 3/6, Imad 15 Dec): one page in place of the two steps. A summary row and one row a player, each
+   To do, Ready (Done pressed this time, every objective answered) or Sent (ReportDayList); Send sends the ready ones, and closes the day
+   when they are all that's left. On a laptop the list and the open player sit side by side, the first still to do open
+   until the coach picks another; on a phone the player's page replaces the list. A player's rating bands are cards,
+   two by two where there's room, each with its slider, last time's value and its homework; then the objectives, the
+   note and one bar: Preview and Done. */
 
 const first = (name: string) => name.trim().split(/\s+/)[0] || name
 const average = (r: Ratings, scheme: Scheme) => ratingsAverage(r, scheme).toFixed(1)
+const backLink = 'inline-flex min-h-11 items-center gap-1 justify-self-start rounded-md text-[15px] font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 export type EvaluationPlayer = { id: string; name: string; detail: string }
 
-/** The band chip; none in stages (TRAK-813: stages have no band). */
-function BandChip({ ratings, scheme, move = 0 }: { ratings: Ratings; scheme: Scheme; move?: number }) {
-  const { t } = useTranslation()
-  if (scheme.scale === 'stages') return null
-  const band = bandOf(ratings, scheme)
-  return <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs"
-    style={{ color: 'rgb(var(--t-ink))', background: band.bg, border: `1px solid ${band.border}` }}>
-    <span aria-hidden="true" className="size-1.5 rounded-full" style={{ background: band.color }} />
-    {bandWord(band.word)}
-    {move > 0 && <><ArrowUp size={12} aria-hidden="true" /><span className="sr-only">{t('seasonPlan:rdUpBand')}</span></>}
-    {move < 0 && <><ArrowDown size={12} aria-hidden="true" /><span className="sr-only">{t('seasonPlan:rdDownBand')}</span></>}
-  </span>
+/** Last time's value of one rating band: "6 · Steady", or its stage. */
+function lastValue(value: number | undefined, scheme: Scheme): string | null {
+  if (value == null) return null
+  if (scheme.scale === 'stages') return isStage(value) ? i18n.t(STAGES[value].word) : null
+  const band = BANDS.find(b => b.word.toLowerCase() === scoreToBand(value))
+  return band ? `${value} · ${bandWord(band.word)}` : String(value)
 }
 
-/** The report day `dueOn`, Players then Send. `players` are the consented players of the squad; `latest` each one's
- *  latest ratings; `sent` those already sent their report on this day. `scheme`: what the squad rates (TRAK-813). */
-export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = null, lastReportDay, players, waiting, latest, sent, answersOf, objectivesOf, onPublished, onRefused, scheme = SIX_AREAS, reflections, homeworkUntil = null, lastHomework }: {
+/** The report day `dueOn`. `players` are the consented players of the squad; `latest` each one's latest ratings;
+ *  `sent` those already sent their report on this day. `scheme`: what the squad rates (TRAK-813). */
+export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, players, waiting, latest, sent, answersOf, objectivesOf, onPublished, onRefused, scheme = SIX_AREAS, reflections, homeworkUntil = null, lastHomework }: {
   coachId: string
   planId: string
   squad: string
   dueOn: string
-  /** TRAK-817: the period's first day, for "Report period 9 Nov to 20 Dec"; without it, the day due. */
-  periodStart?: string | null
   /** The last report day sent before this one, which the report counts from. */
   lastReportDay: string | null
   players: EvaluationPlayer[]
@@ -104,15 +103,17 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = n
 }) {
   const { t } = useTranslation()
   const client = useQueryClient()
+  const twoPanes = useSideMenuScreen()
+  const pane = useRef<HTMLDivElement>(null)
   const stages = scheme.scale === 'stages'
   // Six keeps its old address; four keeps its own, so ratings kept on one scale never open on another.
   const memory = `evaluation:${planId}:${dueOn}${scheme === SIX_AREAS ? '' : `:${scheme.scale}`}`
   const [entries, setEntries] = useState<Record<string, EvaluationEntry>>(() => remembered<Record<string, EvaluationEntry>>(memory, coachId) ?? {})
   const [objectives, setObjectives] = useState<Record<string, ObjectivesEntry>>(() => remembered<Record<string, ObjectivesEntry>>(`${memory}:objectives`, coachId) ?? {})
-  const [step, setStep] = useState(0)
   const [openId, setOpenId] = useState<string | null>(null)
+  const [filter, setFilter] = useState<DayFilter | null>(null)
   const [preview, setPreview] = useState(false)
-  const [sentOne, setSentOne] = useState<string | null>(null)
+  const [sentNow, setSentNow] = useState<number | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const entryOf = (id: string) => entries[id] ?? startEntry(latest.get(id), scheme)
   const change = (id: string, next: Partial<EvaluationEntry>) => {
@@ -141,14 +142,15 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = n
   // Homework goes only for a band still rated low when it's sent: raising the band takes it away.
   const lowOf = (id: string) => (homeworkUntil ? lowBands(entryOf(id).ratings, scheme) : [])
   const toSend = players.filter(p => !sent.has(p.id))
-  const moved = (id: string) => { const before = latest.get(id); return !before || !sameRatings(entryOf(id).ratings, before, scheme) }
-  const changed = toSend.filter(p => latest.has(p.id) && moved(p.id))
   const isRated = (entry: EvaluationEntry) => entry.rated && allSet(entry.ratings, scheme)
-  const unrated = toSend.filter(p => !isRated(entryOf(p.id)))
-  const objectivesUnsaid = toSend.filter(p => !allRated(objectivesOf(p.id), objectivesEntry(p.id)))
+  // Ready once the coach has pressed Done on it this time: last time's ratings alone don't make a report.
+  const stateOf = (id: string): DayState => sent.has(id) ? 'sent'
+    : entryOf(id).done && isRated(entryOf(id)) && allRated(objectivesOf(id), objectivesEntry(id)) ? 'ready' : 'todo'
+  const ready = toSend.filter(p => stateOf(p.id) === 'ready')
+  const todo = toSend.filter(p => stateOf(p.id) === 'todo')
 
   const send = useMutation({
-    // `close`: the squad's Send, which closes the day; one player's leaves it open for the rest.
+    // `close`: the last of the day's reports, which closes it; a send that leaves some still to do keeps it open.
     mutationFn: async ({ ids, close }: { ids: string[]; close: boolean }) => {
       const { data, error } = await supabase.rpc('publish_evaluation_with_objectives', {
         p_plan_id: planId, p_due_on: dueOn, p_players: toPublish(ids, Object.fromEntries(ids.map(id => [id, entryOf(id)])), scheme),
@@ -184,7 +186,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = n
       ])
       if (close) onPublished(ids.length)
       else {
-        setSentOne(players.find(p => p.id === ids[0])?.name ?? null)
+        setSentNow(ids.length)
         setPreview(false)
         setOpenId(null)
       }
@@ -197,23 +199,29 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = n
     },
   })
 
-  const open = toSend.find(p => p.id === openId)
+  // On a laptop a player is always open beside the list: the one picked, else the first still to do.
+  const open = toSend.find(p => p.id === openId) ?? (twoPanes ? todo[0] : undefined)
+  const pick = (id: string) => {
+    setSentNow(null)
+    setPreview(false)
+    setOpenId(id)
+    // Picked low in a long list, the player's top may be out of view: bring it up.
+    if (twoPanes) requestAnimationFrame(() => { if (pane.current && pane.current.getBoundingClientRect().top < 0) pane.current.scrollIntoView({ block: 'start' }) })
+  }
+
+  let player = null
   if (open && preview) {
     const entry = entryOf(open.id)
-    return (
-      <div className="arc grid gap-5">
-        <button type="button" onClick={() => setPreview(false)}
-          className="inline-flex min-h-11 items-center gap-1 justify-self-start rounded-md text-[15px] font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          <ChevronLeft size={16} aria-hidden="true" />{open.name}
-        </button>
-        <ReportPreview playerId={open.id} name={open.name} coachId={coachId} reportDay={dueOn} lastReportDay={lastReportDay}
-          ratings={asSaved(entry.ratings, scheme)} progress={objectivesEntry(open.id).progress} note={entry.note}
-          add={objectivesEntry(open.id).add} choice={reflections?.get(open.id)?.next_title}
-          homework={homeworkUntil ? homeworkToSend(objectivesEntry(open.id), lowOf(open.id)).map(h => ({ ...h, id: h.area, ends_on: homeworkUntil })) : undefined} />
-      </div>
-    )
-  }
-  if (open) {
+    player = <div className="grid gap-5">
+      <button type="button" onClick={() => setPreview(false)} className={backLink}>
+        <ChevronLeft size={16} aria-hidden="true" />{open.name}
+      </button>
+      <ReportPreview playerId={open.id} name={open.name} coachId={coachId} reportDay={dueOn} lastReportDay={lastReportDay}
+        ratings={asSaved(entry.ratings, scheme)} progress={objectivesEntry(open.id).progress} note={entry.note}
+        add={objectivesEntry(open.id).add} choice={reflections?.get(open.id)?.next_title}
+        homework={homeworkUntil ? homeworkToSend(objectivesEntry(open.id), lowOf(open.id)).map(h => ({ ...h, id: h.area, ends_on: homeworkUntil })) : undefined} />
+    </div>
+  } else if (open) {
     const entry = entryOf(open.id), before = latest.get(open.id) ?? null, name = first(open.name)
     const oneBlocked = allRated(objectivesOf(open.id), objectivesEntry(open.id)) ? null : t('seasonPlan:rdObjectivesFirst', { name })
     const reflection = reflections?.get(open.id)
@@ -226,113 +234,89 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, periodStart = n
       changeObjectives(open.id, { ...now, add: [...now.add, reflection.next_title] })
       return true
     }
-    return (
-      <div className="arc grid gap-5">
-        <button type="button" onClick={() => setOpenId(null)}
-          className="inline-flex min-h-11 items-center gap-1 justify-self-start rounded-md text-[15px] font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          <ChevronLeft size={16} aria-hidden="true" />{t('seasonPlan:rdAllPlayers')}
-        </button>
-        <header className="flex items-center gap-4">
-          <PlayerFace name={open.name} playerId={open.id} size="lg" aria-hidden />
-          <div className="grid gap-1">
-            <p className="text-sm text-ink-3">{periodStart ? reportPeriod(periodStart, dueOn) : t('seasonPlan:rdReportDue', { date: evalDay(dueOn) })}</p>
-            <h2 className="text-[22px] font-medium tracking-[-0.01em] text-ink">{open.name}</h2>
-            {open.detail && <p className="text-sm text-ink-3">{open.detail}</p>}
-          </div>
-        </header>
-        {reflections && <ReflectionCard name={name} squad={squad} reflection={reflection} added={added} onAdd={addChoice} />}
-        <section aria-labelledby="evaluation-ratings" className="grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-          <div className="flex items-center justify-between gap-3">
-            <h3 id="evaluation-ratings" className="text-lg font-medium text-ink">{t('seasonPlan:rdRatings')}</h3>
-            {!stages && <span className="flex items-center gap-2 text-sm text-ink-2"><BandChip ratings={entry.ratings} scheme={scheme} move={bandMove(entry.ratings, before, scheme)} />{average(entry.ratings, scheme)}</span>}
-          </div>
-          <p className="text-sm text-ink-3">{before
-            ? (stages ? t('seasonPlan:rdFromLastStages', { line: fourLine(before, scheme) })
-              : t('seasonPlan:rdFromLast', { band: bandWord(bandOf(before, scheme).word), average: average(before, scheme) }))
-            : t(stages ? 'seasonPlan:rdNoStagesYet' : 'seasonPlan:rdNoRatingsYet', { name })}</p>
-          <div className="grid gap-5">
-            {scheme.keys.map(key => {
-              const set = (value: number) => change(open.id, { ratings: { ...entry.ratings, [key]: value } })
-              const band = key as Band, last = lastHomework?.(open.id)?.[band]
-              return <div key={key} className="grid gap-2">
-                {stages ? <StageButtons label={t(AREA_WORD[key])} value={entry.ratings[key]} onChange={set} />
-                  : <SliderInput label={t(AREA_WORD[key])} value={entry.ratings[key]} onChange={set} />}
-                {scheme !== SIX_AREAS && <BandHomework band={band} low={lowOf(open.id).includes(band)} pick={objectivesEntry(open.id).homework?.[band]}
-                  until={homeworkUntil ?? ''} last={last} onChange={pick => setHomework(open.id, band, pick)} />}
-              </div>
-            })}
-          </div>
-        </section>
-        <ObjectivesSection name={name} open={objectivesOf(open.id)} entry={objectivesEntry(open.id)} onChange={next => changeObjectives(open.id, next)}
-          theirs={reflection && Object.fromEntries(reflection.objectives.map(o => [o.objective_id, o.word]))} />
-        <Textarea label={t('seasonPlan:rdNoteLabel', { name })} rows={3}
-          maxLength={NOTE_MAX} value={entry.note} placeholder={t('seasonPlan:rdNotePlaceholder')}
-          onChange={event => change(open.id, { note: event.target.value.slice(0, NOTE_MAX) })} />
-        {problem && <Alert tone="danger" title={problem} />}
-        <div className="flex flex-wrap items-center justify-end gap-3">
-          {oneBlocked && <span className="text-sm text-ink-3">{oneBlocked}</span>}
-          <Button variant="ghost" onClick={() => setPreview(true)}>{t('seasonPlan:rdPreview')}</Button>
-          <Button variant="secondary" loading={send.isPending} disabled={!!oneBlocked || send.isPending}
-            onClick={() => { setProblem(null); send.mutate({ ids: [open.id], close: false }) }}>{t('seasonPlan:rdSendOne', { name })}</Button>
-          <Button disabled={!allSet(entry.ratings, scheme)} onClick={() => { change(open.id, { rated: true }); setOpenId(null) }}>{t('seasonPlan:rdDone')}</Button>
+    player = <div className="grid gap-5">
+      {!twoPanes && <button type="button" onClick={() => setOpenId(null)} className={backLink}>
+        <ChevronLeft size={16} aria-hidden="true" />{t('seasonPlan:rdAllPlayers')}
+      </button>}
+      <header className="flex items-center gap-4">
+        <PlayerFace name={open.name} playerId={open.id} size="lg" aria-hidden />
+        <div className="grid min-w-0 gap-1">
+          <h2 className="break-words text-[22px] font-medium tracking-[-0.01em] text-ink">{open.name}</h2>
+          {open.detail && <p className="text-sm text-ink-3">{open.detail}</p>}
         </div>
+      </header>
+      {reflection && <ReflectionCard name={name} squad={squad} reflection={reflection} added={added} onAdd={addChoice} />}
+      <section aria-labelledby="evaluation-ratings" className="grid gap-3">
+        <div className="flex min-h-9 flex-wrap items-center justify-between gap-3">
+          <h3 id="evaluation-ratings" className="text-lg font-medium text-ink">{t('seasonPlan:rdRatings')}</h3>
+          {!stages && <span className="flex items-center gap-2 text-sm text-ink-2">
+            <BandChip ratings={entry.ratings} scheme={scheme} move={before ? bandMove(entry.ratings, before, scheme) : null} />{average(entry.ratings, scheme)}</span>}
+        </div>
+        {!before && <p className="text-sm text-ink-3">{t(stages ? 'seasonPlan:rdNoStagesYet' : 'seasonPlan:rdNoRatingsYet', { name })}</p>}
+        {/* Two by two where there's room: a tablet, or a screen past 1,280 px with the list beside it. Plain media
+            queries that never overlap (the raw tablet/laptop screens turn Tailwind's min-[…] off). */}
+        <div className="grid gap-3 [@media(min-width:768px)_and_(max-width:1023px)]:grid-cols-2 [@media(min-width:1280px)]:grid-cols-2">
+          {scheme.keys.map(key => {
+            const set = (value: number) => change(open.id, { ratings: { ...entry.ratings, [key]: value } })
+            const band = key as Band, last = lastHomework?.(open.id)?.[band], was = lastValue(before?.[key], scheme)
+            return <div key={key} className="grid content-start gap-3 rounded-2xl border border-line bg-surface p-4">
+              {stages ? <StageButtons label={t(AREA_WORD[key])} value={entry.ratings[key]} onChange={set} />
+                : <SliderInput label={t(AREA_WORD[key])} value={entry.ratings[key]} onChange={set} />}
+              {was && <p className="text-sm text-ink-3">{t('seasonPlan:rdLastTime', { value: was })}</p>}
+              {scheme !== SIX_AREAS && <BandHomework band={band} low={lowOf(open.id).includes(band)} pick={objectivesEntry(open.id).homework?.[band]}
+                until={homeworkUntil ?? ''} last={last} onChange={pick => setHomework(open.id, band, pick)} />}
+            </div>
+          })}
+        </div>
+      </section>
+      <ObjectivesSection name={name} open={objectivesOf(open.id)} entry={objectivesEntry(open.id)} onChange={next => changeObjectives(open.id, next)}
+        theirs={reflection && Object.fromEntries(reflection.objectives.map(o => [o.objective_id, o.word]))} />
+      <Textarea label={t('seasonPlan:rdNoteLabel', { name })} rows={3}
+        maxLength={NOTE_MAX} value={entry.note} placeholder={t('seasonPlan:rdNotePlaceholder')}
+        onChange={event => change(open.id, { note: event.target.value.slice(0, NOTE_MAX) })} />
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        {oneBlocked && <span className="text-sm text-ink-3">{oneBlocked}</span>}
+        <Button variant="ghost" onClick={() => setPreview(true)}>{t('seasonPlan:rdPreview')}</Button>
+        {/* Done: ready to send, and on a laptop the next still to do opens. */}
+        <Button disabled={!allSet(entry.ratings, scheme) || !!oneBlocked} onClick={() => { change(open.id, { rated: true, done: true }); setOpenId(null) }}>{t('seasonPlan:rdDone')}</Button>
       </div>
-    )
+    </div>
   }
+
+  // A phone: the player's page in place of the list.
+  if (player && !twoPanes) return <div className="arc grid gap-5">{player}</div>
+
+  const rows: DayRow[] = players.map(p => {
+    const entry = entryOf(p.id), before = latest.get(p.id) ?? null, state = stateOf(p.id)
+    return { id: p.id, name: p.name, detail: p.detail, state, reflected: !!reflections?.has(p.id),
+      ratings: state === 'ready' ? entry.ratings : null, move: before ? bandMove(entry.ratings, before, scheme) : null }
+  }).filter(row => !filter || (filter === 'reflected' ? row.reflected : row.state === filter))
+  const list = <div className="grid content-start gap-4">
+    {players.length === 0 ? <p className="rounded-2xl border border-line bg-surface p-5 laptop:p-6 text-sm text-ink-2">{t('seasonPlan:rdNobodyCan', { squad })}</p>
+      : <DayList rows={rows} scheme={scheme} openId={open?.id ?? null} onOpen={pick} />}
+    {waiting.length > 0 && <p className="text-sm text-ink-3">{t('seasonPlan:rdWaiting', { names: waiting.join(', ') })}</p>}
+    {problem && <Alert tone="danger" title={problem} />}
+    {/* One main button, in reach at the bottom while the list scrolls. Everyone already sent: it only closes the day. */}
+    {players.length > 0 && <div className="sticky bottom-20 z-10 bg-ground py-3 laptop:bottom-0 laptop:py-4">
+      <Button className="w-full" loading={send.isPending} disabled={send.isPending || (toSend.length > 0 && !ready.length)}
+        onClick={() => { setProblem(null); setSentNow(null); send.mutate({ ids: ready.map(p => p.id), close: ready.length === toSend.length }) }}>
+        {!toSend.length ? t('seasonPlan:rdDone') : ready.length ? t('seasonPlan:rdSendReady', { count: ready.length }) : t('seasonPlan:rdSendNoneReady')}
+      </Button>
+    </div>}
+  </div>
 
   return (
     <div className="arc grid gap-5">
-      {sentOne && <Alert tone="success" title={t('seasonPlan:rdSentOne', { name: first(sentOne) })} />}
-      <Stepper steps={[{ id: 'players', label: t('seasonPlan:rdStepPlayers') }, { id: 'send', label: t('seasonPlan:rdStepSend') }]}
-        current={step} onStepSelect={setStep} label={t('seasonPlan:rdStepsLabel')} jumpAhead />
-      {step === 0 ? (
-        <section aria-labelledby="evaluation-players" className="grid gap-4">
-          {reflections && <ReflectionsCount squad={squad} reportDay={dueOn} done={players.filter(p => reflections.has(p.id)).length} total={players.length} />}
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <div className="grid gap-2">
-              <h2 id="evaluation-players" className="text-lg font-medium text-ink">{t('seasonPlan:rdHowEach')}</h2>
-            </div>
-            <span className="text-sm text-ink-3">{changed.length ? t('seasonPlan:rdChanged', { count: changed.length }) : t('seasonPlan:rdNobodyChanged')}</span>
-          </div>
-          {players.length === 0 ? <p className="rounded-2xl border border-line bg-surface p-5 laptop:p-6 text-sm text-ink-2">{t('seasonPlan:rdNobodyCan', { squad })}</p>
-            : <ul aria-label={t('seasonPlan:rdStepPlayers')} className="m-0 grid list-none gap-0 divide-y divide-line rounded-2xl border border-line bg-surface px-4 py-1">
-              {players.map(p => {
-                if (sent.has(p.id)) return <li key={p.id} className="flex min-h-14 items-center gap-3 py-2">
-                  <PlayerFace name={p.name} playerId={p.id} size="sm" aria-hidden />
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{p.name}</span>
-                  <Badge tone="success" size="sm">{t('seasonPlan:rdSent')}</Badge>
-                </li>
-                const entry = entryOf(p.id), before = latest.get(p.id) ?? null
-                const saidObjectives = allRated(objectivesOf(p.id), objectivesEntry(p.id))
-                const rated = isRated(entry)
-                const line = !rated ? t('seasonPlan:rdNotRated')
-                  : !saidObjectives ? t('seasonPlan:rdObjectivesToRate')
-                  : [stages ? fourLine(entry.ratings, scheme) : `${bandWord(bandOf(entry.ratings, scheme).word)} · ${average(entry.ratings, scheme)}`,
-                    !stages && before && moved(p.id) ? t('seasonPlan:rdWas', { band: bandWord(bandOf(before, scheme).word), average: average(before, scheme) }) : null,
-                    entry.note.trim() ? t('seasonPlan:rdNote') : null].filter(Boolean).join(' · ')
-                return <li key={p.id}>
-                  <button type="button" onClick={() => { setSentOne(null); setOpenId(p.id) }}
-                    className="flex min-h-14 w-full items-center gap-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                    <PlayerFace name={p.name} playerId={p.id} size="sm" aria-hidden />
-                    <span className="grid min-w-0 flex-1">
-                      <span className="truncate text-sm font-medium text-ink">{p.name}</span>
-                      <span className={`truncate text-xs ${rated ? 'text-ink-3' : 'text-warning'}`}>{line}
-                        {reflections?.has(p.id) && <span className="text-success"> · {t('seasonPlan:rdReflectionDone')}</span>}</span>
-                    </span>
-                    {rated && <BandChip ratings={entry.ratings} scheme={scheme} move={bandMove(entry.ratings, before, scheme)} />}
-                  </button>
-                </li>
-              })}
-            </ul>}
-          <div className="flex justify-end">
-            <Button onClick={() => setStep(1)}>{t('seasonPlan:rdNextSend')}</Button>
-          </div>
-        </section>
-      ) : (
-        <SendStep scheme={scheme} players={toSend} everyone={players.length} entries={Object.fromEntries(toSend.map(p => [p.id, entryOf(p.id)]))} latest={latest} waiting={waiting}
-          unrated={unrated.map(p => p.name)} objectivesUnsaid={objectivesUnsaid.map(p => p.name)} sending={send.isPending} problem={problem}
-          onBack={() => setStep(0)} onSend={() => { setProblem(null); send.mutate({ ids: toSend.map(p => p.id), close: true }) }} />
-      )}
+      {sentNow !== null && <Alert tone="success" title={t('seasonPlan:rdSentTo', { count: sentNow })} />}
+      {players.length > 0 && <DaySummary ready={ready.length} todo={todo.length} sent={players.length - toSend.length} toSend={toSend.length} filter={filter} onFilter={setFilter}
+        reflections={reflections && { done: players.filter(p => reflections.has(p.id)).length, total: players.length, squad, reportDay: dueOn }} />}
+      {twoPanes && players.length > 0
+        ? <div className="grid items-start gap-6 [grid-template-columns:minmax(300px,380px)_minmax(0,1fr)]">
+          {list}
+          <div ref={pane} className="scroll-mt-4">{player ?? <p className="rounded-2xl border border-line bg-surface p-5 text-sm text-ink-3">
+            {toSend.length ? t('seasonPlan:rdAllReady') : t('seasonPlan:rdAllSent')}</p>}</div>
+        </div>
+        : list}
     </div>
   )
 }
@@ -381,85 +365,5 @@ export function ObjectivesSection({ name, open, entry, onChange, theirs }: {
         </div>
       )}
     </section>
-  )
-}
-
-/** The squad's Send: what changes for the players still to send, and the button that sends them and closes the day. */
-function SendStep({ scheme, players, everyone, entries, latest, waiting, unrated, objectivesUnsaid, sending, problem, onBack, onSend }: {
-  scheme: Scheme
-  players: EvaluationPlayer[]
-  /** Everyone on the day, those already sent included. */
-  everyone: number
-  entries: Record<string, EvaluationEntry>
-  latest: Map<string, Ratings>
-  waiting: string[]
-  unrated: string[]
-  objectivesUnsaid: string[]
-  sending: boolean
-  problem: string | null
-  onBack: () => void
-  onSend: () => void
-}) {
-  const { t } = useTranslation()
-  const stages = scheme.scale === 'stages'
-  // "Nikos and Eleni", or "Nikos and 3 others" past two.
-  const names = (all: string[]) => (all.length > 2 ? t('seasonPlan:rdAndOthers', { name: first(all[0]), others: all.length - 1 })
-    : all.length === 2 ? t('seasonPlan:rdTwo', { a: first(all[0]), b: first(all[1]) }) : first(all[0]))
-  const moves = players.map(p => {
-    const before = latest.get(p.id) ?? null, now = entries[p.id].ratings
-    return { p, now, before, move: bandMove(now, before, scheme), changed: !!before && !sameRatings(now, before, scheme) }
-  })
-  const changed = moves.filter(m => m.changed)
-  const notes = players.filter(p => entries[p.id].note.trim()).length
-  const blocked = !everyone ? t('seasonPlan:rdNobodyToSend')
-    : unrated.length ? t('seasonPlan:rdRateFirst', { names: names(unrated) })
-    : objectivesUnsaid.length ? t('seasonPlan:rdSayHow', { count: objectivesUnsaid.length, names: names(objectivesUnsaid) })
-    : null
-  return (
-    <div className="grid gap-5">
-      <div className="grid items-start gap-4 laptop:grid-cols-2">
-        <section aria-labelledby="evaluation-changed" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 id="evaluation-changed" className="text-lg font-medium text-ink">{t('seasonPlan:rdWhatChanged')}</h2>
-            <span className="text-sm text-ink-3">{changed.length}</span>
-          </div>
-          {changed.length === 0 ? <p className="text-sm text-ink-2">{t('seasonPlan:rdNothingChanged')}</p>
-            : <ul className="m-0 grid list-none gap-2 p-0">{changed.map(({ p, now, before, move }) => (
-              <li key={p.id} className="flex items-center gap-3">
-                <PlayerFace name={p.name} playerId={p.id} size="sm" aria-hidden />
-                <span className="grid min-w-0 flex-1">
-                  <span className="truncate text-sm font-medium text-ink">{p.name}</span>
-                  <span className="text-xs text-ink-3">{stages ? fourLine(now, scheme)
-                    : move ? `${bandWord(bandOf(before!, scheme).word)} → ${bandWord(bandOf(now, scheme).word)}` : t('seasonPlan:rdSameBand', { before: average(before!, scheme), now: average(now, scheme) })}</span>
-                </span>
-                <BandChip ratings={now} scheme={scheme} move={move} />
-              </li>))}
-            </ul>}
-        </section>
-        {/* TRAK-813: stages have no band, so no squad by band either. */}
-        {!stages && <section aria-labelledby="evaluation-bands" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-          <h2 id="evaluation-bands" className="text-lg font-medium text-ink">{t('common:bands')}</h2>
-          <ul className="m-0 grid list-none gap-2 p-0">{BANDS.map(band => {
-            const here = moves.filter(m => entries[m.p.id].rated && bandOf(m.now, scheme).word === band.word)
-            return <li key={band.word} className="flex items-start justify-between gap-3">
-              <span className="w-24 shrink-0 text-sm text-ink-2">{bandWord(band.word)}</span>
-              <span className="min-w-0 flex-1 text-sm text-ink">{here.length ? here.map(m => first(m.p.name)).join(', ') : <span className="text-ink-3">{t('seasonPlan:rdNobody')}</span>}</span>
-              <span className="text-sm text-ink-3">{here.length}</span>
-            </li>
-          })}</ul>
-        </section>}
-      </div>
-      <p className="text-sm text-ink-3">{t('seasonPlan:playersCount', { count: players.length })} · {t('seasonPlan:rdChangesN', { count: changed.length })} · {t('seasonPlan:rdNotesN', { count: notes })}
-        {waiting.length ? ` · ${t('seasonPlan:rdNotInIt', { names: waiting.join(', ') })}` : ''}</p>
-      {problem && <Alert tone="danger" title={problem} />}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button variant="ghost" onClick={onBack}><ChevronLeft size={16} aria-hidden="true" />{t('seasonPlan:rdStepPlayers')}</Button>
-        <span className="flex flex-wrap items-center justify-end gap-3">
-          {blocked && <span className="text-sm text-ink-3">{blocked}</span>}
-          {/* Everyone already sent one by one: Send only closes the day. */}
-          <Button loading={sending} disabled={!!blocked} onClick={onSend}>{players.length ? t('seasonPlan:rdSendTo', { count: players.length }) : t('seasonPlan:rdDone')}</Button>
-        </span>
-      </div>
-    </div>
   )
 }

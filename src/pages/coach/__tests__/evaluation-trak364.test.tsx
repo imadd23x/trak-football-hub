@@ -5,7 +5,8 @@
  * Publish; a note goes to the player alone. Publish sends everyone at once, and a failed publish keeps everything
  * entered. The set-up's step 1 and View plan's Edit set the rhythm; a new rhythm after sharing waits under Not shared
  * yet as the evaluation dates. TRAK-531 renamed it report day ("Reports"): the note goes to the player and parents, and
- * the coach can send one player first. Synthetic people; dates are worked out from today with the app's own rules, in the
+ * the coach can send one player first. TRAK-842: one page, each player To do, Ready or Sent, and Send sends the ready
+ * ones (closing the day when they are all that's left). Synthetic people; dates are worked out from today with the app's own rules, in the
  * academy's time zone, so the suite never depends on the day it runs.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -182,46 +183,51 @@ describe('TRAK-364 the evaluation', () => {
     const { due } = expected()
     renderApp('/coach/evaluation')
     const list = await screen.findByRole('list', { name: 'Players' })
-    expect(within(list).getByRole('button', { name: /^Pat Synthetic/ })).toHaveTextContent('Steady · 6.2')
-    expect(within(list).getByRole('button', { name: /^Quinn Synthetic/ })).toHaveTextContent('Not rated yet')
+    // TRAK-842: nobody is ready until the coach has pressed Done this time, last time's ratings or not.
+    const pat = () => within(screen.getByRole('list', { name: 'Players' })).getByRole('button', { name: /^Pat Synthetic/ })
+    expect(pat()).toHaveTextContent('To do')
+    expect(pat()).not.toHaveTextContent('Steady')
+    expect(within(list).getByRole('button', { name: /^Quinn Synthetic/ })).toHaveTextContent('To do')
     expect(within(list).queryByText('Rae Synthetic')).toBeNull()
-    // TRAK-817: the page names its period, the first from the season's first day.
+    expect(screen.getByText('Waiting for a parent, so not in it: Rae Synthetic')).toBeInTheDocument()
+    // TRAK-817: the page names its period, the first from the season's first day; TRAK-842: once, with the missed date.
     const period = reportPeriod(plan.starts_on as string, due.dueOn!)
-    expect(screen.getByText(`U16 · ${period} · only you see them until you send`)).toBeInTheDocument()
-    // TRAK-531: no helper lines under the list or the note.
-    expect(screen.queryByText(/^Not in this evaluation/)).toBeNull()
-
-    await user().click(screen.getByRole('button', { name: 'Next: Send' }))
-    expect(screen.getByRole('button', { name: 'Send to 2 players' })).toBeDisabled()
-    expect(screen.getByText('Rate Quinn first: no ratings yet.')).toBeInTheDocument()
-    await user().click(screen.getByRole('button', { name: 'Players' }))
+    expect(screen.getByText(`U16 · ${period}`)).toBeInTheDocument()
+    expect(screen.getByText(`Due since ${evalDay(due.since!)}`)).toBeInTheDocument()
+    const summary = () => screen.getByRole('group', { name: 'Report day' })
+    expect(within(summary()).getByRole('button', { name: /^Ready to send/ })).toHaveTextContent('0 of 2')
+    expect(within(summary()).getByRole('button', { name: /^Still to do/ })).toHaveTextContent('2')
+    expect(screen.getByRole('button', { name: 'Send the ready reports' })).toBeDisabled()
 
     // Quinn: 5 each to start, Technical up to 8, a note, Done.
     await user().click(await screen.findByRole('button', { name: /^Quinn Synthetic/ }))
     expect(await screen.findByText(/^No ratings yet: each starts at 5\./)).toBeInTheDocument()
-    expect(screen.getByText(period)).toBeInTheDocument()
+    expect(screen.queryByText(period)).toBeNull()
     setSlider(screen.getAllByRole('slider')[3], 8)
     await user().type(screen.getByLabelText('Note to Quinn and parents'), 'Great first month.')
     expect(screen.queryByText(/Only Quinn sees it/)).toBeNull()
     await user().click(screen.getByRole('button', { name: 'Done' }))
+    expect(await screen.findByRole('button', { name: 'Send 1 ready report' })).toBeEnabled()
+    // A tile filters the list.
+    await user().click(within(summary()).getByRole('button', { name: /^Ready to send/ }))
+    expect(within(screen.getByRole('list', { name: 'Players' })).queryByText('Pat Synthetic')).toBeNull()
+    await user().click(within(summary()).getByRole('button', { name: /^Ready to send/ }))
     // Pat: last time's ratings, Work Rate up to 9: 6.2 to 6.5, which rounds to 7, Good (TRAK-556).
     await user().click(await screen.findByRole('button', { name: /^Pat Synthetic/ }))
-    expect(screen.getByText('From last time: Steady, 6.2.')).toBeInTheDocument()
+    expect(screen.getByText('Last time 7 · Good')).toBeInTheDocument()
+    expect(screen.getAllByText('Last time 6 · Steady')).toHaveLength(5)
     setSlider(screen.getAllByRole('slider')[0], 9)
     await user().click(screen.getByRole('button', { name: 'Done' }))
-    expect(await screen.findByText('1 player changed')).toBeInTheDocument()
-
-    await user().click(screen.getByRole('button', { name: 'Next: Send' }))
-    const changed = screen.getByRole('region', { name: 'What changed' })
-    expect(within(changed).getByText('Steady → Good')).toBeInTheDocument()
-    expect(screen.queryByText('Only the player sees your note.')).toBeNull()
+    expect(await screen.findByRole('button', { name: 'Send 2 ready reports' })).toBeEnabled()
+    expect(pat()).toHaveTextContent('Good')
+    expect(pat()).toHaveTextContent(', up a band')
 
     // A failed send keeps everything entered; the next one sends exactly the same.
     failNext = 1
-    await user().click(screen.getByRole('button', { name: 'Send to 2 players' }))
+    await user().click(screen.getByRole('button', { name: 'Send 2 ready reports' }))
     expect(await screen.findByText("Couldn't send the reports. Check your connection and try again; everything you entered is still here.")).toBeInTheDocument()
-    expect(within(screen.getByRole('region', { name: 'What changed' })).getByText('Steady → Good')).toBeInTheDocument()
-    await user().click(screen.getByRole('button', { name: 'Send to 2 players' }))
+    expect(pat()).toHaveTextContent('Good')
+    await user().click(screen.getByRole('button', { name: 'Send 2 ready reports' }))
     expect(await screen.findByText('Sent to 2 players.')).toBeInTheDocument()
     // The note as report_note: it goes in both copies (an old page's `note` reaches the player alone).
     const sent = {
@@ -305,15 +311,11 @@ describe('TRAK-365 objectives in the evaluation', () => {
     const { due } = expected()
     renderApp('/coach/evaluation')
     const list = await screen.findByRole('list', { name: 'Players' })
-    expect(within(list).getByRole('button', { name: /^Pat Synthetic/ })).toHaveTextContent('Objectives to rate')
-    expect(within(list).getByRole('button', { name: /^Quinn Synthetic/ })).not.toHaveTextContent('Objectives to rate')
-
-    await user().click(screen.getByRole('button', { name: 'Next: Send' }))
-    expect(screen.getByRole('button', { name: 'Send to 2 players' })).toBeDisabled()
-    expect(screen.getByText('Say how Pat is doing on their objectives first.')).toBeInTheDocument()
-    await user().click(screen.getByRole('button', { name: 'Players' }))
+    expect(within(list).getByRole('button', { name: /^Pat Synthetic/ })).toHaveTextContent('To do')
 
     await user().click(await screen.findByRole('button', { name: /^Pat Synthetic/ }))
+    expect(screen.getByText('Say how Pat is doing on the objectives first.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Done' })).toBeDisabled()
     const first = screen.getByRole('group', { name: 'Progress on Win it back within 5 seconds' })
     const second = screen.getByRole('group', { name: 'Progress on Scan before receiving' })
     // Two are open, so there is no room to add another yet.
@@ -327,11 +329,10 @@ describe('TRAK-365 objectives in the evaluation', () => {
     expect(screen.queryByLabelText('Add another objective')).toBeNull()
     await user().click(screen.getByRole('button', { name: 'Done' }))
 
-    await user().click(screen.getByRole('button', { name: 'Next: Send' }))
-    await user().click(screen.getByRole('button', { name: 'Send to 2 players' }))
+    await user().click(await screen.findByRole('button', { name: 'Send 1 ready report' }))
     await waitFor(() => expect(published).toHaveLength(1))
     expect(published[0]).toMatchObject({
-      p_plan_id: 'plan-1', p_due_on: due.dueOn,
+      p_plan_id: 'plan-1', p_due_on: due.dueOn, p_close: false,
       p_objectives: [{ squad_player_id: 'pat', progress: [
         { player_objective_id: 'oa', status: 'not_yet' }, { player_objective_id: 'ob', status: 'met' },
       ], add: ['Run in behind'] }],
@@ -368,20 +369,22 @@ describe('TRAK-365 objectives in the evaluation', () => {
 })
 
 /* TRAK-531 (Reports 8/10, Imad 21 Nov): report day. The coach sends one player's report on its own; the list then says
-   Sent and "Send to N players" counts only the rest, which it sends without him. Each player's objectives start from
+   Sent and the next send counts only the rest, which it sends without him. TRAK-842: Send sends the ready ones, and
+   closes the day when they are all that's left. Each player's objectives start from
    his latest answers since the last report day, and Preview shows his report as Send will store it, note included. */
 describe('TRAK-531 report day', () => {
   const objective = (id: string, title: string, slot: number) => ({
     id, squad_player_id: 'pat', slot, title, source: 'own', season_objective_id: null, status: 'open', retired_at: null, created_at: '2026-09-01T08:00:00Z',
   })
 
-  it('sends one player on his own, then "Send to N players" sends only the rest', async () => {
+  it('sends the one ready player on his own and keeps the day open; the last one closes it', async () => {
     const { due } = expected()
     renderApp('/coach/evaluation')
     await user().click(await screen.findByRole('button', { name: /^Pat Synthetic/ }))
     await user().type(screen.getByLabelText('Note to Pat and parents'), 'Well done.')
-    await user().click(screen.getByRole('button', { name: 'Send Pat’s report' }))
-    expect(await screen.findByText('Pat’s report is sent.')).toBeInTheDocument()
+    await user().click(screen.getByRole('button', { name: 'Done' }))
+    await user().click(await screen.findByRole('button', { name: 'Send 1 ready report' }))
+    expect(await screen.findByText('Sent to 1 player.')).toBeInTheDocument()
     expect(published).toEqual([{
       p_plan_id: 'plan-1', p_due_on: due.dueOn, p_objectives: [], p_close: false,
       p_players: [{ squad_player_id: 'pat', work_rate: 7, tactical: 6, attitude: 6, technical: 6, physical: 6, coachability: 6, report_note: 'Well done.' }],
@@ -389,12 +392,12 @@ describe('TRAK-531 report day', () => {
     const list = screen.getByRole('list', { name: 'Players' })
     expect(within(list).queryByRole('button', { name: /^Pat Synthetic/ })).toBeNull()
     expect(within(within(list).getByText('Pat Synthetic').closest('li')!).getByText('Sent')).toBeInTheDocument()
+    expect(within(screen.getByRole('group', { name: 'Report day' })).getByRole('button', { name: /^Sent/ })).toHaveTextContent('1')
 
     await user().click(within(list).getByRole('button', { name: /^Quinn Synthetic/ }))
     await user().click(screen.getByRole('button', { name: 'Done' }))
-    await user().click(screen.getByRole('button', { name: 'Next: Send' }))
-    await user().click(screen.getByRole('button', { name: 'Send to 1 player' }))
-    expect(await screen.findByText('Sent to 1 player.')).toBeInTheDocument()
+    await user().click(await screen.findByRole('button', { name: 'Send 1 ready report' }))
+    expect(await screen.findByText(/^The next reports open /)).toBeInTheDocument()
     expect(published).toHaveLength(2)
     expect(published[1]).toMatchObject({ p_due_on: due.dueOn, p_close: true, p_players: [{ squad_player_id: 'quinn' }] })
   }, 45_000)
@@ -416,16 +419,19 @@ describe('TRAK-531 report day', () => {
     )
     renderApp('/coach/evaluation')
     const list = await screen.findByRole('list', { name: 'Players' })
-    expect(within(list).getByRole('button', { name: /^Pat Synthetic/ })).not.toHaveTextContent('Objectives to rate')
+    expect(within(list).getByRole('button', { name: /^Pat Synthetic/ })).toHaveTextContent('To do')
 
     await user().click(within(list).getByRole('button', { name: /^Pat Synthetic/ }))
+    // His answers since the last report day are already set, so Done is there to press.
+    expect(screen.getByRole('button', { name: 'Done' })).toBeEnabled()
     await user().type(screen.getByLabelText('Note to Pat and parents'), 'Keep scanning.')
     await user().click(screen.getByRole('button', { name: 'Preview' }))
     expect(await screen.findByRole('heading', { name: /^Pat’s \w+ report$/ })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Note from the coach' })).toHaveTextContent('Keep scanning.')
     await user().click(screen.getByRole('button', { name: 'Pat Synthetic' }))
 
-    await user().click(await screen.findByRole('button', { name: 'Send Pat’s report' }))
+    await user().click(await screen.findByRole('button', { name: 'Done' }))
+    await user().click(await screen.findByRole('button', { name: 'Send 1 ready report' }))
     await waitFor(() => expect(published).toHaveLength(1))
     expect(published[0]).toMatchObject({
       p_due_on: due.dueOn, p_close: false,
@@ -447,10 +453,15 @@ describe('TRAK-821: the coach reads the self-reflections', () => {
     idpOn = true
     reflections = [pats()]
     renderApp('/coach/evaluation')
-    const count = await screen.findByRole('region', { name: '1 of 2 self-reflections' }, { timeout: 5000 })
+    const tile = await screen.findByRole('button', { name: /^Self-reflections in/ }, { timeout: 5000 })
+    expect(tile).toHaveTextContent('1 of 2')
+    const count = tile.parentElement!
     const list = screen.getByRole('list', { name: 'Players' })
-    expect(within(list).getByRole('button', { name: /^Pat Synthetic/ })).toHaveTextContent('Self-reflection done')
-    expect(within(list).getByRole('button', { name: /^Quinn Synthetic/ })).not.toHaveTextContent('Self-reflection done')
+    expect(within(within(list).getByRole('button', { name: /^Pat Synthetic/ })).getByRole('img', { name: 'Self-reflection done' })).toBeInTheDocument()
+    expect(within(within(list).getByRole('button', { name: /^Quinn Synthetic/ })).queryByRole('img', { name: 'Self-reflection done' })).toBeNull()
+    // The tile filters the list to those in.
+    await user().click(tile)
+    expect(within(screen.getByRole('list', { name: 'Players' })).queryByText('Quinn Synthetic')).toBeNull()
     await user().click(within(count).getByRole('button', { name: 'Remind 1' }))
     expect(await within(count).findByText('Reminded')).toBeInTheDocument()
     expect(within(count).queryByRole('button', { name: /Remind/ })).toBeNull()
@@ -483,13 +494,14 @@ describe('TRAK-821: the coach reads the self-reflections', () => {
     await user().click(within(progress).getByRole('button', { name: 'Some progress' }))
     expect(screen.getByText('Same word')).toBeInTheDocument()
 
-    await user().click(screen.getByRole('button', { name: 'Send Pat’s report' }))
+    await user().click(screen.getByRole('button', { name: 'Done' }))
+    await user().click(await screen.findByRole('button', { name: 'Send 1 ready report' }))
     await waitFor(() => expect(published).toHaveLength(1))
     expect((published[0] as { p_objectives: unknown }).p_objectives).toEqual([
       { squad_player_id: 'pat', progress: [{ player_objective_id: 'o1', status: 'some_progress' }], add: ['Wins their headers'] }])
   }, 30_000)
 
-  it('Add is refused with two objectives set; a player who hasn\'t sent: Not in yet', async () => {
+  it('Add is refused with two objectives set; a player who hasn\'t sent has no card', async () => {
     idpOn = true
     reflections = [pats()]
     server.use(table('player_objectives', [objective('o1', 'Scans before receiving'), objective('o2', 'Holds the line together')]))
@@ -501,7 +513,8 @@ describe('TRAK-821: the coach reads the self-reflections', () => {
     expect(screen.queryByText('New: Wins their headers')).toBeNull()
     await user().click(screen.getByRole('button', { name: 'All players' }))
     await user().click(await screen.findByRole('button', { name: /^Quinn Synthetic/ }))
-    expect(within(await screen.findByRole('region', { name: "Quinn's self-reflection" })).getByText('Not in yet')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Quinn Synthetic' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: "Quinn's self-reflection" })).toBeNull()
   }, 30_000)
 
   it('with idp off, none of it, and nothing read', async () => {
@@ -509,7 +522,8 @@ describe('TRAK-821: the coach reads the self-reflections', () => {
     renderApp('/coach/evaluation')
     await user().click(await screen.findByRole('button', { name: /^Pat Synthetic/ }, { timeout: 5000 }))
     expect(screen.queryByRole('region', { name: "Pat's self-reflection" })).toBeNull()
-    expect(screen.queryByText(/self-reflections$/)).toBeNull()
+    await user().click(screen.getByRole('button', { name: 'All players' }))
+    expect(screen.queryByRole('button', { name: /^Self-reflections in/ })).toBeNull()
     expect(reads).not.toContain('/rest/v1/player_reflections')
   }, 30_000)
 })
@@ -549,7 +563,8 @@ describe('TRAK-826: the coach gives homework', () => {
     expect(inReport).toHaveTextContent('Wall passes, weaker foot')
     expect(inReport).toHaveTextContent(`3× a week until ${evalDay(next)}`)
     await user().click(screen.getByRole('button', { name: 'Pat Synthetic' }))
-    await user().click(await screen.findByRole('button', { name: 'Send Pat’s report' }))
+    await user().click(await screen.findByRole('button', { name: 'Done' }))
+    await user().click(await screen.findByRole('button', { name: 'Send 1 ready report' }))
     await waitFor(() => expect(published).toHaveLength(1))
     expect(objectivesOf()).toEqual([{ squad_player_id: 'pat', progress: [], add: [], homework: [{ area: 'technical', drill: 'wall-passes', per_week: 3 }] }])
   }, 30_000)
@@ -570,7 +585,8 @@ describe('TRAK-826: the coach gives homework', () => {
     await user().click(await screen.findByRole('button', { name: 'Remove Technical homework' }))
     expect(screen.getByRole('button', { name: 'Give homework for Technical' })).toBeInTheDocument()
     setSlider(technical, 5)
-    await user().click(screen.getByRole('button', { name: 'Send Pat’s report' }))
+    await user().click(screen.getByRole('button', { name: 'Done' }))
+    await user().click(await screen.findByRole('button', { name: 'Send 1 ready report' }))
     await waitFor(() => expect(published).toHaveLength(1))
     expect(objectivesOf()).toEqual([])
   }, 30_000)
@@ -603,7 +619,8 @@ describe('TRAK-826: the coach gives homework', () => {
     const sheet = await screen.findByRole('dialog', { name: 'Homework · Technical' })
     await user().click(within(sheet).getByRole('radio', { name: 'Keepy-ups, both feet' }))
     await user().click(within(sheet).getByRole('button', { name: 'Set homework' }))
-    await user().click(await screen.findByRole('button', { name: 'Send Pat’s report' }))
+    await user().click(await screen.findByRole('button', { name: 'Done' }))
+    await user().click(await screen.findByRole('button', { name: 'Send 1 ready report' }))
     expect(await screen.findByText(/No homework after the season's last report day/)).toBeInTheDocument()
   }, 30_000)
 

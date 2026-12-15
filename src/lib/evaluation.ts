@@ -126,7 +126,9 @@ export const asSaved = (r: Ratings, scheme: Scheme = SIX_AREAS) =>
 
 /** One player in the evaluation: the ratings on screen, the note, and whether the coach has rated them. A player with
  *  ratings from before is rated from the start; one without has to be rated first (no band is made up for them). */
-export type EvaluationEntry = { ratings: Ratings; note: string; rated: boolean }
+/** `done`: TRAK-842, the coach pressed Done on this report day, so the player's report is ready; last time's ratings
+ *  alone never make it ready. */
+export type EvaluationEntry = { ratings: Ratings; note: string; rated: boolean; done?: boolean }
 
 export function startEntry(before: Ratings | undefined, scheme: Scheme = SIX_AREAS): EvaluationEntry {
   return before ? { ratings: { ...before }, note: '', rated: true } : { ratings: startRatings(scheme), note: '', rated: false }

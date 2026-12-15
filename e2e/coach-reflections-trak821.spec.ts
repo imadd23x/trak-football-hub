@@ -74,14 +74,14 @@ for (const [width, height, name] of [[1280, 800, 'laptop'], [390, 844, 'phone']]
     await page.setViewportSize({ width, height })
     await page.goto('/coach/evaluation')
 
-    const count = page.getByRole('region', { name: '1 of 2 self-reflections' })
-    await expect(count).toBeVisible({ timeout: 15_000 })
+    // TRAK-842: a tile in the summary row, and a mark on the row of each player who sent one.
+    await expect(page.getByRole('button', { name: /^Self-reflections in/ })).toContainText('1 of 2', { timeout: 15_000 })
     const list = page.getByRole('list', { name: 'Players' })
-    await expect(list.getByRole('button', { name: /^Pedri González/ })).toContainText('Self-reflection done')
+    await expect(list.getByRole('button', { name: /^Pedri González/ }).getByRole('img', { name: 'Self-reflection done' })).toBeVisible()
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await page.screenshot({ path: `test-results/trak821-day-${name}.png` })
-    await count.getByRole('button', { name: 'Remind 1' }).click()
-    await expect(count.getByText('Reminded')).toBeVisible()
+    await page.getByRole('button', { name: 'Remind 1' }).click()
+    await expect(page.getByText('Reminded')).toBeVisible()
     expect(reminded).toHaveLength(1)
 
     await list.getByRole('button', { name: /^Pedri González/ }).click()
@@ -98,12 +98,15 @@ for (const [width, height, name] of [[1280, 800, 'laptop'], [390, 844, 'phone']]
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await page.waitForTimeout(300)
     await page.screenshot({ path: `test-results/trak821-objectives-${name}.png`, fullPage: true })
-    await page.getByRole('button', { name: 'Send Pedri’s report' }).click()
+    await page.getByRole('button', { name: 'Done', exact: true }).click()
+    await page.getByRole('button', { name: 'Send 1 ready report' }).click()
     await expect.poll(() => published.length).toBe(1)
     expect(published[0].p_objectives).toEqual([{ squad_player_id: 'pedri', progress: [{ player_objective_id: 'o1', status: 'on_track' }], add: ['Wins their headers'] }])
 
     await list.getByRole('button', { name: /^Gavi Páez/ }).click()
-    await expect(page.getByRole('region', { name: "Gavi's self-reflection" }).getByText('Not in yet')).toBeVisible()
+    // Gavi hasn't sent one: no card on his page.
+    await expect(page.getByRole('heading', { name: 'Gavi Páez' })).toBeVisible()
+    await expect(page.getByRole('region', { name: "Gavi's self-reflection" })).toHaveCount(0)
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
   })

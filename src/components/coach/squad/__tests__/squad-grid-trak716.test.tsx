@@ -154,3 +154,17 @@ describe('TRAK-809: Squad tiles in Safari 18', () => {
     for (const tile of tiles()) expect(tile.firstElementChild!.className.split(' ')).toContain('w-full')
   })
 })
+
+describe('TRAK-846: the sort menu in Safari', () => {
+  // Safari draws a menu in its own style unless told not to: 27 px instead of 44, with its own up/down arrows. Without
+  // the browser's look (appearance-none) and with our own arrow, it is the same 44 px pill with one arrow everywhere
+  // (checked in Safari 18.6 and Chrome: 44 px in both).
+  it('drops the browser\'s own look and draws one arrow of its own', () => {
+    render(<SquadGrid players={SQUAD} title="U18 players" pictures={new Map()} onOpen={() => {}} />)
+    const sort = screen.getByRole('combobox', { name: 'Sort players' })
+    expect(sort.className.split(' ')).toEqual(expect.arrayContaining(['appearance-none', 'min-h-11', 'rounded-full']))
+    const arrow = sort.parentElement!.querySelector('svg')!
+    expect(arrow.getAttribute('aria-hidden')).toBe('true')
+    expect(arrow.getAttribute('class')).toContain('pointer-events-none')
+  })
+})

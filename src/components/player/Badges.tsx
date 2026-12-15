@@ -1,10 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  AlarmClock, ArrowBigUpDash, ArrowLeftRight, BadgeCheck, Cake, CalendarCheck, Check, ChevronRight, CloudRain, Compass, Crown, Flag,
-  FlagTriangleRight, Hand, House, InfinityIcon, Leaf, MailOpen, MessageCircleMore, MessageSquareText, Move, PartyPopper, Pointer,
-  Repeat, Rocket, Shirt, Snowflake, SquareCheckBig, Star, Target, TrendingUp, type LucideIcon,
-} from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { headLink } from '@/components/player/HomeLook'
 import { Section } from '@/components/player/Section'
@@ -13,58 +9,59 @@ import { useFamilyFeature } from '@/components/trak/parked'
 import { useAuth } from '@/contexts/AuthContext'
 import {
   BADGES, BADGE_SETS, earned, freshBadges, markBadgesSeen, nextUp, progressOf, seenBadges, useBadgeCounts,
-  type Badge, type BadgeCounts, type BadgeSet,
+  type Badge, type BadgeCounts,
 } from '@/lib/badges'
-import { BADGE_ART as ART, BADGE_COLOURS } from '@/lib/fixed-colours'
 import { useTranslation } from '@/lib/i18n'
 
 /* TRAK-835 (IDP 25/27, index TRAK-810): the badges on My card and Home, where the academy's badges switch is on (the
    player only; the counts are TRAK-834's). My card: how many of all, Next up, then every badge by set; a badge opens its
    sheet. Home: each new badge (earned, not opened yet) until it's opened, else the last four and how many. The welcome to
-   a squad shows Kick-off. Shapes per set from the v7 mockup, colours in fixed-colours.ts; lucide for its icons. */
+   a squad shows Kick-off. */
 
-const SHAPE: Record<BadgeSet, string> = {
-  start: 'inset(9% 0 round 30%)',
-  match: 'circle(50%)',
-  train: 'polygon(50% 0,94% 25%,94% 75%,50% 100%,6% 75%,6% 25%)',
-  obj: 'polygon(6% 2%,94% 2%,94% 60%,50% 100%,6% 60%)',
-  hw: 'polygon(50% 0,100% 50%,50% 100%,0 50%)',
-  look: 'inset(3% round 26%)',
-  moment: 'polygon(50% 0,60.9% 9.4%,75% 6.7%,79.7% 20.3%,93.3% 25%,90.6% 39.1%,100% 50%,90.6% 60.9%,93.3% 75%,79.7% 79.7%,75% 93.3%,60.9% 90.6%,50% 100%,39.1% 90.6%,25% 93.3%,20.3% 79.7%,6.7% 75%,9.4% 60.9%,0 50%,9.4% 39.1%,6.7% 25%,20.3% 20.3%,25% 6.7%,39.1% 9.4%)',
-  month: 'polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)',
-}
-/** The badges that show an icon; the rest show their number. */
-const ICON: Record<string, LucideIcon> = {
-  kickoff: Flag, about: MessageSquareText, task1: Check, report1: MailOpen,
-  debut: Shirt, goal1: Target, assist1: Pointer, hat: Crown, above3: ArrowBigUpDash, homeaway: ArrowLeftRight,
-  fullmonth: CalendarCheck, ever: InfinityIcon,
-  obj1: FlagTriangleRight, all4: Star, up: TrendingUp,
-  hw1: House, hwweek: SquareCheckBig, hwall: BadgeCheck,
-  look1: MessageCircleMore, early: AlarmClock, choice: Hand, always: Repeat,
-  bday: Cake, opener: PartyPopper, moved: Rocket, pos3: Move, pos4: Compass,
-  moct: Leaf, mnov: CloudRain, mdec: Snowflake,
-}
+// The other nine monthly designs are ready for use once their earning rules are approved.
+const badgeArt = import.meta.glob<string>(
+  ['./badge-art/*.webp', './badge-art/monthly/{moct,mnov,mdec}.webp'],
+  { eager: true, import: 'default', query: '?url&no-inline' },
+)
+
+// These illustrations show a full pitch. The centre mark sits on the halfway line.
+const centreMarkTop: Partial<Record<string, string>> = { homeaway: '45.4%', pos3: '44.5%', pos4: '44.5%' }
 
 const card = 'rounded-2xl border border-line bg-surface'
 const name = (badge: Badge) => `badges:${badge.id}_name` as 'badges:kickoff_name'
 
-/** A badge as the mockup draws it: its set's shape and colour, its icon or number in a ring; grey until earned. `turn`:
- *  it turns in, as when it's opened. */
-export function BadgeMark({ badge, on = true, size = 72, turn }: { badge: Badge; on?: boolean; size?: number; turn?: boolean }) {
-  const Icon = ICON[badge.id]
-  const c = BADGE_COLOURS[badge.set]
-  const ring = badge.set === 'hw' ? '50%' : '62%'
-  return <span aria-hidden="true" className={`relative grid flex-none place-items-center ${turn ? 'motion-safe:animate-badge-turn' : ''}`}
-    style={{ width: size, height: size, filter: on ? `drop-shadow(0 ${size < 48 ? 2 : 5}px ${size < 48 ? 3 : 8}px ${ART.shadow})` : undefined }}>
-    <span className={`absolute inset-0 ${on ? '' : 'bg-raised'}`} style={{ clipPath: SHAPE[badge.set], background: on
-      ? `radial-gradient(90% 90% at 28% 20%,${ART.shine} 0,${ART.clear} 55%),linear-gradient(160deg,color-mix(in srgb,${c} 78%,${ART.light}),${c} 48%,color-mix(in srgb,${c} 64%,${ART.dark}))`
-      : undefined }} />
-    <span className={`relative grid place-items-center rounded-full ${on ? '' : 'text-ink-3 ring-2 ring-inset ring-line'}`}
-      style={{ width: ring, height: ring, transform: badge.set === 'obj' ? 'translateY(-9%)' : undefined,
-        color: on ? ART.on : undefined, background: on ? `color-mix(in srgb,${c} 52%,${ART.ring})` : undefined,
-        boxShadow: on ? `inset 0 0 0 ${size * 0.028}px ${ART.edge}` : undefined }}>
-      {Icon ? <Icon size={size * 0.36} strokeWidth={2.25} /> : <span className="font-kit leading-none" style={{ fontSize: size * 0.4 }}>{badge.target}</span>}
-    </span>
+/** The same pin in both states, with a muted metal finish until earned. */
+function BadgeMark({ badge, on = true, size = 72, turn, lazy }: {
+  badge: Badge; on?: boolean; size?: number; turn?: boolean; lazy?: boolean
+}) {
+  const folder = badge.set === 'month' ? './badge-art/monthly' : './badge-art'
+  const src = badgeArt[`${folder}/${badge.id}.webp`]
+  const centreTop = centreMarkTop[badge.id]
+  const [loadedArt, setLoadedArt] = useState<string>()
+  const ready = !!src && loadedArt === src
+  const reveal = turn && ready
+
+  return <span aria-hidden="true" className={`relative grid flex-none place-items-center ${on ? 'drop-shadow-sm' : 'opacity-60 grayscale'} ${reveal ? 'motion-safe:animate-badge-turn' : ''}`}>
+    <img
+      src={src}
+      alt=""
+      width={size}
+      height={size}
+      loading={lazy ? 'lazy' : undefined}
+      onLoad={turn || centreTop ? () => setLoadedArt(src) : undefined}
+      draggable={false}
+      className="object-contain"
+    />
+    {centreTop && ready && <span className="absolute left-1/2 aspect-square w-[1.5%] min-w-px -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#f8e2b5]"
+      style={{ top: centreTop }} />}
+    {on && reveal && <span
+      className="pointer-events-none absolute inset-0 opacity-0 motion-safe:animate-badge-sheen"
+      style={{
+        mask: `url("${src}") center / contain no-repeat`,
+        backgroundImage: 'linear-gradient(117deg, transparent 41%, rgb(255 246 219 / .33) 49%, transparent 58%)',
+        backgroundSize: '260% 100%',
+      }}
+    />}
   </span>
 }
 
@@ -85,7 +82,7 @@ function Grid({ badges, counts, onOpen }: { badges: readonly Badge[]; counts: Ba
       const on = earned(badge, counts)
       return <button key={badge.id} type="button" onClick={() => onOpen(badge)} aria-label={on ? `${t(name(badge))}, ${t('badges:earned')}` : undefined}
         className="flex min-w-0 flex-col items-center gap-2 rounded-xl text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-        <BadgeMark badge={badge} on={on} />
+        <BadgeMark badge={badge} on={on} lazy />
         <span className="text-[13px] font-semibold leading-tight text-ink">{t(name(badge))}</span>
         {!on && badge.target > 1 && <Progress value={progressOf(badge, counts)} target={badge.target} />}
       </button>

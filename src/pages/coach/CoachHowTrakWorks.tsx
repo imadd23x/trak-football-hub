@@ -131,6 +131,7 @@ export default function CoachHowTrakWorks() {
   const { t } = useTranslation()
   const on = {
     events: useFeature('events'), games: useFeature('games'), training: useFeature('training'), season: useFeature('season_plan'),
+    idp: useFeature('idp'),
   }
 
   return (
@@ -151,7 +152,7 @@ export default function CoachHowTrakWorks() {
               {on.events && <Job id="how-scheduling" icon={CalendarDays} tone={TONES.scheduling} title="schedulingTitle" line="schedulingLine"
                 steps={['schedulingStep1', 'schedulingStep2', 'schedulingStep3']} notes={['schedulingNote']} />}
               <Job id="how-assessing" icon={ClipboardCheck} tone={TONES.assessing} title="assessingTitle" line="assessingLine"
-                steps={['assessingStep1', 'assessingStep2', 'assessingStep3']} notes={[on.season && 'assessingDue', on.season && 'assessingObjectives']} />
+                steps={['assessingStep1', 'assessingStep2', 'assessingStep3']} notes={[on.season && 'assessingDue', on.season && 'assessingObjectives', on.idp && 'assessingReflection']} />
               {on.training && <Job id="how-training" icon={TrafficCone} tone={TONES.training} title="trainingTitle" line="trainingLine"
                 steps={['trainingStep1', 'trainingStep2', 'trainingStep3']} notes={['trainingNote']} />}
               {on.games && <Job id="how-matches" icon={PitchIcon} tone={TONES.matches} title="matchesTitle" line="matchesLine"

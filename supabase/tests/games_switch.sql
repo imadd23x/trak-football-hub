@@ -59,8 +59,8 @@ INSERT INTO public.academy_features(organization_id,feature) VALUES(pg_temp.g283
 SELECT pg_temp.g283check(EXISTS(SELECT 1 FROM public.academy_features WHERE organization_id=pg_temp.g283id(100) AND feature='games'),
   '1 the operator switches Games on with one row');
 INSERT INTO public.organizations(id,admin_user_id,name,join_code) VALUES(pg_temp.g283id(102),pg_temp.g283id(3),'New Academy','G283W1');
-SELECT pg_temp.g283check((SELECT array_agg(feature ORDER BY feature) FROM public.academy_features WHERE organization_id=pg_temp.g283id(102))=ARRAY['announcements','awards','events','family_look','games','season_plan','squad_grid','tasks','training'],
-  '1 a new academy starts with events, Games, Training, the new look, Season plan, tasks, announcements, Squad''s picture tiles (TRAK-719) and awards (TRAK-743 AW6) on, and no player pictures');
+SELECT pg_temp.g283check((SELECT array_agg(feature ORDER BY feature) FROM public.academy_features WHERE organization_id=pg_temp.g283id(102))=ARRAY['announcements','awards','badges','events','family_look','games','idp','player_frame','season_plan','squad_grid','tasks','training'],
+  '1 a new academy starts with events, Games, Training, the new look, Season plan, tasks, announcements, Squad''s picture tiles (TRAK-719), awards (TRAK-743 AW6), the player frame, idp and badges (TRAK-837) on, and no player pictures');
 
 -- ── 2. Who gets Games ──────────────────────────────────────────────────────
 SET LOCAL ROLE authenticated;

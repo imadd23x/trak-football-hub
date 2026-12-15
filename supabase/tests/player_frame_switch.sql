@@ -1,6 +1,6 @@
 -- @trak-suite mode=--player-frame-switch in-all=true
 -- TRAK-695 (Player frame 1/14, index TRAK-690): the player app's new frame turns on per academy (academy_features
--- 'player_frame'). A new academy starts WITHOUT it (it stays out of the new-academy trigger until TRAK-708). A player of
+-- 'player_frame'). Since TRAK-837 a new academy starts WITH it, and the operator can still switch it off. A player of
 -- an academy with the row gets it; a player elsewhere and a player whose coach left don't. App roles can't switch it.
 -- Test people are named after footballers. Synthetic fixtures; the suite rolls back.
 BEGIN;
@@ -42,8 +42,10 @@ INSERT INTO public.profiles(user_id,role,full_name) VALUES
 INSERT INTO public.organizations(id,admin_user_id,name,join_code) VALUES
  (pg_temp.pf695id(100),pg_temp.pf695id(1),'Player Frame On Academy','P695N1'),
  (pg_temp.pf695id(101),pg_temp.pf695id(2),'Player Frame Off Academy','P695F1');
-SELECT pg_temp.pf695check(NOT EXISTS(SELECT 1 FROM public.academy_features WHERE feature='player_frame'
-  AND organization_id IN (pg_temp.pf695id(100),pg_temp.pf695id(101))),'0 a new academy starts without the player frame');
+SELECT pg_temp.pf695check((SELECT count(*) FROM public.academy_features WHERE feature='player_frame'
+  AND organization_id IN (pg_temp.pf695id(100),pg_temp.pf695id(101)))=2,'0 a new academy starts with the player frame (TRAK-837)');
+-- Both switched off by the operator, so the rest tests the switch itself from off.
+DELETE FROM public.academy_features WHERE feature='player_frame' AND organization_id IN (pg_temp.pf695id(100),pg_temp.pf695id(101));
 INSERT INTO public.coach_details(user_id,organization_id) VALUES
  (pg_temp.pf695id(10),pg_temp.pf695id(100)),(pg_temp.pf695id(12),pg_temp.pf695id(101));
 INSERT INTO public.squad_players(id,coach_user_id,player_name,age_group,linked_player_id) VALUES

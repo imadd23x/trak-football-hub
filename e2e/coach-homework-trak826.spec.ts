@@ -3,7 +3,8 @@ import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 // TRAK-826 (IDP 16/27, index TRAK-810): in a real browser on a laptop and a phone, with the season plan and idp on. Report
 // day: Pedri's Technical rated low offers Give homework; a drill and 3× a week go with his report, and Preview shows it;
 // last time's Physical homework shows how much was done. Tasks: the homework given, running and ended. Production
-// build, synthetic intercepted backend. Test people are footballers.
+// build, synthetic intercepted backend. Test people are footballers. TRAK-841: or the coach's own, a name and what to do,
+// sent as written; Tasks names it.
 const coachId = '97826000-0000-4000-8000-000000000001'
 type Row = Record<string, unknown>
 const DAY = 86_400_000
@@ -18,7 +19,7 @@ const past = reportDays.filter(d => d <= dayFromNow(0))
 const [lastDay, dueDay] = [past.at(-2)!, past.at(-1)!]
 const nextDay = reportDays.find(d => d > dueDay)!
 
-async function backend(context: BrowserContext, unexpected: string[]) {
+async function backend(context: BrowserContext, unexpected: string[], extra: Row[] = []) {
   const players: Row[] = [['pedri', 'Pedri González', 'Midfielder'], ['gavi', 'Gavi Páez', 'Midfielder']]
     .map(([id, name, position], i) => ({ id, coach_user_id: coachId, player_name: name, position, age_group: 'U16', shirt_number: i + 8,
       status: 'active', linked_player_id: `child-${id}`, created_at: '2026-08-01T08:00:00Z' }))
@@ -33,6 +34,7 @@ async function backend(context: BrowserContext, unexpected: string[]) {
       homework_done: [{ week: Math.floor((Date.parse(dayFromNow(0)) - Date.parse(dueDay)) / DAY / 7) }], squad_players: { player_name: 'Gavi Páez', age_group: 'U16' } },
     { id: 'hw-last', squad_player_id: 'pedri', area: 'physical', drill: 'skipping', per_week: 3, starts_on: lastDay, ends_on: dueDay,
       homework_done: [{ week: 0 }, { week: 1 }, { week: 3 }], squad_players: { player_name: 'Pedri González', age_group: 'U16' } },
+    ...extra,
   ]
   const published: Row[] = []
   const user = { id: coachId, email: 'coach@homework826.test', email_confirmed_at: '2026-10-01T00:00:00Z',
@@ -133,6 +135,49 @@ for (const [width, height, name] of [[1280, 800, 'laptop'], [390, 844, 'phone']]
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await list.scrollIntoViewIfNeeded()
     await page.screenshot({ path: `test-results/trak826-tasks-${name}.png` })
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
+  })
+
+  test(`${name}: report day takes the coach's own homework, and Tasks names it`, async ({ context, page }) => {
+    const unexpected: string[] = [], errors: string[] = []
+    page.on('pageerror', error => errors.push(error.message))
+    const own = { id: 'hw-own', squad_player_id: 'gavi', area: 'attitude', drill: null, title: 'Talk to the keeper', steps: 'Call every ball.',
+      per_week: 1, starts_on: dueDay, ends_on: nextDay, homework_done: [], squad_players: { player_name: 'Gavi Páez', age_group: 'U16' } }
+    const { published } = await backend(context, unexpected, [own])
+    await page.setViewportSize({ width, height })
+    await page.goto('/coach/evaluation')
+
+    await page.getByRole('list', { name: 'Players' }).getByRole('button', { name: /^Pedri González/ }).click({ timeout: 15_000 })
+    const technical = page.getByRole('slider', { name: 'Technical' })
+    await technical.focus()
+    await page.keyboard.press('Home')
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight')
+    await page.getByRole('button', { name: 'Give homework for Technical' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Homework · Technical' })
+    await sheet.getByRole('radio', { name: /^Your own/ }).click()
+    await sheet.getByLabel('Name').fill('  Juggling against the garage door ')
+    const set = sheet.getByRole('button', { name: 'Set homework' })
+    await expect(set).toBeDisabled()
+    await sheet.getByLabel('What to do').fill('Weaker foot only.\nCount your best run.')
+    await sheet.getByRole('button', { name: '2× a week' }).click()
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    await page.waitForTimeout(300)
+    await page.screenshot({ path: `test-results/trak841-sheet-${name}.png` })
+    await set.click()
+    await expect(page.getByText('Juggling against the garage door')).toBeVisible()
+    await expect(page.getByText(`2× a week until ${shortDay(nextDay)}`)).toBeVisible()
+
+    await page.getByRole('button', { name: 'Preview' }).click()
+    await expect(page.getByRole('list', { name: 'Homework' })).toContainText('Juggling against the garage door')
+    await page.getByRole('button', { name: 'Pedri González' }).click()
+    await page.getByRole('button', { name: 'Send Pedri’s report' }).click()
+    await expect.poll(() => published.length).toBe(1)
+    expect(published[0].p_objectives).toEqual([{ squad_player_id: 'pedri', progress: [], add: [],
+      homework: [{ area: 'technical', title: 'Juggling against the garage door', steps: 'Weaker foot only.\nCount your best run.', per_week: 2 }] }])
+
+    await page.goto('/coach/tasks')
+    await expect(page.getByRole('region', { name: 'Homework' })).toContainText('Talk to the keeper')
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
   })

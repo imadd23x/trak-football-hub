@@ -5,13 +5,14 @@ import { LoadError } from '@/components/trak/LoadError'
 import { HomeworkDone, useRunningHomework } from '@/components/player/Homework'
 import { evalDay } from '@/lib/evaluation'
 import { AREA_WORD } from '@/lib/rating-areas'
-import { doneThisWeek, drillName, homeworkById, homeworkRuns } from '@/lib/training/library/homework'
+import { doneThisWeek, homeworkById, homeworkName, homeworkRuns } from '@/lib/training/library/homework'
 import { useTranslation } from '@/lib/i18n'
 
 const HOME = '/player/home'
 const card = 'rounded-2xl border border-line bg-surface'
 
-/** TRAK-827: one homework: its band, the drill and its steps, how often until when, this week's count, and Done. */
+/** TRAK-827: one homework: its band, the drill and its steps, how often until when, this week's count, and Done.
+ *  TRAK-841: the coach's own shows its name and the coach's words in place of the drill's. */
 export default function PlayerHomework() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -21,7 +22,7 @@ export default function PlayerHomework() {
   if (!read.data) return null
   const homework = read.data.find(h => h.id === id)
   if (!homework) return <Navigate to={HOME} replace />
-  const drill = homeworkById(homework.drill)
+  const drill = homeworkById(homework.drill ?? undefined)
   const steps = drill ? t(`homework:${drill.id}.steps`, { returnObjects: true }) as string[] : []
   const done = doneThisWeek(homework, today)
   return <MobileShell>
@@ -32,13 +33,14 @@ export default function PlayerHomework() {
       </button>
       <div className="grid gap-1">
         <p className="m-0 text-sm text-ink-3">{t('common:homeworkBand', { band: t(AREA_WORD[homework.area]) })}</p>
-        <h1 className="m-0 break-words text-[22px] font-medium leading-tight text-ink">{drillName(homework.drill)}</h1>
+        <h1 className="m-0 break-words text-[22px] font-medium leading-tight text-ink">{homeworkName(homework)}</h1>
         <p className="m-0 mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-2">
           {drill && <span className="inline-flex items-center gap-1.5"><Clock size={16} aria-hidden="true" />{t('common:homeworkMinutes', { minutes: drill.minutes })}</span>}
           <span className="inline-flex items-center gap-1.5"><Repeat size={16} aria-hidden="true" />
             {t('common:homeworkOften', { times: homework.per_week, date: evalDay(homework.ends_on) })}</span>
         </p>
       </div>
+      {homework.steps && <p className={`m-0 whitespace-pre-line break-words px-5 py-4 text-[15px] font-medium text-ink ${card}`}>{homework.steps}</p>}
       {steps.length > 0 && <ol className={`m-0 grid list-none divide-y divide-line p-0 ${card}`}>
         {steps.map((step, i) => <li key={step} className="flex items-start gap-3 px-5 py-4">
           <span aria-hidden="true" className="grid size-7 flex-none place-items-center rounded-full bg-raised text-sm font-semibold text-ink">{i + 1}</span>

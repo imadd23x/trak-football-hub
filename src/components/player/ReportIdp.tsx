@@ -4,7 +4,7 @@ import { ObjectivePath } from '@/components/player/ObjectivePath'
 import { ATTRIBUTE_WORD } from '@/lib/squad/attribute-words'
 import { AREA_WORD, STAGES, areasOf, isStage, stageColours, type AreaKey } from '@/lib/rating-areas'
 import { evalDay } from '@/lib/evaluation'
-import { drillName } from '@/lib/training/library/homework'
+import { homeworkName } from '@/lib/training/library/homework'
 import { bandOfScore, ratingsOn, reportDate, type PlayerReport, type ReportAssessment, type ReportObjective } from '@/lib/player-report'
 import { dateLocale, i18n, useTranslation } from '@/lib/i18n'
 import { shownObjective } from '@/lib/objective-words'
@@ -139,7 +139,7 @@ export function ReportHomework({ report }: { report: PlayerReport }) {
   return <ul aria-label={t('common:homework')} className="m-0 grid list-none divide-y divide-line p-0">
     {(report.homework ?? []).map(h => <li key={h.id} className="grid gap-0.5 py-3 first:pt-0 last:pb-0">
       <span className="text-sm text-ink-3">{t(AREA_WORD[h.area as AreaKey])}</span>
-      <span className="break-words text-[15px] font-medium text-ink">{drillName(h.drill)}</span>
+      <span className="break-words text-[15px] font-medium text-ink">{homeworkName(h)}</span>
       <span className="text-sm text-ink-3">{t('common:homeworkOften', { times: h.per_week, date: evalDay(h.ends_on) })}</span>
     </li>)}
   </ul>

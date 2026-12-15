@@ -37,6 +37,8 @@ export const homeworkFor = (band: Band) => HOMEWORK.filter(h => h.band === band)
 export const homeworkById = (id: string | undefined) => HOMEWORK.find(h => h.id === id)
 /** TRAK-826: a drill's name in the language showing, or its id for one the app no longer lists. */
 export const drillName = (drill: string) => (homeworkById(drill) ? i18n.t(`homework:${drill as HomeworkId}.name`) : drill)
+/** TRAK-841: a homework's name: the coach's own, or the set drill's. */
+export const homeworkName = (h: { drill?: string | null; title?: string | null }) => h.title ?? drillName(h.drill ?? '')
 
 /* TRAK-826: how much of a given homework is done, as player_report() counts it. Its week runs from the report day it
    was given on (week 0 is the first seven days), in the academy's days; it ends on the next report day. */

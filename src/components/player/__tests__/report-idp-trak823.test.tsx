@@ -1,6 +1,6 @@
 /**
  * TRAK-823 (IDP 13/27, v7): the report screens with idp on. The player's story opens on Your progress (the report
- * period and the progress chart: a row per rating band, a column per report day, empty after this report), then Your
+ * period, and since TRAK-843 the coach's report's rating tiles and season chart without the overall), then Your
  * objectives (the coach's word beside the player's own, Your choice), From your coach and Next period's objectives with
  * their dates. A parent reads the same report on the family page, with the player's name in place of "You", and no
  * Then and now. The coach's preview drops what he marks Met from the next period and adds what he adds. Footballers.
@@ -13,7 +13,6 @@ import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { rpc, rpcRows, table, SUPABASE_URL } from '../../../../tests/msw/supabase'
 import { storySteps, withEntry, type PlayerReport, type ReportAssessment } from '@/lib/player-report'
-import { progressDays } from '@/components/player/ReportIdp'
 
 const four = (day: string, technical: number, tactical: number, physical: number, attitude: number): ReportAssessment =>
   ({ id: `a-${day}`, day, technical, tactical, physical, attitude, work_rate: null, coachability: null, scale: 'bands' })
@@ -49,10 +48,8 @@ function common(profile: Record<string, unknown> | Record<string, unknown>[]) {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); document.documentElement.classList.remove('trak-nextgen'); localStorage.clear() })
 
 describe('TRAK-823: the parts', () => {
-  it("the chart's columns, the story's steps and the coach's preview of the next period", () => {
-    expect(progressDays(report())).toEqual(['2026-09-13', '2026-10-25', '2026-12-06', '2027-01-17'])
+  it("the story's steps and the coach's preview of the next period", () => {
     // A report sent before TRAK-823: the last report day, this one and the next.
-    expect(progressDays({ ...report(), report_days: undefined })).toEqual(['2026-10-25', '2026-12-06', '2027-01-17'])
     expect(storySteps('Well done', report())).toEqual(['progress', 'objectives', 'coach', 'next'])
     expect(storySteps(' ', { ...report(), objectives: [], next_period: null })).toEqual(['progress'])
     expect(storySteps('Well done')).toEqual(['level', 'game', 'did', 'coach'])
@@ -85,15 +82,12 @@ describe('TRAK-823: the player reads it as a story', () => {
     expect(await within(pop).findByRole('list', { name: 'Step 1 of 4' }, { timeout: 8000 })).toBeInTheDocument()
     expect(within(pop).getByRole('heading', { level: 2, name: 'Your progress' })).toBeInTheDocument()
     expect(within(pop).getByText('Report period 26 Oct to 6 Dec')).toBeInTheDocument()
-    const chart = within(pop).getByRole('table', { name: 'Progress on each report day' })
-    expect(within(chart).getAllByRole('columnheader').map(h => h.textContent)).toEqual(['Sep', 'Oct', 'Dec', 'Jan'])
-    const rows = within(chart).getAllByRole('row').slice(1).map(r => r.textContent)
-    expect(rows).toEqual([
-      'TechnicalGood13 Sep: —25 Oct: Steady6 Dec: Good17 Jan: —',
-      'TacticalGood13 Sep: —25 Oct: Steady6 Dec: Good17 Jan: —',
-      'PhysicalDeveloping13 Sep: —25 Oct: Steady6 Dec: Developing17 Jan: —',
-      'AttitudeExceptional13 Sep: —25 Oct: Steady6 Dec: Exceptional17 Jan: —',
+    // TRAK-843: the coach's report's tiles and chart, without the overall (the story's first step).
+    const bands = within(pop).getByRole('tablist', { name: 'Rating bands' })
+    expect(within(bands).getAllByRole('tab').map(tab => tab.textContent)).toEqual([
+      'TechnicalUp from SteadyGood', 'TacticalUp from SteadyGood', 'PhysicalDown from SteadyDeveloping', 'AttitudeUp from SteadyExceptional',
     ])
+    expect(within(pop).getByRole('img', { name: /season so far/ })).toHaveAccessibleName('Technical, season so far: 25 Oct Steady, 6 Dec Good')
     expect(within(pop).queryByText('Then and now')).toBeNull()
 
     fireEvent.click(within(pop).getByRole('button', { name: 'Next' }))

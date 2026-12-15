@@ -2,7 +2,7 @@ import { useId, useState, type KeyboardEvent } from 'react'
 import { ArrowDown, ArrowUp, Minus } from 'lucide-react'
 import { ATTRIBUTE_WORD } from '@/lib/squad/attribute-words'
 import { STAGES, STAGE_COUNT, areasOf, isStage, stageColours, type AreaKey } from '@/lib/rating-areas'
-import { BANDS } from '@/lib/types'
+import { BANDS, PINE_BANDS } from '@/lib/types'
 import { bandOfScore, inStages, overallOf, ratingsOn, reportDate, type PlayerReport, type ReportAssessment } from '@/lib/player-report'
 import { useTranslation } from '@/lib/i18n'
 
@@ -26,7 +26,9 @@ const valueIn = (a: ReportAssessment | null, key: Key): number | null => {
   return typeof v === 'number' && Number.isFinite(v) ? v : null
 }
 
-export function ReportBands({ report }: { report: PlayerReport }) {
+/** `overall` false where the page shows the overall already (the player's story and Full report); `pine` for the
+ *  player look's band colours; `title` names the chart where the page has its own Season so far. */
+export function ReportBands({ report, overall = true, pine = false, title }: { report: PlayerReport; overall?: boolean; pine?: boolean; title?: string }) {
   const { t } = useTranslation()
   const id = useId()
   const [picked, pick] = useState<Key | null>(null)
@@ -36,7 +38,7 @@ export function ReportBands({ report }: { report: PlayerReport }) {
   const stages = inStages(now)
   const was = report.last_report_day ? ratingsOn(report, report.last_report_day) : null
   const before = was && inStages(was) === stages ? was : null
-  const keys = [...(stages ? [] : ['overall' as const]), ...areasOf(now)].filter(k => valueIn(now, k) != null)
+  const keys = [...(stages || !overall ? [] : ['overall' as const]), ...areasOf(now)].filter(k => valueIn(now, k) != null)
   if (!keys.length) return null
   const key = picked && keys.includes(picked) ? picked : keys[0]
 
@@ -44,7 +46,10 @@ export function ReportBands({ report }: { report: PlayerReport }) {
   const lanes = stages ? [...STAGES].reverse().map(s => t(s.word)) : BANDS.map(b => b.word)
   const lane = (v: number) => (stages ? STAGE_COUNT - 1 - v : BANDS.findIndex(b => b.word === bandOfScore(v).word))
   const word = (v: number) => (stages ? (isStage(v) ? t(STAGES[v].word) : '') : bandOfScore(v).word)
-  const band = (v: number) => (stages ? stageColours(v) : bandOfScore(v))
+  const band = (v: number) => {
+    const b = stages ? stageColours(v) : bandOfScore(v)
+    return pine ? PINE_BANDS[b.word as keyof typeof PINE_BANDS] : b
+  }
   const label = (k: Key) => (k === 'overall' ? t('coachSquad:reportOverall') : t(ATTRIBUTE_WORD[k]))
   const wayOf = (k: Key): { way: Way; from: string } | null => {
     const a = valueIn(now, k), b = valueIn(before, k)
@@ -94,7 +99,7 @@ export function ReportBands({ report }: { report: PlayerReport }) {
       })}
     </div>
     <div role="tabpanel" id={`${id}-chart`} aria-labelledby={`${id}-${key}`} className="grid gap-3 p-5 laptop:p-6">
-      <h3 className="text-base font-semibold text-ink">{t('coachSquad:seasonSoFar')}</h3>
+      <h3 className="text-base font-semibold text-ink">{title ?? t('coachSquad:seasonSoFar')}</h3>
       <div role="img" aria-label={t('coachSquad:reportChart', { area: label(key), points: points.map(p => `${reportDate(p.d)} ${word(p.v)}`).join(', ') })}
         className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
         <div aria-hidden="true">

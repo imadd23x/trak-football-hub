@@ -6,7 +6,8 @@ import { ArrowDown, ArrowRight, ArrowUp, FileText, IdCard, X } from 'lucide-reac
 import { Button } from '@/components/arc/button/button'
 import { BandBars, CATEGORIES } from '@/components/player/LatestEvaluation'
 import { ObjectivePath } from '@/components/player/ObjectivePath'
-import { NextObjectives, ObjectiveItem, ProgressChart, ReportHomework, nextDates, readerOf } from '@/components/player/ReportIdp'
+import { NextObjectives, ObjectiveItem, ReportHomework, nextDates, readerOf } from '@/components/player/ReportIdp'
+import { ReportBands } from '@/components/coach/squad/ReportBands'
 import { useFamilyFeatureState } from '@/components/trak/parked'
 import {
   bandStep, fullReportPath, levelOf, movedDown, movedUp, ratingsOn, reportPeriod, reportSummary, stepAfter, storySteps, type FamilyReport, type StoryStep,
@@ -115,13 +116,14 @@ function Heading({ id, big, children }: { id: string; big: boolean; children: Re
   return big ? <StepHeading><span id={id}>{children}</span></StepHeading> : <h2 id={id} className="m-0 text-[17px] font-medium text-ink">{children}</h2>
 }
 
-/** TRAK-823: the report period and the progress chart. */
+/** TRAK-823: the report period and the progress chart; TRAK-843: the coach's report's tiles and chart, without the
+ *  overall (the story's first step). */
 function Progress({ one, heading = true }: { one: FamilyReport; heading?: boolean }) {
   const { t } = useTranslation()
   return <section aria-labelledby="story-progress" data-story="progress" className="grid content-start gap-4">
     <Heading id="story-progress" big={heading}>{t('common:yourProgress')}</Heading>
     <p className="m-0 text-sm text-ink-3">{reportPeriod(one.report.period_from, one.report.report_day)}</p>
-    <div className="rounded-2xl border border-line bg-surface p-4"><ProgressChart report={one.report} /></div>
+    <ReportBands report={one.report} overall={false} pine />
   </section>
 }
 
@@ -209,6 +211,8 @@ export function ReportStory({ one, onClose }: { one: FamilyReport; onClose: () =
   const go = (way: 1 | -1) => setAt(now => stepAfter(now, way, steps.length))
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      // TRAK-843: the arrows that moved between the rating tiles don't turn the step too.
+      if (e.defaultPrevented) return
       if (e.key === 'ArrowRight') { e.preventDefault(); go(1) }
       if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1) }
     }

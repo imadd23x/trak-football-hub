@@ -4,6 +4,7 @@ import { scoreColor, scoreToBand } from '@/lib/rating-engine'
 import { useFeature } from '@/components/trak/parked'
 import { useTranslation } from '@/lib/i18n'
 import { STAGES, STAGE_COUNT, isStage, stageColours } from '@/lib/rating-areas'
+import { bandWord } from '@/lib/band-words'
 
 interface CategoryBarProps {
   label: string
@@ -30,8 +31,9 @@ export function CategoryBar({ label, score, steps, move = 0, stage }: CategoryBa
           {label}
         </span>
         {/* TRAK-557: the word in Trak's ink; the bar carries the colour. */}
+        {/* TRAK-814: in the language showing (a Greek screen said "Τεχνική Good"). */}
         {config && <span className="text-sm text-ink">
-          {config.word}
+          {bandWord(config.word)}
         </span>}
       </div>
       <div className="h-1.5 rounded-full bg-raised overflow-hidden">
@@ -76,11 +78,11 @@ function BandSteps({ label, band, move }: { label: string; band: (typeof BANDS)[
   const moved = move === 1 ? t('coachSquad:up') : move === -1 ? t('coachSquad:down') : null
   const Arrow = move === 1 ? ArrowUp : ArrowDown
   return (
-    <div role="img" aria-label={band ? [`${label}: ${band.word}`, moved].filter(Boolean).join(', ') : label} className="space-y-1.5">
+    <div role="img" aria-label={band ? [`${label}: ${bandWord(band.word)}`, moved].filter(Boolean).join(', ') : label} className="space-y-1.5">
       <div aria-hidden="true" className="flex justify-between items-center min-h-4 gap-3">
         <span className="text-sm font-medium text-ink-3">{label}</span>
         {band && <span className="inline-flex items-center gap-1 text-sm text-ink">
-          {moved && <Arrow size={14} strokeWidth={2.2} />}{band.word}
+          {moved && <Arrow size={14} strokeWidth={2.2} />}{bandWord(band.word)}
         </span>}
       </div>
       <div aria-hidden="true" className="grid grid-cols-5 gap-1">

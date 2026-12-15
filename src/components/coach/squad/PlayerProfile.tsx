@@ -141,7 +141,7 @@ export function PlayerProfile({ player, squad, coachId, picture, facts, factsFai
         {squad && <span className={BADGE}>{squad}</span>}
       </p>
     </div>
-    <span className="ml-auto"><BandChip band={player.band} move={player.move} waiting={player.waiting} /></span>
+    <span className="ml-auto"><BandChip band={player.band} move={player.move} waiting={player.waiting} staged={player.staged} /></span>
   </div>
 
   // As everywhere in the coach's app: nothing is recorded about a player still waiting for consent.

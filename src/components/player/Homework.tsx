@@ -6,7 +6,7 @@ import { useFamilyFeature } from '@/components/trak/parked'
 import { useMarkHomeworkDone, useMyHomework, type MyHomework } from '@/lib/my-homework'
 import { useAcademyZone } from '@/lib/my-season'
 import { refusalText } from '@/lib/refusal-words'
-import { doneThisWeek, drillName, homeworkRuns } from '@/lib/training/library/homework'
+import { doneThisWeek, homeworkName, homeworkRuns } from '@/lib/training/library/homework'
 import { useOnline } from '@/lib/online'
 import { dayIn } from '@/lib/watch-first'
 import { useTranslation } from '@/lib/i18n'
@@ -40,7 +40,7 @@ export function HomeworkDone({ homework, today, wide = false }: { homework: MyHo
       toast(error.code === 'P0001' || error.code === '42501' ? refusalText(error.message ?? '') : t('common:taskDidntSave')),
   })
   return <Button size={wide ? 'lg' : 'sm'} className={wide ? 'w-full' : undefined} disabled={!online} loading={mark.isPending}
-    aria-label={`${t('common:taskDone')}: ${drillName(homework.drill)}`} onClick={done}>{t('common:taskDone')}</Button>
+    aria-label={`${t('common:taskDone')}: ${homeworkName(homework)}`} onClick={done}>{t('common:taskDone')}</Button>
 }
 
 /** One homework in the player's tasks: the drill (it opens its page), this week's count, and Done. */
@@ -50,7 +50,7 @@ export function HomeworkRow({ homework, today, line = true }: { homework: MyHome
     <div className="grid min-w-0 gap-1.5">
       <h3 className="break-words text-base font-medium text-ink">
         <Link to={homeworkPath(homework.id)} className="rounded-md underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-brand">
-          {drillName(homework.drill)}
+          {homeworkName(homework)}
         </Link>
       </h3>
       <p className="text-sm text-ink-3">{t('common:homeworkWeekLine', { done: doneThisWeek(homework, today), times: homework.per_week })}</p>

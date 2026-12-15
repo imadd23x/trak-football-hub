@@ -7,7 +7,9 @@ import type { Band } from '@/lib/self-reflection'
    with the week of each Done, and Done itself. mark_homework_done() counts no more than the weekly number in a week and
    nothing once it has ended (TRAK-824). */
 
-export type MyHomework = { id: string; area: Band; drill: string; per_week: number; starts_on: string; ends_on: string; weeks: number[] }
+/** TRAK-841: a set drill, or the coach's own (title and steps, no drill). */
+export type MyHomework = { id: string; area: Band; drill: string | null; title: string | null; steps: string | null; per_week: number
+  starts_on: string; ends_on: string; weeks: number[] }
 
 export const myHomeworkKey = (userId: string | undefined) => ['player', userId, 'homework'] as const
 
@@ -17,9 +19,9 @@ export function useMyHomework(enabled = true) {
     queryKey: myHomeworkKey(user?.id), enabled: !!user && enabled,
     queryFn: async (): Promise<MyHomework[]> => {
       const { data, error } = await supabase.from('player_homework')
-        .select('id, area, drill, per_week, starts_on, ends_on, homework_done(week)').order('starts_on', { ascending: false }).order('area')
+        .select('id, area, drill, title, steps, per_week, starts_on, ends_on, homework_done(week)').order('starts_on', { ascending: false }).order('area')
       if (error) throw error
-      return (data ?? []).map(row => ({ id: row.id, area: row.area as Band, drill: row.drill, per_week: row.per_week,
+      return (data ?? []).map(row => ({ id: row.id, area: row.area as Band, drill: row.drill, title: row.title, steps: row.steps, per_week: row.per_week,
         starts_on: row.starts_on, ends_on: row.ends_on, weeks: (row.homework_done ?? []).map(done => done.week) }))
     },
   })

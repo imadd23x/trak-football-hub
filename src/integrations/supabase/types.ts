@@ -1554,37 +1554,43 @@ export type Database = {
           area: string
           created_at: string
           created_by: string | null
-          drill: string
+          drill: string | null
           ends_on: string
           evaluation_id: string
           id: string
           per_week: number
           squad_player_id: string
           starts_on: string
+          steps: string | null
+          title: string | null
         }
         Insert: {
           area: string
           created_at?: string
           created_by?: string | null
-          drill: string
+          drill?: string | null
           ends_on: string
           evaluation_id: string
           id?: string
           per_week: number
           squad_player_id: string
           starts_on: string
+          steps?: string | null
+          title?: string | null
         }
         Update: {
           area?: string
           created_at?: string
           created_by?: string | null
-          drill?: string
+          drill?: string | null
           ends_on?: string
           evaluation_id?: string
           id?: string
           per_week?: number
           squad_player_id?: string
           starts_on?: string
+          steps?: string | null
+          title?: string | null
         }
         Relationships: [
           {

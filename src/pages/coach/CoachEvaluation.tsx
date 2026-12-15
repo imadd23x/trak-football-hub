@@ -63,7 +63,7 @@ export default function CoachEvaluation() {
     ? evaluationDates({ startsOn: plan.starts_on, endsOn: plan.ends_on, every: rhythmOf(plan).every }).find(day => day > due.dueOn!) ?? null : null
   const lastHomework = (id: string) => (lastReportDay ? Object.fromEntries((homework.data ?? [])
     .filter(h => h.playerId === id && h.starts_on === lastReportDay)
-    .map(h => [h.area, { drill: h.drill, done: h.weeks.length, total: homeworkTotal(h) }])) : undefined)
+    .map(h => [h.area, { drill: h.drill, title: h.title, done: h.weeks.length, total: homeworkTotal(h) }])) : undefined)
 
   let body
   if (!squad) body = <p className="text-sm text-ink-2">{t('seasonPlan:rdPickSquad')}</p>

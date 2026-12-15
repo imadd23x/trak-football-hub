@@ -44,8 +44,9 @@ export type PlayerReport = {
   report_days?: string[]
   /** TRAK-824, never in the parents' copy: the homework given on this report day, and how much of the last report
    *  day's was done (total = per_week × its weeks). */
-  homework?: { id: string; area: string; drill: string; per_week: number; ends_on: string }[]
-  last_homework?: { area: string; drill: string; per_week: number; done: number; total: number }[]
+  // TRAK-841: a set drill, or the coach's own (title and steps, no drill); reports sent before it have only drills.
+  homework?: { id: string; area: string; drill?: string | null; title?: string | null; steps?: string | null; per_week: number; ends_on: string }[]
+  last_homework?: { area: string; drill?: string | null; title?: string | null; per_week: number; done: number; total: number }[]
 }
 
 export const playerReportKey = (coachId: string | undefined, playerId: string, reportDay: string | null) =>

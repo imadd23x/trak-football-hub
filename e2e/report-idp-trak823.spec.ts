@@ -1,8 +1,8 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
 // TRAK-823 (IDP 13/27, index TRAK-810): in a real browser on a phone (390 × 844) and a laptop (1280 × 800), with the
-// player look and the idp switch on: the report opens on Your progress, a chart of eight report days that fits the
-// phone; then the objectives with the coach's word beside the player's, and the next period's objectives with their
+// player look and the idp switch on: the report opens on Your progress (since TRAK-843 the rating tiles over the season
+// chart, fitting the phone); then the objectives with the coach's word beside the player's, and the next period's objectives with their
 // dates. On a laptop, the page and the Full report show the same, with no Then and now. Nothing scrolls sideways.
 // Production build, synthetic intercepted backend. Test people are footballers.
 const PLAYER = '97823000-0000-4000-8000-000000000001'
@@ -66,7 +66,7 @@ async function backend(context: BrowserContext, unexpected: string[]) {
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
 
 test.describe('TRAK-823: the report screens with idp', () => {
-  test('phone: the story opens on progress, eight report days fit; the objectives, the coach, the next period', async ({ browser }) => {
+  test('phone: the story opens on progress, the rating tiles over the season chart; the objectives, the coach, the next period', async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
     const unexpected: string[] = []
     await backend(context, unexpected)
@@ -74,19 +74,20 @@ test.describe('TRAK-823: the report screens with idp', () => {
     await page.goto('/player/development/reports/ev-823')
     const story = page.getByRole('dialog')
     await expect(story.getByRole('heading', { name: 'Your progress' })).toBeVisible()
-    const chart = story.getByRole('table', { name: 'Progress on each report day' })
+    // TRAK-843: the coach's report's rating tiles (no overall: the story's first step) over the season chart.
+    const bands = story.getByRole('tablist', { name: 'Rating bands' })
+    await expect(bands.getByRole('tab')).toHaveCount(4)
+    const chart = story.getByRole('img', { name: /season so far/ })
     await expect(chart).toBeVisible()
-    await expect(chart.getByRole('columnheader')).toHaveCount(8)
-    // No month runs into the next.
-    expect(await chart.getByRole('columnheader').evaluateAll(hs => hs.filter(h => h.scrollWidth > h.clientWidth).map(h => h.textContent))).toEqual([])
     const box = await chart.boundingBox()
     expect(box!.x).toBeGreaterThanOrEqual(0)
     expect(box!.x + box!.width).toBeLessThanOrEqual(390)
-    // Every dot of the last row inside the screen, none squashed.
-    const dots = await chart.locator('tbody tr').last().locator('td > span[aria-hidden]').evaluateAll(spans =>
-      spans.map(s => { const r = s.getBoundingClientRect(); return [Math.round(r.right), Math.round(r.width)] }))
-    expect(dots).toHaveLength(8)
-    for (const [right, width] of dots) { expect(right).toBeLessThanOrEqual(390); expect(width).toBe(14) }
+    // The arrows on a tile move between the tiles, not the story's steps.
+    await bands.getByRole('tab').first().focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(bands.getByRole('tab').nth(1)).toHaveAttribute('aria-selected', 'true')
+    await expect(story.getByRole('heading', { name: 'Your progress' })).toBeVisible()
+    await bands.getByRole('tab').nth(1).evaluate((el: HTMLElement) => el.blur())
     expect(await sideways(page)).toBeLessThanOrEqual(0)
 
     await page.keyboard.press('ArrowRight')
@@ -113,9 +114,10 @@ test.describe('TRAK-823: the report screens with idp', () => {
     const page = await context.newPage()
     await page.goto('/player/development/reports/ev-823')
     await expect(page.getByRole('heading', { level: 2 })).toContainText(['Your progress', 'Your objectives', 'From your coach', 'Next period’s objectives'])
-    await expect(page.getByRole('table', { name: 'Progress on each report day' })).toBeVisible()
+    await expect(page.getByRole('tablist', { name: 'Rating bands' })).toBeVisible()
     await page.getByRole('button', { name: 'Full report' }).click()
-    await expect(page.getByRole('region', { name: 'Progress' }).getByRole('table')).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Ratings' }).getByRole('heading', { name: 'Progress' })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Ratings' }).getByRole('tab')).toHaveCount(4)
     await expect(page.getByRole('region', { name: 'Next period’s objectives' })).toContainText('Win the first header')
     await expect(page.getByText('Then and now')).toHaveCount(0)
     expect(await sideways(page)).toBeLessThanOrEqual(0)

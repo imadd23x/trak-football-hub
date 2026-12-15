@@ -11,7 +11,8 @@ import { BandBars } from '@/components/player/LatestEvaluation'
 import { ObjectivePath } from '@/components/player/ObjectivePath'
 import { SeasonColumns } from '@/components/player/ReportsLook'
 import { CoachCard } from '@/components/player/ReportStory'
-import { NextObjectives, ObjectiveItem, ProgressChart, nextDates, readerOf } from '@/components/player/ReportIdp'
+import { NextObjectives, ObjectiveItem, nextDates, readerOf } from '@/components/player/ReportIdp'
+import { ReportBands } from '@/components/coach/squad/ReportBands'
 import { reportMonth, reportPeriod, reportSummary, useFamilyReports, useReportShown, type FamilyReport } from '@/lib/player-report'
 import { nextEvaluation, useMySeason } from '@/lib/my-season'
 import { PINE_BANDS } from '@/lib/types'
@@ -27,7 +28,8 @@ import { shownObjective } from '@/lib/objective-words'
    page's foot and the old /player/report/<id>. Opening it marks the report read, as the story does. With the look off,
    the report opens as it does today.
    TRAK-823 (IDP 13/27): with idp, Progress (the chart) replaces Then and now, each objective shows the player's word
-   beside the coach's, and Next period's objectives close the page with their dates. */
+   beside the coach's, and Next period's objectives close the page with their dates. TRAK-843: Progress is the coach's
+   report's tiles and chart, without the overall (the first tile here). */
 
 const LIST = '/player/development/reports'
 const card = 'rounded-2xl border border-line bg-surface'
@@ -90,7 +92,7 @@ export function FullReport({ one, reports, next, idp = false }: { one: FamilyRep
 
     {one.note.trim() && <Part label={t('common:fromYourCoach')}><CoachCard one={one} /></Part>}
 
-    {idp ? <Part label={t('common:progress')}><div className={`${card} p-4`}><ProgressChart report={report} /></div></Part>
+    {idp ? <ReportBands report={report} overall={false} pine title={t('common:progress')} />
       : <Part label={t('coachSquad:reportThenNow')}
         line={report.last_report_day ? t('coachSquad:reportAgainst', { date: dayOf(report.last_report_day) }) : t('coachSquad:reportFirst')}>
         {s.now ? <div className={`${card} p-5`}><BandBars assessment={s.now} before={s.before} steps /></div>

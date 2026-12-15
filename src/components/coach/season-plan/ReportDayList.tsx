@@ -46,8 +46,9 @@ export function BandChip({ ratings, scheme, move = null }: { ratings: Ratings; s
 function Tile({ label, value, of, on, onPress, children }: {
   label: string; value: number; of?: string; on: boolean; onPress: () => void; children?: ReactNode
 }) {
-  // Anything beside the number (Remind) sits at its right, so every tile in the row keeps one height.
-  return <div className={`flex flex-wrap items-end justify-between gap-x-3 gap-y-2 rounded-2xl border p-4 ${on ? 'border-ink bg-raised' : 'border-line bg-surface'}`}>
+  // Anything beside the number (Remind) sits at its right, so every tile in the row keeps one height. A tile made
+  // taller by its neighbour (Remind wraps on a phone) keeps its words at the top.
+  return <div className={`flex flex-wrap content-start items-end justify-between gap-x-3 gap-y-2 rounded-2xl border p-4 ${on ? 'border-ink bg-raised' : 'border-line bg-surface'}`}>
     <button type="button" aria-pressed={on} onClick={onPress}
       className="grid gap-1 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
       <span className="text-sm text-ink-3">{label}</span>

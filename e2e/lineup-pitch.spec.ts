@@ -81,6 +81,8 @@ async function backend(context: BrowserContext, unexpected: string[]) {
     if (path.startsWith('/rest/v1/') && (req.method() === 'GET' || path.startsWith('/rest/v1/rpc/'))) return json([])
     // TRAK-741: what the person has already seen, saved on their account; none here.
     if (path === '/rest/v1/user_seen_marks') return route.fulfill(req.method() === 'GET' ? { contentType: 'application/json', body: '[]' } : { status: 201, body: '' })
+    // TRAK-860: the line-up asks for the players' pictures (player_pictures is on here); none are stored.
+    if (path === '/storage/v1/object/sign/player-pictures') return json([])
     unexpected.push(`${req.method()} ${path}`)
     return route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"Unmocked request blocked"}' })
   })
@@ -143,9 +145,8 @@ for (const [width, height] of [[1440, 900], [1440, 690], [1280, 800], [834, 1112
     // TRAK-359: all three tabs sit inside the card, so none is clipped behind the tab list's scroll arrows.
     const clipped = await page.getByRole('tablist', { name: 'Off the pitch' }).evaluate(list => list.parentElement!.scrollWidth - list.parentElement!.clientWidth)
     expect(clipped, 'the three tabs fit without scrolling').toBeLessThanOrEqual(1)
-    // Beside the pitch on a laptop and, since TRAK-513's Formations card, a tablet; under it on a phone.
-    if (width >= 768) expect(tabsBox.x).toBeGreaterThanOrEqual(pitchBox.x + pitchBox.width)
-    else expect(tabsBox.y).toBeGreaterThanOrEqual(pitchBox.y + pitchBox.height)
+    // TRAK-860 (Pen): under the pitch at every width, the player's card beside it from a tablet up.
+    expect(tabsBox.y).toBeGreaterThanOrEqual(pitchBox.y + pitchBox.height)
     // TRAK-794: on a short laptop window the pitch keeps at least 320 px of width (it was ~165 px at 690 px tall).
     if (width >= 1024) expect(pitchBox.width, 'the pitch keeps a usable size on a short laptop window').toBeGreaterThanOrEqual(319)
     await page.screenshot({ path: testInfo.outputPath(`lineup-${width}x${height}.png`) })

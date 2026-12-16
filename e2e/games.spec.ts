@@ -185,6 +185,8 @@ async function backend(context: BrowserContext, unexpected: string[], plans: Pla
     if (path.startsWith('/rest/v1/')) return json(req.method() === 'GET' || path.startsWith('/rest/v1/rpc/') ? [] : null)
     // TRAK-741: what the person has already seen, saved on their account; none here.
     if (path === '/rest/v1/user_seen_marks') return route.fulfill(req.method() === 'GET' ? { contentType: 'application/json', body: '[]' } : { status: 201, body: '' })
+    // TRAK-860: the line-up asks for the players' pictures (player_pictures is on here); none are stored.
+    if (path === '/storage/v1/object/sign/player-pictures') return json([])
     unexpected.push(`${req.method()} ${path}`)
     return route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"Unmocked request blocked"}' })
   })
@@ -474,7 +476,7 @@ test.describe('on an iPhone', () => {
 })
 
 // TRAK-285: on a laptop the sheet is a panel beside the pitch, so the pitch stays in view while the coach edits.
-test("a game's line-up at 1440 px: the pitch stays in view while the panel beside it is edited", async ({ page, context }, testInfo) => {
+test("a game's line-up at 1440 px: the player's card beside the pitch stays in view while it is edited", async ({ page, context }, testInfo) => {
   const plans: Plans = new Map()
   const { unexpected, errors } = await open(page, context, '/coach/matches/m-next?tab=plan', 1440, 900, plans)
   await page.getByRole('button', { name: 'Next: Line-up and jobs' }).click()
@@ -499,12 +501,14 @@ test("a game's line-up at 1440 px: the pitch stays in view while the panel besid
   // TRAK-358: Everyone's job and its count went; the face says it (a midfielder at the back is out of position).
   await expect(page.getByRole('button', { name: 'Traianos Dellas, slot 2, has a job, context: out of position', exact: true })).toBeVisible()
   await expect(page.getByRole('progressbar')).toHaveCount(0)
-  // Match header (Imad, 6 Nov): scrolled, the pitch pins under the header's tabs, never behind them.
+  // TRAK-860: the bench rows are under the pitch, so scrolled, the player's card beside it pins under the match
+  // header's tabs (Imad, 6 Nov: never behind them).
   await page.mouse.wheel(0, 600)
   await page.waitForTimeout(400)
   const tabs = (await page.getByRole('tablist', { name: 'This match' }).boundingBox())!
-  expect((await pitch.boundingBox())!.y).toBeGreaterThanOrEqual(tabs.y + tabs.height)
-  await expect(pitch).toBeInViewport()
+  const card = page.getByRole('complementary').filter({ has: job })
+  expect((await card.boundingBox())!.y).toBeGreaterThanOrEqual(tabs.y + tabs.height)
+  await expect(job).toBeInViewport()
   await page.getByRole('button', { name: 'Save draft' }).click()
   await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible()
   expect(plans.get('line-up:m-next:sq-4')).toMatchObject({ role: 'starter', slot: 2, job: 'Stay tight to their number 9. Win the first header.' })

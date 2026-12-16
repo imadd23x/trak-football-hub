@@ -10,6 +10,7 @@ import type { PlanForm } from '@/lib/games/plan'
 import { fitOf, slotPosition } from '@/lib/squad/formation-board'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { usePlayerRoles } from '@/components/coach/squad/usePlayerRoles'
+import { usePlayerPictures } from '@/components/coach/squad/usePlayerPictures'
 import { DragGhost } from '@/components/coach/squad/formations/FormationBoard'
 import { usePointerSwap } from '@/components/coach/squad/formations/usePointerSwap'
 import type { Candidate, useWhoCanCome } from './useGames'
@@ -36,11 +37,8 @@ import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
    Everyone is coming unless they're there. A family's "Can't make it" puts the child there, flagged, and the database
    keeps them there until the family undoes it; a report that comes after the coach placed them only flags them. */
 
-const card = 'grid min-w-0 content-start gap-4 rounded-2xl border border-line bg-surface p-5'
-/** A tab's name with its count under it, so three tabs fit the card on a phone and beside the pitch. The name is still
- *  "Bench · 6" to a screen reader. */
-const TabLabel = ({ name, count }: { name: string; count: number }) =>
-  <span className="grid justify-items-center leading-tight"><span>{name} </span><span className="text-xs">· {count}</span></span>
+/** A tab's name and count on one line, as Pen writes it ("Bench 6"); "Bench · 6" to a screen reader. */
+const TabLabel = ({ name, count }: { name: string; count: number }) => <span>{name}<span className="sr-only"> ·</span> {count}</span>
 type List = 'bench' | 'not_selected' | 'not_attending'
 const LISTS = { 'list:bench': 'bench', 'list:not_selected': 'not_selected', 'list:not_attending': 'not_attending' } as const
 
@@ -56,6 +54,8 @@ export function LineUpAndJobs({ form, onFormChange, who, locked = false, copy = 
   const roles = usePlayerRoles(user?.id)
   const phone = useIsMobile()
   const seasonPlan = useFeatureState('season_plan')
+  // TRAK-860: a player's picture in their disc, where the academy has player_pictures; initials otherwise.
+  const pictures = usePlayerPictures(who.players.map(player => player.id))
   const [target, setTarget] = useState<Target | null>(null)
   const [list, setList] = useState<List>('bench')
   // TRAK-513: Formations' Undo. Each move (a drag, a placement, a shape, a list) is a step back; typing a job isn't.
@@ -116,7 +116,7 @@ export function LineUpAndJobs({ form, onFormChange, who, locked = false, copy = 
   const starters = new Map<number, PitchPlayer>()
   for (const player of who.players) {
     const { role, slot } = plan(player)
-    if (role === 'starter' && slot != null && slot <= form.format) starters.set(slot, { ...player, plan: plan(player) })
+    if (role === 'starter' && slot != null && slot <= form.format) starters.set(slot, { ...player, plan: plan(player), picture: pictures.get(player.id) })
   }
   const placed = new Set([...starters.values()].map(player => player.id))
   // Everyone is coming unless they're in Not attending, and on the bench unless they're on the pitch or left out. A
@@ -130,11 +130,11 @@ export function LineUpAndJobs({ form, onFormChange, who, locked = false, copy = 
     shape={shape} onTarget={setTarget} locked={locked} />
   const open = (player: Candidate) => setTarget({ kind: 'player', id: player.id })
   const opened = (player: Candidate) => target?.kind === 'player' && target.id === player.id
-  const detail = (player: Candidate) => `${player.shirt != null ? `#${player.shirt} · ` : ''}${positionsShown(player.position, roles.of(player.id).also)}`
+  const detail = (player: Candidate) => `${player.shirt != null ? `#${player.shirt}, ` : ''}${positionsShown(player.position, roles.of(player.id).also)}`
   const faces = (players: Candidate[], words: 'bench' | 'not selected' | 'not attending') =>
-    <ul role="group" aria-label={words === 'bench' ? t('coachSquad:fmBench') : words === 'not selected' ? t('coachMatches:notSelected') : t('coachMatches:notAttending')} className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-2 p-0">
+    <ul role="group" aria-label={words === 'bench' ? t('coachSquad:fmBench') : words === 'not selected' ? t('coachMatches:notSelected') : t('coachMatches:notAttending')} className="m-0 grid list-none gap-1 rounded-2xl bg-surface p-2">
       {players.map(player => <li key={player.id}>
-        <ListFace player={player} plan={plan(player)} list={words} detail={detail(player)} on={opened(player)} onOpen={() => open(player)} swap={drag} />
+        <ListFace player={{ ...player, picture: pictures.get(player.id) }} plan={plan(player)} list={words} detail={detail(player)} on={opened(player)} onOpen={() => open(player)} swap={drag} />
       </li>)}
     </ul>
   // While a drag is over a tab or its panel, it lights up; each is a drop target until kick-off.
@@ -145,10 +145,10 @@ export function LineUpAndJobs({ form, onFormChange, who, locked = false, copy = 
   const offPitch = <section aria-label={t('coachMatches:offThePitch')} className="arc grid min-w-0 content-start gap-3">
     {/* min-w-0: three tabs are wider than a phone's card, and the tab list scrolls within it rather than the page. */}
     <Tabs className="min-w-0" value={list} onValueChange={value => setList(value as List)}>
-      <TabsList aria-label={t('coachMatches:offThePitch')}>
-        <TabsTrigger value="bench" {...dropOn('list:bench')} className={`!min-w-0 !px-2 laptop:!px-1 laptop:!text-[13px] ${lit('list:bench')}`}><TabLabel name={t('coachSquad:fmBench')} count={bench.length} /></TabsTrigger>
-        <TabsTrigger value="not_selected" {...dropOn('list:not_selected')} className={`!min-w-0 !px-2 laptop:!px-1 laptop:!text-[13px] ${lit('list:not_selected')}`}><TabLabel name={t('coachMatches:notSelected')} count={leftOut.length} /></TabsTrigger>
-        <TabsTrigger value="not_attending" {...dropOn('list:not_attending')} className={`!min-w-0 !px-2 laptop:!px-1 laptop:!text-[13px] ${lit('list:not_attending')}`}><TabLabel name={t('coachMatches:notAttending')} count={notComing.length} /></TabsTrigger>
+      <TabsList fill aria-label={t('coachMatches:offThePitch')}>
+        <TabsTrigger value="bench" {...dropOn('list:bench')} className={`!min-w-0 !px-2 ${lit('list:bench')}`}><TabLabel name={t('coachSquad:fmBench')} count={bench.length} /></TabsTrigger>
+        <TabsTrigger value="not_selected" {...dropOn('list:not_selected')} className={`!min-w-0 !px-2 ${lit('list:not_selected')}`}><TabLabel name={t('coachMatches:notSelected')} count={leftOut.length} /></TabsTrigger>
+        <TabsTrigger value="not_attending" {...dropOn('list:not_attending')} className={`!min-w-0 !px-2 ${lit('list:not_attending')}`}><TabLabel name={t('coachMatches:notAttending')} count={notComing.length} /></TabsTrigger>
       </TabsList>
       {/* Both panels stay mounted, so a tab is never mid-animation when a drag lands; the other is hidden. The grid
           is inside each panel: a display class on the panel itself would override `hidden` and show both. */}
@@ -182,11 +182,11 @@ export function LineUpAndJobs({ form, onFormChange, who, locked = false, copy = 
       {copy && <div className="arc"><Alert tone="info" title={copy.byDefault ? t('coachMatches:copyLoaded', { name: copy.name, count: copy.format ?? form.format }) : t('coachMatches:copiedFrom', { name: copy.name })}>
         {[copy.notComing > 0 && t('coachMatches:copyNotComing', { count: copy.notComing }),
           copy.skipped > 0 && t('coachMatches:copySkipped', { count: copy.skipped })].filter(Boolean).join(' ')}</Alert></div>}
-      {/* TRAK-513 (Imad, 20 Nov): the same pitch, bench and controls as Squad › Formations, in one card: the format and
-          shape above, the pitch on the left with the key, the count and Undo under it, and Bench, Not selected and Not
-          attending on the right (under the pitch on a phone; beside it on a tablet too, where the sheet did). A selected player's job, context and
-          expectation take the right column's place on a laptop, the pitch staying in view; a phone opens a sheet. */}
-      <section aria-labelledby="plan-pitch" className={`${card} laptop:p-6`}>
+      {/* TRAK-513 (Imad, 20 Nov): the same pitch, bench and controls as Squad › Formations. TRAK-860 (Pen, Imad 16 Dec):
+          the format and shape, the pitch, its key, the count and Undo, then Bench, Not selected and Not attending as
+          rows, all in the left column; the chosen player's card on the right from a tablet up, beside the pitch, and a
+          bottom sheet on a phone. */}
+      <section aria-labelledby="plan-pitch" className="grid gap-4">
         {locked ? <h2 id="plan-pitch" className="text-lg font-medium text-ink">{shape}</h2>
           : <>
             <h2 id="plan-pitch" className="sr-only">{shape}</h2>
@@ -194,12 +194,9 @@ export function LineUpAndJobs({ form, onFormChange, who, locked = false, copy = 
               searchable={false} panelWidth={200} /></span></div>
           </>}
         <div className="grid gap-5 tablet:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] tablet:items-start">
-          {/* On a laptop the pitch stays pinned under the match header's tabs, capped to the screen's height, so a drop
-              onto a long list's tab still finds it (TRAK-323, TRAK-358). TRAK-794: on a short laptop window (a MacBook at
-              ~690 px tall) that cap fell to ~165 px, so it never goes below 320 px, or below what still fits under the
-              pinned header with its key (7rem). Windows taller than ~880 px keep exactly the old width. */}
-          <div className="grid gap-3 laptop:sticky laptop:top-[calc(var(--ph-pinned,0px)+1rem)]">
-            <Pitch shape={shape} format={form.format} starters={starters} swap={drag} className="laptop:max-w-[min(460px,max(calc((100dvh_-_var(--ph-pinned,0px)_-_20rem)*0.8),min(320px,calc((100dvh_-_var(--ph-pinned,0px)_-_7rem)*0.8))))]"
+          <div className="grid min-w-0 content-start gap-3">
+            {/* TRAK-860: the pitch fills its column, as Pen draws it (no longer pinned, so no longer capped to the window). */}
+            <Pitch shape={shape} format={form.format} starters={starters} swap={drag}
               selected={target?.kind === 'slot' ? target.slot : target ? playerPlan(form.players, target.id).slot : null}
               onSelect={slot => setTarget(starters.has(slot) ? { kind: 'player', id: starters.get(slot)!.id } : { kind: 'slot', slot })} />
             <DragGhost drag={drag?.drag ?? null} />
@@ -211,20 +208,17 @@ export function LineUpAndJobs({ form, onFormChange, who, locked = false, copy = 
                 className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-brand disabled:text-ink-3 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 <Undo2 size={16} aria-hidden="true" />{t('coachSquad:fmUndo')}</button>}
             </div>
-          </div>
-          {/* The selected player's sheet tops the right column; the lists stay under it, so a face can still be dragged
-              onto Bench, Not selected or Not attending while it's open. */}
-          <div className="grid min-w-0 content-start gap-5">
-            {!phone && target && <aside aria-label={title} className="grid min-w-0 content-start gap-4 rounded-xl border border-line p-4">
-              <div className="flex items-start justify-between gap-3">
-                <h2 className="text-lg font-medium text-ink">{title}</h2>
-                <button type="button" onClick={() => setTarget(null)} aria-label={t('coachMatches:closePlayer')}
-                  className="grid size-10 shrink-0 place-items-center rounded-md text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><X size={18} aria-hidden="true" /></button>
-              </div>
-              {panel}
-            </aside>}
             {offPitch}
           </div>
+          {/* The chosen player's card stays in view beside the pitch while the rows scroll under the pinned header. */}
+          {!phone && target && <aside aria-label={title} className="grid min-w-0 content-start gap-4 rounded-2xl bg-surface p-5 laptop:sticky laptop:top-[calc(var(--ph-pinned,0px)+1rem)] laptop:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <h2 className="text-lg font-medium text-ink">{title}</h2>
+              <button type="button" onClick={() => setTarget(null)} aria-label={t('coachMatches:closePlayer')}
+                className="grid size-10 shrink-0 place-items-center rounded-md text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><X size={18} aria-hidden="true" /></button>
+            </div>
+            {panel}
+          </aside>}
         </div>
       </section>
       {phone && <BottomSheet className="arc" open={!!target} onOpenChange={next => { if (!next) setTarget(null) }} title={title} detents={[0.6, 0.92]}>{panel}</BottomSheet>}

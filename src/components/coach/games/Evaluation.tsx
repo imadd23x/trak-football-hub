@@ -175,7 +175,7 @@ export function Evaluation({ game, opensAt, who, plans, shape = null, planFormat
   return (
     <div className="grid gap-5 pt-4">
       <Stepper steps={steps()} current={step} onStepSelect={onStep} label={t('nav:evaluation')} jumpAhead />
-      {step === 0 ? <ResultStep eventId={game.id} form={form} onFormChange={change} starters={named(starters)} bench={named(bench)} goals={planGoals}
+      {step === 0 ? <ResultStep form={form} onFormChange={change} starters={named(starters)} bench={named(bench)} goals={planGoals}
           plans={plans} shape={shape} lines={lines} defaultSize={defaultSize} />
         : step === 1 ? <PlayersStep eventId={game.id} form={form} onFormChange={change} played={named(played)} plans={plans} />
         : <PublishStep eventId={game.id} form={form} listed={listed} plans={plans} goals={planGoals.length} onStep={onStep} shape={shape} lines={lines}

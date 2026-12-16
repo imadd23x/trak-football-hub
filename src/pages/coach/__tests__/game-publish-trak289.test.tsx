@@ -128,7 +128,7 @@ describe('TRAK-289: publishing the evaluation', { timeout: 30_000 }, () => {
 
     // Its Edit opens Result, where the question is.
     await user.click(within(card).getByRole('button', { name: 'Edit did the plan work?' }))
-    await user.click(within(screen.getByRole('group', { name: 'Press their 6' })).getByRole('radio', { name: 'Partly' }))
+    await user.click(within(screen.getByRole('group', { name: 'Press their 6' })).getByRole('button', { name: 'Partly' }))
     await user.click(screen.getByRole('button', { name: 'Next: Player evaluation' }))
     await user.click(screen.getByRole('button', { name: 'Next: Publish' }))
     expect(within(screen.getByRole('region', { name: 'Evaluation review' })).getByText('2 of 2 answered')).toBeInTheDocument()

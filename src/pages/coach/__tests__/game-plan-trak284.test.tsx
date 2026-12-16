@@ -111,7 +111,12 @@ describe('TRAK-284, TRAK-328: plan step 1, Tactics & analysis', { timeout: 30_00
     await user.click(screen.getByRole('button', { name: 'Add instruction' }))
     await user.type(within(instruction(1)).getByLabelText('Instruction'), 'Win it back in their half')
     await user.type(within(instruction(1)).getByLabelText('What it looks like'), 'Press when their keeper plays short.')
-    await user.click(screen.getByRole('radio', { name: /Stronger/ }))
+    // TRAK-852 (Imad, 16 Dec; fault F6): a three-way switch, with no line under each answer. Remove is a bin (F4).
+    const strength = screen.getByRole('group', { name: /^How strong are/ })
+    expect(within(strength).getAllByRole('button').map(b => b.textContent)).toEqual(['Weaker', 'Similar', 'Stronger'])
+    expect(screen.queryByText(/We expect/)).toBeNull()
+    expect(screen.getByRole('button', { name: 'Remove instruction 1' })).toHaveTextContent('')
+    await user.click(within(strength).getByRole('button', { name: 'Stronger' }))
     await user.type(screen.getByLabelText('What you know about them'), 'Their keeper plays short.')
     await user.click(screen.getByRole('button', { name: 'Save draft' }))
 
@@ -130,7 +135,7 @@ describe('TRAK-284, TRAK-328: plan step 1, Tactics & analysis', { timeout: 30_00
     cleanup()
     renderApp('/coach/matches/g1?tab=plan')
     expect(await screen.findByDisplayValue('Win it back in their half')).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: /Stronger/ })).toBeChecked()
+    expect(screen.getByRole('button', { name: 'Stronger' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByLabelText('What you know about them')).toHaveValue('Their keeper plays short.')
     expect(within(status()).getByText('Draft')).toBeInTheDocument()
   })

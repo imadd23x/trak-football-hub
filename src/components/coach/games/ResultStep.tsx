@@ -8,7 +8,7 @@ import type { PlayerPlans } from '@/lib/games/lineup'
 import { isPosition } from '@/lib/positions'
 import { Checkbox } from '@/components/arc/checkbox/checkbox'
 import { NumberField } from '@/components/arc/number-field/number-field'
-import { RadioGroup } from '@/components/arc/radio-group/radio-group'
+import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { Select } from '@/components/arc/select/select'
 import { Textarea } from '@/components/arc/textarea/textarea'
 import { OnlyYou } from './OnlyYou'
@@ -26,8 +26,8 @@ const OWN = 'own'
 const card = 'grid min-w-0 content-start gap-4 rounded-2xl border border-line bg-surface p-5'
 type Listed = { id: string; name: string; position?: string | null }
 
-export function ResultStep({ eventId, form, onFormChange, starters, bench, goals, plans, shape, lines = false, defaultSize = 11 }: {
-  eventId: string; form: EvaluationForm; onFormChange: (form: EvaluationForm) => void; starters: Listed[]; bench: Listed[]
+export function ResultStep({ form, onFormChange, starters, bench, goals, plans, shape, lines = false, defaultSize = 11 }: {
+  form: EvaluationForm; onFormChange: (form: EvaluationForm) => void; starters: Listed[]; bench: Listed[]
   /** The plan's instructions in order, as they locked at kick-off. */
   goals: string[]
   /** TRAK-829: the line-up and its shape as they locked, for where each one started; `lines` with idp on. */
@@ -107,8 +107,12 @@ export function ResultStep({ eventId, form, onFormChange, starters, bench, goals
 
         {goals.length > 0 && <section aria-labelledby="evaluation-team" className={card}>
           <h2 id="evaluation-team" className="text-lg font-medium text-ink">{t('coachMatches:didPlanWork')}</h2>
-          {goals.map((goal, index) => <RadioGroup key={index} label={goal} name={`plan-worked-${eventId}-${index}`} options={optionWords('planWorked', PLAN_WORKED)}
-            value={form.planWorked[index] ?? ''} onValueChange={value => answer(index, value as PlanWorked)} />)}
+          {goals.map((goal, index) => <div key={index} className="grid gap-2">
+            <p className="text-sm font-medium text-ink">{goal}</p>
+            {/* TRAK-852 (Imad, 16 Dec): one switch under each instruction. They were three rows. */}
+            <SegmentedControl label={goal} className="[&>div]:w-full [&_button]:flex-1 [&_button]:px-2" options={optionWords('planWorked', PLAN_WORKED)}
+              value={form.planWorked[index] ?? ''} onValueChange={value => answer(index, value as PlanWorked)} />
+          </div>)}
         </section>}
       </div>
 

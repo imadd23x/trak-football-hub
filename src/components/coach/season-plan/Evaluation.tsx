@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ChevronLeft } from 'lucide-react'
+import { ChevronLeft, Trash2 } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
 import { Alert } from '@/components/arc/alert/alert'
 import { Button } from '@/components/arc/button/button'
@@ -353,7 +353,7 @@ export function ObjectivesSection({ name, open, entry, onChange, theirs }: {
       {entry.add.length > 0 && <ul className="m-0 grid list-none gap-2 p-0">{entry.add.map(title => (
         <li key={title} className="flex items-center justify-between gap-3 text-sm text-ink">
           <span className="min-w-0 truncate">{t('seasonPlan:rdNew', { title })}</span>
-          <Button variant="ghost" size="sm" onClick={() => onChange({ ...entry, add: entry.add.filter(a => a !== title) })}>{t('seasonPlan:remove')}</Button>
+          <Button variant="ghost" size="sm" aria-label={t('seasonPlan:remove')} onClick={() => onChange({ ...entry, add: entry.add.filter(a => a !== title) })}><Trash2 size={16} aria-hidden="true" /></Button>
         </li>))}
       </ul>}
       {room && (

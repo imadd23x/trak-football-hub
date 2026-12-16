@@ -317,6 +317,17 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     const goal = page.getByRole('group', { name: 'Instruction 1' })
     await goal.getByLabel('Instruction', { exact: true }).fill('Win it back in their half')
     await goal.getByLabel('What it looks like').fill('Press when their keeper plays short.')
+    // TRAK-852 (Imad, 16 Dec; faults F4 and F6): Remove is a bin at the instruction's top right, and how strong they
+    // are is a three-way switch across its card, with no line under each answer.
+    const bin = goal.getByRole('button', { name: 'Remove instruction 1' })
+    await expect(bin).toHaveText('')
+    const binBox = (await bin.boundingBox())!, titleBox = (await goal.getByLabel('Instruction', { exact: true }).boundingBox())!
+    expect(binBox.x).toBeGreaterThan(titleBox.x + titleBox.width - 1)
+    const strength = page.getByRole('group', { name: /^How strong are/ })
+    await expect(strength.getByRole('button')).toHaveText(['Weaker', 'Similar', 'Stronger'])
+    await expect(page.getByText(/We expect/)).toHaveCount(0)
+    const track = (await strength.boundingBox())!, last = (await strength.getByRole('button', { name: 'Stronger' }).boundingBox())!
+    expect(track.x + track.width - (last.x + last.width)).toBeLessThan(12)
     await page.getByText('Stronger', { exact: true }).click()
     await page.getByLabel('What you know about them').fill('Their keeper plays short to the left centre-back.')
     // TRAK-328: the lock says who sees how strong they are. Arc's tooltip also holds a hidden copy it measures, so the
@@ -1169,3 +1180,19 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     expect(errors).toEqual([])
   })
 }
+
+// TRAK-852: Greek words run longer. On a phone each answer of the three-way switch keeps its word inside its own box.
+test("a game's plan in Greek on a phone: every answer of the switch fits its box", async ({ page, context }) => {
+  await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
+  await open(page, context, '/coach/matches/m-next?tab=plan', 390, 844)
+  const answers = page.getByRole('group', { name: /^Πόσο/ }).getByRole('button')
+  await expect(answers).toHaveCount(3)
+  const spare = await answers.evaluateAll(buttons => buttons.map(button => {
+    const words = document.createRange()
+    words.selectNodeContents(button)
+    const w = words.getBoundingClientRect(), box = button.getBoundingClientRect()
+    return Math.min(w.left - box.left, box.right - w.right)
+  }))
+  for (const px of spare) expect(px).toBeGreaterThanOrEqual(6)
+  expect(await sideways(page)).toBeLessThanOrEqual(0)
+})

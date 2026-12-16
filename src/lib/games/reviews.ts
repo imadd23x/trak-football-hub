@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import type { Tables } from '@/integrations/supabase/types'
 import type { PlayerEvent } from '@/lib/player-events'
 import type { Against, DidJob } from './evaluation'
-import { CONTEXT, type Expectation } from './lineup'
+import { contextInWords, type Expectation } from './lineup'
 import { i18n } from '@/lib/i18n'
 import { rosterRows } from './shared-plans'
 
@@ -21,6 +21,8 @@ export type Review = {
   /** The child's alone: empty, and null, when read as a guardian. */
   job: string; didJob: DidJob | null
   expectation: Expectation; context: string[]; against: Against
+  /** TRAK-861: the coach's own context, as typed; empty for none. */
+  contextCustom: string
   /** null when it isn't known: "your coach". */
   coachName: string | null
   /** The note's text: the child's alone, so null when read as a guardian. */
@@ -28,13 +30,14 @@ export type Review = {
 }
 
 type FamilyRow = Pick<Tables<'game_review_for_family'>, 'event_id' | 'session_id' | 'our_score' | 'their_score'
-  | 'expectation' | 'context' | 'against_expectation' | 'coach_name'>
+  | 'expectation' | 'context' | 'against_expectation' | 'coach_name'> & Partial<Pick<Tables<'game_review_for_family'>, 'context_custom'>>
 type PlayerRow = Pick<Tables<'game_review_for_player'>, 'note' | 'job' | 'did_job'>
 
 export const reviewOf = (row: FamilyRow, player: PlayerRow | null): Review => ({
   eventId: row.event_id, sessionId: row.session_id, ourScore: row.our_score, theirScore: row.their_score,
   job: player?.job ?? '', didJob: (player?.job?.trim() ? player.did_job : null) as DidJob | null, // TRAK-447: no job, no "did the job"
   expectation: row.expectation as Expectation, context: row.context, against: row.against_expectation as Against,
+  contextCustom: row.context_custom ?? '',
   coachName: row.coach_name.trim() || null, note: player?.note || null,
 })
 
@@ -44,18 +47,17 @@ export const didJobWords = (): Record<DidJob, string> =>
 export const againstWords = (): Record<Against, string> =>
   ({ below: i18n.t('family:againstLine_below'), met: i18n.t('family:againstLine_met'), above: i18n.t('family:againstLine_above') })
 
-/** What was asked: the expectation's sentence, then the context in plain words. */
-export function whatWeAsked(expectation: Expectation, context: string[]) {
+/** What was asked: the expectation's sentence, then the context in plain words, the coach's own as typed (TRAK-861). */
+export function whatWeAsked(expectation: Expectation, context: string[], custom = '') {
   const asked = i18n.t(`common:asked_${expectation}`)
-  const plain = context.filter(value => CONTEXT.some(c => c.value === value))
-    .map(value => i18n.t(`coachMatches:context_${value}` as 'coachMatches:context_first_start').toLocaleLowerCase())
+  const plain = contextInWords(context, custom)
   return plain.length ? `${asked} (${plain.join(', ')})` : asked
 }
 
 export const words = (review: Review) =>
-  ({ didJob: review.didJob ? didJobWords()[review.didJob] : null, asked: whatWeAsked(review.expectation, review.context), against: againstWords()[review.against] })
+  ({ didJob: review.didJob ? didJobWords()[review.didJob] : null, asked: whatWeAsked(review.expectation, review.context, review.contextCustom), against: againstWords()[review.against] })
 
-const FAMILY_COLUMNS = 'event_id, session_id, our_score, their_score, expectation, context, against_expectation, coach_name'
+const FAMILY_COLUMNS = 'event_id, session_id, our_score, their_score, expectation, context, context_custom, against_expectation, coach_name'
 
 /** One match's review as this reader may read it, or null before it's published (or when the child didn't play). */
 export async function fetchReview(childId: string, eventId: string, asPlayer: boolean, signal: AbortSignal): Promise<Review | null> {

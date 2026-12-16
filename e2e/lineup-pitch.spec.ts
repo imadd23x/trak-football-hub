@@ -178,6 +178,51 @@ for (const [width, height] of [[1440, 900], [1440, 690], [1280, 800], [834, 1112
   })
 }
 
+// TRAK-861 (Imad, 16 Dec): a player's context is six chips and "+ Custom", which the coach types in a few words. It then
+// shows as a chip like the others, saves with the line-up, and unticking it removes it. Playing up an age group is gone.
+for (const [width, height] of [[1440, 900], [390, 844]] as const) {
+  test(`context at ${width} px: Captain, Regular starter and the coach's own`, async ({ context, page }, testInfo) => {
+    const unexpected: string[] = [], errors: string[] = []
+    page.on('pageerror', error => errors.push(error.message))
+    const lineUp = await backend(context, unexpected)
+    await page.setViewportSize({ width, height })
+    await page.goto('/coach/matches/m-358?tab=plan')
+    await page.getByRole('button', { name: 'Next: Line-up and jobs' }).click()
+    await place(page, 2).click()
+    const chips = page.getByRole('group', { name: 'Context' })
+    await expect(chips.getByRole('button')).toHaveText(['Out of position', 'First start', 'Captain', 'Back from injury',
+      'Young for the age group', 'Regular starter', /^\+\s*Custom$/])
+    await chips.getByRole('button', { name: 'Captain' }).click()
+    await chips.getByRole('button', { name: 'Custom' }).click()
+    const box = page.getByRole('textbox', { name: 'Context in your words' })
+    await expect(box).toBeFocused()
+    await box.fill('Leads the press')
+    await page.waitForTimeout(800)
+    await page.screenshot({ path: testInfo.outputPath(`context-typing-${width}.png`) })
+    await box.press('Enter')
+    await expect(chips.getByRole('button', { name: 'Leads the press' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(chips.getByRole('button', { name: 'Custom' })).toHaveCount(0)
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: testInfo.outputPath(`context-${width}.png`) })
+
+    if (width > 560) await page.getByRole('button', { name: 'Save draft' }).click()
+    else {
+      await page.keyboard.press('Escape')
+      await page.getByRole('button', { name: 'More actions', exact: true }).click(); await page.getByRole('menuitem', { name: 'Save draft' }).click()
+      await place(page, 2).click()
+    }
+    await expect.poll(() => lineUp.get('sq-3')?.context_custom).toBe('Leads the press')
+    expect(lineUp.get('sq-3')).toMatchObject({ context: ['first_start', 'captain'] })
+    await chips.getByRole('button', { name: 'Leads the press' }).click()
+    await expect(chips.getByRole('button', { name: 'Custom' })).toBeVisible()
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: testInfo.outputPath(`context-removed-${width}.png`) })
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
+  })
+}
+
 // TRAK-860: Greek words run longer. On a phone the dark pitch, the three lists' switch and the bench rows fit the
 // screen: nothing scrolls sideways, the switch's three tabs show whole, and each row's name stays inside its row.
 test('the line-up in Greek on a phone: the pitch, the switch and the bench rows fit the screen', async ({ context, page }, testInfo) => {

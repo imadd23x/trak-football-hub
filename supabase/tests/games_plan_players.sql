@@ -214,6 +214,12 @@ SELECT pg_temp.g285check(pg_temp.g285refused(format('UPDATE public.game_plan_pla
   '7 a job over 300 or a note over 500');
 SELECT pg_temp.g285check(pg_temp.g285refused(format('UPDATE public.game_plan_players SET context=%L WHERE event_id=%L AND squad_player_id=%L','{injured}',pg_temp.g285id(500),pg_temp.g285id(45)),'23514'),
   '7 a context that isn''t one of the five (and never a diagnosis)');
+SELECT pg_temp.g285check(pg_temp.g285changed(format('UPDATE public.game_plan_players SET context=%L, context_custom=%L WHERE event_id=%L AND squad_player_id=%L','{captain,regular_starter}','  Leads the press ',pg_temp.g285id(500),pg_temp.g285id(45)))=1,
+  '7 the match''s coach ticks Captain and Regular starter and writes a context of their own (TRAK-861)');
+SELECT pg_temp.g285check((SELECT context_custom FROM public.game_plan_players WHERE event_id=pg_temp.g285id(500) AND squad_player_id=pg_temp.g285id(45))='Leads the press',
+  '7 the coach''s own context is kept trimmed');
+SELECT pg_temp.g285check(pg_temp.g285refused(format('UPDATE public.game_plan_players SET context_custom=%L WHERE event_id=%L AND squad_player_id=%L',repeat('x',41),pg_temp.g285id(500),pg_temp.g285id(45)),'23514'),
+  '7 a context of the coach''s own over 40 characters');
 SELECT pg_temp.g285check(pg_temp.g285refused(format('UPDATE public.game_plan_players SET expectation=%L WHERE event_id=%L AND squad_player_id=%L','great',pg_temp.g285id(500),pg_temp.g285id(45)),'23514'),
   '7 an expectation that isn''t stretch, usual or lead');
 SELECT pg_temp.g285check(pg_temp.g285refused(format('UPDATE public.game_plan_players SET job=%L WHERE event_id=%L AND squad_player_id=%L','Warm up well',pg_temp.g285id(500),pg_temp.g285id(41)),'23514'),
@@ -244,12 +250,24 @@ SET LOCAL ROLE authenticated;
 SELECT pg_temp.g285actor(10);
 SELECT pg_temp.g285check(pg_temp.g285changed(format('UPDATE public.game_plan_players SET role=%L WHERE event_id=%L AND squad_player_id=%L','bench',pg_temp.g285id(500),pg_temp.g285id(41)))=1,
   '8 once the family undoes it, the coach moves them');
+SELECT pg_temp.g285check(pg_temp.g285changed(format('UPDATE public.game_plan_players SET context_custom=%L WHERE event_id=%L AND squad_player_id=%L','Back after a cold',pg_temp.g285id(500),pg_temp.g285id(41)))=1
+  AND pg_temp.g285changed(format('UPDATE public.game_plan_players SET role=%L WHERE event_id=%L AND squad_player_id=%L','not_selected',pg_temp.g285id(500),pg_temp.g285id(41)))=1,
+  '8 the coach leaves out a player who had a context of the coach''s own');
+SELECT pg_temp.g285check((SELECT context_custom FROM public.game_plan_players WHERE event_id=pg_temp.g285id(500) AND squad_player_id=pg_temp.g285id(41))='',
+  '8 a player left out keeps none of the coach''s own context (TRAK-861)');
 RESET ROLE;
+-- An Undo of a formation copy puts back the rows it saved, as they were: saved before this column, they have none.
+CREATE TEMP TABLE g285_saved AS SELECT to_jsonb(p) - 'context_custom' AS saved FROM public.game_plan_players p
+ WHERE event_id=pg_temp.g285id(500) AND squad_player_id=pg_temp.g285id(45);
+DELETE FROM public.game_plan_players WHERE event_id=pg_temp.g285id(500) AND squad_player_id=pg_temp.g285id(45);
+SELECT pg_temp.g285check(pg_temp.g285changed($q$INSERT INTO public.game_plan_players
+  SELECT * FROM jsonb_populate_recordset(NULL::public.game_plan_players, (SELECT jsonb_agg(saved) FROM pg_temp.g285_saved))$q$)=1,
+  '8 a line-up row saved before the coach''s own context existed still goes back (TRAK-861)');
 
 DO $$ DECLARE failures text; total integer;
 BEGIN
  SELECT count(*) INTO total FROM pg_temp.g285_results;
- IF total <> 45 THEN RAISE EXCEPTION 'Game plan players: % checks ran; expected 45', total; END IF;
+ IF total <> 51 THEN RAISE EXCEPTION 'Game plan players: % checks ran; expected 51', total; END IF;
  SELECT string_agg(label, E'\n') INTO failures FROM pg_temp.g285_results WHERE NOT ok;
  IF failures IS NOT NULL THEN RAISE EXCEPTION 'Game plan players checks failed:%', E'\n' || failures; END IF;
  RAISE NOTICE 'Game plan players: % of % passed', total, total;

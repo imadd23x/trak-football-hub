@@ -13,7 +13,7 @@ describe('the review', () => {
   it('reads a published copy: the job, did the job and the note only from the child\'s own copy', () => {
     expect(reviewOf(row, own)).toEqual({
       eventId: 'g1', sessionId: 's1', ourScore: 2, theirScore: 1, job: 'Stay tight to their winger.', didJob: 'partly',
-      expectation: 'stretch', context: ['out_of_position', 'first_start'], against: 'above',
+      expectation: 'stretch', context: ['out_of_position', 'first_start'], against: 'above', contextCustom: '',
       coachName: 'Otto Rehhagel', note: 'Brave all game.',
     })
     expect(reviewOf({ ...row, coach_name: '' }, null)).toMatchObject({ coachName: null, job: '', didJob: null, note: null })

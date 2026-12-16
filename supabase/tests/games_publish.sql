@@ -82,9 +82,9 @@ INSERT INTO public.academy_features(organization_id,feature) VALUES(pg_temp.g289
 -- The plan as it locked at kick-off (written as the operator: the app can't touch it after kick-off).
 INSERT INTO public.game_plans(event_id,strength,scouting,goals,formation) VALUES(pg_temp.g289id(500),'stronger','Their 9 is quick.',
  '[{"title":"Win the second ball","looks_like":"First to it."},{"title":"Switch play early","looks_like":""}]','4-4-2');
-INSERT INTO public.game_plan_players(event_id,squad_player_id,role,slot,job,note,context,expectation) VALUES
- (pg_temp.g289id(500),pg_temp.g289id(40),'starter',1,'Stay tight to their winger.','Proud of you.','{out_of_position}','stretch'),
- (pg_temp.g289id(500),pg_temp.g289id(41),'bench',NULL,'','','{}','usual');
+INSERT INTO public.game_plan_players(event_id,squad_player_id,role,slot,job,note,context,expectation,context_custom) VALUES
+ (pg_temp.g289id(500),pg_temp.g289id(40),'starter',1,'Stay tight to their winger.','Proud of you.','{out_of_position}','stretch','Leads the press'),
+ (pg_temp.g289id(500),pg_temp.g289id(41),'bench',NULL,'','','{}','usual','');
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.g289actor(g), public.record_parental_consent(pg_temp.g289id(c),'parent','{"coaching_records":true}'::jsonb,
   'synthetic-v1','Synthetic disposable consent.') FROM (VALUES (30,20),(31,21)) AS consent(g,c);
@@ -194,12 +194,12 @@ SELECT pg_temp.g289check((SELECT count(*) FROM public.coach_sessions s WHERE s.e
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.g289actor(20);
 SELECT pg_temp.g289check((SELECT our_score=2 AND their_score=1 AND job='' AND did_job IS NULL
-    AND expectation='stretch' AND context='{out_of_position}' AND against_expectation='above' AND NOT has_note AND coach_name='Otto Rehhagel'
+    AND expectation='stretch' AND context='{out_of_position}' AND context_custom='Leads the press' AND against_expectation='above' AND NOT has_note AND coach_name='Otto Rehhagel'
   FROM public.game_review_for_family WHERE event_id=pg_temp.g289id(500) AND squad_player_id=pg_temp.g289id(40))
   AND (SELECT count(*) FROM public.game_review_for_family WHERE event_id=pg_temp.g289id(500))=1
   AND (SELECT job='Stay tight to their winger.' AND did_job='partly'
   FROM public.game_review_for_player WHERE event_id=pg_temp.g289id(500) AND squad_player_id=pg_temp.g289id(40)),
-  '5 player A reads their own review: the score and what was asked, and in their own copy their job and did the job (TRAK-319)');
+  '5 player A reads their own review: the score and what was asked (the coach''s own context too, TRAK-861), and in their own copy their job and did the job (TRAK-319)');
 SELECT pg_temp.g289check((SELECT note FROM public.game_review_for_player WHERE event_id=pg_temp.g289id(500))='Brave all game.',
   '5 player A reads their note');
 SELECT pg_temp.g289check(pg_temp.g289reads(500) = 'family 1 · notes 1 · evaluation 0 · plan players 0',

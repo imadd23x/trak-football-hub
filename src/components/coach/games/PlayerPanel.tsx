@@ -1,14 +1,16 @@
+import { useState } from 'react'
 import { i18n, useTranslation } from '@/lib/i18n'
 import { optionWords } from '@/lib/games/match-words'
 import { lineWord } from '@/lib/position-words'
 import { lineName } from '@/lib/games/formations'
 import {
-  CONTEXT, EXPECTATIONS, PLAYER_LIMITS, place, playerPlan, setContext, setRole, takeOff,
+  CONTEXT, EXPECTATIONS, PLAYER_LIMITS, RETIRED_CONTEXT, contextWord, place, playerPlan, setContext, setRole, takeOff,
   type Expectation, type PlayerPlan, type PlayerPlans,
 } from '@/lib/games/lineup'
 import type { Candidate } from './useGames'
 import { Button } from '@/components/arc/button/button'
-import { ChipGroup } from '@/components/arc/chip-group/chip-group'
+import { AddChip, ChipGroup } from '@/components/arc/chip-group/chip-group'
+import { Input } from '@/components/arc/input/input'
 import { Combobox } from '@/components/arc/combobox/combobox'
 import { RadioGroup } from '@/components/arc/radio-group/radio-group'
 import { Textarea } from '@/components/arc/textarea/textarea'
@@ -81,14 +83,12 @@ export function PlayerPanel({ target, players, onPlayers, candidates, shape, onT
             placeholder={t('coachMatches:jobExample')}
             onChange={event => set({ job: event.target.value })} />}
       {locked ? <>
-        <LockedValue label={t('coachMatches:contextOnlyYou')} value={optionWords('context', CONTEXT).filter(tag => plan.context.includes(tag.value)).map(tag => tag.label).join(', ') || t('coachSchedule:none')} />
+        <LockedValue label={t('coachMatches:contextOnlyYou')} value={[...plan.context.map(contextWord), plan.contextCustom?.trim()].filter(Boolean).join(', ') || t('coachSchedule:none')} />
         <LockedValue label={t('coachMatches:expectationOnlyYou')} value={optionWords('expectation', EXPECTATIONS).find(level => level.value === plan.expectation)?.label ?? t('coachMatches:expectation_usual')} />
       </> : <>
         <div className="grid gap-2">
           <p className="text-sm font-medium text-ink">{t('coachMatches:contextOnlyYou')}</p>
-          {/* TRAK-358: Out of position ticked or unticked here is the coach's, so moving the player leaves it be. */}
-          <ChipGroup label={t('coachMatches:keyContext')} options={optionWords('context', CONTEXT)} value={plan.context}
-            onValueChange={context => onPlayers({ ...players, [player.id]: setContext(plan, context) })} />
+          <ContextChips plan={plan} onPlan={next => onPlayers({ ...players, [player.id]: next })} />
         </div>
         <RadioGroup label={t('coachMatches:expectationOnlyYou')} name={`expectation-${player.id}`} options={optionWords('expectation', EXPECTATIONS)} value={plan.expectation}
           onValueChange={value => set({ expectation: value as Expectation })} />
@@ -96,4 +96,29 @@ export function PlayerPanel({ target, players, onPlayers, candidates, shape, onT
       <p className="text-sm text-ink-3">{t('coachMatches:familySeesStarts', { name: first })}</p>
     </>}
   </div>
+}
+
+/** Stands for the coach's own context among the chips; never a saved value. */
+const CUSTOM = '\u0000custom'
+
+/** TRAK-861 (Imad, 16 Dec): the context chips, then "+ Custom", which becomes a text box while the coach types their own;
+ *  it then shows as a chip like the others, and unticking it removes it. A plan that has the retired Playing up an age
+ *  group shows it, so it can be unticked. TRAK-358: Out of position ticked or unticked here is the coach's, so moving the
+ *  player leaves it be. */
+function ContextChips({ plan, onPlan }: { plan: PlayerPlan; onPlan: (plan: PlayerPlan) => void }) {
+  const { t } = useTranslation()
+  const [typing, setTyping] = useState(false)
+  const custom = plan.contextCustom ?? ''
+  const shown = !typing && custom.trim() !== ''
+  const options = [...optionWords('context', plan.context.includes(RETIRED_CONTEXT.value) ? [...CONTEXT, RETIRED_CONTEXT] : CONTEXT),
+    ...(shown ? [{ value: CUSTOM, label: custom.trim() }] : [])]
+  return <ChipGroup label={t('coachMatches:keyContext')} options={options} value={shown ? [...plan.context, CUSTOM] : plan.context}
+    onValueChange={value => onPlan({ ...setContext(plan, value.filter(tag => tag !== CUSTOM)), contextCustom: !shown || value.includes(CUSTOM) ? custom : '' })}>
+    {typing
+      ? <div className="w-full"><Input label={t('coachMatches:contextCustomLabel')} value={custom} maxLength={PLAYER_LIMITS.contextCustom}
+          placeholder={t('coachMatches:contextCustomExample')} autoFocus
+          onChange={event => onPlan({ ...plan, contextCustom: event.target.value })} onBlur={() => setTyping(false)}
+          onKeyDown={event => { if (event.key === 'Enter' || event.key === 'Escape') { event.preventDefault(); setTyping(false) } }} /></div>
+      : !shown && <AddChip onClick={() => setTyping(true)}>{t('coachMatches:contextCustomAdd')}</AddChip>}
+  </ChipGroup>
 }

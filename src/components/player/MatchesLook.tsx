@@ -191,7 +191,7 @@ export function MatchDetailLook({ match, me }: { match: PlayerMatch; me: string 
   const note = match.note?.trim() ?? ''
   const coach = match.coach_name?.trim() ?? ''
   const objectives = match.played ? objectivesAt(season.data?.objectives ?? [], match.event_date ?? match.starts_at.slice(0, 10)) : []
-  const asked = review.data ? whatWeAsked(review.data.expectation, review.data.context) : ''
+  const asked = review.data ? whatWeAsked(review.data.expectation, review.data.context, review.data.contextCustom) : ''
 
   return <div className="grid gap-6 pb-6">
     <ScoreTop match={match} />

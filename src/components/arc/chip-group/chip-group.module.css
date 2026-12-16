@@ -36,3 +36,6 @@
   .chip, .body, .surface { transition: none; }
   .chip:active .body { scale: none; }
 }
+
+/* Trak (TRAK-861): the chip that adds one of the person's own is dashed and never selected. */
+.add .surface { right: 0; border-style: dashed; border-color: var(--border-strong); background: none; }

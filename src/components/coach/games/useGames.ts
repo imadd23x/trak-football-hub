@@ -116,7 +116,7 @@ export function useGamePlayers(eventId: string | undefined) {
     enabled: !!user && !!eventId,
     queryFn: async () => {
       const { data, error } = await supabase.from('game_plan_players')
-        .select('squad_player_id, role, slot, job, note, context, expectation').eq('event_id', eventId!)
+        .select('squad_player_id, role, slot, job, note, context, expectation, context_custom').eq('event_id', eventId!)
       if (error) throw error
       return data ?? []
     },

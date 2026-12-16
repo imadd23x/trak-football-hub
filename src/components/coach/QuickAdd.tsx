@@ -61,7 +61,7 @@ const TALL_FACES: ReadonlySet<string> = new Set<View>(['assess'])
 // The assessment's code loads when it's first opened, as its page does.
 const AssessmentForm = lazy(() => import('@/pages/coach/CoachAssessPage').then(page => ({ default: page.AssessmentForm })))
 
-const field = 'w-full rounded-xl border border-line bg-ground px-3 py-2.5 text-[16px] text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary'
+const field = 'w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-[16px] text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 /** Home or away as two pressed buttons: it starts unanswered, as on Schedule,
  *  so a fixture is never saved as Home because nobody chose (Tarek, #319). */
@@ -230,8 +230,7 @@ export function CoachCreate({ placement, onSaved }: { placement: 'bar' | 'top'; 
 
   // In the tab bar the pickers open upward: opening down ran off the screen (Imad, 16 Oct).
   const pickers = `space-y-3 ${bar ? `[&_[role=listbox]]:top-auto [&_[role=listbox]]:bottom-[calc(100%+6px)] [&_[role=listbox]]:origin-bottom
-    [&_[aria-label$=calendar]]:top-auto [&_[aria-label$=calendar]]:bottom-[calc(100%+8px)] [&_[aria-label$=calendar]]:origin-bottom-left` : ''}
-    [&_[aria-label$=calendar]]:bg-raised [&_[role=listbox]]:bg-raised`
+    [&_[aria-label$=calendar]]:top-auto [&_[aria-label$=calendar]]:bottom-[calc(100%+8px)] [&_[aria-label$=calendar]]:origin-bottom-left` : ''}`
 
   const eventFace = <div className={pickers}>
     <SegmentedControl label={t('coachSchedule:eventType')} value={kind} onValueChange={v => { setKind(v as Kind); setError(null) }}

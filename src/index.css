@@ -452,6 +452,10 @@
   --destructive: 0 73.7% 41.8%; --destructive-foreground: 0 0% 100%;
   --border: 138 12.8% 84.7%; --input: 151.2 10.1% 48.4%; --ring: 161 50.6% 15.9%;
 }
+/* TRAK-852 (Imad, 16 Dec; fault F5): in light Pine a pop-up is a white card, as Pen draws it. Arc's floating panels
+   (pop-ups, sheets, menus, pickers) take --surface-raised, which is the chip colour here: a grey pop-up with white
+   boxes in it. Chips and tracks (--surface-muted) keep the chip colour. */
+:root.trak-pine[data-theme="light"] .arc { --surface-raised: rgb(var(--t-surface)); }
 /* The event photo stays dark in the day look, so the white time and the buttons on it keep their contrast; its event
    dot takes the dark shade. */
 :root.trak-pine[data-theme="light"] [data-event-photo] {

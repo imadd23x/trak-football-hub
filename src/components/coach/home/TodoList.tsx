@@ -194,13 +194,13 @@ function AddTodo({ today }: { today: string }) {
   return <li className="p-3 laptop:px-4">
     <form onSubmit={submit} aria-label={t('coachHome:todoAdd')} className="grid gap-3 rounded-xl border-[1.5px] border-dashed border-line-strong p-3">
       <input autoFocus value={text} maxLength={120} onChange={event => setText(event.target.value)} aria-label={t('coachHome:todoAddWhat')}
-        placeholder={t('coachHome:todoAddWhat')} className="w-full rounded-xl border border-line bg-ground px-3 py-2.5 text-[16px] text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+        placeholder={t('coachHome:todoAddWhat')} className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-[16px] text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary" />
       <div role="group" aria-label={t('coachHome:todoAddWhen')} className="flex flex-wrap gap-2">
         {(['today', 'tomorrow', 'date'] as const).map(option => <button key={option} type="button" aria-pressed={when === option} className={chip(when === option)}
           onClick={() => setWhen(option)}>{t(option === 'today' ? 'coachHome:todoAddToday' : option === 'tomorrow' ? 'coachHome:todoAddTomorrow' : 'coachHome:todoAddPick')}</button>)}
       </div>
       {when === 'date' && <input type="date" value={date} min={today} onChange={event => setDate(event.target.value)} aria-label={t('coachHome:todoAddDate')}
-        className="w-full rounded-xl border border-line bg-ground px-3 py-2 text-[16px] text-ink" />}
+        className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-[16px] text-ink" />}
       <button type="button" aria-pressed={urgent} onClick={() => setUrgent(value => !value)}
         className={`flex items-center gap-2 justify-self-start rounded-full border px-3 py-1 text-[13px] font-medium ${urgent ? 'border-attention bg-attention/20 text-ink' : 'border-line bg-surface text-ink-2'}`}>
         <span aria-hidden className={`size-2.5 rounded-full border-[1.5px] border-attention ${urgent ? 'bg-attention' : ''}`} />{t('coachHome:todoAddUrgent')}

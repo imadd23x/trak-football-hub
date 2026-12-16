@@ -879,7 +879,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
           {step > 0 && <Button size="lg" variant="secondary" className="flex-1" aria-label={t('coachSchedule:backTo', { step: steps[step - 1].label })}
             onClick={() => setStep(step - 1)}>{t('common:back')}</Button>}
           {/* The first step opens only once the player can be assessed: the form below it stays locked otherwise. */}
-          <Button size="lg" className="flex-1" disabled={(stepId === 'player' && !playerReady) || (stepId === 'notes' && !objectivesReady)}
+          <Button size="lg" className="pine-buttons flex-1" disabled={(stepId === 'player' && !playerReady) || (stepId === 'notes' && !objectivesReady)}
             aria-describedby={nextWaits ? 'assess-next-waits' : undefined}
             onClick={() => setStep(step + 1)}>{t('coachSchedule:next')}</Button>
         </>}

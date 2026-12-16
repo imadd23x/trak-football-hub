@@ -139,6 +139,9 @@
 }
 .icon svg { width: 22px; height: 22px; }
 .item:active .icon { scale: .9; }
+/* Trak (TRAK-862, Pen): on a coach's screens the tab in use has a heavier, filled icon and a bold label, not only its colour. */
+:global(:root[data-layout="coach"]:not([data-frame])) .item[data-active] .icon svg { stroke-width: 2.25; fill: color-mix(in oklab, currentColor 18%, transparent); }
+:global(:root[data-layout="coach"]:not([data-frame])) .item[data-active] .label { font-weight: 600; }
 
 .label {
   position: absolute;

@@ -148,7 +148,9 @@ function Game({ row, plan, players, sharedAt, evaluation }: { row: EventRow; pla
     setParams({ tab: target }, { replace: true })
     window.scrollTo({ top: 0 })
   }
-  const primary: PageHeaderAction | undefined = cancelled ? undefined
+  // TRAK-862 (Pen): on the review step its own Share plan or Publish is the page's one main button; the header has none.
+  const reviewing = (tab === 'plan' && !locked && planStep === 2) || (tab === 'evaluation' && evaluating && evaluationStep === 2)
+  const primary: PageHeaderAction | undefined = cancelled || reviewing ? undefined
     : tab === 'logistics' && draft.publish ? draft.publish
     : !locked ? { key: 'review', label: tab === 'plan' ? t('coachMatches:reviewShare') : t('coachMatches:reviewGamePlan'), icon: <Share {...icon} />, onSelect: () => review('plan') }
     : evaluating ? { key: 'review', label: tab === 'evaluation' ? t('coachMatches:reviewPublish') : t('coachMatches:reviewEvaluation'), icon: <ClipboardCheck {...icon} />, onSelect: () => review('evaluation') }

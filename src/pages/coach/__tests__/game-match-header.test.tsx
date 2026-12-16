@@ -126,7 +126,8 @@ describe('Match header', { timeout: 30_000 }, () => {
     expect(await screen.findByRole('region', { name: 'Game plan review' })).toBeInTheDocument()
     expect(window.location.search).toBe('?tab=plan')
     expect(tab(/^Game plan/)).toHaveAttribute('aria-selected', 'true')
-    headerButton('Review & share')
+    // TRAK-862 (Pen): on Review & share its own Share plan is the page's main button; the header has no second one.
+    noHeaderButton('Review & share')
 
     // Save draft, in the header, saves the plan on screen.
     await user.click(headerButton('Save draft'))
@@ -165,7 +166,7 @@ describe('Match header', { timeout: 30_000 }, () => {
     await user.click(headerButton('Review evaluation'))
     expect(await screen.findByRole('region', { name: 'Evaluation review' })).toBeInTheDocument()
     expect(window.location.search).toBe('?tab=evaluation')
-    headerButton('Review & publish')
+    noHeaderButton('Review & publish')
 
     await waitFor(() => headerButton('Save draft'))
     await user.click(headerButton('Save draft'))

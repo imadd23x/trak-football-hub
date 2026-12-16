@@ -110,7 +110,7 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
   const footer = (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <Button variant="ghost" onClick={onBack}><ChevronLeft size={16} aria-hidden="true" />{t('seasonPlan:backSeason')}</Button>
-      <Button variant={answer ? 'primary' : 'secondary'} onClick={onNext}>{answer ? t('seasonPlan:nextPlayerObjectives') : t('seasonPlan:skipForNow')}</Button>
+      <Button className="pine-buttons" variant={answer ? 'primary' : 'secondary'} onClick={onNext}>{answer ? t('seasonPlan:nextPlayerObjectives') : t('seasonPlan:skipForNow')}</Button>
     </div>
   )
 
@@ -135,7 +135,7 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
             layout="grid" minColumnWidth={200} />
           {waitingLine}
           <span className="flex flex-wrap gap-3">
-            <Button disabled={!choice} loading={saveAnswer.isPending || watch.isPending} onClick={() => {
+            <Button className="pine-buttons" disabled={!choice} loading={saveAnswer.isPending || watch.isPending} onClick={() => {
               if (!choice) return
               // Not yet watches everyone without a position (TRAK-355, TRAK-795); nothing goes out.
               saveAnswer.mutate(choice, { onSuccess: () => { if (choice === 'not_yet' && unplacedIds.length) watch.mutate(unplacedIds, { onError: () => setProblem(t('seasonPlan:watchFailed')) }) } })
@@ -193,7 +193,7 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
         {POSITIONS.map(position => (
           <Button key={position.value} size="sm" variant={player.position === position.value ? 'primary' : 'secondary'}
             aria-pressed={player.position === position.value} aria-label={position.value} title={position.value}
-            className="min-w-[52px]" onClick={() => place.mutate({ player, position: position.value })}>
+            className="pine-buttons min-w-[52px]" onClick={() => place.mutate({ player, position: position.value })}>
             {shortWord(position.value)}
           </Button>
         ))}

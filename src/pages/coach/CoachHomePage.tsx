@@ -158,7 +158,8 @@ export default function CoachHomePage() {
 
   return (
     <MobileShell width="wide">
-      <div className="pt-5 pb-24">
+      {/* TRAK-862 (Pen): Home's next steps stay pine; Create is its orange. */}
+      <div className="pine-buttons pt-5 pb-24">
         {/* TRAK-259: on a phone the avatar opens the menu and the calendar sits beside the bell; a laptop has both
             in the frame (the sidebar, the top bar). */}
         {!wide && <HomeHeader calendarTo="/coach/schedule" left={<CoachMenuButton name={profile?.full_name || t('nav:coach')} />}

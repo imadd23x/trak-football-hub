@@ -184,7 +184,7 @@ export function Evaluation({ game, opensAt, who, plans, shape = null, planFormat
       <div className="flex flex-wrap items-center gap-3">
         {/* TRAK-570 (Tarek, phone review, 23 Nov): Back looks as Training's, an outlined secondary button. */}
         {step > 0 && <Button variant="secondary" onClick={() => onStep(step - 1)}>{t('common:back')}</Button>}
-        {step < 2 && <Button className="ml-auto" onClick={() => onStep(step + 1)}>{next(step)}</Button>}
+        {step < 2 && <Button className="pine-buttons ml-auto" onClick={() => onStep(step + 1)}>{next(step)}</Button>}
       </div>
     </div>
   )

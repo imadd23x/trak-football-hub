@@ -22,8 +22,9 @@ describe('the top bar actions follow the design standard', () => {
   it('Create is a filled main button at the top', () => {
     const css = read('components/arc/action-morph/action-morph.module.css')
     const face = rule(css, '.root[data-anchor="top"] .fab')
-    expect(face).toMatch(/background:\s*var\(--accent\)/)
-    expect(face).toMatch(/color:\s*var\(--accent-foreground\)/)
+    // TRAK-862: on a coach's screens the orange, with pine words (src/index.css); otherwise the accent, as before.
+    expect(face).toMatch(/background:\s*var\(--button-main, var\(--accent\)\)/)
+    expect(face).toMatch(/color:\s*var\(--button-main-ink, var\(--accent-foreground\)\)/)
     expect(face).toMatch(/font-weight:\s*600/)
   })
 
@@ -33,10 +34,10 @@ describe('the top bar actions follow the design standard', () => {
     expect(css).toContain('.root[data-anchor="top"]:not([data-view="fab"]) .shape')
   })
 
-  it('Create is 44 px tall with a white plus, measured at its drawn weight', () => {
+  it("Create is 44 px tall with a plus in its words' colour, measured at its drawn weight", () => {
     const quickAdd = read('components/coach/QuickAdd.tsx')
     expect(quickAdd).toContain('{ width: topWidth, height: 44 }')
-    expect(quickAdd).toMatch(/<Plus size=\{16\} strokeWidth=\{2\.2\} aria-hidden="true" className="text-on-brand" \/>\{t\('nav:create'\)\}/)
+    expect(quickAdd).toMatch(/<Plus size=\{16\} strokeWidth=\{2\.2\} aria-hidden="true" \/>\{t\('nav:create'\)\}/)
     expect(quickAdd).toContain('context.font = `600 15px ${style.fontFamily}`')
   })
 })
@@ -46,7 +47,8 @@ describe('Create closes without a dark slab (step 2 review)', () => {
     const css = read('components/arc/action-morph/action-morph.module.css')
     expect(rule(css, '.root[data-anchor="top"][data-view="fab"] .shape')).not.toMatch(/background:\s*var\(--accent\)/)
     const face = rule(css, '.root[data-anchor="top"] .fab')
-    expect(face).toMatch(/background:\s*var\(--accent\)/)
-    expect(face).toMatch(/color:\s*var\(--accent-foreground\)/)
+    // TRAK-862: on a coach's screens the orange, with pine words (src/index.css); otherwise the accent, as before.
+    expect(face).toMatch(/background:\s*var\(--button-main, var\(--accent\)\)/)
+    expect(face).toMatch(/color:\s*var\(--button-main-ink, var\(--accent-foreground\)\)/)
   })
 })

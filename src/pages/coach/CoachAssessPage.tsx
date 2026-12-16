@@ -14,7 +14,7 @@ import { QuickAdd } from '@/components/coach/QuickAdd'
 import { SliderInput } from '@/components/trak/SliderInput'
 import { StageButtons } from '@/components/trak/StageButtons'
 import { AREA_WORD, SIX_AREAS, fourLine, isStage, ratingColumns, schemeFor, schemeOf, type AreaKey, type Scheme } from '@/lib/rating-areas'
-import { scoreToBand } from '@/lib/rating-engine'
+import { scoreColor, scoreToBand } from '@/lib/rating-engine'
 import { BANDS } from '@/lib/types'
 import type { BandType } from '@/lib/types'
 import { deriveCardStats } from '@/lib/cardStats'
@@ -35,6 +35,7 @@ import { usePlayerObjectives } from '@/components/coach/season-plan/usePlayerObj
 import { ObjectivesSection } from '@/components/coach/season-plan/Evaluation'
 import { allRated, emptyObjectives, isProgress, progressLabel, type ObjectivesEntry, type Progress } from '@/lib/objective-progress'
 import { shownObjective } from '@/lib/objective-words'
+import { OnlyYou } from '@/components/coach/games/OnlyYou'
 
 /** TRAK-559 (phone review, 23 Nov): 3 steps, not 5. The player and the bands; then the objectives (TRAK-526, only where
     the player's squad has a shared season plan) with the message and the private note, still two boxes (Imad, 16 Oct):
@@ -46,6 +47,9 @@ const STEPS = [
 ] as const
 
 /* ---------- helpers ---------- */
+
+/** The message and the private note: one plain box (TRAK-852). */
+const noteBox = 'w-full px-4 py-3 rounded-xl bg-surface border border-line text-sm text-ink outline-none resize-none placeholder:text-ink-3 disabled:opacity-40'
 
 function bandConfig(band: BandType) {
   return BANDS.find(b => b.word.toLowerCase() === band) ?? BANDS[BANDS.length - 1]
@@ -691,7 +695,9 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
         {/* J5: a player waiting for a parent cannot be opened. If consent is
             withdrawn mid-edit, the refused save sets consentWait: the form
             locks, and everything the coach entered stays in state. */}
-        <fieldset disabled={!formReady || saving || consentWait} className="contents">
+        {/* TRAK-852: the fieldset spaces its own cards. As "contents" the page's spacing skipped them (it reaches direct
+            children only), so the overall band sat against the sliders, and the message against the objectives. */}
+        <fieldset disabled={!formReady || saving || consentWait} className="m-0 min-w-0 space-y-5 border-0 p-0">
         {/* TRAK-559: the bands sit under the player once the player can be assessed. A player waiting for a parent shows
             none; consent withdrawn mid-edit keeps them on screen, locked by the fieldset, with what the coach set (J5). */}
         {stepId === 'player' && formReady && (!consentWait || started) && <>
@@ -702,31 +708,15 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
             : <SliderInput key={key} label={t(AREA_WORD[key])} value={values[key]} onChange={setters[key]} disabled={!formReady || saving || consentWait} />)}
         </div>
 
-        {/* ---- 6. overall band card, in the band's light tint (TRAK-229); stages have none (TRAK-813) ---- */}
-        {!stages && <div
-          className="flex flex-col items-center gap-2 py-5 rounded-2xl"
-          style={{
-            background: `linear-gradient(${overallCfg.bg}, ${overallCfg.bg}), rgb(var(--t-surface))`,
-            border: `1px solid ${overallCfg.border}`,
-            boxShadow: `0 0 24px ${overallCfg.bg}`,
-          }}
-        >
-          <span className="text-[9px] font-medium tracking-[0.12em] uppercase text-ink-3" style={{ fontFamily: 'var(--t-font-mono)' }}>
-            {t('coachAssess:overallBand')}
-          </span>
-          <span
-            className="inline-flex items-center justify-center px-5 rounded-full text-[16px] font-semibold"
-            style={{
-              height: 36,
-              color: overallCfg.text,
-              background: overallCfg.bg,
-              border: `1.5px solid ${overallCfg.border}`,
-            }}
-          >
-            {bandWord(overallCfg.word)}
-          </span>
-          <span className="text-[13px] text-ink-2 font-medium">
-            {(Math.round(avg * 10) / 10).toFixed(1)}
+        {/* ---- 6. overall band: a plain row on a card, the bar in the band's colour as the sliders above (TRAK-852,
+            Imad 16 Dec; it was a box in the band's tint, TRAK-229). Stages have none (TRAK-813). ---- */}
+        {!stages && <div role="group" aria-labelledby="assess-overall" className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-[14px_16px]">
+          <span id="assess-overall" className="text-[15px] font-medium text-ink">{t('coachAssess:overallBand')}</span>
+          <span className="flex min-w-0 items-center gap-3">
+            <span aria-hidden="true" className="h-1.5 w-24 overflow-hidden rounded-full bg-raised">
+              <span className="block h-full rounded-full" style={{ width: `${avg * 10}%`, backgroundColor: scoreColor(avg) }} />
+            </span>
+            <span className="text-sm text-ink-2">{bandWord(overallCfg.word)} · {(Math.round(avg * 10) / 10).toFixed(1)}</span>
           </span>
         </div>}
 
@@ -754,12 +744,10 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
         {!oneSave && <div className="space-y-1.5">
           <div className="flex justify-between items-center">
             <div>
-              <label htmlFor="assess-message" className="text-[9px] font-medium tracking-[0.12em] uppercase text-ink-2" style={{ fontFamily: 'var(--t-font-mono)' }}>
+              <label htmlFor="assess-message" className="text-lg font-medium text-ink">
                 {t('coachAssess:messageTo', { name: firstName })}
               </label>
-              <p className="text-[10px] text-ink-3 mt-1" style={{ fontFamily: 'var(--t-font)' }}>
-                {t('coachAssess:onlyNameSees', { name: firstName })}
-              </p>
+              <p className="text-sm text-ink-3">{t('coachAssess:onlyNameSees', { name: firstName })}</p>
             </div>
             <span className="text-[10px] text-ink-3">{shared.length}/300</span>
           </div>
@@ -772,12 +760,11 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
             maxLength={300}
             rows={3}
             placeholder={t('coachAssess:messageExample')}
-            // Blue: words the player reads. The private note is yellow and the
-            // same size, so the two never look interchangeable (TRAK-72 item 7).
+            // The same plain box as the private note; the note's lock tells them apart (TRAK-72 item 7, TRAK-852).
             data-tone="message"
-            className="w-full px-4 py-3 rounded-xl bg-raised border border-line-strong text-sm text-ink outline-none resize-none placeholder:text-ink-3 disabled:opacity-40"
+            className={noteBox}
           />
-          <p role="status" className="text-[10px] text-ink-3" style={{ fontFamily: 'var(--t-font)' }}>
+          <p role="status" className="text-sm text-ink-3">
             {liveUnchanged
               ? t('coachAssess:statusPublished', { name: firstName })
               : sharedPublished
@@ -794,13 +781,9 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
             and no family role can read it. */}
         <div className="space-y-1.5 pt-4">
           <div className="flex justify-between items-center">
-            <div>
-              <label htmlFor="assess-note" className="text-[9px] font-medium tracking-[0.12em] uppercase text-warning" style={{ fontFamily: 'var(--t-font-mono)' }}>
-                {t('coachAssess:privateNote')} <span className="text-ink-3">{t('coachAssess:optionalDash')}</span>
-              </label>
-              <p className="text-[10px] text-ink-3 mt-1" style={{ fontFamily: 'var(--t-font)' }}>
-                {t('coachAssess:onlyYouCanSee')}
-              </p>
+            <div className="flex items-center gap-2">
+              <label htmlFor="assess-note" className="text-lg font-medium text-ink">{t('coachAssess:privateNote')}</label>
+              <OnlyYou what={t('coachAssess:privateNoteWhat')} />
             </div>
             <span className="text-[10px] text-ink-3">{note.length}/300</span>
           </div>
@@ -814,8 +797,9 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
             rows={3}
             placeholder={t('coachAssess:noteExample')}
             data-tone="private"
-            className="w-full px-4 py-3 rounded-xl bg-warning/[0.08] border border-warning/40 text-sm text-ink outline-none resize-none placeholder:text-ink-3 disabled:opacity-40"
+            className={noteBox}
           />
+          <p className="text-sm text-ink-3">{t('coachAssess:optional')}</p>
         </div>
 
         </>}

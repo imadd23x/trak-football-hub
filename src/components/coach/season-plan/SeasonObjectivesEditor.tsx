@@ -1,10 +1,11 @@
-import { Plus, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/arc/input/input'
 import { Textarea } from '@/components/arc/textarea/textarea'
 import { Select } from '@/components/arc/select/select'
 import { MAX_SEASON_OBJECTIVES, OBJECTIVE_LINE_MAX, OBJECTIVE_TITLE_MAX, PHASES, phaseLabel, SEASON_OBJECTIVE_PRESETS, shownPreset } from '@/lib/season-plan'
 import { useTranslation } from '@/lib/i18n'
+import { AddChip } from '../AddChip'
 
 /* TRAK-350's season objectives card, which TRAK-356's Edit after sharing shares: up to three, each a title and what it
    looks like, from the mockup's six or the coach's own. Before the first share an objective is deleted; after it, it
@@ -61,14 +62,11 @@ export function SeasonObjectivesEditor({ objectives, focusKey, removeWord, onCha
         <h3 className="text-sm font-medium text-ink-2">{t('seasonPlan:addOne')}</h3>
         <div className="flex flex-wrap gap-2">
           {presets.filter(preset => !chosen.has(preset.title)).map(preset => (
-            <Button key={preset.title} variant="secondary" size="sm" disabled={full} title={preset.looksLike}
-              onClick={() => onAdd(preset.title, preset.looksLike, preset.phase)}>
-              <Plus size={16} aria-hidden="true" />{preset.title}
-            </Button>
+            <AddChip key={preset.title} disabled={full} title={preset.looksLike} onClick={() => onAdd(preset.title, preset.looksLike, preset.phase)}>
+              {preset.title}
+            </AddChip>
           ))}
-          <Button variant="secondary" size="sm" disabled={full} onClick={() => onAdd('', '', null)}>
-            <Plus size={16} aria-hidden="true" />{t('seasonPlan:writeYourOwn')}
-          </Button>
+          <AddChip disabled={full} onClick={() => onAdd('', '', null)}>{t('seasonPlan:writeYourOwn')}</AddChip>
         </div>
       </div>
     </section>

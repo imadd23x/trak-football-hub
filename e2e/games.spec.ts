@@ -43,6 +43,8 @@ const ABSENT = [{ squad_player_id: 'sq-9' }]
 /** game_plans as the database keeps them: one row per match, written by the app's upsert. TRAK-285: the line-up rows
  *  go under `line-up:<match>:<squad row>`. TRAK-286: a share under `share:<match>`, as share_game_plan logs it. */
 type Plans = Map<string, Record<string, unknown>>
+/** TRAK-852: a coach's own season objective, long enough to be wider than a phone's card on one line. */
+const LONG_OBJECTIVE = 'Win it back within five seconds of losing it, in their half'
 // TRAK-286: Theodoros Zagorakis (sq-1) signs in as a player to read the shared plan.
 const PLAYER = '97283000-0000-4000-8000-000000000002'
 
@@ -162,7 +164,10 @@ async function backend(context: BrowserContext, unexpected: string[], plans: Pla
     if (path === '/rest/v1/rpc/family_feature_on') return json(plans.has('look') && req.postDataJSON()?.p_feature !== 'player_frame') // TRAK-695: the player frame (player_frame) stays off here.
     if (path === '/rest/v1/rpc/family_academy') return json({ name: 'Rehearsal FC', logo_url: null })
     // TRAK-350: the season plan's switch is on here, so Home asks for the squad's plan; there is none.
-    if (path === '/rest/v1/season_plans') return json([])
+    if (path === '/rest/v1/season_plans') return json(plans.has('season') ? [{ id: 'plan-1', squad: 'U16', starts_on: '2026-09-01', ends_on: '2027-06-30',
+      shared_at: '2026-09-02T10:00:00Z', positions_known: true, watch_rule: null, last_shared_at: null, unshared_parts: [], unshared_players: [], eval_every: '6w' }] : [])
+    if (path === '/rest/v1/season_objectives') return json(plans.has('season') ? [{ id: 'so-1', place: 1, title: LONG_OBJECTIVE, looks_like: '',
+      phase: null, status: null, created_at: '2026-09-01T10:00:00Z', retired_at: null }] : [])
     if (path === '/rest/v1/coach_calendar_events') {
       const one = url.searchParams.get('id')?.replace(/^eq\./, '')
       return json(one ? MATCHES.filter(m => m.id === one) : MATCHES)
@@ -1194,5 +1199,16 @@ test("a game's plan in Greek on a phone: every answer of the switch fits its box
     return Math.min(w.left - box.left, box.right - w.right)
   }))
   for (const px of spare) expect(px).toBeGreaterThanOrEqual(6)
+  expect(await sideways(page)).toBeLessThanOrEqual(0)
+})
+
+// TRAK-852 (fault F8): a long season objective's chip was wider than its card on a phone, and the page scrolled
+// sideways. The chip wraps.
+test("a game's plan on a phone: a long season objective's chip stays inside its card", async ({ page, context }) => {
+  await open(page, context, '/coach/matches/m-next?tab=plan', 390, 844, new Map([['season', {}]]))
+  const chip = page.getByRole('button', { name: LONG_OBJECTIVE })
+  await expect(chip).toBeVisible()
+  const box = (await chip.boundingBox())!, card = (await page.getByRole('region', { name: 'Instructions' }).boundingBox())!
+  expect(box.x + box.width).toBeLessThanOrEqual(card.x + card.width - 16)
   expect(await sideways(page)).toBeLessThanOrEqual(0)
 })

@@ -79,9 +79,14 @@ test('a coach picks Ελληνικά on a laptop: the menu and Settings turn Gre
   await other.goto('/coach/home')
   await expect(other.getByRole('tablist', { name: 'Προπονητής' }).getByRole('tab', { name: 'Αρχική' })).toBeVisible()
   await expect(other.getByRole('tablist', { name: 'Προπονητής' }).getByRole('tab', { name: 'Προπόνηση' })).toBeVisible()
-  // TRAK-406: a long word gets a smaller font in its tab instead of being cut ("Προπόνη…").
+  // TRAK-406: a long word gets a smaller font in its tab instead of being cut ("Προπόνη…"). TRAK-852 (fault F9): measured
+  // as drawn, to the fraction of a pixel. A whole-number width let a word 0.25 px too wide through, and it was cut.
   const label = other.getByRole('tab', { name: 'Προπόνηση' }).locator('span').last()
-  expect(await label.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  expect(await label.evaluate(el => {
+    const words = document.createRange()
+    words.selectNodeContents(el)
+    return words.getBoundingClientRect().width <= el.getBoundingClientRect().width
+  })).toBe(true)
   await other.screenshot({ path: testInfo.outputPath('home-greek-390.png') })
   await phone.close()
 

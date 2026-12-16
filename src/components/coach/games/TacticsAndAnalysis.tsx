@@ -11,6 +11,7 @@ import { Input } from '@/components/arc/input/input'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { Textarea } from '@/components/arc/textarea/textarea'
 import { OnlyYou } from './OnlyYou'
+import { AddChip } from '../AddChip'
 import { shownObjective } from '@/lib/objective-words'
 
 /* TRAK-284 (Games 2/8): plan step 1 (TRAK-282). TRAK-287: locked at kick-off, the fields read only, the picker becomes
@@ -92,10 +93,10 @@ export function TacticsAndAnalysis({ opponent, squad = null, form, onFormChange,
           {form.goals.length < MAX_GOALS && !locked && picks.length > 0 && <div className="grid gap-2">
             <h3 className="text-sm font-medium text-ink-2">{t('coachMatches:fromSeasonPlan')}</h3>
             <div className="flex flex-wrap gap-2">{picks.map(o => (
-              <Button key={o.id} variant="secondary" size="sm" title={shownObjective(o.looks_like) || undefined}
+              <AddChip key={o.id} title={shownObjective(o.looks_like) || undefined}
                 onClick={() => change({ goals: [...form.goals, { title: shownObjective(o.title), looksLike: shownObjective(o.looks_like), seasonObjectiveId: o.id }] })}>
-                <Plus size={16} aria-hidden="true" />{shownObjective(o.title)}
-              </Button>))}
+                {shownObjective(o.title)}
+              </AddChip>))}
             </div>
           </div>}
           {form.goals.length < MAX_GOALS && !locked && <span><Button variant="ghost" size="sm" onClick={() => change({ goals: [...form.goals, emptyGoal()] })}>

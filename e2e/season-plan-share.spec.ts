@@ -136,6 +136,13 @@ for (const [width, height] of [[1440, 900], [390, 844], [2560, 1440]] as const) 
     for (const [button, heading] of [['Edit schedule', 'Season schedule'], ['Edit reminder', 'Watching reminder']] as const) {
       await page.getByRole('button', { name: button }).click()
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
+      await page.screenshot({ path: testInfo.outputPath(`${button.replace(' ', '-').toLowerCase()}-${width}.png`) })
+      // TRAK-852: a small form sits on the page itself, no card round its fields, and no wider than a form on a laptop.
+      for (const name of button === 'Edit schedule' ? ['Your season', 'Reports'] : [heading]) {
+        const part = page.getByRole('region', { name, exact: true })
+        expect(await part.evaluate(el => [getComputedStyle(el).borderTopWidth, getComputedStyle(el).backgroundColor])).toEqual(['0px', 'rgba(0, 0, 0, 0)'])
+        expect((await part.boundingBox())!.width).toBeLessThanOrEqual(672)
+      }
       await page.getByRole('button', { name: 'Cancel' }).click()
       await expect(page).toHaveURL(/\/coach\/season-plan$/)
     }

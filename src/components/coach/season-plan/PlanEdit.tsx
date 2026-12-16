@@ -46,7 +46,8 @@ function EditScreen({ part, problem, saving, canSave, onSave, children }: {
   const navigate = useNavigate()
   const back = () => navigate(PLAN)
   return (
-    <div className="arc grid gap-5">
+    // TRAK-852: a small form on the page itself, as Pen draws it: no card round its fields, no wider than a form.
+    <div className="arc grid max-w-[42rem] gap-5">
       <button type="button" onClick={back}
         className="inline-flex min-h-11 items-center gap-1 justify-self-start rounded-md text-[15px] font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
         <ChevronLeft size={16} aria-hidden="true" />{t('nav:seasonPlan')}
@@ -108,14 +109,14 @@ function ScheduleEdit({ coachId, squad, plan }: { coachId: string; squad: string
 
   return (
     <EditScreen part="schedule" problem={problem} saving={save.isPending} canSave={(datesChanged || rhythmChanged) && !bad} onSave={() => save.mutate()}>
-      <section aria-label={t('seasonPlan:yourSeason')} className="grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+      <section aria-label={t('seasonPlan:yourSeason')} className="grid gap-4">
         <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
           <DatePicker label={t('seasonPlan:starts')} value={isoToDate(startsOn)} onChange={edit(setStartsOn)} />
           <DatePicker label={t('seasonPlan:ends')} value={isoToDate(endsOn)} onChange={edit(setEndsOn)} minDate={isoToDate(startsOn)} />
         </div>
         {datesChanged && bad && <p role="alert" className="text-sm text-danger">{bad}</p>}
       </section>
-      <section aria-label={t('seasonPlan:reports')} className="grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+      <section aria-label={t('seasonPlan:reports')} className="grid gap-4">
         <EvaluationRhythm every={every} line={line} startsOn={startsOn || null} endsOn={endsOn || null}
           current={due ? due.since ?? due.next : undefined} onChange={next => { setEvery(next); setProblem(null) }} />
       </section>
@@ -144,7 +145,7 @@ function ReminderEdit({ coachId, squad, plan }: { coachId: string; squad: string
 
   return (
     <EditScreen part="reminder" problem={problem} saving={set.isPending} canSave={!training.isPending && current !== saved} onSave={save}>
-      <section aria-label={t('seasonPlan:part_reminder')} className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+      <section aria-label={t('seasonPlan:part_reminder')} className="grid gap-3">
         <div role="group" aria-labelledby="reminder-edit" className="grid gap-2">
           <span id="reminder-edit" className="text-sm font-medium text-ink">{t('seasonPlan:remindMeAfter')}</span>
           <div className="flex flex-wrap gap-2">

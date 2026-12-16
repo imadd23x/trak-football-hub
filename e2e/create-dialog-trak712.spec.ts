@@ -1,5 +1,4 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
-import { lightPine } from './chip-contrast'
 
 // TRAK-712 (TRAK-711 step 1, Imad 3 Dec): on a laptop (1280 × 800), Create › New event opens in the centred pop-up with
 // the page dimmed, not in a card hanging from the button. The same form; the date picker opens inside the pop-up, not
@@ -124,8 +123,7 @@ test('in light Pine, the New event pop-up, its boxes and its pickers are white',
   page.on('pageerror', error => errors.push(error.message))
   await page.setViewportSize({ width: 1280, height: 800 })
   await backend(context, [], unexpected)
-  await page.goto('/coach/schedule')
-  await lightPine(page)
+  await page.goto('/coach/schedule') // light Pine: the coach's look since TRAK-853
   const dialog = await openFromCreate(page)
   await expect(dialog).toBeVisible()
   const WHITE = 'rgb(255, 255, 255)'

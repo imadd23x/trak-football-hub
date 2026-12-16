@@ -1,5 +1,5 @@
 import { test, expect, devices, type BrowserContext, type Locator, type Page } from '@playwright/test'
-import { chipContrast, lightPine, listLook, PLAIN_ROW } from './chip-contrast'
+import { chipContrast, listLook, PLAIN_ROW } from './chip-contrast'
 
 // TRAK-283 (Games 1/8): Games home and a game's page with the academy's games switch on, at a phone's and a
 // laptop's width: no sideways scroll, and the keyboard reaches every control. TRAK-284: plan step 1, opponent and
@@ -260,19 +260,16 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     expect(keyboard.count).toBeGreaterThanOrEqual(5)
     expect(keyboard.missed).toEqual([])
     // TRAK-852: as Pen draws a list. A sentence-case heading, one panel with its rows inside, each status in plain words
-    // a reader can read. They were capitals, a bordered card a row, and outlined chips.
-    // Last in the test: it leaves the light Pine look on.
-    for (const pine of [false, true]) {
-      if (pine) await lightPine(page)
-      const look = await listLook(upcoming)
-      expect(look.heading).toBe('none')
-      expect(look.panel).toEqual({ edge: '1px', radius: '16px' })
-      for (const row of look.rows) expect(row).toEqual(PLAIN_ROW)
-      for (const status of await upcoming.getByRole('link').locator(':scope > :last-child').all()) expect((await chipContrast(status)).ratio).toBeGreaterThanOrEqual(4.5)
-      await expect(next.getByRole('heading', { name: 'Next match' })).toHaveCSS('text-transform', 'none')
-      expect((await chipContrast(next.getByText('Draft', { exact: true }))).ratio).toBeGreaterThanOrEqual(4.5)
-      await expect(next.getByText('Draft', { exact: true })).toHaveCSS('border-top-width', '0px')
-    }
+    // a reader can read. They were capitals, a bordered card a row, and outlined chips. In light Pine, the coach's look
+    // since TRAK-853.
+    const look = await listLook(upcoming)
+    expect(look.heading).toBe('none')
+    expect(look.panel).toEqual({ edge: '1px', radius: '16px' })
+    for (const row of look.rows) expect(row).toEqual(PLAIN_ROW)
+    for (const status of await upcoming.getByRole('link').locator(':scope > :last-child').all()) expect((await chipContrast(status)).ratio).toBeGreaterThanOrEqual(4.5)
+    await expect(next.getByRole('heading', { name: 'Next match' })).toHaveCSS('text-transform', 'none')
+    expect((await chipContrast(next.getByText('Draft', { exact: true }))).ratio).toBeGreaterThanOrEqual(4.5)
+    await expect(next.getByText('Draft', { exact: true })).toHaveCSS('border-top-width', '0px')
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
   })
@@ -392,20 +389,17 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
 
 // TRAK-285: on a phone the player's sheet is a bottom sheet: it opens, scrolls, and closes with Esc and with a swipe.
 // TRAK-852 (Imad, 16 Dec; fault F3): the "needs you" chip was a solid fill. In light Pine that was a muddy amber with
-// white words under AA. It takes the shared tint, today and in light Pine; so does the tab's "!".
-test('the "needs you" chip on a match page: a tint with words that read, today and in light Pine', async ({ page, context }, testInfo) => {
+// white words under AA. It takes the shared tint; so does the tab's "!". Light Pine is the coach's look (TRAK-853).
+test('the "needs you" chip on a match page: a tint with words that read in light Pine', async ({ page, context }, testInfo) => {
   const { unexpected, errors } = await open(page, context, '/coach/matches/m-next?tab=plan', 390, 844)
   const chip = page.getByText('Plan not written')
   const mark = page.getByRole('tab', { name: /Game plan/ }).getByText('!')
   await expect(chip).toBeVisible()
-  for (const [look, solid] of [['today', '234 179 8'], ['light-pine', '176 120 0']] as const) {
-    if (look === 'light-pine') await lightPine(page)
-    await page.screenshot({ path: testInfo.outputPath(`needs-you-chip-${look}.png`) })
-    for (const words of [chip, mark]) {
-      const { fill, ratio } = await chipContrast(words)
-      expect.soft(fill, `${look}: not the solid yellow`).not.toBe(solid)
-      expect.soft(ratio, `${look}: the words against the chip`).toBeGreaterThanOrEqual(4.5)
-    }
+  await page.screenshot({ path: testInfo.outputPath('needs-you-chip.png') })
+  for (const words of [chip, mark]) {
+    const { fill, ratio } = await chipContrast(words)
+    expect.soft(fill, 'not the solid amber').not.toBe('176 120 0')
+    expect.soft(ratio, 'the words against the chip').toBeGreaterThanOrEqual(4.5)
   }
   expect(unexpected).toEqual([])
   expect(errors).toEqual([])

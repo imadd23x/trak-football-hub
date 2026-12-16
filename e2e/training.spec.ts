@@ -427,15 +427,17 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await expect(warmup.getByRole('button', { name: /^Moving warm-up/, pressed: false })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Write your own' })).toHaveCount(0)
     // Plan session one column (25 Nov mockup): the part across the page, Your session under it at the same width, and
-    // one Review & share. On a laptop the five parts sit in one row; on a phone they wrap, in order.
+    // one Review & share. On a phone the five parts wrap, in order; TRAK-865 (Pen): on a laptop, in the 720 px column,
+    // one part to a row.
     const session = page.getByRole('region', { name: 'Your session' })
     const [partBox, sessionBox] = [(await warmup.boundingBox())!, (await session.boundingBox())!]
     expect(sessionBox.y).toBeGreaterThan(partBox.y + partBox.height)
     expect(Math.abs(sessionBox.width - partBox.width)).toBeLessThan(2)
     await expect(page.getByRole('button', { name: 'Review & share' })).toHaveCount(1)
-    const cardTops = await page.getByRole('list', { name: 'Parts of the session' }).getByRole('listitem').evaluateAll(items => items.map(li => Math.round(li.getBoundingClientRect().top)))
-    if (width > 1000) expect(new Set(cardTops).size).toBe(1)
-    else expect(cardTops).toEqual([...cardTops].sort((a, b) => a - b))
+    const cards = await page.getByRole('list', { name: 'Parts of the session' }).getByRole('listitem').evaluateAll(items => items.map(li => li.getBoundingClientRect()).map(r => ({ left: Math.round(r.left), top: Math.round(r.top) })))
+    const cardTops = cards.map(card => card.top)
+    expect(cardTops).toEqual([...cardTops].sort((a, b) => a - b))
+    if (width > 1000) expect([new Set(cards.map(card => card.left)).size, new Set(cardTops).size]).toEqual([1, 5])
     await page.waitForTimeout(400)
     await page.screenshot({ path: testInfo.outputPath(`training-plan-part-${width}.png`), fullPage: true })
     expect(await sideways(page)).toBeLessThanOrEqual(0)

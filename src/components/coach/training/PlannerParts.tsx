@@ -71,8 +71,9 @@ export function SessionCard({ parts, length, current, onOpen, onAdd, onReview, o
       <TotalLine parts={parts} length={length} />
     </div>
     <TimeBar parts={parts} length={length} current={current} />
-    {/* auto-fit: five parts fill one row on a laptop; more, or a phone, wrap in order. */}
-    <ol aria-label={t('coachTraining:partsOfSession')} className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr))]">
+    {/* auto-fit: on a phone or an upright tablet the parts fill a row and wrap in order. TRAK-865 (Pen): on a laptop, in
+        the 720 px column, one part to a row. */}
+    <ol aria-label={t('coachTraining:partsOfSession')} className="grid gap-2 [grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr))] laptop:[grid-template-columns:minmax(0,1fr)]">
       {parts.map((part, i) => <li key={part.key} className="min-w-0">
         <SessionTile part={part} index={i} count={parts.length} state={part.key === current ? 'now' : at >= 0 && i < at ? 'done' : 'next'}
           onOpen={() => onOpen(part.key)} />

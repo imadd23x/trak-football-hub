@@ -177,3 +177,28 @@ for (const [width, height] of [[1440, 900], [1440, 690], [1280, 800], [834, 1112
     expect(errors).toEqual([])
   })
 }
+
+// TRAK-860: Greek words run longer. On a phone the dark pitch, the three lists' switch and the bench rows fit the
+// screen: nothing scrolls sideways, the switch's three tabs show whole, and each row's name stays inside its row.
+test('the line-up in Greek on a phone: the pitch, the switch and the bench rows fit the screen', async ({ context, page }, testInfo) => {
+  const unexpected: string[] = []
+  await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
+  await backend(context, unexpected)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/coach/matches/m-358?tab=plan')
+  await page.getByRole('button', { name: 'Επόμενο: Ενδεκάδα και ρόλοι' }).click()
+  await expect(page.getByRole('group', { name: '4-4-2, βασικοί. Επίθεση προς τα πάνω.' })).toBeVisible()
+  const switcher = page.getByRole('tablist', { name: 'Εκτός γηπέδου' })
+  await switcher.scrollIntoViewIfNeeded()
+  await page.waitForTimeout(400)
+  expect(await sideways(page)).toBeLessThanOrEqual(0)
+  const clipped = await switcher.evaluate(list => list.parentElement!.scrollWidth - list.parentElement!.clientWidth)
+  expect(clipped, 'the three tabs fit without scrolling').toBeLessThanOrEqual(1)
+  // A long name wraps inside its own tab, never into the next one.
+  const crowded = await switcher.getByRole('tab').evaluateAll(tabs => tabs.filter(tab => tab.scrollWidth > tab.clientWidth + 1).map(tab => tab.textContent))
+  expect(crowded, 'each tab keeps its words inside it').toEqual([])
+  const outside = await page.getByRole('group', { name: 'Πάγκος', exact: true }).getByRole('button').evaluateAll(rows => rows.filter(row => row.scrollWidth > row.clientWidth + 1).map(row => `${row.textContent} ${row.scrollWidth}/${row.clientWidth}`))
+  expect(outside, 'every bench row keeps its words inside it').toEqual([])
+  await page.screenshot({ path: testInfo.outputPath('lineup-greek-390.png'), fullPage: true })
+  expect(unexpected).toEqual([])
+})

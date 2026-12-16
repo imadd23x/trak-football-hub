@@ -6,7 +6,7 @@
 /* Trak (TRAK-860): a list that fills its column, the tabs sharing it equally. */
 .listShell[data-fill] { display: flex; width: 100%; }
 .listShell[data-fill] .viewport, .listShell[data-fill] .list { width: 100%; }
-.listShell[data-fill] .trigger { flex: 1 1 0; }
+.listShell[data-fill] .trigger { flex: 1 1 0; padding-block: 4px; white-space: normal; text-align: center; line-height: 1.2; }
 .listShell[data-left="true"] .viewport { mask-image: linear-gradient(to right, transparent, black 35px, black); }
 .listShell[data-right="true"] .viewport { mask-image: linear-gradient(to right, black, black calc(100% - 35px), transparent); }
 .listShell[data-left="true"][data-right="true"] .viewport { mask-image: linear-gradient(to right, transparent, black 35px, black calc(100% - 35px), transparent); }

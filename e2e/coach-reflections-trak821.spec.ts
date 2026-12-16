@@ -94,6 +94,12 @@ for (const [width, height, name] of [[1280, 800, 'laptop'], [390, 844, 'phone']]
     await theirs.getByRole('button', { name: 'Add' }).click()
     await expect(theirs.getByText('Added')).toBeVisible()
     await page.getByRole('group', { name: 'Progress on Scans before receiving' }).getByRole('button', { name: 'On track' }).click()
+    if (name === 'laptop') {
+      // TRAK-852 (fault F2): the four answers spread across their track, not bunched at its left.
+      const answers = page.getByRole('group', { name: 'Progress on Scans before receiving' })
+      const track = (await answers.boundingBox())!, last = (await answers.getByRole('button', { name: 'Met', exact: true }).boundingBox())!
+      expect(track.x + track.width - (last.x + last.width)).toBeLessThan(12)
+    }
     await expect(page.getByText('Talk about this first')).toBeVisible()
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await page.waitForTimeout(300)

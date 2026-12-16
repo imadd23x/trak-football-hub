@@ -131,14 +131,14 @@ describe('J5: message to the player, private note, publish', { timeout: 20_000 }
     // labelled box saying who sees it.
     const message = screen.getByLabelText(/^Message to/i)
     const note = screen.getByLabelText(/^Private note/i)
-    expect(screen.getByText('Only you can see this.')).toBeInTheDocument()
+    // TRAK-852 (Imad, 16 Dec): the lock beside the heading says it, not a line under it.
+    expect(screen.getByRole('button', { name: 'Who sees the private note' })).toHaveAccessibleDescription('Only you can see this')
     expect(message.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  // TRAK-72 item 7: the player's message and the private note look different,
-  // at the same size. Since 16 Oct (Imad) the message is plain white and only
-  // the private note is coloured (yellow), so it stands out.
-  it('keeps the message white and the private note yellow, at the same size', async () => {
+  // TRAK-72 item 7: the player's message and the private note never look interchangeable. TRAK-852 (Imad, 16 Dec):
+  // no more yellow box under a red label. Both are the same plain box, and the note is told apart by its lock.
+  it('draws the message and the private note as the same plain box, the note told apart by its lock', async () => {
     showForm()
     await choose('player-b')
     const message = await toMessage() as HTMLTextAreaElement
@@ -146,15 +146,12 @@ describe('J5: message to the player, private note, publish', { timeout: 20_000 }
     const note = await toNote() as HTMLTextAreaElement
     expect(message.dataset.tone).toBe('message')
     expect(note.dataset.tone).toBe('private')
-    // TRAK-189: the plain text-box roles (they were white-at-N% on the dark theme).
-    expect(messageClass).toMatch(/\bbg-raised\b/)
-    expect(messageClass).toMatch(/\bborder-line-strong\b/)
+    expect(messageClass).toMatch(/\bbg-surface\b/)
+    expect(messageClass).toMatch(/\bborder-line\b/)
     expect(messageClass).not.toMatch(/sky-|amber-|warning/)
-    // TRAK-189: the private note's colour is the warning role (it was Tailwind's amber).
-    expect(note.className).toMatch(/border-warning\//)
+    expect(note.className).toBe(messageClass)
     expect(message.rows).toBe(note.rows)
-    expect(messageClass.replace(/(bg|border)-(raised|line-strong|warning)\S*/g, ''))
-      .toBe(note.className.replace(/(bg|border)-(raised|line-strong|warning)\S*/g, ''))
+    expect(document.querySelector('label[for="assess-note"]')!.className).not.toMatch(/uppercase|warning/)
   })
 
   // MVP Requirements J5: the message reaches the player only on Publish (published_at set)…

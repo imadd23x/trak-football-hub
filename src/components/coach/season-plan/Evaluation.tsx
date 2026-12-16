@@ -342,9 +342,10 @@ export function ObjectivesSection({ name, open, entry, onChange, theirs }: {
       {open.map(o => (
         <div key={o.id} className="grid gap-2">
           <p className="text-sm font-medium text-ink">{shownObjective(o.title)}</p>
-          {/* TRAK-534: four answers don't fit a phone's card in one row, so there they sit two by two instead of scrolling out of view. */}
+          {/* TRAK-534: four answers don't fit a phone's card in one row, so there they sit two by two instead of scrolling out of view.
+              TRAK-852 (fault F2): from a tablet up they spread across the track, where they sat bunched at its left. */}
           <SegmentedControl label={t('seasonPlan:rdProgressOn', { title: shownObjective(o.title) })} options={PROGRESS_OPTIONS.map(p => ({ value: p.value, label: progressLabel(p.value) }))} value={entry.progress[o.id] ?? ''}
-            className="[&>div]:grid [&>div]:grid-cols-2 tablet:[&>div]:flex"
+            className="[&>div]:grid [&>div]:w-full [&>div]:grid-cols-2 tablet:[&>div]:grid-cols-4"
             onValueChange={value => { if (isProgress(value)) onChange({ ...entry, progress: { ...entry.progress, [o.id]: value } }) }} />
           {theirs?.[o.id] && <TheirWord title={shownObjective(o.title)} name={name} mine={entry.progress[o.id]} theirs={theirs[o.id]!} />}
         </div>

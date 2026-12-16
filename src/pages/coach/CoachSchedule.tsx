@@ -514,7 +514,7 @@ export default function CoachSchedule() {
   }
 
   return (
-    <MobileShell width="wide">
+    <MobileShell width="one">
       {/* The season plan's pitch-ready look (TRAK-348, Tarek's 24 Nov mockup): one header with the squad and the
           drafts' state, bold bordered cards, and section headings with a coloured bar. The month stays on top at its
           compact size, so the picked day's events read straight under it on every screen. */}

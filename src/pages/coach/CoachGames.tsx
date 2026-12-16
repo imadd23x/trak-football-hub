@@ -9,7 +9,7 @@ import { type GameState, type PlanProgress, gameState, gameStatus, orderGames } 
 import { gameTitle, gameWhen, useGameEvaluations, useGamePlanChanges, useGamePlans, useGameShares, useGames, type Game } from '@/components/coach/games/useGames'
 import { matchResult } from '@/lib/games/results'
 import { EVENT_COLOR } from '@/lib/coach-events'
-import { LoadError, WIDE_COLUMN } from '@/components/trak'
+import { LoadError, ONE_COLUMN } from '@/components/trak'
 import { PitchIcon } from '@/components/icons/PitchIcon'
 import { Button } from '@/components/arc/button/button'
 import { Countdown } from '@/components/arc/countdown/countdown'
@@ -74,7 +74,7 @@ export default function CoachGames() {
 
   return (
     <div className="min-h-screen bg-ground pb-24">
-      <div className={WIDE_COLUMN}>
+      <div className={ONE_COLUMN}>
         {/* TRAK-376 (Imad, 5 Nov): on a phone the avatar opens the side menu, where the squad picker is. TRAK-422: PageTop. */}
         <PageTop title={t('nav:matches')} pill={<SquadBadge>{everySquad ? t('coachHome:allSquads') : squadName(coachSquad.squad)}</SquadBadge>} />
 
@@ -164,7 +164,7 @@ export function CoachPastMatches() {
 
   return (
     <div className="min-h-screen bg-ground pb-28">
-      <div className={WIDE_COLUMN}>
+      <div className={ONE_COLUMN}>
         <PageTop className="arc" title={t('coachMatches:pastMatches')} trail={<CoachTrail current={t('coachMatches:pastMatches')} />} />
         {failed ? <LoadError what={t('coachMatches:pastWhat')} onRetry={() => { void games.refetch(); void evaluations.refetch() }} retrying={games.isFetching || evaluations.isFetching} />
           : loading ? <LoadingSkeleton label={t('coachMatches:loadingPast')} lines={2} rows={4} className="pt-6" />

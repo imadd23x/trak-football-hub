@@ -25,7 +25,7 @@ import { PastPlanSheet } from '@/components/coach/training/PastPlanSheet'
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { PitchViewRoute, ToTab, TrainingRoute } from './CoachTrainingPlan'
 import { AllDrills, ChangePractice, ClubDrillPage, ClubDrills, DrillPage, LibraryHome, MyDrills, PracticePage } from './DrillLibrary'
-import { LoadError, WIDE_COLUMN } from '@/components/trak'
+import { LoadError, ONE_COLUMN } from '@/components/trak'
 import { Button } from '@/components/arc/button/button'
 import { Countdown } from '@/components/arc/countdown/countdown'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
@@ -103,7 +103,7 @@ function Page({ view, children }: { view: 'sessions' | 'drills'; children: React
   const coachSquad = useCoachSquad(user?.id)
   return (
     <div className="min-h-screen bg-ground pb-28">
-      <div className={WIDE_COLUMN}>
+      <div className={ONE_COLUMN}>
         {/* Kostas, 30 Oct: no visible title ("training" too repetitive). TRAK-422 (Kostas, 13 Nov): every coach page has
             the one title, Training too, with its Sessions / Drills switch beside it. */}
         <PageTop title={t('nav:training')} pill={<SquadBadge>{coachSquad.everySquad ? t('coachHome:allSquads') : squadName(coachSquad.squad)}</SquadBadge>}>
@@ -320,7 +320,7 @@ function PastTrainings() {
 
   return (
     <div className="min-h-screen bg-ground pb-28">
-      <div className={WIDE_COLUMN}>
+      <div className={ONE_COLUMN}>
         <PageTop className="arc" title={t('coachTraining:pastTrainings')} trail={<CoachTrail current={t('coachTraining:pastTrainings')} />} />
         {past.error ? <LoadError what={t('coachTraining:pastWhat')} onRetry={() => void past.refetch()} retrying={past.isFetching} />
           : past.isPending ? <LoadingSkeleton label={t('coachTraining:loadingPast')} lines={2} rows={4} className="pt-6" />

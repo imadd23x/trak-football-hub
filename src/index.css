@@ -357,6 +357,8 @@
 
 @media (min-width: 1024px) and (min-height: 500px) {
   :root[data-layout="coach"] { --wide-w: min(calc(100vw - var(--rail-w, 0px)), 1280px); }
+  /* TRAK-865 (Pen): a coach's one-column page (ONE_COLUMN) is 720 px of content on a laptop, its 32 px sides outside it. */
+  :root[data-layout="coach"]:not([data-frame]) { --one-w: calc(var(--page-w) + 4rem); }
   /* With no bottom bar, the room kept for it goes: Assess's Back and Next sit at
      the bottom, and the Trainings frame runs down to it (below the frame's 64 px
      top bar and its own 105 px header). */
@@ -769,6 +771,7 @@
   .trak-page { --col-w: var(--page-w); max-width: var(--col-w); }
   .trak-read { --col-w: var(--read-w); max-width: var(--col-w); }
   .trak-wide { --col-w: var(--wide-w); max-width: var(--col-w); }
+  .trak-one { --col-w: var(--one-w, var(--wide-w)); max-width: var(--col-w); }
   /* A bar fixed to the bottom of a page: centred on the page, right of the rail. */
   .trak-page-bar { left: calc(50% + var(--rail-w) / 2); max-width: var(--col-w, var(--page-w)); }
 

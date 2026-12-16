@@ -157,7 +157,7 @@ export default function CoachHomePage() {
       : fromCard(positionEvents[0]) ?? fromCard(watchEvents[0]) ?? fromCard(stuckEvents[0])
 
   return (
-    <MobileShell width="wide">
+    <MobileShell width="one">
       {/* TRAK-862 (Pen): Home's next steps stay pine; Create is its orange. */}
       <div className="pine-buttons pt-5 pb-24">
         {/* TRAK-259: on a phone the avatar opens the menu and the calendar sits beside the bell; a laptop has both

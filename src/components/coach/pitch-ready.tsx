@@ -25,9 +25,11 @@ export const LIST = 'grid divide-y divide-line/60 overflow-hidden rounded-2xl bo
 export const LIST_ROW = 'relative flex items-center justify-between gap-3 p-4 pl-7 transition-colors hover:bg-raised/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary'
 export const ROW_BAR = 'absolute inset-y-4 left-3.5 w-[3px] rounded-sm'
 /** TRAK-863 (Pen): a match or training to come shows its day, small, over its time in kit lettering (a shirt number's
- *  lettering). Kit digits differ in width, so the column is fixed and the names beside it line up. No time yet: a dash. */
+ *  lettering). Kit digits differ in width, so the column is fixed and the names beside it line up. No time yet: a dash.
+ *  TRAK-865: the longest day in English or Greek ("Παρ 27 Μαρ", "Wed 27 May") is 74 px at a phone's 13 px and 86 px at a
+ *  laptop's 15 px, so the column is 76 px, and 88 px on a laptop. */
 export function RowWhen({ day, time }: { day: string; time: string | null }) {
-  return <span className="grid w-[4.75rem] flex-none gap-1">
+  return <span className="grid w-[4.75rem] flex-none gap-1 laptop:w-[5.5rem]">
     <span className="truncate text-[13px] text-ink-2">{day}</span>
     <span className="font-kit text-[22px] leading-none text-ink">{time ?? '–'}</span>
   </span>

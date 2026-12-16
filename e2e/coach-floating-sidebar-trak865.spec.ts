@@ -5,6 +5,28 @@ import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 // and centres its row level with the club's name. A small laptop or a tablet on its side (1,024), a laptop (1,440) and
 // a 2,560 px monitor, in English and Greek. Production build, synthetic intercepted backend.
 const COACH = '98650000-0000-4000-8000-000000000001'
+const DAY = 24 * 60 * 60_000
+
+// Matches and trainings to come and gone, with long names, so the lists and cards have rows to fit.
+function event(id: string, kind: 'match' | 'training', days: number, time: string, over: Record<string, unknown> = {}) {
+  const date = new Date(Date.now() + days * DAY).toISOString().slice(0, 10)
+  const startsAt = new Date(`${date}T${time}:00Z`)
+  return { id, coach_user_id: COACH, squad: 'U16', title: kind === 'match' ? 'Match' : `Training ${id}`, event_type: kind, published: true,
+    status: 'scheduled', starts_at: startsAt.toISOString(), ends_at: new Date(+startsAt + 90 * 60_000).toISOString(),
+    event_date: date, start_time: `${time}:00`, venue: 'Harbour Ground', family_note: null, ...over }
+}
+const on = (date: string) => ({ event_date: date, start_time: '18:00:00', starts_at: `${date}T18:00:00Z`, ends_at: `${date}T19:30:00Z` })
+const EVENTS = [
+  event('m-next', 'match', 2, '11:00', { opponent: 'Harbour Town Football Academy', home_away: 'away' }),
+  event('m-later', 'match', 4, '19:45', { opponent: 'Bay Rovers', home_away: 'home' }),
+  event('m-past', 'match', -5, '10:00', { opponent: 'Coral Bay Athletic', home_away: 'home' }),
+  event('t-next', 'training', 1, '17:30', { title: 'Pressing triggers and the first defender', venue: 'Pitch 2' }),
+  event('t-later', 'training', 3, '09:00', { title: 'Finishing in the box' }),
+  event('t-past', 'training', -2, '17:30', { title: 'Rondos' }),
+  // About the longest days a row writes: "Wed 26 May" in English, "Παρ 26 Μαρ" in Greek.
+  event('m-long', 'match', 0, '18:00', { ...on('2027-05-26'), opponent: 'Palm City', home_away: 'home' }),
+  event('t-long', 'training', 0, '18:00', { ...on('2027-03-26'), title: 'Small-sided games' }),
+]
 
 async function backend(context: BrowserContext, unexpected: string[]) {
   const user = { id: COACH, email: 'coach@e865.test', email_confirmed_at: '2026-10-01T00:00:00Z',
@@ -28,6 +50,11 @@ async function backend(context: BrowserContext, unexpected: string[]) {
     if (path === '/rest/v1/rpc/my_session_is_live') return json(true)
     // Every switch on: the longest menu (Matches, Training, Announcements, Tasks).
     if (path === '/rest/v1/rpc/feature_on') return json(true)
+    if (path === '/rest/v1/coach_calendar_events') {
+      const kind = url.searchParams.get('event_type')?.replace(/^eq\./, '')
+      const one = url.searchParams.get('id')?.replace(/^eq\./, '')
+      return json(EVENTS.filter(e => (!kind || e.event_type === kind) && (!one || e.id === one)))
+    }
     // Layout only: every other read is empty.
     if (path.startsWith('/rest/v1/')) return json(req.method() === 'GET' || path.startsWith('/rest/v1/rpc/') ? [] : null)
     unexpected.push(`${req.method()} ${path}`)
@@ -91,6 +118,57 @@ for (const language of ['en', 'el'] as const) {
       expect(folded.railW).toBe('92px')
       expect(folded.sideways).toBeLessThanOrEqual(0)
 
+      expect(unexpected).toEqual([])
+      expect(errors).toEqual([])
+    })
+  }
+}
+
+// TRAK-865 (Pen): on a laptop a coach's one-column pages are Pen's 720 px column (784 px with its 32 px sides), centred
+// beside the sidebar; at 1,024 px it fits in the 808 px beside it. Squad's grid keeps the wide column.
+const ONE_COLUMN_PAGES = [
+  ['Home', '/coach/home'], ['Events', '/coach/schedule'], ['Matches', '/coach/matches'], ['Past matches', '/coach/matches/past'],
+  ['Training', '/coach/training'], ['Past trainings', '/coach/training/past'], ['Drills', '/coach/training/drills'],
+  ['Announcements', '/coach/announcements'], ['Tasks', '/coach/tasks'], ['Settings', '/settings'],
+] as const
+
+/** The page's column, and any word cut in it: a box narrower than its words, an ellipsis included, not counting a row
+ *  that scrolls. */
+const column = (page: Page) => page.evaluate(() => {
+  const col = document.querySelector<HTMLElement>('.trak-one')
+  if (!col) return null
+  const r = col.getBoundingClientRect(), cut: string[] = []
+  for (const el of col.querySelectorAll<HTMLElement>('*')) {
+    if (![...el.childNodes].some(n => n.nodeType === Node.TEXT_NODE && n.textContent!.trim())) continue
+    const style = getComputedStyle(el)
+    if (style.display === 'inline' || el.clientWidth <= 1 || ['auto', 'scroll'].includes(style.overflowX)) continue
+    if (el.scrollWidth > el.clientWidth + 1) cut.push(el.textContent!.trim().slice(0, 40))
+  }
+  return { x: Math.round(r.x), width: Math.round(r.width), cut, sideways: document.documentElement.scrollWidth - window.innerWidth }
+})
+
+for (const language of ['en', 'el'] as const) {
+  for (const [width, height] of [[1024, 768], [1440, 900], [2560, 1440]] as const) {
+    test(`${language === 'el' ? 'Greek' : 'English'} at ${width} px: the one-column pages sit in the 720 px column, nothing cut`, async ({ page, context }, info) => {
+      const unexpected: string[] = [], errors: string[] = []
+      page.on('pageerror', error => errors.push(error.message))
+      if (language === 'el') await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
+      await page.setViewportSize({ width, height })
+      await backend(context, unexpected)
+      const wide = Math.min(784, width - 216)
+      const found: Record<string, unknown> = {}, wanted: Record<string, unknown> = {}
+      for (const [name, path] of ONE_COLUMN_PAGES) {
+        await page.goto(path)
+        await expect(page.getByRole('heading').first()).toBeVisible()
+        await expect(page.getByRole('status', { name: /^(Loading|Φόρτωση)/ })).toHaveCount(0)
+        await page.evaluate(() => document.fonts.ready)
+        await page.waitForTimeout(300)
+        const got = await column(page)
+        found[name] = got && { x: got.x, width: got.width, cut: got.cut, sideways: got.sideways <= 0 }
+        wanted[name] = { x: 216 + Math.round((width - 216 - wide) / 2), width: wide, cut: [], sideways: true }
+        if (width === 1440) await page.screenshot({ path: info.outputPath(`${name.toLowerCase().replace(/ /g, '-')}-${language}-1440.png`), fullPage: true })
+      }
+      expect(found).toEqual(wanted)
       expect(unexpected).toEqual([])
       expect(errors).toEqual([])
     })

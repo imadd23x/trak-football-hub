@@ -66,7 +66,8 @@ for (const [width, height, label, folded] of [[1440, 900, 'laptop', false], [102
     await expect(fold).toHaveAttribute('aria-expanded', folded ? 'false' : 'true')
     await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--rail-w').trim())).toBe(folded ? '68px' : '192px')
     await menu.getByRole('button', { name: /^Development/ }).click()
-    await expect(page).toHaveURL(/\/player\/development$/)
+    // TRAK-856: the player look is always on, so Development opens on Objectives.
+    await expect(page).toHaveURL(/\/player\/development\/objectives$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Development' })).toBeAttached()
     await expect(menu.getByRole('button', { name: /^Development/ })).toHaveAttribute('aria-current', 'page')
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
@@ -85,7 +86,8 @@ for (const [width, height, label] of [[834, 1112, 'tablet held upright'], [390, 
     await expect(page.getByRole('button', { name: /sidebar/ })).toHaveCount(0)
     await bar.getByRole('tab', { name: 'More' }).click()
     const sheet = page.getByRole('dialog', { name: 'More' })
-    await expect(sheet.getByRole('link')).toHaveText(['Stats', 'My card', 'Profile'])
+    // TRAK-726: in the look, My card leads More.
+    await expect(sheet.getByRole('link')).toHaveText(['My card', 'Stats', 'Profile'])
     await sheet.getByRole('link', { name: 'Stats' }).click()
     await expect(page).toHaveURL(/\/player\/stats$/)
     await expect(page.getByRole('dialog', { name: 'More' })).toHaveCount(0)

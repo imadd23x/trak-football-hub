@@ -3,9 +3,10 @@
  * (TRAK-740, Kostas 4 Dec: This week stays on Home only): Coming up (the next 5 from today, cancelled ones left out, a changed one marked Updated) and Month (today's
  * calendar, the chosen day's events under it, a cancelled one struck through). Every event opens /player/events/<id>.
  * With the switch off, the route opens Home. Test people are footballers.
+ * TRAK-856: the player look is always on, so the tests of these screens without it went; the look's own tests cover them.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
@@ -55,18 +56,8 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); localStorage.clear() })
 
 const region = (name: string) => screen.findByRole('region', { name }, { timeout: 8000 })
-/** True when `a` comes before `b` on the page. */
-const before = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
 
 describe('TRAK-699: Events in the player frame', () => {
-  it('switch on: Coming up, then Month, in one column; no week picker (TRAK-740)', async () => {
-    renderApp('/player/events')
-    const [coming, month] = [await region('Coming up'), await region('Month')]
-    expect(before(coming, month)).toBe(true)
-    expect(within(month).getByRole('grid')).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'This week' })).toBeNull()
-    expect(screen.queryByText('This week')).toBeNull()
-  }, 20_000)
 
   it('Coming up: the next 5 from today, cancelled ones left out, each opening its own link, a changed one Updated', async () => {
     renderApp('/player/events')
@@ -79,18 +70,6 @@ describe('TRAK-699: Events in the player frame', () => {
     expect(within(rows[1]).getByText(/Harbour Athletic/)).toBeInTheDocument()
     expect(within(rows[1]).getByText('Updated 3 Dec')).toBeInTheDocument()
     expect(within(rows[0]).queryByText(/Updated/)).toBeNull()
-  }, 20_000)
-
-  it("Month: today's events under the calendar, a cancelled one struck through, opening its own link", async () => {
-    renderApp('/player/events')
-    const month = await region('Month')
-    const rondos = await within(month).findByRole('button', { name: /Rondos/ })
-    expect(rondos.className).toContain('line-through')
-    fireEvent.click(rondos)
-    expect(window.location.pathname).toBe('/player/events/ev-today')
-    // TRAK-704: it opens in its pop-up, over the list, which stays drawn behind it.
-    expect(await screen.findByRole('dialog', {}, { timeout: 8000 })).toBeInTheDocument()
-    expect(screen.getByText('Coming up')).toBeInTheDocument()
   }, 20_000)
 
   it("switch off: the route opens today's Home", async () => {

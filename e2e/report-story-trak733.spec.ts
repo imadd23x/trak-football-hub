@@ -1,11 +1,11 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
-// TRAK-733 (Player look 10/15, index TRAK-723): with player_frame and player_look on, a report in a real browser. On a
+// TRAK-733 (Player look 10/15, index TRAK-723): with player_frame on, a report in a real browser. On a
 // phone (390×844) it is a story of four steps: Your level, Your game, What you did, From your coach; a tap on the
 // right half goes on, on the left half back; the arrow keys too; ticks across the top. TRAK-764: the story covers the
 // whole screen, × closes it, and its last step has Full report and See my card. On a laptop (1440×900) the same report
 // is one page in one column (TRAK-752) ending with Full report and See my card side by side; Full report is a page of
-// its own. Switch off: TRAK-700's spec.
+// its own.
 // Production build, synthetic intercepted backend. Footballers' names.
 const PLAYER = '97733000-0000-4000-8000-000000000001'
 const COACH = '97733000-0000-4000-8000-000000000002'
@@ -36,7 +36,7 @@ async function backend(context: BrowserContext, unexpected: string[]) {
     .map(value => Buffer.from(JSON.stringify(value)).toString('base64url')).join('.') + '.synthetic'
   await context.addInitScript(session => localStorage.setItem('sb-xbykbqolvqyqmipikuae-auth-token', JSON.stringify(session)),
     { access_token: token, refresh_token: 'synthetic-story733-refresh', expires_in: 3600, expires_at: exp, token_type: 'bearer', user })
-  const features = ['events', 'family_look', 'player_frame', 'games', 'player_look']
+  const features = ['events', 'family_look', 'player_frame', 'games']
   const rows: Record<string, unknown> = {
     '/rest/v1/squad_players': [{ id: 'sq-733', coach_user_id: COACH, age_group: 'U16', status: 'active', shirt_number: 10 }],
     '/rest/v1/player_details': { shirt_number: null },

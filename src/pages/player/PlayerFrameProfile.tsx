@@ -1,27 +1,24 @@
 import { useId, useState, type ReactNode } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Navigate, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { Bell, CalendarDays, Check, ChevronRight, CircleHelp, ClipboardList, KeyRound, Languages, User, Users, UsersRound } from 'lucide-react'
+import { Bell, CalendarDays, Check, CircleHelp, ClipboardList, KeyRound, Languages, User, Users, UsersRound } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell } from '@/components/trak'
 import { SectionLabel } from '@/components/trak/standard/SectionLabel'
-import { PlayerFace } from '@/components/trak/PlayerFace'
 import { useFamilyAcademy } from '@/components/trak/FamilyFrame'
 import { FamilyRows, familyCard } from '@/components/trak/FamilyPage'
 import { useCalendarLinkStatus } from '@/components/trak/AddToCalendar'
 import { ShirtBadge } from '@/components/player/ShirtBadge'
-import { useFeatureState } from '@/components/trak/parked'
 import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/arc/input/input'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { ParentInviteCard } from '@/components/player/ParentInviteCard'
 import { loadConnections } from '@/components/player/PlayerConnections'
-import { EventReminders, LanguageChoice } from '@/pages/Settings'
 import { ProfilePage } from '@/pages/player/ProfilePages'
 import { isProfilePage, useRemindersOn } from '@/lib/profile-pages'
-import { isTechnicalChildAddress, childUsername } from '@/lib/child-login'
+import { isTechnicalChildAddress } from '@/lib/child-login'
 import { seasonYears, useMySeason } from '@/lib/my-season'
 import { rosterSquad } from '@/lib/roster-squad'
 import { playerShirtKey } from '@/lib/player-shirt'
@@ -34,17 +31,15 @@ import { languageOf, useLanguage } from '@/lib/i18n'
    - App: language and, for a player with their own email, event reminders.
    - The parent invite card, and Account (password, How Trak works, all settings, sign out).
    Calendar and "Who can see your Trak" left this page; the calendar stays in Settings.
-   Where the academy's player look is on, ProfileLook (TRAK-735) is the page instead, and Settings folds into it
-   (TRAK-765): its rows open /player/profile/<page> (ProfilePages). With the look off, those addresses open Settings. */
+   Since TRAK-856 the page is always ProfileLook (TRAK-735), and Settings folds into it (TRAK-765): its rows open
+   /player/profile/<page> (ProfilePages). */
 
 type Squad = { squad: string | null; rosterShirt: number | null; ownShirt: number | null }
 
 export default function PlayerFrameProfile() {
   const { t } = useLanguage()
-  const { user, profile, signOut } = useAuth()
+  const { user, profile } = useAuth()
   const academy = useFamilyAcademy('player')
-  const lookState = useFeatureState('player_look')
-  const look = lookState.on
   const { page } = useParams()
   // TRAK-437: the position the coach set, nothing if none.
   const plan = useMySeason().data
@@ -69,69 +64,15 @@ export default function PlayerFrameProfile() {
     },
   })
   if (!user) return null
-  // TRAK-765: one of Profile's own pages. Until the look switch answers, nothing, so the page never bounces.
+  // TRAK-765: one of Profile's own pages.
   if (page !== undefined) {
-    if (!lookState.known) return null
-    if (!look) return <Navigate to={`/settings#${encodeURIComponent(page)}`} replace />
     return isProfilePage(page) ? <ProfilePage page={page} userId={user.id} /> : <Navigate to="/player/profile" replace />
   }
   const name = profile?.full_name || ''
   const childLogin = isTechnicalChildAddress(user.email)
   const coaches = connections.data?.coaches.map(coach => coach || t('common:linked')) ?? []
-  if (look) return <ProfileLook userId={user.id} name={name} position={plan?.position} season={plan ? seasonYears(plan) : null}
+  return <ProfileLook userId={user.id} name={name} position={plan?.position} season={plan ? seasonYears(plan) : null}
     academy={academy?.name} coaches={coaches} parents={connections.data?.parents} squad={squad.data} childLogin={childLogin} />
-  const where = [academy?.name, coaches.length ? t('common:coachNamed', { name: coaches.join(', ') }) : null].filter(Boolean).join(' · ')
-
-  return <MobileShell width="page">
-    <div className="arc grid grid-cols-[minmax(0,1fr)] gap-6 pb-4">
-      <section aria-label={t('common:you')} className={`${familyCard} flex items-center gap-4`}>
-        <PlayerFace name={name || '?'} size="xl" />
-        <div className="grid min-w-0 gap-0.5">
-          <p className="truncate text-[20px] font-medium tracking-[-0.01em] text-ink">{name}</p>
-          {(plan?.position || squad.data?.squad) && <p className="text-[15px] text-ink-2">{[plan?.position, squad.data?.squad].filter(Boolean).join(', ')}</p>}
-          {where && <p className="text-sm text-ink-3">{where}</p>}
-        </div>
-      </section>
-
-      <Group id="profile-details" label={t('common:yourDetails')} hint={t('common:yourDetailsHint')}>
-        <Rows>
-          <Row label={t('settings:name')} value={name || '—'} />
-          <Row label={t('common:position')} value={plan?.position || t('common:notSet')} />
-          <Row label={t('common:squad')} value={squad.data?.squad || t('common:notSet')} />
-          {plan && <Row label={t('common:season')} value={seasonYears(plan)} />}
-          <ShirtRow userId={user.id} read={squad.data} />
-          <Row label={childLogin ? t('settings:username') : t('settings:email')} value={childLogin ? childUsername(user.email) : user.email || '—'} />
-        </Rows>
-      </Group>
-
-      <Group id="profile-app" label={t('common:appSettings')}>
-        <div className={`${familyCard} grid gap-5`}>
-          <div className="grid gap-2">
-            <span aria-hidden="true" className="text-sm font-medium text-ink">{t('settings:language')}</span>
-            <LanguageChoice userId={user.id} />
-          </div>
-          {/* TRAK-136: a child's username login never gets email, so no reminders switch. */}
-          {!childLogin && <div className="-my-3"><EventReminders userId={user.id} /></div>}
-        </div>
-      </Group>
-
-      <ParentInviteCard />
-
-      <Group id="profile-account" label={t('settings:account')}>
-        <Rows>
-          <LinkRow label={t('settings:password')} to="/settings#account" />
-          <LinkRow label={t('nav:howTrakWorks')} to="/how-it-works" />
-          <LinkRow label={t('common:allSettings')} to="/settings" />
-          <li>
-            <button type="button" className={`${rowLine} w-full text-left hover:bg-raised focus-visible:bg-raised`}
-              onClick={() => { void signOut(user.id).then(({ error }) => { if (error) toast.error(t('settings:signOutError')) }) }}>
-              <span className="flex-1 text-ink">{t('settings:signOut')}</span>
-            </button>
-          </li>
-        </Rows>
-      </Group>
-    </div>
-  </MobileShell>
 }
 
 /* TRAK-735 (player look 12/15), one column on phone and laptop (L13): who you are, the rows, the App's theme, and who
@@ -219,15 +160,6 @@ function Row({ label, value }: { label: string; value: ReactNode }) {
   return <li className={rowLine}>
     <span className="flex-1 text-ink-2">{label}</span>
     <span className="min-w-0 truncate text-right text-ink">{value}</span>
-  </li>
-}
-
-function LinkRow({ label, to }: { label: string; to: string }) {
-  return <li>
-    <Link to={to} className={`${rowLine} hover:bg-raised focus-visible:bg-raised`}>
-      <span className="flex-1 text-ink">{label}</span>
-      <ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
-    </Link>
   </li>
 }
 

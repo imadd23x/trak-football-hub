@@ -1,5 +1,5 @@
 /**
- * TRAK-774 (Stats and Development 1/6, index TRAK-773): with player_frame and player_look on, Stats is "how am I doing
+ * TRAK-774 (Stats and Development 1/6, index TRAK-773): with player_frame on, Stats is "how am I doing
  * right now?": Your level first (the latest report's band in kit lettering, the change from the report before), then
  * Season so far, Your jobs and Trainings attended, then This season (a column per report, the next one dashed).
  * Objectives on track is gone. No report yet: no Your level and no This season. Test people are footballers.
@@ -51,7 +51,7 @@ function backend(reports: FamilyReport[]) {
     table('game_for_player', []), table('report_for_player', reports as unknown as Record<string, unknown>[]),
     rpcRows('matches_for_player', [MATCH]), rpcRows('child_events', []), rpcRows('child_training_attendance', [{ attended: 5, total: 6 }]),
     rpc('family_training_history', () => []), rpc('my_consent_status', () => ({ required: false, invited_parent: null })),
-    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame', 'player_look'].includes(p_feature as string)),
+    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame'].includes(p_feature as string)),
     rpcRows('family_academy', [{ name: 'Trak Test Academy', logo_url: null }]),
     rpc('season_plan_for_player', () => [PLAN]),
   )

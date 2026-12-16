@@ -1,7 +1,6 @@
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { BANDS, PINE_BANDS } from '@/lib/types'
 import { scoreColor, scoreToBand } from '@/lib/rating-engine'
-import { useFeature } from '@/components/trak/parked'
 import { useTranslation } from '@/lib/i18n'
 import { STAGES, STAGE_COUNT, isStage, stageColours } from '@/lib/rating-areas'
 import { bandWord } from '@/lib/band-words'
@@ -68,13 +67,13 @@ function StageSteps({ label, stage }: { label: string; stage: number | null }) {
   )
 }
 
-/** Difficult fills one step, Exceptional all five, in the band's colour (the look's own where player_look is on). A
- *  screen reader hears "Work rate: Good, up", not the boxes. Only the player frame draws it, so only it reads the switch. */
+/** Difficult fills one step, Exceptional all five, in the player look's own band colour (always, since TRAK-856). A
+ *  screen reader hears "Work rate: Good, up", not the boxes. Only the player frame draws it, so coach and parent band
+ *  colours are untouched. */
 function BandSteps({ label, band, move }: { label: string; band: (typeof BANDS)[number] | null; move: -1 | 0 | 1 }) {
   const { t } = useTranslation()
-  const pine = useFeature('player_look')
   const filled = band ? BANDS.length - BANDS.indexOf(band) : 0
-  const colour = band && (pine ? PINE_BANDS[band.word as keyof typeof PINE_BANDS].color : band.color)
+  const colour = band && PINE_BANDS[band.word as keyof typeof PINE_BANDS].color
   const moved = move === 1 ? t('coachSquad:up') : move === -1 ? t('coachSquad:down') : null
   const Arrow = move === 1 ? ArrowUp : ArrowDown
   return (

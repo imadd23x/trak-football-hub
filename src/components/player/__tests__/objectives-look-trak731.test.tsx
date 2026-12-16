@@ -1,9 +1,9 @@
 /**
- * TRAK-731 (Player look 8/15, index TRAK-723): with player_frame and player_look on, Development › Objectives shows how
+ * TRAK-731 (Player look 8/15, index TRAK-723): with player_frame on, Development › Objectives shows how
  * far along each objective is and how it got there. Yours: a card per open objective with its path, its word and the
  * next step, every answer newest first, and "Part of" its squad objective; a card with one answer; one with none (an
  * empty path, no history). The squad: each with its "looks like" line. Done this season: a full path and the day it
- * was met. A card opens its pop-up, whose status is its path. Switch off: TRAK-701's tests. Footballers' names.
+ * was met. A card opens its pop-up, whose status is its path. Footballers' names.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, screen, within } from '@testing-library/react'
@@ -36,7 +36,7 @@ beforeEach(() => {
     rpcRows('child_events', []), rpcRows('child_training_attendance', [{ attended: 0, total: 0 }]), rpcRows('child_training_plan', []),
     rpc('family_training_history', () => []), rpc('get_player_invites_for_current_user', () => []),
     rpc('my_consent_status', () => ({ required: false, invited_parent: null })),
-    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame', 'player_look'].includes(p_feature as string)),
+    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame'].includes(p_feature as string)),
     rpcRows('family_academy', [{ name: 'Crescent Park', logo_url: null }]),
     rpc('my_tasks', () => []),
     rpc('season_plan_for_player', () => [{

@@ -1,8 +1,8 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
-// TRAK-724 (Player look 1/15, index TRAK-723; Imad, 4 Dec): the academy's player_look switch turns the player frame dark
-// Pine, at a phone's size and a laptop's. The look sits on <html>, so a sheet opened from the frame is dark too. Switch
-// off: today's look. Production build, synthetic intercepted backend.
+// TRAK-724 (Player look 1/15, index TRAK-723; Imad, 4 Dec): the player frame is in Pine, at a phone's size and a
+// laptop's; since TRAK-856 always (the academy's player_look switch is retired). The look sits on <html>, so a sheet
+// opened from the frame takes it too. Production build, synthetic intercepted backend.
 // TRAK-856 (Imad, 14 Dec): a player who never chose starts on Light (light Pine); Dark chosen on the device stays Dark.
 const PLAYER = '97724000-0000-4000-8000-000000000001'
 const PINE_GROUND = 'rgb(20, 61, 48)'
@@ -72,8 +72,8 @@ const paintedBehind = (page: Page, selector: string) => page.locator(selector).f
 const FRAME = ['events', 'family_look', 'player_frame']
 
 for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']] as const) {
-  test(`switch on, nothing chosen on the device: Home is light Pine, on a ${label}`, async ({ page, context }) => {
-    const { unexpected, errors } = await open(page, context, width, height, [...FRAME, 'player_look'])
+  test(`nothing chosen on the device: Home is light Pine, on a ${label}`, async ({ page, context }) => {
+    const { unexpected, errors } = await open(page, context, width, height, FRAME)
     await expect.poll(() => look(page)).toEqual({ pine: true, ground: LIGHT_PINE_GROUND })
     expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('light')
     expect(LIGHT_PINE).toContain(await paintedBehind(page, 'h1'))
@@ -82,8 +82,8 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
     expect(unexpected).toEqual([])
   })
 
-  test(`switch on, Dark chosen on the device: Home is dark Pine, on a ${label}`, async ({ page, context }) => {
-    const { unexpected, errors } = await open(page, context, width, height, [...FRAME, 'player_look'], 'dark')
+  test(`Dark chosen on the device: Home is dark Pine, on a ${label}`, async ({ page, context }) => {
+    const { unexpected, errors } = await open(page, context, width, height, FRAME, 'dark')
     await expect.poll(() => look(page)).toEqual({ pine: true, ground: PINE_GROUND })
     expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark')
     expect(PINE).toContain(await paintedBehind(page, 'h1'))
@@ -94,18 +94,10 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
     expect(unexpected).toEqual([])
   })
 
-  test(`switch off: Home keeps today's look, on a ${label}`, async ({ page, context }) => {
-    const { unexpected, errors } = await open(page, context, width, height, FRAME)
-    await page.waitForTimeout(500)
-    expect(await look(page)).toEqual({ pine: false, ground: 'rgb(255, 255, 255)' })
-    expect(await page.evaluate(() => getComputedStyle(document.querySelector('h1')!).fontFamily)).toBe('Inter, system-ui, sans-serif')
-    expect(errors).toEqual([])
-    expect(unexpected).toEqual([])
-  })
 }
 
-test('switch on, Dark chosen: a sheet opened from the frame is dark Pine too', async ({ page, context }) => {
-  const { unexpected, errors } = await open(page, context, 390, 844, [...FRAME, 'player_look'], 'dark')
+test('Dark chosen: a sheet opened from the frame is dark Pine too', async ({ page, context }) => {
+  const { unexpected, errors } = await open(page, context, 390, 844, FRAME, 'dark')
   await page.getByRole('tablist', { name: 'Player' }).getByRole('tab', { name: 'More' }).click()
   const sheet = page.getByRole('dialog', { name: 'More' })
   await expect(sheet.getByRole('link', { name: 'Stats' })).toBeVisible()

@@ -230,11 +230,12 @@ export function ReportStory({ one, onClose }: { one: FamilyReport; onClose: () =
   const last = step != null && step === steps.at(-1)
   return <div className="grid h-full grid-rows-[auto_1fr_auto] gap-4">
     <div className="flex items-center gap-3">
-      <ol aria-label={t('common:storyStep', { n: at + 1, total: steps.length })} className="m-0 grid flex-1 list-none gap-1 p-0"
+      {/* TRAK-856: no ticks until the steps are known, so it never says "Step 1 of 0". */}
+      {steps.length > 0 ? <ol aria-label={t('common:storyStep', { n: at + 1, total: steps.length })} className="m-0 grid flex-1 list-none gap-1 p-0"
         style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
         {steps.map((s, i) => <li key={s} aria-current={i === at ? 'step' : undefined} data-done={i <= at ? '' : undefined}
           className={`h-1 rounded-full ${i <= at ? 'bg-ink' : 'bg-line'}`} />)}
-      </ol>
+      </ol> : <div className="flex-1" />}
       <button type="button" onClick={onClose} aria-label={t('coachSchedule:close')}
         className="-mr-2 grid size-11 flex-none place-items-center rounded-full text-ink hover:bg-raised focus-visible:ring-2 focus-visible:ring-primary">
         <X size={22} aria-hidden="true" />

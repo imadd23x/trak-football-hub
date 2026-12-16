@@ -50,8 +50,9 @@ describe('the markers on shared pieces', () => {
   })
 
   it('the Stats tiles mark their figures', () => {
-    const source = readFileSync(join(__dirname, '..', '..', '..', 'pages', 'player', 'PlayerFrameStats.tsx'), 'utf8')
-    expect(source).toMatch(/<dd data-figure="" className="[^"]*text-\[22px\]/)
+    // TRAK-856: the player look is always on, so Stats's tiles are the look's (StatsLook).
+    const source = readFileSync(join(__dirname, '..', 'StatsLook.tsx'), 'utf8')
+    expect(source).toMatch(/<span data-figure="" className=/)
   })
 })
 

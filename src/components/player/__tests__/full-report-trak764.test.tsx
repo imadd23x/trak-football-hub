@@ -1,9 +1,9 @@
 /**
- * TRAK-764 (Imad, 5 Dec): with player_frame and player_look on, a report's Full report: the coach's report as sent, the
+ * TRAK-764 (Imad, 5 Dec): with player_frame on, a report's Full report: the coach's report as sent, the
  * player's copy, one column. Its name and period; the four numbers (Overall with the last report's band, Match jobs
  * done, Objectives on track, Trainings attended) with no helper lines; From your coach; Then and now as band bars with
  * an arrow on each area that moved; Season so far; Match by match; Objectives. Back goes to Reports. The story's last
- * step opens it; so does the old /player/report/<id>. With the look off, the old address opens the report over Reports.
+ * step opens it; so does the old /player/report/<id>. The look is always on since TRAK-856.
  * Footballers' names.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -37,9 +37,7 @@ const REPORTS = [
 
 let me = { id: '' }
 let n = 0
-let look = true
 beforeEach(() => {
-  look = true
   me = { id: `player-764-${++n}` }
   signInAs(me)
   server.use(
@@ -53,7 +51,7 @@ beforeEach(() => {
     rpcRows('child_events', []), rpcRows('child_training_attendance', [{ attended: 0, total: 0 }]), rpcRows('child_training_plan', []),
     rpc('family_training_history', () => []), rpc('get_player_invites_for_current_user', () => []),
     rpc('my_consent_status', () => ({ required: false, invited_parent: null })),
-    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame', ...(look ? ['player_look'] : [])].includes(p_feature as string)),
+    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame'].includes(p_feature as string)),
     rpcRows('family_academy', [{ name: 'Crescent Park', logo_url: null }]),
     rpc('my_tasks', () => []), rpc('season_plan_for_player', () => []),
   )
@@ -105,13 +103,5 @@ describe('TRAK-764: the Full report', () => {
   it('the old address opens the Full report', async () => {
     renderApp('/player/report/ev-nov')
     expect(await page()).toBeInTheDocument()
-  }, 20_000)
-
-  it('look off: the old address opens the report over Reports, and /full goes there too', async () => {
-    look = false
-    renderApp('/player/development/reports/ev-nov/full')
-    expect(await screen.findByRole('dialog', {}, { timeout: 8000 })).toBeInTheDocument()
-    expect(screen.queryByRole('article', { name: 'November report' })).toBeNull()
-    expect(screen.queryByRole('list', { name: /^Step / })).toBeNull()
   }, 20_000)
 })

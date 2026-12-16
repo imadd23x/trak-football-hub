@@ -1,5 +1,5 @@
 /**
- * TRAK-736 (Player look 13/15): with player_frame and player_look on, Home leads with what's next. The next match leads
+ * TRAK-736 (Player look 13/15): with player_frame on, Home leads with what's next. The next match leads
  * on the stadium photo; with none coming, the next event of any kind on its own photo; with nothing coming, no lead.
  * From Coach lists what's waiting (an unopened report, a task not answered), and is left out with nothing waiting.
  * TRAK-763: the week picker left Home for Events.
@@ -49,7 +49,7 @@ beforeEach(() => {
     rpcRows('child_training_attendance', [{ attended: 24, total: 26 }]), rpcRows('child_training_plan', []), rpcRows('matches_for_player', []),
     rpc('family_training_history', () => []), rpc('get_player_invites_for_current_user', () => []),
     rpc('my_consent_status', () => ({ required: false, invited_parent: null })),
-    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame', 'player_look'].includes(String(p_feature))),
+    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame'].includes(String(p_feature))),
     rpcRows('family_academy', [{ name: 'Crescent Park', logo_url: null }]),
     rpc('my_tasks', () => tasks),
     rpc('season_plan_for_player', () => [{

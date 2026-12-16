@@ -1,6 +1,6 @@
 /**
  * TRAK-827 (IDP 17/27, index TRAK-810): the player does homework. It arrives with the report and runs until the next
- * report day; on Home it waits in From Coach (My tasks in the old look) with this week's count and Done, and opens the
+ * report day; on Home it waits in From Coach with this week's count and Done, and opens the
  * drill page with its steps. Done counts up to the weekly number, then says "Done for this week". The report's story
  * shows it after the coach's message. Test people are footballers.
  */
@@ -45,7 +45,7 @@ describe('TRAK-827: the week and the run', () => {
 })
 
 let n = 0
-function backend({ rows = [running()], idp = true, look = true, refuse = false }: { rows?: Row[]; idp?: boolean; look?: boolean; refuse?: boolean } = {}) {
+function backend({ rows = [running()], idp = true, refuse = false }: { rows?: Row[]; idp?: boolean; refuse?: boolean } = {}) {
   const me = { id: `player-827-${++n}` }
   signInAs(me)
   const done: string[] = []
@@ -64,7 +64,7 @@ function backend({ rows = [running()], idp = true, look = true, refuse = false }
     rpcRows('child_events', []), rpcRows('child_training_attendance', [{ attended: 0, total: 0 }]), rpcRows('child_training_plan', []),
     rpc('family_training_history', () => []), rpc('get_player_invites_for_current_user', () => []), rpcRows('matches_for_player', []),
     rpc('my_consent_status', () => ({ required: false, invited_parent: null })),
-    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame', ...(look ? ['player_look'] : []), ...(idp ? ['idp'] : [])].includes(p_feature as string)),
+    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame', ...(idp ? ['idp'] : [])].includes(p_feature as string)),
     rpcRows('family_academy', [{ name: 'Crescent Park', logo_url: null }]),
     rpc('my_tasks', () => []), rpcRows('season_plan_for_player', [season]), rpc('my_locked_reports', () => []),
     http.get(`${SUPABASE_URL}/rest/v1/player_homework`, () => HttpResponse.json(rows)),
@@ -109,14 +109,6 @@ describe('TRAK-827: on Home', () => {
     await screen.findByRole('heading', { name: 'Working on' }, { timeout: 8000 })
     await new Promise(resolve => setTimeout(resolve, 300))
     expect(screen.queryByRole('link', { name: 'Hop and stick' })).toBeNull()
-  }, 20_000)
-
-  it('the old look puts it in My tasks', async () => {
-    backend({ look: false })
-    renderApp('/player/home')
-    const tasks = (await screen.findByRole('heading', { name: 'My tasks' }, { timeout: 8000 })).closest('section')!
-    expect(await within(tasks).findByRole('link', { name: 'Hop and stick' })).toBeInTheDocument()
-    expect(tasks).toHaveTextContent('Homework · 1 of 2 this week')
   }, 20_000)
 })
 

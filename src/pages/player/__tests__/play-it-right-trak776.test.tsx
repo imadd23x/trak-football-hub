@@ -1,11 +1,11 @@
 /**
- * TRAK-776 (Stats and Development 3/6, index TRAK-773): with player_frame and player_look on, Development's tabs are
+ * TRAK-776 (Stats and Development 3/6, index TRAK-773): with player_frame on, Development's tabs are
  * Objectives, Play It Right, Reports. Play It Right shows this week's part of the code (the player's week 1 is the week
  * their account started; 18 weeks, each on one part, then round again), a bar per moment of the week with the count,
- * all six parts with "This week" on this week's, and who to talk to. Look off: the address opens Development.
+ * all six parts with "This week" on this week's, and who to talk to. The look is always on since TRAK-856.
  */
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, screen, within } from '@testing-library/react'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
@@ -30,10 +30,10 @@ describe('TRAK-776: the plan week', () => {
 })
 
 let n = 0
-function backend(look: boolean) {
+function backend() {
   const me = { id: `player-776-${++n}` }
   signInAs(me)
-  const on = ['family_look', 'player_frame', ...(look ? ['player_look'] : [])]
+  const on = ['family_look', 'player_frame']
   server.use(
     table('profiles', [{ id: 'p', user_id: me.id, role: 'player', full_name: 'Pedri González' }]),
     table('player_details', [{ current_club: null, age_group: 'U16' }]),
@@ -53,7 +53,7 @@ afterEach(() => { cleanup(); localStorage.clear() })
 
 describe('TRAK-776: Development › Play It Right', () => {
   it('this week\'s part, the week\'s bars and count, all six parts, who to talk to; the tab between Objectives and Reports', async () => {
-    backend(true)
+    backend()
     renderApp('/player/development/play-it-right')
     // The account started now: week 1, Commitment.
     const week = await screen.findByRole('region', { name: 'Commitment' }, { timeout: 8000 })
@@ -74,11 +74,5 @@ describe('TRAK-776: Development › Play It Right', () => {
 
     expect((await screen.findAllByRole('radio')).map(r => [r.textContent, r.getAttribute('aria-checked')]))
       .toEqual([['Objectives', 'false'], ['Play It Right', 'true'], ['Reports', 'false']])
-  }, 20_000)
-
-  it('look off: the address opens Development', async () => {
-    backend(false)
-    renderApp('/player/development/play-it-right')
-    await waitFor(() => expect(window.location.pathname).toBe('/player/development'), { timeout: 8000 })
   }, 20_000)
 })

@@ -43,7 +43,7 @@ async function backend(context: BrowserContext, unexpected: string[], own = fals
     const path = url.pathname
     if (path === '/auth/v1/user') return json(user)
     if (path === '/rest/v1/telemetry_events') return route.fulfill({ status: 201, body: '' })
-    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame', 'player_look', 'idp'].includes(req.postDataJSON()?.p_feature))
+    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame', 'idp'].includes(req.postDataJSON()?.p_feature))
     if (path === '/rest/v1/rpc/mark_homework_done') {
       homework.homework_done.push({ week: 0 })
       return json(homework.homework_done.length)

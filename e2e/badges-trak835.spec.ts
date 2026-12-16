@@ -46,7 +46,7 @@ async function backend(context: BrowserContext, unexpected: string[], { badges, 
     if (path === '/auth/v1/user') return json(user)
     if (path === '/rest/v1/telemetry_events') return route.fulfill({ status: 201, body: '' })
     if (path === '/rest/v1/rpc/family_feature_on') {
-      return json(['events', 'family_look', 'player_frame', 'player_look', 'idp', ...(badges ? ['badges'] : [])].includes(req.postDataJSON()?.p_feature))
+      return json(['events', 'family_look', 'player_frame', 'idp', ...(badges ? ['badges'] : [])].includes(req.postDataJSON()?.p_feature))
     }
     if (path === '/rest/v1/rpc/my_badge_counts') { calls.counts++; return json(badges ? COUNTS : null) }
     if (path in rows) return json(rows[path])

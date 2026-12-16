@@ -11,7 +11,6 @@ import { PlayerRunIcon } from '@/components/icons/PlayerRunIcon'
 import { PageTitle } from '@/components/coach/PageTop'
 import { PlayerHomeBell } from '@/components/player/PlayerAlertsBell'
 import { FamilyLook, useFamilyAcademy, type FramePage } from '@/components/trak/FamilyFrame'
-import { useFeature } from '@/components/trak/parked'
 import { FamilyFramed } from '@/components/trak/NavBar'
 import { PagesWide } from '@/components/trak/MobileShell'
 import { OfflineBanner, PageSaysOffline } from '@/components/player/OfflineBanner'
@@ -119,19 +118,16 @@ export function PlayerFrame() {
     root.dataset.frame = 'player'
     return () => { delete root.dataset.layout; delete root.dataset.frame }
   }, [wide])
-  // TRAK-724: the academy's player_look switch turns the frame dark. On <html>, so sheets, dialogs and toasts portalled
-  // to <body> take it too; gone when the frame closes. TRAK-726: data-theme="dark" gives Arc's own materials (the tab
-  // bar's glass, scrims, badges) their dark set; Tailwind's dark: needs .dark, untouched.
-  // The Application theme (Profile, src/lib/player-theme.ts) chooses which dark: Trak, the default, is dark Pine as
+  // TRAK-724: the look, on <html>, so sheets, dialogs and toasts portalled to <body> take it too; gone when the frame
+  // closes. TRAK-856: always on in the frame (the academy's player_look switch is retired). TRAK-726: data-theme="dark"
+  // gives Arc's own materials (the tab bar's glass, scrims, badges) their dark set; Tailwind's dark: needs .dark, untouched.
+  // The Application theme (Profile, src/lib/player-theme.ts) chooses the colours: Trak, the default, is Pine as
   // TRAK-723 planned it (.trak-pine); Next-gen, Hellenic Olympic and Gold are .trak-nextgen, the last two with data-palette.
   // Light, chosen beside it in Profile (TRAK-754), is each theme's look in day colours: Trak's since TRAK-762 (Imad,
   // 5 Dec), the other three's since TRAK-799 (Kostas, 12 Dec), with data-theme="light" beside the theme's class.
-  const look = useFeature('player_look')
   const palette = usePlayerPalette()
-  const playerTheme = usePlayerTheme()
-  const mode = !look ? null : playerTheme
+  const mode = usePlayerTheme()
   useLayoutEffect(() => {
-    if (!mode) return
     const root = document.documentElement
     const theme = palette === 'trak' ? 'trak-pine' : 'trak-nextgen'
     root.classList.add(theme)
@@ -140,10 +136,10 @@ export function PlayerFrame() {
     return () => { root.classList.remove(theme); delete root.dataset.theme; delete root.dataset.palette }
   }, [mode, palette])
   // TRAK-726: in the look the frame carries the player: his shirt number (the badge), squad and academy, and in More his
-  // latest level and position. Read only where the look is on.
-  const shirt = usePlayerShirt(look ? user?.id : undefined).data
-  const latest = useFamilyReports(look ? user?.id : undefined, true).data?.[0]
-  const position = useMySeason(undefined, look).data?.position
+  // latest level and position.
+  const shirt = usePlayerShirt(user?.id).data
+  const latest = useFamilyReports(user?.id, true).data?.[0]
+  const position = useMySeason(undefined, true).data?.position
   const setRail = useCallback((width: number) => document.documentElement.style.setProperty('--rail-w', `${width}px`), [])
   useEffect(() => { if (!wide) document.documentElement.style.removeProperty('--rail-w') }, [wide])
   useEffect(() => () => { document.documentElement.style.removeProperty('--rail-w') }, [])
@@ -180,10 +176,8 @@ export function PlayerFrame() {
         trail={page ? [<Link key={current.id} to={current.path}>{label(current)}</Link>] : undefined}
         brand={{ name: brand, logo: <Avatar name={brand} src={academy?.logo_url ?? undefined} size="sm" /> }}
         items={items.slice(0, -1)} footerItem={items[items.length - 1]}
-        profile={look
-          // TRAK-804: the menu's top already names the academy, so the foot says only his squad.
-          ? { name, detail: shirt?.squad || t('nav:player'), avatar: badge(true) }
-          : { name, detail: t('nav:player'), avatar: <Avatar name={name} size="sm" /> }}
+        // TRAK-804: the menu's top already names the academy, so the foot says only his squad.
+        profile={{ name, detail: shirt?.squad || t('nav:player'), avatar: badge(true) }}
         active={active} onSelect={go} actions={<div className="flex items-center gap-2">{bell}</div>}>
         {/* The top bar shows the title; the page still has its one heading. */}
         <h1 className="sr-only">{title}</h1>
@@ -197,11 +191,11 @@ export function PlayerFrame() {
   const tabs = PLAYER_SECTIONS.filter(section => PORTRAIT_TABS.includes(section.id))
   const behind = PLAYER_SECTIONS.filter(section => !PORTRAIT_TABS.includes(section.id))
   // TRAK-726: in the look, My card leads More.
-  const rest = look ? [...behind.filter(section => section.id === 'card'), ...behind.filter(section => section.id !== 'card')] : behind
+  const rest = [...behind.filter(section => section.id === 'card'), ...behind.filter(section => section.id !== 'card')]
   // TRAK-726: in the look, Home's top bar is the player (badge, first name, squad and academy) with the bell; every other
   // section has its title and the badge, and My card and Profile only their title.
-  const lookHome = look && active === 'home' && !page
-  const right = !look ? bell : active === 'card' || active === 'profile' ? null : toCard
+  const lookHome = active === 'home' && !page
+  const right = active === 'card' || active === 'profile' ? null : toCard
   return <InPlayerFrame.Provider value={true}><FamilyFramed.Provider value={true}><FamilyLook.Provider value={context}>
     <div className="min-h-screen bg-ground pb-28">
       {lookHome ? <header className="arc mx-auto flex trak-page items-center justify-between gap-3 px-5 pb-4 pt-3">
@@ -242,7 +236,7 @@ export function PlayerFrame() {
         {rest.map(section => <li key={section.id}>
           <Link to={section.path} aria-current={section.id === active ? 'page' : undefined} onClick={() => setMore(false)}
             className="flex min-h-[52px] w-full items-center gap-3 px-5 py-3 text-left text-[15px] text-ink hover:bg-raised focus-visible:bg-raised">
-            {look && section.id === 'card' ? <>
+            {section.id === 'card' ? <>
               {badge()}
               <span className="flex-1"><span className="block">{label(section)}</span>{cardLine && <span className="block text-sm text-ink-2">{cardLine}</span>}</span>
             </> : <>

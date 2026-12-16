@@ -6,14 +6,15 @@
  * ("Up from Steady in October"), the six bands, the coach's message, the report's objectives with their answers, and a
  * link to Objectives. With the switch off, these routes open Home and /player/report/<id> is today's page.
  * Test people are footballers.
+ * TRAK-856: the player look is always on, so the tests of these screens without it went; the look's own tests cover them.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, screen } from '@testing-library/react'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { table, rpc, rpcRows } from '../../../../tests/msw/supabase'
-import { markOpened, wasOpened } from '@/lib/games/news'
+import { markOpened } from '@/lib/games/news'
 import type { PlayerReport, ReportAssessment, ReportObjective } from '@/lib/player-report'
 
 /** The six areas all at one score: 5 is Steady, 7 Good, 3 Developing. */
@@ -70,73 +71,8 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); localStorage.clear() })
 
 const region = (name: string) => screen.findByRole('region', { name }, { timeout: 8000 })
-const dialog = (name: string) => screen.findByRole('dialog', { name }, { timeout: 8000 })
 
 describe('TRAK-700: Development › Reports in the player frame', () => {
-  it('switch on: Development opens on Reports: newest first with month, date, band, New and Updated; the ladder; the key', async () => {
-    renderApp('/player/development')
-    const reports = await region('Reports')
-    const rows = await within(reports).findAllByRole('link')
-    expect(rows.map(r => r.getAttribute('href'))).toEqual(
-      ['/player/development/reports/ev-nov', '/player/development/reports/ev-oct', '/player/development/reports/ev-sep'])
-    expect(rows[0]).toHaveTextContent('November')
-    expect(rows[0]).toHaveTextContent('29 Nov')
-    expect(rows[0]).toHaveTextContent('Good')
-    expect(within(rows[0]).getByText('New')).toBeInTheDocument()
-    expect(rows[1]).toHaveTextContent('Steady')
-    expect(within(rows[1]).queryByText(/^(New|Updated)$/)).toBeNull()
-    expect(within(rows[2]).getByText('Updated')).toBeInTheDocument()
-
-    const season = screen.getByRole('region', { name: 'Your season so far' })
-    expect(within(season).getByRole('img', { name: 'Your overall level: Steady in September, Steady in October, Good in November' })).toBeInTheDocument()
-    const key = screen.getByRole('region', { name: 'Bands' })
-    expect(within(key).getAllByRole('listitem').map(item => item.textContent)).toEqual(['Exceptional', 'Good', 'Steady', 'Developing', 'Difficult'])
-
-    // The sub-tabs: Reports is on; Objectives opens Objectives, which shows the same tabs.
-    const tabs = screen.getByRole('radiogroup', { name: 'Development' })
-    expect(within(tabs).getByRole('radio', { name: 'Reports' })).toHaveAttribute('aria-checked', 'true')
-    fireEvent.click(within(tabs).getByRole('radio', { name: 'Objectives' }))
-    expect(await region('Your objectives')).toBeInTheDocument()
-    expect(window.location.pathname).toBe('/player/development/objectives')
-    expect(within(screen.getByRole('radiogroup', { name: 'Development' })).getByRole('radio', { name: 'Objectives' })).toHaveAttribute('aria-checked', 'true')
-  }, 20_000)
-
-  it("a report's pop-up from its own link: the band and \"Up from\", six bands, the message, the objectives, a link to Objectives", async () => {
-    renderApp('/player/development/reports/ev-nov')
-    const nov = await dialog('November report')
-    expect(nov).toHaveTextContent('Up from Steady in October')
-    const level = within(nov).getByRole('region', { name: 'Your level' })
-    for (const word of ['Overall', 'Work Rate', 'Tactical', 'Attitude', 'Technical', 'Physical', 'Coachability']) expect(within(level).getByText(word)).toBeInTheDocument()
-    expect(within(level).getAllByText('Good')).toHaveLength(7)
-    expect(within(nov).getByRole('region', { name: 'From your coach' })).toHaveTextContent('Your pressing set the tone in every match.')
-    const objectives = within(nov).getByRole('region', { name: 'Your objectives in this report' })
-    expect(within(objectives).getByText(NEAR_POST.title)).toBeInTheDocument()
-    expect(within(objectives).getByText('Some progress')).toBeInTheDocument()
-    expect(within(nov).getByRole('link', { name: 'Open my objectives' })).toHaveAttribute('href', '/player/development/objectives')
-    // Showing it opens it: no longer New on this device.
-    await waitFor(() => expect(wasOpened(me.id, me.id, 'report', 'ev-nov', '2026-11-29T18:00:00Z')).toBe(true))
-  }, 20_000)
-
-  it('the change line says down when the band fell', async () => {
-    november = rated('2026-11-29', 3)
-    server.use(table('report_for_player', sent()))
-    renderApp('/player/development/reports/ev-nov')
-    expect(await dialog('November report')).toHaveTextContent('Down from Steady in October')
-  }, 20_000)
-
-  it('the change line says the same, and nothing at the first report', async () => {
-    renderApp('/player/development/reports/ev-oct')
-    expect(await dialog('October report')).toHaveTextContent('Same as in September')
-    cleanup()
-
-    renderApp('/player/development/reports/ev-sep')
-    const first = await dialog('September report')
-    expect(await within(first).findByRole('region', { name: 'Your level' })).toHaveTextContent('Steady')
-    expect(first).not.toHaveTextContent(/(Up from|Down from|Same as in)/)
-    // The first report has no message and no objectives: neither part shows.
-    expect(within(first).queryByRole('region', { name: 'From your coach' })).toBeNull()
-    expect(within(first).queryByRole('region', { name: 'Your objectives in this report' })).toBeNull()
-  }, 20_000)
 
   it("switch off: Development's routes open today's Home, and /player/report/<id> is today's page", async () => {
     frameOn = false

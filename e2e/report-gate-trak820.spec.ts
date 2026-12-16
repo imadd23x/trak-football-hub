@@ -51,7 +51,7 @@ async function backend(context: BrowserContext, unexpected: string[]) {
     if (path === '/rest/v1/telemetry_events') return route.fulfill({ status: 201, body: '' })
     if (path === '/rest/v1/profiles') return json(url.search.includes('coach-820') ? [{ user_id: 'coach-820', full_name: 'Xabi Alonso' }]
       : [{ user_id: PLAYER, id: PLAYER, role: 'player', full_name: 'Pedri González' }])
-    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame', 'player_look', 'idp'].includes(req.postDataJSON()?.p_feature))
+    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame', 'idp'].includes(req.postDataJSON()?.p_feature))
     if (path === '/rest/v1/rpc/my_locked_reports') return json(locked)
     if (path === '/rest/v1/player_reflections') return json(sent)
     if (path === '/rest/v1/rpc/send_reflection') {

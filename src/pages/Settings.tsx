@@ -51,13 +51,12 @@ export default function Settings() {
 
 /** TRAK-765 (Imad, 5 Dec): in the player look, Settings is part of Profile, so a player's /settings goes there, to the
     page its section names (/settings#calendar → /player/profile/calendar); any other section, Profile itself. Coaches
-    and parents keep this page, and so does a player whose academy has the look off. */
+    and parents keep this page, and so does a player whose academy has the new player screens off. */
 function PlayerSettings({ userId }: { userId: string }) {
   const { hash } = useLocation()
   const frame = useFeatureState('player_frame')
-  const look = useFeatureState('player_look')
-  if (!frame.known || !look.known) return null
-  if (frame.on && look.on) {
+  if (!frame.known) return null
+  if (frame.on) {
     const section = hash.slice(1)
     return <Navigate to={isProfilePage(section) ? `/player/profile/${section}` : '/player/profile'} replace />
   }

@@ -1,9 +1,9 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
-// TRAK-727 (Player look 4/15, index TRAK-723): with player_frame and player_look on, My card is the back of the shirt, in
+// TRAK-727 (Player look 4/15, index TRAK-723): with player_frame on, My card is the back of the shirt, in
 // a real browser on a phone (390×844) and a laptop (1440×900): a long surname shrinks to one line in kit lettering and is
 // never cut; Your game and Best match under the card on both (one column, 5 Dec; TRAK-755); Best match opens the match's
-// pop-up; no flip. Switch off: TRAK-706's spec. Production build, synthetic intercepted backend.
+// pop-up; no flip. Production build, synthetic intercepted backend.
 const PLAYER = '97727000-0000-4000-8000-000000000001'
 const base = { title: 'Match', published_at: '2026-11-29T18:00:00Z', goals: 0, assists: 0, job: null, did_job: null,
   against_expectation: null, note: null, coach_name: null, started: false, played: true }
@@ -30,7 +30,7 @@ const PLAN = {
   season_objectives: [], objectives: [], is_new: false, shared_at: '2026-08-01T10:00:00Z',
 }
 
-async function backend(context: BrowserContext, unexpected: string[], look: boolean) {
+async function backend(context: BrowserContext, unexpected: string[]) {
   const user = { id: PLAYER, email: 'player@card727.test', email_confirmed_at: '2026-10-01T00:00:00Z',
     created_at: '2026-10-01T00:00:00Z', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} }
   const exp = Math.floor(Date.now() / 1000) + 3600
@@ -38,7 +38,7 @@ async function backend(context: BrowserContext, unexpected: string[], look: bool
     .map(value => Buffer.from(JSON.stringify(value)).toString('base64url')).join('.') + '.synthetic'
   await context.addInitScript(session => localStorage.setItem('sb-xbykbqolvqyqmipikuae-auth-token', JSON.stringify(session)),
     { access_token: token, refresh_token: 'synthetic-card727-refresh', expires_in: 3600, expires_at: exp, token_type: 'bearer', user })
-  const features = ['events', 'family_look', 'player_frame', ...(look ? ['player_look'] : [])]
+  const features = ['events', 'family_look', 'player_frame']
   const rows: Record<string, unknown> = {
     '/rest/v1/profiles': [{ user_id: PLAYER, id: PLAYER, role: 'player', full_name: 'Trent Alexander-Arnold' }],
     '/rest/v1/squad_players': [{ id: 'sq-727', coach_user_id: 'coach-727', age_group: 'U18', status: 'active', shirt_number: 66 }],
@@ -70,11 +70,11 @@ async function backend(context: BrowserContext, unexpected: string[], look: bool
   })
 }
 
-async function open(page: Page, context: BrowserContext, width: number, height: number, look = true) {
+async function open(page: Page, context: BrowserContext, width: number, height: number) {
   const unexpected: string[] = [], errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.setViewportSize({ width, height })
-  await backend(context, unexpected, look)
+  await backend(context, unexpected)
   await page.goto('/player/card')
   return { unexpected, errors }
 }
@@ -123,12 +123,3 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
     expect(errors).toEqual([])
   })
 }
-
-test('switch off: My card as TRAK-706 built it', async ({ page, context }) => {
-  const { unexpected, errors } = await open(page, context, 390, 844, false)
-  await expect(page.getByRole('region', { name: 'Your card, front' })).toBeVisible({ timeout: 15_000 })
-  await expect(page.getByRole('button', { name: 'Flip' })).toBeVisible()
-  await expect(page.getByRole('region', { name: 'My card' })).toHaveCount(0)
-  expect(unexpected).toEqual([])
-  expect(errors).toEqual([])
-})

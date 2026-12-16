@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
 
-/* The Application theme (Profile): which dark colours the player look has, where the academy's player_look switch is on.
-   Trak, the default, is dark Pine with Instrument Sans, as TRAK-723 to TRAK-727 built it (.trak-pine in src/index.css).
+/* The Application theme (Profile): which colours the player look has. Since TRAK-856 every player in the new player
+   screens has the look; the academy's player_look switch is retired. Trak, the default theme, is Pine with Instrument
+   Sans, as TRAK-723 to TRAK-727 built it (.trak-pine in src/index.css).
    Next-gen (obsidian and mint), Hellenic Olympic (Aegean night and Olympic gold) and Gold (warm obsidian and
    championship gold) come from the three player app proposals (.trak-nextgen, the last two with data-palette).
    Dark or Light sits beside it in Profile (TRAK-754): Light is each theme's look in day colours (Trak's TRAK-762, the

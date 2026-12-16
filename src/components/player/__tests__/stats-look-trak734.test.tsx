@@ -1,5 +1,5 @@
 /**
- * TRAK-734 (Player look 11/15, index TRAK-723): with player_frame and player_look on, Stats is the player's own season:
+ * TRAK-734 (Player look 11/15, index TRAK-723): with player_frame on, Stats is the player's own season:
  * four tiles in kit lettering (Matches played of the squad's, Starts, Goals, Assists), then Your jobs (Match jobs done
  * of the matches played, one square per match played oldest first, each opening its match, the key, Went beyond what
  * we asked), then Trainings attended and Objectives on track. Nothing played: zeros, and Your jobs' empty line. No
@@ -37,8 +37,8 @@ let me = { id: '' }
 let n = 0
 function backend({ matches = MATCHES, training = [{ attended: 5, total: 6 }], objectives = [
   objective('Press first', 'open', 'on_track'), objective('Shoot early', 'open', 'some_progress'), objective('Left foot', 'met', 'met'),
-], look = true }: { matches?: Record<string, unknown>[]; training?: Record<string, unknown>[]; objectives?: Record<string, unknown>[]; look?: boolean } = {}) {
-  const on = ['family_look', 'player_frame', ...(look ? ['player_look'] : [])]
+] }: { matches?: Record<string, unknown>[]; training?: Record<string, unknown>[]; objectives?: Record<string, unknown>[] } = {}) {
+  const on = ['family_look', 'player_frame']
   server.use(
     table('profiles', [{ id: 'p', user_id: me.id, role: 'player', full_name: 'Bukayo Saka' }]),
     table('player_details', [{ shirt_number: null, age_group: 'U16' }]),
@@ -110,14 +110,5 @@ describe('TRAK-734: Stats with the look on', () => {
     expect(tile('Goals')).toHaveTextContent('0')
     expect(screen.queryByText('Trainings attended')).toBeNull()
     expect(screen.queryByText('Objectives on track')).toBeNull()
-  }, 20_000)
-})
-
-describe('TRAK-734: switch off', () => {
-  it('Stats is as TRAK-705 built it', async () => {
-    backend({ look: false })
-    renderApp('/player/stats')
-    expect(await screen.findByRole('region', { name: 'Match by match' }, { timeout: 8000 })).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Your jobs' })).toBeNull()
   }, 20_000)
 })

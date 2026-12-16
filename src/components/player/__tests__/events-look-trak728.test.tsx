@@ -1,10 +1,10 @@
 /**
- * TRAK-728 (Player look 5/15, index TRAK-723): with player_frame and player_look on, Events reads like a fixture list.
+ * TRAK-728 (Player look 5/15, index TRAK-723): with player_frame on, Events reads like a fixture list.
  * Coming up day by day, each event's row with the start in kit lettering, the title and place (a match: "vs" or "at"
  * the opponent, then home or away and the meeting time), the player's place in a match, and their answer: "You're going"
  * with Can't make it, or "You can't make it" with the reason and Undo. Below the consent age the answer has no buttons.
  * A cancelled event is struck through, says Cancelled, and has no answer. The month has its key; "In your calendar" is
- * the foot row. Switch off: TRAK-699's tests. Test people are footballers.
+ * the foot row. Test people are footballers.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
@@ -50,7 +50,7 @@ beforeEach(() => {
     rpcRows('child_training_attendance', [{ attended: 0, total: 0 }]), rpcRows('child_training_plan', []),
     rpc('family_training_history', () => []), rpc('get_player_invites_for_current_user', () => []),
     rpc('my_consent_status', () => ({ required: false, invited_parent: null, age, consent_age: 14 })),
-    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame', 'player_look'].includes(p_feature as string)),
+    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame'].includes(p_feature as string)),
     rpcRows('family_academy', [{ name: 'Trak Test Academy', logo_url: null }]),
     rpc('my_tasks', () => []), rpc('season_plan_for_player', () => []),
     rpc('undo_cant_make_it', body => { undone.push(body); return null }),

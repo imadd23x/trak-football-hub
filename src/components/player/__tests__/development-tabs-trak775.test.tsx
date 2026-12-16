@@ -1,7 +1,6 @@
 /**
- * TRAK-775 (Stats and Development 2/6, index TRAK-773): with player_frame and player_look on, Development opens on
- * Objectives and its tabs are Objectives, then Reports. Switch off (look): Development opens on Reports, tabs Reports,
- * then Objectives, as TRAK-700 built it. Test people are footballers.
+ * TRAK-775 (Stats and Development 2/6, index TRAK-773): with player_frame on, Development opens on Objectives and its
+ * tabs are Objectives, then Reports (the look is always on since TRAK-856). Test people are footballers.
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, screen, waitFor } from '@testing-library/react'
@@ -18,10 +17,10 @@ const PLAN = {
 }
 
 let n = 0
-function backend(look: boolean) {
+function backend() {
   const me = { id: `player-775-${++n}` }
   signInAs(me)
-  const on = ['family_look', 'player_frame', ...(look ? ['player_look'] : [])]
+  const on = ['family_look', 'player_frame']
   server.use(
     table('profiles', [{ id: 'p', user_id: me.id, role: 'player', full_name: 'Jamal Musiala' }]),
     table('player_details', [{ current_club: null, age_group: 'U16' }]),
@@ -41,9 +40,9 @@ afterEach(() => { cleanup(); localStorage.clear() })
 
 const tabs = async () => (await screen.findAllByRole('radio', {}, { timeout: 8000 })).map(r => [r.textContent, r.getAttribute('aria-checked')])
 
-describe('TRAK-775: Development with the look on', () => {
+describe('TRAK-775: Development', () => {
   it('opens on Objectives, with Objectives first and Reports second', async () => {
-    backend(true)
+    backend()
     renderApp('/player/development')
     await waitFor(() => expect(window.location.pathname).toBe('/player/development/objectives'), { timeout: 8000 })
     expect(await tabs()).toEqual([['Objectives', 'true'], ['Play It Right', 'false'], ['Reports', 'false']])
@@ -51,17 +50,8 @@ describe('TRAK-775: Development with the look on', () => {
   }, 20_000)
 
   it('Reports keeps the same order of tabs', async () => {
-    backend(true)
+    backend()
     renderApp('/player/development/reports')
     expect(await tabs()).toEqual([['Objectives', 'false'], ['Play It Right', 'false'], ['Reports', 'true']])
-  }, 20_000)
-})
-
-describe('TRAK-775: look off', () => {
-  it('opens on Reports, with Reports first, as before', async () => {
-    backend(false)
-    renderApp('/player/development')
-    expect(await tabs()).toEqual([['Reports', 'true'], ['Objectives', 'false']])
-    expect(window.location.pathname).toBe('/player/development')
   }, 20_000)
 })

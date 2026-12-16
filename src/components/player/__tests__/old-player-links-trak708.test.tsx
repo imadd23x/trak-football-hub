@@ -1,8 +1,8 @@
 /**
  * TRAK-708 step 1 (Player frame 14/14, index TRAK-690): with the academy's player_frame switch on, each old player
  * address lands in its new place: Trainings and Calendar in Events (TRAK-779: its Play It Right in
- * Development › Play It Right with the player look); an event in its pop-up in Events, or in Matches for
- * a match the coach has evaluated; a report in its pop-up in Reports; My season in Objectives; /dashboard and /profile
+ * Development › Play It Right); an event in its pop-up in Events, or in Matches for
+ * a match the coach has evaluated; a report in its Full report (TRAK-764; the look is always on since TRAK-856); My season in Objectives; /dashboard and /profile
  * in Home and Profile. A coach's feedback page keeps its address. With the switch off, every address stays where it is.
  * Test people are footballers.
  */
@@ -21,11 +21,9 @@ const MATCH = {
 }
 
 let frameOn = true
-let lookOn = false
 let n = 0
 beforeEach(() => {
   frameOn = true
-  lookOn = false
   const me = { id: `player-708-${++n}` }
   signInAs(me)
   server.use(
@@ -38,7 +36,7 @@ beforeEach(() => {
     rpcRows('child_events', []), rpcRows('child_training_attendance', [{ attended: 0, total: 0 }]), rpcRows('child_training_plan', []),
     rpc('family_training_history', () => []), rpc('get_player_invites_for_current_user', () => []),
     rpc('my_consent_status', () => ({ required: false, invited_parent: null })),
-    rpc('family_feature_on', ({ p_feature }) => p_feature === 'family_look' || (p_feature === 'player_frame' && frameOn) || (p_feature === 'player_look' && lookOn)),
+    rpc('family_feature_on', ({ p_feature }) => p_feature === 'family_look' || (p_feature === 'player_frame' && frameOn)),
     rpcRows('family_academy', [{ name: 'Trak Test Academy', logo_url: null }]),
     rpc('my_tasks', () => []), rpc('season_plan_for_player', () => []),
   )
@@ -56,7 +54,7 @@ describe('TRAK-708 step 1: old player addresses in the new frame', () => {
     ['/player/calendar', '/player/events'],
     ['/player/event/ev-match', '/player/matches/ev-match'],
     ['/player/event/ev-training', '/player/events/ev-training'],
-    ['/player/report/ev-nov', '/player/development/reports/ev-nov'],
+    ['/player/report/ev-nov', '/player/development/reports/ev-nov/full'],
     ['/player/season', '/player/development/objectives'],
     ['/dashboard', '/player/home'],
     ['/profile', '/player/profile'],
@@ -64,19 +62,9 @@ describe('TRAK-708 step 1: old player addresses in the new frame', () => {
     await landsOn(from, to)
   }, 15_000)
 
-  // TRAK-779: the old Play It Right lands in Development › Play It Right with the look on; in Events without it.
-  it('switch on, look off: Play It Right lands in Events', async () => {
-    await landsOn('/player/trainings?page=play-it-right', '/player/events')
-  }, 15_000)
-
-  it('switch on, look on: Play It Right lands in Development › Play It Right', async () => {
-    lookOn = true
+  // TRAK-779: the old Play It Right lands in Development › Play It Right.
+  it('switch on: Play It Right lands in Development › Play It Right', async () => {
     await landsOn('/player/trainings?page=play-it-right', '/player/development/play-it-right')
-  }, 15_000)
-
-  it('switch on, look on: Trainings still lands in Events', async () => {
-    lookOn = true
-    await landsOn('/player/trainings', '/player/events')
   }, 15_000)
 
   it('switch on: a coach\'s feedback page keeps its address', async () => {

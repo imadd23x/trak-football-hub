@@ -3,7 +3,8 @@
  * over the Events list (TRAK-696's pop-up): its facts, then a training's plan (or its empty line), a match's game plan
  * (the player's job first, then the team's instructions), and Can't make it for a player who reports their own absence.
  * A cancelled event says so with the coach's reason, and shows no plan and no answer. Opening it records that the
- * player saw the coach's change. Test people are footballers.
+ * player saw the coach's change. Since TRAK-856 an event that's on opens in the look's pop-up (TRAK-729, which tests a
+ * match's parts). Test people are footballers.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, screen, waitFor, within } from '@testing-library/react'
@@ -90,17 +91,6 @@ describe('TRAK-704: an event in its pop-up', () => {
     expect(await within(dialog).findByText('No training plan yet.')).toBeInTheDocument()
   }, 20_000)
 
-  it("a match: the player's job first, then what the team will try; the meeting time; Can't make it at the foot", async () => {
-    renderApp('/player/events/ev-m')
-    const dialog = await popUp(/Harbour Athletic/)
-    const plan = await within(dialog).findByRole('region', { name: 'Game plan' })
-    const job = within(plan).getByText('Screen their number 10.')
-    const team = within(plan).getByText(/Win the second ball/)
-    expect(job.compareDocumentPosition(team) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(within(await within(dialog).findByRole('list', { name: 'Event details' })).getByText('Meet')).toBeInTheDocument()
-    expect(await within(dialog).findByRole('button', { name: "Can't make it" })).toBeInTheDocument()
-  }, 20_000)
-
   it("opening a changed event records that the player saw it, and says Updated on this visit", async () => {
     renderApp('/player/events/ev-m')
     const dialog = await popUp(/Harbour Athletic/)
@@ -113,7 +103,8 @@ describe('TRAK-704: an event in its pop-up', () => {
     age = 12
     renderApp('/player/events/ev-m')
     const dialog = await popUp(/Harbour Athletic/)
-    await within(dialog).findByRole('region', { name: 'Game plan' })
+    // TRAK-856: the look's pop-up (TRAK-729), whose facts list shows once the event is read.
+    await within(dialog).findByRole('list', { name: 'Event details' })
     expect(within(dialog).queryByRole('button', { name: "Can't make it" })).toBeNull()
   }, 20_000)
 

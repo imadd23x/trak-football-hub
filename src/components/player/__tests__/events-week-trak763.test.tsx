@@ -1,7 +1,7 @@
 /**
- * TRAK-763 (Imad, 5 Dec; reverses TRAK-740 in the look): with player_frame and player_look on, Events opens with the
+ * TRAK-763 (Imad, 5 Dec; reverses TRAK-740 in the look): with player_frame on (the look always is since TRAK-856), Events opens with the
  * week picker (This week, its days and key, today chosen, today's events as rows with the player's answer), then Coming
- * up from tomorrow on, so today's events show once, then "In your calendar". No month. Switch off: TRAK-699's Events.
+ * up from tomorrow on, so today's events show once, then "In your calendar". No month.
  * Test people are footballers.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -18,10 +18,8 @@ const event = (id: string, days: number, title: string, over: Record<string, unk
   ({ id, event_type: 'training', title, event_date: inDays(days), start_time: '23:30:00', status: 'scheduled', sequence: 1, venue: 'Pitch 2', ...over })
 const EVENTS = [event('ev-today', 0, 'Transition games'), event('ev-tomorrow', 1, 'Crossing and finishing', { start_time: '17:30:00' })]
 
-let look = true
 let n = 0
 beforeEach(() => {
-  look = true
   const me = { id: `player-763-${++n}` }
   signInAs(me)
   server.use(
@@ -35,7 +33,7 @@ beforeEach(() => {
     rpcRows('child_training_attendance', [{ attended: 0, total: 0 }]), rpcRows('child_training_plan', []),
     rpc('family_training_history', () => []), rpc('get_player_invites_for_current_user', () => []),
     rpc('my_consent_status', () => ({ required: false, invited_parent: null, age: 16, consent_age: 14 })),
-    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame', ...(look ? ['player_look'] : [])].includes(p_feature as string)),
+    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame'].includes(p_feature as string)),
     rpcRows('family_academy', [{ name: 'Trak Test Academy', logo_url: null }]),
     rpc('my_tasks', () => []), rpc('season_plan_for_player', () => []),
   )
@@ -65,12 +63,5 @@ describe('TRAK-763: Events in the look', () => {
     const coming = await screen.findByRole('region', { name: 'Coming up' })
     await within(coming).findByRole('article', { name: 'Crossing and finishing' }, { timeout: 8000 })
     expect(within(coming).queryByRole('article', { name: 'Transition games' })).toBeNull()
-  }, 20_000)
-
-  it('switch off: no week picker, the month stays', async () => {
-    look = false
-    renderApp('/player/events')
-    await screen.findByRole('region', { name: 'Month' }, { timeout: 8000 })
-    expect(screen.queryByRole('heading', { name: 'This week' })).toBeNull()
   }, 20_000)
 })

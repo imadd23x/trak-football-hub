@@ -21,9 +21,9 @@ export function readerOf(as: 'player' | 'parent' | 'coach', name: string, coachN
     : { coach, who: first, choice: i18n.t('common:nameChoice', { name: first }) }
 }
 
-/** "Your choice" on an objective the player chose. */
+/** "Your choice" on an objective the player chose. A quiet chip: it names, it does not report a change (TRAK-852). */
 export function ChoiceTag({ o, reader }: { o: { source?: string }; reader: Reader }) {
-  return o.source === 'player' ? <Badge tone="info" size="sm">{reader.choice}</Badge> : null
+  return o.source === 'player' ? <Badge size="sm">{reader.choice}</Badge> : null
 }
 
 /** The coach's word and the player's own, side by side; before the player gives one, the coach's path alone. */

@@ -159,7 +159,7 @@ describe('TRAK-829: where they played, in Who played', { timeout: 30_000 }, () =
     await user.click(within(played).getByRole('checkbox', { name: 'Angelos Charisteas' }))
     // No position on his profile: the coach has to say.
     expect(within(played).getByRole('button', { name: 'Where Angelos played' })).toHaveTextContent('Where?')
-    for (const goal of ['Win the second ball', 'Press their 6']) await user.click(within(screen.getByRole('group', { name: goal })).getByRole('radio', { name: 'Partly' }))
+    for (const goal of ['Win the second ball', 'Press their 6']) await user.click(within(screen.getByRole('group', { name: goal })).getByRole('button', { name: 'Partly' }))
     await next('Next: Player evaluation')
     await next('Next: Publish')
     const card = screen.getByRole('region', { name: 'Evaluation review' })

@@ -185,7 +185,9 @@ describe('TRAK-288: the evaluation draft', { timeout: 30_000 }, () => {
     await user.click(screen.getByRole('checkbox', { name: 'Angelos Charisteas' }))
     await user.type(screen.getByRole('textbox', { name: 'How their goals came' }), 'A corner at the back post.')
     // TRAK-374: "Did the plan work?" is in Result: the first instruction worked.
-    await user.click(within(screen.getByRole('group', { name: 'Win the second ball' })).getByRole('radio', { name: 'Worked' }))
+    // TRAK-852 (Imad, 16 Dec): a three-way switch for each instruction, not three rows.
+    expect(within(screen.getByRole('group', { name: 'Win the second ball' })).getAllByRole('button').map(b => b.textContent)).toEqual(['Didn’t', 'Partly', 'Worked'])
+    await user.click(within(screen.getByRole('group', { name: 'Win the second ball' })).getByRole('button', { name: 'Worked' }))
     expect(screen.getByRole('group', { name: 'Press their 6' })).toBeInTheDocument()
     expect(screen.queryByText(/One answer for each instruction/)).toBeNull()
     // Player evaluation: Zagorakis did part of the job, above what was expected, with a note.
@@ -226,7 +228,7 @@ describe('TRAK-288: the evaluation draft', { timeout: 30_000 }, () => {
     expect(screen.getByRole('checkbox', { name: 'Traianos Dellas' })).not.toBeChecked()
     expect(screen.getByRole('checkbox', { name: 'Angelos Charisteas' })).toBeChecked()
     expect(screen.getByRole('textbox', { name: 'How their goals came' })).toHaveValue('A corner at the back post.')
-    expect(within(screen.getByRole('group', { name: 'Win the second ball' })).getByRole('radio', { name: 'Worked' })).toBeChecked()
+    expect(within(screen.getByRole('group', { name: 'Win the second ball' })).getByRole('button', { name: 'Worked' })).toHaveAttribute('aria-pressed', 'true')
     await next('Next: Player evaluation')
     expect(screen.getByRole('button', { name: /^Theodoros Zagorakis/ })).toHaveTextContent('Did part of the job · Above')
     // TRAK-518: the draft keeps exactly what was answered: nothing yet for Charisteas.

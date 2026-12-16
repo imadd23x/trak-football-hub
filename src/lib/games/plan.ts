@@ -22,10 +22,8 @@ export const MAX_GOALS = 3
 /** The database's limits (20261028100000_game_plans.sql), so typing never runs past them. */
 export const LIMITS = { scouting: 2000, title: 80, looksLike: 300 }
 
-export const STRENGTHS: { value: Strength; label: string; description: string }[] = [
-  { value: 'weaker', label: 'Weaker', description: 'Below our level. We expect to have the ball.' },
-  { value: 'similar', label: 'Similar', description: 'Our level. It could go either way.' },
-  { value: 'stronger', label: 'Stronger', description: 'Above our level. We expect to defend more.' },
+export const STRENGTHS: { value: Strength; label: string }[] = [
+  { value: 'weaker', label: 'Weaker' }, { value: 'similar', label: 'Similar' }, { value: 'stronger', label: 'Stronger' },
 ]
 
 export const emptyGoal = (): Goal => ({ title: '', looksLike: '' })

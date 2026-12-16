@@ -1,14 +1,14 @@
 import { useTranslation } from '@/lib/i18n'
 import { optionWords } from '@/lib/games/match-words'
 import { useQuery } from '@tanstack/react-query'
-import { Plus } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { loadSeasonObjectives, seasonObjectivesKey, useSeasonPlan } from '@/lib/season-plan'
 import { Badge } from '@/components/arc/badge/badge'
 import { LIMITS, MAX_GOALS, STRENGTHS, emptyGoal, type Goal, type PlanForm, type Strength } from '@/lib/games/plan'
 import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/arc/input/input'
-import { RadioGroup } from '@/components/arc/radio-group/radio-group'
+import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { Textarea } from '@/components/arc/textarea/textarea'
 import { OnlyYou } from './OnlyYou'
 import { shownObjective } from '@/lib/objective-words'
@@ -25,11 +25,11 @@ import { shownObjective } from '@/lib/objective-words'
 
 const card = 'grid min-w-0 content-start gap-4 rounded-2xl border border-line bg-surface p-5'
 
-/** TRAK-363: the tag an instruction picked from the season plan wears. */
+/** TRAK-363: the tag an instruction picked from the season plan wears. A quiet chip (TRAK-852; it was blue). */
 function ObjectiveTag({ goal, names }: { goal: Goal; names: Map<string, string> }) {
   const { t } = useTranslation()
   if (!goal.seasonObjectiveId) return null
-  return <span className="arc"><Badge tone="info" size="sm">{names.get(goal.seasonObjectiveId) ? t('coachMatches:seasonObjectiveNamed', { name: names.get(goal.seasonObjectiveId) }) : t('coachMatches:seasonObjective')}</Badge></span>
+  return <span className="arc"><Badge size="sm">{names.get(goal.seasonObjectiveId) ? t('coachMatches:seasonObjectiveNamed', { name: names.get(goal.seasonObjectiveId) }) : t('coachMatches:seasonObjective')}</Badge></span>
 }
 
 /** The instructions as they locked: each numbered, its title over what it looks like. */
@@ -47,8 +47,8 @@ function Written({ goals, names }: { goals: Goal[]; names: Map<string, string> }
   </ol>
 }
 
-export function TacticsAndAnalysis({ eventId, opponent, squad = null, form, onFormChange, locked = false }: {
-  eventId: string; opponent: string | null; squad?: string | null; form: PlanForm; onFormChange: (form: PlanForm) => void; locked?: boolean
+export function TacticsAndAnalysis({ opponent, squad = null, form, onFormChange, locked = false }: {
+  opponent: string | null; squad?: string | null; form: PlanForm; onFormChange: (form: PlanForm) => void; locked?: boolean
 }) {
   const { user } = useAuth()
   const { t } = useTranslation()
@@ -74,17 +74,18 @@ export function TacticsAndAnalysis({ eventId, opponent, squad = null, form, onFo
           <h2 id="plan-goals" className="text-lg font-medium text-ink">{t('coachMatches:instructions')}</h2>
           {locked ? <Written goals={form.goals} names={names} /> : form.goals.length > 0 && <ol className="grid gap-5">
             {form.goals.map((goal, index) => <li key={index}>
-              <fieldset className="grid grid-cols-[28px_minmax(0,1fr)] gap-3">
+              <fieldset className="grid grid-cols-[28px_minmax(0,1fr)_auto] gap-3">
                 <legend className="sr-only">{t('coachMatches:instructionN', { n: index + 1 })}</legend>
                 <span aria-hidden="true" className="row-span-3 grid size-7 place-items-center rounded-full bg-ink text-sm font-medium text-surface">{index + 1}</span>
                 <Input label={t('coachMatches:instruction')} value={goal.title} maxLength={LIMITS.title}
                   placeholder={t('coachMatches:instructionExample')} onChange={event => setGoal(index, { title: event.target.value })} />
-                <Textarea label={t('coachMatches:looksLike')} rows={2} value={goal.looksLike} maxLength={LIMITS.looksLike}
+                {/* TRAK-852 (Imad, 16 Dec): the bin, at the instruction's top right; it was the word Remove under the boxes. */}
+                <Button variant="ghost" size="sm" aria-label={t('coachMatches:removeInstruction', { n: index + 1 })}
+                  onClick={() => change({ goals: form.goals.filter((_, i) => i !== index) })}><Trash2 size={16} aria-hidden="true" /></Button>
+                <div className="col-start-2"><Textarea label={t('coachMatches:looksLike')} rows={2} value={goal.looksLike} maxLength={LIMITS.looksLike}
                   placeholder={t('coachMatches:looksLikeExample')}
-                  onChange={event => setGoal(index, { looksLike: event.target.value })} />
+                  onChange={event => setGoal(index, { looksLike: event.target.value })} /></div>
                 {goal.seasonObjectiveId && <span className="col-start-2"><ObjectiveTag goal={goal} names={names} /></span>}
-                <span className="col-start-2"><Button variant="ghost" size="sm" aria-label={t('coachMatches:removeInstruction', { n: index + 1 })}
-                  onClick={() => change({ goals: form.goals.filter((_, i) => i !== index) })}>{t('coachMatches:remove')}</Button></span>
               </fieldset>
             </li>)}
           </ol>}
@@ -119,7 +120,8 @@ export function TacticsAndAnalysis({ eventId, opponent, squad = null, form, onFo
             <OnlyYou what={t('coachMatches:strengthWhat')} />
           </div>
           {locked ? <p className="text-sm text-ink">{strengths.find(option => option.value === form.strength)?.label ?? t('coachSchedule:notSet')}</p>
-            : <RadioGroup label={strong} hideLabel name={`strength-${eventId}`} options={strengths} value={form.strength ?? ''}
+            // TRAK-852 (Imad, 16 Dec): one switch across the card, with no line under each answer. They were three rows.
+            : <SegmentedControl label={strong} className="[&>div]:w-full [&_button]:flex-1 [&_button]:px-2" options={strengths} value={form.strength ?? ''}
                 onValueChange={value => change({ strength: value as Strength })} />}
         </section>
       </div>

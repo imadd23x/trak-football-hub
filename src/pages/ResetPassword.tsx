@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { Eye, EyeOff } from 'lucide-react'
 import { validatePassword } from '@/lib/password'
 import { useTranslation } from '@/lib/i18n'
+import { Button } from '@/components/arc/button/button'
 
 export default function ResetPassword() {
   const navigate = useNavigate()
@@ -41,12 +42,6 @@ export default function ResetPassword() {
       className="app-container flex flex-col items-center justify-center min-h-screen px-6"
       style={{ background: 'rgb(var(--t-ground))' }}
     >
-      {/* Ambient glow */}
-      <div
-        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[420px] h-[320px] opacity-[0.07]"
-        style={{ background: 'radial-gradient(ellipse at center top, rgb(var(--t-brand)) 0%, transparent 70%)' }}
-      />
-
       {/* Wordmark */}
       <div className="text-center mb-10">
         <h1
@@ -121,18 +116,9 @@ export default function ResetPassword() {
               onChange={setConfirm}
             />
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-[15px] rounded-2xl text-[14px] font-semibold tracking-[0.04em] transition-all active:scale-[0.98] disabled:opacity-50 mt-2"
-              style={{
-                background: loading ? 'rgb(var(--t-brand) / 0.5)' : 'rgb(var(--t-brand))',
-                color: 'rgb(var(--t-ground))',
-                fontFamily: 'var(--t-font)',
-              }}
-            >
+            <Button type="submit" disabled={loading} className="arc mt-2 w-full">
               {loading ? t('signIn:updating') : t('signIn:updatePassword')}
-            </button>
+            </Button>
 
           </form>
         )}
@@ -160,12 +146,10 @@ function FloatingInput({
         className="absolute left-4 transition-all pointer-events-none"
         style={{
           fontFamily: 'var(--t-font)',
-          fontSize: focused || value ? 10 : 14,
-          top: focused || value ? 10 : '50%',
+          fontSize: focused || value ? 12 : 14,
+          top: focused || value ? 8 : '50%',
           transform: focused || value ? 'none' : 'translateY(-50%)',
           color: focused ? 'rgb(var(--t-brand))' : 'rgb(var(--t-ink-3))',
-          letterSpacing: focused || value ? '0.08em' : '0',
-          textTransform: focused || value ? 'uppercase' : 'none',
           fontWeight: focused || value ? 500 : 400,
         }}
       >
@@ -180,16 +164,9 @@ function FloatingInput({
         onBlur={() => setFocused(false)}
         required
         autoComplete="new-password"
-        className="w-full outline-none transition-all text-[15px]"
-        style={{
-          background: 'rgb(var(--t-raised))',
-          border: `1px solid ${focused ? 'rgb(var(--t-brand) / 0.35)' : 'rgb(var(--t-line))'}`,
-          borderRadius: 16,
-          padding: value || focused ? '24px 16px 10px' : '16px',
-          color: 'rgb(var(--t-ink))',
-          fontFamily: 'var(--t-font)',
-          caretColor: 'rgb(var(--t-brand))',
-        }}
+        // TRAK-857: the standard's text box, a 3:1 edge (line-strong), as on the sign-in page.
+        className="w-full rounded-xl border border-line-strong bg-ground text-[15px] text-ink outline-none transition-colors focus:border-brand"
+        style={{ padding: value || focused ? '24px 16px 10px' : '16px', caretColor: 'rgb(var(--t-brand))' }}
       />
     </div>
   )

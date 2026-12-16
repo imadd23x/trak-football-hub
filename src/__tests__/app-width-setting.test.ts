@@ -53,3 +53,32 @@ describe('TRAK-199: coach screens take their width from one setting', () => {
     }
   })
 })
+
+// TRAK-865 (Pen, Imad 16 Dec): on a laptop a coach's one-column pages are Pen's 720 px column (ONE_COLUMN: the wide
+// column narrowed by .trak-one); the upright tablet and the phone keep the wide column; two-pane pages keep it too.
+describe("TRAK-865: a coach's one-column pages are 720 px on a laptop", () => {
+  const css = readFileSync(join(SRC, 'index.css'), 'utf8')
+  const read = (rel: string) => readFileSync(join(SRC, rel), 'utf8')
+
+  it('sets --one-w only for a coach on a laptop: 720 px of content and its 32 px sides', () => {
+    const settings = [...css.matchAll(/--one-w:\s*([^;]+);/g)]
+    expect(settings.map(m => m[1].trim())).toEqual(['calc(var(--page-w) + 4rem)'])
+    const before = css.slice(0, settings[0].index)
+    const media = before.slice(before.lastIndexOf('@media'))
+    expect(media).toMatch(/^@media \(min-width: 1024px\) and \(min-height: 500px\)/)
+    expect(css).toContain(':root[data-layout="coach"]:not([data-frame]) { --one-w: calc(var(--page-w) + 4rem); }')
+    expect(css).toContain('.trak-one { --col-w: var(--one-w, var(--wide-w)); max-width: var(--col-w); }')
+  })
+
+  it('the one-column pages use it; Squad and the two-pane pages keep the wide column', () => {
+    for (const rel of ['pages/coach/CoachGames.tsx', 'pages/coach/training/CoachTraining.tsx', 'pages/coach/CoachAnnouncement.tsx',
+      'pages/coach/CoachSentTasks.tsx', 'pages/Settings.tsx']) {
+      expect([rel, read(rel).includes('ONE_COLUMN')]).toEqual([rel, true])
+      expect([rel, /\bWIDE_COLUMN\b/.test(read(rel))]).toEqual([rel, false])
+    }
+    for (const rel of ['pages/coach/CoachHomePage.tsx', 'pages/coach/CoachSchedule.tsx'])
+      expect([rel, read(rel).includes('<MobileShell width="one">')]).toEqual([rel, true])
+    for (const rel of ['pages/coach/CoachSquadPage.tsx', 'pages/coach/CoachSeasonPlan.tsx'])
+      expect([rel, read(rel).includes('WIDE_COLUMN')]).toEqual([rel, true])
+  })
+})

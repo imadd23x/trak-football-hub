@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
-import { NavBar, WIDE_COLUMN } from '@/components/trak'
+import { NavBar, ONE_COLUMN } from '@/components/trak'
 import { LoadError } from '@/components/trak/LoadError'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { SquadBadge } from '@/components/coach/pitch-ready'
@@ -52,7 +52,7 @@ export default function CoachSentTasks() {
 
   return (
     <div className="min-h-screen bg-ground pb-24">
-      <div className={WIDE_COLUMN}>
+      <div className={ONE_COLUMN}>
         {/* A menu page, as Matches and Training: no trail, and the squad in view beside the title. */}
         <PageTop title={title} pill={<SquadBadge>{coachSquad.everySquad ? t('coachHome:allSquads') : squadName(coachSquad.squad)}</SquadBadge>} />
         <div className="grid gap-6">

@@ -14,7 +14,7 @@ import { useAccountActions } from '@/hooks/use-account-actions'
 import { useChooseLanguage } from '@/hooks/use-choose-language'
 import { supabase } from '@/integrations/supabase/client'
 import { isTechnicalChildAddress, childUsername } from '@/lib/child-login'
-import { WIDE_COLUMN } from '@/components/trak/MobileShell'
+import { ONE_COLUMN } from '@/components/trak/MobileShell'
 import { CalendarSettings } from '@/components/trak/AddToCalendar'
 import { OwnConsentSettings } from '@/components/player/OwnConsentCard'
 import { ParentFamilyContent } from '@/components/parent/ParentFamily'
@@ -336,7 +336,7 @@ function AccountSettings({ userId }: { userId: string }) {
     <div className="min-h-screen" style={{ background: 'rgb(var(--t-ground))', fontFamily: 'var(--t-font)' }}>
       {/* TRAK-307: a coach's Settings is a page in their menu, so it takes the menu pages' one column (a phone's is the
           phone column, as for everyone). */}
-      <div className={`${role === 'coach' ? WIDE_COLUMN : 'mx-auto trak-read px-5 pt-5'} pb-12`}>
+      <div className={`${role === 'coach' ? ONE_COLUMN : 'mx-auto trak-read px-5 pt-5'} pb-12`}>
         {/* TRAK-422 (Kostas, 13 Nov): a coach's Settings has the one coach page title, with the avatar that opens the
             menu on a phone, like every page in the menu. */}
         {role === 'coach' && <PageTop title={t('settings:title')} titleId={titleId} />}

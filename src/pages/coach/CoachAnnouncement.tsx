@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import type { Database } from '@/integrations/supabase/types'
-import { NavBar, WIDE_COLUMN } from '@/components/trak'
+import { NavBar, ONE_COLUMN } from '@/components/trak'
 import { LoadError } from '@/components/trak/LoadError'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { PageTop } from '@/components/coach/PageTop'
@@ -61,7 +61,7 @@ export default function CoachAnnouncement() {
 
   return (
     <div className="min-h-screen bg-ground pb-24">
-      <div className={WIDE_COLUMN}>
+      <div className={ONE_COLUMN}>
         {/* TRAK-670: a menu page now, as Matches: no trail of its own. */}
         <PageTop title={title} />
         <div className="grid gap-6">

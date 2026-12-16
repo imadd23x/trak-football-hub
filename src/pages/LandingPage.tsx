@@ -10,6 +10,7 @@ import { requireDevPassword } from '@/lib/dev-credentials';
 import { isGuardianCreatedChild, isTechnicalChildAddress } from '@/lib/child-login';
 import { currentLanguage, i18n, SOURCE_LANGUAGE, useTranslation } from '@/lib/i18n';
 import { LanguageSwitch } from '@/components/trak/LanguageSwitch';
+import { Button } from '@/components/arc/button/button';
 import { linkWithLanguage } from '@/lib/email-language';
 
 const IS_DEV = import.meta.env.DEV;
@@ -77,14 +78,6 @@ export default function LandingPage() {
       className="app-container relative flex flex-col min-h-screen overflow-hidden"
       style={{ background: 'rgb(var(--t-ground))' }}
     >
-      {/* Ambient glow — top centre */}
-      <div
-        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[420px] h-[320px] opacity-[0.07]"
-        style={{
-          background: 'radial-gradient(ellipse at center top, rgb(var(--t-brand)) 0%, transparent 70%)',
-        }}
-      />
-
       {/* TRAK-410: English / Ελληνικά before signing in. It stays on this device; once signed in, the account's own
           language (Settings) takes over. */}
       <LanguageSwitch />
@@ -109,10 +102,7 @@ export default function LandingPage() {
           >
             football
           </p>
-          <p
-            className="mt-3 text-ink-3 tracking-[0.08em] uppercase"
-            style={{ fontFamily: 'var(--t-font-mono)', fontSize: 10 }}
-          >
+          <p className="mt-3 text-[14px] font-medium text-ink-3">
             {t('signIn:tagline')}
           </p>
         </div>
@@ -211,52 +201,29 @@ function SignInForm({ onCreateAccount }: { onCreateAccount: () => void }) {
       <button
         type="button"
         onClick={handleForgot}
-        className="text-[11px] text-ink-3 hover:text-brand transition-colors self-end -mt-1 tracking-[0.04em]"
-        style={{ fontFamily: 'var(--t-font-mono)' }}
+        className="min-h-11 -my-2 self-end text-[14px] font-medium text-ink-3 hover:text-brand transition-colors"
       >
         {t('signIn:forgotPassword')}
       </button>
 
       {/* CTA */}
-      <button
-        type="submit"
-        disabled={loading}
-        className="w-full py-[15px] rounded-2xl text-[14px] font-semibold tracking-[0.04em] transition-all active:scale-[0.98] disabled:opacity-50 mt-1"
-        style={{
-          background: loading ? 'rgb(var(--t-brand) / 0.5)' : 'rgb(var(--t-brand))',
-          color: 'rgb(var(--t-ground))',
-          fontFamily: 'var(--t-font)',
-        }}
-      >
+      <Button type="submit" disabled={loading} className="arc mt-1 w-full">
         {loading ? t('signIn:signingIn') : t('signIn:signIn')}
-      </button>
+      </Button>
 
       {/* Divider */}
       <div className="flex items-center gap-3 my-1">
         <div className="flex-1 h-px bg-raised" />
-        <span
-          className="text-ink-3 text-[10px] tracking-[0.08em] uppercase"
-          style={{ fontFamily: 'var(--t-font-mono)' }}
-        >
+        <span className="text-[14px] font-medium text-ink-3">
           {t('signIn:newToTrak')}
         </span>
         <div className="flex-1 h-px bg-raised" />
       </div>
 
       {/* Create account */}
-      <button
-        type="button"
-        onClick={onCreateAccount}
-        className="w-full py-[14px] rounded-2xl text-[14px] font-medium transition-all active:scale-[0.98] border"
-        style={{
-          background: 'transparent',
-          border: '1px solid rgb(var(--t-brand) / 0.2)',
-          color: 'rgb(var(--t-brand))',
-          fontFamily: 'var(--t-font)',
-        }}
-      >
+      <Button type="button" variant="secondary" onClick={onCreateAccount} className="arc w-full">
         {t('signIn:createAccount')}
-      </button>
+      </Button>
 
     </form>
   );
@@ -284,12 +251,10 @@ function PremiumInput({
         className="absolute left-4 transition-all pointer-events-none"
         style={{
           fontFamily: 'var(--t-font)',
-          fontSize: focused || value ? 10 : 14,
-          top: focused || value ? 10 : '50%',
+          fontSize: focused || value ? 12 : 14,
+          top: focused || value ? 8 : '50%',
           transform: focused || value ? 'none' : 'translateY(-50%)',
           color: focused ? 'rgb(var(--t-brand))' : 'rgb(var(--t-ink-3))',
-          letterSpacing: focused || value ? '0.08em' : '0',
-          textTransform: focused || value ? 'uppercase' : 'none',
           fontWeight: focused || value ? 500 : 400,
         }}
       >
@@ -304,16 +269,9 @@ function PremiumInput({
         onBlur={() => setFocused(false)}
         autoComplete={autoComplete}
         required
-        className="w-full outline-none transition-all text-[15px]"
-        style={{
-          background: 'rgb(var(--t-raised))',
-          border: `1px solid ${focused ? 'rgb(var(--t-brand) / 0.35)' : 'rgb(var(--t-line))'}`,
-          borderRadius: 16,
-          padding: value || focused ? '24px 16px 10px' : '16px',
-          color: 'rgb(var(--t-ink))',
-          fontFamily: 'var(--t-font)',
-          caretColor: 'rgb(var(--t-brand))',
-        }}
+        // TRAK-857: the standard's text box, a 3:1 edge (line-strong) on the ground, as the code and invitation pages.
+        className="w-full rounded-xl border border-line-strong bg-ground text-[15px] text-ink outline-none transition-colors focus:border-brand"
+        style={{ padding: value || focused ? '24px 16px 10px' : '16px', caretColor: 'rgb(var(--t-brand))' }}
       />
     </div>
   );
@@ -335,25 +293,18 @@ function RegisterView({
       icon: <IconRolePlayer size={24} />,
       name: t('signIn:rolePlayer'),
       desc: t('signIn:rolePlayerDesc'),
-      bg: 'rgb(var(--t-brand) / 0.08)',
-      border: 'rgb(var(--t-brand) / 0.18)',
     },
     {
       role: 'parent',
       icon: <IconRoleParent size={24} />,
       name: t('signIn:roleParent'),
       desc: t('signIn:roleParentDesc'),
-      bg: 'rgb(var(--t-success) / 0.08)',
-      border: 'rgb(var(--t-success) / 0.18)',
     },
   ];
 
   return (
     <div className="w-full">
-      <p
-        className="text-[10px] tracking-[0.12em] uppercase text-ink-3 mb-5 text-center"
-        style={{ fontFamily: 'var(--t-font-mono)' }}
-      >
+      <p className="mb-5 text-center text-[14px] font-medium text-ink-3">
         {t('signIn:iAmA')}
       </p>
 
@@ -362,16 +313,10 @@ function RegisterView({
           <button
             key={r.role}
             onClick={() => onRoleSelect(r.role)}
-            className="group w-full flex items-center gap-4 text-left rounded-2xl px-4 py-[14px] transition-all active:scale-[0.98]"
-            style={{
-              background: r.bg,
-              border: `1px solid ${r.border}`,
-            }}
+            // TRAK-857: two equal choices, so the same plain card (white, line edge).
+            className="group w-full flex items-center gap-4 text-left rounded-2xl border border-line bg-surface px-4 py-[14px] transition-all hover:border-line-strong active:scale-[0.98]"
           >
-            <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-              style={{ background: 'rgb(var(--t-raised))', border: `1px solid ${r.border}` }}
-            >
+            <div className="w-10 h-10 rounded-xl bg-raised flex items-center justify-center flex-shrink-0">
               {r.icon}
             </div>
             <div className="flex-1 min-w-0">
@@ -382,7 +327,7 @@ function RegisterView({
                 {r.name}
               </p>
               <p
-                className="text-ink-3 text-[11px] mt-1 leading-snug"
+                className="text-ink-3 text-[14px] mt-1 leading-snug"
                 style={{ fontFamily: 'var(--t-font)' }}
               >
                 {r.desc}

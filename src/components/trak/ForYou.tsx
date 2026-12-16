@@ -26,7 +26,7 @@ export function ForYou({ childId, as, childFirst = '' }: { childId: string; as: 
             const alert = newsAlert(item, as, childFirst)
             const when = item.kind === 'review' ? alert.description.split(' · ').pop() : `${eventDay(item.event)}, ${item.event.time ?? t('family:timeTbcLower')}`
             return <li key={alert.id} className="w-[248px] flex-none" style={{ scrollSnapAlign: 'start' }}>
-              <div className="flex h-full flex-col gap-3 rounded-2xl border-[1.5px] border-brand/40 bg-surface p-4">
+              <div className="flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
                 <span className="grid min-w-0">
                   <span className="truncate text-base font-medium text-ink">{title(item)}</span>
                   <span className="truncate text-sm text-ink-3">{when}</span>

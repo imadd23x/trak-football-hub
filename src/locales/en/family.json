@@ -1,6 +1,5 @@
 {
   "recognition": "Recognition",
-  "recognitionCaps": "RECOGNITION",
   "approvalsFailed": "Couldn't check pending approvals.",
   "loginsFailed": "Couldn't check your children's logins.",
   "finishLogin": "Finish your child's login setup",

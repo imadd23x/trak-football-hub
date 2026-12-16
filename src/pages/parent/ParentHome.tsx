@@ -24,6 +24,7 @@ import { LatestReport } from '@/components/player/LatestEvaluation'
 import { SeasonSoFar } from '@/components/player/SeasonSoFar'
 import { useTranslation } from '@/lib/i18n'
 import { useAwardName } from '@/lib/player-awards'
+import { familyCard, familyH2 } from '@/components/trak/FamilyPage'
 
 export default function ParentHome() {
   const { t } = useTranslation()
@@ -72,9 +73,10 @@ export default function ParentHome() {
     const frame = requestAnimationFrame(() => document.getElementById('recognition')?.scrollIntoView?.({ block: 'start' }))
     return () => cancelAnimationFrame(frame)
   }, [location.hash, location.key, ready])
-  const recognition = award && <section id="recognition" className="mt-5" aria-label={t('family:recognition')}>
-    <MetadataLabel text={t('family:recognitionCaps')} />
-    <div className="rounded-xl p-4 mt-2 bg-card border border-border">
+  // TRAK-855: a sentence-case heading over a white card, as Latest report (it was small capitals, a dark edge on a laptop).
+  const recognition = award && <section id="recognition" className="mt-5 grid gap-2" aria-labelledby="recognition-heading">
+    <h2 id="recognition-heading" className={familyH2}>{t('family:recognition')}</h2>
+    <div className={familyCard}>
       <p className="text-sm text-foreground">{awardName(award.award_type)}</p>
       {award.awarded_for && <p className="text-xs text-muted-foreground mt-2">{award.awarded_for}</p>}
       {award.note && <p className="text-sm text-foreground mt-2 italic">&ldquo;{award.note}&rdquo;</p>}

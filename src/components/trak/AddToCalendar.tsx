@@ -244,8 +244,8 @@ export function CalendarHomePrompt({ hasEvents }: { hasEvents: boolean }) {
 
   const hide = () => { writeSkipped(user.id); setHidden(true) }
   return (
-    <section aria-label={t(`family:calPrompt_${who}`)} className="rounded-xl border p-4 my-4 space-y-3"
-      style={{ borderColor: 'rgb(var(--t-brand) / 0.3)', background: 'rgb(var(--t-brand) / 0.06)' }}>
+    // TRAK-855: a white card with a thin line, as Home's others (it was a pine-tinted box).
+    <section aria-label={t(`family:calPrompt_${who}`)} className="rounded-2xl border border-line bg-surface p-4 my-4 space-y-3">
       <div className="flex items-center gap-2">
         <CalendarPlus size={16} color="rgb(var(--t-brand))" aria-hidden="true" />
         <p className="text-[14px] font-medium text-ink" style={font}>{t(`family:calPrompt_${who}`)}</p>

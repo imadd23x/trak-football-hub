@@ -9,7 +9,8 @@ import { EmptyState } from '@/components/arc/empty-state/empty-state'
 import { MorphSelect } from '@/components/arc/morph-select/morph-select'
 import { Select } from '@/components/arc/select/select'
 import { useCoachSquad } from '@/lib/coach-squad'
-import { NumberBlock, SECTION_LABEL, SectionCard, SectionLabel, StatusPill } from '@/components/trak/standard'
+import { NumberBlock, SectionCard, StatusPill } from '@/components/trak/standard'
+import { HEADING } from '@/components/coach/pitch-ready'
 import { LoadError } from '@/components/trak/LoadError'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { usePlayerRoles } from '@/components/coach/squad/usePlayerRoles'
@@ -123,8 +124,9 @@ function Playbook({ coachId, squad, roster }: { coachId: string; squad: string; 
   if (!list || roles.isPending || writes.start.isPending) return <LoadingSkeleton label={t('coachSquad:fmLoading')} lines={3} rows={2} />
 
   // Design standard step 3: the saved formations sit under their label, New on its right.
-  const header = <SectionLabel id="formations-saved" action={<Button variant="secondary" onClick={() => { setNamingProblem(null); setNaming({ kind: 'new', format: 11, shape: DEFAULT_FORMATION[11] }) }}>
-    <Plus size={18} aria-hidden="true" />{t('coachSquad:fmNew')}</Button>}>{t('coachSquad:fmSavedList')}</SectionLabel>
+  // TRAK-852 (D1): a coach's section heading is in sentence case, as Pen writes it.
+  const header = <div className="flex items-center justify-between gap-4"><h2 id="formations-saved" className={HEADING}>{t('coachSquad:fmSavedList')}</h2><Button variant="secondary" onClick={() => { setNamingProblem(null); setNaming({ kind: 'new', format: 11, shape: DEFAULT_FORMATION[11] }) }}>
+    <Plus size={18} aria-hidden="true" />{t('coachSquad:fmNew')}</Button></div>
   const nameSheet = naming && <NameSheet mode={naming} problem={namingProblem} saving={writes.save.isPending} onClose={() => setNaming(null)} onDone={named => {
     if (naming.kind === 'rename') return rename(named.name)
     const from = current ?? { name: named.name, format: named.format, shape: named.shape, starters: {} }
@@ -246,7 +248,7 @@ function Playbook({ coachId, squad, roster }: { coachId: string; squad: string; 
       footer={<div className="grid gap-5">
         {/* TRAK-452 (11 Nov walk-through): Set for matchday shows only once the formation has been copied to a match. */}
         {saved.copies.length > 0 && <section aria-labelledby="formation-matchday" className="grid gap-2">
-          <h4 id="formation-matchday" className={SECTION_LABEL}>{t('coachSquad:fmSetMatchday')}</h4>
+          <h4 id="formation-matchday" className="text-sm font-medium text-ink-2">{t('coachSquad:fmSetMatchday')}</h4>
           <ul className="m-0 grid list-none gap-1 p-0">{saved.copies.map(copy => <li key={copy.eventId} className="text-sm text-ink-2">
             {t('coachSquad:fmCopiedOn', { label: copy.label, day: weekdayDayMonth(copy.copiedAt.slice(0, 10)) })}
             {copy.notComing > 0 && t('coachSquad:fmNotComing', { count: copy.notComing })}

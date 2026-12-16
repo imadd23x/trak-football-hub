@@ -34,3 +34,15 @@ export async function lightPine(page: Page) {
   await page.evaluate(() => { document.documentElement.classList.add('trak-pine'); document.documentElement.dataset.theme = 'light' })
   await page.waitForTimeout(400)
 }
+
+/** A coach list as Pen draws it (TRAK-852, D1 to D3): a sentence-case heading, one panel whose rows have no edge of
+ *  their own, and each row's status as plain words, not a box. `region` is the list's section. */
+export const listLook = async (region: Locator) => ({
+  heading: await region.getByRole('heading').first().evaluate(el => getComputedStyle(el).textTransform),
+  panel: await region.getByRole('list').evaluate(el => { const s = getComputedStyle(el); return { edge: s.borderTopWidth, radius: s.borderTopLeftRadius } }),
+  rows: await region.getByRole('link').evaluateAll(links => links.map(link => {
+    const row = getComputedStyle(link), status = getComputedStyle(link.lastElementChild!)
+    return { edge: row.borderLeftWidth, shadow: row.boxShadow, statusEdge: status.borderTopWidth, statusFill: status.backgroundColor }
+  })),
+})
+export const PLAIN_ROW = { edge: '0px', shadow: 'none', statusEdge: '0px', statusFill: 'rgba(0, 0, 0, 0)' }

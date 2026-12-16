@@ -1,4 +1,5 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
+import { chipContrast, lightPine, listLook, PLAIN_ROW } from './chip-contrast'
 
 // TRAK-294 (Training 1/5): Training home (Sessions and Drills; TRAK-387: Drills is the Library) with the academy's training
 // switch on, at a phone's and a laptop's width: no sideways scroll, and the keyboard reaches every control.
@@ -191,6 +192,17 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     const keyboard = await everyControlByKeyboard(page, '.trak-wide')
     expect(keyboard.count).toBeGreaterThan(5)
     expect(keyboard.missed).toEqual([])
+    // TRAK-852: as Pen draws a list, and as Matches' (the games spec). Last in the test: it leaves light Pine on.
+    for (const pine of [false, true]) {
+      if (pine) await lightPine(page)
+      const look = await listLook(upcoming)
+      expect(look.heading).toBe('none')
+      expect(look.panel).toEqual({ edge: '1px', radius: '16px' })
+      for (const row of look.rows) expect(row).toEqual(PLAIN_ROW)
+      for (const status of await upcoming.getByRole('link').locator(':scope > :last-child').all()) expect((await chipContrast(status)).ratio).toBeGreaterThanOrEqual(4.5)
+      await expect(next.getByRole('heading', { name: 'Next training' })).toHaveCSS('text-transform', 'none')
+      await expect(next.getByText('Plan not written')).toHaveCSS('border-top-width', '0px')
+    }
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
   })

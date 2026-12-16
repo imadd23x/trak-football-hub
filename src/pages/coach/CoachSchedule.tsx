@@ -36,7 +36,7 @@ import { DraftsReviewSheet } from '@/components/coach/DraftsReview'
 import { publishDrafts, upcomingDrafts } from '@/lib/draft-review'
 import { DatePicker } from '@/components/arc/date-picker/date-picker'
 import { MonthStrip } from '@/components/coach/MonthStrip'
-import { BTN, BTN_DARK, CARD, SectionHeading, SquadBadge } from '@/components/coach/pitch-ready'
+import { BTN, BTN_DARK, CARD, GOOD, LOST, QUIET, SectionHeading, SquadBadge, WAIT } from '@/components/coach/pitch-ready'
 import { TimePicker } from '@/components/arc/time-picker/time-picker'
 import { Stepper } from '@/components/arc/stepper/stepper'
 import { Button } from '@/components/arc/button/button'
@@ -102,13 +102,7 @@ const NEEDS_YOU_COLOR = 'rgb(var(--t-attention))' // TRAK-270: a clear yellow, n
 const EVENT_CARD = 140
 const FILL = { width: '100%' }
 
-/* The season plan's pitch-ready look: cards, buttons and headings from pitch-ready.tsx; the event badges here. */
-const BADGE = 'inline-flex items-center gap-1 rounded-lg border-2 px-2.5 py-1 text-xs font-extrabold'
-const GOOD = `${BADGE} border-success bg-success/10 text-success`
-const WAIT = `${BADGE} border-attention bg-attention/20 text-warning`
-const DRAFT_BADGE = `${BADGE} border-dashed border-line-strong bg-surface text-ink-2`
-const QUIET_BADGE = `${BADGE} border-line bg-raised text-ink-2`
-const CANCELLED_BADGE = `${BADGE} border-danger bg-danger/10 text-danger`
+/* The season plan's pitch-ready look: cards, buttons, headings and an event's status words from pitch-ready.tsx. */
 
 
 const TYPE_LABEL: Record<ShownType, string> = { ...KIND_LABEL, tournament: 'Tournament' }
@@ -536,7 +530,7 @@ export default function CoachSchedule() {
               <PageTitle>{t('nav:events')}</PageTitle>
               <SquadBadge>{everySquad ? t('coachHome:allSquads') : squadName(coachSquad.squad)}</SquadBadge>
               {/* TRAK-154: the drafts waiting are the box under the month; with none, this says so. */}
-              {eventsOn && loaded && drafts.length === 0 && <span className={`${GOOD} px-3 py-1.5 sm:text-sm`}>
+              {eventsOn && loaded && drafts.length === 0 && <span className={GOOD}>
                 <CheckCircle2 aria-hidden size={16} strokeWidth={2.5} className="text-success" />{t('coachSchedule:allPublished')}</span>}
             </div>
             {/* TRAK-162: the CSV import is parked; no coach is offered it. */}
@@ -588,10 +582,11 @@ export default function CoachSchedule() {
           </div>
         </section>
 
-        {eventsOn && drafts.length > 0 && <div className="flex flex-col justify-between gap-3 rounded-xl border-2 border-attention bg-attention/10 p-4 sm:flex-row sm:items-center">
+        {/* TRAK-852: a white card whose triangle says it waits, as Pen draws it; it was an amber box. */}
+        {eventsOn && drafts.length > 0 && <div className="flex flex-col justify-between gap-3 rounded-2xl border border-line bg-surface p-4 sm:flex-row sm:items-center">
           <span className="flex items-center gap-3">
             <AlertTriangle aria-hidden size={20} strokeWidth={2.25} className="shrink-0 text-warning" />
-            <span className="text-base font-extrabold text-ink">{t('coachSchedule:draftsWaiting', { count: drafts.length })}</span>
+            <span className="text-base font-medium text-ink">{t('coachSchedule:draftsWaiting', { count: drafts.length })}</span>
           </span>
           <button type="button" className={`${BTN_DARK} shrink-0`}
             onClick={() => (parked ? comingSoon() : setSheet({ kind: 'drafts', ticked: null, problem: null }))}>
@@ -603,8 +598,8 @@ export default function CoachSchedule() {
         {/* ── Selected day, under the month ─────────────────────────────────── */}
         <section aria-labelledby="schedule-day" className="grid gap-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <SectionHeading id="schedule-day" bar="bg-success">{formatEventDay(selected)}</SectionHeading>
-            {loaded && <span className="text-xs font-black uppercase tracking-wider text-ink-3">{t('coachSchedule:eventCount', { count: selectedEvents.length })}</span>}
+            <SectionHeading id="schedule-day">{formatEventDay(selected)}</SectionHeading>
+            {loaded && <span className="text-sm text-ink-3">{t('coachSchedule:eventCount', { count: selectedEvents.length })}</span>}
           </div>
 
           {/* TRAK-461: while the events load, two placeholders the size of an event's card grow into the day's cards. */}
@@ -753,16 +748,16 @@ export default function CoachSchedule() {
                           <MapPin size={13} aria-hidden="true" />{t('coachSchedule:openInMaps')}
                         </a>
                       )}
-                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
                         {state && (
-                          // TRAK-427, in the season plan's badges: Published green, a draft dashed and quiet (only the
-                          // coach sees it), a started event quiet, a cancelled one red.
-                          <span className={cancelled ? CANCELLED_BADGE : !row?.published ? DRAFT_BADGE : startedLocked(row) ? QUIET_BADGE : GOOD}>
+                          // TRAK-427: Published green, a draft quiet (only the coach sees it), a started event quiet, a
+                          // cancelled one red. TRAK-852: in words, not chips.
+                          <span className={cancelled ? LOST : !row?.published || startedLocked(row) ? QUIET : GOOD}>
                             {!cancelled && row?.published && !startedLocked(row) && <Check aria-hidden size={14} strokeWidth={3} />}{state.text}
                           </span>
                         )}
-                        {!row && <span className={QUIET_BADGE}>{t('coachHome:logged')}</span>}
-                        {row && row.event_type === 'match' && sessionId && <span className={QUIET_BADGE}>{t('coachSchedule:matchLogged')}</span>}
+                        {!row && <span className={QUIET}>{t('coachHome:logged')}</span>}
+                        {row && row.event_type === 'match' && sessionId && <span className={QUIET}>{t('coachSchedule:matchLogged')}</span>}
                       </div>
                       {row && !cancelled && clashes.has(row.id) && (() => {
                         const c = clashes.get(row.id)!

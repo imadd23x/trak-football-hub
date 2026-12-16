@@ -242,8 +242,9 @@ describe('TRAK-339: Past trainings', { timeout: 30_000 }, () => {
     const items = within(list).getAllByRole('listitem')
     expect(items).toHaveLength(2)
     expect(items[0]).toHaveTextContent('Pressing')
-    // Kostas, 26 Nov: who came is the badge, "2 attended"; with no register, "Finished".
-    await waitFor(() => expect(within(items[0]).getByText('2 attended').className).toMatch(/\bborder-success\b/))
+    // Kostas, 26 Nov: who came is the badge, "2 attended"; with no register, "Finished". TRAK-852: in green words, no box.
+    await waitFor(() => expect(within(items[0]).getByText('2 attended').className).toMatch(/\btext-success\b/))
+    expect(within(items[0]).getByText('2 attended').className).not.toMatch(/\bborder/)
     expect(within(items[1]).getByText('Finished')).toBeInTheDocument()
     // The plan and the Notes are on the training's page, not the row; no buttons on a row.
     expect(items[0]).not.toHaveTextContent(/practices|Run it again|five-second/)

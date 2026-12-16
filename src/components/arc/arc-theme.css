@@ -138,14 +138,13 @@
   --font-body: inherit;
 }
 
-/* TRAK-157: an Arc picker in a Trak form carries Trak's small field label. */
+/* TRAK-157: an Arc picker in a Trak form carries Trak's field label; TRAK-852 (D1): in sentence case, as Pen writes it
+   (the coach's other field labels are text-sm font-medium text-ink-2). */
 .arc-trak-field > :first-child {
-  font-family: var(--t-font-mono);
-  font-size: 9px;
-  font-weight: 400;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: rgb(var(--t-ink-3));
+  font-size: .875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: rgb(var(--t-ink-2));
 }
 
 /* TRAK-163: the Home week strip spans the screen, seven equal days (the Therabody strip). */

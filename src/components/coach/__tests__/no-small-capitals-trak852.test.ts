@@ -14,8 +14,16 @@ const files = ['components/coach', 'pages/coach'].flatMap(dir =>
 
 describe('coach screens (TRAK-852)', () => {
   it('draw no label in capitals', () => {
+    // SECTION_LABEL and SectionLabel are the design standard's capital heading, shared with player screens.
     const capitals = files.flatMap(file => readFileSync(join(SRC, file), 'utf8').split('\n')
-      .flatMap((line, i) => /\buppercase\b/.test(line) ? [`${file}:${i + 1}`] : []))
+      .flatMap((line, i) => /\buppercase\b|\bSECTION_LABEL\b|\bSectionLabel\b/.test(line) ? [`${file}:${i + 1}`] : []))
     expect(capitals).toEqual([])
+  })
+
+  it('write the field labels of their forms in sentence case', () => {
+    // .arc-trak-field labels the fields of New event, Give award, Announcement, Task and the match share.
+    const css = readFileSync(join(SRC, 'components/arc/arc-theme.css'), 'utf8')
+    const rule = css.slice(css.indexOf('.arc-trak-field > :first-child {'))
+    expect(rule.slice(0, rule.indexOf('}'))).not.toMatch(/uppercase|letter-spacing|--t-font-mono/)
   })
 })

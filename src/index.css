@@ -463,6 +463,9 @@
    choice stay pine: pine-buttons on them or around them. */
 :root[data-layout="coach"]:not([data-frame]) { --radius-button: 9999px; --button-main: rgb(var(--t-you)); --button-main-ink: rgb(var(--t-on-you)); }
 .pine-buttons { --button-main: initial; --button-main-ink: initial; }
+/* TRAK-864 (Pen): on a coach's photo card (the next match, the next training) its next step is the card's one orange
+   button, as Pen draws it; the same step in a list stays pine. */
+:root[data-layout="coach"]:not([data-frame]) [data-event-photo] .pine-buttons { --button-main: rgb(var(--t-you)); --button-main-ink: rgb(var(--t-on-you)); }
 /* The event photo stays dark in the day look, so the white time and the buttons on it keep their contrast; its event
    dot takes the dark shade. */
 :root.trak-pine[data-theme="light"] [data-event-photo] {

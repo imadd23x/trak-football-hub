@@ -39,6 +39,7 @@ import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { EditIcon } from '@/components/trak/IconAction'
 import { PageTop } from '@/components/coach/PageTop'
 import { BTN, CARD, LIST, LIST_ROW, MORE, PAST_ROW, ROW_BAR, RowWhen, SectionHeading, SquadBadge, toneBadge } from '@/components/coach/pitch-ready'
+import { PhotoCard, PHOTO_CHIP } from '@/components/coach/PhotoCard'
 import { shownTitle } from '@/lib/event-title'
 
 /* TRAK-294 (Training 1/5, spec TRAK-293): Training home, behind the academy's training switch. Sessions lists the
@@ -248,32 +249,27 @@ function NextTraining({ training, phase, planned, draft, sessionId, onStart, onC
       : draft ? { label: t('coachTraining:continuePlan'), onClick: plan, more: [logistics] }
       : { label: t('coachTraining:planSession'), onClick: plan, more: [{ label: t('coachTraining:usePastPlan'), onSelect: () => setCopying(true) }, logistics] }
 
+  const today = phase !== 'before' && phoneEventTime(training).date === localTodayISO()
+  // TRAK-864 (Pen): on the training-ground photo, its start in kit lettering over the name; the line under it is where
+  // and how long, so the day and time are said once.
   return (
-    <section aria-labelledby="next-training" className={`${CARD} arc relative flex min-w-0 flex-col gap-4 overflow-hidden p-5 pl-7 sm:p-6 sm:pl-8`}>
-      <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5" style={{ background: EVENT_COLOR.training }} />
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <SectionHeading id="next-training">{t('coachTraining:nextTraining')}</SectionHeading>
-        <span className={toneBadge(badge.tone)}>{badge.label}</span>
-      </div>
-      <div className="grid min-w-0 gap-1.5">
-        <p className="text-[22px] font-black tracking-tight text-ink break-words sm:text-2xl">{shownTitle(training)}</p>
-        <p className="text-sm font-semibold text-ink-2">{[phase !== 'before' && phoneEventTime(training).date === localTodayISO() ? t('coachHome:today') : day, time,
-          venueName(training.venue), minutes ? t('coachHome:minutes', { count: minutes }) : null].filter(Boolean).join(' · ')}</p>
-        {academy && <p className="text-xs font-semibold text-ink-3">{academy}</p>}
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
+    <>
+      <PhotoCard id="next-training" kind="training" heading={t('coachTraining:nextTraining')} day={today ? t('coachHome:today') : day}
+        time={time} title={shownTitle(training)} academy={academy}
+        details={[venueName(training.venue), minutes ? t('coachHome:minutes', { count: minutes }) : null].filter(Boolean).join(' · ')}
+        status={<><span className={PHOTO_CHIP}>{badge.label}</span>
+          <Countdown variant="compact" units={['days', 'hours', 'minutes']} target={training.starts_at}
+            label={t('coachTraining:startsIn')} completeLabel={t(ended ? 'coachTraining:finished' : 'coachTraining:started')} onComplete={onStart} /></>}>
         <span className="arc pine-buttons"><SplitButton className={NEXT_STEP_WIDTH} label={action.label} onClick={action.onClick} disabled={'disabled' in action && action.disabled}
           actions={action.more} /></span>
-        <Countdown variant="compact" units={['days', 'hours', 'minutes']} target={training.starts_at}
-          label={t('coachTraining:startsIn')} completeLabel={t(ended ? 'coachTraining:finished' : 'coachTraining:started')} onComplete={onStart} className="ml-auto" />
-      </div>
+      </PhotoCard>
 
       <PastPlanSheet open={copying} onOpenChange={setCopying} training={training} />
       <BottomSheet className="arc" open={noting} onOpenChange={setNoting} detents={[0.92]} title={t('coachTraining:loopNotes')}
         description={[shownTitle(training), day, time].filter(Boolean).join(' · ')}>
         <div className="pb-4"><NotesForm training={training} planned={planned} onReview={plan} onClosed={() => { setNoting(false); onClosed() }} /></div>
       </BottomSheet>
-    </section>
+    </>
   )
 }
 

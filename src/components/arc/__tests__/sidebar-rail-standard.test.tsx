@@ -21,8 +21,8 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
 
-export const Frame = ({ onWidth, foldKey }: { onWidth?: (width: number) => void; foldKey?: string }) =>
-  <SidebarRail label="Rehearsal FC" title="Home" brand={{ name: 'Rehearsal FC', logo: null }} foldKey={foldKey}
+export const Frame = ({ onWidth, foldKey, float }: { onWidth?: (width: number) => void; foldKey?: string; float?: boolean }) =>
+  <SidebarRail label="Rehearsal FC" title="Home" brand={{ name: 'Rehearsal FC', logo: null }} foldKey={foldKey} float={float}
     items={[{ id: 'home', label: 'Home', icon: House }]} footerItem={{ id: 'settings', label: 'Settings' }}
     profile={{ name: 'Coach Synthetic', avatar: null }} active="home" onSelect={() => {}} onWidthChange={onWidth}>
     <p>Page</p>
@@ -36,6 +36,16 @@ describe('the side rail at the standard sizes', () => {
     expect(onWidth).toHaveBeenLastCalledWith(192)
     await userEvent.setup().click(screen.getByRole('button', { name: 'Collapse sidebar' }))
     expect(onWidth).toHaveBeenLastCalledWith(68)
+  })
+
+  // TRAK-865 (Pen): a coach's sidebar floats 16 px in from the window's edge and 8 px from the page, so the page
+  // (--rail-w) starts 24 px further right.
+  it('a floating rail counts its gap: 216 px open, 92 px folded', async () => {
+    const onWidth = vi.fn()
+    render(<Frame onWidth={onWidth} float />)
+    expect(onWidth).toHaveBeenLastCalledWith(216)
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Collapse sidebar' }))
+    expect(onWidth).toHaveBeenLastCalledWith(92)
   })
 
   it('draws rows to the standard', () => {
@@ -116,6 +126,23 @@ describe('only the coach frame remembers the fold', () => {
   })
   it('the family frame passes none', () => {
     expect(source('trak/FamilyFrame.tsx')).not.toContain('foldKey')
+  })
+})
+
+describe('TRAK-865: the floating sidebar', () => {
+  const source = (file: string) => readFileSync(join(__dirname, '..', '..', file), 'utf8')
+  it('is a rounded panel 16 px in from the edges and 8 px from the page, with no edge line', () => {
+    expect(rule('.shell[data-float] .slot')).toMatch(/margin:\s*0 8px 0 16px/)
+    expect(rule('.shell[data-float] .sidebar')).toMatch(/top:\s*16px; bottom:\s*16px; border-radius:\s*16px/)
+    expect(rule('.shell[data-float] .sidebar::after')).toMatch(/display:\s*none/)
+  })
+  it('keeps the 64 px top bar, its row level with the club, with no line under it', () => {
+    expect(rule('.shell[data-float] .topbar')).toMatch(/padding-top:\s*16px; border-bottom:\s*0/)
+    expect(rule('.shell[data-float] > .slot .brand')).toMatch(/height:\s*48px/)
+  })
+  it("only the coach's frame floats it", () => {
+    expect(source('coach/CoachFrame.tsx')).toContain('foldKey="trak.coach.railFolded" float')
+    for (const file of ['trak/FamilyFrame.tsx', 'player/PlayerFrame.tsx']) expect(source(file)).not.toMatch(/\bfloat\b/)
   })
 })
 

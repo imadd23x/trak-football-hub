@@ -107,5 +107,15 @@
   .tip, .tip[data-state="closed"] { transform: none; transition: opacity 90ms linear; }
 }
 
+/* Trak (TRAK-865, Pen): a floating sidebar is a white panel 16 px in from the window's edges and 8 px from the page
+   (FLOAT_GAP), with no edge line. The top bar keeps its 64 px (TOP_BAR, which pages pin under) and centres its row
+   16 px lower, level with the club's name, with no line under it. */
+.shell[data-float] .slot { margin: 0 8px 0 16px; }
+.shell[data-float] .sidebar { top: 16px; bottom: 16px; border-radius: 16px; }
+.shell[data-float] .sidebar:not([data-floating]) { box-shadow: var(--shadow-resting); }
+.shell[data-float] .sidebar::after { display: none; }
+.shell[data-float] > .slot .brand { height: 48px; }
+.shell[data-float] .topbar { padding-top: 16px; border-bottom: 0; }
+
 /* Trak (TRAK-324): the squad switcher under the brand. */
 .afterBrand { padding: 0 12px 8px; }

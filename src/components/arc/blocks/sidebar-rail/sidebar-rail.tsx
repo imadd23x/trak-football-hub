@@ -20,6 +20,8 @@ const RAIL = RAIL_WIDTH.folded;
 const FLOAT = 640;
 /** Below this shell width the sidebar starts as the icon rail, so the page keeps room to read. It can still be opened. */
 const ROOMY = 760;
+/** Trak (TRAK-865): a floating sidebar sits 16 px in from the window's edge and 8 px from the page; both count in its width. */
+const FLOAT_GAP = 24;
 /** How long a picked row's highlight gets to land before a floating panel or sheet slides away. */
 const SETTLE_MS = 200;
 
@@ -57,13 +59,15 @@ export interface SidebarRailProps {
   onSheetOpenChange?: (open: boolean) => void;
   /** Groups open at first, by id. */
   defaultOpen?: Record<string, boolean>;
-  /** The width the sidebar takes from the page (RAIL_WIDTH: 192 open, 68 folded), for fixed bars that centre on the page. */
+  /** The width the sidebar takes from the page (RAIL_WIDTH: 192 open, 68 folded, plus FLOAT_GAP when it floats), for fixed bars that centre on the page. */
   onWidthChange?: (width: number) => void;
   /** TRAK-769: where this device remembers the person's fold ('1' folded, '0' open). Without it the rail starts open. */
   foldKey?: string;
   /** Trak (TRAK-695): start as the icon rail even in a roomy shell, such as a tablet held sideways. It can still be
    *  opened; that choice is not remembered. */
   startFolded?: boolean;
+  /** Trak (TRAK-865, Pen): a coach's laptop sidebar is a rounded panel with a gap around it on the page's colour. */
+  float?: boolean;
   children: ReactNode;
 }
 
@@ -173,7 +177,7 @@ function PanelGlyph({ collapsed, reduce }: { collapsed: boolean; reduce: boolean
   </svg>;
 }
 
-export function SidebarRail({ label, brand, items, footerItem, profile, active, onSelect, title, trail, actions, afterBrand, narrow = false, sheetOpen = false, onSheetOpenChange, defaultOpen = {}, onWidthChange, foldKey, startFolded = false, children }: SidebarRailProps) {
+export function SidebarRail({ label, brand, items, footerItem, profile, active, onSelect, title, trail, actions, afterBrand, narrow = false, sheetOpen = false, onSheetOpenChange, defaultOpen = {}, onWidthChange, foldKey, startFolded = false, float = false, children }: SidebarRailProps) {
   const baseId = useId();
   const prefersReduced = !!useReducedMotion();
   // The first measurement settles the layout before paint, so it never animates.
@@ -241,7 +245,7 @@ export function SidebarRail({ label, brand, items, footerItem, profile, active, 
 
   const overlaid = floating && !collapsed;
   const slotWidth = floating || collapsed ? RAIL : FULL;
-  useEffect(() => { if (!narrow) onWidthChange?.(slotWidth); }, [narrow, slotWidth, onWidthChange]);
+  useEffect(() => { if (!narrow) onWidthChange?.(slotWidth + (float ? FLOAT_GAP : 0)); }, [narrow, slotWidth, float, onWidthChange]);
 
   function fold() {
     setCollapsed(true);
@@ -312,7 +316,7 @@ export function SidebarRail({ label, brand, items, footerItem, profile, active, 
   return <LayoutGroup id={baseId}>
     <TooltipPrimitive.Provider delayDuration={250} skipDelayDuration={300}>
       {/* A div with the region role on a laptop (a section before): on a phone the page is under no section of ours. */}
-      <div ref={narrow ? undefined : setFrame} className={narrow ? "arc contents" : `arc ${styles.shell}`} role={narrow ? undefined : "region"} aria-label={narrow ? undefined : label}
+      <div ref={narrow ? undefined : setFrame} className={narrow ? "arc contents" : `arc ${styles.shell}`} role={narrow ? undefined : "region"} aria-label={narrow ? undefined : label} data-float={float || undefined}
         onKeyDown={event => { if (!narrow && event.key === "Escape" && overlaid && !event.defaultPrevented) { event.preventDefault(); fold(); } }}>
         {/* The slot holds the sidebar's place in the row. On a floating shell it keeps the rail's width and the panel opens over the page. */}
         {!narrow && <motion.div className={styles.slot} initial={false} animate={{ width: slotWidth }} transition={reduce ? instant : motionTokens.spring.smooth}>

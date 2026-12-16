@@ -20,6 +20,7 @@ import { i18n, useTranslation } from '@/lib/i18n'
 import { COMPETITION_WORD, MATCH_WORD } from '@/lib/games/match-words'
 import { shown } from '@/lib/squad/trait-words'
 import { PageTop } from '@/components/coach/PageTop'
+import { PhotoCard, PHOTO_CHIP } from '@/components/coach/PhotoCard'
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { SearchField } from '@/components/arc/search-field/search-field'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
@@ -41,8 +42,7 @@ const PAST_PATH = '/coach/matches/past'
 const UPCOMING_SHOWN = 4
 /** A placeholder that fills its column, as the card it grows into does. */
 const FILL = { width: '100%' }
-const details = (game: Game, time: string | null) => [
-  time ? i18n.t('coachSquad:kickOffAt', { time }) : '',
+const details = (game: Game) => [
   game.home_away === 'home' ? i18n.t('coachSchedule:home') : game.home_away === 'away' ? i18n.t('coachSchedule:away') : '',
   venueName(game.venue),
 ].filter(Boolean).join(' · ')
@@ -194,29 +194,20 @@ export function CoachPastMatches() {
 }
 
 /** The next match: its next action as a split button (TRAK-333) and the countdown to kick-off. A static panel, not a
- *  link. TRAK-333 (Imad, 2 Nov): no loop stepper; it served no purpose here. */
+ *  link. TRAK-333 (Imad, 2 Nov): no loop stepper; it served no purpose here. TRAK-864 (Pen): on the stadium photo, its
+ *  kick-off in kit lettering over the name, so the line under it no longer repeats the time. */
 function NextGame({ game, state, step, onKickOff }: {
   game: Game; state: ReturnType<typeof gameStatus>; step: GameState; onKickOff: () => void
 }) {
   const { t } = useTranslation()
   const { day, time, academy } = gameWhen(game)
   return (
-    <section aria-labelledby="next-game" className={`${CARD} arc relative flex min-w-0 flex-col gap-4 overflow-hidden p-5 pl-7 sm:p-6 sm:pl-8`}>
-      <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5" style={{ background: EVENT_COLOR.match }} />
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <SectionHeading id="next-game">{t('coachMatches:nextMatch')}</SectionHeading>
-        <span className={toneBadge(state.tone)}>{shown(MATCH_WORD, state.label)}</span>
-      </div>
-      <div className="grid min-w-0 gap-1.5">
-        <p className="text-[22px] font-black tracking-tight text-ink break-words sm:text-2xl">{gameTitle(game)}</p>
-        <p className="text-sm font-semibold text-ink-2">{[day, details(game, time)].filter(Boolean).join(' · ')}</p>
-        {academy && <p className="text-xs font-semibold text-ink-3">{academy}</p>}
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <MatchAction state={step} eventId={game.id} />
+    <PhotoCard id="next-game" kind="match" heading={t('coachMatches:nextMatch')} day={day} time={time} title={gameTitle(game)}
+      details={details(game)} academy={academy}
+      status={<><span className={PHOTO_CHIP}>{shown(MATCH_WORD, state.label)}</span>
         <Countdown variant="compact" units={['days', 'hours', 'minutes']} target={game.starts_at}
-          label={t('coachMatches:kickOffIn')} completeLabel={t('coachMatches:locked')} onComplete={onKickOff} className="ml-auto" />
-      </div>
-    </section>
+          label={t('coachMatches:kickOffIn')} completeLabel={t('coachMatches:locked')} onComplete={onKickOff} /></>}>
+      <MatchAction state={step} eventId={game.id} />
+    </PhotoCard>
   )
 }

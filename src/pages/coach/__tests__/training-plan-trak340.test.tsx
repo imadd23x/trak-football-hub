@@ -357,7 +357,9 @@ describe('TRAK-340: drafts and a saved plan', { timeout: 30_000 }, () => {
     // the Draft badge is on the card and on the training's Upcoming row. TRAK-852: in the warning's brown words, no box.
     const card = await screen.findByRole('region', { name: 'Next training' }, { timeout: 5000 })
     await within(card).findByText('Pressing triggers')
-    expect(within(card).getByText('Draft').className).toMatch(/\btext-warning\b/)
+    // TRAK-864 (Pen): the card is on a photo, where the status is a white word in a dark pill; the row keeps the brown.
+    expect(card).toHaveAttribute('data-event-photo')
+    expect(within(card).getByText('Draft')).toBeInTheDocument()
     const row = within(screen.getByRole('region', { name: 'Upcoming trainings' })).getByRole('link', { name: /Pressing triggers/ })
     expect(within(row).getByText('Draft').className).toMatch(/\btext-warning\b/)
     expect(within(row).getByText('Draft').className).not.toMatch(/\bborder/)

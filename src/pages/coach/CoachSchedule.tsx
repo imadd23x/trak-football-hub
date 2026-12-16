@@ -667,7 +667,8 @@ export default function CoachSchedule() {
                 const STEPS = ['publish', 'register', 'match', 'share']
                 const steps = items.filter(item => STEPS.includes(item.id))
                 const tools = items.filter(item => !steps.includes(item))
-                const groupItems = tools.map(item => (wide && item.icon && item.content !== t('coachSchedule:edit') ? item : { ...item, iconOnly: true, content: undefined }))
+                // TRAK-852 (Imad, 16 Dec): Cancel and Delete too, on a laptop as on a phone; they carried their words there.
+                const groupItems = tools.map(item => ({ ...item, iconOnly: true, content: undefined }))
                 // Evaluate is Matches' split button, as on Home: the evaluation, with the match's other pages behind its arrow.
                 const evaluateState = row && steps.some(item => item.id === 'match' && item.content === t('coachHome:evaluate'))
                   ? (evaluations.data?.get(row.id) ? 'evaluationDraft' as const : 'fullTime' as const) : null

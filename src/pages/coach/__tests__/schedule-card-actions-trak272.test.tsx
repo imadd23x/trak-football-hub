@@ -117,11 +117,18 @@ describe('TRAK-272: each Schedule card has a button group of its actions', { tim
     expect(steps('Recovery').length).toBeGreaterThan(0)
   })
 
-  it('on a laptop the icons carry their words', async () => {
+  // TRAK-852 (Imad, 16 Dec: "For the cancel button, keep the icon in Pen"): Cancel and Delete are icons on a laptop too.
+  // They carried their words there.
+  it('on a laptop Cancel and Delete stay icons, with the word in their name and tooltip', async () => {
     onLaptop()
     await open()
     expect(steps('Shooting')[0]).toHaveTextContent('Publish')
-    expect(within(group('Shooting')).getByRole('button', { name: 'Delete Shooting' })).toHaveTextContent('Delete')
+    for (const button of [within(group('Shooting')).getByRole('button', { name: 'Delete Shooting' }),
+      within(group('vs AEK Athens U16')).getByRole('button', { name: 'Cancel vs AEK Athens U16' })]) {
+      expect(button.textContent?.trim()).toBe('')
+      expect(button.querySelector('svg')).not.toBeNull()
+      expect(button).toHaveAttribute('title', button.getAttribute('aria-label'))
+    }
   })
 
   // TRAK-508 (Imad, 20 Nov): the line on the card's edge says the kind; a screen reader still hears it.

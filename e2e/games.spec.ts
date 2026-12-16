@@ -1108,6 +1108,10 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     const tabs = page.getByRole('tablist', { name: 'This match' })
     await expect(tabs.getByRole('tab', { name: 'Evaluation', exact: true })).toBeVisible()
     await expect(tabs.getByRole('tab', { name: /^Game plan \d to do$/ })).toBeVisible()
+    // TRAK-852: the tabs' pill fills the page's column, edge to edge. It sat at the left, as wide as its words.
+    const [pill, column] = [(await tabs.locator(':scope > div').boundingBox())!, (await header.boundingBox())!]
+    expect(Math.abs(pill.x - column.x)).toBeLessThanOrEqual(1)
+    expect(Math.abs(pill.width - column.width)).toBeLessThanOrEqual(1)
     await expect(page.getByRole('button', { name: 'Review game plan' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'More actions', exact: true })).toBeVisible()
     await page.waitForTimeout(400)

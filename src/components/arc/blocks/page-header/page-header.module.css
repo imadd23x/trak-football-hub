@@ -39,9 +39,10 @@
 /* The tab row bleeds to the column's edges so it covers what scrolls under it; the pill lines up with the title.
    Trak (TRAK-431): the tabs are a pill, as Squad's glass segmented control, not underlined words over a rule. */
 .tabs { position: sticky; top: calc(var(--ph-top) + var(--ph-bar)); z-index: 15; display: flex; align-items: center; height: var(--ph-tabs); margin-inline: calc(var(--ph-bleed, 0px) * -1); padding: 0 var(--ph-bleed, 0px); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: var(--background); }
-.track { display: inline-flex; flex: none; gap: 2px; padding: 4px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), var(--shadow-resting); }
+/* Trak (TRAK-852): the pill fills the column and its tabs share it; tabs too wide for it keep their width and scroll. */
+.track { display: flex; flex: 1 0 auto; gap: 2px; padding: 4px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), var(--shadow-resting); }
 .tabs::-webkit-scrollbar { display: none; }
-.tab { position: relative; display: inline-flex; height: 32px; flex: none; align-items: center; gap: 6px; border: 0; border-radius: var(--radius-pill); padding: 0 16px; background: none; color: var(--text-secondary); font: inherit; font-weight: 500; letter-spacing: inherit; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard); }
+.tab { position: relative; display: inline-flex; height: 32px; flex: 1 0 0; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: var(--radius-pill); padding: 0 16px; background: none; color: var(--text-secondary); font: inherit; font-weight: 500; letter-spacing: inherit; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard); }
 .tab::before { position: absolute; inset: 0; border-radius: var(--radius-pill); background: color-mix(in oklab, var(--foreground) 4.5%, transparent); content: ""; opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
 .tab[data-state="active"] { color: var(--accent-strong); }
 .tabLabel, .extra { position: relative; z-index: 1; }
@@ -75,8 +76,11 @@
 @media (max-width: 719px) { .frame:not([data-measured]) .secondary { width: 0 !important; opacity: 0 !important; } }
 @media (max-width: 559px) {
   .compactBadge { display: none; }
-  /* The tab row scrolls sideways here; its far edge fades so the next tab reads as more to come. */
-  .tabs { padding-right: calc(var(--ph-bleed, 0px) + 14px); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+  /* A tab row too wide for the screen scrolls sideways; past the column's edge it fades, so the next tab reads as more to
+     come. Trak (TRAK-852): the fade is the column's padding only, so a pill that fits is whole to its edge. */
+  .tabs { mask-image: linear-gradient(to right, #000 calc(100% - var(--ph-bleed, 0px)), transparent); }
+  /* Trak (TRAK-852): at 16 px a side "Logistics, Game plan !, Evaluation" was 4 px wider than a 390 px phone's column. */
+  .tab { padding: 0 12px; }
   .title { font-size: var(--text-2xl); }
 }
 

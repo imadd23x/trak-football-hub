@@ -1,4 +1,5 @@
 import { test, expect, devices, type BrowserContext, type Locator, type Page } from '@playwright/test'
+import { chipContrast, lightPine } from './chip-contrast'
 
 // TRAK-283 (Games 1/8): Games home and a game's page with the academy's games switch on, at a phone's and a
 // laptop's width: no sideways scroll, and the keyboard reaches every control. TRAK-284: plan step 1, opponent and
@@ -359,6 +360,26 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
 }
 
 // TRAK-285: on a phone the player's sheet is a bottom sheet: it opens, scrolls, and closes with Esc and with a swipe.
+// TRAK-852 (Imad, 16 Dec; fault F3): the "needs you" chip was a solid fill. In light Pine that was a muddy amber with
+// white words under AA. It takes the shared tint, today and in light Pine; so does the tab's "!".
+test('the "needs you" chip on a match page: a tint with words that read, today and in light Pine', async ({ page, context }, testInfo) => {
+  const { unexpected, errors } = await open(page, context, '/coach/matches/m-next?tab=plan', 390, 844)
+  const chip = page.getByText('Plan not written')
+  const mark = page.getByRole('tab', { name: /Game plan/ }).getByText('!')
+  await expect(chip).toBeVisible()
+  for (const [look, solid] of [['today', '234 179 8'], ['light-pine', '176 120 0']] as const) {
+    if (look === 'light-pine') await lightPine(page)
+    await page.screenshot({ path: testInfo.outputPath(`needs-you-chip-${look}.png`) })
+    for (const words of [chip, mark]) {
+      const { fill, ratio } = await chipContrast(words)
+      expect.soft(fill, `${look}: not the solid yellow`).not.toBe(solid)
+      expect.soft(ratio, `${look}: the words against the chip`).toBeGreaterThanOrEqual(4.5)
+    }
+  }
+  expect(unexpected).toEqual([])
+  expect(errors).toEqual([])
+})
+
 test("a game's line-up at 390 px: the player's sheet opens, scrolls and closes with Esc and with a swipe", async ({ page, context }, testInfo) => {
   const { unexpected, errors } = await open(page, context, '/coach/matches/m-next?tab=plan', 390, 844)
   await page.getByRole('button', { name: 'Next: Line-up and jobs' }).click()

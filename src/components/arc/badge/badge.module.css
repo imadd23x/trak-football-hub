@@ -89,9 +89,10 @@
 .success { --badge-tone: var(--success); }
 .warning { --badge-tone: var(--warning); }
 .danger { --badge-tone: var(--danger); }
-/* Trak (TRAK-510, Imad 20 Nov): the Needs you yellow for everything waiting on the coach, solid with dark text as
-   Home's Needs you badge (TRAK-495). Bronze (warning) stays for real warnings. */
-.attention { --badge-tone: rgb(var(--t-attention)); --badge-background: rgb(var(--t-attention)); --badge-foreground: rgb(var(--t-on-bright)); --badge-color: rgb(var(--t-on-bright)); }
+/* Trak (TRAK-510, Imad 20 Nov): the Needs you yellow for everything waiting on the coach. TRAK-852 (Imad, 16 Dec): no
+   longer a solid chip. Light Pine's yellow is a deep amber, and as a fill its white words fell under AA. It takes the
+   shared tint and a yellow mark, with the "needs you" words colour (--t-warning), as StatusPill's "needs". */
+.attention { --badge-tone: rgb(var(--t-attention)); --badge-foreground: var(--warning); --badge-color: var(--badge-tone); }
 /* Categorical colours (method tags, labels) override the tone. */
 .teal { --badge-tone: var(--tone-teal); }
 .sky { --badge-tone: var(--tone-sky); }

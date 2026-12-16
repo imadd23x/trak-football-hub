@@ -84,9 +84,16 @@ function useFittedLabel(text: ReactNode, slot: MotionValue<number>) {
     if (!el) return;
     const fit = () => {
       el.style.fontSize = "";
-      if (!el.clientWidth || el.scrollWidth <= el.clientWidth) return;
+      // TRAK-852: the words and their box as drawn, to the fraction of a pixel. scrollWidth is a whole number, so
+      // "Προπόνηση" at 67.25 px in a 67 px tab passed as a fit and was cut. Both are on-screen sizes, so the label's
+      // own scaling cancels out. (A test's page draws nothing and cannot measure words: its label keeps its size.)
+      const words = document.createRange();
+      if (!el.clientWidth || !words.getBoundingClientRect) return;
+      words.selectNodeContents(el);
+      const need = words.getBoundingClientRect().width, room = el.getBoundingClientRect().width;
+      if (need <= room) return;
       const size = parseFloat(getComputedStyle(el).fontSize);
-      el.style.fontSize = `${Math.max(SMALLEST_LABEL, Math.floor(size * el.clientWidth / el.scrollWidth * 10) / 10)}px`;
+      el.style.fontSize = `${Math.max(SMALLEST_LABEL, Math.floor(size * room / need * 10) / 10)}px`;
     };
     fit();
     const stop = slot.on("change", fit);

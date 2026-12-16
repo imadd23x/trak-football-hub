@@ -1,12 +1,12 @@
 import { useId, type ReactNode } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { format, parseISO } from 'date-fns'
 import { ChevronLeft } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { LoadError, MobileShell } from '@/components/trak'
 import { Skeleton } from '@/components/arc/skeleton/skeleton'
 import { SectionLabel } from '@/components/trak/standard/SectionLabel'
-import { useFamilyFeature, useFeatureState } from '@/components/trak/parked'
+import { useFamilyFeature } from '@/components/trak/parked'
 import { BandBars } from '@/components/player/LatestEvaluation'
 import { ObjectivePath } from '@/components/player/ObjectivePath'
 import { SeasonColumns } from '@/components/player/ReportsLook'
@@ -25,8 +25,7 @@ import { shownObjective } from '@/lib/objective-words'
    six areas as band bars, an arrow on each that moved); Season so far (a column per report up to this one, the next one
    dashed while this is the latest); Match by match (the job and whether it was done, or that he didn't play); and
    Objectives, each as a path from the last report. Back goes to Reports. Opened from the story's last step, the laptop
-   page's foot and the old /player/report/<id>. Opening it marks the report read, as the story does. With the look off,
-   the report opens as it does today.
+   page's foot and the old /player/report/<id>. Opening it marks the report read, as the story does.
    TRAK-823 (IDP 13/27): with idp, Progress (the chart) replaces Then and now, each objective shows the player's word
    beside the coach's, and Next period's objectives close the page with their dates. TRAK-843: Progress is the coach's
    report's tiles and chart, without the overall (the first tile here). */
@@ -151,11 +150,8 @@ export default function PlayerFullReport() {
   const { t } = useTranslation()
   const { user } = useAuth()
   const { id = '' } = useParams()
-  const look = useFeatureState('player_look')
   const reports = useFamilyReports(user?.id, true)
-  if (!user || !look.known) return null
-  // With the look off, the report opens as it does today.
-  if (!look.on) return <Navigate to={`${LIST}/${encodeURIComponent(id)}`} replace />
+  if (!user) return null
   const one = reports.data?.find(r => r.evaluation_id === id)
   return <MobileShell width="page">
     <div className="arc grid gap-6 pb-4 laptop:pt-6">

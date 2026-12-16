@@ -2,8 +2,9 @@ import { test, expect, type BrowserContext } from '@playwright/test'
 
 // TRAK-681 fix 11 (Kostas's 29 Nov review): what a player has already seen comes with their account. In a real
 // browser, two devices of one player share one synthetic account: the laptop opens the November report, which is "New"
-// until then; the phone, a fresh browser with nothing stored, then shows the same report without "New". Production
-// build, synthetic intercepted backend.
+// until then; the phone, a fresh browser with nothing stored, then shows the same report without "New". Since TRAK-856
+// the player look is always on, so both read "New" in Development › Reports. Production build, synthetic intercepted
+// backend.
 const PLAYER = '97681000-0000-4000-8000-000000000011'
 const pad = (n: number) => String(n).padStart(2, '0')
 const day = (offset: number) => { const d = new Date(); d.setDate(d.getDate() + offset); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` }
@@ -81,10 +82,9 @@ test('a report opened on the laptop is not New on a new phone', async ({ browser
   await backend(laptop, unexpected, account)
   const first = await laptop.newPage()
   first.on('pageerror', error => errors.push(error.message))
-  await first.goto('/player/home')
-  const latest = first.getByRole('region', { name: 'Latest from your coach' })
-  await expect(latest.getByText('Great month. Keep scanning.')).toBeVisible({ timeout: 15_000 })
-  await expect(latest.getByText('New', { exact: true })).toBeVisible()
+  await first.goto('/player/development/reports')
+  const latest = first.getByRole('list', { name: 'Reports' }).getByRole('link', { name: 'November report' })
+  await expect(latest).toContainText('New', { timeout: 15_000 })
   await first.goto('/player/report/ev-nov')
   await expect(first.getByText('Great month. Keep scanning.').first()).toBeVisible({ timeout: 15_000 })
   // Saved to the account a moment later.
@@ -95,10 +95,10 @@ test('a report opened on the laptop is not New on a new phone', async ({ browser
   await backend(phone, unexpected, account)
   const second = await phone.newPage()
   second.on('pageerror', error => errors.push(error.message))
-  await second.goto('/player/home')
-  const again = second.getByRole('region', { name: 'Latest from your coach' })
-  await expect(again.getByText('Great month. Keep scanning.')).toBeVisible({ timeout: 15_000 })
-  await expect(again.getByText('New', { exact: true })).toHaveCount(0)
+  await second.goto('/player/development/reports')
+  const again = second.getByRole('list', { name: 'Reports' }).getByRole('link', { name: 'November report' })
+  await expect(again).toBeVisible({ timeout: 15_000 })
+  await expect(again).not.toContainText('New')
   await phone.close()
 
   expect(unexpected).toEqual([])

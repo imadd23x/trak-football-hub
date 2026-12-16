@@ -1,8 +1,8 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
-// TRAK-726 (Player look 3/15, index TRAK-723): with player_frame and player_look on, the frame carries the player. On a
-// phone his shirt number opens My card and More leads with My card; on a laptop the foot of the side menu is him. Switch
-// off: as today. Production build, synthetic intercepted backend.
+// TRAK-726 (Player look 3/15, index TRAK-723): with player_frame on, the frame carries the player. On a
+// phone his shirt number opens My card and More leads with My card; on a laptop the foot of the side menu is him.
+// Production build, synthetic intercepted backend.
 const PLAYER = '97726000-0000-4000-8000-000000000001'
 const FRAME = ['events', 'family_look', 'player_frame']
 
@@ -56,7 +56,7 @@ async function open(page: Page, context: BrowserContext, width: number, height: 
 }
 
 test('phone: the badge on Home opens My card, which has no badge of its own', async ({ page, context }) => {
-  const { unexpected, errors } = await open(page, context, 390, 844, [...FRAME, 'player_look'])
+  const { unexpected, errors } = await open(page, context, 390, 844, FRAME)
   const bar = page.locator('header').first()
   const badge = bar.getByRole('link', { name: 'My card' })
   await expect(badge).toHaveText('3')
@@ -74,7 +74,7 @@ test('phone: the badge on Home opens My card, which has no badge of its own', as
 })
 
 test('phone: More leads with My card, his position under it, then Stats, then Profile', async ({ page, context }) => {
-  const { unexpected, errors } = await open(page, context, 390, 844, [...FRAME, 'player_look'])
+  const { unexpected, errors } = await open(page, context, 390, 844, FRAME)
   await page.getByRole('tablist', { name: 'Player' }).getByRole('tab', { name: 'More' }).click()
   const rows = page.getByRole('dialog', { name: 'More' }).getByRole('link')
   await expect(rows).toHaveCount(3)
@@ -87,7 +87,7 @@ test('phone: More leads with My card, his position under it, then Stats, then Pr
 })
 
 test('laptop: the foot of the side menu is the player, with his badge and squad', async ({ page, context }) => {
-  const { unexpected, errors } = await open(page, context, 1440, 900, [...FRAME, 'player_look'])
+  const { unexpected, errors } = await open(page, context, 1440, 900, FRAME)
   // The menu draws the player twice (the side and its sheet); the one on screen.
   const badge = page.locator('[data-shirt]').locator('visible=true')
   await expect(badge).toHaveText('3')
@@ -96,19 +96,6 @@ test('laptop: the foot of the side menu is the player, with his badge and squad'
   // TRAK-804: the menu's top names the academy, so the foot says only his squad.
   await expect(foot).toContainText('U18')
   await expect(foot).not.toContainText('Trak Test Academy')
-  expect(errors).toEqual([])
-  expect(unexpected).toEqual([])
-})
-
-test('switch off: the phone frame is as today, with no badge', async ({ page, context }) => {
-  const { unexpected, errors } = await open(page, context, 390, 844, FRAME)
-  await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible()
-  await page.waitForTimeout(500)
-  await expect(page.locator('[data-shirt]')).toHaveCount(0)
-  await page.getByRole('tablist', { name: 'Player' }).getByRole('tab', { name: 'More' }).click()
-  const rows = page.getByRole('dialog', { name: 'More' }).getByRole('link')
-  await expect(rows).toHaveCount(3)
-  expect(await rows.evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(['/player/stats', '/player/card', '/player/profile'])
   expect(errors).toEqual([])
   expect(unexpected).toEqual([])
 })

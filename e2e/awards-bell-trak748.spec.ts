@@ -1,6 +1,6 @@
 import { test, expect, type BrowserContext } from '@playwright/test'
 
-// TRAK-748 (Awards 5/5, index TRAK-743): in a real browser on a phone (390 × 844), with player_frame, player_look and the
+// TRAK-748 (Awards 5/5, index TRAK-743): in a real browser on a phone (390 × 844), with player_frame and the
 // academy's awards switch on: a new award rings Home's bell ("New award: Player of the match", the coach and its match
 // under it); opening it lands on My card at its Awards, in view, even when "Your card was updated" is due. Nothing
 // scrolls sideways. Production build, synthetic intercepted backend. Test people are footballers.
@@ -50,7 +50,7 @@ async function backend(context: BrowserContext, unexpected: string[]) {
     const path = url.pathname
     if (path === '/auth/v1/user') return json(user)
     if (path === '/rest/v1/telemetry_events') return route.fulfill({ status: 201, body: '' })
-    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame', 'player_look', 'awards'].includes(req.postDataJSON()?.p_feature))
+    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame', 'awards'].includes(req.postDataJSON()?.p_feature))
     if (path in rows) return json(rows[path])
     // TRAK-741: what the person has already seen, saved on their account; none here.
     if (path === '/rest/v1/user_seen_marks') return route.fulfill(req.method() === 'GET' ? { contentType: 'application/json', body: '[]' } : { status: 201, body: '' })

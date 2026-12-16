@@ -1,9 +1,9 @@
 /**
- * TRAK-732 (Player look 9/15, index TRAK-723): with player_frame and player_look on, Reports opens on the player's level
+ * TRAK-732 (Player look 9/15, index TRAK-723): with player_frame on, Reports opens on the player's level
  * now: the latest report's band in kit lettering, the change from the report before (up, the same, down), the band in
  * five steps. This season: a column per report, oldest on the left, its height the band's step and its colour the
  * band's, its word and month; the next report as a dashed outline; the band key as one line. Reports newest first with
- * name, date, New and Updated. No report yet: Reports' empty line only. Switch off: TRAK-700's tests. Footballers.
+ * name, date, New and Updated. No report yet: Reports' empty line only. Footballers.
  * TRAK-775: the level and the columns moved to Stats (TRAK-774); their helpers are still tested here.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -55,7 +55,7 @@ beforeEach(() => {
     rpcRows('child_events', []), rpcRows('child_training_attendance', [{ attended: 0, total: 0 }]), rpcRows('child_training_plan', []),
     rpc('family_training_history', () => []), rpc('get_player_invites_for_current_user', () => []),
     rpc('my_consent_status', () => ({ required: false, invited_parent: null })),
-    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame', 'player_look'].includes(p_feature as string)),
+    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame'].includes(p_feature as string)),
     rpcRows('family_academy', [{ name: 'Crescent Park', logo_url: null }]),
     rpc('my_tasks', () => []), rpc('season_plan_for_player', () => [PLAN]),
   )

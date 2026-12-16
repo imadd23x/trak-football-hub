@@ -17,7 +17,7 @@ const EVENTS = [
   event('ev-5', 8, 'Team photo', { event_type: 'other', start_time: '11:00:00', venue: 'Clubhouse' }),
 ]
 
-async function backend(context: BrowserContext, unexpected: string[], look: boolean) {
+async function backend(context: BrowserContext, unexpected: string[]) {
   const user = { id: PLAYER, email: 'player@light762.test', email_confirmed_at: '2026-10-01T00:00:00Z',
     created_at: '2026-10-01T00:00:00Z', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} }
   const exp = Math.floor(Date.now() / 1000) + 3600
@@ -25,7 +25,7 @@ async function backend(context: BrowserContext, unexpected: string[], look: bool
     .map(value => Buffer.from(JSON.stringify(value)).toString('base64url')).join('.') + '.synthetic'
   await context.addInitScript(session => localStorage.setItem('sb-xbykbqolvqyqmipikuae-auth-token', JSON.stringify(session)),
     { access_token: token, refresh_token: 'synthetic-light762-refresh', expires_in: 3600, expires_at: exp, token_type: 'bearer', user })
-  const features = ['events', 'family_look', 'player_frame', 'games', ...(look ? ['player_look'] : [])]
+  const features = ['events', 'family_look', 'player_frame', 'games']
   const rows: Record<string, unknown> = {
     '/rest/v1/profiles': [{ user_id: PLAYER, id: PLAYER, role: 'player', full_name: 'Lamine Yamal' }],
     '/rest/v1/squad_players': [{ id: 'sq-762', coach_user_id: 'coach-762', age_group: 'U16', status: 'active', shirt_number: 19 }],
@@ -67,7 +67,7 @@ async function open(page: Page, context: BrowserContext, width: number, height: 
   await page.setViewportSize({ width, height })
   // Sections grow with a spring as their reads answer, clipping while they move: still, for the pictures.
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await backend(context, unexpected, true)
+  await backend(context, unexpected)
   await context.addInitScript(value => localStorage.setItem('trak.player-theme', value), theme)
   await page.goto('/player/events')
   return { unexpected, errors }

@@ -1,8 +1,9 @@
 /**
- * TRAK-724 (Player look 1/15, index TRAK-723; Imad, 4 Dec): the academy's player_look switch turns the player frame
- * dark Pine. The look is a class on <html> (so sheets portalled to <body> take it), set only inside the frame, which
+ * TRAK-724 (Player look 1/15, index TRAK-723; Imad, 4 Dec): the player frame is in the player look, Pine; since TRAK-856
+ * always (the academy's player_look switch is retired), and a player who never chose starts on Light.
+ * The look is a class on <html> (so sheets portalled to <body> take it), set only inside the frame, which
  * itself needs player_frame; leaving the frame removes it. Every text in the look meets AA on its background.
- * Since 5 Dec dark Pine is the Application theme "Trak", the default; Next-gen (.trak-nextgen) is one of the others.
+ * Since 5 Dec Pine is the Application theme "Trak", the default; Next-gen (.trak-nextgen) is one of the others.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -85,7 +86,6 @@ describe('the Next-gen Application theme colours', () => {
 })
 
 let frameOn = true
-let lookOn = true
 let n = 0
 function player() {
   const me = { id: `player-look-${++n}` }
@@ -96,32 +96,40 @@ const html = () => document.documentElement.classList
 
 beforeEach(() => {
   frameOn = true
-  lookOn = true
   server.use(
     table('squad_players', []),
     table('matches', []),
     rpcRows('child_events', []),
     rpc('family_training_history', () => []),
     rpc('my_consent_status', () => ({ required: false, invited_parent: null })),
-    rpc('family_feature_on', ({ p_feature }) => (p_feature === 'player_frame' && frameOn) || (p_feature === 'player_look' && lookOn) || p_feature === 'family_look'),
+    rpc('family_feature_on', ({ p_feature }) => (p_feature === 'player_frame' && frameOn) || p_feature === 'family_look'),
     rpcRows('family_academy', [{ name: 'Trak Test Academy', logo_url: null }]),
   )
   player()
 })
 afterEach(() => { cleanup(); vi.restoreAllMocks(); html().remove('trak-pine', 'trak-nextgen'); delete document.documentElement.dataset.layout; localStorage.clear() })
 
-describe('TRAK-724: the player_look switch', () => {
-  it('both switches on: the frame is dark Pine, and leaving it removes the look', async () => {
+describe('TRAK-724: the player look', () => {
+  it('player_frame on, nothing chosen on this device: the frame is light Pine (TRAK-856), and leaving it removes the look', async () => {
     const { unmount } = renderApp('/player/home')
     await screen.findByRole('tablist', { name: 'Player' }, { timeout: 5000 })
     await waitFor(() => expect(html().contains('trak-pine')).toBe(true))
     // Trak is the default theme: none of the next-gen finishes apply.
     expect(html().contains('trak-nextgen')).toBe(false)
-    // TRAK-726: Arc's materials (the tab bar's glass) take their dark set with it.
-    expect(document.documentElement.dataset.theme).toBe('dark')
+    // TRAK-856 (Imad, 14 Dec): a player who never chose starts on Light, and Arc's materials take their light set.
+    expect(document.documentElement.dataset.theme).toBe('light')
     unmount()
     expect(html().contains('trak-pine')).toBe(false)
     expect(document.documentElement.dataset.theme).toBeUndefined()
+  }, 15_000)
+
+  it('Dark chosen on this device: the frame stays dark Pine (TRAK-856 keeps a saved choice)', async () => {
+    localStorage.setItem('trak.player-theme', 'dark')
+    renderApp('/player/home')
+    await screen.findByRole('tablist', { name: 'Player' }, { timeout: 5000 })
+    await waitFor(() => expect(html().contains('trak-pine')).toBe(true))
+    // TRAK-726: Arc's materials (the tab bar's glass) take their dark set with it.
+    expect(document.documentElement.dataset.theme).toBe('dark')
   }, 15_000)
 
   it('the Next-gen theme chosen on this device: .trak-nextgen instead of Pine', async () => {
@@ -132,16 +140,7 @@ describe('TRAK-724: the player_look switch', () => {
     expect(html().contains('trak-pine')).toBe(false)
   }, 15_000)
 
-  it('player_look off: the frame keeps today\'s look', async () => {
-    lookOn = false
-    renderApp('/player/home')
-    await screen.findByRole('tablist', { name: 'Player' }, { timeout: 5000 })
-    await new Promise(resolve => setTimeout(resolve, 300))
-    expect(html().contains('trak-pine')).toBe(false)
-    expect(document.documentElement.dataset.theme).toBeUndefined()
-  }, 15_000)
-
-  it('player_frame off: no frame, so no look, even with player_look on', async () => {
+  it('player_frame off: no frame, so no look', async () => {
     frameOn = false
     renderApp('/player/home')
     await screen.findByRole('tablist', { name: 'Player' }, { timeout: 5000 })

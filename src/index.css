@@ -383,7 +383,8 @@
   :root[data-layout="coach"] .text-\[22px\] { font-size: 26px; }
 }
 
-/* TRAK-724 (Player look 1/15, index TRAK-723): the player frame in dark Pine, behind the academy's player_look switch.
+/* TRAK-724 (Player look 1/15, index TRAK-723): the player frame in dark Pine; since TRAK-856 always (the
+   academy's player_look switch is retired).
    Since 5 Dec it is the Application theme "Trak", the default (src/lib/player-theme.ts); the other themes are
    .trak-nextgen below. None of .trak-nextgen's finishes (corners, marks, glow, gradient) apply here.
    PlayerFrame sets .trak-pine on <html> while the frame is open, so sheets, dialogs and toasts portalled to <body> take
@@ -470,8 +471,8 @@
 :root.trak-pine[data-theme="light"] [data-cant-make-it]:not(:disabled) { color: rgb(185 28 28); background: rgb(251 228 228); border-color: rgb(251 228 228); }
 :root.trak-pine[data-theme="light"] [data-cant-make-it]:hover:not(:disabled) { border-color: rgb(185 28 28); }
 :root.trak-pine[data-theme="light"] [data-event-photo] [data-cant-make-it]:not(:disabled) { background: rgb(255 255 255); border-color: rgb(255 255 255); }
-/* The player look (index TRAK-723): the player frame in the next-gen obsidian and mint-teal, behind the academy's
-   player_look switch, when the Application theme is Next-gen, Hellenic Olympic or Gold
+/* The player look (index TRAK-723): the player frame in the next-gen obsidian and mint-teal, when the
+   Application theme is Next-gen, Hellenic Olympic or Gold
    (docs/superpowers/specs/2026-12-04-player-nextgen-look-design.md). Trak, the default, is .trak-pine above.
    PlayerFrame sets .trak-nextgen on <html> while the frame is open, so sheets, dialogs and toasts portalled to <body>
    take it too; coach and parent screens never have it. :root.trak-nextgen sits after the coach's laptop rules above so

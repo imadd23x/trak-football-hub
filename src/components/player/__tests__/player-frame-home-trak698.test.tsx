@@ -2,16 +2,15 @@
  * TRAK-698 (Player frame 4/14, index TRAK-690): with the player_frame switch on, Home shows seven parts in this order:
  * today's line, This week, My tasks, This season, My development, Season so far, Latest from your coach. Each links
  * where the issue says. With the switch off, Home is today's. Test people are footballers.
+ * TRAK-856: the player look is always on, so the tests of these screens without it went; the look's own tests cover them.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, screen, within } from '@testing-library/react'
+import { cleanup, screen } from '@testing-library/react'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { table, rpc, rpcRows } from '../../../../tests/msw/supabase'
 import { localTodayISO } from '@/lib/event-time'
-import { i18n, showLanguage, SOURCE_LANGUAGE } from '@/lib/i18n'
-import { KIT_COLLECTIONS, snapshotKit } from '@/lib/kit-templates'
 import { bandChange, type PlayerReport } from '@/lib/player-report'
 
 const today = localTodayISO()
@@ -62,44 +61,7 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.restoreAllMocks(); localStorage.clear() })
 
-/** True when `a` comes before `b` on the page. */
-const before = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
-
 describe('TRAK-698: Home in the player frame', () => {
-  it('switch on: the seven parts in order, each linking where it should', async () => {
-    renderApp('/player/home')
-    const latest = await screen.findByRole('region', { name: 'Latest from your coach' }, { timeout: 8000 })
-    const parts = [
-      await screen.findByText('Training today at 17:00. Bring: Blue kit and water.'),
-      await screen.findByText('This week'),
-      await screen.findByRole('region', { name: 'My tasks' }),
-      screen.getByRole('region', { name: 'This season' }),
-      screen.getByRole('region', { name: 'My development' }),
-      screen.getByRole('region', { name: 'Season so far' }),
-      latest,
-    ]
-    for (let i = 1; i < parts.length; i++) expect(before(parts[i - 1], parts[i]), `part ${i} before part ${i + 1}`).toBe(true)
-
-    const season = parts[3] as HTMLElement
-    expect(await within(season).findByText('Midfielder, U18')).toBeInTheDocument()
-    expect(within(season).getByText('Up from Steady in October')).toBeInTheDocument()
-    expect(within(season).getByRole('link', { name: 'Match vs Rehearsal FC (away)' })).toHaveAttribute('href', '/player/events/ev-match')
-
-    const dev = parts[4] as HTMLElement
-    expect(await within(dev).findByText('Scans before receiving')).toBeInTheDocument()
-    expect(within(dev).queryByText('Screens the back four')).toBeNull()
-    expect(within(dev).getByRole('link', { name: /Open my objectives/ })).toHaveAttribute('href', '/player/development/objectives')
-
-    const tiles = within(parts[5] as HTMLElement).getAllByRole('link')
-    expect(tiles.map(tile => tile.getAttribute('href'))).toEqual(['/player/stats', '/player/stats', '/player/stats'])
-
-    expect(within(latest).getByText('Great month. Keep scanning.')).toBeInTheDocument()
-    expect(within(latest).getByRole('link', { name: /Read your report/ })).toHaveAttribute('href', '/player/development/reports/ev-nov')
-
-    // Today's cards that leave Home with the switch on.
-    expect(screen.queryByRole('region', { name: 'My season' })).toBeNull()
-    expect(screen.queryByRole('region', { name: 'Latest report' })).toBeNull()
-  }, 20_000)
 
   it("switch off: today's Home, none of the frame's parts", async () => {
     frameOn = false
@@ -119,20 +81,4 @@ describe('TRAK-698: the level against the report before', () => {
       .toMatchObject({ way: 'same' })
     expect(bandChange(report({ last_report_day: null }))).toBeNull()
   })
-})
-
-describe('TRAK-792: today\'s line in Greek', () => {
-  afterEach(async () => { await i18n.changeLanguage(SOURCE_LANGUAGE) })
-
-  it('a team kit reads in Greek, though the event keeps it in English', async () => {
-    const kits = KIT_COLLECTIONS.find(collection => collection.id === 'red-white')!.kits
-    server.use(rpcRows('child_events', [{
-      id: 'ev-today', event_type: 'training', title: null, event_date: today, start_time: '17:00:00', status: 'scheduled', sequence: 1,
-      kit: 'Home kit: Red shirt with white stripes, white trim, white shorts, red socks', kit_snapshot: snapshotKit(kits, 'home'),
-    }]))
-    await showLanguage('el')
-    renderApp('/player/home')
-    expect(await screen.findByText('Προπόνηση σήμερα στις 17:00. Φέρε: Εμφάνιση εντός: Φανέλα σε κόκκινο με ρίγες σε λευκό, '
-      + 'τελείωμα σε λευκό, σορτς σε λευκό, κάλτσες σε κόκκινο.', undefined, { timeout: 8000 })).toBeInTheDocument()
-  }, 20_000)
 })

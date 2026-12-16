@@ -1,8 +1,8 @@
 /**
- * TRAK-726 (Player look 3/15, index TRAK-723): with player_frame and player_look on, the frame carries the player. His
+ * TRAK-726 (Player look 3/15, index TRAK-723): with player_frame on, the frame carries the player. His
  * shirt number (the roster's, else the one he gave at sign-up, else his face) is on every section's top bar and opens My
- * card; Home's top bar is him, his squad and academy; More leads with My card, his level and position. Switch off: as
- * today. Test people are footballers.
+ * card; Home's top bar is him, his squad and academy; More leads with My card, his level and position. The look is
+ * always on since TRAK-856. Test people are footballers.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, screen, within } from '@testing-library/react'
@@ -22,7 +22,6 @@ const REPORT = { evaluation_id: 'ev-nov', sent_at: '2026-11-29T18:00:00Z', note:
 
 let me = { id: '' }
 let n = 0
-let lookOn = true
 function backend({ roster, signUp }: { roster: number | null; signUp: number | null }) {
   server.use(
     table('profiles', [{ id: 'p', user_id: me.id, role: 'player', full_name: 'Paolo Maldini' }]),
@@ -31,7 +30,7 @@ function backend({ roster, signUp }: { roster: number | null; signUp: number | n
     table('matches', []), table('coach_assessments', []), table('report_for_player', [REPORT]),
     rpcRows('matches_for_player', []), rpcRows('child_events', []), rpcRows('child_training_attendance', [{ attended: 5, total: 6 }]),
     rpc('family_training_history', () => []), rpc('my_consent_status', () => ({ required: false, invited_parent: null })),
-    rpc('family_feature_on', ({ p_feature }) => p_feature === 'family_look' || p_feature === 'player_frame' || (p_feature === 'player_look' && lookOn)),
+    rpc('family_feature_on', ({ p_feature }) => p_feature === 'family_look' || p_feature === 'player_frame'),
     rpcRows('family_academy', [{ name: 'Trak Test Academy', logo_url: null }]),
     rpc('season_plan_for_player', () => [{
       squad_player_id: 'sq-726', squad: 'U18', coach_name: 'Arrigo Sacchi', time_zone: 'Asia/Dubai', starts_on: '2026-08-01',
@@ -41,7 +40,7 @@ function backend({ roster, signUp }: { roster: number | null; signUp: number | n
   )
 }
 
-beforeEach(() => { me = { id: `player-726-${++n}` }; signInAs(me); lookOn = true })
+beforeEach(() => { me = { id: `player-726-${++n}` }; signInAs(me) })
 afterEach(() => { cleanup(); vi.restoreAllMocks(); document.documentElement.classList.remove('trak-nextgen'); localStorage.clear() })
 
 const toCard = () => screen.findByRole('link', { name: 'My card' }, { timeout: 8000 })
@@ -101,19 +100,5 @@ describe('TRAK-804: on a laptop, the foot of the side menu', () => {
     expect(await screen.findByText('U18', {}, { timeout: 8000 })).toBeInTheDocument()
     expect(screen.queryByText('U18, Trak Test Academy')).toBeNull()
     expect(screen.getAllByText('Trak Test Academy').length).toBeGreaterThan(0)
-  }, 20_000)
-})
-
-describe('TRAK-726: with player_look off', () => {
-  it('the frame is as today: no badge, the title on Home, More in its order', async () => {
-    lookOn = false
-    backend({ roster: 3, signUp: null })
-    renderApp('/player/home')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Home' }, { timeout: 8000 })).not.toHaveClass('sr-only')
-    await new Promise(resolve => setTimeout(resolve, 300))
-    expect(screen.queryByRole('link', { name: 'My card' })).toBeNull()
-    await userEvent.click(screen.getByRole('tab', { name: 'More' }))
-    const rows = await within(await screen.findByRole('dialog', { name: 'More' })).findAllByRole('link')
-    expect(rows.map(row => row.getAttribute('href'))).toEqual(['/player/stats', '/player/card', '/player/profile'])
   }, 20_000)
 })

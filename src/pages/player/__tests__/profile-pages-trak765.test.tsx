@@ -1,7 +1,7 @@
 /**
  * TRAK-765 (Imad, 5 Dec): in the player look, Profile takes in Settings. Calendar, Language, Notifications and Account
  * each open a page of Profile's own (/player/profile/<page>), and a player's /settings goes to Profile. A child's
- * username login has no Notifications. With the look off, Settings stays as it is. Test people are footballers.
+ * username login has no Notifications. Test people are footballers.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, screen, within } from '@testing-library/react'
@@ -15,7 +15,7 @@ import { rpc, rpcRows, table, SUPABASE_URL } from '../../../../tests/msw/supabas
 let n = 0
 let PLAYER: { id: string; email?: string } = { id: 'player-765' }
 
-function backend({ look = true, reminders = [] as Record<string, unknown>[] } = {}) {
+function backend({ reminders = [] as Record<string, unknown>[] } = {}) {
   server.use(
     http.get(`${SUPABASE_URL}/rest/v1/profiles`, ({ request }) => {
       const asked = new URL(request.url).searchParams.get('user_id') ?? ''
@@ -32,7 +32,7 @@ function backend({ look = true, reminders = [] as Record<string, unknown>[] } = 
     rpcRows('my_calendar_link', [{ created_at: '2098-09-02T10:00:00Z', last_fetched_at: null }]),
     rpc('get_player_invites_for_current_user', () => []),
     rpc('my_consent_status', () => ({ required: false, invited_parent: null })),
-    rpc('family_feature_on', ({ p_feature }) => (look ? ['family_look', 'player_frame', 'player_look'] : ['family_look', 'player_frame']).includes(String(p_feature))),
+    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame'].includes(String(p_feature))),
   )
 }
 
@@ -99,14 +99,6 @@ describe('TRAK-765: Profile takes in Settings', () => {
     await screen.findByRole('navigation', { name: 'Profile' }, { timeout: 8000 })
     expect(at()).toBe('/player/profile')
   }, 20_000)
-
-  it('with the look off, Profile pages open Settings, which stays as it is', async () => {
-    signInAs(PLAYER)
-    backend({ look: false })
-    renderApp('/player/profile/language')
-    await screen.findByRole('heading', { name: 'Settings', level: 1 }, { timeout: 8000 })
-    expect(at()).toBe('/settings#language')
-  }, 15_000)
 
   it("a child's username login: no Notifications row, and its page leads back to Profile", async () => {
     PLAYER = { ...PLAYER, email: `pedri8@child.trakfootball.com` }

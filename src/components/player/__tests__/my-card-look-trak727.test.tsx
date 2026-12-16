@@ -1,9 +1,9 @@
 /**
- * TRAK-727 (Player look 4/15, index TRAK-723): with player_frame and player_look on, My card is the back of the shirt:
+ * TRAK-727 (Player look 4/15, index TRAK-723): with player_frame on, My card is the back of the shirt:
  * the surname and number in kit lettering (a long surname shrinks to its line, never cut; no number, the surname takes
  * the space), the position and level (none before the first report), this season's matches, goals and assists. Under it
  * Your game (the six parts in steps, the report's name opens it) and Best match. No flip, no trainings. "Your card was
- * updated" as TRAK-706 built it. Switch off: TRAK-706's tests. Test people are footballers.
+ * updated" as TRAK-706 built it. Test people are footballers.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
@@ -48,7 +48,7 @@ function backend(reports: Record<string, unknown>[]) {
     table('game_for_family', []), table('game_review_for_family', []), table('game_for_player', []),
     rpcRows('matches_for_player', MATCHES), rpcRows('child_events', []), rpcRows('child_training_attendance', [{ attended: 5, total: 6 }]),
     rpc('family_training_history', () => []), rpc('my_consent_status', () => ({ required: false, invited_parent: null })),
-    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame', 'player_look'].includes(p_feature as string)),
+    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame'].includes(p_feature as string)),
     rpcRows('family_academy', [{ name: 'Trak Test Academy', logo_url: null }]),
     rpc('season_plan_for_player', () => [{
       squad_player_id: 'sq-727', squad: 'U18', coach_name: 'Ronald Koeman', time_zone: 'Asia/Dubai', starts_on: '2026-08-01',

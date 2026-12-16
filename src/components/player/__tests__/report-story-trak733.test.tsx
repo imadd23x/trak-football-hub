@@ -1,10 +1,10 @@
 /**
- * TRAK-733 (Player look 10/15, index TRAK-723): with player_frame and player_look on, a report on a phone is a story
+ * TRAK-733 (Player look 10/15, index TRAK-723): with player_frame on, a report on a phone is a story
  * of steps in its pop-up: Your level (the band in kit lettering on the "you" colour, the change, five steps, who and
  * when), Your game (the six parts, Moved up and Moved down), What you did (the counts, the objectives as paths), From
  * your coach (name and message; TRAK-764: Full report and See my card, × closes, over the whole screen). A tap on the right half goes on, on the left back; the arrow
  * keys and the Back and Next buttons too; ticks across the top; it always opens on step 1 and marks the report read.
- * No message: three steps. Switch off: TRAK-700's tests. Footballers' names.
+ * No message: three steps. Footballers' names.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
@@ -49,7 +49,7 @@ beforeEach(() => {
     rpcRows('child_events', []), rpcRows('child_training_attendance', [{ attended: 0, total: 0 }]), rpcRows('child_training_plan', []),
     rpc('family_training_history', () => []), rpc('get_player_invites_for_current_user', () => []),
     rpc('my_consent_status', () => ({ required: false, invited_parent: null })),
-    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame', 'player_look'].includes(p_feature as string)),
+    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame'].includes(p_feature as string)),
     rpcRows('family_academy', [{ name: 'Crescent Park', logo_url: null }]),
     rpc('my_tasks', () => []), rpc('season_plan_for_player', () => []),
   )

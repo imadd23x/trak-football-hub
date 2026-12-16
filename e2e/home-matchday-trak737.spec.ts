@@ -1,6 +1,6 @@
 import { test, expect, type BrowserContext } from '@playwright/test'
 
-// TRAK-737 (Player look 14/15, index TRAK-723): with player_frame and player_look on, Home on a phone (390×844) on the
+// TRAK-737 (Player look 14/15, index TRAK-723): with player_frame on, Home on a phone (390×844) on the
 // two days that matter most. Matchday: "Today" and kick-off in kit lettering, "at" the opponent, where you start, Game
 // plan and Directions (no Can't make it), the Meet and Kit rows, Your job with the coach's note; today's training under
 // it, without the match. After a match: the score, the orange card with goals and assists, From Coach with "Coach's
@@ -50,7 +50,7 @@ async function backend(context: BrowserContext, unexpected: string[], over: Reco
     const path = url.pathname
     if (path === '/auth/v1/user') return json(user)
     if (path === '/rest/v1/telemetry_events') return route.fulfill({ status: 201, body: '' })
-    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame', 'player_look'].includes(req.postDataJSON()?.p_feature))
+    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame'].includes(req.postDataJSON()?.p_feature))
     // One match's plan copies are read with .maybeSingle().
     if ((path === '/rest/v1/game_for_family' || path === '/rest/v1/game_for_player') && url.searchParams.get('event_id')) {
       const match = ((rows[path] ?? []) as { event_id: string }[]).find(row => `eq.${row.event_id}` === url.searchParams.get('event_id'))

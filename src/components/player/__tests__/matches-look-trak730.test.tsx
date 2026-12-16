@@ -1,11 +1,11 @@
 /**
- * TRAK-730 (Player look 7/15, index TRAK-723): with player_frame and player_look on, Matches leads with the score. The
+ * TRAK-730 (Player look 7/15, index TRAK-723): with player_frame on, Matches leads with the score. The
  * squad's season (Won, Drew, Lost in kit lettering, the last five as W/D/L, the newest on the right); the next match as
  * Events' row with the player's place; Played newest first, each with the score in kit lettering and one line about the
  * player: a starter, a substitute, a player left out and one who didn't play. A played match's pop-up: the score, the
  * "you" card (started or came on, goals and assists), Coach's Evaluation with a lock (the job and how it went, what was
  * asked and how it went, the note), Your objectives as their paths. Not played: the score and "Didn't play", no card.
- * Switch off: TRAK-702's tests. Test people are footballers.
+ * Test people are footballers.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, screen, within } from '@testing-library/react'
@@ -59,7 +59,7 @@ beforeEach(() => {
     rpcRows('child_training_attendance', [{ attended: 0, total: 0 }]), rpcRows('child_training_plan', []),
     rpc('family_training_history', () => []), rpc('get_player_invites_for_current_user', () => []),
     rpc('my_consent_status', () => ({ required: false, invited_parent: null, age: 16, consent_age: 14 })),
-    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame', 'player_look', 'games'].includes(p_feature as string)),
+    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame', 'games'].includes(p_feature as string)),
     rpcRows('family_academy', [{ name: 'Crescent Park', logo_url: null }]),
     rpc('my_tasks', () => []),
     rpc('season_plan_for_player', () => [{

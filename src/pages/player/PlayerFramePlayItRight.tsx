@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell } from '@/components/trak'
 import { Button } from '@/components/arc/button/button'
 import { SectionLabel } from '@/components/trak/standard/SectionLabel'
 import { DevelopmentTabs } from '@/components/player/DevelopmentTabs'
-import { useFeatureState } from '@/components/trak/parked'
 import { PARTS, partById, shownOrder, type Moment } from '@/lib/library/play-it-right'
 import { CALLS, PLAY_IT_RIGHT, nextAfter, partCalls, partOfWeek, planWeek, playMomentPath, runOf, toPlay, usePlayed, weekCalls }
   from '@/lib/play-it-right-player'
@@ -17,8 +16,7 @@ import { usePlayItRightWords } from '@/lib/library/play-it-right-words'
    player's own practice, any time. This week's part of the code in kit lettering with the code's line for it; a bar per
    moment of the week and "N of M moments this week"; all six parts with "This week" on this week's; the line on who to
    talk to. The moments themselves open in TRAK-777; progress is kept in TRAK-778. Private to the player: nothing here
-   reaches a coach (Kostas, 5 Dec). The content is the academy's code (as the coach's Play It Right). Only with the
-   player look on; without it, Development.
+   reaches a coach (Kostas, 5 Dec). The content is the academy's code (as the coach's Play It Right).
    TRAK-777: Play a moment opens the week's next moment, and a part's row its next. A moment: the strip of captions and
    who says or thinks what, the question, the calls in the old page's fixed shuffle; a pick shows Your call and The best
    call with their feedback, then What the coach saw, Why it matters and the Tip; Next moment through the week (or the
@@ -170,17 +168,15 @@ export default function PlayerFramePlayItRight() {
   const { t } = useTranslation()
   const { user } = useAuth()
   const { momentId } = useParams()
-  const look = useFeatureState('player_look')
   const { played, markPlayed } = usePlayed(user?.id)
   const words = usePlayItRightWords()
-  if (!user || !look.known || !words.ready) return null
-  if (!look.on) return <Navigate to="/player/development" replace />
+  if (!user || !words.ready) return null
   const week = planWeek(user.created_at ? new Date(user.created_at) : null)
   const moment = momentId ? CALLS.find(m => m.id === momentId) : undefined
 
   return <MobileShell>
     <div className="arc grid gap-6 pb-4 laptop:gap-8">
-      <DevelopmentTabs active="play-it-right" look />
+      <DevelopmentTabs active="play-it-right" />
       {momentId ? moment
         // A new moment starts fresh (no call made yet).
         ? <PlayMoment key={moment.id} moment={moment} week={week} played={played} markPlayed={markPlayed} words={words} />

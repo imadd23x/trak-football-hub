@@ -32,7 +32,7 @@ describe("TRAK-748: the player's bell follows the switches", { timeout: 20_000 }
   beforeEach(() => {
     const me = { id: `player-748-${++n}` }
     signInAs(me)
-    switches = ['family_look', 'player_frame', 'player_look', 'awards']
+    switches = ['family_look', 'player_frame', 'awards']
     server.use(
       table('profiles', [{ id: 'p', user_id: me.id, role: 'player', full_name: 'Lamine Yamal' }]),
       table('player_details', [{ shirt_number: null, age_group: 'U16' }]),
@@ -61,7 +61,7 @@ describe("TRAK-748: the player's bell follows the switches", { timeout: 20_000 }
   })
 
   it("with the academy's awards switch off, it doesn't, and never reads them", async () => {
-    switches = ['family_look', 'player_frame', 'player_look']
+    switches = ['family_look', 'player_frame']
     renderApp('/player/home')
     await waitFor(() => expect(asked).toContain('awards'), { timeout: 8000 })
     const panel = await openBell()

@@ -1,11 +1,11 @@
 import { test, expect, type BrowserContext } from '@playwright/test'
 
-// TRAK-736 (Player look 13/15, index TRAK-723): with player_frame and player_look on, Home in a real browser on a laptop
+// TRAK-736 (Player look 13/15, index TRAK-723): with player_frame on, Home in a real browser on a laptop
 // (1440×900) and a phone (390×844): the next match leads on the stadium photo (how far off, the day and kick-off in
 // kit lettering, "at" the opponent, where you start, Game plan opening the event's pop-up, Can't make it); Tonight's
 // training as an event row; From Coach with the coach's name and the count; Working on with the
 // objective's path; Your season in kit lettering. One column at both sizes, in that order; nothing scrolls sideways.
-// TRAK-763: no week picker on Home (it moved to Events). Switch off: TRAK-698's spec. Production build, synthetic intercepted backend. Footballers' names.
+// TRAK-763: no week picker on Home (it moved to Events). Production build, synthetic intercepted backend. Footballers' names.
 const PLAYER = '97736000-0000-4000-8000-000000000001'
 const iso = (days: number) => { const d = new Date(); d.setDate(d.getDate() + days); return d.toLocaleDateString('en-CA') }
 const EVENTS = [
@@ -62,7 +62,7 @@ async function backend(context: BrowserContext, unexpected: string[]) {
     const path = url.pathname
     if (path === '/auth/v1/user') return json(user)
     if (path === '/rest/v1/telemetry_events') return route.fulfill({ status: 201, body: '' })
-    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame', 'player_look'].includes(req.postDataJSON()?.p_feature))
+    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame'].includes(req.postDataJSON()?.p_feature))
     // One match's plan copy is read with .maybeSingle().
     if (path === '/rest/v1/game_for_family' && url.searchParams.get('event_id')) return json(rows[path] && (rows[path] as unknown[])[0])
     if (path in rows) return json(rows[path])

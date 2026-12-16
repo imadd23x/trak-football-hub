@@ -1,10 +1,10 @@
 import { test, expect, type BrowserContext } from '@playwright/test'
 
-// TRAK-735 (Player look 12/15, index TRAK-723): with player_frame and player_look on, Profile in a real browser on a
+// TRAK-735 (Player look 12/15, index TRAK-723): with player_frame on, Profile in a real browser on a
 // laptop (1440×900) and a phone (390×844): the shirt badge in kit lettering, the rows with their state, the App's
 // theme, and Who sees your Trak with the coach and the parent by name, last; one column at both sizes; nothing scrolls
 // sideways. TRAK-765: the rows take in Settings (Notifications, Account, each a page of Profile's own); no Settings row,
-// no Sign out button; a player's /settings opens Profile. Switch off: TRAK-703's spec. Production build, synthetic
+// no Sign out button; a player's /settings opens Profile. Production build, synthetic
 // intercepted backend.
 const PLAYER = '97735000-0000-4000-8000-000000000001'
 const PLAN = {
@@ -40,7 +40,7 @@ async function backend(context: BrowserContext, unexpected: string[]) {
     const path = url.pathname
     if (path === '/auth/v1/user') return json(user)
     if (path === '/rest/v1/telemetry_events') return route.fulfill({ status: 201, body: '' })
-    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame', 'player_look'].includes(req.postDataJSON()?.p_feature))
+    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame'].includes(req.postDataJSON()?.p_feature))
     // The player's own profile, or the names of his coach and parent.
     if (path === '/rest/v1/profiles') return json((url.searchParams.get('user_id') ?? '').startsWith('in.')
       ? [{ user_id: 'coach-735', full_name: 'Luis Enrique' }, { user_id: 'parent-735', full_name: 'Sheila Ebana' }]

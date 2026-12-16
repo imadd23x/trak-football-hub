@@ -1,11 +1,11 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
-// TRAK-728 (Player look 5/15, index TRAK-723): with player_frame and player_look on, Events is a fixture list, in a real
+// TRAK-728 (Player look 5/15, index TRAK-723): with player_frame on, Events is a fixture list, in a real
 // browser on a phone (390×844) and a laptop (1440×900): Coming up day by day, each row's start in kit lettering with
 // the times lined up, a match "at" the opponent with where you start, your answer on each row (Can't make it, or the
 // reason and Undo); "In your calendar" at the foot. One column at both sizes (TRAK-752). TRAK-763: the week picker on top
 // (This week, the key, today chosen), Coming up from tomorrow under it, and no month.
-// Switch off: TRAK-699's spec. Production build, synthetic intercepted backend. Footballers' names.
+// Production build, synthetic intercepted backend. Footballers' names.
 const PLAYER = '97728000-0000-4000-8000-000000000001'
 const ORIGIN = 'http://127.0.0.1:4189'
 const iso = (days: number) => { const d = new Date(); d.setDate(d.getDate() + days); return d.toLocaleDateString('en-CA') }
@@ -20,7 +20,7 @@ const EVENTS = [
   event('ev-5', 8, 'Team photo', { event_type: 'other', start_time: '11:00:00', venue: 'Clubhouse' }),
 ]
 
-async function backend(context: BrowserContext, unexpected: string[], look: boolean) {
+async function backend(context: BrowserContext, unexpected: string[]) {
   const user = { id: PLAYER, email: 'player@events728.test', email_confirmed_at: '2026-10-01T00:00:00Z',
     created_at: '2026-10-01T00:00:00Z', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} }
   const exp = Math.floor(Date.now() / 1000) + 3600
@@ -28,7 +28,7 @@ async function backend(context: BrowserContext, unexpected: string[], look: bool
     .map(value => Buffer.from(JSON.stringify(value)).toString('base64url')).join('.') + '.synthetic'
   await context.addInitScript(session => localStorage.setItem('sb-xbykbqolvqyqmipikuae-auth-token', JSON.stringify(session)),
     { access_token: token, refresh_token: 'synthetic-events728-refresh', expires_in: 3600, expires_at: exp, token_type: 'bearer', user })
-  const features = ['events', 'family_look', 'player_frame', 'games', ...(look ? ['player_look'] : [])]
+  const features = ['events', 'family_look', 'player_frame', 'games']
   const rows: Record<string, unknown> = {
     '/rest/v1/profiles': [{ user_id: PLAYER, id: PLAYER, role: 'player', full_name: 'Lamine Yamal' }],
     '/rest/v1/squad_players': [{ id: 'sq-728', coach_user_id: 'coach-728', age_group: 'U16', status: 'active', shirt_number: 19 }],
@@ -64,13 +64,13 @@ async function backend(context: BrowserContext, unexpected: string[], look: bool
   })
 }
 
-async function open(page: Page, context: BrowserContext, width: number, height: number, look = true) {
+async function open(page: Page, context: BrowserContext, width: number, height: number) {
   const unexpected: string[] = [], errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.setViewportSize({ width, height })
   // Sections grow with a spring as their reads answer, clipping while they move: still, for the pictures.
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await backend(context, unexpected, look)
+  await backend(context, unexpected)
   await page.goto('/player/events')
   return { unexpected, errors }
 }
@@ -126,14 +126,4 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
     expect(unexpected).toEqual([])
   })
 
-  test(`${label}: switch off, Events as TRAK-699 built it`, async ({ page, context }, info) => {
-    const { unexpected, errors } = await open(page, context, width, height, false)
-    const coming = page.getByRole('region', { name: 'Coming up', exact: true })
-    await expect(coming.getByRole('link').first()).toBeVisible({ timeout: 15_000 })
-    await expect(coming.getByRole('article')).toHaveCount(0)
-    await expect(page.getByRole('link', { name: 'In your calendar' })).toHaveCount(0)
-    await page.screenshot({ path: info.outputPath(`events-look-off-${label}.png`), fullPage: true })
-    expect(errors).toEqual([])
-    expect(unexpected).toEqual([])
-  })
 }

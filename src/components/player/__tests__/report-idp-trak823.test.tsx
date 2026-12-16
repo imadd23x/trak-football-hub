@@ -32,7 +32,7 @@ const report = (): PlayerReport => ({
 const ROW = { evaluation_id: 'ev-dec', sent_at: '2026-12-06T18:00:00Z', note: 'Brave on the ball all month.', report: report() }
 
 let n = 0
-const FEATURES = ['family_look', 'player_frame', 'player_look', 'idp']
+const FEATURES = ['family_look', 'player_frame', 'idp']
 function common(profile: Record<string, unknown> | Record<string, unknown>[]) {
   server.use(
     http.get(`${SUPABASE_URL}/rest/v1/profiles`, ({ request }) => HttpResponse.json(request.url.includes('coach-823')

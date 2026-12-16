@@ -10,6 +10,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
+      // TRAK-857: the library gives pop-ups the system font (a :where rule); they take the page's, in any look.
+      style={{ fontFamily: "inherit" }}
       toastOptions={{
         classNames: {
           toast:

@@ -129,7 +129,7 @@ function Framed({ userId, name }: { userId: string; name: string }) {
       brand={{ name: club, logo: <Avatar name={club} src={identity?.logo ?? undefined} size="sm" /> }}
       items={items} footerItem={{ id: 'settings', label: t('nav:settings'), icon: Settings }}
       profile={{ name, detail: identity?.role ?? undefined, avatar: <Avatar name={name} src={photo ?? undefined} size="sm" /> }}
-      active={screen ?? ''} onSelect={select} foldKey="trak.coach.railFolded"
+      active={screen ?? ''} onSelect={select} foldKey="trak.coach.railFolded" float
       afterBrand={switcher}
       actions={<><CoachAlertsBell coachId={userId} /><CoachCreate placement="top" onSaved={saved} /></>}>
       {/* TRAK-617: every coach screen draws a player with the avatar the coach selected. */}

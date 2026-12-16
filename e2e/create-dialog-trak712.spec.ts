@@ -1,4 +1,5 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
+import { lightPine } from './chip-contrast'
 
 // TRAK-712 (TRAK-711 step 1, Imad 3 Dec): on a laptop (1280 × 800), Create › New event opens in the centred pop-up with
 // the page dimmed, not in a card hanging from the button. The same form; the date picker opens inside the pop-up, not
@@ -112,6 +113,35 @@ test('on a laptop, Create › New event opens in the centred pop-up; Save draft 
   await expect(page.getByRole('button', { name: 'Create', exact: true })).toBeFocused()
 
   expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
+  expect(errors).toEqual([])
+  expect(unexpected).toEqual([])
+})
+
+// TRAK-852 (Imad, 16 Dec; fault F5): in light Pine a pop-up is a white card, as Pen draws it, and every box in it is
+// white with a line. The pop-up and its pickers were the chip colour, and the title box the page's.
+test('in light Pine, the New event pop-up, its boxes and its pickers are white', async ({ page, context }, info) => {
+  const unexpected: string[] = [], errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await backend(context, [], unexpected)
+  await page.goto('/coach/schedule')
+  await lightPine(page)
+  const dialog = await openFromCreate(page)
+  await expect(dialog).toBeVisible()
+  const WHITE = 'rgb(255, 255, 255)'
+  await expect.soft(dialog, 'the pop-up').toHaveCSS('background-color', WHITE)
+  await expect.soft(dialog.getByLabel('Title'), 'the title box').toHaveCSS('background-color', WHITE)
+  await expect.soft(dialog.getByRole('button', { name: /^Date/ }), 'the date box').toHaveCSS('background-color', WHITE)
+  await dialog.getByRole('button', { name: /^Date/ }).click()
+  await expect.soft(page.getByRole('dialog', { name: 'Date calendar' }), 'the calendar').toHaveCSS('background-color', WHITE)
+  await page.waitForTimeout(500)
+  await info.attach('light-pine-date-picker', { body: await page.screenshot(), contentType: 'image/png' })
+  await page.keyboard.press('Escape')
+  await dialog.getByRole('button', { name: /^Start/ }).click()
+  await expect.soft(page.getByRole('listbox'), 'the time list').toHaveCSS('background-color', WHITE)
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(300)
+  await info.attach('light-pine-dialog', { body: await page.screenshot(), contentType: 'image/png' })
   expect(errors).toEqual([])
   expect(unexpected).toEqual([])
 })

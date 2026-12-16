@@ -17,7 +17,7 @@ import { useTranslation } from '@/lib/i18n'
    match isn't offered: it is given on a played match's Evaluation tab (Imad, 5 Dec). The database checks the rest
    (TRAK-744); a player it would refuse (no consent, or no yes to awards from their family, TRAK-767) isn't offered. */
 const FROM_CREATE = (Object.keys(AWARD_ICON) as AwardType[]).filter(type => type !== 'player_of_match')
-const field = 'w-full rounded-xl border border-line bg-ground px-3 py-2.5 text-[16px] text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary'
+const field = 'w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-[16px] text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 export function GiveAwardForm({ className, onGiven }: { className?: string; onGiven: () => void }) {
   const { t } = useTranslation()

@@ -109,7 +109,7 @@ function AddEventTodoSheet({ event, today, open, onOpenChange }: {
         </div>
         {action === 'else' && <input autoFocus value={words} maxLength={wordsMax(event.title)} onChange={change => setWords(change.target.value)}
           aria-label={t('coachHome:eventTodoElse')} placeholder={t('coachHome:eventTodoElsePh')}
-          className="w-full rounded-xl border border-line bg-ground px-3 py-2.5 text-[16px] text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary" />}
+          className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-[16px] text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary" />}
       </fieldset>
       <fieldset className="grid gap-2.5">
         <legend className="mb-2.5 text-[15px] font-semibold text-ink">{t('coachHome:eventTodoWhen')}</legend>

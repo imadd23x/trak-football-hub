@@ -35,7 +35,7 @@ function previewOf(title: string, kind: string, day: string, coachName: string |
 }
 
 const SQUAD = 'squad'
-const field = 'w-full rounded-xl border border-line bg-ground px-3 py-2.5 text-[16px] text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary'
+const field = 'w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-[16px] text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 export function CoachTaskCompose({ className, onSent }: { className?: string; onSent: () => void }) {
   const { t } = useTranslation()

@@ -15,7 +15,7 @@ import { currentLanguage, useTranslation } from '@/lib/i18n'
    Create's pop-up use the one form. */
 
 const MAX = 500
-const field = 'w-full rounded-xl border border-line bg-ground px-3 py-2.5 text-[16px] text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary'
+const field = 'w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-[16px] text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary'
 const locale = () => (currentLanguage() === 'en' ? 'en-GB' : currentLanguage())
 
 /** The coach's New announcement form (TRAK-602): on Announcements as a card with its heading, and on a laptop in

@@ -13,6 +13,7 @@ import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { table, rpc, SUPABASE_URL } from '../../../../tests/msw/supabase'
+import { gameWhen } from '@/components/coach/games/useGames'
 
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
@@ -220,6 +221,29 @@ describe('TRAK-339: the Next training card', { timeout: 30_000 }, () => {
     expect(links.map(link => link.getAttribute('href'))).toEqual(['/coach/training/soon', '/coach/training/later'])
     expect(links[0]).toHaveTextContent('Plan not written')
     await waitFor(() => expect(links[1]).toHaveTextContent('Plan ready'))
+  })
+})
+
+// TRAK-863 (Pen): as Matches', a training to come shows its day over its start time in kit lettering, said once; a
+// past training keeps its one line.
+describe('TRAK-863: start times in kit lettering', { timeout: 30_000 }, () => {
+  it('a training to come: its day over its start in kit lettering, said once; a past one keeps one line', async () => {
+    const user = userEvent.setup()
+    const now = Date.now()
+    const soon = training('soon', onTheMinute(now + 2 * DAY), { title: 'Pressing' })
+    // The list shows the phone's own day and time, as it did on the line under the name.
+    const { day, time } = gameWhen(soon)
+    database([soon, training('done', onTheMinute(now - 3 * DAY), { title: 'Rondos' })])
+    renderApp('/coach/training')
+    const list = (await screen.findAllByRole('region', { name: 'Upcoming trainings' }))[0]
+    const row = within(list).getByRole('link', { name: /Pressing/ })
+    expect(within(row).getByText(time!).className).toMatch(/\bfont-kit\b/)
+    expect(within(row).getAllByText(new RegExp(time!))).toHaveLength(1)
+    expect(within(row).getAllByText(new RegExp(day))).toHaveLength(1)
+
+    await user.click(await screen.findByRole('button', { name: /^Past trainings/ }))
+    const past = await screen.findByRole('list', { name: 'Past trainings' })
+    expect(within(past).getByRole('link', { name: /Rondos/ }).querySelector('.font-kit')).toBeNull()
   })
 })
 

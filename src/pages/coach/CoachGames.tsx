@@ -23,7 +23,7 @@ import { PageTop } from '@/components/coach/PageTop'
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { SearchField } from '@/components/arc/search-field/search-field'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
-import { BTN, CARD, LIST, LIST_ROW, MORE, PAST_ROW, ROW_BAR, SectionHeading, SquadBadge, toneBadge } from '@/components/coach/pitch-ready'
+import { BTN, CARD, LIST, LIST_ROW, MORE, PAST_ROW, ROW_BAR, RowWhen, SectionHeading, SquadBadge, toneBadge } from '@/components/coach/pitch-ready'
 import { venueName } from '@/lib/venue-link'
 
 /* TRAK-283 (Games 1/8): Games home. The next game with where it is in its loop and its one next action, and every match of the squad in view. TRAK-320 (Imad, 30 Oct): a published match moves to Previous matches,
@@ -103,7 +103,7 @@ export default function CoachGames() {
                   rows={(allUpcoming ? upcoming : upcoming.slice(0, UPCOMING_SHOWN)).map(game => {
                     const state = stateOf(game)
                     const { day, time } = gameWhen(game)
-                    return { game, to: `/coach/matches/${game.id}`, line: [day, time, everySquad ? game.squad : null].filter(Boolean).join(' · '),
+                    return { game, to: `/coach/matches/${game.id}`, when: { day, time }, line: everySquad ? game.squad ?? '' : '',
                       tone: state.tone, label: shown(MATCH_WORD, state.label) }
                   })}
                   more={upcoming.length > UPCOMING_SHOWN && <button type="button" className={MORE} onClick={() => setAllUpcoming(!allUpcoming)}>
@@ -120,19 +120,20 @@ export default function CoachGames() {
 
 /** A titled list of matches. TRAK-852: one panel with a thin line between its rows, the match's colour as a thin bar
  *  in each row and its status in plain words; `more` ("Show all 7") sits at the heading's right. */
-function MatchList({ id, title, rows, more }: { id?: string; title?: string; rows: { game: Game; to: string; line: string; tone: string; label: string }[]; more?: ReactNode }) {
+function MatchList({ id, title, rows, more }: { id?: string; title?: string; rows: { game: Game; to: string; when?: { day: string; time: string | null }; line: string; tone: string; label: string }[]; more?: ReactNode }) {
   return (
     <section aria-labelledby={id} className="grid gap-3">
       {id && <div className="flex items-baseline justify-between gap-3"><SectionHeading id={id}>{title}</SectionHeading>{more}</div>}
       <ul aria-label={id ? undefined : title} className={LIST}>
-        {rows.map(({ game, to, line, tone, label }) => <li key={game.id}>
+        {rows.map(({ game, to, when, line, tone, label }) => <li key={game.id}>
           <Link to={to} className={LIST_ROW}>
             <span aria-hidden="true" className={ROW_BAR} style={{ background: EVENT_COLOR.match }} />
-            <span className="grid min-w-0">
-              <span className="truncate text-base font-medium text-ink">{gameTitle(game)}</span>
-              <span className="truncate text-[13px] tabular-nums text-ink-2">{line}</span>
+            {when && <RowWhen {...when} />}
+            <span className="grid min-w-0 flex-1">
+              <span className="break-words text-base font-medium text-ink">{gameTitle(game)}</span>
+              {line && <span className="truncate text-[13px] tabular-nums text-ink-2">{line}</span>}
             </span>
-            <span className={`${toneBadge(tone)} shrink-0`}>{label}</span>
+            <span className={`${toneBadge(tone)} max-w-[40%] justify-end text-right`}>{label}</span>
           </Link>
         </li>)}
       </ul>

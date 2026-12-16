@@ -38,7 +38,7 @@ import { GlassSegmented } from '@/components/arc/glass-segmented/glass-segmented
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { EditIcon } from '@/components/trak/IconAction'
 import { PageTop } from '@/components/coach/PageTop'
-import { BTN, CARD, LIST, LIST_ROW, MORE, PAST_ROW, ROW_BAR, SectionHeading, SquadBadge, toneBadge } from '@/components/coach/pitch-ready'
+import { BTN, CARD, LIST, LIST_ROW, MORE, PAST_ROW, ROW_BAR, RowWhen, SectionHeading, SquadBadge, toneBadge } from '@/components/coach/pitch-ready'
 import { shownTitle } from '@/lib/event-title'
 
 /* TRAK-294 (Training 1/5, spec TRAK-293): Training home, behind the academy's training switch. Sessions lists the
@@ -203,7 +203,7 @@ function SessionsView() {
                 const badge = trainingBadge({ phase: isToday(training) ? 'day' : 'before', planned: !!planned.data?.has(training.id),
                   draft: drafts.data?.has(training.id) })
                 return <TrainingRow key={training.id} training={training} badge={badge}
-                  line={[isToday(training) ? t('coachHome:today') : day, time, everySquad ? training.squad : null]} />
+                  when={{ day: isToday(training) ? t('coachHome:today') : day, time }} line={[everySquad ? training.squad : null]} />
               })}
             </ul>
           </section>}
@@ -289,15 +289,17 @@ function cardBadge({ phase, started, planned, draft }: { phase: Phase; started: 
 
 /** A training in a list (Upcoming, Past), as Matches' rows (TRAK-591): its name and when, its status in plain words, and
  *  the whole row opens it. TRAK-852: a row in the list's one panel, the training's colour a thin bar in it. */
-function TrainingRow({ training, line, badge }: { training: Training; line: (string | null | undefined)[]; badge: { label: string; tone: string } }) {
+function TrainingRow({ training, when, line, badge }: { training: Training; when?: { day: string; time: string | null }; line: (string | null | undefined)[]; badge: { label: string; tone: string } }) {
+  const shownLine = line.filter(Boolean).join(' · ')
   return <li>
     <Link to={`${TRAINING_PATH}/${training.id}`} className={LIST_ROW}>
       <span aria-hidden="true" className={ROW_BAR} style={{ background: EVENT_COLOR.training }} />
-      <span className="grid min-w-0">
-        <span className="truncate text-base font-medium text-ink">{shownTitle(training)}</span>
-        <span className="truncate text-[13px] tabular-nums text-ink-2">{line.filter(Boolean).join(' · ')}</span>
+      {when && <RowWhen {...when} />}
+      <span className="grid min-w-0 flex-1">
+        <span className="break-words text-base font-medium text-ink">{shownTitle(training)}</span>
+        {shownLine && <span className="truncate text-[13px] tabular-nums text-ink-2">{shownLine}</span>}
       </span>
-      <span className={`${toneBadge(badge.tone)} shrink-0`}>{shownWord(TRAINING_WORD, badge.label)}</span>
+      <span className={`${toneBadge(badge.tone)} max-w-[40%] justify-end text-right`}>{shownWord(TRAINING_WORD, badge.label)}</span>
     </Link>
   </li>
 }

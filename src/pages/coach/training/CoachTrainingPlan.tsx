@@ -21,7 +21,7 @@ import { useClubDrills, useClubPictures, useNearMatches, useNotes, usePlan, useR
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { RegisterSheet } from '@/components/coach/training/RegisterSheet'
 import { NotesForm } from '@/components/coach/training/NotesForm'
-import { LoadError, WIDE_COLUMN } from '@/components/trak'
+import { LoadError, ONE_COLUMN } from '@/components/trak'
 import { EventLogistics } from '@/components/coach/EventLogistics'
 import { useDraftActions } from '@/components/coach/useDraftActions'
 import { Planner, type PlannerOpen } from './Planner'
@@ -66,7 +66,8 @@ function WithTraining({ children }: { children: (training: Row, plan: Plan | nul
   const plan = usePlan(eventId)
   return (
     <div className="min-h-screen bg-ground pb-28">
-      <div className={WIDE_COLUMN}>
+      {/* TRAK-865 (Pen): a training's page and its pitch view are the 720 px column on a laptop; the drill pop-up has its own. */}
+      <div className={ONE_COLUMN}>
         {training.error || plan.error
           ? <div className="pt-10"><LoadError what={t('coachTraining:thisTrainingWhat')} onRetry={() => { void training.refetch(); void plan.refetch() }}
               retrying={training.isFetching || plan.isFetching} /></div>

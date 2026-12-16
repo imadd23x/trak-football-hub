@@ -72,13 +72,21 @@ describe("TRAK-865: a coach's one-column pages are 720 px on a laptop", () => {
 
   it('the one-column pages use it; Squad and the two-pane pages keep the wide column', () => {
     for (const rel of ['pages/coach/CoachGames.tsx', 'pages/coach/training/CoachTraining.tsx', 'pages/coach/CoachAnnouncement.tsx',
-      'pages/coach/CoachSentTasks.tsx', 'pages/Settings.tsx']) {
+      'pages/coach/CoachSentTasks.tsx', 'pages/Settings.tsx', 'pages/coach/training/CoachTrainingPlan.tsx', 'pages/coach/CoachEvent.tsx']) {
       expect([rel, read(rel).includes('ONE_COLUMN')]).toEqual([rel, true])
       expect([rel, /\bWIDE_COLUMN\b/.test(read(rel))]).toEqual([rel, false])
     }
     for (const rel of ['pages/coach/CoachHomePage.tsx', 'pages/coach/CoachSchedule.tsx'])
       expect([rel, read(rel).includes('<MobileShell width="one">')]).toEqual([rel, true])
-    for (const rel of ['pages/coach/CoachSquadPage.tsx', 'pages/coach/CoachSeasonPlan.tsx'])
+    for (const rel of ['pages/coach/CoachSquadPage.tsx', 'pages/coach/CoachSeasonPlan.tsx', 'pages/coach/CoachEvaluation.tsx',
+      'pages/coach/training/DrillLibrary.tsx'])
       expect([rel, read(rel).includes('WIDE_COLUMN')]).toEqual([rel, true])
+  })
+
+  it("a match's page is one column, but for the steps whose parts sit side by side", () => {
+    const game = read('pages/coach/CoachGame.tsx')
+    expect(game).toContain("const twoPane = !cancelled && (tab === 'plan' ? !planUnread && planStep < 2")
+    expect(game).toContain(": tab === 'evaluation' && !evaluationUnread && (publishedAt != null || (evaluating && evaluationStep < 2)))")
+    expect(game).toContain('return <div className={twoPane ? WIDE_COLUMN : ONE_COLUMN}>')
   })
 })

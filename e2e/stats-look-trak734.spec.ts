@@ -1,9 +1,9 @@
 import { test, expect, type BrowserContext } from '@playwright/test'
 
-// TRAK-734 (Player look 11/15, index TRAK-723): with player_frame and player_look on, Stats in a real browser on a laptop
+// TRAK-734 (Player look 11/15, index TRAK-723): with player_frame on, Stats in a real browser on a laptop
 // (1440×900) and a phone (390×844): the four tiles in kit lettering, Your jobs with one square per match played (oldest
 // on the left) and its key, Trainings attended and Objectives on track; one column at both sizes; a square opens its
-// match's pop-up in Matches; nothing scrolls sideways. Switch off: TRAK-705's spec. Production build, synthetic
+// match's pop-up in Matches; nothing scrolls sideways. Production build, synthetic
 // intercepted backend.
 const PLAYER = '97734000-0000-4000-8000-000000000001'
 const base = { title: 'Match', published_at: '2026-11-29T18:00:00Z', goals: 0, assists: 0, job: null, did_job: null,
@@ -64,7 +64,7 @@ async function backend(context: BrowserContext, unexpected: string[]) {
     const path = url.pathname
     if (path === '/auth/v1/user') return json(user)
     if (path === '/rest/v1/telemetry_events') return route.fulfill({ status: 201, body: '' })
-    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame', 'player_look'].includes(req.postDataJSON()?.p_feature))
+    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame'].includes(req.postDataJSON()?.p_feature))
     if (path in rows) return json(rows[path])
     // Every other read is empty.
     if (path.startsWith('/rest/v1/')) return json(req.method() === 'GET' || path.startsWith('/rest/v1/rpc/') ? [] : null)

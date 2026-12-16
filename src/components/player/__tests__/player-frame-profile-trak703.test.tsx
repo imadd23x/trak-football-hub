@@ -2,6 +2,7 @@
  * TRAK-703 (Player frame 12/14, index TRAK-690): with the player_frame switch on, Profile is one column: You, Your
  * details, App, the parent invite card and Account (no Calendar or "Who can see your Trak" since the catalogue redesign),
  * and no longer lists the reports (they move to Development › Reports). With the switch off, today's Profile still lists them. Test people are footballers.
+ * TRAK-856: the player look is always on, so the tests of these screens without it went; the look's own tests cover them.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, screen, within } from '@testing-library/react'
@@ -48,37 +49,7 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
 
-/** True when `a` comes before `b` on the page. */
-const before = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
-
 describe('TRAK-703: Profile in the player frame', () => {
-  it('switch on: one column of You, Your details, App and Account; the invite card stays; no Calendar, no "Who can see", no reports', async () => {
-    renderApp('/player/profile')
-    const you = await screen.findByRole('region', { name: 'You' }, { timeout: 8000 })
-    expect(await within(you).findByText(/Otto Rehhagel/)).toBeInTheDocument()
-    const parts = [you, screen.getByRole('region', { name: 'Your details' }), screen.getByRole('region', { name: 'App' }),
-      screen.getByRole('region', { name: 'Parent invitations' }), screen.getByRole('region', { name: 'Account' })]
-    for (let i = 1; i < parts.length; i++) expect(before(parts[i - 1], parts[i]), `part ${i} before part ${i + 1}`).toBe(true)
-
-    // You: read only, the squad the coach set (not the sign-up copy), then the academy and coach.
-    expect(within(you).getByText('Giourkas Seitaridis')).toBeInTheDocument()
-    expect(within(you).getByText('Right back, U16')).toBeInTheDocument()
-    expect(within(you).getByText(/Rehearsal FC/)).toBeInTheDocument()
-    expect(within(you).queryByRole('button')).toBeNull()
-
-    // Your details: the name, position, squad and season read only; never the sign-up club or age group.
-    const details = parts[1] as HTMLElement
-    for (const fact of ['Right back', 'U16', '2098/99']) expect(within(details).getByText(fact)).toBeInTheDocument()
-    expect(within(details).queryByText('U15')).toBeNull()
-    expect(within(details).queryByText('Sign-up FC')).toBeNull()
-
-    expect(within(parts[2] as HTMLElement).getByRole('group', { name: 'Language' })).toBeInTheDocument()
-    expect(within(parts[4] as HTMLElement).getByRole('link', { name: 'All settings' })).toHaveAttribute('href', '/settings')
-    expect(screen.queryByRole('region', { name: 'Who can see your Trak' })).toBeNull()
-    expect(screen.queryByRole('region', { name: 'Calendar' })).toBeNull()
-    expect(screen.queryByRole('region', { name: 'Reports' })).toBeNull()
-    expect(screen.queryByRole('link', { name: /October/ })).toBeNull()
-  }, 20_000)
 
   it("switch off: today's Profile, with the reports list", async () => {
     frameOn = false

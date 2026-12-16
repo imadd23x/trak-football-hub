@@ -1,24 +1,21 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ArrowRight, ChevronRight } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell } from '@/components/trak'
 import { Button } from '@/components/arc/button/button'
-import { CategoryBar } from '@/components/trak/CategoryBar'
-import { PlayerFace } from '@/components/trak/PlayerFace'
 import { useFamilyAcademy } from '@/components/trak/FamilyFrame'
 import { familyH2 } from '@/components/trak/FamilyPage'
-import { useFamilyFeature, useFeature } from '@/components/trak/parked'
+import { useFamilyFeature } from '@/components/trak/parked'
 import { ShirtCard } from '@/components/player/ShirtCard'
 import { CardBadges } from '@/components/player/Badges'
 import { Section, type SectionRead } from '@/components/player/Section'
 import { BandBars } from '@/components/player/LatestEvaluation'
-import { useTrainingAttendance, type Attendance } from '@/components/player/SeasonSoFar'
 import { markOpened, openedAt } from '@/lib/games/news'
 import { seasonYears, useMySeason } from '@/lib/my-season'
 import { againstOf, matchDay, matchTitle, seasonTotals, usePlayerMatches, type PlayerMatch } from '@/lib/player-matches'
 import { awardIcon, useAwardName, usePlayerAwards, type PlayerAward } from '@/lib/player-awards'
-import { bandChange, overallOf, ratingsOn, reportMonth, reportSummary, useFamilyReports, type FamilyReport } from '@/lib/player-report'
+import { bandChange, overallOf, reportMonth, reportSummary, useFamilyReports, type FamilyReport } from '@/lib/player-report'
 import { useTranslation } from '@/lib/i18n'
 import { usePlayerShirt } from '@/lib/player-shirt'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
@@ -45,52 +42,6 @@ type Who = { name: string; academy?: string; season?: string | null; position?: 
 function cardUpdateDue(readerId: string, latest: FamilyReport) {
   const way = bandChange(latest.report)?.way
   return (way === 'up' || way === 'down') && openedAt(readerId, readerId, 'card', latest.evaluation_id) === undefined
-}
-
-function Row({ label, children }: { label: string; children: ReactNode }) {
-  return <div className="flex items-baseline justify-between gap-3">
-    <dt className="text-ink-3">{label}</dt><dd className="m-0 text-right text-ink tabular-nums">{children}</dd>
-  </div>
-}
-
-function Front({ who, latest }: { who: Who; latest: FamilyReport }) {
-  const { t } = useTranslation()
-  const now = ratingsOn(latest.report, latest.report.report_day)
-  const facts = [who.position, who.shirt != null ? `#${who.shirt}` : null, who.squad].filter(Boolean).join(', ')
-  return <div className="grid gap-5">
-    {(who.academy || who.season) && <p className="m-0 flex justify-between gap-3 text-sm text-ink-3">
-      <span className="min-w-0 truncate">{who.academy}</span><span>{who.season}</span>
-    </p>}
-    <div className="flex items-center gap-4">
-      <PlayerFace name={who.name || '?'} size="xl" />
-      <div className="grid min-w-0 gap-0.5">
-        <p className="m-0 truncate text-[20px] font-medium tracking-[-0.01em] text-ink">{who.name}</p>
-        {facts && <p className="m-0 text-[15px] text-ink-2">{facts}</p>}
-      </div>
-    </div>
-    {now && <div className="grid gap-4">
-      {/* TRAK-815: stages have no level. */}
-      {overallOf(now) != null && <CategoryBar label={t('common:level')} score={overallOf(now)!} />}
-      <div className={overallOf(now) != null ? 'border-t border-line pt-4' : undefined}><BandBars assessment={now} /></div>
-    </div>}
-  </div>
-}
-
-function Back({ matches, training, awards }: { matches: PlayerMatch[]; training: Attendance; awards?: PlayerAward[] }) {
-  const { t } = useTranslation()
-  const awardName = useAwardName()
-  const best = matches.find(m => againstOf(m) === 'above')
-  const c = seasonTotals(matches)
-  return <dl className="m-0 grid gap-3 text-[15px]">
-    {best && <Row label={t('common:bestMatch')}>
-      <Link to={`/player/matches/${encodeURIComponent(best.event_id)}`} className={`${link} hover:underline`}>{matchTitle(best)}, {matchDay(best, 'd MMM')}</Link>
-    </Row>}
-    <Row label={t('common:goals')}>{c.goals}</Row>
-    <Row label={t('common:assists')}>{c.assists}</Row>
-    {/* As Stats: nothing while no training counts. */}
-    {training?.total ? <Row label={t('common:trainingsAttended')}>{t('common:attendedOf', { attended: training.attended, total: training.total })}</Row> : null}
-    {awards?.length ? <Row label={t('common:awards')}>{awards.map(a => awardName(a.type)).join(', ')}</Row> : null}
-  </dl>
 }
 
 
@@ -163,13 +114,12 @@ function LookCard({ who, latest, matches, awards }: { who: Who; latest?: FamilyR
   </div>
 }
 
-function MyCard({ who, latest, matches, training, readerId, look, awards }: { who: Who; latest: FamilyReport; matches: PlayerMatch[]; training: Attendance; readerId: string; look: boolean; awards?: SectionRead<PlayerAward[]> }) {
+function MyCard({ who, latest, matches, readerId, awards }: { who: Who; latest: FamilyReport; matches: PlayerMatch[]; readerId: string; awards?: SectionRead<PlayerAward[]> }) {
   const { t } = useTranslation()
   // Decided once, on arriving: marking it shown below mustn't swap it for the card before the player moves on.
   // TRAK-748: not when the bell opens My card at its Awards; it waits for the next visit.
   const { hash } = useLocation()
   const [reveal, setReveal] = useState(() => hash !== '#awards' && cardUpdateDue(readerId, latest))
-  const [back, setBack] = useState(false)
   useEffect(() => { if (reveal) markOpened(readerId, readerId, 'card', latest.evaluation_id) }, [reveal, readerId, latest.evaluation_id])
   const change = bandChange(latest.report)
 
@@ -179,19 +129,7 @@ function MyCard({ who, latest, matches, training, readerId, look, awards }: { wh
     <Button onClick={() => setReveal(false)}>{t('common:seeMyCard')}</Button>
   </div>
 
-  if (look) return <LookCard who={who} latest={latest} matches={matches} awards={awards} />
-
-  return <div className="grid gap-4">
-    <section aria-label={t(back ? 'common:cardBack' : 'common:cardFront')} className={`${card} grid gap-5`}>
-      {back ? <Back matches={matches} training={training} awards={awards?.data} /> : <Front who={who} latest={latest} />}
-      <Button variant="secondary" className="justify-self-start" onClick={() => setBack(b => !b)}>{t('common:flip')}</Button>
-    </section>
-    <Link to={`/player/development/reports/${encodeURIComponent(latest.evaluation_id)}`}
-      className={`${link} inline-flex min-h-11 items-center gap-1 justify-self-start text-sm text-brand`}>
-      {t('common:readReportBehind')} <ArrowRight size={16} aria-hidden="true" />
-    </Link>
-    {awards && <Awards read={awards} />}
-  </div>
+  return <LookCard who={who} latest={latest} matches={matches} awards={awards} />
 }
 
 export default function PlayerFrameCard() {
@@ -199,12 +137,10 @@ export default function PlayerFrameCard() {
   const { user, profile } = useAuth()
   const reports = useFamilyReports(user?.id, true)
   const matches = usePlayerMatches(user?.id)
-  const training = useTrainingAttendance(user?.id)
   const academy = useFamilyAcademy('player')
   const plan = useMySeason().data
   // TRAK-726: the same number as the frame's badge: the roster's, else the one given at sign-up.
   const roster = usePlayerShirt(user?.id)
-  const look = useFeature('player_look')
   // Tarek, 5 Dec: Awards only where the academy's awards switch is on; off, no section, no line on the back, no read.
   const awardsOn = useFamilyFeature('awards')
   const awardsRead = usePlayerAwards(awardsOn ? user?.id : undefined)
@@ -212,25 +148,24 @@ export default function PlayerFrameCard() {
   const wide = useSideMenuScreen()
   if (!user) return null
 
-  // One section over three reads: the card shows once all are in, and its Retry reads them all again.
+  // One section over two reads: the card shows once all are in, and its Retry reads them all again.
   const read = {
-    data: reports.data && matches.data && training.data !== undefined
-      ? { reports: reports.data, matches: matches.data, training: training.data } : undefined,
-    isError: reports.isError || matches.isError || training.isError,
-    isFetching: reports.isFetching || matches.isFetching || training.isFetching,
-    refetch: () => Promise.all([reports.refetch(), matches.refetch(), training.refetch()]),
+    data: reports.data && matches.data ? { reports: reports.data, matches: matches.data } : undefined,
+    isError: reports.isError || matches.isError,
+    isFetching: reports.isFetching || matches.isFetching,
+    refetch: () => Promise.all([reports.refetch(), matches.refetch()]),
   }
   const who: Who = { name: profile?.full_name ?? '', academy: academy?.name, season: plan ? seasonYears(plan) : null,
     position: plan?.position, ...roster.data }
 
-  // TRAK-727: in the look, a laptop's one column takes the frame's wide page, as Home's does.
-  return <MobileShell width={look && wide ? 'wide' : 'page'}>
+  // TRAK-727: a laptop's one column takes the frame's wide page, as Home's does.
+  return <MobileShell width={wide ? 'wide' : 'page'}>
     <div className="arc grid pb-4">
-      {/* TRAK-727: in the look the card shows before the first report too. */}
-      <Section read={read} empty={t('common:noReportYet')} isEmpty={data => !look && data.reports.length === 0} lines={6}>
+      {/* TRAK-727: the card shows before the first report too. */}
+      <Section read={read} empty={t('common:noReportYet')} isEmpty={() => false} lines={6}>
         {/* Keyed by the report, so a newer one arriving while open is decided afresh. */}
         {data => data.reports[0]
-          ? <MyCard key={data.reports[0].evaluation_id} who={who} latest={data.reports[0]} matches={data.matches} training={data.training} readerId={user.id} look={look} awards={awards} />
+          ? <MyCard key={data.reports[0].evaluation_id} who={who} latest={data.reports[0]} matches={data.matches} readerId={user.id} awards={awards} />
           : <LookCard who={who} matches={data.matches} awards={awards} />}
       </Section>
     </div>

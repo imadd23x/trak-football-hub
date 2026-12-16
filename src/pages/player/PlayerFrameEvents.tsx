@@ -1,29 +1,23 @@
-import { cloneElement, useState } from 'react'
+import { cloneElement } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { endOfMonth, format, parseISO, startOfMonth } from 'date-fns'
+import { useQuery } from '@tanstack/react-query'
+import { format, parseISO } from 'date-fns'
 import { CalendarDays, ChevronRight } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { LoadError, MobileShell } from '@/components/trak'
-import { Badge } from '@/components/arc/badge/badge'
-import { Calendar } from '@/components/arc/calendar/calendar'
 import { Skeleton } from '@/components/arc/skeleton/skeleton'
-import { DayEvents, LoadedWeekStrip, fetchOwnAbsences, type StripEvent } from '@/components/trak/WeekStrip'
+import { LoadedWeekStrip, fetchOwnAbsences, type StripEvent } from '@/components/trak/WeekStrip'
 import { UpdatedBadge, updatedWords } from '@/components/trak/UpdatedBadge'
 import { Section } from '@/components/player/Section'
-import { DetailLink, DetailOverList, FROM_LIST } from '@/components/player/DetailOverList'
+import { DetailOverList, FROM_LIST } from '@/components/player/DetailOverList'
 import { EventDetails } from '@/components/player/EventDetails'
 import { TrainingPlan } from '@/components/player/TrainingPlan'
-import { SharedGamePlan } from '@/components/player/SharedGamePlan'
 import { CantMakeIt } from '@/components/parent/CantMakeIt'
 import { changedEventZones, eventTimeZone, useMyTasks, useSeenOnOpen } from '@/lib/tasks'
 import { usePlansReady, usePlayerPlan } from '@/lib/player-plans'
-import { CANCELLED_COLOR, EVENT_COLOR } from '@/lib/coach-events'
-import { eventDay, eventHeading, eventTime, toPlayerEvent, useOpenedEvent, useReportsOwnAbsence, useUpcomingEvents, type PlayerEvent } from '@/lib/player-events'
-import { venueName } from '@/lib/venue-link'
+import { eventHeading, useOpenedEvent, useReportsOwnAbsence, useUpcomingEvents, type PlayerEvent } from '@/lib/player-events'
 import { dateLocale, useTranslation } from '@/lib/i18n'
-import { useFeature } from '@/components/trak/parked'
 import { EventRow } from '@/components/player/EventRow'
 import { EventFacts, EventHero, MatchPlanLook } from '@/components/player/EventPopUpLook'
 import { WeekDayRows } from '@/components/player/HomeLook'
@@ -36,14 +30,15 @@ import { useOwnSlots, useSharedRoles } from '@/lib/games/shared-plans'
    day's events under it, a cancelled one struck through. Every event opens /player/events/<id>, its pop-up over the
    list (TRAK-704, EventPopUp). Structure only (R1). Switch off: this route opens Home; Trainings, Matches, the calendar
    and /player/event/<id> stay.
-   TRAK-728 (Player look 5/15, index TRAK-723): with player_look on too, Coming up reads like a fixture list, day by day,
+   TRAK-728 (Player look 5/15, index TRAK-723): Coming up reads like a fixture list, day by day,
    each event an EventRow with the player's answer on it; the month has the key under it (Training, Match, Other,
    Cancelled); "In your calendar" is one row at the foot, opening the calendar in Settings (it left Profile, TRAK-753).
-   One column at every size (TRAK-752). With player_look off, Events is as TRAK-699 built it.
-   TRAK-763 (Imad, 5 Dec; reverses TRAK-740 in the look): with player_look on, the week picker moves here from Home, at
+   One column at every size (TRAK-752).
+   TRAK-763 (Imad, 5 Dec; reverses TRAK-740 in the look): the week picker moves here from Home, at
    the top (This week, its dates and arrows, the seven days with their dots and key, the chosen day's events as rows with
    the player's answer; today chosen on opening). Coming up follows, from tomorrow on, so today's events show once. No
-   month. "In your calendar" stays at the foot. */
+   month. "In your calendar" stays at the foot. TRAK-856: the look has no switch any more; a cancelled event keeps
+   TRAK-704's pop-up. */
 
 const LIST = '/player/events'
 const eventPath = (event: { id: string }) => `${LIST}/${encodeURIComponent(event.id)}`
@@ -54,29 +49,6 @@ const card = 'rounded-2xl border border-line bg-surface'
 const comingUp = (events: PlayerEvent[]) => events.filter(event => event.status !== 'cancelled').slice(0, 5)
 /** TRAK-763: in the look, today's events are in the week picker above, so Coming up starts tomorrow. */
 const comingUpLook = (events: PlayerEvent[], today: string) => comingUp(events.filter(event => event.date > today))
-
-function ComingUp({ childId, changed }: { childId: string; changed: ReadonlyMap<string, string> }) {
-  const { t } = useTranslation()
-  return <Section label={t('common:comingUp')} read={useUpcomingEvents(childId)} what={t('common:yourEvents')}
-    empty={t('common:nothingPlannedYet')} isEmpty={events => !comingUp(events).length}>
-    {events => <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${card}`}>
-      {comingUp(events).map(event => {
-        const where = venueName(event.venue)
-        return <li key={event.id}>
-          <DetailLink to={eventPath(event)} className="flex min-h-[52px] items-center gap-3 px-5 py-3 text-left hover:bg-raised focus-visible:bg-raised">
-            <span aria-hidden="true" className="w-1 self-stretch rounded-full" style={{ background: EVENT_COLOR[event.kind] }} />
-            <span className="grid min-w-0 flex-1">
-              <span className="truncate text-[15px] font-medium text-ink">{eventHeading(event)}</span>
-              <span className="text-sm text-ink-3">{eventDay(event)}, {eventTime(event)}{where && `, ${where}`}</span>
-            </span>
-            {changed.has(event.id) && <Badge tone="info" size="sm">{updatedWords(event.updatedAt, changed.get(event.id))}</Badge>}
-            <ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
-          </DetailLink>
-        </li>
-      })}
-    </ul>}
-  </Section>
-}
 
 /** TRAK-728: Coming up in the look. The same five events, under a heading per day, each with the player's answer. */
 function ComingUpLook({ childId, changed }: { childId: string; changed: ReadonlyMap<string, string> }) {
@@ -135,42 +107,6 @@ function InYourCalendar() {
   </Link>
 }
 
-function Month({ childId, open }: { childId: string; open: (event: StripEvent) => void }) {
-  const { t } = useTranslation()
-  const [month, setMonth] = useState(() => startOfMonth(new Date()))
-  const [selected, setSelected] = useState(() => iso(new Date()))
-  const read = useQuery({
-    queryKey: ['player-events', 'month', childId, iso(month)],
-    // The month on screen stays while the next one reads, so the calendar never blinks to a skeleton.
-    placeholderData: keepPreviousData,
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc('child_events', { p_child: childId })
-        .gte('event_date', iso(month)).lte('event_date', iso(endOfMonth(month))).order('event_date', { ascending: true })
-      if (error) throw error
-      return (data ?? []).map(row => toPlayerEvent(row as Record<string, unknown>)).filter((e): e is StripEvent => e !== null)
-    },
-  })
-  return <Section label={t('common:month')} read={read} what={t('common:yourEvents')} empty="" isEmpty={() => false} lines={6}>
-    {events => {
-      const onDay = (date: string) => events.filter(e => e.date === date).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))
-      return <div className={`${card} grid gap-2 px-5 pt-2 pb-3`}>
-        <div className="flex justify-center">
-          <Calendar locale="en-GB" showToday value={new Date(`${selected}T12:00:00`)} onChange={date => setSelected(iso(date))}
-            month={month} onMonthChange={next => setMonth(startOfMonth(next))}
-            marks={date => onDay(iso(date)).map(e => e.status === 'cancelled' ? { color: CANCELLED_COLOR, hollow: true }
-              : EVENT_COLOR[e.kind])} />
-        </div>
-        <DayEvents day={selected} today={selected === iso(new Date())} events={onDay(selected)}
-          renderSheet={(event, trigger) => cloneElement(trigger, {
-            onClick: () => open(event),
-            // A cancelled event's title struck through, as in the week picker.
-            className: event.status === 'cancelled' ? `${trigger.props.className} [&_.truncate]:line-through` : trigger.props.className,
-          })} />
-      </div>
-    }}
-  </Section>
-}
-
 /** A training's plan, or its empty line before the coach shares one (R7). */
 function PlanPart({ event }: { event: PlayerEvent }) {
   const { t } = useTranslation()
@@ -183,7 +119,7 @@ function PlanPart({ event }: { event: PlayerEvent }) {
  *  role first, then what the team will try; Can't make it at the foot for a player who reports their own absence
  *  (TRAK-183). A cancelled event says so with the coach's reason, and has no plan and no answer. Opening it records that
  *  the player saw the coach's change (TRAK-580). A played match's evaluation is Matches' (slice 9). */
-function EventPopUp({ opened, userId, look }: { opened: ReturnType<typeof useOpenedEvent>; userId: string; look: boolean }) {
+function EventPopUp({ opened, userId }: { opened: ReturnType<typeof useOpenedEvent>; userId: string }) {
   const { t } = useTranslation()
   const forThemselves = useReportsOwnAbsence(userId)
   const { current, retry } = opened
@@ -196,7 +132,7 @@ function EventPopUp({ opened, userId, look }: { opened: ReturnType<typeof useOpe
   const on = event.status !== 'cancelled'
   const updated = sawChange && on && event.updatedAt ? <UpdatedBadge at={event.updatedAt} timeZone={zone} /> : null
   // TRAK-729: the look's pop-up, for an event that's on. A cancelled one keeps TRAK-704's.
-  if (look && on) return <div className="grid gap-6 pb-6">
+  if (on) return <div className="grid gap-6 pb-6">
     <EventHero event={event} childId={userId} updated={updated} />
     <EventFacts event={event} changes={current.changes} />
     {event.kind === 'training' && <PlanPart event={event} />}
@@ -205,8 +141,6 @@ function EventPopUp({ opened, userId, look }: { opened: ReturnType<typeof useOpe
   </div>
   return <div className="grid gap-6 pb-6">
     <EventDetails event={event} changes={current.changes} updated={updated} heading={false} />
-    {on && event.kind === 'training' && <PlanPart event={event} />}
-    {on && <SharedGamePlan event={event} childId={userId} childName="" as="player" jobFirst />}
     {forThemselves && <CantMakeIt event={event} child={{ id: userId, name: 'you' }} self />}
   </div>
 }
@@ -219,24 +153,18 @@ export default function PlayerFrameEvents() {
   // TRAK-580: Coming up's "Updated", as on Home.
   const changed = changedEventZones(useMyTasks().data)
   const opened = useOpenedEvent(user?.id, id)
-  const look = useFeature('player_look')
   if (!user) return null
   const open = (event: { id: string }) => navigate(eventPath(event), { state: FROM_LIST })
   const shown = opened.current?.event
   return <MobileShell>
-    {/* TRAK-763: in the look, the week picker's card starts below the top bar, as Home's first part does. */}
-    <div className={`grid gap-6 pb-4 laptop:gap-8 ${look ? 'laptop:pt-6' : ''}`}>
-      {look ? <>
-        <ThisWeekLook childId={user.id} changed={changed} open={open} />
-        <ComingUpLook childId={user.id} changed={changed} />
-        <InYourCalendar />
-      </> : <>
-        <ComingUp childId={user.id} changed={changed} />
-        <Month childId={user.id} open={open} />
-      </>}
+    {/* TRAK-763: the week picker's card starts below the top bar, as Home's first part does. */}
+    <div className="grid gap-6 pb-4 laptop:gap-8 laptop:pt-6">
+      <ThisWeekLook childId={user.id} changed={changed} open={open} />
+      <ComingUpLook childId={user.id} changed={changed} />
+      <InYourCalendar />
     </div>
     <DetailOverList list={LIST} title={shown ? eventHeading(shown) : t('nav:events')}>
-      <EventPopUp opened={opened} userId={user.id} look={look} />
+      <EventPopUp opened={opened} userId={user.id} />
     </DetailOverList>
   </MobileShell>
 }

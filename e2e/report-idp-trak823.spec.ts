@@ -53,7 +53,7 @@ async function backend(context: BrowserContext, unexpected: string[]) {
     if (path === '/rest/v1/telemetry_events') return route.fulfill({ status: 201, body: '' })
     if (path === '/rest/v1/profiles') return json(url.search.includes('coach-823') ? [{ user_id: 'coach-823', full_name: 'Xabi Alonso' }]
       : [{ user_id: PLAYER, id: PLAYER, role: 'player', full_name: 'Pedri González' }])
-    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame', 'player_look', 'idp'].includes(req.postDataJSON()?.p_feature))
+    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame', 'idp'].includes(req.postDataJSON()?.p_feature))
     if (path in rows) return json(rows[path])
     if (path === '/rest/v1/user_seen_marks') return route.fulfill(req.method() === 'GET' ? { contentType: 'application/json', body: '[]' } : { status: 201, body: '' })
     // Every other read is empty.

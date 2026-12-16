@@ -100,17 +100,20 @@ describe('TRAK-695: the player frame', () => {
     expect(screen.getByRole('button', { name: 'Expand sidebar' })).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('a phone: four tabs and More; More lists Stats, My card and Profile, and stays marked on them', async () => {
+  it('a phone: four tabs and More; More lists My card, Stats and Profile, and stays marked on them', async () => {
     screenIs('phone')
     renderApp('/player/development')
+    // TRAK-856: the look is always on, so Development opens on Objectives; that move would close a More opened before it
+    await waitFor(() => expect(window.location.pathname).toBe('/player/development/objectives'), { timeout: 5000 })
     const bar = await screen.findByRole('tablist', { name: 'Player' }, { timeout: 5000 })
     expect(within(bar).getAllByRole('tab').map(tab => tab.textContent?.trim())).toEqual(['Home', 'Events', 'Development', 'Matches', 'More'])
     expect(within(bar).getByRole('tab', { name: 'Development' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('heading', { level: 1, name: 'Development' })).toBeInTheDocument()
     await userEvent.click(within(bar).getByRole('tab', { name: 'More' }))
     const sheet = await screen.findByRole('dialog', { name: 'More' })
-    expect(within(sheet).getAllByRole('link').map(link => link.textContent?.trim())).toEqual(['Stats', 'My card', 'Profile'])
-    await userEvent.click(within(sheet).getByRole('link', { name: 'My card' }))
+    expect(within(sheet).getAllByRole('link').map(link => link.textContent?.trim())).toEqual(['My card', 'Stats', 'Profile'])
+    // TRAK-726: My card's row also carries the shirt badge, which has its own name
+    await userEvent.click(within(sheet).getByRole('link', { name: /My card/ }))
     await waitFor(() => expect(window.location.pathname).toBe('/player/card'))
     expect(await screen.findByRole('heading', { level: 1, name: 'My card' })).toBeInTheDocument()
     expect(within(screen.getByRole('tablist', { name: 'Player' })).getByRole('tab', { name: 'More' })).toHaveAttribute('aria-selected', 'true')

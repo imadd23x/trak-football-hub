@@ -36,7 +36,7 @@ function backend({ parents }: { parents: Record<string, unknown>[] }) {
     rpcRows('my_calendar_link', [{ created_at: '2098-09-02T10:00:00Z', last_fetched_at: null }]),
     rpc('get_player_invites_for_current_user', () => []),
     rpc('my_consent_status', () => ({ required: false, invited_parent: null })),
-    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame', 'player_look'].includes(String(p_feature))),
+    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame'].includes(String(p_feature))),
   )
 }
 

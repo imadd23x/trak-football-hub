@@ -1,9 +1,9 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
-// TRAK-729 (Player look 6/15, index TRAK-723): with player_frame and player_look on, a match opened from Events, in a
+// TRAK-729 (Player look 6/15, index TRAK-723): with player_frame on, a match opened from Events, in a
 // real browser on a phone (390×844) and a laptop (1440×900): the top over the stadium photo (Match, Away, the day, the
 // kick-off in kit lettering, "at" the opponent, "You're starting, forward"), the facts, Your job, the line-up with
-// "You", Team instructions, and Can't make it across the foot. Switch off: TRAK-704's pop-up. Production build,
+// "You", Team instructions, and Can't make it across the foot. Production build,
 // synthetic intercepted backend. Footballers' names.
 const PLAYER = '97729000-0000-4000-8000-000000000001'
 const ORIGIN = 'http://127.0.0.1:4189'
@@ -18,7 +18,7 @@ const EVENTS = [
   event('ev-5', 8, 'Team photo', { event_type: 'other', start_time: '11:00:00', venue: 'Clubhouse' }),
 ]
 
-async function backend(context: BrowserContext, unexpected: string[], look: boolean) {
+async function backend(context: BrowserContext, unexpected: string[]) {
   const user = { id: PLAYER, email: 'player@events729.test', email_confirmed_at: '2026-10-01T00:00:00Z',
     created_at: '2026-10-01T00:00:00Z', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} }
   const exp = Math.floor(Date.now() / 1000) + 3600
@@ -26,7 +26,7 @@ async function backend(context: BrowserContext, unexpected: string[], look: bool
     .map(value => Buffer.from(JSON.stringify(value)).toString('base64url')).join('.') + '.synthetic'
   await context.addInitScript(session => localStorage.setItem('sb-xbykbqolvqyqmipikuae-auth-token', JSON.stringify(session)),
     { access_token: token, refresh_token: 'synthetic-events729-refresh', expires_in: 3600, expires_at: exp, token_type: 'bearer', user })
-  const features = ['events', 'family_look', 'player_frame', 'games', ...(look ? ['player_look'] : [])]
+  const features = ['events', 'family_look', 'player_frame', 'games']
   const rows: Record<string, unknown> = {
     '/rest/v1/profiles': [{ user_id: PLAYER, id: PLAYER, role: 'player', full_name: 'Lamine Yamal' }],
     '/rest/v1/squad_players': [{ id: 'sq-729', coach_user_id: 'coach-729', age_group: 'U16', status: 'active', shirt_number: 19 }],
@@ -74,13 +74,13 @@ async function backend(context: BrowserContext, unexpected: string[], look: bool
   })
 }
 
-async function open(page: Page, context: BrowserContext, width: number, height: number, look = true) {
+async function open(page: Page, context: BrowserContext, width: number, height: number) {
   const unexpected: string[] = [], errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.setViewportSize({ width, height })
   // Sections grow with a spring as their reads answer, clipping while they move: still, for the pictures.
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await backend(context, unexpected, look)
+  await backend(context, unexpected)
   await page.goto('/player/events')
   await page.getByRole('region', { name: 'Coming up', exact: true }).getByRole('link').nth(1).click()
   return { unexpected, errors }
@@ -126,13 +126,4 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
     expect(unexpected).toEqual([])
   })
 
-  test(`${label}: switch off, the pop-up as TRAK-704 built it`, async ({ page, context }, info) => {
-    const { unexpected, errors } = await open(page, context, width, height, false)
-    const pop = page.getByRole('dialog')
-    await expect(pop.getByRole('list', { name: 'Event details' })).toBeVisible({ timeout: 15_000 })
-    await expect(pop.getByRole('region', { name: 'When' })).toHaveCount(0)
-    await page.screenshot({ path: info.outputPath(`event-popup-look-off-${label}.png`) })
-    expect(errors).toEqual([])
-    expect(unexpected).toEqual([])
-  })
 }

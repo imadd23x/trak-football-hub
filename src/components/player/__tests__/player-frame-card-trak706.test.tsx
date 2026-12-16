@@ -1,8 +1,8 @@
 /**
- * TRAK-706 (Player frame 11/14, index TRAK-690): with the player_frame switch on, My card's front follows the latest
- * report (Level, its overall band, and the six categories) with the academy, season, face, name, position, shirt number
- * and squad. "Your card was updated" shows once, the first visit after a new report changes the level, and never when
- * the level stayed the same. Test people are footballers.
+ * TRAK-706 (Player frame 11/14, index TRAK-690): with the player_frame switch on, My card follows the latest report.
+ * "Your card was updated" shows once, the first visit after a new report changes the level, and never when the level
+ * stayed the same. Since TRAK-856 the card is always the look's (TRAK-727, which tests its parts). Test people are
+ * footballers.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, screen, within } from '@testing-library/react'
@@ -56,9 +56,7 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.restoreAllMocks(); localStorage.clear() })
 
-const front = () => screen.findByRole('region', { name: 'Your card, front' }, { timeout: 8000 })
-/** A CategoryBar's label and band word, read together ("LevelGood"). */
-const bar = (card: HTMLElement, label: string) => within(card).getByText(label).parentElement?.textContent
+const card = () => screen.findByRole('region', { name: 'My card' }, { timeout: 8000 })
 
 describe('TRAK-706: My card in the player frame', () => {
   it('a new report that changes the level: "Your card was updated" once, then the card from that latest report', async () => {
@@ -66,29 +64,28 @@ describe('TRAK-706: My card in the player frame', () => {
     renderApp('/player/card')
     expect(await screen.findByRole('heading', { name: 'Your card was updated' }, { timeout: 8000 })).toBeInTheDocument()
     expect(screen.getByText('Up from Steady in October')).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Your card, front' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'My card' })).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'See my card' }))
 
-    const card = await front()
-    expect(bar(card, 'Level')).toBe('LevelGood')
-    expect(bar(card, 'Tactical')).toBe('TacticalGood')
-    expect(card).toHaveTextContent('Trak Test Academy')
-    expect(card).toHaveTextContent('2026/27')
-    expect(card).toHaveTextContent('Rivaldo')
-    expect(card).toHaveTextContent('Attacker, #10, U18')
-    expect(screen.getByRole('link', { name: /Read the report behind it/ })).toHaveAttribute('href', '/player/development/reports/ev-nov')
+    const shown = await card()
+    expect(within(shown).getByRole('img', { name: 'Level: Good' })).toBeInTheDocument()
+    expect(shown).toHaveTextContent('Trak Test Academy')
+    expect(shown).toHaveTextContent('U18')
+    expect(shown).toHaveTextContent('Attacker')
+    expect(within(screen.getByRole('region', { name: 'Your game' })).getByRole('link', { name: 'November report' }))
+      .toHaveAttribute('href', '/player/development/reports/ev-nov')
 
     // The next visit, on this device: the card straight away.
     cleanup()
     renderApp('/player/card')
-    expect(bar(await front(), 'Level')).toBe('LevelGood')
+    expect(within(await card()).getByRole('img', { name: 'Level: Good' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Your card was updated' })).toBeNull()
   }, 20_000)
 
   it('a new report at the same level: the card straight away', async () => {
     backend(sent(5))
     renderApp('/player/card')
-    expect(bar(await front(), 'Level')).toBe('LevelSteady')
+    expect(within(await card()).getByRole('img', { name: 'Level: Steady' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Your card was updated' })).toBeNull()
   }, 15_000)
 })

@@ -83,7 +83,7 @@ async function backend(context: BrowserContext, as: 'coach' | 'player' | 'parent
       age_group: 'U16', shirt_number: 8, status: 'active', linked_player_id: pedri, created_at: '2026-08-01T08:00:00Z' }])
     if (path === '/rest/v1/rpc/feature_on') return json(['season_plan', 'idp'].includes(req.postDataJSON()?.p_feature))
     // The family's look with the IDP; the player frame stays off, so the player reads the family report page.
-    if (path === '/rest/v1/rpc/family_feature_on') return json(!['player_frame', 'player_look'].includes(req.postDataJSON()?.p_feature))
+    if (path === '/rest/v1/rpc/family_feature_on') return json(!['player_frame'].includes(req.postDataJSON()?.p_feature))
     if (path === '/rest/v1/season_plans' && method === 'GET') return json([{ id: 'plan-1', squad: 'U16', starts_on: '2026-08-01', ends_on: '2027-06-30',
       shared_at: '2026-08-01T08:00:00Z', unshared_parts: [], unshared_players: [], eval_every: '6w' }])
     if (path === '/rest/v1/season_evaluations' && method === 'GET') return json([

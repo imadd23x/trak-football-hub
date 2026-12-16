@@ -6,12 +6,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { CategoryBar } from '@/components/trak/CategoryBar'
 import { ObjectivePath } from '@/components/player/ObjectivePath'
-import { BANDS, PINE_BANDS } from '@/lib/types'
+import { PINE_BANDS } from '@/lib/types'
 import type { Progress } from '@/lib/objective-progress'
 
-const look = vi.hoisted(() => ({ on: false }))
-vi.mock('@/components/trak/parked', async original => ({ ...(await original<object>()), useFeature: () => look.on }))
-afterEach(() => { cleanup(); look.on = false })
+afterEach(() => { cleanup() })
 // TRAK-762: the look's band colours are tokens, rgb(var(--t-band-…, r g b)), which jsdom drops from a style; here they
 // are their dark shades written plainly, so the bar's colour can be read.
 vi.mock('@/lib/types', async original => {
@@ -30,17 +28,9 @@ describe('TRAK-725: the band bar in steps', () => {
     for (const [word, [score, steps]] of Object.entries(SCORES)) {
       const { container, unmount } = render(<CategoryBar label="Work rate" score={score} steps />)
       expect([word, filled(container).length, container.querySelectorAll('.grid > div').length]).toEqual([word, steps, 5])
-      expect(filled(container).map(el => el.style.backgroundColor)).toEqual(Array(steps).fill(rgb(BANDS.find(b => b.word === word)!.color)))
+      // TRAK-856: the player look is always on, so the steps take its own band colours.
+      expect(filled(container).map(el => el.style.backgroundColor)).toEqual(Array(steps).fill(rgb(PINE_BANDS[word as keyof typeof PINE_BANDS].color)))
       expect(container.textContent).toBe(`Work rate${word}`)
-      unmount()
-    }
-  })
-
-  it('takes the look\'s band colours where player_look is on', () => {
-    look.on = true
-    for (const [word, [score, steps]] of Object.entries(SCORES)) {
-      const { container, unmount } = render(<CategoryBar label="Work rate" score={score} steps />)
-      expect([word, filled(container).map(el => el.style.backgroundColor)]).toEqual([word, Array(steps).fill(rgb(PINE_BANDS[word as keyof typeof PINE_BANDS].color))])
       unmount()
     }
   })

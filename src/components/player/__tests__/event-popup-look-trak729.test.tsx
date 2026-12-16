@@ -1,10 +1,10 @@
 /**
- * TRAK-729 (Player look 6/15, index TRAK-723): with player_frame and player_look on, an event's pop-up answers a
+ * TRAK-729 (Player look 6/15, index TRAK-723): with player_frame on, an event's pop-up answers a
  * player's questions in order. A match: the top (Match, Away, the day and how far off, the kick-off in kit lettering,
  * "at" the opponent, your place in the "you" colour, the stadium photo), the facts (Meet, Ends, Kit, Where), Your job
  * with the coach's note and a lock, the line-up with "You" in the "you" colour, Team instructions; Can't make it full
  * width at the foot. On the bench: "On the bench". Left out: TRAK-704's "Not in the squad", no pitch. A training: the
- * training ground's photo, no place line, its plan. Switch off: TRAK-704's tests. Footballers' names.
+ * training ground's photo, no place line, its plan. Footballers' names.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, screen, within } from '@testing-library/react'
@@ -54,7 +54,7 @@ beforeEach(() => {
       how: '', targets: '', trak_drill: null, trak_level: null }] : [])),
     rpc('family_training_history', () => []), rpc('get_player_invites_for_current_user', () => []),
     rpc('my_consent_status', () => ({ required: false, invited_parent: null, age: 16, consent_age: 14 })),
-    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame', 'player_look', 'games'].includes(p_feature as string)),
+    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame', 'games'].includes(p_feature as string)),
     rpcRows('family_academy', [{ name: 'Trak Test Academy', logo_url: null }]),
     rpc('my_tasks', () => []), rpc('season_plan_for_player', () => []),
   )

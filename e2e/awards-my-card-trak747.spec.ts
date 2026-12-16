@@ -1,7 +1,7 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
 // TRAK-747 (Awards 4/5, index TRAK-743): My card's Awards in a real browser on a phone (390×844) and a laptop
-// (1440×900), with player_frame and player_look on: under Your game, newest first, each with its icon, name and why;
+// (1440×900), with player_frame on: under Your game, newest first, each with its icon, name and why;
 // Player of the match names its match; a long reason wraps and nothing scrolls sideways. With none: "Your first award is
 // waiting for you." Production build, synthetic intercepted backend.
 const PLAYER = '97747000-0000-4000-8000-000000000001'
@@ -48,7 +48,7 @@ async function backend(context: BrowserContext, unexpected: string[], awards: un
     const path = url.pathname
     if (path === '/auth/v1/user') return json(user)
     if (path === '/rest/v1/telemetry_events') return route.fulfill({ status: 201, body: '' })
-    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame', 'player_look', 'awards'].includes(req.postDataJSON()?.p_feature))
+    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame', 'awards'].includes(req.postDataJSON()?.p_feature))
     if (path in rows) return json(rows[path])
     // Every other read is empty.
     if (path.startsWith('/rest/v1/')) return json(req.method() === 'GET' || path.startsWith('/rest/v1/rpc/') ? [] : null)

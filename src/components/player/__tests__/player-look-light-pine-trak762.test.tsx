@@ -122,7 +122,7 @@ beforeEach(() => {
     rpcRows('child_events', []),
     rpc('family_training_history', () => []),
     rpc('my_consent_status', () => ({ required: false, invited_parent: null })),
-    rpc('family_feature_on', ({ p_feature }) => p_feature === 'player_frame' || p_feature === 'player_look' || p_feature === 'family_look'),
+    rpc('family_feature_on', ({ p_feature }) => p_feature === 'player_frame' || p_feature === 'family_look'),
     rpcRows('family_academy', [{ name: 'Trak Test Academy', logo_url: null }]),
   )
   const me = { id: `player-light-${++n}` }

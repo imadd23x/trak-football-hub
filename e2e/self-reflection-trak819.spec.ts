@@ -45,7 +45,7 @@ async function backend(context: BrowserContext, unexpected: string[], { joined =
     const path = url.pathname
     if (path === '/auth/v1/user') return json(user)
     if (path === '/rest/v1/telemetry_events') return route.fulfill({ status: 201, body: '' })
-    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame', 'player_look', 'idp'].includes(req.postDataJSON()?.p_feature))
+    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame', 'idp'].includes(req.postDataJSON()?.p_feature))
     if (path === '/rest/v1/player_reflections') return json(sent)
     if (path === '/rest/v1/squad_players') return json([{ id: 'sq-819', coach_user_id: 'coach-819', age_group: 'U16', status: 'active', shirt_number: 8,
       position: 'Midfielder', created_at: '2026-12-14T08:00:00Z', player_reflections: joined ? [{ report_day: null }] : sent.filter(r => r.report_day === null) }])

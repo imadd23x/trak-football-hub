@@ -1,6 +1,6 @@
 import { test, expect, type BrowserContext } from '@playwright/test'
 
-// TRAK-773 (Stats and Development, steps TRAK-774–779): with player_frame and player_look on, in a real browser on a
+// TRAK-773 (Stats and Development, steps TRAK-774–779): with player_frame on, in a real browser on a
 // phone (390×844) and a laptop (1440×900). Stats: Your level first, This season last, no Objectives on track.
 // Development opens on Objectives with the tabs Objectives, Play It Right, Reports; Reports is the list alone. Play It
 // Right: this week's part with the week's count from the account, Play a moment, a pick showing the best call, what the
@@ -62,7 +62,7 @@ async function backend(context: BrowserContext, unexpected: string[], saved: unk
     if (path === '/auth/v1/user') return json(user)
     if (path === '/rest/v1/telemetry_events') return route.fulfill({ status: 201, body: '' })
     if (path === '/rest/v1/play_it_right_played' && req.method() === 'POST') { saved.push(req.postDataJSON()); return route.fulfill({ status: 201, body: '' }) }
-    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame', 'player_look'].includes(req.postDataJSON()?.p_feature))
+    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame'].includes(req.postDataJSON()?.p_feature))
     if (path in rows) return json(rows[path])
     // Every other read is empty.
     if (path.startsWith('/rest/v1/')) return json(req.method() === 'GET' || path.startsWith('/rest/v1/rpc/') ? [] : null)

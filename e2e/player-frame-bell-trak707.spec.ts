@@ -2,7 +2,7 @@ import { test, expect, type BrowserContext } from '@playwright/test'
 
 // TRAK-707 (Player frame 13/14, index TRAK-690): the bell in the player frame, in a real browser on a laptop (1440×900)
 // and a phone (390×844). His latest report's alert opens its pop-up in Development, at its own link, and the panel
-// closes. Nothing scrolls sideways. Production build, synthetic intercepted backend (the reports of TRAK-700's spec).
+// closes. Nothing scrolls sideways. Production build, synthetic intercepted backend.
 const PLAYER = '97707000-0000-4000-8000-000000000001'
 const rated = (day: string, score: number) => ({ id: `a-${day}`, day,
   work_rate: score, tactical: score, attitude: score, technical: score, physical: score, coachability: score })
@@ -78,7 +78,10 @@ for (const [width, height, label] of [[1440, 900, 'laptop'], [390, 844, 'phone']
     await expect(panel).toHaveCount(0)
     const report = page.getByRole('dialog', { name: /November/ })
     await expect(report).toBeVisible()
-    await expect(report.getByText('Your pressing set the tone.')).toBeVisible()
+    // TRAK-856: the player look is always on, so a phone opens the report as its story (TRAK-733), on its first step; a
+    // laptop shows it over the list, with the coach's message.
+    if (label === 'phone') await expect(report.getByRole('list', { name: /^Step 1 of \d$/ })).toBeVisible()
+    else await expect(report.getByText('Your pressing set the tone.')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
 
     expect(unexpected).toEqual([])

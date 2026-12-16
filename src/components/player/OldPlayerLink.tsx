@@ -36,19 +36,14 @@ export function OldEventLink({ children }: { children: ReactNode }) {
 }
 
 /** TRAK-779 (Stats and Development 6/6, index TRAK-773): /player/trainings?page=play-it-right, the old player Play It
- *  Right, opens Development › Play It Right with the player look on. The rest of the old Trainings page, and Play It Right
- *  without the look (there's no Play It Right tab then), land in Events as before. Nothing until the look's switch answers. */
+ *  Right, opens Development › Play It Right. The rest of the old Trainings page lands in Events as before. */
 export function OldTrainingsLink({ children }: { children: ReactNode }) {
-  const look = useFeatureState('player_look')
   const [params] = useSearchParams()
   const playItRight = params.get('page') === 'play-it-right'
-  return <OldPlayerLink to={() => playItRight && !look.known ? null : playItRight && look.on ? PLAY_IT_RIGHT : '/player/events'}>{children}</OldPlayerLink>
+  return <OldPlayerLink to={() => playItRight ? PLAY_IT_RIGHT : '/player/events'}>{children}</OldPlayerLink>
 }
 
-/** /player/report/<id>: with the player look on, that report's Full report (TRAK-764); without it, the report over
- *  Reports, as before. Nothing until the look's switch answers. */
+/** /player/report/<id>: that report's Full report (TRAK-764). */
 export function OldReportLink({ children }: { children: ReactNode }) {
-  const look = useFeatureState('player_look')
-  return <OldPlayerLink to={({ evaluationId = '' }) => !look.known ? null
-    : `/player/development/reports/${encodeURIComponent(evaluationId)}${look.on ? '/full' : ''}`}>{children}</OldPlayerLink>
+  return <OldPlayerLink to={({ evaluationId = '' }) => `/player/development/reports/${encodeURIComponent(evaluationId)}/full`}>{children}</OldPlayerLink>
 }

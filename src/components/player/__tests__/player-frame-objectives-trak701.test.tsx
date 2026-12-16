@@ -3,6 +3,7 @@
  * player's open objectives under Your objectives, the met ones under Done this season (only when there is one), and the
  * squad's one line each. An objective's pop-up has its own link: its word, the day it was set (TRAK-721) or met, and its
  * latest check-in from a sent report. With the switch off, the route opens today's Home. Test people are footballers.
+ * TRAK-856: the player look is always on, so the tests of these screens without it went; the look's own tests cover them.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, screen, within } from '@testing-library/react'
@@ -60,33 +61,7 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.restoreAllMocks(); localStorage.clear() })
 
-const region = (name: string) => screen.findByRole('region', { name }, { timeout: 8000 })
-
 describe('TRAK-701: Development › Objectives in the player frame', () => {
-  it('switch on: open objectives under Your objectives, met ones under Done this season, the squad one line each', async () => {
-    renderApp('/player/development/objectives')
-    const mine = await region('Your objectives')
-    const row = await within(mine).findByRole('link', { name: /Attacks the near post/ })
-    expect(row).toHaveAttribute('href', '/player/development/objectives/po-open')
-    expect(within(row).getByText('Some progress')).toBeInTheDocument()
-    expect(within(mine).queryByText('Runs in behind')).toBeNull()
-
-    const done = screen.getByRole('region', { name: 'Done this season' })
-    expect(within(done).getByRole('link', { name: /Runs in behind/ })).toHaveAttribute('href', '/player/development/objectives/po-met')
-    expect(within(done).getByText('Met')).toBeInTheDocument()
-    expect(within(done).queryByText(/Attacks the near post/)).toBeNull()
-
-    const squad = screen.getByRole('region', { name: 'Squad objectives' })
-    expect(within(squad).getAllByRole('listitem').map(item => item.textContent)).toEqual(['Win it back within five seconds', 'Play out from the back'])
-    expect(within(squad).queryByText(/Everyone presses/)).toBeNull()
-  }, 20_000)
-
-  it('switch on, nothing met yet: no Done this season', async () => {
-    objectives = [OPEN]
-    renderApp('/player/development/objectives')
-    expect(await within(await region('Your objectives')).findByText(OPEN.title)).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Done this season' })).toBeNull()
-  }, 20_000)
 
   it("an objective's pop-up from its own link: its word, the day it was set or met, its latest check-in", async () => {
     renderApp('/player/development/objectives/po-met')

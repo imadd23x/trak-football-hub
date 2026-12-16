@@ -13,6 +13,7 @@ import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { table, tableError, rpc, SUPABASE_URL } from '../../../../tests/msw/supabase'
+import { gameWhen } from '@/components/coach/games/useGames'
 
 // The phone is in New York and the academy in Athens, so a time that followed the phone's zone would show.
 const phoneTZ = process.env.TZ
@@ -236,6 +237,34 @@ describe('TRAK-593: Upcoming matches show 4, then Show all', { timeout: 20_000 }
     await screen.findByRole('region', { name: 'Upcoming matches' })
     expect(cards()).toHaveLength(3)
     expect(screen.queryByRole('button', { name: /^Show all/ })).toBeNull()
+  })
+})
+
+// TRAK-863 (Pen): a match to come shows its day, small, over its kick-off in kit lettering (a shirt number's lettering),
+// in a column of its own; the line under its name no longer repeats them. A played match keeps its one line.
+describe('TRAK-863: kick-off times in kit lettering', { timeout: 20_000 }, () => {
+  it('a match to come: its day over its kick-off in kit lettering, said once; no time yet is a dash; a played match keeps one line', async () => {
+    const user = userEvent.setup()
+    const now = Date.now()
+    const soonRow = match('soon', 'U16', onTheMinute(now + 3 * DAY))
+    // The list shows the phone's own day and time, as it did on the line under the name.
+    const { day, time } = gameWhen(soonRow)
+    eventsRead([
+      soonRow,
+      match('unset', 'U16', onTheMinute(now + 5 * DAY), { start_time: null }),
+      match('played', 'U16', onTheMinute(now - 3 * DAY)),
+    ])
+    renderApp('/coach/matches')
+    const list = await screen.findByRole('region', { name: 'Upcoming matches' })
+    const [soon, unset] = within(list).getAllByRole('link')
+    expect(within(soon).getByText(time!).className).toMatch(/\bfont-kit\b/)
+    expect(within(soon).getAllByText(new RegExp(time!))).toHaveLength(1)
+    expect(within(soon).getAllByText(new RegExp(day))).toHaveLength(1)
+    expect(within(unset).getByText('–').className).toMatch(/\bfont-kit\b/)
+
+    await user.click(screen.getByRole('button', { name: /^Past matches/ }))
+    const past = await screen.findByRole('list', { name: 'Past matches' })
+    expect(within(past).getByRole('link').querySelector('.font-kit')).toBeNull()
   })
 })
 

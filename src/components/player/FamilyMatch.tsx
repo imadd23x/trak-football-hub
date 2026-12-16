@@ -98,7 +98,8 @@ export function FamilyMatch({ event, changes, updated, child, as, back, under, c
     : undefined
   // An alert opens the page at the plan (#game-plan); otherwise at the latest thing the coach sent.
   const first: Tab = hash === '#game-plan' && asPlayer && plan.data ? 'plan' : review.data ? 'evaluation' : asPlayer && plan.data ? 'plan' : 'logistics'
-  const logistics = <div className="grid gap-4 pt-4"><EventDetails event={event} changes={changes} bare />{cantMakeIt}{children}</div>
+  // TRAK-855: the details and Can't make it on a card, as the page's other sections (they sat on the page colour).
+  const logistics = <div className="grid gap-4 pt-4"><section className={`${card} grid gap-4`}><EventDetails event={event} changes={changes} bare />{cantMakeIt}</section>{children}</div>
 
   return <ArcProvider link={RouterLink}>
     {/* On a laptop the trail is the top bar's and a family page has no actions, so the header's own top row folds away. */}

@@ -4,7 +4,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from '@/lib/i18n'
 import { ChevronLeft } from 'lucide-react'
 import { MobileShell, NavBar } from '@/components/trak'
-import { ParentFamilyContent, ParentLoadError, ParentLoading } from '@/components/parent/ParentFamily'
+import { ParentFamilyContent, ParentLoadError } from '@/components/parent/ParentFamily'
+import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { EventDetails } from '@/components/player/EventDetails'
 import { CantMakeIt } from '@/components/parent/CantMakeIt'
 import { SharedGamePlan } from '@/components/player/SharedGamePlan'
@@ -58,7 +59,8 @@ export default function ParentEvent() {
         </button>}
         <ParentFamilyContent>
           {query.isError ? <ParentLoadError message={t('family:evLoadFailed')} onRetry={() => { void query.refetch() }} />
-            : query.isPending ? <ParentLoading />
+            // TRAK-855: the shape of the page while it loads, as Events (it was a plain "Loading…").
+            : query.isPending ? <LoadingSkeleton label={t('common:loading')} lines={3} className="mt-4" />
               : inLook ? <FamilyMatch event={inLook} changes={changes?.key === `${childId}:${inLook.id}:${inLook.sequence}` ? changes.lines : []} as="parent" back={backTo}
                 child={{ id: selectedChild!.id, name: selectedChild!.name.split(/\s+/)[0] || selectedChild!.name }}
                 cantMakeIt={<CantMakeIt key={selectedChild!.id} event={inLook} child={selectedChild!} />} />

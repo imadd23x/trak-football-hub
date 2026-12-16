@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '@/integrations/supabase/client'
 import { LoadError } from '@/components/trak'
@@ -19,6 +19,8 @@ type State =
   | { kind: 'awaiting_consent' }
 
 const ATTENDANCE = { present: 'coachSchedule:present', late: 'family:thLate', absent: 'coachSchedule:absent' } as const
+/** TRAK-855: the four latest, then Show all, as Previous matches (a season's trainings were 28 cards). */
+const SHOWN = 4
 
 export function TrainingHistory({
   playerUserId, reloadOn, assessmentHref, assessedSessions,
@@ -33,6 +35,8 @@ export function TrainingHistory({
   const [state, setState] = useState<State>({ kind: 'loading' })
   const [assessed, setAssessed] = useState<Set<string>>(new Set())
   const [retrying, setRetrying] = useState(false)
+  const [all, setAll] = useState(false)
+  const heading = useId()
   // Only the newest request may write: a slow earlier one must not replace it.
   const latest = useRef(0)
 
@@ -63,9 +67,13 @@ export function TrainingHistory({
   useEffect(() => { void load() }, [playerUserId, reloadOn])
 
   return (
-    <section aria-label={t('family:thTraining')} className="mt-6">
-      <div className="text-[10px] tracking-[0.1em] uppercase text-ink-3 mb-2" style={{ fontFamily: 'var(--t-font-mono)' }}>
-        {t('family:thTraining')}
+    // TRAK-855: a sentence-case heading over one panel with thin lines, as Previous matches (it was 10 px capitals over a card a row).
+    <section aria-labelledby={heading} className="mt-6">
+      <div className="mb-2 flex items-baseline justify-between gap-3">
+        <h2 id={heading} className="text-lg font-medium text-ink">{t('family:thTraining')}</h2>
+        {!all && state.kind === 'ready' && state.rows.length > SHOWN && <button type="button" onClick={() => setAll(true)}
+          className="rounded text-sm font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          {t('coachTraining:showAll', { count: state.rows.length })}</button>}
       </div>
       {state.kind === 'loading' && (
         <div role="status" aria-label={t('family:thLoading')} className="h-12 rounded-xl bg-raised animate-pulse" />
@@ -80,14 +88,12 @@ export function TrainingHistory({
         <p className="text-[13px] text-ink-2">{t('family:thNone')}</p>
       )}
       {state.kind === 'ready' && state.rows.length > 0 && (
-        <ul className="space-y-2">
-          {state.rows.map(row => (
-            <li key={row.session_id}
-              className="rounded-xl border border-line"
-              style={{ background: 'rgb(var(--t-surface))' }}>
-              {assessmentHref && (!assessedSessions || assessed.has(row.session_id)) ? <Link to={assessmentHref(row.session_id)} className="flex items-center justify-between gap-3 min-h-11 px-4 py-3 rounded-xl focus-visible:ring-2 focus-visible:ring-primary">
+        <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
+          {(all ? state.rows : state.rows.slice(0, SHOWN)).map(row => (
+            <li key={row.session_id}>
+              {assessmentHref && (!assessedSessions || assessed.has(row.session_id)) ? <Link to={assessmentHref(row.session_id)} className="flex min-h-11 items-center justify-between gap-3 rounded-2xl-inset px-5 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 <TrainingRow row={row} />
-              </Link> : <div className="flex items-center justify-between px-4 py-3"><TrainingRow row={row} /></div>}
+              </Link> : <div className="flex items-center justify-between gap-3 px-5 py-3"><TrainingRow row={row} /></div>}
             </li>
           ))}
         </ul>
@@ -100,10 +106,10 @@ function TrainingRow({ row }: { row: Row }) {
   const { t } = useTranslation()
   const attendance = ATTENDANCE[row.attendance as keyof typeof ATTENDANCE]
   return <>
-    <div className="min-w-0">
-      <div className="text-[13px] text-ink">{row.focus?.length ? row.focus.join(' · ') : t('family:thTraining')}</div>
-      <div className="text-[11px] text-ink-3" style={{ fontFamily: 'var(--t-font-mono)' }}>{formatParentDate(row.session_date)}</div>
-    </div>
-    <span className="text-[11px] text-ink-2 shrink-0">{attendance ? t(attendance) : row.attendance}</span>
+    <span className="grid min-w-0 gap-0.5">
+      <span className="text-[15px] font-medium text-ink">{row.focus?.length ? row.focus.join(' · ') : t('family:thTraining')}</span>
+      <span className="text-sm text-ink-3">{formatParentDate(row.session_date)}</span>
+    </span>
+    <span className="shrink-0 text-sm text-ink-2">{attendance ? t(attendance) : row.attendance}</span>
   </>
 }

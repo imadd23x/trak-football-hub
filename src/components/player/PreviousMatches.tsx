@@ -54,8 +54,11 @@ export function PreviousMatches({ matches, reviewed, readerId, childId, open }: 
                 {[day && format(parseISO(day), 'EEE d MMM', { locale: dateLocale() }), word ? t(word) : competition].filter(Boolean).join(' · ')}
               </span>
             </span>
-            {eventId && !wasOpened(readerId, childId, 'review', eventId, EVER) && <Badge tone="success" size="sm">{t('common:reviewIn')}</Badge>}
-            {match.team_score != null && match.opponent_score != null && <Badge size="sm">{matchResult(match.team_score, match.opponent_score).label}</Badge>}
+            {/* TRAK-855: the two badges stack, so in Greek the name and the date keep their room (side by side they cut both). */}
+            <span className="flex shrink-0 flex-col items-end gap-1">
+              {eventId && !wasOpened(readerId, childId, 'review', eventId, EVER) && <Badge tone="success" size="sm">{t('common:reviewIn')}</Badge>}
+              {match.team_score != null && match.opponent_score != null && <Badge size="sm">{matchResult(match.team_score, match.opponent_score).label}</Badge>}
+            </span>
           </Link>
         </li>
       })}

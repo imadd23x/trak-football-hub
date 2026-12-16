@@ -1,14 +1,23 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
-import { MobileShell, BandPill, MetadataLabel, NavBar, LoadError } from '@/components/trak'
+import { MobileShell, BandPill, NavBar, LoadError } from '@/components/trak'
+import { Breadcrumb } from '@/components/arc/breadcrumb/breadcrumb'
+import { FamilyLook, useFrameTrail } from '@/components/trak/FamilyFrame'
 import { scoreToBand } from '@/lib/rating-engine'
 import { parentMatchHref } from '@/lib/parent-data'
 import { useReviews } from '@/lib/games/reviews'
 import { ChevronLeft } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
 import { dateTag } from '@/lib/season-plan'
+
+/** TRAK-855: on a laptop the frame's top bar is the match's trail ("Events / vs …"), as an event page's; drawn once the
+ *  match is known, so the bar never shows an empty title. */
+function FrameTrail({ title }: { title: string }) {
+  useFrameTrail(title)
+  return null
+}
 
 /* Also the parent's match detail (TRAK-73): `role` picks the nav and the way
    back, and `limitedFor` says whether a child's match shows only what the
@@ -23,6 +32,7 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
   const { id } = useParams()
   const navigate = useNavigate()
   const { user } = useAuth()
+  const inTopBar = !!useContext(FamilyLook).trail
   const ownerId = role === 'parent' ? playerUserId : user?.id
   // TRAK-289: a Games match has no rating; its coach's review is on the match's event page.
   const reviews = useReviews(ownerId)
@@ -88,6 +98,7 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
   const resultColor = outcome === 'W' ? 'rgb(var(--t-success))' : outcome === 'L' ? 'rgb(var(--t-danger))' : 'rgb(var(--t-info))'
   // TRAK-785: the result's letter and the date in the language showing.
   const resultLabel = t(`common:letter_${outcome}`)
+  const title = match.opponent ? t('events:vs', { opponent: match.opponent }) : t('coachSchedule:kindMatch')
   const formattedDate = new Date(match.created_at).toLocaleDateString(dateTag(), {
     weekday: 'short', day: 'numeric', month: 'long', year: 'numeric',
   })
@@ -95,19 +106,17 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
   return (
     <MobileShell>
       <div className="pt-6 pb-24 space-y-3">
-        {/* Back */}
-        <button onClick={() => navigate(-1)}
-          className="flex items-center justify-center w-[34px] h-[34px] rounded-xl bg-raised border border-line mb-2">
-          <ChevronLeft size={16} className="text-ink-2" />
-        </button>
+        {/* TRAK-855: the trail other pages have, naming the match (it was a grey back square, the name under the score), then
+            the result on a plain white card (it had a grey glow and the date in capitals), the details under a heading, and
+            Season so far's tiles. */}
+        {inTopBar ? <FrameTrail title={title} /> : <div className="arc mb-2">
+          <Breadcrumb items={[{ label: t(role === 'parent' ? 'nav:events' : 'nav:matches'), href: matchesPath,
+            onClick: click => { click.preventDefault(); navigate(matchesPath) } }, { label: title }]} />
+        </div>}
 
-        {/* Hero card: result + band */}
-        <div className="relative rounded-2xl p-5 overflow-hidden"
-          style={{ background: 'linear-gradient(135deg, rgb(var(--t-surface)) 0%, rgb(var(--t-surface)) 100%)', border: '1px solid rgb(var(--t-line))' }}>
-          <div className="absolute -bottom-[60px] -right-[60px] w-[200px] h-[200px] rounded-full pointer-events-none"
-            style={{ background: 'radial-gradient(circle, rgb(var(--t-brand) / 0.08) 0%, transparent 70%)' }} />
-          <div className="relative z-10">
-            <MetadataLabel text={formattedDate} />
+        <div className="rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+          <div>
+            <p className="text-sm text-ink-3">{formattedDate}</p>
             <div className="flex items-start justify-between mt-2">
               <div>
                 <div className="flex items-baseline gap-3">
@@ -117,11 +126,6 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
                   </span>
                   <span className="text-[20px] font-semibold" style={{ color: resultColor }}>{resultLabel}</span>
                 </div>
-                {match.opponent && (
-                  <p className="text-[11px] text-ink-3 mt-1" style={{ fontFamily: 'var(--t-font-mono)' }}>
-                    {t('events:vs', { opponent: match.opponent })}
-                  </p>
-                )}
               </div>
               {band && <BandPill band={band} />}
             </div>
@@ -133,9 +137,8 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
           {t(role === 'parent' ? 'family:mdSeeEvaluation_parent' : 'family:mdSeeEvaluation_you')}</Link>}
 
         {/* Match info */}
-        <div className="rounded-2xl p-4 space-y-3"
-          style={{ background: 'rgb(var(--t-surface))', border: '1px solid rgb(var(--t-line))' }}>
-          <MetadataLabel text={t('family:mdMatchInfo')} />
+        <section aria-labelledby="match-info" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+          <h2 id="match-info" className="text-lg font-medium text-ink">{t('family:mdMatchInfo')}</h2>
           {[
             { label: t('family:mdCompetition'), value: match.competition },
             { label: t('family:mdVenue'), value: match.venue },
@@ -146,30 +149,25 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
               ...(match.minutes_played == null ? [] : [{ label: t('family:mdMinutes'), value: `${match.minutes_played}'` }]),
             ]),
           ].map(row => (
-            <div key={row.label} className="flex items-center justify-between">
-              <span className="text-[11px] text-ink-3" style={{ fontFamily: 'var(--t-font-mono)' }}>
-                {row.label}
-              </span>
-              <span className="text-[13px] text-ink">{row.value || '—'}</span>
+            <div key={row.label} className="flex items-center justify-between gap-3">
+              <span className="text-sm text-ink-3">{row.label}</span>
+              <span className="text-sm text-ink">{row.value || '—'}</span>
             </div>
           ))}
-        </div>
+        </section>
 
         {/* Goal contributions */}
-        {!limited && <div className="grid grid-cols-2 gap-2">
+        {!limited && <dl className="grid grid-cols-2 gap-3">
           {[
             { label: t('common:goals'), value: match.goals ?? 0 },
             { label: t('common:assists'), value: match.assists ?? 0 },
           ].map(stat => (
-            <div key={stat.label} className="rounded-2xl py-4 px-3 text-center"
-              style={{ background: 'rgb(var(--t-surface))', border: '1px solid rgb(var(--t-line))' }}>
-              <p className="text-[28px] font-light text-ink leading-none"
-                style={{ fontFamily: 'var(--t-font)', letterSpacing: '-0.03em' }}>{stat.value}</p>
-              <span className="text-[9px] text-ink-3 mt-1.5 block"
-                style={{ fontFamily: 'var(--t-font-mono)' }}>{stat.label}</span>
+            <div key={stat.label} className="rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+              <dt className="text-sm text-ink-3">{stat.label}</dt>
+              <dd className="mt-1 text-[22px] font-medium leading-tight tracking-[-0.01em] text-ink tabular-nums">{stat.value}</dd>
             </div>
           ))}
-        </div>}
+        </dl>}
 
         {role === 'parent' && !reviewEvent && (match.session_id
           ? <Link to={parentMatchHref(match)} state={{ matchId: match.id, childId: ownerId }}

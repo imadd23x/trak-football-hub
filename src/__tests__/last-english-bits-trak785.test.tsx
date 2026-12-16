@@ -140,7 +140,7 @@ describe('TRAK-785: screens', () => {
     </MemoryRouter>)
 
     const { unmount } = page()
-    expect(await screen.findByText('MATCH INFO')).toBeInTheDocument()
+    expect(await screen.findByText('Match info')).toBeInTheDocument()
     for (const words of ['Competition', 'Venue', 'Position', 'Age Group', 'Minutes', 'Goals', 'Assists', 'vs Panionios', 'W']) {
       expect(screen.getByText(words)).toBeInTheDocument()
     }
@@ -151,11 +151,11 @@ describe('TRAK-785: screens', () => {
 
     await showLanguage('el')
     page()
-    expect(await screen.findByText('ΣΤΟΙΧΕΙΑ ΑΓΩΝΑ')).toBeInTheDocument()
+    expect(await screen.findByText('Στοιχεία αγώνα')).toBeInTheDocument()
     for (const words of ['Διοργάνωση', 'Γήπεδο', 'Θέση', 'Ηλικιακή κατηγορία', 'Λεπτά', 'Γκολ', 'Ασίστ', 'με Panionios', 'Ν']) {
       expect(screen.getByText(words)).toBeInTheDocument()
     }
     expect(screen.getByText(/Οκτωβρίου 2026/)).toBeInTheDocument()
-    expect(screen.queryByText('MATCH INFO')).not.toBeInTheDocument()
+    expect(screen.queryByText('Match info')).not.toBeInTheDocument()
   })
 })

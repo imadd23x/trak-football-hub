@@ -1,13 +1,13 @@
 import { useId } from 'react'
 import { DETAILS, detailName, type Changed, type Details, type LibraryDrill } from '@/lib/training/library'
 import { useLanguage, useTranslation } from '@/lib/i18n'
+import { HEADING } from '@/components/coach/pitch-ready'
 
 /* TRAK-392 (Drill Library 7/11): the parts of a drill shown both on its page (TRAK-389) and in Plan session's View
    drill pop-up, so the two read the same: what the last press changed, the five details with the changed ones marked,
    and why, how to play and what to watch for. */
 
 export const CHIP = 'rounded-full border border-line bg-raised px-2.5 py-0.5 text-[13px] font-medium text-ink-2'
-export const SIDE_HEADING = 'text-xs font-medium uppercase tracking-[0.08em] text-ink-3'
 
 /** What the last press changed, or what pressing does. */
 export function ChangeNote({ changed }: { changed: Changed | null }) {
@@ -42,15 +42,15 @@ export function AboutDrill({ drill }: { drill: LibraryDrill }) {
   const id = useId()
   return <>
     <section aria-labelledby={`${id}-why`} className="grid gap-1.5">
-      <h2 id={`${id}-why`} className={SIDE_HEADING}>{t('coachTraining:libWhyWorks')}</h2>
+      <h2 id={`${id}-why`} className={HEADING}>{t('coachTraining:libWhyWorks')}</h2>
       <p className="text-[17px] text-ink">{drill.why}</p>
     </section>
     <section aria-labelledby={`${id}-how`} className="grid gap-1.5">
-      <h2 id={`${id}-how`} className={SIDE_HEADING}>{t('coachTraining:libHowToPlay')}</h2>
+      <h2 id={`${id}-how`} className={HEADING}>{t('coachTraining:libHowToPlay')}</h2>
       <ol className="grid list-decimal gap-2 pl-5 text-[15px] text-ink marker:text-ink-3">{drill.how.map(line => <li key={line}>{line}</li>)}</ol>
     </section>
     <section aria-labelledby={`${id}-watch`} className="grid gap-1.5">
-      <h2 id={`${id}-watch`} className={SIDE_HEADING}>{t('coachTraining:libWatchFor')}</h2>
+      <h2 id={`${id}-watch`} className={HEADING}>{t('coachTraining:libWatchFor')}</h2>
       <ul className="grid list-disc gap-1.5 pl-5 text-[15px] text-ink marker:text-brand">{drill.watch.map(w => <li key={w}>{w}</li>)}</ul>
     </section>
   </>

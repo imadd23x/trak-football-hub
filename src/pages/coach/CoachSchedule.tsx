@@ -55,7 +55,7 @@ import { describeEventKit, shownEventKit } from '@/lib/kit-templates'
 import { withAlpha } from '@/lib/with-alpha'
 import { ScopeChoice } from '@/components/coach/EventGroupFields'
 import {
-  KIND_LABEL, eventPagePath, failed, font, inSeries, inputClass, mono, type Scope,
+  KIND_LABEL, eventPagePath, failed, font, inSeries, inputClass, type Scope,
 } from '@/lib/event-edit'
 import { useNotedTrainings } from '@/components/coach/training/useTraining'
 import { MorphBlock, SkeletonMorph } from '@/components/arc/skeleton-morph/skeleton-morph'
@@ -943,7 +943,7 @@ export default function CoachSchedule() {
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block space-y-1">
-      <span className="block text-[9px] leading-4 tracking-[0.1em] uppercase text-ink-3" style={mono}>{label}</span>
+      <span className="block text-sm font-medium text-ink-2">{label}</span>
       {children}
     </label>
   )

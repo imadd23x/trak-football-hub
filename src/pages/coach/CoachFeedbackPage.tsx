@@ -166,8 +166,7 @@ export default function CoachFeedbackPage() {
                     <p className="flex items-baseline justify-between gap-2">
                       <span className="truncate text-[13px] font-medium text-ink" style={{ fontFamily: 'var(--t-font)' }}>{row.name}</span>
                       {/* The word, never colour alone. */}
-                      <span className="flex-shrink-0 text-[9px] font-medium uppercase tracking-[0.08em]"
-                        style={{ fontFamily: 'var(--t-font-mono)', color: LEVEL[row.level].color }}>{t(LEVEL[row.level].word)}</span>
+                      <span className="flex-shrink-0 text-[13px] font-medium" style={{ color: LEVEL[row.level].color }}>{t(LEVEL[row.level].word)}</span>
                     </p>
                     {row.reasons.map(reason => (
                       <p key={reason} className="text-[11px] text-ink-2 mt-1" style={{ fontFamily: 'var(--t-font)' }}>{reason}</p>
@@ -207,7 +206,7 @@ function FeedbackTable({ rows, show, onShow, onOpen, onAssess }: {
       </LayoutGroup>
       <table className="w-full text-left" style={{ fontFamily: 'var(--t-font)' }}>
         <thead>
-          <tr className="text-[11px] uppercase tracking-[0.08em] text-ink-3">
+          <tr className="text-sm text-ink-2">
             <th className="font-medium py-2 pr-3">{t('nav:player')}</th>
             <th className="font-medium py-2 pr-3">{t('coachAssess:status')}</th>
             <th className="font-medium py-2 pr-3">{t('coachAssess:why')}</th>
@@ -225,7 +224,7 @@ function FeedbackTable({ rows, show, onShow, onOpen, onAssess }: {
                 </button>
               </td>
               <td className="py-2.5 pr-3">
-                <span className="text-[11px] font-medium uppercase tracking-[0.08em]" style={{ fontFamily: 'var(--t-font-mono)', color: LEVEL[row.level].color }}>
+                <span className="text-sm font-medium" style={{ color: LEVEL[row.level].color }}>
                   {t(LEVEL[row.level].word)}
                 </span>
               </td>

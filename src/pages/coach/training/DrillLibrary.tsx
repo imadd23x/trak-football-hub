@@ -20,7 +20,8 @@ import { DrillCards } from '@/components/coach/training/library/DrillCard'
 import { DrillPitch, PitchKey, PitchPicture } from '@/components/coach/training/library/DrillPitch'
 import { PageBookmark } from '@/components/coach/training/library/BookmarkButton'
 import { AddToTraining } from '@/components/coach/training/library/AddToTraining'
-import { AboutDrill, CHIP, ChangeNote, DetailList, SIDE_HEADING } from '@/components/coach/training/library/DrillInfo'
+import { AboutDrill, CHIP, ChangeNote, DetailList } from '@/components/coach/training/library/DrillInfo'
+import { HEADING } from '@/components/coach/pitch-ready'
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { LoadError, WIDE_COLUMN } from '@/components/trak'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
@@ -103,7 +104,7 @@ const Empty = ({ children }: { children: ReactNode }) =>
   <p className="rounded-2xl border border-line bg-surface p-5 laptop:p-6 text-[15px] text-ink-2">{children}</p>
 
 const GroupLabel = ({ id, children }: { id: string; children: ReactNode }) =>
-  <h2 id={id} className="mb-2.5 text-xs font-medium uppercase tracking-[0.08em] text-ink-3">{children}</h2>
+  <h2 id={id} className={`mb-2.5 ${HEADING}`}>{children}</h2>
 
 /* ── Library home ───────────────────────────────────────────────────────── */
 
@@ -335,7 +336,7 @@ function ClubDrillBody({ drill }: { drill: ClubDrill }) {
     <div className="grid gap-5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
       <AboutDrill drill={about} />
       <section aria-labelledby="club-used-in" className="grid gap-1.5">
-        <h2 id="club-used-in" className={SIDE_HEADING}>{t('coachTraining:clubUsedInHeading')}</h2>
+        <h2 id="club-used-in" className={HEADING}>{t('coachTraining:clubUsedInHeading')}</h2>
         {!uses.isSuccess ? null : usedIn.length
           ? <ul className="grid gap-1 text-[15px]">{usedIn.map(u => <li key={u.id}>
             <Link to={viewPath(u.id)} className="font-medium text-brand underline-offset-4 hover:underline">{gameWhen(u).day}</Link>

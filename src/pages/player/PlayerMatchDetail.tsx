@@ -96,8 +96,9 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
   return (
     <MobileShell>
       <div className="pt-6 pb-24 space-y-3">
-        {/* TRAK-855: the trail other pages have (it was a grey back square), then the result on a plain white card (it had a
-            grey glow and the date in capitals), the match's details under a heading, and Season so far's tiles. */}
+        {/* TRAK-855: the trail other pages have, naming the match (it was a grey back square, the name under the score), then
+            the result on a plain white card (it had a grey glow and the date in capitals), the details under a heading, and
+            Season so far's tiles. */}
         <div className="arc mb-2">
           <Breadcrumb items={[{ label: t(role === 'parent' ? 'nav:events' : 'nav:matches'), href: matchesPath,
             onClick: click => { click.preventDefault(); navigate(matchesPath) } },
@@ -116,7 +117,6 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
                   </span>
                   <span className="text-[20px] font-semibold" style={{ color: resultColor }}>{resultLabel}</span>
                 </div>
-                {match.opponent && <p className="mt-1 text-sm text-ink-2">{t('events:vs', { opponent: match.opponent })}</p>}
               </div>
               {band && <BandPill band={band} />}
             </div>

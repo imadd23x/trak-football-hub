@@ -1,5 +1,4 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
-import { lightPine } from './chip-contrast'
 
 // TRAK-715 (TRAK-711 step 4, Imad 3 Dec): on a laptop (1280 × 800), Create › Assess player opens the 3 steps in
 // Create's pop-up, centred, over the page the coach is on; the address doesn't change. A long step scrolls inside
@@ -152,37 +151,35 @@ test('on a phone, Assess player still goes to the Assessment page', async ({ pag
 })
 
 // TRAK-852 (Imad, 16 Dec; faults F1 and F2): the overall band is a plain row on a card, not a yellow box, and the
-// private note has a heading with the lock and a white box, not red capitals over a tan box. Today and in light Pine.
-for (const look of ['today', 'light Pine'] as const) {
-  test(`Assess, ${look}: the overall band is a plain row, and the private note a heading with a lock over a white box`, async ({ page, context }, info) => {
-    const unexpected: string[] = [], errors: string[] = [], posted: Record<string, unknown>[] = []
-    page.on('pageerror', error => errors.push(error.message))
-    await page.setViewportSize({ width: 1280, height: 800 })
-    await backend(context, posted, unexpected)
-    await page.goto('/coach/assess')
-    if (look === 'light Pine') await lightPine(page)
-    await page.getByRole('combobox', { name: 'Player' }).click()
-    await page.getByRole('option', { name: 'Angelos Charisteas' }).click()
-    const card = 'rgb(255, 255, 255)', ink = await page.evaluate(() => `rgb(${getComputedStyle(document.documentElement).getPropertyValue('--t-ink').trim().split(/\s+/).join(', ')})`)
+// private note has a heading with the lock and a white box, not red capitals over a tan box. In light Pine, the
+// coach's look since TRAK-853.
+test(`Assess in light Pine: the overall band is a plain row, and the private note a heading with a lock over a white box`, async ({ page, context }, info) => {
+  const unexpected: string[] = [], errors: string[] = [], posted: Record<string, unknown>[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await backend(context, posted, unexpected)
+  await page.goto('/coach/assess')
+  await page.getByRole('combobox', { name: 'Player' }).click()
+  await page.getByRole('option', { name: 'Angelos Charisteas' }).click()
+  const card = 'rgb(255, 255, 255)', ink = await page.evaluate(() => `rgb(${getComputedStyle(document.documentElement).getPropertyValue('--t-ink').trim().split(/\s+/).join(', ')})`)
 
-    const overall = page.getByRole('group', { name: 'Overall band' })
-    await expect.soft(overall).toHaveCSS('background-color', card)
-    await expect.soft(overall).toHaveCSS('box-shadow', 'none')
-    await expect.soft(overall.getByText('Overall band', { exact: true })).toHaveCSS('text-transform', 'none')
-    await expect.soft(overall).toContainText(/Steady · 5\.0/)
-    await page.screenshot({ path: info.outputPath(`assess-overall-${look}.png`) })
+  const overall = page.getByRole('group', { name: 'Overall band' })
+  await expect.soft(overall).toHaveCSS('background-color', card)
+  await expect.soft(overall).toHaveCSS('box-shadow', 'none')
+  await expect.soft(overall.getByText('Overall band', { exact: true })).toHaveCSS('text-transform', 'none')
+  await expect.soft(overall).toContainText(/Steady · 5\.0/)
+  await page.screenshot({ path: info.outputPath(`assess-overall.png`) })
 
-    await page.getByRole('button', { name: 'Next' }).click()
-    const label = page.locator('label[for="assess-note"]'), note = page.getByLabel(/^Private note/)
-    await expect.soft(label).toHaveCSS('text-transform', 'none')
-    await expect.soft(label).toHaveCSS('color', ink)
-    await expect.soft(note).toHaveCSS('background-color', card)
-    const lock = page.getByRole('button', { name: 'Who sees the private note' })
-    await expect.soft(lock).toHaveAccessibleDescription('Only you can see this')
-    await expect.soft(page.locator('label[for="assess-message"]')).toHaveCSS('text-transform', 'none')
-    await expect.soft(page.getByLabel(/^Message to Angelos/)).toHaveCSS('background-color', card)
-    await page.screenshot({ path: info.outputPath(`assess-note-${look}.png`) })
-    expect(errors).toEqual([])
-    expect(unexpected).toEqual([])
-  })
-}
+  await page.getByRole('button', { name: 'Next' }).click()
+  const label = page.locator('label[for="assess-note"]'), note = page.getByLabel(/^Private note/)
+  await expect.soft(label).toHaveCSS('text-transform', 'none')
+  await expect.soft(label).toHaveCSS('color', ink)
+  await expect.soft(note).toHaveCSS('background-color', card)
+  const lock = page.getByRole('button', { name: 'Who sees the private note' })
+  await expect.soft(lock).toHaveAccessibleDescription('Only you can see this')
+  await expect.soft(page.locator('label[for="assess-message"]')).toHaveCSS('text-transform', 'none')
+  await expect.soft(page.getByLabel(/^Message to Angelos/)).toHaveCSS('background-color', card)
+  await page.screenshot({ path: info.outputPath(`assess-note.png`) })
+  expect(errors).toEqual([])
+  expect(unexpected).toEqual([])
+})

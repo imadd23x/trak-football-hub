@@ -231,7 +231,8 @@ test("TRAK-477: Settings' section menu is the glass pill on a laptop and a phone
     probe.remove()
     return result
   })
-  expect(await look()).toMatchObject({ tint: true, word: true, pill: true })
+  // The word's colour fades in (Arc's fast transition), so it waits, as the phone's check does.
+  await expect.poll(look).toMatchObject({ tint: true, word: true, pill: true })
   await page.screenshot({ path: testInfo.outputPath('settings-menu-pill-1440.png') })
   await page.setViewportSize({ width: 390, height: 844 })
   await expect.poll(look).toEqual({ tint: true, word: true, pill: true, track: true })

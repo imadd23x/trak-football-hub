@@ -20,6 +20,7 @@ import { CoachTrailProvider, TrailLink, type Trail } from '@/components/coach/Co
 import { useTranslation } from '@/lib/i18n'
 import { useOwnAvatarUrl } from '@/hooks/use-own-avatar-url'
 import { FamilyFrame } from '@/components/trak/FamilyFrame'
+import { useLightPine } from '@/lib/light-pine'
 
 /* TRAK-259 (Imad, 22 Oct): the coach's frame, around every coach page.
    Laptop: Arc's sidebar rail (the club, Home, Calendar, Squads, Library, then
@@ -63,8 +64,11 @@ function useCoachIdentity(userId: string | undefined) {
 export function CoachFrame() {
   const { user, profile } = useAuth()
   const { t } = useTranslation()
+  const coach = profile?.role === 'coach' && !!user
+  // TRAK-853 (Light Pine 3/9): a coach's every page and pop-up is in light Pine; no switch.
+  useLightPine(coach)
   // TRAK-441: Settings and How Trak works are shared; a player or parent gets them in the family frame.
-  if (profile?.role !== 'coach' || !user) return <FamilyFrame />
+  if (!coach) return <FamilyFrame />
   return <Framed userId={user.id} name={profile.full_name || t('nav:coach')} />
 }
 

@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test'
+import type { Locator } from '@playwright/test'
 
 /** A chip's words against the fill behind them, as WCAG measures it (TRAK-852). Each colour is painted on a canvas, so
  *  any CSS colour reads as sRGB and a see-through fill is laid over what is behind it. */
@@ -27,13 +27,6 @@ export const chipContrast = (words: Locator) => words.evaluate(el => {
   const [hi, lo] = [light(fill), light(text)].sort((a, b) => b - a)
   return { fill: fill.slice(0, 3).join(' '), ratio: (hi + 0.05) / (lo + 0.05) }
 })
-
-/** Light Pine as step 3 puts it on a coach's screens (TRAK-853): the class and the theme on <html>. Colours fade over,
- *  so it waits for them to settle. */
-export async function lightPine(page: Page) {
-  await page.evaluate(() => { document.documentElement.classList.add('trak-pine'); document.documentElement.dataset.theme = 'light' })
-  await page.waitForTimeout(400)
-}
 
 /** A coach list as Pen draws it (TRAK-852, D1 to D3): a sentence-case heading, one panel whose rows have no edge of
  *  their own, and each row's status as plain words, not a box. `region` is the list's section. */

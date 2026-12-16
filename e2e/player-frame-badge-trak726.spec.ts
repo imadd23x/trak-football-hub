@@ -86,14 +86,16 @@ test('phone: More leads with My card, his position under it, then Stats, then Pr
   expect(unexpected).toEqual([])
 })
 
-test('laptop: the foot of the side menu is the player, with his badge, squad and academy', async ({ page, context }) => {
+test('laptop: the foot of the side menu is the player, with his badge and squad', async ({ page, context }) => {
   const { unexpected, errors } = await open(page, context, 1440, 900, [...FRAME, 'player_look'])
   // The menu draws the player twice (the side and its sheet); the one on screen.
   const badge = page.locator('[data-shirt]').locator('visible=true')
   await expect(badge).toHaveText('3')
   const foot = badge.locator('xpath=ancestor::div[1]')
   await expect(foot).toContainText('Paolo Maldini')
-  await expect(foot).toContainText('U18, Trak Test Academy')
+  // TRAK-804: the menu's top names the academy, so the foot says only his squad.
+  await expect(foot).toContainText('U18')
+  await expect(foot).not.toContainText('Trak Test Academy')
   expect(errors).toEqual([])
   expect(unexpected).toEqual([])
 })

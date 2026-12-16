@@ -5,7 +5,7 @@ const ParentInfoPage = () => {
   const { t } = useTranslation();
   return (
     <div className="app-container flex flex-col items-center justify-center px-6 py-12 min-h-screen">
-      <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-6">
+      <div className="w-16 h-16 rounded-full border border-line bg-surface flex items-center justify-center mb-6">
         <IconRoleParent size={32} />
       </div>
       <h1 className="text-2xl text-foreground mb-4 text-center">{t('signIn:parentAccessTitle')}</h1>

@@ -9,6 +9,7 @@
   "following": "Following",
   "childOne": "child",
   "childMany": "Children",
+  "findChild": "Find a child",
   "linkedFailed": "Couldn't load your linked children.",
   "noChildYet": "No child has signed up yet",
   "noChildText": "Children you approve appear here once they've set up their Trak account.",

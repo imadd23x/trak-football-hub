@@ -549,7 +549,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await expect(lead).toBeVisible()
     const ring = (face: ReturnType<Page['getByRole']>) => face.locator('[class*="shadow-"]').first().evaluate(el => getComputedStyle(el).boxShadow)
     const yellow = await trak(page, '--t-attention'), green = await trak(page, '--t-success')
-    expect(yellow).toBe('rgb(234, 179, 8)')
+    expect(yellow).toBe('rgb(176, 120, 0)') // light Pine's needs you, the coach's look since TRAK-853
     expect(await ring(stretch)).toContain(yellow)
     expect(await ring(lead)).toContain(green)
     await expect(stretch.locator('[data-mark="done"]')).toBeVisible()
@@ -867,7 +867,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     // TRAK-370 (Imad, 5 Nov), here since TRAK-358 took Everyone's job off the line-up: stretch and context are Trak's
     // orange, lead Trak's blue, on Arc's current badge (soft corners, no border).
     const orange = await trak(page, '--t-orange')
-    expect(orange).toBe('rgb(156, 69, 22)')
+    expect(orange).toBe('rgb(154, 52, 18)') // light Pine's orange (TRAK-853)
     expect(await tone(page, 'Expected: Stretch')).toBe(orange)
     expect(await tone(page, 'Out of position')).toBe(orange)
     expect(await tone(page, 'Expected: Lead')).toBe(await trak(page, '--t-info'))

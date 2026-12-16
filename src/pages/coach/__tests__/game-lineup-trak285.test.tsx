@@ -168,9 +168,9 @@ describe('TRAK-285: plan step 2, line-up and jobs', { timeout: 30_000 }, () => {
     await user.click(screen.getByRole('button', { name: 'Save draft' }))
     expect(await screen.findByRole('button', { name: 'Saved' })).toBeInTheDocument()
     expect(saves.at(-1)).toEqual([
-      { event_id: 'g1', squad_player_id: 'nikopolidis', role: 'not_attending', slot: null, job: '', note: '', context: [], expectation: 'usual' },
-      { event_id: 'g1', squad_player_id: 'charisteas', role: 'not_selected', slot: null, job: '', note: 'Not this week. Your chance comes Tuesday.', context: [], expectation: 'usual' },
-      { event_id: 'g1', squad_player_id: 'basinas', role: 'bench', slot: null, job: 'Be ready to come on at half-time.', note: '', context: [], expectation: 'usual' },
+      { event_id: 'g1', squad_player_id: 'nikopolidis', role: 'not_attending', slot: null, job: '', note: '', context: [], expectation: 'usual', context_custom: '' },
+      { event_id: 'g1', squad_player_id: 'charisteas', role: 'not_selected', slot: null, job: '', note: 'Not this week. Your chance comes Tuesday.', context: [], expectation: 'usual', context_custom: '' },
+      { event_id: 'g1', squad_player_id: 'basinas', role: 'bench', slot: null, job: 'Be ready to come on at half-time.', note: '', context: [], expectation: 'usual', context_custom: '' },
     ])
 
     cleanup()
@@ -212,7 +212,7 @@ describe('TRAK-285: plan step 2, line-up and jobs', { timeout: 30_000 }, () => {
     await user.click(within(screen.getByRole('tabpanel', { name: 'Not attending · 1' })).getByRole('button', { name: "Antonios Nikopolidis, not attending, can't make it" }))
     await user.click(screen.getByRole('button', { name: 'Save draft' }))
     expect(await screen.findByRole('button', { name: 'Saved' })).toBeInTheDocument()
-    expect(saves.at(-1)).toContainEqual({ event_id: 'g1', squad_player_id: 'nikopolidis', role: 'not_attending', slot: null, job: '', note: '', context: [], expectation: 'usual' })
+    expect(saves.at(-1)).toContainEqual({ event_id: 'g1', squad_player_id: 'nikopolidis', role: 'not_attending', slot: null, job: '', note: '', context: [], expectation: 'usual', context_custom: '' })
   })
 
   it('TRAK-360: opening the line-up of a match with none loads the default once, and the step says who isn\'t coming', async () => {

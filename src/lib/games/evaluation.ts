@@ -211,6 +211,7 @@ export function previewReview(form: EvaluationForm, id: string, plans: PlayerPla
     // TRAK-447: no job in the plan, no "did the job" to read.
     // A published evaluation has every answer (TRAK-518); the published page is the only place this preview shows.
     didJob: player && plan.job.trim() ? answer.didJob : null, expectation: plan.expectation, context: plan.context, against: answer.against ?? 'met',
+    contextCustom: plan.contextCustom?.trim() ?? '',
     coachName, note: player && note ? note : null,
   }
 }

@@ -8,7 +8,7 @@ import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { academyLine, eventDay, eventHeading, type PlayerEvent } from '@/lib/player-events'
 import { venueParts } from '@/lib/venue-link'
 import { planBadge, useSharedPlan } from '@/lib/games/shared-plans'
-import { useReview, type Review } from '@/lib/games/reviews'
+import { useReview, whatWeAsked, type Review } from '@/lib/games/reviews'
 import { useMarkOpened, wasOpened } from '@/lib/games/news'
 import { useFrameTrail } from '@/components/trak/FamilyFrame'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
@@ -184,8 +184,7 @@ function Evaluation({ query, eventId, child, asPlayer }: { query: UseQueryResult
   useMarkOpened(child.id, 'review', eventId, !!query.data)
   if (!query.data) return <Quiet query={query} loadFailed={t('common:couldntLoadReview')} empty={t('coachMatches:afterMatch')} />
   const review = query.data
-  const context = review.context.map(tag => t(`coachMatches:context_${tag}` as 'coachMatches:context_first_start', { defaultValue: tag }).toLocaleLowerCase())
-  const asked = `${t(`common:asked_${review.expectation}`)}${context.length ? ` (${context.join(', ')})` : ''}`
+  const asked = whatWeAsked(review.expectation, review.context, review.contextCustom)
   const against = <Badge tone={review.against === 'above' ? 'success' : 'neutral'} dot>{t(`coachMatches:against_${review.against}`)}</Badge>
   if (!asPlayer) return <div className={split}><section className={card}>
     <h2 className={h2}>{t('common:howItWentFor', { name: child.name })}</h2>

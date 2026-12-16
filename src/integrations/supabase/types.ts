@@ -1162,6 +1162,7 @@ export type Database = {
       game_plan_players: {
         Row: {
           context: string[]
+          context_custom: string
           created_at: string
           event_id: string
           expectation: string
@@ -1174,6 +1175,7 @@ export type Database = {
         }
         Insert: {
           context?: string[]
+          context_custom?: string
           created_at?: string
           event_id: string
           expectation?: string
@@ -1186,6 +1188,7 @@ export type Database = {
         }
         Update: {
           context?: string[]
+          context_custom?: string
           created_at?: string
           event_id?: string
           expectation?: string
@@ -1242,6 +1245,7 @@ export type Database = {
           against_expectation: string
           coach_name: string
           context: string[]
+          context_custom: string
           did_job: string | null
           event_id: string
           expectation: string
@@ -1258,6 +1262,7 @@ export type Database = {
           against_expectation: string
           coach_name?: string
           context?: string[]
+          context_custom?: string
           did_job?: string | null
           event_id: string
           expectation: string
@@ -1274,6 +1279,7 @@ export type Database = {
           against_expectation?: string
           coach_name?: string
           context?: string[]
+          context_custom?: string
           did_job?: string | null
           event_id?: string
           expectation?: string

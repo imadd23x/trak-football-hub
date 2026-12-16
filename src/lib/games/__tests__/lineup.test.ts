@@ -73,8 +73,8 @@ describe('the line-up (TRAK-285)', () => {
   it('saves a row for each player the coach set, trimmed, for this match', () => {
     const plans = { ...place({}, 'nikopolidis', 1), charisteas: { ...playerPlan({}, 'charisteas'), role: 'not_selected' as const, note: '  Not this week  ' } }
     expect(rowsToSave('m1', plans, new Set(ids))).toEqual([
-      { event_id: 'm1', squad_player_id: 'nikopolidis', role: 'starter', slot: 1, job: '', note: '', context: [], expectation: 'usual' },
-      { event_id: 'm1', squad_player_id: 'charisteas', role: 'not_selected', slot: null, job: '', note: 'Not this week', context: [], expectation: 'usual' },
+      { event_id: 'm1', squad_player_id: 'nikopolidis', role: 'starter', slot: 1, job: '', note: '', context: [], expectation: 'usual', context_custom: '' },
+      { event_id: 'm1', squad_player_id: 'charisteas', role: 'not_selected', slot: null, job: '', note: 'Not this week', context: [], expectation: 'usual', context_custom: '' },
     ])
     expect(rowsToSave('m1', plans, new Set(['nikopolidis']))).toHaveLength(1)
   })

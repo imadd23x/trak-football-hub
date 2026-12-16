@@ -26,6 +26,8 @@ export interface ChipGroupProps {
   /** Chips shown before the rest fold behind a “+N more” chip. Chips selected when it folds stay in view. */
   maxVisible?: number;
   className?: string;
+  /** Trak (TRAK-861): what follows the chips in their row, such as an `AddChip`. */
+  children?: ReactNode;
 }
 
 /** Roving-focus key of the overflow chip; the NUL keeps it from colliding with any option value. */
@@ -204,7 +206,14 @@ const MoreChip = forwardRef<HTMLButtonElement, MoreChipProps>(function MoreChip(
   </motion.button>;
 });
 
-export function ChipGroup({ options, value, onValueChange, label, multiple = true, maxVisible = Infinity, className }: ChipGroupProps) {
+/** Trak (TRAK-861): a dashed chip after the chips that adds one of the person's own. */
+export function AddChip({ children, onClick }: { children: ReactNode; onClick: () => void }) {
+  return <button type="button" className={`${styles.chip} ${styles.add}`} onClick={onClick}>
+    <span className={styles.body}><span className={styles.surface} aria-hidden="true" /><span aria-hidden="true">+&nbsp;</span><span className={styles.label}>{children}</span></span>
+  </button>;
+}
+
+export function ChipGroup({ options, value, onValueChange, label, multiple = true, maxVisible = Infinity, className, children }: ChipGroupProps) {
   const id = useId();
   const reduce = !!useReducedMotion();
   const [expanded, setExpanded] = useState(false);
@@ -249,6 +258,7 @@ export function ChipGroup({ options, value, onValueChange, label, multiple = tru
           {visible.map((option, index) => <Chip key={option.value} option={option} selected={value.includes(option.value)} tabbable={tabStop === option.value} reduce={reduce} delay={expanded ? Math.min(Math.max(0, index - maxVisible) * motionTokens.stagger.item, .3) : 0} onToggle={toggle} onFocusChip={setActive} />)}
           {showMore ? <MoreChip key={MORE} hidden={hidden} expanded={expanded} tabbable={tabStop === MORE} reduce={reduce} onToggle={toggleMore} onFocusChip={setActive} /> : null}
         </AnimatePresence>
+        {children}
       </div>
     </HeightFrame>
   </LayoutGroup>;

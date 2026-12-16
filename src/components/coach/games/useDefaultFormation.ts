@@ -45,7 +45,7 @@ export function useDefaultFormation({ eventId, form, onForm, enabled }: {
       if (error || !data) return
       const [plan, rows] = await Promise.all([
         supabase.from('game_plans').select('strength, scouting, goals, format, formation').eq('event_id', eventId).maybeSingle(),
-        supabase.from('game_plan_players').select('squad_player_id, role, slot, job, note, context, expectation').eq('event_id', eventId),
+        supabase.from('game_plan_players').select('squad_player_id, role, slot, job, note, context, expectation, context_custom').eq('event_id', eventId),
       ])
       if (plan.error || rows.error || !plan.data) return
       const loaded = planToForm(plan.data, rows.data ?? [])

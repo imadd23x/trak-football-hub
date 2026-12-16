@@ -17,6 +17,7 @@ export type PlanForm = {
 }
 type SavedPlan = Pick<Tables<'game_plans'>, 'strength' | 'scouting' | 'goals' | 'format' | 'formation'>
 type SavedPlayer = Pick<Tables<'game_plan_players'>, 'squad_player_id' | 'role' | 'slot' | 'job' | 'note' | 'context' | 'expectation'>
+  & Partial<Pick<Tables<'game_plan_players'>, 'context_custom'>>
 
 export const MAX_GOALS = 3
 /** The database's limits (20261028100000_game_plans.sql), so typing never runs past them. */
@@ -40,6 +41,7 @@ export function planToForm(row: SavedPlan | null, saved: SavedPlayer[] = []): Pl
     formation: row?.formation ?? null,
     players: Object.fromEntries(saved.map(p => [p.squad_player_id, {
       role: p.role as Role, slot: p.slot, job: p.job, note: p.note, context: p.context, expectation: p.expectation as Expectation,
+      ...(p.context_custom ? { contextCustom: p.context_custom } : {}),
     }])),
   }
 }

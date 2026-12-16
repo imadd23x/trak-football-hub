@@ -39,3 +39,6 @@ export const PITCH = {
 /** TRAK-387: the Drill Library's three tiles (8 Nov mockup), white text on each (5.3:1 or more): Technical slate,
  *  Skill green, Game related deep green. The same in every theme, as the Library's other tiles are. */
 export const PRACTICE_KIND_COLOURS = { technical: '#516D7C', skill: '#227632', game: '#084D1A' } as const
+/** TRAK-847: the badge pins' own metal, the gold centre spot on a pitch pin and the sheen as an earned pin turns.
+ *  Metal is metal in every theme. */
+export const BADGE_METAL = { centre: '#F8E2B5', sheen: 'rgb(255 246 219 / 0.33)' } as const

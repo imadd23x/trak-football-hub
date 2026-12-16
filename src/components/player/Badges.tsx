@@ -11,6 +11,7 @@ import {
   BADGES, BADGE_SETS, earned, freshBadges, markBadgesSeen, nextUp, progressOf, seenBadges, useBadgeCounts,
   type Badge, type BadgeCounts,
 } from '@/lib/badges'
+import { BADGE_METAL } from '@/lib/fixed-colours'
 import { useTranslation } from '@/lib/i18n'
 
 /* TRAK-835 (IDP 25/27, index TRAK-810): the badges on My card and Home, where the academy's badges switch is on (the
@@ -52,13 +53,13 @@ function BadgeMark({ badge, on = true, size = 72, turn, lazy }: {
       draggable={false}
       className="object-contain"
     />
-    {centreTop && ready && <span className="absolute left-1/2 aspect-square w-[1.5%] min-w-px -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#f8e2b5]"
-      style={{ top: centreTop }} />}
+    {centreTop && ready && <span className="absolute left-1/2 aspect-square w-[1.5%] min-w-px -translate-x-1/2 -translate-y-1/2 rounded-full"
+      style={{ top: centreTop, backgroundColor: BADGE_METAL.centre }} />}
     {on && reveal && <span
       className="pointer-events-none absolute inset-0 opacity-0 motion-safe:animate-badge-sheen"
       style={{
         mask: `url("${src}") center / contain no-repeat`,
-        backgroundImage: 'linear-gradient(117deg, transparent 41%, rgb(255 246 219 / .33) 49%, transparent 58%)',
+        backgroundImage: `linear-gradient(117deg, transparent 41%, ${BADGE_METAL.sheen} 49%, transparent 58%)`,
         backgroundSize: '260% 100%',
       }}
     />}

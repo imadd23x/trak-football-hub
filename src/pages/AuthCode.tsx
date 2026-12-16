@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '@/integrations/supabase/client'
@@ -133,7 +133,7 @@ export default function AuthCode() {
           />
         </div>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <Button type="submit" className="w-full" disabled={checking}>{checking ? t('signIn:checking') : t('signIn:continue')}</Button>
+        <Button type="submit" className="arc w-full" disabled={checking}>{checking ? t('signIn:checking') : t('signIn:continue')}</Button>
         <p className="text-xs text-muted-foreground text-center">{t('signIn:codeOnce')}</p>
       </form>
     </div>

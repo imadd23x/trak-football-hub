@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/arc/button/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { InvitedPlayerSetup } from '@/components/player/InvitedPlayerSetup';
 import { supabase } from '@/integrations/supabase/client';
@@ -26,7 +26,7 @@ const InvitationHelp = ({ linkFailed }: { linkFailed: boolean }) => {
     <div className="space-y-3">
       <h2 className="text-lg text-foreground">{t('signIn:setupLinkUsed')}</h2>
       <p className="text-sm text-muted-foreground">{t('signIn:setupAlreadySetUp')}</p>
-      <Button className="w-full" onClick={() => navigate('/', { replace: true })}>{t('signIn:signIn')}</Button>
+      <Button className="arc w-full" onClick={() => navigate('/', { replace: true })}>{t('signIn:signIn')}</Button>
       <p className="text-sm text-muted-foreground">{t('signIn:setupAskNewLink')}</p>
     </div>
   );
@@ -54,7 +54,15 @@ const OnboardingPage = () => {
   // TRAK-11 phase 4: a guardian arrives from the roster invitation. There is
   // no guardian signup form; anyone else here is sent to their invitation.
   if (role === 'parent') return <GuardianOnboarding loading={loading} invited={invited} accountId={user?.id} linkFailed={linkFailed} />;
-  if (role !== 'player') return <div className="app-container p-6 text-foreground">{t('signIn:setupInvalidRole')}</div>;
+  // TRAK-857: a mistyped address gets a page like its neighbours: a way back and a heading.
+  if (role !== 'player') return (
+    <div className="app-container px-6 py-8">
+      <a href="/" className="text-sm text-muted-foreground hover:text-primary mb-6 inline-block">
+        {t('signIn:setupBack')}
+      </a>
+      <h1 className="text-2xl text-foreground">{t('signIn:setupInvalidRole')}</h1>
+    </div>
+  );
 
   // TRAK-101: there is no public player sign-up. A child joins from the
   // invitation their academy's roster sent (TRAK-48 refuses anyone else), so
@@ -96,7 +104,7 @@ const ExistingGuardianArrival = () => {
     <div className="app-container px-6 py-8">
       {failed ? <>
         <p role="alert" className="text-sm text-foreground mb-4">{t('signIn:setupChildAddFailed')}</p>
-        <Button onClick={() => setAttempt(n => n + 1)}>{t('common:retry')}</Button>
+        <Button className="arc" onClick={() => setAttempt(n => n + 1)}>{t('common:retry')}</Button>
       </> : <div role="status" aria-label={t('signIn:setupLoading')} className="h-40 rounded-xl bg-card/50 animate-pulse" />}
     </div>
   );

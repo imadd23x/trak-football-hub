@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/ui/password-input'
 import { useAuth } from '@/contexts/AuthContext'
@@ -135,7 +135,7 @@ export function InvitedPlayerSetup({ role = 'player' }: { role?: 'player' | 'par
           <PasswordInput label={t('signIn:confirmPassword')} autoComplete="new-password" placeholder={t('signIn:confirmPassword')}
             value={confirm} onChange={e => setConfirm(e.target.value)} className="bg-card" />
           {problem && <p role="alert" className="text-sm text-destructive">{problem}</p>}
-          <Button type="submit" disabled={busy} className="w-full">{busy ? t('signIn:saving') : t('signIn:setPassword')}</Button>
+          <Button type="submit" disabled={busy} className="arc w-full">{busy ? t('signIn:saving') : t('signIn:setPassword')}</Button>
         </form>
       ) : (
         <form onSubmit={e => { e.preventDefault(); void finish() }} className="flex flex-col gap-4">
@@ -156,7 +156,7 @@ export function InvitedPlayerSetup({ role = 'player' }: { role?: 'player' | 'par
             </> : <p className="text-xs text-muted-foreground">{t('signIn:academyHasAll')}</p>}
           </>}
           {problem && <p role="alert" className="text-sm text-destructive">{problem}</p>}
-          <Button type="submit" disabled={busy} className="w-full">{busy ? t('signIn:finishing') : t('signIn:finish')}</Button>
+          <Button type="submit" disabled={busy} className="arc w-full">{busy ? t('signIn:finishing') : t('signIn:finish')}</Button>
         </form>
       )}
     </div>

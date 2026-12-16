@@ -123,7 +123,7 @@ export function ObjectivesStep({ coachId, seasonObjectives, onBack, onPositions,
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button variant="ghost" onClick={onBack}><ChevronLeft size={16} aria-hidden="true" />{t('seasonPlan:backPositions')}</Button>
-        <Button onClick={onNext}>{t('seasonPlan:nextShare')}</Button>
+        <Button className="pine-buttons" onClick={onNext}>{t('seasonPlan:nextShare')}</Button>
       </div>
     </div>
   )

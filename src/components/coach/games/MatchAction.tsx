@@ -15,6 +15,6 @@ export function MatchAction({ state, eventId }: { state: GameState; eventId: str
   const actions = matchActions(state)
   if (!actions) return null
   // TRAK-497: as wide as every other next step at least; the split button is already their height.
-  return <span className="arc"><SplitButton className={NEXT_STEP_WIDTH} label={shown(MATCH_WORD, actions.main.label)} onClick={() => navigate(actionLink(eventId, actions.main))}
+  return <span className="arc pine-buttons"><SplitButton className={NEXT_STEP_WIDTH} label={shown(MATCH_WORD, actions.main.label)} onClick={() => navigate(actionLink(eventId, actions.main))}
     actions={actions.more.map(action => ({ label: shown(MATCH_WORD, action.label), onSelect: () => navigate(actionLink(eventId, action)) }))} /></span>
 }

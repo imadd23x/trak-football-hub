@@ -35,6 +35,8 @@
 .lit { color: var(--foreground); }
 /* Design standard (TRAK-769): the current row reads in ink, semibold. */
 .item[aria-current="page"] { color: var(--foreground); font-weight: 600; }
+/* Trak (TRAK-862, Pen): on a coach's screens its icon is heavier and filled too. */
+:global(:root[data-layout="coach"]:not([data-frame])) .item[aria-current="page"] .icon { stroke-width: 2.25; fill: color-mix(in oklab, currentColor 18%, transparent); }
 .lit .icon { color: var(--accent); }
 .nested { width: calc(100% - 28px); height: 40px; margin-left: 28px; padding-left: 10px; }
 /* The list animates its height, so it clips only while moving and lets the highlight travel freely once it is open. */

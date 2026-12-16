@@ -662,17 +662,9 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     expect(dayBox!.y).toBeGreaterThan(shareBox!.y + shareBox!.height)
     expect(Math.abs(dayBox!.y - timeBox!.y)).toBeLessThanOrEqual(1)
     expect(timeBox!.x).toBeGreaterThan(dayBox!.x + dayBox!.width)
-    // Share plan is Arc's accent, the app's green, as its primary buttons are.
-    const green = await page.getByRole('button', { name: 'Share plan', exact: true }).evaluate(button => {
-      const probe = document.createElement('span')
-      probe.style.background = 'var(--accent)'
-      button.parentElement!.appendChild(probe)
-      const accent = getComputedStyle(probe).backgroundColor
-      probe.remove()
-      return { button: getComputedStyle(button).backgroundColor, accent }
-    })
-    expect(green.button).toBe(green.accent)
-    expect(green.accent).not.toBe('rgba(0, 0, 0, 0)')
+    // TRAK-862 (Pen): Share plan is the step's main button, the coach's orange with pine words.
+    await expect(page.getByRole('button', { name: 'Share plan', exact: true })).toHaveCSS('background-color', 'rgb(255, 107, 53)')
+    await expect(page.getByRole('button', { name: 'Share plan', exact: true })).toHaveCSS('color', 'rgb(15, 46, 36)')
     await expect(page.locator('[role="tabpanel"]:not([hidden])').getByRole('button', { name: 'Schedule', exact: true })).toBeDisabled()
     await page.waitForTimeout(500)
     await page.screenshot({ path: testInfo.outputPath(`share-at-${width}.png`), fullPage: true })
@@ -1141,10 +1133,11 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await expect(page.getByRole('heading', { name: /^Opens at full time, \d\d:\d\d$/ })).toBeVisible()
 
     // Review game plan opens Review & share; scrolled, the header is compact and the tabs stay usable.
+    await expect(page.getByRole('button', { name: 'Review game plan' })).toHaveCSS('background-color', 'rgb(255, 107, 53)')
     await page.getByRole('button', { name: 'Review game plan' }).click()
     await expect(page.getByRole('region', { name: 'Game plan review' })).toBeVisible()
-    // The header's, before the stepper's step of the same name.
-    await expect(page.getByRole('button', { name: 'Review & share' }).first()).toBeVisible()
+    // TRAK-862 (Pen): on Review & share the step's own Share plan is the main button; the header has no second one.
+    await expect(page.getByRole('button', { name: 'Share plan', exact: true })).toBeVisible()
     // The "…" menu: Schedule share, and on a phone Save draft, folded in from the top row.
     // Folded, the top row's Save draft is inert: out of reach of the pointer, the keyboard and screen readers.
     expect(await page.getByRole('button', { name: 'Save draft' }).evaluate(el => !!el.closest('[inert]'))).toBe(width < 560)
@@ -1190,7 +1183,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await expect(tabs.getByRole('tab', { name: 'Evaluation', exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Review evaluation' }).click()
     await expect(page.getByRole('region', { name: 'Evaluation review' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Review & publish' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Review & publish' })).toHaveCount(0)
     await tabs.getByRole('tab', { name: /^Evaluation/ }).focus()
     await page.keyboard.press('ArrowLeft')
     await expect(tabs.getByRole('tab', { name: /^Game plan/ })).toHaveAttribute('aria-selected', 'true')

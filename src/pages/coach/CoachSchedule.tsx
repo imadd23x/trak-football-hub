@@ -772,7 +772,7 @@ export default function CoachSchedule() {
                       {/* TRAK-508 (Imad, 20 Nov): the card's actions at its bottom right; the next steps green (TRAK-497),
                           Edit, Delete and Cancel a quiet outline group of icons (TRAK-275). */}
                       {(items.length > 0 || todoOffered) && (
-                        <div className="arc mt-3 flex flex-wrap items-center justify-end gap-2">
+                        <div className="arc pine-buttons mt-3 flex flex-wrap items-center justify-end gap-2">
                           {groupItems.length > 0 && <ButtonGroup label={t('coachSchedule:actionsFor', { title: evTitle })} items={groupItems} variant="outline" size="md" />}
                           {/* TRAK-623 (Kostas's 28 Nov mockup): Add to To-do beside the next steps, without opening the event. */}
                           {todoOffered && row && <EventTodoSlot row={row} coachId={user?.id} variant="secondary" size={NEXT_STEP_SMALL} />}

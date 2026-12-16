@@ -70,7 +70,7 @@ function HomeAway({ value, onChange }: { value: '' | 'home' | 'away'; onChange: 
   return (
     <div role="group" aria-label={t('coachSchedule:homeOrAway')} className="grid grid-cols-2 gap-2">
       {(['home', 'away'] as const).map(v => (
-        <Button key={v} size="sm" variant={value === v ? 'primary' : 'secondary'} aria-pressed={value === v} onClick={() => onChange(v)}>
+        <Button key={v} size="sm" className="pine-buttons" variant={value === v ? 'primary' : 'secondary'} aria-pressed={value === v} onClick={() => onChange(v)}>
           {v === 'home' ? t('coachSchedule:home') : t('coachSchedule:away')}
         </Button>
       ))}
@@ -297,8 +297,8 @@ export function CoachCreate({ placement, onSaved }: { placement: 'bar' | 'top'; 
       view={dialogFace ? 'fab' : view} onViewChange={show} onSelect={choose} buttonRef={createButton}
       faces={faces.filter(face => !inDialog(face.id))}
       trigger={bar
-        ? <Plus size={22} strokeWidth={2.2} aria-hidden="true" className="text-brand" />
-        : <><Plus size={16} strokeWidth={2.2} aria-hidden="true" className="text-on-brand" />{t('nav:create')}</>} />
+        ? <Plus size={22} strokeWidth={2.2} aria-hidden="true" />
+        : <><Plus size={16} strokeWidth={2.2} aria-hidden="true" />{t('nav:create')}</>} />
     <CreateDialog face={dialogFace} onClose={close} returnFocusTo={returnFocus} />
   </>
 }

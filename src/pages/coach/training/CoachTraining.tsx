@@ -262,7 +262,7 @@ function NextTraining({ training, phase, planned, draft, sessionId, onStart, onC
         {academy && <p className="text-xs font-semibold text-ink-3">{academy}</p>}
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <span className="arc"><SplitButton className={NEXT_STEP_WIDTH} label={action.label} onClick={action.onClick} disabled={'disabled' in action && action.disabled}
+        <span className="arc pine-buttons"><SplitButton className={NEXT_STEP_WIDTH} label={action.label} onClick={action.onClick} disabled={'disabled' in action && action.disabled}
           actions={action.more} /></span>
         <Countdown variant="compact" units={['days', 'hours', 'minutes']} target={training.starts_at}
           label={t('coachTraining:startsIn')} completeLabel={t(ended ? 'coachTraining:finished' : 'coachTraining:started')} onComplete={onStart} className="ml-auto" />

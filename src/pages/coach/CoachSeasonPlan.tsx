@@ -219,7 +219,7 @@ function SetUp({ squad, plan, saved, onNext }: { squad: string; plan: SeasonPlan
       {problem && <Alert tone={problem === SAVE_FAILED ? 'danger' : 'warning'} title={t(problem)} />}
       <div className="flex flex-wrap justify-end gap-3">
         <Button variant="secondary" loading={save.isPending} onClick={() => submit()}>{savedNow ? t('seasonPlan:saved') : t('seasonPlan:saveDraft')}</Button>
-        <Button disabled={save.isPending} onClick={next}>{t('seasonPlan:nextPositions')}</Button>
+        <Button className="pine-buttons" disabled={save.isPending} onClick={next}>{t('seasonPlan:nextPositions')}</Button>
       </div>
     </div>
   )

@@ -457,6 +457,12 @@
    (pop-ups, sheets, menus, pickers) take --surface-raised, which is the chip colour here: a grey pop-up with white
    boxes in it. Chips and tracks (--surface-muted) keep the chip colour. */
 :root.trak-pine[data-theme="light"] .arc { --surface-raised: rgb(var(--t-surface)); }
+/* TRAK-862 (Pen, Imad 16 Dec): on a coach's screens every button is a pill, and a solid one is the orange of the one
+   thing to do next, with pine words on it (5.2:1). A coach's: data-layout="coach" without the data-frame the player's
+   and parent's frames add, so their buttons stay as they are. Next steps in a list, Next between steps and a picked
+   choice stay pine: pine-buttons on them or around them. */
+:root[data-layout="coach"]:not([data-frame]) { --radius-button: 9999px; --button-main: rgb(var(--t-you)); --button-main-ink: rgb(var(--t-on-you)); }
+.pine-buttons { --button-main: initial; --button-main-ink: initial; }
 /* The event photo stays dark in the day look, so the white time and the buttons on it keep their contrast; its event
    dot takes the dark shade. */
 :root.trak-pine[data-theme="light"] [data-event-photo] {

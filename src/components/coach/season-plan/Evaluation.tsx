@@ -278,7 +278,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
         {oneBlocked && <span className="text-sm text-ink-3">{oneBlocked}</span>}
         <Button variant="ghost" onClick={() => setPreview(true)}>{t('seasonPlan:rdPreview')}</Button>
         {/* Done: ready to send, and on a laptop the next still to do opens. */}
-        <Button disabled={!allSet(entry.ratings, scheme) || !!oneBlocked} onClick={() => { change(open.id, { rated: true, done: true }); setOpenId(null) }}>{t('seasonPlan:rdDone')}</Button>
+        <Button className="pine-buttons" disabled={!allSet(entry.ratings, scheme) || !!oneBlocked} onClick={() => { change(open.id, { rated: true, done: true }); setOpenId(null) }}>{t('seasonPlan:rdDone')}</Button>
       </div>
     </div>
   }

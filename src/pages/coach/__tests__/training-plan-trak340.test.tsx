@@ -354,12 +354,13 @@ describe('TRAK-340: drafts and a saved plan', { timeout: 30_000 }, () => {
       { drafts: [{ event_id: 'soon', step: 2, body: { parts, note: '' }, updated_at: '2026-11-03T10:00:00Z' }] })
     renderApp('/coach/training')
     // TRAK-584: the card is "Next training", in Matches' words: Draft, and Continue plan. TRAK-589: no Open drafts box;
-    // the Draft badge is amber on the card and on the training's Upcoming row.
+    // the Draft badge is on the card and on the training's Upcoming row. TRAK-852: in the warning's brown words, no box.
     const card = await screen.findByRole('region', { name: 'Next training' }, { timeout: 5000 })
     await within(card).findByText('Pressing triggers')
-    expect(within(card).getByText('Draft').className).toMatch(/\bborder-attention\b/)
+    expect(within(card).getByText('Draft').className).toMatch(/\btext-warning\b/)
     const row = within(screen.getByRole('region', { name: 'Upcoming trainings' })).getByRole('link', { name: /Pressing triggers/ })
-    expect(within(row).getByText('Draft').className).toMatch(/\bborder-attention\b/)
+    expect(within(row).getByText('Draft').className).toMatch(/\btext-warning\b/)
+    expect(within(row).getByText('Draft').className).not.toMatch(/\bborder/)
     expect(screen.queryByRole('heading', { name: 'Open drafts' })).toBeNull()
     await user.click(within(card).getByRole('button', { name: 'Continue plan' }))
     expect(await part('Rondo')).toBeInTheDocument()

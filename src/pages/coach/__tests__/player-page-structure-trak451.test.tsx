@@ -96,8 +96,8 @@ describe("TRAK-451: a player's page has structure", () => {
     await screen.findByRole('heading', { name: 'Assessments', level: 4 })
     const titles = ['Position and roles', 'About Traianos', 'Objective', 'Assessments']
       .map(name => screen.getByRole('heading', { name, level: 4 }))
-    // Dimos, 25 Nov: the season plan's barred black title, the same on every block.
-    for (const title of titles) expect(title).toHaveClass('font-black', 'uppercase')
+    // Dimos, 25 Nov: the same title on every block. TRAK-852: in sentence case, as Pen draws it; it was black capitals.
+    for (const title of titles) expect(title).not.toHaveClass('uppercase')
     expect(new Set(titles.map(title => title.className)).size).toBe(1)
   })
 

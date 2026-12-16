@@ -1,5 +1,5 @@
 import { test, expect, devices, type BrowserContext, type Locator, type Page } from '@playwright/test'
-import { chipContrast, lightPine } from './chip-contrast'
+import { chipContrast, lightPine, listLook, PLAIN_ROW } from './chip-contrast'
 
 // TRAK-283 (Games 1/8): Games home and a game's page with the academy's games switch on, at a phone's and a
 // laptop's width: no sideways scroll, and the keyboard reaches every control. TRAK-284: plan step 1, opponent and
@@ -249,7 +249,8 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await expect(page.getByRole('heading', { name: 'Open drafts' })).toHaveCount(0)
     await expect(page.getByRole('region', { name: 'Match calendar' })).toHaveCount(0)
     // TRAK-592: only the matches to come; the two played are behind Past matches.
-    await expect(page.getByRole('region', { name: 'Upcoming matches' }).getByRole('link')).toHaveCount(2)
+    const upcoming = page.getByRole('region', { name: 'Upcoming matches' })
+    await expect(upcoming.getByRole('link')).toHaveCount(2)
     await expect(page.getByRole('button', { name: /^Past matches/ })).toContainText('2')
     await page.waitForTimeout(500)
     await page.screenshot({ path: testInfo.outputPath(`games-home-${width}.png`), fullPage: true })
@@ -258,6 +259,20 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     // TRAK-592: split button (2), the 2 matches to come, Past matches: 5.
     expect(keyboard.count).toBeGreaterThanOrEqual(5)
     expect(keyboard.missed).toEqual([])
+    // TRAK-852: as Pen draws a list. A sentence-case heading, one panel with its rows inside, each status in plain words
+    // a reader can read. They were capitals, a bordered card a row, and outlined chips.
+    // Last in the test: it leaves the light Pine look on.
+    for (const pine of [false, true]) {
+      if (pine) await lightPine(page)
+      const look = await listLook(upcoming)
+      expect(look.heading).toBe('none')
+      expect(look.panel).toEqual({ edge: '1px', radius: '16px' })
+      for (const row of look.rows) expect(row).toEqual(PLAIN_ROW)
+      for (const status of await upcoming.getByRole('link').locator(':scope > :last-child').all()) expect((await chipContrast(status)).ratio).toBeGreaterThanOrEqual(4.5)
+      await expect(next.getByRole('heading', { name: 'Next match' })).toHaveCSS('text-transform', 'none')
+      expect((await chipContrast(next.getByText('Draft', { exact: true }))).ratio).toBeGreaterThanOrEqual(4.5)
+      await expect(next.getByText('Draft', { exact: true })).toHaveCSS('border-top-width', '0px')
+    }
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
   })

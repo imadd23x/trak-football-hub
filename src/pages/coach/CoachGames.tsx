@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { History } from 'lucide-react'
+import { ChevronRight, History } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { openNewEvent } from '@/lib/create-day'
 import { useAuth } from '@/contexts/AuthContext'
@@ -23,7 +23,7 @@ import { PageTop } from '@/components/coach/PageTop'
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { SearchField } from '@/components/arc/search-field/search-field'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
-import { BTN, CARD, FOCUS, GOOD, LOST, QUIET, SectionHeading, SquadBadge, WAIT } from '@/components/coach/pitch-ready'
+import { BTN, CARD, LIST, LIST_ROW, MORE, PAST_ROW, ROW_BAR, SectionHeading, SquadBadge, toneBadge } from '@/components/coach/pitch-ready'
 import { venueName } from '@/lib/venue-link'
 
 /* TRAK-283 (Games 1/8): Games home. The next game with where it is in its loop and its one next action, and every match of the squad in view. TRAK-320 (Imad, 30 Oct): a published match moves to Previous matches,
@@ -39,12 +39,8 @@ import { venueName } from '@/lib/venue-link'
 const PAST_PATH = '/coach/matches/past'
 /** TRAK-593: as Upcoming trainings, the soonest 4 and then Show all. */
 const UPCOMING_SHOWN = 4
-/** The count on Past matches, as the season plan's quiet badge (as Past trainings'). */
-const QUIET_COUNT = 'inline-flex items-center rounded-lg border-2 border-line bg-raised px-2 py-0.5 text-xs font-extrabold text-ink-2'
 /** A placeholder that fills its column, as the card it grows into does. */
 const FILL = { width: '100%' }
-/** The season plan's badge for an Arc tone: green good, amber waiting, red lost, else quiet. */
-const toneBadge = (tone: string) => tone === 'success' ? GOOD : tone === 'attention' || tone === 'warning' ? WAIT : tone === 'danger' ? LOST : QUIET
 const details = (game: Game, time: string | null) => [
   time ? i18n.t('coachSquad:kickOffAt', { time }) : '',
   game.home_away === 'home' ? i18n.t('coachSchedule:home') : game.home_away === 'away' ? i18n.t('coachSchedule:away') : '',
@@ -96,27 +92,25 @@ export default function CoachGames() {
             <div className="grid gap-6 sm:gap-7">
               <MorphBlock height={196} radius={16} className="grid min-w-0" style={FILL}>{!loading && (next ? <NextGame game={next} state={stateOf(next)} step={gameState(next, now, progress(next))} onKickOff={() => setNow(Date.now())} /> : (
                 <section aria-labelledby="next-game" className={`${CARD} grid gap-3 p-5 sm:p-6`}>
-                  <SectionHeading id="next-game" bar="bg-ink">{t('coachMatches:nextMatch')}</SectionHeading>
+                  <SectionHeading id="next-game">{t('coachMatches:nextMatch')}</SectionHeading>
                   <p className="text-sm font-semibold text-ink-2">{t('coachMatches:noMatchComing')}</p>
                   <button type="button" onClick={() => openNewEvent('match')} className={`${BTN} w-fit`}>{t('coachMatches:addMatch')}</button>
                 </section>
               ))}</MorphBlock>
 
               <MorphBlock height={160} radius={16} className="grid min-w-0" style={FILL}>{!loading && upcoming.length > 0 &&
-                <MatchList id="upcoming-matches" title={t('coachMatches:upcomingMatches')} bar="bg-success"
+                <MatchList id="upcoming-matches" title={t('coachMatches:upcomingMatches')}
                   rows={(allUpcoming ? upcoming : upcoming.slice(0, UPCOMING_SHOWN)).map(game => {
                     const state = stateOf(game)
                     const { day, time } = gameWhen(game)
                     return { game, to: `/coach/matches/${game.id}`, line: [day, time, everySquad ? game.squad : null].filter(Boolean).join(' · '),
-                      badge: <span className={toneBadge(state.tone)}>{shown(MATCH_WORD, state.label)}</span> }
+                      tone: state.tone, label: shown(MATCH_WORD, state.label) }
                   })}
-                  more={upcoming.length > UPCOMING_SHOWN && <div className="arc"><button type="button" className={BTN} onClick={() => setAllUpcoming(!allUpcoming)}>
-                    {allUpcoming ? t('coachTraining:showFewer') : t('coachTraining:showAll', { count: upcoming.length })}</button></div>} />}</MorphBlock>
+                  more={upcoming.length > UPCOMING_SHOWN && <button type="button" className={MORE} onClick={() => setAllUpcoming(!allUpcoming)}>
+                    {allUpcoming ? t('coachTraining:showFewer') : t('coachTraining:showAll', { count: upcoming.length })}</button>} />}</MorphBlock>
 
-              {!loading && <div className="arc flex flex-wrap items-center gap-3 border-t-2 border-line-soft pt-5">
-                <button type="button" className={BTN} onClick={() => navigate(PAST_PATH)}><History aria-hidden size={16} />{t('coachMatches:pastMatches')}
-                  <span className={QUIET_COUNT}>{played.length}</span></button>
-              </div>}
+              {!loading && <button type="button" className={PAST_ROW} onClick={() => navigate(PAST_PATH)}>{t('coachMatches:pastMatches')}
+                <span className="ml-auto text-sm tabular-nums text-ink-3">{played.length}</span><ChevronRight aria-hidden size={18} className="text-ink-3" /></button>}
             </div>
           </SkeletonMorph>}
       </div>
@@ -124,25 +118,24 @@ export default function CoachGames() {
   )
 }
 
-/** A titled list of matches, one bold bordered card each: the match's stripe on its left edge, as Events' cards. */
-function MatchList({ id, title, bar, rows, more }: { id?: string; title?: string; bar?: string; rows: { game: Game; to: string; line: string; badge: ReactNode }[]; more?: ReactNode }) {
+/** A titled list of matches. TRAK-852: one panel with a thin line between its rows, the match's colour as a thin bar
+ *  in each row and its status in plain words; `more` ("Show all 7") sits at the heading's right. */
+function MatchList({ id, title, rows, more }: { id?: string; title?: string; rows: { game: Game; to: string; line: string; tone: string; label: string }[]; more?: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="grid gap-3.5">
-      {id && <SectionHeading id={id} bar={bar ?? 'bg-success'}>{title}</SectionHeading>}
-      <ul aria-label={id ? undefined : title} className="grid gap-3">
-        {rows.map(({ game, to, line, badge }) => <li key={game.id}>
-          <Link to={to}
-            className={`relative flex items-center justify-between gap-3 overflow-hidden rounded-2xl border-2 border-line bg-surface p-4 pl-6 shadow-sm transition-all hover:border-ink hover:shadow-md active:scale-[.99] motion-reduce:transition-none sm:pl-7 ${FOCUS}`}>
-            <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5" style={{ background: EVENT_COLOR.match }} />
+    <section aria-labelledby={id} className="grid gap-3">
+      {id && <div className="flex items-baseline justify-between gap-3"><SectionHeading id={id}>{title}</SectionHeading>{more}</div>}
+      <ul aria-label={id ? undefined : title} className={LIST}>
+        {rows.map(({ game, to, line, tone, label }) => <li key={game.id}>
+          <Link to={to} className={LIST_ROW}>
+            <span aria-hidden="true" className={ROW_BAR} style={{ background: EVENT_COLOR.match }} />
             <span className="grid min-w-0">
-              <span className="truncate text-base font-black tracking-tight text-ink sm:text-lg">{gameTitle(game)}</span>
-              <span className="truncate text-xs font-semibold text-ink-2">{line}</span>
+              <span className="truncate text-base font-medium text-ink">{gameTitle(game)}</span>
+              <span className="truncate text-[13px] tabular-nums text-ink-2">{line}</span>
             </span>
-            <span className="shrink-0">{badge}</span>
+            <span className={`${toneBadge(tone)} shrink-0`}>{label}</span>
           </Link>
         </li>)}
       </ul>
-      {more}
     </section>
   )
 }
@@ -187,11 +180,11 @@ export function CoachPastMatches() {
                 if (evaluation?.publishedAt) {
                   // TRAK-362: said the same way as on Home's Season plan card.
                   const result = matchResult(evaluation.ourScore, evaluation.theirScore)
-                  return { game, to: `/coach/matches/${game.id}?tab=evaluation`, line, badge: <span className={toneBadge(result.tone)}>{result.label}</span> }
+                  return { game, to: `/coach/matches/${game.id}?tab=evaluation`, line, tone: result.tone, label: result.label }
                 }
                 const state = gameStatus(game, now, { drafted: plans.data?.has(game.id), shared: shares.data?.has(game.id), sharedAt: shares.data?.get(game.id),
                   evaluated: !!evaluation, published: false })
-                return { game, to: `/coach/matches/${game.id}`, line, badge: <span className={toneBadge(state.tone)}>{shown(MATCH_WORD, state.label)}</span> }
+                return { game, to: `/coach/matches/${game.id}`, line, tone: state.tone, label: shown(MATCH_WORD, state.label) }
               })} />}
           </div>}
       </div>
@@ -210,7 +203,7 @@ function NextGame({ game, state, step, onKickOff }: {
     <section aria-labelledby="next-game" className={`${CARD} arc relative flex min-w-0 flex-col gap-4 overflow-hidden p-5 pl-7 sm:p-6 sm:pl-8`}>
       <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5" style={{ background: EVENT_COLOR.match }} />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <SectionHeading id="next-game" bar="bg-ink">{t('coachMatches:nextMatch')}</SectionHeading>
+        <SectionHeading id="next-game">{t('coachMatches:nextMatch')}</SectionHeading>
         <span className={toneBadge(state.tone)}>{shown(MATCH_WORD, state.label)}</span>
       </div>
       <div className="grid min-w-0 gap-1.5">

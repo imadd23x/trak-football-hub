@@ -3,7 +3,7 @@ import { TRAINING_WORD } from '@/lib/training/words'
 import { shown as shownWord } from '@/lib/squad/trait-words'
 import { useLayoutEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
-import { Check, History, Info, TrafficCone, X } from 'lucide-react'
+import { Check, ChevronRight, History, Info, TrafficCone, X } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCoachSquad } from '@/lib/coach-squad'
 import { localTodayISO, phoneEventTime } from '@/lib/event-time'
@@ -38,7 +38,7 @@ import { GlassSegmented } from '@/components/arc/glass-segmented/glass-segmented
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { EditIcon } from '@/components/trak/IconAction'
 import { PageTop } from '@/components/coach/PageTop'
-import { BTN, CARD, FOCUS, GOOD, LOST, QUIET, SectionHeading, SquadBadge, WAIT } from '@/components/coach/pitch-ready'
+import { BTN, CARD, LIST, LIST_ROW, MORE, PAST_ROW, ROW_BAR, SectionHeading, SquadBadge, toneBadge } from '@/components/coach/pitch-ready'
 import { shownTitle } from '@/lib/event-title'
 
 /* TRAK-294 (Training 1/5, spec TRAK-293): Training home, behind the academy's training switch. Sessions lists the
@@ -57,10 +57,6 @@ const PAST_PATH = `${TRAINING_PATH}/past`
 /** Kostas, 3 Nov: the mockup's row of four; the rest one tap away. */
 const UPCOMING_SHOWN = 4
 /** Schedule's quick hand-over (TRAK-182 part 8): New event, on its first step, with Training picked. */
-/** The season plan's badge for an Arc tone: green good, amber waiting, red lost, else quiet. */
-const toneBadge = (tone: string) => tone === 'success' ? GOOD : tone === 'attention' || tone === 'warning' ? WAIT : tone === 'danger' ? LOST : QUIET
-/** The count on Past trainings, as the season plan's quiet badge. */
-const QUIET_COUNT = 'inline-flex items-center rounded-lg border-2 border-line bg-raised px-2 py-0.5 text-xs font-extrabold text-ink-2'
 const linkClass = 'rounded text-sm font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 export default function CoachTraining() {
@@ -195,9 +191,13 @@ function SessionsView() {
                 action={<Button onClick={() => openNewEvent('training')}>{t('coachTraining:addTraining')}</Button>} />
             </div>}
 
-          {upcoming.length > 0 && <section aria-labelledby="upcoming" className="grid min-w-0 gap-3.5">
-            <SectionHeading id="upcoming" bar="bg-success">{t('coachTraining:upcomingTrainings')}</SectionHeading>
-            <ul className="grid gap-3">
+          {upcoming.length > 0 && <section aria-labelledby="upcoming" className="grid min-w-0 gap-3">
+            <div className="flex items-baseline justify-between gap-3">
+              <SectionHeading id="upcoming">{t('coachTraining:upcomingTrainings')}</SectionHeading>
+              {upcoming.length > UPCOMING_SHOWN && <button type="button" className={MORE} onClick={() => setAllUpcoming(!allUpcoming)}>
+                {allUpcoming ? t('coachTraining:showFewer') : t('coachTraining:showAll', { count: upcoming.length })}</button>}
+            </div>
+            <ul className={LIST}>
               {(allUpcoming ? upcoming : upcoming.slice(0, UPCOMING_SHOWN)).map(training => {
                 const { day, time } = gameWhen(training)
                 const badge = trainingBadge({ phase: isToday(training) ? 'day' : 'before', planned: !!planned.data?.has(training.id),
@@ -206,14 +206,11 @@ function SessionsView() {
                   line={[isToday(training) ? t('coachHome:today') : day, time, everySquad ? training.squad : null]} />
               })}
             </ul>
-            {upcoming.length > UPCOMING_SHOWN && <div className="arc"><button type="button" className={BTN} onClick={() => setAllUpcoming(!allUpcoming)}>
-              {allUpcoming ? t('coachTraining:showFewer') : t('coachTraining:showAll', { count: upcoming.length })}</button></div>}
           </section>}
 
-          <div className="arc flex flex-wrap items-center gap-3 border-t-2 border-line-soft pt-5">
-            <button type="button" className={BTN} onClick={() => navigate(PAST_PATH)}><History aria-hidden size={16} />{t('coachTraining:pastTrainings')}
-              {past.data && <span className={QUIET_COUNT}>{pastInView.length}</span>}</button>
-          </div>
+          <button type="button" className={PAST_ROW} onClick={() => navigate(PAST_PATH)}>{t('coachTraining:pastTrainings')}
+            {past.data && <span className="ml-auto text-sm tabular-nums text-ink-3">{pastInView.length}</span>}
+            <ChevronRight aria-hidden size={18} className={past.data ? 'text-ink-3' : 'ml-auto text-ink-3'} /></button>
         </div>}
     </Page>
   )
@@ -255,7 +252,7 @@ function NextTraining({ training, phase, planned, draft, sessionId, onStart, onC
     <section aria-labelledby="next-training" className={`${CARD} arc relative flex min-w-0 flex-col gap-4 overflow-hidden p-5 pl-7 sm:p-6 sm:pl-8`}>
       <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5" style={{ background: EVENT_COLOR.training }} />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <SectionHeading id="next-training" bar="bg-ink">{t('coachTraining:nextTraining')}</SectionHeading>
+        <SectionHeading id="next-training">{t('coachTraining:nextTraining')}</SectionHeading>
         <span className={toneBadge(badge.tone)}>{badge.label}</span>
       </div>
       <div className="grid min-w-0 gap-1.5">
@@ -290,16 +287,15 @@ function cardBadge({ phase, started, planned, draft }: { phase: Phase; started: 
   return draft ? { label: shownWord(TRAINING_WORD, 'Draft'), tone: 'attention' } : { label: shownWord(TRAINING_WORD, 'Plan not written'), tone: 'attention' }
 }
 
-/** A training in a list (Upcoming, Past): a bold bordered card with the training's stripe, its name and when, one badge,
- *  and the whole card opens it, as Matches' rows (TRAK-591). */
+/** A training in a list (Upcoming, Past), as Matches' rows (TRAK-591): its name and when, its status in plain words, and
+ *  the whole row opens it. TRAK-852: a row in the list's one panel, the training's colour a thin bar in it. */
 function TrainingRow({ training, line, badge }: { training: Training; line: (string | null | undefined)[]; badge: { label: string; tone: string } }) {
   return <li>
-    <Link to={`${TRAINING_PATH}/${training.id}`}
-      className={`relative flex items-center justify-between gap-3 overflow-hidden rounded-2xl border-2 border-line bg-surface p-4 pl-6 shadow-sm transition-all hover:border-ink hover:shadow-md active:scale-[.99] motion-reduce:transition-none sm:pl-7 ${FOCUS}`}>
-      <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5" style={{ background: EVENT_COLOR.training }} />
+    <Link to={`${TRAINING_PATH}/${training.id}`} className={LIST_ROW}>
+      <span aria-hidden="true" className={ROW_BAR} style={{ background: EVENT_COLOR.training }} />
       <span className="grid min-w-0">
-        <span className="truncate text-base font-black tracking-tight text-ink sm:text-lg">{shownTitle(training)}</span>
-        <span className="truncate text-xs font-semibold text-ink-2">{line.filter(Boolean).join(' · ')}</span>
+        <span className="truncate text-base font-medium text-ink">{shownTitle(training)}</span>
+        <span className="truncate text-[13px] tabular-nums text-ink-2">{line.filter(Boolean).join(' · ')}</span>
       </span>
       <span className={`${toneBadge(badge.tone)} shrink-0`}>{shownWord(TRAINING_WORD, badge.label)}</span>
     </Link>
@@ -337,7 +333,7 @@ function PastTrainings() {
               <SearchField label={t('coachTraining:searchPast')} placeholder={t('coachTraining:searchPastPh')} value={query} onValueChange={setQuery} />
             </div>
             {shown.length === 0 ? <p className="text-[15px] text-ink-2">{t('coachTraining:noPastMatch', { query: query.trim() })}</p>
-              : <ul aria-label={t('coachTraining:pastTrainings')} className="grid gap-3">
+              : <ul aria-label={t('coachTraining:pastTrainings')} className={LIST}>
                 {shown.map(training => {
                   const { day, time } = gameWhen(training)
                   const sessionId = registers.data?.get(training.id)

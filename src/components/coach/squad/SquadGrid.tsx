@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Search } from 'lucide-react'
+import { ChevronDown, Search } from 'lucide-react'
 import { FaceDrawing } from '@/components/trak/PlayerFace'
 import type { PositionGroup, SquadPlayer } from '@/components/arc/blocks/team-directory/squad-directory'
 import { FOCUS, PILL, SectionHeading } from '@/components/coach/pitch-ready'
@@ -54,10 +54,15 @@ export function SquadGrid({ players, title, pictures, onOpen }: {
         <input type="search" value={query} onChange={event => setQuery(event.target.value)} aria-label={t('coachSquad:searchPlayers')}
           placeholder={t('coachSquad:searchPlaceholder')} className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-3" />
       </label>
-      <select aria-label={t('coachSquad:sortPlayers')} value={sort} onChange={event => setSort(event.target.value as Sort)}
-        className={`min-h-11 shrink-0 rounded-full border-2 border-line bg-surface px-3.5 text-sm font-semibold text-ink ${FOCUS}`}>
-        {(Object.keys(SORT_WORD) as Sort[]).map(key => <option key={key} value={key}>{t(SORT_WORD[key])}</option>)}
-      </select>
+      {/* TRAK-846: Safari drew its own small menu (27 px, up/down arrows) and ignored min-h-11; with appearance-none and
+          our own arrow it is the same 44 px pill with one arrow as in Chrome, like FamilySelect (TRAK-181). */}
+      <span className="relative shrink-0">
+        <select aria-label={t('coachSquad:sortPlayers')} value={sort} onChange={event => setSort(event.target.value as Sort)}
+          className={`min-h-11 appearance-none rounded-full border-2 border-line bg-surface pl-3.5 pr-9 text-sm font-semibold text-ink ${FOCUS}`}>
+          {(Object.keys(SORT_WORD) as Sort[]).map(key => <option key={key} value={key}>{t(SORT_WORD[key])}</option>)}
+        </select>
+        <ChevronDown size={16} aria-hidden className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink" />
+      </span>
     </div>
 
     <div role="group" aria-label={t('coachSquad:filterByPosition')} className="flex flex-wrap gap-2">

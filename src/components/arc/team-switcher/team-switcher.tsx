@@ -45,6 +45,8 @@ export interface TeamSwitcherProps {
   manage?: boolean;
   /** Trak (TRAK-441): what one item is, in the spoken labels: a coach's squad, a parent's child. Defaults to squad. */
   noun?: { one: string; many: string };
+  /** Trak (TRAK-855): the search field's words, in the page's language. Defaults to "Find a" and the noun. */
+  searchLabel?: string;
   /** Trak (TRAK-769, design standard): 'compact' is a 44 px pill on one line (each workspace's `short`, or its name). */
   size?: "default" | "compact";
 }
@@ -116,7 +118,7 @@ function Swap({ k, children, className, reduced }: { k: string; children: ReactN
 export function TeamSwitcher({
   workspaces: workspacesProp, value, defaultValue, onValueChange, onSwitch, onCreateWorkspace, onJoinWorkspace,
   open: openProp, defaultOpen = false, onOpenChange, globalShortcuts = false, simulatedDelay = 650, disabled = false, className,
-  manage = true, noun = { one: "squad", many: "Squads" }, size = "default",
+  manage = true, noun = { one: "squad", many: "Squads" }, searchLabel = `Find a ${noun.one}`, size = "default",
 }: TeamSwitcherProps) {
   const One = noun.one.charAt(0).toUpperCase() + noun.one.slice(1);
   const reduced = useReducedMotion() ?? false;
@@ -456,8 +458,8 @@ export function TeamSwitcher({
                       value={query}
                       onChange={event => onQuery(event.target.value)}
                       onKeyDown={onSearchKeyDown}
-                      placeholder="Find a squad"
-                      aria-label={`Find a ${noun.one}`}
+                      placeholder={searchLabel}
+                      aria-label={searchLabel}
                       role="combobox"
                       aria-expanded="true"
                       aria-controls={listboxId}

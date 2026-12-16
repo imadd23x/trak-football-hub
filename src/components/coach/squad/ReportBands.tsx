@@ -89,7 +89,7 @@ export function ReportBands({ report, overall = true, pine = false, title }: { r
         const span = i === 0 && keys.length % 2 ? `col-span-2 tablet:col-span-1 ${seven ? 'tablet:row-span-2' : ''}` : ''
         return <button key={k} type="button" role="tab" id={`${id}-${k}`} data-key={k} aria-selected={k === key} aria-controls={`${id}-chart`}
           tabIndex={k === key ? 0 : -1} onClick={() => pick(k)}
-          className={`grid min-w-0 content-start gap-1 bg-surface px-4 py-3 text-left hover:bg-raised aria-selected:bg-raised aria-selected:shadow-[inset_0_-2px_0_rgb(var(--t-ink))] ${span}`}>
+          className={`grid min-w-0 content-start gap-1 bg-surface px-4 py-3 text-left hover:bg-raised aria-selected:shadow-[inset_0_-2px_0_rgb(var(--t-ink))] ${span}`}>
           <span className="flex items-center justify-between gap-2">
             <span className="truncate text-[13px] font-semibold text-ink-3">{label(k)}</span>
             {change && <WayMark {...change} />}

@@ -32,8 +32,8 @@ export function ObjectiveWords({ o, reader }: { o: ReportObjective; reader: Read
   if (!o.player_word) return <ObjectivePath label={title} now={o.now} before={o.at_last_report} />
   return <div className="grid grid-cols-2 gap-2">
     {([[reader.coach, o.now], [reader.who, o.player_word]] as const).map(([name, word], i) => <div key={i}
-      className="grid min-w-0 content-start gap-2 rounded-xl bg-raised p-3">
-      <span className="truncate text-[13px] font-semibold text-ink-2">{name}</span>
+      className="grid min-w-0 content-start gap-2 rounded-xl border border-line p-3">
+      <span className="break-words text-[13px] font-semibold text-ink-2">{name}</span>
       <ObjectivePath label={`${name}: ${title}`} now={word} />
     </div>)}
   </div>

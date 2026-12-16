@@ -109,7 +109,7 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
       {items.length > 0 && <p className="flex items-center gap-3 py-1 font-medium text-ink">
         <span aria-hidden className="grid size-7 place-items-center rounded-full bg-success text-[13px] font-semibold text-on-brand">✓</span>{t('coachHome:todoAllDone')}
       </p>}
-      <h3 className="pt-1 text-[11px] font-semibold uppercase tracking-[.12em] text-ink-3">{t('coachHome:todoIfTime')}</h3>
+      <h3 className="pt-1 text-sm font-medium text-ink-2">{t('coachHome:todoIfTime')}</h3>
       <ul aria-label={t('coachHome:todoIfTime')} className="grid">
         {nextStep && <SuggestionRow title={title(nextStep.todo, nextStep.row, t)} line={line(nextStep.todo, nextStep.row, t)}
           action={action(nextStep.todo, nextStep.row, { t, coachId, onChanged, onOpenReports })} />}

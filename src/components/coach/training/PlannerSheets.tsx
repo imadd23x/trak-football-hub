@@ -12,6 +12,7 @@ import { useClubDrillUses, useClubPictures } from './useTraining'
 import { KIND_ORDER, LIBRARY, START_LEVEL, changedBy, fit, kindLong, kindName, nextLevel, typeName, searchDrills, shownDrill, step, type Changed, type LibraryDrill } from '@/lib/training/library'
 import { DrillPitch, PitchKey } from './library/DrillPitch'
 import { AboutDrill, CHIP, ChangeNote, DetailList } from './library/DrillInfo'
+import { HEADING } from '@/components/coach/pitch-ready'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { Badge } from '@/components/arc/badge/badge'
 import { Button } from '@/components/arc/button/button'
@@ -118,7 +119,7 @@ export function MoreDrillsSheet({ part, players, usage, bookmarks, club = [], on
         : groups.map((group, i) => <section key={group.name} aria-label={group.name} className="grid gap-2">
           {/* TRAK-520 (Imad, 20 Nov): a rule where the rest of the Library starts, without "The rest of the Drill Library". */}
           {i === firstRest && i > 0 && <hr aria-hidden className="border-line" />}
-          <h3 className="text-xs font-medium uppercase tracking-[0.08em] text-ink-3">{group.name}</h3>
+          <h3 className={HEADING}>{group.name}</h3>
           <ul aria-label={group.name} className="divide-y divide-line rounded-2xl border border-line bg-surface px-4">
             {group.drills.map(lib => {
               const d = byId.get(lib.id)!
@@ -158,7 +159,7 @@ function ClubChoices({ part, club, query, onPick }: { part: Part; club: readonly
   if (!groups.length) return <p className="text-[15px] text-ink-2">{t('coachTraining:noDrillsMatch')}</p>
   return <>{groups.map((group, i) => <section key={group.name} aria-label={group.name} className="grid gap-2">
     {i > 0 && <hr aria-hidden className="border-line" />}
-    <h3 className="text-xs font-medium uppercase tracking-[0.08em] text-ink-3">{group.name}</h3>
+    <h3 className={HEADING}>{group.name}</h3>
     <ul aria-label={group.name} className="divide-y divide-line rounded-2xl border border-line bg-surface px-4">
       {group.drills.map(drill => {
         const picked = part.drill?.source === 'club' && part.drill.club_drill === drill.id

@@ -265,7 +265,7 @@ function PlannerBody({ training, saved, draft, past, players, open, logistics, c
       <section aria-label={partName(part.name)} className="arc grid min-w-0 gap-5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="grid min-w-0 gap-1">
-            <p className="text-[11px] font-medium uppercase tracking-[.09em] text-brand">{t('coachTraining:partOf', { n: step + 1, total: parts.length, note: partNote(part.type) })}</p>
+            <p className="text-sm font-medium text-ink-2">{t('coachTraining:partOf', { n: step + 1, total: parts.length, note: partNote(part.type) })}</p>
             {renaming !== null ? <form className="flex flex-wrap items-end gap-2" onSubmit={e => {
               e.preventDefault()
               if (renaming.trim()) update(part.key, { name: renaming.trim().slice(0, PART_NAME_MAX) })

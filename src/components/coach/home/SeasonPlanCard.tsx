@@ -39,9 +39,9 @@ import { shownObjective } from '@/lib/objective-words'
    names the season objective it carried. */
 
 const card = 'arc grid gap-3 rounded-2xl border border-line bg-surface p-4'
-// TRAK-550: each part of the open card in a light panel, under a small capitals title (the mockup's).
+// TRAK-550: each part of the open card in a light panel, under a small title (TRAK-852: sentence case, as Pen).
 const panel = 'grid min-w-0 content-start gap-3 rounded-[14px] bg-raised p-4'
-const panelTitle = 'text-[13px] font-medium uppercase tracking-[.06em] text-ink-2'
+const panelTitle = 'text-sm font-medium text-ink-2'
 const storeKey = (coachId: string, squad: string) => `trak.season-plan-card.${coachId}.${squad}`
 function remembered(coachId: string, squad: string) {
   try { return localStorage.getItem(storeKey(coachId, squad)) === 'open' } catch { return false }
@@ -449,7 +449,7 @@ function ResultRow({ game, result, outcome, plan, names, open, onToggle }: {
       className="grid min-h-11 w-full grid-cols-[64px_minmax(0,1fr)_20px] items-center gap-3 py-2 pl-2 pr-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
       <span aria-hidden="true" className="grid justify-items-center rounded-lg bg-ink/[0.06] py-1.5 tabular-nums">
         {outcome.score && <span className="text-lg font-semibold leading-tight text-ink">{outcome.score}</span>}
-        <span className={`text-[11px] font-medium uppercase tracking-[.05em] ${OUTCOME_COLOUR[outcome.tone]}`}>{outcome.word}</span>
+        <span className={`text-xs font-medium ${OUTCOME_COLOUR[outcome.tone]}`}>{outcome.word}</span>
       </span>
       <span aria-hidden="true" className="grid min-w-0">
         <span className="truncate text-[15px] text-ink">{gameTitle(game)}</span>

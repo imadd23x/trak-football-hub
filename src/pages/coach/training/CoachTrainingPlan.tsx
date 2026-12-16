@@ -266,7 +266,7 @@ function PitchView({ training, plan }: { training: Training; plan: Plan | null }
         which is also where it sits when opened from a link. TRAK-572: no coach avatar beside it, as on the training's page. */}
     <CoachTrail current={t('coachTraining:view')} parents={[{ label: day, href: `${TRAINING_PATH}/${training.id}` }]} />
     <header className="grid gap-1">
-      <p className="text-[11px] font-medium uppercase tracking-[.09em] text-brand">{t('coachTraining:view')}</p>
+      <p className="text-sm font-medium text-ink-2">{t('coachTraining:view')}</p>
       <h1 className={INNER_TITLE}>{[day, time].filter(Boolean).join(' · ')}</h1>
       <p className="text-base text-ink-2 break-words">{[shownTitle(training), venueName(training.venue)].filter(Boolean).join(' · ')}</p>
       {note && <p className="text-[15px] text-ink-2 break-words">{t('coachTraining:viewNote', { text: note })}</p>}

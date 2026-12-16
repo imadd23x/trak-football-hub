@@ -1,15 +1,23 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell, BandPill, NavBar, LoadError } from '@/components/trak'
 import { Breadcrumb } from '@/components/arc/breadcrumb/breadcrumb'
+import { FamilyLook, useFrameTrail } from '@/components/trak/FamilyFrame'
 import { scoreToBand } from '@/lib/rating-engine'
 import { parentMatchHref } from '@/lib/parent-data'
 import { useReviews } from '@/lib/games/reviews'
 import { ChevronLeft } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
 import { dateTag } from '@/lib/season-plan'
+
+/** TRAK-855: on a laptop the frame's top bar is the match's trail ("Events / vs …"), as an event page's; drawn once the
+ *  match is known, so the bar never shows an empty title. */
+function FrameTrail({ title }: { title: string }) {
+  useFrameTrail(title)
+  return null
+}
 
 /* Also the parent's match detail (TRAK-73): `role` picks the nav and the way
    back, and `limitedFor` says whether a child's match shows only what the
@@ -24,6 +32,7 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
   const { id } = useParams()
   const navigate = useNavigate()
   const { user } = useAuth()
+  const inTopBar = !!useContext(FamilyLook).trail
   const ownerId = role === 'parent' ? playerUserId : user?.id
   // TRAK-289: a Games match has no rating; its coach's review is on the match's event page.
   const reviews = useReviews(ownerId)
@@ -89,6 +98,7 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
   const resultColor = outcome === 'W' ? 'rgb(var(--t-success))' : outcome === 'L' ? 'rgb(var(--t-danger))' : 'rgb(var(--t-info))'
   // TRAK-785: the result's letter and the date in the language showing.
   const resultLabel = t(`common:letter_${outcome}`)
+  const title = match.opponent ? t('events:vs', { opponent: match.opponent }) : t('coachSchedule:kindMatch')
   const formattedDate = new Date(match.created_at).toLocaleDateString(dateTag(), {
     weekday: 'short', day: 'numeric', month: 'long', year: 'numeric',
   })
@@ -99,11 +109,10 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
         {/* TRAK-855: the trail other pages have, naming the match (it was a grey back square, the name under the score), then
             the result on a plain white card (it had a grey glow and the date in capitals), the details under a heading, and
             Season so far's tiles. */}
-        <div className="arc mb-2">
+        {inTopBar ? <FrameTrail title={title} /> : <div className="arc mb-2">
           <Breadcrumb items={[{ label: t(role === 'parent' ? 'nav:events' : 'nav:matches'), href: matchesPath,
-            onClick: click => { click.preventDefault(); navigate(matchesPath) } },
-          { label: match.opponent ? t('events:vs', { opponent: match.opponent }) : t('coachSchedule:kindMatch') }]} />
-        </div>
+            onClick: click => { click.preventDefault(); navigate(matchesPath) } }, { label: title }]} />
+        </div>}
 
         <div className="rounded-2xl border border-line bg-surface p-5 laptop:p-6">
           <div>

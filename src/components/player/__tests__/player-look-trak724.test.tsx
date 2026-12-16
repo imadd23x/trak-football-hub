@@ -111,17 +111,26 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); html().remove('trak-pine', 'trak-nextgen'); delete document.documentElement.dataset.layout; localStorage.clear() })
 
 describe('TRAK-724: the player_look switch', () => {
-  it('both switches on: the frame is dark Pine, and leaving it removes the look', async () => {
+  it('both switches on, nothing chosen on this device: the frame is light Pine (TRAK-856), and leaving it removes the look', async () => {
     const { unmount } = renderApp('/player/home')
     await screen.findByRole('tablist', { name: 'Player' }, { timeout: 5000 })
     await waitFor(() => expect(html().contains('trak-pine')).toBe(true))
     // Trak is the default theme: none of the next-gen finishes apply.
     expect(html().contains('trak-nextgen')).toBe(false)
-    // TRAK-726: Arc's materials (the tab bar's glass) take their dark set with it.
-    expect(document.documentElement.dataset.theme).toBe('dark')
+    // TRAK-856 (Imad, 14 Dec): a player who never chose starts on Light, and Arc's materials take their light set.
+    expect(document.documentElement.dataset.theme).toBe('light')
     unmount()
     expect(html().contains('trak-pine')).toBe(false)
     expect(document.documentElement.dataset.theme).toBeUndefined()
+  }, 15_000)
+
+  it('Dark chosen on this device: the frame stays dark Pine (TRAK-856 keeps a saved choice)', async () => {
+    localStorage.setItem('trak.player-theme', 'dark')
+    renderApp('/player/home')
+    await screen.findByRole('tablist', { name: 'Player' }, { timeout: 5000 })
+    await waitFor(() => expect(html().contains('trak-pine')).toBe(true))
+    // TRAK-726: Arc's materials (the tab bar's glass) take their dark set with it.
+    expect(document.documentElement.dataset.theme).toBe('dark')
   }, 15_000)
 
   it('the Next-gen theme chosen on this device: .trak-nextgen instead of Pine', async () => {

@@ -4,7 +4,7 @@ import { Check } from 'lucide-react'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { markerWords, markersOf, type PlayerPlan } from '@/lib/games/lineup'
 import { slotPosition } from '@/lib/squad/formation-board'
-import { BoardBenchFace, BoardPitch, BoardPlace, type FaceMarks } from '@/components/coach/squad/formations/FormationBoard'
+import { BoardFace, BoardPitch, BoardPlace, type FaceMarks } from '@/components/coach/squad/formations/FormationBoard'
 import type { usePointerSwap } from '@/components/coach/squad/formations/usePointerSwap'
 
 /* TRAK-285 (Games 3/8): the line-up's pitch. Each slot of the formation is a button: an empty one opens the player
@@ -17,13 +17,13 @@ import type { usePointerSwap } from '@/components/coach/squad/formations/usePoin
 
 export type LineUpSpot = `slot:${number}` | `player:${string}` | 'list:bench' | 'list:not_selected' | 'list:not_attending'
 export type LineUpSwap = ReturnType<typeof usePointerSwap<LineUpSpot>>
-export type PitchPlayer = { id: string; name: string; absent: boolean; plan: PlayerPlan }
+export type PitchPlayer = { id: string; name: string; absent: boolean; plan: PlayerPlan; picture?: string }
 
 const RING = { stretch: 'shadow-[0_0_0_3px_rgb(var(--t-attention))]', lead: 'shadow-[0_0_0_3px_rgb(var(--t-success))]' } as const
 
-function marks(name: string, plan: PlayerPlan, absent: boolean): FaceMarks {
+function marks(name: string, plan: PlayerPlan, absent: boolean, picture?: string): FaceMarks {
   const { done, context, ring } = markersOf(plan)
-  return { name, done, context, absent, ring: ring ? RING[ring] : '' }
+  return { name, done, context, absent, picture, ring: ring ? RING[ring] : '' }
 }
 const said = (plan: PlayerPlan, absent: boolean) =>
   [...markerWords(plan), ...(absent ? [i18n.t('coachMatches:cantMakeItWord')] : [])].map(word => `, ${word}`).join('')
@@ -48,7 +48,7 @@ export function Pitch({ shape, format, starters, selected, onSelect, swap, class
     const spot: LineUpSpot = `slot:${slot}`
     const drag = player && swap ? swap.bind(spot, player.name) : target(swap, spot)
     return <BoardPlace key={slot} {...drag} at={at} on={selected === slot} over={swap?.drag?.over === spot}
-      face={player ? marks(player.name, player.plan, player.absent) : null} line={slotPosition(shape, slot)} size={phone ? 'sm' : 'md'}
+      face={player ? marks(player.name, player.plan, player.absent, player.picture) : null} line={slotPosition(shape, slot)} size={phone ? 'md' : 'lg'}
       aria-label={player ? i18n.t('coachMatches:slotFilled', { name: player.name, slot, said: said(player.plan, player.absent) }) : i18n.t('coachMatches:slotEmpty', { slot })}
       data-ring={(player && markersOf(player.plan).ring) || undefined}
       onClick={() => { if (!swap?.wasDrag()) onSelect(slot) }} />
@@ -69,10 +69,11 @@ export function MarkersKey() {
   </ul>
 }
 
-/** A face off the pitch, on the Bench, Not selected or Not attending tab: it opens the player's sheet, and drags onto
- *  the pitch. A family's "Can't make it" shows on it wherever the child is. */
+/** A player off the pitch, on the Bench, Not selected or Not attending list: TRAK-860 (Pen) a row with their disc, full
+ *  name, and shirt and position. It opens the player's sheet, and drags onto the pitch. A family's "Can't make it"
+ *  shows on it wherever the child is. */
 export function ListFace({ player, plan, list, detail, on, onOpen, swap }: {
-  player: { id: string; name: string; absent?: boolean }
+  player: { id: string; name: string; absent?: boolean; picture?: string }
   plan: PlayerPlan
   list: 'bench' | 'not selected' | 'not attending'
   detail: string
@@ -82,7 +83,14 @@ export function ListFace({ player, plan, list, detail, on, onOpen, swap }: {
 }) {
   const spot: LineUpSpot = `player:${player.id}`
   const drag: HTMLAttributes<HTMLButtonElement> = swap ? swap.bind(spot, player.name) : {}
-  return <BoardBenchFace {...drag} on={on} over={swap?.drag?.over === spot} face={marks(player.name, plan, !!player.absent)} detail={detail}
+  const over = swap?.drag?.over === spot
+  return <button type="button" {...drag} aria-pressed={on}
+    className={`flex min-h-14 w-full select-none items-center gap-3 rounded-xl px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors ${
+      over ? 'bg-brand/20' : on ? 'bg-brand/10' : ''}`}
     aria-label={i18n.t('coachMatches:listFace', { name: player.name, list: i18n.t(list === 'bench' ? 'coachMatches:listBench' : list === 'not selected' ? 'coachMatches:listNotSelected' : 'coachMatches:listNotAttending'), said: said(plan, !!player.absent) })} data-ring={markersOf(plan).ring ?? undefined}
-    onClick={() => { if (!swap?.wasDrag()) onOpen() }} />
+    onClick={() => { if (!swap?.wasDrag()) onOpen() }}>
+    <BoardFace {...marks(player.name, plan, !!player.absent, player.picture)} size="md" />
+    <span className="min-w-0 flex-1 truncate font-medium text-ink">{player.name}</span>
+    <span className="shrink-0 text-sm text-ink-3">{detail}</span>
+  </button>
 }

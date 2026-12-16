@@ -25,4 +25,7 @@
 .content[data-state="inactive"] { pointer-events: none; }
 .content:focus-visible { --focus-outline-offset: 3px; border-radius: var(--radius-control); }
 @media (prefers-reduced-motion: reduce) { .trigger { transition: none; } }
-
+/* Trak (TRAK-860): a list that fills its column, the tabs sharing it equally. */
+.listShell[data-fill] { display: flex; width: 100%; }
+.listShell[data-fill] .viewport, .listShell[data-fill] .list { width: 100%; }
+.listShell[data-fill] .trigger { flex: 1 1 0; padding-block: 4px; white-space: normal; text-align: center; line-height: 1.2; }

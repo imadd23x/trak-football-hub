@@ -37,8 +37,9 @@ describe('done marks stay green, the pitch has its own green', () => {
 
   it('the pitch is drawn in the pitch green', () => {
     const board = readFileSync(join(SRC, 'components/coach/squad/formations/FormationBoard.tsx'), 'utf8')
-    expect(lineOf('components/coach/squad/formations/FormationBoard.tsx', 'viewBox="0 0 100 125"')).toContain('text-pitch')
-    expect(lineOf('components/coach/squad/formations/FormationBoard.tsx', 'aspect-[4/5]')).toContain('bg-pitch/5')
+    // TRAK-860 (Pen): the pitch is filled with the pitch green, its markings light on it.
+    expect(lineOf('components/coach/squad/formations/FormationBoard.tsx', 'aspect-[4/5]')).toMatch(/\bbg-pitch\b/)
+    expect(lineOf('components/coach/squad/formations/FormationBoard.tsx', 'viewBox="0 0 100 125"')).toContain('text-surface')
     expect(board).not.toMatch(/bg-brand\/5/)
   })
 })

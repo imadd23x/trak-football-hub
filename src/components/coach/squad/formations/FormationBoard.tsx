@@ -1,6 +1,6 @@
 import { useEffect, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react'
 import { Check, TriangleAlert, Undo2 } from 'lucide-react'
-import { PlayerFace } from '@/components/trak/PlayerFace'
+import { Avatar } from '@/components/arc/avatar/avatar'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { lineName, slotsOf, type Format } from '@/lib/games/formations'
 import type { Position } from '@/lib/positions'
@@ -51,8 +51,8 @@ function ringClass(player: BoardPlayer, fit: Fit) {
 }
 
 function Markings() {
-  return <svg viewBox="0 0 100 125" preserveAspectRatio="none" className="absolute inset-0 size-full text-pitch" aria-hidden="true">
-    <g fill="none" stroke="currentColor" strokeOpacity={0.25} strokeWidth={0.6}>
+  return <svg viewBox="0 0 100 125" preserveAspectRatio="none" className="absolute inset-0 size-full text-surface" aria-hidden="true">
+    <g fill="none" stroke="currentColor" strokeOpacity={0.2} strokeWidth={0.6}>
       <rect x="1" y="1" width="98" height="123" rx="2" />
       <line x1="1" y1="62.5" x2="99" y2="62.5" />
       <circle cx="50" cy="62.5" r="11" />
@@ -69,8 +69,9 @@ export function BoardPitch({ label, shape, format, place, className = '' }: {
 }) {
   // TRAK-657: 12%–88% keeps a place inside only on a pitch at least 333 px tall. A smaller one (the match line-up at
   // 1,280 px is 316 px) cut the keeper's line word off the bottom. So a place's centre also stays half a place from
-  // every edge: a filled place is 76 × 80 px from a tablet up, 56 × 57 px on a phone.
-  return <div className={`relative mx-auto aspect-[4/5] w-full max-w-[460px] overflow-hidden rounded-xl border border-line bg-pitch/5 [--half-w:28px] [--half-h:29px] tablet:[--half-w:38px] tablet:[--half-h:40px] ${className}`}
+  // every edge: a filled place is 76 × 80 px from a tablet up, 56 × 64 px on a phone.
+  // TRAK-860 (Pen, Imad 16 Dec): the pitch is dark, its places white discs with white names.
+  return <div className={`relative mx-auto aspect-[4/5] w-full max-w-[460px] overflow-hidden rounded-2xl bg-pitch [--half-w:28px] [--half-h:32px] tablet:[--half-w:38px] tablet:[--half-h:40px] ${className}`}
     role="group" aria-label={label}>
     <Markings />
     {slotsOf(shape).slice(0, format).map(({ slot, x, y }) => place(slot, {
@@ -80,15 +81,16 @@ export function BoardPitch({ label, shape, format, place, className = '' }: {
   </div>
 }
 
-export type FaceMarks = { name: string; ring?: string; done?: boolean; context?: boolean; absent?: boolean }
+export type FaceMarks = { name: string; ring?: string; done?: boolean; context?: boolean; absent?: boolean; picture?: string }
 
-/** A drawn face in its ring. TRAK-358: a ✓ bottom right, an i top right, and a "can't make it" warning top left. The
- *  marks are drawn only; the face's button says them in words. */
-export function BoardFace({ name, ring = '', done = false, context = false, absent = false, size }: FaceMarks & { size: 'sm' | 'md' }) {
+/** A player's disc in its ring: their initials, or their picture where the academy has player_pictures (TRAK-860, as
+ *  Pen draws it). White on the pitch, grey off it. TRAK-358: a ✓ bottom right, an i top right, and a "can't make it"
+ *  warning top left. The marks are drawn only; the face's button says them in words. */
+export function BoardFace({ name, ring = '', done = false, context = false, absent = false, picture, size, pitch = false }: FaceMarks & { size: 'sm' | 'md' | 'lg'; pitch?: boolean }) {
   // TRAK-798: a grid, so the box is exactly the face. As a line of text it was a pixel taller than wide on a phone,
   // and the ring drawn around it came out egg-shaped on an iPhone.
   return <span className={`relative grid rounded-full ${ring}`}>
-    <PlayerFace name={name} size={size} aria-hidden="true" />
+    <Avatar name={name} src={picture} size={size} aria-hidden="true" className={`text-[13px] font-semibold ${pitch ? '!bg-surface !text-ink' : ''}`} />
     {absent && <TriangleAlert size={14} aria-hidden="true" data-mark="absent" className="absolute -left-1.5 -top-1.5 rounded-full bg-surface text-warning" />}
     {context && <span aria-hidden="true" data-mark="context" className={`${MARK} -right-1.5 -top-1.5 bg-ink font-serif italic text-surface`}>i</span>}
     {done && <span aria-hidden="true" data-mark="done" className={`${MARK} -bottom-1.5 -right-1.5 bg-success text-on-brand`}><Check size={10} strokeWidth={3} /></span>}
@@ -96,22 +98,24 @@ export function BoardFace({ name, ring = '', done = false, context = false, abse
 }
 
 type PlaceProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  at: CSSProperties; on: boolean; over: boolean; face: FaceMarks | null; line: Position; size: 'sm' | 'md'
+  at: CSSProperties; on: boolean; over: boolean; face: FaceMarks | null; line: Position; size: 'sm' | 'md' | 'lg'
 }
 
-/** One place on the pitch: the face and first name, or an empty "+", and the line it asks for. Highlighted while
+/** One place on the pitch: the face and first name, or an empty "+" with the line it asks for. Highlighted while
  *  selected, or while a drag is over it. */
 export function BoardPlace({ at, on, over, face, line, size, style, ...button }: PlaceProps) {
   const { t } = useTranslation()
   return <button type="button" {...button} aria-pressed={on}
     className={`absolute grid w-[56px] -translate-x-1/2 -translate-y-1/2 select-none justify-items-center gap-1 rounded-xl p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors tablet:w-[76px] ${
-      over ? 'bg-brand/20 ring-2 ring-brand' : on ? 'bg-brand/15 ring-2 ring-brand' : ''}`}
+      over ? 'bg-surface/25 ring-2 ring-surface' : on ? 'bg-surface/15 ring-2 ring-surface' : ''}`}
     style={{ ...style, ...at }}>
     {face ? <>
-      <BoardFace {...face} size={size} />
-      <span className="max-w-full truncate rounded bg-surface/90 px-0.5 text-[11px] font-medium leading-4 text-ink tablet:text-[12px]">{first(face.name)}</span>
-    </> : <span aria-hidden="true" className="grid size-7 place-items-center rounded-full border border-dashed border-ink/40 bg-surface/70 text-ink-3 tablet:size-9">+</span>}
-    <span aria-hidden="true" className="hidden text-[11px] leading-3 text-ink-3 tablet:block">{t(SHORT_WORD[line])}</span>
+      <BoardFace {...face} size={size} pitch />
+      <span className="max-w-full truncate text-[11px] font-medium leading-4 text-surface tablet:text-[12px]">{first(face.name)}</span>
+    </> : <>
+      <span aria-hidden="true" className="grid size-7 place-items-center rounded-full border border-dashed border-surface/60 text-surface tablet:size-9">+</span>
+      <span aria-hidden="true" className="hidden text-[11px] leading-3 text-surface/80 tablet:block">{t(SHORT_WORD[line])}</span>
+    </>}
   </button>
 }
 
@@ -131,7 +135,7 @@ export function BoardBenchFace({ on, over, face, detail, ...button }: ButtonHTML
 /** The face that follows a finger or the mouse while dragging. */
 export function DragGhost<S extends string>({ drag }: { drag: Dragging<S> | null }) {
   return drag && <div aria-hidden="true" className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-lg"
-    style={{ left: drag.x, top: drag.y }}><PlayerFace name={drag.name} size="md" /></div>
+    style={{ left: drag.x, top: drag.y }}><Avatar name={drag.name} size="md" className="font-semibold" /></div>
 }
 
 export function FormationBoard({ title, shape, format, starters, players, bench, onSwap, onUndo, canUndo }: {
@@ -194,7 +198,7 @@ export function FormationBoard({ title, shape, format, starters, players, bench,
         const label = player ? t('coachSquad:fmPlaceFilled', { name: player.name, line, slot, fit: fitWords(player, fit) }) + chosen
           : t('coachSquad:fmPlaceEmpty', { slot, line }) + chosen
         return <BoardPlace key={slot} {...bind(spot, player?.name ?? t('coachSquad:fmPlaceN', { slot }))} at={at} on={on} over={drag?.over === spot}
-          face={player ? { name: player.name, ring: ringClass(player, fit) } : null} line={slotPosition(shape, slot)} size={phone ? 'sm' : 'md'}
+          face={player ? { name: player.name, ring: ringClass(player, fit) } : null} line={slotPosition(shape, slot)} size={phone ? 'md' : 'lg'}
           aria-label={label} title={player ? `${player.name} · ${fitWords(player, fit)}` : undefined}
           data-fit={player ? (player.canPlay ? fit : 'gone') : 'empty'} onClick={() => tap(spot)} />
       }} />

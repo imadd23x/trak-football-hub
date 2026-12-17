@@ -388,16 +388,20 @@ test('Feedback on a phone keeps its list', async ({ page, context }) => {
   await expect(page.getByRole('table')).toHaveCount(0)
 })
 
-// TRAK-574 (Dimos, 25 Nov): one column on every screen. The month is a low strip across the top, and the chosen day
-// sits under it, in view without scrolling.
-for (const [label, width, height] of [['an upright tablet', 820, 1180], ['a laptop', 1440, 900], ['a short laptop', 1280, 720]] as const) {
-  test(`the Calendar on ${label}: the chosen day under the month strip, in view`, async ({ page, context }) => {
+// TRAK-574 (Dimos, 25 Nov): one column on every screen, the chosen day in view without scrolling. TRAK-876 (Imad,
+// 17 Dec): the week (Home's week picker) on top in place of the month strip, the day under it; no sideways scroll on a
+// phone, in English or Greek.
+for (const [label, width, height, language] of [['a phone', 390, 844, 'en'], ['a phone in Greek', 390, 844, 'el'], ['an upright tablet', 820, 1180, 'en'],
+  ['a laptop', 1440, 900, 'en'], ['a short laptop', 1280, 720, 'en']] as const) {
+  test(`Events on ${label}: the chosen day under the week, in one column`, async ({ page, context }) => {
+    if (language === 'el') await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
     const { unexpected } = await open(page, context, 'coach', '/coach/schedule', width, height)
-    const month = (await page.getByRole('grid').boundingBox())!
-    const day = (await page.getByText('Nothing planned', { exact: true }).boundingBox())!
-    expect(day.y).toBeGreaterThan(month.y + month.height)
-    expect(day.y + day.height).toBeLessThan(height)
-    expect(month.height).toBeLessThan(120)
+    await expect(page.locator('[data-day]')).toHaveCount(7)
+    const week = (await page.locator('section:has([data-day])').first().boundingBox())!
+    const day = (await page.locator('#schedule-day').boundingBox())!
+    expect(day.y).toBeGreaterThan(week.y + week.height)
+    expect(Math.abs(day.x - week.x)).toBeLessThanOrEqual(1)
+    if (width > 390) expect(day.y + day.height).toBeLessThan(height)
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
     expect(unexpected).toEqual([])
   })

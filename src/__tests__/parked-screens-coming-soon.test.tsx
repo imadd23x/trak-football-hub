@@ -31,7 +31,8 @@ const READ_RPCS = ['my_consent_status', 'my_session_is_live', 'get_children_awai
 // audit on the PR, and each screen's own actions are asserted below.
 // The month picker's months are navigation too (TRAK-256: its first month is no
 // longer the shown one, so clicking through them would walk the calendar away).
-const NAVIGATION = /^(|DEV|Back|Home|Squad|Feedback|Sessions|Profile|Matches|Card|Alerts|Overview|Squads|Radar|Coaches|Previous month|Next month|.+, choose month and year|Earlier months|Later months|[A-Za-z]+ \d{4}|Week|Month|Season|All|U\d+s?|\d{1,2}|HOW TRAK WORKS.*|SETTINGS.*|Close|×)$/i
+// TRAK-876: so are Events' week arrows, Today and its days ("Monday 21 December, nothing planned").
+const NAVIGATION = /^(|DEV|Back|Home|Squad|Feedback|Sessions|Profile|Matches|Card|Alerts|Overview|Squads|Radar|Coaches|Previous month|Next month|Previous week|Next week|Today|[A-Za-z]+day \d{1,2} [A-Za-z]+, .+|.+, choose month and year|Earlier months|Later months|[A-Za-z]+ \d{4}|Week|Month|Season|All|U\d+s?|\d{1,2}|HOW TRAK WORKS.*|SETTINGS.*|Close|×)$/i
 
 let sequence = 0
 let role = 'coach'

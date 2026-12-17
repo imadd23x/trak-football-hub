@@ -63,7 +63,7 @@ function fixtures() {
 }
 
 const card = (title: string) => screen.getByText(title, { selector: 'p' }).closest('div.rounded-2xl') as HTMLElement
-const cell = (date: string) => document.querySelector(`[data-present] [data-date="${date}"]`) as HTMLElement
+const cell = (date: string) => document.querySelector(`[data-day][data-date="${date}"]`) as HTMLElement
 
 async function open() {
   renderApp('/coach/schedule')
@@ -79,11 +79,13 @@ describe('TRAK-255: the coach\'s Events', { timeout: 20_000 }, () => {
   })
   afterEach(() => vi.useRealTimers())
 
-  it('is called Events, and its legend names Cancelled and Needs you', async () => {
+  // TRAK-876: the week picker's key; Cancelled only in a week with a cancelled event (as on Home).
+  it('is called Events, and its legend names each kind and Needs you', async () => {
     await open()
     expect(screen.getByRole('heading', { level: 1, name: 'Events' })).toBeInTheDocument()
     const key = screen.getByRole('group', { name: 'Colour key' })
-    for (const label of ['Training', 'Match', 'Other', 'Cancelled', 'Needs you']) expect(within(key).getByText(label)).toBeInTheDocument()
+    for (const label of ['Training', 'Match', 'Other', 'Needs you']) expect(within(key).getByText(label)).toBeInTheDocument()
+    expect(within(key).queryByText('Cancelled')).toBeNull()
   })
 
   it('each event says its state and opens its venue in Maps', async () => {

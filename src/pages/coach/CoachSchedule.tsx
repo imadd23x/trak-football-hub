@@ -26,7 +26,7 @@ import { QuickAdd } from '@/components/coach/QuickAdd'
 import { useGameEvaluations } from '@/components/coach/games/useGames'
 import { useFeature, useParked } from '@/components/trak/parked'
 import {
-  CANCELLED_COLOR, COMPETITIONS, DURATIONS, clashMessage, draftClashes, EVENT_COLOR, lockedMessage, startedLocked, EVENT_KINDS, FAMILY_NOTE_MAX, NO_TIME_COLOR, WEEKDAYS, blankForm, canDelete, cancelPatch, dateAsDay, dayAsDate, formatEventDay,
+  CANCELLED_COLOR, COMPETITIONS, DURATIONS, clashMessage, draftClashes, EVENT_COLOR, lockedMessage, startedLocked, FAMILY_NOTE_MAX, NO_TIME_COLOR, WEEKDAYS, blankForm, canDelete, cancelPatch, dateAsDay, dayAsDate, formatEventDay,
   isCancelled, pastDateProblem, seriesDates, thisAndFollowing, whatProblem,
   type Clash, type EventKind, type EventRow, type Repeat,
 } from '@/lib/coach-events'
@@ -35,8 +35,11 @@ import { FixtureImport } from '@/components/coach/FixtureImport'
 import { DraftsReviewSheet } from '@/components/coach/DraftsReview'
 import { publishDrafts, upcomingDrafts } from '@/lib/draft-review'
 import { DatePicker } from '@/components/arc/date-picker/date-picker'
-import { MonthStrip } from '@/components/coach/MonthStrip'
-import { BTN, BTN_DARK, CARD, GOOD, LOST, QUIET, SectionHeading, SquadBadge, WAIT } from '@/components/coach/pitch-ready'
+import { WeekPicker, type WeekDay, type WeekEvent } from '@/components/arc/blocks/availability-picker/week-picker'
+import { weekDays } from '@/components/trak/WeekStrip'
+import { weekdayDayMonth } from '@/lib/squad/format'
+import { addDays, format, parseISO } from 'date-fns'
+import { BTN, BTN_DARK, CARD, GOOD, LIST, LIST_ROW, LOST, QUIET, ROW_BAR, RowWhen, SectionHeading, SquadBadge, WAIT } from '@/components/coach/pitch-ready'
 import { TimePicker } from '@/components/arc/time-picker/time-picker'
 import { Stepper } from '@/components/arc/stepper/stepper'
 import { Button } from '@/components/arc/button/button'
@@ -59,7 +62,7 @@ import {
 } from '@/lib/event-edit'
 import { useNotedTrainings } from '@/components/coach/training/useTraining'
 import { MorphBlock, SkeletonMorph } from '@/components/arc/skeleton-morph/skeleton-morph'
-import { currentLanguage, i18n, useLanguage } from '@/lib/i18n'
+import { currentLanguage, dateLocale, i18n, useLanguage } from '@/lib/i18n'
 import { PageTitle } from '@/components/coach/PageTop'
 import { shownTitle } from '@/lib/event-title'
 
@@ -96,8 +99,6 @@ type CalEvent = {
 // ── Colours ──────────────────────────────────────────────────────────────────
 
 const TYPE_COLOR: Record<ShownType, string> = EVENT_COLOR
-/** TRAK-255: the amber of "needs you" (a register to take, a match to log), as the calendar's corner. */
-const NEEDS_YOU_COLOR = 'rgb(var(--t-attention))' // TRAK-270: a clear yellow, never text
 /** TRAK-461: an event card's usual height, and its placeholder filling the column as the card does. */
 const EVENT_CARD = 140
 const FILL = { width: '100%' }
@@ -205,8 +206,6 @@ export default function CoachSchedule() {
 
   // Calendar view state
   const today = new Date()
-  const [viewYear,  setViewYear]  = useState(today.getFullYear())
-  const [viewMonth, setViewMonth] = useState(today.getMonth())
   const [selected,  setSelected]  = useState<string>(toDateStr(today))
   useEffect(() => { setCreateDay(selected); return () => setCreateDay(null) }, [selected])
 
@@ -333,15 +332,26 @@ export default function CoachSchedule() {
   // TRAK-255: a day waits for the coach while an event that has started has no register (training,
   // other) or no match log (match): the same rules as its Take register and Log match buttons.
   const noted = useNotedTrainings()
-  const needsYou = useMemo(() => {
-    const days = new Set<string>()
-    for (const e of allEvents) {
-      const r = e.row
-      if (!r || !r.published || isCancelled(r) || registerSession.has(r.id) || !hasStarted(r) || noted.has(r.id)) continue
-      if (r.event_type === 'match' || !registerProblem(r)) days.add(e.date)
-    }
-    return days
-  }, [allEvents, registerSession, noted])
+  const waitsForCoach = (r: EventRow) => r.published && !isCancelled(r) && !registerSession.has(r.id) && hasStarted(r) && !noted.has(r.id)
+    && (r.event_type === 'match' || !registerProblem(r))
+
+  // TRAK-876 (Imad, 17 Dec): the week the picked day is in, as Home's week strip draws it, in place of the month.
+  const locale = dateLocale()
+  const week: WeekDay[] = weekDays(parseISO(selected)).map(date => ({
+    id: date,
+    short: format(parseISO(date), 'EEE', { locale }),
+    date: format(parseISO(date), 'd'),
+    full: format(parseISO(date), 'EEEE d MMMM', { locale }),
+    today: date === toDateStr(today),
+    events: (byDate[date] ?? []).map((ev): WeekEvent => ({ id: ev.id, kind: ev.type, title: ev.title, time: ev.time ?? null, note: '',
+      state: !ev.row ? 'logged' : isCancelled(ev.row) ? 'cancelled' : waitsForCoach(ev.row) ? 'needs-you' : ev.row.published ? 'published' : 'draft' })),
+  }))
+  const moveWeek = (days: number) => setSelected(toDateStr(addDays(parseISO(selected), days)))
+  // TRAK-876: what comes after the picked day, under it; each row opens its event's page.
+  const comingUp = allEvents.filter(ev => ev.row && !isCancelled(ev.row) && ev.date > selected)
+    .sort((a, b) => `${a.date} ${a.time ?? ''}`.localeCompare(`${b.date} ${b.time ?? ''}`)).slice(0, 8)
+  const pageOf = (row: EventRow) => row.event_type === 'match' && games ? `/coach/matches/${row.id}`
+    : row.event_type === 'training' && trainingOn ? `/coach/training/${row.id}` : eventPagePath(row.id)
 
   /** TRAK-283: with Games on, a match just published offers its next step, which opens its game page. */
   const publishedToast = (text: string, matchId?: string) => toast.success(text, games && matchId
@@ -394,8 +404,7 @@ export default function CoachSchedule() {
     setParams({}, { replace: true })
     setEventSheetsKey(key => key + 1)
     if (row.event_date) {
-      const [y, m] = row.event_date.split('-').map(Number)
-      setViewYear(y); setViewMonth(m - 1); setSelected(row.event_date)
+      setSelected(row.event_date)
     }
     // TRAK-230: a started event isn't edited or cancelled, whatever the link says.
     if ((action === 'edit' || action === 'cancel') && startedLocked(row)) toast.error(t('coachSchedule:startedLocked'))
@@ -546,41 +555,14 @@ export default function CoachSchedule() {
 
         {loadFailed && <LoadError what={t('coachSchedule:scheduleWhat')} onRetry={retry} retrying={retrying} />}
 
-        {/* ── One column on every screen: the month on top, then any notice (TRAK-154's drafts to come, as the season
-            plan's "Not shared yet" box), then the picked day's events. ── */}
+        {/* ── One column on every screen: the week on top, then any notice (TRAK-154's drafts to come, as the season
+            plan's "Not shared yet" box), then the picked day's events and what comes after. ── */}
         <div className="grid gap-6">
-        <section aria-label={t('coachSchedule:calendar')} className={`${CARD} arc grid gap-3 px-4 py-3 sm:px-5`}>
-          {/* TRAK-574: the month as one low strip across the top (MonthStrip), not a square grid, so a tapped day's
-              events show straight under it without scrolling. */}
-          <MonthStrip locale={currentLanguage() === 'en' ? 'en-GB' : currentLanguage()}
-            value={new Date(`${selected}T12:00:00`)} onChange={date => setSelected(toDateStr(date))}
-            month={new Date(viewYear, viewMonth, 1)}
-            onMonthChange={month => { setViewYear(month.getFullYear()); setViewMonth(month.getMonth()) }}
-            marks={date => (byDate[toDateStr(date)] ?? []).map(ev => ev.row && isCancelled(ev.row) ? { color: CANCELLED_COLOR, hollow: true } : TYPE_COLOR[ev.type])}
-            attention={date => needsYou.has(toDateStr(date))} />
-
-          {/* Legend. TRAK-255: Cancelled (the hollow ring the strip draws) and Needs you (the amber corner). */}
-          <div role="group" aria-label={t('coachSchedule:colourKey')}
-            className="flex w-full flex-wrap items-center gap-x-4 gap-y-1.5 border-t-2 border-line-soft pt-2.5">
-            {EVENT_KINDS.map(type => (
-              <div key={type} className="flex items-center gap-2">
-                <div className="h-2.5 w-2.5 rounded-full" style={{ background: TYPE_COLOR[type] }} />
-                <span className="text-xs font-bold text-ink-2">{t(TYPE_WORD[type])}</span>
-              </div>
-            ))}
-            <div className="flex items-center gap-2">
-              <div className="box-border h-2.5 w-2.5 rounded-full" style={{ border: `1.5px solid ${CANCELLED_COLOR}` }} />
-              <span className="text-xs font-bold text-ink-2">{t('coachHome:noteCancelled')}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              {/* Coach Home's corner (TRAK-270), as the strip draws it. */}
-              <div className="h-2.5 w-2.5" style={{ filter: 'drop-shadow(0 0 .6px rgb(var(--t-warning)))' }}>
-                <div className="h-full w-full" style={{ background: NEEDS_YOU_COLOR, clipPath: 'polygon(0 0, 100% 0, 100% 100%)' }} />
-              </div>
-              <span className="text-xs font-bold text-ink-2">{t('coachHome:needsYouTitle')}</span>
-            </div>
-          </div>
-        </section>
+        {/* TRAK-876 (Imad, 17 Dec): Arc's week picker, as on Home, in place of the month (TRAK-574's MonthStrip). The
+            picked day is the page's: its events are the cards under it, and the arrows move it a week. */}
+        <WeekPicker strip title={new Intl.DateTimeFormat(currentLanguage() === 'en' ? 'en-GB' : currentLanguage(), { month: 'long', year: 'numeric' }).format(parseISO(selected))}
+          days={week} loading={!loaded && !loadFailed} value={selected} onDayChange={setSelected} onPrevWeek={() => moveWeek(-7)} onNextWeek={() => moveWeek(7)}
+          actions={<Button variant="ghost" size="sm" disabled={selected === toDateStr(today)} onClick={() => setSelected(toDateStr(today))}>{t('coachHome:today')}</Button>} />
 
         {/* TRAK-852: a white card whose triangle says it waits, as Pen draws it; it was an amber box. */}
         {eventsOn && drafts.length > 0 && <div className="flex flex-col justify-between gap-3 rounded-2xl border border-line bg-surface p-4 sm:flex-row sm:items-center">
@@ -791,6 +773,26 @@ export default function CoachSchedule() {
           )}
           </SkeletonMorph>
         </section>
+
+        {/* TRAK-876 (Imad, 17 Dec): "Bring 'Coming up' to under the next or current event." Rows as Matches' and
+            Training's lists draw them. */}
+        {comingUp.length > 0 && <section aria-labelledby="schedule-coming" className="grid gap-3.5">
+          <SectionHeading id="schedule-coming">{t('common:comingUp')}</SectionHeading>
+          <ul className={LIST}>
+            {comingUp.map(ev => <li key={ev.id}>
+              <Link to={pageOf(ev.row!)} className={LIST_ROW}>
+                <span aria-hidden="true" className={ROW_BAR} style={{ background: TYPE_COLOR[ev.type] }} />
+                <RowWhen day={weekdayDayMonth(ev.date)} time={ev.time ?? null} />
+                <span className="grid min-w-0 flex-1">
+                  <span className="break-words text-base font-medium text-ink">{shownTitle({ title: ev.title, opponent: ev.row!.opponent })}</span>
+                  {(ev.venue || everySquad) && <span className="truncate text-[13px] text-ink-2">
+                    {[everySquad ? squadName(ev.squad) : null, ev.venue ? venueParts(ev.venue)?.text : null].filter(Boolean).join(' · ')}</span>}
+                </span>
+                {!ev.row!.published && <span className={QUIET}>{t('coachHome:stateDraft')}</span>}
+              </Link>
+            </li>)}
+          </ul>
+        </section>}
       </div>
 
       {/* ── Cancel sheet ──────────────────────────────────────────────────── */}
@@ -908,9 +910,7 @@ export default function CoachSchedule() {
             </> : <p role="alert" className="text-[12px] text-danger" style={font}>{sheet.refusal}</p>}
             {sheet.weeks[0] && (
               <button onClick={() => {
-                const date = sheet.weeks[0].date
-                const [y, m] = date.split('-').map(Number)
-                setViewYear(y); setViewMonth(m - 1); setSelected(date)
+                setSelected(sheet.weeks[0].date)
                 setSheet({ kind: 'closed' })
               }}
                 className="w-full py-3 rounded-xl text-[14px] font-medium"

@@ -655,21 +655,22 @@ test.describe('TRAK-189 calendar on Dubai time', () => {
     const unexpected: string[] = []
     await coachBackend(context, unexpected, true, true)
     await page.goto('/coach/schedule')
-    const day = page.getByRole('gridcell', { selected: true })
-    const ring = day.locator('[aria-hidden="true"] > span').first()
+    // TRAK-876: the week picker's day (Home's), in place of the month strip's cell.
+    const day = page.locator('[data-day][aria-pressed="true"]')
+    const ring = day.locator('[aria-hidden="true"] > i[data-hollow]').first()
     await expect(ring).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
     await expect(ring).toHaveCSS('border-top-style', 'solid')
-    // A neutral backing keeps the red outline distinct from the green disc.
-    await expect(ring.locator('..')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+    // A light ring around it keeps the red outline distinct from the picked day's green.
+    await expect(ring).toHaveCSS('box-shadow', /1\.5px/)
     await page.screenshot({ path: testInfo.outputPath('cancelled-calendar-selected.png'), fullPage: true })
     // TRAK-270 (Tarek, 23 Oct): needs you is its own colour, not the warning one, with a dark edge. TRAK-853: in light
     // Pine, the coach's look, that is Tarek's yellow too since TRAK-872 (it was an amber, 176 120 0).
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--t-attention').trim())).toBe('234 179 8')
-    const needsYou = page.getByRole('group', { name: 'Colour key' }).getByText('Needs you').locator('xpath=preceding-sibling::div[1]')
-    await expect(needsYou.locator('div')).toHaveCSS('background-color', 'rgb(234, 179, 8)')
+    const needsYou = page.getByRole('group', { name: 'Colour key' }).getByText('Needs you').locator('i')
+    await expect(needsYou).toHaveCSS('background-color', 'rgb(234, 179, 8)')
     await expect(needsYou).toHaveCSS('filter', /drop-shadow/)
     // TRAK-270 (Tarek, 23 Oct): the legend's mark is coach Home's corner, not a triangle.
-    await expect(needsYou.locator('div')).toHaveCSS('clip-path', 'polygon(0px 0px, 100% 0px, 100% 100%)')
+    await expect(needsYou).toHaveCSS('clip-path', 'polygon(0px 0px, 100% 0px, 100% 100%)')
     // TRAK-272, TRAK-275: a card's actions are big enough to tap, and tapping the card opens its sheet. TRAK-508 (20 Nov):
     // Share is a green next-step button at the card's bottom right, out of the outline group of icons.
     await expect(page.getByRole('group', { name: 'Actions for League' }).getByRole('button', { name: 'Share League' })).toHaveCount(0)
@@ -690,17 +691,20 @@ test.describe('TRAK-189 calendar on Dubai time', () => {
     const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(new Date())
     await page.clock.setFixedTime(new Date(`${day}T17:00:00Z`)) // 21:00 in Dubai: the 20:00 kick-off has passed
     await page.goto('/coach/schedule')
-    const cell = page.getByRole('gridcell', { name: /needs you/ })
+    // TRAK-876: the week picker's day (Home's), whose corner is its ::after.
+    const cell = page.getByRole('button', { name: /needs you/ })
     await expect(cell).toHaveCount(1)
-    const flag = cell.locator('[aria-hidden="true"]').filter({ hasNot: page.locator('span') }).first()
-    await expect(flag).toHaveCSS('clip-path', 'polygon(0px 0px, 100% 0px, 100% 100%)')
-    await expect(flag).toHaveCSS('border-top-right-radius', '4px')
-    await expect(flag).toHaveCSS('background-color', 'rgb(234, 179, 8)') // light Pine's needs you (TRAK-853)
-    const [f, c] = [(await flag.boundingBox())!, (await cell.boundingBox())!]
-    expect(f.x).toBeGreaterThanOrEqual(c.x)
-    expect(f.y).toBeGreaterThanOrEqual(c.y)
-    expect(f.x + f.width).toBeLessThanOrEqual(c.x + c.width)
-    expect(f.y + f.height).toBeLessThanOrEqual(c.y + c.height)
+    const flag = await cell.evaluate(el => {
+      const after = getComputedStyle(el, '::after')
+      return { clip: after.clipPath, radius: after.borderTopRightRadius, fill: after.backgroundColor, top: parseFloat(after.top), right: parseFloat(after.right), width: parseFloat(after.width) }
+    })
+    expect(flag.clip).toBe('polygon(0px 0px, 100% 0px, 100% 100%)')
+    expect(flag.radius).toBe('4px')
+    expect(flag.fill).toBe('rgb(234, 179, 8)') // light Pine's needs you (TRAK-853)
+    // Inside the day's top-right corner.
+    expect(flag.top).toBeGreaterThanOrEqual(0)
+    expect(flag.right).toBeGreaterThanOrEqual(0)
+    expect(flag.width).toBeLessThanOrEqual(12)
     await cell.screenshot({ path: testInfo.outputPath('needs-you-corner.png'), scale: 'device' })
     expect(unexpected).toEqual([])
   })

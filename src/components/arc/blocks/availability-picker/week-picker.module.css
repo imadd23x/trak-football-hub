@@ -33,11 +33,11 @@
 .slotsHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; margin-top: 16px; padding: 14px 20px 0; border-top: 1px solid var(--border-subtle); }
 /* Trak (Imad, 23 Oct): "Friday 23 October · Today" ran under the legend on a phone; without room, the legend takes its own line. */
 .slotsTitle { min-width: 0; margin: 0; font-size: var(--text-sm); font-weight: 500; }
-.legend { display: inline-flex; flex: none; align-items: center; gap: 6px; color: var(--text-muted); font-size: var(--text-xs); }
+.legend { display: inline-flex; flex: none; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: var(--text-muted); font-size: var(--text-xs); }
+.key { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .legend i { display: block; width: 4px; height: 14px; border-radius: 2px; background: var(--dot); }
-.legend i:nth-of-type(2) { margin-left: 8px; }
 /* The legend draws a cancelled event the way the day does: a hollow ring. */
-.legend i[data-hollow] { width: 8px; height: 8px; box-sizing: border-box; border-radius: 50%; background: transparent; border: 1.5px solid var(--dot); margin-left: 8px; }
+.legend i[data-hollow] { width: 8px; height: 8px; box-sizing: border-box; border-radius: 50%; background: transparent; border: 1.5px solid var(--dot); }
 
 .slotsStage { position: relative; padding: 10px 20px 20px; }
 .slots { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -65,7 +65,10 @@
 .slot[data-state="needs-you"] .slotMeta { color: rgb(var(--t-warning)); font-weight: 500; }
 .day[data-needs-you]::after { content: ""; position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-top-right-radius: 4px; background: rgb(var(--t-attention)); filter: drop-shadow(0 0 .6px rgb(var(--t-warning))); clip-path: polygon(0 0, 100% 0, 100% 100%); }
 /* TRAK-495 (Imad, 19 Nov): the Needs you badge in the same yellow as the corner and the legend. */
-.legend .needs { width: 8px; height: 8px; border-radius: 0; background: rgb(var(--t-attention)); filter: drop-shadow(0 0 .6px rgb(var(--t-warning))); clip-path: polygon(0 0, 100% 0, 100% 100%); margin-left: 8px; }
+.legend .needs { width: 8px; height: 8px; border-radius: 0; background: rgb(var(--t-attention)); filter: drop-shadow(0 0 .6px rgb(var(--t-warning))); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+/* Trak (TRAK-876): Events shows the week alone; its key closes the card and wraps at every width. */
+.picker[data-strip] .slotsHead { padding-bottom: 16px; }
+.picker[data-strip] .legend { display: flex; flex: 1 1 auto; }
 .slotCheck { display: grid; flex: none; place-items: center; width: 0; margin-left: -12px; overflow: hidden; color: var(--accent); opacity: 0; transition: width var(--duration-spring) var(--ease-spring), margin var(--duration-spring) var(--ease-spring), opacity var(--duration-fast) var(--ease-standard); }
 .slot[data-selected] .slotCheck { width: 14px; margin-left: 0; opacity: 1; }
 

@@ -266,10 +266,11 @@ test.describe('TRAK-171 Home follow-ups', () => {
         // TRAK-611 (#809): the week left coach Home, so the sheets open from Schedule's day, as TRAK-272 has them.
         // TRAK-255: the coach's is called Schedule, and a day with a started event that has no
         // register yet also says "needs you" (by the time of day this runs).
+        // TRAK-876: the week strip in place of the month; today is picked.
         await page.getByRole('link', { name: 'Events' }).click()
-        await expect(page.getByRole('gridcell', { name: /, 2 events(, needs you)?$/ })).toHaveAttribute('aria-selected', 'true')
-        await page.screenshot({ path: testInfo.outputPath('coach-schedule-month.png'), fullPage: true })
-        // The picked day's events, under the month.
+        await expect(page.getByRole('button', { name: /, today, 2 events(, needs you)?$/ })).toHaveAttribute('aria-pressed', 'true')
+        await page.screenshot({ path: testInfo.outputPath('coach-schedule-week.png'), fullPage: true })
+        // The picked day's events, under the week.
         const day = page.locator('section[aria-labelledby="schedule-day"]')
         await day.getByRole('button', { name: 'Logged set pieces', exact: true }).click()
         const logged = page.getByRole('dialog', { name: 'Logged set pieces' })

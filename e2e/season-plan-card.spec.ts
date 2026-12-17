@@ -166,9 +166,9 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
 
 // TRAK-550 (Season plan card 2/5): open, each part is a panel. Where the card is wide enough, Season objectives and
 // Results sit side by side, Player objectives across the bottom; a tablet and a phone keep one column, in today's order.
-// TRAK-865 (Pen): a laptop's Home is the 720 px column, so there the open card keeps one column too, as on a tablet;
-// a card 820 px wide or more (a wide tablet's 1,000 px Home) still puts them side by side.
-for (const [width, height, beside] of [[1000, 1300, true], [1280, 800, false], [834, 1112, false], [390, 844, false]] as const) {
+// A card 820 px wide or more puts them side by side. TRAK-873 (9g, 17 Dec): a laptop's Home is the one coach width
+// again (TRAK-865's 720 px column is gone), so from 1,280 px they sit in one row, as in the mockup.
+for (const [width, height, beside] of [[1000, 1300, true], [1280, 800, true], [1440, 900, true], [834, 1112, false], [390, 844, false]] as const) {
   test(`the open card's panels at ${width} px: ${beside ? 'side by side' : 'one column'}`, async ({ context, page }, testInfo) => {
     const unexpected: string[] = []
     await backend(context, unexpected, ['U16'])

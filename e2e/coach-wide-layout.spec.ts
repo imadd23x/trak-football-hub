@@ -604,7 +604,8 @@ test('TRAK-463: Squad lists its players in columns on a 2,560 px monitor, one co
   const groups = () => tiles.evaluate(el => getComputedStyle(el.closest('section')!.parentElement!).gridTemplateColumns.split(' ').length)
   const tileColumns = () => tiles.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length)
   await expect.poll(groups).toBe(2)
-  await expect.poll(tileColumns).toBe(5)
+  // TRAK-873: in the 1,440 px page each group's half holds six tiles across (five in TRAK-840's 1,280).
+  await expect.poll(tileColumns).toBe(6)
   const players = await page.getByRole('region', { name: 'Players', exact: true }).boundingBox()
   expect(players!.width).toBeLessThanOrEqual(COACH - 64)
   expect(Math.round(players!.x + players!.width / 2)).toBe(Math.round(ROOM + (2560 - ROOM) / 2))

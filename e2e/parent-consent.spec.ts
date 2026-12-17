@@ -1,5 +1,15 @@
+import { readFileSync } from 'node:fs'
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
-import { CONSENT_NOTICE_VERSION, consentStatement } from '../src/lib/consent'
+import { CONSENT_NOTICE_VERSION } from '../src/lib/consent-notice-version'
+
+// TRAK-867: the sentence beside Approve, as the English screen shows it, read
+// from the language file the app uses. Not from src/lib/consent.ts: it loads
+// the app's translations with import.meta.glob, which only Vite has, and
+// Playwright loads this spec in plain Node.
+const englishConsent = JSON.parse(
+  readFileSync(new URL('../src/locales/en/consent.json', import.meta.url), 'utf8'),
+) as { statement: string }
+const consentStatement = (firstName: string) => englishConsent.statement.split('{{child}}').join(firstName)
 
 // Production bundle, real router/AuthProvider/Supabase SDK, mobile viewport.
 // Only local assets may reach the network. Every backend request is synthetic;

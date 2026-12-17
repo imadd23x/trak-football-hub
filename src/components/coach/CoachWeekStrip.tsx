@@ -9,7 +9,7 @@ import { EventSheet } from '@/components/trak/EventSheet'
 import { LoadError } from '@/components/trak/LoadError'
 import { EventSheetCoach } from '@/components/coach/EventSheetCoach'
 import { SessionLog } from '@/components/coach/SessionLog'
-import { TakeRegister } from '@/components/coach/TakeRegister'
+import { RegisterPopUp } from '@/components/coach/RegisterPopUp'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { ShareEventButton, ShareIcon } from '@/components/coach/ShareEventButton'
 import { Button } from '@/components/arc/button/button'
@@ -178,9 +178,9 @@ export function NextStep({ item, coachId, roster, onChanged, small = false }: {
   }
   // Imad, 23 Oct: the register opens here. Schedule shows only the squad last picked, so an event of another squad
   // (Home on All) was never found there, and Schedule stayed on today.
-  if (item.step === 'register' && row) return <StepSheet trigger={go(t('coachHome:takeRegister'))} title={t('coachHome:takeRegister')} description={title}>
-    {close => <TakeRegister eventId={row.id} coachId={coachId} sessionId={null} squad={row.squad ?? null} onSaved={() => { close(); onChanged() }} />}
-  </StepSheet>
+  // TRAK-875: then "How did it go?" for a training.
+  if (item.step === 'register' && row) return <RegisterPopUp trigger={go(t('coachHome:takeRegister'))} event={row} coachId={coachId}
+    sessionId={null} description={title} onSaved={onChanged} />
   // TRAK-288: where Games is on, the match's evaluation on its game page: Evaluate, then Publish once a draft is saved.
   // TRAK-333: a split button, as every match action, with View plan and Logistics behind its chevron.
   if ((item.step === 'evaluate' || item.step === 'publish-evaluation') && row) {

@@ -200,9 +200,11 @@ describe('TRAK-339: the Next training card', { timeout: 30_000 }, () => {
     const written = database([training('done', onTheMinute(Date.now() - 3 * HOUR), { title: 'Defending the box' })])
     renderApp('/coach/training')
     const card = await nextCard('Defending the box')
-    // No plan, so nothing to view behind Notes; nor Review today's plan in the sheet.
-    expect(await menu(user, card, 'Notes')).toEqual(['Logistics'])
-    await user.click(within(card).getByRole('button', { name: 'Notes' }))
+    // TRAK-875: no register yet, so Take register leads and Notes waits behind it. No plan, so nothing to view; nor
+    // Review today's plan in the sheet.
+    expect(await menu(user, card, 'Take register')).toEqual(['Notes', 'Logistics'])
+    await user.click(within(card).getByRole('button', { name: 'Take register more actions' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Notes' }))
     const sheet = await screen.findByRole('dialog', { name: 'Notes' })
     expect(within(sheet).queryByRole('button', { name: 'Review today’s plan' })).toBeNull()
     await user.click(within(sheet).getByRole('button', { name: 'Skip and close' }))
@@ -272,13 +274,16 @@ describe('TRAK-339: Past trainings', { timeout: 30_000 }, () => {
     const items = within(list).getAllByRole('listitem')
     expect(items).toHaveLength(2)
     expect(items[0]).toHaveTextContent('Pressing')
-    // Kostas, 26 Nov: who came is the badge, "2 attended"; with no register, "Finished". TRAK-852: in green words, no box.
+    // Kostas, 26 Nov: who came is the badge, "2 attended". TRAK-852: in green words, no box.
     await waitFor(() => expect(within(items[0]).getByText('2 attended').className).toMatch(/\btext-success\b/))
     expect(within(items[0]).getByText('2 attended').className).not.toMatch(/\bborder/)
-    expect(within(items[1]).getByText('Finished')).toBeInTheDocument()
-    // The plan and the Notes are on the training's page, not the row; no buttons on a row.
+    // TRAK-875 (Imad, 17 Dec): a training with no register takes it from its row, in the register pop-up; the button is
+    // its only word for it.
+    expect(items[1]).not.toHaveTextContent(/No register taken|Finished/)
+    expect(within(items[1]).getByRole('button', { name: 'Take register' })).toBeInTheDocument()
+    // The plan and the Notes are on the training's page, not the row.
     expect(items[0]).not.toHaveTextContent(/practices|Run it again|five-second/)
-    expect(within(list).queryAllByRole('button')).toHaveLength(0)
+    expect(within(items[0]).queryAllByRole('button')).toHaveLength(0)
 
     // The search still finds a training by its note.
     await user.type(screen.getByRole('searchbox', { name: 'Search past trainings' }), 'five-second')

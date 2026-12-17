@@ -31,7 +31,8 @@ import { EmptyState } from '@/components/arc/empty-state/empty-state'
 import { ScrollArea } from '@/components/arc/scroll-area/scroll-area'
 import { SplitButton } from '@/components/arc/split-button/split-button'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
-import { NEXT_STEP_WIDTH } from '@/components/coach/next-step'
+import { NEXT_STEP_SMALL, NEXT_STEP_WIDTH } from '@/components/coach/next-step'
+import { RegisterPopUp } from '@/components/coach/RegisterPopUp'
 import { SearchField } from '@/components/arc/search-field/search-field'
 import { GlassSegmented } from '@/components/arc/glass-segmented/glass-segmented'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
@@ -228,6 +229,8 @@ function NextTraining({ training, phase, planned, draft, sessionId, onStart, onC
   const { t } = useTranslation()
   const [copying, setCopying] = useState(false)
   const [noting, setNoting] = useState(false)
+  const [taking, setTaking] = useState(false)
+  const { user } = useAuth()
   const { day, time, academy } = gameWhen(training)
   const minutes = trainingMinutes(training)
   // TRAK-493: once the training is over it says "Finished", never "Started". TRAK-874: said once, as its status.
@@ -241,7 +244,12 @@ function NextTraining({ training, phase, planned, draft, sessionId, onStart, onC
   const viewPlan = { label: t('coachMatches:actViewPlan'), onSelect: plan }
   const logistics = { label: t('coachMatches:actLogistics'), onSelect: () => navigate(`${TRAINING_PATH}/${training.id}?tab=logistics`) }
   const action = phase === 'after'
-    ? { label: t('coachTraining:loopNotes'), onClick: () => setNoting(true), more: planned ? [viewPlan, logistics] : [logistics] }
+    // TRAK-875 (Imad, 17 Dec): no register yet, so Take register first, here in a pop-up, then "How did it go?"; Notes
+    // stays behind the chevron.
+    ? !sessionId && !registerWhy
+      ? { label: t('coachHome:takeRegister'), onClick: () => setTaking(true),
+          more: [{ label: t('coachTraining:loopNotes'), onSelect: () => setNoting(true) }, ...(planned ? [viewPlan, logistics] : [logistics])] }
+      : { label: t('coachTraining:loopNotes'), onClick: () => setNoting(true), more: planned ? [viewPlan, logistics] : [logistics] }
     : phase === 'day' && started
       ? { label: t('coachTraining:loopHere'), onClick: () => navigate(herePath(training.id)), disabled: !!registerWhy && !sessionId, more: planned ? [viewPlan, logistics] : [logistics] }
       : planned ? { label: viewPlan.label, onClick: plan, more: [logistics] }
@@ -262,6 +270,8 @@ function NextTraining({ training, phase, planned, draft, sessionId, onStart, onC
       </PhotoCard>
 
       <PastPlanSheet open={copying} onOpenChange={setCopying} training={training} />
+      {user && <RegisterPopUp open={taking} onOpenChange={setTaking} event={{ ...training, event_type: 'training' }} coachId={user.id}
+        sessionId={null} description={[shownTitle(training), day, time].filter(Boolean).join(' · ')} onSaved={() => {}} onNotesSaved={onClosed} />}
       <BottomSheet className="arc" open={noting} onOpenChange={setNoting} detents={[0.92]} title={t('coachTraining:loopNotes')}
         description={[shownTitle(training), day, time].filter(Boolean).join(' · ')}>
         <div className="pb-4"><NotesForm training={training} planned={planned} onReview={plan} onClosed={() => { setNoting(false); onClosed() }} /></div>
@@ -281,19 +291,23 @@ function cardBadge({ phase, started, planned, draft }: { phase: Phase; started: 
 }
 
 /** A training in a list (Upcoming, Past), as Matches' rows (TRAK-591): its name and when, its status in plain words, and
- *  the whole row opens it. TRAK-852: a row in the list's one panel, the training's colour a thin bar in it. */
-function TrainingRow({ training, when, line, badge }: { training: Training; when?: { day: string; time: string | null }; line: (string | null | undefined)[]; badge: { label: string; tone: string } }) {
+ *  the whole row opens it. TRAK-852: a row in the list's one panel, the training's colour a thin bar in it. TRAK-875: a
+ *  row with Take register beside it has no status word: the button says it. */
+function TrainingRow({ training, when, line, badge, action }: { training: Training; when?: { day: string; time: string | null }; line: (string | null | undefined)[]; badge: { label: string; tone: string } | null
+  /** TRAK-875: a button beside the row (Take register), outside its link so nothing nests. */
+  action?: ReactNode }) {
   const shownLine = line.filter(Boolean).join(' · ')
-  return <li>
-    <Link to={`${TRAINING_PATH}/${training.id}`} className={LIST_ROW}>
+  return <li className={action ? 'flex items-center' : undefined}>
+    <Link to={`${TRAINING_PATH}/${training.id}`} className={action ? `${LIST_ROW} min-w-0 flex-1` : LIST_ROW}>
       <span aria-hidden="true" className={ROW_BAR} style={{ background: EVENT_COLOR.training }} />
       {when && <RowWhen {...when} />}
       <span className="grid min-w-0 flex-1">
         <span className="break-words text-base font-medium text-ink">{shownTitle(training)}</span>
         {shownLine && <span className="truncate text-[13px] tabular-nums text-ink-2">{shownLine}</span>}
       </span>
-      <span className={`${toneBadge(badge.tone)} max-w-[40%] justify-end text-right`}>{shownWord(TRAINING_WORD, badge.label)}</span>
+      {badge && <span className={`${toneBadge(badge.tone)} max-w-[40%] justify-end text-right`}>{shownWord(TRAINING_WORD, badge.label)}</span>}
     </Link>
+    {action && <span className="flex-none pr-4">{action}</span>}
   </li>
 }
 
@@ -314,6 +328,8 @@ function PastTrainings() {
   const inView = (past.data ?? []).filter(t => everySquad || coachSquad.eventInSquad(t.squad))
   const shown = searchPast(inView.map(t => ({ ...t, note: t.notes?.note ?? '' })), query)
   const here = useHere(inView.flatMap(t => registers.data?.get(t.id) ?? []))
+  // TRAK-875: a training with no register is taken from its row, in the register's pop-up.
+  const [taking, setTaking] = useState<(typeof inView)[number] | null>(null)
 
   return (
     <div className="min-h-screen bg-ground pb-28">
@@ -333,11 +349,16 @@ function PastTrainings() {
                   const { day, time } = gameWhen(training)
                   const sessionId = registers.data?.get(training.id)
                   const count = sessionId ? here.data?.get(sessionId) : undefined
+                  const noRegister = registers.data && !sessionId && !registerProblem({ ...training, event_type: 'training' }, new Date())
                   return <TrainingRow key={training.id} training={training} line={[day, time, everySquad ? training.squad : null]}
-                    badge={trainingBadge({ phase: 'after', planned: training.planned, here: count })} />
+                    badge={noRegister ? null : trainingBadge({ phase: 'after', planned: training.planned, here: count })}
+                    action={noRegister && <span className="arc"><Button size={NEXT_STEP_SMALL} onClick={() => setTaking(training)}>{t('coachHome:takeRegister')}</Button></span>} />
                 })}
               </ul>}
           </div>}
+        {taking && user && <RegisterPopUp open event={{ ...taking, event_type: 'training' }} coachId={user.id} sessionId={null}
+          description={[shownTitle(taking), gameWhen(taking).day, gameWhen(taking).time].filter(Boolean).join(' · ')}
+          onOpenChange={open => { if (!open) setTaking(null) }} onSaved={() => {}} />}
       </div>
     </div>
   )

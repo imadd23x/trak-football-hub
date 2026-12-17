@@ -131,7 +131,12 @@ export function TakeRegister({ eventId, coachId, sessionId, squad: eventSquad = 
         <p className="text-[12px] text-ink-3" style={font}>{t('coachSchedule:noPlayersToRecord')}</p>
       ) : (
         <>
-          <p className="text-[12px] text-ink-2" style={font}>{t('coachSchedule:presentAbsent', { present: present.size, absent })}</p>
+          {/* TRAK-875 (mockup): the count, and All here beside it to mark everyone present at once. */}
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-[12px] text-ink-2" style={font}>{t('coachSchedule:presentAbsent', { present: present.size, absent })}</p>
+            <button type="button" disabled={absent === 0} onClick={() => { setError(null); setPresent(new Set(loaded.players.map(p => p.id))) }}
+              className="min-h-11 rounded-lg px-3 text-[14px] font-medium text-ink hover:bg-raised disabled:opacity-40" style={font}>{t('coachSchedule:allHere')}</button>
+          </div>
           <ul className={wide ? 'grid gap-1.5 tablet:grid-cols-3 laptop:grid-cols-6' : 'space-y-1.5'}>
             {loaded.players.map(p => {
               const on = present.has(p.id)

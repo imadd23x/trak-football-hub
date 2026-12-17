@@ -208,6 +208,7 @@
   "loadingSquad": "Loading your squad…",
   "noPlayersToRecord": "No players to record yet.",
   "presentAbsent": "{{present}} present, {{absent}} absent",
+  "allHere": "All here",
   "playerPresent": "{{name}}: present",
   "playerAbsent": "{{name}}: absent",
   "cantMakeItWhy": "Can't make it · {{reason}}",

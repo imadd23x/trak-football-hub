@@ -10,7 +10,7 @@ import SegmentedControl from '@/components/arc/segmented-control/segmented-contr
 
 /** Notes, after the training (Kostas, 2 Nov): one question for the whole session and a note for next time. Optional:
  *  Skip and close closes it all the same. TRAK-456: on Training's card and the training's After training tab. */
-export function NotesForm({ training, planned, onReview, onClosed }: { training: Training; planned: boolean; onReview: () => void; onClosed: () => void }) {
+export function NotesForm({ training, planned, onReview, onClosed }: { training: Pick<Training, 'id'>; planned: boolean; onReview: () => void; onClosed: () => void }) {
   const save = useSaveNotes()
   const { t } = useTranslation()
   const [again, setAgain] = useState<Again | null>(null)

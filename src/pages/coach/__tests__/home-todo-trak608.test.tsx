@@ -174,3 +174,31 @@ describe('TRAK-608: the To-do on coach Home', { timeout: 20_000 }, () => {
     expect(list.compareDocumentPosition(week) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 })
+
+// TRAK-875 (Imad, 17 Dec): the register from the to-do, then "How did it go?" in the same pop-up. The to-do row holds the
+// pop-up, and the row goes once the register is in, so Home reads the register again only when the pop-up closes.
+describe('TRAK-875: the register from the To-do', { timeout: 20_000 }, () => {
+  it('Save turns the pop-up into How did it go?, and the to-do clears once it closes', async () => {
+    const user = userEvent.setup()
+    home({ events: [event('t1', 'training', '2026-11-04T10:00')] })
+    let taken = false
+    const notes: unknown[] = []
+    server.use(
+      rpc('take_event_register', () => { taken = true; return 's-1' }),
+      http.get(`${SUPABASE_URL}/rest/v1/coach_sessions`, () => HttpResponse.json(taken
+        ? [{ id: 's-1', coach_user_id: COACH.id, event_id: 't1', session_type: 'training', session_date: '2026-11-04', squad: 'U16', title: 'Training t1' }] : [])),
+      http.post(`${SUPABASE_URL}/rest/v1/training_notes`, async ({ request }) => { notes.push(await request.json()); return HttpResponse.json([], { status: 201 }) }),
+    )
+    renderApp('/coach/home')
+    const row = await rowOf('Take the register')
+    await user.click(within(row).getByRole('button', { name: 'Take register' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Take register' })
+    await user.click(await within(dialog).findByRole('button', { name: 'Save register' }))
+    await waitFor(() => expect(taken).toBe(true))
+    const howItWent = await screen.findByRole('dialog', { name: 'How did it go?' })
+    await user.click(within(howItWent).getByRole('button', { name: 'Skip and close' }))
+    await waitFor(() => expect(notes).toHaveLength(1))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await waitFor(async () => expect(await titles()).not.toContain('Take the register'))
+  })
+})

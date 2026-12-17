@@ -14,7 +14,7 @@ import { EventTodoSlot } from '@/components/coach/EventTodo'
 import { NEXT_STEP_SMALL } from '@/components/coach/next-step'
 import { useDraftActions } from '@/components/coach/useDraftActions'
 import { CoachTrail } from '@/components/coach/CoachTrail'
-import { LoadError, WIDE_COLUMN } from '@/components/trak'
+import { LoadError, ONE_COLUMN } from '@/components/trak'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { Badge } from '@/components/arc/badge/badge'
 import { PageHeader } from '@/components/arc/blocks/page-header/page-header'
@@ -49,7 +49,8 @@ export default function CoachEvent() {
   const trail = !event.isPending && <CoachTrail className="mt-5" current={event.data?.title ?? t('coachSchedule:event')} />
   return (
     <div className="min-h-screen bg-ground pb-24">
-      <div className={WIDE_COLUMN}>
+      {/* TRAK-865: an event's page is the 720 px column on a laptop, as a match's and a training's. */}
+      <div className={ONE_COLUMN}>
         {event.error ? <>{trail}<div className="pt-6"><LoadError what={t('coachSchedule:thisEventWhat')} onRetry={() => void event.refetch()} retrying={event.isFetching} /></div></>
           : event.isPending || (own && !own.known) ? <LoadingSkeleton label={t('coachSchedule:loadingEvent')} lines={4} rows={2} className="pt-6" />
           : !event.data ? <>{trail}<p className="pt-10 text-[15px] text-ink-2">{t('coachSchedule:notInEvents')}</p></>

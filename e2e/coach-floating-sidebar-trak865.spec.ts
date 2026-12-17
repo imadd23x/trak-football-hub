@@ -8,7 +8,7 @@ const COACH = '98650000-0000-4000-8000-000000000001'
 const DAY = 24 * 60 * 60_000
 
 // Matches and trainings to come and gone, with long names, so the lists and cards have rows to fit.
-function event(id: string, kind: 'match' | 'training', days: number, time: string, over: Record<string, unknown> = {}) {
+function event(id: string, kind: 'match' | 'training' | 'other', days: number, time: string, over: Record<string, unknown> = {}) {
   const date = new Date(Date.now() + days * DAY).toISOString().slice(0, 10)
   const startsAt = new Date(`${date}T${time}:00Z`)
   return { id, coach_user_id: COACH, squad: 'U16', title: kind === 'match' ? 'Match' : `Training ${id}`, event_type: kind, published: true,
@@ -26,6 +26,7 @@ const EVENTS = [
   // About the longest days a row writes: "Wed 26 May" in English, "Παρ 26 Μαρ" in Greek.
   event('m-long', 'match', 0, '18:00', { ...on('2027-05-26'), opponent: 'Palm City', home_away: 'home' }),
   event('t-long', 'training', 0, '18:00', { ...on('2027-03-26'), title: 'Small-sided games' }),
+  event('e-other', 'other', 6, '18:30', { title: 'Parents evening before the summer tournament' }),
 ]
 
 async function backend(context: BrowserContext, unexpected: string[]) {
@@ -130,21 +131,30 @@ const ONE_COLUMN_PAGES = [
   ['Home', '/coach/home'], ['Events', '/coach/schedule'], ['Matches', '/coach/matches'], ['Past matches', '/coach/matches/past'],
   ['Training', '/coach/training'], ['Past trainings', '/coach/training/past'], ['Drills', '/coach/training/drills'],
   ['Announcements', '/coach/announcements'], ['Tasks', '/coach/tasks'], ['Settings', '/settings'],
+  // Part 3: a match's, a training's and an event's own page, under each tab that is one column.
+  ['A match', '/coach/matches/m-next'], ['Evaluation before full time', '/coach/matches/m-next?tab=evaluation'],
+  ['A training', '/coach/training/t-next'], ['Training plan', '/coach/training/t-next?tab=plan'],
+  ['After training', '/coach/training/t-past?tab=after'], ['Pitch view', '/coach/training/t-next/view'],
+  ['An event', '/coach/events/e-other'],
 ] as const
 
-/** The page's column, and any word cut in it: a box narrower than its words, an ellipsis included, not counting a row
- *  that scrolls. */
+/** The page's column (the one column is a wide one too), and any word cut in it: a box narrower than its words, an
+ *  ellipsis included, not counting a row that scrolls. */
 const column = (page: Page) => page.evaluate(() => {
-  const col = document.querySelector<HTMLElement>('.trak-one')
-  if (!col) return null
+  const all = document.querySelectorAll<HTMLElement>('.trak-wide')
+  if (all.length !== 1) return null
+  const col = all[0]
   const r = col.getBoundingClientRect(), cut: string[] = []
   for (const el of col.querySelectorAll<HTMLElement>('*')) {
     if (![...el.childNodes].some(n => n.nodeType === Node.TEXT_NODE && n.textContent!.trim())) continue
     const style = getComputedStyle(el)
     if (style.display === 'inline' || el.clientWidth <= 1 || ['auto', 'scroll'].includes(style.overflowX)) continue
+    // The header folded on scroll shortens its title on purpose: the whole name stays in the trail above it.
+    if (el.closest('[class*="_compact_"]')) continue
     if (el.scrollWidth > el.clientWidth + 1) cut.push(el.textContent!.trim().slice(0, 40))
   }
-  return { x: Math.round(r.x), width: Math.round(r.width), cut, sideways: document.documentElement.scrollWidth - window.innerWidth }
+  return { one: col.classList.contains('trak-one'), x: Math.round(r.x), width: Math.round(r.width), cut,
+    sideways: document.documentElement.scrollWidth - window.innerWidth }
 })
 
 for (const language of ['en', 'el'] as const) {
@@ -164,9 +174,82 @@ for (const language of ['en', 'el'] as const) {
         await page.evaluate(() => document.fonts.ready)
         await page.waitForTimeout(300)
         const got = await column(page)
-        found[name] = got && { x: got.x, width: got.width, cut: got.cut, sideways: got.sideways <= 0 }
-        wanted[name] = { x: 216 + Math.round((width - 216 - wide) / 2), width: wide, cut: [], sideways: true }
+        found[name] = got && { one: got.one, x: got.x, width: got.width, cut: got.cut, sideways: got.sideways <= 0 }
+        wanted[name] = { one: true, x: 216 + Math.round((width - 216 - wide) / 2), width: wide, cut: [], sideways: true }
         if (width === 1440) await page.screenshot({ path: info.outputPath(`${name.toLowerCase().replace(/ /g, '-')}-${language}-1440.png`), fullPage: true })
+      }
+      expect(found).toEqual(wanted)
+      expect(unexpected).toEqual([])
+      expect(errors).toEqual([])
+    })
+  }
+}
+
+// TRAK-865 part 3: the steps whose parts sit side by side keep the wide column (up to 1,280 px beside the sidebar):
+// the game plan's Tactics and Line-up, the evaluation's Result and Players. Review & share and Publish are one column.
+const STEPS = [
+  ['/coach/matches/m-next?tab=plan', [['Tactics', false], ['Line-up', false], ['Review & share', true]], /^(Next: (Line-up|Review)|Επόμενο: (Ενδεκάδα|Έλεγχος))/],
+  ['/coach/matches/m-past?tab=evaluation', [['Result', false], ['Players', false], ['Publish', true]], /^(Next: (Player|Publish)|Επόμενο: (Αξιολόγηση|Δημοσίευση))/],
+] as const
+
+for (const language of ['en', 'el'] as const) {
+  for (const [width, height] of [[1024, 768], [1440, 900], [2560, 1440]] as const) {
+    test(`${language === 'el' ? 'Greek' : 'English'} at ${width} px: a match's two-pane steps keep the wide column, the others the 720 px one`, async ({ page, context }, info) => {
+      const unexpected: string[] = [], errors: string[] = []
+      page.on('pageerror', error => errors.push(error.message))
+      if (language === 'el') await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
+      await page.setViewportSize({ width, height })
+      await backend(context, unexpected)
+      const box = (one: boolean) => { const w = Math.min(one ? 784 : 1280, width - 216); return { x: 216 + Math.round((width - 216 - w) / 2), width: w } }
+      const found: Record<string, unknown> = {}, wanted: Record<string, unknown> = {}
+      for (const [path, steps, next] of STEPS) {
+        await page.goto(path)
+        await expect(page.getByRole('heading').first()).toBeVisible()
+        await expect(page.getByRole('status', { name: /^(Loading|Φόρτωση)/ })).toHaveCount(0)
+        for (const [i, [name, one]] of steps.entries()) {
+          if (i > 0) await page.getByRole('button', { name: next }).click()
+          await page.evaluate(() => document.fonts.ready)
+          await page.waitForTimeout(300)
+          const got = await column(page)
+          found[name] = got && { one: got.one, x: got.x, width: got.width, cut: got.cut, sideways: got.sideways <= 0 }
+          wanted[name] = { one, ...box(one), cut: [], sideways: true }
+          if (width === 1440) await page.screenshot({ path: info.outputPath(`step-${name.toLowerCase().replace(/\W+/g, '-')}-${language}-1440.png`), fullPage: true })
+        }
+      }
+      expect(found).toEqual(wanted)
+      expect(unexpected).toEqual([])
+      expect(errors).toEqual([])
+    })
+  }
+}
+
+
+// TRAK-865 part 3: in the 720 px column each Logistics group opens inside its card: the fixture keeps three fifths, and
+// Kit or Message open, the two cards stack.
+for (const language of ['en', 'el'] as const) {
+  for (const [width, height] of [[1024, 768], [1440, 900]] as const) {
+    test(`${language === 'el' ? 'Greek' : 'English'} at ${width} px: every Logistics group opens inside its card`, async ({ page, context }) => {
+      const unexpected: string[] = [], errors: string[] = []
+      page.on('pageerror', error => errors.push(error.message))
+      if (language === 'el') await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
+      await page.setViewportSize({ width, height })
+      await backend(context, unexpected)
+      const found: Record<string, unknown> = {}, wanted: Record<string, unknown> = {}
+      for (const path of ['/coach/training/t-next', '/coach/matches/m-next']) {
+        for (let i = 0; i < 5; i++) {
+          await page.goto(path)
+          await expect(page.getByRole('status', { name: /^(Loading|Φόρτωση)/ })).toHaveCount(0)
+          await page.locator('dl dd button').nth(i).click()
+          await expect(page.getByRole('button', { name: /^(Save|Αποθήκευση)$/ })).toBeVisible()
+          const got = await column(page)
+          const out = await page.evaluate(() => [...document.querySelectorAll('dl')].flatMap(dl => {
+            const r = dl.getBoundingClientRect()
+            return [...dl.querySelectorAll('*')].filter(el => { const b = el.getBoundingClientRect(); return b.width > 0 && (b.right > r.right + 1 || b.left < r.left - 1) })
+              .map(el => `${el.tagName} ${(el.textContent ?? '').trim().slice(0, 30)}`)
+          }))
+          found[`${path} ${i}`] = { out, cut: got?.cut, sideways: (got?.sideways ?? 1) <= 0 }
+          wanted[`${path} ${i}`] = { out: [], cut: [], sideways: true }
+        }
       }
       expect(found).toEqual(wanted)
       expect(unexpected).toEqual([])

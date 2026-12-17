@@ -180,7 +180,8 @@ export function EventLogistics({ row }: { row: EventRow }) {
     const open = wide && edit.on && edit.group === name
     return (
       <div key={name} className="flex items-start gap-3 p-4">
-        <dt className={`w-20 shrink-0 pt-0.5 text-[13px] ${open ? 'font-semibold text-ink' : 'text-ink-3'}`}>{label[name]}</dt>
+        {/* TRAK-865: "Προπόνηση" is 82 px at a laptop's 15 px. */}
+        <dt className={`w-20 shrink-0 pt-0.5 text-[13px] laptop:w-[5.5rem] ${open ? 'font-semibold text-ink' : 'text-ink-3'}`}>{label[name]}</dt>
         <dd className="flex min-w-0 flex-1 items-start gap-2">
           {open ? <div className="min-w-0 flex-1"><GroupForm row={row} group={name} inline onClose={close} /></div> : <>
             <div className="min-w-0 flex-1">
@@ -201,8 +202,10 @@ export function EventLogistics({ row }: { row: EventRow }) {
   }
   const card = 'rounded-2xl border border-line bg-surface divide-y divide-line'
   return <>
-    {/* A laptop: the fixture beside what players are told to bring and know. A phone: one list. */}
-    {wide ? <div className="grid items-start gap-4 pt-4 laptop:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    {/* A laptop: the fixture beside what players are told to bring and know. A phone: one list. TRAK-865: in the 720 px
+        column the fixture keeps three fifths (Pen draws halves), as an open group's fields need its 290 px; Kit or
+        Message open, the two cards stack, as two fifths can't hold their fields. */}
+    {wide ? <div className={`grid items-start gap-4 pt-4 ${edit.on && (edit.group === 'kit' || edit.group === 'message') ? '' : 'laptop:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'}`}>
       <dl className={card}>{(['what', 'when', 'where'] as const).map(group)}</dl>
       <dl className={card}>{(['kit', 'message'] as const).map(group)}</dl>
     </div> : <dl className={`${card} mt-4`}>{EVENT_GROUPS.map(group)}</dl>}

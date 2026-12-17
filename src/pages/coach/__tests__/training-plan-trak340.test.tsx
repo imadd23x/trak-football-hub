@@ -11,6 +11,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
+import { pickOption } from '@/test/arc-select'
 import { server } from '../../../../tests/msw/server'
 import { table, rpc, SUPABASE_URL } from '../../../../tests/msw/supabase'
 import { partsFromShape, standardShape, usageOf } from '@/lib/training/parts'
@@ -144,7 +145,7 @@ describe('TRAK-340: a new plan', { timeout: 30_000 }, () => {
     // Pick another warm-up and give it 15 minutes.
     await user.click(within(warmup).getByRole('button', { name: /^Tag games/ }))
     expect(within(warmup).getByRole('button', { name: /^Tag games/, pressed: true })).toBeInTheDocument()
-    await user.click(within(warmup).getByRole('button', { name: '15 min' }))
+    await pickOption('How long?', '15 min')
     expect(screen.getByText('95 of 90 min')).toBeInTheDocument()
     expect(screen.queryByText(/min over/)).toBeNull()
 
@@ -379,7 +380,7 @@ describe('TRAK-340: drafts and a saved plan', { timeout: 30_000 }, () => {
     expect(plan.map(p => p.textContent)).toEqual([expect.stringContaining('Logistics'), expect.stringContaining('Dynamic warm-up'), expect.stringContaining('Rondo 4 v 2')])
     await user.click(screen.getByRole('button', { name: 'Edit rondo' }))
     const rondo = await part('Rondo')
-    await user.click(within(rondo).getByRole('button', { name: '20 min' }))
+    await pickOption('How long?', '20 min')
     await user.click(screen.getByRole('button', { name: 'Review & share' }))
     await user.click(await screen.findByRole('button', { name: 'Save the plan' }))
     await waitFor(() => expect(saves).toHaveLength(1))

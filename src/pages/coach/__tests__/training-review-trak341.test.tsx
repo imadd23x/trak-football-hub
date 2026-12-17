@@ -10,6 +10,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
+import { pickOption } from '@/test/arc-select'
 import { server } from '../../../../tests/msw/server'
 import { table, rpc, SUPABASE_URL } from '../../../../tests/msw/supabase'
 
@@ -126,7 +127,7 @@ describe('TRAK-341: a saved plan’s Review page', { timeout: 30_000 }, () => {
     // TRAK-392: the old plan's drill still shows as it was saved, beside the Library's.
     expect(within(rondo).getByRole('button', { name: /^Rondo 4 v 2/, pressed: true })).toHaveTextContent('Trak drill')
     await user.click(within(rondo).getByRole('button', { name: /^Four corners/ }))
-    await user.click(within(rondo).getByRole('button', { name: '20 min' }))
+    await pickOption('How long?', '20 min')
     await user.click(screen.getByRole('button', { name: 'Review & share' }))
     await user.click(await screen.findByRole('button', { name: 'Save the plan' }))
     await waitFor(() => expect(saves).toHaveLength(1))

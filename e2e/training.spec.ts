@@ -870,8 +870,8 @@ for (const [width, height] of [[390, 844], [820, 1180]] as const) {
 }
 
 // TRAK-877 (Imad, 17 Dec): How long is Arc's Select, 10 to 60 minutes in steps of 5; a part's name is Arc's Inline edit;
-// the Game part has no "Everyone plays" line. English at 390 and 1,440 px, Greek at 2,560 px.
-for (const [width, height, language] of [[390, 844, 'en'], [1440, 900, 'en'], [2560, 1440, 'el']] as const) {
+// the Game part has no "Everyone plays" line. English and Greek at 390 px, English at 1,440 px, Greek at 2,560 px.
+for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [1440, 900, 'en'], [2560, 1440, 'el']] as const) {
   test(`TRAK-877: How long and the part's name at ${width} px (${language})`, async ({ page, context }, testInfo) => {
     if (language === 'el') await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
     const words = language === 'el'

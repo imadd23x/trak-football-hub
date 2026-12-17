@@ -27,7 +27,6 @@ import { PitchViewRoute, ToTab, TrainingRoute } from './CoachTrainingPlan'
 import { AllDrills, ChangePractice, ClubDrillPage, ClubDrills, DrillPage, LibraryHome, MyDrills, PracticePage } from './DrillLibrary'
 import { LoadError, ONE_COLUMN } from '@/components/trak'
 import { Button } from '@/components/arc/button/button'
-import { Countdown } from '@/components/arc/countdown/countdown'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
 import { ScrollArea } from '@/components/arc/scroll-area/scroll-area'
 import { SplitButton } from '@/components/arc/split-button/split-button'
@@ -39,7 +38,7 @@ import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { EditIcon } from '@/components/trak/IconAction'
 import { PageTop } from '@/components/coach/PageTop'
 import { BTN, CARD, LIST, LIST_ROW, MORE, PAST_ROW, ROW_BAR, RowWhen, SectionHeading, SquadBadge, toneBadge } from '@/components/coach/pitch-ready'
-import { PhotoCard, PHOTO_CHIP } from '@/components/coach/PhotoCard'
+import { PhotoCard } from '@/components/coach/PhotoCard'
 import { shownTitle } from '@/lib/event-title'
 
 /* TRAK-294 (Training 1/5, spec TRAK-293): Training home, behind the academy's training switch. Sessions lists the
@@ -201,7 +200,7 @@ function SessionsView() {
             <ul className={LIST}>
               {(allUpcoming ? upcoming : upcoming.slice(0, UPCOMING_SHOWN)).map(training => {
                 const { day, time } = gameWhen(training)
-                const badge = trainingBadge({ phase: isToday(training) ? 'day' : 'before', planned: !!planned.data?.has(training.id),
+                const badge = trainingBadge({ phase: 'before', planned: !!planned.data?.has(training.id),
                   draft: drafts.data?.has(training.id) })
                 return <TrainingRow key={training.id} training={training} badge={badge}
                   when={{ day: isToday(training) ? t('coachHome:today') : day, time }} line={[everySquad ? training.squad : null]} />
@@ -231,10 +230,10 @@ function NextTraining({ training, phase, planned, draft, sessionId, onStart, onC
   const [noting, setNoting] = useState(false)
   const { day, time, academy } = gameWhen(training)
   const minutes = trainingMinutes(training)
-  // TRAK-493: once the training is over its countdown says "Finished", never "Started".
+  // TRAK-493: once the training is over it says "Finished", never "Started". TRAK-874: said once, as its status.
   const ended = useTrainingEnded(training)
   const started = startedLocked(training)
-  const badge = cardBadge({ phase, started, planned, draft: !!draft })
+  const badge = cardBadge({ phase: ended ? 'after' : phase, started, planned, draft: !!draft })
   // Who's here opens as the register does everywhere else: published, not cancelled, started.
   const registerWhy = registerProblem({ ...training, event_type: 'training' }, new Date())
   // TRAK-456: a plan, written or not, is the training page's Training plan tab.
@@ -254,12 +253,10 @@ function NextTraining({ training, phase, planned, draft, sessionId, onStart, onC
   // and how long, so the day and time are said once.
   return (
     <>
-      <PhotoCard id="next-training" kind="training" heading={t('coachTraining:nextTraining')} day={today ? t('coachHome:today') : day}
-        time={time} title={shownTitle(training)} academy={academy}
+      <PhotoCard id="next-training" kind="training" href={`${TRAINING_PATH}/${training.id}`} heading={t('coachTraining:nextTraining')}
+        day={today ? t('coachHome:today') : day} time={time} title={shownTitle(training)} academy={academy}
         details={[venueName(training.venue), minutes ? t('coachHome:minutes', { count: minutes }) : null].filter(Boolean).join(' · ')}
-        status={<><span className={PHOTO_CHIP}>{badge.label}</span>
-          <Countdown variant="compact" units={['days', 'hours', 'minutes']} target={training.starts_at}
-            label={t('coachTraining:startsIn')} completeLabel={t(ended ? 'coachTraining:finished' : 'coachTraining:started')} onComplete={onStart} /></>}>
+        status={badge.label} startsAt={training.starts_at} countdownLabel={t('coachTraining:startsIn')} onStart={onStart}>
         <span className="arc pine-buttons"><SplitButton className={NEXT_STEP_WIDTH} label={action.label} onClick={action.onClick} disabled={'disabled' in action && action.disabled}
           actions={action.more} /></span>
       </PhotoCard>

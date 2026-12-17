@@ -27,6 +27,8 @@ export interface CountdownProps {
   onComplete?: () => void;
   /** Accessible name, such as "Keynote starts in". */
   label?: string;
+  /** Trak (TRAK-874): the language of the unit words, such as "el". Intl names each unit, so no word list is needed. */
+  locale?: string;
   /** Clock source in epoch milliseconds. Pass a server-synced clock when the visitor's device time cannot be trusted. */
   clock?: () => number;
   /** React 18 (Trak): a function component doesn't receive `ref` as a prop, so leave this unset. */
@@ -39,7 +41,14 @@ const DEFAULT_UNITS: CountdownUnit[] = ["days", "hours", "minutes", "seconds"];
 const SECONDS: Record<CountdownUnit, number> = { days: 86_400, hours: 3_600, minutes: 60, seconds: 1 };
 /** How far each unit counts before carrying into the next, when a larger unit is shown. */
 const LIMIT: Record<CountdownUnit, number> = { days: Infinity, hours: 24, minutes: 60, seconds: 60 };
-const NAMES: Record<CountdownUnit, [string, string, string]> = { days: ["Days", "d", "day"], hours: ["Hours", "h", "hour"], minutes: ["Minutes", "m", "minute"], seconds: ["Seconds", "s", "second"] };
+const NAMES: Record<CountdownUnit, [string, string]> = { days: ["Days", "d"], hours: ["Hours", "h"], minutes: ["Minutes", "m"], seconds: ["Seconds", "s"] };
+/** A unit's word for a number in `locale`: "2 days", "1 ημέρα". */
+const unitFormat = (locale: string, unit: CountdownUnit) => new Intl.NumberFormat(locale, { style: "unit", unit: unit.slice(0, -1), unitDisplay: "long" });
+/** The large variant's label under the digits: "Days", "Ημέρες". */
+function unitName(locale: string, unit: CountdownUnit) {
+  const word = unitFormat(locale, unit).formatToParts(10).find(part => part.type === "unit")?.value ?? NAMES[unit][0];
+  return word.charAt(0).toUpperCase() + word.slice(1); // not toLocaleUpperCase: Greek capitals drop the accent ("Ωρες")
+}
 const MAX_TIMEOUT = 2_147_483_647;
 const systemClock = () => Date.now();
 
@@ -111,7 +120,7 @@ function Wheel({ digit, base, delay, reduced }: { digit: number; base: number; d
   </motion.span>;
 }
 
-export function Countdown({ target, timeZone, units = DEFAULT_UNITS, variant = "large", completeLabel = "Live now", onComplete, label = "Time remaining", clock = systemClock, ref, className }: CountdownProps) {
+export function Countdown({ target, timeZone, units = DEFAULT_UNITS, variant = "large", completeLabel = "Live now", onComplete, label = "Time remaining", locale = "en", clock = systemClock, ref, className }: CountdownProps) {
   const root = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => root.current as HTMLDivElement);
   const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
@@ -183,7 +192,7 @@ export function Countdown({ target, timeZone, units = DEFAULT_UNITS, variant = "
     return () => observer.disconnect();
   }, [height, reduced, width]);
 
-  const spoken = complete ? (typeof completeLabel === "string" ? completeLabel : "Complete") : pending ? "" : parts.filter((part, index) => part.value > 0 || index === parts.length - 1).filter(part => seconds < 60 || part.unit !== "seconds").map(part => `${part.value} ${part.value === 1 ? NAMES[part.unit][2] : `${NAMES[part.unit][2]}s`}`).join(", ");
+  const spoken = complete ? (typeof completeLabel === "string" ? completeLabel : "Complete") : pending ? "" : parts.filter((part, index) => part.value > 0 || index === parts.length - 1).filter(part => seconds < 60 || part.unit !== "seconds").map(part => unitFormat(locale, part.unit).format(part.value)).join(", ");
   const swap = reduced
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: motionTokens.duration.fast } }
     : { initial: { opacity: 0, scale: .92, filter: `blur(${motionTokens.blur.soft}px)` }, animate: { opacity: 1, scale: 1, filter: "blur(0px)" }, exit: { opacity: 0, scale: .92, filter: `blur(${motionTokens.blur.soft}px)`, transition: { duration: motionTokens.duration.fast } }, transition: spring.morph };
@@ -204,7 +213,7 @@ export function Countdown({ target, timeZone, units = DEFAULT_UNITS, variant = "
                     <span className={styles.number}><AnimatePresence initial={false}>
                       {[...text].map((char, index) => <Wheel key={`${part.unit}${text.length - index}`} digit={Number(char)} base={bases[index]!} delay={Math.min((group * 2 + index) * stagger.item, .3)} reduced={reduced} />)}
                     </AnimatePresence></span>
-                    <span className={styles.name}>{NAMES[part.unit][compact ? 1 : 0]}</span>
+                    <span className={styles.name}>{compact ? NAMES[part.unit][1] : unitName(locale, part.unit)}</span>
                   </span>
                 </span>;
               })}

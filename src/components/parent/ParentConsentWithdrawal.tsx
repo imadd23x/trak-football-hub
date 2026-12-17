@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useParentChildren } from '@/contexts/ParentChildrenContext'
 import { Button } from '@/components/ui/button'
-import { Button as ArcButton } from '@/components/arc/button/button'
 import { Switch } from '@/components/arc/switch/switch'
 import { consentRequest, guardianConsentApplies, ownConsent, withdrawOwnConsent, type OwnConsent } from '@/lib/parent-consent-withdrawal'
 import { recordParentApproval } from '@/lib/parent-consent'
@@ -24,12 +23,15 @@ export const consentSkin = (look: boolean, bare = false) => {
   return bare ? { ...skin, box: 'space-y-3 py-4' } : skin
 }
 
-/** Today's outline button, or Arc's (danger: red words on a white button). */
+/** Today's outline button, or in the look Arc's secondary drawn the same way (danger: red words on a white button). Both
+ *  wrap: Arc's own button never does, so "Ανάκληση συγκατάθεσης για το παιδί Marc-Andre ter Stegen" pushed Profile's
+ *  card 116 px off a phone (TRAK-855, P14). */
 export function ConsentButton({ look, className, danger = false, disabled, onClick, children }: {
   look: boolean; className: string; danger?: boolean; disabled?: boolean; onClick: () => void; children: ReactNode
 }) {
-  return look ? <ArcButton variant={danger ? 'danger' : 'secondary'} disabled={disabled} onClick={onClick}>{children}</ArcButton>
-    : <Button variant="outline" className={className} disabled={disabled} onClick={onClick}>{children}</Button>
+  return <Button variant="outline" disabled={disabled} onClick={onClick} className={look
+    ? `min-h-11 h-auto whitespace-normal rounded-xl border-line bg-surface px-4 py-2 font-semibold hover:bg-raised ${danger ? 'text-danger' : 'text-ink'}`
+    : className}>{children}</Button>
 }
 
 function ChildConsent({ parentId, childId, childName, look, bare }: { parentId: string; childId: string; childName: string; look: boolean; bare: boolean }) {

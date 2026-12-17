@@ -39,11 +39,11 @@ describe('the side rail at the standard sizes', () => {
   })
 
   // TRAK-865 (Pen): a coach's sidebar floats 16 px in from the window's edge and 8 px from the page, so the page
-  // (--rail-w) starts 24 px further right.
-  it('a floating rail counts its gap: 216 px open, 92 px folded', async () => {
+  // (--rail-w) starts 24 px further right. TRAK-873 (Imad 9b): open, the floating sidebar is 248 px.
+  it('a floating rail counts its gap: 272 px open, 92 px folded', async () => {
     const onWidth = vi.fn()
     render(<Frame onWidth={onWidth} float />)
-    expect(onWidth).toHaveBeenLastCalledWith(216)
+    expect(onWidth).toHaveBeenLastCalledWith(272)
     await userEvent.setup().click(screen.getByRole('button', { name: 'Collapse sidebar' }))
     expect(onWidth).toHaveBeenLastCalledWith(92)
   })

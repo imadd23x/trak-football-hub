@@ -22,6 +22,8 @@ const FLOAT = 640;
 const ROOMY = 760;
 /** Trak (TRAK-865): a floating sidebar sits 16 px in from the window's edge and 8 px from the page; both count in its width. */
 const FLOAT_GAP = 24;
+/** Trak (TRAK-873, Imad 9b, as Pen): the coach's floating sidebar is wider when open. */
+const FLOAT_FULL = 248;
 /** How long a picked row's highlight gets to land before a floating panel or sheet slides away. */
 const SETTLE_MS = 200;
 
@@ -59,7 +61,7 @@ export interface SidebarRailProps {
   onSheetOpenChange?: (open: boolean) => void;
   /** Groups open at first, by id. */
   defaultOpen?: Record<string, boolean>;
-  /** The width the sidebar takes from the page (RAIL_WIDTH: 192 open, 68 folded, plus FLOAT_GAP when it floats), for fixed bars that centre on the page. */
+  /** The width the sidebar takes from the page (RAIL_WIDTH: 192 open, 248 when it floats, 68 folded, plus FLOAT_GAP when it floats), for fixed bars that centre on the page. */
   onWidthChange?: (width: number) => void;
   /** TRAK-769: where this device remembers the person's fold ('1' folded, '0' open). Without it the rail starts open. */
   foldKey?: string;
@@ -244,7 +246,8 @@ export function SidebarRail({ label, brand, items, footerItem, profile, active, 
   }
 
   const overlaid = floating && !collapsed;
-  const slotWidth = floating || collapsed ? RAIL : FULL;
+  const full = float ? FLOAT_FULL : FULL;
+  const slotWidth = floating || collapsed ? RAIL : full;
   useEffect(() => { if (!narrow) onWidthChange?.(slotWidth + (float ? FLOAT_GAP : 0)); }, [narrow, slotWidth, float, onWidthChange]);
 
   function fold() {
@@ -320,7 +323,7 @@ export function SidebarRail({ label, brand, items, footerItem, profile, active, 
         onKeyDown={event => { if (!narrow && event.key === "Escape" && overlaid && !event.defaultPrevented) { event.preventDefault(); fold(); } }}>
         {/* The slot holds the sidebar's place in the row. On a floating shell it keeps the rail's width and the panel opens over the page. */}
         {!narrow && <motion.div className={styles.slot} initial={false} animate={{ width: slotWidth }} transition={reduce ? instant : motionTokens.spring.smooth}>
-          <motion.div id={sidebarId} className={styles.sidebar} initial={false} animate={{ width: collapsed ? RAIL : FULL }} transition={reduce ? instant : motionTokens.spring.smooth} data-collapsed={collapsed || undefined} data-floating={overlaid || undefined}>
+          <motion.div id={sidebarId} className={styles.sidebar} initial={false} animate={{ width: collapsed ? RAIL : full }} transition={reduce ? instant : motionTokens.spring.smooth} data-collapsed={collapsed || undefined} data-floating={overlaid || undefined}>
             <Identity className={styles.brand} mark={brand.logo} name={brand.name} detail={brand.detail} collapsed={collapsed} reduce={reduce} />
             {afterBrand && !collapsed && <div className={styles.afterBrand}>{afterBrand}</div>}
             <Navigation variant="side" collapsed={collapsed} onSelect={id => select(id)} onGroup={id => toggleGroup(id)} {...navShared} />

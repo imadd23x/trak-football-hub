@@ -179,8 +179,7 @@ function Game({ row, plan, players, sharedAt, evaluation }: { row: EventRow; pla
     evaluation: null,
   }
   const homeAway = row.home_away === 'home' ? t('coachSchedule:home') : row.home_away === 'away' ? t('coachSchedule:away') : null
-  // TRAK-865 (Pen): a match's page is the 720 px column on a laptop. The steps whose parts sit side by side keep the
-  // wide column (TRAK-323): Tactics and the line-up; the result, the players and a published evaluation.
+  // TRAK-873: both columns are the same width for a coach now; TRAK-878 reworks these steps.
   const twoPane = !cancelled && (tab === 'plan' ? !planUnread && planStep < 2
     : tab === 'evaluation' && !evaluationUnread && (publishedAt != null || (evaluating && evaluationStep < 2)))
 

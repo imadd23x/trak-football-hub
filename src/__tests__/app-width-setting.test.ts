@@ -54,39 +54,24 @@ describe('TRAK-199: coach screens take their width from one setting', () => {
   })
 })
 
-// TRAK-865 (Pen, Imad 16 Dec): on a laptop a coach's one-column pages are Pen's 720 px column (ONE_COLUMN: the wide
-// column narrowed by .trak-one); the upright tablet and the phone keep the wide column; two-pane pages keep it too.
-describe("TRAK-865: a coach's one-column pages are 720 px on a laptop", () => {
+// TRAK-873 (Imad, 17 Dec): one width for every coach page and every step of a flow, 1,440 px of content and its 32 px
+// sides; TRAK-865's 720 px column is gone. The player's and parent's frames keep their 1,280 px (TRAK-772).
+describe('TRAK-873: one width for every coach page', () => {
   const css = readFileSync(join(SRC, 'index.css'), 'utf8')
-  const read = (rel: string) => readFileSync(join(SRC, rel), 'utf8')
 
-  it('sets --one-w only for a coach on a laptop: 720 px of content and its 32 px sides', () => {
-    const settings = [...css.matchAll(/--one-w:\s*([^;]+);/g)]
-    expect(settings.map(m => m[1].trim())).toEqual(['calc(var(--page-w) + 4rem)'])
-    const before = css.slice(0, settings[0].index)
-    const media = before.slice(before.lastIndexOf('@media'))
-    expect(media).toMatch(/^@media \(min-width: 1024px\) and \(min-height: 500px\)/)
-    expect(css).toContain(':root[data-layout="coach"]:not([data-frame]) { --one-w: calc(var(--page-w) + 4rem); }')
-    expect(css).toContain('.trak-one { --col-w: var(--one-w, var(--wide-w)); max-width: var(--col-w); }')
+  it('a coach on a laptop: up to 1,440 px of content; the frames keep 1,280 px; no 720 px column', () => {
+    const coach = ':root[data-layout="coach"]:not([data-frame]) { --wide-w: min(calc(100vw - var(--rail-w, 0px)), calc(1440px + 4rem)); }'
+    expect(css).toContain(coach)
+    expect(css).toContain(':root[data-layout="coach"] { --wide-w: min(calc(100vw - var(--rail-w, 0px)), 1280px); }')
+    const before = css.slice(0, css.indexOf(coach))
+    expect(before.slice(before.lastIndexOf('@media'))).toMatch(/^@media \(min-width: 1024px\) and \(min-height: 500px\)/)
+    expect(css).not.toMatch(/--one-w:/)
   })
 
-  it('the one-column pages use it; Squad and the two-pane pages keep the wide column', () => {
-    for (const rel of ['pages/coach/CoachGames.tsx', 'pages/coach/training/CoachTraining.tsx', 'pages/coach/CoachAnnouncement.tsx',
-      'pages/coach/CoachSentTasks.tsx', 'pages/Settings.tsx', 'pages/coach/training/CoachTrainingPlan.tsx', 'pages/coach/CoachEvent.tsx']) {
-      expect([rel, read(rel).includes('ONE_COLUMN')]).toEqual([rel, true])
-      expect([rel, /\bWIDE_COLUMN\b/.test(read(rel))]).toEqual([rel, false])
-    }
-    for (const rel of ['pages/coach/CoachHomePage.tsx', 'pages/coach/CoachSchedule.tsx'])
-      expect([rel, read(rel).includes('<MobileShell width="one">')]).toEqual([rel, true])
-    for (const rel of ['pages/coach/CoachSquadPage.tsx', 'pages/coach/CoachSeasonPlan.tsx', 'pages/coach/CoachEvaluation.tsx',
-      'pages/coach/training/DrillLibrary.tsx'])
-      expect([rel, read(rel).includes('WIDE_COLUMN')]).toEqual([rel, true])
-  })
-
-  it("a match's page is one column, but for the steps whose parts sit side by side", () => {
-    const game = read('pages/coach/CoachGame.tsx')
-    expect(game).toContain("const twoPane = !cancelled && (tab === 'plan' ? !planUnread && planStep < 2")
-    expect(game).toContain(": tab === 'evaluation' && !evaluationUnread && (publishedAt != null || (evaluating && evaluationStep < 2)))")
-    expect(game).toContain('return <div className={twoPane ? WIDE_COLUMN : ONE_COLUMN}>')
+  it('no coach page or step keeps a narrower cap of its own', () => {
+    const tree = (dir: string): string[] => readdirSync(join(SRC, dir), { withFileTypes: true }).flatMap(e =>
+      e.isDirectory() ? (e.name === '__tests__' ? [] : tree(`${dir}/${e.name}`)) : e.name.endsWith('.tsx') ? [`${dir}/${e.name}`] : [])
+    const capped = ['pages/coach', 'components/coach'].flatMap(tree).filter(rel => readFileSync(join(SRC, rel), 'utf8').includes('max-w-[1216px]'))
+    expect(capped).toEqual([])
   })
 })

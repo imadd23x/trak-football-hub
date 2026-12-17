@@ -149,9 +149,12 @@ describe('time and order', () => {
     expect(fitLine(95, null)).toBeNull()
   })
 
-  it('offers the part’s minutes, plus whatever it’s set to', () => {
-    expect(minuteOptions('rondo', 15)).toEqual([10, 15, 20])
-    expect(minuteOptions('rondo', 35)).toEqual([10, 15, 20, 35])
+  it('offers 10 to 60 minutes in steps of 5, plus whatever the part is set to (TRAK-877)', () => {
+    const lengths = [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
+    expect(minuteOptions(15)).toEqual(lengths)
+    expect(minuteOptions(24)).toEqual([10, 15, 20, 24, 25, 30, 35, 40, 45, 50, 55, 60])
+    expect(minuteOptions(5)).toEqual([5, ...lengths])
+    expect(minuteOptions(90)).toEqual([...lengths, 90])
   })
 
   it('moves a part to a new place', () => {

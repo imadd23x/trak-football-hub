@@ -33,11 +33,12 @@ import type { PageHeaderAction } from '@/components/arc/blocks/page-header/page-
 import { useParked } from '@/components/trak/parked'
 import { LoadError } from '@/components/trak'
 import { Button } from '@/components/arc/button/button'
-import { Input } from '@/components/arc/input/input'
+import { InlineEdit } from '@/components/arc/inline-edit/inline-edit'
+import { Select } from '@/components/arc/select/select'
 import { Stepper } from '@/components/arc/stepper/stepper'
 import { Textarea } from '@/components/arc/textarea/textarea'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
-import { EditIcon, MoveIcon, RemoveIcon } from '@/components/trak/IconAction'
+import { MoveIcon, RemoveIcon } from '@/components/trak/IconAction'
 import { PlanReview, type ReviewRow } from '@/components/arc/blocks/plan-review/plan-review'
 
 /* TRAK-340 (Training redo 2/5, spec TRAK-338, 2 Nov prototype): Plan session. A plan is a list of parts; the coach goes
@@ -159,7 +160,6 @@ function PlannerBody({ training, saved, draft, past, players, open, logistics, c
   const [sheet, setSheet] = useState<'add' | 'more' | null>(null)
   const [viewing, setViewing] = useState<LibraryDrill | null>(null)
   const bookmarks = useBookmarks().data ?? []
-  const [renaming, setRenaming] = useState<string | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const savePlan = useSavePlan(training.id)
   const saveDraft = useSaveDraft(training.id)
@@ -176,7 +176,7 @@ function PlannerBody({ training, saved, draft, past, players, open, logistics, c
   const part = at === REVIEW ? null : parts[step] ?? null
   const all = useMemo(() => part ? candidates(part.type, players, club) : [], [part?.type, players, club]) // eslint-disable-line react-hooks/exhaustive-deps -- by the part's type
   const update = (key: string, change: Partial<Part>) => setParts(parts.map(p => p.key === key ? { ...p, ...change } : p))
-  const go = (index: number) => { setRenaming(null); setAt(index >= parts.length ? REVIEW : parts[index].key); document.scrollingElement?.scrollTo?.(0, 0) }
+  const go = (index: number) => { setAt(index >= parts.length ? REVIEW : parts[index].key); document.scrollingElement?.scrollTo?.(0, 0) }
 
   const remove = (index: number) => {
     const gone = parts[index]
@@ -265,29 +265,17 @@ function PlannerBody({ training, saved, draft, past, players, open, logistics, c
       <section aria-label={partName(part.name)} className="arc grid min-w-0 gap-5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="grid min-w-0 gap-1">
-            <p className="text-sm font-medium text-ink-2">{t('coachTraining:partOf', { n: step + 1, total: parts.length, note: partNote(part.type) })}</p>
-            {renaming !== null ? <form className="flex flex-wrap items-end gap-2" onSubmit={e => {
-              e.preventDefault()
-              if (renaming.trim()) update(part.key, { name: renaming.trim().slice(0, PART_NAME_MAX) })
-              setRenaming(null)
-            }}>
-              <div className="w-[260px]"><Input label={t('coachTraining:newPartName')} value={renaming} maxLength={PART_NAME_MAX} autoFocus
-                onChange={e => setRenaming(e.target.value)} /></div>
-              <Button size="sm" type="submit">{t('coachTraining:saveName')}</Button>
-              <Button size="sm" variant="secondary" type="button" onClick={() => setRenaming(null)}>{t('coachSchedule:cancel')}</Button>
-            </form> : <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-[22px] font-medium text-ink break-words">{partName(part.name)}</h2>
-              <EditIcon label={t('coachTraining:rename')} onClick={() => setRenaming(partName(part.name))} className="-my-2.5" />
-            </div>}
+            <p className="text-sm font-medium text-ink-2">{[t('coachTraining:partOf', { n: step + 1, total: parts.length }), partNote(part.type)].filter(Boolean).join(' · ')}</p>
+            {/* TRAK-877 (Imad, 17 Dec): "for the rename of the drill or exercise, use ui arc's inline edit component". */}
+            <InlineEdit key={part.key} as="h2" label={t('coachTraining:rename')} value={partName(part.name)}
+              validate={next => next.trim() ? null : t('coachTraining:partNameEmpty')}
+              onSave={next => update(part.key, { name: next.trim().slice(0, PART_NAME_MAX) })} />
           </div>
-          {/* As the mockup: "How long?" on the same line as its minutes. */}
-          <div className="flex flex-wrap items-center gap-2">
-            <p id="how-long" className="text-sm font-medium text-ink-2">{t('coachTraining:howLong')}</p>
-            <div role="group" aria-labelledby="how-long" className="flex flex-wrap gap-1.5">
-              {minuteOptions(part.type, part.minutes).map(m => <button key={m} type="button" aria-pressed={part.minutes === m}
-                onClick={() => update(part.key, { minutes: m })}
-                className={`min-h-9 rounded-full border px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${part.minutes === m ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface text-ink-2 hover:bg-raised'}`}>{minuteLabel(m, part)}</button>)}
-            </div>
+          {/* TRAK-877: "the 'how long' should be a select dropdown (ui arc) … starting from 10 mins, 15, 20, 25, up to 60
+              mins"; on the same line as its word, as the mockup. */}
+          <div className="w-[220px] [&>div]:grid-cols-[auto_minmax(0,1fr)] [&>div]:items-center [&>div]:gap-3">
+            <Select label={t('coachTraining:howLong')} value={String(part.minutes)} onValueChange={m => update(part.key, { minutes: Number(m) })}
+              options={minuteOptions(part.minutes).map(m => ({ value: String(m), label: minuteLabel(m, part) }))} />
           </div>
         </div>
         <div className="grid gap-3">

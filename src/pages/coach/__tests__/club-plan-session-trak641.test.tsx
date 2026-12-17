@@ -83,7 +83,8 @@ afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals() })
 
 const part = (name: string) => screen.findByRole('region', { name })
 const next = (to: string) => userEvent.click(screen.getByRole('button', { name: new RegExp(`^Next: ${to}`) }))
-const howLong = (region: HTMLElement) => within(within(region).getByRole('group', { name: 'How long?' })).getAllByRole('button')
+// TRAK-877: How long? is Arc's Select; it shows the length picked.
+const howLong = (region: HTMLElement) => within(region).getByRole('combobox', { name: 'How long?' })
 
 describe('TRAK-641: Plan session suggests the club\'s own drills', { timeout: 30_000 }, () => {
   it('a part\'s three choices are its club drills, tagged; its length is the drill\'s own, in the staff\'s wording', async () => {
@@ -98,13 +99,12 @@ describe('TRAK-641: Plan session suggests the club\'s own drills', { timeout: 30
     expect(choices.map(b => b.textContent?.replace('Club drill', '').trim())).toEqual(['Attacking patterns', 'Wing crossing', 'Combination play'])
     for (const c of choices) expect(c).toHaveTextContent('Club drill')
     expect(within(passing).getByRole('button', { name: /^Attacking patterns/, pressed: true })).toBeInTheDocument()
-    const minutes = howLong(passing)
-    expect(minutes.find(b => b.getAttribute('aria-pressed') === 'true')).toHaveTextContent('15′ · 15 min')
+    expect(howLong(passing)).toHaveTextContent('15′ · 15 min')
     // View drill opens the club drill's own page.
     expect(within(passing).getByRole('link', { name: 'View drill: Wing crossing' })).toHaveAttribute('href', '/coach/training/drills/club/club-2')
 
     await userEvent.click(within(passing).getByRole('button', { name: /^Wing crossing/ }))
-    await waitFor(() => expect(howLong(passing).find(b => b.getAttribute('aria-pressed') === 'true')).toHaveTextContent('2×10′ · 20 min'))
+    await waitFor(() => expect(howLong(passing)).toHaveTextContent('2×10′ · 20 min'))
   })
 
   it('Find another drill opens on Club drills: the part\'s first, then the club\'s others; one picked sets its minutes', async () => {
@@ -124,7 +124,7 @@ describe('TRAK-641: Plan session suggests the club\'s own drills', { timeout: 30
     expect(within(sheet).getByText('Selected')).toBeInTheDocument()
     await user.click(within(others).getByRole('button', { name: 'Select Build-up v creation' }))
     await waitFor(() => expect(within(passing).getByRole('button', { name: /^Build-up v creation/, pressed: true })).toBeInTheDocument())
-    expect(howLong(passing).find(b => b.getAttribute('aria-pressed') === 'true')).toHaveTextContent('4×6′ · 24 min')
+    expect(howLong(passing)).toHaveTextContent('4×6′ · 24 min')
 
     // All is the Trak Library, as before.
     await user.click(within(passing).getByRole('button', { name: /^Find another drill/ }))

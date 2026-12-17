@@ -8,21 +8,21 @@ import { i18n } from '@/lib/i18n'
    (at least `min`), or groups of about `g` (each between `lo` and `hi`), with names for some group sizes ("4 v 2"). */
 
 export const PART_TYPES = [
-  { key: 'warmup', name: 'Dry warm-up', note: 'No ball', mins: 10, options: [5, 10, 15],
+  { key: 'warmup', name: 'Dry warm-up', note: 'No ball', mins: 10,
     guide: 'Get them moving before the ball comes out. Short and lively, so nobody stands still.' },
-  { key: 'passing', name: 'Passing & movement', note: 'With the ball', mins: 15, options: [10, 15, 20],
+  { key: 'passing', name: 'Passing & movement', note: 'With the ball', mins: 15,
     guide: 'A ball for every few players. Pass, then move into a new space straight away.' },
-  { key: 'rondo', name: 'Rondo', note: 'Keep the ball', mins: 15, options: [10, 15, 20],
+  { key: 'rondo', name: 'Rondo', note: 'Keep the ball', mins: 15,
     guide: 'Keep the ball under pressure. Whoever loses it goes in the middle.' },
-  { key: 'functional', name: 'Functional drills', note: 'Passing and finishing', mins: 25, options: [20, 25, 30],
+  { key: 'functional', name: 'Functional drills', note: 'Passing and finishing', mins: 25,
     guide: 'Passing that ends in a shot. Select one with a transition if you want them to react the moment the ball is lost.' },
-  { key: 'game', name: 'Game', note: 'Everyone plays', mins: 25, options: [20, 25, 30],
+  { key: 'game', name: 'Game', note: '', mins: 25,
     guide: 'Finish with a game. On the day, Trak splits the teams from who is here.' },
-  { key: 'setpieces', name: 'Set pieces', note: 'Corners and free kicks', mins: 15, options: [10, 15, 20],
+  { key: 'setpieces', name: 'Set pieces', note: 'Corners and free kicks', mins: 15,
     guide: 'Walk the routine through first, then run it at full speed against defenders.' },
-  { key: 'finishing', name: 'Finishing', note: 'Shots on goal', mins: 15, options: [10, 15, 20],
+  { key: 'finishing', name: 'Finishing', note: 'Shots on goal', mins: 15,
     guide: 'Lots of shots with both feet. Keep the queues short so nobody waits long.' },
-  { key: 'cooldown', name: 'Cool-down', note: 'Easy jog and stretch', mins: 5, options: [5, 10],
+  { key: 'cooldown', name: 'Cool-down', note: 'Easy jog and stretch', mins: 5,
     guide: 'Slow them down with an easy jog and stretches. A good moment for a quick word with the group.' },
 ] as const
 
@@ -30,7 +30,7 @@ export type ShelfPart = (typeof PART_TYPES)[number]['key']
 export type PartType = ShelfPart | 'own'
 
 /** A part the coach named: any drill fits it. */
-export const OWN_PART = { key: 'own', name: 'Your own part', note: 'Your own part', mins: 15, options: [10, 15, 20, 25],
+export const OWN_PART = { key: 'own', name: 'Your own part', note: 'Your own part', mins: 15,
   guide: 'This part is yours. Select any drill from the Library.' } as const
 
 /** Trak's session, the first time: its first five parts. */

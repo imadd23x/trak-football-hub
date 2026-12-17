@@ -49,7 +49,7 @@ export function AddPartSheet({ open, onClose, onAdd }: { open: boolean; onClose:
             onClick={() => { setPicked(type.key); setName(''); setProblem(null) }}
             className={`grid gap-1 rounded-xl border p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${picked === type.key ? 'border-brand bg-brand/10' : 'border-line bg-surface'}`}>
             <span className="text-[15px] font-medium text-ink">{partName(type.name)}</span>
-            <span className="text-sm text-ink-3">{partNote(type.key)}</span>
+            {partNote(type.key) && <span className="text-sm text-ink-3">{partNote(type.key)}</span>}
           </button>)}
         </div>
       </fieldset>

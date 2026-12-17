@@ -66,7 +66,9 @@ describe('TRAK-408: Training in Greek', () => {
     await showLanguage('el')
     for (const part of PART_TYPES) {
       expect(partName(part.name)).not.toBe(part.name)
-      expect(partNote(part.key)).not.toBe(part.note)
+      // TRAK-877: Game has no note.
+      if (part.note) expect(partNote(part.key)).not.toBe(part.note)
+      else expect(partNote(part.key)).toBe('')
     }
     expect(partName('Pressing game')).toBe('Pressing game')
     expect(partName('Rondo')).toBe('Ρόντο')

@@ -122,7 +122,8 @@ describe('TRAK-875: the register from outside the session, then "How did it go?"
     renderApp('/coach/training/past')
     const past = await screen.findByRole('list', { name: 'Past trainings' }, { timeout: 5000 })
     const row = (await within(past).findByRole('link', { name: /Pressing triggers/ })).closest('li')!
-    expect(within(row).getByText('No register taken')).toBeInTheDocument()
+    // The button says it: no status word repeats it (it read "No register taken" beside "Take register").
+    expect(row).not.toHaveTextContent(/No register taken|Finished/)
     // The button sits beside the row's link, not in it.
     const take = within(row).getByRole('button', { name: 'Take register' })
     expect(take.closest('a')).toBeNull()

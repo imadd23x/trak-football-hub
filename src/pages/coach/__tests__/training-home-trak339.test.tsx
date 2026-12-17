@@ -277,8 +277,9 @@ describe('TRAK-339: Past trainings', { timeout: 30_000 }, () => {
     // Kostas, 26 Nov: who came is the badge, "2 attended". TRAK-852: in green words, no box.
     await waitFor(() => expect(within(items[0]).getByText('2 attended').className).toMatch(/\btext-success\b/))
     expect(within(items[0]).getByText('2 attended').className).not.toMatch(/\bborder/)
-    // TRAK-875 (Imad, 17 Dec): a training with no register says so, and takes it from its row in the register pop-up.
-    expect(within(items[1]).getByText('No register taken')).toBeInTheDocument()
+    // TRAK-875 (Imad, 17 Dec): a training with no register takes it from its row, in the register pop-up; the button is
+    // its only word for it.
+    expect(items[1]).not.toHaveTextContent(/No register taken|Finished/)
     expect(within(items[1]).getByRole('button', { name: 'Take register' })).toBeInTheDocument()
     // The plan and the Notes are on the training's page, not the row.
     expect(items[0]).not.toHaveTextContent(/practices|Run it again|five-second/)

@@ -291,8 +291,9 @@ function cardBadge({ phase, started, planned, draft }: { phase: Phase; started: 
 }
 
 /** A training in a list (Upcoming, Past), as Matches' rows (TRAK-591): its name and when, its status in plain words, and
- *  the whole row opens it. TRAK-852: a row in the list's one panel, the training's colour a thin bar in it. */
-function TrainingRow({ training, when, line, badge, action }: { training: Training; when?: { day: string; time: string | null }; line: (string | null | undefined)[]; badge: { label: string; tone: string }
+ *  the whole row opens it. TRAK-852: a row in the list's one panel, the training's colour a thin bar in it. TRAK-875: a
+ *  row with Take register beside it has no status word: the button says it. */
+function TrainingRow({ training, when, line, badge, action }: { training: Training; when?: { day: string; time: string | null }; line: (string | null | undefined)[]; badge: { label: string; tone: string } | null
   /** TRAK-875: a button beside the row (Take register), outside its link so nothing nests. */
   action?: ReactNode }) {
   const shownLine = line.filter(Boolean).join(' · ')
@@ -304,7 +305,7 @@ function TrainingRow({ training, when, line, badge, action }: { training: Traini
         <span className="break-words text-base font-medium text-ink">{shownTitle(training)}</span>
         {shownLine && <span className="truncate text-[13px] tabular-nums text-ink-2">{shownLine}</span>}
       </span>
-      <span className={`${toneBadge(badge.tone)} max-w-[40%] justify-end text-right`}>{shownWord(TRAINING_WORD, badge.label)}</span>
+      {badge && <span className={`${toneBadge(badge.tone)} max-w-[40%] justify-end text-right`}>{shownWord(TRAINING_WORD, badge.label)}</span>}
     </Link>
     {action && <span className="flex-none pr-4">{action}</span>}
   </li>
@@ -350,7 +351,7 @@ function PastTrainings() {
                   const count = sessionId ? here.data?.get(sessionId) : undefined
                   const noRegister = registers.data && !sessionId && !registerProblem({ ...training, event_type: 'training' }, new Date())
                   return <TrainingRow key={training.id} training={training} line={[day, time, everySquad ? training.squad : null]}
-                    badge={noRegister ? { label: t('coachTraining:noRegister'), tone: 'attention' } : trainingBadge({ phase: 'after', planned: training.planned, here: count })}
+                    badge={noRegister ? null : trainingBadge({ phase: 'after', planned: training.planned, here: count })}
                     action={noRegister && <span className="arc"><Button size={NEXT_STEP_SMALL} onClick={() => setTaking(training)}>{t('coachHome:takeRegister')}</Button></span>} />
                 })}
               </ul>}

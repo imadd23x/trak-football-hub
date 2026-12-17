@@ -107,7 +107,7 @@ function SquadPlanCard({ coachId, squad, onOpen, className }: { coachId: string;
         {/* TRAK-573 (Kostas, 23 Nov): no calendar icon; "Not started" or "Not shared yet" says it. */}
         <div className="grid min-w-0 flex-1 gap-1.5">
           <Title squad={squad} years={plan ? years : null} />
-          <span><Badge tone={plan ? 'warning' : 'neutral'} size="md" dot pill>{plan ? t('seasonPlan:notSharedYet') : t('seasonPlan:notStarted')}</Badge></span>
+          <span><Badge tone={plan ? 'attention' : 'neutral'} size="md" pill>{plan ? t('seasonPlan:notSharedYet') : t('seasonPlan:notStarted')}</Badge></span>
         </div>
         <Button size="sm" onClick={toPlan}>{plan ? t('seasonPlan:continue') : t('seasonPlan:start')}</Button>
       </div>
@@ -126,7 +126,7 @@ function SquadPlanCard({ coachId, squad, onOpen, className }: { coachId: string;
           className="grid min-h-11 min-w-0 flex-1 gap-2 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <Title squad={squad} years={years} />
           <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-ink-2">
-            <Badge tone={label.tone} size="md" dot pill>{label.text}</Badge>
+            <Badge tone={label.tone} size="md" dot={label.tone === 'success'} pill>{label.text}</Badge>
             {left && <span>{left}</span>}
           </span>
         </button>

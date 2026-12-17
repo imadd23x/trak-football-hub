@@ -235,6 +235,9 @@
     /* TRAK-270 (Tarek, 23 Oct): "needs you" marks in a clear amber. A mark only, never text:
        its edge and any words beside it stay --t-warning for contrast. */
     --t-attention: 234 179 8; /* TRAK-275: #EAB308 (Tarek, 23 Oct) */
+    /* TRAK-872 (Imad, 17 Dec): the light looks drop their amber for this yellow too. Yellow is always a fill, and the
+       words on it are this dark ink, in every theme. */
+    --t-on-attention: 46 36 0;
     --t-orange: 156 69 22;
     /* TRAK-724: "you", the player's own colour (their card, their row), and the words on it. */
     --t-you: 255 107 53;
@@ -440,11 +443,11 @@
   --t-brand: 20 61 48; --t-on-brand: 238 242 236;
   --t-you: 255 107 53; --t-on-you: 15 46 36;
   --t-danger: 185 28 28; --t-success: 17 107 57; --t-pitch: 20 61 48; --t-info: 29 78 216;
-  --t-warning: 146 64 14; --t-attention: 176 120 0; --t-orange: 154 52 18;
+  --t-warning: 146 64 14; --t-attention: 234 179 8; --t-orange: 154 52 18;
   --t-on-bright: 255 255 255;
   --t-band-exceptional: 109 40 217; --t-band-exceptional-text: 109 40 217;
   --t-band-good: 21 128 61; --t-band-good-text: 22 101 52;
-  --t-band-steady: 176 120 0; --t-band-steady-text: 138 90 0;
+  --t-band-steady: 234 179 8; --t-band-steady-text: 46 36 0;
   --t-band-developing: 217 80 11; --t-band-developing-text: 178 63 6;
   --t-band-difficult: 220 38 38; --t-band-difficult-text: 185 28 28;
   --t-event-training: 77 140 15; --t-event-match: 105 21 194; --t-event-other: 11 127 124;
@@ -570,11 +573,11 @@
   --t-brand: 8 112 94; --t-on-brand: 255 255 255;
   --t-you: 242 201 76; --t-on-you: 7 21 18;
   --t-danger: 185 28 28; --t-success: 17 107 57; --t-pitch: 14 44 34; --t-info: 29 78 216;
-  --t-warning: 146 64 14; --t-attention: 176 120 0; --t-orange: 154 52 18;
+  --t-warning: 146 64 14; --t-attention: 234 179 8; --t-orange: 154 52 18;
   --t-on-bright: 255 255 255;
   --t-band-exceptional: 109 40 217; --t-band-exceptional-text: 109 40 217;
   --t-band-good: 21 128 61; --t-band-good-text: 22 101 52;
-  --t-band-steady: 176 120 0; --t-band-steady-text: 138 90 0;
+  --t-band-steady: 234 179 8; --t-band-steady-text: 46 36 0;
   --t-band-developing: 217 80 11; --t-band-developing-text: 178 63 6;
   --t-band-difficult: 220 38 38; --t-band-difficult-text: 185 28 28;
   --t-event-training: 77 140 15; --t-event-match: 105 21 194; --t-event-other: 11 127 124;
@@ -608,11 +611,11 @@
   --t-brand: 122 92 0; --t-on-brand: 255 255 255;
   --t-you: 56 189 248; --t-on-you: 9 18 32;
   --t-danger: 185 28 28; --t-success: 17 107 57; --t-pitch: 14 44 34; --t-info: 29 78 216;
-  --t-warning: 146 64 14; --t-attention: 176 120 0; --t-orange: 154 52 18;
+  --t-warning: 146 64 14; --t-attention: 234 179 8; --t-orange: 154 52 18;
   --t-on-bright: 255 255 255;
   --t-band-exceptional: 109 40 217; --t-band-exceptional-text: 109 40 217;
   --t-band-good: 21 128 61; --t-band-good-text: 22 101 52;
-  --t-band-steady: 176 120 0; --t-band-steady-text: 138 90 0;
+  --t-band-steady: 234 179 8; --t-band-steady-text: 46 36 0;
   --t-band-developing: 217 80 11; --t-band-developing-text: 178 63 6;
   --t-band-difficult: 220 38 38; --t-band-difficult-text: 185 28 28;
   --t-event-training: 77 140 15; --t-event-match: 105 21 194; --t-event-other: 11 127 124;
@@ -642,11 +645,11 @@
   --t-brand: 128 94 8; --t-on-brand: 255 255 255;
   --t-you: 56 189 248; --t-on-you: 20 16 5;
   --t-danger: 185 28 28; --t-success: 17 107 57; --t-pitch: 14 44 34; --t-info: 29 78 216;
-  --t-warning: 146 64 14; --t-attention: 176 120 0; --t-orange: 154 52 18;
+  --t-warning: 146 64 14; --t-attention: 234 179 8; --t-orange: 154 52 18;
   --t-on-bright: 255 255 255;
   --t-band-exceptional: 109 40 217; --t-band-exceptional-text: 109 40 217;
   --t-band-good: 21 128 61; --t-band-good-text: 22 101 52;
-  --t-band-steady: 176 120 0; --t-band-steady-text: 138 90 0;
+  --t-band-steady: 234 179 8; --t-band-steady-text: 46 36 0;
   --t-band-developing: 217 80 11; --t-band-developing-text: 178 63 6;
   --t-band-difficult: 220 38 38; --t-band-difficult-text: 185 28 28;
   --t-event-training: 77 140 15; --t-event-match: 105 21 194; --t-event-other: 11 127 124;

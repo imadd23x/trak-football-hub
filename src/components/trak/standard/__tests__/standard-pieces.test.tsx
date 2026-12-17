@@ -22,12 +22,12 @@ describe('the standard pieces', () => {
     expect(pill.textContent).toBe('All placed')
   })
 
-  it('StatusPill needs shows a dot', () => {
+  it('StatusPill needs is the solid yellow chip with dark words and no mark (TRAK-872)', () => {
     const { container } = render(<StatusPill tone="needs">1 missing</StatusPill>)
     const pill = container.firstElementChild as HTMLElement
-    expect(pill.className).toContain('text-warning')
-    expect(pill.querySelector('[data-dot]')?.className).toContain('bg-attention')
-    expect(pill.querySelector('svg')).toBeNull()
+    expect(pill.className).toContain('bg-attention')
+    expect(pill.className).toContain('text-on-attention')
+    expect(pill.querySelector('svg, [data-dot]')).toBeNull()
   })
 
   it('StatusPill neutral shows no icon', () => {

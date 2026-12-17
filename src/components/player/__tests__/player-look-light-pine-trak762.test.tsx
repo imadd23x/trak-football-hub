@@ -37,7 +37,9 @@ const contrast = (a: string, b: string) => {
 }
 const grounds = [day.ground, day.surface, day.raised]
 
-const BANDS_DAY = { exceptional: '#6D28D9', good: '#15803D', steady: '#B07800', developing: '#D9500B', difficult: '#DC2626' }
+// TRAK-872 (Imad, 17 Dec): Steady is Tarek's yellow #EAB308, not the amber. Yellow can't reach 3:1 on white, so its mark
+// always sits beside its word, and the word is the dark ink every yellow carries.
+const BANDS_DAY = { exceptional: '#6D28D9', good: '#15803D', steady: '#EAB308', developing: '#D9500B', difficult: '#DC2626' }
 const EVENTS_DAY = { training: '#4D8C0F', match: '#6915C2', other: '#0B7F7C' }
 
 describe('TRAK-762: the day Pine colours', () => {
@@ -62,10 +64,16 @@ describe('TRAK-762: the day Pine colours', () => {
       expect([fill, contrast(day['on-bright'], day[fill]) >= 4.5]).toEqual([fill, true])
   })
 
+  it('yellow (needs you, Steady) is #EAB308 with the dark ink on it (TRAK-872)', () => {
+    expect(day.attention).toEqual(hex('#EAB308'))
+    expect(day['band-steady-text']).toEqual(hex('#2E2400'))
+    expect(contrast(hex('#2E2400'), day.attention)).toBeGreaterThanOrEqual(7)
+  })
+
   it('the bands in day shades: marks 3 to 1 on the ground and a card, their words 4.5 to 1 on the ground, a card and a box', () => {
     for (const [band, colour] of Object.entries(BANDS_DAY)) {
       expect([band, day[`band-${band}`]]).toEqual([band, hex(colour)])
-      expect([band, [day.ground, day.surface].every(bg => contrast(day[`band-${band}`], bg) >= 3)]).toEqual([band, true])
+      if (band !== 'steady') expect([band, [day.ground, day.surface].every(bg => contrast(day[`band-${band}`], bg) >= 3)]).toEqual([band, true])
       expect([band, grounds.every(bg => contrast(day[`band-${band}-text`], bg) >= 4.5)]).toEqual([band, true])
     }
   })

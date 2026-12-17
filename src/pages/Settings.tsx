@@ -63,6 +63,12 @@ function PlayerSettings({ userId }: { userId: string }) {
   return <AccountSettings key={userId} userId={userId} />
 }
 
+/** TRAK-870: an email too long for its line goes onto the next one after its "@" (a <wbr>, so a copy is still the address). */
+function EmailText({ value }: { value: string }) {
+  const at = value.lastIndexOf('@')
+  return at < 0 ? <>{value}</> : <>{value.slice(0, at + 1)}<wbr />{value.slice(at + 1)}</>
+}
+
 function AccountSettings({ userId }: { userId: string }) {
   const navigate = useNavigate()
   const { user, profile, refreshProfile } = useAuth()
@@ -249,7 +255,7 @@ function AccountSettings({ userId }: { userId: string }) {
             : <SettingsRow label={t('settings:name')}>
                 <span className="grid"><span className="text-ink">{displayName || '—'}</span></span>
               </SettingsRow>}
-          <SettingsRow label={childLogin ? t('settings:username') : t('settings:email')}>{childLogin ? childUsername(user?.email) : user?.email || '—'}</SettingsRow>
+          <SettingsRow label={childLogin ? t('settings:username') : t('settings:email')}>{childLogin ? childUsername(user?.email) : user?.email ? <EmailText value={user.email} /> : '—'}</SettingsRow>
         </SettingsRows>
       </>,
     },

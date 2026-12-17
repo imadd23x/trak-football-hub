@@ -189,6 +189,8 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
     await page.goto('/coach/matches/m-358?tab=plan')
     await page.getByRole('button', { name: 'Next: Line-up and jobs' }).click()
     await place(page, 2).click()
+    // TRAK-878: the job list and the Expectation switch made the card longer; on a phone the sheet opens up to reach it.
+    if (width < 560) await page.getByRole('button', { name: 'Expand sheet' }).click()
     const chips = page.getByRole('group', { name: 'Context' })
     await expect(chips.getByRole('button')).toHaveText(['Out of position', 'First start', 'Captain', 'Back from injury',
       'Young for the age group', 'Regular starter', /^\+\s*Custom$/])
@@ -211,6 +213,7 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
       await page.keyboard.press('Escape')
       await page.getByRole('button', { name: 'More actions', exact: true }).click(); await page.getByRole('menuitem', { name: 'Save draft' }).click()
       await place(page, 2).click()
+      await page.getByRole('button', { name: 'Expand sheet' }).click()
     }
     await expect.poll(() => lineUp.get('sq-3')?.context_custom).toBe('Leads the press')
     expect(lineUp.get('sq-3')).toMatchObject({ context: ['first_start', 'captain'] })

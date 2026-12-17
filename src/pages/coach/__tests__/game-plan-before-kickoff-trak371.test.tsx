@@ -6,6 +6,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { pickOption } from '@/test/arc-select'
 import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
@@ -112,13 +113,15 @@ describe('TRAK-371: the Game plan before kick-off', { timeout: 30_000 }, () => {
     expect(screen.getByLabelText('What it looks like').getAttribute('placeholder')).toMatch(/^e\.g\. /)
   })
 
-  it('a starter\'s sheet: the Job shows example text, and "Move to bench" benches them', async () => {
+  it('a starter\'s sheet: Custom\'s job box shows example text, and "Move to bench" benches them', async () => {
     const user = userEvent.setup()
     setup([starter('zagorakis', 4, '')])
     renderApp('/coach/matches/g1?tab=plan')
     await user.click(await screen.findByRole('button', { name: 'Next: Line-up and jobs' }))
     await user.click(await screen.findByRole('button', { name: 'Theodoros Zagorakis, slot 4' }))
-    expect(screen.getByLabelText('Job · only Theodoros sees it').getAttribute('placeholder')).toMatch(/^e\.g\. /)
+    // TRAK-878: the job is picked from a list, or Custom, the coach's own words in a box with example text.
+    await pickOption('Job · only Theodoros sees it', 'Custom')
+    expect(screen.getByLabelText('Job in your words').getAttribute('placeholder')).toMatch(/^e\.g\. /)
     expect(screen.queryByRole('button', { name: 'Take off the pitch' })).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Move to bench' }))
     expect(screen.getByRole('button', { name: 'Slot 4, empty' })).toBeInTheDocument()

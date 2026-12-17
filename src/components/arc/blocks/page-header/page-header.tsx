@@ -121,7 +121,9 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
   const [barHeight, setBarHeight] = useState<number | null>(null);
 
   // Only the header width is observed. The first measurement applies at once; later width changes fold the actions with a spring.
-  // Trak (TRAK-878): the actions are read when the row resizes, as they move between the top row and the title row.
+  // Trak (TRAK-878): the actions are read when the row resizes, as they move between the top row and the title row. The
+  // actions are watched too: a main button that comes with a step (Review & share after the review step, which has none)
+  // leaves the row's width as it was, and the row kept both buttons and squeezed the trail to a few letters.
   useEffect(() => {
     const row = bar.current;
     if (!row || typeof ResizeObserver === "undefined") return;
@@ -135,7 +137,7 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
         return current.measured && current.collapsed === collapsed ? current : { measured: true, collapsed, animate: current.measured };
       });
     });
-    observer.observe(row);
+    for (const el of [row, folded.current, trailing.current]) if (el) observer.observe(el);
     return () => observer.disconnect();
   }, [actionsAt]);
 

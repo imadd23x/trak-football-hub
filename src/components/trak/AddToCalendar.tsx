@@ -97,10 +97,12 @@ function AddToCalendarButtons({ onAdded, compact = false }: { onAdded?: () => vo
     }
   }
 
+  // TRAK-855 (P13b): the other calendars are white buttons with a thin line, as Settings' other secondary buttons, not grey fills.
+  const quiet = { background: 'rgb(var(--t-surface))', border: '1px solid rgb(var(--t-line))', color: 'rgb(var(--t-ink))' }
   const button = (app: CalendarApp, primary = false) => (
     <button key={app} type="button" disabled={busy} onClick={() => void add(l => l[app], CALENDAR_APP_LABEL[app], app !== 'apple')}
       className="w-full py-3 rounded-xl text-[14px] font-medium disabled:opacity-60"
-      style={{ ...font, background: primary ? 'rgb(var(--t-brand))' : 'rgb(var(--t-raised))', color: primary ? 'rgb(var(--t-on-brand))' : 'rgb(var(--t-ink))' }}>
+      style={{ ...font, ...(primary ? { background: 'rgb(var(--t-brand))', color: 'rgb(var(--t-on-brand))' } : quiet) }}>
       {t('family:calAddTo', { app: CALENDAR_APP_LABEL[app] })}
     </button>
   )
@@ -116,7 +118,7 @@ function AddToCalendarButtons({ onAdded, compact = false }: { onAdded?: () => vo
       {others.map(app => button(app))}
       <button type="button" disabled={busy} onClick={() => void add(l => l.outlookWork, 'Outlook', true)}
         className="w-full py-2.5 rounded-xl text-[13px] disabled:opacity-60"
-        style={{ ...font, background: 'rgb(var(--t-raised))', color: 'rgb(var(--t-ink))' }}>
+        style={{ ...font, ...quiet }}>
         {t('family:calOutlookWork')}
       </button>
       <button type="button" disabled={busy} onClick={() => void copy()}

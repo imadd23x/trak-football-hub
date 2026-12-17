@@ -1,7 +1,8 @@
 import { Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { COACH_HOW_PATH } from '@/lib/coach-places'
 import { ArrowLeft } from 'lucide-react'
-import { MobileShell, NavBar, MetadataLabel } from '@/components/trak'
+import { MobileShell, NavBar } from '@/components/trak'
+import { familyH2 } from '@/components/trak/FamilyPage'
 import { useAuth } from '@/contexts/AuthContext'
 import { BANDS, BAND_TEXT } from '@/lib/types'
 import { useTranslation } from '@/lib/i18n'
@@ -50,9 +51,9 @@ export default function HowTrakWorks() {
       </div>
 
       <div className="pt-2 pb-6 space-y-4">
-        {/* Intro */}
+        {/* Intro. TRAK-855 (P2c): each card's heading is a sentence-case h2, as the family pages' (familyH2). */}
         <div className="rounded-2xl p-5 laptop:p-6 border border-line bg-surface">
-          <MetadataLabel text={t('howTrakWorks:ideaLabel')} />
+          <h2 className={familyH2}>{t('howTrakWorks:ideaLabel')}</h2>
           <p className="text-[13px] text-ink-2 mt-2.5 leading-relaxed" style={{ fontFamily: 'var(--t-font)' }}>
             {t('howTrakWorks:ideaBefore')}<span className="text-ink font-medium">{t('howTrakWorks:ideaBand')}</span>{t('howTrakWorks:ideaAfter')}
           </p>
@@ -60,7 +61,7 @@ export default function HowTrakWorks() {
 
         {/* TRAK-229: the bands on a light card like the rest, each in its light tint. */}
         <div className="rounded-2xl p-5 laptop:p-6 border border-line bg-surface">
-          <MetadataLabel text={t('howTrakWorks:bandsLabel')} />
+          <h2 className={familyH2}>{t('howTrakWorks:bandsLabel')}</h2>
           <div className="mt-3 space-y-2.5">
             {BANDS.map(b => {
               const key = b.word.toLowerCase() as BandKey
@@ -76,8 +77,8 @@ export default function HowTrakWorks() {
                     <p className="text-[12px] text-ink" style={{ fontFamily: 'var(--t-font)' }}>
                       {t(`howTrakWorks:band_${key}`)}
                     </p>
-                    <p className="text-[9px] text-ink-3 mt-1 tracking-[0.08em]"
-                      style={{ fontFamily: 'var(--t-font-mono)' }}>
+                    {/* TRAK-855 (P2c): sentence case at a readable size, not 9 px mono capitals. */}
+                    <p className="text-xs text-ink-3 mt-0.5" style={{ fontFamily: 'var(--t-font)' }}>
                       {t('howTrakWorks:rating', { range: RANGES[key] })}
                     </p>
                   </div>
@@ -89,7 +90,7 @@ export default function HowTrakWorks() {
 
         {/* Rating Engine */}
         <div className="rounded-2xl p-5 laptop:p-6 border border-line bg-surface">
-          <MetadataLabel text={t('howTrakWorks:engineLabel')} />
+          <h2 className={familyH2}>{t('howTrakWorks:engineLabel')}</h2>
           <div className="mt-2.5 space-y-2.5 text-[12px] text-ink-2 leading-relaxed"
             style={{ fontFamily: 'var(--t-font)' }}>
             <p>
@@ -102,7 +103,7 @@ export default function HowTrakWorks() {
 
         {/* Why bands not numbers: it names three bands in their readable shades (TRAK-229). */}
         <div className="rounded-2xl p-5 laptop:p-6 border border-line bg-surface">
-          <MetadataLabel text={t('howTrakWorks:whyLabel')} />
+          <h2 className={familyH2}>{t('howTrakWorks:whyLabel')}</h2>
           <p className="text-[12px] text-ink-2 mt-2.5 leading-relaxed"
             style={{ fontFamily: 'var(--t-font)' }}>
             {t('howTrakWorks:why1')}<span style={{ color: BAND_TEXT.Good }}>{bandWord('Good')}</span>{t('howTrakWorks:why2')}<span

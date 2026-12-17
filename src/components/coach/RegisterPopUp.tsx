@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from '@/lib/i18n'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
@@ -19,7 +19,7 @@ export function RegisterPopUp({ event, coachId, sessionId, description, trigger,
   trigger?: ReactNode
   open?: boolean
   onOpenChange?: (open: boolean) => void
-  /** The register is saved: the page reads it again (Notes may still follow). */
+  /** The register was saved and the pop-up has closed: the page reads it again. */
   onSaved: () => void
   /** "How did it go?" is saved or skipped with Skip and close (closing the pop-up instead leaves Notes for later). */
   onNotesSaved?: () => void
@@ -28,16 +28,23 @@ export function RegisterPopUp({ event, coachId, sessionId, description, trigger,
   const client = useQueryClient()
   const [own, setOwn] = useState(false)
   const [notes, setNotes] = useState(false)
+  const taken = useRef(false)
   const open = shown ?? own
   const setOpen = (next: boolean) => {
     if (!next) setNotes(false)
     setOwn(next)
     onOpenChange?.(next)
+    // The page reads the register again only once the pop-up has closed: Home's to-do row holds this pop-up, and the
+    // row goes when the register is in, so reading it at Save took "How did it go?" away with the row.
+    if (!next && taken.current) {
+      taken.current = false
+      void client.invalidateQueries({ queryKey: ['coach', coachId, 'training-registers'] })
+      void client.invalidateQueries({ queryKey: ['coach', coachId, 'training-here'] })
+      onSaved()
+    }
   }
   const saved = () => {
-    void client.invalidateQueries({ queryKey: ['coach', coachId, 'training-registers'] })
-    void client.invalidateQueries({ queryKey: ['coach', coachId, 'training-here'] })
-    onSaved()
+    taken.current = true
     if (event.event_type === 'training') setNotes(true)
     else setOpen(false)
   }

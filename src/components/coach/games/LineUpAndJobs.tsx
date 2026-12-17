@@ -4,14 +4,14 @@ import { useState } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { useFeatureState } from '@/components/trak/parked'
 import { DEFAULT_FORMATION, FORMATIONS, FORMATS, lineName, slotsOf } from '@/lib/games/formations'
-import { Undo2, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Undo2 } from 'lucide-react'
 import { fitFormat, followPosition, moveTo, playerPlan, type LineUpDrop, type PlayerPlan, type PlayerPlans } from '@/lib/games/lineup'
 import type { PlanForm } from '@/lib/games/plan'
 import { fitOf, slotPosition } from '@/lib/squad/formation-board'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { usePlayerRoles } from '@/components/coach/squad/usePlayerRoles'
 import { usePlayerPictures } from '@/components/coach/squad/usePlayerPictures'
-import { DragGhost } from '@/components/coach/squad/formations/FormationBoard'
+import { BoardFace, DragGhost } from '@/components/coach/squad/formations/FormationBoard'
 import { usePointerSwap } from '@/components/coach/squad/formations/usePointerSwap'
 import type { Candidate, useWhoCanCome } from './useGames'
 import { ListFace, MarkersKey, Pitch, type LineUpSpot, type PitchPlayer } from './Pitch'
@@ -38,6 +38,8 @@ import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
    keeps them there until the family undoes it; a report that comes after the coach placed them only flags them. */
 
 /** A tab's name and count on one line, as Pen writes it ("Bench 6"); "Bench · 6" to a screen reader. */
+/** The player card's previous and next buttons. */
+const arrow = 'grid size-10 place-items-center rounded-full border border-line text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 const TabLabel = ({ name, count }: { name: string; count: number }) => <span>{name}<span className="sr-only"> ·</span> {count}</span>
 type List = 'bench' | 'not_selected' | 'not_attending'
 const LISTS = { 'list:bench': 'bench', 'list:not_selected': 'not_selected', 'list:not_attending': 'not_attending' } as const
@@ -124,12 +126,25 @@ export function LineUpAndJobs({ form, onFormChange, who, locked = false, copy = 
   const bench = who.players.filter(player => !['not_selected', 'not_attending'].includes(plan(player).role) && !placed.has(player.id))
   const leftOut = who.players.filter(player => plan(player).role === 'not_selected')
   const notComing = who.players.filter(player => plan(player).role === 'not_attending')
-  const title = target?.kind === 'slot' ? t('coachMatches:slotTitle', { line: lineWord(lineName(shape, target.slot)), slot: target.slot })
-    : who.players.find(player => target && player.id === target.id)?.name ?? t('nav:player')
-  const panel = target && <PlayerPanel target={target} players={form.players} onPlayers={setPlayers} candidates={who.players}
+  // TRAK-878 (4c, Imad 17 Dec): beside the pitch, with nobody picked, the card shows the goalkeeper (or the empty goal).
+  // A phone opens the sheet only on a tap.
+  const keeper = starters.get(1)
+  const shown: Target | null = target ?? (phone ? null : keeper ? { kind: 'player', id: keeper.id } : { kind: 'slot', slot: 1 })
+  const picked = shown?.kind === 'player' ? who.players.find(player => player.id === shown.id) : undefined
+  const title = shown?.kind === 'slot' ? t('coachMatches:slotTitle', { line: lineWord(lineName(shape, shown.slot)), slot: shown.slot })
+    : picked?.name ?? t('nav:player')
+  const panel = shown && <PlayerPanel target={shown} players={form.players} onPlayers={setPlayers} candidates={who.players}
     shape={shape} onTarget={setTarget} locked={locked} />
+  // The card's arrows walk the starters by place, then the bench and the two other lists, round.
+  const order = [...[...starters.entries()].sort(([a], [b]) => a - b).map(([, player]) => player.id), ...[...bench, ...leftOut, ...notComing].map(player => player.id)]
+  const step = (by: number) => {
+    // From an empty place, next is the first and previous the last.
+    const at = picked ? order.indexOf(picked.id) : by > 0 ? -1 : 0
+    const id = order[(at + by + order.length) % order.length]
+    if (id) setTarget({ kind: 'player', id })
+  }
   const open = (player: Candidate) => setTarget({ kind: 'player', id: player.id })
-  const opened = (player: Candidate) => target?.kind === 'player' && target.id === player.id
+  const opened = (player: Candidate) => shown?.kind === 'player' && shown.id === player.id
   const detail = (player: Candidate) => `${player.shirt != null ? `#${player.shirt}, ` : ''}${positionsShown(player.position, roles.of(player.id).also)}`
   const faces = (players: Candidate[], words: 'bench' | 'not selected' | 'not attending') =>
     <ul role="group" aria-label={words === 'bench' ? t('coachSquad:fmBench') : words === 'not selected' ? t('coachMatches:notSelected') : t('coachMatches:notAttending')} className="m-0 grid list-none gap-1 rounded-2xl bg-surface p-2">
@@ -182,45 +197,52 @@ export function LineUpAndJobs({ form, onFormChange, who, locked = false, copy = 
       {copy && <div className="arc"><Alert tone="info" title={copy.byDefault ? t('coachMatches:copyLoaded', { name: copy.name, count: copy.format ?? form.format }) : t('coachMatches:copiedFrom', { name: copy.name })}>
         {[copy.notComing > 0 && t('coachMatches:copyNotComing', { count: copy.notComing }),
           copy.skipped > 0 && t('coachMatches:copySkipped', { count: copy.skipped })].filter(Boolean).join(' ')}</Alert></div>}
-      {/* TRAK-513 (Imad, 20 Nov): the same pitch, bench and controls as Squad › Formations. TRAK-860 (Pen, Imad 16 Dec):
-          the format and shape, the pitch, its key, the count and Undo, then Bench, Not selected and Not attending as
-          rows, all in the left column; the chosen player's card on the right from a tablet up, beside the pitch, and a
-          bottom sheet on a phone. */}
-      <section aria-labelledby="plan-pitch" className="grid gap-4">
-        {locked ? <h2 id="plan-pitch" className="text-lg font-medium text-ink">{shape}</h2>
-          : <>
-            <h2 id="plan-pitch" className="sr-only">{shape}</h2>
-            <div className="tablet:max-w-sm"><span className="arc"><MorphSelect label={t('coachSquad:fmFormatAndShape')} items={shapeItems()} value={shape} onValueChange={setShape}
-              searchable={false} panelWidth={200} /></span></div>
-          </>}
-        <div className="grid gap-5 tablet:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] tablet:items-start">
-          <div className="grid min-w-0 content-start gap-3">
-            {/* TRAK-860: the pitch fills its column, as Pen draws it (no longer pinned, so no longer capped to the window). */}
-            <Pitch shape={shape} format={form.format} starters={starters} swap={drag}
-              selected={target?.kind === 'slot' ? target.slot : target ? playerPlan(form.players, target.id).slot : null}
-              onSelect={slot => setTarget(starters.has(slot) ? { kind: 'player', id: starters.get(slot)!.id } : { kind: 'slot', slot })} />
-            <DragGhost drag={drag?.drag ?? null} />
-            <MarkersKey />
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-2">
-              <span>{filled === total ? t('coachSquad:fmStartersBench', { starters: filled, bench: bench.length })
-                : t('coachSquad:fmStartersPartial', { filled, total, count: total - filled, bench: bench.length })}</span>
-              {!locked && <button type="button" onClick={undo} disabled={!history.length}
-                className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-brand disabled:text-ink-3 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                <Undo2 size={16} aria-hidden="true" />{t('coachSquad:fmUndo')}</button>}
-            </div>
-            {offPitch}
+      {/* TRAK-878 (the 17 Dec mockup, N1: the line-up keeps two columns): from a tablet up, the Line-up card (its title and
+          Shape, the pitch, its key, the count and Undo) beside the picked player's card, with Bench, Not selected and Not
+          attending under it. A phone: the Line-up card, then the lists; the player opens in a bottom sheet. */}
+      <div className="grid gap-5 tablet:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] tablet:items-start">
+        <section aria-labelledby="plan-pitch" className="grid min-w-0 content-start gap-4 rounded-2xl bg-surface p-5 laptop:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="plan-pitch" className="text-lg font-medium text-ink">{t('coachMatches:lineUp')}</h2>
+            {locked ? <span className="text-sm text-ink-2">{shape}</span>
+              // 4b: the shape is a small select in the card's title row.
+              : <div className="flex items-center gap-2"><span aria-hidden="true" className="text-sm text-ink-2">{t('coachMatches:shape')}</span>
+                <span className="arc"><MorphSelect label={t('coachSquad:fmFormatAndShape')} hideLabel items={shapeItems()} value={shape} onValueChange={setShape}
+                  searchable={false} panelWidth={200} /></span></div>}
           </div>
-          {/* The chosen player's card stays in view beside the pitch while the rows scroll under the pinned header. */}
-          {!phone && target && <aside aria-label={title} className="grid min-w-0 content-start gap-4 rounded-2xl bg-surface p-5 laptop:sticky laptop:top-[calc(var(--ph-pinned,0px)+1rem)] laptop:p-6">
-            <div className="flex items-start justify-between gap-3">
-              <h2 className="text-lg font-medium text-ink">{title}</h2>
-              <button type="button" onClick={() => setTarget(null)} aria-label={t('coachMatches:closePlayer')}
-                className="grid size-10 shrink-0 place-items-center rounded-md text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><X size={18} aria-hidden="true" /></button>
+          <Pitch shape={shape} format={form.format} starters={starters} swap={drag}
+            selected={shown?.kind === 'slot' ? shown.slot : shown ? playerPlan(form.players, shown.id).slot : null}
+            onSelect={slot => setTarget(starters.has(slot) ? { kind: 'player', id: starters.get(slot)!.id } : { kind: 'slot', slot })} />
+          <DragGhost drag={drag?.drag ?? null} />
+          <MarkersKey />
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-2">
+            <span>{filled === total ? t('coachSquad:fmStartersBench', { starters: filled, bench: bench.length })
+              : t('coachSquad:fmStartersPartial', { filled, total, count: total - filled, bench: bench.length })}</span>
+            {!locked && <button type="button" onClick={undo} disabled={!history.length}
+              className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-brand disabled:text-ink-3 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Undo2 size={16} aria-hidden="true" />{t('coachSquad:fmUndo')}</button>}
+          </div>
+        </section>
+        <div className="grid min-w-0 content-start gap-4">
+          {/* As the mockup, the pitch's column is the narrower (1 : 1.25), so the pitch and the card fit the screen together
+              and the card needn't be pinned (pinned, the lists under it scrolled over it). */}
+          {!phone && shown && <aside aria-label={title} className="grid min-w-0 content-start gap-4 rounded-2xl bg-surface p-5 laptop:p-6">
+            <div className="flex items-center gap-3">
+              {picked && <BoardFace name={picked.name} picture={pictures.get(picked.id)} size="lg" />}
+              <div className="grid min-w-0 flex-1 gap-0.5">
+                <h2 className="truncate text-lg font-medium text-ink">{title}</h2>
+                {picked && <p className="text-sm text-ink-2">{detail(picked)}</p>}
+              </div>
+              {order.length > 1 && <div className="flex shrink-0 gap-2">
+                <button type="button" onClick={() => step(-1)} aria-label={t('coachMatches:previousPlayer')} className={arrow}><ChevronLeft size={18} aria-hidden="true" /></button>
+                <button type="button" onClick={() => step(1)} aria-label={t('coachMatches:nextPlayer')} className={arrow}><ChevronRight size={18} aria-hidden="true" /></button>
+              </div>}
             </div>
             {panel}
           </aside>}
+          <div className="rounded-2xl bg-surface p-3">{offPitch}</div>
         </div>
-      </section>
+      </div>
       {phone && <BottomSheet className="arc" open={!!target} onOpenChange={next => { if (!next) setTarget(null) }} title={title} detents={[0.6, 0.92]}>{panel}</BottomSheet>}
     </div>
   )

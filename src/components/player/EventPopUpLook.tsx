@@ -14,6 +14,7 @@ import { eventHeading, meetText, type PlayerEvent } from '@/lib/player-events'
 import { venueParts } from '@/lib/venue-link'
 import { dateLocale, useTranslation } from '@/lib/i18n'
 import { shownObjective } from '@/lib/objective-words'
+import { shownJob } from '@/lib/games/job-words'
 
 /* TRAK-729 (Player look 6/15, index TRAK-723): an event's pop-up in the player look, in a player's order: when, am I
    playing, what's my job, who's with me. The top is the event's photo (one per kind, L12), darkened from the look's
@@ -124,7 +125,7 @@ type SharedPlan = NonNullable<ReturnType<typeof useSharedPlan>['data']>
  *  TRAK-737: Home shows it on matchday. */
 export function YourJob({ plan, coachName }: Pick<SharedPlan, 'plan' | 'coachName'>) {
   const { t } = useTranslation()
-  const job = plan.player?.job.trim() ?? ''
+  const job = shownJob(plan.player?.job.trim() ?? '')
   const note = plan.player?.note.trim() ?? ''
   if (!job && !note) return null
   return <section aria-labelledby="your-job" className="grid gap-3">

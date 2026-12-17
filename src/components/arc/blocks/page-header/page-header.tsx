@@ -8,6 +8,7 @@ import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion, type Transition } from "motion/react";
 import { Ellipsis } from "lucide-react";
 import { Button } from "../../button/button";
+import { SplitButton } from "../../split-button/split-button";
 import { motionTokens } from "../../lib/motion-tokens";
 import styles from "./page-header.module.css";
 
@@ -19,7 +20,10 @@ import styles from "./page-header.module.css";
      compact title, which goes back to the top.
    - Tabs switch without the sideways slide; the indicator still glides.
    - No toast: a failed action's `notice` is pinned under the tabs (role="alert") until the next change.
-   - React 18: no boolean `inert` prop. */
+   - React 18: no boolean `inert` prop.
+   - TRAK-878 (Imad, 17 Dec, 4a-13): folded on a phone, the main button becomes Arc's Split button and the folded actions sit
+     under it, in place of a "…" beside it. `actionsAt="title"` puts the actions at the end of the title row and drops
+     the top row: a laptop, where the frame's top bar holds the trail. */
 
 /** Secondary actions fold into the overflow menu when the trail would get less room than this, and return with a little slack. */
 const LEAD_MIN = 240;
@@ -34,7 +38,7 @@ const blur = (px: number) => `blur(${px}px)`;
 const inertUnless = (present: boolean) => (present ? {} : ({ inert: "" } as Record<string, string>));
 
 /** The overflow button never scales: it anchors the menu. A shared highlight glides between items under the pointer. */
-function OverflowMenu({ actions, reduce }: { actions: MenuAction[]; reduce: boolean }) {
+function OverflowMenu({ actions, reduce, label }: { actions: MenuAction[]; reduce: boolean; label: string }) {
   const [highlight, setHighlight] = useState<{ top: number; height: number; glide: boolean } | null>(null);
   const pointer = useRef(false);
   const clearTimer = useRef(0);
@@ -47,7 +51,7 @@ function OverflowMenu({ actions, reduce }: { actions: MenuAction[]; reduce: bool
     setHighlight(current => ({ top: item.offsetTop, height: item.offsetHeight, glide: glide && current !== null }));
   }
   return <DropdownPrimitive.Root onOpenChange={open => { if (open) { window.clearTimeout(clearTimer.current); setHighlight(null); } }}>
-    <DropdownPrimitive.Trigger asChild><Button variant="secondary" size="sm" className={styles.iconButton} aria-label="More actions"><Ellipsis size={17} strokeWidth={1.75} aria-hidden="true" /></Button></DropdownPrimitive.Trigger>
+    <DropdownPrimitive.Trigger asChild><Button variant="secondary" size="sm" className={styles.iconButton} aria-label={label}><Ellipsis size={17} strokeWidth={1.75} aria-hidden="true" /></Button></DropdownPrimitive.Trigger>
     <DropdownPrimitive.Portal>
       {/* Trak: the menu leaves the header's .arc scope in its portal, so it carries the theme itself. */}
       <DropdownPrimitive.Content className={`arc ${styles.menu}`} align="end" sideOffset={6} collisionPadding={12} loop onFocus={onFocus} onPointerMoveCapture={() => { pointer.current = true; }} onKeyDownCapture={() => { pointer.current = false; }}>
@@ -71,7 +75,7 @@ export function PageHeaderPanel({ value, shown, children }: { value: string; sho
   return <TabsPrimitive.Content value={value} className={styles.panel} {...(shown === undefined ? {} : { forceMount: true, hidden: !shown })}>{children}</TabsPrimitive.Content>;
 }
 
-export function PageHeader({ title, status, crumbs, details, primary, secondary = [], menu = [], onFold, tabs = [], tabsLabel, value, onValueChange, notice, top = "0px", className, children }: {
+export function PageHeader({ title, status, crumbs, details, primary, secondary = [], menu = [], onFold, actionsAt = "bar", moreLabel = "More actions", tabs = [], tabsLabel, value, onValueChange, notice, top = "0px", className, children }: {
   title: string;
   /** The status badge, beside the title and in the compact row. */
   status?: ReactNode;
@@ -86,6 +90,10 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
   menu?: PageHeaderAction[];
   /** Told when the secondary actions fold into the menu or come back, as a folded action's label can't be seen. */
   onFold?: (folded: boolean) => void;
+  /** Trak (TRAK-878): the top row ("bar"), or the end of the title row with no top row ("title"). */
+  actionsAt?: "bar" | "title";
+  /** The name of the menu of more actions, read out. */
+  moreLabel?: string;
   tabs?: PageHeaderTab[];
   tabsLabel?: string;
   value?: string;
@@ -113,10 +121,13 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
   const [barHeight, setBarHeight] = useState<number | null>(null);
 
   // Only the header width is observed. The first measurement applies at once; later width changes fold the actions with a spring.
+  // Trak (TRAK-878): the actions are read when the row resizes, as they move between the top row and the title row.
   useEffect(() => {
-    const row = bar.current, fold = folded.current, fixed = trailing.current;
-    if (!row || !fold || !fixed || typeof ResizeObserver === "undefined") return;
+    const row = bar.current;
+    if (!row || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(() => {
+      const fold = folded.current, fixed = trailing.current;
+      if (!fold || !fixed) return;
       setBarHeight(row.offsetHeight);
       const room = row.clientWidth - fold.offsetWidth - fixed.offsetWidth - 16;
       setLayout(current => {
@@ -126,7 +137,7 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
     });
     observer.observe(row);
     return () => observer.disconnect();
-  }, []);
+  }, [actionsAt]);
 
   useEffect(() => onFold?.(layout.collapsed), [layout.collapsed, onFold]);
 
@@ -145,10 +156,11 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
     return () => observer.disconnect();
   }, [top, barHeight]);
 
-  /** Switching tabs while compact keeps the compact row and shows the top of the new tab. */
+  /** Switching tabs while scrolled past the details shows the top of the new tab under the pinned rows. TRAK-878: not
+   *  only while compact; with no top row (--ph-bar: 0px) the header is never compact, and the tab opened under the tabs. */
   function selectTab(next: string) {
     const row = bar.current, details = intro.current;
-    if (condensed && row && details) {
+    if (row && details) {
       const at = window.scrollY + details.getBoundingClientRect().bottom - row.getBoundingClientRect().bottom;
       if (window.scrollY > at) window.scrollTo({ top: at });
     }
@@ -165,14 +177,31 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
     ...menu.map((action, i) => ({ ...action, separatorBefore: i === 0 && layout.collapsed && secondary.length > 0 })),
   ];
 
+  // TRAK-878: folded, the main button is a Split button with the folded actions under it; with no main button, a "…".
+  const split = !!primary && layout.collapsed && menuActions.length > 0;
+  const actions = <div className={styles.actions}>
+    <motion.div className={styles.secondary} {...inertUnless(!layout.collapsed)} initial={false} animate={layout.collapsed ? { width: 0, opacity: 0 } : { width: "auto", opacity: 1 }} transition={layout.animate && !reduce ? { width: motionTokens.spring.smooth, opacity: { duration: layout.collapsed ? motionTokens.duration.fast : motionTokens.duration.standard, ease: [...motionTokens.ease.standard], delay: layout.collapsed ? .04 : .08 } } : still}>
+      <div ref={folded} className={styles.secondaryInner}>
+        {secondary.map(action => <ActionButton key={action.key} action={action} variant="secondary" />)}
+      </div>
+    </motion.div>
+    <div ref={trailing} className={styles.trailing}>
+      {primary && (split
+        ? <SplitButton className={styles.split} label={primary.label} icon={primary.icon} onClick={primary.onSelect} disabled={primary.disabled || primary.loading} menuLabel={moreLabel}
+            actions={menuActions.map(action => ({ label: action.label, icon: action.icon, onSelect: action.onSelect, disabled: action.disabled || action.loading }))} />
+        : <ActionButton action={primary} />)}
+      {menuActions.length > 0 && !split && <OverflowMenu actions={menuActions} reduce={reduce} label={moreLabel} />}
+    </div>
+  </div>;
+
   /** Leaving copy fades fast; arriving copy settles on the smooth spring with a short blur. */
   const swap = (entering: boolean): Transition => reduce ? still : { ...motionTokens.spring.smooth, opacity: { duration: entering ? motionTokens.duration.standard : motionTokens.duration.fast, ease: [...motionTokens.ease.standard], delay: entering ? .05 : 0 }, filter: { duration: entering ? motionTokens.duration.standard : motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } };
   const shown = { opacity: 1, y: 0, filter: blur(0) };
 
   return (
     <TabsPrimitive.Root asChild value={value} onValueChange={selectTab}>
-      <section className={["arc", styles.frame, className].filter(Boolean).join(" ")} style={{ ["--ph-top" as string]: top }} aria-labelledby={`${id}-title`} data-measured={layout.measured || undefined}>
-        <div ref={bar} className={styles.bar}>
+      <section className={["arc", styles.frame, className].filter(Boolean).join(" ")} style={{ ["--ph-top" as string]: top, ...(actionsAt === "title" ? { ["--ph-bar" as string]: "0px" } : {}) }} aria-labelledby={`${id}-title`} data-measured={layout.measured || undefined}>
+        <div ref={bar} className={split && actionsAt === "bar" ? `${styles.bar} ${styles.splitBar}` : styles.bar}>
           <div className={styles.lead}>
             <motion.div className={styles.crumbs} {...inertUnless(!condensed)} initial={false} animate={condensed ? { opacity: 0, y: -8, filter: blur(motionTokens.blur.subtle) } : shown} transition={swap(!condensed)}>{crumbs}</motion.div>
             {/* Trak: only while compact, so the title and its badge are never on the page twice. */}
@@ -184,23 +213,14 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
             </AnimatePresence>
           </div>
 
-          <div className={styles.actions}>
-            <motion.div className={styles.secondary} {...inertUnless(!layout.collapsed)} initial={false} animate={layout.collapsed ? { width: 0, opacity: 0 } : { width: "auto", opacity: 1 }} transition={layout.animate && !reduce ? { width: motionTokens.spring.smooth, opacity: { duration: layout.collapsed ? motionTokens.duration.fast : motionTokens.duration.standard, ease: [...motionTokens.ease.standard], delay: layout.collapsed ? .04 : .08 } } : still}>
-              <div ref={folded} className={styles.secondaryInner}>
-                {secondary.map(action => <ActionButton key={action.key} action={action} variant="secondary" />)}
-              </div>
-            </motion.div>
-            <div ref={trailing} className={styles.trailing}>
-              {primary && <ActionButton action={primary} />}
-              {menuActions.length > 0 && <OverflowMenu actions={menuActions} reduce={reduce} />}
-            </div>
-          </div>
+          {actionsAt === "bar" && actions}
         </div>
 
         <div ref={intro} className={styles.intro}>
-          <div ref={titleRow} className={styles.titleRow}>
+          <div ref={titleRow} className={[styles.titleRow, actionsAt === "title" ? styles.titleRowActions : ""].filter(Boolean).join(" ")}>
             <h1 ref={titleRef} id={`${id}-title`} className={styles.title} tabIndex={-1}>{title}</h1>
             {status}
+            {actionsAt === "title" && actions}
           </div>
           {details && <div className={styles.meta}>{details}</div>}
         </div>

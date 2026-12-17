@@ -68,7 +68,8 @@ export function ResultStep({ form, onFormChange, starters, bench, goals, plans, 
   const instead = (starter: Listed) => bench.find(b => b.id === form.instead[starter.id])
 
   return (
-    <div className="grid gap-4 tablet:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] tablet:items-start">
+    // TRAK-878 (N1, Imad 17 Dec): one column, as Home.
+    <div className="grid gap-4">
       <div className="grid min-w-0 gap-4">
         <section aria-labelledby="evaluation-result" className={card}>
           <h2 id="evaluation-result" className="text-lg font-medium text-ink">{t('coachMatches:evStepResult')}</h2>

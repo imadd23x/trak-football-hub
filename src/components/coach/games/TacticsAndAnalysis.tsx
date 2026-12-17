@@ -68,9 +68,8 @@ export function TacticsAndAnalysis({ opponent, squad = null, form, onFormChange,
   const strong = opponent ? t('coachMatches:howStrong', { opponent }) : t('coachMatches:howStrongThey')
 
   return (
+    // TRAK-878 (N1, Imad 17 Dec): one column, as Home: the instructions, how strong they are, then what you know about them.
     <div className="grid gap-4">
-      <div className="grid gap-4 laptop:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] laptop:items-start">
-        <div className="grid min-w-0 gap-4">
         <section aria-labelledby="plan-goals" className={card}>
           <h2 id="plan-goals" className="text-lg font-medium text-ink">{t('coachMatches:instructions')}</h2>
           {locked ? <Written goals={form.goals} names={names} /> : form.goals.length > 0 && <ol className="grid gap-5">
@@ -103,18 +102,6 @@ export function TacticsAndAnalysis({ opponent, squad = null, form, onFormChange,
             <Plus size={16} aria-hidden="true" />{t('coachMatches:addInstruction')}</Button></span>}
         </section>
 
-        <section aria-labelledby="plan-scouting" className={card}>
-          <div className="flex items-start justify-between gap-3">
-            <h2 id="plan-scouting" className="text-lg font-medium text-ink">{t('coachMatches:scouting')}</h2>
-            <OnlyYou what={t('coachMatches:scoutingWhat')} />
-          </div>
-          {locked ? <p className="whitespace-pre-line text-[15px] text-ink">{form.scouting.trim() || t('coachMatches:noScouting')}</p>
-            : <Textarea label={t('coachMatches:knowAboutThem')} rows={4} value={form.scouting} maxLength={LIMITS.scouting}
-                placeholder={t('coachMatches:scoutingExample')}
-                onChange={event => change({ scouting: event.target.value })} />}
-        </section>
-        </div>
-
         <section aria-labelledby="plan-strength" className={card}>
           <div className="flex items-start justify-between gap-3">
             <h2 id="plan-strength" className="text-lg font-medium text-ink">{strong}</h2>
@@ -125,7 +112,17 @@ export function TacticsAndAnalysis({ opponent, squad = null, form, onFormChange,
             : <SegmentedControl label={strong} className="[&>div]:w-full [&_button]:flex-1 [&_button]:px-2" options={strengths} value={form.strength ?? ''}
                 onValueChange={value => change({ strength: value as Strength })} />}
         </section>
-      </div>
+
+        <section aria-labelledby="plan-scouting" className={card}>
+          <div className="flex items-start justify-between gap-3">
+            <h2 id="plan-scouting" className="text-lg font-medium text-ink">{t('coachMatches:scouting')}</h2>
+            <OnlyYou what={t('coachMatches:scoutingWhat')} />
+          </div>
+          {locked ? <p className="whitespace-pre-line text-[15px] text-ink">{form.scouting.trim() || t('coachMatches:noScouting')}</p>
+            : <Textarea label={t('coachMatches:knowAboutThem')} rows={4} value={form.scouting} maxLength={LIMITS.scouting}
+                placeholder={t('coachMatches:scoutingExample')}
+                onChange={event => change({ scouting: event.target.value })} />}
+        </section>
     </div>
   )
 }

@@ -15,6 +15,8 @@
 .crumbs li:last-child { flex: 0 1 auto; min-width: 0; }
 .crumbs li:last-child > span { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .crumbs li:last-child > span::after { display: none; }
+/* TRAK-878: beside the Split button the current page would shrink to a few letters; the title right under it says it. */
+.splitBar .crumbs li:last-child:not(:first-child) { display: none; }
 
 .compact { display: inline-flex; max-width: calc(100% + 8px); justify-self: start; align-items: center; gap: 10px; margin-left: -8px; border: 0; border-radius: 8px; padding: 5px 8px; background: transparent; color: var(--foreground); font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard); }
 .compactTitle { min-width: 0; overflow: hidden; font-size: var(--text-base); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
@@ -31,6 +33,11 @@
 
 .intro { display: grid; justify-items: start; gap: 14px; padding: 8px 0 20px; }
 .titleRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+/* Trak (TRAK-878): the actions at the end of the title row, as the mockup; a long title wraps them under it, on the right. */
+.titleRowActions { justify-self: stretch; }
+.titleRowActions > .actions { margin-left: auto; }
+/* The Split button as tall as the header's other buttons. */
+.split > button { min-height: calc(var(--control-height-sm) - 2px); }
 .title { margin: 0; font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 500; letter-spacing: var(--tracking-display); line-height: var(--leading-display); overflow-wrap: anywhere; }
 .title:focus { outline: none; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; color: var(--text-muted); font-size: var(--text-xs); }

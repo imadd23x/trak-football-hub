@@ -1329,3 +1329,31 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
     expect(errors).toEqual([])
   })
 }
+
+// TRAK-878 (live, 18 Dec): the header folds when its buttons change, not only when the screen does. A shared plan opened
+// on Review & share has only Save draft; back on Tactics, Review & share comes back, and on a phone it is the Split
+// button with Save draft under it. It was both buttons side by side, with the trail squeezed to "Matc".
+test('TRAK-878: a shared plan on a phone, from Review & share back to Tactics: the Split button, and the trail keeps Matches', async ({ page, context }, testInfo) => {
+  const plans = DRAFT()
+  plans.set('share:m-next', { event_id: 'm-next', shared_at: '2026-10-27T18:00:00Z', talked: true })
+  const { unexpected, errors } = await open(page, context, '/coach/matches/m-next?tab=plan&step=share', 390, 844, plans)
+  await expect(page.getByRole('region', { name: 'Game plan review' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Save draft' })).toBeVisible()
+  const more = page.getByRole('button', { name: 'More actions', exact: true })
+  await expect(more).toHaveCount(0)
+  await page.getByRole('button', { name: /^Tactics & analysis/ }).click()
+  await expect(page.getByRole('button', { name: 'Review & share', exact: true })).toBeVisible()
+  await expect(more).toBeVisible()
+  expect(await page.getByRole('button', { name: 'Save draft' }).evaluate(el => !!el.closest('[inert]'))).toBe(true)
+  await more.click()
+  await expect(page.getByRole('menuitem', { name: 'Save draft' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  const trail = page.getByRole('navigation', { name: 'Breadcrumb trail' })
+  await expect(trail.getByText('Matches', { exact: true })).toBeVisible()
+  await expect(trail.getByText('vs Parkview Athletic U16')).toBeHidden()
+  await page.waitForTimeout(400)
+  await page.screenshot({ path: testInfo.outputPath('shared-tactics-390.png') })
+  expect(await sideways(page)).toBeLessThanOrEqual(0)
+  expect(unexpected).toEqual([])
+  expect(errors).toEqual([])
+})

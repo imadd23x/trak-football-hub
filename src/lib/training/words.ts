@@ -1,5 +1,5 @@
 import { i18n } from '@/lib/i18n'
-import { PART_TYPES, type PartType } from './shelf'
+import { PART_TYPES, partInfo, type PartType } from './shelf'
 
 /* TRAK-408 (Languages 3/8): Training's fixed labels are kept in English in lib/training (their tests are unchanged);
    these give the word shown for each, shown(TRAINING_WORD, label). A label with no entry ("14 here") is already in
@@ -34,7 +34,8 @@ export const partName = (name: string) => {
   return key ? i18n.t(`coachTraining:part_${key}` as 'coachTraining:part_own') : name
 }
 
-export const partNote = (type: PartType) => i18n.t(`coachTraining:part_${type}_note` as 'coachTraining:part_own_note')
+/** A part's few words under its name; Game has none (TRAK-877: "remove the 'everyone plays' helper line"). */
+export const partNote = (type: PartType) => partInfo(type).note ? i18n.t(`coachTraining:part_${type}_note` as 'coachTraining:part_own_note') : ''
 
 /** registerProblem's reason (kept in English, it is compared) in the language showing. */
 const WHY: Record<string, string> = {

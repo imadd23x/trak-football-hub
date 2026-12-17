@@ -868,3 +868,56 @@ for (const [width, height] of [[390, 844], [820, 1180]] as const) {
     expect(errors).toEqual([])
   })
 }
+
+// TRAK-877 (Imad, 17 Dec): How long is Arc's Select, 10 to 60 minutes in steps of 5; a part's name is Arc's Inline edit;
+// the Game part has no "Everyone plays" line. English and Greek at 390 px, English at 1,440 px, Greek at 2,560 px.
+for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [1440, 900, 'en'], [2560, 1440, 'el']] as const) {
+  test(`TRAK-877: How long and the part's name at ${width} px (${language})`, async ({ page, context }, testInfo) => {
+    if (language === 'el') await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
+    const words = language === 'el'
+      ? { warmup: 'Ζέσταμα χωρίς μπάλα', howLong: 'Πόση ώρα;', rename: 'Μετονομασία', min: (m: number) => `${m} λ.`, next: 'Επόμενο', game: 'Παιχνίδι', part5: 'Μέρος 5 από 5' }
+      : { warmup: 'Dry warm-up', howLong: 'How long?', rename: 'Rename', min: (m: number) => `${m} min`, next: 'Next', game: 'Game', part5: 'Part 5 of 5' }
+    const { unexpected, errors } = await open(page, context, '/coach/training/t-thu/plan', width, height)
+    const warmup = page.getByRole('region', { name: words.warmup })
+    const length = warmup.getByRole('combobox', { name: words.howLong })
+    // Its text holds the value twice: once for screen readers, once shown.
+    await expect(length).toContainText(words.min(10))
+    await length.click()
+    const options = page.getByRole('option')
+    await expect(options).toHaveText([10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].map(words.min))
+    await page.waitForTimeout(300)
+    await page.screenshot({ path: testInfo.outputPath(`877-how-long-${width}-${language}.png`) })
+    await page.getByRole('option', { name: words.min(45) }).click()
+    await expect(length).toContainText(words.min(45))
+    // The Select hands focus back to its button a moment after it closes: wait for that before the next step.
+    await expect(page.getByRole('listbox')).toHaveCount(0)
+    await expect(length).toBeFocused()
+
+    // Rename in place, by keyboard: Enter on the name, type, Enter saves.
+    await warmup.getByRole('button', { name: `${words.rename}: ${words.warmup}` }).focus()
+    await page.keyboard.press('Enter')
+    const field = warmup.getByRole('textbox', { name: words.rename })
+    await field.fill('Activation')
+    await page.waitForTimeout(300)
+    await page.screenshot({ path: testInfo.outputPath(`877-rename-${width}-${language}.png`) })
+    await page.keyboard.press('Enter')
+    const renamed = page.getByRole('region', { name: 'Activation' })
+    await expect(renamed.getByRole('heading', { level: 2 })).toHaveText('Activation')
+    // And by mouse: Escape leaves it as it was.
+    await renamed.getByRole('button', { name: `${words.rename}: Activation` }).click()
+    await renamed.getByRole('textbox', { name: words.rename }).fill('Something else')
+    await page.keyboard.press('Escape')
+    await expect(renamed.getByRole('heading', { level: 2 })).toHaveText('Activation')
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+
+    for (let i = 0; i < 4; i++) await page.getByRole('button', { name: new RegExp(`^${words.next}: `) }).click()
+    const game = page.getByRole('region', { name: words.game })
+    await expect(game.getByText(words.part5, { exact: true })).toBeVisible()
+    await expect(page.getByText(/Everyone plays|Παίζουν όλοι/)).toHaveCount(0)
+    await page.waitForTimeout(300)
+    await page.screenshot({ path: testInfo.outputPath(`877-game-${width}-${language}.png`), fullPage: true })
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
+  })
+}

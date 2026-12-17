@@ -312,13 +312,16 @@ export function fitLine(total: number, length: number | null): string | null {
 export function minuteLabel(m: number, part: Pick<Part, 'minutes' | 'drill'>): string {
   const d = part.drill
   const own = d?.source === 'club' && d.time_label && (d.minutes ? d.minutes === m : part.minutes === m)
-  return own ? `${d!.time_label} · ${m} min` : `${m} min`
+  // TRAK-877: "min" in the language showing ("λ." in Greek).
+  const minutes = i18n.t('coachHome:minutes', { count: m })
+  return own ? `${d!.time_label} · ${minutes}` : minutes
 }
 
-/** The minute choices for a part: its type's, plus whatever it's set to. */
-export function minuteOptions(type: PartType, minutes: number): number[] {
-  const options: number[] = [...partInfo(type).options]
-  return options.includes(minutes) ? options : [...options, minutes].sort((a, b) => a - b)
+/** TRAK-877 (Imad, 17 Dec): How long, "starting from 10 mins, 15, 20, 25, up to 60 mins", for every part; a saved
+ *  length outside that list stays in it. */
+const LENGTHS = Array.from({ length: 11 }, (_, i) => 10 + 5 * i)
+export function minuteOptions(minutes: number): number[] {
+  return LENGTHS.includes(minutes) ? LENGTHS : [...LENGTHS, minutes].sort((a, b) => a - b)
 }
 
 /** What makes two rows the same part, whatever their keys. */

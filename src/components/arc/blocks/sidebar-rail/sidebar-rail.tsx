@@ -165,7 +165,7 @@ function Navigation({ variant, label, baseId, items, footerItem, collapsed, acti
 function Identity({ className, mark, name, detail, collapsed, reduce }: { className: string; mark: ReactNode; name: string; detail?: string; collapsed: boolean; reduce: boolean }) {
   return <div className={className}>
     <span className={styles.mark}>{mark}</span>
-    <motion.span className={styles.stack} initial={false} animate={{ opacity: collapsed ? 0 : 1, x: collapsed ? -6 : 0 }} transition={labelTiming(collapsed, reduce)}><strong>{name}</strong>{detail && <span>{detail}</span>}</motion.span>
+    <motion.span className={styles.stack} initial={false} animate={{ opacity: collapsed ? 0 : 1, x: collapsed ? -6 : 0 }} transition={labelTiming(collapsed, reduce)}><strong title={name}>{name}</strong>{detail && <span>{detail}</span>}</motion.span>
   </div>;
 }
 

@@ -335,8 +335,9 @@ function AccountSettings({ userId }: { userId: string }) {
   return (
     <div className="min-h-screen" style={{ background: 'rgb(var(--t-ground))', fontFamily: 'var(--t-font)' }}>
       {/* TRAK-307: a coach's Settings is a page in their menu, so it takes the menu pages' one column (a phone's is the
-          phone column, as for everyone). */}
-      <div className={`${role === 'coach' ? ONE_COLUMN : 'mx-auto trak-read px-5 pt-5'} pb-12`}>
+          phone column, as for everyone). TRAK-869: a parent's laptop Settings is the frame's one column, so its menu
+          sits beside the sections. */}
+      <div className={`${role === 'coach' ? ONE_COLUMN : 'mx-auto w-full trak-one px-5 laptop:px-8 pt-5'} pb-12`}>
         {/* TRAK-422 (Kostas, 13 Nov): a coach's Settings has the one coach page title, with the avatar that opens the
             menu on a phone, like every page in the menu. */}
         {role === 'coach' && <PageTop title={t('settings:title')} titleId={titleId} />}

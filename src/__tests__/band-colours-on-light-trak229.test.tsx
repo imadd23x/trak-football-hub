@@ -65,7 +65,7 @@ describe('TRAK-229: band colours on light cards, words in readable shades', () =
 
   it('How Trak Works: the band list and the band words', async () => {
     renderApp('/how-it-works')
-    await screen.findByText('PERFORMANCE BANDS')
+    await screen.findByText('Performance bands')
     const painted = bandPainted()
     expect(painted.length).toBeGreaterThan(6)
     onLight(painted)

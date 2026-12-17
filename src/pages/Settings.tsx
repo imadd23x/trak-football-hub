@@ -276,7 +276,7 @@ function AccountSettings({ userId }: { userId: string }) {
     ...(role === 'parent' ? [{
       id: 'family', label: t('settings:family'), icon: Users,
       content: <div className="grid gap-3">
-        <ParentFamilyContent><ParentConnections /></ParentFamilyContent>
+        <ParentFamilyContent><ParentConnections bare /></ParentFamilyContent>
         <ParentChildCredentials key={userId} />
       </div>,
     }, {
@@ -381,12 +381,13 @@ export function LanguageChoice({ userId }: { userId: string }) {
     options={LANGUAGES.map(option => ({ value: option.code, label: option.name }))} />
 }
 
-/** A parent's consent: each signed-up child's withdrawal, and approved children who have no account yet (TRAK-98). */
+/** A parent's consent: each signed-up child's withdrawal, and approved children who have no account yet (TRAK-98).
+ *  TRAK-855 (P13a): rows between hairlines in the section's panel, not cards in it. */
 function ParentConsent() {
   const family = useParentChildren()
-  return <div className="grid gap-3">
-    {family.selectedChild && <ParentConsentWithdrawal />}
-    <RosterConsentWithdrawals />
+  return <div className="divide-y divide-line">
+    {family.selectedChild && <ParentConsentWithdrawal bare />}
+    <RosterConsentWithdrawals bare />
   </div>
 }
 

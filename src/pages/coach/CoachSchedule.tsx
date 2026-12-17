@@ -48,7 +48,7 @@ import { MatchAction } from '@/components/coach/games/MatchAction'
 import { NEXT_STEP_SMALL } from '@/components/coach/next-step'
 import { shareEventText } from '@/lib/share-event'
 import { hasStarted, registerProblem } from '@/lib/event-register'
-import { TakeRegister } from '@/components/coach/TakeRegister'
+import { RegisterPopUp } from '@/components/coach/RegisterPopUp'
 import { EventAbsences } from '@/components/coach/EventAbsences'
 import { EventKitField } from '@/components/trak/kits/EventKitField'
 import { describeEventKit, shownEventKit } from '@/lib/kit-templates'
@@ -858,19 +858,11 @@ export default function CoachSchedule() {
       )}
 
       {/* ── Register sheet (TRAK-138, J8.15) ──────────────────────────────── */}
+      {/* TRAK-875: the register's one pop-up, then "How did it go?" for a training. */}
       {sheet.kind === 'register' && user && (
-        <Popup label={t('coachHome:takeRegister')} onClose={() => setSheet({ kind: 'closed' })} scroll>
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-[16px] font-medium text-ink" style={font}>
-                {t('coachSchedule:registerTitle', { title: shownTitle(sheet.row), day: formatEventDay(displayEventTime(sheet.row).date) })}
-              </span>
-              <button onClick={() => setSheet({ kind: 'closed' })} aria-label={t('coachSchedule:close')}>
-                <X size={18} className="text-ink-2" />
-              </button>
-            </div>
-            <TakeRegister eventId={sheet.row.id} coachId={user.id} sessionId={registerSession.get(sheet.row.id) ?? null} squad={sheet.row.squad ?? null}
-              onSaved={() => { setSheet({ kind: 'closed' }); loadData() }} />
-        </Popup>
+        <RegisterPopUp open event={sheet.row} coachId={user.id} sessionId={registerSession.get(sheet.row.id) ?? null}
+          description={t('coachSchedule:registerTitle', { title: shownTitle(sheet.row), day: formatEventDay(displayEventTime(sheet.row).date) })}
+          onOpenChange={open => { if (!open) setSheet({ kind: 'closed' }) }} onSaved={loadData} />
       )}
 
       {/* ── Series sheet: publish or delete which weeks ───────────────────── */}

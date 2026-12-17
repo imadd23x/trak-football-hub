@@ -686,7 +686,9 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     const ended = Date.now() - 3 * 60 * MINUTE
     const done = { ...training('t-done', 'U16', 0, '18:00', 'Defending the box'),
       starts_at: new Date(ended - 90 * MINUTE).toISOString(), ends_at: new Date(ended).toISOString() }
-    const { unexpected, errors } = await open(page, context, '/coach/training', width, height, [done, ...TRAININGS])
+    // TRAK-875: its register is taken, so Notes is the card's next step (with no register it is Take register).
+    const { unexpected, errors } = await open(page, context, '/coach/training', width, height, [done, ...TRAININGS], [],
+      [...SESSIONS, { ...SESSIONS[0], id: 's-done', event_id: 't-done', title: 'Defending the box' }])
     // TRAK-584: Notes opens in a sheet from the card's split button.
     await expect(page.getByRole('region', { name: 'Next training' }).getByText('Defending the box')).toBeVisible()
     await page.getByRole('region', { name: 'Next training' }).getByRole('button', { name: 'Notes', exact: true }).click()
@@ -697,6 +699,58 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await page.waitForTimeout(400)
     await page.screenshot({ path: testInfo.outputPath(`training-notes-${width}.png`), fullPage: true })
     expect(await sideways(page)).toBeLessThanOrEqual(0)
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
+  })
+}
+
+// TRAK-875 (Imad, 17 Dec): after a training the register is taken without opening the session: in a centred pop-up on
+// a laptop (a sheet on a phone), with All here; Save turns it into "How did it go?". From the Next training card and
+// from Past trainings' rows. English at 390 and 1,440 px, Greek at 2,560 px.
+for (const [width, height, language] of [[390, 844, 'en'], [1440, 900, 'en'], [2560, 1440, 'el']] as const) {
+  test(`TRAK-875: the register from the card and from Past trainings at ${width} px (${language})`, async ({ page, context }, testInfo) => {
+    if (language === 'el') await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
+    const ended = Date.now() - 3 * 60 * MINUTE
+    const done = { ...training('t-done', 'U16', 0, '18:00', 'Defending the box'),
+      starts_at: new Date(ended - 90 * MINUTE).toISOString(), ends_at: new Date(ended).toISOString() }
+    const saved: unknown[] = []
+    await page.route('**/rest/v1/rpc/take_event_register', route => { saved.push(route.request().postDataJSON()); return route.fulfill({ contentType: 'application/json', body: '"s-new"' }) })
+    const { unexpected, errors } = await open(page, context, '/coach/training', width, height, [done, ...TRAININGS])
+    const words = language === 'el'
+      ? { take: 'Παρουσίες', all: 'Όλοι παρόντες', save: 'Αποθήκευση παρουσιών', how: 'Πώς πήγε;' }
+      : { take: 'Take register', all: 'All here', save: 'Save register', how: 'How did it go?' }
+    const card = page.getByRole('region', { name: language === 'el' ? 'Επόμενη προπόνηση' : 'Next training' })
+    await card.getByRole('button', { name: words.take, exact: true }).click()
+    const pop = page.getByRole('dialog', { name: words.take })
+    await expect(pop.getByRole('button', { name: words.all })).toBeVisible()
+    // A centred card on a laptop; a sheet across a phone.
+    const box = (await pop.boundingBox())!
+    if (width >= 1024) expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThanOrEqual(2)
+    else expect(Math.round(box.width)).toBe(width)
+    await pop.getByRole('button', { name: /Thierry Henry/ }).click()
+    await pop.getByRole('button', { name: words.all }).click()
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: testInfo.outputPath(`875-register-${width}-${language}.png`) })
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    await pop.getByRole('button', { name: words.save }).click()
+    await expect.poll(() => saved).toEqual([{ p_event_id: 't-done', p_present: ['sq-1', 'sq-2'] }])
+    const how = page.getByRole('dialog', { name: words.how })
+    await expect(how.getByRole('textbox')).toBeVisible()
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: testInfo.outputPath(`875-how-${width}-${language}.png`) })
+    await page.keyboard.press('Escape')
+    await expect(how).toHaveCount(0)
+
+    // Past trainings: the training without a register has Take register beside its row.
+    await page.goto('/coach/training/past')
+    const row = page.getByRole('list').getByRole('listitem').filter({ hasText: 'Defending the box' })
+    await expect(row.getByRole('button', { name: words.take, exact: true })).toBeVisible()
+    await expect(page.getByRole('list').getByRole('listitem').filter({ hasText: 'Pressing zones' }).getByRole('button')).toHaveCount(0)
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: testInfo.outputPath(`875-past-${width}-${language}.png`), fullPage: true })
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    await row.getByRole('button', { name: words.take, exact: true }).click()
+    await expect(page.getByRole('dialog', { name: words.take }).getByRole('button', { name: words.save })).toBeVisible()
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
   })

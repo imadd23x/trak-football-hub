@@ -208,6 +208,7 @@
   "loadingSquad": "Φόρτωση της ομάδας σας…",
   "noPlayersToRecord": "Δεν υπάρχουν παίκτες για καταγραφή ακόμα.",
   "presentAbsent": "{{present}} παρόντες, {{absent}} απόντες",
+  "allHere": "Όλοι παρόντες",
   "playerPresent": "{{name}}: παρών",
   "playerAbsent": "{{name}}: απών",
   "cantMakeItWhy": "Δεν μπορεί · {{reason}}",

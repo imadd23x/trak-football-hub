@@ -100,7 +100,7 @@ describe('TRAK-272: each Schedule card has a button group of its actions', { tim
 
   it('a started training with no register: Take register leads, and it says Needs you', async () => {
     await open()
-    await userEvent.click(document.querySelector('[data-present] [data-date="2026-10-21"]') as HTMLElement)
+    await userEvent.click(document.querySelector('[data-day][data-date="2026-10-21"]') as HTMLElement)
     expect(steps('Recovery')[0]).toHaveAttribute('aria-label', 'Take register for Recovery')
     // TRAK-508: Needs you at the top right, on the title's row; the actions come after everything else.
     const needs = within(card('Recovery')).getByText('Needs you')
@@ -113,7 +113,7 @@ describe('TRAK-272: each Schedule card has a button group of its actions', { tim
     await open()
     expect(group('Shooting').className).not.toMatch(/solid/)
     expect(steps('Shooting')).toHaveLength(1)
-    await userEvent.click(document.querySelector('[data-present] [data-date="2026-10-21"]') as HTMLElement)
+    await userEvent.click(document.querySelector('[data-day][data-date="2026-10-21"]') as HTMLElement)
     expect(steps('Recovery').length).toBeGreaterThan(0)
   })
 

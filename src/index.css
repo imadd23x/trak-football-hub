@@ -359,6 +359,9 @@
   :root[data-layout="coach"] { --wide-w: min(calc(100vw - var(--rail-w, 0px)), 1280px); }
   /* TRAK-865 (Pen): a coach's one-column page (ONE_COLUMN) is 720 px of content on a laptop, its 32 px sides outside it. */
   :root[data-layout="coach"]:not([data-frame]) { --one-w: calc(var(--page-w) + 4rem); }
+  /* TRAK-869: in a family frame a one-column page (a parent's Settings) is the frame's page width, its 32 px sides
+     outside it, so the Settings menu sits beside its sections rather than in a row cut at the card's edge. */
+  :root[data-layout="coach"][data-frame] .trak-one { --col-w: calc(var(--page-w) + 4rem); }
   /* With no bottom bar, the room kept for it goes: Assess's Back and Next sit at
      the bottom, and the Trainings frame runs down to it (below the frame's 64 px
      top bar and its own 105 px header). */

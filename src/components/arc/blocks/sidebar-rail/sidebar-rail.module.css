@@ -15,10 +15,11 @@
 .profile { height: 64px; border-top: 1px solid var(--border-subtle); }
 .mark { display: grid; width: 28px; height: 28px; flex: none; place-items: center; }
 /* Trak (Kostas, 29 Oct): the labels clip their own box (so the rail can close over them), and Futura and Jost draw
-   their g, q and p below a short line. A 1.5 line holds a whole letter; the rows keep their height. */
+   their g, q and p below a short line. A 1.5 line holds a whole letter; the rows keep their height.
+   TRAK-869: a name too long for its box ends in "…" (in full on hover), not mid-letter. */
 .stack { display: grid; min-width: 0; gap: 4px; line-height: 1.5; }
-.stack strong { overflow: hidden; font-size: 13px; font-weight: 500; text-overflow: clip; }
-.stack span { overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); text-overflow: clip; }
+.stack strong { overflow: hidden; font-size: 13px; font-weight: 500; text-overflow: ellipsis; }
+.stack span { overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); text-overflow: ellipsis; }
 
 .nav { display: flex; flex: 1; min-height: 0; flex-direction: column; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 4px 12px 8px; scrollbar-width: none; }
 .nav::-webkit-scrollbar { display: none; }

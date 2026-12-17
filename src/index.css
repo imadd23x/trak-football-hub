@@ -476,6 +476,12 @@
 /* TRAK-864 (Pen): on a coach's photo card (the next match, the next training) its next step is the card's one orange
    button, as Pen draws it; the same step in a list stays pine. */
 :root[data-layout="coach"]:not([data-frame]) [data-event-photo] .pine-buttons { --button-main: rgb(var(--t-you)); --button-main-ink: rgb(var(--t-on-you)); }
+/* TRAK-874: the coach's Next match and Next training cards are taller on a phone (the countdown sits under the buttons),
+   so their title and details sit higher on the photo: the shade is deeper from the middle up, and the words keep 4.5:1.
+   The player's pop-up (a player frame) keeps the shade above. */
+:root[data-layout="coach"]:not([data-frame]) [data-event-photo]::after {
+  background-image: linear-gradient(180deg, rgb(var(--t-ground) / 0.45) 0%, rgb(var(--t-ground) / 0.7) 40%, rgb(var(--t-ground) / 0.96) 100%);
+}
 /* The event photo stays dark in the day look, so the white time and the buttons on it keep their contrast; its event
    dot takes the dark shade. */
 :root.trak-pine[data-theme="light"] [data-event-photo] {

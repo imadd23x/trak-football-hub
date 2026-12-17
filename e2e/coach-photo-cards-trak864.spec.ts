@@ -204,7 +204,11 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
       // A button does its own thing: its menu opens and the page stays.
       await card.getByRole('button', { name: more }).click()
       await expect(page.getByRole('menu')).toBeVisible()
-      await page.keyboard.press('Escape')
+      // An Escape pressed as the menu opens can be missed; press until it has closed.
+      await expect(async () => {
+        await page.keyboard.press('Escape')
+        await expect(page.getByRole('menu')).toBeHidden({ timeout: 500 })
+      }).toPass()
       expect(new URL(page.url()).pathname).toBe(path)
       // The photo's empty top right corner opens the match or the training.
       await card.click({ position: { x: whole.width - 30, y: 30 } })

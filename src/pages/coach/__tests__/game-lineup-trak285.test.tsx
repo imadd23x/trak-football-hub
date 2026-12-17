@@ -9,6 +9,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { pickOption } from '@/test/arc-select'
 import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
@@ -101,7 +102,12 @@ afterEach(() => { cleanup(); localStorage.clear() })
 async function openLineUp(user: ReturnType<typeof userEvent.setup>) {
   renderApp('/coach/matches/g1?tab=plan')
   await user.click(await screen.findByRole('button', { name: 'Next: Line-up and jobs' }))
-  return screen.findByRole('heading', { name: '4-4-2' })
+  return screen.findByRole('group', { name: /^4-4-2, starting players/ })
+}
+/** TRAK-878 (4a-11): a job in the coach's own words is Custom at the end of the place's jobs, then the words. */
+async function ownJob(user: ReturnType<typeof userEvent.setup>, name: string, words: string) {
+  await pickOption(`Job · only ${name} sees it`, 'Custom')
+  await user.type(screen.getByLabelText('Job in your words'), words)
 }
 const slot = (number: number) => screen.getByRole('button', { name: new RegExp(`slot ${number}(,|$)`, 'i') })
 async function pick(user: ReturnType<typeof userEvent.setup>, slotNumber: number, name: RegExp) {
@@ -164,7 +170,7 @@ describe('TRAK-285: plan step 2, line-up and jobs', { timeout: 30_000 }, () => {
     expect(screen.queryByLabelText(/^Job/)).toBeNull()
     await user.type(screen.getByLabelText('Note to Angelos · only Angelos sees it'), 'Not this week. Your chance comes Tuesday.')
     await user.click(within(bench()).getByRole('button', { name: /^Angelos Basinas, bench/ }))
-    await user.type(screen.getByLabelText('Job · only Angelos sees it'), 'Be ready to come on at half-time.')
+    await ownJob(user, 'Angelos', 'Be ready to come on at half-time.')
     await user.click(screen.getByRole('button', { name: 'Save draft' }))
     expect(await screen.findByRole('button', { name: 'Saved' })).toBeInTheDocument()
     expect(saves.at(-1)).toEqual([
@@ -182,7 +188,7 @@ describe('TRAK-285: plan step 2, line-up and jobs', { timeout: 30_000 }, () => {
     expect(screen.getByLabelText('Note to Angelos · only Angelos sees it')).toHaveValue('Not this week. Your chance comes Tuesday.')
     await user.click(screen.getByRole('tab', { name: /^Bench/ }))
     await user.click(within(bench()).getByRole('button', { name: 'Angelos Basinas, bench, has a job' }))
-    expect(screen.getByLabelText('Job · only Angelos sees it')).toHaveValue('Be ready to come on at half-time.')
+    expect(screen.getByLabelText('Job in your words')).toHaveValue('Be ready to come on at half-time.')
   })
 
   it('TRAK-359: the coach moves a player to Not attending and back; a family-reported child stays; the counts follow', async () => {
@@ -230,7 +236,7 @@ describe('TRAK-285: plan step 2, line-up and jobs', { timeout: 30_000 }, () => {
     )
     renderApp('/coach/matches/g1?tab=plan')
     await user.click(await screen.findByRole('button', { name: 'Next: Line-up and jobs' }))
-    expect(await screen.findByRole('heading', { name: '4-3-3' })).toBeInTheDocument()
+    expect(await screen.findByRole('group', { name: /^4-3-3, starting players/ })).toBeInTheDocument()
     expect(slot(2)).toHaveAccessibleName(/^Theodoros Zagorakis, slot 2/)
     expect(await screen.findByText('Balanced loaded: your default for 11 a side.')).toBeInTheDocument()
     expect(screen.getByText(/1 player in this formation isn’t coming, so is in Not attending\. 1 player was skipped/)).toBeInTheDocument()
@@ -238,7 +244,7 @@ describe('TRAK-285: plan step 2, line-up and jobs', { timeout: 30_000 }, () => {
     // Back to the first step and in again: it doesn't load a second time.
     await user.click(screen.getByRole('button', { name: 'Back' }))
     await user.click(await screen.findByRole('button', { name: 'Next: Line-up and jobs' }))
-    await screen.findByRole('heading', { name: '4-3-3' })
+    await screen.findByRole('group', { name: /^4-3-3, starting players/ })
     expect(loads).toBe(1)
   })
 
@@ -247,7 +253,7 @@ describe('TRAK-285: plan step 2, line-up and jobs', { timeout: 30_000 }, () => {
     store()
     await openLineUp(user)
     await pick(user, 1, /^Theodoros Zagorakis/)
-    await user.type(screen.getByLabelText('Job · only Theodoros sees it'), 'Command the box on crosses.')
+    await ownJob(user, 'Theodoros', 'Command the box on crosses.')
     await pick(user, 2, /^Angelos Basinas/)
     expect(screen.queryByRole('region', { name: 'Everyone’s job' })).toBeNull()
     expect(screen.queryByRole('progressbar')).toBeNull()
@@ -263,7 +269,7 @@ describe('TRAK-285: plan step 2, line-up and jobs', { timeout: 30_000 }, () => {
     await pick(user, 6, /Zagorakis/)
     expect(slot(6)).toHaveAccessibleName('Theodoros Zagorakis, slot 6')
     expect(slot(6)).not.toHaveAttribute('data-ring')
-    await user.click(screen.getByRole('radio', { name: /^Stretch/ }))
+    await user.click(screen.getByRole('button', { name: 'Stretch' }))
     expect(slot(6)).toHaveAccessibleName('Theodoros Zagorakis, slot 6, stretch')
     expect(slot(6)).toHaveAttribute('data-ring', 'stretch')
     expect(within(screen.getByRole('list', { name: 'Key' })).getByText('Stretch')).toBeVisible()
@@ -285,7 +291,7 @@ describe('TRAK-285: plan step 2, line-up and jobs', { timeout: 30_000 }, () => {
     for (const name of ['11 a side', '9 a side', '7 a side', '5 a side']) expect(within(list).getByRole('group', { name })).toBeInTheDocument()
     await user.click(within(within(list).getByRole('group', { name: '9 a side' })).getByRole('option', { name: '3-3-2' }))
 
-    expect(await screen.findByRole('heading', { name: '3-3-2' })).toBeInTheDocument()
+    expect(await screen.findByRole('group', { name: /^3-3-2, starting players/ })).toBeInTheDocument()
     expect(screen.getByRole('combobox', { name: 'Format and shape' })).toHaveTextContent('3-3-2')
     // Nine a side has no slots 10 and 11, so those two starters are on the bench.
     expect(screen.queryByRole('button', { name: /slot 10(,|$)/i })).toBeNull()

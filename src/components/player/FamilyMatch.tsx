@@ -22,6 +22,7 @@ import { EventDetails } from './EventDetails'
 import { LineUpCard } from './LineUpCard'
 import { useSeenMarks } from '@/lib/seen-marks'
 import { shownObjective } from '@/lib/objective-words'
+import { shownJob } from '@/lib/games/job-words'
 
 /* TRAK-441 slice 3.3 (Imad, 12 Nov): a match as a player and a parent read it, in the coach's look: his match header
    (the match said once: who, day, kick-off, venue, and a badge) over tabs. A player: Logistics, Game plan, Evaluation.
@@ -156,7 +157,7 @@ function Plan({ query, eventId, childId }: { query: ReturnType<typeof useSharedP
   if (!query.data) return <Quiet query={query} loadFailed={t('common:couldntLoadPlan')} empty={t('common:planNotShared')} />
   const { plan, coachName, lineUp } = query.data
   const goals = plan.player?.goals ?? []
-  const job = plan.player?.job
+  const job = shownJob(plan.player?.job)
   return <div className={split}>
     <div className={col}>
       {plan.role === 'not_selected' ? <section className={card}><h2 className={h2}>{t('common:notInSquadThisWeek')}</h2></section>
@@ -196,7 +197,7 @@ function Evaluation({ query, eventId, child, asPlayer }: { query: UseQueryResult
     <div className={col}>
       {review.job && <section className={card}>
         <p className={label}>{t('common:yourJob')}</p>
-        <p className="mt-0.5 whitespace-pre-line text-[17px] font-medium text-ink">{review.job}</p>
+        <p className="mt-0.5 whitespace-pre-line text-[17px] font-medium text-ink">{shownJob(review.job)}</p>
         {review.didJob && <p className="mt-3 flex items-center gap-2.5 text-[16px] text-ink">
           {review.didJob === 'yes' && <span className="grid size-6 flex-none place-items-center rounded-full bg-success text-on-brand"><Check size={14} strokeWidth={2.4} aria-hidden="true" /></span>}
           {t(`common:didJob_${review.didJob}`)}

@@ -391,5 +391,6 @@
   "homeworkWeekDone": "Έγινε για αυτή την εβδομάδα",
   "homeworkMinutes": "{{minutes}} λεπτά",
   "homeworkThisWeek": "Αυτή την εβδομάδα",
-  "homeworkOfTimes": "{{done}} από {{times}}"
+  "homeworkOfTimes": "{{done}} από {{times}}",
+  "moreActions": "Περισσότερες ενέργειες"
 }

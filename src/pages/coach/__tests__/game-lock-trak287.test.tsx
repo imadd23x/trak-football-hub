@@ -126,7 +126,7 @@ describe('TRAK-287: locked at kick-off', { timeout: 30_000 }, () => {
     expect(within(review).getByText('1 of 1 starters have one')).toBeInTheDocument()
     expect(within(review).queryByRole('button', { name: /^Edit/ })).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Back' }))
-    expect(await screen.findByRole('heading', { name: '4-4-2' })).toBeInTheDocument()
+    expect(await screen.findByRole('group', { name: /^4-4-2, starting players/ })).toBeInTheDocument()
   })
 
   it('shared with changes still unshared: no alert, and there is no Share changes', async () => {

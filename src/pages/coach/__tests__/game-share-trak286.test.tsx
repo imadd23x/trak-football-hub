@@ -162,7 +162,7 @@ describe('TRAK-286, TRAK-332: Review & share', { timeout: 30_000 }, () => {
     await user.click(screen.getByRole('button', { name: 'Next: Line-up and jobs' }))
     await user.click(screen.getByRole('button', { name: 'Next: Review & share' }))
     await user.click(within(await screen.findByRole('region', { name: 'Game plan review' })).getByRole('button', { name: 'Edit line-up' }))
-    expect(await screen.findByRole('heading', { name: '4-4-2' })).toBeInTheDocument()
+    expect(await screen.findByRole('group', { name: /^4-4-2, starting players/ })).toBeInTheDocument()
   })
 
   it('edits after sharing wait: the alert names who changed, and Share changes goes to them without a new tick', async () => {

@@ -13,6 +13,11 @@ import { AddChip, ChipGroup } from '@/components/arc/chip-group/chip-group'
 import { Input } from '@/components/arc/input/input'
 import { Combobox } from '@/components/arc/combobox/combobox'
 import { RadioGroup } from '@/components/arc/radio-group/radio-group'
+import { Select } from '@/components/arc/select/select'
+import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
+import { isPosition } from '@/lib/positions'
+import { slotPosition } from '@/lib/squad/formation-board'
+import { JOBS, jobKey, jobWords, shownJob, type JobKey } from '@/lib/games/job-words'
 import { Textarea } from '@/components/arc/textarea/textarea'
 import { LockedValue } from './LockedValue'
 
@@ -78,10 +83,9 @@ export function PlayerPanel({ target, players, onPlayers, candidates, shape, onT
             onChange={event => set({ note: event.target.value })} />}
       <p className="text-sm text-ink-3">{t('coachMatches:familySeesNotInSquad', { name: first })}</p>
     </> : <>
-      {locked ? <LockedValue label={t('coachMatches:jobLabel', { name: first })} value={plan.job.trim() || t('coachMatches:noJob')} />
-        : <Textarea label={t('coachMatches:jobLabel', { name: first })} rows={3} value={plan.job} maxLength={PLAYER_LIMITS.job}
-            placeholder={t('coachMatches:jobExample')}
-            onChange={event => set({ job: event.target.value })} />}
+      {locked ? <LockedValue label={t('coachMatches:jobLabel', { name: first })} value={shownJob(plan.job.trim()) || t('coachMatches:noJob')} />
+        : <JobPick key={player.id} label={t('coachMatches:jobLabel', { name: first })} job={plan.job} onJob={job => set({ job })}
+            position={plan.role === 'starter' && plan.slot != null ? slotPosition(shape, plan.slot) : player.position} />}
       {locked ? <>
         <LockedValue label={t('coachMatches:contextOnlyYou')} value={[...plan.context.map(contextWord), plan.contextCustom?.trim()].filter(Boolean).join(', ') || t('coachSchedule:none')} />
         <LockedValue label={t('coachMatches:expectationOnlyYou')} value={optionWords('expectation', EXPECTATIONS).find(level => level.value === plan.expectation)?.label ?? t('coachMatches:expectation_usual')} />
@@ -90,11 +94,41 @@ export function PlayerPanel({ target, players, onPlayers, candidates, shape, onT
           <p className="text-sm font-medium text-ink">{t('coachMatches:contextOnlyYou')}</p>
           <ContextChips plan={plan} onPlan={next => onPlayers({ ...players, [player.id]: next })} />
         </div>
-        <RadioGroup label={t('coachMatches:expectationOnlyYou')} name={`expectation-${player.id}`} options={optionWords('expectation', EXPECTATIONS)} value={plan.expectation}
-          onValueChange={value => set({ expectation: value as Expectation })} />
+        {/* TRAK-878 (4b, Pen): Stretch | Usual | Lead as one switch; it was three choices, one under the other. */}
+        <div className="grid gap-2">
+          <p className="text-sm font-medium text-ink">{t('coachMatches:expectationOnlyYou')}</p>
+          <SegmentedControl label={t('coachMatches:expectationOnlyYou')} className="[&>div]:w-full [&_button]:flex-1 [&_button]:px-2"
+            options={optionWords('expectation', EXPECTATIONS).map(({ value, label }) => ({ value, label }))} value={plan.expectation}
+            onValueChange={value => set({ expectation: value as Expectation })} />
+        </div>
       </>}
       <p className="text-sm text-ink-3">{t('coachMatches:familySeesStarts', { name: first })}</p>
     </>}
+  </div>
+}
+
+/** Stands for Custom among the jobs; never a saved value. */
+const CUSTOM_JOB = 'custom'
+
+/** TRAK-878 (mockup, Imad 17 Dec): the job is picked from the ready-made jobs for the player's place, or Custom, which opens a
+ *  box for the coach's own words. A ready-made job for another place (the player moved) stays in the list, so it still
+ *  shows as picked. */
+function JobPick({ label, job, position, onJob }: { label: string; job: string; position: string | null; onJob: (job: string) => void }) {
+  const { t } = useTranslation()
+  const key = jobKey(job)
+  const ready = isPosition(position) ? JOBS[position] : []
+  const list = key && !ready.includes(key) ? [...ready, key] : ready
+  const [own, setOwn] = useState(() => !!job.trim() && !key)
+  return <div className="grid gap-2">
+    <Select label={label} value={own ? CUSTOM_JOB : key ?? ''} placeholder={t('coachMatches:pickJob')}
+      options={[...list.map(value => ({ value, label: jobWords(value) })), { value: CUSTOM_JOB, label: t('coachMatches:jobCustom') }]}
+      onValueChange={value => {
+        setOwn(value === CUSTOM_JOB)
+        if (value !== CUSTOM_JOB) onJob(jobWords(value as JobKey))
+        else if (key) onJob('')
+      }} />
+    {own && <Textarea label={t('coachMatches:jobOwn')} rows={2} value={job} maxLength={PLAYER_LIMITS.job}
+      placeholder={t('coachMatches:jobExample')} onChange={event => onJob(event.target.value)} />}
   </div>
 }
 

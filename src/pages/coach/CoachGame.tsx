@@ -123,7 +123,7 @@ function Game({ row, plan, players, sharedAt, evaluation }: { row: EventRow; pla
   // A plan or evaluation that couldn't be read shows its error, never an empty form to save over it.
   const planUnread = (plan.isError && plan.data === undefined) || (players.isError && players.data === undefined)
   const evaluationUnread = (evaluation.isError && evaluation.data === undefined) || planUnread
-  // On a phone Save draft sits in the header's "…" menu, where "Saved" can't be seen, so a saved draft says so there.
+  // On a phone Save draft sits under the header's Split button (TRAK-878), where "Saved" can't be seen, so a saved draft says so there.
   const [folded, setFolded] = useState(false)
   const onSaved = () => { if (folded) toast.success(t('coachSchedule:draftSaved')) }
   // TRAK-359: until the coach types, a child whose family said "Can't make it" and who has no row starts in Not attending.
@@ -195,6 +195,8 @@ function Game({ row, plan, players, sharedAt, evaluation }: { row: EventRow; pla
         {row.squad && <span><Users {...metaIcon} />{row.squad}</span>}
       </>}
       primary={primary} secondary={secondary} menu={draft.remove ? [...menu, draft.remove] : menu} onFold={setFolded}
+      // TRAK-878 (mockup): on a laptop Save draft and Review & share sit at the end of the title row.
+      actionsAt={wide ? 'title' : 'bar'} moreLabel={t('common:moreActions')}
       notice={tab === 'plan' ? planDraft.problem : tab === 'evaluation' ? evaluationDraft.problem : null}
       tabsLabel={t('coachMatches:thisMatch')} value={tab} onValueChange={next => setParams({ tab: next }, { replace: true })}
       tabs={cancelled ? [] : TABS.map(entry => ({ value: entry.id, label: t(entry.label), extra: extras[entry.id] || undefined }))}>

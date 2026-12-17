@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { words, type Review } from '@/lib/games/reviews'
 import { useTranslation } from '@/lib/i18n'
+import { shownJob } from '@/lib/games/job-words'
 
 /* TRAK-289 (Games 7/8): After the match, on the player's and the parent's event page once the coach publishes the
    evaluation (TRAK-282). The player reads it all: their job, how it went against what was asked, and the coach's note
@@ -26,7 +27,7 @@ export function GameReviewSection({ review, as, childName }: {
       </div>
       {as === 'player' && review.job && <div className={panel}>
         <h3 className="text-[13px] font-medium text-ink">{t('common:yourJob')}</h3>
-        <p className="mt-2 whitespace-pre-line text-[13px] text-ink-2">{review.job}</p>
+        <p className="mt-2 whitespace-pre-line text-[13px] text-ink-2">{shownJob(review.job)}</p>
       </div>}
       <div className={`${panel} grid gap-1`}>
         {as === 'player' && said.didJob && <p className="text-[15px] font-medium text-ink">{said.didJob}</p>}

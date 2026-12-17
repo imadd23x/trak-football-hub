@@ -3,6 +3,7 @@ import { Badge } from '@/components/arc/badge/badge'
 import { useTranslation } from '@/lib/i18n'
 import type { SharedPlan } from '@/lib/games/share'
 import { shownObjective } from '@/lib/objective-words'
+import { shownJob } from '@/lib/games/job-words'
 
 /* TRAK-286 (Games 4/8): the Game plan on the player's and the parent's event page, once the coach shares it
    (TRAK-282). The player reads the goals and their job, or, left out, the coach's note to them. TRAK-319 (Imad, 30 Oct):
@@ -26,7 +27,7 @@ export function GamePlanSection({ plan, as, coachName, childName, updated = fals
   const { t } = useTranslation()
   const id = useId()
   const goals = plan.player?.goals ?? []
-  const job = plan.player?.job ?? ''
+  const job = shownJob(plan.player?.job ?? '')
   const instructions = goals.length > 0 && <div className={panel}>
     <h3 className="text-[13px] font-medium text-ink">{t('family:gpInstructions')}</h3>
     <ol className="mt-2 grid gap-2">

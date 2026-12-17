@@ -10,7 +10,7 @@ import { motionTokens } from "../lib/motion-tokens";
 import styles from "./split-button.module.css";
 
 export interface SplitButtonAction { label: string; onSelect?: () => void; disabled?: boolean; destructive?: boolean; icon?: ReactNode; }
-export interface SplitButtonProps { label: string; actions: SplitButtonAction[]; onClick?: () => void; disabled?: boolean; icon?: ReactNode; variant?: "primary" | "secondary"; /** Trak (TRAK-497): on the group, such as a minimum width. */ className?: string; }
+export interface SplitButtonProps { label: string; actions: SplitButtonAction[]; onClick?: () => void; disabled?: boolean; icon?: ReactNode; variant?: "primary" | "secondary"; /** Trak (TRAK-497): on the group, such as a minimum width. */ className?: string; /** Trak (TRAK-878): the menu button's name, read out. */ menuLabel?: string; }
 
 const rest: TargetAndTransition = { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" };
 const fadeIn: TargetAndTransition = { ...rest, opacity: 0 };
@@ -84,7 +84,7 @@ function MorphText({ text, reduced }: { text: string; reduced: boolean }) {
 }
 
 /** The main action morphs its icon and label in place while its width follows on a spring; the menu half never scales, so the menu opens from a still anchor. */
-export function SplitButton({ label, actions, onClick, disabled, icon, variant = "primary", className }: SplitButtonProps) {
+export function SplitButton({ label, actions, onClick, disabled, icon, variant = "primary", className, menuLabel }: SplitButtonProps) {
   const reduced = useReducedMotion() ?? false;
   const contentRef = useRef<HTMLSpanElement>(null);
   const glyph = iconKey(icon);
@@ -100,7 +100,7 @@ export function SplitButton({ label, actions, onClick, disabled, icon, variant =
         </motion.span>
         <span className={styles.srOnly} aria-live="polite">{label}</span>
       </button>
-      <DropdownPrimitive.Trigger className={styles.trigger} type="button" aria-label={`${label} more actions`} disabled={disabled}><ChevronDown className={styles.chevron} size={16} strokeWidth={1.75} aria-hidden="true" /></DropdownPrimitive.Trigger>
+      <DropdownPrimitive.Trigger className={styles.trigger} type="button" aria-label={menuLabel ?? `${label} more actions`} disabled={disabled}><ChevronDown className={styles.chevron} size={16} strokeWidth={1.75} aria-hidden="true" /></DropdownPrimitive.Trigger>
     </div>
     <DropdownPrimitive.Portal><DropdownPrimitive.Content className={`arc ${styles.menu}`} sideOffset={4} align="end" collisionPadding={12} loop>
       {actions.map((action, index) => <DropdownPrimitive.Item key={action.label} className={[styles.item, action.destructive ? styles.destructive : ""].filter(Boolean).join(" ")} style={{ "--i": index } as CSSProperties} disabled={action.disabled} onSelect={action.onSelect}>{action.icon ? <span className={styles.icon} aria-hidden="true">{action.icon}</span> : null}{action.label}</DropdownPrimitive.Item>)}

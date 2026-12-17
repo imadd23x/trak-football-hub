@@ -20,6 +20,7 @@ import {
   type PlayerReport as Report, type ReportRatings,
 } from '@/lib/player-report'
 import { shownObjective } from '@/lib/objective-words'
+import { shownJob } from '@/lib/games/job-words'
 
 /* TRAK-527 (Reports 4/10, Imad 21 Nov): Squad › a player's page › View report. The report the squad's plan is working
    towards, as it fills up: the coach's alone until Reports 5/10 sends it. The mockup's second report, with the 21 Nov
@@ -188,7 +189,7 @@ function Matches({ report, jobs }: { report: Report; jobs: boolean }) {
       <span className="grid min-w-0 gap-0.5">
         <span className="break-words text-sm text-ink">{t(m.home_away === 'away' ? 'coachSquad:reportAt' : 'coachSquad:reportVs', { opponent: m.opponent ?? t('coachSquad:reportOpponent') })}
           {m.our_score != null && m.their_score != null && <span className="text-ink-3"> · {m.our_score}–{m.their_score}</span>}</span>
-        {jobs && m.job && <span className="break-words text-xs text-ink-3">{t('coachSquad:reportJob', { job: m.job })}</span>}
+        {jobs && m.job && <span className="break-words text-xs text-ink-3">{t('coachSquad:reportJob', { job: shownJob(m.job) })}</span>}
       </span>
       {m.played ? <span className="grid justify-items-end text-sm">
           {jobs && m.did_job && <span className="font-medium text-ink">{t(`coachMatches:didJob_${m.did_job}`)}</span>}

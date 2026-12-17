@@ -19,6 +19,7 @@ import {
 } from '@/lib/player-matches'
 import { useTranslation } from '@/lib/i18n'
 import { shownObjective } from '@/lib/objective-words'
+import { shownJob } from '@/lib/games/job-words'
 
 /* TRAK-730 (Player look 7/15, index TRAK-723): Matches in the player look, score first. On top the squad's season (Won,
    Drew, Lost in kit lettering and the last five as W/D/L squares), then the next match as Events' row (TRAK-728) with
@@ -186,7 +187,7 @@ export function MatchDetailLook({ match, me }: { match: PlayerMatch; me: string 
     enabled: match.played,
     networkMode: 'always',
   })
-  const job = match.job?.trim() ?? ''
+  const job = shownJob(match.job?.trim() ?? '')
   const did = didJobOf(match), against = againstOf(match)
   const note = match.note?.trim() ?? ''
   const coach = match.coach_name?.trim() ?? ''

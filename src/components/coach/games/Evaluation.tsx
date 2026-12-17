@@ -160,7 +160,8 @@ export function Evaluation({ game, opensAt, who, plans, shape = null, planFormat
         </Alert>
         {/* TRAK-746: Player of the match, from the players in the match (the line-up, or the squad without one). */}
         <PlayerOfTheMatch eventId={game.id} players={listed} />
-        <div className="grid gap-4 tablet:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] tablet:items-start">
+        {/* TRAK-878 (N1): one column. */}
+        <div className="grid gap-4">
           {/* A div, not a section: the timeline is the History region itself. */}
           <div className="grid min-w-0 content-start gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
             <h2 className="text-lg font-medium text-ink">{t('coachMatches:history')}</h2>

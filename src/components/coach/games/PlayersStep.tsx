@@ -7,6 +7,7 @@ import { ExpandableCard } from '@/components/arc/expandable-card/expandable-card
 import { Input } from '@/components/arc/input/input'
 import { RadioGroup } from '@/components/arc/radio-group/radio-group'
 import { LockedValue } from './LockedValue'
+import { shownJob } from '@/lib/games/job-words'
 
 /* TRAK-288 (Games 6/8): the evaluation's Players step (TRAK-282). A card for each player who played: closed, how they
    did ("Did the job · Met") with the context and the expectation from the plan as it locked at kick-off; open, the
@@ -31,9 +32,8 @@ export function PlayersStep({ eventId, form, onFormChange, played, plans }: {
         <h2 id="evaluation-players" className="text-lg font-medium text-ink">{t('coachMatches:againstExpected')}</h2>
         {!played.length && <p className="mt-2 text-sm text-ink-3">{t('coachMatches:nobodyTicked')}</p>}
       </div>
-      {/* TRAK-517 (Imad, 20 Nov): on a laptop two cards a row, more on a wider screen; one on a phone. Top-aligned, so an
-          open card doesn't stretch the one beside it. */}
-      <ul className="grid gap-3 laptop:grid-cols-[repeat(auto-fill,minmax(400px,1fr))] laptop:items-start">
+      {/* TRAK-878 (N1, Imad 17 Dec): one card a row on every screen, as Home. It was two or more a row on a laptop (TRAK-517). */}
+      <ul className="grid gap-3">
         {played.map(player => {
           const answer = answerOf(form, player.id)
           const plan = playerPlan(plans, player.id)
@@ -45,7 +45,7 @@ export function PlayersStep({ eventId, form, onFormChange, played, plans }: {
                 {t('coachMatches:expectedLabel', { level: expectations.find(e => e.value === plan.expectation)!.label })}</Badge>
             </>}>
               <div className="grid gap-3 p-3 tablet:grid-cols-2">
-                <div className="tablet:col-span-2"><LockedValue label={t('coachMatches:job')} value={plan.job.trim() || t('coachMatches:noJob')} /></div>
+                <div className="tablet:col-span-2"><LockedValue label={t('coachMatches:job')} value={shownJob(plan.job.trim()) || t('coachMatches:noJob')} /></div>
                 {/* TRAK-447: the plan gave this player no job, so there is nothing to have done: N/A, and nothing for them to read. */}
                 {plan.job.trim()
                   ? <RadioGroup label={t('coachMatches:didTheJob')} name={`did-job-${eventId}-${player.id}`} options={optionWords('didJob', DID_JOB)} value={answer.didJob ?? ''}

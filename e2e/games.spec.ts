@@ -213,6 +213,12 @@ async function saveDraft(page: Page) {
   await page.getByRole('menuitem', { name: 'Save draft' }).click()
   await expect(page.getByText('Draft saved', { exact: true })).toBeVisible()
 }
+/** TRAK-878 (4a-11): a job in the coach's own words is Custom at the end of the place's jobs, then the words. */
+async function ownJob(page: Page, name: string, words: string) {
+  await page.getByRole('combobox', { name: `Job · only ${name} sees it` }).click()
+  await page.getByRole('option', { name: 'Custom', exact: true }).click()
+  await page.getByRole('textbox', { name: 'Job in your words' }).fill(words)
+}
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
 
 /** Tab from the top of the page; every control in `scope` must take focus at least once. A tab list is one stop
@@ -410,14 +416,14 @@ test('the "needs you" chip on a match page: a tint with words that read in light
 test("a game's line-up at 390 px: the player's sheet opens, scrolls and closes with Esc and with a swipe", async ({ page, context }, testInfo) => {
   const { unexpected, errors } = await open(page, context, '/coach/matches/m-next?tab=plan', 390, 844)
   await page.getByRole('button', { name: 'Next: Line-up and jobs' }).click()
-  await expect(page.getByRole('heading', { name: '4-4-2' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Line-up', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Slot 1, empty' }).click()
   const sheet = page.getByRole('dialog')
   await expect(sheet).toBeVisible()
   await sheet.getByRole('combobox', { name: 'Who plays here?' }).click()
   await page.getByRole('option', { name: /^Theodoros Zagorakis/ }).click()
-  await expect(sheet.getByLabel('Job · only Theodoros sees it')).toBeVisible()
-  await sheet.getByLabel('Job · only Theodoros sees it').fill('Command the box on crosses.')
+  await expect(sheet.getByRole('combobox', { name: 'Job · only Theodoros sees it' })).toBeVisible()
+  await ownJob(page, 'Theodoros', 'Command the box on crosses.')
   await page.waitForTimeout(400)
   await page.screenshot({ path: testInfo.outputPath('line-up-sheet-390.png') })
 
@@ -465,9 +471,9 @@ test.describe('on an iPhone', () => {
     expect(await px(search), 'Who plays here?').toBeGreaterThanOrEqual(16)
     await search.click()
     await page.getByRole('option', { name: /^Theodoros Zagorakis/ }).click()
-    const job = sheet.getByLabel('Job · only Theodoros sees it')
-    expect(await px(job), 'Job').toBeGreaterThanOrEqual(16)
-    await job.fill('Command the box on crosses.')
+    // TRAK-878: the job is a list (a button, which iPhone doesn't zoom in on); Custom's own words are a box.
+    await ownJob(page, 'Theodoros', 'Command the box on crosses.')
+    expect(await px(sheet.getByRole('textbox', { name: 'Job in your words' })), 'Job in your words').toBeGreaterThanOrEqual(16)
     await page.waitForTimeout(400)
     await page.screenshot({ path: testInfo.outputPath('line-up-sheet-iphone.png') })
     expect(unexpected).toEqual([])
@@ -476,7 +482,7 @@ test.describe('on an iPhone', () => {
 })
 
 // TRAK-285: on a laptop the sheet is a panel beside the pitch, so the pitch stays in view while the coach edits.
-test("a game's line-up at 1440 px: the player's card beside the pitch stays in view while it is edited", async ({ page, context }, testInfo) => {
+test("a game's line-up at 1440 px: the player's card beside the pitch, edited with the pitch in view", async ({ page, context }, testInfo) => {
   const plans: Plans = new Map()
   const { unexpected, errors } = await open(page, context, '/coach/matches/m-next?tab=plan', 1440, 900, plans)
   await page.getByRole('button', { name: 'Next: Line-up and jobs' }).click()
@@ -494,21 +500,16 @@ test("a game's line-up at 1440 px: the player's card beside the pitch stays in v
   await page.getByRole('button', { name: 'Slot 2, empty' }).click()
   await page.getByRole('combobox', { name: 'Who plays here?' }).click()
   await page.getByRole('option', { name: /^Traianos Dellas/ }).click()
-  const job = page.getByLabel('Job · only Traianos sees it')
-  await job.fill('Stay tight to their number 9. Win the first header.')
+  await ownJob(page, 'Traianos', 'Stay tight to their number 9. Win the first header.')
+  const job = page.getByRole('textbox', { name: 'Job in your words' })
   await expect(pitch).toBeInViewport()
   await expect(job).toBeInViewport()
   // TRAK-358: Everyone's job and its count went; the face says it (a midfielder at the back is out of position).
   await expect(page.getByRole('button', { name: 'Traianos Dellas, slot 2, has a job, context: out of position', exact: true })).toBeVisible()
   await expect(page.getByRole('progressbar')).toHaveCount(0)
-  // TRAK-860: the bench rows are under the pitch, so scrolled, the player's card beside it pins under the match
-  // header's tabs (Imad, 6 Nov: never behind them).
-  await page.mouse.wheel(0, 600)
-  await page.waitForTimeout(400)
-  const tabs = (await page.getByRole('tablist', { name: 'This match' }).boundingBox())!
+  // TRAK-878: the card starts level with the pitch, the bench and the rest under the card.
   const card = page.getByRole('complementary').filter({ has: job })
-  expect((await card.boundingBox())!.y).toBeGreaterThanOrEqual(tabs.y + tabs.height)
-  await expect(job).toBeInViewport()
+  expect(Math.abs((await card.boundingBox())!.y - (await page.getByRole('region', { name: 'Line-up' }).boundingBox())!.y)).toBeLessThanOrEqual(1)
   await page.getByRole('button', { name: 'Save draft' }).click()
   await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible()
   expect(plans.get('line-up:m-next:sq-4')).toMatchObject({ role: 'starter', slot: 2, job: 'Stay tight to their number 9. Win the first header.' })
@@ -563,7 +564,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await expect(key.getByText('Stretch', { exact: true })).toBeVisible()
     await expect(key.getByText('Lead', { exact: true })).toBeVisible()
     await page.waitForTimeout(400)
-    await page.getByRole('region', { name: '4-4-2' }).screenshot({ path: testInfo.outputPath(`rings-pitch-${width}.png`) })
+    await page.getByRole('region', { name: 'Line-up' }).screenshot({ path: testInfo.outputPath(`rings-pitch-${width}.png`) })
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
@@ -1151,7 +1152,9 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await expect(menu).toHaveCount(0)
     await page.mouse.wheel(0, 700)
     const compact = page.getByRole('button', { name: 'vs Parkview Athletic U16, back to top' })
-    await expect(compact).toBeVisible()
+    // TRAK-878: on a laptop the actions are in the title row and there is no top row; only the tabs pin.
+    const wide = width >= 1024
+    await expect(compact).toHaveCount(wide ? 0 : 1)
     await expect(tabs).toBeInViewport()
     await expect(header.getByRole('heading', { level: 1 })).not.toBeInViewport()
     // One scroll, the window's: nothing in the page scrolls on its own.
@@ -1165,14 +1168,15 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
 
     // A tab while compact keeps the compact row and shows the top of the new tab.
     await tabs.getByRole('tab', { name: /^Logistics/ }).click()
-    await expect(compact).toBeVisible()
+    if (!wide) await expect(compact).toBeVisible()
     await expect(page.getByRole('button', { name: 'Edit Match', exact: true })).toBeInViewport()
     const pinnedTabs = (await tabs.boundingBox())!
     expect((await page.getByRole('button', { name: 'Edit Match', exact: true }).boundingBox())!.y).toBeGreaterThan(pinnedTabs.y + pinnedTabs.height)
     // The compact title goes back to the top.
-    await compact.click()
+    if (wide) await page.evaluate(() => window.scrollTo(0, 0))
+    else await compact.click()
     await expect(header.getByRole('heading', { level: 1 })).toBeInViewport()
-    await expect(header.getByRole('heading', { level: 1 })).toBeFocused()
+    if (!wide) await expect(header.getByRole('heading', { level: 1 })).toBeFocused()
     await expect(compact).toHaveCount(0)
 
     // Another match: its own header, and after full time its Evaluation is open.
@@ -1222,3 +1226,106 @@ test("a game's plan on a phone: a long season objective's chip stays inside its 
   expect(box.x + box.width).toBeLessThanOrEqual(card.x + card.width - 16)
   expect(await sideways(page)).toBeLessThanOrEqual(0)
 })
+
+// TRAK-878 (Coach mockup 7/13, Imad 17 Dec): the match page. On a laptop Save draft and Review & share sit at the end of
+// the title row; on a phone (4a-13) Review & share is Arc's Split button with Save draft under it, and no "…". Tactics
+// and Logistics are one column (N1). The line-up is the pitch beside the picked player's card, which starts on the
+// goalkeeper (4c); a job is picked from ready-made jobs for the place, or Custom, the coach's own words; Expectation
+// is one switch (4b).
+for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [1440, 900, 'en'], [2560, 1440, 'el']] as const) {
+  test(`TRAK-878: the match page at ${width} px (${language})`, async ({ page, context }, testInfo) => {
+    if (language === 'el') await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
+    const phone = width < 560, shot = (name: string) => testInfo.outputPath(`878-${name}-${width}-${language}.png`)
+    const w = language === 'el'
+      ? { save: 'Αποθήκευση πρόχειρου', review: 'Έλεγχος & αποστολή', more: 'Περισσότερες ενέργειες', next: 'Επόμενο: Ενδεκάδα και ρόλοι',
+          lineUp: 'Ενδεκάδα', shape: 'Μορφή και διάταξη', instructions: 'Οδηγίες', scouting: 'Σκάουτινγκ', keeper: 'Τερματοφύλακας, θέση 1',
+          who: 'Ποιος παίζει εδώ;', job: 'Ρόλος · τον βλέπει μόνο ο παίκτης (Theodoros)', custom: 'Άλλο', own: 'Ρόλος με δικά σας λόγια',
+          ready: 'Βγες μπροστά μόλις χάσουμε την μπάλα', expectation: 'Προσδοκία · μόνο εσείς', lead: 'Ηγέτης' }
+      : { save: 'Save draft', review: 'Review & share', more: 'More actions', next: 'Next: Line-up and jobs',
+          lineUp: 'Line-up', shape: 'Format and shape', instructions: 'Instructions', scouting: 'Scouting', keeper: 'Goalkeeper, slot 1',
+          who: 'Who plays here?', job: 'Job · only Theodoros sees it', custom: 'Custom', own: 'Job in your words',
+          ready: 'Step in the moment we lose it', expectation: 'Expectation · only you', lead: 'Lead' }
+    const plans = DRAFT()
+    const { unexpected, errors } = await open(page, context, '/coach/matches/m-next?tab=plan', width, height, plans)
+    const title = page.getByRole('heading', { level: 1 })
+    await expect(title).toBeVisible()
+    const review = page.getByRole('button', { name: w.review, exact: true })
+    await expect(review).toBeVisible()
+    if (phone) {
+      await page.getByRole('button', { name: w.more, exact: true }).click()
+      await expect(page.getByRole('menuitem', { name: w.save })).toBeVisible()
+      await page.waitForTimeout(300)
+      await page.screenshot({ path: shot('split') })
+      await page.keyboard.press('Escape')
+      // The Split button's own menu is the only one: no "…" beside it.
+      await expect(page.getByRole('button', { name: w.more, exact: true })).toHaveCount(1)
+    } else {
+      // In the title row: the buttons' middle within the title's height.
+      const [save, heading] = [(await page.getByRole('button', { name: w.save }).boundingBox())!, (await title.boundingBox())!]
+      expect(Math.abs(save.y + save.height / 2 - (heading.y + heading.height / 2))).toBeLessThan(heading.height / 2)
+    }
+
+    // Tactics & analysis, one column: the instructions, then the other cards under them, as wide.
+    const [instructions, scouting] = [(await page.getByRole('region', { name: w.instructions }).boundingBox())!, (await page.getByRole('region', { name: w.scouting }).boundingBox())!]
+    expect(Math.abs(instructions.x - scouting.x)).toBeLessThanOrEqual(1)
+    expect(Math.abs(instructions.width - scouting.width)).toBeLessThanOrEqual(1)
+    expect(scouting.y).toBeGreaterThan(instructions.y + instructions.height)
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: shot('tactics'), fullPage: true })
+
+    // Line-up and jobs.
+    await page.getByRole('button', { name: w.next }).click()
+    const lineUp = page.getByRole('region', { name: w.lineUp })
+    await expect(lineUp.getByRole('combobox', { name: w.shape })).toBeVisible()
+    if (!phone) {
+      const card = page.getByRole('complementary', { name: w.keeper })
+      await expect(card.getByRole('combobox', { name: w.who })).toBeVisible()
+      const [pitch, beside] = [(await lineUp.boundingBox())!, (await card.boundingBox())!]
+      expect(beside.x).toBeGreaterThan(pitch.x + pitch.width)
+      expect(Math.abs(beside.y - pitch.y)).toBeLessThanOrEqual(1)
+      await page.waitForTimeout(400)
+      await page.screenshot({ path: shot('line-up-keeper'), fullPage: true })
+    }
+    // Theodoros, slot 4 (a defender's place): his saved job is his coach's own words, so it reads Custom.
+    await page.getByRole('button', { name: new RegExp(`^Theodoros Zagorakis, ${language === 'el' ? 'θέση' : 'slot'} 4`) }).click()
+    if (phone) await page.getByRole('button', { name: 'Expand sheet' }).click()
+    const job = page.getByRole('combobox', { name: w.job })
+    await expect(job).toContainText(w.custom)
+    await expect(page.getByRole('textbox', { name: w.own })).toHaveValue('Stay tight to their winger.')
+    await job.click()
+    await page.getByRole('option', { name: w.ready, exact: true }).click()
+    await expect(job).toContainText(w.ready)
+    await expect(page.getByRole('textbox', { name: w.own })).toHaveCount(0)
+    await job.click()
+    await page.getByRole('option', { name: w.custom, exact: true }).click()
+    await expect(page.getByRole('textbox', { name: w.own })).toHaveValue('')
+    await page.getByRole('textbox', { name: w.own }).fill('Mark their 7 and talk to Dellas.')
+    const lead = page.getByRole('group', { name: w.expectation }).getByRole('button', { name: w.lead })
+    await lead.click()
+    await expect(lead).toHaveAttribute('aria-pressed', 'true')
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: shot('line-up-job'), fullPage: !phone })
+    if (phone) {
+      await page.keyboard.press('Escape')
+      await page.getByRole('button', { name: w.more, exact: true }).click()
+      await page.getByRole('menuitem', { name: w.save }).click()
+    } else await page.getByRole('button', { name: w.save }).click()
+    await expect.poll(() => plans.get('line-up:m-next:sq-1')).toMatchObject({ slot: 4, job: 'Mark their 7 and talk to Dellas.', expectation: 'lead' })
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+
+    // Logistics: the match, then kit and message under it.
+    await page.getByRole('tab').first().click()
+    const cards = page.locator('[role="tabpanel"]:not([hidden]) dl')
+    if (!phone) {
+      await expect(cards).toHaveCount(2)
+      const [first, second] = [(await cards.nth(0).boundingBox())!, (await cards.nth(1).boundingBox())!]
+      expect(Math.abs(first.x - second.x)).toBeLessThanOrEqual(1)
+      expect(second.y).toBeGreaterThan(first.y + first.height)
+    }
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: shot('logistics'), fullPage: true })
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
+  })
+}

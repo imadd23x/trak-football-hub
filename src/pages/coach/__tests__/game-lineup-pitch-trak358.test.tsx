@@ -9,6 +9,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { pickOption } from '@/test/arc-select'
 import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
@@ -116,6 +117,11 @@ const slot = (number: number) => screen.getByRole('button', { name: new RegExp(`
 const bench = () => screen.getByRole('tabpanel', { name: /^Bench/ })
 const benchFace = (name: string) => within(bench()).getByRole('button', { name: new RegExp(`^${name}, bench`) })
 const tab = (name: 'Bench' | 'Not selected') => screen.getByRole('tab', { name: new RegExp(`^${name} · `) })
+/** TRAK-878 (4a-11): a job in the coach's own words is Custom at the end of the place's jobs, then the words. */
+async function ownJob(user: ReturnType<typeof userEvent.setup>, name: string, words: string) {
+  await pickOption(`Job · only ${name} sees it`, 'Custom')
+  await user.type(screen.getByLabelText('Job in your words'), words)
+}
 const sheet = () => screen.getByRole('complementary')
 async function pick(user: ReturnType<typeof userEvent.setup>, slotNumber: number, name: RegExp) {
   await user.click(slot(slotNumber))
@@ -198,27 +204,27 @@ describe('TRAK-358: the match line-up on Formations\' pitch', { timeout: 30_000 
     expect(slot(6)).toHaveAccessibleName('Synthetic Midfielder 03, slot 6')
     expect(marks(slot(6))).toEqual({ done: false, context: false, ring: null })
 
-    await user.type(within(sheet()).getByLabelText('Job · only Synthetic sees it'), 'Win the second balls.')
+    await ownJob(user, 'Synthetic', 'Win the second balls.')
     expect(slot(6)).toHaveAccessibleName('Synthetic Midfielder 03, slot 6, has a job')
     expect(marks(slot(6))).toEqual({ done: true, context: false, ring: null })
     await user.click(within(sheet()).getByRole('button', { name: 'First start' }))
     expect(slot(6)).toHaveAccessibleName('Synthetic Midfielder 03, slot 6, has a job, context: first start')
     expect(marks(slot(6))).toEqual({ done: true, context: true, ring: null })
-    await user.click(within(sheet()).getByRole('radio', { name: /^Lead/ }))
+    await user.click(within(sheet()).getByRole('button', { name: 'Lead' }))
     expect(slot(6)).toHaveAccessibleName('Synthetic Midfielder 03, slot 6, lead, has a job, context: first start')
     expect(marks(slot(6))).toEqual({ done: true, context: true, ring: 'lead' })
-    await user.click(within(sheet()).getByRole('radio', { name: /^Stretch/ }))
+    await user.click(within(sheet()).getByRole('button', { name: 'Stretch' }))
     expect(marks(slot(6)).ring).toBe('stretch')
-    await user.click(within(sheet()).getByRole('radio', { name: /^Usual/ }))
+    await user.click(within(sheet()).getByRole('button', { name: 'Usual' }))
     await user.click(within(sheet()).getByRole('button', { name: 'First start' }))
-    await user.clear(within(sheet()).getByLabelText('Job · only Synthetic sees it'))
+    await user.clear(within(sheet()).getByLabelText('Job in your words'))
     expect(slot(6)).toHaveAccessibleName('Synthetic Midfielder 03, slot 6')
     expect(marks(slot(6))).toEqual({ done: false, context: false, ring: null })
 
     // On the bench.
     await user.click(benchFace('Synthetic Midfielder 05'))
-    await user.type(within(sheet()).getByLabelText('Job · only Synthetic sees it'), 'Ready at half-time.')
-    await user.click(within(sheet()).getByRole('radio', { name: /^Stretch/ }))
+    await ownJob(user, 'Synthetic', 'Ready at half-time.')
+    await user.click(within(sheet()).getByRole('button', { name: 'Stretch' }))
     expect(benchFace('Synthetic Midfielder 05')).toHaveAccessibleName('Synthetic Midfielder 05, bench, stretch, has a job')
     expect(marks(benchFace('Synthetic Midfielder 05'))).toEqual({ done: true, context: false, ring: 'stretch' })
 
@@ -316,7 +322,7 @@ describe('TRAK-358: the match line-up on Formations\' pitch', { timeout: 30_000 
       row('p-att', { role: 'not_selected', note: 'Your chance comes Tuesday.' }),
     ] })
     await openLineUp(user)
-    expect(screen.getByRole('heading', { name: '4-4-2' })).toBeVisible()
+    expect(within(screen.getByRole('region', { name: 'Line-up' })).getByText('4-4-2')).toBeVisible()
     expect(screen.queryByRole('combobox', { name: 'Format and shape' })).toBeNull()
     expect(screen.queryByText('Tap a player to see their job.')).toBeNull() // TRAK-513: no helper line
     expect(screen.queryByText(/^Drag a player/)).toBeNull()
@@ -372,15 +378,31 @@ describe('TRAK-513: Line-up and jobs as Squad › Formations', { timeout: 30_000
     expect(undo).toBeDisabled()
   })
 
-  it('a selected player\'s sheet sits over the lists, which stay to drop on, and closes', async () => {
+  // TRAK-878 (4c): with nobody picked the card shows the goal, the first place to fill; it has no close, and its arrows
+  // walk the players round, from an empty place too.
+  it('the picked player\'s card beside the pitch, the lists still there to drop on; it starts on the goal and its arrows walk the players', async () => {
     const user = userEvent.setup()
     store()
     await openLineUp(user)
+    expect(sheet()).toHaveAccessibleName('Goalkeeper, slot 1')
     await user.click(benchFace('Synthetic Midfielder 05'))
     expect(sheet()).toHaveAccessibleName('Synthetic Midfielder 05')
     expect(tab('Not selected')).toBeInTheDocument()
     expect(bench()).toBeInTheDocument()
-    await user.click(within(sheet()).getByRole('button', { name: 'Close' }))
-    expect(screen.queryByRole('complementary')).toBeNull()
+    expect(within(sheet()).queryByRole('button', { name: 'Close' })).toBeNull()
+    await user.click(within(sheet()).getByRole('button', { name: 'Previous player' }))
+    expect(sheet()).not.toHaveAccessibleName('Synthetic Midfielder 05')
+    await user.click(within(sheet()).getByRole('button', { name: 'Next player' }))
+    expect(sheet()).toHaveAccessibleName('Synthetic Midfielder 05')
+    // From the empty goal: previous is the last player, and next from there goes round to the first.
+    await user.click(slot(1))
+    await user.click(within(sheet()).getByRole('button', { name: 'Previous player' }))
+    const last = sheet().getAttribute('aria-label')
+    await user.click(within(sheet()).getByRole('button', { name: 'Next player' }))
+    const first = sheet().getAttribute('aria-label')
+    await user.click(slot(1))
+    await user.click(within(sheet()).getByRole('button', { name: 'Next player' }))
+    expect(sheet()).toHaveAccessibleName(first!)
+    expect(last).not.toBe(first)
   })
 })

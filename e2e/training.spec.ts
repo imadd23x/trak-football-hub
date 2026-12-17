@@ -196,7 +196,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     const look = await listLook(upcoming)
     expect(look.heading).toBe('none')
     expect(look.panel).toEqual({ edge: '1px', radius: '16px' })
-    for (const row of look.rows) expect(row).toEqual(PLAIN_ROW)
+    for (const row of look.rows) expect(row).toMatchObject(PLAIN_ROW)
     for (const status of await upcoming.getByRole('link').locator(':scope > :last-child').all()) expect((await chipContrast(status)).ratio).toBeGreaterThanOrEqual(4.5)
     await expect(next.getByRole('heading', { name: 'Next training' })).toHaveCSS('text-transform', 'none')
     await expect(next.getByText('Plan not written')).toHaveCSS('border-top-width', '0px')

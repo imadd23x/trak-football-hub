@@ -38,4 +38,7 @@ export const listLook = async (region: Locator) => ({
     return { edge: row.borderLeftWidth, shadow: row.boxShadow, statusEdge: status.borderTopWidth, statusFill: status.backgroundColor }
   })),
 })
-export const PLAIN_ROW = { edge: '0px', shadow: 'none', statusEdge: '0px', statusFill: 'rgba(0, 0, 0, 0)' }
+/** TRAK-852: a row has no edge or shadow, and its status no outline. TRAK-872 (Imad, 17 Dec): the status may be a chip
+ *  again, a yellow fill when it waits on the coach and a soft green when it's done, so its fill isn't pinned here; its
+ *  words are still read against it (chipContrast). */
+export const PLAIN_ROW = { edge: '0px', shadow: 'none', statusEdge: '0px' }

@@ -130,7 +130,7 @@ export function WeekPicker({ title, subtitle, days, onPrevWeek, onNextWeek, rend
         <h3 className={styles.slotsTitle}>
           <span className={styles.swap}>
             <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span key={day.id} {...swap} transition={swapTransition}>{day.full}{day.today ? " · Today" : ""}</motion.span>
+              <motion.span key={day.id} {...swap} transition={swapTransition}>{day.full}{day.today ? ` · ${t("coachHome:today")}` : ""}</motion.span>
             </AnimatePresence>
           </span>
         </h3>

@@ -6,10 +6,8 @@ import { createContext, forwardRef, useContext, type ReactNode } from 'react'
  *  isn't a MobileShell takes these classes itself. */
 export const WIDE_COLUMN = 'mx-auto w-full trak-wide px-5 tablet:px-8'
 
-/** TRAK-865 (Pen): a coach's one-column page (Home, Events, Matches, Training, Announcements, Tasks, Settings) is
- *  Pen's 720 px column on a laptop, centred beside the sidebar: the wide column, narrowed by .trak-one (--one-w in
- *  src/index.css). A phone and an upright tablet keep the wide column; two-pane pages (Squad's grid, the line-up, the
- *  season plan, Reports) keep it on a laptop too. */
+/** A coach's one-column page (Home, Events, Matches, Training, Announcements, Tasks, Settings). TRAK-873: as wide as
+ *  every other coach page (TRAK-865's 720 px column is gone); .trak-one now narrows only a family frame's Settings. */
 export const ONE_COLUMN = `${WIDE_COLUMN} trak-one`
 
 /** Every role's page. `width` (TRAK-199) matters only for a coach on a tablet or

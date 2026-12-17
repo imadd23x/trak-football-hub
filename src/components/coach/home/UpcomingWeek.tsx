@@ -45,8 +45,9 @@ export function UpcomingWeek({ week, others = null, inTodo, coachId, showSquad, 
           {rows.map(({ row, step }) => {
             const { date, time } = phoneEventTime(row)
             return <li key={row.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line/60 py-2.5 first:border-t-0">
+              {/* TRAK-873: a long name wraps rather than being cut ("εναντίον …" beside the wider sidebar at 1,024 px). */}
               <span className="grid min-w-0">
-                <span className="truncate text-sm font-medium text-ink">{kind === 'match' ? gameTitle(row) : shownTitle(row)}</span>
+                <span className="break-words text-sm font-medium text-ink">{kind === 'match' ? gameTitle(row) : shownTitle(row)}</span>
                 <span className="text-[13px] tabular-nums text-ink-3">{[showSquad ? squadName(row.squad) : null, date ? evalDay(date) : null, time].filter(Boolean).join(' · ')}</span>
               </span>
               {step && inTodo.has(step.todo.key)
@@ -73,7 +74,7 @@ export function UpcomingWeek({ week, others = null, inTodo, coachId, showSquad, 
           const { date, time } = phoneEventTime(row)
           return <li key={row.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line/60 py-2.5 first:border-t-0">
             <span className="grid min-w-0">
-              <span className="truncate text-sm font-medium text-ink">{shownTitle(row)}</span>
+              <span className="break-words text-sm font-medium text-ink">{shownTitle(row)}</span>
               <span className="text-[13px] tabular-nums text-ink-3">{[showSquad ? squadName(row.squad) : null,
                 today ? t('coachHome:eventTodoToday') : date ? evalDay(date) : null, time].filter(Boolean).join(' · ')}</span>
             </span>

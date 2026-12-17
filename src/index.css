@@ -360,8 +360,10 @@
 
 @media (min-width: 1024px) and (min-height: 500px) {
   :root[data-layout="coach"] { --wide-w: min(calc(100vw - var(--rail-w, 0px)), 1280px); }
-  /* TRAK-865 (Pen): a coach's one-column page (ONE_COLUMN) is 720 px of content on a laptop, its 32 px sides outside it. */
-  :root[data-layout="coach"]:not([data-frame]) { --one-w: calc(var(--page-w) + 4rem); }
+  /* TRAK-873 (Imad, 17 Dec: "Everything needs to be consistent and aligned"): ONE width for every coach page and every
+     step of a flow, 1,440 px of content with its 32 px sides outside it. TRAK-865's 720 px column (.trak-one) is gone,
+     so a one-column page is as wide as Squad. The player's and parent's frames keep their 1,280 px (TRAK-772). */
+  :root[data-layout="coach"]:not([data-frame]) { --wide-w: min(calc(100vw - var(--rail-w, 0px)), calc(1440px + 4rem)); }
   /* TRAK-869: in a family frame a one-column page (a parent's Settings) is the frame's page width, its 32 px sides
      outside it, so the Settings menu sits beside its sections rather than in a row cut at the card's edge. */
   :root[data-layout="coach"][data-frame] .trak-one { --col-w: calc(var(--page-w) + 4rem); }
@@ -777,7 +779,7 @@
   .trak-page { --col-w: var(--page-w); max-width: var(--col-w); }
   .trak-read { --col-w: var(--read-w); max-width: var(--col-w); }
   .trak-wide { --col-w: var(--wide-w); max-width: var(--col-w); }
-  .trak-one { --col-w: var(--one-w, var(--wide-w)); max-width: var(--col-w); }
+  .trak-one { --col-w: var(--wide-w); max-width: var(--col-w); }
   /* A bar fixed to the bottom of a page: centred on the page, right of the rail. */
   .trak-page-bar { left: calc(50% + var(--rail-w) / 2); max-width: var(--col-w, var(--page-w)); }
 

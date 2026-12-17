@@ -70,11 +70,14 @@ async function backend(context: BrowserContext, role: Role, unexpected: string[]
 
 const box = async (page: Page, selector: string) => (await page.locator(selector).first().boundingBox())!
 // TRAK-653: the laptop's side rail is 192 px since the design standard (TRAK-769, 24 Nov; RAIL_WIDTH in sidebar-rail.tsx).
-const RAIL = 192
-// TRAK-865 (Pen): a coach's sidebar floats 16 px in from the window's edge and 8 px from the page, so the page starts at 216.
+// TRAK-873 (Imad 9b): the coach's floating sidebar is 248 px open.
+const RAIL = 248
+// TRAK-865 (Pen): a coach's sidebar floats 16 px in from the window's edge and 8 px from the page, so the page starts at 272.
 const ROOM = RAIL + 24
-// TRAK-865 (Pen): on a laptop a one-column page is 720 px of content, 784 px with its 32 px sides.
-const ONE = 784
+// TRAK-873 (Imad, 17 Dec): one width for every coach page on a laptop, up to 1,440 px of content, 1,504 px with its 32 px
+// sides, beside the sidebar. TRAK-865's 720 px column is gone.
+const COACH = 1504
+const col = (width: number) => Math.min(COACH, width - ROOM)
 const noSidewaysScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
 
 async function open(page: Page, context: BrowserContext, role: Role, path: string, width: number, height: number, features?: string[]) {
@@ -150,10 +153,10 @@ test('coach Home on a laptop: the sidebar on the left, "+ Create" at the top rig
   await expect(page.getByRole('button', { name: 'Close create' })).toBeVisible()
   await expect(page.getByRole('tablist', { name: 'Coach' })).toHaveCount(0)
 
-  // TRAK-262: Home takes the menu pages' column on a laptop. TRAK-865 (Pen): a one-column page, 720 px of content,
-  // centred beside the floating sidebar's 216 px. TRAK-653: the new Home (TRAK-606) stacks the To-do over Upcoming, each across it.
+  // TRAK-262: Home takes the menu pages' column on a laptop: TRAK-873's one coach width, centred beside the floating
+  // sidebar's 272 px. TRAK-653: the new Home (TRAK-606) stacks the To-do over Upcoming, each across it.
   const shell = await box(page, '.trak-wide')
-  expect(Math.round(shell.width)).toBe(ONE)
+  expect(Math.round(shell.width)).toBe(col(1440))
   expect(Math.round(shell.x + shell.width / 2)).toBe(ROOM + (1440 - ROOM) / 2)
   const [todo, upcoming] = [(await page.getByRole('region', { name: 'To-do' }).boundingBox())!, (await page.getByRole('region', { name: /^Upcoming/ }).boundingBox())!]
   expect(upcoming.y).toBeGreaterThan(todo.y + todo.height - 1)
@@ -192,7 +195,7 @@ test("a coach's Settings is Arc's settings page in the wide column on a laptop",
   await expect(page.getByRole('textbox', { name: 'Full name' })).toHaveValue('Synthetic Coach')
   const column = await box(page, '.trak-wide')
   expect(Math.round(column.x + column.width / 2)).toBe(ROOM + (1440 - ROOM) / 2)
-  expect(Math.round(column.width)).toBe(ONE) // TRAK-865: Pen's 720 px column, the section menu still beside
+  expect(Math.round(column.width)).toBe(col(1440)) // TRAK-873: the one coach width, the section menu still beside
   const menu = (await page.getByRole('navigation', { name: 'Settings sections' }).boundingBox())!
   const profile = (await page.getByRole('heading', { name: 'Profile', exact: true }).boundingBox())!
   expect(profile.x).toBeGreaterThan(menu.x + menu.width)
@@ -331,7 +334,7 @@ for (const [label, width, height, rail] of [
 
     // The wide page, right of the side menu on a laptop: no 430 px column.
     const panel = (await playersView.boundingBox())!
-    expect(Math.round(panel.width)).toBe(Math.min(1280, width - rail) - 64)
+    expect(Math.round(panel.width)).toBe((width >= 1024 ? col(width) : Math.min(1280, width - rail)) - 64)
     expect(Math.round(panel.x)).toBeGreaterThanOrEqual(rail)
 
     // Picking a player opens their own page: their address, the page's whole width, and no list beside it.
@@ -526,8 +529,8 @@ const drawnEdges = (page: Page) => page.evaluate(() => {
 
 // TRAK-307 (Kostas, 29 Oct): ONE width for every page in a coach's menu, Squad's and Games'. On a tablet or a laptop the
 // page fills the screen beside the menu, 32 px from each side, up to 1,280 px; a phone keeps the phone column (20 px).
-// Each page's column is the same, its content starts at the margin, and nothing sits in the margins. TRAK-865 (Pen, 16 Dec):
-// on a laptop every one of them but Squad is Pen's 720 px column, centred beside the sidebar.
+// Each page's column is the same, its content starts at the margin, and nothing sits in the margins. TRAK-873 (17 Dec):
+// on a laptop every one of them, Squad too, is the one coach width (up to 1,440 px of content), centred beside the sidebar.
 const MENU_PAGES = [
   ['Home', '/coach/home', ['events', 'games', 'training']], ['Schedule', '/coach/schedule', ['events', 'games', 'training']],
   ['Squad', '/coach/squad', ['events', 'games', 'training']], ['Matches', '/coach/matches', ['events', 'games', 'training']],
@@ -540,9 +543,8 @@ for (const [label, width, height] of [['a phone', 390, 844], ['an upright tablet
     const margin = width >= 768 ? 32 : 20
     const found: Record<string, string> = {}, wanted: Record<string, string> = {}
     for (const [name, path, features] of MENU_PAGES) {
-      // TRAK-840 (Imad, 15 Dec): beside a laptop's sidebar too, the column stops at 1,280 px, centred. TRAK-865 (Pen): on
-      // a laptop a one-column page is 720 px of content; Squad's grid of players keeps the wide column.
-      const column = Math.min(width >= 1024 && name !== 'Squad' ? ONE : 1280, width - rail)
+      // TRAK-840 (Imad, 15 Dec): beside a laptop's sidebar too, the column stops, centred: TRAK-873's one coach width.
+      const column = width >= 1024 ? col(width) : Math.min(1280, width - rail)
       const start = rail + (width - rail - column) / 2
       // A fresh coach for each page: the app keeps a switch's answer for 30 s.
       const context = await browser.newContext()
@@ -593,7 +595,7 @@ for (const [width, height, label] of [[1440, 900, 'a laptop'], [390, 844, 'a pho
 
 // TRAK-463: Squad's players flow into columns of tiles instead of long rows. TRAK-654: since Squad groups its players by
 // position (24 Nov), the position groups sit two across from a laptop up, each a grid of tiles that fills its half; a
-// phone stacks the groups in one column. TRAK-840: on a 2,560 px monitor the page stops at 1,280 px, centred beside the
+// phone stacks the groups in one column. TRAK-840: on a 2,560 px monitor the page stops (TRAK-873: 1,440 px), centred beside the
 // menu, so the tiles keep a laptop's size.
 test('TRAK-463: Squad lists its players in columns on a 2,560 px monitor, one column of groups on a phone', async ({ page, context }) => {
   const { unexpected, errors } = await open(page, context, 'coach', '/coach/squad', 2560, 1440)
@@ -602,9 +604,10 @@ test('TRAK-463: Squad lists its players in columns on a 2,560 px monitor, one co
   const groups = () => tiles.evaluate(el => getComputedStyle(el.closest('section')!.parentElement!).gridTemplateColumns.split(' ').length)
   const tileColumns = () => tiles.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length)
   await expect.poll(groups).toBe(2)
-  await expect.poll(tileColumns).toBe(5)
+  // TRAK-873: in the 1,440 px page each group's half holds six tiles across (five in TRAK-840's 1,280).
+  await expect.poll(tileColumns).toBe(6)
   const players = await page.getByRole('region', { name: 'Players', exact: true }).boundingBox()
-  expect(players!.width).toBeLessThanOrEqual(1280 - 64)
+  expect(players!.width).toBeLessThanOrEqual(COACH - 64)
   expect(Math.round(players!.x + players!.width / 2)).toBe(Math.round(ROOM + (2560 - ROOM) / 2))
   await page.setViewportSize({ width: 390, height: 844 })
   await expect.poll(groups).toBe(1)

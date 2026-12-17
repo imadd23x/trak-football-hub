@@ -1,7 +1,7 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
 // TRAK-865 (Coach look extras 4/4, Pen): a coach's laptop sidebar floats, a white panel 16 px in from the window's
-// edges and 8 px from the mist-green page, so the page starts at 216 px (92 px folded). The top bar keeps its 64 px
+// edges and 8 px from the mist-green page, so the page starts at 272 px (92 px folded; 248 px wide open, TRAK-873). The top bar keeps its 64 px
 // and centres its row level with the club's name. A small laptop or a tablet on its side (1,024), a laptop (1,440) and
 // a 2,560 px monitor, in English and Greek. Production build, synthetic intercepted backend.
 const COACH = '98650000-0000-4000-8000-000000000001'
@@ -101,9 +101,9 @@ for (const language of ['en', 'el'] as const) {
       await page.waitForTimeout(500) // let the sidebar's spring settle
 
       const open = await frame(page)
-      expect(open.panel).toEqual([16, 16, 192, height - 32])
+      expect(open.panel).toEqual([16, 16, 248, height - 32])
       expect(open.radius).toBe('16px')
-      expect(open.railW).toBe('216px')
+      expect(open.railW).toBe('272px')
       expect(open.panelColour).toBe('rgb(255, 255, 255)')
       expect(open.pageColour).toBe('rgb(238, 242, 236)')
       expect([open.barHeight, open.barLine]).toEqual([64, '0px'])
@@ -125,8 +125,8 @@ for (const language of ['en', 'el'] as const) {
   }
 }
 
-// TRAK-865 (Pen): on a laptop a coach's one-column pages are Pen's 720 px column (784 px with its 32 px sides), centred
-// beside the sidebar; at 1,024 px it fits in the 808 px beside it. Squad's grid keeps the wide column.
+// TRAK-873 (Imad, 17 Dec): every coach page is one width, up to 1,440 px of content (1,504 px with its 32 px sides),
+// centred beside the sidebar; at 1,024 px it fits in the 752 px beside it. TRAK-865's 720 px column is gone.
 const ONE_COLUMN_PAGES = [
   ['Home', '/coach/home'], ['Events', '/coach/schedule'], ['Matches', '/coach/matches'], ['Past matches', '/coach/matches/past'],
   ['Training', '/coach/training'], ['Past trainings', '/coach/training/past'], ['Drills', '/coach/training/drills'],
@@ -159,13 +159,13 @@ const column = (page: Page) => page.evaluate(() => {
 
 for (const language of ['en', 'el'] as const) {
   for (const [width, height] of [[1024, 768], [1440, 900], [2560, 1440]] as const) {
-    test(`${language === 'el' ? 'Greek' : 'English'} at ${width} px: the one-column pages sit in the 720 px column, nothing cut`, async ({ page, context }, info) => {
+    test(`${language === 'el' ? 'Greek' : 'English'} at ${width} px: the one-column pages take the one coach width, nothing cut`, async ({ page, context }, info) => {
       const unexpected: string[] = [], errors: string[] = []
       page.on('pageerror', error => errors.push(error.message))
       if (language === 'el') await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
       await page.setViewportSize({ width, height })
       await backend(context, unexpected)
-      const wide = Math.min(784, width - 216)
+      const wide = Math.min(1504, width - 272)
       const found: Record<string, unknown> = {}, wanted: Record<string, unknown> = {}
       for (const [name, path] of ONE_COLUMN_PAGES) {
         await page.goto(path)
@@ -175,7 +175,7 @@ for (const language of ['en', 'el'] as const) {
         await page.waitForTimeout(300)
         const got = await column(page)
         found[name] = got && { one: got.one, x: got.x, width: got.width, cut: got.cut, sideways: got.sideways <= 0 }
-        wanted[name] = { one: true, x: 216 + Math.round((width - 216 - wide) / 2), width: wide, cut: [], sideways: true }
+        wanted[name] = { one: true, x: 272 + Math.round((width - 272 - wide) / 2), width: wide, cut: [], sideways: true }
         if (width === 1440) await page.screenshot({ path: info.outputPath(`${name.toLowerCase().replace(/ /g, '-')}-${language}-1440.png`), fullPage: true })
       }
       expect(found).toEqual(wanted)
@@ -185,8 +185,8 @@ for (const language of ['en', 'el'] as const) {
   }
 }
 
-// TRAK-865 part 3: the steps whose parts sit side by side keep the wide column (up to 1,280 px beside the sidebar):
-// the game plan's Tactics and Line-up, the evaluation's Result and Players. Review & share and Publish are one column.
+// TRAK-873 (Imad, 17 Dec: "the line-ups in the game plan for matches is also wider than the other steps"): every step of
+// a match's game plan and evaluation is the same width as the rest of the coach's pages.
 const STEPS = [
   ['/coach/matches/m-next?tab=plan', [['Tactics', false], ['Line-up', false], ['Review & share', true]], /^(Next: (Line-up|Review)|Επόμενο: (Ενδεκάδα|Έλεγχος))/],
   ['/coach/matches/m-past?tab=evaluation', [['Result', false], ['Players', false], ['Publish', true]], /^(Next: (Player|Publish)|Επόμενο: (Αξιολόγηση|Δημοσίευση))/],
@@ -194,13 +194,13 @@ const STEPS = [
 
 for (const language of ['en', 'el'] as const) {
   for (const [width, height] of [[1024, 768], [1440, 900], [2560, 1440]] as const) {
-    test(`${language === 'el' ? 'Greek' : 'English'} at ${width} px: a match's two-pane steps keep the wide column, the others the 720 px one`, async ({ page, context }, info) => {
+    test(`${language === 'el' ? 'Greek' : 'English'} at ${width} px: every step of a match is the one coach width`, async ({ page, context }, info) => {
       const unexpected: string[] = [], errors: string[] = []
       page.on('pageerror', error => errors.push(error.message))
       if (language === 'el') await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
       await page.setViewportSize({ width, height })
       await backend(context, unexpected)
-      const box = (one: boolean) => { const w = Math.min(one ? 784 : 1280, width - 216); return { x: 216 + Math.round((width - 216 - w) / 2), width: w } }
+      const box = () => { const w = Math.min(1504, width - 272); return { x: 272 + Math.round((width - 272 - w) / 2), width: w } }
       const found: Record<string, unknown> = {}, wanted: Record<string, unknown> = {}
       for (const [path, steps, next] of STEPS) {
         await page.goto(path)
@@ -212,7 +212,7 @@ for (const language of ['en', 'el'] as const) {
           await page.waitForTimeout(300)
           const got = await column(page)
           found[name] = got && { one: got.one, x: got.x, width: got.width, cut: got.cut, sideways: got.sideways <= 0 }
-          wanted[name] = { one, ...box(one), cut: [], sideways: true }
+          wanted[name] = { one, ...box(), cut: [], sideways: true }
           if (width === 1440) await page.screenshot({ path: info.outputPath(`step-${name.toLowerCase().replace(/\W+/g, '-')}-${language}-1440.png`), fullPage: true })
         }
       }
@@ -224,7 +224,7 @@ for (const language of ['en', 'el'] as const) {
 }
 
 
-// TRAK-865 part 3: in the 720 px column each Logistics group opens inside its card: the fixture keeps three fifths, and
+// TRAK-865 part 3: each Logistics group opens inside its card: the fixture keeps three fifths, and
 // Kit or Message open, the two cards stack.
 for (const language of ['en', 'el'] as const) {
   for (const [width, height] of [[1024, 768], [1440, 900]] as const) {

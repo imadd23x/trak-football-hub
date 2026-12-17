@@ -61,6 +61,7 @@ export default {
         "line-soft": "rgb(var(--t-line-soft) / <alpha-value>)",
         "pitch": "rgb(var(--t-pitch) / <alpha-value>)",
         "attention": "rgb(var(--t-attention) / <alpha-value>)",
+        "on-attention": "rgb(var(--t-on-attention) / <alpha-value>)",
         "ink": "rgb(var(--t-ink) / <alpha-value>)",
         "ink-2": "rgb(var(--t-ink-2) / <alpha-value>)",
         "ink-3": "rgb(var(--t-ink-3) / <alpha-value>)",

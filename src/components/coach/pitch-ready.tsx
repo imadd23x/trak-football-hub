@@ -14,11 +14,14 @@ export const BTN_DARK = `inline-flex min-h-11 items-center justify-center gap-2 
    panel with a thin line between its rows, and a heading is sentence case. They were outlined chips, a bordered card a
    row, and black capitals behind a bar. */
 const STATUS = 'inline-flex items-center gap-1 text-sm font-medium'
-export const GOOD = `${STATUS} text-success`
-export const WAIT = `${STATUS} text-warning`
+/* TRAK-872 (Imad, 17 Dec, 4a-5): what waits on the coach is a solid yellow chip with dark words, what's done a green
+   chip. Quiet and lost stay words. */
+const CHIP = 'inline-flex w-fit items-center gap-1 rounded-full px-2.5 py-0.5 text-[13px] font-semibold'
+export const GOOD = `${CHIP} bg-success/10 text-success`
+export const WAIT = `${CHIP} bg-attention text-on-attention`
 export const QUIET = `${STATUS} text-ink-2`
 export const LOST = `${STATUS} text-danger`
-/** A status's style for an Arc tone: green good, brown waiting, red lost, else quiet. */
+/** A status's style for an Arc tone: a green chip good, a yellow chip waiting, red lost, else quiet. */
 export const toneBadge = (tone: string) => tone === 'success' ? GOOD : tone === 'attention' || tone === 'warning' ? WAIT : tone === 'danger' ? LOST : QUIET
 /** A list's panel (the <ul>) and a row in it (the link). The row's kind, a match or a training, is ROW_BAR in its colour. */
 export const LIST = 'grid divide-y divide-line/60 overflow-hidden rounded-2xl border border-line bg-surface'

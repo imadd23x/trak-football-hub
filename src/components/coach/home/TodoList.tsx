@@ -80,7 +80,7 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
         {!items.length && <li className="p-5 text-sm text-ink-2">{t('coachHome:todoNone')}</li>}
         {items.map(({ todo, row }, index) => <li key={todo.key} className="grid grid-cols-[28px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 border-t border-line/60 p-4 first:border-t-0 laptop:grid-cols-[28px_minmax(0,1fr)_auto] laptop:px-5">
           <span aria-hidden className={`grid size-7 place-items-center rounded-full border-[1.5px] text-[13px] font-semibold tabular-nums ${
-            todo.done ? 'border-success bg-success text-on-brand' : todo.urgent ? 'border-attention bg-attention/20 text-ink' : 'border-line-strong text-ink-2'}`}>
+            todo.done ? 'border-success bg-success text-on-brand' : todo.urgent ? 'border-attention bg-attention text-on-attention' : 'border-line-strong text-ink-2'}`}>
             {todo.done ? '✓' : index + 1}
           </span>
           <span className="grid min-w-0">

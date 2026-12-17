@@ -300,8 +300,8 @@ describe('TRAK-361 the folded line', () => {
   })
   it('TRAK-549: the label apart from the weeks left, and how far through the season today is', () => {
     expect(planLabel(plan({}))).toEqual({ text: 'Shared 3 Nov', tone: 'success' })
-    expect(planLabel(plan({ shared_at: null, last_shared_at: null }))).toEqual({ text: 'Not shared yet', tone: 'warning' })
-    expect(planLabel(plan({ unshared_parts: ['dates'] }))).toEqual({ text: 'Changes not shared', tone: 'warning' })
+    expect(planLabel(plan({ shared_at: null, last_shared_at: null }))).toEqual({ text: 'Not shared yet', tone: 'attention' })
+    expect(planLabel(plan({ unshared_parts: ['dates'] }))).toEqual({ text: 'Changes not shared', tone: 'attention' })
     expect(seasonProgress(plan({}), '2026-09-01')).toBe(0)
     expect(seasonProgress(plan({}), '2027-06-30')).toBe(1)
     expect(seasonProgress(plan({}), '2026-08-01')).toBe(0)

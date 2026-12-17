@@ -718,7 +718,7 @@ export default function CoachSchedule() {
                       {/* TRAK-508 (Imad, 20 Nov): Needs you at the card's top right. TRAK-270: the yellow of needs you; its
                           word stays dark for contrast. */}
                       {waiting && (
-                        <span className={`${WAIT} flex-none`}><AlertTriangle aria-hidden size={14} strokeWidth={2.5} className="text-warning" />{t('coachHome:needsYouTitle')}</span>
+                        <span className={`${WAIT} flex-none`}>{t('coachHome:needsYouTitle')}</span>
                       )}
                       </div>
                       <p className="mt-1 text-xs font-semibold text-ink-2">

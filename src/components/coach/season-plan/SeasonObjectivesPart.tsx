@@ -21,7 +21,7 @@ import { SeasonObjectivesEditor, type EditableObjective } from './SeasonObjectiv
    centred card on a laptop), where one is added or removed. Either way the change waits under "Not shared yet" until
    the coach shares it, and a removed one stays in the plan's history with its dates (TRAK-356). */
 
-const PHASE_TONE: Record<string, BadgeTone> = { in_possession: 'success', out_of_possession: 'info', transition: 'attention' }
+const PHASE_TONE: Record<string, BadgeTone> = { in_possession: 'success', out_of_possession: 'info', transition: 'warning' } // TRAK-872: soft yellow in the light looks
 const draftOf = (o: SeasonObjective): ObjectiveDraft => ({ id: o.id, title: o.title, looksLike: o.looks_like, phase: o.phase })
 
 function useWriteObjectives(coachId: string, squad: string, plan: SeasonPlan, saved: SeasonObjective[]) {

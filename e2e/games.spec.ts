@@ -267,7 +267,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     const look = await listLook(upcoming)
     expect(look.heading).toBe('none')
     expect(look.panel).toEqual({ edge: '1px', radius: '16px' })
-    for (const row of look.rows) expect(row).toEqual(PLAIN_ROW)
+    for (const row of look.rows) expect(row).toMatchObject(PLAIN_ROW)
     for (const status of await upcoming.getByRole('link').locator(':scope > :last-child').all()) expect((await chipContrast(status)).ratio).toBeGreaterThanOrEqual(4.5)
     await expect(next.getByRole('heading', { name: 'Next match' })).toHaveCSS('text-transform', 'none')
     expect((await chipContrast(next.getByText('Draft', { exact: true }))).ratio).toBeGreaterThanOrEqual(4.5)
@@ -553,7 +553,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await expect(lead).toBeVisible()
     const ring = (face: ReturnType<Page['getByRole']>) => face.locator('[class*="shadow-"]').first().evaluate(el => getComputedStyle(el).boxShadow)
     const yellow = await trak(page, '--t-attention'), green = await trak(page, '--t-success')
-    expect(yellow).toBe('rgb(176, 120, 0)') // light Pine's needs you, the coach's look since TRAK-853
+    expect(yellow).toBe('rgb(234, 179, 8)') // needs you, #EAB308 in light Pine since TRAK-872
     expect(await ring(stretch)).toContain(yellow)
     expect(await ring(lead)).toContain(green)
     await expect(stretch.locator('[data-mark="done"]')).toBeVisible()

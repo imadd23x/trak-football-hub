@@ -189,14 +189,14 @@ export function seasonLeft(plan: Pick<SeasonPlan, 'starts_on' | 'ends_on'>, toda
 /** TRAK-361: Home's folded line, where the plan stands and what comes next. */
 export function planState(plan: SeasonPlan, today = localTodayISO()): string {
   const label = planLabel(plan)
-  return label.tone === 'warning' ? label.text : [label.text, seasonLeft(plan, today)].filter(Boolean).join(' · ')
+  return label.tone === 'attention' ? label.text : [label.text, seasonLeft(plan, today)].filter(Boolean).join(' · ')
 }
 
-/** TRAK-549 (Season plan card 1/5): where a started plan stands, as the card's label: green once shared, amber while
- *  the plan, or a change to it, waits to be shared. "Weeks left" sits beside it (seasonLeft). */
-export function planLabel(plan: SeasonPlan): { text: string; tone: 'success' | 'warning' } {
-  if (!plan.shared_at) return { text: i18n.t('seasonPlan:notSharedYet'), tone: 'warning' }
-  if (plan.unshared_parts.length || plan.unshared_players.length) return { text: i18n.t('seasonPlan:changesNotShared'), tone: 'warning' }
+/** TRAK-549 (Season plan card 1/5): where a started plan stands, as the card's label: green once shared, the needs-you
+ *  yellow (TRAK-872) while the plan, or a change to it, waits to be shared. "Weeks left" sits beside it (seasonLeft). */
+export function planLabel(plan: SeasonPlan): { text: string; tone: 'success' | 'attention' } {
+  if (!plan.shared_at) return { text: i18n.t('seasonPlan:notSharedYet'), tone: 'attention' }
+  if (plan.unshared_parts.length || plan.unshared_players.length) return { text: i18n.t('seasonPlan:changesNotShared'), tone: 'attention' }
   const shared = lastShared(plan)
   return { text: shared ? i18n.t('seasonPlan:sharedOn', { day: shortDate(shared) }) : i18n.t('seasonPlan:shared'), tone: 'success' }
 }

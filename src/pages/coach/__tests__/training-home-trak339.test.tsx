@@ -94,10 +94,11 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals() })
 
-/** TRAK-584: the card is the "Next training" region, as Matches' is "Next match"; the training's name is under the label. */
+/** TRAK-584: the card is the "Next training" region, as Matches' is "Next match"; the training's name is under the label.
+ *  TRAK-874: the name is the card's one link, stretched over it. */
 async function nextCard(title: string) {
   const card = await screen.findByRole('region', { name: 'Next training' }, { timeout: 5000 })
-  await within(card).findByText(title, { selector: 'p' }, { timeout: 5000 })
+  await within(card).findByRole('link', { name: title }, { timeout: 5000 })
   return card
 }
 const menu = async (user: ReturnType<typeof userEvent.setup>, card: HTMLElement, main: string) => {
@@ -120,6 +121,9 @@ describe('TRAK-339: the Next training card', { timeout: 30_000 }, () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Training' })).not.toHaveClass('sr-only')
     expect(within(card).getByRole('heading', { level: 2, name: 'Next training' })).toBeInTheDocument()
     expect(within(card).getByText('Plan not written')).toBeInTheDocument()
+    // TRAK-874: the whole card opens the training; until it starts, the large countdown says how long is left.
+    expect(within(card).getByRole('link', { name: 'Pressing triggers' })).toHaveAttribute('href', '/coach/training/soon')
+    expect(within(card).getByRole('timer', { name: 'Starts in' })).toBeInTheDocument()
     expect(within(card).getByText(/Pitch 2 · 90 min/)).toBeInTheDocument()
     expect(within(card).queryByRole('list', { name: 'Where this training is' })).toBeNull()
     expect(within(card).queryByText('Bring shin pads.')).toBeNull()
@@ -159,7 +163,9 @@ describe('TRAK-339: the Next training card', { timeout: 30_000 }, () => {
     database([training('today', onTheMinute(Date.now() - 20 * MINUTE))], { today: [practice(1, 'Rondo 4 v 2')] })
     renderApp('/coach/training')
     const card = await nextCard('Training today')
-    expect(within(card).getByText('Started', { selector: 'span:not([aria-hidden])' })).toBeInTheDocument()
+    // TRAK-874 (Imad, 17 Dec): "Started" once, as the status; the countdown has gone with the start.
+    expect(within(card).getAllByText('Started')).toHaveLength(1)
+    expect(within(card).queryByRole('timer')).toBeNull()
     expect(await menu(user, card, 'Who’s here')).toEqual(['View plan', 'Logistics'])
     // TRAK-342: Who's here is its own page.
     await user.click(within(card).getByRole('button', { name: 'Who’s here' }))
@@ -175,7 +181,7 @@ describe('TRAK-339: the Next training card', { timeout: 30_000 }, () => {
     ], { done: [practice(1, 'Rondo 4 v 2')] }, { done: 'session-done' })
     renderApp('/coach/training')
     const card = await nextCard('Defending the box')
-    expect(within(card).getAllByText('Finished').length).toBeGreaterThan(0)
+    expect(within(card).getAllByText('Finished')).toHaveLength(1) // TRAK-874: said once
     expect(within(card).queryByText('Would you run this session again?')).toBeNull()
     expect(await menu(user, card, 'Notes')).toEqual(['View plan', 'Logistics'])
     await user.click(within(card).getByRole('button', { name: 'Notes' }))

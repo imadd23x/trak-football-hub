@@ -12,7 +12,6 @@ import { EVENT_COLOR } from '@/lib/coach-events'
 import { LoadError, ONE_COLUMN } from '@/components/trak'
 import { PitchIcon } from '@/components/icons/PitchIcon'
 import { Button } from '@/components/arc/button/button'
-import { Countdown } from '@/components/arc/countdown/countdown'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
 import { MatchAction } from '@/components/coach/games/MatchAction'
 import { MorphBlock, SkeletonMorph } from '@/components/arc/skeleton-morph/skeleton-morph'
@@ -20,7 +19,7 @@ import { i18n, useTranslation } from '@/lib/i18n'
 import { COMPETITION_WORD, MATCH_WORD } from '@/lib/games/match-words'
 import { shown } from '@/lib/squad/trait-words'
 import { PageTop } from '@/components/coach/PageTop'
-import { PhotoCard, PHOTO_CHIP } from '@/components/coach/PhotoCard'
+import { PhotoCard } from '@/components/coach/PhotoCard'
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { SearchField } from '@/components/arc/search-field/search-field'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
@@ -202,11 +201,9 @@ function NextGame({ game, state, step, onKickOff }: {
   const { t } = useTranslation()
   const { day, time, academy } = gameWhen(game)
   return (
-    <PhotoCard id="next-game" kind="match" heading={t('coachMatches:nextMatch')} day={day} time={time} title={gameTitle(game)}
-      details={details(game)} academy={academy}
-      status={<><span className={PHOTO_CHIP}>{shown(MATCH_WORD, state.label)}</span>
-        <Countdown variant="compact" units={['days', 'hours', 'minutes']} target={game.starts_at}
-          label={t('coachMatches:kickOffIn')} completeLabel={t('coachMatches:locked')} onComplete={onKickOff} /></>}>
+    <PhotoCard id="next-game" kind="match" href={`/coach/matches/${game.id}`} heading={t('coachMatches:nextMatch')} day={day} time={time}
+      title={gameTitle(game)} details={details(game)} academy={academy} status={shown(MATCH_WORD, state.label)}
+      startsAt={game.starts_at} countdownLabel={t('coachMatches:kickOffIn')} onStart={onKickOff}>
       <MatchAction state={step} eventId={game.id} />
     </PhotoCard>
   )

@@ -159,6 +159,9 @@ test('Greek, on a phone and a laptop: every word on the photos readable and whol
     const match = page.getByRole('region', { name: 'Επόμενος αγώνας' })
     await expect(match).toContainText('Harbour Town Academy')
     await checkCard(page, match, 'stadium', label)
+    // TRAK-874 (9l): the countdown's words are Greek too.
+    for (const word of ['Ημέρες', 'Ώρες', 'Λεπτά', 'Δευτερόλεπτα']) await expect(match.getByRole('timer').getByText(word, { exact: true })).toBeAttached()
+    await expect(match.getByText('Days', { exact: true })).toHaveCount(0)
     // Every box holding words shows them whole (inline words have no box of their own to overflow).
     const cut = await match.locator('*').evaluateAll(els => els.filter(el => getComputedStyle(el).display !== 'inline'
       && Array.from(el.childNodes).some(n => n.nodeType === Node.TEXT_NODE && n.textContent?.trim())
@@ -171,3 +174,47 @@ test('Greek, on a phone and a laptop: every word on the photos readable and whol
   }
   expect(unexpected).toEqual([])
 })
+
+// TRAK-874 (Imad, 17 Dec): a click anywhere on the card opens the match or the training, and its buttons keep their own
+// job. Until the start, Arc's large countdown in white sits bottom right; on a phone it goes under the buttons, still on
+// the right. The status is said once, beside the next step.
+for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop'], [2560, 1440, 'big screen']] as const) {
+  test(`${label}: the whole card opens its page, and the countdown sits bottom right`, async ({ page, context }, info) => {
+    const unexpected: string[] = [], errors: string[] = []
+    page.on('pageerror', error => errors.push(error.message))
+    await page.setViewportSize({ width, height })
+    await backend(context, unexpected)
+    for (const [path, name, opens, more] of [['/coach/matches', 'Next match', '/coach/matches/m-next', /more actions$/],
+      ['/coach/training', 'Next training', '/coach/training/t-next', 'Plan session more actions']] as const) {
+      await page.goto(path)
+      const card = page.getByRole('region', { name })
+      const timer = card.getByRole('timer')
+      await expect(timer).toBeVisible()
+      await expect(timer).toHaveCSS('color', 'rgb(243, 246, 241)')
+      await expect(card.getByText(/^(Started|Finished|Locked)$/)).toHaveCount(0)
+      const box = async (locator: Locator) => (await locator.boundingBox())!
+      const [whole, clock, row] = await Promise.all([box(card), box(timer), box(card.getByRole('button').first())])
+      // Bottom right, inside the card's padding (20 px on a phone, 24 from 640 px).
+      expect(whole.x + whole.width - (clock.x + clock.width)).toBeLessThanOrEqual(26)
+      expect(whole.y + whole.height - (clock.y + clock.height)).toBeLessThanOrEqual(26)
+      if (label === 'phone') expect(clock.y).toBeGreaterThanOrEqual(row.y + row.height)
+      else expect(Math.abs((clock.y + clock.height) - (row.y + row.height))).toBeLessThanOrEqual(12)
+      await page.evaluate(() => document.fonts.ready)
+      await card.screenshot({ path: info.outputPath(`874-${name.replace(' ', '-').toLowerCase()}-${width}.png`) })
+      // A button does its own thing: its menu opens and the page stays.
+      await card.getByRole('button', { name: more }).click()
+      await expect(page.getByRole('menu')).toBeVisible()
+      // An Escape pressed as the menu opens can be missed; press until it has closed.
+      await expect(async () => {
+        await page.keyboard.press('Escape')
+        await expect(page.getByRole('menu')).toBeHidden({ timeout: 500 })
+      }).toPass()
+      expect(new URL(page.url()).pathname).toBe(path)
+      // The photo's empty top right corner opens the match or the training.
+      await card.click({ position: { x: whole.width - 30, y: 30 } })
+      await expect.poll(() => new URL(page.url()).pathname).toBe(opens)
+    }
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
+  })
+}

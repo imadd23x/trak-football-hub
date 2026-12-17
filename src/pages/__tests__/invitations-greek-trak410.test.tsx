@@ -57,17 +57,17 @@ describe('TRAK-410: joining Trak, in Greek', () => {
   it('shows How Trak works with the band words and the baseline in Greek', async () => {
     await showLanguage('el')
     renderApp('/how-it-works')
-    expect(await screen.findByText('ΖΩΝΕΣ ΑΠΟΔΟΣΗΣ')).toBeInTheDocument()
+    expect(await screen.findByText('Ζώνες απόδοσης')).toBeInTheDocument()
     expect(screen.getByText('Πώς λειτουργεί το Trak')).toBeInTheDocument()
     expect(screen.getAllByText('Καλός').length).toBeGreaterThan(0)
-    expect(screen.getByText('ΒΑΘΜΟΣ 7 – 9')).toBeInTheDocument()
+    expect(screen.getByText('Βαθμός 7 – 9')).toBeInTheDocument()
     expect(screen.getByText('6,5')).toBeInTheDocument()
   })
 
   it('keeps How Trak works in English as it was', async () => {
     renderApp('/how-it-works')
-    expect(await screen.findByText('PERFORMANCE BANDS')).toBeInTheDocument()
-    expect(screen.getByText('RATING 7 – 9')).toBeInTheDocument()
+    expect(await screen.findByText('Performance bands')).toBeInTheDocument()
+    expect(screen.getByText('Rating 7 – 9')).toBeInTheDocument()
     expect(screen.getByText('6.5')).toBeInTheDocument()
     expect(screen.getByText('Solid positive — contributing well')).toBeInTheDocument()
   })

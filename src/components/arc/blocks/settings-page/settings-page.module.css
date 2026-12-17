@@ -39,7 +39,8 @@
 .rows > * + * { border-top: 1px solid var(--border-subtle); }
 .row { display: grid; min-height: 52px; grid-template-columns: 140px minmax(0, 1fr); align-items: center; gap: 16px; padding: 10px 0; }
 .rowLabel { color: var(--text-secondary); font-size: var(--text-sm); }
-.rowValue { min-width: 0; font-size: var(--text-sm); }
+/* TRAK-870: a value with no spaces (an email) breaks rather than running past the section's edge. */
+.rowValue { min-width: 0; font-size: var(--text-sm); overflow-wrap: break-word; }
 
 /* Floating unsaved-changes bar, held above the bottom of the window while the page scrolls. */
 .dock { position: sticky; z-index: 5; bottom: 20px; display: flex; justify-content: center; padding-inline: 16px; pointer-events: none; }

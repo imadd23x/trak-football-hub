@@ -1,3 +1,4 @@
+import { CONSENT_NOTICE_VERSION } from '@/lib/consent-notice-version'
 import { currentLanguage, i18n, SOURCE_LANGUAGE } from '@/lib/i18n'
 
 /**
@@ -14,9 +15,11 @@ export const CONSENT_THRESHOLD_AGE = 18
 
 /**
  * Bump whenever the wording below changes. Stored on every consent record so
- * a past consent can be reconstructed against the text actually shown.
+ * a past consent can be reconstructed against the text actually shown. The
+ * value lives in consent-notice-version.ts, so the browser tests can read it
+ * without loading the app's translations (TRAK-867).
  */
-export const CONSENT_NOTICE_VERSION = '2026-10-19.1'
+export { CONSENT_NOTICE_VERSION }
 
 /**
  * TRAK-177: a 15–17 player's own consent, where the academy's consent age is

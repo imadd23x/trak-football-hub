@@ -24,12 +24,13 @@ import { PageTop } from '@/components/coach/PageTop'
    TRAK-197 rules (player-attention.ts). With two squads it follows the squad
    picked here, on Home or in Squad (TRAK-176). */
 
-/* TRAK-407: `word` is a word key, read in the language showing. */
+/* TRAK-407: `word` is a word key, read in the language showing. TRAK-903: `color` marks the row's edge; `text` is the
+   word's, and a warning's word is ink (yellow words can't be read). */
 const LEVEL = {
-  urgent: { word: 'coachAssess:levelUrgent', color: 'rgb(var(--t-danger))' },
-  warning: { word: 'coachAssess:levelWarning', color: 'rgb(var(--t-warning))' },
-  'on-track': { word: 'coachAssess:levelOnTrack', color: 'rgb(var(--t-success))' },
-} as const satisfies Record<AttentionLevel, { word: string; color: string }>
+  urgent: { word: 'coachAssess:levelUrgent', color: 'rgb(var(--t-danger))', text: 'rgb(var(--t-danger))' },
+  warning: { word: 'coachAssess:levelWarning', color: 'rgb(var(--t-warning))', text: 'rgb(var(--t-ink))' },
+  'on-track': { word: 'coachAssess:levelOnTrack', color: 'rgb(var(--t-success))', text: 'rgb(var(--t-success))' },
+} as const satisfies Record<AttentionLevel, { word: string; color: string; text: string }>
 
 /** `squad` is the one it was read for: after a switch, the other squad's rows never show. */
 type Overview = { squad: string | null; rows: AttentionRow[]; players: number }
@@ -166,7 +167,7 @@ export default function CoachFeedbackPage() {
                     <p className="flex items-baseline justify-between gap-2">
                       <span className="truncate text-[13px] font-medium text-ink" style={{ fontFamily: 'var(--t-font)' }}>{row.name}</span>
                       {/* The word, never colour alone. */}
-                      <span className="flex-shrink-0 text-[13px] font-medium" style={{ color: LEVEL[row.level].color }}>{t(LEVEL[row.level].word)}</span>
+                      <span className="flex-shrink-0 text-[13px] font-medium" style={{ color: LEVEL[row.level].text }}>{t(LEVEL[row.level].word)}</span>
                     </p>
                     {row.reasons.map(reason => (
                       <p key={reason} className="text-[11px] text-ink-2 mt-1" style={{ fontFamily: 'var(--t-font)' }}>{reason}</p>
@@ -224,7 +225,7 @@ function FeedbackTable({ rows, show, onShow, onOpen, onAssess }: {
                 </button>
               </td>
               <td className="py-2.5 pr-3">
-                <span className="text-sm font-medium" style={{ color: LEVEL[row.level].color }}>
+                <span className="text-sm font-medium" style={{ color: LEVEL[row.level].text }}>
                   {t(LEVEL[row.level].word)}
                 </span>
               </td>

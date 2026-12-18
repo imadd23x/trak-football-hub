@@ -47,10 +47,10 @@ export function TaskCard({ task, offline, onAnswer, line = true, opens = true }:
           : open ? <Link to={homeworkPath(task.task_id)}
             className="rounded-md underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-brand"><HomeworkTitle title={task.title} /></Link>
           : homework ? <HomeworkTitle title={task.title} /> : task.title}</h3>
-        {/* TRAK-684: the coach's name. Kostas, 1 Dec: due today says so in the warning colour, the one hint of priority. */}
+        {/* TRAK-684: the coach's name. Kostas, 1 Dec: due today is the one hint of priority; TRAK-903, a yellow box with dark words. */}
         {dueToday
           ? <p className="text-sm text-ink-3">{[fromCoach(task.coach_name), aboutWord(task.source_type)].filter(Boolean).join(' · ')} · <span
-            className="font-medium text-warning">{dueLabel(task.due_at!, task.time_zone)}</span></p>
+            className="rounded-md bg-attention px-1.5 py-0.5 font-medium text-on-attention">{dueLabel(task.due_at!, task.time_zone)}</span></p>
           : <p className="text-sm text-ink-3">{[fromCoach(task.coach_name), aboutWord(task.source_type), task.due_at && dueLabel(task.due_at, task.time_zone)].filter(Boolean).join(' · ')}</p>}
       </div>
       <div className={open ? 'flex flex-wrap items-center gap-2' : undefined}>

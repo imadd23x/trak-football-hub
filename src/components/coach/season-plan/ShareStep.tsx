@@ -72,7 +72,7 @@ export function ShareStep({ coachId, squad, plan, seasonObjectives, onBack, onSe
         <dl className="m-0 grid gap-3">
           <div className="grid gap-1 tablet:grid-cols-[12rem_1fr]">
             <dt className="text-sm text-ink-3">{t('seasonPlan:season')}</dt>
-            <dd className="m-0 text-sm text-ink">{dated ? `${longDate(plan!.starts_on!)} – ${longDate(plan!.ends_on!)}` : <span className="text-warning">{t('seasonPlan:noDatesYet')}</span>}</dd>
+            <dd className="m-0 text-sm text-ink">{dated ? `${longDate(plan!.starts_on!)} – ${longDate(plan!.ends_on!)}` : <span className="font-medium">{t('seasonPlan:noDatesYet')}</span>}</dd>
           </div>
           {/* TRAK-364: the rhythm, and the first date from today: the plan counts from the day it's shared. */}
           <div className="grid gap-1 tablet:grid-cols-[12rem_1fr]">

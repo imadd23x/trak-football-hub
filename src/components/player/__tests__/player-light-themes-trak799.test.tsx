@@ -56,13 +56,15 @@ describe.each(THEMES)('%s Light', (_name, light, darkSelector, colours) => {
   })
 
   it('every text reads (4.5:1) on the ground, a card and a box; buttons and badges too; a text box edge 3:1', () => {
-    for (const text of ['ink', 'ink-2', 'ink-3', 'brand', 'success', 'warning', 'info', 'danger', 'orange'])
+    for (const text of ['ink', 'ink-2', 'ink-3', 'brand', 'success', 'info', 'danger', 'orange'])
       expect([text, grounds().every(bg => contrast(day[text], bg) >= 4.5)]).toEqual([text, true])
     expect(contrast(day['on-brand'], day.brand)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(day['on-you'], day.you)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(day['line-strong'], day.surface)).toBeGreaterThanOrEqual(3)
-    for (const fill of ['success', 'warning', 'danger'])
+    for (const fill of ['success', 'danger'])
       expect([fill, contrast(day['on-bright'], day[fill]) >= 4.5]).toEqual([fill, true])
+    // TRAK-903: warning is the yellow, a mark or a fill, with the dark ink on it (#2E2400, set once for every theme); never words.
+    expect(contrast(hex('#2E2400'), day.warning)).toBeGreaterThanOrEqual(4.5)
   })
 
   it("the bands and event kinds take Light Pine's day shades", () => {

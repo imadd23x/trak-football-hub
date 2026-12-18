@@ -671,7 +671,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
         {/* ---- 3. no session to select (TRAK-500); an opened row says which one it is ---- */}
         <div className="space-y-1.5">
           {openState === 'missing' || openState === 'error' ? (
-            <p role="alert" className="text-[12px] text-warning">
+            <p role="alert" className="text-[12px] font-medium text-ink">
               {openState === 'missing'
                 ? t('coachAssess:cantOpenMissing')
                 : t('coachAssess:cantOpenError')}
@@ -690,7 +690,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
 
         {((playerId && !formReady) || choicesError) && (
           (choicesError || (loadState.scope === scope && loadState.status === 'error')) ? (
-            <div role="alert" className="text-sm text-warning">
+            <div role="alert" className="text-sm font-medium text-ink">
               {t('coachAssess:couldNotLoad')}
               <button type="button" onClick={() => setLoadAttempt(value => value + 1)} className="ml-2 underline">{t('common:retry')}</button>
             </div>
@@ -829,7 +829,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
                       ...checkIn.add.map(title => [title, t('coachAssess:objectiveAdded')] as const)]
                   ).map(([title, answer]) => <li key={title} className="flex justify-between gap-3">
                     <span className="min-w-0">{title}</span>
-                    <span className={answer === null ? 'shrink-0 text-warning' : 'shrink-0 text-ink-3'}>{answer ?? t('coachAssess:objectiveNoAnswer')}</span>
+                    <span className={answer === null ? 'shrink-0 font-medium text-ink' : 'shrink-0 text-ink-3'}>{answer ?? t('coachAssess:objectiveNoAnswer')}</span>
                   </li>)}
                 </ul>],
               [t('coachAssess:messageTo', { name: firstName }), oneSave ? null : message || t('coachSchedule:none')],
@@ -841,7 +841,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
               </div>
             ))}
           </dl>
-          {objectivesMissing && <p className="mt-3 text-sm text-warning">{t('coachAssess:answerEachObjective')}</p>}
+          {objectivesMissing && <p className="mt-3 text-sm font-medium text-ink">{t('coachAssess:answerEachObjective')}</p>}
         </>}
         </fieldset>
         {/* Outside the consent-locked fieldset: retracting what the family can
@@ -864,7 +864,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
           session: one bar at the bottom, not two stacked. It clears the home indicator's inset. */}
       {/* TRAK-715: in the pop-up the buttons stay in view at its bottom edge while a long step scrolls above them. */}
       <div className={inPopup ? 'sticky -bottom-6 z-10 -mx-6 -mb-6 bg-raised px-6 pb-6' : 'contents'}>
-      {nextWaits && <p id="assess-next-waits" className={inPopup ? 'pt-2 text-sm text-warning' : 'shrink-0 px-5 pt-2 text-sm text-warning'}>{t('coachAssess:answerEachObjective')}</p>}
+      {nextWaits && <p id="assess-next-waits" className={inPopup ? 'pt-2 text-sm font-medium text-ink' : 'shrink-0 px-5 pt-2 text-sm font-medium text-ink'}>{t('coachAssess:answerEachObjective')}</p>}
       <div className={inPopup ? 'arc flex gap-2 pt-3 border-t border-line' : 'arc flex gap-2 px-5 pb-3 pt-2 mb-[env(safe-area-inset-bottom)] shrink-0 border-t border-line'}>
         {step === steps.length - 1 ? <>
           {/* Review: the decision sits where the thumb is; Back shrinks to an icon. */}

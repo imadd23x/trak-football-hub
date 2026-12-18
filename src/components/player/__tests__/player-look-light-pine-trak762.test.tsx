@@ -54,15 +54,17 @@ describe('TRAK-762: the day Pine colours', () => {
   })
 
   it('every text reads on the ground, a card and a box (4.5 to 1)', () => {
-    for (const text of ['ink', 'ink-2', 'ink-3', 'success', 'warning', 'info', 'danger', 'orange'])
+    for (const text of ['ink', 'ink-2', 'ink-3', 'success', 'info', 'danger', 'orange'])
       expect([text, grounds.every(bg => contrast(day[text], bg) >= 4.5)]).toEqual([text, true])
     expect(contrast(day['on-brand'], day.brand)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(day['on-you'], day.you)).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('W, D and L: white letters on green, amber and red (4.5 to 1)', () => {
-    for (const fill of ['success', 'warning', 'danger'])
+  it('W and L: white letters on green and red; the yellow takes dark ink (4.5 to 1)', () => {
+    for (const fill of ['success', 'danger'])
       expect([fill, contrast(day['on-bright'], day[fill]) >= 4.5]).toEqual([fill, true])
+    // TRAK-903: warning is the yellow, a mark or a fill, with the dark ink on it; never words.
+    expect(contrast(day['on-attention'], day.warning)).toBeGreaterThanOrEqual(4.5)
   })
 
   it('yellow (needs you, Steady) is #EAB308 with the dark ink on it (TRAK-872)', () => {

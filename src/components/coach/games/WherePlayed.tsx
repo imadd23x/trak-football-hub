@@ -18,7 +18,7 @@ const first = (name: string) => name.split(/\s+/)[0] || name
 export function LineButton({ name, line, moves, onOpen }: { name: string; line: Position | null; moves: Position[]; onOpen: () => void }) {
   const { t } = useTranslation()
   return <button type="button" onClick={onOpen} aria-label={t('coachMatches:wherePlayed', { name: first(name) })}
-    className={`inline-flex min-h-9 flex-none items-center gap-1.5 rounded-full border border-line px-3 text-sm font-medium hover:bg-raised focus-visible:ring-2 focus-visible:ring-primary ${line ? 'text-ink' : 'text-warning'}`}>
+    className={`inline-flex min-h-9 flex-none items-center gap-1.5 rounded-full border border-line px-3 text-sm font-medium hover:bg-raised focus-visible:ring-2 focus-visible:ring-primary text-ink`}>
     {line ? [line, ...moves].map(shortWord).join(' → ') : t('coachMatches:lineMissing')}
     <Pencil size={14} aria-hidden="true" />
   </button>

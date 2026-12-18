@@ -10,7 +10,7 @@ export function SquadLoadError({ onRetry, title }: { onRetry: () => void; title?
         className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4"
         style={{ background: 'rgb(var(--t-warning) / 0.08)', border: '1px solid rgb(var(--t-warning) / 0.15)' }}
       >
-        <WifiOff size={22} className="text-warning" strokeWidth={1.5} />
+        <WifiOff size={22} className="text-ink-2" strokeWidth={1.5} />
       </div>
       <p className="text-[15px] text-ink-2 font-medium mb-1">{title ?? t('coachSquad:couldntLoadSquad')}</p>
       <p className="text-[12px] text-ink-3 leading-relaxed mb-5">

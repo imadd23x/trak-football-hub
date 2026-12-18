@@ -92,8 +92,9 @@
 /* Trak (TRAK-510, Imad 20 Nov): the Needs you yellow for everything waiting on the coach. TRAK-872 (Imad, 17 Dec): a
    solid #EAB308 chip with dark words, for every role, as StatusPill's "needs". Light Pine's amber is gone. */
 .attention { --badge-tone: rgb(var(--t-attention)); --badge-background: var(--badge-tone); --badge-foreground: rgb(var(--t-on-attention)); --badge-color: var(--badge-foreground); }
-/* TRAK-872: in the light looks a heads-up (warning) is a soft yellow with dark words, not an amber tint. */
-:global(:root[data-theme="light"]) .warning { --badge-tone: rgb(var(--t-attention)); --badge-tint: 24%; --badge-foreground: rgb(var(--t-on-attention)); --badge-color: var(--badge-tone); }
+/* TRAK-872: in the light looks a heads-up (warning) is a soft yellow with dark words, not an amber tint. TRAK-858: the
+   base colours are light, so everywhere but a player's Dark. */
+:global(:root:not([data-theme="dark"])) .warning { --badge-tone: rgb(var(--t-attention)); --badge-tint: 24%; --badge-foreground: rgb(var(--t-on-attention)); --badge-color: var(--badge-tone); }
 /* Categorical colours (method tags, labels) override the tone. */
 .teal { --badge-tone: var(--tone-teal); }
 .sky { --badge-tone: var(--tone-sky); }

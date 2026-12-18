@@ -210,26 +210,31 @@
   :root {
     /* TRAK-189: Trak's own colours, by role, as RGB channels so Tailwind's /alpha
        works (bg-brand/10). Screens use these, never a hex code or white-at-N%:
-       hard-coded-colours.test.ts fails on a new one. Values: the design standard
-       (docs/design-system/colour-and-type.md), white and slate with near-black
-       main buttons; design-standard-tokens.test.ts pins them and their contrast. */
-    --t-ground: 255 255 255;        /* the screen */
+       hard-coded-colours.test.ts fails on a new one. TRAK-858 (Imad, 11 Dec: light
+       Pine is Trak's look for every role, no switch): the values are light Pine's,
+       a mist-green page, white cards, pine words and main buttons, on every screen
+       with nothing added. Only the player frame adds a look (Dark, the other
+       themes). design-standard-tokens.test.ts pins them and their contrast. */
+    color-scheme: light;
+    --t-ground: 238 242 236;        /* the screen */
     --t-surface: 255 255 255;       /* cards, sheets */
-    --t-raised: 241 245 249;        /* chips, quiet buttons, tracks */
-    --t-rail: 250 250 250;          /* a laptop's side rail */
-    --t-ink: 15 23 42;        /* headings and body */
-    --t-ink-2: 71 85 105;     /* supporting lines */
-    --t-ink-3: 94 110 133;    /* labels, timestamps, placeholders (slate-500, a touch darker: 4.5:1 on chips) */
-    --t-line: 203 213 225;          /* card edges, dividers */
-    --t-line-soft: 241 245 249;     /* hairlines inside a card */
-    --t-line-strong: 100 116 139;   /* text boxes, pickers (3:1 on white) */
-    --t-brand: 15 23 42;        /* main buttons, selected states */
-    --t-on-brand: 255 255 255;         /* text on the brand colour */
+    --t-raised: 227 234 228;        /* chips, quiet buttons, tracks */
+    --t-rail: 255 255 255;          /* a laptop's side rail */
+    --t-ink: 20 61 48;        /* headings and body */
+    --t-ink-2: 74 102 89;     /* supporting lines */
+    --t-ink-3: 83 110 97;     /* labels, timestamps, placeholders (4.5:1 on chips) */
+    --t-line: 211 221 214;          /* card edges, dividers */
+    --t-line-soft: 230 236 231;     /* hairlines inside a card */
+    --t-line-strong: 111 136 124;   /* text boxes, pickers (3:1 on white) */
+    --t-brand: 20 61 48;        /* main buttons, selected states */
+    --t-on-brand: 238 242 236;         /* text on the brand colour */
     --t-scrim: 0 0 0;            /* behind a modal, at an opacity */
-    --t-on-bright: 0 0 0;        /* text on bright band and status colours, in every theme */
+    /* Text on the bright band colours (their fallbacks in PINE_BANDS). The player's Light looks set their day shades
+       and white letters on them. */
+    --t-on-bright: 0 0 0;
     --t-danger: 185 28 28;
-    --t-success: 4 120 87;       /* done, good */
-    --t-pitch: 5 150 105;        /* the pitch's fill and markings */
+    --t-success: 17 107 57;      /* done, good */
+    --t-pitch: 20 61 48;         /* the pitch's fill and markings */
     --t-info: 29 78 216;
     --t-warning: 146 64 14;      /* "needs you" words */
     /* TRAK-270 (Tarek, 23 Oct): "needs you" marks in a clear amber. A mark only, never text:
@@ -238,12 +243,13 @@
     /* TRAK-872 (Imad, 17 Dec): the light looks drop their amber for this yellow too. Yellow is always a fill, and the
        words on it are this dark ink, in every theme. */
     --t-on-attention: 46 36 0;
-    --t-orange: 156 69 22;
+    --t-orange: 154 52 18;
     /* TRAK-724: "you", the player's own colour (their card, their row), and the words on it. */
     --t-you: 255 107 53;
     --t-on-you: 15 46 36;
-    --t-font: 'Inter', system-ui, sans-serif;
-    --t-font-mono: 'Inter', system-ui, sans-serif;
+    /* TRAK-725: Instrument Sans; Greek letters fall back to Inter. */
+    --t-font: 'Instrument Sans', 'Inter', system-ui, sans-serif;
+    --t-font-mono: 'Instrument Sans', 'Inter', system-ui, sans-serif;
 
     /* TRAK-199: how wide a page (.trak-page), a page of text or a form (.trak-read),
        every page in a coach's menu and a list or calendar page (.trak-wide, TRAK-252,
@@ -258,33 +264,33 @@
     --rail-w: 0px;
 
     /* The older components' colours, the same palette as the role tokens above. */
-    --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
+    --background: 100 18.7% 93.7%;
+    --foreground: 161 50.6% 15.9%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 161 50.6% 15.9%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 161 50.6% 15.9%;
 
-    --primary: 222 47% 11%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 161 50.6% 15.9%;
+    --primary-foreground: 100 18.7% 93.7%;
 
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222 47% 11%;
+    --secondary: 128.6 14.3% 90.4%;
+    --secondary-foreground: 161 50.6% 15.9%;
 
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 17% 45%;
+    --muted: 128.6 14.3% 90.4%;
+    --muted-foreground: 152.1 15.9% 34.5%;
 
-    --accent: 222 47% 11%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 161 50.6% 15.9%;
+    --accent-foreground: 100 18.7% 93.7%;
 
-    --destructive: 0 74% 42%;
+    --destructive: 0 73.7% 41.8%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 213 27% 84%;
-    --input: 215 16% 47%;
-    --ring: 222 47% 11%;
+    --border: 138 12.8% 84.7%;
+    --input: 151.2 10.1% 48.4%;
+    --ring: 161 50.6% 15.9%;
 
     --radius: 0.75rem;
 
@@ -374,9 +380,9 @@
   :root[data-layout="coach"] .trak-trainings-frame { height: calc(100dvh - 169px); }
 
   /* TRAK-254: easier to read on a laptop. Each fixed text size a coach screen uses
-     is two pixels larger (titles a little more), Arc's text sizes follow, and grey
-     supporting text is one step darker. A phone keeps today's sizes. */
-  :root[data-layout="coach"] { --t-ink-3: 71 85 105; }
+     is two pixels larger (titles a little more), and Arc's text sizes follow. A
+     phone keeps today's sizes. (Its darker slate grey went with TRAK-858: light
+     Pine's own grey was already the one coaches saw.) */
   :root[data-layout="coach"] .arc { --text-xs: .875rem; --text-sm: 1rem; --text-base: 1.0625rem; }
   :root[data-layout="coach"] .text-xs { font-size: .875rem; }
   :root[data-layout="coach"] .text-sm { font-size: 1rem; }
@@ -398,10 +404,10 @@
    Since 5 Dec it is the Application theme "Trak", the default (src/lib/player-theme.ts); the other themes are
    .trak-nextgen below. None of .trak-nextgen's finishes (corners, marks, glow, gradient) apply here.
    PlayerFrame sets .trak-pine on <html> while the frame is open, so sheets, dialogs and toasts portalled to <body> take
-   it too; coach and parent screens never have it. :root.trak-pine sits after the coach's laptop rules above so it wins
-   over their grey. Lines are white at 12% (on a card), written as solid colours so Tailwind's /alpha still works.
+   it too. Light (data-theme="light") is the base colours above, so this is Dark only. The text fonts are the base's.
+   Lines are white at 12% (on a card), written as solid colours so Tailwind's /alpha still works.
    design-standard-tokens.test.ts checks every text's contrast here. */
-:root.trak-pine {
+:root.trak-pine:not([data-theme="light"]) {
   color-scheme: dark;
   --t-ground: 20 61 48; --t-surface: 28 74 59; --t-raised: 40 89 74; --t-rail: 28 74 59;
   --t-ink: 243 246 241; --t-ink-2: 168 194 182; --t-ink-3: 184 207 196;
@@ -419,33 +425,22 @@
   --accent: 100 18.7% 93.7%; --accent-foreground: 161 50.6% 15.9%;
   --destructive: 0 93.5% 81.8%; --destructive-foreground: 161 50.6% 15.9%;
   --border: 0 0% 100% / 0.12; --input: 156 13.6% 56.9%; --ring: 100 18.7% 93.7%;
-  /* TRAK-725: the look's text font; Greek letters fall back to Inter. */
-  --t-font: 'Instrument Sans', 'Inter', system-ui, sans-serif;
-  --t-font-mono: 'Instrument Sans', 'Inter', system-ui, sans-serif;
 }
-/* TRAK-725: kit lettering (the shirt number, the surname on the card, clock times, scores, big counts). Only in the
-   look: outside it the class does nothing. A Greek surname falls back to the look's text font, then Inter, in bold. */
-:root.trak-pine .font-kit { font-family: 'Big Shoulders', var(--t-font); font-weight: 800; }
-/* TRAK-729: an event's photo darkened from the look's ground so the text over it reads, as in .trak-nextgen below. */
-:root.trak-pine [data-event-photo]::after {
+/* TRAK-725: kit lettering (the shirt number, the surname on the card, clock times, scores, big counts), in every look
+   (TRAK-858). A Greek surname falls back to the look's text font, then Inter, in bold. */
+:root .font-kit { font-family: 'Big Shoulders', var(--t-font); font-weight: 800; }
+/* TRAK-729: an event's photo darkened from the look's ground so the text over it reads. Next-gen has its own, below. */
+:root:not(.trak-nextgen) [data-event-photo]::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background-image: linear-gradient(180deg, rgb(var(--t-ground) / 0.35) 0%, rgb(var(--t-ground) / 0.55) 45%, rgb(var(--t-ground) / 0.96) 100%);
 }
-/* TRAK-762 (Imad, 5 Dec): Light with the Trak theme is the same Pine look in day colours. PlayerFrame sets
-   data-theme="light" beside .trak-pine; fonts, kit lettering, corners and layout stay. Mist ground, white cards, pine
-   words and main button; "you" stays orange. W, D and L take white letters (--t-on-bright). The bands and event kinds
-   are tokens here (PINE_BANDS in src/lib/types.ts, PINE_EVENT_COLOR in src/lib/coach-events.ts), with the dark values
-   as their fallbacks: a band's colour marks a bar or dot (3:1 or more on the ground), its -text is the word written in
-   colour (4.5:1 or more on the ground, a card and a box). player-look-light-pine-trak762.test.tsx checks them. */
+/* TRAK-762 (Imad, 5 Dec): Light with the Trak theme is the same Pine look in day colours, the base colours since
+   TRAK-858. PlayerFrame sets data-theme="light" beside .trak-pine; what it adds is the player's own: W, D and L take
+   white letters (--t-on-bright), and the bands and event kinds take their day shades (PINE_BANDS in src/lib/types.ts,
+   PINE_EVENT_COLOR in src/lib/coach-events.ts, whose fallbacks are the dark shades the coach's screens use): a band's
+   colour marks a bar or dot (3:1 or more on the ground), its -text is the word written in colour (4.5:1 or more on the
+   ground, a card and a box). player-look-light-pine-trak762.test.tsx checks them. */
 :root.trak-pine[data-theme="light"] {
-  color-scheme: light;
-  --t-ground: 238 242 236; --t-surface: 255 255 255; --t-raised: 227 234 228; --t-rail: 255 255 255;
-  --t-ink: 20 61 48; --t-ink-2: 74 102 89; --t-ink-3: 83 110 97;
-  --t-line: 211 221 214; --t-line-soft: 230 236 231; --t-line-strong: 111 136 124;
-  --t-brand: 20 61 48; --t-on-brand: 238 242 236;
-  --t-you: 255 107 53; --t-on-you: 15 46 36;
-  --t-danger: 185 28 28; --t-success: 17 107 57; --t-pitch: 20 61 48; --t-info: 29 78 216;
-  --t-warning: 146 64 14; --t-attention: 234 179 8; --t-orange: 154 52 18;
   --t-on-bright: 255 255 255;
   --t-band-exceptional: 109 40 217; --t-band-exceptional-text: 109 40 217;
   --t-band-good: 21 128 61; --t-band-good-text: 22 101 52;
@@ -453,20 +448,13 @@
   --t-band-developing: 217 80 11; --t-band-developing-text: 178 63 6;
   --t-band-difficult: 220 38 38; --t-band-difficult-text: 185 28 28;
   --t-event-training: 77 140 15; --t-event-match: 105 21 194; --t-event-other: 11 127 124;
-  --background: 100 18.7% 93.7%; --foreground: 161 50.6% 15.9%;
-  --card: 0 0% 100%; --card-foreground: 161 50.6% 15.9%;
-  --popover: 0 0% 100%; --popover-foreground: 161 50.6% 15.9%;
-  --primary: 161 50.6% 15.9%; --primary-foreground: 100 18.7% 93.7%;
-  --secondary: 128.6 14.3% 90.4%; --secondary-foreground: 161 50.6% 15.9%;
-  --muted: 128.6 14.3% 90.4%; --muted-foreground: 152.1 15.9% 34.5%;
-  --accent: 161 50.6% 15.9%; --accent-foreground: 100 18.7% 93.7%;
-  --destructive: 0 73.7% 41.8%; --destructive-foreground: 0 0% 100%;
-  --border: 138 12.8% 84.7%; --input: 151.2 10.1% 48.4%; --ring: 161 50.6% 15.9%;
 }
+/* TRAK-858: the rules below fit light Pine only, so they hold wherever the base colours show: everywhere but a player's
+   Dark (data-theme="dark") and the Next-gen themes (.trak-nextgen), which bring their own. */
 /* TRAK-852 (Imad, 16 Dec; fault F5): in light Pine a pop-up is a white card, as Pen draws it. Arc's floating panels
    (pop-ups, sheets, menus, pickers) take --surface-raised, which is the chip colour here: a grey pop-up with white
    boxes in it. Chips and tracks (--surface-muted) keep the chip colour. */
-:root.trak-pine[data-theme="light"] .arc { --surface-raised: rgb(var(--t-surface)); }
+:root:not([data-theme="dark"]):not(.trak-nextgen) .arc { --surface-raised: rgb(var(--t-surface)); }
 /* TRAK-862 (Pen, Imad 16 Dec): on a coach's screens every button is a pill, and a solid one is the orange of the one
    thing to do next, with pine words on it (5.2:1). A coach's: data-layout="coach" without the data-frame the player's
    and parent's frames add, so their buttons stay as they are. Next steps in a list, Next between steps and a picked
@@ -484,7 +472,7 @@
 }
 /* The event photo stays dark in the day look, so the white time and the buttons on it keep their contrast; its event
    dot takes the dark shade. */
-:root.trak-pine[data-theme="light"] [data-event-photo] {
+:root:not([data-theme="dark"]):not(.trak-nextgen) [data-event-photo] {
   --t-ground: 20 61 48; --t-surface: 28 74 59; --t-raised: 40 89 74;
   --t-ink: 243 246 241; --t-ink-2: 168 194 182; --t-ink-3: 184 207 196;
   --t-line: 55 96 83; --t-line-soft: 46 88 75; --t-line-strong: 130 160 148;
@@ -493,9 +481,9 @@
 }
 /* Can't make it (Arc's danger button, marked data-cant-make-it in CantMakeIt.tsx) is a pale red pill with red words,
    so it shows on a white card; on the photo it stays white with red words. */
-:root.trak-pine[data-theme="light"] [data-cant-make-it]:not(:disabled) { color: rgb(185 28 28); background: rgb(251 228 228); border-color: rgb(251 228 228); }
-:root.trak-pine[data-theme="light"] [data-cant-make-it]:hover:not(:disabled) { border-color: rgb(185 28 28); }
-:root.trak-pine[data-theme="light"] [data-event-photo] [data-cant-make-it]:not(:disabled) { background: rgb(255 255 255); border-color: rgb(255 255 255); }
+:root:not([data-theme="dark"]):not(.trak-nextgen) [data-cant-make-it]:not(:disabled) { color: rgb(185 28 28); background: rgb(251 228 228); border-color: rgb(251 228 228); }
+:root:not([data-theme="dark"]):not(.trak-nextgen) [data-cant-make-it]:hover:not(:disabled) { border-color: rgb(185 28 28); }
+:root:not([data-theme="dark"]):not(.trak-nextgen) [data-event-photo] [data-cant-make-it]:not(:disabled) { background: rgb(255 255 255); border-color: rgb(255 255 255); }
 /* The player look (index TRAK-723): the player frame in the next-gen obsidian and mint-teal, when the
    Application theme is Next-gen, Hellenic Olympic or Gold
    (docs/superpowers/specs/2026-12-04-player-nextgen-look-design.md). Trak, the default, is .trak-pine above.
@@ -692,9 +680,6 @@
 :root.trak-nextgen[data-palette] .arc { --radius-control: 8px; --radius-panel: 10px; --radius-surface: 10px; }
 :root.trak-nextgen[data-palette] .rounded-2xl, :root.trak-nextgen[data-palette] .rounded-3xl { border-radius: 10px; }
 :root.trak-nextgen[data-palette] .rounded-xl { border-radius: 8px; }
-/* TRAK-725: kit lettering (the shirt number, the surname on the card, clock times, scores, big counts). Only in the
-   look: outside it the class does nothing. A Greek surname falls back to Inter, in bold. */
-:root.trak-nextgen .font-kit { font-family: 'Big Shoulders', var(--t-font); font-weight: 800; }
 /* The next-gen look's finishes, from the proposal. Shared pieces carry a marker everywhere (data-section-label,
    data-figure, data-variant); only the look styles it. Corners: 8 px for cards, 6 px for boxes and controls
    (rounded-lg, rounded-md and shadcn pop-ups follow --radius, above). */

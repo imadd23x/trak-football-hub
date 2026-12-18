@@ -22,9 +22,10 @@ const block = (selector: string) => {
 }
 const tokensOf = (selector: string) =>
   Object.fromEntries([...block(selector).matchAll(/--t-([\w-]+):\s*(\d+ \d+ \d+);/g)].map(m => [m[1], m[2]]))
-const day = tokensOf(':root.trak-pine[data-theme="light"]')
-const dark = tokensOf(':root.trak-pine')
-const photo = tokensOf(':root.trak-pine[data-theme="light"] [data-event-photo]')
+// TRAK-858: the day colours are the base (:root); the light block adds the player's own day shades.
+const day = { ...tokensOf(':root'), ...tokensOf(':root.trak-pine[data-theme="light"]') }
+const dark = tokensOf(':root.trak-pine:not([data-theme="light"])')
+const photo = tokensOf(':root:not([data-theme="dark"]):not(.trak-nextgen) [data-event-photo]')
 const hex = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(' ')
 
 const luminance = (rgb: string) => {
@@ -49,7 +50,7 @@ describe('TRAK-762: the day Pine colours', () => {
       ink: hex('#143D30'), 'ink-2': hex('#4A6659'), line: hex('#D3DDD6'), brand: hex('#143D30'),
       you: hex('#FF6B35'), 'on-bright': hex('#FFFFFF'),
     })
-    expect(block(':root.trak-pine[data-theme="light"]')).toContain('color-scheme: light;')
+    expect(block(':root')).toContain('color-scheme: light;')
   })
 
   it('every text reads on the ground, a card and a box (4.5 to 1)', () => {
@@ -92,8 +93,8 @@ describe('TRAK-762: the day Pine colours', () => {
   })
 
   it("Can't make it is a pale red pill with red words; on the photo it stays white", () => {
-    expect(css).toMatch(/^:root\.trak-pine\[data-theme="light"\] \[data-cant-make-it\]:not\(:disabled\) \{ color: rgb\(185 28 28\); background: rgb\(251 228 228\);/m)
-    expect(css).toMatch(/^:root\.trak-pine\[data-theme="light"\] \[data-event-photo\] \[data-cant-make-it\]:not\(:disabled\) \{ background: rgb\(255 255 255\);/m)
+    expect(css).toMatch(/^:root:not\(\[data-theme="dark"\]\):not\(\.trak-nextgen\) \[data-cant-make-it\]:not\(:disabled\) \{ color: rgb\(185 28 28\); background: rgb\(251 228 228\);/m)
+    expect(css).toMatch(/^:root:not\(\[data-theme="dark"\]\):not\(\.trak-nextgen\) \[data-event-photo\] \[data-cant-make-it\]:not\(:disabled\) \{ background: rgb\(255 255 255\);/m)
     // Every Can't make it button carries the mark: the pop-up's foot, the row's and the sheet's trigger.
     const button = readFileSync(join(__dirname, '..', '..', 'parent', 'CantMakeIt.tsx'), 'utf8')
     // TRAK-411: the words are the language showing's ("Can't make it" in English).
@@ -110,8 +111,9 @@ describe('TRAK-762: the day Pine colours', () => {
       match: `rgb(var(--t-event-match, ${hex('#B48CFF')}))`,
       other: `rgb(var(--t-event-other, ${hex('#2DD4D1')}))`,
     })
-    // Dark sets no band or event tokens, so it keeps today's shades.
+    // Dark sets no band or event tokens, so it keeps today's shades; nor does the base, so the coach's bands keep theirs.
     expect(Object.keys(dark).filter(token => /^(band|event)-/.test(token))).toEqual([])
+    expect(Object.keys(tokensOf(':root')).filter(token => /^(band|event)-/.test(token))).toEqual([])
   })
 
   it('Profile names the Trak theme without "Dark"', () => {

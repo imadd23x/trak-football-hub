@@ -19,7 +19,7 @@ import { PINE_EVENT_COLOR } from '@/lib/coach-events'
 const ROOT = join(__dirname, '..', '..', '..', '..')
 const css = readFileSync(join(ROOT, 'src', 'index.css'), 'utf8')
 const tokensOf = (selector: RegExp) => Object.fromEntries([...(css.match(selector)?.[1] ?? '').matchAll(/--t-([\w-]+):\s*(\d+ \d+ \d+);/g)].map(m => [m[1], m[2]]))
-const t = tokensOf(/:root\.trak-pine\s*\{([\s\S]*?)\n\}/)
+const t = tokensOf(/:root\.trak-pine:not\(\[data-theme="light"\]\)\s*\{([\s\S]*?)\n\}/)
 const nextgen = tokensOf(/:root\.trak-nextgen\s*\{([\s\S]*?)\n\}/)
 const hex = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(' ')
 // TRAK-762: the bands and event kinds are tokens, rgb(var(--t-…, r g b)); the r g b after the comma is the dark shade.
@@ -63,9 +63,10 @@ describe('TRAK-724: the dark Pine colours', () => {
       expect([kind, passes(dark(colour), [t.ground, t.surface], 3)]).toEqual([kind, true])
   })
 
-  it("comes after the coach's laptop grey, so it wins over it", () => {
+  it("is Dark only: Light is the base colours (TRAK-858), and no coach laptop grey sits over either", () => {
     // The rule itself, not a comment that names it.
-    expect(css.search(/^:root\.trak-pine \{/m)).toBeGreaterThan(css.indexOf(':root[data-layout="coach"] { --t-ink-3'))
+    expect(css).toMatch(/^:root\.trak-pine:not\(\[data-theme="light"\]\) \{/m)
+    expect(css).not.toContain('--t-ink-3: 71 85 105')
   })
 
   it('today\'s look has "you" too, and Tailwind knows it', () => {

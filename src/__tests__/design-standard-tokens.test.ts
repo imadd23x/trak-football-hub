@@ -1,7 +1,7 @@
 /**
  * Design standard step 1 (docs/superpowers/specs/2026-11-24-trak-design-standard-design.md, section 1): the role
- * tokens carry the mockup's palette, every text colour still reads on white, and Arc keeps the meaning of info and
- * the player's chart series now that the brand colour is near-black.
+ * tokens carry Trak's palette, and Arc keeps the meaning of info and the player's chart series. Since TRAK-858 the
+ * palette is light Pine (Imad, 11 Dec): every text colour reads on the mist page, a white card and a chip.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -13,12 +13,14 @@ const root = css.match(/:root\s*\{([\s\S]*?)\n {2}\}/)?.[1] ?? ''
 const tokens = Object.fromEntries([...root.matchAll(/--t-([\w-]+):\s*(\d+ \d+ \d+);/g)].map(m => [m[1], m[2]]))
 
 const EXPECTED = {
-  ground: '255 255 255', surface: '255 255 255', raised: '241 245 249', rail: '250 250 250',
-  ink: '15 23 42', 'ink-2': '71 85 105', 'ink-3': '94 110 133',
-  line: '203 213 225', 'line-soft': '241 245 249', 'line-strong': '100 116 139',
-  brand: '15 23 42', 'on-brand': '255 255 255',
-  success: '4 120 87', pitch: '5 150 105', warning: '146 64 14', attention: '234 179 8',
-  info: '29 78 216', danger: '185 28 28',
+  ground: '238 242 236', surface: '255 255 255', raised: '227 234 228', rail: '255 255 255',
+  ink: '20 61 48', 'ink-2': '74 102 89', 'ink-3': '83 110 97',
+  line: '211 221 214', 'line-soft': '230 236 231', 'line-strong': '111 136 124',
+  brand: '20 61 48', 'on-brand': '238 242 236',
+  success: '17 107 57', pitch: '20 61 48', warning: '146 64 14', attention: '234 179 8', orange: '154 52 18',
+  info: '29 78 216', danger: '185 28 28', you: '255 107 53', 'on-you': '15 46 36',
+  // Black on the bright band fallbacks the coach's screens use; the player's Light sets white on its day shades.
+  'on-bright': '0 0 0',
 }
 
 const luminance = (rgb: string) => {
@@ -35,20 +37,27 @@ describe('design standard: palette tokens', () => {
     for (const [name, value] of Object.entries(EXPECTED)) expect([name, tokens[name]]).toEqual([name, value])
   })
 
-  it('meets contrast', () => {
-    for (const text of ['ink', 'ink-2', 'ink-3', 'success', 'warning', 'info', 'danger'])
-      expect([text, contrast(tokens[text], tokens.surface) >= 4.5]).toEqual([text, true])
-    expect(contrast(tokens['ink-3'], tokens.raised)).toBeGreaterThanOrEqual(4.5)
+  it('meets contrast on the page, a card and a chip', () => {
+    for (const text of ['ink', 'ink-2', 'ink-3', 'success', 'warning', 'info', 'danger', 'orange'])
+      for (const bg of ['ground', 'surface', 'raised'])
+        expect([text, bg, contrast(tokens[text], tokens[bg]) >= 4.5]).toEqual([text, bg, true])
     expect(contrast(tokens['line-strong'], tokens.surface)).toBeGreaterThanOrEqual(3)
     expect(contrast(tokens['on-brand'], tokens.brand)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(tokens['on-you'], tokens.you)).toBeGreaterThanOrEqual(4.5)
   })
 
-  it("a coach's laptop labels are one slate step darker (TRAK-254)", () => {
-    expect(css).toContain(':root[data-layout="coach"] { --t-ink-3: 71 85 105; }')
+  it('is light, in Instrument Sans with Inter for Greek', () => {
+    expect(root).toContain('color-scheme: light;')
+    expect(root).toContain("--t-font: 'Instrument Sans', 'Inter', system-ui, sans-serif;")
   })
 
-  it("older components' muted text is ink-3, which passes on its muted background", () => {
-    expect(root).toContain('--muted-foreground: 215 17% 45%;')
+  it("a coach's laptop keeps the look's grey (TRAK-254's slate step went with TRAK-858)", () => {
+    expect(css).not.toContain('--t-ink-3: 71 85 105')
+  })
+
+  it("older components' muted text passes on its muted background", () => {
+    expect(root).toContain('--muted-foreground: 152.1 15.9% 34.5%;')
+    expect(root).toContain('--muted: 128.6 14.3% 90.4%;')
   })
 
   it('Tailwind knows the new tokens', () => {

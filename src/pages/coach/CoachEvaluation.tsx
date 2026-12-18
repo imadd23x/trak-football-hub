@@ -106,7 +106,7 @@ export default function CoachEvaluation() {
       {t('seasonPlan:rdBelow', { squad, period: reportPeriod(periodFrom(lastReportDay, plan.starts_on), due.dueOn) })}
       {/* TRAK-842: a missed date as a small mark beside the period, not a box of its own. */}
       {/* Imad, 18 Dec: the solid yellow with dark words (TRAK-872), never amber words. */}
-      {due.since && due.since < evaluations.today && <Badge tone="attention" size="sm" icon={<TriangleAlert size={14} aria-hidden="true" />}>
+      {due.since && due.since < evaluations.today && <Badge tone="attention" size="lg" icon={<TriangleAlert size={15} aria-hidden="true" />}>
         {t('seasonPlan:rdDueSince', { date: evalDay(due.since) })}</Badge>}
     </p>
     // TRAK-884: the period line keeps its place while the reports load.

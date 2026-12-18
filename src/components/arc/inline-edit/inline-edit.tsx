@@ -38,8 +38,24 @@ export interface InlineEditProps {
   variant?: "title" | "body";
   /** The element that holds the text, so a title can stay a heading. */
   as?: "span" | "p" | "h1" | "h2" | "h3";
+  /** The most characters the field takes. */
+  maxLength?: number;
+  /** Trak: the words it says, in the reader's language. English when left out. */
+  words?: Partial<InlineEditWords>;
   className?: string;
 }
+
+export interface InlineEditWords {
+  activate: string; keys: string; keysMultiline: string; cancel: string; retry: string;
+  save: (noun: string) => string; saving: (noun: string) => string; saved: (label: string) => string; failed: (text: string, noun: string) => string;
+}
+
+const ENGLISH: InlineEditWords = {
+  activate: "Activate to edit.", keys: "Enter saves, Escape cancels.", keysMultiline: "Enter saves, Shift+Enter adds a line break, Escape cancels.",
+  cancel: "Cancel editing", retry: "Try again",
+  save: noun => `Save ${noun}`, saving: noun => `Saving ${noun}`, saved: label => `${label} saved`,
+  failed: (text, noun) => `Couldn’t save “${text}”, so the last saved ${noun} is back.`,
+};
 
 type Phase = "idle" | "saving" | "saved" | "failed";
 
@@ -110,7 +126,8 @@ type CaretDocument = Document & {
   caretRangeFromPoint?: (x: number, y: number) => Range | null;
 };
 
-export function InlineEdit({ value, onSave, label, validate, placeholder = "", multiline = false, variant = "title", as: Tag = "span", className }: InlineEditProps) {
+export function InlineEdit({ value, onSave, label, validate, placeholder = "", multiline = false, variant = "title", as: Tag = "span", maxLength, words, className }: InlineEditProps) {
+  const w = { ...ENGLISH, ...words };
   const reduced = useReduced();
   const ids = useId();
   const displayHintId = `${ids}-display`, editHintId = `${ids}-edit`, messageId = `${ids}-message`;
@@ -255,12 +272,12 @@ export function InlineEdit({ value, onSave, label, validate, placeholder = "", m
     const run = ++saveRun.current;
     setShown(next);
     setPhase("saving");
-    setAnnouncement(`Saving ${label.toLowerCase()}`);
+    setAnnouncement(w.saving(label.toLowerCase()));
     Promise.resolve().then(() => onSave(next)).then(() => {
       if (run !== saveRun.current) return;
       setCommitted(next);
       setPhase("saved");
-      setAnnouncement(`${label} saved`);
+      setAnnouncement(w.saved(label));
       later(() => setPhase(current => current === "saved" ? "idle" : current), 1800);
     }, () => {
       if (run !== saveRun.current) return;
@@ -311,13 +328,13 @@ export function InlineEdit({ value, onSave, label, validate, placeholder = "", m
   const message = error
     ? { key: `error:${error}`, tone: "error" as const, node: <><CircleAlert className={styles.messageIcon} size={14} strokeWidth={2} aria-hidden="true" /><span>{error}</span></> }
     : failed && !editing
-      ? { key: `failed:${failed}`, tone: "failed" as const, node: <><CircleAlert className={styles.messageIcon} size={14} strokeWidth={2} aria-hidden="true" /><span>{`Couldn’t save “${failed}”, so the last saved ${noun} is back.`} <button type="button" className={styles.retry} onClick={retry}>Try again</button></span></> }
+      ? { key: `failed:${failed}`, tone: "failed" as const, node: <><CircleAlert className={styles.messageIcon} size={14} strokeWidth={2} aria-hidden="true" /><span>{w.failed(failed, noun)} <button type="button" className={styles.retry} onClick={retry}>{w.retry}</button></span></> }
       : null;
   const slot = editing ? "edit" : phase;
   const describedBy = (hint: string) => [hint, message ? messageId : null].filter(Boolean).join(" ");
   const fieldProps = {
     className: styles.control, value: draft, onChange, onKeyDown, placeholder, "aria-label": label, "aria-invalid": error ? true : undefined,
-    "aria-describedby": describedBy(editHintId), autoComplete: "off", spellCheck: variant === "body",
+    "aria-describedby": describedBy(editHintId), maxLength, autoComplete: "off", spellCheck: variant === "body",
   };
 
   return <div ref={root} className={[styles.root, className].filter(Boolean).join(" ")} data-variant={variant} data-multiline={multiline || undefined} data-editing={editing || undefined}
@@ -344,8 +361,8 @@ export function InlineEdit({ value, onSave, label, validate, placeholder = "", m
             <AnimatePresence initial={false}>
               <motion.span key={slot} className={styles.slotItem} initial={reduced ? fadeIn : iconIn} animate={rest} exit={reduced ? fadeOut : iconOut} transition={reduced ? { duration: motionTokens.duration.fast } : iconEnter}>
                 {slot === "edit" ? <span className={styles.actions}>
-                  <button type="button" className={styles.save} aria-label={`Save ${noun}`} onPointerDown={event => event.preventDefault()} onClick={() => submit("button")}><Check size={15} strokeWidth={2} aria-hidden="true" /></button>
-                  <button type="button" className={styles.cancel} aria-label="Cancel editing" onPointerDown={event => event.preventDefault()} onClick={cancel}><X size={15} strokeWidth={2} aria-hidden="true" /></button>
+                  <button type="button" className={styles.save} aria-label={w.save(noun)} onPointerDown={event => event.preventDefault()} onClick={() => submit("button")}><Check size={15} strokeWidth={2} aria-hidden="true" /></button>
+                  <button type="button" className={styles.cancel} aria-label={w.cancel} onPointerDown={event => event.preventDefault()} onClick={cancel}><X size={15} strokeWidth={2} aria-hidden="true" /></button>
                 </span>
                   : slot === "saving" ? <span className={styles.spinner} aria-hidden="true" />
                   : slot === "saved" ? <span className={styles.saved} aria-hidden="true"><DrawnCheck reduced={reduced} /></span>
@@ -358,8 +375,8 @@ export function InlineEdit({ value, onSave, label, validate, placeholder = "", m
       </motion.span>
     </Tag>
     <Reveal id={messageId} message={message} reduced={reduced} />
-    <span id={displayHintId} className={styles.srOnly}>Activate to edit.</span>
-    <span id={editHintId} className={styles.srOnly}>{multiline ? "Enter saves, Shift+Enter adds a line break, Escape cancels." : "Enter saves, Escape cancels."}</span>
+    <span id={displayHintId} className={styles.srOnly}>{w.activate}</span>
+    <span id={editHintId} className={styles.srOnly}>{multiline ? w.keysMultiline : w.keys}</span>
     <span className={styles.srOnly} role="status">{announcement}</span>
   </div>;
 }

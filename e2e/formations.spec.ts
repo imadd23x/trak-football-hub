@@ -163,3 +163,61 @@ test('every width from 320 to 1440: no clipped faces or controls, no sideways sc
   expect(transition.split(',').every(d => parseFloat(d) === 0)).toBe(true)
   expect(unexpected).toEqual([])
 })
+
+// TRAK-882 (coach mockup 11/13): the formation's name is an Inline edit, with no rename pop-up. Click it, type, Enter
+// saves; from the keyboard Enter opens it and Escape cancels; an empty name is refused. Phone, laptop and wide screen,
+// English and Greek.
+for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [1440, 900, 'en'], [1440, 900, 'el'], [2560, 1440, 'en'], [2560, 1440, 'el']] as const) {
+  test(`TRAK-882: the formation's name changes in place at ${width} px, ${language}`, async ({ context, page }, testInfo) => {
+    const w = language === 'el' ? { label: 'Όνομα συστήματος', empty: 'Δώστε όνομα στο σύστημα.' } : { label: 'Formation name', empty: 'Give the formation a name.' }
+    if (language === 'el') await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
+    const unexpected: string[] = []
+    const saves = await backend(context, unexpected)
+    await page.setViewportSize({ width, height })
+    await page.goto('/coach/squad?tab=formations')
+    const cards = page.locator('[aria-labelledby="formations-saved"]')
+    await expect(cards.getByRole('button')).toHaveCount(3)
+    const name = page.getByRole('button', { name: new RegExp(`^${w.label}: `) })
+    await expect(name).toBeVisible()
+    await expect(page.getByRole('heading', { level: 3 }).filter({ has: name })).toHaveCount(1)
+    await page.screenshot({ path: testInfo.outputPath(`882-name-${width}-${language}.png`) })
+
+    // The mouse: click the name, type, Enter saves it.
+    await name.click()
+    const field = page.getByRole('textbox', { name: w.label, exact: true })
+    await expect(field).toBeFocused()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await field.fill('Sunday press')
+    await page.screenshot({ path: testInfo.outputPath(`882-editing-${width}-${language}.png`) })
+    await field.press('Enter')
+    await expect(field).toHaveCount(0)
+    await expect.poll(() => saves.length).toBe(1)
+    expect(saves[0]).toMatchObject({ p_name: 'Sunday press' })
+    await expect(page.getByRole('region', { name: 'Sunday press' })).toBeVisible()
+    await expect(cards.getByRole('button', { name: /^Sunday press/ })).toBeVisible()
+    await expect(name).toBeFocused()
+
+    // The keyboard: Enter opens it, Escape cancels and keeps the saved name.
+    await page.keyboard.press('Enter')
+    await expect(field).toBeFocused()
+    await page.keyboard.type(' again')
+    await page.keyboard.press('Escape')
+    await expect(field).toHaveCount(0)
+    await expect(name).toBeFocused()
+    await expect(name).toHaveAccessibleName(`${w.label}: Sunday press`)
+
+    // An empty name is refused, in the reader's language, and nothing is saved.
+    await page.keyboard.press('Enter')
+    await field.fill('')
+    await field.press('Enter')
+    await expect(page.getByText(w.empty)).toBeVisible()
+    await expect(field).toBeFocused()
+    await page.waitForTimeout(600) // the message's row opens on a spring; the picture waits for it
+    await page.screenshot({ path: testInfo.outputPath(`882-empty-${width}-${language}.png`) })
+    await field.press('Escape')
+    await expect(name).toHaveAccessibleName(`${w.label}: Sunday press`)
+    expect(saves.length).toBe(1)
+    expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
+    expect(unexpected).toEqual([])
+  })
+}

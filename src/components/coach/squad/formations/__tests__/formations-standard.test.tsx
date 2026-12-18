@@ -1,16 +1,17 @@
 /**
  * Design standard step 3: Squad › Formations on the standard's pieces. The saved list sits under a "Saved formations"
  * label with New beside it; the formation in view is a card titled with its name, its saved state a pill in a live
- * region, Delete and Set for matchday in the card's footer.
+ * region, Delete and Set for matchday in the card's footer. TRAK-882: the name is an Inline edit.
  */
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FormationsTab } from '@/components/coach/squad/formations/FormationsTab'
 import type { SquadRoster } from '@/components/coach/squad/useSquadRoster'
 import type { Formation } from '@/components/coach/squad/formations/useFormations'
 
-const state = vi.hoisted(() => ({ list: [] as unknown[] }))
+const state = vi.hoisted(() => ({ list: [] as unknown[], saveAsync: null as unknown as ReturnType<typeof vi.fn> }))
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'coach-a' } }) }))
 vi.mock('@/lib/coach-squad', async importOriginal => ({ ...await importOriginal<object>(), useCoachSquad: () => ({ pick: vi.fn() }) }))
 vi.mock('@/components/coach/squad/usePlayerRoles', async importOriginal => ({
@@ -22,7 +23,7 @@ vi.mock('@/components/coach/squad/formations/useFormations', async importOrigina
   return {
     ...await importOriginal<object>(),
     useFormations: () => ({ data: state.list, isError: false, refetch: vi.fn() }),
-    useFormationWrites: () => ({ save: write(), start: write(), use: write(), undoCopy: write(), setDefault: write(), remove: write() }),
+    useFormationWrites: () => ({ save: { ...write(), mutateAsync: state.saveAsync }, start: write(), use: write(), undoCopy: write(), setDefault: write(), remove: write() }),
     refusal: () => null,
   }
 })
@@ -39,7 +40,7 @@ const show = (list: Formation[], players = PLACED) => {
   state.list = list
   return render(<MemoryRouter><FormationsTab roster={rosterOf(players)} /></MemoryRouter>)
 }
-beforeEach(() => { state.list = [] })
+beforeEach(() => { state.list = []; state.saveAsync = vi.fn(() => Promise.resolve('f1')) })
 afterEach(cleanup)
 
 describe('Formations on the design standard', () => {
@@ -54,7 +55,46 @@ describe('Formations on the design standard', () => {
     show([formation()])
     const card = screen.getByRole('region', { name: 'Saturday 4-3-3' })
     expect(within(card).getByRole('heading', { level: 3, name: 'Saturday 4-3-3' })).toBeInTheDocument()
-    expect(within(card).getByRole('button', { name: 'Rename formation' })).toBeInTheDocument()
+    expect(within(card).getByRole('button', { name: 'Formation name: Saturday 4-3-3' })).toBeInTheDocument()
+  })
+
+  it('TRAK-882: click the name, type, Enter saves it in place, with no pop-up', async () => {
+    const user = userEvent.setup()
+    show([formation()])
+    await user.click(screen.getByRole('button', { name: 'Formation name: Saturday 4-3-3' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    const field = screen.getByRole('textbox', { name: 'Formation name' })
+    expect(field).toHaveValue('Saturday 4-3-3')
+    expect(field).toHaveAttribute('maxLength', '32')
+    await user.clear(field)
+    await user.type(field, '  Sunday   4-4-2 {Enter}')
+    await waitFor(() => expect(state.saveAsync).toHaveBeenCalledTimes(1))
+    expect(state.saveAsync.mock.calls[0][0]).toMatchObject({ id: 'f1', draft: { name: 'Sunday 4-4-2', format: 11, shape: '4-3-3' } })
+    expect(screen.queryByRole('textbox', { name: 'Formation name' })).toBeNull()
+  })
+
+  it('TRAK-882: Escape cancels and keeps the saved name', async () => {
+    const user = userEvent.setup()
+    show([formation()])
+    await user.click(screen.getByRole('button', { name: 'Formation name: Saturday 4-3-3' }))
+    await user.type(screen.getByRole('textbox', { name: 'Formation name' }), ' B{Escape}')
+    expect(screen.queryByRole('textbox', { name: 'Formation name' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Formation name: Saturday 4-3-3' })).toHaveFocus()
+    expect(state.saveAsync).not.toHaveBeenCalled()
+  })
+
+  it('TRAK-882: an empty name, or one the squad already has, is refused before saving', async () => {
+    const user = userEvent.setup()
+    show([formation(), formation({ id: 'f2', name: 'High press' })])
+    await user.click(screen.getByRole('button', { name: 'Formation name: Saturday 4-3-3' }))
+    const field = screen.getByRole('textbox', { name: 'Formation name' })
+    await user.clear(field)
+    await user.keyboard('{Enter}')
+    expect(await screen.findByText('Give the formation a name.')).toBeInTheDocument()
+    await user.type(field, 'HIGH PRESS{Enter}')
+    expect(await screen.findByText('You already have a formation with that name in this squad.')).toBeInTheDocument()
+    expect(field).toHaveAttribute('aria-invalid', 'true')
+    expect(state.saveAsync).not.toHaveBeenCalled()
   })
 
   it('its saved state is a pill in a live region', () => {

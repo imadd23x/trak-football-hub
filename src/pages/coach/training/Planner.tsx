@@ -34,6 +34,7 @@ import { useParked } from '@/components/trak/parked'
 import { LoadError } from '@/components/trak'
 import { Button } from '@/components/arc/button/button'
 import { InlineEdit } from '@/components/arc/inline-edit/inline-edit'
+import { inlineEditWords } from '@/lib/inline-edit-words'
 import { Select } from '@/components/arc/select/select'
 import { Stepper } from '@/components/arc/stepper/stepper'
 import { Textarea } from '@/components/arc/textarea/textarea'
@@ -267,7 +268,7 @@ function PlannerBody({ training, saved, draft, past, players, open, logistics, c
           <div className="grid min-w-0 gap-1">
             <p className="text-sm font-medium text-ink-2">{[t('coachTraining:partOf', { n: step + 1, total: parts.length }), partNote(part.type)].filter(Boolean).join(' · ')}</p>
             {/* TRAK-877 (Imad, 17 Dec): "for the rename of the drill or exercise, use ui arc's inline edit component". */}
-            <InlineEdit key={part.key} as="h2" label={t('coachTraining:rename')} value={partName(part.name)}
+            <InlineEdit key={part.key} as="h2" label={t('coachTraining:rename')} value={partName(part.name)} words={inlineEditWords()}
               validate={next => next.trim() ? null : t('coachTraining:partNameEmpty')}
               onSave={next => update(part.key, { name: next.trim().slice(0, PART_NAME_MAX) })} />
           </div>

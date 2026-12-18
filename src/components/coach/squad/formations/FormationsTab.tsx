@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Check, LayoutGrid, Pencil, Plus } from 'lucide-react'
+import { Check, LayoutGrid, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/contexts/AuthContext'
 import { Alert } from '@/components/arc/alert/alert'
@@ -20,7 +20,9 @@ import { isPosition } from '@/lib/positions'
 import { FORMATION_SEEDS, firstXI, reshapeXI, swapXI, type Spot } from '@/lib/squad/formation-board'
 import type { SquadRoster } from '../useSquadRoster'
 import { FormationBoard, type BoardPlayer } from './FormationBoard'
-import { NameSheet, type NameSheetMode } from './NameSheet'
+import { NameSheet, NAME_MAX, type NameSheetMode } from './NameSheet'
+import { InlineEdit } from '@/components/arc/inline-edit/inline-edit'
+import { inlineEditWords } from '@/lib/inline-edit-words'
 import { UseForMatchesSheet } from './UseForMatchesSheet'
 import { weekdayDayMonth } from '@/lib/squad/format'
 import { i18n, useTranslation } from '@/lib/i18n'
@@ -72,6 +74,7 @@ function Playbook({ coachId, squad, roster }: { coachId: string; squad: string; 
   const [edits, setEdits] = useState<Record<string, Edit>>({})
   const [naming, setNaming] = useState<NameSheetMode | null>(null)
   const [namingProblem, setNamingProblem] = useState<string | null>(null)
+  const [renaming, setRenaming] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [confirming, setConfirming] = useState(false)
   const [using, setUsing] = useState(false)
@@ -125,10 +128,9 @@ function Playbook({ coachId, squad, roster }: { coachId: string; squad: string; 
 
   // Design standard step 3: the saved formations sit under their label, New on its right.
   // TRAK-852 (D1): a coach's section heading is in sentence case, as Pen writes it.
-  const header = <div className="flex items-center justify-between gap-4"><h2 id="formations-saved" className={HEADING}>{t('coachSquad:fmSavedList')}</h2><Button variant="secondary" onClick={() => { setNamingProblem(null); setNaming({ kind: 'new', format: 11, shape: DEFAULT_FORMATION[11] }) }}>
+  const header = <div className="flex items-center justify-between gap-4"><h2 id="formations-saved" className={HEADING}>{t('coachSquad:fmSavedList')}</h2><Button variant="secondary" onClick={() => { setNamingProblem(null); setNaming({ format: 11, shape: DEFAULT_FORMATION[11] }) }}>
     <Plus size={18} aria-hidden="true" />{t('coachSquad:fmNew')}</Button></div>
   const nameSheet = naming && <NameSheet mode={naming} problem={namingProblem} saving={writes.save.isPending} onClose={() => setNaming(null)} onDone={named => {
-    if (naming.kind === 'rename') return rename(named.name)
     const from = current ?? { name: named.name, format: named.format, shape: named.shape, starters: {} }
     const draft = { ...named, starters: current ? reshapeXI(from.starters, from.shape, named.shape, named.format) : {} }
     writes.save.mutate({ id: null, draft }, {
@@ -142,17 +144,17 @@ function Playbook({ coachId, squad, roster }: { coachId: string; squad: string; 
   const edit = saved ? edits[saved.id] : undefined
   const current = saved ? edit?.draft ?? draftOf(saved) : undefined
   function choose(id: string) { setConfirming(false); setProblem(null); setParams(p => { const next = new URLSearchParams(p); next.set('formation', id); return next }, { replace: true }) }
+  // TRAK-882: the name saves on its own, as Inline edit's onSave: it shows saving and saved itself, and rolls back when refused.
   function rename(name: string) {
     if (!saved) return
-    writes.save.mutate({ id: saved.id, draft: { ...draftOf(saved), name } }, {
-      onSuccess: () => {
-        setNaming(null)
-        setEdits(all => (all[saved.id] ? { ...all, [saved.id]: { ...all[saved.id], draft: { ...all[saved.id].draft, name } } } : all))
-        toast(t('coachSquad:fmRenamed', { name }))
-      },
-      onError: error => setNamingProblem(refusal(error) ?? saveFailed()),
-    })
+    const id = saved.id
+    setRenaming(true)
+    return writes.save.mutateAsync({ id, draft: { ...draftOf(saved), name } })
+      .then(() => setEdits(all => (all[id] ? { ...all, [id]: { ...all[id], draft: { ...all[id].draft, name } } } : all)),
+        (error: unknown) => { const why = refusal(error); if (why) setProblem(why); throw error })
+      .finally(() => setRenaming(false))
   }
+  const nameTaken = (name: string) => list.some(f => f.id !== saved?.id && f.name.toLowerCase() === name.toLowerCase())
 
   if (!saved || !current) return <div className="arc grid gap-6 laptop:gap-8">
     {header}
@@ -234,16 +236,17 @@ function Playbook({ coachId, squad, roster }: { coachId: string; squad: string; 
     </div>
 
     {/* Design standard step 3: the formation in view is a card titled with its name; its saved state a pill. */}
-    <SectionCard title={current.name}
+    {/* TRAK-882 (coach mockup 11/13): the name is an Inline edit: click it, type, Enter saves, Escape cancels. */}
+    <SectionCard label={current.name}
       pill={<>
-        <button type="button" aria-label={t('coachSquad:fmRename')} onClick={() => { setNamingProblem(null); setNaming({ kind: 'rename', name: saved.name }) }}
-          className="-ml-2 grid size-11 place-items-center rounded-xl text-ink-2 hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><Pencil size={18} aria-hidden="true" /></button>
+        <InlineEdit key={saved.id} as="h3" className="![--weight:700]" label={t('coachSquad:fmName')} value={current.name} maxLength={NAME_MAX} words={inlineEditWords()}
+          validate={next => !next ? t('coachSquad:fmNameMissing') : nameTaken(next) ? t('coachSquad:fmNameTaken') : null} onSave={rename} />
         <span role="status">{dirty ? <StatusPill tone="needs" size="sm">{t('coachSquad:fmUnsaved')}</StatusPill>
           : <StatusPill tone="good" size="sm">{t('coachSquad:fmAllSaved')}</StatusPill>}</span>
       </>}
       action={<div className="flex flex-wrap items-center gap-2">
         {dirty && <Button variant="ghost" onClick={discard}>{t('coachSquad:fmDiscard')}</Button>}
-        <Button onClick={save} disabled={!dirty} loading={writes.save.isPending && !naming}>{t('coachSchedule:saveChanges')}</Button>
+        <Button onClick={save} disabled={!dirty || renaming} loading={writes.save.isPending && !naming && !renaming}>{t('coachSchedule:saveChanges')}</Button>
       </div>}
       footer={<div className="grid gap-5">
         {/* TRAK-452 (11 Nov walk-through): Set for matchday shows only once the formation has been copied to a match. */}

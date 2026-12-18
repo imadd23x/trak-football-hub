@@ -62,14 +62,13 @@ async function backend(context: BrowserContext, unexpected: string[]) {
 }
 
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
-/** How many columns the rating band cards sit in: cards sharing the first card's top. */
+/** How many rating bands sit side by side: sliders sharing the first one's top. */
 const bandColumns = (page: Page) => page.evaluate(() => {
-  const cards = [...document.querySelectorAll('[aria-labelledby="evaluation-ratings"] [role="slider"]')]
-    .map(slider => slider.closest('.rounded-2xl')!.getBoundingClientRect().top)
-  return cards.filter(top => Math.abs(top - cards[0]) < 2).length
+  const tops = [...document.querySelectorAll('[aria-labelledby="evaluation-ratings"] [role="slider"]')].map(slider => slider.getBoundingClientRect().top)
+  return tops.filter(top => Math.abs(top - tops[0]) < 2).length
 })
 
-for (const [width, height, name, columns] of [[390, 844, 'phone', 1], [1024, 768, 'small-laptop', 1], [1440, 900, 'laptop', 2], [2560, 1440, '27-inch', 2]] as const) {
+for (const [width, height, name] of [[390, 844, 'phone'], [1024, 768, 'small-laptop'], [1440, 900, 'laptop'], [2560, 1440, '27-inch']] as const) {
   test(`${name} (${width} px): the list says who is ready and who is left, and Done moves on`, async ({ context, page }) => {
     const unexpected: string[] = [], errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
@@ -111,7 +110,8 @@ for (const [width, height, name, columns] of [[390, 844, 'phone', 1], [1024, 768
     const faces = page.getByRole('list', { name: 'Players' })
     await expect(faces.getByRole('button')).toHaveCount(8)
     await expect(faces.getByRole('button', { name: 'Pedri González, To do' })).toHaveAttribute('aria-current', 'true')
-    expect(await bandColumns(page)).toBe(columns)
+    // TRAK-907: one sheet, a row per band on every size.
+    expect(await bandColumns(page)).toBe(1)
     await expect(page.getByText('Last time 5 · Steady')).toBeVisible()
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await page.waitForTimeout(300)

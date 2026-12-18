@@ -87,7 +87,7 @@ for (const [width, height, name] of [[1280, 800, 'laptop'], [390, 844, 'phone']]
     const theirs = page.getByRole('region', { name: "Pedri's self-reflection" })
     await expect(theirs).toBeVisible()
     await expect(theirs.getByText('Taller players')).toBeVisible()
-    await expect(page.getByText("Pedri's word shows once you set yours")).toBeVisible()
+    await expect(page.getByText("Pedri's answer shows after yours")).toBeVisible()
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await page.screenshot({ path: `test-results/trak821-player-${name}.png`, fullPage: true })
     await theirs.getByRole('button', { name: 'Add' }).click()
@@ -99,7 +99,7 @@ for (const [width, height, name] of [[1280, 800, 'laptop'], [390, 844, 'phone']]
       const track = (await answers.boundingBox())!, last = (await answers.getByRole('button', { name: 'Met', exact: true }).boundingBox())!
       expect(track.x + track.width - (last.x + last.width)).toBeLessThan(12)
     }
-    await expect(page.getByText('Talk about this first')).toBeVisible()
+    await expect(page.getByText('Talk first')).toBeVisible()
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await page.waitForTimeout(300)
     await page.screenshot({ path: `test-results/trak821-objectives-${name}.png`, fullPage: true })

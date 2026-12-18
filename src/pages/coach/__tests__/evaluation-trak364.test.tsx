@@ -213,7 +213,9 @@ describe('TRAK-364 the evaluation', () => {
 
     // Quinn: 5 each to start, Technical up to 8, a note, Done.
     await user().click(await screen.findByRole('button', { name: /^Quinn Synthetic/ }))
-    expect(await screen.findByText(/^No ratings yet: each starts at 5\./)).toBeInTheDocument()
+    // TRAK-907: no helper line; the sliders sit at 5 and there is no last time.
+    expect(await screen.findAllByRole('slider')).not.toHaveLength(0)
+    expect(screen.queryByText(/^Last time/)).toBeNull()
     expect(screen.queryByText(period)).toBeNull()
     setSlider(screen.getAllByRole('slider')[3], 8)
     await user().type(screen.getByLabelText('Note to Quinn and parents'), 'Great first month.')
@@ -500,14 +502,13 @@ describe('TRAK-821: the coach reads the self-reflections', () => {
     expect(screen.getByText('New: Wins their headers')).toBeInTheDocument()
 
     // His word on the objective waits for the coach's.
-    expect(screen.getByText("Pat's word shows once you set yours")).toBeInTheDocument()
+    expect(screen.getByText("Pat's answer shows after yours")).toBeInTheDocument()
     const progress = screen.getByRole('group', { name: 'Progress on Scans before receiving' })
     await user().click(within(progress).getByRole('button', { name: 'On track' }))
-    expect(screen.queryByText("Pat's word shows once you set yours")).toBeNull()
-    expect(screen.getByRole('img', { name: /^Pat: Scans before receiving: Some progress/ })).toBeInTheDocument()
-    expect(screen.getByText('Talk about this first')).toBeInTheDocument()
+    expect(screen.queryByText("Pat's answer shows after yours")).toBeNull()
+    expect(screen.getByText('Pat:').parentElement).toHaveTextContent('Pat: Some progressTalk first')
     await user().click(within(progress).getByRole('button', { name: 'Some progress' }))
-    expect(screen.getByText('Same word')).toBeInTheDocument()
+    expect(screen.getByText('Same answer')).toBeInTheDocument()
 
     await user().click(screen.getByRole('button', { name: 'Done' }))
     await toList()

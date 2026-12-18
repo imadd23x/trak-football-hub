@@ -23,7 +23,8 @@ import styles from "./page-header.module.css";
    - React 18: no boolean `inert` prop.
    - TRAK-878 (Imad, 17 Dec, 4a-13): folded on a phone, the main button becomes Arc's Split button and the folded actions sit
      under it, in place of a "…" beside it. `actionsAt="title"` puts the actions at the end of the title row and drops
-     the top row: a laptop, where the frame's top bar holds the trail. */
+     the top row: a laptop, where the frame's top bar holds the trail. Once the title row is under the pinned tabs, the
+     actions come back at the end of the tabs (Imad, 18 Dec), so a coach far down the line-up can still save. */
 
 /** Secondary actions fold into the overflow menu when the trail would get less room than this, and return with a little slack. */
 const LEAD_MIN = 240;
@@ -114,6 +115,8 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
   const intro = useRef<HTMLDivElement>(null);
   const titleRow = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const tabRow = useRef<HTMLDivElement>(null);
+  const hasTabs = tabs.length > 0;
   const [condensed, setCondensed] = useState(false);
   const [layout, setLayout] = useState({ measured: false, collapsed: false, animate: false });
   // Trak (TRAK-633): the top row's height. A page can drop the row (--ph-bar: 0px), even on one tab only, as a training's
@@ -146,8 +149,9 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
   // Trak: compact once the title has scrolled under the pinned top row. Measured again whenever the row's height changes
   // (TRAK-633: measured once, a row that went from 56 px to none left the title "under" it at the top of the page, and
   // both titles showed on top of each other). With no row there is nowhere to put the compact title, so it never shows.
+  // TRAK-878: with the actions in the title row, the line is the pinned tabs, and past it the actions sit at their end.
   useEffect(() => {
-    const row = bar.current, heading = titleRow.current;
+    const row = actionsAt === "title" ? tabRow.current : bar.current, heading = titleRow.current;
     if (!row || !heading || typeof IntersectionObserver === "undefined") return;
     if (row.offsetHeight === 0) { setCondensed(false); return; }
     const under = Math.round(parseFloat(getComputedStyle(row).top) + row.offsetHeight);
@@ -156,7 +160,8 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
     }, { rootMargin: `-${under}px 0px 0px 0px` });
     observer.observe(heading);
     return () => observer.disconnect();
-  }, [top, barHeight]);
+  }, [top, barHeight, actionsAt, hasTabs]);
+  const compact = condensed && actionsAt === "bar", pinned = condensed && actionsAt === "title";
 
   /** Switching tabs while scrolled past the details shows the top of the new tab under the pinned rows. TRAK-878: not
    *  only while compact; with no top row (--ph-bar: 0px) the header is never compact, and the tab opened under the tabs. */
@@ -181,13 +186,14 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
 
   // TRAK-878: folded, the main button is a Split button with the folded actions under it; with no main button, a "…".
   const split = !!primary && layout.collapsed && menuActions.length > 0;
-  const actions = <div className={styles.actions}>
+  // Measured where they sit first (the top row or the title row); the copy at the end of the tabs follows that measure.
+  const actions = (measure: boolean, away = false) => <div className={away ? `${styles.actions} ${styles.away}` : styles.actions} {...inertUnless(!away)}>
     <motion.div className={styles.secondary} {...inertUnless(!layout.collapsed)} initial={false} animate={layout.collapsed ? { width: 0, opacity: 0 } : { width: "auto", opacity: 1 }} transition={layout.animate && !reduce ? { width: motionTokens.spring.smooth, opacity: { duration: layout.collapsed ? motionTokens.duration.fast : motionTokens.duration.standard, ease: [...motionTokens.ease.standard], delay: layout.collapsed ? .04 : .08 } } : still}>
-      <div ref={folded} className={styles.secondaryInner}>
+      <div ref={measure ? folded : undefined} className={styles.secondaryInner}>
         {secondary.map(action => <ActionButton key={action.key} action={action} variant="secondary" />)}
       </div>
     </motion.div>
-    <div ref={trailing} className={styles.trailing}>
+    <div ref={measure ? trailing : undefined} className={styles.trailing}>
       {primary && (split
         ? <SplitButton className={styles.split} label={primary.label} icon={primary.icon} onClick={primary.onSelect} disabled={primary.disabled || primary.loading} menuLabel={moreLabel}
             actions={menuActions.map(action => ({ label: action.label, icon: action.icon, onSelect: action.onSelect, disabled: action.disabled || action.loading }))} />
@@ -205,33 +211,34 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
       <section className={["arc", styles.frame, className].filter(Boolean).join(" ")} style={{ ["--ph-top" as string]: top, ...(actionsAt === "title" ? { ["--ph-bar" as string]: "0px" } : {}) }} aria-labelledby={`${id}-title`} data-measured={layout.measured || undefined}>
         <div ref={bar} className={split && actionsAt === "bar" ? `${styles.bar} ${styles.splitBar}` : styles.bar}>
           <div className={styles.lead}>
-            <motion.div className={styles.crumbs} {...inertUnless(!condensed)} initial={false} animate={condensed ? { opacity: 0, y: -8, filter: blur(motionTokens.blur.subtle) } : shown} transition={swap(!condensed)}>{crumbs}</motion.div>
+            <motion.div className={styles.crumbs} {...inertUnless(!compact)} initial={false} animate={compact ? { opacity: 0, y: -8, filter: blur(motionTokens.blur.subtle) } : shown} transition={swap(!condensed)}>{crumbs}</motion.div>
             {/* Trak: only while compact, so the title and its badge are never on the page twice. */}
             <AnimatePresence initial={false}>
-              {condensed && <motion.button key="compact" type="button" className={styles.compact} aria-label={`${title}, back to top`} onClick={backToTop} initial={{ opacity: 0, y: 14, filter: blur(motionTokens.blur.soft) }} animate={shown} exit={{ opacity: 0, y: 14, filter: blur(motionTokens.blur.soft), transition: swap(false) }} transition={swap(true)}>
+              {compact && <motion.button key="compact" type="button" className={styles.compact} aria-label={`${title}, back to top`} onClick={backToTop} initial={{ opacity: 0, y: 14, filter: blur(motionTokens.blur.soft) }} animate={shown} exit={{ opacity: 0, y: 14, filter: blur(motionTokens.blur.soft), transition: swap(false) }} transition={swap(true)}>
                 <span className={styles.compactTitle}>{title}</span>
                 {status && <span className={styles.compactBadge}>{status}</span>}
               </motion.button>}
             </AnimatePresence>
           </div>
 
-          {actionsAt === "bar" && actions}
+          {actionsAt === "bar" && actions(true)}
         </div>
 
         <div ref={intro} className={styles.intro}>
           <div ref={titleRow} className={[styles.titleRow, actionsAt === "title" ? styles.titleRowActions : ""].filter(Boolean).join(" ")}>
             <h1 ref={titleRef} id={`${id}-title`} className={styles.title} tabIndex={-1}>{title}</h1>
             {status}
-            {actionsAt === "title" && actions}
+            {actionsAt === "title" && actions(true, pinned)}
           </div>
           {details && <div className={styles.meta}>{details}</div>}
         </div>
 
-        {tabs.length > 0 && <LayoutGroup id={id}>
-          <TabsPrimitive.List asChild aria-label={tabsLabel}>
-            <motion.div layoutScroll className={styles.tabs}>
-              {/* Trak (TRAK-431, Kostas 16 Nov): every page's tabs look like Squad's big glass pill: the tabs sit in one pill
-                  and the one shown is a tinted pill inside it, in place of the underline. */}
+        {hasTabs && <LayoutGroup id={id}>
+          <motion.div ref={tabRow} layoutScroll className={styles.tabs}>
+            {/* Trak (TRAK-431, Kostas 16 Nov): every page's tabs look like Squad's big glass pill: the tabs sit in one pill
+                and the one shown is a tinted pill inside it, in place of the underline. The pill is the tab list, so the
+                actions can sit beside it in the pinned row. */}
+            <TabsPrimitive.List asChild aria-label={tabsLabel}>
               <div className={styles.track}>
                 {tabs.map(item => <TabsPrimitive.Trigger key={item.value} value={item.value} className={styles.tab}>
                   {value === item.value && <motion.span className={styles.indicator} layoutId="indicator" layoutDependency={value} transition={reduce ? still : motionTokens.spring.morph} aria-hidden="true" />}
@@ -239,8 +246,14 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
                   {item.extra && <span className={styles.extra}>{item.extra}</span>}
                 </TabsPrimitive.Trigger>)}
               </div>
-            </motion.div>
-          </TabsPrimitive.List>
+            </TabsPrimitive.List>
+            {/* TRAK-878: hidden from everyone the moment the title row is back, then it folds away. */}
+            {actionsAt === "title" && <motion.div className={styles.pinned} aria-hidden={!pinned || undefined} {...inertUnless(pinned)} initial={false}
+              animate={pinned ? { width: "auto", opacity: 1, visibility: "visible" } : { width: 0, opacity: 0, transitionEnd: { visibility: "hidden" } }}
+              transition={reduce ? still : { width: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } }}>
+              {actions(false)}
+            </motion.div>}
+          </motion.div>
         </LayoutGroup>}
         {notice && <p role="alert" className={styles.notice}>{notice}</p>}
 

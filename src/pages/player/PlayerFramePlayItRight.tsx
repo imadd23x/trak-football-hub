@@ -1,14 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell } from '@/components/trak'
 import { Button } from '@/components/arc/button/button'
 import { SectionLabel } from '@/components/trak/standard/SectionLabel'
 import { DevelopmentTabs } from '@/components/player/DevelopmentTabs'
 import { PARTS, partById, shownOrder, type Moment } from '@/lib/library/play-it-right'
-import { CALLS, PLAY_IT_RIGHT, nextAfter, partCalls, partOfWeek, planWeek, playMomentPath, runOf, toPlay, usePlayed, weekCalls }
-  from '@/lib/play-it-right-player'
+import { CALLS, PLAY_IT_RIGHT, homeworkPath, nextAfter, partCalls, partOfWeek, planWeek, playMomentPath, runOf, toPlay, useHomeworkMoments,
+  usePlayed, weekCalls } from '@/lib/play-it-right-player'
+import { useAnswerTask, useMyTasks } from '@/lib/tasks'
+import { TaskCard } from '@/components/trak/TaskCard'
+import { LoadError } from '@/components/trak/LoadError'
+import { useOnline } from '@/lib/online'
+import { toast } from 'sonner'
 import { useTranslation } from '@/lib/i18n'
 import { usePlayItRightWords } from '@/lib/library/play-it-right-words'
 
@@ -23,7 +28,10 @@ import { usePlayItRightWords } from '@/lib/library/play-it-right-words'
    part), Done at its end. Only "played" is kept, never which call (no scores).
    TRAK-787 (Play It Right in Greek 1/4, index TRAK-786): the content shows in the reader's language where it has it
    (play-it-right-words.ts), part by part; the rest stays English until its step. The page waits for the words, so it
-   never shows English first. Ids, order and Next stay the content's own. */
+   never shows English first. Ids, order and Next stay the content's own.
+   TRAK-894 (B1, mockup 18 Dec): a coach's Play It Right homework, opened from its task: the part, the task with its
+   Done (the player presses it; playing the five doesn't), and the five moments the coach's send chose. Each moment
+   plays as any other, Next goes through the five in order, and the last ends on Done, back to the homework. */
 
 type Words = ReturnType<typeof usePlayItRightWords>
 
@@ -107,8 +115,8 @@ function Call({ moment, i, picked, onPick }: { moment: Moment; i: number; picked
   </li>
 }
 
-/** After a pick: what the coach saw, why it matters, the tip; then Next moment or Done. */
-function AfterPick({ moment, next }: { moment: Moment; next: Moment | null }) {
+/** After a pick: what the coach saw, why it matters, the tip; then Next moment (to `next`) or Done (to `done`). */
+function AfterPick({ moment, next, done }: { moment: Moment; next: string | null; done: string }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const ref = useRef<HTMLDivElement>(null)
@@ -126,14 +134,16 @@ function AfterPick({ moment, next }: { moment: Moment; next: Moment | null }) {
       <div className="grid gap-1 border-t border-line pt-4"><h3 className={label}>{t('playItRight:tip')}</h3><p className="m-0 text-[15px] text-ink">{moment.tip}</p></div>
     </div>
     <div>{next
-      ? <Button onClick={() => navigate(playMomentPath(next))}>{t('playItRight:next')}</Button>
-      : <Button onClick={() => navigate(PLAY_IT_RIGHT)}>{t('playItRight:done')}</Button>}</div>
+      ? <Button onClick={() => navigate(next)}>{t('playItRight:next')}</Button>
+      : <Button onClick={() => navigate(done)}>{t('playItRight:done')}</Button>}</div>
   </div>
 }
 
-/** A moment: the strip, the question and the calls; a pick marks it played and shows the rest. */
-function PlayMoment({ moment, week, played, markPlayed, words }: {
+/** A moment: the strip, the question and the calls; a pick marks it played and shows the rest. In `homework`, Next goes
+ *  through its five in order, played before or not, and Back and Done go to the homework. */
+function PlayMoment({ moment, week, played, markPlayed, words, homework }: {
   moment: Moment; week: number; played: ReadonlySet<string>; markPlayed: (id: string) => void; words: Words
+  homework?: { taskId: string; run: Moment[] }
 }) {
   const { t } = useTranslation()
   // What the moment says, in the reader's language; `moment` itself still leads (id, shuffle, Next).
@@ -141,15 +151,17 @@ function PlayMoment({ moment, week, played, markPlayed, words }: {
   const part = partById(moment.sec)
   const [picked, setPicked] = useState<number | null>(null)
   // Next is fixed when the call is made, so marking this one played doesn't move it.
-  const [next, setNext] = useState<Moment | null>(null)
+  const [next, setNext] = useState<string | null>(null)
+  const back = homework ? homeworkPath(homework.taskId) : PLAY_IT_RIGHT
   const pick = (i: number) => {
-    setNext(nextAfter(runOf(moment, week), moment, played))
+    const after = homework ? homework.run[homework.run.findIndex(m => m.id === moment.id) + 1] ?? null : nextAfter(runOf(moment, week), moment, played)
+    setNext(after && (homework ? homeworkPath(homework.taskId, after) : playMomentPath(after)))
     setPicked(i)
     markPlayed(moment.id)
   }
   return <article aria-labelledby="pir-moment" className="grid gap-5">
-    <Link to={PLAY_IT_RIGHT} className={`inline-flex min-h-11 items-center gap-1 justify-self-start rounded-md text-[15px] font-medium text-brand ${focus}`}>
-      <ChevronLeft size={18} aria-hidden="true" />{t('playItRight:tab')}
+    <Link to={back} className={`inline-flex min-h-11 items-center gap-1 justify-self-start rounded-md text-[15px] font-medium text-brand ${focus}`}>
+      <ChevronLeft size={18} aria-hidden="true" />{homework ? t('common:homework') : t('playItRight:tab')}
     </Link>
     <div className="grid gap-1">
       <p className="m-0 text-sm text-ink-3">{t('playItRight:matchMoment', { part: part ? words.part(part).name : '' })}</p>
@@ -160,7 +172,7 @@ function PlayMoment({ moment, week, played, markPlayed, words }: {
     <ul aria-label={shown.q} className="m-0 grid list-none gap-2 p-0">
       {shownOrder(moment.id, moment.opts.length).map(i => <Call key={i} moment={shown} i={i} picked={picked} onPick={pick} />)}
     </ul>
-    {picked !== null && <AfterPick moment={shown} next={next} />}
+    {picked !== null && <AfterPick moment={shown} next={next} done={back} />}
   </article>
 }
 
@@ -186,6 +198,64 @@ export default function PlayerFramePlayItRight() {
           <AllParts week={week} played={played} words={words} />
           <p className="m-0 text-sm text-ink-3">{t('playItRight:talk')}</p>
         </>}
+    </div>
+  </MobileShell>
+}
+
+/** TRAK-894: a coach's homework, by its task: the part, the task with its Done, the five moments; or one of them. */
+export function PlayItRightHomework() {
+  const { t } = useTranslation()
+  const { user } = useAuth()
+  const { taskId, momentId } = useParams()
+  const { played, markPlayed } = usePlayed(user?.id)
+  const words = usePlayItRightWords()
+  const homework = useHomeworkMoments(user?.id, taskId)
+  const tasks = useMyTasks()
+  const answer = useAnswerTask()
+  const online = useOnline()
+  if (!user || !words.ready) return null
+  const week = planWeek(user.created_at ? new Date(user.created_at) : null)
+  const task = tasks.data?.find(row => row.task_id === taskId)
+  const data = homework.data
+  const moment = momentId ? data?.run.find(m => m.id === momentId) : undefined
+
+  let body
+  if (homework.isError) body = <LoadError what={t('common:homework')} onRetry={() => void homework.refetch()} retrying={homework.isFetching} />
+  else if (homework.isPending) body = null
+  else if (!data || (momentId && !moment)) body = <p className="m-0 text-[15px] text-ink-2">{t('playItRight:notFound')}</p>
+  else if (moment) body = <PlayMoment key={moment.id} moment={moment} week={week} played={played} markPlayed={markPlayed} words={words}
+    homework={{ taskId: taskId!, run: data.run }} />
+  else body = <>
+    <section aria-labelledby="pir-homework" className={`${card} grid gap-3 p-5 laptop:p-6`}>
+      <p className="m-0 text-sm text-ink-3">{t('playItRight:homeworkPart', { n: data.part.n })}</p>
+      <h2 id="pir-homework" className="m-0 font-kit text-[44px] leading-none text-ink">{words.part(data.part).name}</h2>
+      <p className="m-0 text-[15px] text-ink-2">{words.part(data.part).line}</p>
+    </section>
+    {/* The task as Home shows it: Done is the player's to press, with Undo until it's due. */}
+    {task && <div className={`${card} overflow-hidden`}>
+      <TaskCard task={task} offline={!online} line={false} opens={false}
+        onAnswer={undo => answer.mutate({ taskId: task.task_id, undo }, { onError: () => toast(t('common:taskDidntSave')) })} />
+    </div>}
+    <section aria-labelledby="pir-five" className="grid gap-3">
+      <SectionLabel id="pir-five">{t('playItRight:theFive')}</SectionLabel>
+      <ol className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${card}`}>
+        {data.run.map((m, i) => <li key={m.id}>
+          <Link to={homeworkPath(taskId!, m)} className={`flex w-full items-center gap-3 px-5 py-3.5 text-left hover:bg-raised laptop:px-6 ${focus}`}>
+            <span aria-hidden="true" className={`grid size-8 flex-none place-items-center rounded-full text-sm font-medium ${played.has(m.id) ? 'bg-success text-white' : 'bg-raised text-ink-2'}`}>
+              {played.has(m.id) ? <Check size={15} /> : i + 1}</span>
+            <span className="min-w-0 flex-1 text-[15px] font-medium text-ink">{words.moment(m).title}
+              {played.has(m.id) && <span className="sr-only"> · {t('playItRight:played')}</span>}</span>
+            <ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
+          </Link>
+        </li>)}
+      </ol>
+    </section>
+  </>
+
+  return <MobileShell>
+    <div className="arc grid gap-6 pb-4 laptop:gap-8">
+      <DevelopmentTabs active="play-it-right" />
+      {body}
     </div>
   </MobileShell>
 }

@@ -81,6 +81,10 @@ for (const [width, height, name, columns] of [[390, 844, 'phone', 1], [1024, 768
     // One header line: the squad and the period, and the missed date beside it; no helper line.
     await expect(page.getByText(/^U16 · Report period /)).toBeVisible()
     await expect(page.getByText(/^Due since \w{3} \d+ \w{3}$/)).toBeVisible()
+    // Imad, 18 Dec: the solid yellow with dark words, never amber words.
+    const due = page.getByText(/^Due since \w{3} \d+ \w{3}$/)
+    expect(await due.evaluate(el => { const box = el.closest('[class*="badge"]') ?? el; return [getComputedStyle(box).backgroundColor, getComputedStyle(el).color] }))
+      .toEqual(['rgb(234, 179, 8)', 'rgb(46, 36, 0)'])
     await expect(page.getByText(/only you see them/)).toHaveCount(0)
     const summary = page.getByRole('group', { name: 'Report day' })
     await expect(summary.getByRole('button', { name: /^Ready to send/ })).toContainText('0 of 8')

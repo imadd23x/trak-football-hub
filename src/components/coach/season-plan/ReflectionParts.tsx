@@ -83,7 +83,7 @@ export function ReflectionCard({ name, squad, reflection, added = false, onAdd, 
         {!onAdd ? null : added ? <Badge tone="success" size="sm">{t('seasonPlan:rdAdded')}</Badge>
           : <Button size="sm" variant="secondary" onClick={() => setFull(!onAdd())}>{t('seasonPlan:rdAdd')}</Button>}
       </div>}
-      {full && !added && <p role="status" className="text-sm text-warning">{t('seasonPlan:rdTwoAtATime')}</p>}
+      {full && !added && <p role="status" className="text-sm text-ink-2">{t('seasonPlan:rdTwoAtATime')}</p>}
     </>}
   </section>
 }

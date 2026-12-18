@@ -1,3 +1,4 @@
+import { RESULT_COLOURS } from '@/lib/fixed-colours'
 import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
@@ -34,7 +35,6 @@ import { shownJob } from '@/lib/games/job-words'
    the match's own review for what was asked. */
 
 const card = 'rounded-2xl border border-line bg-surface'
-const LETTER_BG: Record<Letter, string> = { W: 'bg-success', D: 'bg-warning', L: 'bg-danger' }
 const LETTER_WORD = { W: 'coachMatches:outcomeWon', D: 'coachMatches:outcomeDrew', L: 'coachMatches:outcomeLost' } as const
 const VERDICT_DOT: Record<string, string> = { yes: 'bg-success', partly: 'bg-warning', not_yet: 'bg-ink-3', above: 'bg-info', met: 'bg-success', below: 'bg-warning' }
 
@@ -42,7 +42,7 @@ const VERDICT_DOT: Record<string, string> = { yes: 'bg-success', partly: 'bg-war
 function ResultWord({ letter, children }: { letter: Letter; children?: ReactNode }) {
   const { t } = useTranslation()
   return <span className="inline-flex items-center gap-1.5">
-    <span aria-hidden="true" className={`size-2 flex-none rounded-full ${LETTER_BG[letter]}`} />
+    <span aria-hidden="true" className="size-2 flex-none rounded-full" style={{ background: RESULT_COLOURS[letter].background }} />
     {t(LETTER_WORD[letter])}{children}
   </span>
 }
@@ -63,7 +63,7 @@ export function SeasonCard({ matches }: { matches: PlayerMatch[] }) {
       <span className="text-sm text-ink-3">{t('common:lastFive')}</span>
       <ol aria-label={t('common:lastFive')} className="m-0 flex list-none gap-1.5 p-0">
         {record.lastFive.map(({ id, letter }) => <li key={id} aria-label={t(LETTER_WORD[letter])}
-          className={`grid size-7 place-items-center rounded-md text-[13px] font-semibold text-on-bright ${LETTER_BG[letter]}`}>
+          className="grid size-7 place-items-center rounded-md text-[13px] font-semibold" style={RESULT_COLOURS[letter]}>
           <span aria-hidden="true">{t(`common:letter_${letter}`)}</span>
         </li>)}
       </ol>

@@ -24,7 +24,7 @@
   "characters": "{{n}}/500",
   "tooLong": "At most 500 characters.",
   "link": "Link (optional)",
-  "askGotIt": "Ask for Got it",
+  "askGotIt": "Ask for confirmation",
   "answerBy": "Answer by",
   "noSquad": "Add players to a squad to post to it.",
   "post": "Post",

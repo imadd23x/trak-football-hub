@@ -1,7 +1,7 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
 // TRAK-713 (TRAK-711 step 2, Imad 3 Dec): on a laptop (1280 × 800), Create › Send a task opens its form in Create's
-// pop-up (TRAK-712), the page dimmed, not in a card hanging from the button. The To list and the Due calendar open
+// pop-up (TRAK-712), the page dimmed, not in a card hanging from the button. The To list and the Due reel (TRAK-880) open
 // whole, on screen; Escape on either closes only it. Send sends, says "Sent to …" and closes. Escape sends nothing. A
 // phone (390 × 844) is unchanged. Production build, synthetic intercepted backend. Test people are named after footballers.
 const COACH = '97130000-0000-4000-8000-000000000001'
@@ -71,21 +71,22 @@ test('on a laptop, Send a task opens in the pop-up; its list and calendar open w
   await expect(list).toBeHidden()
   await expect(dialog).toBeVisible()
 
-  // Due, with the preview showing (the form at its tallest): the calendar opens whole and unclipped.
+  // Due, with the preview showing (the form at its tallest): the reel opens whole and unclipped.
   await dialog.getByRole('textbox', { name: 'What to do' }).fill('Bring your shin pads')
   await expect(dialog.getByTestId('task-preview')).toBeVisible()
   await dialog.getByRole('button', { name: /^Due/ }).click()
-  const calendar = page.getByRole('dialog', { name: 'Due calendar' })
+  const calendar = page.getByRole('dialog', { name: 'Due', exact: true })
   await expect(calendar).toBeVisible()
   await page.waitForTimeout(500)
   await expect(calendar).toBeInViewport({ ratio: 1 })
-  expect(await onTop(page, (await calendar.boundingBox())!, '[aria-label="Due calendar"]')).toBe(true)
+  expect(await onTop(page, (await calendar.boundingBox())!, '[role="dialog"][aria-label="Due"]')).toBe(true)
   await page.keyboard.press('Escape')
   await expect(calendar).toBeHidden()
   await expect(dialog).toBeVisible()
   await dialog.getByRole('button', { name: /^Due/ }).click()
-  const today = await page.evaluate(() => new Date().toLocaleDateString('en-CA'))
-  await calendar.locator(`[data-present] [data-date="${today}"]`).click()
+  // The reel opens on tomorrow; Done takes it.
+  const tomorrow = await page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 1); return d.toLocaleDateString('en-CA') })
+  await calendar.getByRole('button', { name: 'Done', exact: true }).click()
   await expect(calendar).toBeHidden()
 
   // Send: sent, the same confirmation, closed, focus on Create.
@@ -93,7 +94,7 @@ test('on a laptop, Send a task opens in the pop-up; its list and calendar open w
   await expect(page.getByText('Sent to U16')).toBeVisible()
   await expect(dialog).toBeHidden()
   expect(posted).toHaveLength(1)
-  expect(posted[0]).toMatchObject({ p_squad: 'U16', p_squad_player_id: null, p_title: 'Bring your shin pads', p_due_on: today })
+  expect(posted[0]).toMatchObject({ p_squad: 'U16', p_squad_player_id: null, p_title: 'Bring your shin pads', p_due_on: tomorrow })
   await expect(page.getByRole('button', { name: 'Create', exact: true })).toBeFocused()
 
   // Escape sends nothing.

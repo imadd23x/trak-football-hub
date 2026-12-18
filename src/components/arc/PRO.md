@@ -14,5 +14,6 @@ Keep the notice line at the top of every file.
 - `radar-chart/`
 - `skeleton-morph/` (TRAK-461: loading placeholders that grow into the page)
 - `team-switcher/` (TRAK-324: the coach's squad switcher; adapted: no Create or Join, no sample brands)
+- `date-reel/` (TRAK-880: Answer by and Due; adapted: the locale's order of day, month and year, a day out of range springs back, off screen it lands at once, the Done button reads one word)
 - `blocks/` (adapted from Arc Pro blocks), except `blocks/page-header/`: Arc's free Page header, under the MIT licence
   - `blocks/plan-review/` (TRAK-332: the Game plan's Review & share step, adapted from Account health)

@@ -90,7 +90,7 @@ describe('TRAK-602: the coach posts an announcement to their squad', { timeout: 
     const message = await openPage()
     await userEvent.type(message, '  Training moves to 18:00 on Friday. ')
     await userEvent.type(screen.getByRole('textbox', { name: 'Link (optional)' }), 'https://example.org/pitch-map')
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Ask for Got it' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Ask for confirmation' }))
     const day = addDays(localTodayISO(), 2)
     await pickDate(userEvent.setup(), 'Answer by', day)
     list = [{ id: 'a-1', squad: 'U16', body: 'Training moves to 18:00 on Friday.', link: 'https://example.org/pitch-map', got_it_by: day,
@@ -105,7 +105,7 @@ describe('TRAK-602: the coach posts an announcement to their squad', { timeout: 
   it('stops a link that isn\'t https://, and offers no Got it where tasks are off', async () => {
     switches = ['events', 'announcements']
     const message = await openPage()
-    expect(screen.queryByRole('checkbox', { name: 'Ask for Got it' })).toBeNull()
+    expect(screen.queryByRole('checkbox', { name: 'Ask for confirmation' })).toBeNull()
     await userEvent.type(message, 'The pitch map')
     await userEvent.type(screen.getByRole('textbox', { name: 'Link (optional)' }), 'http://example.org/map')
     await userEvent.click(screen.getByRole('button', { name: 'Post' }))

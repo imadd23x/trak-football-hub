@@ -2,7 +2,7 @@ import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
 // TRAK-714 (TRAK-711 step 3, Imad 3 Dec): on a laptop (1280 × 800), Create › Post announcement opens the New
 // announcement form in Create's pop-up (TRAK-712), over the page the coach is on, and the address doesn't change. The
-// Answer by calendar opens fully on screen. Post posts, says "Posted to …" and closes; Announcements then lists it.
+// Answer by reel (TRAK-880) opens fully on screen. Post posts, says "Posted to …" and closes; Announcements then lists it.
 // Escape posts nothing. A phone (390 × 844) still goes to the Announcements page. Production build, synthetic
 // intercepted backend. Test people are named after footballers.
 const COACH = '97140000-0000-4000-8000-000000000001'
@@ -69,19 +69,19 @@ test('on a laptop, Post announcement opens in the pop-up over the page; Post pos
   expect(Math.abs(box.x + box.width / 2 - 640)).toBeLessThan(4)
   for (const name of ['Message', 'Link (optional)']) await expect(dialog.getByRole('textbox', { name })).toBeVisible()
 
-  // Ask for Got it: the Answer by calendar opens whole, on screen, unclipped.
-  await dialog.getByText('Ask for Got it').click()
+  // Ask for confirmation: the Answer by reel opens whole, on screen, unclipped.
+  await dialog.getByText('Ask for confirmation').click()
   await dialog.getByRole('button', { name: /^Answer by/ }).click()
-  const calendar = page.getByRole('dialog', { name: 'Answer by calendar' })
+  const calendar = page.getByRole('dialog', { name: 'Answer by', exact: true })
   await expect(calendar).toBeVisible()
   await page.waitForTimeout(500)
   await expect(calendar).toBeInViewport({ ratio: 1 })
   const cal = (await calendar.boundingBox())!
-  expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('[aria-label="Answer by calendar"]'), [cal.x + cal.width / 2, cal.y + 12])).toBe(true)
+  expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('[role="dialog"][aria-label="Answer by"]'), [cal.x + cal.width / 2, cal.y + 12])).toBe(true)
   await page.keyboard.press('Escape')
   await expect(calendar).toBeHidden()
   await expect(dialog).toBeVisible()
-  await dialog.getByText('Ask for Got it').click()
+  await dialog.getByText('Ask for confirmation').click()
 
   // Post: posted, the same confirmation, closed, focus on Create, still on the same page.
   await dialog.getByRole('textbox', { name: 'Message' }).fill('No training on Friday.')

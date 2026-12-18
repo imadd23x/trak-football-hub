@@ -1,4 +1,5 @@
 import fragment from './badge-pin.frag?raw'
+import digits from './badge-pin-digits.png'
 import { BADGE_METAL } from '@/lib/fixed-colours'
 
 /* TRAK-887: the premium badge, an enamel pin with a liquid chrome edge (Badges.pen, "Trak Player Badges · Premium";
@@ -8,12 +9,16 @@ import { BADGE_METAL } from '@/lib/fixed-colours'
 
 /** The Premium page's finish: enamel polish, metal thickness, the chrome rim and its liquid flow, the tier tint. */
 const FINISH = { polish: 0.8, depth: 0.035, rim: 0.034, chromeMetal: 1.13, dispersion: 0.8, liquid: 1.45, flow: 0.65, tint: 0.22, cycle: 10.4 }
-const NAMES = ['resolution', 'time', 'motion', 'metal', ...Object.keys(FINISH)]
+const NAMES = ['resolution', 'time', 'motion', 'metal', 'earnedDate', 'dateGlyphs', ...Object.keys(FINISH)]
 const VERTEX = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }'
 // The rim's liquid flow runs on the clock: a phone's mediump floats lose it within minutes.
 const PRECISION = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
 
-type Pins = { gl: WebGLRenderingContext; canvas: HTMLCanvasElement; at: Record<string, WebGLUniformLocation | null> }
+type Pins = {
+  gl: WebGLRenderingContext; canvas: HTMLCanvasElement; at: Record<string, WebGLUniformLocation | null>
+  /** The engraving's ten digits and dot (the Pen page's atlas), once loaded. */
+  glyphs?: Promise<WebGLTexture | null>
+}
 let shared: Pins | null | undefined
 
 /** The one context, made on first use: null where there's no WebGL or the shader doesn't build. */
@@ -44,6 +49,7 @@ function pins(): Pins | null {
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
   const at = Object.fromEntries(NAMES.map(name => [name, gl.getUniformLocation(program, `u_${name}`)])) as Pins['at']
   for (const [name, value] of Object.entries(FINISH)) gl.uniform1f(at[name], value)
+  gl.uniform1i(at.dateGlyphs, 1)
   // A phone can take the context back (low memory, a long time in the background): the next pin makes a new one.
   canvas.addEventListener('webglcontextlost', () => { shared = undefined })
   return shared = { gl, canvas, at }
@@ -82,14 +88,28 @@ function upload({ gl }: Pins, art: TexImageSource) {
   return texture
 }
 
-/** One frame of the pin, `px` square, `seconds` into its turn (or the still front). */
-function draw({ gl, canvas, at }: Pins, texture: WebGLTexture | null, px: number, metal: number[], seconds: number, turning: boolean) {
+/** The engraving's digits on texture unit 1, uploaded once per context. */
+function glyphs(pin: Pins) {
+  pin.glyphs ??= artwork(digits).then(art => {
+    const { gl } = pin
+    gl.activeTexture(gl.TEXTURE1)
+    const texture = upload(pin, art)
+    gl.activeTexture(gl.TEXTURE0)
+    return texture
+  }).catch(() => null)
+  return pin.glyphs
+}
+
+/** One frame of the pin, `px` square, `seconds` into its turn (or the still front), its back engraved with `date`. */
+function draw({ gl, canvas, at }: Pins, texture: WebGLTexture | null, px: number, metal: number[], seconds: number, turning: boolean,
+  date: readonly number[] = [0, 0, 0]) {
   if (canvas.width !== px || canvas.height !== px) canvas.width = canvas.height = px
   gl.viewport(0, 0, px, px)
   gl.uniform2f(at.resolution, px, px)
   gl.uniform1f(at.time, seconds)
   gl.uniform1f(at.motion, turning ? 1 : 0)
   gl.uniform3fv(at.metal, metal)
+  gl.uniform3fv(at.earnedDate, date)
   gl.bindTexture(gl.TEXTURE_2D, texture)
   gl.clearColor(0, 0, 0, 0)
   gl.clear(gl.COLOR_BUFFER_BIT)
@@ -124,12 +144,15 @@ export function pinFront(src: string, px: number, metal: string, dot?: number) {
   return front
 }
 
-/** Turns the pin on `target` from its front, about 30 frames a second, until the returned stop; null if it can't. */
-export async function turnPin(target: HTMLCanvasElement, src: string, px: number, metal: string, dot?: number) {
+/** Turns the pin on `target` from its front, about 30 frames a second, until the returned stop; null if it can't. Its
+ *  back is engraved with the day it was earned ([year, month, day]), or plain without one. */
+export async function turnPin(target: HTMLCanvasElement, src: string, px: number, metal: string, dot?: number, date?: readonly number[]) {
   const art = await artwork(src, dot).catch(() => null)
   const pin = pins()
   const out = target.getContext('2d')
   if (!art || !pin || !out || pin.gl.isContextLost()) return null
+  // Without its digits the back stays plain rather than engraved with nothing.
+  const engraved = date && await glyphs(pin) ? date : undefined
   target.width = target.height = px
   const texture = upload(pin, art)
   const colour = rgb(metal), start = performance.now()
@@ -139,7 +162,7 @@ export async function turnPin(target: HTMLCanvasElement, src: string, px: number
     // A lost context draws nothing: keep the last frame rather than a blank pin.
     if (now - last < 32 || pin.gl.isContextLost()) return
     last = now
-    draw(pin, texture, px, colour, (now - start) / 1000, true)
+    draw(pin, texture, px, colour, (now - start) / 1000, true, engraved)
     out.clearRect(0, 0, px, px)
     out.drawImage(pin.canvas, 0, 0)
   }

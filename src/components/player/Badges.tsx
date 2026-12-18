@@ -9,7 +9,7 @@ import { useFamilyFeature } from '@/components/trak/parked'
 import { useAuth } from '@/contexts/AuthContext'
 import { useMedia } from '@/hooks/use-media'
 import {
-  BADGES, BADGE_SETS, earned, freshBadges, markBadgesSeen, nextUp, progressOf, seenBadges, useBadgeCounts,
+  BADGES, BADGE_SETS, earned, earnedOn, freshBadges, markBadgesSeen, nextUp, progressOf, seenBadges, useBadgeCounts,
   type Badge, type BadgeCounts,
 } from '@/lib/badges'
 import { BADGE_EDGE, BADGE_METAL } from '@/lib/fixed-colours'
@@ -35,8 +35,8 @@ const name = (badge: Badge) => `badges:${badge.id}_name` as 'badges:kickoff_name
 
 /** TRAK-887: the premium pin (badge-pin.ts), turning where `turn` asks and motion is allowed, else its still front;
  *  the flat artwork where pins can't be drawn. The same pin in both states, with a muted metal finish until earned. */
-function BadgeMark({ badge, on = true, size = 72, turn, lazy }: {
-  badge: Badge; on?: boolean; size?: number; turn?: boolean; lazy?: boolean
+function BadgeMark({ badge, on = true, size = 72, turn, lazy, date }: {
+  badge: Badge; on?: boolean; size?: number; turn?: boolean; lazy?: boolean; date?: readonly number[]
 }) {
   const folder = badge.set === 'month' ? './badge-art/monthly' : './badge-art'
   const src = badgeArt[`${folder}/${badge.id}.webp`]
@@ -49,18 +49,19 @@ function BadgeMark({ badge, on = true, size = 72, turn, lazy }: {
   const metal = BADGE_EDGE[badge.id] ?? BADGE_EDGE.apps50
   const dot = centreTop ? parseFloat(centreTop) / 100 : undefined
   const canvas = useRef<HTMLCanvasElement>(null)
+  const day = date?.join('-')
   // A picture of the still front, 'turning', null for the flat artwork, undefined while the pin is drawn.
   const [pin, setPin] = useState<string | null | undefined>(() => !src || !pinsWork() ? null : turning ? undefined : frontNow(src, px))
   useEffect(() => {
     if (!src || !pinsWork()) return
     let gone = false, stop: (() => void) | null = null
-    if (turning && canvas.current) void turnPin(canvas.current, src, px, metal, dot).then(drawing => {
+    if (turning && canvas.current) void turnPin(canvas.current, src, px, metal, dot, day?.split('-').map(Number)).then(drawing => {
       if (gone) drawing?.()
       else { stop = drawing; setPin(drawing ? 'turning' : null) }
     })
     else void pinFront(src, px, metal, dot).then(front => { if (!gone) setPin(front) })
     return () => { gone = true; stop?.() }
-  }, [turning, src, px, metal, dot])
+  }, [turning, src, px, metal, dot, day])
   const flat = pin === null
   const reveal = flat && turn && ready
 
@@ -121,7 +122,7 @@ function BadgeSheet({ badge, counts, onClose }: { badge: Badge | null; counts: B
   const on = !!badge && earned(badge, counts)
   return <BottomSheet className="arc" detents={[0.62]} open={!!badge} onOpenChange={open => { if (!open) onClose() }} title={badge ? t(`badges:set_${badge.set}`) : ''}>
     {badge && <div className="grid justify-items-center gap-3.5 px-2 pb-2.5 pt-5 text-center [perspective:900px]">
-      <BadgeMark key={badge.id} badge={badge} on={on} size={176} turn />
+      <BadgeMark key={badge.id} badge={badge} on={on} size={176} turn date={earnedOn(badge, counts)} />
       <p className="m-0 font-kit text-[38px] uppercase leading-none text-ink">{t(name(badge))}</p>
       <p className="m-0 text-[15px] font-medium text-ink">{t(`badges:${badge.id}_how` as 'badges:kickoff_how')}</p>
       {on ? <p className="m-0 inline-flex items-center gap-2 text-sm font-semibold text-ink-2">
@@ -215,9 +216,11 @@ export function CardBadges() {
 /** The welcome to a squad: Kick-off, the player's first badge. */
 export function FirstBadge() {
   const { t } = useTranslation()
+  // Kick-off is earned now: its back carries today.
+  const [today] = useState(() => { const now = new Date(); return [now.getFullYear(), now.getMonth() + 1, now.getDate()] })
   if (!useFamilyFeature('badges')) return null
   return <div className="grid justify-items-center gap-3.5 pt-6 text-center [perspective:900px]">
-    <BadgeMark badge={BADGES[0]} size={176} turn />
+    <BadgeMark badge={BADGES[0]} size={176} turn date={today} />
     <p className="m-0 text-sm text-ink-3">{t('badges:firstBadge')}</p>
     <p className="m-0 font-kit text-[46px] uppercase leading-none text-ink">{t('badges:kickoff_name')}</p>
   </div>

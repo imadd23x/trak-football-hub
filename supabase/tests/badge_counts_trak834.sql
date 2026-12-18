@@ -170,8 +170,10 @@ SELECT pg_temp.b834check(pg_temp.b834counts(ARRAY['about','looks','early','alway
   '1 self-reflections and reports: on joining, two report days, one five days early, every report day of a season; the report still waiting counts for nothing',
   pg_temp.b834counts(ARRAY['about','looks','early','always','ever','hwall'])::text);
 SELECT pg_temp.b834check(pg_temp.b834counts(ARRAY['met','picks','met_objectives','hw','hwweek','task1'])
-    = '{"met": 2, "picks": 2, "met_objectives": [{"title": "Scans before receiving", "band": null}, {"title": "Wins their headers", "band": "physical"}],
-        "hw": 3, "hwweek": 1, "task1": 1}'::jsonb,
+    = jsonb_build_object('met', 2, 'picks', 2, 'met_objectives', jsonb_build_array(
+        jsonb_build_object('title', 'Scans before receiving', 'band', null, 'on', ((now() - interval '20 days') AT TIME ZONE 'Europe/Athens')::date),
+        jsonb_build_object('title', 'Wins their headers', 'band', 'physical', 'on', ((now() - interval '20 days') AT TIME ZONE 'Europe/Athens')::date)),
+      'hw', 3, 'hwweek', 1, 'task1', 1),
   '1 objectives met and his own choices, only shared ones; homework sessions and a full week; a task ticked off, not one only opened',
   pg_temp.b834counts(ARRAY['met','picks','met_objectives','hw','hwweek','task1'])::text);
 
@@ -182,6 +184,40 @@ SELECT pg_temp.b834check((SELECT jsonb_build_object('apps', count(*) FILTER (WHE
   '2 matches agree with his Matches and Stats (matches_for_player)');
 SELECT pg_temp.b834check((SELECT attended FROM public.child_training_attendance(pg_temp.b834id(20))) = (public.my_badge_counts() ->> 'tr')::integer,
   '2 trainings agree with his Stats (child_training_attendance)');
+
+-- ── 2b. TRAK-887: the day each count went up ────────────────────────────────
+-- Every count has as many days as its number, and his are the fixtures' own days.
+SELECT pg_temp.b834check(NOT EXISTS (SELECT 1 FROM public.my_badge_counts() c, jsonb_each(c -> 'days') d(k, days)
+    WHERE k <> 'kickoff' AND coalesce(jsonb_array_length(days), 0) <> (c ->> k)::integer),
+  '2b every count has one day for each step', (SELECT (c -> 'days')::text FROM public.my_badge_counts() c));
+SELECT pg_temp.b834check((SELECT (c -> 'days') - 'kickoff' - 'about' - 'task1' - 'met' - 'picks' FROM public.my_badge_counts() c) = jsonb_build_object(
+    'apps', jsonb_build_array(pg_temp.b834day(10,10), pg_temp.b834day(10,20), pg_temp.b834day(11,20), pg_temp.b834day(11,25)),
+    'starts', jsonb_build_array(pg_temp.b834day(10,10), pg_temp.b834day(11,20), pg_temp.b834day(11,25)),
+    'goals', jsonb_build_array(pg_temp.b834day(10,10), pg_temp.b834day(10,10), pg_temp.b834day(10,10), pg_temp.b834day(11,20)),
+    'hat', jsonb_build_array(pg_temp.b834day(10,10)), 'above', jsonb_build_array(pg_temp.b834day(10,20)),
+    'homeaway', jsonb_build_array(pg_temp.b834day(10,20), pg_temp.b834day(11,25)),
+    'tr', jsonb_build_array(pg_temp.b834day(11,3), pg_temp.b834day(11,10), pg_temp.b834day(11,17), pg_temp.b834day(12,1)),
+    'fullmonth', jsonb_build_array(pg_temp.b834day(11,17)),
+    'ever', jsonb_build_array(pg_temp.b834day(12,1)), 'hwall', jsonb_build_array(pg_temp.b834day(12,1)),
+    'always', jsonb_build_array(pg_temp.b834day(12,1)),
+    'hw', jsonb_build_array(pg_temp.b834day(12,2), pg_temp.b834day(12,4), pg_temp.b834day(12,9)),
+    'hwweek', jsonb_build_array(pg_temp.b834day(12,4)),
+    'looks', jsonb_build_array(pg_temp.b834day(10,27), pg_temp.b834day(11,30)), 'early', jsonb_build_array(pg_temp.b834day(10,27)),
+    'bday', jsonb_build_array(pg_temp.b834day(10,10)), 'opener', jsonb_build_array(pg_temp.b834day(10,10)),
+    'moved', jsonb_build_array(pg_temp.b834day(11,25)),
+    'pos', jsonb_build_array(pg_temp.b834day(10,10), pg_temp.b834day(10,20), pg_temp.b834day(11,20)),
+    'moct', jsonb_build_array(pg_temp.b834day(10,10), pg_temp.b834day(10,20)),
+    'mnov', jsonb_build_array(pg_temp.b834day(11,3), pg_temp.b834day(11,10), pg_temp.b834day(11,17)),
+    'mdec', jsonb_build_array(pg_temp.b834day(12,1))),
+  '2b match, training, report, homework and self-reflection days: a hat-trick''s three goals on one day, home and away when both are reached, a month''s last training',
+  (SELECT (c -> 'days')::text FROM public.my_badge_counts() c));
+SELECT pg_temp.b834check((SELECT c -> 'days' -> 'met' = jsonb_build_array(((now() - interval '20 days') AT TIME ZONE 'Europe/Athens')::date,
+      ((now() - interval '20 days') AT TIME ZONE 'Europe/Athens')::date)
+    AND c -> 'days' -> 'about' = jsonb_build_array(((now() - interval '300 days') AT TIME ZONE 'Europe/Athens')::date)
+    AND jsonb_array_length(c -> 'days' -> 'kickoff') = 1 AND jsonb_array_length(c -> 'days' -> 'task1') = 1
+    FROM public.my_badge_counts() c),
+  '2b moments are days in the academy''s time zone: objectives met, his answers on joining; Kick-off and a task have theirs',
+  (SELECT (c -> 'days')::text FROM public.my_badge_counts() c));
 
 -- ── 3. Nothing about anyone else ────────────────────────────────────────────
 SELECT pg_temp.b834actor(21);

@@ -2,7 +2,7 @@ import { test, expect, type BrowserContext, type Locator } from '@playwright/tes
 
 // TRAK-879 (Coach mockup 8/13, Imad 17 Dec): "the 'squad' and 'they answer' buttons are off, there is too much space to
 // the right and they are bunched up in the left." On the New task form both now fill the row, in equal parts, at
-// 390, 1,440 and 2,560 px, in English and Greek. Production build, synthetic intercepted backend; a coach with two
+// 390, 1,440 and 2,560 px, in English and Greek. Imad, 18 Dec: the New announcement form's Squad too. Production build, synthetic intercepted backend; a coach with two
 // squads, so Squad shows. Test people are named after footballers.
 const COACH = '97130000-0000-4000-8000-000000000879'
 
@@ -79,6 +79,33 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
     await expect(squad.getByRole('button', { name: 'U18' })).toHaveAttribute('aria-pressed', 'true')
     await page.waitForTimeout(400)
     await form.screenshot({ path: testInfo.outputPath(`879-form-${width}-${language}.png`) })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
+  })
+}
+
+for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [1440, 900, 'en'], [1440, 900, 'el'], [2560, 1440, 'en'], [2560, 1440, 'el']] as const) {
+  test(`TRAK-879: on the New announcement form Squad fills the row in equal parts at ${width} px (${language})`, async ({ page, context }, testInfo) => {
+    const w = language === 'el' ? { form: 'Νέα ανακοίνωση', squad: 'Ομάδα' } : { form: 'New announcement', squad: 'Squad' }
+    const unexpected: string[] = [], errors: string[] = []
+    page.on('pageerror', error => errors.push(error.message))
+    if (language === 'el') await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
+    await page.setViewportSize({ width, height })
+    await backend(context, unexpected)
+    await page.goto('/coach/announcements')
+    const form = page.getByRole('region', { name: w.form })
+    await expect(form).toBeVisible()
+    const squad = form.getByRole('group', { name: w.squad })
+    await expect(squad.getByRole('button', { name: 'U18' })).toBeVisible()
+    // As wide as the message under it.
+    const row = await fillsTheRow(squad, 2), message = (await form.getByRole('textbox').first().boundingBox())!
+    expect(Math.abs(row.x - message.x)).toBeLessThanOrEqual(1)
+    expect(Math.abs(row.width - message.width)).toBeLessThanOrEqual(1)
+    await squad.getByRole('button', { name: 'U18' }).click()
+    await expect(squad.getByRole('button', { name: 'U18' })).toHaveAttribute('aria-pressed', 'true')
+    await page.waitForTimeout(400)
+    await form.screenshot({ path: testInfo.outputPath(`879-announcement-${width}-${language}.png`) })
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])

@@ -19,7 +19,10 @@ export type BadgeSet = typeof BADGE_SETS[number]
 export type CountKey = 'kickoff' | 'about' | 'task1' | 'report1' | 'apps' | 'starts' | 'goals' | 'assists' | 'hat' | 'above'
   | 'homeaway' | 'tr' | 'fullmonth' | 'ever' | 'met' | 'pillars' | 'up' | 'hw' | 'hwweek' | 'hwall' | 'looks' | 'early'
   | 'picks' | 'always' | 'bday' | 'opener' | 'moved' | 'pos' | 'moct' | 'mnov' | 'mdec'
-export type BadgeCounts = Record<CountKey, number>
+/** TRAK-887: for each count, the days it went up by one, oldest first (yyyy-mm-dd); a badge whose target is N was
+ *  earned on the Nth. A count still at nought has none; a day not known is null. */
+export type BadgeDays = Partial<Record<CountKey, (string | null)[]>>
+export type BadgeCounts = Record<CountKey, number> & { days?: BadgeDays }
 
 export type Badge = { id: string; set: BadgeSet; count: CountKey; target: number }
 
@@ -43,11 +46,18 @@ export const BADGES: readonly Badge[] = [
 ]
 
 export const earned = (badge: Badge, counts: BadgeCounts) => counts[badge.count] >= badge.target
+/** The day an earned badge was earned, where it's known: [year, month, day], engraved on the pin's back. */
+export function earnedOn(badge: Badge, counts: BadgeCounts): [number, number, number] | undefined {
+  const day = earned(badge, counts) ? counts.days?.[badge.count]?.[badge.target - 1] : undefined
+  const parts = day?.match(/^(\d{4})-(\d{2})-(\d{2})/)
+  return parts ? [Number(parts[1]), Number(parts[2]), Number(parts[3])] : undefined
+}
 /** How far along, at most the target ("3 of 5"). */
 export const progressOf = (badge: Badge, counts: BadgeCounts) => Math.min(counts[badge.count], badge.target)
 
 /** What my_badge_counts() returns: every count but the app's own, and the objectives met with the band it knows. */
-export type ServerCounts = Omit<BadgeCounts, 'kickoff' | 'report1' | 'up' | 'pillars'> & { met_objectives: { title: string; band: Band | null }[] }
+export type ServerCounts = Omit<BadgeCounts, 'kickoff' | 'report1' | 'up' | 'pillars'>
+  & { met_objectives: { title: string; band: Band | null; on?: string | null }[] }
 
 /** A report whose ratings went up a band (a stage) since the report before, as its story shows it. */
 const wentUp = (one: FamilyReport) => {
@@ -60,9 +70,20 @@ const wentUp = (one: FamilyReport) => {
  *  bands of the objectives met (the database knows a player's own choice's; the ready-made ones have theirs here). */
 export function badgeCounts({ met_objectives, ...server }: ServerCounts, reports: FamilyReport[], userId: string): BadgeCounts {
   const bands = new Set(met_objectives.map(o => o.band ?? objectiveBand(o.title)).filter(Boolean))
+  const opened = reports.map(one => openedAt(userId, userId, 'report', one.evaluation_id)).filter((at): at is number => at != null)
+  const up = reports.filter(wentUp)
+  // TRAK-887: the day each band was first met, for All four.
+  const firstMet = new Map<string, string>()
+  for (const o of met_objectives.filter(o => o.on).sort((a, b) => a.on!.localeCompare(b.on!))) {
+    const band = o.band ?? objectiveBand(o.title)
+    if (band && !firstMet.has(band)) firstMet.set(band, o.on!)
+  }
   return {
-    ...server, kickoff: 1, pillars: bands.size, up: reports.filter(wentUp).length,
-    report1: reports.filter(one => openedAt(userId, userId, 'report', one.evaluation_id) != null).length,
+    ...server, kickoff: 1, pillars: bands.size, up: up.length, report1: opened.length,
+    days: {
+      ...server.days, pillars: [...firstMet.values()], up: up.map(one => one.report.report_day).sort(),
+      report1: opened.sort((a, b) => a - b).map(at => new Date(at).toLocaleDateString('en-CA')),
+    },
   }
 }
 

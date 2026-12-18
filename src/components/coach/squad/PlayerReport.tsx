@@ -1,3 +1,4 @@
+import { RESULT_COLOURS } from '@/lib/fixed-colours'
 import type { ComponentType, ReactNode } from 'react'
 import { ArrowDown, ArrowUp, ChartColumn, FileText, Flag, House, Minus, Star, Target, TrafficCone, type LucideProps } from 'lucide-react'
 import { PitchIcon } from '@/components/icons/PitchIcon'
@@ -189,8 +190,6 @@ export function SentReport({ playerId, evaluationId, name, coachId }: { playerId
     : <p className="text-sm text-ink-2">{t('coachSquad:reportNotFound')}</p>
 }
 
-const LETTER_BG = { W: 'bg-success', D: 'bg-warning', L: 'bg-danger' } as const
-
 /** TRAK-883 (coach mockup 12/13): the report at a glance, four tiles at the top: the overall band against the last
  *  report, trainings attended, matches (the job done, or on the parents' copy played) and homework done. A tile shows
  *  only when the report has its numbers; the parents' copy has no homework (TRAK-826). */
@@ -224,7 +223,7 @@ function Tiles({ report, jobs }: { report: Report; jobs: boolean }) {
         label={t(job ? 'coachSquad:reportTileDidJob' : 'coachSquad:reportTilePlayed')}>
         {/* The results as the squares the player's Matches has; the scores are in Match by match. */}
         {results.length > 0 && <span aria-hidden="true" className="flex flex-wrap gap-1">
-          {results.map(r => <span key={r.id} className={`grid size-6 place-items-center rounded-[6px] text-xs font-semibold text-on-bright ${LETTER_BG[r.letter]}`}>{t(`common:letter_${r.letter}`)}</span>)}
+          {results.map(r => <span key={r.id} className="grid size-6 place-items-center rounded-[6px] text-xs font-semibold" style={RESULT_COLOURS[r.letter]}>{t(`common:letter_${r.letter}`)}</span>)}
         </span>}
       </Figure>
     </Tile>,

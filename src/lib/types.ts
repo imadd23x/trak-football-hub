@@ -39,7 +39,7 @@ export interface BandConfig {
 export const BANDS: BandConfig[] = [
   { word: 'Exceptional', color: '#5B21B6', text: '#5B21B6', bg: '#EDE9FE', border: '#4C1D95', ink: '#FFFFFF', minScore: 10 },
   { word: 'Good',        color: '#22C55E', text: '#15803D', bg: '#DCFCE7', border: '#15803D', ink: '#000000', minScore: 7 },
-  { word: 'Steady',      color: '#EAB308', text: '#A16207', bg: '#FEF9C3', border: '#A16207', ink: '#000000', minScore: 5 },
+  { word: 'Steady',      color: '#EAB308', text: '#2E2400', bg: '#FEF9C3', border: '#2E2400', ink: '#000000', minScore: 5 },
   { word: 'Developing',  color: '#F97316', text: '#C2410C', bg: '#FFEDD5', border: '#C2410C', ink: '#000000', minScore: 3 },
   { word: 'Difficult',   color: '#DC2626', text: '#B91C1C', bg: '#FEE2E2', border: '#991B1B', ink: '#FFFFFF', minScore: 0 },
 ]

@@ -55,3 +55,10 @@ export const BADGE_EDGE: Readonly<Record<string, string>> = Object.fromEntries(O
   '#D9AD87': 'look1 early choice always',
   '#CADEE7': 'mdec',
 }).flatMap(([metal, ids]) => ids.split(' ').map(id => [id, metal])))
+/** Reports colours (Imad, 18 Dec): a match result's square, light fills with dark letters (5.8:1 or more), the same in
+ *  every theme. Before: the theme's success, warning and danger, dark green, amber-brown and dark red under white. */
+export const RESULT_COLOURS = {
+  W: { background: '#22C55E', color: '#052E16' },
+  D: { background: '#EAB308', color: '#2E2400' },
+  L: { background: '#F87171', color: '#450A0A' },
+} as const

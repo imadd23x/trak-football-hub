@@ -13,6 +13,7 @@ import { ARRIVE, Bone } from '@/components/coach/Outline'
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { TriangleAlert } from 'lucide-react'
 import { Alert } from '@/components/arc/alert/alert'
+import { Badge } from '@/components/arc/badge/badge'
 import { Button } from '@/components/arc/button/button'
 import { useSquadRoster } from '@/components/coach/squad/useSquadRoster'
 import { useReportDayAnswers, useSentOnDay, useSquadEvaluations } from '@/components/coach/season-plan/useEvaluation'
@@ -104,8 +105,9 @@ export default function CoachEvaluation() {
   const period = squad && due?.dueOn && plan?.starts_on ? <p className="-mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-3">
       {t('seasonPlan:rdBelow', { squad, period: reportPeriod(periodFrom(lastReportDay, plan.starts_on), due.dueOn) })}
       {/* TRAK-842: a missed date as a small mark beside the period, not a box of its own. */}
-      {due.since && due.since < evaluations.today && <span className="inline-flex items-center gap-1 font-medium text-warning">
-        <TriangleAlert size={14} aria-hidden="true" />{t('seasonPlan:rdDueSince', { date: evalDay(due.since) })}</span>}
+      {/* Imad, 18 Dec: the solid yellow with dark words (TRAK-872), never amber words. */}
+      {due.since && due.since < evaluations.today && <Badge tone="attention" size="sm" icon={<TriangleAlert size={14} aria-hidden="true" />}>
+        {t('seasonPlan:rdDueSince', { date: evalDay(due.since) })}</Badge>}
     </p>
     // TRAK-884: the period line keeps its place while the reports load.
     : squad && (season.isPending || !evaluations.ready)

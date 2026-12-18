@@ -1,10 +1,10 @@
 /**
- * TRAK-855 (Light Pine 5/9), the switch-on: while a parent is in the app, the family frame puts light Pine on <html>,
- * on a phone and on a laptop, Settings included, so pop-ups portalled to <body> take it too. No switch. Leaving the
- * frame takes it off. A player is not touched: without the player frame, no look; with it, the player's own choice.
+ * TRAK-855 (Light Pine 5/9) put light Pine on <html> while a parent was in the app. Since TRAK-858 light Pine is the
+ * base colours (src/index.css :root), so the family frame adds no class and no theme for a parent, on a phone and on a
+ * laptop, Settings included. A player without the player frame gets the base look too; with it, the player's own choice.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, screen, waitFor } from '@testing-library/react'
+import { cleanup, screen } from '@testing-library/react'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
@@ -45,32 +45,32 @@ afterEach(() => {
   root().classList.remove('trak-pine'); delete root().dataset.theme; localStorage.clear()
 })
 
-describe('TRAK-855: light Pine for parents', { timeout: 20_000 }, () => {
-  it('a parent on a phone: light Pine on <html>; leaving the frame takes it off', async () => {
+describe('TRAK-858: a parent gets the base look, with nothing added', { timeout: 20_000 }, () => {
+  it('a parent on a phone: no class and no theme on <html>', async () => {
     screenIs(false)
     signIn('parent')
     renderApp('/parent/matches')
-    await waitFor(() => expect(html()).toEqual({ pine: true, theme: 'light' }), { timeout: 5000 })
-    cleanup()
+    await screen.findByRole('tablist', { name: 'Parent' }, { timeout: 5000 })
     expect(html()).toEqual({ pine: false, theme: undefined })
   })
 
-  it('a parent on a laptop, in the side menu frame: light Pine', async () => {
+  it('a parent on a laptop, in the side menu frame: nothing added', async () => {
     screenIs(true)
     signIn('parent')
     renderApp('/parent/matches')
     await screen.findByRole('navigation', { name: 'Trak' }, { timeout: 5000 })
-    expect(html()).toEqual({ pine: true, theme: 'light' })
+    expect(html()).toEqual({ pine: false, theme: undefined })
   })
 
-  it("a parent's Settings, reached through the coach frame: light Pine", async () => {
+  it("a parent's Settings, reached through the coach frame: nothing added", async () => {
     screenIs(false)
     signIn('parent')
     renderApp('/settings')
-    await waitFor(() => expect(html()).toEqual({ pine: true, theme: 'light' }), { timeout: 5000 })
+    await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })
+    expect(html()).toEqual({ pine: false, theme: undefined })
   })
 
-  it('a player without the player frame: no light Pine', async () => {
+  it('a player without the player frame: nothing added', async () => {
     screenIs(false)
     signIn('player')
     renderApp('/player/matches')

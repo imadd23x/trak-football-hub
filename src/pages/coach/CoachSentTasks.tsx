@@ -15,6 +15,8 @@ import { useTranslation } from '@/lib/i18n'
 import { CoachTaskCompose } from '@/pages/coach/CoachTaskCompose'
 import { SentHomework } from '@/components/coach/season-plan/HomeworkParts'
 import { useFeature } from '@/components/trak/parked'
+import { usePlayItRightWords } from '@/lib/library/play-it-right-words'
+import { homeworkTitle } from '@/lib/play-it-right-homework'
 
 /* TRAK-670 board 3 (Tarek's mockup, 1 Dec; Kostas, 2 Dec): Sent tasks, its own row in the coach's menu. Every task
    the coach sent from "+", newest first, past ones included, each with who answered (WhoAnswered). It shows the squad
@@ -23,7 +25,8 @@ import { useFeature } from '@/components/trak/parked'
    TRAK-793 (Kostas, 10 Dec; mockup 49w5zUqeDLPQhyfLLMiBxe): called Tasks, at /coach/tasks. The New task form sits on
    top, the same form as "+" › Send a task, as Announcements has its New announcement form; what was sent is below,
    under Sent. On a phone, "+" › Send a task comes here.
-   TRAK-826: with idp, the homework given on report day sits between them, under Homework. */
+   TRAK-826: with idp, the homework given on report day sits between them, under Homework.
+   TRAK-893: Squad average's Send Play It Right homework opens the form on Play It Right, for that squad. */
 
 export default function CoachSentTasks() {
   const { t } = useTranslation()
@@ -38,7 +41,9 @@ export default function CoachSentTasks() {
   const title = t('coachTasks:sentTasks')
   const shown = sent.data?.filter(task => coachSquad.inSquad(task.squad))
   // "+" › Send a task on a phone while this page is open: back to the form.
-  const fromCreate = (location.state as { write?: boolean } | null)?.write === true
+  const state = location.state as { write?: boolean; playItRight?: string } | null
+  const fromCreate = state?.write === true
+  const words = usePlayItRightWords()
   const firstVisit = useRef(location.key)
   useEffect(() => {
     if (fromCreate && location.key !== firstVisit.current) document.getElementById('new-task')?.scrollIntoView?.({ block: 'nearest' })
@@ -48,7 +53,7 @@ export default function CoachSentTasks() {
   if (sent.isError) list = <LoadError what={t('coachTasks:yourSentTasks')} onRetry={() => void sent.refetch()} retrying={sent.isFetching} />
   else if (!shown) list = <LoadingSkeleton label={t('coachTasks:loadingSent')} lines={2} rows={2} />
   else if (!shown.length) list = <p className="text-sm text-ink-2">{t('coachTasks:noneSent')}</p>
-  else list = shown.map(task => <SentCard key={task.task_id} task={task} showSquad={coachSquad.everySquad} now={now} />)
+  else list = shown.map(task => <SentCard key={task.task_id} task={task} title={homeworkTitle(task.title, words.part)} showSquad={coachSquad.everySquad} now={now} />)
 
   return (
     <div className="min-h-screen bg-ground pb-24">
@@ -58,7 +63,7 @@ export default function CoachSentTasks() {
         <div className="grid gap-6">
           <section aria-labelledby="new-task" className="grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
             <h2 id="new-task" className="text-lg font-medium text-ink">{t('coachTasks:newTask')}</h2>
-            <CoachTaskCompose className="grid gap-4" onSent={() => void sent.refetch()} />
+            <CoachTaskCompose className="grid gap-4" onSent={() => void sent.refetch()} start={state?.playItRight ? { squad: state.playItRight } : undefined} />
           </section>
           {idp && <SentHomework coachId={user?.id} inSquad={coachSquad.inSquad} />}
           <section aria-labelledby="sent-tasks" className="grid gap-3">
@@ -72,12 +77,12 @@ export default function CoachSentTasks() {
   )
 }
 
-function SentCard({ task, showSquad, now }: { task: SentTask; showSquad: boolean; now: number }) {
+function SentCard({ task, title, showSquad, now }: { task: SentTask; title: string; showSquad: boolean; now: number }) {
   return (
     <article className="grid gap-3 rounded-2xl border border-line bg-surface px-5 pt-5 pb-3 laptop:px-6 laptop:pt-6 laptop:pb-4">
       <p className="text-sm text-ink-3">{sentLine(task, showSquad, now)}</p>
-      <p className="whitespace-pre-wrap break-words text-base text-ink">{task.title}</p>
-      <WhoAnswered about={task.task_id} name={task.title} />
+      <p className="whitespace-pre-wrap break-words text-base text-ink">{title}</p>
+      <WhoAnswered about={task.task_id} name={title} />
     </article>
   )
 }

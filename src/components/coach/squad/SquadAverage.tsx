@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { CategoryBar } from '@/components/trak/CategoryBar'
 import { AREA_WORD } from '@/lib/rating-areas'
 import { squadAverage } from '@/lib/squad/attributes'
@@ -6,8 +6,9 @@ import type { AssessmentRow } from '@/lib/squad/snapshot'
 import { useTranslation } from '@/lib/i18n'
 
 /** TRAK-889 (B2, mockup 18 Dec): on top of Squad › Players, the squad's average in each rating band over each player's
- *  latest assessment, as the band bars (the word, no number), the lowest marked. Coach only. Stages for U12 and under. */
-export function SquadAverage({ assessments, total }: { assessments: AssessmentRow[]; total: number }) {
+ *  latest assessment, as the band bars (the word, no number), the lowest marked. Coach only. Stages for U12 and under.
+ *  `children` sit under the bars (TRAK-893: Send Play It Right homework). */
+export function SquadAverage({ assessments, total, children }: { assessments: AssessmentRow[]; total: number; children?: ReactNode }) {
   const { t } = useTranslation()
   const average = useMemo(() => squadAverage(assessments), [assessments])
   return <section aria-labelledby="squad-average" className="arc grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
@@ -23,5 +24,6 @@ export function SquadAverage({ assessments, total }: { assessments: AssessmentRo
           : <CategoryBar key={key} label={t(AREA_WORD[key])} score={value ?? undefined} tag={tag} />
       })}
     </div>
+    {children}
   </section>
 }

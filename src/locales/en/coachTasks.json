@@ -1,5 +1,9 @@
 {
   "sendTask": "Send a task",
+  "sendWhat": "What",
+  "kindTask": "Task",
+  "kindPlayItRight": "Play It Right",
+  "part": "Part",
   "to": "To",
   "wholeSquad": "Whole squad",
   "answer": "They answer",

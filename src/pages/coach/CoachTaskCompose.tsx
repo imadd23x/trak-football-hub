@@ -35,6 +35,9 @@ function previewOf(title: string, kind: string, day: string, coachName: string |
 }
 
 const SQUAD = 'squad'
+/** TRAK-879 (Imad, 17 Dec): Squad and They answer fill the row in equal parts, as the line-up's switches do. On a phone
+ *  "Ready for review" is wider than a third of the row, so it goes on two lines rather than being cut. */
+const FILL = '[&>div]:w-full [&_button]:flex-1 [&_button]:px-2 [&_button]:whitespace-normal [&_button]:leading-tight'
 const field = 'w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-[16px] text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 export function CoachTaskCompose({ className, onSent }: { className?: string; onSent: () => void }) {
@@ -72,7 +75,7 @@ export function CoachTaskCompose({ className, onSent }: { className?: string; on
     <div className={className}>
       {roster.squads.length >= 2 && <div className="arc-trak-field grid gap-1.5">
         <span aria-hidden="true">{t('nav:squad')}</span>
-        <SegmentedControl label={t('nav:squad')} value={squad} onValueChange={change(v => { setSquadPick(v); setTo(SQUAD) })}
+        <SegmentedControl label={t('nav:squad')} className={FILL} value={squad} onValueChange={change(v => { setSquadPick(v); setTo(SQUAD) })}
           options={roster.squads.map(s => ({ value: s, label: s }))} />
       </div>}
       {/* The small field label as the other fields have it; Select's own label stays for screen readers. */}
@@ -83,7 +86,7 @@ export function CoachTaskCompose({ className, onSent }: { className?: string; on
       </div>
       <div className="arc-trak-field grid gap-1.5">
         <span aria-hidden="true">{t('coachTasks:answer')}</span>
-        <SegmentedControl label={t('coachTasks:answer')} value={kind} onValueChange={change(setKind)} options={[
+        <SegmentedControl label={t('coachTasks:answer')} className={FILL} value={kind} onValueChange={change(setKind)} options={[
           { value: 'got_it', label: t('coachTasks:gotIt') }, { value: 'done', label: t('coachTasks:done') },
           { value: 'ready_for_review', label: t('coachTasks:readyForReview') }]} />
       </div>

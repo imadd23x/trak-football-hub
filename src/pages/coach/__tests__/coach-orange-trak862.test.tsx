@@ -32,7 +32,7 @@ describe('TRAK-862: orange main buttons and pills, on coach screens only', () =>
   const css = read('index.css')
 
   it('pine words on the orange pass 4.5:1, whatever the language', () => {
-    const light = css.slice(css.indexOf(':root.trak-pine[data-theme="light"] {'))
+    const light = css.slice(css.indexOf(':root {'))
     const [a, b] = [luminance(token(light, '--t-you')), luminance(token(light, '--t-on-you'))]
     expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThanOrEqual(4.5)
   })

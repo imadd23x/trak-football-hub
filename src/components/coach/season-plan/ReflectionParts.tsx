@@ -4,7 +4,7 @@ import { Lock } from 'lucide-react'
 import { Badge } from '@/components/arc/badge/badge'
 import { Button } from '@/components/arc/button/button'
 import { ObjectivePath } from '@/components/player/ObjectivePath'
-import { useJoiningAnswers, useRemindReflections, type Reflection } from '@/lib/self-reflection'
+import { answerWord, useJoiningAnswers, useRemindReflections, type Reflection } from '@/lib/self-reflection'
 import { useSquadRoster } from '@/components/coach/squad/useSquadRoster'
 import { AREA_WORD, youngSquad } from '@/lib/rating-areas'
 import { lineWord } from '@/lib/position-words'
@@ -48,16 +48,17 @@ export function JoiningCount({ coachId, squad }: { coachId: string; squad: strin
 }
 
 /** A player's self-reflection on their report day page. `onAdd` adds their choice to next period's objectives, false
- *  when two are set already. */
-export function ReflectionCard({ name, squad, reflection, added, onAdd }: {
-  name: string; squad: string; reflection: Reflection | undefined; added: boolean; onAdd: () => boolean
+ *  when two are set already. TRAK-890: `joining`, their answers on joining a squad, on Assess player: the joining
+ *  questions' words, and no Add. */
+export function ReflectionCard({ name, squad, reflection, added = false, onAdd, joining = false }: {
+  name: string; squad: string; reflection: Reflection | undefined; added?: boolean; onAdd?: () => boolean; joining?: boolean
 }) {
   const { t } = useTranslation()
   const [full, setFull] = useState(false)
   const young = youngSquad(squad)
   const label = (text: string) => <p className="text-sm text-ink-3">{text}</p>
   const chips = (words: string[]) => <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-    {words.map(word => <li key={word} className="rounded-full border border-line bg-raised px-3 py-1 text-sm text-ink">{word}</li>)}
+    {words.map(word => <li key={word} className="rounded-full border border-line bg-raised px-3 py-1 text-sm text-ink">{answerWord(word)}</li>)}
   </ul>
   const sent = reflection && format(parseISO(reflection.sent_at), 'EEE d MMM', { locale: dateLocale() })
   return <section aria-labelledby="rd-reflection" className={card}>
@@ -66,9 +67,9 @@ export function ReflectionCard({ name, squad, reflection, added, onAdd }: {
       {sent && <span className="text-sm text-ink-3">{young ? t('seasonPlan:rdWithParentOn', { date: sent }) : sent}</span>}
     </div>
     {!reflection ? <p className="text-sm text-ink-2">{t('seasonPlan:rdNotInYet')}</p> : <>
-      <div className="grid gap-2">{label(t(young ? 'seasonPlan:rdEnjoyedMost' : 'seasonPlan:rdWentBest'))}{chips(reflection.best)}</div>
+      <div className="grid gap-2">{label(t(joining ? 'reflection:summaryBestAt' : young ? 'seasonPlan:rdEnjoyedMost' : 'seasonPlan:rdWentBest'))}{chips(reflection.best)}</div>
       <div className="grid gap-2">
-        {label(t(young ? 'seasonPlan:rdFeltTricky' : 'seasonPlan:rdFoundHard'))}{chips(reflection.hard)}
+        {label(t(young && !joining ? 'seasonPlan:rdFeltTricky' : 'seasonPlan:rdFoundHard'))}{chips(reflection.hard)}
         {reflection.hard_why && <p className="whitespace-pre-line break-words border-l-2 border-line pl-3 text-sm text-ink-2">{reflection.hard_why}</p>}
       </div>
       {reflection.next_position && <div className="grid gap-1">
@@ -79,7 +80,7 @@ export function ReflectionCard({ name, squad, reflection, added, onAdd }: {
           {label(t('seasonPlan:rdWantsToWork', { band: t(AREA_WORD[reflection.next_band]) }))}
           <p className="break-words text-[15px] font-medium text-ink">{reflection.next_title}</p>
         </div>
-        {added ? <Badge tone="success" size="sm">{t('seasonPlan:rdAdded')}</Badge>
+        {!onAdd ? null : added ? <Badge tone="success" size="sm">{t('seasonPlan:rdAdded')}</Badge>
           : <Button size="sm" variant="secondary" onClick={() => setFull(!onAdd())}>{t('seasonPlan:rdAdd')}</Button>}
       </div>}
       {full && !added && <p role="status" className="text-sm text-warning">{t('seasonPlan:rdTwoAtATime')}</p>}

@@ -109,5 +109,6 @@
   "stage_emerging_hint": "In some games",
   "stage_consistent_hint": "In most games",
   "ratingsLineFour": "Technical {{technical}} · Tactical {{tactical}} · Physical {{physical}} · Attitude {{attitude}}",
-  "noOverallStages": "Stages have no overall band"
+  "noOverallStages": "Stages have no overall band",
+  "reflectionIn": "self-reflection in"
 }

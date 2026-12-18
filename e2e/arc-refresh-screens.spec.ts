@@ -62,6 +62,8 @@ async function coachBackend(context: BrowserContext, unexpected: string[], withM
     if (path === '/rest/v1/coach_team_kits') return json([])
     // TRAK-263: the Players view's profile facts (TRAK-260).
     if (path === '/rest/v1/squad_player_profiles') return json([])
+    // TRAK-890: Assess player reads who answered on joining; nobody has here.
+    if (path === '/rest/v1/player_reflections') return json([])
     if (path === '/rest/v1/telemetry_events') return route.fulfill({ status: 201, body: '' })
     // TRAK-261: the coach's notification switches (the bell's "Can't make it"); no row means on.
     if (path === '/rest/v1/notification_settings') return json([])

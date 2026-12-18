@@ -39,7 +39,7 @@ A big figure with its caption on the baseline, and an optional thin progress bar
 ```
 
 `progress` runs from 0 to 1 and is announced as a progress bar named by the caption. `tone` colours the bar: good
-green, needs amber, neutral ink.
+green, needs yellow (`attention`), neutral ink.
 
 ## SectionCard
 
@@ -74,7 +74,7 @@ Arc's `Button` (`@/components/arc/button/button`), with no Trak-only variants:
 
 | Standard | Arc variant | Look |
 |---|---|---|
-| Main | `primary` | near-black fill, white text |
+| Main | `primary` | pine fill, mist text; on a coach's screens an orange pill with pine text (see colour-and-type.md) |
 | Outlined | `secondary` | `line` edge, `ink` text; the edge darkens on hover |
 | Plain | `ghost` | no edge, `ink-2` text, `raised` on hover |
 | Delete | `danger` | `danger` text |

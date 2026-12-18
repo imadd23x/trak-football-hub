@@ -1,8 +1,8 @@
 ---
 version: 1
 status: confirmed        # provisional again while the "Assumed: confirm" table has rows
-owner: Product (owner of the TRAK-768 design standard)
-updated: 2026-11-28
+owner: Product (owner of the design standard)
+updated: 2026-12-18
 ---
 
 # Design Contract
@@ -28,7 +28,7 @@ What that means here:
   - Labels name the thing in plain words.
   - Every figure that lines up (dates, counts, scores, minutes) uses `tabular-nums`.
 - **Calm & trustworthy.** Parents give consent here, so nothing shouts.
-  - White canvas and slate neutrals cover almost all of the screen.
+  - Light Pine covers almost all of the screen: a mist-green page, white cards, pine-green text and main buttons.
   - Colour appears only with meaning: `brand` means "do this" or "selected", `success` means done, `attention` means
     "needs you", `danger` means an error or a delete.
   - Status is always in words. Colour and icon only add to it (`StatusPill`).
@@ -44,14 +44,16 @@ What that means here:
 
 | Reference | Take this quality | Not this |
 |---|---|---|
-| The 24 Nov "Season plan (U16)" mockup behind TRAK-768 | White canvas, slate greys, uppercase section labels above airy cards, large tabular figures, status pills with words | Its sample content and names |
+| The light Pine mockups (5 Dec) and the coach screens design, redrawn to match live (16 Dec), behind TRAK-850 | Mist-green page, white cards, pine-green text and main buttons, solid yellow "needs you", kit lettering for times and scores, an orange pill for a coach's one next step | Their sample content and names |
+| The 24 Nov "Season plan (U16)" mockup behind TRAK-768 (history: its colours and font were replaced on 18 Dec) | White canvas, slate greys, uppercase section labels above airy cards, large tabular figures, status pills with words | Its sample content and names |
 
 New references are recorded by quality only: no product names, no private links (this repository is public).
 
 ## §3 Typography
 
-See `docs/design-system/colour-and-type.md` ("Type"): Inter everywhere, plus the type roles (page title, section label,
-card title, body, caption, big figure, buttons and pills). Every piece of text maps to one of those roles.
+See `docs/design-system/colour-and-type.md` ("Type"): Instrument Sans for text, with Inter for Greek; kit lettering
+for times, scores and big counts; and the type roles (page title, section label, card title, body, caption, big figure,
+buttons and pills). Every piece of text maps to one of those roles.
 
 ## §4 Space & layout
 
@@ -59,8 +61,8 @@ See `docs/design-system/spacing-and-corners.md` ("Spacing") and the coach frame 
 
 ## §5 Colour roles
 
-See `docs/design-system/colour-and-type.md` ("Colour"). `hard-coded-colours.test.ts` and
-`design-standard-tokens.test.ts` enforce it.
+See `docs/design-system/colour-and-type.md` ("Colour", "Rating bands" and "Player looks"). `hard-coded-colours.test.ts`
+and `design-standard-tokens.test.ts` enforce it.
 
 ## §6 Shape, depth, motion
 
@@ -114,7 +116,7 @@ See `docs/design-system/components.md`. New and changed screens use the shared p
 
 | Date | Decision | Why |
 |---|---|---|
-| 2026-11-24 | The design standard (TRAK-768): Inter, slate palette, near-black brand, shared pieces | One look by construction |
+| 2026-11-24 | The design standard (TRAK-768): Inter, slate palette, near-black brand, shared pieces (colours and font replaced 18 Dec, below) | One look by construction |
 | 2026-11-28 | Intent: clear & practical, calm & trustworthy, never cluttered | Pilot users are coaches mid-session and parents giving consent |
 | 2026-11-28 | Section labels stay uppercase but readable: the standard's 12 px bold, 0.12em, `ink-3` | The 8–9 px labels were below readable size |
 | 2026-11-28 | TRAK-768 values win over any value proposed here | One source per value |
@@ -122,6 +124,7 @@ See `docs/design-system/components.md`. New and changed screens use the shared p
 | 2026-11-28 | Coach Home's "Needs you": only the top row's step is `primary`, the others are `secondary`; no exception | One main action per view state (TRAK-628) |
 | 2026-11-28 | Budgets: ≤ 2 buttons per card, ≤ 6 sections per page, ≤ 5 text sizes per view | Never cluttered, as counts (TRAK-628) |
 | 2026-11-28 | Motion is fades of 200 ms or less only; the 0.4 s `fade-in` slide and the error `shake` are out | Calm (TRAK-628) |
+| 2026-12-18 | Light Pine is Trak's look for every role, with no theme and no switch (Imad, 11 Dec); since TRAK-858 its colours are the base colours. Players start on Light and keep any look they chose (Imad, 14 Dec). Band colours did not change. Text is Instrument Sans | One look for coaches, parents and players (TRAK-850) |
 
 ## Assumed: confirm
 

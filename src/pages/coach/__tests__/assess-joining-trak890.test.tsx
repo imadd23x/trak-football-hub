@@ -9,6 +9,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CoachAssessPage from '@/pages/coach/CoachAssessPage'
+import { ReflectionCard } from '@/components/coach/season-plan/ReflectionParts'
 import { server } from '../../../../tests/msw/server'
 import { SUPABASE_URL } from '../../../../tests/msw/supabase'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -29,7 +30,7 @@ beforeEach(() => {
     ])),
     http.get(endpoint('player_reflections'), ({ request }) => {
       reflectionQuery = new URL(request.url).searchParams.get('report_day')
-      return HttpResponse.json([{ squad_player_id: 'pedri', objectives: [], best: ['Dribbling', 'Playing forward'], hard: ['Headers'],
+      return HttpResponse.json([{ squad_player_id: 'pedri', objectives: [], best: ['a_dribbling', 'own:Left foot'], hard: ['a_headers'],
         hard_why: "I'm not sure of my timing", next_title: 'Win more headers', next_band: 'physical', next_position: null, sent_at: '2026-12-10T09:00:00Z' }])
     }),
     http.get(endpoint('coach_assessments'), () => HttpResponse.json(null)),
@@ -55,9 +56,11 @@ describe('TRAK-890: the joining answers on Assess player', { timeout: 30_000 }, 
     await pickOption('Player', 'Pedri Gonzalez · self-reflection in')
     const card = await screen.findByRole('region', { name: "Pedri's self-reflection" })
     expect(card).toHaveTextContent('Best at')
-    expect(card).toHaveTextContent('DribblingPlaying forward')
+    // Saved as keys, or own words after "own:"; the coach reads words (live check, 18 Dec: keys showed).
+    expect(card).toHaveTextContent('Dribbling at a defenderLeft foot')
+    expect(card).not.toHaveTextContent(/a_|own:/)
     expect(card).toHaveTextContent('Found hard, or stays away from')
-    expect(card).toHaveTextContent('Headers')
+    expect(card).toHaveTextContent('Going up for headers')
     expect(card).toHaveTextContent("I'm not sure of my timing")
     expect(card).toHaveTextContent('Wants to work on · Physical')
     expect(card).toHaveTextContent('Win more headers')
@@ -76,4 +79,16 @@ describe('TRAK-890: the joining answers on Assess player', { timeout: 30_000 }, 
     expect(screen.queryByRole('region', { name: /self-reflection/ })).not.toBeInTheDocument()
     expect(screen.queryByText('Not in yet')).not.toBeInTheDocument()
   })
+})
+
+// The same card on report day read the keys too; one fix in the card serves both.
+it('report day: the self-reflection card shows words, not saved keys', () => {
+  render(<ReflectionCard name="Pedri" squad="U16" added={false} onAdd={() => true} reflection={{ squad_player_id: 'pedri', objectives: [],
+    best: ['a_playingForward', 'Reading the game'], hard: ['a_pressing', 'own:Talking'], hard_why: null, next_title: null, next_band: null, next_position: null,
+    sent_at: '2026-12-10T09:00:00Z' } as never} />)
+  const card = screen.getByRole('region', { name: "Pedri's self-reflection" })
+  // Rows saved before the keys hold the words themselves.
+  expect(card).toHaveTextContent('Went bestPlaying forwardReading the game')
+  expect(card).toHaveTextContent('PressingTalking')
+  expect(card).not.toHaveTextContent(/a_|own:/)
 })

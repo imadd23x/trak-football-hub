@@ -10,6 +10,7 @@ import { PLAYER_OBJECTIVE_LIBRARY } from '@/lib/player-objectives'
 import type { Progress } from '@/lib/objective-progress'
 import { isPosition, type Position } from '@/lib/positions'
 import { useAuth } from '@/contexts/AuthContext'
+import { i18n } from '@/lib/i18n'
 
 /* TRAK-819 (IDP 9/27, index TRAK-810; spec docs/superpowers/specs/2026-12-14-idp-v7-design.md): the player's
    self-reflection, one question a screen. In the week before a report day (and until the coach sends that day's reports)
@@ -34,6 +35,11 @@ export const ANSWERS = ['a_headers', 'a_tackling', 'a_oneVOne', 'a_weakerFoot', 
 export const YOUNG_ANSWERS = ['y_dribbling', 'y_scoring', 'y_passing', 'y_saving', 'y_tackling', 'y_heading', 'y_weakerFoot', 'y_talking',
   'y_winningBack', 'y_shootingFar', 'y_inGoal', 'y_corners', 'y_throwIns', 'y_friends'] as const
 export type AnswerKey = typeof ANSWERS[number] | typeof YOUNG_ANSWERS[number]
+/** A saved answer is one of those keys, or the player's own words after `own:`. Rows saved before the keys hold the
+ *  words themselves; those show as they are. */
+export const OWN = 'own:'
+export const answerWord = (value: string): string => value.startsWith(OWN) ? value.slice(OWN.length)
+  : i18n.exists(`reflection:${value}`) ? i18n.t(`reflection:${value}` as 'reflection:a_headers') : value
 
 /** Each of the 24 ready-made player objectives (objectives.json) in its rating band. Our call (IDP v7). */
 const LIBRARY_BAND: Partial<Record<ObjectiveKey, Band>> = {

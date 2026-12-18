@@ -4,7 +4,7 @@ import { Lock } from 'lucide-react'
 import { Badge } from '@/components/arc/badge/badge'
 import { Button } from '@/components/arc/button/button'
 import { ObjectivePath } from '@/components/player/ObjectivePath'
-import { useJoiningAnswers, useRemindReflections, type Reflection } from '@/lib/self-reflection'
+import { answerWord, useJoiningAnswers, useRemindReflections, type Reflection } from '@/lib/self-reflection'
 import { useSquadRoster } from '@/components/coach/squad/useSquadRoster'
 import { AREA_WORD, youngSquad } from '@/lib/rating-areas'
 import { lineWord } from '@/lib/position-words'
@@ -58,7 +58,7 @@ export function ReflectionCard({ name, squad, reflection, added = false, onAdd, 
   const young = youngSquad(squad)
   const label = (text: string) => <p className="text-sm text-ink-3">{text}</p>
   const chips = (words: string[]) => <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-    {words.map(word => <li key={word} className="rounded-full border border-line bg-raised px-3 py-1 text-sm text-ink">{word}</li>)}
+    {words.map(word => <li key={word} className="rounded-full border border-line bg-raised px-3 py-1 text-sm text-ink">{answerWord(word)}</li>)}
   </ul>
   const sent = reflection && format(parseISO(reflection.sent_at), 'EEE d MMM', { locale: dateLocale() })
   return <section aria-labelledby="rd-reflection" className={card}>

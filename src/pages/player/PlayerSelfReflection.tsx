@@ -23,7 +23,7 @@ import { isPosition, type Position } from '@/lib/positions'
 import { AREA_WORD, youngSquad } from '@/lib/rating-areas'
 import { reportDate } from '@/lib/player-report'
 import { ANSWERS, YOUNG_ANSWERS, nextChoices, nextPeriod, reflectionDay, useJoining, useMyReflections, useSendReflection, type Band, type Joining,
-  type ReflectionAnswers } from '@/lib/self-reflection'
+  type ReflectionAnswers, OWN, answerWord } from '@/lib/self-reflection'
 import { useTranslation } from '@/lib/i18n'
 
 /* TRAK-819 (IDP 9/27, index TRAK-810): the self-reflection, one question a screen (IDP v7 mockup): a word for each open
@@ -40,7 +40,6 @@ const POSITION_WORD = {
 } as const satisfies Record<Position, string>
 /** The lines that name the coach, each with its unnamed form for a coach with no name on file. */
 type Named = 'readsBefore' | 'sendTitle' | 'send' | 'sentToast'
-const OWN = 'own:'
 const card = 'rounded-2xl border border-line bg-surface'
 
 type Step = { kind: 'objective'; objective: MyObjective; n: number } | { kind: 'best' | 'hard' | 'next' | 'where' | 'send' }
@@ -88,7 +87,7 @@ function Flow({ plan, day, after, done }: { plan: Asker; day: string | null; aft
   const named = (key: Named): string => (coach ? t(`reflection:${key}`, { name: coach }) : t(`reflection:${key}Unnamed`))
   const eyebrow = (text?: string) => [young && t('reflection:withParent'), text].filter(Boolean).join(' · ') || undefined
   const keys = young ? YOUNG_ANSWERS : ANSWERS
-  const label = (value: string) => (value.startsWith(OWN) ? value.slice(OWN.length) : t(`reflection:${value}` as 'reflection:a_headers'))
+  const label = answerWord
   const choices = nextChoices(picked.hard, isPosition(plan.position) ? plan.position : null, open.map(o => o.title))
   const choice = next == null ? null : choices[next] ?? null
   const bandWord = (band: Band) => t(AREA_WORD[band])

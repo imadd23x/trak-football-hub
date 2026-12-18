@@ -88,6 +88,39 @@ export function attributeHeatmap(all: AssessmentRow[], weeks: string[], dateOf: 
   }).filter((row, _, map) => row.range || row.weeks.some(v => v !== null) || map.every(r => !r.range && r.weeks.every(v => v === null)))
 }
 
+export const AVERAGE_BANDS = ['technical', 'tactical', 'physical', 'attitude'] as const
+
+export type SquadAverage = {
+  /** In stages (0 to 2, U12 and under) when the squad's newest assessment is. */
+  stages: boolean
+  /** Players with an assessment on that scale. */
+  assessed: number
+  /** Each rating band's mean over each player's latest assessment; null when nobody has one. */
+  bands: { key: typeof AVERAGE_BANDS[number]; value: number | null }[]
+  /** The band with the lowest mean, or null when nothing is recorded or all are equal. */
+  lowest: typeof AVERAGE_BANDS[number] | null
+}
+
+/** TRAK-889 (B2): the squad's average in each rating band, over each player's latest assessment only. One scale, as on
+ *  the map above: the squad's newest assessment's. Drafts count, as they do for the squad's band tiles (bandMoves). */
+export function squadAverage(all: AssessmentRow[]): SquadAverage {
+  const newest = all.reduce<AssessmentRow | null>((a, r) => (!a || r.created_at > a.created_at ? r : a), null)
+  const stages = newest?.scale === 'stages'
+  const latest = new Map<string, AssessmentRow>()
+  for (const row of all) {
+    if ((row.scale === 'stages') !== stages) continue
+    const seen = latest.get(row.squad_player_id)
+    if (!seen || row.created_at > seen.created_at) latest.set(row.squad_player_id, row)
+  }
+  const bands = AVERAGE_BANDS.map(key => {
+    const values = [...latest.values()].flatMap(r => (r[key] != null ? [r[key]] : []))
+    return { key, value: values.length ? values.reduce((s, v) => s + v, 0) / values.length : null }
+  })
+  const recorded = bands.filter((b): b is { key: typeof b.key; value: number } => b.value != null)
+  const low = recorded.reduce<(typeof recorded)[number] | null>((a, b) => (!a || b.value < a.value ? b : a), null)
+  return { stages, assessed: latest.size, bands, lowest: low && recorded.some(b => b.value > low.value) ? low.key : null }
+}
+
 /** Opacity of the brand colour behind a recorded value: pale at 4 and below, strong from 8.4. */
 export function heatAlpha(value: number): number {
   return Math.max(0.08, Math.min(0.9, (value - 4) / 4.4))

@@ -60,12 +60,12 @@
 .slot[data-state="clash"] .slotMeta { color: rgb(var(--t-danger)); }
 .slot[data-state="logged"] .slotBar { background: var(--text-muted); }
 .slot[data-state="logged"] .slotTitle { color: var(--text-secondary); }
-/* TRAK-270 (Tarek, 23 Oct): needs you in a clear yellow; its words stay --t-warning for contrast. */
+/* TRAK-270 (Tarek, 23 Oct): needs you in a clear yellow; TRAK-903: its words are ink, and the corner's edge dark. */
 .slot[data-state="needs-you"]:not([data-selected]) { border-color: rgb(var(--t-attention)); border-width: 1.5px; }
-.slot[data-state="needs-you"] .slotMeta { color: rgb(var(--t-warning)); font-weight: 500; }
-.day[data-needs-you]::after { content: ""; position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-top-right-radius: 4px; background: rgb(var(--t-attention)); filter: drop-shadow(0 0 .6px rgb(var(--t-warning))); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.slot[data-state="needs-you"] .slotMeta { color: rgb(var(--t-ink)); font-weight: 500; }
+.day[data-needs-you]::after { content: ""; position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-top-right-radius: 4px; background: rgb(var(--t-attention)); filter: drop-shadow(0 0 .6px rgb(var(--t-on-attention))); clip-path: polygon(0 0, 100% 0, 100% 100%); }
 /* TRAK-495 (Imad, 19 Nov): the Needs you badge in the same yellow as the corner and the legend. */
-.legend .needs { width: 8px; height: 8px; border-radius: 0; background: rgb(var(--t-attention)); filter: drop-shadow(0 0 .6px rgb(var(--t-warning))); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.legend .needs { width: 8px; height: 8px; border-radius: 0; background: rgb(var(--t-attention)); filter: drop-shadow(0 0 .6px rgb(var(--t-on-attention))); clip-path: polygon(0 0, 100% 0, 100% 100%); }
 /* Trak (TRAK-876): Events shows the week alone; its key closes the card and wraps at every width. */
 .picker[data-strip] .slotsHead { padding-bottom: 16px; }
 .picker[data-strip] .legend { display: flex; flex: 1 1 auto; }

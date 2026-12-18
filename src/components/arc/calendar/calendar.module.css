@@ -75,4 +75,4 @@
 /* TRAK-270: a clear yellow (Tarek, 23 Oct), with a thin dark edge so it shows on white. */
 /* Tarek, 23 Oct: "the same way it is on the home screen": coach Home's corner flag (week-picker.module.css),
    tucked into the day's top-right corner, not a triangle standing out of it. */
-.attention { position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-top-right-radius: 4px; background: var(--attention); filter: drop-shadow(0 0 .6px var(--warning)); clip-path: polygon(0 0, 100% 0, 100% 100%); pointer-events: none; }
+.attention { position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-top-right-radius: 4px; background: var(--attention); filter: drop-shadow(0 0 .6px rgb(var(--t-on-attention))); clip-path: polygon(0 0, 100% 0, 100% 100%); pointer-events: none; }

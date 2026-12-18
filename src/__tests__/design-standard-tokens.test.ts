@@ -17,7 +17,7 @@ const EXPECTED = {
   ink: '20 61 48', 'ink-2': '74 102 89', 'ink-3': '83 110 97',
   line: '211 221 214', 'line-soft': '230 236 231', 'line-strong': '111 136 124',
   brand: '20 61 48', 'on-brand': '238 242 236',
-  success: '17 107 57', pitch: '20 61 48', warning: '146 64 14', attention: '234 179 8', orange: '154 52 18',
+  success: '17 107 57', pitch: '20 61 48', warning: '234 179 8', attention: '234 179 8', orange: '154 52 18',
   info: '29 78 216', danger: '185 28 28', you: '255 107 53', 'on-you': '15 46 36',
   // Black on the bright band fallbacks the coach's screens use; the player's Light sets white on its day shades.
   'on-bright': '0 0 0',
@@ -38,12 +38,14 @@ describe('design standard: palette tokens', () => {
   })
 
   it('meets contrast on the page, a card and a chip', () => {
-    for (const text of ['ink', 'ink-2', 'ink-3', 'success', 'warning', 'info', 'danger', 'orange'])
+    // TRAK-903: warning is the yellow, a mark or a fill, never words; the dark ink on it reads.
+    for (const text of ['ink', 'ink-2', 'ink-3', 'success', 'info', 'danger', 'orange'])
       for (const bg of ['ground', 'surface', 'raised'])
         expect([text, bg, contrast(tokens[text], tokens[bg]) >= 4.5]).toEqual([text, bg, true])
     expect(contrast(tokens['line-strong'], tokens.surface)).toBeGreaterThanOrEqual(3)
     expect(contrast(tokens['on-brand'], tokens.brand)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(tokens['on-you'], tokens.you)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(tokens['on-attention'], tokens.warning)).toBeGreaterThanOrEqual(4.5)
   })
 
   it('is light, in Instrument Sans with Inter for Greek', () => {

@@ -427,7 +427,7 @@ function Results({ matches, plans, names }: {
 }
 
 /** TRAK-552 (4/5): how each instruction went, in its colour: Worked green, Partly amber, Didn't red. */
-const WENT_COLOUR: Record<string, string> = { Worked: 'text-success', Partly: 'text-warning', 'Didn’t': 'text-danger' }
+const WENT_COLOUR: Record<string, string> = { Worked: 'text-success', Partly: 'text-ink', 'Didn’t': 'text-danger' }
 /** instructionsWent() says how it went in English; this is the word in the language showing. */
 const WENT_WORD: Record<string, 'seasonPlan:went_worked' | 'seasonPlan:went_partly' | 'seasonPlan:went_didnt'> = {
   Worked: 'seasonPlan:went_worked', Partly: 'seasonPlan:went_partly', 'Didn’t': 'seasonPlan:went_didnt',

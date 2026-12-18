@@ -52,7 +52,7 @@ export function TimeBar({ parts, length, current }: { parts: Part[]; length: num
 export function TotalLine({ parts, length }: { parts: Part[]; length: number | null }) {
   const { t } = useTranslation()
   const total = totalMinutes(parts)
-  return <span className={`text-sm font-medium ${length && total > length ? 'text-warning' : 'text-ink-2'}`}>
+  return <span className={`text-sm font-medium ${length && total > length ? 'font-semibold text-ink' : 'text-ink-2'}`}>
     {length ? t('coachTraining:totalOf', { total, length }) : t('coachHome:minutes', { count: total })}</span>
 }
 

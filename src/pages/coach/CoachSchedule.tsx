@@ -744,7 +744,7 @@ export default function CoachSchedule() {
                       </div>
                       {row && !cancelled && clashes.has(row.id) && (() => {
                         const c = clashes.get(row.id)!
-                        return <p className="text-[11px] mt-1 text-warning" style={font}>
+                        return <p className="text-[11px] mt-1 font-medium text-ink" style={font}>
                           {t('coachSchedule:clashLine', { title: shownTitle(c), start: c.start, end: c.end })}
                         </p>
                       })()}

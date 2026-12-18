@@ -238,7 +238,8 @@
     --t-success: 17 107 57;      /* done, good */
     --t-pitch: 20 61 48;         /* the pitch's fill and markings */
     --t-info: 29 78 216;
-    --t-warning: 146 64 14;      /* "needs you" words */
+    /* TRAK-903 (Imad, 18 Dec): no amber. Warning is the yellow, as a mark or a fill; words beside or on it are ink. */
+    --t-warning: 234 179 8;
     /* TRAK-270 (Tarek, 23 Oct): "needs you" marks in a clear amber. A mark only, never text:
        its edge and any words beside it stay --t-warning for contrast. */
     --t-attention: 234 179 8; /* TRAK-275: #EAB308 (Tarek, 23 Oct) */
@@ -571,7 +572,7 @@
   --t-brand: 8 112 94; --t-on-brand: 255 255 255;
   --t-you: 242 201 76; --t-on-you: 7 21 18;
   --t-danger: 185 28 28; --t-success: 17 107 57; --t-pitch: 14 44 34; --t-info: 29 78 216;
-  --t-warning: 146 64 14; --t-attention: 234 179 8; --t-orange: 154 52 18;
+  --t-warning: 234 179 8; --t-attention: 234 179 8; --t-orange: 154 52 18;
   --t-on-bright: 255 255 255;
   --t-band-exceptional: 109 40 217; --t-band-exceptional-text: 109 40 217;
   --t-band-good: 21 128 61; --t-band-good-text: 22 101 52;
@@ -609,7 +610,7 @@
   --t-brand: 122 92 0; --t-on-brand: 255 255 255;
   --t-you: 56 189 248; --t-on-you: 9 18 32;
   --t-danger: 185 28 28; --t-success: 17 107 57; --t-pitch: 14 44 34; --t-info: 29 78 216;
-  --t-warning: 146 64 14; --t-attention: 234 179 8; --t-orange: 154 52 18;
+  --t-warning: 234 179 8; --t-attention: 234 179 8; --t-orange: 154 52 18;
   --t-on-bright: 255 255 255;
   --t-band-exceptional: 109 40 217; --t-band-exceptional-text: 109 40 217;
   --t-band-good: 21 128 61; --t-band-good-text: 22 101 52;
@@ -643,7 +644,7 @@
   --t-brand: 128 94 8; --t-on-brand: 255 255 255;
   --t-you: 56 189 248; --t-on-you: 20 16 5;
   --t-danger: 185 28 28; --t-success: 17 107 57; --t-pitch: 14 44 34; --t-info: 29 78 216;
-  --t-warning: 146 64 14; --t-attention: 234 179 8; --t-orange: 154 52 18;
+  --t-warning: 234 179 8; --t-attention: 234 179 8; --t-orange: 154 52 18;
   --t-on-bright: 255 255 255;
   --t-band-exceptional: 109 40 217; --t-band-exceptional-text: 109 40 217;
   --t-band-good: 21 128 61; --t-band-good-text: 22 101 52;

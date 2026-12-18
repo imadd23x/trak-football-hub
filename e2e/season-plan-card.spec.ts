@@ -253,7 +253,8 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
     expect(w.y).toBeGreaterThanOrEqual(s.y + s.height - 1)
     expect(o.x).toBeGreaterThan(Math.max(s.x + s.width, w.x + w.width))
     await row.click()
-    await expect(panel.getByText('Partly', { exact: true })).toHaveCSS('color', await page.evaluate(() => `rgb(${getComputedStyle(document.documentElement).getPropertyValue('--t-warning').trim().split(/\s+/).join(', ')})`))
+    // TRAK-903: no amber; Partly is ink.
+    await expect(panel.getByText('Partly', { exact: true })).toHaveCSS('color', await page.evaluate(() => `rgb(${getComputedStyle(document.documentElement).getPropertyValue('--t-ink').trim().split(/\s+/).join(', ')})`))
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
     await panel.scrollIntoViewIfNeeded()
     await page.screenshot({ path: testInfo.outputPath(`results-${width}.png`) })

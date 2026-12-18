@@ -26,11 +26,11 @@ const child = { id: 'child-855', name: 'Paolo Rossi', squad_player_id: 'sq-855' 
 
 describe('TRAK-855 parent Home in light Pine', () => {
   it('P1: a status is its word in its colour, with no chip and no blue', () => {
-    const tones = { not_yet: 'text-ink-2', some_progress: 'text-warning', on_track: 'text-success', met: 'text-success' } as const
+    const tones = { not_yet: 'text-ink-2', some_progress: 'text-ink', on_track: 'text-success', met: 'text-success' } as const
     for (const [status, tone] of Object.entries(tones)) {
       const { container, unmount } = render(<ObjectiveStatusChip status={status as keyof typeof tones} />)
       const word = container.firstElementChild as HTMLElement
-      expect(word.className).toContain(tone)
+      expect(word.className.split(' ')).toContain(tone)
       expect(word.className).not.toMatch(/rounded-full|bg-|text-info/)
       unmount()
     }
@@ -44,7 +44,8 @@ describe('TRAK-855 parent Home in light Pine', () => {
     expect(card.getAttribute('style') ?? '').not.toMatch(/brand|box-shadow/)
     const marker = screen.getByText('New')
     expect(marker.closest('[class*="uppercase"]')).toBeNull()
-    expect(screen.getByText('Some progress').className).toContain('text-warning')
+    // TRAK-903: no amber; Some progress is ink.
+    expect(screen.getByText('Some progress').className.split(' ')).toContain('text-ink')
   })
 
   it('P5: a For you card has the thin line edge, not a heavier one', () => {

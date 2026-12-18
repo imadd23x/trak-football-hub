@@ -18,6 +18,7 @@ import { Button } from '@/components/arc/button/button'
 import { useSquadRoster } from '@/components/coach/squad/useSquadRoster'
 import { useReportDayAnswers, useSentOnDay, useSquadEvaluations } from '@/components/coach/season-plan/useEvaluation'
 import { EvaluationSteps, ReportsOutline } from '@/components/coach/season-plan/Evaluation'
+import { AllSent } from '@/components/coach/season-plan/ReportDayList'
 import { usePlayerObjectives } from '@/components/coach/season-plan/usePlayerObjectives'
 import { useCoachHomework } from '@/components/coach/season-plan/useHomework'
 import { homeworkTotal } from '@/lib/training/library/homework'
@@ -64,8 +65,9 @@ export default function CoachEvaluation() {
   // TRAK-826: homework runs until the next report day, so none at the season's last; last time's shows under each band.
   // A failed read leaves last time's out, never the day.
   const homework = useCoachHomework(user?.id, idp.on)
-  const homeworkUntil = idp.on && plan && due?.dueOn
+  const nextOn = plan && due?.dueOn
     ? evaluationDates({ startsOn: plan.starts_on, endsOn: plan.ends_on, every: rhythmOf(plan).every }).find(day => day > due.dueOn!) ?? null : null
+  const homeworkUntil = idp.on ? nextOn : null
   const lastHomework = (id: string) => (lastReportDay ? Object.fromEntries((homework.data ?? [])
     .filter(h => h.playerId === id && h.starts_on === lastReportDay)
     .map(h => [h.area, { drill: h.drill, title: h.title, done: h.weeks.length, total: homeworkTotal(h) }])) : undefined)
@@ -84,8 +86,9 @@ export default function CoachEvaluation() {
   } else if (!evaluations.ready || !mine || roster.isPending || held.isPending || sent.isPending || !idp.known || (!!plan.starts_on && answers.isPending)) {
     body = <ReportsOutline label={t('seasonPlan:rdLoading')} player={!!playerId} />
   } else if (!due?.dueOn) {
-    body = <div className="arc grid gap-4">
-      {published !== null && <Alert tone="success" title={published ? t('seasonPlan:rdSentTo', { count: published }) : t('seasonPlan:rdAllSent')} />}
+    // TRAK-906: just sent, the day's card says so; otherwise when the next opens.
+    body = published !== null ? <div className="arc"><AllSent count={published} next={due?.next ? evalDay(due.next, true) : null} onHome={() => navigate('/coach/home')} /></div>
+      : <div className="arc grid gap-4">
       <p className="rounded-2xl border border-line bg-surface p-5 laptop:p-6 text-sm text-ink-2">{due?.next
         ? t('seasonPlan:rdNextOpen', { date: evalDay(due.next, true) })
         : t('seasonPlan:rdNoMore')}</p>
@@ -101,7 +104,7 @@ export default function CoachEvaluation() {
         lastReportDay={lastReportDay} players={players} waiting={waiting} latest={latestRatings(roster.assessments, scheme)} scheme={scheme}
         sent={sent.sent} answersOf={id => answers.data?.get(id)} objectivesOf={held.of}
         onPublished={setPublished} onRefused={roster.retry} reflections={idp.on ? reflections.data : undefined}
-        homeworkUntil={homeworkUntil} lastHomework={lastHomework} />
+        homeworkUntil={homeworkUntil} nextOn={nextOn} lastHomework={lastHomework} />
     </div>
   }
 

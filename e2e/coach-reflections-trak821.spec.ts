@@ -74,10 +74,9 @@ for (const [width, height, name] of [[1280, 800, 'laptop'], [390, 844, 'phone']]
     await page.setViewportSize({ width, height })
     await page.goto('/coach/evaluation')
 
-    // TRAK-842: a tile in the summary row, and a mark on the row of each player who sent one.
-    await expect(page.getByRole('button', { name: /^Self-reflections in/ })).toContainText('1 of 2', { timeout: 15_000 })
+    // TRAK-906: how many are in, in the day's card, with Remind beside it.
+    await expect(page.getByRole('region', { name: 'Report day' }).getByText(/^1 of 2 self-reflections in/)).toBeVisible({ timeout: 15_000 })
     const list = page.getByRole('list', { name: 'Players' })
-    await expect(list.getByRole('button', { name: /^Pedri González/ }).getByRole('img', { name: 'Self-reflection done' })).toBeVisible()
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await page.screenshot({ path: `test-results/trak821-day-${name}.png` })
     await page.getByRole('button', { name: 'Remind 1' }).click()
@@ -107,7 +106,10 @@ for (const [width, height, name] of [[1280, 800, 'laptop'], [390, 844, 'phone']]
     await page.getByRole('button', { name: 'Done', exact: true }).click()
     // TRAK-905: Done opens the next still to do; Reports is the list.
     await page.getByRole('link', { name: 'Reports', exact: true }).first().click()
+    // TRAK-906: Send asks first, in a pop-up.
     await page.getByRole('button', { name: 'Send 1 ready report' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Send 1 report' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect.poll(() => published.length).toBe(1)
     expect(published[0].p_objectives).toEqual([{ squad_player_id: 'pedri', progress: [{ player_objective_id: 'o1', status: 'on_track' }], add: ['Wins their headers'] }])
 

@@ -124,7 +124,10 @@ for (const [width, height, name] of [[1280, 800, 'laptop'], [390, 844, 'phone']]
     await page.getByRole('button', { name: 'Done', exact: true }).click()
     // TRAK-905: Done opens the next still to do; Reports is the list.
     await page.getByRole('link', { name: 'Reports', exact: true }).first().click()
+    // TRAK-906: Send asks first, in a pop-up.
     await page.getByRole('button', { name: 'Send 1 ready report' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Send 1 report' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect.poll(() => published.length).toBe(1)
     expect(published[0].p_objectives).toEqual([{ squad_player_id: 'pedri', progress: [], add: [],
       homework: [{ area: 'technical', drill: 'wall-passes', per_week: 3 }] }])
@@ -177,7 +180,10 @@ for (const [width, height, name] of [[1280, 800, 'laptop'], [390, 844, 'phone']]
     await page.getByRole('button', { name: 'Done', exact: true }).click()
     // TRAK-905: Done opens the next still to do; Reports is the list.
     await page.getByRole('link', { name: 'Reports', exact: true }).first().click()
+    // TRAK-906: Send asks first, in a pop-up.
     await page.getByRole('button', { name: 'Send 1 ready report' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Send 1 report' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect.poll(() => published.length).toBe(1)
     expect(published[0].p_objectives).toEqual([{ squad_player_id: 'pedri', progress: [], add: [],
       homework: [{ area: 'technical', title: 'Juggling against the garage door', steps: 'Weaker foot only.\nCount your best run.', per_week: 2 }] }])

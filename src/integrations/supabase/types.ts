@@ -1513,6 +1513,22 @@ export type Database = {
         }
         Relationships: []
       }
+      play_it_right_homework: {
+        Row: {
+          coach_user_id: string
+          created_at: string
+          due_on: string
+          id: string
+          moment_ids: string[]
+          organization_id: string
+          part: string
+          squad: string
+          squad_player_id: string | null
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       play_it_right_played: {
         Row: {
           moment_id: string
@@ -3087,6 +3103,20 @@ export type Database = {
           time_zone: string
           title: string
         }[]
+      }
+      create_play_it_right_homework: {
+        Args: {
+          p_due_on: string
+          p_moment_ids: string[]
+          p_part: string
+          p_squad: string
+          p_squad_player_id: string | null
+        }
+        Returns: string
+      }
+      my_play_it_right_homework: {
+        Args: { p_child?: string; p_task_id: string }
+        Returns: { moment_ids: string[]; part: string }[]
       }
       task_answers: {
         Args: { p_about: string }

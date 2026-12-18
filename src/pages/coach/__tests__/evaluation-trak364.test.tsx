@@ -131,6 +131,9 @@ beforeEach(() => {
 afterEach(() => { cleanup(); forgetScreens(); localStorage.clear(); server.events.removeAllListeners() })
 
 const user = () => userEvent.setup()
+// TRAK-905: a player's report is a screen of its own; Done opens the next still to do, and the trail's Reports goes
+// back to the list.
+const toList = async () => user().click(await screen.findByRole('link', { name: 'Reports' }))
 
 describe('TRAK-364 Home', () => {
   // TRAK-608: Reports ready is a to-do now, urgent once its day has passed.
@@ -208,6 +211,7 @@ describe('TRAK-364 the evaluation', () => {
     await user().type(screen.getByLabelText('Note to Quinn and parents'), 'Great first month.')
     expect(screen.queryByText(/Only Quinn sees it/)).toBeNull()
     await user().click(screen.getByRole('button', { name: 'Done' }))
+    await toList()
     expect(await screen.findByRole('button', { name: 'Send 1 ready report' })).toBeEnabled()
     // A tile filters the list.
     await user().click(within(summary()).getByRole('button', { name: /^Ready to send/ }))
@@ -317,8 +321,7 @@ describe('TRAK-365 objectives in the evaluation', () => {
     expect(within(list).getByRole('button', { name: /^Pat Synthetic/ })).toHaveTextContent('To do')
 
     await user().click(await screen.findByRole('button', { name: /^Pat Synthetic/ }))
-    expect(screen.getByText('Say how Pat is doing on the objectives first.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Done' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Answer 2 objectives' })).toBeDisabled()
     const first = screen.getByRole('group', { name: 'Progress on Win it back within 5 seconds' })
     const second = screen.getByRole('group', { name: 'Progress on Scan before receiving' })
     // Two are open, so there is no room to add another yet.
@@ -331,6 +334,7 @@ describe('TRAK-365 objectives in the evaluation', () => {
     expect(screen.getByText('New: Run in behind')).toBeInTheDocument()
     expect(screen.queryByLabelText('Add another objective')).toBeNull()
     await user().click(screen.getByRole('button', { name: 'Done' }))
+    await toList()
 
     await user().click(await screen.findByRole('button', { name: 'Send 1 ready report' }))
     await waitFor(() => expect(published).toHaveLength(1))
@@ -386,6 +390,7 @@ describe('TRAK-531 report day', () => {
     await user().click(await screen.findByRole('button', { name: /^Pat Synthetic/ }))
     await user().type(screen.getByLabelText('Note to Pat and parents'), 'Well done.')
     await user().click(screen.getByRole('button', { name: 'Done' }))
+    await toList()
     await user().click(await screen.findByRole('button', { name: 'Send 1 ready report' }))
     expect(await screen.findByText('Sent to 1 player.')).toBeInTheDocument()
     expect(published).toEqual([{
@@ -434,6 +439,7 @@ describe('TRAK-531 report day', () => {
     await user().click(screen.getByRole('button', { name: 'Pat Synthetic' }))
 
     await user().click(await screen.findByRole('button', { name: 'Done' }))
+    await toList()
     await user().click(await screen.findByRole('button', { name: 'Send 1 ready report' }))
     await waitFor(() => expect(published).toHaveLength(1))
     expect(published[0]).toMatchObject({
@@ -498,6 +504,7 @@ describe('TRAK-821: the coach reads the self-reflections', () => {
     expect(screen.getByText('Same word')).toBeInTheDocument()
 
     await user().click(screen.getByRole('button', { name: 'Done' }))
+    await toList()
     await user().click(await screen.findByRole('button', { name: 'Send 1 ready report' }))
     await waitFor(() => expect(published).toHaveLength(1))
     expect((published[0] as { p_objectives: unknown }).p_objectives).toEqual([
@@ -514,8 +521,7 @@ describe('TRAK-821: the coach reads the self-reflections', () => {
     await user().click(within(theirs).getByRole('button', { name: 'Add' }))
     expect(within(theirs).getByText('Two at a time. Mark one Met, or remove one.')).toBeInTheDocument()
     expect(screen.queryByText('New: Wins their headers')).toBeNull()
-    await user().click(screen.getByRole('button', { name: 'All players' }))
-    await user().click(await screen.findByRole('button', { name: /^Quinn Synthetic/ }))
+    await user().click(screen.getByRole('button', { name: 'Quinn Synthetic, To do' }))
     expect(await screen.findByRole('heading', { name: 'Quinn Synthetic' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: "Quinn's self-reflection" })).toBeNull()
   }, 30_000)
@@ -525,7 +531,7 @@ describe('TRAK-821: the coach reads the self-reflections', () => {
     renderApp('/coach/evaluation')
     await user().click(await screen.findByRole('button', { name: /^Pat Synthetic/ }, { timeout: 5000 }))
     expect(screen.queryByRole('region', { name: "Pat's self-reflection" })).toBeNull()
-    await user().click(screen.getByRole('button', { name: 'All players' }))
+    await toList()
     expect(screen.queryByRole('button', { name: /^Self-reflections in/ })).toBeNull()
     expect(reads).not.toContain('/rest/v1/player_reflections')
   }, 30_000)
@@ -567,6 +573,7 @@ describe('TRAK-826: the coach gives homework', () => {
     expect(inReport).toHaveTextContent(`3× a week until ${evalDay(next)}`)
     await user().click(screen.getByRole('button', { name: 'Pat Synthetic' }))
     await user().click(await screen.findByRole('button', { name: 'Done' }))
+    await toList()
     await user().click(await screen.findByRole('button', { name: 'Send 1 ready report' }))
     await waitFor(() => expect(published).toHaveLength(1))
     expect(objectivesOf()).toEqual([{ squad_player_id: 'pat', progress: [], add: [], homework: [{ area: 'technical', drill: 'wall-passes', per_week: 3 }] }])
@@ -589,6 +596,7 @@ describe('TRAK-826: the coach gives homework', () => {
     expect(screen.getByRole('button', { name: 'Give homework for Technical' })).toBeInTheDocument()
     setSlider(technical, 5)
     await user().click(screen.getByRole('button', { name: 'Done' }))
+    await toList()
     await user().click(await screen.findByRole('button', { name: 'Send 1 ready report' }))
     await waitFor(() => expect(published).toHaveLength(1))
     expect(objectivesOf()).toEqual([])
@@ -623,6 +631,7 @@ describe('TRAK-826: the coach gives homework', () => {
     await user().click(within(sheet).getByRole('radio', { name: 'Keepy-ups, both feet' }))
     await user().click(within(sheet).getByRole('button', { name: 'Set homework' }))
     await user().click(await screen.findByRole('button', { name: 'Done' }))
+    await toList()
     await user().click(await screen.findByRole('button', { name: 'Send 1 ready report' }))
     expect(await screen.findByText(/No homework after the season's last report day/)).toBeInTheDocument()
   }, 30_000)

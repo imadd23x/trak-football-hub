@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Bone, BONE_CARD, BoneList, Outline } from '@/components/coach/Outline'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft, Trash2 } from 'lucide-react'
@@ -16,7 +17,6 @@ import { remember, remembered } from '@/lib/screen-memory'
 import { trackEvent } from '@/lib/telemetry'
 import { BANDS } from '@/lib/types'
 import { scoreToBand } from '@/lib/rating-engine'
-import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { i18n, useTranslation } from '@/lib/i18n'
 import { refusalText } from '@/lib/refusal-words'
 import { bandWord } from '@/lib/band-words'
@@ -39,6 +39,8 @@ import { ReflectionCard, TheirWord } from './ReflectionParts'
 import { BandHomework, type LastHomework } from './HomeworkParts'
 import { BandChip, DayList, DaySummary, type DayFilter, type DayRow, type DayState } from './ReportDayList'
 import { coachHomeworkKey } from './useHomework'
+import { ReportRail } from './ReportRail'
+import { nextToDo } from './report-steps'
 
 /* TRAK-364 (Season plan 16/18, spec TRAK-348; mockup: Evaluation, Players → Publish), TRAK-531 (Reports 8/10, Imad
    21 Nov): report day. Every consented player of the squad, each starting from his latest assessment: his six ratings,
@@ -57,7 +59,12 @@ import { coachHomeworkKey } from './useHomework'
    when they are all that's left. On a laptop the list and the open player sit side by side, the first still to do open
    until the coach picks another; on a phone the player's page replaces the list. A player's rating bands are cards,
    two by two where there's room, each with its slider, last time's value and its homework; then the objectives, the
-   note and one bar: Preview and Done. */
+   note and one bar: Preview and Done.
+   TRAK-905 (Reports, rethought 1/4, Imad 18 Dec): a player opens on his own screen on every size, at his own address,
+   with every player of the day along the top (ReportRail). Done opens the next still to do, and after the last, the
+   list; until every objective has an answer it says how many are left. */
+
+const REPORTS = '/coach/evaluation'
 
 const first = (name: string) => name.trim().split(/\s+/)[0] || name
 const average = (r: Ratings, scheme: Scheme) => ratingsAverage(r, scheme).toFixed(1)
@@ -104,14 +111,14 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
 }) {
   const { t } = useTranslation()
   const client = useQueryClient()
-  const twoPanes = useSideMenuScreen()
-  const pane = useRef<HTMLDivElement>(null)
+  const navigate = useNavigate()
+  const { playerId } = useParams()
   const stages = scheme.scale === 'stages'
   // Six keeps its old address; four keeps its own, so ratings kept on one scale never open on another.
   const memory = `evaluation:${planId}:${dueOn}${scheme === SIX_AREAS ? '' : `:${scheme.scale}`}`
   const [entries, setEntries] = useState<Record<string, EvaluationEntry>>(() => remembered<Record<string, EvaluationEntry>>(memory, coachId) ?? {})
   const [objectives, setObjectives] = useState<Record<string, ObjectivesEntry>>(() => remembered<Record<string, ObjectivesEntry>>(`${memory}:objectives`, coachId) ?? {})
-  const [openId, setOpenId] = useState<string | null>(null)
+  const [allReady, setAllReady] = useState(false)
   const [filter, setFilter] = useState<DayFilter | null>(null)
   const [preview, setPreview] = useState(false)
   const [sentNow, setSentNow] = useState<number | null>(null)
@@ -189,7 +196,6 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
       else {
         setSentNow(ids.length)
         setPreview(false)
-        setOpenId(null)
       }
     },
     onError: (error: { code?: string; message?: string }) => {
@@ -200,14 +206,23 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
     },
   })
 
-  // On a laptop a player is always open beside the list: the one picked, else the first still to do.
-  const open = toSend.find(p => p.id === openId) ?? (twoPanes ? todo[0] : undefined)
-  const pick = (id: string) => {
+  // The open player is the address's; one already sent, or no longer in the day, opens the list.
+  const open = toSend.find(p => p.id === playerId)
+  const missing = !!playerId && !open
+  useEffect(() => { if (missing) navigate(REPORTS, { replace: true }) }, [missing, navigate])
+  // From the list a player is a step forward; from one player to the next, the same step, so Back returns to the list.
+  const pick = (id: string, from: 'list' | 'player') => {
     setSentNow(null)
+    setAllReady(false)
     setPreview(false)
-    setOpenId(id)
-    // Picked low in a long list, the player's top may be out of view: bring it up.
-    if (twoPanes) requestAnimationFrame(() => { if (pane.current && pane.current.getBoundingClientRect().top < 0) pane.current.scrollIntoView({ block: 'start' }) })
+    navigate(`${REPORTS}/${id}`, { replace: from === 'player' })
+    window.scrollTo({ top: 0 })
+  }
+  const done = (id: string) => {
+    change(id, { rated: true, done: true })
+    const next = nextToDo(players, stateOf, id)
+    if (next) pick(next.id, 'player')
+    else { navigate(REPORTS); setAllReady(true) }
   }
 
   let player = null
@@ -224,7 +239,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
     </div>
   } else if (open) {
     const entry = entryOf(open.id), before = latest.get(open.id) ?? null, name = first(open.name)
-    const oneBlocked = allRated(objectivesOf(open.id), objectivesEntry(open.id)) ? null : t('seasonPlan:rdObjectivesFirst', { name })
+    const left = objectivesOf(open.id).filter(o => !objectivesEntry(open.id).progress[o.id]).length
     const reflection = reflections?.get(open.id)
     const choice = reflection?.next_title?.toLowerCase()
     const added = !!choice && [...objectivesOf(open.id).map(o => o.title), ...objectivesEntry(open.id).add].some(title => title.toLowerCase() === choice)
@@ -236,13 +251,10 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
       return true
     }
     player = <div className="grid gap-5">
-      {!twoPanes && <button type="button" onClick={() => setOpenId(null)} className={backLink}>
-        <ChevronLeft size={16} aria-hidden="true" />{t('seasonPlan:rdAllPlayers')}
-      </button>}
       <header className="flex items-center gap-4">
         <PlayerFace name={open.name} playerId={open.id} size="lg" aria-hidden />
         <div className="grid min-w-0 gap-1">
-          <h2 className="break-words text-[22px] font-medium tracking-[-0.01em] text-ink">{open.name}</h2>
+          <h1 className="break-words text-[22px] font-medium tracking-[-0.01em] text-ink">{open.name}</h1>
           {open.detail && <p className="text-sm text-ink-3">{open.detail}</p>}
         </div>
       </header>
@@ -276,16 +288,18 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
         maxLength={NOTE_MAX} value={entry.note} placeholder={t('seasonPlan:rdNotePlaceholder')}
         onChange={event => change(open.id, { note: event.target.value.slice(0, NOTE_MAX) })} />
       <div className="flex flex-wrap items-center justify-end gap-3">
-        {oneBlocked && <span className="text-sm text-ink-3">{oneBlocked}</span>}
         <Button variant="ghost" onClick={() => setPreview(true)}>{t('seasonPlan:rdPreview')}</Button>
-        {/* Done: ready to send, and on a laptop the next still to do opens. */}
-        <Button className="pine-buttons" disabled={!allSet(entry.ratings, scheme) || !!oneBlocked} onClick={() => { change(open.id, { rated: true, done: true }); setOpenId(null) }}>{t('seasonPlan:rdDone')}</Button>
+        {/* Done: ready to send, and the next still to do opens. Until every objective has an answer, how many are left. */}
+        <Button className="pine-buttons" disabled={!allSet(entry.ratings, scheme) || left > 0} onClick={() => done(open.id)}>
+          {left ? t('seasonPlan:rdAnswerObjectives', { count: left }) : t('seasonPlan:rdDone')}</Button>
       </div>
     </div>
   }
 
-  // A phone: the player's page in place of the list.
-  if (player && !twoPanes) return <div className="arc grid gap-5">{player}</div>
+  if (open && player) return <div className="arc grid gap-5">
+    <ReportRail players={players} stateOf={stateOf} openId={open.id} onOpen={id => pick(id, 'player')} />
+    {player}
+  </div>
 
   const rows: DayRow[] = players.map(p => {
     const entry = entryOf(p.id), before = latest.get(p.id) ?? null, state = stateOf(p.id)
@@ -294,7 +308,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
   }).filter(row => !filter || (filter === 'reflected' ? row.reflected : row.state === filter))
   const list = <div className="grid content-start gap-4">
     {players.length === 0 ? <p className="rounded-2xl border border-line bg-surface p-5 laptop:p-6 text-sm text-ink-2">{t('seasonPlan:rdNobodyCan', { squad })}</p>
-      : <DayList rows={rows} scheme={scheme} openId={open?.id ?? null} onOpen={pick} />}
+      : <DayList rows={rows} scheme={scheme} openId={null} onOpen={id => pick(id, 'list')} />}
     {waiting.length > 0 && <p className="text-sm text-ink-3">{t('seasonPlan:rdWaiting', { names: waiting.join(', ') })}</p>}
     {problem && <Alert tone="danger" title={problem} />}
     {/* One main button, in reach at the bottom while the list scrolls. Everyone already sent: it only closes the day. */}
@@ -309,15 +323,10 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
   return (
     <div className="arc grid gap-5">
       {sentNow !== null && <Alert tone="success" title={t('seasonPlan:rdSentTo', { count: sentNow })} />}
+      {allReady && <Alert tone="success" title={t('seasonPlan:rdAllReady')} />}
       {players.length > 0 && <DaySummary ready={ready.length} todo={todo.length} sent={players.length - toSend.length} toSend={toSend.length} filter={filter} onFilter={setFilter}
         reflections={reflections && { done: players.filter(p => reflections.has(p.id)).length, total: players.length, squad, reportDay: dueOn }} />}
-      {twoPanes && players.length > 0
-        ? <div className="grid items-start gap-6 [grid-template-columns:minmax(300px,380px)_minmax(0,1fr)]">
-          {list}
-          <div ref={pane} className="scroll-mt-4">{player ?? <p className="rounded-2xl border border-line bg-surface p-5 text-sm text-ink-3">
-            {toSend.length ? t('seasonPlan:rdAllReady') : t('seasonPlan:rdAllSent')}</p>}</div>
-        </div>
-        : list}
+      {list}
     </div>
   )
 }
@@ -370,26 +379,29 @@ export function ObjectivesSection({ name, open, entry, onChange, theirs }: {
   )
 }
 
-/** TRAK-884: Reports as an outline while it loads: the four counts, then the players beside the open one's ratings and
- *  objectives (the list alone on a phone). */
-export function ReportsOutline({ label }: { label: string }) {
+/** TRAK-884: Reports as an outline while it loads. TRAK-905: the list (the four counts, then the players), or a player's
+ *  report (the faces along the top, then his name, ratings and objectives), as the address says. */
+export function ReportsOutline({ label, player = false }: { label: string; player?: boolean }) {
+  if (player) return <Outline label={label} className="grid content-start gap-5 pt-2">
+    <div className="flex items-center gap-3">
+      <div className="flex min-w-0 flex-1 gap-1 overflow-hidden px-1.5 py-2">{Array.from({ length: 14 }, (_, i) =>
+        <span key={i} className="grid w-[66px] flex-none justify-items-center gap-2 pt-1"><Bone className="size-9 rounded-full" /><Bone className="h-3 w-12" /></span>)}</div>
+      <div className="flex flex-none gap-2"><Bone className="size-10 rounded-full" /><Bone className="size-10 rounded-full" /></div>
+    </div>
+    <div className="flex items-center gap-3"><Bone className="size-12 rounded-full" /><div className="grid gap-1.5"><Bone className="h-7 w-56" /><Bone className="h-4 w-28" /></div></div>
+    <Bone className="h-6 w-24" />
+    <div className="grid gap-3 tablet:grid-cols-2">{[0, 1, 2, 3].map(i => <div key={i} className={`${BONE_CARD} grid gap-3`}>
+      <div className="flex justify-between"><Bone className="h-5 w-24" /><Bone className="h-5 w-24" /></div>
+      <Bone className="h-6 w-full rounded-full" /><Bone className="h-5 w-32" /><Bone className="h-10 w-36 justify-self-end rounded-full" />
+    </div>)}</div>
+    <div className={`${BONE_CARD} grid gap-3`}><Bone className="h-6 w-28" /><Bone className="h-5 w-48" /><Bone className="h-11 w-full rounded-xl" /><Bone className="h-5 w-40" /><Bone className="h-11 w-full rounded-xl" /></div>
+  </Outline>
   return <Outline label={label} className="grid gap-5 pt-2">
     <div className="grid grid-cols-2 gap-3 tablet:auto-cols-fr tablet:grid-flow-col tablet:grid-cols-none">
       {/* As DaySummary's tiles: the last one's Remind beside its number, or under it when there's no room. */}
       {[0, 1, 2, 3].map(i => <div key={i} className="flex flex-wrap content-start items-end justify-between gap-x-3 gap-y-2 rounded-2xl border border-line bg-surface p-4">
         <span className="grid gap-1"><Bone className={i === 3 ? 'h-5 w-36' : 'h-5 w-24'} /><Bone className="h-7 w-14" /></span>{i === 3 && <Bone className="h-11 w-28 rounded-full" />}</div>)}
     </div>
-    <div className="grid items-start gap-6 laptop:[grid-template-columns:minmax(300px,380px)_minmax(0,1fr)]">
-      <BoneList rows={8} lead="face" end="pill" />
-      <div className="hidden content-start gap-4 laptop:grid">
-        <div className="flex items-center gap-3"><Bone className="size-12 rounded-full" /><div className="grid gap-1.5"><Bone className="h-7 w-56" /><Bone className="h-4 w-28" /></div></div>
-        <Bone className="h-6 w-24" />
-        <div className="grid grid-cols-2 gap-3">{[0, 1, 2, 3].map(i => <div key={i} className={`${BONE_CARD} grid gap-3`}>
-          <div className="flex justify-between"><Bone className="h-5 w-24" /><Bone className="h-5 w-24" /></div>
-          <Bone className="h-6 w-full rounded-full" /><Bone className="h-5 w-32" /><Bone className="h-10 w-36 justify-self-end rounded-full" />
-        </div>)}</div>
-        <div className={`${BONE_CARD} grid gap-3`}><Bone className="h-6 w-28" /><Bone className="h-5 w-48" /><Bone className="h-11 w-full rounded-xl" /><Bone className="h-5 w-40" /><Bone className="h-11 w-full rounded-xl" /></div>
-      </div>
-    </div>
+    <BoneList rows={8} lead="face" end="pill" />
   </Outline>
 }

@@ -73,7 +73,7 @@ describe('TRAK-862: orange main buttons and pills, on coach screens only', () =>
     ['components/coach/season-plan/PositionsStep.tsx', "t('seasonPlan:nextPlayerObjectives')"],
     ['components/coach/season-plan/PositionsStep.tsx', 'loading={saveAnswer.isPending || watch.isPending}'],
     ['components/coach/season-plan/PositionsStep.tsx', 'onClick={() => place.mutate({ player, position: position.value })}'],
-    ['components/coach/season-plan/Evaluation.tsx', "change(open.id, { rated: true, done: true })"],
+    ['components/coach/season-plan/Evaluation.tsx', 'onClick={() => done(open.id)}'],
     ['components/coach/QuickAdd.tsx', "variant={value === v ? 'primary' : 'secondary'}"],
   ])('%s (%s) stays pine', (file, marker) => {
     expect(lineOf(file, marker)).toContain('pine-buttons')

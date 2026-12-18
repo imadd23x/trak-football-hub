@@ -8,6 +8,7 @@ import { bandOf, type Ratings } from '@/lib/evaluation'
 import { bandWord } from '@/lib/band-words'
 import type { Scheme } from '@/lib/rating-areas'
 import { useTranslation } from '@/lib/i18n'
+import { STATE_WORD } from './report-steps'
 
 /* TRAK-842 (coach fixes 3/6, Imad 15 Dec): the report day's list. A summary row (Ready to send, Still to do, Sent,
    Self-reflections in with Remind), each tile filtering the list; one row a player, every row the same: face, name,
@@ -25,7 +26,6 @@ export type DayRow = {
   reflected: boolean
 }
 
-const STATE_WORD = { todo: 'seasonPlan:rdToDo', ready: 'seasonPlan:rdReady', sent: 'seasonPlan:rdSent' } as const
 const STATE_TONE = { todo: 'neutral', ready: 'info', sent: 'success' } as const
 
 /** The band chip, with up, down or level against last time; none in stages (TRAK-813: stages have no band). */

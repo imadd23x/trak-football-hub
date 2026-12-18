@@ -261,8 +261,9 @@ const App = () => (
             <Route path="/coach/events/:eventId" element={<RouteGuard allowedRole="coach"><ParkedScreen unless="events"><CoachEvent /></ParkedScreen></RouteGuard>} />
             <Route path="/coach/matches" element={<RouteGuard allowedRole="coach"><ParkedScreen unless="games"><CoachGames /></ParkedScreen></RouteGuard>} />
             <Route path="/coach/season-plan/*" element={<RouteGuard allowedRole="coach"><ParkedScreen unless="season_plan"><CoachSeasonPlan /></ParkedScreen></RouteGuard>} />
-            {/* TRAK-364: the squad's evaluation, where the season plan is on; Home's Evaluation due card opens it. */}
-            <Route path="/coach/evaluation" element={<RouteGuard allowedRole="coach"><ParkedScreen unless="season_plan"><CoachEvaluation /></ParkedScreen></RouteGuard>} />
+            {/* TRAK-364: the squad's evaluation, where the season plan is on; Home's Evaluation due card opens it. TRAK-905: a
+                player's report has its own address, so Back and a reload keep him open. */}
+            <Route path="/coach/evaluation/:playerId?" element={<RouteGuard allowedRole="coach"><ParkedScreen unless="season_plan"><CoachEvaluation /></ParkedScreen></RouteGuard>} />
             <Route path="/coach/announcements" element={<RouteGuard allowedRole="coach"><ParkedScreen unless="announcements"><CoachAnnouncement /></ParkedScreen></RouteGuard>} />
             {/* TRAK-670: the tasks the coach sent, and who answered; a row in the coach's menu. TRAK-793: called Tasks, with
                 the New task form on top; the old address still opens it. */}

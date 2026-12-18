@@ -226,6 +226,8 @@
     --t-line: 211 221 214;          /* card edges, dividers */
     --t-line-soft: 230 236 231;     /* hairlines inside a card */
     --t-line-strong: 111 136 124;   /* text boxes, pickers (3:1 on white) */
+    --t-sk: 220 228 222;            /* a loading page's outline (TRAK-884) */
+    --t-sk-2: 237 241 238;          /* the light that runs across it */
     --t-brand: 20 61 48;        /* main buttons, selected states */
     --t-on-brand: 238 242 236;         /* text on the brand colour */
     --t-scrim: 0 0 0;            /* behind a modal, at an opacity */
@@ -802,3 +804,13 @@
      boxes, at 14px, zoomed the page in). On the box itself those sizes are 16px. */
   :is(input, textarea, select) { --text-xs: 1rem; --text-sm: 1rem; }
 }
+
+/* TRAK-884 (coach mockup 13/13): a loading page is drawn as its own outline, in blocks that a light runs across (the
+   mockup's shimmer). With reduced motion the blocks stand still. */
+.bone {
+  background: linear-gradient(90deg, rgb(var(--t-sk)) 0%, rgb(var(--t-sk-2)) 40%, rgb(var(--t-sk)) 80%);
+  background-size: 200% 100%;
+  animation: bone-shimmer 1.3s linear infinite;
+}
+@keyframes bone-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .bone { animation: none; } }

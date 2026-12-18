@@ -22,7 +22,7 @@ import { PageTop } from '@/components/coach/PageTop'
 import { PhotoCard } from '@/components/coach/PhotoCard'
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { SearchField } from '@/components/arc/search-field/search-field'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { SearchListOutline } from '@/components/coach/Outline'
 import { BTN, CARD, LIST, LIST_ROW, MORE, PAST_ROW, ROW_BAR, RowWhen, SectionHeading, SquadBadge, toneBadge } from '@/components/coach/pitch-ready'
 import { venueName } from '@/lib/venue-link'
 
@@ -166,7 +166,7 @@ export function CoachPastMatches() {
       <div className={ONE_COLUMN}>
         <PageTop className="arc" title={t('coachMatches:pastMatches')} trail={<CoachTrail current={t('coachMatches:pastMatches')} />} />
         {failed ? <LoadError what={t('coachMatches:pastWhat')} onRetry={() => { void games.refetch(); void evaluations.refetch() }} retrying={games.isFetching || evaluations.isFetching} />
-          : loading ? <LoadingSkeleton label={t('coachMatches:loadingPast')} lines={2} rows={4} className="pt-6" />
+          : loading ? <SearchListOutline label={t('coachMatches:loadingPast')} />
           : played.length === 0 ? <div className="arc"><EmptyState icon={<History size={24} strokeWidth={1.5} />} title={t('coachMatches:noPastYet')}
               description={t('coachMatches:pastKept')} /></div>
           : <div className="grid gap-4">

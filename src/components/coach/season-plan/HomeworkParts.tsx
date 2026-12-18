@@ -9,6 +9,7 @@ import SegmentedControl from '@/components/arc/segmented-control/segmented-contr
 import { evalDay } from '@/lib/evaluation'
 import { dayIn } from '@/lib/watch-first'
 import { LoadError } from '@/components/trak/LoadError'
+import { Bone, BoneList } from '@/components/coach/Outline'
 import { AREA_WORD } from '@/lib/rating-areas'
 import { doneThisWeek, homeworkFor, homeworkName, homeworkRuns, homeworkTotal, type HomeworkId } from '@/lib/training/library/homework'
 import type { HomeworkPick } from '@/lib/objective-progress'
@@ -111,6 +112,8 @@ export function SentHomework({ coachId, inSquad }: { coachId: string | undefined
   const [now] = useState(() => new Date())
   const today = dayIn(zone.zone, now)
   const rows = homework.data?.filter(h => inSquad(h.squad))
+  // TRAK-884: its outline while it loads, so Sent under it doesn't move when the homework comes (Sent's outline speaks).
+  if (homework.isPending) return <div aria-hidden="true" className="grid gap-3"><Bone className="h-7 w-28" /><BoneList rows={6} /></div>
   if (!homework.isError && !rows?.length) return null
   const running = (h: GivenHomework) => homeworkRuns(h, today)
   return <section aria-labelledby="sent-homework" className="grid gap-3">

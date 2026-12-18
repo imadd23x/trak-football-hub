@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { FaceDrawing } from '@/components/trak/PlayerFace'
+import { Bone, BONE_CARD, Outline } from '@/components/coach/Outline'
 import { ScrollArea } from '@/components/arc/scroll-area/scroll-area'
 import { BandChip, type SquadPlayer } from '@/components/arc/blocks/team-directory/squad-directory'
 import { CoachAssessmentCard } from '@/components/coach/CoachAssessmentCard'
@@ -252,4 +253,37 @@ function PositionAndRoles({ coachId, id, name, position, onEdit, pencil }: {
       </dl>}</Grows>}
     {played && <MatchesByPosition played={played} main={position} />}
   </section>
+}
+
+/** TRAK-884: a player's page as an outline while the squad loads: the player's card, Position and roles beside About,
+ *  Objectives, two assessments side by side, then the reports. */
+const SPLIT = `${BONE_CARD} laptop:rounded-none laptop:border-0 laptop:bg-transparent laptop:p-0`
+
+export function PlayerOutline({ label }: { label: string }) {
+  const title = <Bone className="h-6 w-40" />
+  const facts = (n: number) => Array.from({ length: n }, (_, i) => <div key={i} className="flex gap-3 py-3.5"><Bone className="h-5 w-24" /><Bone className="h-5 w-32" /></div>)
+  return <Outline label={label} className="grid gap-6 sm:gap-7">
+    <div className={`${BONE_CARD} flex flex-wrap items-center gap-4 sm:gap-5`}>
+      <Bone className="size-20 flex-none rounded-full sm:size-24" />
+      <div className="grid min-w-0 gap-2"><Bone className="h-8 w-48 max-w-full" /><div className="flex gap-2"><Bone className="h-7 w-20 rounded-lg" /><Bone className="h-7 w-12 rounded-lg" /></div></div>
+      <Bone className="ml-auto h-7 w-16 rounded-full" />
+    </div>
+    {/* Position and About: two cards on a phone, one card of two columns beside the side menu. */}
+    <div className="grid gap-4 laptop:grid-cols-2 laptop:gap-10 laptop:rounded-2xl laptop:border laptop:border-line laptop:bg-surface laptop:p-6">
+      <div className={`${SPLIT} grid content-start gap-2`}>{title}{facts(3)}<Bone className="mt-2 h-5 w-36" /><Bone className="h-28 w-full rounded-xl" /></div>
+      <div className={`${SPLIT} grid content-start gap-2`}>{title}{facts(4)}<div className="flex gap-2 pt-1 laptop:hidden"><Bone className="h-7 w-36 rounded-lg" /><Bone className="h-7 w-28 rounded-lg" /></div></div>
+    </div>
+    <div className={`${BONE_CARD} grid gap-4`}>{title}<div className="divide-y divide-line-soft">{[0, 1].map(i => <div key={i} className="grid gap-1.5 py-3"><Bone className="h-6 w-64 max-w-full" /><Bone className="h-5 w-24" /></div>)}</div></div>
+    <div className="grid gap-4">
+      {title}
+      <div className="grid gap-4 laptop:grid-cols-2">{[0, 1].map(i => <div key={i} className={`${BONE_CARD} grid gap-3`}>
+        <div className="grid gap-1.5"><div className="flex justify-between"><Bone className="h-5 w-24" /><Bone className="h-5 w-14" /></div><Bone className="h-4 w-28" /></div>
+        {[0, 1, 2, 3].map(j => <div key={j} className="grid gap-1.5"><div className="flex justify-between"><Bone className="h-4 w-20" /><Bone className="h-4 w-16" /></div><Bone className="h-1.5 w-full rounded-full" /></div>)}
+        <div className="flex justify-between pt-1"><Bone className="h-6 w-14 rounded-full" /><Bone className="h-10 w-32 rounded-full" /></div>
+      </div>)}</div>
+    </div>
+    <div className={`${BONE_CARD} grid gap-3`}>{title}{[0, 1, 2].map(i => <div key={i} className="flex items-center justify-between gap-3 py-1.5">
+      <div className="grid gap-1.5"><Bone className="h-5 w-36" /><Bone className="h-4 w-20" /></div><Bone className="h-9 w-16 rounded-full" />
+    </div>)}</div>
+  </Outline>
 }

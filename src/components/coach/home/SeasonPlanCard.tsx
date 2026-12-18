@@ -7,6 +7,7 @@ import { Button } from '@/components/arc/button/button'
 import { supabase } from '@/integrations/supabase/client'
 import { LoadError } from '@/components/trak/LoadError'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { Bone, Outline } from '@/components/coach/Outline'
 import { PlayerFace } from '@/components/trak/PlayerFace'
 import { useFeatureState } from '@/components/trak/parked'
 import { useSquadRoster } from '@/components/coach/squad/useSquadRoster'
@@ -66,7 +67,7 @@ export function SeasonPlanCard({ coachId, squads, squadsReady, squadsFailed, onR
 }) {
   const { t } = useTranslation()
   const { on, known } = useFeatureState('season_plan')
-  if (!known) return <LoadingSkeleton label={t('seasonPlan:loadingPlan')} lines={2} className={className} />
+  if (!known) return <PlanCardOutline label={t('seasonPlan:loadingPlan')} className={className} />
   if (!on) return null
   if (everySquad && squads.length >= 2) {
     return <section aria-label={t('seasonPlan:seasonPlans')} className={`grid gap-3 ${className ?? ''}`}>
@@ -77,7 +78,7 @@ export function SeasonPlanCard({ coachId, squads, squadsReady, squadsFailed, onR
   if (!only) {
     // A coach with no players has no squad to plan yet: nothing to show, not a skeleton that never ends.
     if (squadsFailed) return <section aria-label={t('seasonPlan:seasonPlan')} className={`${card} ${className ?? ''}`}><LoadError what={t('seasonPlan:yourPlanWhat')} onRetry={onRetry} /></section>
-    return squadsReady ? null : <LoadingSkeleton label={t('seasonPlan:loadingPlan')} lines={2} className={className} />
+    return squadsReady ? null : <PlanCardOutline label={t('seasonPlan:loadingPlan')} className={className} />
   }
   return <SquadPlanCard coachId={coachId} squad={only} onOpen={() => undefined} className={className} />
 }
@@ -90,7 +91,7 @@ function SquadPlanCard({ coachId, squad, onOpen, className }: { coachId: string;
   const wide = useSideMenuScreen()
   const toPlan = () => { onOpen(); navigate('/coach/season-plan') }
   // TRAK-335: a skeleton while it loads, never "Loading…", and nothing shifts once it has.
-  if (season.isPending) return <LoadingSkeleton label={t('seasonPlan:loadingSquadPlan', { squad })} lines={2} className={className} />
+  if (season.isPending) return <PlanCardOutline label={t('seasonPlan:loadingSquadPlan', { squad })} className={className} />
   if (season.error) {
     return <section aria-label={t('seasonPlan:squadPlan', { squad })} className={`${card} ${className ?? ''}`}>
       <LoadError what={t('seasonPlan:squadPlanWhat', { squad })} onRetry={season.retry} />
@@ -472,4 +473,14 @@ function ResultRow({ game, result, outcome, plan, names, open, onToggle }: {
         </ul>}
     </div>}
   </li>
+}
+
+/** TRAK-884: Home's season plan card as an outline: its title and View plan, the shared pill, the season's line. */
+function PlanCardOutline({ label, className }: { label: string; className?: string }) {
+  return <Outline label={label} className={`${card} grid gap-3 ${className ?? ''}`}>
+    <div className="flex items-center justify-between gap-3"><Bone className="h-6 w-48" /><Bone className="h-9 w-24 rounded-full" /></div>
+    <div className="flex gap-2"><Bone className="h-6 w-28 rounded-full" /><Bone className="h-6 w-24" /></div>
+    <Bone className="h-1.5 w-full rounded-full" />
+    <div className="flex justify-between"><Bone className="h-4 w-12" /><Bone className="h-4 w-12" /></div>
+  </Outline>
 }

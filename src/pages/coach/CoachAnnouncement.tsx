@@ -7,7 +7,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import type { Database } from '@/integrations/supabase/types'
 import { NavBar, ONE_COLUMN } from '@/components/trak'
 import { LoadError } from '@/components/trak/LoadError'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { PostsOutline } from '@/components/coach/Outline'
 import { PageTop } from '@/components/coach/PageTop'
 import { WhoAnswered } from '@/components/coach/WhoAnswered'
 import { AnnouncementForm } from '@/components/coach/AnnouncementForm'
@@ -55,7 +55,7 @@ export default function CoachAnnouncement() {
 
   let list
   if (posted.isError) list = <LoadError what={t('coachTasks:yourAnnouncements')} onRetry={() => void posted.refetch()} retrying={posted.isFetching} />
-  else if (!posted.data) list = <LoadingSkeleton label={t('coachTasks:loading')} lines={2} rows={2} />
+  else if (!posted.data) list = <PostsOutline label={t('coachTasks:loading')} rows={2} />
   else if (!posted.data.length) list = <p className="text-sm text-ink-2">{t('coachTasks:nonePosted')}</p>
   else list = posted.data.map(item => <PostedCard key={item.id} item={item} showSquad={coachSquad.squads.length >= 2} onWithdrawn={() => void posted.refetch()} />)
 

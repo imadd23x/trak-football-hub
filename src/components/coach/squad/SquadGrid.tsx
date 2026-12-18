@@ -6,6 +6,7 @@ import { FOCUS, PILL, SectionHeading } from '@/components/coach/pitch-ready'
 import { ORDER, type ClusterKey } from '@/lib/squad/by-position'
 import { useTranslation } from '@/lib/i18n'
 import { CLUSTER } from './SquadByPosition'
+import { Bone, BONE_CARD, Outline } from '@/components/coach/Outline'
 
 const GROUPS = [['GK', 'coachSquad:groupGK'], ['DEF', 'coachSquad:groupDEF'], ['MID', 'coachSquad:groupMID'], ['ATT', 'coachSquad:groupATT']] as const
 type Sort = 'number' | 'name'
@@ -100,4 +101,35 @@ export function SquadGrid({ players, title, pictures, onOpen }: {
         </section>
       })}</div>}
   </section>
+}
+
+/** TRAK-884: the squad's outline while it loads: the squad average, the search, the position chips, then four groups of
+ *  picture cards (a squad of 15) on SquadGrid's own grid. */
+export function SquadOutline({ label }: { label: string }) {
+  return <Outline label={label} className="grid gap-4 pt-4">
+    <div className={`${BONE_CARD} grid gap-4`}>
+      <div className="flex items-center justify-between gap-3"><Bone className="h-7 w-36" /><Bone className="h-5 w-40" /></div>
+      <div className="grid gap-4 laptop:grid-cols-2 laptop:gap-x-10">
+        {[0, 1, 2, 3].map(i => <div key={i} className="grid gap-2">
+          <div className="flex justify-between"><Bone className="h-5 w-24" /><Bone className="h-5 w-14" /></div>
+          <Bone className="h-1.5 w-full rounded-full" />
+        </div>)}
+      </div>
+      <Bone className="h-11 w-52 rounded-full" />
+    </div>
+    <Bone className="hidden h-8 w-48 laptop:block" />
+    <div className="flex items-center gap-3"><Bone className="h-11 min-w-0 flex-1 rounded-full" /><Bone className="h-11 w-28 rounded-full" /></div>
+    <div className="flex flex-wrap gap-2">{['w-12', 'w-28', 'w-24', 'w-28', 'w-24'].map((w, i) => <Bone key={i} className={`h-9 rounded-full ${w}`} />)}</div>
+    <div className="grid gap-7 pt-2 sm:gap-8">
+      {[2, 5, 5, 3].map((count, g) => <div key={g} className="grid gap-3.5">
+        <Bone className="h-6 w-36" />
+        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(172px,1fr))] sm:gap-4">
+          {Array.from({ length: count }, (_, i) => <div key={i} className="overflow-hidden rounded-2xl border-2 border-line bg-surface">
+            <Bone className="aspect-[1/0.86] w-full rounded-none" />
+            <div className="px-2.5 py-2 sm:px-3.5 sm:py-3"><Bone className="h-[18px] w-3/4 sm:h-5" /></div>
+          </div>)}
+        </div>
+      </div>)}
+    </div>
+  </Outline>
 }

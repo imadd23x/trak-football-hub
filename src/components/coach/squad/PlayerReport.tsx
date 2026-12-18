@@ -7,7 +7,7 @@ import { PlayerFace } from '@/components/trak/PlayerFace'
 import { Badge } from '@/components/arc/badge/badge'
 import { Button } from '@/components/arc/button/button'
 import { LoadError } from '@/components/trak/LoadError'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { ARRIVE, Bone, BONE_CARD, Outline } from '@/components/coach/Outline'
 import { useSquadEvaluations } from '@/components/coach/season-plan/useEvaluation'
 import { useFeature } from '@/components/trak/parked'
 import { NextObjectives, ObjectiveItem, ReportHomework, nextDates, readerOf, type Reader } from '@/components/player/ReportIdp'
@@ -59,7 +59,7 @@ export function PlayerReport({ playerId, name, squad, coachId }: { playerId: str
 
   if (evaluations.failed || report.isError) return <LoadError what={t('coachSquad:reportWhat', { name: first })}
     onRetry={() => { evaluations.retry(); void report.refetch() }} />
-  if (!evaluations.ready || (days && !report.data)) return <LoadingSkeleton label={t('coachSquad:loadingReport', { name: first })} lines={4} />
+  if (!evaluations.ready || (days && !report.data)) return <ReportOutline label={t('coachSquad:loadingReport', { name: first })} />
   // Reports follow the evaluation: a squad whose plan isn't shared, or has no dates, has no report.
   if (!days || !report.data) return <p className="text-sm text-ink-2">{t('coachSquad:noReportYet')}</p>
   return <ReportBody report={report.data} name={name} idp={idp} coach={coach} />
@@ -80,7 +80,7 @@ export function ReportPreview({ playerId, name, coachId, reportDay, lastReportDa
   const coach = useAuth().profile?.full_name
   const report = useQuery({ queryKey: playerReportKey(coachId, playerId, reportDay), queryFn: () => loadPlayerReport(playerId, reportDay, lastReportDay) })
   if (report.isError) return <LoadError what={t('coachSquad:reportWhat', { name: first })} onRetry={() => { void report.refetch() }} />
-  if (!report.data) return <LoadingSkeleton label={t('coachSquad:loadingReport', { name: first })} lines={4} />
+  if (!report.data) return <ReportOutline label={t('coachSquad:loadingReport', { name: first })} />
   return <ReportBody report={withEntry(report.data, ratings, progress, add, choice, homework)} name={name} note={note} idp={idp} coach={coach} />
 }
 
@@ -126,7 +126,7 @@ export function ReportBody({ report, name, sentAt, note, reader = 'coach', idp =
       <p className="whitespace-pre-line break-words text-[15px] leading-relaxed text-ink">{said}</p>),
   ].filter(Boolean)
 
-  return <div className="grid gap-4">
+  return <div className={`grid gap-4 ${ARRIVE}`}>
     {reader === 'coach' && <article aria-label={t('coachSquad:reportOf', { name: first, month })} className={CARD}>
       <div className="flex flex-wrap items-center gap-4">
         <PlayerFace name={name} size="lg" />
@@ -183,7 +183,7 @@ export function SentReport({ playerId, evaluationId, name, coachId }: { playerId
   const first = name.split(' ')[0]
   const sent = useQuery({ queryKey: sentReportsKey(coachId, playerId), queryFn: () => loadSentReports(playerId) })
   if (sent.isError) return <LoadError what={t('coachSquad:reportWhat', { name: first })} onRetry={() => { void sent.refetch() }} />
-  if (!sent.data) return <LoadingSkeleton label={t('coachSquad:loadingReport', { name: first })} lines={4} />
+  if (!sent.data) return <ReportOutline label={t('coachSquad:loadingReport', { name: first })} />
   const one = sent.data.find(r => r.evaluation_id === evaluationId)
   return one ? <ReportBody report={one.report} name={name} sentAt={one.sent_at} note={one.note} idp={idp} coach={coach} />
     : <p className="text-sm text-ink-2">{t('coachSquad:reportNotFound')}</p>
@@ -234,7 +234,35 @@ function Tiles({ report, jobs }: { report: Report; jobs: boolean }) {
   ].filter(Boolean)
   if (!tiles.length) return null
   // Two across on a phone and a laptop, the last one across both when the count is odd; four in a row from 1,280 px.
-  return <div className="grid grid-cols-2 gap-3 tablet:gap-4 [&>*:last-child:nth-child(odd)]:col-span-2 xl:auto-cols-fr xl:grid-flow-col xl:grid-cols-none xl:[&>*:last-child:nth-child(odd)]:col-span-1">{tiles}</div>
+  return <div className={TILE_GRID}>{tiles}</div>
+}
+
+const TILE_GRID = 'grid grid-cols-2 gap-3 tablet:gap-4 [&>*:last-child:nth-child(odd)]:col-span-2 xl:auto-cols-fr xl:grid-flow-col xl:grid-cols-none xl:[&>*:last-child:nth-child(odd)]:col-span-1'
+
+/** TRAK-884: the report's outline while it loads: its header card, the four tiles, Rating bands, then its cards in pairs. */
+export function ReportOutline({ label }: { label: string }) {
+  const head = <div className="flex items-center gap-3"><Bone className="size-9 flex-none rounded-[10px]" /><Bone className="h-6 w-40" /></div>
+  return <Outline label={label} className="grid gap-4">
+    <div className={`${BONE_CARD} flex flex-wrap items-center gap-4`}>
+      <Bone className="size-14 flex-none rounded-full" />
+      <div className="grid min-w-0 flex-1 gap-2"><Bone className="h-6 w-64 max-w-full" /><Bone className="h-4 w-44" /></div>
+      <div className="w-full laptop:w-auto"><Bone className="h-7 w-24 rounded-full" /></div>
+    </div>
+    <div className={TILE_GRID}>{[0, 1, 2, 3].map(i => <div key={i} className="grid content-start gap-3 rounded-2xl border border-line bg-surface p-4 tablet:p-5">
+      <div className="grid justify-items-start gap-2 tablet:flex tablet:items-center tablet:gap-2.5"><Bone className="size-8 rounded-[10px]" /><Bone className="h-5 w-24" /></div>
+      <Bone className="h-8 w-20 xl:h-10" /><Bone className="h-5 w-full" /><Bone className="h-5 w-24" />
+    </div>)}</div>
+    <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <div className="border-b border-line p-5 laptop:px-6">{head}</div>
+      <div className="grid grid-cols-2 gap-px border-b border-line bg-line tablet:auto-cols-fr tablet:grid-flow-col tablet:grid-cols-none">
+        {[0, 1, 2, 3].map(i => <div key={i} className="grid gap-2 bg-surface px-4 py-3.5"><Bone className="h-4 w-20" /><Bone className="h-6 w-24" /></div>)}
+      </div>
+      <div className="grid gap-4 p-5 laptop:p-6"><Bone className="h-5 w-32" /><Bone className="h-48 w-full" /></div>
+    </div>
+    <div className="grid gap-4 laptop:grid-cols-2">{[0, 1, 2, 3].map(i => <div key={i} className={`${BONE_CARD} grid content-start gap-4`}>
+      {head}{[0, 1].map(j => <div key={j} className="grid gap-2"><Bone className="h-5 w-3/4" /><div className="grid grid-cols-2 gap-2"><Bone className="h-24 rounded-xl" /><Bone className="h-24 rounded-xl" /></div></div>)}
+    </div>)}</div>
+  </Outline>
 }
 
 function Tile({ id, icon: Icon, title, children }: { id: string; icon: Icon; title: string; children: ReactNode }) {

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Bone, BONE_CARD, BoneList, Outline } from '@/components/coach/Outline'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft, Trash2 } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
@@ -367,4 +368,28 @@ export function ObjectivesSection({ name, open, entry, onChange, theirs }: {
       )}
     </section>
   )
+}
+
+/** TRAK-884: Reports as an outline while it loads: the four counts, then the players beside the open one's ratings and
+ *  objectives (the list alone on a phone). */
+export function ReportsOutline({ label }: { label: string }) {
+  return <Outline label={label} className="grid gap-5 pt-2">
+    <div className="grid grid-cols-2 gap-3 tablet:auto-cols-fr tablet:grid-flow-col tablet:grid-cols-none">
+      {/* As DaySummary's tiles: the last one's Remind beside its number, or under it when there's no room. */}
+      {[0, 1, 2, 3].map(i => <div key={i} className="flex flex-wrap content-start items-end justify-between gap-x-3 gap-y-2 rounded-2xl border border-line bg-surface p-4">
+        <span className="grid gap-1"><Bone className={i === 3 ? 'h-5 w-36' : 'h-5 w-24'} /><Bone className="h-7 w-14" /></span>{i === 3 && <Bone className="h-11 w-28 rounded-full" />}</div>)}
+    </div>
+    <div className="grid items-start gap-6 laptop:[grid-template-columns:minmax(300px,380px)_minmax(0,1fr)]">
+      <BoneList rows={8} lead="face" end="pill" />
+      <div className="hidden content-start gap-4 laptop:grid">
+        <div className="flex items-center gap-3"><Bone className="size-12 rounded-full" /><div className="grid gap-1.5"><Bone className="h-7 w-56" /><Bone className="h-4 w-28" /></div></div>
+        <Bone className="h-6 w-24" />
+        <div className="grid grid-cols-2 gap-3">{[0, 1, 2, 3].map(i => <div key={i} className={`${BONE_CARD} grid gap-3`}>
+          <div className="flex justify-between"><Bone className="h-5 w-24" /><Bone className="h-5 w-24" /></div>
+          <Bone className="h-6 w-full rounded-full" /><Bone className="h-5 w-32" /><Bone className="h-10 w-36 justify-self-end rounded-full" />
+        </div>)}</div>
+        <div className={`${BONE_CARD} grid gap-3`}><Bone className="h-6 w-28" /><Bone className="h-5 w-48" /><Bone className="h-11 w-full rounded-xl" /><Bone className="h-5 w-40" /><Bone className="h-11 w-full rounded-xl" /></div>
+      </div>
+    </div>
+  </Outline>
 }

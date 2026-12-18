@@ -42,3 +42,16 @@ export const PRACTICE_KIND_COLOURS = { technical: '#516D7C', skill: '#227632', g
 /** TRAK-847: the badge pins' own metal, the gold centre spot on a pitch pin and the sheen as an earned pin turns.
  *  Metal is metal in every theme. */
 export const BADGE_METAL = { centre: '#F8E2B5', sheen: 'rgb(255 246 219 / 0.33)' } as const
+/** TRAK-887: each premium pin's edge and back metal, as on Badges.pen's Premium page: bronze to start, silver, gold,
+ *  and a set's own. The monthly January to September pins are there for when their rules are approved (TRAK-848). */
+export const BADGE_EDGE: Readonly<Record<string, string>> = Object.fromEntries(Object.entries({
+  '#C48C61': 'kickoff about task1 report1',
+  '#C3CED8': 'debut starts5 starts10 apps25 goal1 assist1 hat above3 homeaway hw10 obj3 train25 look3',
+  '#D9B479': 'apps50 hw25 obj1 obj5 all4 up train50 mjan mfeb mmar mapr mmay mjun mjul maug msep moct mnov',
+  '#C89B8B': 'hw1 hwweek hwall',
+  '#E1B875': 'bday opener moved pos3 pos4',
+  '#CBA477': 'train10 fullmonth ever',
+  '#F0C57F': 'train100',
+  '#D9AD87': 'look1 early choice always',
+  '#CADEE7': 'mdec',
+}).flatMap(([metal, ids]) => ids.split(' ').map(id => [id, metal])))

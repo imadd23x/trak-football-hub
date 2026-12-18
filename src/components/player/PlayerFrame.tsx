@@ -2,6 +2,7 @@ import { createContext, Suspense, useCallback, useContext, useEffect, useLayoutE
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { CalendarDays, ChartColumn, ChevronLeft, ChevronRight, Ellipsis, House, IdCard, UserRound, type LucideIcon } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
+import { useMedia } from '@/hooks/use-media'
 import { SidebarRail } from '@/components/arc/blocks/sidebar-rail/sidebar-rail'
 import { GlassTabBar } from '@/components/arc/glass-tabbar/glass-tabbar'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
@@ -79,19 +80,6 @@ const InPlayerFrame = createContext(false)
 export function PlayerSection({ children, framed }: { children?: ReactNode; framed?: ReactNode }) {
   if (useContext(InPlayerFrame)) return framed ?? null
   return children ? <>{children}</> : <Navigate to="/player/home" replace />
-}
-
-function useMedia(query: string) {
-  const [matches, setMatches] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(query).matches)
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return
-    const list = window.matchMedia(query)
-    const change = () => setMatches(list.matches)
-    change()
-    list.addEventListener?.('change', change)
-    return () => list.removeEventListener?.('change', change)
-  }, [query])
-  return matches
 }
 
 const NO_EVENTS: PlayerEvent[] = []

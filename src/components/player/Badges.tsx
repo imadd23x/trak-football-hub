@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
@@ -7,11 +7,13 @@ import { Section } from '@/components/player/Section'
 import { familyH2 } from '@/components/trak/FamilyPage'
 import { useFamilyFeature } from '@/components/trak/parked'
 import { useAuth } from '@/contexts/AuthContext'
+import { useMedia } from '@/hooks/use-media'
 import {
   BADGES, BADGE_SETS, earned, freshBadges, markBadgesSeen, nextUp, progressOf, seenBadges, useBadgeCounts,
   type Badge, type BadgeCounts,
 } from '@/lib/badges'
-import { BADGE_METAL } from '@/lib/fixed-colours'
+import { BADGE_EDGE, BADGE_METAL } from '@/lib/fixed-colours'
+import { frontNow, pinFront, pinsWork, turnPin } from '@/components/player/badge-pin'
 import { useTranslation } from '@/lib/i18n'
 
 /* TRAK-835 (IDP 25/27, index TRAK-810): the badges on My card and Home, where the academy's badges switch is on (the
@@ -31,7 +33,8 @@ const centreMarkTop: Partial<Record<string, string>> = { homeaway: '45.4%', pos3
 const card = 'rounded-2xl border border-line bg-surface'
 const name = (badge: Badge) => `badges:${badge.id}_name` as 'badges:kickoff_name'
 
-/** The same pin in both states, with a muted metal finish until earned. */
+/** TRAK-887: the premium pin (badge-pin.ts), turning where `turn` asks and motion is allowed, else its still front;
+ *  the flat artwork where pins can't be drawn. The same pin in both states, with a muted metal finish until earned. */
 function BadgeMark({ badge, on = true, size = 72, turn, lazy }: {
   badge: Badge; on?: boolean; size?: number; turn?: boolean; lazy?: boolean
 }) {
@@ -40,9 +43,29 @@ function BadgeMark({ badge, on = true, size = 72, turn, lazy }: {
   const centreTop = centreMarkTop[badge.id]
   const [loadedArt, setLoadedArt] = useState<string>()
   const ready = !!src && loadedArt === src
-  const reveal = turn && ready
+  const still = useMedia('(prefers-reduced-motion: reduce)')
+  const turning = !!turn && !still
+  const px = Math.round(size * Math.min(window.devicePixelRatio || 1, 2))
+  const metal = BADGE_EDGE[badge.id] ?? BADGE_EDGE.apps50
+  const dot = centreTop ? parseFloat(centreTop) / 100 : undefined
+  const canvas = useRef<HTMLCanvasElement>(null)
+  // A picture of the still front, 'turning', null for the flat artwork, undefined while the pin is drawn.
+  const [pin, setPin] = useState<string | null | undefined>(() => !src || !pinsWork() ? null : turning ? undefined : frontNow(src, px))
+  useEffect(() => {
+    if (!src || !pinsWork()) return
+    let gone = false, stop: (() => void) | null = null
+    if (turning && canvas.current) void turnPin(canvas.current, src, px, metal, dot).then(drawing => {
+      if (gone) drawing?.()
+      else { stop = drawing; setPin(drawing ? 'turning' : null) }
+    })
+    else void pinFront(src, px, metal, dot).then(front => { if (!gone) setPin(front) })
+    return () => { gone = true; stop?.() }
+  }, [turning, src, px, metal, dot])
+  const flat = pin === null
+  const reveal = flat && turn && ready
 
-  return <span aria-hidden="true" className={`relative grid flex-none place-items-center ${on ? 'drop-shadow-sm' : 'opacity-60 grayscale'} ${reveal ? 'motion-safe:animate-badge-turn' : ''}`}>
+  return <span aria-hidden="true" data-pin={flat ? 'flat' : pin === undefined ? 'drawing' : pin === 'turning' ? 'turning' : 'still'}
+    className={`relative grid flex-none place-items-center ${on ? 'drop-shadow-sm' : 'opacity-60 grayscale'} ${reveal ? 'motion-safe:animate-badge-turn' : ''}`}>
     <img
       src={src}
       alt=""
@@ -51,9 +74,11 @@ function BadgeMark({ badge, on = true, size = 72, turn, lazy }: {
       loading={lazy ? 'lazy' : undefined}
       onLoad={turn || centreTop ? () => setLoadedArt(src) : undefined}
       draggable={false}
-      className="object-contain"
+      className={`object-contain ${flat ? '' : 'invisible'}`}
     />
-    {centreTop && ready && <span className="absolute left-1/2 aspect-square w-[1.5%] min-w-px -translate-x-1/2 -translate-y-1/2 rounded-full"
+    {pin && pin !== 'turning' && !turning && <img src={pin} alt="" draggable={false} className="absolute inset-0 size-full" />}
+    {turning && !flat && <canvas ref={canvas} className="absolute inset-0 size-full" />}
+    {flat && centreTop && ready && <span className="absolute left-1/2 aspect-square w-[1.5%] min-w-px -translate-x-1/2 -translate-y-1/2 rounded-full"
       style={{ top: centreTop, backgroundColor: BADGE_METAL.centre }} />}
     {on && reveal && <span
       className="pointer-events-none absolute inset-0 opacity-0 motion-safe:animate-badge-sheen"

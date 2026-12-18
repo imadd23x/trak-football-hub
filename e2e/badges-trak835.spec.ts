@@ -5,7 +5,8 @@ import { test, expect, type BrowserContext, type Locator, type Page } from '@pla
 // it's opened, and its opening is saved on the account; My card has how many of all, Next up and every badge by set,
 // each opening its sheet. The first time badges show, what's already earned is just there. The welcome to a squad shows
 // Kick-off. Switch off: no badges anywhere, no count read. Production build, synthetic intercepted backend. Test people
-// are footballers.
+// are footballers. TRAK-887: each badge is a premium pin (WebGL): still fronts in lists, turning on the sheet and the
+// welcome, still where motion is reduced, and the flat artwork with its CSS turn where there's no WebGL.
 const PLAYER = '97835000-0000-4000-8000-000000000001'
 const SEEN = `trak:badges-seen:${PLAYER}`
 const ZERO = Object.fromEntries(['about', 'task1', 'apps', 'starts', 'goals', 'assists', 'hat', 'above', 'homeaway', 'tr', 'fullmonth', 'ever',
@@ -80,7 +81,8 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     const home = page.getByRole('region', { name: 'Badges' })
     const fresh = home.getByRole('button', { name: /New badge\s*First goal/ })
     await expect(fresh).toBeVisible({ timeout: 15_000 })
-    await expectPinLoaded(fresh.locator('img'))
+    await expectPinLoaded(fresh.locator('img').first())
+    await expect(fresh.locator('[data-pin]')).toHaveAttribute('data-pin', 'still')
     await home.scrollIntoViewIfNeeded()
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await page.screenshot({ path: `test-results/trak835-home-${name}.png` })
@@ -89,10 +91,9 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     await expect(sheet).toContainText('First goal')
     await expect(sheet).toContainText('Score your first goal.')
     await expect(sheet).toContainText('Earned')
-    const earnedPin = sheet.locator('img')
-    await expectPinLoaded(earnedPin)
-    await expect(earnedPin.locator('..')).toHaveCSS('animation-name', 'badge-turn')
-    await expect(earnedPin.locator('..')).not.toHaveCSS('filter', /grayscale/)
+    const earnedPin = sheet.locator('[data-pin]')
+    await expect(earnedPin).toHaveAttribute('data-pin', 'turning')
+    await expect(earnedPin).not.toHaveCSS('filter', /grayscale/)
     await page.waitForTimeout(1000)
     await page.screenshot({ path: `test-results/trak835-sheet-${name}.png` })
     await page.keyboard.press('Escape')
@@ -115,7 +116,7 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     }
     await expect(card.getByRole('button', { name: 'Kick-off, Earned' })).toBeVisible()
     await expect(card.getByRole('button', { name: /^Hat-trick$/ })).toBeVisible()
-    const sources = await card.getByRole('button').locator('img').evaluateAll(async (pins: HTMLImageElement[]) => {
+    const sources = await card.getByRole('button').locator('[data-pin] > img:first-child').evaluateAll(async (pins: HTMLImageElement[]) => {
       const urls = [...new Set(pins.map(pin => pin.src))]
       await Promise.all(urls.map(async src => {
         const image = new Image()
@@ -128,6 +129,9 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     const monthly = card.getByRole('heading', { name: 'Monthly challenges' }).locator('..')
     await expect(monthly.getByRole('button')).toHaveText([/^October/, /^November/, /^December/])
     expect(await sideways(page)).toBeLessThanOrEqual(0)
+    // TRAK-887: every pin is drawn, not only those scrolled into view.
+    await expect.poll(() => card.locator('[data-pin="drawing"]').count(), { timeout: 10_000 }).toBe(0)
+    await expect(card.locator('[data-pin="still"]')).toHaveCount(46)
     await card.scrollIntoViewIfNeeded()
     await page.screenshot({ path: `test-results/trak835-card-${name}.png`, fullPage: true })
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -136,10 +140,10 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     await expect(matches).toContainText('Play 25 matches.')
     await expect(matches).toContainText('4 of 25')
     await expect(matches).not.toContainText('Earned')
-    const unearnedPin = matches.locator('img')
-    await expectPinLoaded(unearnedPin)
-    await expect(unearnedPin.locator('..')).toHaveCSS('filter', 'grayscale(1)')
-    await expect(unearnedPin.locator('..')).toHaveCSS('animation-name', 'none')
+    const unearnedPin = matches.locator('[data-pin]')
+    await expect(unearnedPin).toHaveAttribute('data-pin', 'still')
+    await expect(unearnedPin).toHaveCSS('filter', 'grayscale(1)')
+    await expect(unearnedPin.locator('canvas')).toHaveCount(0)
     expect(calls.counts).toBeGreaterThan(0)
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
@@ -170,13 +174,12 @@ for (const [width, height, device] of [[390, 844, 'phone'], [1280, 800, 'laptop'
     const image = page.locator('img[src*="kickoff"]')
     await expectPinLoaded(image)
     const pin = image.locator('..')
-    await expect(pin).toHaveCSS('animation-name', 'badge-turn')
-    await expect(pin.locator('span')).toHaveCSS('animation-name', 'badge-sheen')
+    await expect(pin).toHaveAttribute('data-pin', 'turning')
     await page.waitForTimeout(1000)
     await page.screenshot({ path: `test-results/trak835-welcome-${device}.png` })
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await expect(pin).toHaveCSS('animation-name', 'none')
-    await expect(pin.locator('span')).toHaveCSS('animation-name', 'none')
+    await expect(pin).toHaveAttribute('data-pin', 'still')
+    await expect(pin.locator('canvas')).toHaveCount(0)
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     expect(unexpected).toEqual([])
   })
@@ -197,5 +200,63 @@ test('switch off: no badges on Home, My card or the welcome, and no count read',
   await expect(page.getByRole('heading', { name: 'Working on' })).toBeVisible({ timeout: 15_000 })
   await expect(page.getByRole('region', { name: 'Badges' })).toHaveCount(0)
   expect(calls.counts).toBe(0)
+  expect(unexpected).toEqual([])
+})
+
+// TRAK-887: the sheet's pin really turns (its frames change, and it's a drawn pin, not an empty box); Home's new badge is
+// a still front drawn at its size.
+test('the premium pin turns on the sheet and stands still on Home', async ({ page, context }) => {
+  const unexpected: string[] = [], errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.setViewportSize({ width: 390, height: 844 })
+  await backend(context, unexpected, { badges: true, seen: { kickoff: 1, debut: 1 } })
+  await page.goto('/player/home')
+  const fresh = page.getByRole('region', { name: 'Badges' }).getByRole('button', { name: /New badge\s*First goal/ })
+  await expect(fresh.locator('[data-pin]')).toHaveAttribute('data-pin', 'still', { timeout: 15_000 })
+  const front = fresh.locator('[data-pin] > img').nth(1)
+  await expect(front).toHaveAttribute('src', /^blob:/)
+  await expectPinLoaded(front)
+  expect(await front.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(56)
+  await fresh.click()
+  const turning = page.getByRole('dialog', { name: 'Matches' }).locator('[data-pin="turning"] canvas')
+  await expect(turning).toBeVisible()
+  const frame = () => turning.evaluate((canvas: HTMLCanvasElement) => {
+    const pixels = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data
+    let covered = 0
+    for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 0) covered++
+    return { picture: canvas.toDataURL(), covered: covered / (pixels.length / 4) }
+  })
+  await page.waitForTimeout(500)
+  const first = await frame()
+  expect(first.covered).toBeGreaterThan(0.3)
+  // The front holds for about 3 seconds, then the pin turns.
+  await page.waitForTimeout(4500)
+  const later = await frame()
+  expect(later.picture).not.toBe(first.picture)
+  expect(later.covered).not.toBeCloseTo(first.covered, 2)
+  expect(unexpected).toEqual([])
+  expect(errors).toEqual([])
+})
+
+test('no WebGL: the flat artwork turns as it did before', async ({ page, context }) => {
+  const unexpected: string[] = []
+  await context.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      return kind === 'webgl' ? null : (original as (...args: unknown[]) => unknown).call(this, kind, ...rest)
+    } as typeof original
+  })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await backend(context, unexpected, { badges: true, joining: true })
+  await page.goto('/player/home')
+  await expect(page).toHaveURL(/self-reflection\?joining&welcome/, { timeout: 15_000 })
+  const image = page.locator('img[src*="kickoff"]')
+  await expectPinLoaded(image)
+  const pin = image.locator('..')
+  await expect(pin).toHaveAttribute('data-pin', 'flat')
+  await expect(image).toBeVisible()
+  await expect(pin).toHaveCSS('animation-name', 'badge-turn')
+  await expect(pin.locator('span')).toHaveCSS('animation-name', 'badge-sheen')
+  await expect(pin.locator('canvas')).toHaveCount(0)
   expect(unexpected).toEqual([])
 })

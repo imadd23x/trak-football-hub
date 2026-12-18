@@ -178,7 +178,6 @@ export function DayList({ rows, scheme, onOpen }: { rows: DayRow[]; scheme: Sche
         {end}
       </>
       const line = 'flex min-h-[72px] w-full items-center gap-3 px-4 py-3 text-left laptop:px-5'
-      if (row.state === 'sent') return <li key={row.id} className={line}>{inner}</li>
       return <li key={row.id}>
         <button type="button" onClick={() => onOpen(row.id)}
           className={`${line} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary`}>{inner}</button>

@@ -6,6 +6,7 @@ import { CARD as PITCH_CARD, SECTION_TITLE } from '@/components/coach/pitch-read
 import { useQuery } from '@tanstack/react-query'
 import { PlayerFace } from '@/components/trak/PlayerFace'
 import { Badge } from '@/components/arc/badge/badge'
+import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { Button } from '@/components/arc/button/button'
 import { LoadError } from '@/components/trak/LoadError'
 import { ARRIVE, Bone, BONE_CARD, Outline } from '@/components/coach/Outline'
@@ -66,23 +67,37 @@ export function PlayerReport({ playerId, name, squad, coachId }: { playerId: str
   return <ReportBody report={report.data} name={name} idp={idp} coach={coach} />
 }
 
-/** TRAK-531: report day's Preview, the report as Send will store it: the ratings and answers on screen, and the note. */
-export function ReportPreview({ playerId, name, coachId, reportDay, lastReportDay, ratings, progress, note, add = [], choice, homework }: {
-  playerId: string; name: string; coachId: string; reportDay: string; lastReportDay: string | null
-  ratings: ReportRatings; progress: Partial<Record<string, Progress>>; note: string
-  /** TRAK-823: the objectives added on report day, and the player's own choice among them. */
-  add?: string[]; choice?: string | null
-  /** TRAK-826: the homework Send will give. */
-  homework?: Report['homework']
+/** What report day's Preview adds to the report: the ratings and answers on screen and the note (TRAK-531), the
+ *  objectives added and the player's own choice among them (TRAK-823), the homework Send will give (TRAK-826). */
+export type ReportEntry = {
+  ratings: ReportRatings; progress: Partial<Record<string, Progress>>; note: string; add?: string[]; choice?: string | null; homework?: Report['homework']
+}
+
+/** TRAK-908 (Reports 4/4): report day's pop-up, a card on a laptop and the whole screen on a phone. With `entry`, Preview:
+ *  the report as Send will store it. Without, the report sent on `reportDay`, with its Sent date. The pop-up's head says
+ *  whose report it is and its period, so the report starts at its tiles. */
+export function ReportPopup({ open, onClose, playerId, name, coachId, reportDay, lastReportDay, entry }: {
+  open: boolean; onClose: () => void; playerId: string; name: string; coachId: string; reportDay: string; lastReportDay: string | null
+  entry?: ReportEntry
 }) {
   const { t } = useTranslation()
   const first = name.split(' ')[0]
   const idp = useFeature('idp')
   const coach = useAuth().profile?.full_name
-  const report = useQuery({ queryKey: playerReportKey(coachId, playerId, reportDay), queryFn: () => loadPlayerReport(playerId, reportDay, lastReportDay) })
-  if (report.isError) return <LoadError what={t('coachSquad:reportWhat', { name: first })} onRetry={() => { void report.refetch() }} />
-  if (!report.data) return <ReportOutline label={t('coachSquad:loadingReport', { name: first })} />
-  return <ReportBody report={withEntry(report.data, ratings, progress, add, choice, homework)} name={name} note={note} idp={idp} coach={coach} />
+  const draft = useQuery({ queryKey: playerReportKey(coachId, playerId, reportDay), queryFn: () => loadPlayerReport(playerId, reportDay, lastReportDay), enabled: open && !!entry })
+  const sent = useQuery({ queryKey: sentReportsKey(coachId, playerId), queryFn: () => loadSentReports(playerId), enabled: open && !entry })
+  const query = entry ? draft : sent
+  const one = entry ? undefined : sent.data?.find(r => r.report.report_day === reportDay)
+  const report = entry ? draft.data && withEntry(draft.data, entry.ratings, entry.progress, entry.add ?? [], entry.choice, entry.homework) : one?.report
+  return <BottomSheet className="arc" open={open} onOpenChange={next => { if (!next) onClose() }} wide detents={[1]}
+    title={t('coachSquad:reportOf', { name: first, month: reportMonth(reportDay) })}
+    description={report ? reportPeriod(report.period_from, report.report_day) : undefined}
+    aside={one && <Badge tone="success" size="md">{t('coachSquad:reportSent', { date: reportDate(one.sent_at) })}</Badge>}>
+    {query.isError ? <LoadError what={t('coachSquad:reportWhat', { name: first })} onRetry={() => { void query.refetch() }} />
+      : !query.data ? <ReportOutline label={t('coachSquad:loadingReport', { name: first })} />
+      : report ? <ReportBody report={report} name={name} sentAt={one?.sent_at} note={entry ? entry.note : one?.note} idp={idp} coach={coach} bare />
+      : <p className="text-sm text-ink-2">{t('coachSquad:reportNotFound')}</p>}
+  </BottomSheet>
 }
 
 /** Who reads a report: the coach; the player, his own copy (TRAK-529); a parent, the parents' copy, which never shows
@@ -96,8 +111,10 @@ export type ReportReader = 'coach' | 'player' | 'parent'
  *  (ReportBands), then an even grid of the parts in order, each only when it has something to show: objectives,
  *  matches, trainings, homework, next period's objectives, the note. Two columns on a laptop, one on a phone; the
  *  cards of a row are as tall as each other, and an odd last card takes the whole row. */
-export function ReportBody({ report, name, sentAt, note, reader = 'coach', idp = false, coach }: {
+export function ReportBody({ report, name, sentAt, note, reader = 'coach', idp = false, coach, bare = false }: {
   report: Report; name: string; sentAt?: string; note?: string; reader?: ReportReader; idp?: boolean; coach?: string | null
+  /** TRAK-908: in a pop-up whose head already says whose report it is, the period and the Sent date. */
+  bare?: boolean
 }) {
   const { t } = useTranslation()
   const first = name.split(' ')[0]
@@ -128,7 +145,7 @@ export function ReportBody({ report, name, sentAt, note, reader = 'coach', idp =
   ].filter(Boolean)
 
   return <div className={`grid gap-4 ${ARRIVE}`}>
-    {reader === 'coach' && <article aria-label={t('coachSquad:reportOf', { name: first, month })} className={CARD}>
+    {reader === 'coach' && !bare && <article aria-label={t('coachSquad:reportOf', { name: first, month })} className={CARD}>
       <div className="flex flex-wrap items-center gap-4">
         <PlayerFace name={name} size="lg" />
         <div className="grid min-w-0 flex-1 gap-1">

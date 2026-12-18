@@ -66,7 +66,7 @@ describe('TRAK-714: Post announcement on a laptop opens in the pop-up', { timeou
     expect(within(dialog).getAllByRole('heading').map(h => h.textContent)).toEqual(['New announcement'])
     expect(within(dialog).getByRole('textbox', { name: 'Message' })).toBeInTheDocument()
     expect(within(dialog).getByRole('textbox', { name: 'Link (optional)' })).toBeInTheDocument()
-    expect(within(dialog).getByRole('checkbox', { name: 'Ask for Got it' })).toBeInTheDocument()
+    expect(within(dialog).getByRole('checkbox', { name: 'Ask for confirmation' })).toBeInTheDocument()
     // The same rules: a message is needed.
     await userEvent.click(within(dialog).getByRole('button', { name: 'Post' }))
     expect(within(dialog).getByRole('alert')).toHaveTextContent('Write the message.')

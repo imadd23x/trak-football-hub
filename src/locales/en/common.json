@@ -392,5 +392,8 @@
   "homeworkMinutes": "{{minutes}} min",
   "homeworkThisWeek": "This week",
   "homeworkOfTimes": "{{done}} of {{times}}",
-  "moreActions": "More actions"
+  "moreActions": "More actions",
+  "day": "Day",
+  "year": "Year",
+  "quickPicks": "Quick picks"
 }

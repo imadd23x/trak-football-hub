@@ -6,6 +6,7 @@ import { Button } from '@/components/arc/button/button'
 import { Checkbox } from '@/components/arc/checkbox/checkbox'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { DatePicker } from '@/components/arc/date-picker/date-picker'
+import { reelWords } from '@/lib/date-reel-words'
 import { localTodayISO } from '@/lib/event-time'
 import { dateAsDay, dayAsDate } from '@/lib/coach-events'
 import { currentLanguage, useTranslation } from '@/lib/i18n'
@@ -75,7 +76,7 @@ export function AnnouncementForm({ squads, picked, known, onPosted, inPopup = fa
       {tasksOn && <Checkbox label={t('coachTasks:askGotIt')} checked={gotIt} onCheckedChange={v => change(setGotIt)(v === true)} />}
       {tasksOn && gotIt && <DatePicker label={t('coachTasks:answerBy')} className="arc-trak-field" value={(day && dayAsDate(day)) || undefined}
         minDate={dayAsDate(localTodayISO())} onChange={d => change(setDay)(d ? dateAsDay(d) : '')} placeholder={t('coachSchedule:pickDate')}
-        format={{ weekday: 'short', day: 'numeric', month: 'short' }} locale={locale()} />}
+        format={{ weekday: 'short', day: 'numeric', month: 'short' }} locale={locale()} reel={reelWords()} />}
       {known && !squads.length && <p className="text-sm text-ink-2">{t('coachTasks:noSquad')}</p>}
       {error && <p role="alert" className="text-[12px] text-danger">{error}</p>}
       <Button size="md" className="w-full laptop:w-auto laptop:justify-self-start" loading={posting} disabled={tooLong || !squad}

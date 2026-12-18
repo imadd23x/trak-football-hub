@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { Variants } from "motion/react";
 import { CalendarDays, ChevronDown } from "lucide-react";
 import { Calendar, type CalendarDateMatcher } from "../calendar/calendar";
+import { DateReel, type DateReelLabels } from "../date-reel/date-reel";
 import { motionTokens } from "../lib/motion-tokens";
 import { fitPanel, revealPanel, sideWithRoom } from "../lib/side-with-room";
 import styles from "./date-picker.module.css";
@@ -25,9 +26,13 @@ export interface DatePickerProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   showToday?: boolean;
   /** Trak (TRAK-157): false hides Clear, for a date the form always needs. */
   clearable?: boolean;
+  /** Trak (TRAK-880, Imad 17 Dec): Arc's Date reel (day, month and year) in place of the calendar, with Tomorrow under
+   *  it; its button (`confirm`, "Done") picks the day. Its words, as the reel's labels. */
+  reel?: DateReelLabels & { tomorrow: string; confirm: string };
 }
 
 const monthStart = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
+const dayStart = (date: Date, add = 0) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + add);
 const { spring, duration, ease, blur } = motionTokens;
 const instant = { duration: duration.instant };
 /** Each part of the date rolls with time: a later date rises from below, an earlier one drops from above. Parts that did not change stay still. */
@@ -48,7 +53,7 @@ const statusRise: Variants = {
 /** The calendar and its footer, about 400px tall: room it needs to open without covering what follows. */
 const CALENDAR_ROOM = 400;
 
-export function DatePicker({ label, value, onChange, description, placeholder = "Select a date", minDate, maxDate, disabledDates, locale = "en-US", format = { month: "short", day: "numeric", year: "numeric" }, showToday, clearable = true, id, className, disabled, ...buttonProps }: DatePickerProps) {
+export function DatePicker({ label, value, onChange, description, placeholder = "Select a date", minDate, maxDate, disabledDates, locale = "en-US", format = { month: "short", day: "numeric", year: "numeric" }, showToday, clearable = true, reel, id, className, disabled, ...buttonProps }: DatePickerProps) {
   const generatedId = useId();
   const controlId = id ?? generatedId;
   const hintId = description ? `${controlId}-description` : undefined;
@@ -82,7 +87,7 @@ export function DatePicker({ label, value, onChange, description, placeholder = 
   // weeks changes its height, so it fits again.
   useLayoutEffect(() => { if (open) fitPanel(popoverRef.current); }, [open, side, month]);
   useEffect(() => {
-    if (open) popoverRef.current?.querySelector<HTMLButtonElement>("[data-present] [data-date][tabindex=\"0\"]")?.focus({ preventScroll: true });
+    if (open) popoverRef.current?.querySelector<HTMLElement>("[data-present] [data-date][tabindex=\"0\"], [role=\"spinbutton\"]")?.focus({ preventScroll: true });
   }, [open]);
 
   /** Closing hands focus back to the trigger when it was inside the calendar, so keyboard users never land on the page body. */
@@ -128,12 +133,15 @@ export function DatePicker({ label, value, onChange, description, placeholder = 
         <ChevronDown className={styles.chevron} size={16} strokeWidth={1.75} aria-hidden="true" />
       </button>
       <AnimatePresence>
-        {open && <motion.div ref={popoverRef} className={styles.popover} data-side={side} onAnimationComplete={() => revealPanel(popoverRef.current)} role="dialog" aria-label={`${label} calendar`} onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); close(); } }}
+        {open && <motion.div ref={popoverRef} className={styles.popover} data-side={side} data-reel={reel ? "" : undefined} onAnimationComplete={() => revealPanel(popoverRef.current)} role="dialog" aria-label={reel ? label : `${label} calendar`} onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); close(); } }}
           initial={reduce ? { opacity: 0 } : { opacity: 0, y: side === "top" ? 8 : -8, scale: .95 }}
           animate={{ opacity: 1, y: 0, scale: 1, transition: reduce ? instant : { ...spring.snappy, opacity: { duration: duration.fast, ease: ease.enter } } }}
           exit={{ opacity: 0, ...(reduce ? {} : { y: side === "top" ? 6 : -6, scale: .97 }), transition: { duration: 0.14, ease: ease.standard } }}>
-          <Calendar value={value} onChange={selectDate} month={month} onMonthChange={setMonth} minDate={minDate} maxDate={maxDate} disabledDates={disabledDates} locale={locale} showToday={showToday} />
-          <div className={styles.footer}>{clearable && <button type="button" onClick={() => selectDate(undefined)} disabled={!value}>Clear</button>}<span className={styles.status}><AnimatePresence initial={false}><motion.span key={time ?? "none"} variants={reduce ? valueFade : statusRise} initial="enter" animate="center" exit="exit">{value ? `Selected ${formatter.format(value)}` : "Choose a day"}</motion.span></AnimatePresence></span></div>
+          {reel ? <DateReel mode="date" intro={false} className={styles.reel} label={label} locale={locale} today={dayStart(new Date())} defaultValue={value ?? dayStart(new Date(), 1)}
+            minDate={minDate} maxDate={maxDate} presets={[{ label: reel.tomorrow, value: today => dayStart(today, 1) }]}
+            labels={{ ...reel, pending: reel.confirm, done: reel.confirm, failed: reel.confirm }} onConfirm={date => selectDate(dayStart(date))} />
+          : <><Calendar value={value} onChange={selectDate} month={month} onMonthChange={setMonth} minDate={minDate} maxDate={maxDate} disabledDates={disabledDates} locale={locale} showToday={showToday} />
+          <div className={styles.footer}>{clearable && <button type="button" onClick={() => selectDate(undefined)} disabled={!value}>Clear</button>}<span className={styles.status}><AnimatePresence initial={false}><motion.span key={time ?? "none"} variants={reduce ? valueFade : statusRise} initial="enter" animate="center" exit="exit">{value ? `Selected ${formatter.format(value)}` : "Choose a day"}</motion.span></AnimatePresence></span></div></>}
         </motion.div>}
       </AnimatePresence>
     </div>

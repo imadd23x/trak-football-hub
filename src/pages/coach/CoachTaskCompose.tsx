@@ -6,6 +6,7 @@ import { Button } from '@/components/arc/button/button'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { Select } from '@/components/arc/select/select'
 import { DatePicker } from '@/components/arc/date-picker/date-picker'
+import { reelWords } from '@/lib/date-reel-words'
 import { useSquadRoster } from '@/components/coach/squad/useSquadRoster'
 import { useCoachSquad } from '@/lib/coach-squad'
 import { localTodayISO } from '@/lib/event-time'
@@ -94,7 +95,7 @@ export function CoachTaskCompose({ className, onSent }: { className?: string; on
         placeholder={t('coachTasks:whatExample')} className={field} />
       <DatePicker label={t('coachTasks:due')} className="arc-trak-field" value={(day && dayAsDate(day)) || undefined} minDate={dayAsDate(localTodayISO())}
         onChange={d => change(setDay)(d ? dateAsDay(d) : '')} placeholder={t('coachSchedule:pickDate')}
-        format={{ weekday: 'short', day: 'numeric', month: 'short' }} locale={currentLanguage() === 'en' ? 'en-GB' : currentLanguage()} />
+        format={{ weekday: 'short', day: 'numeric', month: 'short' }} locale={currentLanguage() === 'en' ? 'en-GB' : currentLanguage()} reel={reelWords()} />
       {what.trim() && <div className="arc-trak-field grid gap-1.5">
         <span>{t('coachTasks:preview')}</span>
         {/* As the player's My tasks box; inert, so its button is only a picture of theirs. */}

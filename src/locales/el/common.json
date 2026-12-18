@@ -392,5 +392,8 @@
   "homeworkMinutes": "{{minutes}} λεπτά",
   "homeworkThisWeek": "Αυτή την εβδομάδα",
   "homeworkOfTimes": "{{done}} από {{times}}",
-  "moreActions": "Περισσότερες ενέργειες"
+  "moreActions": "Περισσότερες ενέργειες",
+  "day": "Ημέρα",
+  "year": "Έτος",
+  "quickPicks": "Γρήγορες επιλογές"
 }

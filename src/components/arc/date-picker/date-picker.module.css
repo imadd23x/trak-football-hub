@@ -18,6 +18,9 @@
 .trigger[aria-expanded="true"] .chevron { transform: rotate(180deg); }
 /* Grows out of the trigger's calendar icon and returns there on close. */
 .popover { position: absolute; z-index: 20; top: calc(100% + 8px); left: 0; width: min(320px, calc(100vw - 32px)); overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-panel); padding: 16px; background: var(--surface-raised); box-shadow: var(--shadow-floating); transform-origin: 22px -8px; will-change: transform, opacity; }
+/* Trak (TRAK-880): the Date reel is a card of its own; in the pop-up it is the pop-up's inside. */
+.popover[data-reel] { padding: 0; }
+.popover .reel { border: 0; border-radius: 0; background: transparent; }
 /* TRAK-227: opened upward when the field sits low on the screen. */
 .popover[data-side="top"] { top: auto; bottom: calc(100% + 8px); transform-origin: 22px calc(100% + 8px); }
 /* On phone widths the calendar matches the field instead of running past the screen edge, and a tighter inset keeps the month and its controls on one row. */

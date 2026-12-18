@@ -80,8 +80,8 @@ describe('TRAK-579: My tasks on the player Home', () => {
     const region = await section()
     expect(within(region).queryAllByRole('heading', { level: 3 }).map(h => h.textContent)).toEqual(titlesOf(region))
     expect(titlesOf(region)).toEqual(['Task today', 'Task soon', 'Task changed', 'Task later', 'Task none'])
-    expect(within(cards(region)[0]).getByText('Due today')).toHaveClass('text-warning')
-    expect(within(cards(region)[1]).getByText(/Due /).className).not.toContain('text-warning')
+    expect(within(cards(region)[0]).getByText('Due today')).toHaveClass('bg-attention', 'text-on-attention')
+    expect(within(cards(region)[1]).getByText(/Due /).className).not.toContain('bg-attention')
   })
 
   it('marks a changed Got it as Updated and asks again', async () => {

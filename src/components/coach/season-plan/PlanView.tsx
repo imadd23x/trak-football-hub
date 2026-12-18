@@ -187,7 +187,7 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
                     <span className="text-sm text-ink-3">{shortWord(player.position)}</span>
                     <WatchBadge watch={watchOf.get(player.id)} />
                   </span>
-                  <span className={`text-sm ${held.length ? 'text-ink-2' : 'text-warning'}`}>
+                  <span className={`text-sm ${held.length ? 'text-ink-2' : 'font-medium text-ink'}`}>
                     {held.length ? held.map(o => shownObjective(o.title)).join(' · ') : t('seasonPlan:noObjectiveYet')}
                   </span>
                   {gone.length > 0 && <span className="text-xs text-ink-3">{t('seasonPlan:removedList', { list: gone.map(o => `${shownObjective(o.title)} (${shortDate(o.removed)})`).join(' · ') })}</span>}

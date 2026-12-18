@@ -24,7 +24,7 @@ export function MatchCard({ opponent, date, scoreUs, scoreThem, band, review = f
   const result = scoreUs != null && scoreThem != null
     ? (scoreUs > scoreThem ? 'W' : scoreUs < scoreThem ? 'L' : 'D')
     : null
-  const resultColor = result === 'W' ? 'rgb(var(--t-success))' : result === 'L' ? 'rgb(var(--t-danger))' : 'rgb(var(--t-warning))'
+  const resultColor = result === 'W' ? 'rgb(var(--t-success))' : result === 'L' ? 'rgb(var(--t-danger))' : 'rgb(var(--t-ink))' // TRAK-903: a draw in ink, no amber
 
   return (
     <button

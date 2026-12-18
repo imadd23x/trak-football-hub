@@ -210,13 +210,13 @@ export default function ClubSquads() {
             </span>
           </SectionLabel>
           <div className="mt-3 mb-6 space-y-2">
-            <div className="px-4 py-3 mb-3" style={{ background: 'rgb(var(--t-warning) / 0.06)', border: '1px solid rgb(var(--t-warning) / 0.2)', borderRadius: 12, color: 'rgb(var(--t-warning) / 0.8)', fontSize: 12, lineHeight: 1.5 }}>
+            <div className="px-4 py-3 mb-3" style={{ background: 'rgb(var(--t-warning) / 0.06)', border: '1px solid rgb(var(--t-warning) / 0.2)', borderRadius: 12, color: 'rgb(var(--t-ink-2))', fontSize: 12, lineHeight: 1.5 }}>
               These players' coach has left the academy. Their assessment history is preserved. Assign them to a new coach to continue tracking.
             </div>
             {orphanedPlayers.map(p => (
               <ClubCard key={p.id} className="p-3 flex items-center gap-3" style={{ borderColor: 'rgb(var(--t-warning) / 0.15)' }}>
                 <div className="flex items-center justify-center shrink-0"
-                  style={{ width: 40, height: 40, borderRadius: 999, background: 'rgb(var(--t-warning) / 0.1)', color: 'rgb(var(--t-warning))', fontSize: 13 }}>
+                  style={{ width: 40, height: 40, borderRadius: 999, background: 'rgb(var(--t-warning) / 0.1)', color: 'rgb(var(--t-ink))', fontSize: 13 }}>
                   {initials(p.name)}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -226,7 +226,7 @@ export default function ClubSquads() {
                   </div>
                 </div>
                 <span className="px-2.5 py-1 rounded-full text-[11px]"
-                  style={{ color: 'rgb(var(--t-warning))', background: 'rgb(var(--t-warning) / 0.1)', border: '1px solid rgb(var(--t-warning) / 0.3)' }}>
+                  style={{ color: 'rgb(var(--t-ink))', background: 'rgb(var(--t-warning) / 0.1)', border: '1px solid rgb(var(--t-warning) / 0.3)' }}>
                   Unassigned
                 </span>
               </ClubCard>

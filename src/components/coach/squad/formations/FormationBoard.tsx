@@ -91,7 +91,7 @@ export function BoardFace({ name, ring = '', done = false, context = false, abse
   // and the ring drawn around it came out egg-shaped on an iPhone.
   return <span className={`relative grid rounded-full ${ring}`}>
     <Avatar name={name} src={picture} size={size} aria-hidden="true" className={`text-[13px] font-semibold ${pitch ? '!bg-surface !text-ink' : ''}`} />
-    {absent && <TriangleAlert size={14} aria-hidden="true" data-mark="absent" className="absolute -left-1.5 -top-1.5 rounded-full bg-surface text-warning" />}
+    {absent && <TriangleAlert size={14} aria-hidden="true" data-mark="absent" className="absolute -left-1.5 -top-1.5 rounded-full bg-attention p-0.5 text-on-attention" />}
     {context && <span aria-hidden="true" data-mark="context" className={`${MARK} -right-1.5 -top-1.5 bg-ink font-serif italic text-surface`}>i</span>}
     {done && <span aria-hidden="true" data-mark="done" className={`${MARK} -bottom-1.5 -right-1.5 bg-success text-on-brand`}><Check size={10} strokeWidth={3} /></span>}
   </span>

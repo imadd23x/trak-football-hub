@@ -82,7 +82,7 @@ export function ObjectivesStep({ coachId, seasonObjectives, onBack, onPositions,
         <PlayerFace name={player.player_name} playerId={player.id} size="sm" />
         <span className="grid min-w-0 flex-1">
           <span className="truncate text-sm font-medium text-ink">{player.player_name}</span>
-          <span className={`text-xs ${held.length ? 'text-ink-3' : 'text-warning'}`}>{held.length ? held.map(o => shownObjective(o.title)).join(' · ') : t('seasonPlan:noObjectiveYet')}</span>
+          <span className={`text-xs ${held.length ? 'text-ink-3' : 'font-medium text-ink'}`}>{held.length ? held.map(o => shownObjective(o.title)).join(' · ') : t('seasonPlan:noObjectiveYet')}</span>
         </span>
       </button>
     </li>

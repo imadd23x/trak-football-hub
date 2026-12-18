@@ -121,5 +121,14 @@
   "homeworkEnded": "This homework has ended",
   "homeworkWeekDone": "Done for this week",
   "matchSizeOnly": "A match is 5, 7, 9 or 11 a side",
-  "tooManyStarters": "Too many starters: the match is {{size}} a side"
+  "tooManyStarters": "Too many starters: the match is {{size}} a side",
+  "pirSquadNotYours": "This squad isn't one of yours",
+  "tasksOff": "Tasks are switched off for your academy",
+  "pirPlayerNotOnSquad": "This player isn't on that squad, or is waiting for consent",
+  "pirSelectPart": "Select a Play It Right part",
+  "pirOffSquadOnly": "Off the Field goes to the whole squad",
+  "pirFiveMoments": "Send five moments of that part",
+  "pirDayFromToday": "Select a day from today on",
+  "pirSquadTwoThatWeek": "This squad has two homework items that week",
+  "pirPlayerTwoThatWeek": "This player has two homework items that week"
 }

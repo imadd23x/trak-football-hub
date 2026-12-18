@@ -30,6 +30,7 @@ export function fromCoach(name: string | null | undefined): string {
 export function aboutWord(sourceType: string | null): string {
   if (sourceType === 'training_plan') return i18n.t('common:trainingPlan')
   if (sourceType === 'announcement') return i18n.t('common:taskAnnouncement')
+  if (sourceType === 'play_it_right') return i18n.t('common:homework')
   return ''
 }
 

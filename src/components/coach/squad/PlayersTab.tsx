@@ -1,5 +1,7 @@
 import { useMemo } from 'react'
 import { ChevronLeft } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { COACH_SCREEN_PATH } from '@/lib/coach-places'
 import { useAuth } from '@/contexts/AuthContext'
 import type { PositionGroup, SquadPlayer } from '@/components/arc/blocks/team-directory/squad-directory'
 import { Badge } from '@/components/arc/badge/badge'
@@ -59,6 +61,8 @@ export function PlayersTab({ roster, openId = null, report = false, sent = null,
   const grid = useFeatureState('squad_grid')
   const pictures = usePlayerPictures(ids)
   const picturesOn = useFeature('player_pictures')
+  const navigate = useNavigate()
+  const tasksOn = useFeature('tasks')
   const moves = useMemo(() => bandMoves(roster.assessments), [roster.assessments])
   const squadLabel = roster.squad ?? (roster.squads.length === 1 ? roster.squads[0] : null)
   const seasonPlan = useSeasonPlan(user?.id, squadLabel)
@@ -102,7 +106,11 @@ export function PlayersTab({ roster, openId = null, report = false, sent = null,
     <div hidden={openId != null}>
       {/* TRAK-889 (B2): one squad's average, over the players who can be assessed. */}
       {squadLabel && grid.known && !roster.isPending && !roster.assessmentsFailed && <div className="pt-4 pb-2">
-        <SquadAverage assessments={roster.assessments} total={roster.players.filter(p => !roster.consentPending.has(p.id)).length} />
+        <SquadAverage assessments={roster.assessments} total={roster.players.filter(p => !roster.consentPending.has(p.id)).length}>
+          {/* TRAK-893 (B1): Tasks' form, on Play It Right for this squad. */}
+          {tasksOn && <div><Button variant="secondary" onClick={() => navigate(COACH_SCREEN_PATH.sentTasks, { state: { playItRight: squadLabel } })}>
+            {t('coachSquad:sendPlayItRight')}</Button></div>}
+        </SquadAverage>
       </div>}
       {!grid.known ? null : grid.on
         ? <SquadGrid players={players} title={squadLabel ? t('coachSquad:squadPlayers', { squad: squadLabel }) : t('coachSquad:tabPlayers')}

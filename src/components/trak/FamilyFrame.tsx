@@ -5,7 +5,6 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { useParentChildren } from '@/contexts/ParentChildrenContext'
 import { supabase } from '@/integrations/supabase/client'
-import { useLightPine } from '@/lib/light-pine'
 import { useFeature, useFeatureState } from '@/components/trak/parked'
 import { PlayerFrame } from '@/components/player/PlayerFrame'
 import { FAMILY_TABS, FamilyFramed } from '@/components/trak/NavBar'
@@ -77,9 +76,6 @@ export function FamilyFrame() {
   const frame = useFeatureState(asks ? 'player_frame' : undefined)
   // Asked here only on a laptop; on a phone the pages with a new look ask (useFamilyLook).
   const on = useFeature(who && wide ? 'family_look' : undefined)
-  // TRAK-855 (Light Pine 5/9): a parent's every page and pop-up is in light Pine, phone and laptop; no switch. A player
-  // is left alone: the player frame sets the player's own look, and its cleanup would fight this one.
-  useLightPine(who === 'parent' && !!user)
   if (asks && !frame.known) return <div className="min-h-screen bg-ground" />
   if (asks && frame.on) return <PlayerFrame />
   if (!who || !on || !wide) return <Outlet />

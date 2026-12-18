@@ -1,7 +1,8 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
-// TRAK-853 (Light Pine 3/9): while a coach is in the app, the coach frame puts light Pine on <html>: the mist ground,
-// pine words, and pop-ups portalled to <body> in the same colours. There is no switch. Signing out takes it off. A phone
+// TRAK-853 (Light Pine 3/9): a coach's pages are in light Pine: the mist ground, pine words, and pop-ups portalled to
+// <body> in the same colours. There is no switch. Since TRAK-858 it is the base colours: nothing is added to <html>,
+// and signing out keeps the look. A phone
 // (390 × 844) and a laptop (1440 × 900). Production build, synthetic intercepted backend. Footballers' names.
 const COACH = '98530000-0000-4000-8000-000000000001'
 
@@ -38,7 +39,7 @@ const look = (page: Page) => page.evaluate(() => {
   const root = document.documentElement
   return { pine: root.classList.contains('trak-pine'), theme: root.dataset.theme ?? null, ground: getComputedStyle(root).getPropertyValue('--t-ground').trim() }
 })
-const DAY = { pine: true, theme: 'light', ground: '238 242 236' } // #EEF2EC
+const DAY = { pine: false, theme: null, ground: '238 242 236' } // #EEF2EC, with nothing added (TRAK-858)
 const PINE_INK = 'rgb(20, 61, 48)' // #143D30
 
 for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']] as const) {
@@ -73,7 +74,7 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
     await page.goto('/settings')
     await page.getByRole('button', { name: 'Sign out' }).click()
     await expect(page).not.toHaveURL(/\/(coach|settings)/)
-    await expect.poll(() => look(page)).toEqual(expect.objectContaining({ pine: false, theme: null }))
+    await expect.poll(() => look(page)).toEqual(DAY)
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
   })

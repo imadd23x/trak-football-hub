@@ -1,7 +1,8 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
-// TRAK-855 (Light Pine 5/9), the switch-on: while a parent is in the app, the family frame puts light Pine on <html>:
-// the mist ground, and pop-ups portalled to <body> in its white card. There is no switch. Signing out takes it off. A
+// TRAK-855 (Light Pine 5/9): a parent's pages are in light Pine: the mist ground, and pop-ups portalled to <body> in
+// its white card. There is no switch. Since TRAK-858 it is the base colours: nothing is added to <html>, and signing
+// out keeps the look. A
 // phone (390 × 844) and a laptop (1440 × 900). Production build, synthetic intercepted backend. Footballers' names.
 const PARENT = '98550000-0000-4000-8000-000000000001'
 const ALEX = '98550000-0000-4000-8000-000000000002', ZARA = '98550000-0000-4000-8000-000000000003'
@@ -46,7 +47,7 @@ const look = (page: Page) => page.evaluate(() => {
   const root = document.documentElement
   return { pine: root.classList.contains('trak-pine'), theme: root.dataset.theme ?? null, ground: getComputedStyle(root).getPropertyValue('--t-ground').trim() }
 })
-const DAY = { pine: true, theme: 'light', ground: '238 242 236' } // #EEF2EC
+const DAY = { pine: false, theme: null, ground: '238 242 236' } // #EEF2EC, with nothing added (TRAK-858)
 
 for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']] as const) {
   test(`${label}: a parent's page and its pop-up are in light Pine; signing out takes it off`, async ({ page, context }, info) => {
@@ -74,12 +75,12 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
       await page.screenshot({ path: info.outputPath(`parent-home-${label}.png`), fullPage: true })
     }
 
-    // Settings, which a parent reaches through the coach frame, keeps the look; signing out there takes it off.
+    // Settings, which a parent reaches through the coach frame, has the look; so does the page after signing out.
     await page.goto('/settings')
     await expect.poll(() => look(page)).toEqual(DAY)
     await page.getByRole('button', { name: 'Sign out' }).click()
     await expect(page).not.toHaveURL(/\/(parent|settings)/)
-    await expect.poll(() => look(page)).toEqual(expect.objectContaining({ pine: false, theme: null }))
+    await expect.poll(() => look(page)).toEqual(DAY)
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
   })

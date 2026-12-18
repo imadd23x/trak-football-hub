@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { cleanup, renderHook, screen, waitFor } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { table, rpc } from '../../../../tests/msw/supabase'
-import { useLightPine } from '@/lib/light-pine'
 
-/** TRAK-853 (Light Pine 3/9): while a coach is in the app, the coach frame puts light Pine on <html>, so pop-ups
- *  portalled to <body> take it too. There is no switch. Leaving the frame takes it off. */
+/** TRAK-853 (Light Pine 3/9) put light Pine on <html> while a coach was in the app. Since TRAK-858 light Pine is the
+ *  base colours (src/index.css :root), so the coach frame adds no class and no theme: pop-ups portalled to <body> have
+ *  the look as every other screen does. */
 const COACH = { id: 'coach-853' }
 const html = () => ({ pine: document.documentElement.classList.contains('trak-pine'), theme: document.documentElement.dataset.theme })
 
@@ -31,18 +31,10 @@ beforeEach(() => {
   )
 })
 
-describe('TRAK-853: light Pine for coaches', { timeout: 20_000 }, () => {
-  it("a coach's pages are in light Pine; leaving the frame takes it off", async () => {
-    expect(html()).toEqual({ pine: false, theme: undefined })
+describe('TRAK-858: a coach gets the base look, with nothing added', { timeout: 20_000 }, () => {
+  it("a coach's pages add no class and no theme to <html>", async () => {
     renderApp('/coach/home')
     await screen.findByRole('button', { name: 'Quick add' })
-    await waitFor(() => expect(html()).toEqual({ pine: true, theme: 'light' }))
-    cleanup()
-    expect(html()).toEqual({ pine: false, theme: undefined })
-  })
-
-  it('off, the hook leaves the page as it is', () => {
-    renderHook(() => useLightPine(false))
     expect(html()).toEqual({ pine: false, theme: undefined })
   })
 })

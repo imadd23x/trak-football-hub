@@ -52,7 +52,7 @@ export function NavBar({ role, activeTab, onNavigate }: NavBarProps) {
   // TRAK-186: a tab stays marked on every page under it (Events → an event).
   const active = items.find(item => activeTab === item.path || activeTab.startsWith(`${item.path}/`))?.path ?? ''
   return (
-    <div className="arc fixed inset-x-0 z-50 px-3 pointer-events-none" style={{ bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))' }}>
+    <div data-floating-bar className="arc fixed inset-x-0 z-50 px-3 pointer-events-none" style={{ bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))' }}>
       <div className="mx-auto max-w-[406px]">
         {/* On a page under a tab (an event under Events), its marked tab goes back to the tab's page. */}
         <GlassTabBar label={t(`nav:${who}`)} value={active} onValueChange={onNavigate}

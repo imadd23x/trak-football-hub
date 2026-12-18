@@ -7,10 +7,20 @@
  * the keyboard shrinks) and every scroll area the field sits in. A panel opens
  * below when there's `room` there, else on whichever side has more.
  */
+/**
+ * TRAK-880 (live check, 18 Dec): on a phone the floating tab bar covers the foot of the screen, and a date panel
+ * opened down behind it, Done and all. A panel on the page treats the bar's top as the screen's edge; one in a dialog
+ * or a sheet doesn't, as those sit over the bar.
+ */
+function barTop(node: HTMLElement): number {
+  if (node.parentElement?.closest('[role="dialog"]')) return Infinity
+  return document.querySelector('[data-floating-bar]')?.getBoundingClientRect().top ?? Infinity
+}
+
 function visibleBounds(field: HTMLElement): { top: number; bottom: number } {
   const visible = window.visualViewport
   let top = visible?.offsetTop ?? 0
-  let bottom = top + (visible?.height ?? window.innerHeight)
+  let bottom = Math.min(top + (visible?.height ?? window.innerHeight), barTop(field))
   for (let node = field.parentElement; node; node = node.parentElement) {
     const overflow = getComputedStyle(node).overflowY
     // `clip` cuts a panel off as surely as `hidden` (the "+" form's shape while it moves, Imad 23 Oct).
@@ -32,7 +42,10 @@ export function sideWithRoom(field: HTMLElement | null, room: number): 'top' | '
 
 /** Once a panel has finished opening: scroll it fully into view inside its scroll area, so nobody has to. */
 export function revealPanel(panel: HTMLElement | null) {
-  panel?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+  if (!panel) return
+  const covered = window.innerHeight - barTop(panel) // TRAK-880: clear the tab bar, not only the screen's edge
+  panel.style.scrollMarginBottom = covered > 0 ? `${Math.ceil(covered) + 8}px` : ''
+  panel.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
 }
 
 /**

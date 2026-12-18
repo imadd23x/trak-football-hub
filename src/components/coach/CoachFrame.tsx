@@ -135,7 +135,7 @@ function Framed({ userId, name }: { userId: string; name: string }) {
       {/* TRAK-617: every coach screen draws a player with the avatar the coach selected. */}
       <PlayerAvatarsProvider coachId={userId}><Suspense fallback={<div className="min-h-screen bg-ground" />}><Outlet /></Suspense></PlayerAvatarsProvider>
     </SidebarRail>
-    {!wide && !barred && <div className="arc fixed inset-x-0 z-50 px-3 pointer-events-none" style={{ bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))' }}>
+    {!wide && !barred && <div data-floating-bar className="arc fixed inset-x-0 z-50 px-3 pointer-events-none" style={{ bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))' }}>
       {/* TRAK-498 (Imad, 20 Nov): a page under a tab (Season plan under Home, a match under Matches) keeps its tab
           marked; tapping that tab goes to the tab's first page, as the laptop's sidebar does. */}
       <GlassTabBar label={t('nav:coach')} value={screen ?? ''} onValueChange={value => navigate(TO[value as Screen])}

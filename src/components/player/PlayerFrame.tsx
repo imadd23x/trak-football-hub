@@ -219,7 +219,7 @@ export function PlayerFrame() {
       </header>}
       {body}
     </div>
-    <div className="arc fixed inset-x-0 z-50 px-3 pointer-events-none" style={{ bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))' }}>
+    <div data-floating-bar className="arc fixed inset-x-0 z-50 px-3 pointer-events-none" style={{ bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))' }}>
       <div className="mx-auto max-w-[406px]">
         <GlassTabBar label={t('nav:player')} value={inMore ? 'more' : active}
           onValueChange={value => value === 'more' ? setMore(true) : go(value)}

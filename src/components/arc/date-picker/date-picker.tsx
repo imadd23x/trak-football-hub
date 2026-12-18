@@ -52,6 +52,8 @@ const statusRise: Variants = {
 
 /** The calendar and its footer, about 400px tall: room it needs to open without covering what follows. */
 const CALENDAR_ROOM = 400;
+/** The Date reel's pop-up is taller: summary, reels, Tomorrow and Done (TRAK-880). */
+const REEL_ROOM = 440;
 
 export function DatePicker({ label, value, onChange, description, placeholder = "Select a date", minDate, maxDate, disabledDates, locale = "en-US", format = { month: "short", day: "numeric", year: "numeric" }, showToday, clearable = true, reel, id, className, disabled, ...buttonProps }: DatePickerProps) {
   const generatedId = useId();
@@ -97,7 +99,7 @@ export function DatePicker({ label, value, onChange, description, placeholder = 
     setOpen(false);
   };
   /** The calendar always opens on the month of the current value, or today's month. */
-  const show = () => { window.clearTimeout(closeTimer.current); setMonth(monthStart(value ?? new Date())); setSide(sideWithRoom(triggerRef.current, CALENDAR_ROOM)); setOpen(true); };
+  const show = () => { window.clearTimeout(closeTimer.current); setMonth(monthStart(value ?? new Date())); setSide(sideWithRoom(triggerRef.current, reel ? REEL_ROOM : CALENDAR_ROOM)); setOpen(true); };
   /** A picked day lets the highlight glide onto it and the footer confirm it, then the calendar returns to the field. */
   const selectDate = (date: Date | undefined) => {
     onChange?.(date);

@@ -21,7 +21,7 @@ import { i18n, useTranslation } from '@/lib/i18n'
 import { refusalText } from '@/lib/refusal-words'
 import { bandWord } from '@/lib/band-words'
 import {
-  NOTE_MAX, allSet, asSaved, bandMove, bandOf, evalDay, ratingsAverage, startEntry, toPublish,
+  NOTE_MAX, allSet, asSaved, bandMove, bandOf, evalDay, startEntry, toPublish,
   type EvaluationEntry, type Ratings,
 } from '@/lib/evaluation'
 import { AREA_WORD, SIX_AREAS, STAGES, isStage, lowBands, type Scheme } from '@/lib/rating-areas'
@@ -37,6 +37,7 @@ import { shownObjective } from '@/lib/objective-words'
 import type { Band, Reflection } from '@/lib/self-reflection'
 import { ReflectionCard, TheirWord } from './ReflectionParts'
 import { BandHomework, type LastHomework } from './HomeworkParts'
+import { homeworkName } from '@/lib/training/library/homework'
 import { AllSent, BandChip, DayCard, DayFilters, DayList, SendConfirm, type DayFilter, type DayRow, type DayState } from './ReportDayList'
 import { coachHomeworkKey } from './useHomework'
 import { ReportRail } from './ReportRail'
@@ -69,7 +70,6 @@ import { nextToDo } from './report-steps'
 const REPORTS = '/coach/evaluation'
 
 const first = (name: string) => name.trim().split(/\s+/)[0] || name
-const average = (r: Ratings, scheme: Scheme) => ratingsAverage(r, scheme).toFixed(1)
 const backLink = 'inline-flex min-h-11 items-center gap-1 justify-self-start rounded-md text-[15px] font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 export type EvaluationPlayer = { id: string; name: string; detail: string }
@@ -257,50 +257,56 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
       changeObjectives(open.id, { ...now, add: [...now.add, reflection.next_title] })
       return true
     }
-    player = <div className="grid gap-5">
-      <header className="flex items-center gap-4">
+    // TRAK-907: one sheet, no cards inside it: who, their self-reflection, a row per band, the objectives, the note, and
+    // Preview and Done in a bar that stays in reach at the bottom.
+    player = <article aria-labelledby="report-player" className="grid gap-8 rounded-2xl border border-line bg-surface px-5 pt-5 laptop:px-8 laptop:pt-8">
+      <header className="flex flex-wrap items-center gap-4">
         <PlayerFace name={open.name} playerId={open.id} size="lg" aria-hidden />
-        <div className="grid min-w-0 gap-1">
-          <h1 className="break-words text-[22px] font-medium tracking-[-0.01em] text-ink">{open.name}</h1>
+        <div className="grid min-w-0 flex-1 gap-1">
+          <h1 id="report-player" className="break-words text-[22px] font-medium tracking-[-0.01em] text-ink laptop:text-[28px]">{open.name}</h1>
           {open.detail && <p className="text-sm text-ink-3">{open.detail}</p>}
         </div>
+        {!stages && <p className="flex basis-full items-center gap-2.5 tablet:grid tablet:basis-auto tablet:justify-items-end tablet:gap-1.5">
+          <span className="text-sm font-semibold text-ink-2">{t('seasonPlan:rdOverall')}</span>
+          <BandChip ratings={entry.ratings} scheme={scheme} move={before ? bandMove(entry.ratings, before, scheme) : null} />
+        </p>}
       </header>
-      {reflection && <ReflectionCard name={name} squad={squad} reflection={reflection} added={added} onAdd={addChoice} />}
-      <section aria-labelledby="evaluation-ratings" className="grid gap-3">
-        <div className="flex min-h-9 flex-wrap items-center justify-between gap-3">
-          <h3 id="evaluation-ratings" className="text-lg font-medium text-ink">{t('seasonPlan:rdRatings')}</h3>
-          {!stages && <span className="flex items-center gap-2 text-sm text-ink-2">
-            <BandChip ratings={entry.ratings} scheme={scheme} move={before ? bandMove(entry.ratings, before, scheme) : null} />{average(entry.ratings, scheme)}</span>}
-        </div>
+      {reflection && <ReflectionCard flat name={name} squad={squad} reflection={reflection} added={added} onAdd={addChoice} />}
+      <section aria-labelledby="evaluation-ratings" className="grid gap-1">
+        <h2 id="evaluation-ratings" className="text-lg font-medium text-ink">{t(scheme === SIX_AREAS ? 'seasonPlan:rdRatings' : 'coachSquad:reportBands')}</h2>
         {!before && <p className="text-sm text-ink-3">{t(stages ? 'seasonPlan:rdNoStagesYet' : 'seasonPlan:rdNoRatingsYet', { name })}</p>}
-        {/* Two by two where there's room: a tablet, or a screen past 1,280 px with the list beside it. Plain media
-            queries that never overlap (the raw tablet/laptop screens turn Tailwind's min-[…] off). */}
-        <div className="grid gap-3 [@media(min-width:768px)_and_(max-width:1023px)]:grid-cols-2 [@media(min-width:1280px)]:grid-cols-2">
+        {/* A row per band: its slider (or stages) with the number and band word, then last time beside it where there's
+            room; homework under it while the band is rated low. */}
+        <div className="grid divide-y divide-line">
           {scheme.keys.map(key => {
             const set = (value: number) => change(open.id, { ratings: { ...entry.ratings, [key]: value } })
             const band = key as Band, last = lastHomework?.(open.id)?.[band], was = lastValue(before?.[key], scheme)
-            return <div key={key} className="grid content-start gap-3 rounded-2xl border border-line bg-surface p-4">
+            const low = scheme !== SIX_AREAS && lowOf(open.id).includes(band)
+            return <div key={key} className="grid items-center gap-x-8 gap-y-2 py-4 tablet:grid-cols-[minmax(0,1fr)_200px]">
               {stages ? <StageButtons label={t(AREA_WORD[key])} value={entry.ratings[key]} onChange={set} />
                 : <SliderInput label={t(AREA_WORD[key])} value={entry.ratings[key]} onChange={set} />}
-              {was && <p className="text-sm text-ink-3">{t('seasonPlan:rdLastTime', { value: was })}</p>}
-              {scheme !== SIX_AREAS && <BandHomework band={band} low={lowOf(open.id).includes(band)} pick={objectivesEntry(open.id).homework?.[band]}
-                until={homeworkUntil ?? ''} last={last} onChange={pick => setHomework(open.id, band, pick)} />}
+              {(was || last) && <p className="grid gap-0.5 text-sm text-ink-3">
+                {was && <span>{t('seasonPlan:rdLastTime', { value: was })}</span>}
+                {last && <span>{t('seasonPlan:hwLast', { drill: homeworkName(last), done: last.done, total: last.total })}</span>}
+              </p>}
+              {low && <div className="tablet:col-span-2"><BandHomework band={band} low pick={objectivesEntry(open.id).homework?.[band]}
+                until={homeworkUntil ?? ''} onChange={pick => setHomework(open.id, band, pick)} /></div>}
             </div>
           })}
         </div>
       </section>
-      <ObjectivesSection name={name} open={objectivesOf(open.id)} entry={objectivesEntry(open.id)} onChange={next => changeObjectives(open.id, next)}
+      <ObjectivesSection flat name={name} open={objectivesOf(open.id)} entry={objectivesEntry(open.id)} onChange={next => changeObjectives(open.id, next)}
         theirs={reflection && Object.fromEntries(reflection.objectives.map(o => [o.objective_id, o.word]))} />
       <Textarea label={t('seasonPlan:rdNoteLabel', { name })} rows={3}
         maxLength={NOTE_MAX} value={entry.note} placeholder={t('seasonPlan:rdNotePlaceholder')}
         onChange={event => change(open.id, { note: event.target.value.slice(0, NOTE_MAX) })} />
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        <Button variant="ghost" onClick={() => setPreview(true)}>{t('seasonPlan:rdPreview')}</Button>
+      <div className="sticky bottom-0 z-10 -mx-5 flex justify-end gap-2.5 rounded-b-2xl border-t border-line bg-surface/95 px-5 pt-4 backdrop-blur [padding-bottom:max(1rem,env(safe-area-inset-bottom))] laptop:-mx-8 laptop:px-8 laptop:pb-5">
+        <Button variant="ghost" size="lg" onClick={() => setPreview(true)}>{t('seasonPlan:rdPreview')}</Button>
         {/* Done: ready to send, and the next still to do opens. Until every objective has an answer, how many are left. */}
-        <Button className="pine-buttons" disabled={!allSet(entry.ratings, scheme) || left > 0} onClick={() => done(open.id)}>
+        <Button size="lg" className="flex-1 tablet:min-w-[220px] tablet:flex-none" disabled={!allSet(entry.ratings, scheme) || left > 0} onClick={() => done(open.id)}>
           {left ? t('seasonPlan:rdAnswerObjectives', { count: left }) : t('seasonPlan:rdDone')}</Button>
       </div>
-    </div>
+    </article>
   }
 
   if (open && player) return <div className="arc grid gap-5">
@@ -343,10 +349,12 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
 
 /** TRAK-365: a player's open objectives, each Not yet, Some progress, On track or Met (which closes it), and room to add
  *  another while they keep fewer than two open. */
-export function ObjectivesSection({ name, open, entry, onChange, theirs }: {
+export function ObjectivesSection({ name, open, entry, onChange, theirs, flat = false }: {
   name: string; open: { id: string; title: string }[]; entry: ObjectivesEntry; onChange: (next: ObjectivesEntry) => void
   /** TRAK-821: the player's own word on each objective, from their self-reflection. */
   theirs?: Partial<Record<string, Progress>>
+  /** TRAK-907: a section of the report's sheet, not a card of its own. */
+  flat?: boolean
 }) {
   const { t } = useTranslation()
   const [text, setText] = useState('')
@@ -354,9 +362,10 @@ export function ObjectivesSection({ name, open, entry, onChange, theirs }: {
   const addition = cleanAddition(text, [...open.flatMap(o => [o.title, shownObjective(o.title)]), ...entry.add], PLAYER_OBJECTIVE_MAX)
   if (open.length === 0 && !room) return null
   return (
-    <section aria-labelledby="evaluation-objectives" className="grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+    <section aria-labelledby="evaluation-objectives" className={flat ? 'grid gap-5' : 'grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6'}>
       <div className="grid gap-2">
-        <h3 id="evaluation-objectives" className="text-lg font-medium text-ink">{t('seasonPlan:rdObjectives')}</h3>
+        {flat ? <h2 id="evaluation-objectives" className="text-lg font-medium text-ink">{t('seasonPlan:rdObjectives')}</h2>
+          : <h3 id="evaluation-objectives" className="text-lg font-medium text-ink">{t('seasonPlan:rdObjectives')}</h3>}
         {!open.length && <p className="text-sm text-ink-3">{t('seasonPlan:rdNoObjectives', { name })}</p>}
       </div>
       {open.map(o => (
@@ -367,7 +376,7 @@ export function ObjectivesSection({ name, open, entry, onChange, theirs }: {
           <SegmentedControl label={t('seasonPlan:rdProgressOn', { title: shownObjective(o.title) })} options={PROGRESS_OPTIONS.map(p => ({ value: p.value, label: progressLabel(p.value) }))} value={entry.progress[o.id] ?? ''}
             className="[&>div]:grid [&>div]:w-full [&>div]:grid-cols-2 tablet:[&>div]:grid-cols-4"
             onValueChange={value => { if (isProgress(value)) onChange({ ...entry, progress: { ...entry.progress, [o.id]: value } }) }} />
-          {theirs?.[o.id] && <TheirWord title={shownObjective(o.title)} name={name} mine={entry.progress[o.id]} theirs={theirs[o.id]!} />}
+          {theirs?.[o.id] && <TheirWord name={name} mine={entry.progress[o.id]} theirs={theirs[o.id]!} />}
         </div>
       ))}
       {entry.add.length > 0 && <ul className="m-0 grid list-none gap-2 p-0">{entry.add.map(title => (
@@ -398,13 +407,18 @@ export function ReportsOutline({ label, player = false }: { label: string; playe
         <span key={i} className="grid w-[66px] flex-none justify-items-center gap-2 pt-1"><Bone className="size-9 rounded-full" /><Bone className="h-3 w-12" /></span>)}</div>
       <div className="flex flex-none gap-2"><Bone className="size-10 rounded-full" /><Bone className="size-10 rounded-full" /></div>
     </div>
-    <div className="flex items-center gap-3"><Bone className="size-12 rounded-full" /><div className="grid gap-1.5"><Bone className="h-7 w-56" /><Bone className="h-4 w-28" /></div></div>
-    <Bone className="h-6 w-24" />
-    <div className="grid gap-3 tablet:grid-cols-2">{[0, 1, 2, 3].map(i => <div key={i} className={`${BONE_CARD} grid gap-3`}>
-      <div className="flex justify-between"><Bone className="h-5 w-24" /><Bone className="h-5 w-24" /></div>
-      <Bone className="h-6 w-full rounded-full" /><Bone className="h-5 w-32" /><Bone className="h-10 w-36 justify-self-end rounded-full" />
-    </div>)}</div>
-    <div className={`${BONE_CARD} grid gap-3`}><Bone className="h-6 w-28" /><Bone className="h-5 w-48" /><Bone className="h-11 w-full rounded-xl" /><Bone className="h-5 w-40" /><Bone className="h-11 w-full rounded-xl" /></div>
+    {/* TRAK-907: the one sheet: who, a row per band, the objectives. */}
+    <div className="grid gap-8 rounded-2xl border border-line bg-surface p-5 laptop:p-8">
+      <div className="flex items-center gap-4"><Bone className="size-12 rounded-full" /><div className="grid flex-1 gap-1.5"><Bone className="h-7 w-56" /><Bone className="h-4 w-28" /></div>
+        <Bone className="hidden h-7 w-24 rounded-full tablet:block" /></div>
+      <div className="grid gap-1"><Bone className="h-6 w-32" />
+        <div className="grid divide-y divide-line">{[0, 1, 2, 3].map(i => <div key={i} className="grid items-center gap-x-8 gap-y-2 py-4 tablet:grid-cols-[minmax(0,1fr)_200px]">
+          <span className="grid gap-3"><span className="flex justify-between"><Bone className="h-5 w-24" /><Bone className="h-5 w-24" /></span><Bone className="h-6 w-full rounded-full" /></span>
+          <Bone className="h-5 w-32" />
+        </div>)}</div>
+      </div>
+      <div className="grid gap-3"><Bone className="h-6 w-28" /><Bone className="h-5 w-48" /><Bone className="h-11 w-full rounded-xl" /><Bone className="h-5 w-40" /><Bone className="h-11 w-full rounded-xl" /></div>
+    </div>
   </Outline>
   // TRAK-906: as the list: the day's card, the four chips, then the players, two columns on a laptop.
   return <Outline label={label} className="grid gap-5 pt-2">

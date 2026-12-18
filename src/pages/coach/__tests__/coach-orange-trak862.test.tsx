@@ -58,6 +58,7 @@ describe('TRAK-862: orange main buttons and pills, on coach screens only', () =>
   })
 
   // Pen: Home's to-dos, the Events and Matches lists' next steps, Next between steps and a picked choice are pine.
+  // (TRAK-907: report day's Done is its player sheet's main button, orange, as the signed-off mockup has it.)
   it.each([
     ['pages/coach/CoachHomePage.tsx', 'pt-5 pb-24">'],
     ['components/coach/games/MatchAction.tsx', '<SplitButton className={NEXT_STEP_WIDTH}'],
@@ -73,7 +74,6 @@ describe('TRAK-862: orange main buttons and pills, on coach screens only', () =>
     ['components/coach/season-plan/PositionsStep.tsx', "t('seasonPlan:nextPlayerObjectives')"],
     ['components/coach/season-plan/PositionsStep.tsx', 'loading={saveAnswer.isPending || watch.isPending}'],
     ['components/coach/season-plan/PositionsStep.tsx', 'onClick={() => place.mutate({ player, position: position.value })}'],
-    ['components/coach/season-plan/Evaluation.tsx', 'onClick={() => done(open.id)}'],
     ['components/coach/QuickAdd.tsx', "variant={value === v ? 'primary' : 'secondary'}"],
   ])('%s (%s) stays pine', (file, marker) => {
     expect(lineOf(file, marker)).toContain('pine-buttons')

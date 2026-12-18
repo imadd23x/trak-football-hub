@@ -67,5 +67,6 @@ export function tabOf(path: string): { label: string; href: string } {
 }
 
 /** Pages with no bottom bar on a phone before (TRAK-254's `sideMenuOnly`) keep none: their own actions sit at the bottom,
- *  and Back leaves them. Settings, the manual and a player's page. (The old log's Add and Edit session went in TRAK-783.) */
-export const BARLESS = /^\/(settings|coach\/(how-trak-works|assess|squad\/player\/.+))$/
+ *  and Back leaves them. Settings, the manual and a player's page. (The old log's Add and Edit session went in TRAK-783.)
+ *  TRAK-907: a player's report, whose Preview and Done sit at the bottom. */
+export const BARLESS = /^\/(settings|coach\/(how-trak-works|assess|squad\/player\/.+|evaluation\/.+))$/

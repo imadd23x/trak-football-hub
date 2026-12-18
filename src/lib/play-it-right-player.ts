@@ -38,6 +38,29 @@ export const partCalls = (part: Part) => CALLS.filter(m => m.sec === part.id).so
 export const PLAY_IT_RIGHT = '/player/development/play-it-right'
 export const playMomentPath = (moment: Moment) => `${PLAY_IT_RIGHT}/${encodeURIComponent(moment.id)}`
 
+/** TRAK-894 (B1): a coach's Play It Right homework, by its task, and a moment in it. */
+export const homeworkPath = (taskId: string, moment?: Moment) =>
+  `${PLAY_IT_RIGHT}/homework/${encodeURIComponent(taskId)}${moment ? `/${encodeURIComponent(moment.id)}` : ''}`
+
+/** The homework's part and its five moments, in the order the coach's send stored them (TRAK-892's
+ *  my_play_it_right_homework: only the player it was sent to reads it). Null when there's none. */
+export function useHomeworkMoments(userId: string | undefined, taskId: string | undefined) {
+  return useQuery({
+    queryKey: ['play-it-right-homework', userId, taskId],
+    enabled: !!userId && !!taskId,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('my_play_it_right_homework', { p_task_id: taskId! })
+      // Not this player's (or gone): nothing to show, and no point asking again.
+      if (error?.code === '42501') return null
+      if (error) throw error
+      const row = data?.[0]
+      if (!row) return null
+      const part = PARTS.find(p => p.id === row.part)
+      return part ? { part, run: row.moment_ids.map(id => CALLS.find(m => m.id === id)).filter((m): m is Moment => !!m) } : null
+    },
+  })
+}
+
 /** TRAK-777: the moments a moment's Next leads through: this week's when it is one of this week's, else its part's. */
 export function runOf(moment: Moment, week: number): Moment[] {
   if (moment.wk === week) return weekCalls(week)

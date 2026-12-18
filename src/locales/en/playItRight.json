@@ -22,5 +22,9 @@
   "tip": "Tip",
   "next": "Next moment",
   "done": "Done",
-  "notFound": "This moment isn’t here."
+  "notFound": "This moment isn’t here.",
+  "open": "Open",
+  "homeworkPart": "Homework · Part {{n}} of 6",
+  "theFive": "The five moments",
+  "played": "played"
 }

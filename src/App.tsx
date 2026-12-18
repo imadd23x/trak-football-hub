@@ -75,6 +75,7 @@ const PlayerFrameObjectives = lazy(() => import("./pages/player/PlayerFrameObjec
 const PlayerFrameReports = lazy(() => import("./pages/player/PlayerFrameReports"));
 const PlayerFrameDevelopment = lazy(() => import("./pages/player/PlayerFrameDevelopment"));
 const PlayerFramePlayItRight = lazy(() => import("./pages/player/PlayerFramePlayItRight"));
+const PlayItRightHomework = lazy(() => import("./pages/player/PlayerFramePlayItRight").then(m => ({ default: m.PlayItRightHomework })));
 const PlayerFullReport = lazy(() => import("./pages/player/PlayerFullReport"));
 const DetailOverListCheck = lazy(() => import("./pages/player/DetailOverListCheck"));
 const HowTrakWorks = lazy(() => import("./pages/HowTrakWorks"));
@@ -196,6 +197,8 @@ const App = () => (
             {/* TRAK-764: a report's Full report, the coach's report as sent, in the look. */}
             <Route path="/player/development/reports/:id/full" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerFullReport />} /></RouteGuard>} />
             <Route path="/player/development/play-it-right/:momentId?" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerFramePlayItRight />} /></RouteGuard>} />
+            {/* TRAK-894 (B1): a coach's Play It Right homework, from its task. */}
+            <Route path="/player/development/play-it-right/homework/:taskId/:momentId?" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayItRightHomework />} /></RouteGuard>} />
             <Route path="/player/development/objectives/:id?" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerFrameObjectives />} /></RouteGuard>} />
             <Route path="/player/stats" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerFrameStats />} /></RouteGuard>} />
             <Route path="/player/card" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerFrameCard />} /></RouteGuard>} />

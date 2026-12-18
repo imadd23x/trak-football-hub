@@ -98,11 +98,16 @@ describe('TRAK-529: the report a player and his parents read', () => {
     expect(screen.getByText('Report period 28 Sep to 25 Oct')).toBeInTheDocument()
     const note = screen.getByRole('region', { name: 'From your coach' })
     expect(within(note).getByText('Keep talking to Nesta.')).toBeInTheDocument()
+    // TRAK-883: the report at a glance on top: the overall band, trainings attended, the job done of the matches played.
+    expect(screen.getByRole('group', { name: 'Overall' })).toHaveTextContent(/^OverallGoodSame band as the last report$/)
+    expect(within(screen.getByRole('group', { name: 'Trainings' })).getByText('7 of 8')).toBeInTheDocument()
+    expect(within(screen.getByRole('group', { name: 'Matches' })).getByText('0 of 1')).toBeInTheDocument()
+    expect(within(screen.getByRole('group', { name: 'Matches' })).getByText('did the job')).toBeInTheDocument()
     // TRAK-843: what moved, on the tiles: Attitude and Tactical up a band, the rest level.
     const tabs = within(screen.getByRole('tablist', { name: 'Rating bands' })).getAllByRole('tab')
-    expect(tabs.map(tab => tab.textContent)).toEqual(['OverallSame band as the last reportGood', 'Work rateSame band as the last reportGood', 'TechnicalSame band as the last reportGood',
+    expect(tabs.map(tab => tab.textContent)).toEqual(['Work rateSame band as the last reportGood', 'TechnicalSame band as the last reportGood',
       'PhysicalSame band as the last reportGood', 'CoachabilitySame band as the last reportGood', 'AttitudeUp from SteadyGood', 'TacticalUp from SteadyGood'])
-    expect(screen.getByRole('img', { name: 'Overall, season so far: 27 Sep Good, 25 Oct Good' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Work rate, season so far: 27 Sep Good, 25 Oct Good' })).toBeInTheDocument()
     const matches = screen.getByRole('region', { name: 'Match by match' })
     expect(within(matches).getByText('Job: Win every header')).toBeInTheDocument()
     expect(within(matches).getByText('Partly')).toBeInTheDocument()
@@ -111,8 +116,7 @@ describe('TRAK-529: the report a player and his parents read', () => {
     const objectives = screen.getByRole('region', { name: 'Objectives' })
     expect(within(objectives).getByText('Talk to the back line')).toBeInTheDocument()
     expect(within(objectives).getByText('On track')).toBeInTheDocument()
-    expect(within(matches).getByText('Did the job in 0 of 1 played')).toBeInTheDocument()
-    expect(within(screen.getByRole('region', { name: 'Trainings attended' })).getByText('7 of 8')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Trainings attended' })).toBeNull()
     // Words, never a score.
     expect(document.body.textContent).not.toMatch(/\b\d\.\d\b/)
     expect(asked.every(read => read.startsWith('report_for_player?'))).toBe(true)
@@ -133,6 +137,10 @@ describe('TRAK-529: the report a player and his parents read', () => {
     expect(within(matches).queryByText('Partly')).toBeNull()
     expect(within(matches).getByText('Didn’t play')).toBeInTheDocument()
     expect(screen.queryByText(/Did the job/)).toBeNull()
+    // TRAK-883: the parents' Matches tile counts the matches he played, not the job; no homework tile (TRAK-826).
+    expect(within(screen.getByRole('group', { name: 'Matches' })).getByText('1 of 2')).toBeInTheDocument()
+    expect(within(screen.getByRole('group', { name: 'Matches' })).getByText('played')).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Homework' })).toBeNull()
     expect(within(screen.getByRole('region', { name: 'Note from the coach' })).getByText('A big month for Paolo.')).toBeInTheDocument()
     const shown = document.body.textContent ?? ''
     // The jobs, and the player's own message from his copy.

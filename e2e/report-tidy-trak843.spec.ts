@@ -131,23 +131,25 @@ for (const [width, height, size] of SIZES) {
     await expect(page.getByText('Report period 26 Oct to 6 Dec')).toBeVisible()
 
     const tabs = page.getByRole('tablist', { name: 'Rating bands' }).getByRole('tab')
-    await expect(tabs).toHaveText(['OverallUp from SteadyGood', 'TechnicalUp from SteadyGood', 'TacticalUp from SteadyGood',
+    // TRAK-883: the overall is the report's first tile now, so the bands' tiles are the four rating bands.
+    await expect(tabs).toHaveText(['TechnicalUp from SteadyGood', 'TacticalUp from SteadyGood',
       'PhysicalDown from SteadyDeveloping', 'AttitudeUp from SteadyExceptional'])
     await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
     const chart = page.getByRole('tabpanel').getByRole('img')
-    await expect(chart).toHaveAttribute('aria-label', 'Overall, season so far: 13 Sep Steady, 25 Oct Steady, 6 Dec Good')
-    await tabs.nth(3).click()
+    await expect(chart).toHaveAttribute('aria-label', 'Technical, season so far: 13 Sep Steady, 25 Oct Steady, 6 Dec Good')
+    await tabs.nth(2).click()
     await expect(chart).toHaveAttribute('aria-label', 'Physical, season so far: 13 Sep Steady, 25 Oct Steady, 6 Dec Developing')
-    // A phone: two tiles a row, the overall across the top. Wider: one row.
+    // A phone: two tiles a row. Wider: one row.
     const tops = await tabs.evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().y)))
-    expect(new Set(tops).size).toBe(width < 768 ? 3 : 1)
+    expect(new Set(tops).size).toBe(width < 768 ? 2 : 1)
 
     const grid = page.locator('section[aria-labelledby^="objectives-"]').locator('xpath=..')
     const cards = grid.locator(':scope > section')
-    await expect(cards.locator('h3')).toHaveText(['Objectives', 'Match by match', 'Trainings attended', 'Homework', 'Next period’s objectives', 'Note from the coach'])
-    expect(await evenGrid(cards, width < 1024 ? 1 : 2)).toBe(6)
+    // TRAK-883: trainings, and the job done, are the tiles' to say.
+    await expect(cards.locator('h3')).toHaveText(['Objectives', 'Match by match', 'Homework', 'Next period’s objectives', 'Note from the coach'])
+    expect(await evenGrid(cards, width < 1024 ? 1 : 2)).toBe(5)
     await expect(page.getByText('1 of 2 on track or met')).toBeVisible()
-    await expect(page.getByText('Did the job in 1 of 2 played')).toBeVisible()
+    await expect(page.getByRole('group', { name: 'Matches' })).toContainText('did the job')
     await expect(page.getByRole('region', { name: 'Homework' })).toContainText('Wall passes, weaker foot9 of 12')
     // Words, never a score; no empty tile.
     const text = await page.locator('body').innerText()
@@ -169,15 +171,18 @@ for (const [width, height, size] of [SIZES[0], SIZES[2]]) {
     await page.goto('/coach/squad/player/sq-843/report/ev-oct')
     await expect(page.getByRole('heading', { name: 'Pedri’s October report' })).toBeVisible({ timeout: 15_000 })
     const tabs = page.getByRole('tablist', { name: 'Rating bands' }).getByRole('tab')
-    await expect(tabs).toHaveCount(7)
-    await expect(tabs.first()).toHaveText('OverallSame band as the last reportGood')
-    // Seven tiles: the overall two rows tall beside three a row, so no row is short.
+    // Six areas; the overall is the report's first tile (TRAK-883).
+    await expect(tabs).toHaveCount(6)
+    await expect(tabs.first()).toHaveText('Work rateSame band as the last reportGood')
+    await expect(page.getByRole('group', { name: 'Overall' })).toContainText('Good')
     const tops = await tabs.evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().y)))
-    expect(new Set(tops).size).toBe(width < 768 ? 4 : 2)
-    await expect(page.getByRole('tabpanel').getByRole('img')).toHaveAttribute('aria-label', 'Overall, season so far: 30 Aug Steady, 27 Sep Good, 25 Oct Good')
-    // No matches, no homework, no next period, no note: left out, not shown empty.
+    expect(new Set(tops).size).toBe(width < 768 ? 3 : 1)
+    await expect(page.getByRole('tabpanel').getByRole('img')).toHaveAttribute('aria-label', 'Work rate, season so far: 30 Aug Steady, 27 Sep Good, 25 Oct Good')
+    // No matches, no homework, no next period: left out, not shown empty.
     const cards = page.locator('section[aria-labelledby^="objectives-"]').locator('xpath=..').locator(':scope > section')
-    await expect(cards.locator('h3')).toHaveText(['Objectives', 'Trainings attended', 'Note from the coach'])
+    await expect(cards.locator('h3')).toHaveText(['Objectives', 'Note from the coach'])
+    await expect(page.getByRole('group', { name: 'Matches' })).toHaveCount(0)
+    await expect(page.getByRole('group', { name: 'Homework' })).toHaveCount(0)
     await evenGrid(cards, width < 1024 ? 1 : 2)
     await expect(page.getByText('No match evaluated in this period yet.')).toHaveCount(0)
     expect(await sideways(page)).toBeLessThanOrEqual(0)
@@ -195,14 +200,14 @@ for (const as of ['player', 'parent'] as const) for (const [width, height, size]
     await page.setViewportSize({ width, height })
     await page.goto(`/${as}/report/ev-dec`)
     await expect(page.getByRole('heading', { name: 'December report', level: 1 })).toBeVisible({ timeout: 15_000 })
-    await expect(page.getByRole('tablist', { name: 'Rating bands' }).getByRole('tab')).toHaveCount(5)
+    await expect(page.getByRole('tablist', { name: 'Rating bands' }).getByRole('tab')).toHaveCount(4)
     const cards = page.locator('section[aria-labelledby^="objectives-"]').locator('xpath=..').locator(':scope > section')
     if (as === 'player') {
-      await expect(cards.locator('h3')).toHaveText(['Objectives', 'Match by match', 'Trainings attended', 'Homework', 'Next period’s objectives', 'From your coach'])
+      await expect(cards.locator('h3')).toHaveText(['Objectives', 'Match by match', 'Homework', 'Next period’s objectives', 'From your coach'])
       await expect(page.getByRole('region', { name: 'Match by match' })).toContainText('Job: Find the half-space')
     } else {
       // The parents' copy: no homework, no match job, the report's note to both.
-      await expect(cards.locator('h3')).toHaveText(['Objectives', 'Match by match', 'Trainings attended', 'Next period’s objectives', 'Note from the coach'])
+      await expect(cards.locator('h3')).toHaveText(['Objectives', 'Match by match', 'Next period’s objectives', 'Note from the coach'])
       const text = await page.locator('body').innerText()
       expect(text).not.toMatch(/\bjobs?\b/i)
       expect(text).not.toContain('Skipping')
@@ -210,6 +215,65 @@ for (const as of ['player', 'parent'] as const) for (const [width, height, size]
     await evenGrid(cards, width < 1024 ? 1 : 2)
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await page.screenshot({ path: `test-results/trak843-${as}-${size}.png`, fullPage: true })
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
+  })
+}
+
+// TRAK-883 (coach mockup 12/13): the report as a dashboard. Tiles at the top, each with an icon and a title: Overall,
+// Trainings, Matches and Homework (the parents' copy has no homework and counts the matches played, not the job); then
+// the bands and the cards, each with an icon and a bold title. The coach, the player and the parent at 390, 1,440 and
+// 2,560 px, in English and Greek: two tiles a row on a phone, one row from 1,280 px, nothing spills out of a tile and
+// nothing scrolls sideways.
+for (const as of ['coach', 'player', 'parent'] as const) for (const [width, height] of [[390, 844], [1440, 900], [2560, 1440]] as const) for (const language of ['en', 'el'] as const) {
+  test(`TRAK-883: the ${as}'s report as a dashboard at ${width} px, ${language}`, async ({ context, page }) => {
+    const unexpected: string[] = [], errors: string[] = []
+    page.on('pageerror', error => errors.push(error.message))
+    if (language === 'el') await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
+    await backend(context, as, unexpected)
+    await page.setViewportSize({ width, height })
+    await page.goto(as === 'coach' ? '/coach/squad/player/sq-843/report/ev-dec' : `/${as}/report/ev-dec`)
+    const w = language === 'el'
+      ? { overall: 'Συνολικά', trainings: 'Προπονήσεις', matches: 'Αγώνες', homework: 'Ασκήσεις για το σπίτι', attended: 'παρουσίες', job: 'έκανε τη δουλειά', played: 'έπαιξε', done: 'ολοκληρώθηκαν', bands: 'Κατηγορίες αξιολόγησης' }
+      : { overall: 'Overall', trainings: 'Trainings', matches: 'Matches', homework: 'Homework', attended: 'attended', job: 'did the job', played: 'played', done: 'sessions done', bands: 'Rating bands' }
+    const tiles = page.locator('[role="group"][aria-labelledby*="-tile-"]')
+    await expect(tiles.first()).toBeVisible({ timeout: 15_000 })
+    await expect(tiles.locator('h3')).toHaveText(as === 'parent' ? [w.overall, w.trainings, w.matches] : [w.overall, w.trainings, w.matches, w.homework])
+    // The same numbers as the report: overall Good, up from Steady; 5 of 6 trainings; the job in 1 of 2 played (the
+    // parents: 2 of 3 played); homework 9 of 12.
+    await expect(page.getByRole('group', { name: w.overall })).toContainText('Good')
+    await expect(page.getByRole('group', { name: w.overall })).toContainText('Steady')
+    await expect(page.getByRole('group', { name: w.trainings })).toContainText(w.attended)
+    await expect(page.getByRole('group', { name: w.trainings }).locator('.sr-only')).toHaveText(language === 'el' ? '5 από 6' : '5 of 6')
+    await expect(page.getByRole('group', { name: w.matches })).toContainText(as === 'parent' ? w.played : w.job)
+    const of = (n: number, total: number) => (language === 'el' ? `${n} από ${total}` : `${n} of ${total}`)
+    await expect(page.getByRole('group', { name: w.matches }).locator('.sr-only')).toHaveText(as === 'parent' ? of(2, 3) : of(1, 2))
+    if (as !== 'parent') await expect(page.getByRole('group', { name: w.homework })).toContainText(w.done)
+    // Two a row on a phone; one row from 1,280 px.
+    const count = await tiles.count()
+    const tops = await tiles.evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().y)))
+    expect(new Set(tops).size).toBe(width < 1280 ? Math.ceil(count / 2) : 1)
+    // Nothing spills out of a tile.
+    expect(await tiles.evaluateAll(els => els.filter(el => {
+      const box = el.getBoundingClientRect()
+      return [...el.querySelectorAll('*')].some(child => { const r = child.getBoundingClientRect(); return r.width > 0 && (r.right > box.right + 0.5 || r.left < box.left - 0.5) })
+    }).length)).toBe(0)
+    // No tile title splits a word across two lines (the Greek "Προπονήσεις" did on a phone).
+    expect(await tiles.locator('h3').evaluateAll(hs => hs.filter(h => {
+      const range = document.createRange()
+      return h.textContent!.split(' ').some((word, i, words) => {
+        const at = words.slice(0, i).join(' ').length + (i ? 1 : 0)
+        range.setStart(h.firstChild!, at); range.setEnd(h.firstChild!, at + word.length)
+        return new Set([...range.getClientRects()].map(r => Math.round(r.top))).size > 1
+      })
+    }).map(h => h.textContent))).toEqual([])
+    // Each card's title is bold, its icon before it; the bands' card too.
+    await expect(page.getByRole('heading', { name: w.bands, exact: true })).toBeVisible()
+    const heads = page.locator('h3.text-lg')
+    expect(await heads.count()).toBeGreaterThanOrEqual(as === 'parent' ? 5 : 6)
+    expect(await heads.evaluateAll(hs => hs.every(h => Number(getComputedStyle(h).fontWeight) >= 700 && !!h.previousElementSibling?.querySelector('svg')))).toBe(true)
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    await page.screenshot({ path: `test-results/trak883-${as}-${width}-${language}.png`, fullPage: true })
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
   })

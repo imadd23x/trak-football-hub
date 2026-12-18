@@ -16,6 +16,8 @@ import { currentLanguage, useTranslation } from '@/lib/i18n'
    Create's pop-up use the one form. */
 
 const MAX = 500
+/** Squad fills the row in equal parts, as on the New task form (TRAK-879). */
+const FILL = '[&>div]:w-full [&_button]:flex-1 [&_button]:px-2 [&_button]:whitespace-normal [&_button]:leading-tight'
 const field = 'w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-[16px] text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary'
 const locale = () => (currentLanguage() === 'en' ? 'en-GB' : currentLanguage())
 
@@ -57,7 +59,7 @@ export function AnnouncementForm({ squads, picked, known, onPosted, inPopup = fa
       {!inPopup && <h2 id="new-announcement" className="text-lg font-medium text-ink">{t('coachTasks:newAnnouncement')}</h2>}
       {squads.length >= 2 && <div className="arc-trak-field grid gap-1.5">
         <span aria-hidden="true">{t('nav:squad')}</span>
-        <SegmentedControl label={t('nav:squad')} value={squad} onValueChange={change(setSquadPick)} options={squads.map(s => ({ value: s, label: s }))} />
+        <SegmentedControl label={t('nav:squad')} className={FILL} value={squad} onValueChange={change(setSquadPick)} options={squads.map(s => ({ value: s, label: s }))} />
       </div>}
       <div className="grid gap-1.5">
         <label className="arc-trak-field grid gap-1.5">

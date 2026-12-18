@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Bone, BONE_CARD, BoneList, Outline } from '@/components/coach/Outline'
+import { Bone, BONE_CARD, Outline } from '@/components/coach/Outline'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft, Trash2 } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
@@ -21,7 +21,7 @@ import { i18n, useTranslation } from '@/lib/i18n'
 import { refusalText } from '@/lib/refusal-words'
 import { bandWord } from '@/lib/band-words'
 import {
-  NOTE_MAX, allSet, asSaved, bandMove, bandOf, ratingsAverage, startEntry, toPublish,
+  NOTE_MAX, allSet, asSaved, bandMove, bandOf, evalDay, ratingsAverage, startEntry, toPublish,
   type EvaluationEntry, type Ratings,
 } from '@/lib/evaluation'
 import { AREA_WORD, SIX_AREAS, STAGES, isStage, lowBands, type Scheme } from '@/lib/rating-areas'
@@ -37,7 +37,7 @@ import { shownObjective } from '@/lib/objective-words'
 import type { Band, Reflection } from '@/lib/self-reflection'
 import { ReflectionCard, TheirWord } from './ReflectionParts'
 import { BandHomework, type LastHomework } from './HomeworkParts'
-import { BandChip, DayList, DaySummary, type DayFilter, type DayRow, type DayState } from './ReportDayList'
+import { AllSent, BandChip, DayCard, DayFilters, DayList, SendConfirm, type DayFilter, type DayRow, type DayState } from './ReportDayList'
 import { coachHomeworkKey } from './useHomework'
 import { ReportRail } from './ReportRail'
 import { nextToDo } from './report-steps'
@@ -62,7 +62,9 @@ import { nextToDo } from './report-steps'
    note and one bar: Preview and Done.
    TRAK-905 (Reports, rethought 1/4, Imad 18 Dec): a player opens on his own screen on every size, at his own address,
    with every player of the day along the top (ReportRail). Done opens the next still to do, and after the last, the
-   list; until every objective has an answer it says how many are left. */
+   list; until every objective has an answer it says how many are left.
+   TRAK-906 (Reports, rethought 2/4): the list is one card for where the day stands (DayCard), with Send in it alone,
+   asking first; All, To do, Ready and Sent above the players. Once all are sent, AllSent. */
 
 const REPORTS = '/coach/evaluation'
 
@@ -82,7 +84,7 @@ function lastValue(value: number | undefined, scheme: Scheme): string | null {
 
 /** The report day `dueOn`. `players` are the consented players of the squad; `latest` each one's latest ratings;
  *  `sent` those already sent their report on this day. `scheme`: what the squad rates (TRAK-813). */
-export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, players, waiting, latest, sent, answersOf, objectivesOf, onPublished, onRefused, scheme = SIX_AREAS, reflections, homeworkUntil = null, lastHomework }: {
+export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, players, waiting, latest, sent, answersOf, objectivesOf, onPublished, onRefused, scheme = SIX_AREAS, reflections, homeworkUntil = null, nextOn = null, lastHomework }: {
   coachId: string
   planId: string
   squad: string
@@ -98,6 +100,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
   answersOf: (playerId: string) => Partial<Record<string, Progress>> | undefined
   /** TRAK-365: a player's open objectives, which the report day asks Progress for. */
   objectivesOf: (playerId: string) => { id: string; title: string }[]
+  /** The day is closed: how many reports it sent, all told. */
   onPublished: (players: number) => void
   /** The database refused a player (consent withdrawn, a player gone): read the squad again. */
   onRefused: () => void
@@ -106,6 +109,8 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
   reflections?: Map<string, Reflection>
   /** TRAK-826: the next report day, which homework runs until; none at the season's last, or without idp. */
   homeworkUntil?: string | null
+  /** TRAK-906: the next report day; none after the season's last. */
+  nextOn?: string | null
   /** TRAK-826: last report day's homework by band, with how much was done. */
   lastHomework?: (playerId: string) => Partial<Record<Band, LastHomework>> | undefined
 }) {
@@ -118,8 +123,8 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
   const memory = `evaluation:${planId}:${dueOn}${scheme === SIX_AREAS ? '' : `:${scheme.scale}`}`
   const [entries, setEntries] = useState<Record<string, EvaluationEntry>>(() => remembered<Record<string, EvaluationEntry>>(memory, coachId) ?? {})
   const [objectives, setObjectives] = useState<Record<string, ObjectivesEntry>>(() => remembered<Record<string, ObjectivesEntry>>(`${memory}:objectives`, coachId) ?? {})
-  const [allReady, setAllReady] = useState(false)
-  const [filter, setFilter] = useState<DayFilter | null>(null)
+  const [filter, setFilter] = useState<DayFilter>('all')
+  const [confirm, setConfirm] = useState(false)
   const [preview, setPreview] = useState(false)
   const [sentNow, setSentNow] = useState<number | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
@@ -192,15 +197,18 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
         client.invalidateQueries({ queryKey: ['coach', coachId, 'squad-roster'] }),
         ...ids.map(id => client.invalidateQueries({ queryKey: ['coach', coachId, 'sent-reports', id] })),
       ])
-      if (close) onPublished(ids.length)
+      setConfirm(false)
+      if (close) onPublished(players.length)
       else {
         setSentNow(ids.length)
         setPreview(false)
+        setFilter('all')
       }
     },
     onError: (error: { code?: string; message?: string }) => {
       // The database says why it refused (a child waiting for a parent, already sent; TRAK-826: homework on a band no
       // longer low, after the season's last report day) in words for the coach.
+      setConfirm(false)
       setProblem((error.code === 'P0001' || error.code === '42501' || error.code === '22023') && error.message ? t('seasonPlan:rdRefused', { message: refusalText(error.message) }) : t('seasonPlan:rdSendFailed'))
       if (error.code === '42501') onRefused()
     },
@@ -213,7 +221,6 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
   // From the list a player is a step forward; from one player to the next, the same step, so Back returns to the list.
   const pick = (id: string, from: 'list' | 'player') => {
     setSentNow(null)
-    setAllReady(false)
     setPreview(false)
     navigate(`${REPORTS}/${id}`, { replace: from === 'player' })
     window.scrollTo({ top: 0 })
@@ -222,7 +229,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
     change(id, { rated: true, done: true })
     const next = nextToDo(players, stateOf, id)
     if (next) pick(next.id, 'player')
-    else { navigate(REPORTS); setAllReady(true) }
+    else navigate(REPORTS)
   }
 
   let player = null
@@ -303,30 +310,33 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
 
   const rows: DayRow[] = players.map(p => {
     const entry = entryOf(p.id), before = latest.get(p.id) ?? null, state = stateOf(p.id)
-    return { id: p.id, name: p.name, detail: p.detail, state, reflected: !!reflections?.has(p.id),
+    return { id: p.id, name: p.name, detail: p.detail, state,
       ratings: state === 'ready' ? entry.ratings : null, move: before ? bandMove(entry.ratings, before, scheme) : null }
-  }).filter(row => !filter || (filter === 'reflected' ? row.reflected : row.state === filter))
-  const list = <div className="grid content-start gap-4">
-    {players.length === 0 ? <p className="rounded-2xl border border-line bg-surface p-5 laptop:p-6 text-sm text-ink-2">{t('seasonPlan:rdNobodyCan', { squad })}</p>
-      : <DayList rows={rows} scheme={scheme} openId={null} onOpen={id => pick(id, 'list')} />}
+  })
+  const counts = { all: rows.length, todo: todo.length, ready: ready.length, sent: players.length - toSend.length }
+  const sendReady = () => { setProblem(null); setSentNow(null); send.mutate({ ids: ready.map(p => p.id), close: ready.length === toSend.length }) }
+
+  if (players.length === 0) return <div className="arc grid gap-4">
+    <p className="rounded-2xl border border-line bg-surface p-5 laptop:p-6 text-sm text-ink-2">{t('seasonPlan:rdNobodyCan', { squad })}</p>
     {waiting.length > 0 && <p className="text-sm text-ink-3">{t('seasonPlan:rdWaiting', { names: waiting.join(', ') })}</p>}
-    {problem && <Alert tone="danger" title={problem} />}
-    {/* One main button, in reach at the bottom while the list scrolls. Everyone already sent: it only closes the day. */}
-    {players.length > 0 && <div className="sticky bottom-20 z-10 bg-ground py-3 laptop:bottom-0 laptop:py-4">
-      <Button className="w-full" loading={send.isPending} disabled={send.isPending || (toSend.length > 0 && !ready.length)}
-        onClick={() => { setProblem(null); setSentNow(null); send.mutate({ ids: ready.map(p => p.id), close: ready.length === toSend.length }) }}>
-        {!toSend.length ? t('seasonPlan:rdDone') : ready.length ? t('seasonPlan:rdSendReady', { count: ready.length }) : t('seasonPlan:rdSendNoneReady')}
-      </Button>
-    </div>}
   </div>
 
   return (
     <div className="arc grid gap-5">
       {sentNow !== null && <Alert tone="success" title={t('seasonPlan:rdSentTo', { count: sentNow })} />}
-      {allReady && <Alert tone="success" title={t('seasonPlan:rdAllReady')} />}
-      {players.length > 0 && <DaySummary ready={ready.length} todo={todo.length} sent={players.length - toSend.length} toSend={toSend.length} filter={filter} onFilter={setFilter}
-        reflections={reflections && { done: players.filter(p => reflections.has(p.id)).length, total: players.length, squad, reportDay: dueOn }} />}
-      {list}
+      {/* Everyone sent while the day is still open (the rest left the squad): going home closes it. */}
+      {toSend.length === 0 ? <AllSent count={players.length} next={nextOn ? evalDay(nextOn, true) : null} busy={send.isPending}
+        onHome={() => send.mutate({ ids: [], close: true }, { onSuccess: () => navigate('/coach/home') })} />
+        : <DayCard states={players.map(p => stateOf(p.id))} ready={ready.length} toSend={toSend.length} next={todo[0]}
+          onStart={id => pick(id, 'list')} onSend={() => setConfirm(true)}
+          reflections={reflections && { done: players.filter(p => reflections.has(p.id)).length, total: players.length, squad, reportDay: dueOn }} />}
+      {problem && <Alert tone="danger" title={problem} />}
+      <div className="grid gap-4">
+        <DayFilters filter={filter} counts={counts} onFilter={setFilter} />
+        <DayList rows={filter === 'all' ? rows : rows.filter(row => row.state === filter)} scheme={scheme} onOpen={id => pick(id, 'list')} />
+        {waiting.length > 0 && <p className="text-sm text-ink-3">{t('seasonPlan:rdWaiting', { names: waiting.join(', ') })}</p>}
+      </div>
+      <SendConfirm open={confirm} onOpenChange={setConfirm} players={ready} busy={send.isPending} onSend={sendReady} />
     </div>
   )
 }
@@ -379,7 +389,7 @@ export function ObjectivesSection({ name, open, entry, onChange, theirs }: {
   )
 }
 
-/** TRAK-884: Reports as an outline while it loads. TRAK-905: the list (the four counts, then the players), or a player's
+/** TRAK-884: Reports as an outline while it loads. TRAK-905: the list (TRAK-906: the card, the chips, the players), or a player's
  *  report (the faces along the top, then his name, ratings and objectives), as the address says. */
 export function ReportsOutline({ label, player = false }: { label: string; player?: boolean }) {
   if (player) return <Outline label={label} className="grid content-start gap-5 pt-2">
@@ -396,12 +406,23 @@ export function ReportsOutline({ label, player = false }: { label: string; playe
     </div>)}</div>
     <div className={`${BONE_CARD} grid gap-3`}><Bone className="h-6 w-28" /><Bone className="h-5 w-48" /><Bone className="h-11 w-full rounded-xl" /><Bone className="h-5 w-40" /><Bone className="h-11 w-full rounded-xl" /></div>
   </Outline>
+  // TRAK-906: as the list: the day's card, the four chips, then the players, two columns on a laptop.
   return <Outline label={label} className="grid gap-5 pt-2">
-    <div className="grid grid-cols-2 gap-3 tablet:auto-cols-fr tablet:grid-flow-col tablet:grid-cols-none">
-      {/* As DaySummary's tiles: the last one's Remind beside its number, or under it when there's no room. */}
-      {[0, 1, 2, 3].map(i => <div key={i} className="flex flex-wrap content-start items-end justify-between gap-x-3 gap-y-2 rounded-2xl border border-line bg-surface p-4">
-        <span className="grid gap-1"><Bone className={i === 3 ? 'h-5 w-36' : 'h-5 w-24'} /><Bone className="h-7 w-14" /></span>{i === 3 && <Bone className="h-11 w-28 rounded-full" />}</div>)}
+    <div className={`${BONE_CARD} grid gap-5`}>
+      <div className="flex flex-col gap-4 tablet:flex-row tablet:items-center tablet:gap-9">
+        <span className="grid gap-2"><Bone className="h-14 w-28 laptop:h-[68px]" /><Bone className="h-5 w-28" /></span>
+        <Bone className="h-3.5 rounded tablet:flex-1" />
+        <Bone className="h-12 w-full rounded-full tablet:w-56" />
+      </div>
+      <div className="flex items-center gap-3 border-t border-line pt-4"><Bone className="h-5 w-48" /><Bone className="h-9 w-24 rounded-full" /></div>
     </div>
-    <BoneList rows={8} lead="face" end="pill" />
+    <div className="flex gap-2">{['w-16', 'w-20', 'w-20', 'w-16'].map((w, i) => <Bone key={i} className={`h-9 ${w} rounded-full`} />)}</div>
+    <div className="grid overflow-hidden rounded-2xl border border-line bg-surface [&>div+div]:border-t [&>div]:border-line laptop:grid-cols-2 laptop:[&>div:nth-child(2)]:border-t-0 laptop:[&>div:nth-child(odd)]:border-r">
+      {Array.from({ length: 8 }, (_, i) => <div key={i} className="flex min-h-[72px] items-center gap-3 px-4 py-3 laptop:px-5">
+        <Bone className="size-9 flex-none rounded-full" />
+        <span className="grid min-w-0 flex-1 gap-1.5"><Bone className={`h-5 ${i % 2 ? 'w-2/5' : 'w-1/2'}`} /><Bone className="h-4 w-1/3" /></span>
+        <Bone className="h-6 w-16 flex-none rounded-full" />
+      </div>)}
+    </div>
   </Outline>
 }

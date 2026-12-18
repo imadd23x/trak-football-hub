@@ -95,7 +95,7 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
     await expect(list.getByRole('button', { name: /^Quinn Synthetic/ })).toContainText('To do')
     await expect(list.getByText('Rae Synthetic')).toHaveCount(0)
     await expect(page.getByText('Waiting for a parent, so not in it: Rae Synthetic')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Send the ready reports' })).toBeDisabled()
+    await expect(page.getByRole('region', { name: 'Report day' }).getByRole('button', { name: /^Send/ })).toHaveCount(0)
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
     await page.screenshot({ path: testInfo.outputPath(`players-${width}.png`) })
 
@@ -109,25 +109,27 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
     await page.screenshot({ path: testInfo.outputPath(`player-${width}.png`) })
     await page.getByRole('button', { name: 'Done', exact: true }).click()
-    // Pat: as last time, Done. On a laptop he opens by himself, the next still to do.
-    if (width < 1024) await list.getByRole('button', { name: /^Pat Synthetic/ }).click()
+    // Pat: as last time, Done. He opens by himself, the next still to do (TRAK-905).
     await expect(page.getByRole('heading', { name: 'Pat Synthetic' })).toBeVisible()
     await page.getByRole('button', { name: 'Done', exact: true }).click()
 
-    // Send: fails once, keeps everything, then goes.
-    const send = page.getByRole('button', { name: 'Send 2 ready reports' })
-    await send.click()
+    // Send: asks first (TRAK-906), fails once, keeps everything, then goes.
+    const send = async () => {
+      await page.getByRole('button', { name: 'Send 2 reports' }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Send 2 reports' }).click()
+    }
+    await send()
     await expect(page.getByText("Couldn't send the reports. Check your connection and try again; everything you entered is still here.")).toBeVisible()
     await page.screenshot({ path: testInfo.outputPath(`publish-failed-${width}.png`) })
-    await send.click()
-    await expect(page.getByText('Sent to 2 players.')).toBeVisible()
+    await send()
+    await expect(page.getByRole('heading', { name: 'All 2 reports sent' })).toBeVisible()
     expect(published).toHaveLength(2)
     expect(published[1]).toEqual(published[0])
     expect(published[0]).toMatchObject({ p_plan_id: 'plan-1', p_close: true, p_players: [
       { squad_player_id: 'pat', work_rate: 7, tactical: 6, attitude: 6, technical: 6, physical: 6, coachability: 6, report_note: '' },
       { squad_player_id: 'quinn', work_rate: 5, tactical: 5, attitude: 5, technical: 8, physical: 5, coachability: 5, report_note: 'Great first month.' },
     ] })
-    await expect(page.getByText(/^The next reports open /)).toBeVisible()
+    await expect(page.getByText(/^Next report day /)).toBeVisible()
     await page.screenshot({ path: testInfo.outputPath(`published-${width}.png`) })
 
     // Home again: the card has gone. TRAK-653: the new Home's To-do (TRAK-606) is where it was.

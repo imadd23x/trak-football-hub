@@ -116,7 +116,7 @@ export function ReportBody({ report, name, sentAt, note, reader = 'coach', idp =
   }
   // TRAK-826: homework and match jobs never show on the parents' copy, whatever the copy holds (TRAK-319).
   const homework = jobs && !!(report.homework?.length || report.last_homework?.length)
-  // TRAK-883: trainings, and how many matches he did the job in, are the tiles' to say; the cards don't say them again.
+  // TRAK-883: trainings, and how many matches he played, are the tiles' to say; the cards don't say them again.
   const parts = [
     report.objectives.length > 0 && part('objectives', Target, t('coachSquad:reportObjectivesTitle'),
       t('coachSquad:reportOnTrackOf', { n: s.objectives.onTrack, total: s.objectives.total }), <Objectives report={report} words={words} />),
@@ -191,7 +191,7 @@ export function SentReport({ playerId, evaluationId, name, coachId }: { playerId
 }
 
 /** TRAK-883 (coach mockup 12/13): the report at a glance, four tiles at the top: the overall band against the last
- *  report, trainings attended, matches (the job done, or on the parents' copy played) and homework done. A tile shows
+ *  report, trainings attended, matches played (TRAK-902) and homework done. A tile shows
  *  only when the report has its numbers; the parents' copy has no homework (TRAK-826). */
 function Tiles({ report, jobs }: { report: Report; jobs: boolean }) {
   const { t } = useTranslation()
@@ -200,7 +200,6 @@ function Tiles({ report, jobs }: { report: Report; jobs: boolean }) {
   const played = report.matches.filter(m => m.played).length
   const last = (report.last_homework ?? []).filter(h => h.total > 0)
   const hw = { done: last.reduce((n, h) => n + h.done, 0), total: last.reduce((n, h) => n + h.total, 0) }
-  const job = jobs && s.jobs.played > 0
   const results = report.matches.flatMap(m => m.our_score == null || m.their_score == null ? []
     : [{ id: m.event_id, letter: m.our_score > m.their_score ? 'W' as const : m.our_score < m.their_score ? 'L' as const : 'D' as const }])
   const Way = change && { up: ArrowUp, down: ArrowDown, same: Minus }[change.way]
@@ -219,8 +218,8 @@ function Tiles({ report, jobs }: { report: Report; jobs: boolean }) {
       <Figure n={s.trainings.attended} total={s.trainings.total} bar label={t('coachSquad:reportTileAttended')} />
     </Tile>,
     report.matches.length > 0 && <Tile key="matches" id={`matches-tile-${report.squad_player_id}`} icon={PitchIcon} title={t('nav:matches')}>
-      <Figure n={job ? s.jobs.done : played} total={job ? s.jobs.played : report.matches.length}
-        label={t(job ? 'coachSquad:reportTileDidJob' : 'coachSquad:reportTilePlayed')}>
+      {/* TRAK-902 (Imad, 18 Dec): the matches he played in, on every copy; whether he did his job is Match by match's. */}
+      <Figure n={played} total={report.matches.length} label={t('coachSquad:reportTilePlayed')}>
         {/* The results as the squares the player's Matches has; the scores are in Match by match. */}
         {results.length > 0 && <span aria-hidden="true" className="flex flex-wrap gap-1">
           {results.map(r => <span key={r.id} className="grid size-6 place-items-center rounded-[6px] text-xs font-semibold" style={RESULT_COLOURS[r.letter]}>{t(`common:letter_${r.letter}`)}</span>)}

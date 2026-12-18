@@ -86,13 +86,13 @@ describe('TRAK-527 a player\'s report', () => {
     expect(within(card).getByText('Report period 26 Oct to 29 Nov')).toBeInTheDocument()
     expect(within(card).getByText('In progress · send on 29 Nov')).toBeInTheDocument()
     // TRAK-883: the tiles at the top. The overall band now (7, 7, 7, 7, 7 and 8 average 7.2, Good), up from the last
-    // report's (6, Steady); trainings attended; the job done of the matches played. No homework yet, so no tile.
+    // report's (6, Steady); trainings attended; the matches played (TRAK-902). No homework yet, so no tile.
     const overall = screen.getByRole('group', { name: 'Overall' })
     expect(overall).toHaveTextContent(/^OverallGoodUp from Steady$/)
     expect(within(screen.getByRole('group', { name: 'Trainings' })).getByText('7 of 8')).toBeInTheDocument()
     expect(within(screen.getByRole('group', { name: 'Trainings' })).getByText('attended')).toBeInTheDocument()
-    expect(within(screen.getByRole('group', { name: 'Matches' })).getByText('1 of 2')).toBeInTheDocument()
-    expect(within(screen.getByRole('group', { name: 'Matches' })).getByText('did the job')).toBeInTheDocument()
+    expect(within(screen.getByRole('group', { name: 'Matches' })).getByText('2 of 3')).toBeInTheDocument()
+    expect(within(screen.getByRole('group', { name: 'Matches' })).getByText('played')).toBeInTheDocument()
     expect(screen.queryByRole('group', { name: 'Homework' })).toBeNull()
     // TRAK-843: a tile per area, the band now and up from the last report; the overall is the tiles' (TRAK-883). One
     // chart under them; a tile picks its band.

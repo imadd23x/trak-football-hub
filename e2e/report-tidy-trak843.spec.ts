@@ -145,11 +145,11 @@ for (const [width, height, size] of SIZES) {
 
     const grid = page.locator('section[aria-labelledby^="objectives-"]').locator('xpath=..')
     const cards = grid.locator(':scope > section')
-    // TRAK-883: trainings, and the job done, are the tiles' to say.
+    // TRAK-883: trainings, and the matches played, are the tiles' to say.
     await expect(cards.locator('h3')).toHaveText(['Objectives', 'Match by match', 'Homework', 'Next period’s objectives', 'Note from the coach'])
     expect(await evenGrid(cards, width < 1024 ? 1 : 2)).toBe(5)
     await expect(page.getByText('1 of 2 on track or met')).toBeVisible()
-    await expect(page.getByRole('group', { name: 'Matches' })).toContainText('did the job')
+    await expect(page.getByRole('group', { name: 'Matches' })).toContainText('played')
     await expect(page.getByRole('region', { name: 'Homework' })).toContainText('Wall passes, weaker foot9 of 12')
     // Words, never a score; no empty tile.
     const text = await page.locator('body').innerText()
@@ -234,20 +234,20 @@ for (const as of ['coach', 'player', 'parent'] as const) for (const [width, heig
     await page.setViewportSize({ width, height })
     await page.goto(as === 'coach' ? '/coach/squad/player/sq-843/report/ev-dec' : `/${as}/report/ev-dec`)
     const w = language === 'el'
-      ? { overall: 'Συνολικά', trainings: 'Προπονήσεις', matches: 'Αγώνες', homework: 'Ασκήσεις για το σπίτι', attended: 'παρουσίες', job: 'έκανε τη δουλειά', played: 'έπαιξε', done: 'ολοκληρώθηκαν', bands: 'Κατηγορίες αξιολόγησης' }
-      : { overall: 'Overall', trainings: 'Trainings', matches: 'Matches', homework: 'Homework', attended: 'attended', job: 'did the job', played: 'played', done: 'sessions done', bands: 'Rating bands' }
+      ? { overall: 'Συνολικά', trainings: 'Προπονήσεις', matches: 'Αγώνες', homework: 'Ασκήσεις για το σπίτι', attended: 'παρουσίες', played: 'έπαιξε', done: 'ολοκληρώθηκαν', bands: 'Κατηγορίες αξιολόγησης' }
+      : { overall: 'Overall', trainings: 'Trainings', matches: 'Matches', homework: 'Homework', attended: 'attended', played: 'played', done: 'sessions done', bands: 'Rating bands' }
     const tiles = page.locator('[role="group"][aria-labelledby*="-tile-"]')
     await expect(tiles.first()).toBeVisible({ timeout: 15_000 })
     await expect(tiles.locator('h3')).toHaveText(as === 'parent' ? [w.overall, w.trainings, w.matches] : [w.overall, w.trainings, w.matches, w.homework])
-    // The same numbers as the report: overall Good, up from Steady; 5 of 6 trainings; the job in 1 of 2 played (the
-    // parents: 2 of 3 played); homework 9 of 12.
+    // The same numbers as the report: overall Good, up from Steady; 5 of 6 trainings; 2 of 3 matches played, on every
+    // copy (TRAK-902); homework 9 of 12.
     await expect(page.getByRole('group', { name: w.overall })).toContainText('Good')
     await expect(page.getByRole('group', { name: w.overall })).toContainText('Steady')
     await expect(page.getByRole('group', { name: w.trainings })).toContainText(w.attended)
     await expect(page.getByRole('group', { name: w.trainings }).locator('.sr-only')).toHaveText(language === 'el' ? '5 από 6' : '5 of 6')
-    await expect(page.getByRole('group', { name: w.matches })).toContainText(as === 'parent' ? w.played : w.job)
+    await expect(page.getByRole('group', { name: w.matches })).toContainText(w.played)
     const of = (n: number, total: number) => (language === 'el' ? `${n} από ${total}` : `${n} of ${total}`)
-    await expect(page.getByRole('group', { name: w.matches }).locator('.sr-only')).toHaveText(as === 'parent' ? of(2, 3) : of(1, 2))
+    await expect(page.getByRole('group', { name: w.matches }).locator('.sr-only')).toHaveText(of(2, 3))
     if (as !== 'parent') await expect(page.getByRole('group', { name: w.homework })).toContainText(w.done)
     // Two a row on a phone; one row from 1,280 px.
     const count = await tiles.count()

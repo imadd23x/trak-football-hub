@@ -98,11 +98,11 @@ describe('TRAK-529: the report a player and his parents read', () => {
     expect(screen.getByText('Report period 28 Sep to 25 Oct')).toBeInTheDocument()
     const note = screen.getByRole('region', { name: 'From your coach' })
     expect(within(note).getByText('Keep talking to Nesta.')).toBeInTheDocument()
-    // TRAK-883: the report at a glance on top: the overall band, trainings attended, the job done of the matches played.
+    // TRAK-883: the report at a glance on top: the overall band, trainings attended, the matches played (TRAK-902).
     expect(screen.getByRole('group', { name: 'Overall' })).toHaveTextContent(/^OverallGoodSame band as the last report$/)
     expect(within(screen.getByRole('group', { name: 'Trainings' })).getByText('7 of 8')).toBeInTheDocument()
-    expect(within(screen.getByRole('group', { name: 'Matches' })).getByText('0 of 1')).toBeInTheDocument()
-    expect(within(screen.getByRole('group', { name: 'Matches' })).getByText('did the job')).toBeInTheDocument()
+    expect(within(screen.getByRole('group', { name: 'Matches' })).getByText('1 of 2')).toBeInTheDocument()
+    expect(within(screen.getByRole('group', { name: 'Matches' })).getByText('played')).toBeInTheDocument()
     // TRAK-843: what moved, on the tiles: Attitude and Tactical up a band, the rest level.
     const tabs = within(screen.getByRole('tablist', { name: 'Rating bands' })).getAllByRole('tab')
     expect(tabs.map(tab => tab.textContent)).toEqual(['Work rateSame band as the last reportGood', 'TechnicalSame band as the last reportGood',

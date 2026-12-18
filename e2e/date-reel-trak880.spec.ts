@@ -173,3 +173,30 @@ test.describe('on a touch screen', () => {
     expect(errors).toEqual([])
   })
 })
+
+// Live check, 18 Dec: from a field in the middle of a phone screen the reel opened down behind the floating tab bar,
+// Done and all. Now it opens where it fits, clear of the bar, and Done can be pressed.
+for (const [path, region, name, tick] of [['/coach/tasks', 'New task', 'Due', null], ['/coach/announcements', 'New announcement', 'Answer by', 'Ask for confirmation']] as const) {
+  test(`TRAK-880: on a phone, ${name} opened mid-screen keeps Done clear of the tab bar`, async ({ page, context }, testInfo) => {
+    const { unexpected, errors } = await open(page, context, path, 390, 844, 'en')
+    const form = page.getByRole('region', { name: region })
+    if (tick) await form.getByRole('checkbox', { name: tick, exact: true }).click()
+    const trigger = field(form, name)
+    // As on live, where the page goes on below the form: the field's foot 440 px down the screen.
+    await trigger.evaluate(el => { document.body.style.paddingBottom = '1000px'; window.scrollBy(0, el.getBoundingClientRect().bottom - 440) })
+    expect(Math.round((await trigger.boundingBox())!.y + (await trigger.boundingBox())!.height)).toBe(440)
+    await trigger.click()
+    const reel = reelOf(page, name), done = reel.getByRole('button', { name: 'Done', exact: true })
+    await expect(done).toBeVisible()
+    await page.waitForTimeout(800) // opened, fitted and scrolled into view
+    await page.screenshot({ path: testInfo.outputPath(`880-mid-${name.replace(' ', '-')}-390.png`) })
+    const barTop = (await page.locator('[data-floating-bar]').boundingBox())!.y
+    expect((await reel.boundingBox())!.y + (await reel.boundingBox())!.height).toBeLessThanOrEqual(barTop)
+    const box = (await done.boundingBox())!
+    expect(await done.evaluate((el, [x, y]) => document.elementFromPoint(x, y)?.closest('button') === el, [box.x + box.width / 2, box.y + box.height / 2])).toBe(true)
+    await done.click()
+    await expect(reel).toHaveCount(0)
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
+  })
+}

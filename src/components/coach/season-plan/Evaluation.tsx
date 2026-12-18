@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Bone, BONE_CARD, Outline } from '@/components/coach/Outline'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ChevronLeft, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
 import { Alert } from '@/components/arc/alert/alert'
 import { Button } from '@/components/arc/button/button'
@@ -12,7 +12,7 @@ import SegmentedControl from '@/components/arc/segmented-control/segmented-contr
 import { PlayerFace } from '@/components/trak/PlayerFace'
 import { SliderInput } from '@/components/trak/SliderInput'
 import { StageButtons } from '@/components/trak/StageButtons'
-import { ReportPreview } from '@/components/coach/squad/PlayerReport'
+import { ReportPopup } from '@/components/coach/squad/PlayerReport'
 import { remember, remembered } from '@/lib/screen-memory'
 import { trackEvent } from '@/lib/telemetry'
 import { BANDS } from '@/lib/types'
@@ -70,7 +70,6 @@ import { nextToDo } from './report-steps'
 const REPORTS = '/coach/evaluation'
 
 const first = (name: string) => name.trim().split(/\s+/)[0] || name
-const backLink = 'inline-flex min-h-11 items-center gap-1 justify-self-start rounded-md text-[15px] font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 export type EvaluationPlayer = { id: string; name: string; detail: string }
 
@@ -125,7 +124,10 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
   const [objectives, setObjectives] = useState<Record<string, ObjectivesEntry>>(() => remembered<Record<string, ObjectivesEntry>>(`${memory}:objectives`, coachId) ?? {})
   const [filter, setFilter] = useState<DayFilter>('all')
   const [confirm, setConfirm] = useState(false)
-  const [preview, setPreview] = useState(false)
+  // TRAK-908: the pop-up: Preview, or a sent player's report. What it shows stays while it closes.
+  const [shown, setShown] = useState<{ id: string; name: string; sent: boolean } | null>(null)
+  const [showing, setShowing] = useState(false)
+  const show = (p: { id: string; name: string }, sent: boolean) => { setShown({ id: p.id, name: p.name, sent }); setShowing(true) }
   const [sentNow, setSentNow] = useState<number | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const entryOf = (id: string) => entries[id] ?? startEntry(latest.get(id), scheme)
@@ -201,7 +203,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
       if (close) onPublished(players.length)
       else {
         setSentNow(ids.length)
-        setPreview(false)
+        setShowing(false)
         setFilter('all')
       }
     },
@@ -221,7 +223,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
   // From the list a player is a step forward; from one player to the next, the same step, so Back returns to the list.
   const pick = (id: string, from: 'list' | 'player') => {
     setSentNow(null)
-    setPreview(false)
+    setShowing(false)
     navigate(`${REPORTS}/${id}`, { replace: from === 'player' })
     window.scrollTo({ top: 0 })
   }
@@ -232,19 +234,18 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
     else navigate(REPORTS)
   }
 
+  // TRAK-908: Preview, the open player's report as Send will store it, in a pop-up over their sheet.
+  const previewOf = (id: string) => {
+    const entry = entryOf(id), objectives = objectivesEntry(id)
+    return { ratings: asSaved(entry.ratings, scheme), progress: objectives.progress, note: entry.note, add: objectives.add,
+      choice: reflections?.get(id)?.next_title,
+      homework: homeworkUntil ? homeworkToSend(objectives, lowOf(id)).map(h => ({ ...h, id: h.area, ends_on: homeworkUntil })) : undefined }
+  }
+  const popup = shown && <ReportPopup open={showing} onClose={() => setShowing(false)} playerId={shown.id} name={shown.name} coachId={coachId}
+    reportDay={dueOn} lastReportDay={lastReportDay} entry={shown.sent ? undefined : previewOf(shown.id)} />
+
   let player = null
-  if (open && preview) {
-    const entry = entryOf(open.id)
-    player = <div className="grid gap-5">
-      <button type="button" onClick={() => setPreview(false)} className={backLink}>
-        <ChevronLeft size={16} aria-hidden="true" />{open.name}
-      </button>
-      <ReportPreview playerId={open.id} name={open.name} coachId={coachId} reportDay={dueOn} lastReportDay={lastReportDay}
-        ratings={asSaved(entry.ratings, scheme)} progress={objectivesEntry(open.id).progress} note={entry.note}
-        add={objectivesEntry(open.id).add} choice={reflections?.get(open.id)?.next_title}
-        homework={homeworkUntil ? homeworkToSend(objectivesEntry(open.id), lowOf(open.id)).map(h => ({ ...h, id: h.area, ends_on: homeworkUntil })) : undefined} />
-    </div>
-  } else if (open) {
+  if (open) {
     const entry = entryOf(open.id), before = latest.get(open.id) ?? null, name = first(open.name)
     const left = objectivesOf(open.id).filter(o => !objectivesEntry(open.id).progress[o.id]).length
     const reflection = reflections?.get(open.id)
@@ -300,7 +301,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
         maxLength={NOTE_MAX} value={entry.note} placeholder={t('seasonPlan:rdNotePlaceholder')}
         onChange={event => change(open.id, { note: event.target.value.slice(0, NOTE_MAX) })} />
       <div className="sticky bottom-0 z-10 -mx-5 flex justify-end gap-2.5 rounded-b-2xl border-t border-line bg-surface/95 px-5 pt-4 backdrop-blur [padding-bottom:max(1rem,env(safe-area-inset-bottom))] laptop:-mx-8 laptop:px-8 laptop:pb-5">
-        <Button variant="ghost" size="lg" onClick={() => setPreview(true)}>{t('seasonPlan:rdPreview')}</Button>
+        <Button variant="ghost" size="lg" onClick={() => show(open, false)}>{t('seasonPlan:rdPreview')}</Button>
         {/* Done: ready to send, and the next still to do opens. Until every objective has an answer, how many are left. */}
         <Button size="lg" className="flex-1 tablet:min-w-[220px] tablet:flex-none" disabled={!allSet(entry.ratings, scheme) || left > 0} onClick={() => done(open.id)}>
           {left ? t('seasonPlan:rdAnswerObjectives', { count: left }) : t('seasonPlan:rdDone')}</Button>
@@ -308,9 +309,16 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
     </article>
   }
 
+  // A sent player opens their sent report; the rest, their sheet.
+  const openRow = (id: string, from: 'list' | 'player') => {
+    const p = players.find(q => q.id === id)
+    if (p && stateOf(id) === 'sent') show(p, true)
+    else pick(id, from)
+  }
   if (open && player) return <div className="arc grid gap-5">
-    <ReportRail players={players} stateOf={stateOf} openId={open.id} onOpen={id => pick(id, 'player')} />
+    <ReportRail players={players} stateOf={stateOf} openId={open.id} onOpen={id => openRow(id, 'player')} />
     {player}
+    {popup}
   </div>
 
   const rows: DayRow[] = players.map(p => {
@@ -338,10 +346,11 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
       {problem && <Alert tone="danger" title={problem} />}
       <div className="grid gap-4">
         <DayFilters filter={filter} counts={counts} onFilter={setFilter} />
-        <DayList rows={filter === 'all' ? rows : rows.filter(row => row.state === filter)} scheme={scheme} onOpen={id => pick(id, 'list')} />
+        <DayList rows={filter === 'all' ? rows : rows.filter(row => row.state === filter)} scheme={scheme} onOpen={id => openRow(id, 'list')} />
         {waiting.length > 0 && <p className="text-sm text-ink-3">{t('seasonPlan:rdWaiting', { names: waiting.join(', ') })}</p>}
       </div>
       <SendConfirm open={confirm} onOpenChange={setConfirm} players={ready} busy={send.isPending} onSend={sendReady} />
+      {popup}
     </div>
   )
 }

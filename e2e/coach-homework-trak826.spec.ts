@@ -118,9 +118,15 @@ for (const [width, height, name] of [[1280, 800, 'laptop'], [390, 844, 'phone']]
     await page.getByRole('button', { name: 'Preview' }).click()
     await expect(page.getByRole('list', { name: 'Homework' })).toContainText('Wall passes, weaker foot')
     expect(await sideways(page)).toBeLessThanOrEqual(0)
-    await page.getByRole('list', { name: 'Homework' }).scrollIntoViewIfNeeded()
-    await page.screenshot({ path: `test-results/trak826-preview-${name}.png` })
-    await page.getByRole('button', { name: 'Pedri González', exact: true }).click()
+    // TRAK-908: Preview is a pop-up over the sheet, the whole screen on a phone; Close returns to the sheet as it was.
+    const preview = page.getByRole('dialog', { name: /^Pedri’s \w+ report$/ })
+    await expect(preview).toBeVisible()
+    if (name === 'phone') expect((await preview.boundingBox())!.height).toBeGreaterThan(height * 0.95)
+    await page.waitForTimeout(500)
+    await page.screenshot({ path: `test-results/trak908-preview-${name}.png` })
+    await preview.getByRole('button', { name: 'Close' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page.getByText(`3× a week until ${shortDay(nextDay)}`)).toBeVisible()
     await page.getByRole('button', { name: 'Done', exact: true }).click()
     // TRAK-905: Done opens the next still to do; Reports is the list.
     await page.getByRole('link', { name: 'Reports', exact: true }).first().click()
@@ -176,7 +182,8 @@ for (const [width, height, name] of [[1280, 800, 'laptop'], [390, 844, 'phone']]
 
     await page.getByRole('button', { name: 'Preview' }).click()
     await expect(page.getByRole('list', { name: 'Homework' })).toContainText('Juggling against the garage door')
-    await page.getByRole('button', { name: 'Pedri González', exact: true }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
     await page.getByRole('button', { name: 'Done', exact: true }).click()
     // TRAK-905: Done opens the next still to do; Reports is the list.
     await page.getByRole('link', { name: 'Reports', exact: true }).first().click()

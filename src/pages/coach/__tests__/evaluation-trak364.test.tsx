@@ -141,6 +141,11 @@ const sendFrom = async (label: string) => {
   // Sent or refused, the pop-up closes and the list is back.
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
 }
+// TRAK-908: Preview and a sent report open in a pop-up; Close takes it away.
+const closePopup = async () => {
+  await user().click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Close' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+}
 
 describe('TRAK-364 Home', () => {
   // TRAK-608: Reports ready is a to-do now, urgent once its day has passed.
@@ -412,9 +417,21 @@ describe('TRAK-531 report day', () => {
       p_players: [{ squad_player_id: 'pat', work_rate: 7, tactical: 6, attitude: 6, technical: 6, physical: 6, coachability: 6, report_note: 'Well done.' }],
     }])
     const list = screen.getByRole('list', { name: 'Players' })
-    expect(within(list).queryByRole('button', { name: /^Pat Synthetic/ })).toBeNull()
-    expect(within(within(list).getByText('Pat Synthetic').closest('li')!).getByText('Sent')).toBeInTheDocument()
+    // TRAK-908: a sent player still opens, to their sent report.
+    expect(within(list).getByRole('button', { name: /^Pat Synthetic/ })).toHaveTextContent('Sent')
     expect(screen.getByRole('button', { name: 'Sent 1' })).toBeInTheDocument()
+    // His sent report opens in the pop-up, with the day it went and his note.
+    server.use(http.get(`${SUPABASE_URL}/rest/v1/report_for_player`, () => HttpResponse.json([{
+      squad_player_id: 'pat', evaluation_id: 'ev-sent', sent_at: `${due.dueOn}T09:00:00Z`, note: 'Well done.',
+      report: { squad_player_id: 'pat', player_name: 'Pat Synthetic', squad: 'U16', season_starts_on: plan.starts_on, period_from: plan.starts_on,
+        report_day: due.dueOn, last_report_day: null, assessments: [], before_season: null, matches: [], objectives: [], trainings: { attended: 0, total: 0 } },
+    }])))
+    await user().click(within(list).getByRole('button', { name: /^Pat Synthetic/ }))
+    const popup = await screen.findByRole('dialog')
+    expect(within(popup).getByRole('heading', { name: /^Pat’s \w+ report$/ })).toBeInTheDocument()
+    expect(await within(popup).findByText(/^Sent \d+ \w{3}$/)).toBeInTheDocument()
+    expect(within(popup).getByRole('region', { name: 'Note from the coach' })).toHaveTextContent('Well done.')
+    await closePopup()
 
     await user().click(within(list).getByRole('button', { name: /^Quinn Synthetic/ }))
     await user().click(screen.getByRole('button', { name: 'Done' }))
@@ -450,7 +467,9 @@ describe('TRAK-531 report day', () => {
     await user().click(screen.getByRole('button', { name: 'Preview' }))
     expect(await screen.findByRole('heading', { name: /^Pat’s \w+ report$/ })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Note from the coach' })).toHaveTextContent('Keep scanning.')
-    await user().click(screen.getByRole('button', { name: 'Pat Synthetic' }))
+    // TRAK-908: a pop-up over his sheet; Close returns to it with nothing lost.
+    await closePopup()
+    expect(screen.getByLabelText('Note to Pat and parents')).toHaveValue('Keep scanning.')
 
     await user().click(await screen.findByRole('button', { name: 'Done' }))
     await toList()
@@ -578,7 +597,7 @@ describe('TRAK-826: the coach gives homework', () => {
     expect(inReport).toHaveTextContent('Technical')
     expect(inReport).toHaveTextContent('Wall passes, weaker foot')
     expect(inReport).toHaveTextContent(`3× a week until ${evalDay(next)}`)
-    await user().click(screen.getByRole('button', { name: 'Pat Synthetic' }))
+    await closePopup()
     await user().click(await screen.findByRole('button', { name: 'Done' }))
     await toList()
     await sendFrom('Send 1 ready report')

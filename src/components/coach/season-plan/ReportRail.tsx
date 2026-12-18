@@ -51,9 +51,9 @@ export function ReportRail({ players, stateOf, openId, onOpen }: {
         </>
         const item = 'grid w-[66px] justify-items-center gap-2 rounded-xl pt-1'
         return <li key={p.id} className="flex-none">
-          {state === 'sent' ? <span role="img" aria-label={label} className={item}>{inner}</span>
-            : <button type="button" aria-label={label} aria-current={open || undefined} onClick={() => { if (!open) onOpen(p.id) }}
-              className={`${item} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}>{inner}</button>}
+          {/* TRAK-908: a sent face opens their sent report. */}
+          <button type="button" aria-label={label} aria-current={open || undefined} onClick={() => { if (!open) onOpen(p.id) }}
+            className={`${item} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}>{inner}</button>
         </li>
       })}
     </ul>

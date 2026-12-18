@@ -129,7 +129,8 @@ function AllObjectives({ coachId, squad, plan, saved, returnFocusTo, onClose }: 
   const submit = () => (list.some(o => !o.title.trim()) ? setProblem(t('seasonPlan:titleOrRemove'))
     : save.mutate(list, { onSuccess: onClose, onError: () => setProblem(t('seasonPlan:editSaveFailed')) }))
 
-  return <BottomSheet className="arc" open onOpenChange={open => { if (!open) onClose() }} title={t('seasonPlan:seasonObjectives')}
+  // TRAK-881 (Imad 17 Dec: "the popover screen is too big"): a 520 px card on a laptop.
+  return <BottomSheet className="arc" narrow open onOpenChange={open => { if (!open) onClose() }} title={t('seasonPlan:seasonObjectives')}
     description={t('seasonPlan:changesWait')} initialDetent={1} returnFocusTo={returnFocusTo}>
     <div className="grid gap-5 pb-4">
       <SeasonObjectivesEditor bare objectives={list} focusKey={focusKey} removeWord="Remove" onChange={change} onAdd={add} />

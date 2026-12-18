@@ -1,6 +1,11 @@
 .group { --avatar-size: 36px; display: inline-flex; height: var(--avatar-size); align-items: center; padding-left: 6px; }
 .group.sm { --avatar-size: 28px; }
 .group.lg { --avatar-size: 48px; }
+/* Trak (TRAK-881): the page sets --face-size and --face-ring (the colour behind the stack); each face, and the +N, follows. */
+.group.fit { --avatar-size: var(--face-size, 36px); }
+.group.fit .avatar, .overflow.fit { width: var(--avatar-size); height: var(--avatar-size); border: 3px solid var(--face-ring, var(--surface)); box-shadow: none; font-size: calc(var(--avatar-size) * .3); }
+.group.fit .avatar { background: var(--surface); font-weight: 600; }
+.group.fit .lift { margin-left: calc(var(--avatar-size) * -.16); }
 /* Each slot is the avatar's visible width, so a slot that opens or closes moves the rest of the stack smoothly. */
 .slot { position: relative; display: inline-flex; flex: 0 0 auto; height: var(--avatar-size); align-items: center; }
 /* One wrapper per person carries every hover move as a single translate, so the stack never changes size. */

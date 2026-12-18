@@ -116,7 +116,7 @@ for (const [width, height] of [[1440, 900], [390, 844], [2560, 1440]] as const) 
       await expect(page.getByRole('heading', { level: 2, name: heading, exact: true })).toBeVisible()
     // The four lines, each with its count, and no line-up.
     for (const line of ['Attackers · 1', 'Midfielders · 1', 'Defenders · 1', 'Goalkeepers · 1'])
-      await expect(page.locator('section[data-line]').getByText(line, { exact: true })).toBeVisible()
+      await expect(page.locator('[data-line]').and(page.getByRole('button', { name: line, exact: true }))).toBeVisible()
     await expect(page.getByText(/starting|bench|formation|pitch sheet/i)).toHaveCount(0)
     // Under the pitch, the one with no position; at the end, who is watched, each with the way on.
     await expect(page.getByRole('region', { name: 'No position yet · 1' }).getByRole('button', { name: 'Synthetic Player 05' })).toBeVisible()

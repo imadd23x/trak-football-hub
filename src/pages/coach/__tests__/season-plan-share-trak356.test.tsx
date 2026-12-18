@@ -281,7 +281,7 @@ describe('TRAK-356 once shared', () => {
 
   // TRAK-845: on the set-up's pitch, the four lines with their counts, and under it who has no position yet: select
   // them, then their line; or the pencil, for the full panel and its Watch first.
-  it('a player with no position is placed on the pitch: Home’s Place them lands on the plan, select, then the line', async () => {
+  it('a player with no position is placed on the pitch: Home’s Place them lands on the plan, then a line’s Add', async () => {
     sharedPlan()
     const placed: unknown[] = []
     server.use(table('squad_players', [child('pat', 'Pat Synthetic', 'Defender'), child('uma', 'Uma Synthetic', null)]),
@@ -292,14 +292,16 @@ describe('TRAK-356 once shared', () => {
     expect(window.location.pathname).toBe('/coach/season-plan')
     // The header shows while the plan loads (24 Nov), so wait for the part itself.
     const positions = await screen.findByRole('region', { name: 'Positions' })
-    for (const line of ['Attackers · 0', 'Midfielders · 0', 'Defenders · 1', 'Goalkeepers · 0']) expect(within(positions).getByText(line)).toBeInTheDocument()
+    for (const line of ['Attackers · 0', 'Midfielders · 0', 'Defenders · 1', 'Goalkeepers · 0']) expect(within(positions).getByRole('button', { name: line })).toBeInTheDocument()
     expect(positions).not.toHaveTextContent(/starting|bench|formation/i)
+    // TRAK-881: a player with no position opens the full panel.
     await user().click(within(screen.getByRole('region', { name: 'No position yet · 1' })).getByRole('button', { name: 'Uma Synthetic' }))
-    await user().click(within(positions).getByRole('button', { name: "Edit Uma's position and roles" }))
     expect(await within(await screen.findByRole('dialog', { name: "Uma's position and roles" })).findByRole('button', { name: 'Watch first' })).toBeInTheDocument()
     await user().keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    await user().click(within(positions).getByRole('button', { name: 'Move Uma to Midfielders' }))
+    // A line's pop-up: the rest of the squad, each with Add.
+    await user().click(within(positions).getByRole('button', { name: 'Midfielders · 0' }))
+    await user().click(within(await screen.findByRole('dialog', { name: 'Midfielders' })).getByRole('button', { name: 'Move Uma Synthetic to Midfielders' }))
     await waitFor(() => expect(placed).toEqual([{ p_squad_player_id: 'uma', p_position: 'Midfielder', p_also_plays: [], p_roles: [] }]))
   }, 30_000)
 

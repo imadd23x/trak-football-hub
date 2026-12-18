@@ -64,7 +64,9 @@
 
 /* Trak (TRAK-450): the laptop's pop-up. One width and one set of margins for every pop-up; it sits in the middle of
    the screen, at least 32 px from each edge, and its content scrolls inside it. */
-.cardFrame { position: fixed; z-index: 51; inset: 0; display: grid; place-items: center; padding: var(--space-8); pointer-events: none; }
+/* TRAK-881: the frame is portalled outside `.arc`, where --space-8 lives, so it names the 32 px itself; a pop-up
+   taller than the screen touched its top and bottom. */
+.cardFrame { position: fixed; z-index: 51; inset: 0; display: grid; place-items: center; padding: 2rem; pointer-events: none; }
 /* Trak (TRAK-712): a short form with a date or time picker sits near the top instead, still centred across, and
    clips nothing: the picker's panel (a month is 400 px) opens below its field and over the card's edge, on a laptop
    768 or 800 px tall. */
@@ -88,6 +90,7 @@
   transform-origin: 50% 40%;
 }
 .card.wide { width: min(100%, 64rem); }
+.card.narrow { width: min(100%, 32.5rem); }
 .cardHeader { position: relative; flex: none; padding: var(--space-6) var(--space-6) var(--space-4); }
 .cardHeader::after { position: absolute; right: 0; bottom: 0; left: 0; height: 1px; background: var(--border); content: ""; opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
 .card[data-scrolled] .cardHeader::after { opacity: 1; }

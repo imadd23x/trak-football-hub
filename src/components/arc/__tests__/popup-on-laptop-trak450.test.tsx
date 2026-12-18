@@ -61,7 +61,8 @@ describe('TRAK-450: pop-ups on a laptop', () => {
     expect(rule('cardBody')).toContain('padding: var(--space-1) var(--space-6) var(--space-6)')
     // In the middle of the screen, at least 32 px from each edge; never anchored to the bottom.
     expect(rule('cardFrame')).toContain('place-items: center')
-    expect(rule('cardFrame')).toContain('padding: var(--space-8)')
+    // TRAK-881: 32 px written out; the frame sits outside .arc, where --space-8 is not set.
+    expect(rule('cardFrame')).toContain('padding: 2rem')
     expect(rule('card')).not.toMatch(/bottom:/)
   })
 })

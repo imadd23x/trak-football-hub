@@ -1,9 +1,9 @@
 /**
- * TRAK-764 (Imad, 5 Dec): with player_frame on, a report's Full report: the coach's report as sent, the
- * player's copy, one column. Its name and period; the four numbers (Overall with the last report's band, Match jobs
- * done, Objectives on track, Trainings attended) with no helper lines; From your coach; Then and now as band bars with
- * an arrow on each area that moved; Season so far; Match by match; Objectives. Back goes to Reports. The story's last
- * step opens it; so does the old /player/report/<id>. The look is always on since TRAK-856.
+ * TRAK-764 (Imad, 5 Dec): with player_frame on, a report's Full report: the coach's report as sent, the player's copy.
+ * Back goes to Reports. The story's last step opens it; so does the old /player/report/<id>. The look is always on
+ * since TRAK-856.
+ * TRAK-901 (Imad, 18 Dec): the same report as coaches and families see (ReportBody) under its name and period: the
+ * tiles, Rating bands, then the cards. No Then and now, no Season so far.
  * Footballers' names.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -61,32 +61,18 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); document.documentElement.clas
 const page = () => screen.findByRole('article', { name: 'November report' }, { timeout: 8000 })
 
 describe('TRAK-764: the Full report', () => {
-  it('its parts in order: the four numbers, From your coach, Then and now, Season so far, Match by match, Objectives', async () => {
+  it("the coach's report as sent, as coaches and families see it: tiles, Rating bands, then the cards", async () => {
     renderApp('/player/development/reports/ev-nov/full')
     const full = await page()
     expect(within(full).getByText('Report period 31 Oct to 30 Nov')).toBeInTheDocument()
-    const numbers = within(full).getAllByRole('term').map(dt => [dt.textContent, dt.nextElementSibling?.textContent])
-    expect(numbers).toEqual([
-      ['Overall', 'SteadyLast report: Steady'],
-      ['Match jobs done', '1of 2'],
-      ['Objectives on track', '1of 1'],
-      ['Trainings attended', '24of 26'],
-    ])
-    // No helper lines under the numbers.
-    expect(within(full).queryByText(/Of the matches played|On track or met|This period/)).toBeNull()
-    const parts = within(full).getAllByRole('heading', { level: 2 }).map(h => h.textContent)
-    expect(parts).toEqual(['From your coach', 'Then and now', 'Season so far', 'Match by match', 'Objectives'])
-    expect(within(full).getByText('Now, against the report of Fri 30 Oct')).toBeInTheDocument()
-    expect(within(full).getByRole('img', { name: 'Work Rate: Good, up' })).toBeInTheDocument()
-    expect(within(full).getByRole('list', { name: 'This season' }).children).toHaveLength(2)
-    const matches = within(full).getAllByRole('listitem').filter(li => /Lakeside|Marina|Palm/.test(li.textContent ?? ''))
-    expect(matches.map(li => li.textContent)).toEqual([
-      expect.stringContaining('You did your job'),
-      expect.stringContaining('You did part of your job'),
-      expect.stringContaining("You didn't play"),
-    ])
-    expect(matches[0]).toHaveTextContent('Job: Stay wide and take on your full-back.')
-    expect(within(full).getByRole('img', { name: /^Scan before you receive: On track/ })).toBeInTheDocument()
+    const heads = within(full).getAllByRole('heading', { level: 3 }).map(h => h.textContent)
+    // Season so far is the Rating bands chart's own title, as on every copy; the old page's Season so far columns are gone.
+    expect(heads).toEqual(['Overall', 'Trainings', 'Matches', 'Rating bands', 'Season so far', 'Objectives', 'Match by match', 'From your coach'])
+    expect(within(full).queryByRole('list', { name: 'This season' })).toBeNull()
+    expect(within(full).queryByText(/Then and now|Match jobs done/)).toBeNull()
+    // The player's own copy: his match jobs and the coach's note.
+    expect(within(full).getByText('Job: Stay wide and take on your full-back.')).toBeInTheDocument()
+    expect(within(full).getByText('You have made the right wing yours this month.')).toBeInTheDocument()
     await waitFor(() => expect(wasOpened(me.id, me.id, 'report', 'ev-nov', '2026-11-30T09:00:00Z')).toBe(true))
     expect(screen.getByRole('link', { name: 'Reports' })).toHaveAttribute('href', '/player/development/reports')
   }, 20_000)

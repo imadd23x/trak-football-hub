@@ -116,8 +116,9 @@ test.describe('TRAK-823: the report screens with idp', () => {
     await expect(page.getByRole('heading', { level: 2 })).toContainText(['Your progress', 'Your objectives', 'From your coach', 'Next period’s objectives'])
     await expect(page.getByRole('tablist', { name: 'Rating bands' })).toBeVisible()
     await page.getByRole('button', { name: 'Full report' }).click()
-    await expect(page.getByRole('region', { name: 'Ratings' }).getByRole('heading', { name: 'Progress' })).toBeVisible()
-    await expect(page.getByRole('region', { name: 'Ratings' }).getByRole('tab')).toHaveCount(4)
+    // TRAK-901: the Full report is the coach's report as sent (ReportBody): its Rating bands, and the next period's card.
+    await expect(page.getByRole('heading', { name: 'Rating bands', exact: true })).toBeVisible()
+    await expect(page.getByRole('tab')).toHaveCount(4)
     await expect(page.getByRole('region', { name: 'Next period’s objectives' })).toContainText('Win the first header')
     await expect(page.getByText('Then and now')).toHaveCount(0)
     expect(await sideways(page)).toBeLessThanOrEqual(0)

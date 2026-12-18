@@ -96,7 +96,7 @@ export function ReportBands({ report, overall = true, pine = false, title, head 
             <span className="truncate text-[13px] font-semibold text-ink-3">{label(k)}</span>
             {change && <WayMark {...change} />}
           </span>
-          <span className="truncate text-lg font-semibold" style={{ color: band(v).text }}>{word(v)}</span>
+          <span className="truncate text-lg font-semibold text-ink">{word(v)}</span>
         </button>
       })}
     </div>

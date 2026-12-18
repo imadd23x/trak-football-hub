@@ -160,11 +160,6 @@ function Homework({ one, heading = true }: { one: FamilyReport; heading?: boolea
   </section>
 }
 
-/** The coach's name and message, in a card: the laptop page's and the Full report's (TRAK-764). */
-export function CoachCard({ one }: { one: FamilyReport }) {
-  return <CoachSaid one={one} big={false} />
-}
-
 function CoachSaid({ one, big }: { one: FamilyReport; big: boolean }) {
   const { t } = useTranslation()
   const name = one.coachName?.trim()

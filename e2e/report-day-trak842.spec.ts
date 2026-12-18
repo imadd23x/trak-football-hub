@@ -2,9 +2,10 @@ import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
 // TRAK-842 (coach fixes 3/6, index TRAK-839): the report day page, reworked. In a real browser on a phone, a small laptop,
 // a laptop and a 27-inch screen, with the season plan and idp on: one header line with the period and the missed date;
-// the summary row; one row a player, To do until Done; on a laptop the list and the first player still to do side by
-// side, the four rating bands two by two where there's room; Done makes the player Ready and opens the next. Production
-// build, synthetic intercepted backend. Test people are footballers.
+// the summary row; one row a player, To do until Done; TRAK-905: a player on his own screen on every size, with every
+// player along the top, the four rating bands two by two where there's room; Done makes the player Ready and opens the
+// next; the arrows, the arrow keys and a face move between them; Reports is the list. Production build, synthetic
+// intercepted backend. Test people are footballers.
 const coachId = '97842000-0000-4000-8000-000000000001'
 type Row = Record<string, unknown>
 const DAY = 86_400_000
@@ -96,34 +97,42 @@ for (const [width, height, name, columns] of [[390, 844, 'phone', 1], [1024, 768
     await page.waitForTimeout(300)
     await page.screenshot({ path: `test-results/trak842-list-${name}.png`, fullPage: true })
 
-    // A laptop opens the first still to do beside the list; a phone opens a player in place of it.
+    // TRAK-905: a player opens on his own screen on every size, at his own address, with every player along the top.
     const pedri = page.getByRole('heading', { name: 'Pedri González' })
-    if (width < 1024) {
-      await expect(pedri).toHaveCount(0)
-      await list.getByRole('button', { name: /^Pedri González/ }).click()
-    } else {
-      await expect(pedri).toBeVisible()
-      const listBox = (await list.boundingBox())!, playerBox = (await pedri.boundingBox())!
-      expect(listBox.x + listBox.width).toBeLessThan(playerBox.x)
-    }
+    await expect(pedri).toHaveCount(0)
+    await list.getByRole('button', { name: /^Pedri González/ }).click()
     await expect(pedri).toBeVisible()
+    await expect(page).toHaveURL(/\/coach\/evaluation\/[^/]+$/)
+    const faces = page.getByRole('list', { name: 'Players' })
+    await expect(faces.getByRole('button')).toHaveCount(8)
+    await expect(faces.getByRole('button', { name: 'Pedri González, To do' })).toHaveAttribute('aria-current', 'true')
     expect(await bandColumns(page)).toBe(columns)
     await expect(page.getByText('Last time 5 · Steady')).toBeVisible()
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await page.waitForTimeout(300)
     await page.screenshot({ path: `test-results/trak842-player-${name}.png`, fullPage: true })
 
+    // Done opens the next still to do; Pedri's face says he is ready.
     await page.getByRole('button', { name: 'Done', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Gavi Páez' })).toBeVisible()
+    await expect(faces.getByRole('button', { name: 'Pedri González, Ready' })).toBeVisible()
+    // The arrow keys and the arrows move between them; a face jumps.
+    await page.keyboard.press('ArrowLeft')
+    await expect(pedri).toBeVisible()
+    await page.getByRole('button', { name: 'Next player' }).click()
+    await expect(page.getByRole('heading', { name: 'Gavi Páez' })).toBeVisible()
+    await faces.getByRole('button', { name: 'Pedri González, Ready' }).click()
+    await expect(pedri).toBeVisible()
+    await page.waitForTimeout(300)
+    await page.screenshot({ path: `test-results/trak842-done-${name}.png`, fullPage: true })
+
+    // Back is the list, which counts him ready.
+    await page.getByRole('link', { name: 'Reports', exact: true }).first().click()
     await expect(summary.getByRole('button', { name: /^Ready to send/ })).toContainText('1 of 8')
     const row = list.getByRole('button', { name: /^Pedri González/ })
     await expect(row).toContainText('Ready')
     await expect(row).toContainText('Steady')
     await expect(page.getByRole('button', { name: 'Send 1 ready report' })).toBeEnabled()
-    // On a laptop the next still to do opens; on a phone the list is back.
-    if (width >= 1024) await expect(page.getByRole('heading', { name: 'Gavi Páez' })).toBeVisible()
-    else await expect(page.getByRole('heading', { name: 'Gavi Páez' })).toHaveCount(0)
-    await page.waitForTimeout(300)
-    await page.screenshot({ path: `test-results/trak842-done-${name}.png`, fullPage: true })
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
   })

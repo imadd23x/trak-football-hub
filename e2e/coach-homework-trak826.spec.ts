@@ -122,6 +122,8 @@ for (const [width, height, name] of [[1280, 800, 'laptop'], [390, 844, 'phone']]
     await page.screenshot({ path: `test-results/trak826-preview-${name}.png` })
     await page.getByRole('button', { name: 'Pedri González', exact: true }).click()
     await page.getByRole('button', { name: 'Done', exact: true }).click()
+    // TRAK-905: Done opens the next still to do; Reports is the list.
+    await page.getByRole('link', { name: 'Reports', exact: true }).first().click()
     await page.getByRole('button', { name: 'Send 1 ready report' }).click()
     await expect.poll(() => published.length).toBe(1)
     expect(published[0].p_objectives).toEqual([{ squad_player_id: 'pedri', progress: [], add: [],
@@ -173,6 +175,8 @@ for (const [width, height, name] of [[1280, 800, 'laptop'], [390, 844, 'phone']]
     await expect(page.getByRole('list', { name: 'Homework' })).toContainText('Juggling against the garage door')
     await page.getByRole('button', { name: 'Pedri González', exact: true }).click()
     await page.getByRole('button', { name: 'Done', exact: true }).click()
+    // TRAK-905: Done opens the next still to do; Reports is the list.
+    await page.getByRole('link', { name: 'Reports', exact: true }).first().click()
     await page.getByRole('button', { name: 'Send 1 ready report' }).click()
     await expect.poll(() => published.length).toBe(1)
     expect(published[0].p_objectives).toEqual([{ squad_player_id: 'pedri', progress: [], add: [],

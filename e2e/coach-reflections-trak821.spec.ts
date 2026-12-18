@@ -105,6 +105,8 @@ for (const [width, height, name] of [[1280, 800, 'laptop'], [390, 844, 'phone']]
     await page.waitForTimeout(300)
     await page.screenshot({ path: `test-results/trak821-objectives-${name}.png`, fullPage: true })
     await page.getByRole('button', { name: 'Done', exact: true }).click()
+    // TRAK-905: Done opens the next still to do; Reports is the list.
+    await page.getByRole('link', { name: 'Reports', exact: true }).first().click()
     await page.getByRole('button', { name: 'Send 1 ready report' }).click()
     await expect.poll(() => published.length).toBe(1)
     expect(published[0].p_objectives).toEqual([{ squad_player_id: 'pedri', progress: [{ player_objective_id: 'o1', status: 'on_track' }], add: ['Wins their headers'] }])

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCoachSquad } from '@/lib/coach-squad'
 import { planSquad, useSeasonPlan } from '@/lib/season-plan'
@@ -30,12 +30,15 @@ import { useReflectionsOn } from '@/lib/self-reflection'
    (App.tsx). It opens on its due date, once the plan is shared, and stays open until the squad's Send (a missed date
    stays due, and so does a day some players were already sent). Home's Reports ready card leads here. Before it's due
    it says when; after the season's last one, that there are no more. Assess player (/coach/assess) rates one player,
-   with no session since TRAK-500. "Evaluation" is a match's word since TRAK-531; the address stays. */
+   with no session since TRAK-500. "Evaluation" is a match's word since TRAK-531; the address stays.
+   TRAK-905: a player's report is /coach/evaluation/{player}: his name ends the trail, and the page has no title of its
+   own (his name heads his report). */
 
 export default function CoachEvaluation() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
+  const { playerId } = useParams()
   const { user } = useAuth()
   const squad = planSquad(useCoachSquad(user?.id))
   const season = useSeasonPlan(user?.id, squad)
@@ -70,7 +73,7 @@ export default function CoachEvaluation() {
   let body
   if (!squad) body = <p className="text-sm text-ink-2">{t('seasonPlan:rdPickSquad')}</p>
   else if (season.error) body = <LoadError what={t('seasonPlan:yourPlanWhat')} onRetry={season.retry} />
-  else if (season.isPending) body = <ReportsOutline label={t('seasonPlan:rdLoading')} />
+  else if (season.isPending) body = <ReportsOutline label={t('seasonPlan:rdLoading')} player={!!playerId} />
   else if (!plan?.shared_at) {
     body = <div className="arc grid justify-items-start gap-3">
       <p className="text-sm text-ink-2">{t('seasonPlan:rdOpenAfterShare')}</p>
@@ -79,7 +82,7 @@ export default function CoachEvaluation() {
   } else if (evaluations.failed || roster.error || held.isError || sent.isError || answers.isError) {
     body = <LoadError what={t('seasonPlan:rdReportsWhat')} onRetry={() => { evaluations.retry(); roster.retry(); void held.refetch(); void sent.refetch(); void answers.refetch() }} />
   } else if (!evaluations.ready || !mine || roster.isPending || held.isPending || sent.isPending || !idp.known || (!!plan.starts_on && answers.isPending)) {
-    body = <ReportsOutline label={t('seasonPlan:rdLoading')} />
+    body = <ReportsOutline label={t('seasonPlan:rdLoading')} player={!!playerId} />
   } else if (!due?.dueOn) {
     body = <div className="arc grid gap-4">
       {published !== null && <Alert tone="success" title={published ? t('seasonPlan:rdSentTo', { count: published }) : t('seasonPlan:rdAllSent')} />}
@@ -113,11 +116,12 @@ export default function CoachEvaluation() {
     : squad && (season.isPending || !evaluations.ready)
       ? <span className="-mt-1 grid gap-1"><Bone className="h-5 w-80 max-w-full" /><Bone className="h-5 w-48 tablet:hidden" /></span> : undefined
 
+  const openName = playerId ? roster.players.find(p => p.id === playerId)?.player_name : undefined
   return (
     <div className="min-h-screen bg-ground pb-24">
       <div className={WIDE_COLUMN}>
-        <PageTop title={t('seasonPlan:reports')} trail={<CoachTrail current={t('seasonPlan:reports')} />}
-          below={period} />
+        {openName ? <div className="pt-5 pb-1"><CoachTrail current={openName} parents={[{ label: t('seasonPlan:reports'), href: '/coach/evaluation' }]} /></div>
+          : <PageTop title={t('seasonPlan:reports')} trail={<CoachTrail current={t('seasonPlan:reports')} />} below={period} />}
         {body}
       </div>
       <NavBar role="coach" activeTab={location.pathname} onNavigate={navigate} />

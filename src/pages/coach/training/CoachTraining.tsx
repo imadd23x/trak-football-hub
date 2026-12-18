@@ -35,7 +35,7 @@ import { NEXT_STEP_SMALL, NEXT_STEP_WIDTH } from '@/components/coach/next-step'
 import { RegisterPopUp } from '@/components/coach/RegisterPopUp'
 import { SearchField } from '@/components/arc/search-field/search-field'
 import { GlassSegmented } from '@/components/arc/glass-segmented/glass-segmented'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { HeroListOutline, SearchListOutline } from '@/components/coach/Outline'
 import { EditIcon } from '@/components/trak/IconAction'
 import { PageTop } from '@/components/coach/PageTop'
 import { BTN, CARD, LIST, LIST_ROW, MORE, PAST_ROW, ROW_BAR, RowWhen, SectionHeading, SquadBadge, toneBadge } from '@/components/coach/pitch-ready'
@@ -161,7 +161,7 @@ function SessionsView() {
   return (
     <Page view="sessions">
       {reads.some(r => r.error) ? <LoadError what={t('coachTraining:yourTrainingsWhat')} onRetry={() => reads.forEach(r => void r.refetch())} retrying={reads.some(r => r.isFetching)} />
-        : reads.some(r => r.isPending) ? <LoadingSkeleton label={t('coachTraining:loadingTrainings')} rows={3} className="pt-6" />
+        : reads.some(r => r.isPending) ? <HeroListOutline label={t('coachTraining:loadingTrainings')} />
         : <div className="grid gap-6 sm:gap-7">
           {closed && <div role="status" className={`${CARD} arc flex flex-wrap items-center gap-3 px-5 py-3.5`}>
             <Check aria-hidden size={18} className="text-success" />
@@ -336,7 +336,7 @@ function PastTrainings() {
       <div className={ONE_COLUMN}>
         <PageTop className="arc" title={t('coachTraining:pastTrainings')} trail={<CoachTrail current={t('coachTraining:pastTrainings')} />} />
         {past.error ? <LoadError what={t('coachTraining:pastWhat')} onRetry={() => void past.refetch()} retrying={past.isFetching} />
-          : past.isPending ? <LoadingSkeleton label={t('coachTraining:loadingPast')} lines={2} rows={4} className="pt-6" />
+          : past.isPending ? <SearchListOutline label={t('coachTraining:loadingPast')} />
           : inView.length === 0 ? <div className="arc"><EmptyState icon={<History size={24} strokeWidth={1.5} />} title={t('coachTraining:noPastYet')}
               description={t('coachTraining:pastKept')} /></div>
           : <div className="grid gap-4">

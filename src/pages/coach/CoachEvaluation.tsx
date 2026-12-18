@@ -9,14 +9,14 @@ import { schemeFor } from '@/lib/rating-areas'
 import { useFeatureState } from '@/components/trak/parked'
 import { NavBar, WIDE_COLUMN } from '@/components/trak'
 import { LoadError } from '@/components/trak/LoadError'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { ARRIVE, Bone } from '@/components/coach/Outline'
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { TriangleAlert } from 'lucide-react'
 import { Alert } from '@/components/arc/alert/alert'
 import { Button } from '@/components/arc/button/button'
 import { useSquadRoster } from '@/components/coach/squad/useSquadRoster'
 import { useReportDayAnswers, useSentOnDay, useSquadEvaluations } from '@/components/coach/season-plan/useEvaluation'
-import { EvaluationSteps } from '@/components/coach/season-plan/Evaluation'
+import { EvaluationSteps, ReportsOutline } from '@/components/coach/season-plan/Evaluation'
 import { usePlayerObjectives } from '@/components/coach/season-plan/usePlayerObjectives'
 import { useCoachHomework } from '@/components/coach/season-plan/useHomework'
 import { homeworkTotal } from '@/lib/training/library/homework'
@@ -69,7 +69,7 @@ export default function CoachEvaluation() {
   let body
   if (!squad) body = <p className="text-sm text-ink-2">{t('seasonPlan:rdPickSquad')}</p>
   else if (season.error) body = <LoadError what={t('seasonPlan:yourPlanWhat')} onRetry={season.retry} />
-  else if (season.isPending) body = <LoadingSkeleton label={t('seasonPlan:rdLoading')} lines={3} className="pt-2" />
+  else if (season.isPending) body = <ReportsOutline label={t('seasonPlan:rdLoading')} />
   else if (!plan?.shared_at) {
     body = <div className="arc grid justify-items-start gap-3">
       <p className="text-sm text-ink-2">{t('seasonPlan:rdOpenAfterShare')}</p>
@@ -78,7 +78,7 @@ export default function CoachEvaluation() {
   } else if (evaluations.failed || roster.error || held.isError || sent.isError || answers.isError) {
     body = <LoadError what={t('seasonPlan:rdReportsWhat')} onRetry={() => { evaluations.retry(); roster.retry(); void held.refetch(); void sent.refetch(); void answers.refetch() }} />
   } else if (!evaluations.ready || !mine || roster.isPending || held.isPending || sent.isPending || !idp.known || (!!plan.starts_on && answers.isPending)) {
-    body = <LoadingSkeleton label={t('seasonPlan:rdLoading')} lines={1} avatar rows={4} className="pt-2" />
+    body = <ReportsOutline label={t('seasonPlan:rdLoading')} />
   } else if (!due?.dueOn) {
     body = <div className="arc grid gap-4">
       {published !== null && <Alert tone="success" title={published ? t('seasonPlan:rdSentTo', { count: published }) : t('seasonPlan:rdAllSent')} />}
@@ -92,7 +92,7 @@ export default function CoachEvaluation() {
     const players = inSquad.filter(p => !roster.consentPending.has(p.id))
       .map(p => ({ id: p.id, name: p.player_name, detail: [p.position ? lineWord(p.position) : null, p.shirt_number != null ? `#${p.shirt_number}` : null].filter(Boolean).join(' · ') }))
     const waiting = inSquad.filter(p => roster.consentPending.has(p.id)).map(p => p.player_name)
-    body = <div className="grid gap-4">
+    body = <div className={`grid gap-4 ${ARRIVE}`}>
       <EvaluationSteps key={`${plan.id}:${due.dueOn}:${scheme.keys.length}${scheme.scale}`} coachId={user!.id} planId={plan.id} squad={squad} dueOn={due.dueOn}
         lastReportDay={lastReportDay} players={players} waiting={waiting} latest={latestRatings(roster.assessments, scheme)} scheme={scheme}
         sent={sent.sent} answersOf={id => answers.data?.get(id)} objectivesOf={held.of}
@@ -101,16 +101,21 @@ export default function CoachEvaluation() {
     </div>
   }
 
+  const period = squad && due?.dueOn && plan?.starts_on ? <p className="-mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-3">
+      {t('seasonPlan:rdBelow', { squad, period: reportPeriod(periodFrom(lastReportDay, plan.starts_on), due.dueOn) })}
+      {/* TRAK-842: a missed date as a small mark beside the period, not a box of its own. */}
+      {due.since && due.since < evaluations.today && <span className="inline-flex items-center gap-1 font-medium text-warning">
+        <TriangleAlert size={14} aria-hidden="true" />{t('seasonPlan:rdDueSince', { date: evalDay(due.since) })}</span>}
+    </p>
+    // TRAK-884: the period line keeps its place while the reports load.
+    : squad && (season.isPending || !evaluations.ready)
+      ? <span className="-mt-1 grid gap-1"><Bone className="h-5 w-80 max-w-full" /><Bone className="h-5 w-48 tablet:hidden" /></span> : undefined
+
   return (
     <div className="min-h-screen bg-ground pb-24">
       <div className={WIDE_COLUMN}>
         <PageTop title={t('seasonPlan:reports')} trail={<CoachTrail current={t('seasonPlan:reports')} />}
-          below={squad && due?.dueOn && plan?.starts_on && <p className="-mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-3">
-            {t('seasonPlan:rdBelow', { squad, period: reportPeriod(periodFrom(lastReportDay, plan.starts_on), due.dueOn) })}
-            {/* TRAK-842: a missed date as a small mark beside the period, not a box of its own. */}
-            {due.since && due.since < evaluations.today && <span className="inline-flex items-center gap-1 font-medium text-warning">
-              <TriangleAlert size={14} aria-hidden="true" />{t('seasonPlan:rdDueSince', { date: evalDay(due.since) })}</span>}
-          </p>} />
+          below={period} />
         {body}
       </div>
       <NavBar role="coach" activeTab={location.pathname} onNavigate={navigate} />

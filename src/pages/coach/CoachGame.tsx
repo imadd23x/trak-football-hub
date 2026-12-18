@@ -25,7 +25,7 @@ import { CoachTrail } from '@/components/coach/CoachTrail'
 import { LoadError, ONE_COLUMN, WIDE_COLUMN } from '@/components/trak'
 import { Badge } from '@/components/arc/badge/badge'
 import { PageHeader, PageHeaderPanel, type PageHeaderAction, type PageHeaderTab } from '@/components/arc/blocks/page-header/page-header'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { ARRIVE, EventPageOutline } from '@/components/coach/Outline'
 import { venueName } from '@/lib/venue-link'
 import { shownObjective } from '@/lib/objective-words'
 
@@ -67,7 +67,7 @@ export default function CoachGame() {
       {game.error || shares.error ? <div className={ONE_COLUMN}>{trail}<div className="pt-6"><LoadError what={t('coachMatches:thisMatchWhat')} onRetry={() => { void game.refetch(); void shares.refetch() }}
           retrying={game.isFetching || shares.isFetching} /></div></div>
         : game.isPending || plan.isPending || players.isPending || shares.isPending || evaluation.isPending
-          ? <div className={ONE_COLUMN}>{trail}<LoadingSkeleton label={t('coachMatches:loadingMatch')} lines={4} rows={2} className="pt-6" /></div>
+          ? <div className={ONE_COLUMN}>{trail}<EventPageOutline label={t('coachMatches:loadingMatch')} /></div>
         : !game.data ? <div className={ONE_COLUMN}>{trail}<p className="pt-10 text-[15px] text-ink-2">{t('coachMatches:notInMatches')}</p></div>
         // Keyed by match: a route that only changes :eventId must never carry one match's typing into another's.
         : <Game key={game.data.id} row={game.data} plan={plan} players={players} sharedAt={shares.data.get(game.data.id) ?? null} evaluation={evaluation} />}
@@ -183,7 +183,7 @@ function Game({ row, plan, players, sharedAt, evaluation }: { row: EventRow; pla
   const twoPane = !cancelled && (tab === 'plan' ? !planUnread && planStep < 2
     : tab === 'evaluation' && !evaluationUnread && (publishedAt != null || (evaluating && evaluationStep < 2)))
 
-  return <div className={twoPane ? WIDE_COLUMN : ONE_COLUMN}>
+  return <div className={`${twoPane ? WIDE_COLUMN : ONE_COLUMN} ${ARRIVE}`}>
     <PageHeader className="[--ph-bleed:1.25rem] tablet:[--ph-bleed:2rem]" top={wide ? TOP_BAR : '0px'}
       title={gameTitle(row)} crumbs={<CoachTrail current={gameTitle(row)} />}
       status={cancelled ? <Badge tone="danger" dot>{t('coachHome:noteCancelled')}</Badge> : <Badge tone={state.tone} dot>{shown(MATCH_WORD, state.label)}</Badge>}

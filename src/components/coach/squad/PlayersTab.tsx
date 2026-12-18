@@ -23,9 +23,10 @@ import { useSharedPlans } from '@/components/coach/season-plan/useEvaluation'
 import { usePlayerFacts } from './usePlayerFacts'
 import type { SquadRoster } from './useSquadRoster'
 import { SquadByPosition } from './SquadByPosition'
-import { SquadGrid } from './SquadGrid'
+import { SquadGrid, SquadOutline } from './SquadGrid'
 import { usePlayerPictures } from './usePlayerPictures'
 import { SquadAverage } from './SquadAverage'
+import { ARRIVE } from '@/components/coach/Outline'
 import { useFeature, useFeatureState } from '@/components/trak/parked'
 
 const GROUP: Record<string, PositionGroup> = { Goalkeeper: 'GK', Defender: 'DEF', Midfielder: 'MID', Attacker: 'ATT', Forward: 'ATT' }
@@ -103,7 +104,7 @@ export function PlayersTab({ roster, openId = null, report = false, sent = null,
 
   const open = openId == null ? undefined : players.find(player => player.id === openId)
   return <>
-    <div hidden={openId != null}>
+    <div hidden={openId != null} className={grid.known ? ARRIVE : undefined}>
       {/* TRAK-889 (B2): one squad's average, over the players who can be assessed. */}
       {squadLabel && grid.known && !roster.isPending && !roster.assessmentsFailed && <div className="pt-4 pb-2">
         <SquadAverage assessments={roster.assessments} total={roster.players.filter(p => !roster.consentPending.has(p.id)).length}>
@@ -112,7 +113,7 @@ export function PlayersTab({ roster, openId = null, report = false, sent = null,
             {t('coachSquad:sendPlayItRight')}</Button></div>}
         </SquadAverage>
       </div>}
-      {!grid.known ? null : grid.on
+      {!grid.known ? <SquadOutline label={t('coachSchedule:loadingSquad')} /> : grid.on
         ? <SquadGrid players={players} title={squadLabel ? t('coachSquad:squadPlayers', { squad: squadLabel }) : t('coachSquad:tabPlayers')}
           pictures={pictures} onOpen={onOpen} />
         : <SquadByPosition players={roster.players} waiting={roster.consentPending} onOpen={onOpen}

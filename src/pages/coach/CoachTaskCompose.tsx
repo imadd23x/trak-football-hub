@@ -65,10 +65,13 @@ export function CoachTaskCompose({ className, onSent, start }: { className?: str
   const { t } = useTranslation()
   const { user, profile } = useAuth()
   const roster = useSquadRoster({ everySquad: true })
-  const picked = useCoachSquad(user?.id).squad
+  const coachSquad = useCoachSquad(user?.id)
+  const picked = coachSquad.squad
   const words = usePlayItRightWords()
+  // TRAK-884: the coach's squads are known before the roster is, so Squad is in its place from the start.
+  const squads = roster.squads.length ? roster.squads : coachSquad.squads
   const [squadPick, setSquadPick] = useState<string | undefined>(start?.squad)
-  const squad = squadPick ?? picked ?? roster.squads[0] ?? ''
+  const squad = squadPick ?? picked ?? squads[0] ?? ''
   const [to, setTo] = useState(SQUAD)
   const [sort, setSort] = useState(start ? PIR : TASK)
   const [part, setPart] = useState(PARTS[0]!.id)
@@ -99,10 +102,10 @@ export function CoachTaskCompose({ className, onSent, start }: { className?: str
 
   return (
     <div className={className}>
-      {roster.squads.length >= 2 && <div className="arc-trak-field grid gap-1.5">
+      {squads.length >= 2 && <div className="arc-trak-field grid gap-1.5">
         <span aria-hidden="true">{t('nav:squad')}</span>
         <SegmentedControl label={t('nav:squad')} className={FILL} value={squad} onValueChange={change(v => { setSquadPick(v); setTo(SQUAD) })}
-          options={roster.squads.map(s => ({ value: s, label: s }))} />
+          options={squads.map(s => ({ value: s, label: s }))} />
       </div>}
       <div className="arc-trak-field grid gap-1.5">
         <span aria-hidden="true">{t('coachTasks:sendWhat')}</span>

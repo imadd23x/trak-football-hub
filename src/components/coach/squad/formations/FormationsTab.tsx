@@ -12,7 +12,7 @@ import { useCoachSquad } from '@/lib/coach-squad'
 import { NumberBlock, SectionCard, StatusPill } from '@/components/trak/standard'
 import { HEADING } from '@/components/coach/pitch-ready'
 import { LoadError } from '@/components/trak/LoadError'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { ARRIVE, Bone, BONE_CARD, Outline } from '@/components/coach/Outline'
 import { usePlayerRoles } from '@/components/coach/squad/usePlayerRoles'
 import { DEFAULT_FORMATION, FORMATIONS, FORMATS, type Format } from '@/lib/games/formations'
 import { shapeItems } from '@/lib/games/shape-items'
@@ -124,7 +124,7 @@ function Playbook({ coachId, squad, roster }: { coachId: string; squad: string; 
     <div><Button variant="secondary" onClick={() => navigate('/coach/season-plan/positions')}>{t('coachSquad:fmGoPositions')}</Button></div>
   </SectionCard></div>
   if (formations.isError || roles.isError) return <LoadError what={t('coachSquad:fmWhat')} onRetry={() => { void formations.refetch(); void roles.refetch() }} />
-  if (!list || roles.isPending || writes.start.isPending) return <LoadingSkeleton label={t('coachSquad:fmLoading')} lines={3} rows={2} />
+  if (!list || roles.isPending || writes.start.isPending) return <FormationsOutline label={t('coachSquad:fmLoading')} />
 
   // Design standard step 3: the saved formations sit under their label, New on its right.
   // TRAK-852 (D1): a coach's section heading is in sentence case, as Pen writes it.
@@ -219,7 +219,7 @@ function Playbook({ coachId, squad, roster }: { coachId: string; squad: string; 
   const bench = [...boardPlayers.values()].filter(p => p.canPlay && !starting.has(p.id))
 
   // TRAK-873: the page's own width, as every coach page; the board keeps its own cap (TRAK-514).
-  return <div className="arc grid gap-6 laptop:gap-8">
+  return <div className={`arc grid gap-6 laptop:gap-8 ${ARRIVE}`}>
     {header}
     <div role="group" aria-labelledby="formations-saved" className="-mt-2 grid gap-2 tablet:grid-cols-2 laptop:grid-cols-3 laptop:-mt-4">
       {list.map(f => {
@@ -294,4 +294,25 @@ function Playbook({ coachId, squad, roster }: { coachId: string; squad: string; 
     {nameSheet}
     {using && <UseForMatchesSheet formation={saved} squad={squad} using={writes.use.isPending} problem={useProblem} onClose={() => setUsing(false)} onUse={copyTo} />}
   </div>
+}
+
+/** TRAK-884: Formations as an outline while it loads: the saved formations, then the open one with its pitch and bench. */
+export function FormationsOutline({ label }: { label: string }) {
+  return <Outline label={label} className="grid gap-6 laptop:gap-8">
+    <div className="flex items-center justify-between gap-4"><Bone className="h-7 w-44" /><Bone className="h-11 w-40 rounded-full" /></div>
+    <div className="-mt-2 grid gap-2 tablet:grid-cols-2 laptop:-mt-4 laptop:grid-cols-3">
+      {[0, 1, 2].map(i => <div key={i} className="grid gap-1.5 rounded-xl border border-line bg-surface px-4 py-3"><Bone className="h-5 w-32" /><Bone className="h-4 w-40" /></div>)}
+    </div>
+    <div className={`${BONE_CARD} grid gap-5`}>
+      <div className="flex items-center justify-between gap-3"><Bone className="h-8 w-48" /><Bone className="h-10 w-32 rounded-full" /></div>
+      <div className="flex gap-2"><Bone className="h-9 w-28 rounded-full" /><Bone className="h-9 w-32 rounded-full" /></div>
+      <div className="grid gap-2"><Bone className="h-5 w-32" /><Bone className="h-10 w-20 rounded-xl" /></div>
+      <div className="grid gap-5 tablet:grid-cols-[minmax(0,460px)_minmax(0,1fr)]">
+        <div className="grid gap-4"><Bone className="aspect-[0.8] w-full rounded-xl" /><div className="flex justify-between gap-3"><Bone className="h-5 w-44" /><Bone className="h-5 w-36" /></div></div>
+        <div className="grid content-start gap-2"><Bone className="h-5 w-20" /><Bone className="h-4 w-64 max-w-full" />
+          <div className="flex flex-wrap gap-2 pt-1">{[0, 1, 2, 3].map(i => <Bone key={i} className="h-[72px] w-[68px] rounded-xl" />)}</div></div>
+      </div>
+      <div className="border-t border-line pt-5"><Bone className="h-11 w-40 rounded-full" /></div>
+    </div>
+  </Outline>
 }

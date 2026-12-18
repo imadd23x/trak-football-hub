@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { NavBar, ONE_COLUMN } from '@/components/trak'
 import { LoadError } from '@/components/trak/LoadError'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { PostsOutline } from '@/components/coach/Outline'
 import { SquadBadge } from '@/components/coach/pitch-ready'
 import { PageTop } from '@/components/coach/PageTop'
 import { WhoAnswered } from '@/components/coach/WhoAnswered'
@@ -51,7 +51,7 @@ export default function CoachSentTasks() {
 
   let list
   if (sent.isError) list = <LoadError what={t('coachTasks:yourSentTasks')} onRetry={() => void sent.refetch()} retrying={sent.isFetching} />
-  else if (!shown) list = <LoadingSkeleton label={t('coachTasks:loadingSent')} lines={2} rows={2} />
+  else if (!shown) list = <PostsOutline label={t('coachTasks:loadingSent')} />
   else if (!shown.length) list = <p className="text-sm text-ink-2">{t('coachTasks:noneSent')}</p>
   else list = shown.map(task => <SentCard key={task.task_id} task={task} title={homeworkTitle(task.title, words.part)} showSquad={coachSquad.everySquad} now={now} />)
 

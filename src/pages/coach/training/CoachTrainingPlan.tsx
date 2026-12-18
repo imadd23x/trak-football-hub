@@ -28,7 +28,7 @@ import { Planner, type PlannerOpen } from './Planner'
 import { WhosHere } from './WhosHere'
 import { Badge } from '@/components/arc/badge/badge'
 import { PageHeader, PageHeaderPanel, type PageHeaderAction } from '@/components/arc/blocks/page-header/page-header'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { ARRIVE, EventPageOutline } from '@/components/coach/Outline'
 import { INNER_TITLE } from '@/components/coach/PageTop'
 import { venueName } from '@/lib/venue-link'
 import { useFeature } from '@/components/trak/parked'
@@ -71,13 +71,13 @@ function WithTraining({ children }: { children: (training: Row, plan: Plan | nul
         {training.error || plan.error
           ? <div className="pt-10"><LoadError what={t('coachTraining:thisTrainingWhat')} onRetry={() => { void training.refetch(); void plan.refetch() }}
               retrying={training.isFetching || plan.isFetching} /></div>
-          : training.isPending || plan.isPending ? <LoadingSkeleton label={t('coachTraining:loadingTraining')} lines={4} rows={2} className="pt-6" />
+          : training.isPending || plan.isPending ? <EventPageOutline label={t('coachTraining:loadingTraining')} training />
           : !training.data ? <div className="grid gap-3 pt-10">
               <p className="text-[15px] text-ink-2">{t('coachTraining:notOnSchedule')}</p>
               <Link to={TRAINING_PATH} className={linkClass}>{t('coachTraining:backToTraining')}</Link>
             </div>
           // Keyed by training: a route that only changes :eventId must never carry one plan's typing into another's.
-          : <div key={training.data.id}>{children(training.data, plan.data)}</div>}
+          : <div key={training.data.id} className={ARRIVE}>{children(training.data, plan.data)}</div>}
       </div>
     </div>
   )

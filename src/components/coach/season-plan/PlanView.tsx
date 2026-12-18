@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Bone, BONE_CARD, BoneList, Outline } from '@/components/coach/Outline'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -7,7 +8,6 @@ import { Alert } from '@/components/arc/alert/alert'
 import { Badge } from '@/components/arc/badge/badge'
 import { Button } from '@/components/arc/button/button'
 import { LoadError } from '@/components/trak/LoadError'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { PlayerFace } from '@/components/trak/PlayerFace'
 import { PageTop } from '@/components/coach/PageTop'
 import { CoachTrail } from '@/components/coach/CoachTrail'
@@ -107,7 +107,7 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
     return <div className={PAGE}>{header}<LoadError what={t('seasonPlan:yourPlanWhat')} onRetry={() => { roster.retry(); void objectives.refetch(); void removed.refetch() }} /></div>
   }
   if (roster.isPending || objectives.isPending || removed.isPending) {
-    return <div className={PAGE}>{header}<LoadingSkeleton label={t('seasonPlan:loadingPlan')} lines={4} className="pt-2" /></div>
+    return <div className={PAGE}>{header}<SeasonPlanOutline label={t('seasonPlan:loadingPlan')} /></div>
   }
 
   const placed = board.lines.flatMap(line => line.players)
@@ -222,4 +222,24 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
       </section>}
     </div>
   )
+}
+
+/** TRAK-884: the plan as an outline while it loads: the season's card, the three objectives, the pitch, the players. */
+export function SeasonPlanOutline({ label, className }: { label: string; className?: string }) {
+  return <Outline label={label} className={`grid gap-6 laptop:gap-8 ${className ?? ''}`}>
+    <div className="grid gap-3">
+      <div className="flex items-center justify-between gap-3"><Bone className="h-7 w-24" /><Bone className="h-11 w-36 rounded-full" /></div>
+      <div className={`${BONE_CARD} grid gap-3`}><Bone className="h-6 w-72 max-w-full" /><Bone className="h-5 w-56 max-w-full" /><Bone className="mt-2 h-14 w-full" /></div>
+    </div>
+    <div className="grid gap-3">
+      <div className="flex items-center justify-between gap-3"><Bone className="h-7 w-48" /><Bone className="h-11 w-36 rounded-full" /></div>
+      <div className="grid gap-4 tablet:grid-cols-3">{[0, 1, 2].map(i => <div key={i} className={`${BONE_CARD} grid content-start gap-2`}>
+        <Bone className="h-5 w-20 rounded-full" /><Bone className="h-6 w-full" /><Bone className="h-5 w-full" /><Bone className="hidden h-5 w-1/2 tablet:block" /></div>)}</div>
+    </div>
+    <div className="grid gap-3">
+      <Bone className="h-7 w-28" />
+      <div className="rounded-2xl border border-line bg-surface p-3 tablet:p-5 laptop:p-6"><Bone className="mx-auto aspect-[4/5] w-full max-w-[520px] rounded-2xl" /></div>
+    </div>
+    <div className="grid gap-3"><Bone className="h-7 w-44" /><BoneList rows={6} lead="face" /></div>
+  </Outline>
 }

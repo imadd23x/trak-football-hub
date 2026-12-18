@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { Bone, Outline } from '@/components/coach/Outline'
 import { SearchField } from '@/components/arc/search-field/search-field'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowDown, ArrowUp, Bookmark, ChevronRight, LayoutGrid, List, Minus, Plus, Repeat, Shield } from 'lucide-react'
@@ -138,7 +139,12 @@ export function LibraryHome() {
         <FindBox value={query} onChange={setQuery} big />
       </div>
 
-      {!squad ? <LoadingSkeleton label={t('coachTraining:libLoadingDrills')} rows={3} />
+      {/* TRAK-884: the page's tiles as an outline until the squad's drills are known. */}
+      {!squad ? <Outline label={t('coachTraining:libLoadingDrills')} className="grid gap-6">
+        <div className="grid gap-3 tablet:grid-cols-2">{[0, 1].map(i => <div key={i} className="flex min-h-[72px] items-center gap-3.5 rounded-2xl border border-line bg-surface px-4 py-3.5">
+          <Bone className="size-7 flex-none" /><span className="grid gap-1"><Bone className="h-6 w-28" /><Bone className="h-5 w-36" /></span></div>)}</div>
+        <div className="grid gap-3"><Bone className="h-7 w-56" /><div className="grid gap-3 tablet:grid-cols-3">{[0, 1, 2].map(i => <Bone key={i} className="h-24 rounded-2xl tablet:h-36" />)}</div></div>
+      </Outline>
         : searching ? <section aria-label={t('coachTraining:libSearchResults')} className="grid gap-3">
           <p role="status" className="text-sm text-ink-3">{foundCount ? t('coachTraining:libFound', { count: foundCount }) : ''}</p>
           {clubFound.length > 0 && <div>

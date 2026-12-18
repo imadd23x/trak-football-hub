@@ -1,5 +1,5 @@
 import { gameTitle } from '@/components/coach/games/useGames'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { Bone, Outline } from '@/components/coach/Outline'
 import { EVENT_COLOR } from '@/lib/coach-events'
 import { squadName } from '@/lib/coach-week'
 import { phoneEventTime } from '@/lib/event-time'
@@ -39,7 +39,8 @@ export function UpcomingWeek({ week, others = null, inTodo, coachId, showSquad, 
       <h3 className="mb-2 flex items-center gap-2 text-[15px] font-medium text-ink">
         <i aria-hidden className="inline-block h-4 w-[3px] rounded-sm" style={{ background: EVENT_COLOR[kind] }} />{name}
       </h3>
-      {!week ? <LoadingSkeleton label={t('coachHome:upcomingLoading')} lines={2} />
+      {!week ? <Outline label={t('coachHome:upcomingLoading')} className="grid">{[0, 1].map(i => <div key={i} className="flex items-center justify-between gap-3 border-t border-line/60 py-2.5 first:border-t-0">
+          <span className="grid gap-1.5"><Bone className="h-5 w-36" /><Bone className="h-4 w-28" /></span><Bone className="h-7 w-20 rounded-full" /></div>)}</Outline>
         : !rows.length ? <p className="text-sm text-ink-3">{t('coachHome:upcomingNone')}</p>
         : <ul className="grid">
           {rows.map(({ row, step }) => {
@@ -67,7 +68,8 @@ export function UpcomingWeek({ week, others = null, inTodo, coachId, showSquad, 
       <i aria-hidden className="inline-block h-4 w-[3px] rounded-sm" style={{ background: EVENT_COLOR.other }} />{t('coachHome:upcomingOther')}
       <span className="font-normal text-ink-3">· {t('coachHome:upcomingOtherSub')}</span>
     </h3>
-    {!others ? <LoadingSkeleton label={t('coachHome:upcomingLoading')} lines={2} />
+    {!others ? <Outline label={t('coachHome:upcomingLoading')} className="grid">{[0, 1].map(i => <div key={i} className="flex items-center justify-between gap-3 border-t border-line/60 py-2.5 first:border-t-0">
+          <span className="grid gap-1.5"><Bone className="h-5 w-36" /><Bone className="h-4 w-28" /></span><Bone className="h-7 w-20 rounded-full" /></div>)}</Outline>
       : !others.length ? <p className="text-sm text-ink-3">{t('coachHome:upcomingNone')}</p>
       : <ul className="grid">
         {others.map(({ row, today }) => {

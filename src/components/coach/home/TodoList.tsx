@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { format } from 'date-fns'
 import { Button } from '@/components/arc/button/button'
 import { LoadError } from '@/components/trak/LoadError'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { Bone, Outline } from '@/components/coach/Outline'
 import { MatchAction } from '@/components/coach/games/MatchAction'
 import { gameTitle } from '@/components/coach/games/useGames'
 import { NextStep } from '@/components/coach/CoachWeekStrip'
@@ -73,9 +73,19 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
       {(canOrder || ordering) && (ordering
         ? <Button size="sm" onClick={() => setOrdering(false)}>{t('coachHome:orderDone')}</Button>
         : <Button size="sm" variant="ghost" onClick={() => setOrdering(true)}>{t('coachHome:orderChange')}</Button>)}
+      {/* TRAK-884: Change order's height kept while the to-dos load, so they don't move down when it comes. */}
+      {!items && !failed && <span aria-hidden="true" className="h-9" />}
     </div>
     {failed ? <LoadError what={t('coachHome:todoWhat')} onRetry={onRetry} />
-      : !items ? <LoadingSkeleton label={t('coachHome:todoLoading')} lines={3} className="rounded-2xl border border-line bg-surface p-5" />
+      : !items ? <Outline label={t('coachHome:todoLoading')} className="overflow-hidden rounded-2xl border border-line bg-surface">
+        {/* TRAK-884: the to-dos' outline: numbered rows with their button, then Add a to-do. */}
+        {[0, 1, 2, 3, 4].map(i => <div key={i} className="grid grid-cols-[28px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 border-t border-line/60 p-4 first:border-t-0 laptop:grid-cols-[28px_minmax(0,1fr)_auto] laptop:px-5">
+          <Bone className="size-7 rounded-full" />
+          <span className="grid min-w-0 gap-1.5"><Bone className={`h-5 ${i % 2 ? 'w-40' : 'w-48'} max-w-full`} /><Bone className="h-5 w-56 max-w-full" /></span>
+          <span className="col-start-2 laptop:col-start-auto"><Bone className="h-11 w-36 rounded-full laptop:h-10" /></span>
+        </div>)}
+        <div className="p-3"><Bone className="h-11 w-full rounded-xl" /></div>
+      </Outline>
       : <ol className="arc overflow-hidden rounded-2xl border border-line bg-surface">
         {!items.length && <li className="p-5 text-sm text-ink-2">{t('coachHome:todoNone')}</li>}
         {items.map(({ todo, row }, index) => <li key={todo.key} className="grid grid-cols-[28px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 border-t border-line/60 p-4 first:border-t-0 laptop:grid-cols-[28px_minmax(0,1fr)_auto] laptop:px-5">

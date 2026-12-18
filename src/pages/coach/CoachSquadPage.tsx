@@ -11,7 +11,11 @@ import { AttributesTab } from '@/components/coach/squad/AttributesTab'
 import { AvailabilityTab } from '@/components/coach/squad/AvailabilityTab'
 import { FormationsTab } from '@/components/coach/squad/formations/FormationsTab'
 import { useFeatureState } from '@/components/trak/parked'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { PlayerOutline } from '@/components/coach/squad/PlayerProfile'
+import { ReportOutline } from '@/components/coach/squad/PlayerReport'
+import { Bone } from '@/components/coach/Outline'
+import { SquadOutline } from '@/components/coach/squad/SquadGrid'
+import { FormationsOutline } from '@/components/coach/squad/formations/FormationsTab'
 import { useTranslation } from '@/lib/i18n'
 import { PageTop } from '@/components/coach/PageTop'
 import { squadSubtitle } from '@/lib/squad/subtitle'
@@ -46,7 +50,8 @@ export default function CoachSquadPage() {
   const [params, setParams] = useSearchParams()
   const seasonPlan = useFeatureState('season_plan')
   const tabs = seasonPlan.on ? SEASON_PLAN_TABS : TABS
-  const active: TabId = tabs.find(tab => tab.id === params.get('tab'))?.id ?? 'players'
+  // TRAK-884: Formations is a season plan view; asked for before the switch answers, it stays asked for.
+  const active: TabId = tabs.find(tab => tab.id === params.get('tab'))?.id ?? (!seasonPlan.known && params.get('tab') === 'formations' ? 'formations' : 'players')
   // TRAK-305: All or one squad, as picked at the top of the frame.
   const roster = useSquadRoster()
   // Design standard step 3: the header names the squad in view and its size ("U16 · 15 players"); not with All squads.
@@ -82,15 +87,19 @@ export default function CoachSquadPage() {
         {openId == null && <PageTop title={t('nav:squad')} pill={roster.players.length && subtitle ? <SquadBadge>{subtitle}</SquadBadge> : undefined}>
           {/* On a phone the views take the full width, under the title; on a coach's tablet or laptop they sit in the header. */}
           <div className="arc w-full tablet:w-[440px]">
-            <GlassSegmented label={t('coachSquad:squadView')} value={active} onValueChange={choose} fullWidth
-              options={tabs.map(tab => ({ value: tab.id, label: t(tab.label) }))} />
+            {/* TRAK-884: the views wait for the season plan's switch, so one set never shows and then changes. */}
+            {seasonPlan.known ? <GlassSegmented label={t('coachSquad:squadView')} value={active} onValueChange={choose} fullWidth
+              options={tabs.map(tab => ({ value: tab.id, label: t(tab.label) }))} /> : <Bone className="h-11 w-full rounded-full" />}
           </div>
         </PageTop>}
 
-        <section aria-label={t(tabs.find(tab => tab.id === active)!.label)} className="pb-8">
+        <section aria-label={t([...TABS, ...SEASON_PLAN_TABS].find(tab => tab.id === active)!.label)} className="pb-8">
           {/* TRAK-368: a player's page stays up when only the assessments failed, and says so there. */}
           {(openId != null && active === 'players' ? roster.rosterError : roster.error) ? <SquadLoadError onRetry={roster.retry} />
-            : roster.isPending ? <LoadingSkeleton label={t('coachSchedule:loadingSquad')} lines={2} avatar rows={4} className="pt-6" />
+            : roster.isPending ? (openId == null ? (active === 'formations' ? <FormationsOutline label={t('coachSchedule:loadingSquad')} /> : <SquadOutline label={t('coachSchedule:loadingSquad')} />)
+              // A player's page or report: the way back where it will be, then the page's outline.
+              : <div className="grid gap-4 laptop:pt-4"><div className="flex h-11 items-center"><Bone className="h-5 w-20" /></div>{reportOf != null
+                ? <ReportOutline label={t('coachSchedule:loadingSquad')} /> : <PlayerOutline label={t('coachSchedule:loadingSquad')} />}</div>)
             : roster.players.length === 0 ? <PreparingSquad />
             : active === 'players' ? <PlayersTab roster={roster} openId={openId} report={reportOf != null} sent={sentOf?.sent ?? null} onOpen={openPlayer}
                 onReport={id => navigate(`/coach/squad/player/${id}/report`)}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Bone } from '@/components/coach/Outline'
 import { Navigate, useLocation, useMatch, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
@@ -9,7 +10,6 @@ import {
   useSeasonPlan, writeSeasonObjectives, type SeasonObjective, type SeasonPlan,
 } from '@/lib/season-plan'
 import { NavBar, WIDE_COLUMN } from '@/components/trak'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { Alert } from '@/components/arc/alert/alert'
 import { Button } from '@/components/arc/button/button'
@@ -20,7 +20,7 @@ import { ObjectivesStep } from '@/components/coach/season-plan/ObjectivesStep'
 import { ShareStep } from '@/components/coach/season-plan/ShareStep'
 import { JoiningCount } from '@/components/coach/season-plan/ReflectionParts'
 import { useFeature } from '@/components/trak/parked'
-import { PlanView } from '@/components/coach/season-plan/PlanView'
+import { PlanView, SeasonPlanOutline } from '@/components/coach/season-plan/PlanView'
 import { PlanEdit } from '@/components/coach/season-plan/PlanEdit'
 import { SeasonObjectivesEditor } from '@/components/coach/season-plan/SeasonObjectivesEditor'
 import { EvaluationRhythm } from '@/components/coach/season-plan/EvaluationRhythm'
@@ -96,6 +96,8 @@ export default function CoachSeasonPlan() {
           : shared && editing ? <CoachTrail className="mt-5" current={t('nav:seasonPlan')} />
           // TRAK-378: on a phone the avatar opens the side menu, where the squad picker is (TRAK-376).
           : <PageTop title={t('nav:seasonPlan')} trail={<CoachTrail current={t('nav:seasonPlan')} />}
+            // TRAK-884: the plan's squad and shared pills hold their place while it loads (on a phone they wrap under the title).
+            pill={!loaded && <><Bone className="h-8 w-36 rounded-[10px]" /><Bone className="h-6 w-28 rounded-md" /></>}
             below={squad && !season.isPending && <p className="-mt-1 text-sm text-ink-3">{sideMenu ? '' : `${squad} · `}{sharedOn ? t('seasonPlan:sharedOn', { day: shortDate(sharedOn) }) : season.plan ? t('seasonPlan:draftOnlyYou') : t('seasonPlan:notStarted')}</p>} />}
         {!squad ? <p className="text-sm text-ink-2">{t('seasonPlan:pickOneSquad')}</p>
           : season.error || objectives.error ? (
@@ -103,7 +105,7 @@ export default function CoachSeasonPlan() {
               <p className="text-sm text-ink-2">{t('seasonPlan:couldntLoadPlan')}</p>
               <Button variant="secondary" onClick={() => { season.retry(); void objectives.refetch() }}>{t('seasonPlan:tryAgain')}</Button>
             </div>)
-          : !loaded ? <LoadingSkeleton label={t('seasonPlan:loadingPlan')} lines={3} className="pt-2" />
+          : !loaded ? <SeasonPlanOutline label={t('seasonPlan:loadingPlan')} className="pt-6 laptop:pt-8" />
           : shared && user ? (editing
             ? <div className="pt-4"><PlanEdit key={editing} part={editing} coachId={user.id} squad={squad} plan={shared} /></div>
             : step !== 0 ? <Navigate to={{ pathname: '/coach/season-plan', search: location.search }} replace />

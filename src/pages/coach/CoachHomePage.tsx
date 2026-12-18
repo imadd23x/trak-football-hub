@@ -169,7 +169,7 @@ export default function CoachHomePage() {
         {/* TRAK-608 (New Home 2/8): the greeting, then the To-do in the Today card's and Squad shape's place. The week
             stays under it until Upcoming replaces it (5/8, TRAK-611). */}
         <div className={wide ? 'grid gap-8' : 'grid gap-6'}>
-          <HomeGreeting name={profile?.full_name || t('nav:coach')} day={todos.day} />
+          <HomeGreeting name={profile?.full_name || t('nav:coach')} day={todos.day} loading={!todos.items && !todos.failed} />
           {user && <TodoList items={ordered} failed={todos.failed} onRetry={todos.retry} coachId={user.id}
             showSquad={everySquad && coachSquad.squads.length >= 2} onChanged={todosChanged}
             onOpenReports={squad => { if (everySquad && squad) coachSquad.pick(squad); navigate('/coach/evaluation') }}

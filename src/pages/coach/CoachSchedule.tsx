@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo, useRef, type ReactNode } from 'react'
+import { ARRIVE, Bone, BoneList } from '@/components/coach/Outline'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, Check, CheckCircle2, ChevronLeft, ChevronRight, Pencil, Send, Trash2, Ban, X, FileUp, ExternalLink, MapPin, ClipboardCheck, ClipboardList, CalendarDays } from 'lucide-react'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
@@ -776,7 +777,9 @@ export default function CoachSchedule() {
 
         {/* TRAK-876 (Imad, 17 Dec): "Bring 'Coming up' to under the next or current event." Rows as Matches' and
             Training's lists draw them. */}
-        {comingUp.length > 0 && <section aria-labelledby="schedule-coming" className="grid gap-3.5">
+        {/* TRAK-884: while the events load, Coming up is an outline under the day (SkeletonMorph above says it's loading). */}
+        {!loaded && !loadFailed && <div aria-hidden="true" className="grid gap-3.5"><Bone className="h-6 w-32" /><BoneList rows={5} lead="date" /></div>}
+        {comingUp.length > 0 && <section aria-labelledby="schedule-coming" className={`grid gap-3.5 ${ARRIVE}`}>
           <SectionHeading id="schedule-coming">{t('common:comingUp')}</SectionHeading>
           <ul className={LIST}>
             {comingUp.map(ev => <li key={ev.id}>

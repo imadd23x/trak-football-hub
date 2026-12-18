@@ -1115,7 +1115,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await expect(tabs.getByRole('tab', { name: 'Evaluation', exact: true })).toBeVisible()
     await expect(tabs.getByRole('tab', { name: /^Game plan \d to do$/ })).toBeVisible()
     // TRAK-852: the tabs' pill fills the page's column, edge to edge. It sat at the left, as wide as its words.
-    const [pill, column] = [(await tabs.locator(':scope > div').boundingBox())!, (await header.boundingBox())!]
+    const [pill, column] = [(await tabs.boundingBox())!, (await header.boundingBox())!]
     expect(Math.abs(pill.x - column.x)).toBeLessThanOrEqual(1)
     expect(Math.abs(pill.width - column.width)).toBeLessThanOrEqual(1)
     await expect(page.getByRole('button', { name: 'Review game plan' })).toBeVisible()
@@ -1329,6 +1329,54 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
     expect(errors).toEqual([])
   })
 }
+
+// TRAK-878 (Imad, 18 Dec, 2a): on a laptop the title row scrolls away with Save draft and Review & share in it. Once it
+// is under the pinned tabs, the two sit at the end of the tabs, so a coach far down the line-up can still save; back at
+// the top they are in the title row again. One of each at any time.
+test('TRAK-878: on a laptop the header buttons pin beside the tabs once the title row has scrolled away', async ({ page, context }, testInfo) => {
+  const plans = DRAFT()
+  const { unexpected, errors } = await open(page, context, '/coach/matches/m-next?tab=plan', 1440, 900, plans)
+  const title = page.getByRole('heading', { level: 1 })
+  const tabs = page.getByRole('tablist', { name: 'This match' })
+  const save = page.getByRole('button', { name: 'Save draft' })
+  const review = page.getByRole('button', { name: 'Review & share', exact: true })
+  const middle = (box: { y: number; height: number }) => box.y + box.height / 2
+  await expect(review).toBeVisible()
+  expect(Math.abs(middle((await save.boundingBox())!) - middle((await title.boundingBox())!))).toBeLessThan(20)
+
+  await page.getByRole('button', { name: 'Next: Line-up and jobs' }).click()
+  await page.getByRole('button', { name: /^Theodoros Zagorakis, slot 4/ }).click()
+  await page.getByRole('textbox', { name: 'Job in your words' }).fill('Mark their 7.')
+  await page.mouse.wheel(0, 900)
+  await expect(title).not.toBeInViewport()
+  await expect(save).toBeInViewport()
+  await page.waitForTimeout(500)
+  const more = page.getByRole('button', { name: 'More actions', exact: true })
+  const [pill, saveBox, reviewBox, moreBox, header] = await Promise.all([tabs, save, review, more, page.getByRole('region', { name: 'vs Parkview Athletic U16' })].map(async el => (await el.boundingBox())!))
+  for (const box of [saveBox, reviewBox, moreBox]) expect(Math.abs(middle(box) - middle(pill))).toBeLessThanOrEqual(1)
+  expect(saveBox.x).toBeGreaterThan(pill.x + pill.width)
+  // The "…" (Schedule share) last, at the column's edge.
+  expect(Math.abs(moreBox.x + moreBox.width - (header.x + header.width))).toBeLessThanOrEqual(1)
+  await page.screenshot({ path: testInfo.outputPath('878-pinned-1440.png') })
+  expect(await sideways(page)).toBeLessThanOrEqual(0)
+
+  // Pinned, the job saves from there.
+  await save.click()
+  await expect.poll(() => plans.get('line-up:m-next:sq-1')).toMatchObject({ slot: 4, job: 'Mark their 7.' })
+  await expect(page.getByRole('button', { name: 'Saved' })).toBeInViewport()
+
+  // Back at the top: the title row again, and nothing left at the end of the tabs.
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect(title).toBeInViewport()
+  await expect(page.getByRole('button', { name: 'Saved' })).toHaveCount(1)
+  await expect(review).toHaveCount(1)
+  await expect(more).toHaveCount(1)
+  await page.waitForTimeout(500)
+  expect(Math.abs(middle((await review.boundingBox())!) - middle((await title.boundingBox())!))).toBeLessThan(20)
+  await expect.poll(async () => Math.abs((await tabs.boundingBox())!.width - header.width), { timeout: 3000 }).toBeLessThanOrEqual(1)
+  expect(unexpected).toEqual([])
+  expect(errors).toEqual([])
+})
 
 // TRAK-878 (live, 18 Dec): the header folds when its buttons change, not only when the screen does. A shared plan opened
 // on Review & share has only Save draft; back on Tactics, Review & share comes back, and on a phone it is the Split

@@ -36,6 +36,12 @@
 /* Trak (TRAK-878): the actions at the end of the title row, as the mockup; a long title wraps them under it, on the right. */
 .titleRowActions { justify-self: stretch; }
 .titleRowActions > .actions { margin-left: auto; }
+/* TRAK-878 (Imad, 18 Dec): the actions at the end of the pinned tabs. They grow in from the right; the left edge clips
+   them while they do, and the buttons are a little shorter than the row so a focus ring has room. */
+.pinned { display: flex; flex: none; justify-content: flex-end; clip-path: inset(-8px -8px -8px 0); }
+.pinned > .actions { padding-left: 12px; }
+.pinned button { min-height: calc(var(--ph-tabs) - 6px); }
+.away { visibility: hidden; }
 /* The Split button as tall as the header's other buttons. */
 .split > button { min-height: calc(var(--control-height-sm) - 2px); }
 .title { margin: 0; font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 500; letter-spacing: var(--tracking-display); line-height: var(--leading-display); overflow-wrap: anywhere; }

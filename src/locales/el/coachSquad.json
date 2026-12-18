@@ -407,5 +407,8 @@
   "removePicture": "Αφαίρεση φωτογραφίας",
   "savedPicture": "Η φωτογραφία αποθηκεύτηκε: {{name}}",
   "removedPicture": "Η φωτογραφία αφαιρέθηκε: {{name}}",
-  "pictureOnlyYou": "Τη βλέπετε μόνο εσείς."
+  "pictureOnlyYou": "Τη βλέπετε μόνο εσείς.",
+  "squadAverage": "Μέσος όρος ομάδας",
+  "assessedOf": "{{count}} από {{total}} παίκτες αξιολογήθηκαν",
+  "lowest": "Χαμηλότερο"
 }

@@ -4,6 +4,7 @@ import { scoreColor, scoreToBand } from '@/lib/rating-engine'
 import { useTranslation } from '@/lib/i18n'
 import { STAGES, STAGE_COUNT, isStage, stageColours } from '@/lib/rating-areas'
 import { bandWord } from '@/lib/band-words'
+import { Badge } from '@/components/arc/badge/badge'
 
 interface CategoryBarProps {
   label: string
@@ -15,10 +16,12 @@ interface CategoryBarProps {
   move?: -1 | 0 | 1
   /** TRAK-814: a stage, 0 to 2 (U12 and under), drawn as three steps with its word instead of a band. */
   stage?: number | null
+  /** TRAK-889: a yellow chip beside the label, e.g. the squad average's "Lowest". Inside an `.arc` container. */
+  tag?: string
 }
 
-export function CategoryBar({ label, score, steps, move = 0, stage }: CategoryBarProps) {
-  if (stage !== undefined) return <StageSteps label={label} stage={stage} />
+export function CategoryBar({ label, score, steps, move = 0, stage, tag }: CategoryBarProps) {
+  if (stage !== undefined) return <StageSteps label={label} stage={stage} tag={tag} />
   const config = score == null ? null : BANDS.find(b => b.word.toLowerCase() === scoreToBand(score))!
   if (steps) return <BandSteps label={label} band={config} move={move} />
 
@@ -26,8 +29,8 @@ export function CategoryBar({ label, score, steps, move = 0, stage }: CategoryBa
     <div className="space-y-1">
       <div className="flex justify-between items-center min-h-4">
         {/* The design standard's caption role (14 px medium ink-3): the 9 px tracked capitals were below readable size. */}
-        <span className="text-sm font-medium text-ink-3">
-          {label}
+        <span className="inline-flex items-center gap-2 text-sm font-medium text-ink-3">
+          {label}{tag && <Badge tone="attention" size="sm">{tag}</Badge>}
         </span>
         {/* TRAK-557: the word in Trak's ink; the bar carries the colour. */}
         {/* TRAK-814: in the language showing (a Greek screen said "Τεχνική Good"). */}
@@ -47,15 +50,15 @@ export function CategoryBar({ label, score, steps, move = 0, stage }: CategoryBa
 
 /** TRAK-814: Exploring fills one step of three, Consistent all three, in the stage's colour. A screen reader hears
  *  "Technical: Emerging". */
-function StageSteps({ label, stage }: { label: string; stage: number | null }) {
+function StageSteps({ label, stage, tag }: { label: string; stage: number | null; tag?: string }) {
   const { t } = useTranslation()
   const set = stage != null && isStage(stage)
   const word = set ? t(STAGES[stage].word) : null
   const colour = set ? stageColours(stage).color : null
   return (
-    <div role="img" aria-label={word ? `${label}: ${word}` : label} className="space-y-1.5">
+    <div role="img" aria-label={[tag ? `${label}, ${tag}` : label, word].filter(Boolean).join(': ')} className="space-y-1.5">
       <div aria-hidden="true" className="flex justify-between items-center min-h-4 gap-3">
-        <span className="text-sm font-medium text-ink-3">{label}</span>
+        <span className="inline-flex items-center gap-2 text-sm font-medium text-ink-3">{label}{tag && <Badge tone="attention" size="sm">{tag}</Badge>}</span>
         {word && <span className="text-sm text-ink">{word}</span>}
       </div>
       <div aria-hidden="true" className="grid grid-cols-3 gap-1">

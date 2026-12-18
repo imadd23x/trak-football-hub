@@ -1,4 +1,4 @@
-import { useId, useState, type KeyboardEvent } from 'react'
+import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { ArrowDown, ArrowUp, Minus } from 'lucide-react'
 import { ATTRIBUTE_WORD } from '@/lib/squad/attribute-words'
 import { STAGES, STAGE_COUNT, areasOf, isStage, stageColours, type AreaKey } from '@/lib/rating-areas'
@@ -26,9 +26,10 @@ const valueIn = (a: ReportAssessment | null, key: Key): number | null => {
   return typeof v === 'number' && Number.isFinite(v) ? v : null
 }
 
-/** `overall` false where the page shows the overall already (the player's story and Full report); `pine` for the
- *  player look's band colours; `title` names the chart where the page has its own Season so far. */
-export function ReportBands({ report, overall = true, pine = false, title }: { report: PlayerReport; overall?: boolean; pine?: boolean; title?: string }) {
+/** `overall` false where the page shows the overall already (the player's story and Full report, the report's tiles);
+ *  `pine` for the player look's band colours; `title` names the chart where the page has its own Season so far;
+ *  `head` is a title over the bands (TRAK-883: each of the report's cards has one). */
+export function ReportBands({ report, overall = true, pine = false, title, head }: { report: PlayerReport; overall?: boolean; pine?: boolean; title?: string; head?: ReactNode }) {
   const { t } = useTranslation()
   const id = useId()
   const [picked, pick] = useState<Key | null>(null)
@@ -81,6 +82,7 @@ export function ReportBands({ report, overall = true, pine = false, title }: { r
   // seven tiles go four across, the overall two rows tall, so no row is left short.
   const seven = keys.length === 7
   return <section aria-label={t('coachSquad:reportRatings')} className="overflow-hidden rounded-2xl border border-line bg-surface">
+    {head && <div className="border-b border-line p-5 laptop:px-6">{head}</div>}
     <div role="tablist" aria-label={t('coachSquad:reportBands')} onKeyDown={onKeys}
       className={`grid grid-cols-2 gap-px border-b border-line bg-line ${seven ? 'tablet:grid-cols-4' : 'tablet:grid-flow-col tablet:auto-cols-fr tablet:grid-cols-none'}`}>
       {keys.map((k, i) => {

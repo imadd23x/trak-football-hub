@@ -350,7 +350,6 @@
   "reportTrainings": "Προπονήσεις που παρακολούθησε",
   "reportOutOf": "{{n}} από {{total}}",
   "reportOnTrackOf": "{{n}} από {{total}} σε καλό δρόμο ή επιτεύχθηκαν",
-  "reportDidJobOf": "Εκτέλεσε τον ρόλο σε {{n}} από {{total}} αγώνες",
   "reportRatings": "Αξιολογήσεις",
   "reportBands": "Κατηγορίες αξιολόγησης",
   "reportUp": "Ανέβηκε από {{band}}",
@@ -407,5 +406,9 @@
   "pictureOnlyYou": "Τη βλέπετε μόνο εσείς.",
   "squadAverage": "Μέσος όρος ομάδας",
   "assessedOf": "{{count}} από {{total}} παίκτες αξιολογήθηκαν",
-  "lowest": "Χαμηλότερο"
+  "lowest": "Χαμηλότερο",
+  "reportTileAttended": "παρουσίες",
+  "reportTileDidJob": "έκανε τη δουλειά",
+  "reportTilePlayed": "έπαιξε",
+  "reportTileSessions": "ολοκληρώθηκαν"
 }

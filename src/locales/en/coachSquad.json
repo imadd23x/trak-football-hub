@@ -350,7 +350,6 @@
   "reportTrainings": "Trainings attended",
   "reportOutOf": "{{n}} of {{total}}",
   "reportOnTrackOf": "{{n}} of {{total}} on track or met",
-  "reportDidJobOf": "Did the job in {{n}} of {{total}} played",
   "reportRatings": "Ratings",
   "reportBands": "Rating bands",
   "reportUp": "Up from {{band}}",
@@ -407,5 +406,9 @@
   "pictureOnlyYou": "Only you see it.",
   "squadAverage": "Squad average",
   "assessedOf": "{{count}} of {{total}} players assessed",
-  "lowest": "Lowest"
+  "lowest": "Lowest",
+  "reportTileAttended": "attended",
+  "reportTileDidJob": "did the job",
+  "reportTilePlayed": "played",
+  "reportTileSessions": "sessions done"
 }

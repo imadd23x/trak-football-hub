@@ -85,22 +85,31 @@ describe('TRAK-527 a player\'s report', () => {
     expect(within(card).getByRole('heading', { name: 'Nikos’s November report' })).toBeInTheDocument()
     expect(within(card).getByText('Report period 26 Oct to 29 Nov')).toBeInTheDocument()
     expect(within(card).getByText('In progress · send on 29 Nov')).toBeInTheDocument()
-    // TRAK-843: a tile per area and the overall: the band now (7, 7, 7, 7, 7 and 8 average 7.2, Good), up from the last
-    // report's (6, Steady). One chart under them, the overall first; a tile picks its band.
+    // TRAK-883: the tiles at the top. The overall band now (7, 7, 7, 7, 7 and 8 average 7.2, Good), up from the last
+    // report's (6, Steady); trainings attended; the job done of the matches played. No homework yet, so no tile.
+    const overall = screen.getByRole('group', { name: 'Overall' })
+    expect(overall).toHaveTextContent(/^OverallGoodUp from Steady$/)
+    expect(within(screen.getByRole('group', { name: 'Trainings' })).getByText('7 of 8')).toBeInTheDocument()
+    expect(within(screen.getByRole('group', { name: 'Trainings' })).getByText('attended')).toBeInTheDocument()
+    expect(within(screen.getByRole('group', { name: 'Matches' })).getByText('1 of 2')).toBeInTheDocument()
+    expect(within(screen.getByRole('group', { name: 'Matches' })).getByText('did the job')).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Homework' })).toBeNull()
+    // TRAK-843: a tile per area, the band now and up from the last report; the overall is the tiles' (TRAK-883). One
+    // chart under them; a tile picks its band.
     const tabs = within(screen.getByRole('tablist', { name: 'Rating bands' })).getAllByRole('tab')
-    expect(tabs.map(tab => tab.textContent)).toEqual(['Overall', 'Work rate', 'Technical', 'Physical', 'Coachability', 'Attitude', 'Tactical']
+    expect(tabs.map(tab => tab.textContent)).toEqual(['Work rate', 'Technical', 'Physical', 'Coachability', 'Attitude', 'Tactical']
       .map(area => `${area}Up from SteadyGood`))
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByRole('img', { name: 'Overall, season so far: 10 Oct Steady, 15 Nov Good, 29 Nov Good' })).toBeInTheDocument()
-    await user.click(tabs[4])
-    expect(tabs[4]).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('img', { name: 'Work rate, season so far: 10 Oct Steady, 15 Nov Good, 29 Nov Good' })).toBeInTheDocument()
+    await user.click(tabs[3])
+    expect(tabs[3]).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('img', { name: 'Coachability, season so far: 10 Oct Steady, 15 Nov Good, 29 Nov Good' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Then and now' })).toBeNull()
 
-    // The parts, each with its count: jobs done of the matches played, objectives on track, trainings attended.
-    expect(within(screen.getByRole('region', { name: 'Match by match' })).getByText('Did the job in 1 of 2 played')).toBeInTheDocument()
+    // The cards: objectives with their count at the right; the jobs and trainings are the tiles' to say (TRAK-883).
     expect(within(screen.getByRole('region', { name: 'Objectives' })).getByText('1 of 2 on track or met')).toBeInTheDocument()
-    expect(within(screen.getByRole('region', { name: 'Trainings attended' })).getByText('7 of 8')).toBeInTheDocument()
+    expect(screen.queryByText('Did the job in 1 of 2 played')).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Trainings attended' })).toBeNull()
 
     const matches = within(screen.getByRole('region', { name: 'Match by match' })).getAllByRole('listitem')
     expect(matches).toHaveLength(3)
@@ -140,7 +149,8 @@ describe('TRAK-527 a player\'s report', () => {
     expect(await screen.findByRole('article', { name: 'Nikos’s November report' })).toBeInTheDocument()
     expect(screen.getByText('Nothing in this report yet.')).toBeInTheDocument()
     expect(screen.queryByRole('tablist')).toBeNull()
-    for (const part of ['Match by match', 'Objectives', 'Trainings attended']) expect(screen.queryByRole('region', { name: part })).toBeNull()
+    for (const part of ['Match by match', 'Objectives']) expect(screen.queryByRole('region', { name: part })).toBeNull()
+    for (const tile of ['Overall', 'Trainings', 'Matches']) expect(screen.queryByRole('group', { name: tile })).toBeNull()
     expect(screen.queryByText('—')).toBeNull()
   })
 
@@ -149,9 +159,29 @@ describe('TRAK-527 a player\'s report', () => {
     renderApp('/coach/squad/player/s1/report')
     await screen.findByRole('article', { name: 'Nikos’s November report' })
     // The first report: no way up or down to show.
-    expect(within(screen.getByRole('tablist', { name: 'Rating bands' })).getAllByRole('tab')[0]).toHaveTextContent(/^OverallGood$/)
+    expect(screen.getByRole('group', { name: 'Overall' })).toHaveTextContent(/^OverallGood$/)
     expect(screen.queryByRole('region', { name: 'Match by match' })).toBeNull()
     expect(screen.getByRole('region', { name: 'Objectives' })).toBeInTheDocument()
+  })
+
+  it('TRAK-883: homework done since the last report is a tile; a long band word stays inside its tile', async () => {
+    squad({ shared: true, report: { ...REPORT, last_homework: [
+      { area: 'technical', title: 'Wall passes, weaker foot', per_week: 2, done: 6, total: 8 },
+      { area: 'physical', title: 'Skipping, 3 × 1 minute', per_week: 2, done: 8, total: 8 },
+    ] } })
+    renderApp('/coach/squad/player/s1/report')
+    await screen.findByRole('article', { name: 'Nikos’s November report' })
+    const homework = screen.getByRole('group', { name: 'Homework' })
+    expect(screen.getByRole('region', { name: 'Homework' })).toBeInTheDocument()
+    expect(within(homework).getByText('14 of 16')).toBeInTheDocument()
+    expect(within(homework).getByText('sessions done')).toBeInTheDocument()
+    // The four tiles come first, before the bands and the cards.
+    const tiles = ['Overall', 'Trainings', 'Matches', 'Homework'].map(name => screen.getByRole('group', { name }))
+    const bands = screen.getByRole('region', { name: 'Ratings' })
+    for (const tile of tiles) expect(tile.compareDocumentPosition(bands) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // Each card says what it is: a bold title with an icon.
+    expect(within(screen.getByRole('region', { name: 'Objectives' })).getByRole('heading', { name: 'Objectives' })).toHaveClass('font-bold')
+    expect(within(bands).getByRole('heading', { name: 'Rating bands' })).toHaveClass('font-bold')
   })
 
   it('a squad with no shared plan keeps Assess as it is: no View report', async () => {

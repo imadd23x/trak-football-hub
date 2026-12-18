@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react'
+import type { ComponentType, ReactNode } from 'react'
+import { ArrowDown, ArrowUp, ChartColumn, FileText, Flag, House, Minus, Star, Target, TrafficCone, type LucideProps } from 'lucide-react'
+import { PitchIcon } from '@/components/icons/PitchIcon'
 import { CARD as PITCH_CARD, SECTION_TITLE } from '@/components/coach/pitch-ready'
 import { useQuery } from '@tanstack/react-query'
 import { PlayerFace } from '@/components/trak/PlayerFace'
@@ -15,7 +17,7 @@ import { progressLabel, type Progress } from '@/lib/objective-progress'
 import { useTranslation } from '@/lib/i18n'
 import { homeworkName } from '@/lib/training/library/homework'
 import {
-  loadPlayerReport, loadSentReports, playerReportKey, reportDate, reportDayOf, reportMonth, reportPeriod, reportSummary,
+  bandChange, loadPlayerReport, loadSentReports, playerReportKey, reportDate, reportDayOf, reportMonth, reportPeriod, reportSummary,
   sentReportsKey, withEntry,
   type PlayerReport as Report, type ReportRatings,
 } from '@/lib/player-report'
@@ -27,9 +29,19 @@ import { shownJob } from '@/lib/games/job-words'
    decisions: bands as words, matches from published evaluations only; no "Trak suggests", "Read by", pencil on the
    bands, changing a match result, or helper lines. */
 
-const TITLE = 'text-base font-semibold text-ink'
+const CARD = 'grid content-start gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6'
 
-const CARD = 'grid content-start gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6'
+type Icon = ComponentType<LucideProps>
+
+/** TRAK-883 (coach mockup 12/13, Imad 17 Dec: "i have to squint to see that the headers of each card are the actual
+ *  headers"): a card's title is bold, with its icon before it and its count at the right. */
+function CardHead({ id, icon: Icon, title, end }: { id: string; icon: Icon; title: string; end?: ReactNode }) {
+  return <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-[10px] bg-raised text-ink"><Icon size={18} strokeWidth={1.75} /></span>
+    <h3 id={id} className="min-w-0 break-words text-lg font-bold text-ink">{title}</h3>
+    {end && <span className="ml-auto text-sm text-ink-2">{end}</span>}
+  </div>
+}
 
 export function PlayerReport({ playerId, name, squad, coachId }: { playerId: string; name: string; squad: string | null; coachId: string }) {
   const { t } = useTranslation()
@@ -94,28 +106,24 @@ export function ReportBody({ report, name, sentAt, note, reader = 'coach', idp =
   const jobs = reader !== 'parent'
   const said = note?.trim()
   const month = reportMonth(report.report_day)
-  const part = (key: string, title: string, sub: string | null, body: ReactNode) => {
+  const part = (key: string, icon: Icon, title: string, end: string | null, body: ReactNode) => {
     const id = `${key}-${report.squad_player_id}`
     return <section key={key} aria-labelledby={id} className={CARD}>
-      <div className="grid gap-1">
-        <h3 id={id} className={TITLE}>{title}</h3>
-        {sub && <p className="text-sm text-ink-3">{sub}</p>}
-      </div>
+      <CardHead id={id} icon={icon} title={title} end={end} />
       {body}
     </section>
   }
   // TRAK-826: homework and match jobs never show on the parents' copy, whatever the copy holds (TRAK-319).
   const homework = jobs && !!(report.homework?.length || report.last_homework?.length)
+  // TRAK-883: trainings, and how many matches he did the job in, are the tiles' to say; the cards don't say them again.
   const parts = [
-    report.objectives.length > 0 && part('objectives', t('coachSquad:reportObjectivesTitle'),
+    report.objectives.length > 0 && part('objectives', Target, t('coachSquad:reportObjectivesTitle'),
       t('coachSquad:reportOnTrackOf', { n: s.objectives.onTrack, total: s.objectives.total }), <Objectives report={report} words={words} />),
-    report.matches.length > 0 && part('matches', t('coachSquad:reportMatches'),
-      jobs && s.jobs.played ? t('coachSquad:reportDidJobOf', { n: s.jobs.done, total: s.jobs.played }) : null, <Matches report={report} jobs={jobs} />),
-    s.trainings.total > 0 && part('trainings', t('coachSquad:reportTrainings'), null, <Counted done={s.trainings.attended} total={s.trainings.total} />),
-    homework && part('homework', t('common:homework'), null, <Homework report={report} />),
-    dates && words && part('next', t('common:nextObjectives'), dates, <NextObjectives report={report} reader={words} />),
-    said && part('note', reader === 'player' ? t('common:fromYourCoach') : t('coachSquad:reportNote'), null,
-      <p className="whitespace-pre-line break-words text-sm text-ink">{said}</p>),
+    report.matches.length > 0 && part('matches', PitchIcon, t('coachSquad:reportMatches'), null, <Matches report={report} jobs={jobs} />),
+    homework && part('homework', House, t('common:homework'), null, <Homework report={report} />),
+    dates && words && part('next', Flag, t('common:nextObjectives'), dates, <NextObjectives report={report} reader={words} />),
+    said && part('note', FileText, reader === 'player' ? t('common:fromYourCoach') : t('coachSquad:reportNote'), null,
+      <p className="whitespace-pre-line break-words text-[15px] leading-relaxed text-ink">{said}</p>),
   ].filter(Boolean)
 
   return <div className="grid gap-4">
@@ -132,7 +140,9 @@ export function ReportBody({ report, name, sentAt, note, reader = 'coach', idp =
           : <Badge tone="attention" size="md">{t('coachSquad:reportInProgress', { date: reportDate(report.report_day) })}</Badge>}</div>
       </div>
     </article>}
-    <ReportBands report={report} />
+    <Tiles report={report} jobs={jobs} />
+    <ReportBands report={report} overall={false}
+      head={<CardHead id={`bands-${report.squad_player_id}`} icon={ChartColumn} title={t('coachSquad:reportBands')} />} />
     {parts.length > 0 && <div className="grid gap-4 laptop:grid-cols-2 laptop:[&>*:last-child:nth-child(odd)]:col-span-2">{parts}</div>}
     {!s.now && !parts.length && <p className="text-sm text-ink-2">{t('coachSquad:reportNothingYet')}</p>}
   </div>
@@ -179,6 +189,86 @@ export function SentReport({ playerId, evaluationId, name, coachId }: { playerId
     : <p className="text-sm text-ink-2">{t('coachSquad:reportNotFound')}</p>
 }
 
+const LETTER_BG = { W: 'bg-success', D: 'bg-warning', L: 'bg-danger' } as const
+
+/** TRAK-883 (coach mockup 12/13): the report at a glance, four tiles at the top: the overall band against the last
+ *  report, trainings attended, matches (the job done, or on the parents' copy played) and homework done. A tile shows
+ *  only when the report has its numbers; the parents' copy has no homework (TRAK-826). */
+function Tiles({ report, jobs }: { report: Report; jobs: boolean }) {
+  const { t } = useTranslation()
+  const s = reportSummary(report)
+  const change = bandChange(report)
+  const played = report.matches.filter(m => m.played).length
+  const last = (report.last_homework ?? []).filter(h => h.total > 0)
+  const hw = { done: last.reduce((n, h) => n + h.done, 0), total: last.reduce((n, h) => n + h.total, 0) }
+  const job = jobs && s.jobs.played > 0
+  const results = report.matches.flatMap(m => m.our_score == null || m.their_score == null ? []
+    : [{ id: m.event_id, letter: m.our_score > m.their_score ? 'W' as const : m.our_score < m.their_score ? 'L' as const : 'D' as const }])
+  const Way = change && { up: ArrowUp, down: ArrowDown, same: Minus }[change.way]
+  const tiles = [
+    s.overall && <Tile key="overall" id={`overall-tile-${report.squad_player_id}`} icon={Star} title={t('coachSquad:reportOverall')}>
+      <p className="flex min-w-0 items-center gap-2 text-2xl font-bold leading-tight text-ink xl:text-[2rem]">
+        <span aria-hidden="true" className="size-3 flex-none rounded-full" style={{ background: s.overall.color }} />{s.overall.word}
+      </p>
+      {change && Way && <p className="flex items-start gap-1 text-sm text-ink-2">
+        {/* 3b: up is green; down and level stay grey. */}
+        <Way size={15} strokeWidth={2} aria-hidden="true" className={`mt-0.5 flex-none ${change.way === 'up' ? 'text-success' : 'text-ink-3'}`} />
+        {change.way === 'same' ? t('coachSquad:reportSame') : t(change.way === 'up' ? 'coachSquad:reportUp' : 'coachSquad:reportDown', { band: change.before.word })}
+      </p>}
+    </Tile>,
+    s.trainings.total > 0 && <Tile key="trainings" id={`trainings-tile-${report.squad_player_id}`} icon={TrafficCone} title={t('nav:trainings')}>
+      <Figure n={s.trainings.attended} total={s.trainings.total} bar label={t('coachSquad:reportTileAttended')} />
+    </Tile>,
+    report.matches.length > 0 && <Tile key="matches" id={`matches-tile-${report.squad_player_id}`} icon={PitchIcon} title={t('nav:matches')}>
+      <Figure n={job ? s.jobs.done : played} total={job ? s.jobs.played : report.matches.length}
+        label={t(job ? 'coachSquad:reportTileDidJob' : 'coachSquad:reportTilePlayed')}>
+        {/* The results as the squares the player's Matches has; the scores are in Match by match. */}
+        {results.length > 0 && <span aria-hidden="true" className="flex flex-wrap gap-1">
+          {results.map(r => <span key={r.id} className={`grid size-6 place-items-center rounded-[6px] text-xs font-semibold text-on-bright ${LETTER_BG[r.letter]}`}>{t(`common:letter_${r.letter}`)}</span>)}
+        </span>}
+      </Figure>
+    </Tile>,
+    jobs && hw.total > 0 && <Tile key="homework" id={`homework-tile-${report.squad_player_id}`} icon={House} title={t('common:homework')}>
+      <Figure n={hw.done} total={hw.total} bar label={t('coachSquad:reportTileSessions')} />
+    </Tile>,
+  ].filter(Boolean)
+  if (!tiles.length) return null
+  // Two across on a phone and a laptop, the last one across both when the count is odd; four in a row from 1,280 px.
+  return <div className="grid grid-cols-2 gap-3 tablet:gap-4 [&>*:last-child:nth-child(odd)]:col-span-2 xl:auto-cols-fr xl:grid-flow-col xl:grid-cols-none xl:[&>*:last-child:nth-child(odd)]:col-span-1">{tiles}</div>
+}
+
+function Tile({ id, icon: Icon, title, children }: { id: string; icon: Icon; title: string; children: ReactNode }) {
+  // A group, not a region: the cards below are the report's parts, and one of them has the same name.
+  return <div role="group" aria-labelledby={id} className="grid min-w-0 content-start gap-3 rounded-2xl border border-line bg-surface p-4 tablet:p-5">
+    {/* On a phone the icon sits above the title, so a long word ("Προπονήσεις") is never split. */}
+    <div className="grid min-w-0 justify-items-start gap-2 tablet:flex tablet:items-center tablet:gap-2.5">
+      <span aria-hidden="true" className="grid size-8 flex-none place-items-center rounded-[10px] bg-raised text-ink"><Icon size={17} strokeWidth={1.75} /></span>
+      <h3 id={id} className="min-w-0 text-[15px] font-semibold text-ink">{title}</h3>
+    </div>
+    {children}
+  </div>
+}
+
+/** A tile's number, "7 / 8", read as "7 of 8"; a bar under it where it's a share, then what it counts. */
+function Figure({ n, total, bar = false, label, children }: { n: number; total: number; bar?: boolean; label: string; children?: ReactNode }) {
+  const { t } = useTranslation()
+  return <>
+    <p className="text-ink">
+      <span aria-hidden="true" className="text-[2rem] font-bold leading-none tracking-[-0.02em] tabular-nums xl:text-[2.5rem]">{n}<span className="text-lg font-semibold tracking-normal text-ink-2"> / {total}</span></span>
+      <span className="sr-only">{t('coachSquad:reportOutOf', { n, total })}</span>
+    </p>
+    {bar && <Bar done={n} total={total} />}
+    {children}
+    <p className="text-sm text-ink-2">{label}</p>
+  </>
+}
+
+function Bar({ done, total }: { done: number; total: number }) {
+  return <span aria-hidden="true" className="block h-1.5 overflow-hidden rounded-full bg-line">
+    <span className="block h-full rounded-full bg-brand" style={{ width: `${Math.min(100, Math.round(done / total * 100))}%` }} />
+  </span>
+}
+
 /** The period's matches with a published evaluation: his job, did the job, against what was expected. Without `jobs`
  *  (a parent), against what was expected alone. */
 function Matches({ report, jobs }: { report: Report; jobs: boolean }) {
@@ -215,13 +305,11 @@ function Objectives({ report, words }: { report: Report; words: Reader | null })
 }
 
 /** A count as words and a bar: "7 of 8" sessions, or homework done. */
-function Counted({ done, total, small = false }: { done: number; total: number; small?: boolean }) {
+function Counted({ done, total }: { done: number; total: number }) {
   const { t } = useTranslation()
   return <div className="grid gap-2">
-    <span className={small ? 'text-sm text-ink-2' : 'text-xl font-medium text-ink'}>{t('coachSquad:reportOutOf', { n: done, total })}</span>
-    <span aria-hidden="true" className="block h-1.5 overflow-hidden rounded-full bg-line">
-      <span className="block h-full rounded-full bg-brand" style={{ width: `${Math.min(100, Math.round(done / total * 100))}%` }} />
-    </span>
+    <span className="text-sm text-ink-2">{t('coachSquad:reportOutOf', { n: done, total })}</span>
+    <Bar done={done} total={total} />
   </div>
 }
 
@@ -240,7 +328,7 @@ function Homework({ report }: { report: Report }) {
       <ul className="m-0 grid list-none divide-y divide-line p-0">
         {last.filter(h => h.total > 0).map((h, i) => <li key={i} className="grid gap-1 py-3 first:pt-0 last:pb-0">
           <span className="break-words text-[15px] font-medium text-ink">{homeworkName(h)}</span>
-          <Counted done={h.done} total={h.total} small />
+          <Counted done={h.done} total={h.total} />
         </li>)}
       </ul>
     </div>}

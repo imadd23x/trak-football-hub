@@ -395,5 +395,14 @@
   "moreActions": "More actions",
   "day": "Day",
   "year": "Year",
-  "quickPicks": "Quick picks"
+  "quickPicks": "Quick picks",
+  "ieActivate": "Activate to edit.",
+  "ieKeys": "Enter saves, Escape cancels.",
+  "ieKeysMultiline": "Enter saves, Shift+Enter adds a line break, Escape cancels.",
+  "ieCancel": "Cancel editing",
+  "ieRetry": "Try again",
+  "ieSave": "Save {{noun}}",
+  "ieSaving": "Saving {{noun}}",
+  "ieSaved": "{{label}} saved",
+  "ieFailed": "Couldn’t save “{{text}}”, so the last saved {{noun}} is back."
 }

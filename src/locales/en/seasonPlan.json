@@ -401,5 +401,18 @@
   "playersChoice": "{{name}}’s choice",
   "playerObjectivesHeading": "Player objectives",
   "placeFirst": "A player gets objectives once they have a position.",
-  "pickALine": "Pick a line for {{name}}"
+  "pickALine": "Pick a line for {{name}}",
+  "reportDays": "Report days",
+  "rdPassed": "passed",
+  "rdDueNowChip": "Due now",
+  "rdNextChip": "Next",
+  "linePlayers_one": "{{count}} player",
+  "linePlayers_other": "{{count}} players",
+  "lineMore": "{{count}} more",
+  "lineShowAll": "Show everyone",
+  "lineJoined": "{{name}} added",
+  "lineLeft": "{{name}} moved out",
+  "lineEmpty": "Nobody in this line yet",
+  "restOfSquad": "Rest of the squad",
+  "add": "Add"
 }

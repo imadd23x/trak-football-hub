@@ -1,6 +1,6 @@
 -- @trak-suite mode=--season-rhythm in-all=true
--- TRAK-816 (IDP 6/27, Imad 14 Dec), replacing TRAK-525's choices: the season plan's rhythm is every 4, 6, 8 or 12
--- weeks ('4w' to '12w'), counted back from the season's last day. The coach sets a draft's rhythm; once shared, a new
+-- TRAK-816 (IDP 6/27, Imad 14 Dec), replacing TRAK-525's choices: the season plan's rhythm is every 4, 6, 8, 10 or 12
+-- weeks ('4w' to '12w'; TRAK-881 added '10w'), counted back from the season's last day. The coach sets a draft's rhythm; once shared, a new
 -- rhythm waits under Not shared yet as 'evaluation', as before. The shared copy (written by share_season_plan(), the
 -- table owner) takes the same values. Anything else, the old month choices included, is refused.
 -- Synthetic fixtures; the suite rolls back.
@@ -59,9 +59,9 @@ UPDATE public.season_plans SET shared_at = now() - interval '30 days', last_shar
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',jsonb_build_object('role','authenticated','sub',pg_temp.r525id(10))::text,true);
 SELECT pg_temp.r525check((SELECT bool_and(pg_temp.r525changed(pg_temp.r525set(50, every)) = 1)
-  FROM unnest(ARRAY['4w','8w','12w','6w']) every), '1 every 4, 6, 8 and 12 weeks');
+  FROM unnest(ARRAY['4w','8w','10w','12w','6w']) every), '1 every 4, 6, 8, 10 and 12 weeks');
 SELECT pg_temp.r525check((SELECT bool_and(pg_temp.r525refused(pg_temp.r525set(50, every), '23514'))
-  FROM unnest(ARRAY['month','3m','6m','2w','5w','26w','04w','weekly','6w ','']) every), '1 nothing else: the month choices, other weeks, other words');
+  FROM unnest(ARRAY['month','3m','6m','2w','5w','9w','11w','26w','04w','weekly','6w ','']) every), '1 nothing else: the month choices, other weeks, other words');
 
 -- 2. Once shared, a new rhythm waits under Not shared yet, as before.
 SELECT pg_temp.r525check(pg_temp.r525changed(pg_temp.r525set(51, '12w')) = 1, '2 the coach sets a shared plan to every 12 weeks');
@@ -72,7 +72,7 @@ SELECT pg_temp.r525check((SELECT unshared_parts = '{evaluation}' AND eval_every 
 -- 3. The shared copy, as share_season_plan() writes it, takes the same values and refuses the rest.
 SELECT pg_temp.r525check((SELECT bool_and(pg_temp.r525changed(format(
   'UPDATE public.season_plans SET shared_eval_every = %L WHERE id = %L', every, pg_temp.r525id(51))) = 1)
-  FROM unnest(ARRAY['4w','8w','12w','6w']) every), '3 the shared copy carries the four choices');
+  FROM unnest(ARRAY['4w','8w','10w','12w','6w']) every), '3 the shared copy carries the five choices');
 SELECT pg_temp.r525check(pg_temp.r525refused(format(
   'UPDATE public.season_plans SET shared_eval_every = ''month'' WHERE id = %L', pg_temp.r525id(51)), '23514'), '3 and refuses anything else');
 

@@ -45,7 +45,8 @@ import { SeasonObjectivesPart } from './SeasonObjectivesPart'
    In order: the season, the season objectives, positions, player objectives, who is watched. Shared with nothing new,
    the header says so and offers nothing; a change brings the one Share button, in the "Not shared yet" line. No Print.
    Positions are the four lines on a pitch (the set-up's, TRAK-831), never a line-up: a player is moved or placed right
-   there. On a laptop, positions and player objectives sit side by side. */
+   there. On a laptop, positions and player objectives sit side by side. TRAK-881 (N1, Imad 17 Dec): one column,
+   positions then player objectives; the pitch is the line-up's (PositionsPitch). */
 
 type Player = Tables<'squad_players'>
 const PAGE = 'grid gap-6 pb-4 laptop:gap-8'
@@ -165,40 +166,37 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
 
       <SeasonObjectivesPart coachId={coachId} squad={squad} plan={plan} saved={seasonObjectives} removed={removed.data ?? []} />
 
-      <div className="grid items-start gap-6 laptop:grid-cols-2 laptop:gap-8">
-        <section aria-labelledby="plan-positions" className="grid gap-3">
-          <h2 id="plan-positions" className={HEADING}>{t('seasonPlan:positions')}</h2>
-          <PositionsPitch coachId={coachId} unplaced={board.unplaced} lines={board.lines} rolesOf={roles.of} onMore={setPositionId}
-            onFailed={name => setProblem(t('seasonPlan:placeFailed', { name }))} />
-        </section>
+      <section aria-labelledby="plan-positions" className="grid gap-3">
+        <h2 id="plan-positions" className={HEADING}>{t('seasonPlan:positions')}</h2>
+        <PositionsPitch coachId={coachId} unplaced={board.unplaced} lines={board.lines} rolesOf={roles.of} onMore={setPositionId} />
+      </section>
 
-        <section aria-labelledby="plan-players" className="grid gap-3">
-          <h2 id="plan-players" className={HEADING}>{t('seasonPlan:playerObjectivesHeading')}</h2>
-          {placed.length === 0 ? <p className="rounded-2xl border border-line bg-surface p-5 text-sm text-ink-2 laptop:p-6">{t('seasonPlan:placeFirst')}</p>
-            : <ul className={LIST}>{missingFirst(placed, count).map(player => {
-              const held = objectives.of(player.id)
-              const gone = objectives.removedOf(player.id)
-              return <li key={player.id} className={ROW}>
-                <button type="button" onClick={() => setOpenId(player.id)} aria-haspopup="dialog"
-                  className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-raised/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary laptop:px-5">
-                  <PlayerFace name={player.player_name} playerId={player.id} size="sm" />
-                  <span className="grid min-w-0 flex-1 gap-0.5">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span className="font-medium text-ink">{player.player_name}</span>
-                      <span className="text-sm text-ink-3">{shortWord(player.position)}</span>
-                      <WatchBadge watch={watchOf.get(player.id)} />
-                    </span>
-                    <span className={`text-sm ${held.length ? 'text-ink-2' : 'text-warning'}`}>
-                      {held.length ? held.map(o => shownObjective(o.title)).join(' · ') : t('seasonPlan:noObjectiveYet')}
-                    </span>
-                    {gone.length > 0 && <span className="text-xs text-ink-3">{t('seasonPlan:removedList', { list: gone.map(o => `${shownObjective(o.title)} (${shortDate(o.removed)})`).join(' · ') })}</span>}
+      <section aria-labelledby="plan-players" className="grid gap-3">
+        <h2 id="plan-players" className={HEADING}>{t('seasonPlan:playerObjectivesHeading')}</h2>
+        {placed.length === 0 ? <p className="rounded-2xl border border-line bg-surface p-5 text-sm text-ink-2 laptop:p-6">{t('seasonPlan:placeFirst')}</p>
+          : <ul className={LIST}>{missingFirst(placed, count).map(player => {
+            const held = objectives.of(player.id)
+            const gone = objectives.removedOf(player.id)
+            return <li key={player.id} className={ROW}>
+              <button type="button" onClick={() => setOpenId(player.id)} aria-haspopup="dialog"
+                className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-raised/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary laptop:px-5">
+                <PlayerFace name={player.player_name} playerId={player.id} size="sm" />
+                <span className="grid min-w-0 flex-1 gap-0.5">
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="font-medium text-ink">{player.player_name}</span>
+                    <span className="text-sm text-ink-3">{shortWord(player.position)}</span>
+                    <WatchBadge watch={watchOf.get(player.id)} />
                   </span>
-                  <ChevronRight aria-hidden size={16} className="shrink-0 text-ink-3" /><span className="sr-only">{t('seasonPlan:edit')}</span>
-                </button>
-              </li>
-            })}</ul>}
-        </section>
-      </div>
+                  <span className={`text-sm ${held.length ? 'text-ink-2' : 'text-warning'}`}>
+                    {held.length ? held.map(o => shownObjective(o.title)).join(' · ') : t('seasonPlan:noObjectiveYet')}
+                  </span>
+                  {gone.length > 0 && <span className="text-xs text-ink-3">{t('seasonPlan:removedList', { list: gone.map(o => `${shownObjective(o.title)} (${shortDate(o.removed)})`).join(' · ') })}</span>}
+                </span>
+                <ChevronRight aria-hidden size={16} className="shrink-0 text-ink-3" /><span className="sr-only">{t('seasonPlan:edit')}</span>
+              </button>
+            </li>
+          })}</ul>}
+      </section>
 
       {watched.length > 0 && <section aria-labelledby="plan-watching" className="grid gap-3">
         <div className="flex items-center justify-between gap-3">

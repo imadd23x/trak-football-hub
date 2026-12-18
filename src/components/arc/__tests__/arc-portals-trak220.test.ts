@@ -21,6 +21,8 @@ describe('TRAK-220: every Arc panel opened into <body> carries the arc class', (
     ['button-group/button-group.tsx', /<DropdownPrimitive\.Content className=\{`arc \$\{styles\.menu\}`\}/],
     // TRAK-328: Arc's tooltip (the lock on "How strong are they?").
     ['tooltip/tooltip.tsx', /<TooltipPrimitive\.Content className=\{`arc \$\{styles\.tooltip\}`\}/],
+    // TRAK-881: the Presence stack's list of everyone in a line of the pitch.
+    ['presence-stack/presence-stack.tsx', /className=\{`arc \$\{styles\.panel\}`\}/],
   ])('%s', (file, pattern) => {
     expect(source(file)).toMatch(pattern)
   })
@@ -31,7 +33,7 @@ describe('TRAK-220: every Arc panel opened into <body> carries the arc class', (
       .filter(file => /\.Portal\b/.test(source(file)))
     // The bottom sheet takes its class from callers; they pass "arc" (EventSheet).
     expect(portalling.sort()).toEqual(['bottom-sheet/bottom-sheet.tsx', 'button-group/button-group.tsx', 'card/card.tsx', 'dropdown-menu/dropdown-menu.tsx',
-      'notification-center/notification-center.tsx', 'select/select.tsx', 'split-button/split-button.tsx', 'tooltip/tooltip.tsx'])
+      'notification-center/notification-center.tsx', 'presence-stack/presence-stack.tsx', 'select/select.tsx', 'split-button/split-button.tsx', 'tooltip/tooltip.tsx'])
   })
 
   it('every bottom sheet in the app passes className="arc"', () => {
@@ -54,6 +56,7 @@ describe('TRAK-220: every Arc panel opened into <body> carries the arc class', (
       'src/components/coach/games/WherePlayed.tsx',
       'src/components/coach/season-plan/HomeworkParts.tsx', // TRAK-826: report day's Give homework.
       'src/components/coach/season-plan/PlayerObjectivesSheet.tsx',
+      'src/components/coach/season-plan/PositionsPitch.tsx', // TRAK-881: a line of the pitch, its players and Add.
       'src/components/coach/season-plan/SeasonObjectivesPart.tsx', // TRAK-845: View plan's Edit objectives pop-up.
       'src/components/coach/season-plan/StuckSheet.tsx',
       'src/components/coach/squad/PlayerAvatarEditor.tsx', // TRAK-617: a player's avatar.

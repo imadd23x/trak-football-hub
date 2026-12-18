@@ -109,12 +109,12 @@ for (const [width, height, name] of [[1280, 800, 'laptop'], [390, 844, 'phone']]
 }
 
 // TRAK-852 (fault F7): in Greek on a phone the set-up ran 36 px off the screen. Four "N εβδομάδες" chips need more room
-// than their card has, and the page grew to hold them.
+// than their card has, and the page grew to hold them. TRAK-881: a Select now, its five options in full Greek.
 test('the set-up in Greek on a phone fits the screen', async ({ context, page }) => {
   await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
   await backend(context, [])
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/coach/season-plan')
-  await expect(page.getByRole('group', { name: 'Ημέρα αναφοράς κάθε' }).getByRole('button')).toHaveCount(4, { timeout: 15_000 })
+  await expect(page.getByRole('combobox', { name: 'Ημέρα αναφοράς κάθε' })).toContainText('εβδομάδες', { timeout: 15_000 })
   expect(await sideways(page)).toBeLessThanOrEqual(0)
 })

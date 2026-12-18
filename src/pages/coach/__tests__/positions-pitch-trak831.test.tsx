@@ -1,7 +1,8 @@
 /**
  * TRAK-831 (IDP 21/27, index TRAK-810, v7 "a new squad, set up once"): with idp on, step 2 of the season plan set-up is a
- * pitch. Select a player, select a line, then roles; every change saves at once. On a move, roles follow the line: a
- * preset stays only while its line is one the player plays, the coach's own roles stay. With idp off, the lists as before.
+ * pitch; every change saves at once. On a move, roles follow the line: a preset stays only while its line is one the
+ * player plays, the coach's own roles stay. With idp off, the lists as before. TRAK-881: a line opens a pop-up, who is
+ * in it and the rest of the squad, each with Add; roles are in the full panel, one pencil away.
  * Test people are Greece's Euro 2004 squad.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -74,73 +75,74 @@ beforeEach(() => {
 afterEach(cleanup)
 
 const user = () => userEvent.setup()
-const line = (name: RegExp) => screen.getByRole('region', { name })
-const chipIn = (scope: HTMLElement, name: string) => within(scope).getByRole('button', { name })
+const lineButtons = () => [...document.querySelectorAll('[data-line]')].map(b => b.getAttribute('aria-label'))
 
 describe('TRAK-831: positions on a pitch', () => {
-  it('select a player, select a line, then roles; a move takes the roles of the old line away', async () => {
+  it('a line opens its pop-up: Add places a player at once, and everyone can be placed', async () => {
     const u = user()
     renderApp('/coach/season-plan/positions')
     expect(await screen.findByRole('heading', { name: '0 of 4 placed' })).toBeInTheDocument()
     // Attack at the top, the goalkeeper at the bottom; nobody has a line yet.
-    expect(screen.getAllByRole('region', { name: / · \d+$/ }).filter(r => r.dataset.line).map(r => r.getAttribute('aria-label')))
-      .toEqual(['Attackers · 0', 'Midfielders · 0', 'Defenders · 0', 'Goalkeepers · 0'])
-    const loose = screen.getByRole('region', { name: 'No position yet · 4' })
-    // No player picked: the lines take nothing.
-    expect(screen.queryByRole('button', { name: /^Move / })).toBeNull()
+    expect(lineButtons()).toEqual(['Attackers · 0', 'Midfielders · 0', 'Defenders · 0', 'Goalkeepers · 0'])
+    expect(screen.getByRole('region', { name: 'No position yet · 4' })).toBeInTheDocument()
 
-    await u.click(chipIn(loose, 'Traianos Dellas'))
-    expect(chipIn(loose, 'Traianos Dellas')).toHaveAttribute('aria-pressed', 'true')
-    await u.click(screen.getByRole('button', { name: 'Move Traianos to Defenders' }))
+    await u.click(screen.getByRole('button', { name: 'Defenders · 0' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Defenders' })
+    await u.click(within(sheet).getByRole('button', { name: 'Move Traianos Dellas to Defenders' }))
     await waitFor(() => expect(saves).toEqual([{ p_squad_player_id: 'p4', p_position: 'Defender', p_also_plays: [], p_roles: [] }]))
-    expect(await screen.findByRole('heading', { name: '1 of 4 placed' })).toBeInTheDocument()
-    expect(chipIn(line(/^Defenders/), 'Traianos Dellas')).toHaveAttribute('aria-pressed', 'true')
-    // Already a defender: no Move to Defenders.
-    expect(screen.queryByRole('button', { name: 'Move Traianos to Defenders' })).toBeNull()
+    // He is in the line now, and no longer offered.
+    await waitFor(() => expect(within(within(sheet).getByRole('list', { name: 'Defenders' })).getByText('Traianos Dellas')).toBeInTheDocument())
+    expect(within(sheet).queryByRole('button', { name: 'Move Traianos Dellas to Defenders' })).toBeNull()
+    await u.click(within(sheet).getByRole('button', { name: 'Done' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(screen.getByRole('heading', { name: '1 of 4 placed' })).toBeInTheDocument()
 
-    // Then his roles, from the defender's presets.
-    const panel = screen.getByRole('region', { name: 'Traianos Dellas’s roles' })
-    await u.click(within(panel).getByRole('button', { name: 'Stopper' }))
-    await waitFor(() => expect(saves.at(-1)).toEqual({ p_squad_player_id: 'p4', p_position: 'Defender', p_also_plays: [], p_roles: ['Stopper'] }))
-    await waitFor(() => expect(chipIn(line(/^Defenders/), 'Traianos Dellas')).toHaveTextContent('4DellasStopper'))
-
-    // Moved to midfield, Stopper goes; the roles are a midfielder's.
-    await u.click(screen.getByRole('button', { name: 'Move Traianos to Midfielders' }))
-    await waitFor(() => expect(saves.at(-1)).toEqual({ p_squad_player_id: 'p4', p_position: 'Midfielder', p_also_plays: [], p_roles: [] }))
-    await waitFor(() => expect(within(screen.getByRole('region', { name: 'Traianos Dellas’s roles' })).getByRole('button', { name: 'Box-to-box' })).toBeInTheDocument())
-    expect(within(screen.getByRole('region', { name: 'Traianos Dellas’s roles' })).queryByRole('button', { name: 'Stopper' })).toBeNull()
-
-    // Everyone can be placed.
-    for (const [name, first, to] of [['Antonios Nikopolidis', 'Antonios', 'Goalkeepers'], ['Angelos Basinas', 'Angelos', 'Midfielders'], ['Angelos Charisteas', 'Angelos', 'Attackers']]) {
-      await u.click(within(screen.getByRole('region', { name: /^No position yet/ })).getByRole('button', { name }))
-      await u.click(screen.getByRole('button', { name: `Move ${first} to ${to}` }))
+    for (const [name, to] of [['Antonios Nikopolidis', 'Goalkeepers'], ['Angelos Basinas', 'Midfielders'], ['Angelos Charisteas', 'Attackers']]) {
+      await u.click(screen.getByRole('button', { name: `${to} · 0` }))
+      await u.click(within(await screen.findByRole('dialog', { name: to })).getByRole('button', { name: `Move ${name} to ${to}` }))
+      await u.click(await screen.findByRole('button', { name: 'Done' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     }
     expect(await screen.findByRole('heading', { name: '4 of 4 placed' })).toBeInTheDocument()
+    expect(lineButtons()).toEqual(['Attackers · 1', 'Midfielders · 1', 'Defenders · 1', 'Goalkeepers · 1'])
     expect(screen.queryByRole('region', { name: /^No position yet/ })).toBeNull()
-  })
+  }, 30_000)
 
   it('a move keeps the Can also play line\'s roles and the coach\'s own; the pencil opens the full panel', async () => {
     const u = user()
-    squad = [child(4, 'Traianos Dellas', 'Defender')]
+    squad = [child(4, 'Traianos Dellas', 'Defender'), child(9, 'Angelos Charisteas', 'Attacker')]
     also = [{ squad_player_id: 'p4', position: 'Midfielder' }]
     roles = [{ squad_player_id: 'p4', role: 'Stopper' }, { squad_player_id: 'p4', role: 'Box-to-box' }, { squad_player_id: 'p4', role: 'Reads the game' }]
     renderApp('/coach/season-plan/positions')
-    await u.click(chipIn(await screen.findByRole('region', { name: /^Defenders/ }), 'Traianos Dellas'))
-    await u.click(screen.getByRole('button', { name: 'Move Traianos to Attackers' }))
+    await u.click(await screen.findByRole('button', { name: 'Attackers · 1' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Attackers' })
+    // The rest of the squad says where each one plays now.
+    expect(within(sheet).getByRole('region', { name: 'Rest of the squad' })).toHaveTextContent('Traianos DellasDefenders')
+    await u.click(within(sheet).getByRole('button', { name: 'Move Traianos Dellas to Attackers' }))
     await waitFor(() => expect(saves.at(-1)).toEqual({ p_squad_player_id: 'p4', p_position: 'Attacker', p_also_plays: ['Midfielder'], p_roles: ['Box-to-box', 'Reads the game'] }))
 
-    await u.click(screen.getByRole('button', { name: "Edit Traianos's position and roles" }))
+    await u.click(within(sheet).getByRole('button', { name: "Edit Traianos Dellas's position and roles" }))
     expect(await screen.findByRole('dialog', { name: "Traianos's position and roles" })).toBeInTheDocument()
-  })
+    expect(screen.queryByRole('dialog', { name: 'Attackers' })).toBeNull()
+  }, 30_000)
 
-  it('a failed save says so', async () => {
+  it('a failed save says so, in the pop-up', async () => {
     const u = user()
     failSaving = true
     renderApp('/coach/season-plan/positions')
-    await u.click(chipIn(await screen.findByRole('region', { name: /^No position yet/ }), 'Angelos Basinas'))
-    await u.click(screen.getByRole('button', { name: 'Move Angelos to Midfielders' }))
-    expect(await screen.findByText("Couldn't save Angelos Basinas's position. Check your connection and tap again.")).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: '0 of 4 placed' })).toBeInTheDocument()
+    await u.click(await screen.findByRole('button', { name: 'Midfielders · 0' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Midfielders' })
+    await u.click(within(sheet).getByRole('button', { name: 'Move Angelos Basinas to Midfielders' }))
+    expect(await within(sheet).findByText("Couldn't save Angelos Basinas's position. Check your connection and tap again.")).toBeInTheDocument()
+    // Behind the pop-up, nothing moved.
+    expect(screen.getByRole('heading', { name: '0 of 4 placed', hidden: true })).toBeInTheDocument()
+  })
+
+  it('a player with no position yet opens the full panel', async () => {
+    const u = user()
+    renderApp('/coach/season-plan/positions')
+    await u.click(within(await screen.findByRole('region', { name: 'No position yet · 4' })).getByRole('button', { name: 'Angelos Basinas' }))
+    expect(await screen.findByRole('dialog', { name: "Angelos's position and roles" })).toBeInTheDocument()
   })
 
   it('with idp off, the lists as before', async () => {

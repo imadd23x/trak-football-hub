@@ -33,6 +33,8 @@ export interface BottomSheetProps {
   className?: string;
   /** Trak (TRAK-404, Kostas 10 Nov): up to 64rem wide instead of 36rem (42rem as a laptop card), for a sheet with a picture beside its text. */
   wide?: boolean;
+  /** Trak (TRAK-881, Imad 17 Dec): a 520 px card on a laptop, for a short list or form; a phone's sheet doesn't change. */
+  narrow?: boolean;
   /** Trak (TRAK-650): where focus goes back when a sheet opened without a `trigger` closes. Radix only returns it to a Trigger. */
   returnFocusTo?: RefObject<HTMLElement | null>;
   /** Trak (TRAK-696): focus goes to the title when it opens, as a detail at its own link does (R6), not to the whole sheet. */
@@ -123,7 +125,7 @@ export function BottomSheet({ trigger, open: openProp, defaultOpen = false, onOp
 type CardProps = Omit<BottomSheetProps, "trigger" | "open" | "defaultOpen" | "onOpenChange" | "detents" | "initialDetent" | "onDetentChange"> & { onDismiss: () => void };
 
 /** Trak (TRAK-450): the laptop's pop-up. Escape and Close shut it; focus goes back to whatever opened it (Radix). */
-function Card({ title, description, aside, closeLabel = "Close", className, wide = false, returnFocusTo, focusTitle, roomForPickers = false, children, onDismiss }: CardProps) {
+function Card({ title, description, aside, closeLabel = "Close", className, wide = false, narrow = false, returnFocusTo, focusTitle, roomForPickers = false, children, onDismiss }: CardProps) {
   const reduced = useReducedMotion() ?? false;
   const cardRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -171,7 +173,7 @@ function Card({ title, description, aside, closeLabel = "Close", className, wide
         onEscapeKeyDown={pickerTakesEscape}
         onKeyDown={escapeNobodyTook(onDismiss)}
       >
-        <motion.div ref={cardRef} className={[styles.card, wide ? styles.wide : undefined, className].filter(Boolean).join(" ")}
+        <motion.div ref={cardRef} className={[styles.card, wide ? styles.wide : narrow ? styles.narrow : undefined, className].filter(Boolean).join(" ")}
           initial={small} animate={grow} exit={small} transition={reduced ? fade : settle} data-card="">
           <div className={styles.cardHeader}>
             <div className={styles.headRow}>

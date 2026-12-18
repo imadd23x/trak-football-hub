@@ -31,8 +31,8 @@ describe('TRAK-816 report days, counted back from the last day', () => {
 })
 
 describe('TRAK-816 the stored values', () => {
-  it('accepts 4, 6, 8 and 12 weeks, nothing else', () => {
-    for (const ok of ['4w', '6w', '8w', '12w']) expect(isEvalEvery(ok)).toBe(true)
+  it('accepts 4, 6, 8, 10 and 12 weeks, nothing else (TRAK-881: 10)', () => {
+    for (const ok of ['4w', '6w', '8w', '10w', '12w']) expect(isEvalEvery(ok)).toBe(true)
     for (const no of ['month', '3m', '2w', '5w', '26w', 'weekly', '', null]) expect(isEvalEvery(no)).toBe(false)
   })
   it('moves an older value as the migration did, and anything else to every 6 weeks', () => {
@@ -41,7 +41,7 @@ describe('TRAK-816 the stored values', () => {
     expect(rhythmOf({ eval_every: '3m' })).toEqual({ every: '12w' })
     expect(rhythmOf({ eval_every: '6m' })).toEqual({ every: '12w' })
     expect(['2w', '5w', '7w', '9w', '10w', '11w', '26w'].map(eval_every => rhythmOf({ eval_every }).every))
-      .toEqual(['4w', '4w', '6w', '8w', '8w', '12w', '12w'])
+      .toEqual(['4w', '4w', '6w', '8w', '10w', '12w', '12w'])
     expect(rhythmOf({})).toEqual({ every: '6w' })
     expect(rhythmOf({ eval_every: 'weekly' })).toEqual({ every: '6w' })
   })

@@ -119,8 +119,9 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
   })
 }
 
-// TRAK-831 (IDP 21/27): with idp on, the step is a pitch. Select a player, select a line, then roles. All 22 placed on a
-// laptop and a phone, a role picked, a move that takes it away, every control by keyboard, no sideways scroll.
+// TRAK-831 (IDP 21/27): with idp on, the step is a pitch. TRAK-881: each line opens a pop-up, the rest of the squad each
+// with Add. All 22 placed on a laptop and a phone, a role from the full panel, a move that takes it away, a line by
+// keyboard, no sideways scroll.
 for (const [width, height] of [[1280, 800], [390, 844]] as const) {
   test(`positions on a pitch at ${width} px: all 22 placed, a role, a move`, async ({ context, page }, testInfo) => {
     const unexpected: string[] = []
@@ -134,35 +135,68 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
     await page.screenshot({ path: testInfo.outputPath(`pitch-empty-${width}.png`), fullPage: true })
 
     const lane = { Goalkeeper: 'Goalkeepers', Defender: 'Defenders', Midfielder: 'Midfielders', Attacker: 'Attackers' } as const
-    for (const [i, position] of PICKS.entries()) {
-      const name = `Synthetic Player ${String(i + 1).padStart(2, '0')}`
-      await page.getByRole('region', { name: /^No position yet/ }).getByRole('button', { name }).click()
-      await page.getByRole('button', { name: `Move Synthetic to ${lane[position as keyof typeof lane]}` }).click()
-      await expect(page.getByRole('heading', { name: `${i + 1} of 22 placed` })).toBeVisible()
+    let placed = 0
+    for (const position of ['Attacker', 'Midfielder', 'Defender', 'Goalkeeper'] as const) {
+      await page.locator(`[data-line="${position}"]`).click()
+      const sheet = page.getByRole('dialog', { name: lane[position] })
+      for (const [i, pick] of PICKS.entries()) {
+        if (pick !== position) continue
+        const name = `Synthetic Player ${String(i + 1).padStart(2, '0')}`
+        await sheet.getByRole('button', { name: `Move ${name} to ${lane[position]}` }).click()
+        await expect(sheet.getByRole('list', { name: lane[position] }).getByText(name, { exact: true })).toBeVisible()
+        placed++
+      }
+      await sheet.getByRole('button', { name: 'Done', exact: true }).click()
+      await expect(sheet).toHaveCount(0)
+      await expect(page.getByRole('heading', { name: `${placed} of 22 placed` })).toBeVisible()
     }
     await expect(page.getByRole('region', { name: /^No position yet/ })).toHaveCount(0)
     for (const [line, count] of [['Attackers', 6], ['Midfielders', 7], ['Defenders', 7], ['Goalkeepers', 2]] as const)
-      await expect(page.locator('section[data-line]').getByText(`${line} · ${count}`, { exact: true })).toBeVisible()
-
-    // The last one placed is still picked: an attacker's roles.
-    const panel = page.getByRole('region', { name: 'Synthetic Player 22’s roles' })
-    await panel.getByRole('button', { name: 'Winger' }).click()
-    await expect(page.getByRole('region', { name: 'Attackers · 6' }).getByRole('button', { name: 'Synthetic Player 22' })).toContainText('Winger')
-    await page.waitForTimeout(400)
-    await page.screenshot({ path: testInfo.outputPath(`pitch-roles-${width}.png`), fullPage: true })
+      await expect(page.getByRole('button', { name: `${line} · ${count}`, exact: true })).toBeVisible()
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
 
-    // Moved to midfield, Winger goes.
-    await page.getByRole('button', { name: 'Move Synthetic to Midfielders' }).click()
-    await expect(page.getByRole('region', { name: 'Midfielders · 8' }).getByRole('button', { name: 'Synthetic Player 22' })).not.toContainText('Winger')
-    await expect(panel.getByRole('button', { name: 'Box-to-box' })).toBeVisible()
+    // A role, from the full panel: the pencil in the line's pop-up.
+    await page.locator('[data-line="Attacker"]').click()
+    await page.getByRole('dialog', { name: 'Attackers' }).getByRole('button', { name: "Edit Synthetic Player 22's position and roles" }).click()
+    const panel = page.getByRole('dialog', { name: "Synthetic's position and roles" })
+    await panel.getByRole('button', { name: 'Winger', exact: true }).click()
+    await panel.getByRole('button', { name: /^Save/ }).click()
+    await page.getByRole('button', { name: 'Cancel' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await page.locator('[data-line="Attacker"]').click()
+    const attackers = page.getByRole('dialog', { name: 'Attackers' })
+    await expect(attackers.getByRole('list', { name: 'Attackers' }).getByRole('listitem').filter({ hasText: 'Synthetic Player 22' })).toContainText('Winger')
+    await page.waitForTimeout(800)
+    await page.screenshot({ path: testInfo.outputPath(`pitch-roles-${width}.png`) })
+    // On a laptop, a pop-up taller than the screen keeps 32 px above and below, and scrolls inside.
+    if (width === 1280) {
+      const box = (await attackers.boundingBox())!
+      expect(box.y).toBeGreaterThanOrEqual(31)
+      expect(box.y + box.height).toBeLessThanOrEqual(height - 31)
+    }
+    await attackers.getByRole('button', { name: 'Done', exact: true }).click()
 
-    // By keyboard: a chip, then its line.
-    await page.getByRole('region', { name: 'Goalkeepers · 2' }).getByRole('button', { name: 'Synthetic Player 01' }).focus()
+    // Moved to midfield, Winger goes.
+    await page.locator('[data-line="Midfielder"]').click()
+    const midfield = page.getByRole('dialog', { name: 'Midfielders' })
+    await midfield.getByRole('button', { name: 'Move Synthetic Player 22 to Midfielders' }).click()
+    const moved = midfield.getByRole('list', { name: 'Midfielders' }).getByRole('listitem').filter({ hasText: 'Synthetic Player 22' })
+    await expect(moved).toBeVisible()
+    await expect(moved).not.toContainText('Winger')
+    await midfield.getByRole('button', { name: 'Done', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Midfielders · 8', exact: true })).toBeVisible()
+
+    // By keyboard: a line, then Add; Escape returns to the line.
+    await page.locator('[data-line="Defender"]').focus()
     await page.keyboard.press('Enter')
-    await page.getByRole('button', { name: 'Move Synthetic to Defenders' }).focus()
+    const defenders = page.getByRole('dialog', { name: 'Defenders' })
+    await defenders.getByRole('button', { name: 'Move Synthetic Player 01 to Defenders' }).focus()
     await page.keyboard.press('Enter')
-    await expect(page.getByRole('region', { name: 'Defenders · 8' }).getByRole('button', { name: 'Synthetic Player 01' })).toBeVisible()
+    await expect(defenders.getByRole('list', { name: 'Defenders' }).getByText('Synthetic Player 01', { exact: true })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(defenders).toHaveCount(0)
+    await expect(page.locator('[data-line="Defender"]')).toBeFocused()
+    await expect(page.getByRole('button', { name: 'Defenders · 8', exact: true })).toBeVisible()
     expect(unexpected).toEqual([])
   })
 }

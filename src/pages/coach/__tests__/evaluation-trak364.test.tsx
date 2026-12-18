@@ -16,6 +16,7 @@ import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { setSlider } from '../../../../tests/support/slider'
+import { pickOption } from '@/test/arc-select'
 import { server } from '../../../../tests/msw/server'
 import { table, rpc, SUPABASE_URL } from '../../../../tests/msw/supabase'
 import { forgetScreens } from '@/lib/screen-memory'
@@ -266,11 +267,11 @@ describe('TRAK-364 the rhythm', () => {
     // TRAK-816: a plan saved as every month reads as every 4 weeks, as the migration moved it.
     plan = { ...plan, shared_at: null, last_shared_at: null, eval_every: 'month' }
     renderApp('/coach/season-plan')
-    const every = await screen.findByRole('group', { name: 'Report day every' })
-    expect(within(every).getByRole('button', { name: '4 weeks' })).toHaveAttribute('aria-pressed', 'true')
+    // TRAK-881: a select in place of the chips.
+    expect(await screen.findByRole('combobox', { name: 'Report day every' })).toHaveTextContent('4 weeks')
     expect(screen.getByRole('img', { name: /^Report days: .+ \(next\), .+ \(last\)$/ })).toBeInTheDocument()
     expect(screen.getByText(/^First report \w{3} \d+ \w{3} \d{4}: each player’s six ratings/)).toBeInTheDocument()
-    await user().click(within(every).getByRole('button', { name: '12 weeks' }))
+    await pickOption('Report day every', '12 weeks')
     await user().click(screen.getByRole('button', { name: 'Save draft' }))
     await waitFor(() => expect(patches.at(-1)).toMatchObject({ eval_every: '12w' }))
     expect(patches.at(-1)).not.toHaveProperty('eval_day')
@@ -288,7 +289,9 @@ describe('TRAK-364 the rhythm', () => {
     await user().click(within(season).getByRole('button', { name: 'Edit schedule' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Season schedule' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
-    await user().click(screen.getByRole('button', { name: '8 weeks' }))
+    // TRAK-881: the report days listed under the form.
+    expect(within(screen.getByRole('region', { name: 'Report days' })).getAllByRole('listitem').length).toBeGreaterThan(1)
+    await pickOption('Report day every', '8 weeks')
     await user().click(screen.getByRole('button', { name: 'Save' }))
     expect(await screen.findByText('Not shared yet: evaluation dates.')).toBeInTheDocument()
     expect(patches).toEqual([{ eval_every: '8w' }])

@@ -230,8 +230,7 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
       </section>
       {problem && <Alert tone="danger" title={problem} />}
 
-      {pitch ? <PositionsPitch coachId={coachId} unplaced={board.unplaced} lines={board.lines} rolesOf={roles.of} onMore={setOpenId}
-        onFailed={name => setProblem(t('seasonPlan:placeFailed', { name }))} /> : <>
+      {pitch ? <PositionsPitch coachId={coachId} unplaced={board.unplaced} lines={board.lines} rolesOf={roles.of} onMore={setOpenId} /> : <>
       <section aria-labelledby="positions-unplaced" className="grid gap-2 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
         <h3 id="positions-unplaced" className="text-base font-medium text-ink">{t('seasonPlan:noPositionYet')} <span className="font-normal text-ink-3">· {board.unplaced.length}</span></h3>
         {board.unplaced.length === 0

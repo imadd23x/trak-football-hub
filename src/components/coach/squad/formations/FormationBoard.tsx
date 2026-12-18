@@ -50,7 +50,7 @@ function ringClass(player: BoardPlayer, fit: Fit) {
   return ''
 }
 
-function Markings() {
+export function Markings() {
   return <svg viewBox="0 0 100 125" preserveAspectRatio="none" className="absolute inset-0 size-full text-surface" aria-hidden="true">
     <g fill="none" stroke="currentColor" strokeOpacity={0.2} strokeWidth={0.6}>
       <rect x="1" y="1" width="98" height="123" rx="2" />

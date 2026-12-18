@@ -14,14 +14,15 @@ import { dateLocale, i18n } from '@/lib/i18n'
 /* TRAK-816 (IDP 6/27, Imad 14 Dec): report days come every 4, 6, 8 or 12 weeks, counted back from the season's last
    day, so the last report goes out on it (and on its day of the week). A day less than half a gap after the season's
    first day is dropped: too soon to judge. Month, 3 months, 6 months and Custom went; the migration moved every plan
-   (20261214180000_report_days_back), and rhythmOf moves anything older the same way. */
-export const EVAL_WEEKS = [4, 6, 8, 12] as const
+   (20261214180000_report_days_back), and rhythmOf moves anything older the same way. TRAK-881 (Imad, 17 Dec): 10 weeks
+   too (20261218150000_report_every_ten_weeks). */
+export const EVAL_WEEKS = [4, 6, 8, 10, 12] as const
 export type EvalEvery = `${typeof EVAL_WEEKS[number]}w`
 export const DEFAULT_EVAL_EVERY: EvalEvery = '6w'
 export const weeksOf = (every: EvalEvery) => Number(every.slice(0, -1))
 export const isEvalEvery = (value: unknown): value is EvalEvery => EVAL_WEEKS.some(weeks => `${weeks}w` === value)
 
-/** A plan's rhythm: one of the four, an older value moved as the migration moved it, or the default. */
+/** A plan's rhythm: one of the five, an older value moved as the migration moved it, or the default. */
 export function rhythmOf(plan: { eval_every?: string | null }): { every: EvalEvery } {
   const value = plan.eval_every
   if (isEvalEvery(value)) return { every: value }

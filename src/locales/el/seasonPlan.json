@@ -351,7 +351,7 @@
   "rdAdd": "Προσθήκη",
   "rdNobody": "Κανείς",
   "rhythmWeeksOnly": "κάθε {{count}} εβδομάδες",
-  "everyWeeks": "{{count}} εβδ.",
+  "everyWeeks": "{{count}} εβδομάδες",
   "rdToday": "Σήμερα",
   "rdNextMark": "{{day}} (επόμενη)",
   "rdLastMark": "{{day}} (τελευταία)",
@@ -401,5 +401,18 @@
   "playersChoice": "Επιλογή: {{name}}",
   "playerObjectivesHeading": "Στόχοι παικτών",
   "placeFirst": "Ένας παίκτης παίρνει στόχους μόλις έχει θέση.",
-  "pickALine": "Διαλέξτε γραμμή για: {{name}}"
+  "pickALine": "Διαλέξτε γραμμή για: {{name}}",
+  "reportDays": "Ημέρες αναφοράς",
+  "rdPassed": "πέρασε",
+  "rdDueNowChip": "Εκκρεμεί τώρα",
+  "rdNextChip": "Επόμενη",
+  "linePlayers_one": "{{count}} παίκτης",
+  "linePlayers_other": "{{count}} παίκτες",
+  "lineMore": "{{count}} ακόμα",
+  "lineShowAll": "Δείτε όλους",
+  "lineJoined": "Προστέθηκε: {{name}}",
+  "lineLeft": "Μετακινήθηκε: {{name}}",
+  "lineEmpty": "Κανείς σε αυτή τη γραμμή ακόμα",
+  "restOfSquad": "Υπόλοιπη ομάδα",
+  "add": "Προσθήκη"
 }

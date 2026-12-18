@@ -10,7 +10,7 @@ import { DatePicker } from '@/components/arc/date-picker/date-picker'
 import { dateToIso, isoToDate, seasonPlanKey, type SeasonPlan } from '@/lib/season-plan'
 import { DEFAULT_WATCH_RULE, effectiveRule, isWatchRule, rulesFor, type WatchRule } from '@/lib/watch-first'
 import { trainsIn, useSetWatchRule, useTrainingSquads } from './useWatching'
-import { EvaluationRhythm } from './EvaluationRhythm'
+import { EvaluationRhythm, ReportDaysList } from './EvaluationRhythm'
 import { useSquadEvaluations } from './useEvaluation'
 import { evaluationDates, evaluationDue, nextDateLine, rhythmOf, type EvalEvery } from '@/lib/evaluation'
 import { i18n, useTranslation } from '@/lib/i18n'
@@ -39,8 +39,10 @@ export function PlanEdit({ part, coachId, squad, plan }: { part: string; coachId
   return part === 'schedule' ? <ScheduleEdit coachId={coachId} squad={squad} plan={plan} /> : <ReminderEdit coachId={coachId} squad={squad} plan={plan} />
 }
 
-function EditScreen({ part, problem, saving, canSave, onSave, children }: {
+function EditScreen({ part, problem, saving, canSave, onSave, children, after }: {
   part: Part; problem: string | null; saving: boolean; canSave: boolean; onSave: () => void; children: ReactNode
+  /** Under Cancel and Save (TRAK-881: Edit schedule's report days). */
+  after?: ReactNode
 }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -63,6 +65,7 @@ function EditScreen({ part, problem, saving, canSave, onSave, children }: {
         <Button variant="secondary" onClick={back}>{t('seasonPlan:cancel')}</Button>
         <Button loading={saving} disabled={!canSave} onClick={onSave}>{t('seasonPlan:save')}</Button>
       </div>
+      {after}
     </div>
   )
 }
@@ -90,6 +93,9 @@ function ScheduleEdit({ coachId, squad, plan }: { coachId: string; squad: string
     sharedOn: mine.sharedOn, lastDueOn: mine.lastDueOn, today: evaluation.today,
   })
   const line = due ? nextDateLine(due, evaluation.today) : evaluation.failed ? t('seasonPlan:couldntWorkOutNext') : t('seasonPlan:workingOutNext')
+  // TRAK-881: the report days, as they fall with what is on the screen now, listed under the form.
+  const days = evaluationDates({ startsOn: startsOn || null, endsOn: endsOn || null, every })
+  const current = due ? due.since ?? due.next : days.find(d => d >= evaluation.today) ?? null
   const save = useMutation({
     mutationFn: async () => {
       const { error } = await supabase.from('season_plans').update({
@@ -108,7 +114,8 @@ function ScheduleEdit({ coachId, squad, plan }: { coachId: string; squad: string
   const edit = (set: (iso: string) => void) => (date: Date | undefined) => { set(dateToIso(date)); setProblem(null) }
 
   return (
-    <EditScreen part="schedule" problem={problem} saving={save.isPending} canSave={(datesChanged || rhythmChanged) && !bad} onSave={() => save.mutate()}>
+    <EditScreen part="schedule" problem={problem} saving={save.isPending} canSave={(datesChanged || rhythmChanged) && !bad} onSave={() => save.mutate()}
+      after={<ReportDaysList days={days} current={current} dueNow={!!due?.dueOn} />}>
       <section aria-label={t('seasonPlan:yourSeason')} className="grid gap-4">
         <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
           <DatePicker label={t('seasonPlan:starts')} value={isoToDate(startsOn)} onChange={edit(setStartsOn)} />
@@ -117,7 +124,7 @@ function ScheduleEdit({ coachId, squad, plan }: { coachId: string; squad: string
         {datesChanged && bad && <p role="alert" className="text-sm text-danger">{bad}</p>}
       </section>
       <section aria-label={t('seasonPlan:reports')} className="grid gap-4">
-        <EvaluationRhythm every={every} line={line} startsOn={startsOn || null} endsOn={endsOn || null}
+        <EvaluationRhythm bare every={every} line={line} startsOn={startsOn || null} endsOn={endsOn || null}
           current={due ? due.since ?? due.next : undefined} onChange={next => { setEvery(next); setProblem(null) }} />
       </section>
     </EditScreen>

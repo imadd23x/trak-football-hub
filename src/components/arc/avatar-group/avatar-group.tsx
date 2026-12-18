@@ -6,9 +6,10 @@ import { motionTokens } from "../lib/motion-tokens";
 import { Avatar } from "../avatar/avatar";
 import styles from "./avatar-group.module.css";
 
-/** Trak (TRAK-349): `fallback` replaces a member's initials, as a player's face does. */
+/** Trak (TRAK-349): `fallback` replaces a member's initials, as a player's face does. TRAK-881: `size="fit"` takes
+ *  `--face-size` and `--face-ring` from the page (the season plan's pitch sizes its faces with its own width). */
 export interface AvatarGroupMember { name: string; src?: string; status?: "online" | "offline"; fallback?: ReactNode; }
-export interface AvatarGroupProps { members: AvatarGroupMember[]; max?: number; size?: "sm" | "md" | "lg"; label?: string; }
+export interface AvatarGroupProps { members: AvatarGroupMember[]; max?: number; size?: "sm" | "md" | "lg" | "fit"; label?: string; }
 
 /** The overflow count rolls the way it moved: more people rise in from below, fewer drop in from above. */
 const rise: Variants = { hidden: (direction: number) => ({ opacity: 0, y: `${.4 * direction}em`, filter: `blur(${motionTokens.blur.subtle}px)` }), shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] } }, gone: (direction: number) => ({ opacity: 0, y: `${-.4 * direction}em`, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } }) };
@@ -26,7 +27,7 @@ export function AvatarGroup({ members, max = 4, size = "md", label = "Team membe
   if (count.overflow !== overflow) setCount({ overflow, direction: overflow < count.overflow ? -1 : 1 });
   return <div className={[styles.group, styles[size]].join(" ")} role="group" aria-label={label} style={{ "--count": visible.length + (overflow > 0 ? 1 : 0) } as CSSProperties}>
     <AnimatePresence initial={false}>
-      {visible.map((member, index) => <motion.span key={member.name} className={styles.slot} style={{ "--index": index } as CSSProperties} {...slot} transition={transition}><span className={styles.lift}><Avatar className={styles.avatar} name={member.name} src={member.src} status={member.status} fallback={member.fallback} size={size} /><span className={styles.tip} aria-hidden="true">{member.name}</span></span></motion.span>)}
+      {visible.map((member, index) => <motion.span key={member.name} className={styles.slot} style={{ "--index": index } as CSSProperties} {...slot} transition={transition}><span className={styles.lift}><Avatar className={styles.avatar} name={member.name} src={member.src} status={member.status} fallback={member.fallback} size={size === "fit" ? "md" : size} /><span className={styles.tip} aria-hidden="true">{member.name}</span></span></motion.span>)}
       {overflow > 0 ? <motion.span key="overflow" className={styles.slot} style={{ "--index": visible.length } as CSSProperties} {...slot} transition={transition}><span className={[styles.lift, styles.overflow, styles[size]].join(" ")} role="img" aria-label={`${overflow} more ${label.toLowerCase()}`}><AnimatePresence mode="popLayout" initial={false} custom={count.direction}><motion.span key={overflow} className={styles.count} custom={count.direction} variants={reduceMotion ? fade : rise} initial="hidden" animate="shown" exit="gone" aria-hidden="true">+{overflow}</motion.span></AnimatePresence></span></motion.span> : null}
     </AnimatePresence>
   </div>;

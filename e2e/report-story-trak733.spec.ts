@@ -153,7 +153,7 @@ test('laptop: the same report as one page in one column', async ({ page, context
 })
 
 for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']] as const) {
-  test(`${label}: Full report, the coach's report as sent, in one column; Back returns to Reports`, async ({ page, context }, info) => {
+  test(`${label}: Full report, the coach's report as sent, as coaches and families see it; Back returns to Reports`, async ({ page, context }, info) => {
     const { unexpected, errors } = await open(page, context, width, height)
     const pop = page.getByRole('dialog')
     if (label === 'phone') {
@@ -165,17 +165,18 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
     const full = page.getByRole('article', { name: 'November report' })
     await expect(full).toBeVisible({ timeout: 15_000 })
     await expect(page.getByRole('dialog')).toHaveCount(0)
-    await expect(full.getByRole('term')).toHaveText(['Overall', 'Match jobs done', 'Objectives on track', 'Trainings attended'])
-    await expect(full).toContainText('Last report: Steady')
-    await expect(full.getByRole('heading', { level: 2 })).toHaveText(['From your coach', 'Then and now', 'Season so far', 'Match by match', 'Objectives'])
-    await expect(full.getByRole('img', { name: 'Work Rate: Good, up' })).toBeVisible()
-    await expect(full).toContainText('You did your job')
-    // One column: each part under the one before, sharing a left edge.
-    const boxes = await full.getByRole('heading', { level: 2 }).evaluateAll(hs => hs.map(h => h.closest('section')!.getBoundingClientRect()).map(r => ({ x: r.x, y: r.y, h: r.height })))
-    for (let i = 1; i < boxes.length; i++) {
-      expect(boxes[i].y).toBeGreaterThan(boxes[i - 1].y + boxes[i - 1].h - 1)
-      expect(Math.round(boxes[i].x)).toBe(Math.round(boxes[0].x))
-    }
+    // TRAK-901: the same report (ReportBody) as the coach's and the family pages: tiles, Rating bands, then the cards.
+    await expect(full.getByRole('heading', { level: 3 }).first()).toHaveText('Overall')
+    await expect(full.getByRole('heading', { name: 'Rating bands', exact: true })).toBeVisible()
+    await expect(full.getByRole('heading', { name: 'From your coach', level: 3 })).toBeVisible()
+    await expect(full.getByRole('heading', { name: 'Match by match', level: 3 })).toBeVisible()
+    for (const gone of ['Then and now', 'Match jobs done']) await expect(full.getByText(gone, { exact: true })).toHaveCount(0)
+    await expect(full.getByRole('list', { name: 'This season' })).toHaveCount(0)
+    // Band words in ink, the colour on the chart's dots only.
+    const ink = await full.locator('h1').evaluate(h => getComputedStyle(h).color)
+    const words = await full.getByRole('tab').evaluateAll(ts => ts.map(t => getComputedStyle(t.lastElementChild!).color))
+    expect(words.length).toBeGreaterThan(0)
+    for (const c of words) expect(c).toBe(ink)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
     await page.screenshot({ path: info.outputPath(`full-report-${label}.png`), fullPage: true })
     await page.getByRole('link', { name: 'Reports', exact: true }).last().click()

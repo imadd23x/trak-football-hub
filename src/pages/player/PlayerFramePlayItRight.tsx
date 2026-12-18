@@ -241,7 +241,7 @@ export function PlayItRightHomework() {
       <ol className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${card}`}>
         {data.run.map((m, i) => <li key={m.id}>
           <Link to={homeworkPath(taskId!, m)} className={`flex w-full items-center gap-3 px-5 py-3.5 text-left hover:bg-raised laptop:px-6 ${focus}`}>
-            <span aria-hidden="true" className={`grid size-8 flex-none place-items-center rounded-full text-sm font-medium ${played.has(m.id) ? 'bg-success text-white' : 'bg-raised text-ink-2'}`}>
+            <span aria-hidden="true" className={`grid size-8 flex-none place-items-center rounded-full text-sm font-medium ${played.has(m.id) ? 'bg-success text-on-brand' : 'bg-raised text-ink-2'}`}>
               {played.has(m.id) ? <Check size={15} /> : i + 1}</span>
             <span className="min-w-0 flex-1 text-[15px] font-medium text-ink">{words.moment(m).title}
               {played.has(m.id) && <span className="sr-only"> · {t('playItRight:played')}</span>}</span>

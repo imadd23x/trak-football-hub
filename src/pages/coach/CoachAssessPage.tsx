@@ -36,6 +36,8 @@ import { ObjectivesSection } from '@/components/coach/season-plan/Evaluation'
 import { allRated, emptyObjectives, isProgress, progressLabel, type ObjectivesEntry, type Progress } from '@/lib/objective-progress'
 import { shownObjective } from '@/lib/objective-words'
 import { OnlyYou } from '@/components/coach/games/OnlyYou'
+import { ReflectionCard } from '@/components/coach/season-plan/ReflectionParts'
+import { useJoiningAnswers } from '@/lib/self-reflection'
 
 /** TRAK-559 (phone review, 23 Nov): 3 steps, not 5. The player and the bands; then the objectives (TRAK-526, only where
     the player's squad has a shared season plan) with the message and the private note, still two boxes (Imad, 16 Oct):
@@ -273,6 +275,8 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
     [players, playerId],
   )
   const firstName: string = selectedPlayer?.player_name?.trim().split(/\s+/)[0] || t('coachAssess:thePlayer')
+  // TRAK-890: what each player said on joining their squad, on the page only (not Create's pop-up).
+  const joining = useJoiningAnswers(userId, !onDone).data
   // The session an opened row was saved against, if any (TRAK-500: a new one has none).
   const openedSession = byId ? opened?.session ?? null : null
   // TRAK-100: the time it was logged tells two same-day, same-title sessions apart.
@@ -660,7 +664,8 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
         {/* player selector dropdown: only until a player is picked (TRAK-425) */}
         {!selectedPlayer && <div className="arc">
           <Select label={t('nav:player')} placeholder={t('coachAssess:selectPlayer')} disabled={saving || choicesLoading} value={playerId} onValueChange={setPlayerId}
-            options={players.filter(p => inSquad(p.age_group) || p.id === playerId).map(p => ({ value: p.id, label: p.player_name }))} />
+            options={players.filter(p => inSquad(p.age_group) || p.id === playerId).map(p => ({ value: p.id,
+              label: joining?.has(p.id) ? `${p.player_name} · ${t('coachAssess:reflectionIn')}` : p.player_name }))} />
         </div>}
 
         {/* ---- 3. no session to select (TRAK-500); an opened row says which one it is ---- */}
@@ -697,6 +702,9 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
             locks, and everything the coach entered stays in state. */}
         {/* TRAK-852: the fieldset spaces its own cards. As "contents" the page's spacing skipped them (it reaches direct
             children only), so the overall band sat against the sliders, and the message against the objectives. */}
+        {/* TRAK-890: above the bands, what the player said on joining; nothing for a player who hasn't answered. */}
+        {stepId === 'player' && selectedPlayer && !consentWait && joining?.has(selectedPlayer.id) &&
+          <ReflectionCard joining name={firstName} squad={selectedPlayer.age_group ?? ''} reflection={joining.get(selectedPlayer.id)} />}
         <fieldset disabled={!formReady || saving || consentWait} className="m-0 min-w-0 space-y-5 border-0 p-0">
         {/* TRAK-559: the bands sit under the player once the player can be assessed. A player waiting for a parent shows
             none; consent withdrawn mid-edit keeps them on screen, locked by the fieldset, with what the coach set (J5). */}

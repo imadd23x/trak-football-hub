@@ -109,5 +109,6 @@
   "stage_emerging_hint": "Σε μερικούς αγώνες",
   "stage_consistent_hint": "Στους περισσότερους αγώνες",
   "ratingsLineFour": "Τεχνική {{technical}} · Τακτική {{tactical}} · Φυσική κατάσταση {{physical}} · Συμπεριφορά {{attitude}}",
-  "noOverallStages": "Τα στάδια δεν έχουν συνολική βαθμίδα"
+  "noOverallStages": "Τα στάδια δεν έχουν συνολική βαθμίδα",
+  "reflectionIn": "αυτοαξιολόγηση: εστάλη"
 }

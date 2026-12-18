@@ -339,8 +339,6 @@
   "rdDownBand": ", down a band",
   "rdRatings": "Ratings",
   "rdOverall": "Overall",
-  "rdNoRatingsYet": "No ratings yet: each starts at 5. Set {{name}}'s, then press Done.",
-  "rdNoStagesYet": "No stages yet. Pick {{name}}'s, then press Done.",
   "rdNoteLabel": "Note to {{name}} and parents",
   "rdNotePlaceholder": "e.g. Your first touch has come on. Next: look up before it arrives.",
   "rdPreview": "Preview",

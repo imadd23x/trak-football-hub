@@ -213,7 +213,9 @@ describe('TRAK-364 the evaluation', () => {
 
     // Quinn: 5 each to start, Technical up to 8, a note, Done.
     await user().click(await screen.findByRole('button', { name: /^Quinn Synthetic/ }))
-    expect(await screen.findByText(/^No ratings yet: each starts at 5\./)).toBeInTheDocument()
+    // TRAK-907: no helper line; the sliders sit at 5 and there is no last time.
+    expect(await screen.findAllByRole('slider')).not.toHaveLength(0)
+    expect(screen.queryByText(/^Last time/)).toBeNull()
     expect(screen.queryByText(period)).toBeNull()
     setSlider(screen.getAllByRole('slider')[3], 8)
     await user().type(screen.getByLabelText('Note to Quinn and parents'), 'Great first month.')

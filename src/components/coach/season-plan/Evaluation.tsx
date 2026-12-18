@@ -274,7 +274,6 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
       {reflection && <ReflectionCard flat name={name} squad={squad} reflection={reflection} added={added} onAdd={addChoice} />}
       <section aria-labelledby="evaluation-ratings" className="grid gap-1">
         <h2 id="evaluation-ratings" className="text-lg font-medium text-ink">{t(scheme === SIX_AREAS ? 'seasonPlan:rdRatings' : 'coachSquad:reportBands')}</h2>
-        {!before && <p className="text-sm text-ink-3">{t(stages ? 'seasonPlan:rdNoStagesYet' : 'seasonPlan:rdNoRatingsYet', { name })}</p>}
         {/* A row per band: its slider (or stages) with the number and band word, then last time beside it where there's
             room; homework under it while the band is rated low. */}
         <div className="grid divide-y divide-line">

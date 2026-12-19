@@ -1,8 +1,8 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
 // TRAK-361 (Season plan 13/18): Home's Season plan card in a real browser, on a laptop, a tablet and a phone. Folded it
-// is one line; open it shows the season objectives, the player objectives row and View plan; a reload keeps it open.
-// Under All, one folded card per squad. Production build, synthetic intercepted backend.
+// is one line; open it shows View plan, then (TRAK-923) the report line, the season objectives, Results and the player
+// objectives; a reload keeps it open. Under All, one folded card per squad. Production build, synthetic intercepted backend.
 const coachId = '97361000-0000-4000-8000-000000000001'
 type Row = Record<string, unknown>
 
@@ -90,30 +90,13 @@ for (const [width, height] of [[1280, 800], [834, 1112], [390, 844]] as const) {
 
     await foldOf(page, 'U16').click()
     await expect(card.getByRole('button', { name: 'View plan' })).toBeVisible()
-    // TRAK-363: measured from the one published match that carried it.
-    await expect(card.getByText('Worked in 1 of 1 match · 100%')).toBeVisible()
-    await card.getByRole('button', { name: 'Show players' }).click()
-    await expect(card.getByText('Holds the line together')).toBeVisible()
+    // TRAK-363: measured from the one published match that carried it; the draft never shows (TRAK-362).
+    await expect(card.getByRole('region', { name: 'Season objectives' })).toContainText('Stay compact1 of 1worked')
+    await expect(card.getByText('vs Synthetic United')).toBeVisible()
+    await expect(card.getByText('vs Synthetic Draft')).toHaveCount(0)
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
     await card.scrollIntoViewIfNeeded()
     await page.screenshot({ path: testInfo.outputPath(`card-open-${width}.png`) })
-
-    // TRAK-362: the published match only, folded; opened, how each instruction went.
-    const result = card.getByRole('button', { name: /^vs Synthetic United/ })
-    await expect(card.getByText('vs Synthetic Draft')).toHaveCount(0)
-    // TRAK-552: named as Matches home says it; on screen, the score leads with its word under it.
-    await expect(result).toHaveAccessibleName(/, Won 2–1$/)
-    await expect(result).toContainText('2–1Won')
-    await result.click()
-    await expect(card.getByText('Press as one')).toBeVisible()
-    await expect(card.getByText('Partly')).toBeVisible()
-    // TRAK-363: the instruction names its season objective, which is measured from that match.
-    await expect(card.getByText('Season objective: Stay compact')).toBeVisible()
-    await expect(card.getByRole('button', { name: /^Stay compact/ })).toContainText('Worked in 1 of 1 match · 100%')
-    await expect(card.getByRole('figure', { name: 'Times each season objective worked' })).toBeVisible()
-    expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
-    await result.scrollIntoViewIfNeeded()
-    await page.screenshot({ path: testInfo.outputPath(`card-results-${width}.png`) })
 
     await page.reload()
     await expect(foldOf(page, 'U16')).toHaveAttribute('aria-expanded', 'true')
@@ -165,131 +148,106 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
   })
 }
 
-// TRAK-550 (Season plan card 2/5): open, each part is a panel. Where the card is wide enough, Season objectives and
-// Results sit side by side, Player objectives across the bottom; a tablet and a phone keep one column, in today's order.
-// A card 820 px wide or more puts them side by side. TRAK-873 (9g, 17 Dec): a laptop's Home is the one coach width
-// again (TRAK-865's 720 px column is gone), so from 1,280 px they sit in one row, as in the mockup.
-for (const [width, height, beside] of [[1000, 1300, true], [1280, 800, true], [1440, 900, true], [834, 1112, false], [390, 844, false]] as const) {
-  test(`the open card's panels at ${width} px: ${beside ? 'side by side' : 'one column'}`, async ({ context, page }, testInfo) => {
+// TRAK-923 (Coach reimagined 2/6, mockup 19 Dec): the open card. View plan in the header; the report line in pine, its
+// points in order (past, due, coming) with the first due one labelled; each season objective with a block per match;
+// Results as a count and cards, then All results; Player objectives in four groups of faces, a face opening the plan
+// with that player. The clock is fixed on Friday 18 Dec 2026, so the plan shared on 1 Nov has report days due.
+const WORDS = {
+  en: { view: 'View plan', due: 'Report due', dueShort: 'Due', objectives: 'Season objectives', results: 'Results', players: 'Player objectives',
+    worked: 'Stay compact1 of 1worked', counts: '1won0drawn0lost', won: 'Won', all: 'All results', face: 'Open Synthetic Player U16 2’s objectives' },
+  el: { view: 'Προβολή πλάνου', due: 'Εκκρεμεί αναφορά', dueShort: '', objectives: 'Στόχοι σεζόν', results: 'Αποτελέσματα', players: '', worked: '', counts: '',
+    won: 'Νίκη', all: 'Όλα τα αποτελέσματα', face: 'Άνοιξε τους στόχους: Synthetic Player U16 2' },
+}
+const NOW = new Date('2026-12-18T10:00:00')
+for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [1440, 900, 'en'], [2560, 1440, 'en']] as const) {
+  test(`TRAK-923: the open season plan at ${width} px (${language})`, async ({ context, page }, testInfo) => {
     const unexpected: string[] = []
     await backend(context, unexpected, ['U16'])
+    if (language === 'el') await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
+    await page.clock.setFixedTime(NOW)
     await page.setViewportSize({ width, height })
     await page.goto('/coach/home')
-    const card = page.getByRole('region', { name: 'U16 season plan' })
-    await foldOf(page, 'U16').click()
-    await expect(card.getByText('Worked in 1 of 1 match · 100%')).toBeVisible()
-    const panelOf = (title: string) => card.getByRole('region', { name: title })
-    const [objectives, results, players] = await Promise.all(['Season objectives', 'Results', 'Player objectives'].map(t => panelOf(t).boundingBox()))
-    if (beside) {
-      expect(Math.abs(objectives!.y - results!.y), 'the two panels share a top').toBeLessThanOrEqual(1)
-      expect(results!.x).toBeGreaterThan(objectives!.x + objectives!.width)
-      expect(players!.y).toBeGreaterThanOrEqual(Math.max(objectives!.y + objectives!.height, results!.y + results!.height))
-      expect(Math.abs(players!.width - (results!.x + results!.width - objectives!.x)), 'Player objectives spans both').toBeLessThanOrEqual(1)
-    } else {
-      expect(results!.y).toBeGreaterThanOrEqual(objectives!.y + objectives!.height)
-      expect(players!.y).toBeGreaterThanOrEqual(results!.y + results!.height)
-      expect(Math.abs(objectives!.width - results!.width)).toBeLessThanOrEqual(1)
-    }
+    const w = WORDS[language], phone = width < 1024
+    const card = page.getByRole('region', { name: /U16/ }).first()
+    await card.locator('button[aria-expanded]').first().click()
+    const view = card.getByRole('button', { name: w.view, exact: true })
+    await expect(view).toBeVisible()
+    const line = card.locator('section.bg-brand')
+    await expect(line).toBeVisible()
+    // View plan is in the header, above the report line; on a phone it's at the row's right edge.
+    const [v, l] = [(await view.boundingBox())!, (await line.boundingBox())!]
+    expect(v.y + v.height).toBeLessThanOrEqual(l.y)
+    if (phone) expect(l.x + l.width - (v.x + v.width)).toBeLessThanOrEqual(60)
+
+    // The report line: past, then due, then coming; the first due one labelled, clear of its neighbours' numbers.
+    const kinds = await line.locator('li[data-report]').evaluateAll(lis => lis.map(li => li.getAttribute('data-report')))
+    expect(kinds.length).toBeGreaterThan(5)
+    expect(kinds.join(' ')).toMatch(/^(past )*(due )+(coming ?)+$/)
+    await expect(line).toContainText(`0${language === 'en' ? ' of ' : ' από '}${kinds.length}`)
+    const label = line.locator('li[data-report="due"]').first().locator('span[aria-hidden="true"] > span:visible')
+    await expect(label).toHaveText(phone && w.dueShort ? w.dueShort : phone ? /.+/ : w.due)
+    const labelBox = (await label.boundingBox())!
+    expect(labelBox.x).toBeGreaterThanOrEqual(l.x)
+    expect(labelBox.x + labelBox.width).toBeLessThanOrEqual(l.x + l.width)
+    const numbers = await line.locator('li[data-report] > span.tabular-nums').evaluateAll(spans => spans.map(s => s.getBoundingClientRect().toJSON() as DOMRect))
+    for (const n of numbers) expect(n.x >= labelBox.x + labelBox.width || n.x + n.width <= labelBox.x, 'the Due label covers no number').toBe(true)
+
+    // Season objectives: a block per match that measured it.
+    const objectives = card.getByRole('region', { name: w.objectives })
+    if (w.worked) await expect(objectives).toContainText(w.worked)
+    await expect(objectives.locator('i.bg-brand')).toHaveCount(1)
+
+    // Results: the count, one card (the draft never shows), then All results with the season's count.
+    const results = card.getByRole('region', { name: w.results })
+    if (w.counts) await expect(results).toContainText(w.counts)
+    await expect(results.getByRole('listitem')).toHaveCount(2)
+    const won = results.getByText(w.won, { exact: true })
+    await expect(won).toHaveCSS('color', await page.evaluate(() => `rgb(${getComputedStyle(document.documentElement).getPropertyValue('--t-success').trim().split(/\s+/).join(', ')})`))
+    // TRAK-915: a word, no box.
+    await expect(won).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    const all = results.getByRole('link', { name: new RegExp(w.all) })
+    await expect(all).toHaveAttribute('href', '/coach/matches/past')
+    await expect(all).toContainText('1')
+
+    // Player objectives: four groups, side by side from a laptop, two by two on a phone; the one held objective unrated.
+    const groups = card.locator('li[data-group]')
+    await expect(groups).toHaveCount(4)
+    const tops = await groups.evaluateAll(lis => lis.map(li => Math.round(li.getBoundingClientRect().y)))
+    expect(new Set(tops).size).toBe(phone ? 2 : 1)
+    await expect(card.locator('li[data-group="unrated"] button')).toHaveCount(1)
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
     await card.scrollIntoViewIfNeeded()
-    await page.screenshot({ path: testInfo.outputPath(`card-panels-${width}.png`), fullPage: true })
+    await page.screenshot({ path: testInfo.outputPath(`dropdown-${width}-${language}.png`), fullPage: true })
+
+    await card.getByRole('button', { name: w.face, exact: true }).click()
+    await expect(page).toHaveURL(/\/coach\/season-plan\?player=sq-0-1$/)
     expect(unexpected).toEqual([])
   })
 }
 
-// TRAK-551 (Season plan card 3/5): the donut is smaller and sits beside its list where the panel has room (above it,
-// centred, on a phone); each objective's square is its donut slice's colour, a Trak green.
-for (const [width, height, beside] of [[1280, 800, true], [390, 844, false]] as const) {
-  test(`season objectives at ${width} px: the donut ${beside ? 'beside' : 'above'} its list, each square its slice's colour`, async ({ context, page }, testInfo) => {
+// TRAK-923: the season's last report due, at the end of the line: its label (the longest, in Greek) stays inside the card.
+// The season ends on the fixed day (a later clock would outlive the synthetic session), shared after its other reports.
+for (const [width, height] of [[390, 844], [1440, 900]] as const) {
+  test(`TRAK-923: the last report due keeps its label inside the card at ${width} px (el)`, async ({ context, page }) => {
     const unexpected: string[] = []
     await backend(context, unexpected, ['U16'])
+    await context.route('**/rest/v1/season_plans*', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify([{
+      id: 'plan-U16', squad: 'U16', starts_on: '2026-01-05', ends_on: '2026-12-18', shared_at: '2026-12-01T10:00:00Z', positions_known: 'yes',
+      watch_rule: 't2', last_shared_at: '2026-12-01T10:00:00Z', unshared_parts: [], unshared_players: [] }]) }))
+    await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
+    await page.clock.setFixedTime(NOW)
     await page.setViewportSize({ width, height })
     await page.goto('/coach/home')
-    await foldOf(page, 'U16').click()
-    const panel = page.getByRole('region', { name: 'U16 season plan' }).getByRole('region', { name: 'Season objectives' })
-    const donut = panel.getByRole('figure', { name: 'Times each season objective worked' })
-    const row = panel.getByRole('button', { name: /^Stay compact/ })
-    await expect(row).toContainText('Worked in 1 of 1 match · 100%')
-    await donut.scrollIntoViewIfNeeded()
-    // The slice grows in once the donut is on screen: wait until it's drawn, then read its colour.
-    await expect(donut.locator('path').first()).toHaveAttribute('d', /.{40,}/)
-    // TRAK-654: the success green; light Pine's since TRAK-853 put the coach in that look (4 120 87 in the white look).
-    await expect(donut.locator('path').first()).toHaveCSS('fill', 'rgb(17, 107, 57)')
-    await expect(row.locator('span[aria-hidden="true"]').first()).toHaveCSS('background-color', 'rgb(17, 107, 57)')
-    // The word in the middle shows whole and clear of the ring (Kostas, 23 Nov: "Times worked" touched it, so it's
-    // "Worked" with the number under it): the text is at most two thirds of the ring's inner width.
-    const fit = await donut.evaluate(el => {
-      const word = [...el.querySelectorAll('span')].find(s => s.children.length === 0 && s.textContent === 'Worked')!
-      const range = document.createRange(); range.selectNodeContents(word)
-      const svg = el.querySelector('svg')!.getBoundingClientRect()
-      return { whole: word.scrollWidth <= word.clientWidth, text: range.getBoundingClientRect().width, inner: svg.width * (1 - 2 * 14 / 148) }
-    })
-    expect(fit.whole).toBe(true)
-    expect(fit.text, `"Worked" is ${Math.round(fit.text)} px in a ${Math.round(fit.inner)} px hole`).toBeLessThanOrEqual(fit.inner * 2 / 3)
-    const [d, r] = [(await donut.boundingBox())!, (await row.boundingBox())!]
-    expect(d.width).toBeLessThanOrEqual(150)
-    if (beside) expect(r.x).toBeGreaterThan(d.x + d.width)
-    else expect(r.y).toBeGreaterThan(d.y + d.height - 1)
-    expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
-    await page.waitForTimeout(1000) // the slice's sweep, for the picture only
-    await page.screenshot({ path: testInfo.outputPath(`season-objectives-${width}.png`) })
-    expect(unexpected).toEqual([])
-  })
-}
-
-// TRAK-552 (Season plan card 4/5): each result is a white tile that leads with the score, WON / DREW / LOST under it in
-// green, grey or red; opened, how each instruction went, in its colour.
-for (const [width, height] of [[1280, 800], [390, 844]] as const) {
-  test(`results at ${width} px: the score leads, the word under it in the result's colour`, async ({ context, page }, testInfo) => {
-    const unexpected: string[] = []
-    await backend(context, unexpected, ['U16'])
-    await page.setViewportSize({ width, height })
-    await page.goto('/coach/home')
-    await foldOf(page, 'U16').click()
-    const panel = page.getByRole('region', { name: 'U16 season plan' }).getByRole('region', { name: 'Results' })
-    const row = panel.getByRole('button', { name: /^vs Synthetic United, / })
-    const [score, word, opponent] = [row.getByText('2–1', { exact: true }), row.getByText('Won', { exact: true }), row.getByText('vs Synthetic United', { exact: true })]
-    await expect(word).toHaveCSS('color', await page.evaluate(() => `rgb(${getComputedStyle(document.documentElement).getPropertyValue('--t-success').trim().split(/\s+/).join(', ')})`))
-    const [s, w, o] = [(await score.boundingBox())!, (await word.boundingBox())!, (await opponent.boundingBox())!]
-    expect(w.y).toBeGreaterThanOrEqual(s.y + s.height - 1)
-    expect(o.x).toBeGreaterThan(Math.max(s.x + s.width, w.x + w.width))
-    await row.click()
-    // TRAK-903: no amber; Partly is ink.
-    await expect(panel.getByText('Partly', { exact: true })).toHaveCSS('color', await page.evaluate(() => `rgb(${getComputedStyle(document.documentElement).getPropertyValue('--t-ink').trim().split(/\s+/).join(', ')})`))
-    expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
-    await panel.scrollIntoViewIfNeeded()
-    await page.screenshot({ path: testInfo.outputPath(`results-${width}.png`) })
-    expect(unexpected).toEqual([])
-  })
-}
-
-// TRAK-553 (Season plan card 5/5): the squad at a glance, one bar split by group with a legend in the same colours;
-// Show players opens the names, one column per group, side by side on a laptop and stacked on a phone.
-for (const [width, height, beside] of [[1280, 800, true], [390, 844, false]] as const) {
-  test(`player objectives at ${width} px: one bar, a legend, and Show players in ${beside ? 'columns' : 'one column'}`, async ({ context, page }, testInfo) => {
-    const unexpected: string[] = []
-    await backend(context, unexpected, ['U16'])
-    await page.setViewportSize({ width, height })
-    await page.goto('/coach/home')
-    await foldOf(page, 'U16').click()
-    const panel = page.getByRole('region', { name: 'U16 season plan' }).getByRole('region', { name: 'Player objectives' })
-    const bar = panel.getByRole('img', { name: / of 3 players$/ })
-    await expect(bar).toBeVisible()
-    // Each part of the bar is its group's legend colour, in the same order.
-    const parts = await bar.locator('span').evaluateAll(spans => spans.map(s => getComputedStyle(s).backgroundColor))
-    const keys = await panel.locator('ul[aria-hidden="true"] i').evaluateAll(marks => marks.map(m => getComputedStyle(m).backgroundColor))
-    expect(parts.length).toBeGreaterThan(1)
-    expect(parts).toEqual(keys)
-    await panel.getByRole('button', { name: 'Show players' }).click()
-    const columns = panel.getByRole('heading', { level: 4 })
-    await expect(columns.first()).toBeVisible()
-    const boxes = await columns.evaluateAll(hs => hs.map(h => { const r = h.parentElement!.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width } }))
-    if (beside) expect(new Set(boxes.map(b => Math.round(b.y))).size, 'the columns share a top').toBe(1)
-    else expect(boxes.every((b, i) => i === 0 || b.y > boxes[i - 1].y)).toBe(true)
-    await expect(panel.getByText('Holds the line together')).toBeVisible()
-    expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
-    await panel.scrollIntoViewIfNeeded()
-    await page.screenshot({ path: testInfo.outputPath(`player-objectives-${width}.png`) })
+    const card = page.getByRole('region', { name: /U16/ }).first()
+    await card.locator('button[aria-expanded]').first().click()
+    const line = card.locator('section.bg-brand')
+    await expect(line.locator('li[data-report]').last()).toHaveAttribute('data-report', 'due')
+    const kinds = await line.locator('li[data-report]').evaluateAll(lis => lis.map(li => li.getAttribute('data-report')))
+    expect(kinds.filter(k => k === 'due')).toHaveLength(1)
+    const label = line.locator('li[data-report="due"] span[aria-hidden="true"] > span:visible')
+    await expect(label).toHaveText(width < 1024 ? 'Εκκρεμεί' : 'Εκκρεμεί αναφορά')
+    const [b, l] = [(await label.boundingBox())!, (await line.boundingBox())!]
+    expect(b.x + b.width).toBeLessThanOrEqual(l.x + l.width)
     expect(unexpected).toEqual([])
   })
 }

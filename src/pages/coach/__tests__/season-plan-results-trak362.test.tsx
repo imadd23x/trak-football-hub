@@ -1,20 +1,18 @@
 /**
  * TRAK-362 (Season plan 14/18, spec TRAK-348): match results inside Home's open Season plan card. One row per published
  * match evaluation for the squad this season, newest first, with the date, the opponent and the score, said as Matches
- * home's Previous matches says it. Drafts, cancelled matches, another squad's and last season's never show. Each row
- * starts folded and opens, by keyboard or touch, to how each instruction went; "No instructions" when there were none.
- * The latest three show, and Show all lists the rest. Synthetic people.
+ * home's Previous matches says it. Drafts, cancelled matches, another squad's and last season's never show. TRAK-923:
+ * the latest four as cards, then All results with the season's count. Synthetic people.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { table, rpc, SUPABASE_URL } from '../../../../tests/msw/supabase'
 import { forgetScreens } from '@/lib/screen-memory'
-import { instructionsWent, matchOutcome, matchResult } from '@/lib/games/results'
+import { matchOutcome, matchResult } from '@/lib/games/results'
 
 let n = 0
 let COACH = { id: 'coach-362' }
@@ -69,6 +67,8 @@ beforeEach(() => {
     table('player_objectives', []),
     table('objective_progress', []),
     table('player_watches', []),
+    table('season_evaluations', []),
+    rpc('stuck_player_objectives', () => []),
     http.get(`${SUPABASE_URL}/rest/v1/coach_calendar_events`, () => HttpResponse.json(matches.map(event))),
     http.get(`${SUPABASE_URL}/rest/v1/game_evaluations`, ({ request }) => {
       const asked = ids(new URL(request.url))
@@ -92,57 +92,32 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); forgetScreens(); localStorage.clear() })
 
-const user = () => userEvent.setup()
 const results = async () => {
   const card = await screen.findByRole('region', { name: 'U16 season plan' })
-  // TRAK-550: each part of the open card is a section named by its title.
   return within(card).findByRole('region', { name: 'Results' })
 }
-const rowButtons = (scope: HTMLElement) => within(scope).getAllByRole('button').filter(b => b.hasAttribute('aria-expanded'))
+/** The match cards, without All results. */
+const cards = (scope: HTMLElement) => within(scope).getAllByRole('listitem').filter(li => !within(li).queryByRole('link'))
 
 describe('TRAK-362 results in the Season plan card', () => {
   it('shows only the squad’s published matches this season, newest first, with the score said as Matches home says it', async () => {
     renderApp('/coach/home')
     const list = await results()
-    const rows = rowButtons(list)
-    // Named as Matches home says it; TRAK-552: on screen each row leads with the score, its word under it.
-    expect(rows.map(r => r.getAttribute('aria-label'))).toEqual([
-      expect.stringMatching(/^vs Synthetic United, .+, Won 2–1$/),
-      expect.stringMatching(/^vs Synthetic Rovers, .+, Drew 1–1$/),
-    ])
-    expect(rows.map(r => r.textContent)).toEqual([
-      expect.stringMatching(/^2–1Wonvs Synthetic United/),
-      expect.stringMatching(/^1–1Drewvs Synthetic Rovers/),
+    expect(cards(list).map(c => c.textContent)).toEqual([
+      expect.stringMatching(/vs Synthetic United2–1Won$/),
+      expect.stringMatching(/vs Synthetic Rovers1–1Drew$/),
     ])
     for (const gone of ['Synthetic Draft', 'Synthetic Cancelled', 'Synthetic Juniors', 'Synthetic Old']) expect(within(list).queryByText(new RegExp(gone))).toBeNull()
-    rows.forEach(r => expect(r).toHaveAttribute('aria-expanded', 'false'))
+    expect(list).toHaveTextContent('1won1drawn0lost')
   }, 30_000)
 
-  it('opens a row by keyboard and by touch to how each instruction went, or "No instructions"', async () => {
-    renderApp('/coach/home')
-    const list = await results()
-    const [united, rovers] = rowButtons(list)
-    united.focus()
-    await user().keyboard('{Enter}')
-    expect(united).toHaveAttribute('aria-expanded', 'true')
-    const went = await within(list).findByText('Press as one')
-    expect(went.closest('li')).toHaveTextContent('Press as oneWorked')
-    expect(within(list).getByText('Win the second ball').closest('li')).toHaveTextContent('Win the second ballDidn’t')
-
-    await user().pointer({ keys: '[TouchA]', target: rovers })
-    expect(rovers).toHaveAttribute('aria-expanded', 'true')
-    expect(united).toHaveAttribute('aria-expanded', 'false')
-    expect(await within(list).findByText('No instructions')).toBeInTheDocument()
-  }, 30_000)
-
-  it('shows the latest three, and Show all lists the rest', async () => {
+  it('shows the latest four, then All results with the season’s count', async () => {
     matches = Array.from({ length: 5 }, (_, i) => ({ id: `m-${i}`, day: `2026-10-0${i + 1}`, opponent: `Synthetic ${i + 1}` }))
     evaluations = matches.map((m, i) => published(m.id, i, 0))
     renderApp('/coach/home')
     const list = await results()
-    expect(rowButtons(list).map(r => r.textContent?.match(/Synthetic \d/)?.[0])).toEqual(['Synthetic 5', 'Synthetic 4', 'Synthetic 3'])
-    await user().click(within(list).getByRole('button', { name: 'Show all 5' }))
-    expect(rowButtons(list)).toHaveLength(5)
+    expect(cards(list).map(c => c.textContent?.match(/Synthetic \d/)?.[0])).toEqual(['Synthetic 5', 'Synthetic 4', 'Synthetic 3', 'Synthetic 2'])
+    expect(within(list).getByRole('link', { name: /All results/ })).toHaveTextContent('5All results')
   }, 30_000)
 
   it('says when there is no published match yet', async () => {
@@ -164,10 +139,5 @@ describe('TRAK-362 how a result is said', () => {
     expect(matchOutcome(0, 0)).toEqual({ score: '0–0', word: 'Drew', tone: 'neutral' })
     expect(matchOutcome(1, 3)).toEqual({ score: '1–3', word: 'Lost', tone: 'danger' })
     expect(matchOutcome(null, 2)).toEqual({ score: null, word: 'Published', tone: 'neutral' })
-  })
-  it('pairs each instruction with its answer, in order, and skips empty ones', () => {
-    expect(instructionsWent([{ title: 'Press as one' }, { title: ' ' }, { title: 'Stay compact' }], ['partly', null, 'worked']))
-      .toEqual([{ title: 'Press as one', went: 'Partly', seasonObjectiveId: null }, { title: 'Stay compact', went: 'Worked', seasonObjectiveId: null }])
-    expect(instructionsWent(null, null)).toEqual([])
   })
 })

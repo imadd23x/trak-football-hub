@@ -426,5 +426,11 @@
   "objWorkedWord": "worked",
   "positionsAndObjectives": "Player positions and objectives",
   "openPlayer": "Open player",
-  "editPositions": "Edit positions"
+  "editPositions": "Edit positions",
+  "reportsSentWord": "reports sent",
+  "results_won": "won",
+  "results_drawn": "drawn",
+  "results_lost": "lost",
+  "allResults": "All results",
+  "openPlayerObjectives": "Open {{name}}’s objectives"
 }

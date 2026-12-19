@@ -45,12 +45,6 @@ describe('done marks stay green, the pitch has its own green', () => {
 })
 
 describe('the palette change leaves nothing unreadable or lost (whole-branch review)', () => {
-  it('the season objectives donut is in shades of green (TRAK-551)', () => {
-    const line = lineOf('components/coach/home/SeasonPlanCard.tsx', 'const OBJECTIVE_GREENS')
-    expect(line).toContain('--t-success')
-    expect(line).not.toContain('--t-brand')
-  })
-
   it("the club's copied tick is green", () => {
     expect(lineOf('pages/club/ClubProfile.tsx', '<Check size={18} style=')).toContain('--t-success')
   })

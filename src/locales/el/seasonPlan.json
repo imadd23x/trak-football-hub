@@ -426,5 +426,11 @@
   "objWorkedWord": "λειτούργησε",
   "positionsAndObjectives": "Θέσεις και στόχοι παικτών",
   "openPlayer": "Άνοιγμα παίκτη",
-  "editPositions": "Επεξεργασία θέσεων"
+  "editPositions": "Επεξεργασία θέσεων",
+  "reportsSentWord": "αναφορές στάλθηκαν",
+  "results_won": "νίκες",
+  "results_drawn": "ισοπαλίες",
+  "results_lost": "ήττες",
+  "allResults": "Όλα τα αποτελέσματα",
+  "openPlayerObjectives": "Άνοιξε τους στόχους: {{name}}"
 }

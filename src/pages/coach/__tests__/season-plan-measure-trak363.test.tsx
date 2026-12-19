@@ -1,12 +1,10 @@
 /**
- * TRAK-363 (Season plan 15/18, spec TRAK-348): each season objective measured on Home from matches only: the share of its
- * matches that Worked (Good from 60 %, Watch from 40 %, At risk below), a donut with a segment per objective, selecting
- * one lists its matches, two Didn'ts in a row need attention, and a result's instruction names the objective it
- * carried. A typed instruction doesn't count. Synthetic people.
+ * TRAK-363 (Season plan 15/18, spec TRAK-348), as TRAK-923 shows it: each season objective measured on Home from matches
+ * only, a block per match and "x of y worked"; two Didn'ts in a row need attention; Results counts the season and shows
+ * the last matches as cards. A typed instruction doesn't count. Synthetic people.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
@@ -76,6 +74,8 @@ beforeEach(() => {
     table('player_objectives', []),
     table('objective_progress', []),
     table('player_watches', []),
+    table('season_evaluations', []),
+    rpc('stuck_player_objectives', () => []),
     http.get(`${SUPABASE_URL}/rest/v1/coach_calendar_events`, () => HttpResponse.json(matches.map(event))),
     http.get(`${SUPABASE_URL}/rest/v1/game_evaluations`, ({ request }) => {
       const asked = ids(new URL(request.url))
@@ -99,56 +99,52 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); forgetScreens(); localStorage.clear() })
 
-const user = () => userEvent.setup()
-const results = async () => {
+const part = async (name: string) => {
   const card = await screen.findByRole('region', { name: 'U16 season plan' })
-  // TRAK-550: each part of the open card is a section named by its title.
-  return within(card).findByRole('region', { name: 'Results' })
+  return within(card).findByRole('region', { name })
 }
-const rowButtons = (scope: HTMLElement) => within(scope).getAllByRole('button').filter(b => b.hasAttribute('aria-expanded'))
-
-const objectivesBlock = async () => {
-  const card = await screen.findByRole('region', { name: 'U16 season plan' })
-  return within(card).findByRole('region', { name: 'Season objectives' })
-}
+const objective = (block: HTMLElement, title: string) => within(block).getByText(title).closest('li')!
 
 describe('TRAK-363 season objectives measured on Home', () => {
-  it('measures each objective from its matches only, with Good, Watch or At risk, and a donut', async () => {
+  it('measures each objective from its matches only, a block per match', async () => {
     renderApp('/coach/home')
-    const block = await objectivesBlock()
-    const press = within(block).getByRole('button', { name: /^Win it back within 5 seconds/ })
-    // 2 of 3 Worked (67 %); the typed instruction in m4 doesn't count.
-    expect(press).toHaveTextContent('Worked in 2 of 3 matches · 67%')
-    expect(press).toHaveTextContent('Good')
-    expect(within(block).getByRole('button', { name: /^Stay compact/ })).toHaveTextContent('Worked in 0 of 2 matches · 0%At risk')
-    expect(within(block).getByRole('button', { name: /^Own the set pieces/ })).toHaveTextContent('No match yet')
-    expect(within(block).getByRole('figure', { name: 'Times each season objective worked' })).toBeInTheDocument()
-    // TRAK-382: the donut draws no slice for 0, so the objective with matches that never worked is named under it.
-    expect(within(block).getByText(/^Worked 0 times:/)).toHaveTextContent('Worked 0 times: Stay compact')
+    const block = await part('Season objectives')
+    // 2 of 3 Worked; the typed instruction in m4 doesn't count.
+    const press = objective(block, 'Win it back within 5 seconds')
+    expect(press).toHaveTextContent('2 of 3worked')
+    expect(press.querySelectorAll('i')).toHaveLength(3)
+    expect(press.querySelectorAll('i.bg-brand')).toHaveLength(2)
+    expect(objective(block, 'Stay compact')).toHaveTextContent('0 of 2worked')
+    expect(objective(block, 'Own the set pieces')).toHaveTextContent('No match yet')
   }, 30_000)
 
-  it('lists an objective’s matches when it’s selected, and flags two Didn’ts in a row', async () => {
-    const user = userEvent.setup()
+  it('flags two Didn’ts in a row under the objectives', async () => {
     renderApp('/coach/home')
-    const block = await objectivesBlock()
-    await user.click(within(block).getByRole('button', { name: /^Win it back within 5 seconds/ }))
-    const list = within(block).getByRole('heading', { name: 'Win it back within 5 seconds: match by match' }).parentElement!
-    expect(within(list).getAllByRole('listitem').map(li => li.textContent)).toEqual([
-      expect.stringMatching(/^vs Synthetic City.*Partly$/), expect.stringMatching(/^vs Synthetic United.*Worked$/), expect.stringMatching(/^vs Synthetic Rovers.*Worked$/),
-    ])
+    const block = await part('Season objectives')
     const attention = within(block).getByRole('status')
     expect(attention).toHaveTextContent('Needs your attention')
     expect(attention).toHaveTextContent('Stay compact: didn’t work in the last two matches.')
     expect(attention).not.toHaveTextContent('Win it back')
   }, 30_000)
 
-  it('names the season objective an instruction carried on its result row', async () => {
-    const user = userEvent.setup()
+  it('counts the season’s results and shows the last four as cards, then All results', async () => {
+    matches.push({ id: 'm5', day: '2026-10-31', opponent: 'Synthetic Athletic' })
+    evaluations.push(published('m5', 1, 2))
     renderApp('/coach/home')
-    const card = await screen.findByRole('region', { name: 'U16 season plan' })
-    const results = await within(card).findByRole('region', { name: 'Results' })
-    await user.click(within(results).getByRole('button', { name: /^vs Synthetic United/ }))
-    const press = await within(results).findByText('Press as one')
-    expect(press.closest('li')).toHaveTextContent('Press as oneSeason objective: Win it back within 5 secondsWorked')
+    const results = await part('Results')
+    expect(results).toHaveTextContent('2won1drawn2lost')
+    const cards = within(results).getAllByRole('listitem')
+    // Newest first, four of them, then All results with the season's count.
+    expect(cards.slice(0, 4).map(c => c.textContent)).toEqual([
+      expect.stringMatching(/vs Synthetic Athletic1–2Lost$/), expect.stringMatching(/vs Synthetic Typed3–0Won$/),
+      expect.stringMatching(/vs Synthetic City0–1Lost$/), expect.stringMatching(/vs Synthetic United1–1Drew$/),
+    ])
+    expect(within(results).queryByText(/Synthetic Rovers/)).toBeNull()
+    const all = within(results).getByRole('link', { name: /All results/ })
+    expect(all).toHaveTextContent('5All results')
+    expect(all).toHaveAttribute('href', '/coach/matches/past')
+    // TRAK-915: the outcome is a coloured word, no box.
+    expect(within(cards[0]).getByText('Lost')).toHaveClass('text-danger')
+    expect(within(cards[0]).getByText('Lost').className).not.toMatch(/\bbg-|rounded/)
   }, 30_000)
 })

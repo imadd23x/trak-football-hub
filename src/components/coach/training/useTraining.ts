@@ -196,6 +196,19 @@ export function useSaveDraft(eventId: string) {
 
 /* ── TRAK-339: Notes, who came, past trainings ──────────────────────────── */
 
+/** TRAK-929: the Drills tab's builder emptied of drills: its draft goes, so the training reads as it was. */
+export function useDropDraft(eventId: string) {
+  const { user } = useAuth()
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from('training_plan_drafts').delete().eq('event_id', eventId)
+      if (error) throw error
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: ['coach', user?.id, 'training-drafts'] }),
+  })
+}
+
 export type Notes = { again: Again | null; note: string }
 
 /** Every training the coach has answered Notes for (or skipped), by training. The database returns only their own. */

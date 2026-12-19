@@ -4,7 +4,8 @@
  * are named after footballers.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { cleanup, screen } from '@testing-library/react'
+import { cleanup, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { i18n, showLanguage, SOURCE_LANGUAGE } from '@/lib/i18n'
 import { renderApp } from '../../../../tests/support/render-app'
@@ -32,14 +33,17 @@ beforeEach(async () => {
 afterEach(async () => { cleanup(); await i18n.changeLanguage(SOURCE_LANGUAGE); localStorage.clear() })
 
 describe('TRAK-408: the Drill Library in Greek', { timeout: 20_000 }, () => {
-  it('the home: Find a drill, My drills, All drills and the kinds heading', async () => {
+  // TRAK-929: Build a session over every drill, and one menu.
+  it('the home: Build a session, All drills with its count, the kinds and the menu', async () => {
+    const user = userEvent.setup()
     renderApp('/coach/training/drills')
-    expect(await screen.findByRole('heading', { name: 'Βρείτε άσκηση' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Φτιάξτε μια προπόνηση' })).toBeInTheDocument()
     expect(screen.getByRole('searchbox', { name: 'Αναζήτηση ασκήσεων' })).toBeInTheDocument()
-    expect(await screen.findByRole('link', { name: /Οι Ασκήσεις μου.*Τίποτα ακόμα/ })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: new RegExp(`Όλες οι ασκήσεις.*${LIBRARY.length} συνολικά`) })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Τι είδους εξάσκηση;' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Αλλάξτε οποιαδήποτε άσκηση' })).toBeInTheDocument()
+    const list = await screen.findByRole('region', { name: new RegExp(`^Όλες οι ασκήσεις\\s*${LIBRARY.length}$`) })
+    await waitFor(() => expect(within(list).getAllByRole('heading', { level: 3 }).map(h => h.textContent?.replace(/\d+$/, ''))).toEqual(['Προετοιμασία', 'Τεχνική', 'Δεξιότητα', 'Συνθήκες αγώνα']))
+    await user.click(screen.getByRole('button', { name: 'Οι Ασκήσεις μου και άλλα' }))
+    expect(within(await screen.findByRole('menu')).getAllByRole('menuitem').map(item => item.textContent))
+      .toEqual(['Οι Ασκήσεις μου · 0', 'Ατομική δουλειά', 'Τερματοφύλακες', 'Αλλάξτε οποιαδήποτε άσκηση'])
   })
 
   it("a drill's page: Players today, Easier, Harder, its sections and Add to training", async () => {

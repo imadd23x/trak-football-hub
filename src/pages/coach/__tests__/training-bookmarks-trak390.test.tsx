@@ -94,9 +94,12 @@ describe('TRAK-390: bookmarks', { timeout: 20_000 }, () => {
 
   it('My drills on the home counts them; its page shows them grouped by kind', async () => {
     bookmarksTable([drill('Go wide first').id, drill('Keep the ball').id, drill('Moving warm-up').id, 'lib-gone-since'])
+    const user = userEvent.setup()
     renderApp('/coach/training/drills')
-    // A drill no longer in the Library isn't counted.
-    expect(await screen.findByRole('link', { name: /My drills.*3 drills/ })).toBeInTheDocument()
+    // A drill no longer in the Library isn't counted. TRAK-929: the count is on the menu's My drills, and on Bookmarked.
+    expect(await screen.findByRole('button', { name: 'Bookmarked 3' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'My drills and more' }))
+    expect(await screen.findByRole('menuitem', { name: 'My drills · 3' })).toBeInTheDocument()
     cleanup()
     renderApp('/coach/training/drills/mine')
     await screen.findByRole('heading', { name: 'My drills', level: 1 })

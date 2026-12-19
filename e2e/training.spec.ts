@@ -251,31 +251,39 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     expect(errors).toEqual([])
   })
 
-  // TRAK-387 (Drill Library 3/11): Drills is the Library: Find a drill, My drills and All drills, the three kinds, a
-  // practice page and a drill's page, each picture fitted to the squad. No coach-made drills.
+  // TRAK-387 (Drill Library 3/11): Drills is the Library: a practice page and a drill's page, each picture fitted to the
+  // squad. No coach-made drills. TRAK-929: the landing is "Build a session" over every drill, with My drills, Individual
+  // work, Goalkeeping and Change any practice in one menu (no Club drills here: this academy has none).
   test(`Drills at ${width} px: the Library home, a practice page and a drill (Harder, Players today, Another drill, bookmarks)`, async ({ page, context }, testInfo) => {
     const { unexpected, errors } = await open(page, context, '/coach/training/drills', width, height)
-    await expect(page.getByRole('heading', { name: 'Find a drill' })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Build a session' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'New drill' })).toHaveCount(0)
-    const kinds = page.getByRole('region', { name: 'What kind of practice?' })
-    await expect(kinds.getByRole('link')).toHaveCount(6) // the three tiles, Change any practice, Individual work, Goalkeeping
-    // TRAK-394: the old FA Library's tiles left Drills.
+    // TRAK-394: the old FA Library's tiles left Drills. TRAK-929: so did the kinds' tiles.
     await expect(page.getByRole('region', { name: 'From the Library' })).toHaveCount(0)
+    await expect(page.getByRole('region', { name: 'What kind of practice?' })).toHaveCount(0)
     await page.waitForTimeout(500)
-    await page.screenshot({ path: testInfo.outputPath(`training-drills-${width}.png`), fullPage: true })
+    await page.screenshot({ path: testInfo.outputPath(`training-drills-${width}.png`) })
     expect(await sideways(page)).toBeLessThanOrEqual(0)
-    const keyboard = await everyControlByKeyboard(page, '.trak-wide')
-    expect(keyboard.missed).toEqual([])
+    // Every drill is on the page now, so the keyboard check covers the top: the panel and the list's own controls.
+    for (const scope of ['section[aria-labelledby="build-session"]', 'section[aria-labelledby="drills-heading"] > div:first-child']) {
+      const keyboard = await everyControlByKeyboard(page, scope)
+      expect(keyboard.missed).toEqual([])
+    }
+    // After the keyboard walk: closing the menu hands focus back to its button, below the panel.
+    await page.getByRole('button', { name: 'My drills and more' }).click()
+    await expect(page.getByRole('menuitem')).toHaveText(['My drills · 0', 'Individual work', 'Goalkeeping', 'Change any practice'])
+    await page.keyboard.press('Escape')
 
-    // Typing shows picture cards in place of everything else.
+    // The search narrows every group.
+    const cards = page.locator('a[href^="/coach/training/drills/d/"]')
     await page.getByRole('searchbox', { name: 'Search drills' }).fill('piggy in the middle')
-    await expect(page.getByRole('list', { name: 'Drills found' }).getByRole('link')).toHaveCount(6)
-    await expect(kinds).toHaveCount(0)
+    await expect(cards).toHaveCount(6)
     await page.screenshot({ path: testInfo.outputPath(`training-drills-search-${width}.png`), fullPage: true })
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await page.getByRole('searchbox', { name: 'Search drills' }).fill('')
 
-    await page.getByRole('region', { name: 'What kind of practice?' }).getByRole('link', { name: /^Skill/ }).click()
+    // A practice page keeps its address (TRAK-929 took its tile off the landing).
+    await page.goto('/coach/training/drills/kind/skill')
     await expect(page.getByRole('heading', { name: 'Skill practices', level: 1 })).toBeVisible()
     await page.waitForTimeout(400)
     await page.screenshot({ path: testInfo.outputPath(`training-drills-skill-${width}.png`), fullPage: true })
@@ -320,7 +328,9 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
   // what changes, and Conditions' three rules.
   test(`Change any practice at ${width} px: the five things, an example, Conditions`, async ({ page, context }, testInfo) => {
     const { unexpected, errors } = await open(page, context, '/coach/training/drills', width, height)
-    await page.getByRole('link', { name: 'Change any practice' }).click()
+    // TRAK-929: from the Drills tab's one menu.
+    await page.getByRole('button', { name: 'My drills and more' }).click()
+    await page.getByRole('menuitem', { name: 'Change any practice' }).click()
     await expect(page.getByRole('heading', { name: 'Change any practice', level: 1 })).toBeVisible()
     await expect(page.getByRole('img', { name: 'Area shape and size example: 20 wide, 40 long' })).toBeVisible()
     await page.getByRole('group', { name: 'Five things that shape a practice' }).getByRole('button', { name: 'Direction' }).click()
@@ -390,8 +400,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     const { unexpected, errors } = await open(page, context, '/coach/training/drills', width, height, [today, ...TRAININGS], [],
       [...SESSIONS, { id: 's-now', event_id: 't-now', session_type: 'training', title: 'Keep it tight', session_date: null, training_type: null, notes: null }],
       [{ session_id: 's-now', squad_player_id: 'sq-1', status: 'present' }])
-    // Library → a drill → bookmark.
-    await page.getByRole('region', { name: 'What kind of practice?' }).getByRole('link', { name: /^Skill/ }).click()
+    // Library → a drill → bookmark. TRAK-929: every drill is on the Drills tab.
     await page.getByRole('link', { name: /^Keep the ball/ }).click()
     await expect(page.getByRole('heading', { name: 'Keep the ball', level: 1 })).toBeVisible()
     await page.getByRole('button', { name: 'Add to My drills' }).click()
@@ -917,6 +926,144 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
     await page.waitForTimeout(300)
     await page.screenshot({ path: testInfo.outputPath(`877-game-${width}-${language}.png`), fullPage: true })
     expect(await sideways(page)).toBeLessThanOrEqual(0)
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
+  })
+}
+
+// TRAK-929 (Coach reimagined Drills 1/3, 19 Dec mockup): Drills opens closed, "Build a session" with the next training
+// over every drill, grouped by kind. Opened, the builder fills four parts from the list (Add moves on to the next empty
+// part; Swap in, In session, Undo, the bin and ±5 min), then Save to <day> saves the plan the training's page shows.
+// A plan from the planner that doesn't fit the four parts opens in the planner, and nothing on Drills writes it.
+// English at 390 and 1,440 px, Greek at 2,560 px.
+for (const [width, height, language] of [[390, 844, 'en'], [1440, 900, 'en'], [2560, 1440, 'el']] as const) {
+  const el = language === 'el'
+  const w = el
+    ? { build: 'Φτιάξτε μια προπόνηση', next: 'Επόμενη προπόνηση', all: 'Όλες οι ασκήσεις', noPlan: 'Χωρίς πλάνο', ready: 'Το πλάνο είναι έτοιμο',
+        kinds: ['Προετοιμασία', 'Τεχνική', 'Δεξιότητα', 'Συνθήκες αγώνα'], parts: 'Τα μέρη της προπόνησης', choosing: 'Επιλογή', empty: 'Κενό',
+        add: 'Προσθήκη', swapIn: 'Αντικατάσταση', inSession: 'Στην προπόνηση', undo: 'Αναίρεση', more: '5 λεπτά περισσότερα', less: '5 λεπτά λιγότερα',
+        ofPlanned: 'από 90 λ. στο πλάνο', over: '5 λ. παραπάνω', added: (n: string) => `Προστέθηκε: ${n}.`, swapped: (n: string) => `Αντικαταστάθηκε με: ${n}.`,
+        removed: (n: string) => `Αφαιρέθηκε: ${n}.`, remove: (n: string) => `Αφαίρεση: ${n}`, saveTo: (d: string) => `Αποθήκευση για ${d}`,
+        savedTo: (d: string) => `Αποθηκεύτηκε στην προπόνηση (${d}).`, saved: 'Αποθηκεύτηκε', thePlan: 'Το πλάνο', planner: 'Άνοιγμα στον σχεδιασμό', close: 'Κλείσιμο',
+        drills: { warm: 'Ζέσταμα σε κίνηση', pass: 'Πάσα και ακολουθώ', keep: 'Κράτα τη μπάλα', four: 'Τέσσερα τεταρτημόρια', score: 'Πάσες και μετά γκολ' } }
+    : { build: 'Build a session', next: 'Next training', all: 'All drills', noPlan: 'No plan', ready: 'Plan ready',
+        kinds: ['Get ready', 'Technical', 'Skill', 'Game related'], parts: 'The session\'s parts', choosing: 'Choosing', empty: 'Empty',
+        add: 'Add', swapIn: 'Swap in', inSession: 'In session', undo: 'Undo', more: '5 minutes more', less: '5 minutes less',
+        ofPlanned: 'of 90 min planned', over: 'Over by 5 min', added: (n: string) => `${n} added.`, swapped: (n: string) => `${n} swapped in.`,
+        removed: (n: string) => `${n} removed.`, remove: (n: string) => `Remove ${n}`, saveTo: (d: string) => `Save to ${d}`,
+        savedTo: (d: string) => `Saved to ${d}'s training.`, saved: 'Saved', thePlan: 'The plan', planner: 'Open in the planner', close: 'Close the builder',
+        drills: { warm: 'Moving warm-up', pass: 'Pass and follow', keep: 'Keep the ball', four: 'Four corners', score: 'Pass then score' } }
+  const day = new Intl.DateTimeFormat(language, { weekday: 'long', timeZone: 'UTC' }).format(Date.parse(`${TRAININGS[0].event_date}T12:00:00Z`))
+  const toast = (page: Page, text: string) => page.locator('[data-sonner-toast]').filter({ hasText: text })
+
+  test(`TRAK-929: Drills builds and saves the next training's session at ${width} px (${language})`, async ({ page, context }, testInfo) => {
+    if (el) await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
+    const sent: { p_event_id: string; p_practices: Record<string, unknown>[] }[] = []
+    page.on('request', req => { if (req.url().endsWith('/rest/v1/rpc/save_training_plan')) sent.push(req.postDataJSON()) })
+    const { unexpected, errors } = await open(page, context, '/coach/training/drills', width, height)
+
+    // Closed: the next training (Thursday's, U16), and every drill once, in its kind's group.
+    const start = page.getByRole('region', { name: w.build })
+    const card = start.getByRole('button', { name: new RegExp(w.next) })
+    await expect(card).toContainText(w.noPlan)
+    const heading = page.getByRole('heading', { level: 2, name: new RegExp(`^${w.all}`) })
+    const total = Number((await heading.textContent())!.replace(/\D/g, ''))
+    expect(total).toBeGreaterThan(40)
+    const drills = page.locator('a[href^="/coach/training/drills/d/"]')
+    await expect(drills).toHaveCount(total)
+    expect(new Set(await drills.evaluateAll(els => els.map(a => a.getAttribute('href')))).size).toBe(total)
+    await expect(page.getByRole('heading', { level: 3 })).toHaveText(w.kinds.map(k => new RegExp(`^${k}\\d+$`)))
+    await expect(page.getByRole('button', { name: new RegExp(`^${w.add}: `) })).toHaveCount(0)
+    await page.waitForTimeout(500)
+    await page.screenshot({ path: testInfo.outputPath(`929-drills-${width}-${language}.png`), fullPage: true })
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+
+    // Open: four empty parts, the first being chosen, and the list down to its kind.
+    await card.click()
+    await expect(page).toHaveURL(/[?&]build=t-thu/)
+    const panel = page.getByRole('region', { name: w.next })
+    const parts = panel.getByRole('list', { name: w.parts }).getByRole('button')
+    await expect(parts).toHaveCount(4)
+    await expect(parts.first()).toContainText(w.choosing)
+    await expect(parts.nth(1)).toContainText(w.empty)
+    await expect(panel).toContainText(w.ofPlanned)
+    await expect(page.getByRole('heading', { level: 2, name: new RegExp(w.kinds[0]) })).toBeVisible()
+
+    // Add fills the part and moves on to the next empty one.
+    const add = (name: string) => page.getByRole('button', { name: `${w.add}: ${name}`, exact: true }).click()
+    await add(w.drills.warm)
+    await expect(toast(page, w.added(w.drills.warm))).toBeVisible()
+    await expect(parts.nth(1)).toContainText(w.choosing)
+    await add(w.drills.pass)
+    await add(w.drills.keep)
+    await add(w.drills.score)
+    await expect(panel.locator('.font-kit')).toHaveText('75')
+    const keys = await everyControlByKeyboard(page, `section[aria-label="${w.next}"]`)
+    expect(keys.count).toBeGreaterThanOrEqual(8)
+    expect(keys.missed).toEqual([])
+
+    // ±5 min on the part chosen (Game related, the last filled): over the training's 90 min, then back.
+    for (let i = 0; i < 4; i++) await panel.getByRole('button', { name: w.more }).click()
+    await expect(panel.getByText(w.over)).toBeVisible()
+    await panel.getByRole('button', { name: w.less }).click()
+    await expect(panel.getByText(w.over)).toHaveCount(0)
+
+    // Swap in, In session, and Undo.
+    await parts.nth(2).click()
+    await expect(page.getByRole('button', { name: `${w.inSession}: ${w.drills.keep}` })).toBeDisabled()
+    await page.getByRole('button', { name: `${w.swapIn}: ${w.drills.four}` }).click()
+    await expect(parts.nth(2)).toContainText(w.drills.four)
+    await toast(page, w.swapped(w.drills.four)).getByRole('button', { name: w.undo }).click()
+    await expect(parts.nth(2)).toContainText(w.drills.keep)
+    // The bin, and Undo.
+    await panel.getByRole('button', { name: w.remove(w.drills.keep) }).click()
+    await expect(parts.nth(2)).toContainText(w.choosing)
+    await toast(page, w.removed(w.drills.keep)).getByRole('button', { name: w.undo }).click()
+    await expect(parts.nth(2)).toContainText(w.drills.keep)
+    await page.waitForTimeout(500)
+    await page.screenshot({ path: testInfo.outputPath(`929-builder-${width}-${language}.png`), fullPage: true })
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+
+    // Save to Thursday: the plan the planner saves, then Saved until the next change.
+    await panel.getByRole('button', { name: w.saveTo(day) }).click()
+    await expect(toast(page, w.savedTo(day))).toBeVisible()
+    await expect(panel.getByRole('button', { name: w.saved })).toBeDisabled()
+    expect(sent.map(s => s.p_event_id)).toEqual(['t-thu'])
+    expect(sent[0].p_practices.map(p => [p.part_type, p.trak_drill, p.minutes])).toEqual([
+      ['warmup', 'lib-moving-warm-up', 15], ['passing', 'lib-pass-and-follow', 20], ['rondo', 'lib-keep-the-ball', 20], ['game', 'lib-pass-then-score', 35]])
+
+    // The training's own page shows the same plan.
+    await page.goto('/coach/training/t-thu?tab=plan')
+    const plan = page.getByRole('list', { name: w.thePlan }).getByRole('listitem')
+    await expect(plan).toHaveCount(5)
+    // Review & share names each drill as the plan saved it, in English (TRAK-409), in either language.
+    for (const [i, name] of ['Moving warm-up', 'Pass and follow', 'Keep the ball', 'Pass then score'].entries()) await expect(plan.nth(i + 1)).toContainText(name)
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
+  })
+
+  test(`TRAK-929: a planner plan of five parts opens in the planner, untouched, at ${width} px (${language})`, async ({ page, context }, testInfo) => {
+    if (el) await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
+    const five = ['warmup', 'passing', 'rondo', 'functional', 'game'].map((type, i) => ({ position: i + 1, name: `Drill ${i + 1}`, minutes: 15, how: '',
+      tell: '', area: '', numbers: '', direction: '', targets: '', conditions: '', source: 'own', drill_id: null, library_session: null, part: `Part ${i + 1}`, part_type: type }))
+    const writes: string[] = []
+    page.on('request', req => { if (req.method() !== 'GET' && /training_plan|save_training_plan/.test(req.url())) writes.push(`${req.method()} ${req.url()}`) })
+    const { unexpected, errors } = await open(page, context, '/coach/training/drills', width, height, TRAININGS, [['t-thu', five]])
+    const card = page.getByRole('region', { name: w.build }).getByRole('button', { name: new RegExp(w.next) })
+    await expect(card).toContainText(w.ready)
+    await card.click()
+    const panel = page.getByRole('region', { name: w.next })
+    await expect(panel.getByRole('list', { name: w.parts }).getByRole('listitem')).toHaveCount(5)
+    await expect(panel.getByRole('link', { name: w.planner })).toHaveAttribute('href', '/coach/training/t-thu?tab=plan')
+    await expect(panel.getByRole('button', { name: w.saveTo(day) })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: new RegExp(`^${w.add}: `) })).toHaveCount(0)
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: testInfo.outputPath(`929-planner-plan-${width}-${language}.png`), fullPage: true })
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    await panel.getByRole('button', { name: w.close }).click()
+    await expect(page.getByRole('region', { name: w.build })).toBeVisible()
+    await page.waitForTimeout(1000)
+    expect(writes).toEqual([])
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
   })

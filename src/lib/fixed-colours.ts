@@ -36,9 +36,9 @@ export const PITCH = {
   zone: 'rgb(255 255 255 / 0.16)',
   middle: 'rgb(255 255 255 / 0.14)',
 } as const
-/** TRAK-387: the Drill Library's three tiles (8 Nov mockup), white text on each (5.3:1 or more): Technical slate,
- *  Skill green, Game related deep green. The same in every theme, as the Library's other tiles are. */
-export const PRACTICE_KIND_COLOURS = { technical: '#516D7C', skill: '#227632', game: '#084D1A' } as const
+/** TRAK-929 (19 Dec mockup): each kind's dot on the Drills tab and in its builder: Get ready brown, Technical slate, Skill
+ *  green, Game related clay. (Were TRAK-387's three tiles, which left Drills.) The same in every theme. */
+export const PRACTICE_KIND_COLOURS = { warmup: '#8C7457', technical: '#566F82', skill: '#2F7A55', game: '#9A5B3F' } as const
 /** TRAK-847: the badge pins' own metal, the gold centre spot on a pitch pin and the sheen as an earned pin turns.
  *  Metal is metal in every theme. */
 export const BADGE_METAL = { centre: '#F8E2B5', sheen: 'rgb(255 246 219 / 0.33)' } as const
@@ -62,3 +62,5 @@ export const RESULT_COLOURS = {
   D: { background: '#EAB308', color: '#2E2400' },
   L: { background: '#F87171', color: '#450A0A' },
 } as const
+/** TRAK-929: "Over by 10 min" in the Drills tab's builder: a yellow fill with ink words (no amber, TRAK-900), the D square's. */
+export const OVER_FILL = RESULT_COLOURS.D

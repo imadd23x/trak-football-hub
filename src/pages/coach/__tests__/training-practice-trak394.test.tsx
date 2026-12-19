@@ -43,7 +43,9 @@ describe('TRAK-394: Change any practice', { timeout: 20_000 }, () => {
   it('opens from the Drills tab on Area shape and size, with a picture, what changes and the key', async () => {
     const user = userEvent.setup()
     renderApp('/coach/training/drills')
-    await user.click(await screen.findByRole('link', { name: 'Change any practice' }))
+    // TRAK-929: from the Drills tab's one menu.
+    await user.click(await screen.findByRole('button', { name: 'My drills and more' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Change any practice' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Change any practice' })).toBeInTheDocument()
     expect(within(things()).getAllByRole('button').map(b => b.textContent)).toEqual(['Area shape and size', 'Numbers', 'Targets', 'Direction', 'Conditions'])
     expect(screen.getByRole('heading', { level: 2, name: /Passing between the other team’s lines/ })).toBeInTheDocument()

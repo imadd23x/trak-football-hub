@@ -161,8 +161,9 @@ describe('J8.5: a weekly training series', { timeout: 20_000 }, () => {
 
   it('marks a series week as Weekly on its card', async () => {
     await open()
-    // TRAK-159: the time leads the card.
-    // TRAK-255: the type word is in its own colour, so the line is read as a whole.
-    expect(screen.getByText((_, el) => el?.tagName === 'P' && /Training · Weekly/.test(el.textContent ?? ''))).toHaveTextContent('18:00 · Training · Weekly')
+    // TRAK-913: the row leads with its time, and its state line says the week repeats.
+    const week = screen.getAllByText('Training', { selector: 'p' })[0].closest('li') as HTMLElement
+    expect(within(week).getByText('18:00')).toBeInTheDocument()
+    expect(within(week).getByText('Repeats weekly')).toBeInTheDocument()
   })
 })

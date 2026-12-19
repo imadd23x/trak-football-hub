@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { cleanup, screen } from '@testing-library/react'
+import { cleanup, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
@@ -13,6 +14,9 @@ import { describeEventKit, KIT_COLLECTIONS, snapshotKit } from '@/lib/kit-templa
  * team kit's line as Trak saves it, in English, after a Greek "Εμφάνιση:". It now reads in the coach's language, as
  * on the event's page, the player's Home, the WhatsApp text, the emails and the calendar. English, and a kit the
  * coach typed, read exactly as before.
+ *
+ * TRAK-913 (Kostas, 19 Dec): the day's events became rows like Coming up, and the kit left the row for the event's
+ * pop-up, which shows a typed kit's words under "Kit" ("Εμφάνιση") and draws a picked one.
  */
 
 const COACH = { id: 'coach-1' }
@@ -43,19 +47,23 @@ beforeEach(() => {
 afterEach(async () => { cleanup(); await i18n.changeLanguage(SOURCE_LANGUAGE); localStorage.clear() })
 
 describe('TRAK-792 part 2: the kit line on the coach\'s Schedule', () => {
-  it('reads as before in English', async () => {
+  it('is not on the row in English; the event\'s pop-up shows it', async () => {
     renderApp('/coach/schedule')
-    expect(await screen.findByText('Kit: Home kit: Red shirt with white stripes, white trim, white shorts, red socks')).toBeInTheDocument()
-    expect(screen.getByText('Kit: Black and gold')).toBeInTheDocument()
+    await userEvent.click(await screen.findByText('Friendly', { selector: 'p' }))
+    const sheet = await screen.findByRole('dialog')
+    expect(within(sheet).getByText('Kit')).toBeInTheDocument()
+    expect(within(sheet).getByText('Black and gold')).toBeInTheDocument()
+    expect(screen.queryByText(/^Kit: /)).toBeNull()
   }, 20_000)
 
-  it('reads in Greek on a Greek screen; a kit the coach typed stays as typed', async () => {
+  it('is not on the row in Greek either; the pop-up names it in Greek, a typed kit as typed', async () => {
     await showLanguage('el')
     renderApp('/coach/schedule')
-    expect(await screen.findByText(
-      'Εμφάνιση: Εμφάνιση εντός: Φανέλα σε κόκκινο με ρίγες σε λευκό, τελείωμα σε λευκό, σορτς σε λευκό, κάλτσες σε κόκκινο',
-    )).toBeInTheDocument()
-    expect(screen.getByText('Εμφάνιση: Black and gold')).toBeInTheDocument()
+    await userEvent.click(await screen.findByText('Friendly', { selector: 'p' }))
+    const sheet = await screen.findByRole('dialog')
+    expect(within(sheet).getByText('Εμφάνιση')).toBeInTheDocument()
+    expect(within(sheet).getByText('Black and gold')).toBeInTheDocument()
+    expect(screen.queryByText(/^Εμφάνιση: /)).toBeNull()
     expect(screen.queryByText(/Red shirt/)).toBeNull()
   }, 20_000)
 })

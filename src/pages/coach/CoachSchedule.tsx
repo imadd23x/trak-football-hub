@@ -14,7 +14,7 @@ import { setCreateDay } from '@/lib/create-day'
 import { isMapsUrl, joinVenue, splitVenue, venueParts } from '@/lib/venue-link'
 import { toast } from 'sonner'
 import { supabase } from '@/integrations/supabase/client'
-import { displayEventTime, localTodayISO, phoneClock, phoneEventTime } from '@/lib/event-time'
+import { displayEventTime, localTodayISO, phoneEventTime } from '@/lib/event-time'
 import { useCoachSquad } from '@/lib/coach-squad'
 import { squadName } from '@/lib/coach-week'
 import { askToEmailFamilies } from '@/lib/event-emails'
@@ -55,7 +55,7 @@ import { hasStarted, registerProblem } from '@/lib/event-register'
 import { RegisterPopUp } from '@/components/coach/RegisterPopUp'
 import { EventAbsences } from '@/components/coach/EventAbsences'
 import { EventKitField } from '@/components/trak/kits/EventKitField'
-import { describeEventKit, shownEventKit } from '@/lib/kit-templates'
+import { describeEventKit } from '@/lib/kit-templates'
 import { withAlpha } from '@/lib/with-alpha'
 import { ScopeChoice } from '@/components/coach/EventGroupFields'
 import {
@@ -595,7 +595,7 @@ export default function CoachSchedule() {
                 description={t(wide ? 'coachSchedule:addWithCreate' : 'coachSchedule:addWithPlus')} />
             </div></MorphBlock></div>
           ) : (
-            <div className="grid gap-4">
+            <ul className={LIST}>
               {selectedEvents.map((ev, index) => {
                 const row = ev.row
                 // TRAK-413: Trak's own "Training" and "vs …" in the language showing; the coach's title as typed.
@@ -657,25 +657,23 @@ export default function CoachSchedule() {
                 const base = toPlayerEvent(sheetSource as unknown as Record<string, unknown>)
                 const sheetEvent: StripEvent | null = base && { ...base, draft: !!row && !row.published, sessionId: row ? undefined : ev.id }
                 const titleText = (
-                  <p className={`truncate text-base font-black tracking-tight sm:text-lg ${cancelled ? 'text-ink-3 line-through' : 'text-ink'}`}>
+                  <p className={`break-words text-base font-medium ${cancelled ? 'text-ink-3 line-through' : 'text-ink'}`}>
                     {evTitle}
                   </p>
                 )
                 return (
-                  <MorphBlock key={index} height={EVENT_CARD} radius={16} style={FILL}><div
+                  // TRAK-913 (Kostas, 19 Dec): the day's events are rows of the same list as Coming up under them; the
+                  // placeholder above still grows into each row.
+                  <MorphBlock key={index} as="li" height={EVENT_CARD} radius={16} style={FILL}><div
                     onClick={event => {
-                      // The card opens its sheet; its own buttons and links do what they say.
+                      // The row opens its sheet; its own buttons and links do what they say.
                       if ((event.target as HTMLElement).closest('button, a, [role="menuitem"], [role="group"]')) return
                       cardTriggers.current.get(ev.id)?.click()
                     }}
-                    // The season plan's objective card: a thick coloured edge (here the event's kind, on its left), a draft
-                    // dashed because only the coach sees it.
-                    className={`relative flex cursor-pointer items-start gap-3 overflow-hidden rounded-2xl border-2 bg-surface p-4 pl-6 shadow-sm transition-all hover:border-ink hover:shadow-md sm:p-5 sm:pl-7 ${row && !row.published && !cancelled ? 'border-dashed border-line-strong' : 'border-line'}`}>
-                    <div aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5"
-                      style={{ background: cancelled ? CANCELLED_COLOR : TYPE_COLOR[ev.type] }} />
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start gap-2">
-                      <div className="flex-1 min-w-0">
+                    className={`${LIST_ROW} cursor-pointer flex-wrap`}>
+                    <span aria-hidden="true" className={ROW_BAR} style={{ background: cancelled ? CANCELLED_COLOR : TYPE_COLOR[ev.type] }} />
+                    <RowWhen day={weekdayDayMonth(ev.date)} time={ev.time ?? null} />
+                    <span className="grid min-w-0 flex-1">
                       {sheetEvent ? (
                         <EventSheet key={eventSheetsKey} event={sheetEvent} role="coach" trigger={
                           <button type="button" ref={node => { if (node) cardTriggers.current.set(ev.id, node); else cardTriggers.current.delete(ev.id) }}
@@ -697,80 +695,46 @@ export default function CoachSchedule() {
                             : user && <EventSheetCoach event={sheetEvent} coachId={user.id} onChanged={() => void loadData()} />}
                         </EventSheet>
                       ) : titleText}
-                      </div>
-                      {/* TRAK-508 (Imad, 20 Nov): Needs you at the card's top right. TRAK-270: the yellow of needs you; its
-                          word stays dark for contrast. */}
-                      {waiting && (
-                        <span className={`${WAIT} flex-none`}>{t('coachHome:needsYouTitle')}</span>
-                      )}
-                      </div>
-                      <p className="mt-1 text-xs font-semibold text-ink-2">
-                        {/* TRAK-159: a scheduled event says its time, or that it has none. */}
-                        {ev.time
-                          ? <span className="text-sm font-black text-ink tabular-nums">{ev.time}</span>
-                          : row && <span className="text-xs font-bold" style={{ color: NO_TIME_COLOR }}>{t('coachSchedule:noTimeSet')}</span>}
-                        {/* TRAK-508 (Imad, 20 Nov): no kind word or dot; the line on the card's edge says it. A screen reader still
-                            hears it. */}
-                        <span className="sr-only">{`${ev.time || row ? ' · ' : ''}${t(TYPE_WORD[ev.type])}`}</span>
-                        {(() => {
-                          const rest = `${everySquad ? ` · ${squadName(ev.squad)}` : ''}${row?.series_id ? t('coachSchedule:weeklySuffix') : ''}`
-                            + `${row?.meet_time ? t('coachSchedule:meetSuffix', { time: phoneClock(row, row.meet_time) }) : ''}`
-                            + `${row?.home_away ? ` · ${row.home_away === 'home' ? t('coachSchedule:home') : t('coachSchedule:away')}` : ''}`
-                            + `${place?.text ? ` · ${place.text}` : ''}`
-                          return ev.time || row ? rest : rest.replace(/^ · /, '')
-                        })()}
-                      </p>
-                      {/* TRAK-792 part 2: a team kit's line reads in the coach's language; English and typed kits as saved. */}
-                      {row?.kit && (
-                        <p className="mt-1 text-xs font-semibold text-ink-2">{t('coachSchedule:kitLine', { kit: shownEventKit(row.kit, row.kit_snapshot) })}</p>
-                      )}
-                      {/* TRAK-255 (TRAK-225's link): the venue opens in Maps from the coach's day too. */}
-                      {place && (
-                        <a href={place.mapsUrl} target="_blank" rel="noopener noreferrer"
-                          className="mt-1 flex w-fit min-h-8 items-center gap-1 text-xs font-bold text-ink underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                          <MapPin size={13} aria-hidden="true" />{t('coachSchedule:openInMaps')}
-                        </a>
-                      )}
-                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-                        {state && (
-                          // TRAK-427: Published green, a draft quiet (only the coach sees it), a started event quiet, a
-                          // cancelled one red. TRAK-852: in words, not chips.
-                          <span className={cancelled ? LOST : !row?.published || startedLocked(row) ? QUIET : GOOD}>
-                            {!cancelled && row?.published && !startedLocked(row) && <Check aria-hidden size={14} strokeWidth={3} />}{state.text}
-                          </span>
-                        )}
+                      {/* TRAK-508: no kind word on screen; the row's coloured line says it. A screen reader still hears it. */}
+                      <span className="sr-only">{t(TYPE_WORD[ev.type])}</span>
+                      {/* TRAK-913: squad · place, as Coming up; the place itself opens Maps (TRAK-255). Meet time, kit and
+                          home or away are in the event's pop-up. */}
+                      {(place || everySquad) && <span className="flex min-w-0 items-center gap-1 text-[13px] text-ink-2">
+                        {everySquad && <span className="flex-none">{squadName(ev.squad)}{place ? ' ·' : ''}</span>}
+                        {place && <a href={place.mapsUrl} target="_blank" rel="noopener noreferrer" aria-label={`${place.text}, ${t('coachSchedule:openInMaps')}`}
+                          className="flex min-h-6 min-w-0 items-center gap-1 underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                          <MapPin size={13} aria-hidden="true" className="flex-none" /><span className="truncate">{place.text}</span></a>}</span>}
+                      {/* The state under the place, in words, as Coming up's quiet words. */}
+                      {(waiting || state || !row || (row?.event_type === 'match' && sessionId)) && <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                        {waiting && <span className={WAIT}>{t('coachHome:needsYouTitle')}</span>}
+                        {/* TRAK-159: an event with no time says so (the time column shows a dash); J8.5: a series week says it repeats. */}
+                        {row && !ev.time && <span className="text-[13px] font-medium" style={{ color: NO_TIME_COLOR }}>{t('coachSchedule:noTimeSet')}</span>}
+                        {row?.series_id && <span className={QUIET}>{t('coachSchedule:repeatsWeekly')}</span>}
+                        {state && <span className={cancelled ? LOST : !row?.published || startedLocked(row) ? QUIET : GOOD}>
+                          {!cancelled && row?.published && !startedLocked(row) && <Check aria-hidden size={14} strokeWidth={3} />}{state.text}</span>}
                         {!row && <span className={QUIET}>{t('coachHome:logged')}</span>}
                         {row && row.event_type === 'match' && sessionId && <span className={QUIET}>{t('coachSchedule:matchLogged')}</span>}
-                      </div>
-                      {row && !cancelled && clashes.has(row.id) && (() => {
-                        const c = clashes.get(row.id)!
-                        return <p className="text-[11px] mt-1 font-medium text-ink" style={font}>
-                          {t('coachSchedule:clashLine', { title: shownTitle(c), start: c.start, end: c.end })}
-                        </p>
-                      })()}
+                      </span>}
+                      {row && !cancelled && clashes.has(row.id) && (() => { const c = clashes.get(row.id)!
+                        return <span className="text-[13px] font-medium text-ink">{t('coachSchedule:clashLine', { title: shownTitle(c), start: c.start, end: c.end })}</span> })()}
                       {row?.published && !cancelled && user && <EventAbsences coachId={user.id} eventId={row.id} />}
-                      {cancelled && row?.cancel_reason && (
-                        <p className="text-[11px] mt-1 text-ink-3" style={font}>{row.cancel_reason}</p>
-                      )}
-                      {/* TRAK-508 (Imad, 20 Nov): the card's actions at its bottom right; the next steps green (TRAK-497),
-                          Edit, Delete and Cancel a quiet outline group of icons (TRAK-275). */}
-                      {(items.length > 0 || todoOffered) && (
-                        <div className="arc pine-buttons mt-3 flex flex-wrap items-center justify-end gap-2">
-                          {groupItems.length > 0 && <ButtonGroup label={t('coachSchedule:actionsFor', { title: evTitle })} items={groupItems} variant="outline" size="md" />}
-                          {/* TRAK-623 (Kostas's 28 Nov mockup): Add to To-do beside the next steps, without opening the event. */}
-                          {todoOffered && row && <EventTodoSlot row={row} coachId={user?.id} variant="secondary" size={NEXT_STEP_SMALL} />}
-                          {steps.map(item => item.id === 'match' && evaluateState && row
-                            ? <MatchAction key={item.id} state={evaluateState} eventId={row.id} />
-                            : <Button key={item.id} size={NEXT_STEP_SMALL} aria-label={item.label} title={item.label} onClick={item.onSelect}>
-                                {item.id === 'share' && <ShareIcon size={16} tight />}{item.content}
-                              </Button>)}
-                        </div>
-                      )}
-                    </div>
+                      {cancelled && row?.cancel_reason && <span className="text-[13px] text-ink-3">{row.cancel_reason}</span>}
+                    </span>
+                    {(items.length > 0 || todoOffered) && (
+                      <div className="arc pine-buttons flex w-full flex-wrap items-center justify-end gap-2 border-t border-line/60 pt-3">
+                        {groupItems.length > 0 && <ButtonGroup label={t('coachSchedule:actionsFor', { title: evTitle })} items={groupItems} variant="outline" size="md" />}
+                        {todoOffered && row && <EventTodoSlot row={row} coachId={user?.id} variant="secondary" size={NEXT_STEP_SMALL} />}
+                        {steps.map(item => item.id === 'match' && evaluateState && row
+                          ? <MatchAction key={item.id} state={evaluateState} eventId={row.id} />
+                          : <Button key={item.id} size={NEXT_STEP_SMALL} aria-label={item.label} title={item.label} onClick={item.onSelect}>
+                              {item.id === 'share' && <ShareIcon size={16} tight />}{item.content}
+                            </Button>)}
+                      </div>
+                    )}
                   </div></MorphBlock>
                 )
               })}
-            </div>
+            </ul>
           )}
           </SkeletonMorph>
         </section>

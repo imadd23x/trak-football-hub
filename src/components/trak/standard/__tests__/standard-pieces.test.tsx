@@ -22,6 +22,14 @@ describe('the standard pieces', () => {
     expect(pill.textContent).toBe('All placed')
   })
 
+  it('StatusPill bare is the same words and tick with no box (TRAK-917)', () => {
+    const { container } = render(<StatusPill tone="good" bare>All changes saved</StatusPill>)
+    const pill = container.firstElementChild as HTMLElement
+    expect(pill.className).toContain('text-success')
+    expect(pill.className).not.toMatch(/\bbg-|\brounded|\bborder|\bpx-/)
+    expect(pill.querySelector('svg')).toBeTruthy()
+  })
+
   it('StatusPill needs is the solid yellow chip with dark words and no mark (TRAK-872)', () => {
     const { container } = render(<StatusPill tone="needs">1 missing</StatusPill>)
     const pill = container.firstElementChild as HTMLElement

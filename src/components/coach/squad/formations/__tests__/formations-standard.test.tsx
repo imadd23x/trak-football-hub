@@ -97,11 +97,14 @@ describe('Formations on the design standard', () => {
     expect(state.saveAsync).not.toHaveBeenCalled()
   })
 
-  it('its saved state is a pill in a live region', () => {
+  it('its saved state is green words with a tick, no box, in a live region (TRAK-917)', () => {
     show([formation()])
     const statuses = within(screen.getByRole('region', { name: 'Saturday 4-3-3' })).getAllByRole('status')
     const saved = statuses.find(status => status.textContent?.includes('All changes saved'))
-    expect(saved?.querySelector('.text-success')).not.toBeNull()
+    const words = saved?.querySelector('.text-success') as HTMLElement
+    expect(words).not.toBeNull()
+    expect(words.querySelector('svg')).not.toBeNull()
+    expect(words.className).not.toMatch(/\bbg-|\brounded|\bborder/)
   })
 
   it("Delete and Set for matchday sit in the card's footer", () => {

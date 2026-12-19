@@ -151,7 +151,8 @@ export function EventTodoButton({ event, today, inTodo, variant = 'secondary', s
 }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
-  if (inTodo?.done) return <span className="whitespace-nowrap rounded-full bg-success/10 px-2.5 py-1 text-[13px] font-medium text-success">{t('coachHome:todoDoneShort')}</span>
+  // TRAK-917 (Kostas, 19 Dec): "✓ Done" shows a tick, so it needs no box. "In To-do" keeps its box: no tick.
+  if (inTodo?.done) return <span className="whitespace-nowrap text-[13px] font-medium text-success">{t('coachHome:todoDoneShort')}</span>
   if (inTodo) return <InTodoChip dueOn={inTodo.dueOn} today={today} />
   return <>
     <Button type="button" variant={variant} size={size} aria-label={t('coachHome:eventTodoAddNamed', { event: event.title })}

@@ -241,8 +241,9 @@ function Playbook({ coachId, squad, roster }: { coachId: string; squad: string; 
       pill={<>
         <InlineEdit key={saved.id} as="h3" className="![--weight:700]" label={t('coachSquad:fmName')} value={current.name} maxLength={NAME_MAX} words={inlineEditWords()}
           validate={next => !next ? t('coachSquad:fmNameMissing') : nameTaken(next) ? t('coachSquad:fmNameTaken') : null} onSave={rename} />
+        {/* TRAK-917 (Kostas, 19 Dec): "All changes saved" shows a tick, so no box. Unsaved changes keeps its box: no tick. */}
         <span role="status">{dirty ? <StatusPill tone="needs" size="sm">{t('coachSquad:fmUnsaved')}</StatusPill>
-          : <StatusPill tone="good" size="sm">{t('coachSquad:fmAllSaved')}</StatusPill>}</span>
+          : <StatusPill tone="good" size="sm" bare>{t('coachSquad:fmAllSaved')}</StatusPill>}</span>
       </>}
       action={<div className="flex flex-wrap items-center gap-2">
         {dirty && <Button variant="ghost" onClick={discard}>{t('coachSquad:fmDiscard')}</Button>}

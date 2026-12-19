@@ -320,7 +320,8 @@ function line(todo: Todo, row: EventRow | null, t: T): string {
 function action(todo: Todo, row: EventRow | null, { t, coachId, onChanged, onOpenReports }: { t: T; coachId: string; onChanged: () => void; onOpenReports: (squad: string | null) => void }) {
   const button = (label: string, onClick?: () => void, disabled = false) =>
     <Button size={NEXT_STEP_SIZE} className={NEXT_STEP_WIDTH} disabled={disabled} onClick={onClick}>{label}</Button>
-  const pill = (label: string) => <span className="inline-flex rounded-full bg-success/10 px-2.5 py-1 text-sm font-medium text-success">{label}</span>
+  // TRAK-917 (Kostas, 19 Dec): every word here starts with a tick (✓ Done, ✓ Shared, ✓ Saved, ✓ Published), so no box.
+  const pill = (label: string) => <span className="inline-flex text-sm font-medium text-success">{label}</span>
   // TRAK-749: a ticked one of the coach's own can be undone while it's still on Home (until midnight).
   if (todo.kind === 'own') return todo.done
     ? <span className="inline-flex items-center gap-2">{pill(t('coachHome:todoDoneShort'))}<UndoButton id={todo.key.slice('own:'.length)} /></span>

@@ -106,8 +106,8 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); cleanup(); localStorage.clear() })
 
 const next = (label: string) => userEvent.click(screen.getByRole('button', { name: label }))
-/** A player's card. jsdom ignores `inert`, so a closed card's fields are still found: ask inside the open one. */
-const cardOf = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}`) }).closest('article') as HTMLElement
+/** TRAK-926: the open player's panel, by their name. */
+const panelOf = (name: string) => screen.getByRole('heading', { level: 3, name: new RegExp(name) }).closest('.rounded-2xl') as HTMLElement
 
 describe('TRAK-288: the evaluation draft', { timeout: 30_000 }, () => {
   it('opens at full time and not before, with the page left open', async () => {
@@ -147,22 +147,23 @@ describe('TRAK-288: the evaluation draft', { timeout: 30_000 }, () => {
     await screen.findByRole('spinbutton', { name: 'Our score' })
     await next('Next: Player evaluation')
     expect(screen.queryByText(/Everyone starts at/)).toBeNull()
-    const card = screen.getByRole('button', { name: /^Theodoros Zagorakis/ })
-    expect(card).toHaveTextContent('Not answered')
-    expect(card).toHaveTextContent('Out of position')
-    expect(card).toHaveTextContent('Expected: Stretch')
-    expect(screen.getByRole('button', { name: /^Traianos Dellas/ })).toHaveTextContent('Expected: Usual')
-    // Charisteas didn't come on, so there's no card for him.
-    expect(screen.queryByRole('button', { name: /^Angelos Charisteas/ })).toBeNull()
-    await user.click(card)
-    const open = cardOf('Theodoros Zagorakis')
-    // TRAK-374: his job from the plan, to judge against; "Did the job?" reads No, Partly, Yes.
+    // TRAK-926: the line-up as it locked, nobody done; Charisteas didn't come on, so he's Unused and can't be opened.
+    const pitch = screen.getByRole('group', { name: '4-4-2, the line-up at kick-off' })
+    expect(within(pitch).getAllByRole('button').map(face => face.getAttribute('aria-label'))).toEqual(['Traianos Dellas', 'Theodoros Zagorakis'])
+    expect(screen.getByRole('button', { name: 'Angelos Charisteas, Unused' })).toBeDisabled()
+    expect(screen.getByText('0 of 2')).toBeInTheDocument()
+    await user.click(within(pitch).getByRole('button', { name: 'Theodoros Zagorakis' }))
+    const open = panelOf('Theodoros Zagorakis')
+    // Where he played and his context in words, his job from the plan to judge against, and the level as plain text.
+    expect(within(open).getByText('Defender, out of position')).toBeInTheDocument()
     expect(within(open).getByText('Stay tight.')).toBeInTheDocument()
+    expect(within(open).getByText('Expected level: Stretch')).toBeInTheDocument()
+    // TRAK-374: "Did the job?" reads No, Partly, Yes.
     const didJob = within(open).getByRole('group', { name: 'Did the job?' })
     expect(within(didJob).getAllByRole('radio').map(radio => radio.getAttribute('aria-label') ?? radio.closest('label')?.textContent)).toEqual(['No', 'Partly', 'Yes'])
     for (const radio of within(didJob).getAllByRole('radio')) expect(radio).not.toBeChecked()
     for (const radio of within(within(open).getByRole('group', { name: 'Against expectation' })).getAllByRole('radio')) expect(radio).not.toBeChecked()
-    expect(within(open).getByRole('textbox', { name: 'Note to Theodoros' }).getAttribute('placeholder')).toMatch(/^e\.g\. /)
+    expect(within(open).getByRole('textbox', { name: 'Note' }).getAttribute('placeholder')).toMatch(/^e\.g\. /)
   })
 
   it('saves every step in one draft that only the coach sees, and it reloads on every step', async () => {
@@ -192,13 +193,14 @@ describe('TRAK-288: the evaluation draft', { timeout: 30_000 }, () => {
     expect(screen.queryByText(/One answer for each instruction/)).toBeNull()
     // Player evaluation: Zagorakis did part of the job, above what was expected, with a note.
     await next('Next: Player evaluation')
-    expect(screen.queryByRole('button', { name: /^Traianos Dellas/ })).toBeNull()
-    await user.click(screen.getByRole('button', { name: /^Theodoros Zagorakis/ }))
-    const open = cardOf('Theodoros Zagorakis')
+    // TRAK-926: Dellas didn't play, so he's dimmed on the pitch and can't be opened.
+    expect(screen.getByRole('button', { name: 'Traianos Dellas' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'Theodoros Zagorakis' }))
+    const open = panelOf('Theodoros Zagorakis')
     await user.click(within(within(open).getByRole('group', { name: 'Did the job?' })).getByRole('radio', { name: 'Partly' }))
     await user.click(within(within(open).getByRole('group', { name: 'Against expectation' })).getByRole('radio', { name: 'Above' }))
-    await user.type(within(open).getByRole('textbox', { name: 'Note to Theodoros' }), 'Brave all game.')
-    expect(screen.getByRole('button', { name: /^Theodoros Zagorakis/ })).toHaveTextContent('Did part of the job · Above')
+    await user.type(within(open).getByRole('textbox', { name: 'Note' }), 'Brave all game.')
+    expect(screen.getByRole('button', { name: 'Theodoros Zagorakis, done' })).toBeInTheDocument()
 
     // TRAK-374: no moon, no "sleep on it", no "only you see it", and no "Draft saved" alert. TRAK-448: no Draft badge
     // at the bottom either; the match's state sits beside the title.
@@ -230,11 +232,12 @@ describe('TRAK-288: the evaluation draft', { timeout: 30_000 }, () => {
     expect(screen.getByRole('textbox', { name: 'How their goals came' })).toHaveValue('A corner at the back post.')
     expect(within(screen.getByRole('group', { name: 'Win the second ball' })).getByRole('button', { name: 'Worked' })).toHaveAttribute('aria-pressed', 'true')
     await next('Next: Player evaluation')
-    expect(screen.getByRole('button', { name: /^Theodoros Zagorakis/ })).toHaveTextContent('Did part of the job · Above')
-    // TRAK-518: the draft keeps exactly what was answered: nothing yet for Charisteas.
-    expect(screen.getByRole('button', { name: /^Angelos Charisteas/ })).toHaveTextContent('Not answered')
-    await user.click(screen.getByRole('button', { name: /^Theodoros Zagorakis/ }))
-    expect(screen.getByRole('textbox', { name: 'Note to Theodoros' })).toHaveValue('Brave all game.')
+    expect(screen.getByRole('button', { name: 'Theodoros Zagorakis, done' })).toBeInTheDocument()
+    // TRAK-518: the draft keeps exactly what was answered: nothing yet for Charisteas, who came on, so he opens first.
+    expect(screen.getByRole('button', { name: 'Angelos Charisteas, Came on' })).toHaveAttribute('aria-pressed', 'true')
+    await user.click(screen.getByRole('button', { name: 'Theodoros Zagorakis, done' }))
+    expect(within(panelOf('Theodoros Zagorakis')).getByRole('radio', { name: 'Partly' })).toBeChecked()
+    expect(screen.getByRole('textbox', { name: 'Note' })).toHaveValue('Brave all game.')
   })
 
   // TRAK-519 (Imad, 21 Nov): "Came on" stays for who came off the bench; a starter who didn't show is swapped for who
@@ -252,10 +255,10 @@ describe('TRAK-288: the evaluation draft', { timeout: 30_000 }, () => {
     // He started, so he isn't under Came on, which has nobody else here.
     expect(within(played).queryByRole('group', { name: 'Came on' })).toBeNull()
     await next('Next: Player evaluation')
-    // He started, so his card comes first, in Dellas's place.
-    expect(screen.getAllByRole('button', { name: /^(Traianos Dellas|Theodoros Zagorakis|Angelos Charisteas)/ })
-      .map(button => button.textContent?.match(/^(Traianos Dellas|Theodoros Zagorakis|Angelos Charisteas)/)?.[0]))
+    // He started, so he's on the pitch in Dellas's place (TRAK-926), and the bench has nobody left.
+    expect(within(screen.getByRole('group', { name: '4-4-2, the line-up at kick-off' })).getAllByRole('button').map(face => face.getAttribute('aria-label')))
       .toEqual(['Angelos Charisteas', 'Theodoros Zagorakis'])
+    expect(screen.queryByRole('heading', { name: 'Bench' })).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Save draft' }))
     expect(await screen.findByRole('button', { name: 'Saved' })).toBeInTheDocument()
     expect((sent[0].p_players as { id: string }[]).find(p => p.id === 'charisteas')).toMatchObject({ played: true, started_for: 'dellas' })
@@ -266,12 +269,14 @@ describe('TRAK-288: the evaluation draft', { timeout: 30_000 }, () => {
     backend(120 * MINUTE)
     renderApp('/coach/matches/g1?tab=evaluation')
     await screen.findByRole('spinbutton', { name: 'Our score' })
-    const steps = screen.getByRole('navigation', { name: 'Evaluation' })
-    expect(within(steps).getAllByRole('button').map(step => step.textContent?.replace(/, Not started$/, ''))).toEqual(['1Result', '2Player evaluation', '3Publish'])
+    // TRAK-926: three thin lines with their labels; no numbers or circles.
+    const steps = screen.getByRole('list', { name: 'Evaluation' })
+    expect(within(steps).getAllByRole('button').map(step => step.textContent)).toEqual(['Result', 'Player evaluation', 'Publish'])
+    expect(within(steps).getByRole('button', { name: 'Result' })).toHaveAttribute('aria-current', 'step')
     await user.click(within(steps).getByRole('button', { name: /Publish/ }))
     expect(within(await screen.findByRole('region', { name: 'Evaluation review' })).getByRole('button', { name: 'Publish' })).toBeInTheDocument()
     await user.click(within(steps).getByRole('button', { name: /Player evaluation/ }))
-    expect(screen.getByRole('button', { name: /^Theodoros Zagorakis/ })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: '4-4-2, the line-up at kick-off' })).toBeInTheDocument()
   })
 
   it('TRAK-374: "How they scored" only once they scored, with the lock; back to 0, what was typed isn\'t saved', async () => {
@@ -301,6 +306,20 @@ describe('TRAK-288: the evaluation draft', { timeout: 30_000 }, () => {
     renderApp('/coach/matches/g1?tab=evaluation')
     await screen.findByRole('spinbutton', { name: 'Our score' })
     expect(screen.queryByRole('region', { name: 'Did the plan work?' })).toBeNull()
+  })
+
+  it('TRAK-926: with nobody ticked as playing, the pitch is dimmed and the step says to tick who played first', async () => {
+    const user = userEvent.setup()
+    backend(120 * MINUTE)
+    store = { evaluation: { our_score: 0, their_score: 0, goals: [], how_they_scored: '', plan_worked: [], saved_at: SAVED_AT, published_at: null },
+      players: [{ squad_player_id: 'zagorakis', played: false }, { squad_player_id: 'dellas', played: false }], notes: [] }
+    renderApp('/coach/matches/g1?tab=evaluation')
+    await screen.findByRole('spinbutton', { name: 'Our score' })
+    await user.click(within(screen.getByRole('list', { name: 'Evaluation' })).getByRole('button', { name: /Player evaluation/ }))
+    expect(screen.getByText('Nobody is ticked as playing. Tick who played in Result first.')).toBeInTheDocument()
+    for (const face of within(screen.getByRole('group', { name: '4-4-2, the line-up at kick-off' })).getAllByRole('button')) expect(face).toBeDisabled()
+    expect(screen.queryByRole('textbox', { name: 'Note' })).toBeNull()
+    expect(screen.queryByText(/ of \d+$/)).toBeNull()
   })
 
   it('a refused save keeps everything entered and says why', async () => {

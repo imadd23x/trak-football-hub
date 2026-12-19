@@ -83,3 +83,7 @@ export function swapXI(xi: XI, a: Spot, b: Spot): XI {
   if (x) next[slotOf(b)] = x
   return next
 }
+
+/** A place's height from the top: Matches puts the lines from y 8 (our keeper) to 88 (the front line); here they
+ *  span 12% to 88%, so a face and its name always stay inside the pitch. */
+export const topOf = (y: number) => 12 + ((88 - y) * 76) / 80

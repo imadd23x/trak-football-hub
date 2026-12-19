@@ -55,6 +55,9 @@ export const EVALUATION_LIMITS = { score: 99, howTheyScored: 2000, note: 500 }
 const EMPTY: Answer = { didJob: null, against: null, note: '' }
 export const answerOf = (form: EvaluationForm, id: string): Answer => form.answers[id] ?? EMPTY
 export const hasPlayed = (form: EvaluationForm, id: string, starter: boolean) => form.played[id] ?? starter
+/** TRAK-926: how the evaluation's pitch, bench and "Next: <name>" call a player, as a team sheet does: all but the
+ *  first name, so "Alessandro Del Piero" is "Del Piero", and a one-word name stays whole. */
+export const lastName = (name: string) => name.trim().split(/\s+/).slice(1).join(' ') || name.trim()
 /** TRAK-518: "Against expectation" is in, and "Did the job?" too when the plan gave a job (TRAK-447: no job, not asked). */
 export const isAnswered = (answer: Answer, hasJob: boolean) => answer.against != null && (!hasJob || answer.didJob != null)
 /** TRAK-447: a player the plan gave no job has no "Did the job" to say, so the line is how they did against what was asked. */

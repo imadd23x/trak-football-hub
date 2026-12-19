@@ -98,6 +98,10 @@ beforeEach(() => {
 })
 afterEach(() => cleanup())
 
+/** TRAK-926: once every player is done, the panel and the bottom bar both say Next: Publish; this is the bottom bar's. */
+const toPublish = () => userEvent.click(screen.getAllByRole('button', { name: 'Next: Publish' }).at(-1)!)
+/** TRAK-926: the open player's panel, by their name. */
+const panelOf = (name: string) => screen.getByRole('heading', { level: 3, name: new RegExp(name) }).closest('.rounded-2xl') as HTMLElement
 const publishButton = () => within(screen.getByRole('region', { name: 'Evaluation review' })).getByRole('button', { name: 'Publish' })
 
 describe('TRAK-289: publishing the evaluation', { timeout: 30_000 }, () => {
@@ -108,7 +112,7 @@ describe('TRAK-289: publishing the evaluation', { timeout: 30_000 }, () => {
     // TRAK-374 (Imad, 5 Nov): "Did the plan work?" is in Result, with no helper line.
     expect(await screen.findByRole('group', { name: 'Press their 6' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Next: Player evaluation' }))
-    await user.click(screen.getByRole('button', { name: 'Next: Publish' }))
+    await toPublish()
     // TRAK-375: one review card, each part with its own Edit; no preview and no "Who sees what".
     const card = screen.getByRole('region', { name: 'Evaluation review' })
     const parts = within(within(card).getByRole('list', { name: 'The plan' })).getAllByRole('listitem')
@@ -130,7 +134,7 @@ describe('TRAK-289: publishing the evaluation', { timeout: 30_000 }, () => {
     await user.click(within(card).getByRole('button', { name: 'Edit did the plan work?' }))
     await user.click(within(screen.getByRole('group', { name: 'Press their 6' })).getByRole('button', { name: 'Partly' }))
     await user.click(screen.getByRole('button', { name: 'Next: Player evaluation' }))
-    await user.click(screen.getByRole('button', { name: 'Next: Publish' }))
+    await toPublish()
     expect(within(screen.getByRole('region', { name: 'Evaluation review' })).getByText('2 of 2 answered')).toBeInTheDocument()
     expect(publishButton()).toBeEnabled()
     // Never asked here: the match has its competition and home or away.
@@ -145,8 +149,10 @@ describe('TRAK-289: publishing the evaluation', { timeout: 30_000 }, () => {
     server.use(table('game_evaluation_players', [PLAYERS[0], { squad_player_id: 'dellas', played: true, did_job: null, against_expectation: null }]))
     renderApp('/coach/matches/g1?tab=evaluation')
     await user.click(await screen.findByRole('button', { name: 'Next: Player evaluation' }))
-    expect(screen.getByRole('button', { name: /^Traianos Dellas/ })).toHaveTextContent('Not answered')
-    await user.click(screen.getByRole('button', { name: 'Next: Publish' }))
+    // TRAK-926: Dellas has no tick yet, and the count says so.
+    expect(screen.getByRole('button', { name: 'Traianos Dellas' })).toBeEnabled()
+    expect(screen.getByText('1 of 2')).toBeInTheDocument()
+    await toPublish()
     const card = screen.getByRole('region', { name: 'Evaluation review' })
     const players = within(within(card).getByRole('list', { name: 'The plan' })).getAllByRole('listitem')[3]
     expect(players).toHaveTextContent('Player evaluation1 of 2 answered')
@@ -156,13 +162,14 @@ describe('TRAK-289: publishing the evaluation', { timeout: 30_000 }, () => {
 
     // Dellas had a job, so one answer isn't enough; both are.
     await user.click(within(card).getByRole('button', { name: 'Edit player evaluation' }))
-    await user.click(screen.getByRole('button', { name: /^Traianos Dellas/ }))
-    const open = screen.getByRole('button', { name: /^Traianos Dellas/ }).closest('article') as HTMLElement
+    await user.click(screen.getByRole('button', { name: 'Traianos Dellas' }))
+    const open = panelOf('Traianos Dellas')
     await user.click(within(within(open).getByRole('group', { name: 'Against expectation' })).getByRole('radio', { name: 'Met' }))
-    expect(screen.getByRole('button', { name: /^Traianos Dellas/ })).toHaveTextContent('Not answered')
+    expect(screen.getByRole('button', { name: 'Traianos Dellas' })).toBeInTheDocument()
     await user.click(within(within(open).getByRole('group', { name: 'Did the job?' })).getByRole('radio', { name: 'Yes' }))
-    expect(screen.getByRole('button', { name: /^Traianos Dellas/ })).toHaveTextContent('Did the job · Met')
-    await user.click(screen.getByRole('button', { name: 'Next: Publish' }))
+    expect(screen.getByRole('button', { name: 'Traianos Dellas, done' })).toBeInTheDocument()
+    expect(screen.getByText('2 of 2')).toBeInTheDocument()
+    await toPublish()
     expect(screen.queryByText(/still to evaluate/)).toBeNull()
     expect(publishButton()).toBeEnabled()
   })
@@ -173,7 +180,7 @@ describe('TRAK-289: publishing the evaluation', { timeout: 30_000 }, () => {
     renderApp('/coach/matches/g1?tab=evaluation')
     await screen.findByRole('spinbutton', { name: 'Our score' })
     await user.click(screen.getByRole('button', { name: 'Next: Player evaluation' }))
-    await user.click(screen.getByRole('button', { name: 'Next: Publish' }))
+    await toPublish()
     expect(publishButton()).toBeDisabled()
     expect(screen.getByText('Select the competition first.')).toBeInTheDocument()
     await user.click(within(screen.getByRole('group', { name: 'Competition' })).getByRole('radio', { name: 'Friendly' }))
@@ -191,7 +198,7 @@ describe('TRAK-289: publishing the evaluation', { timeout: 30_000 }, () => {
     renderApp('/coach/matches/g1?tab=evaluation')
     await screen.findByRole('spinbutton', { name: 'Our score' })
     await user.click(screen.getByRole('button', { name: 'Next: Player evaluation' }))
-    await user.click(screen.getByRole('button', { name: 'Next: Publish' }))
+    await toPublish()
     await user.click(publishButton())
     expect(await screen.findByText('Published to 2 players and their families. The loop is closed.')).toBeInTheDocument()
     expect(calls[1].args).toEqual({ p_event_id: 'g1', p_competition: null, p_home_away: null })
@@ -214,7 +221,7 @@ describe('TRAK-289: publishing the evaluation', { timeout: 30_000 }, () => {
     renderApp('/coach/matches/g1?tab=evaluation')
     await screen.findByRole('spinbutton', { name: 'Our score' })
     await user.click(screen.getByRole('button', { name: 'Next: Player evaluation' }))
-    await user.click(screen.getByRole('button', { name: 'Next: Publish' }))
+    await toPublish()
     await user.click(publishButton())
     const preview = await screen.findByRole('region', { name: 'Preview' })
     // It opens on the first player in line-up order, Dellas.

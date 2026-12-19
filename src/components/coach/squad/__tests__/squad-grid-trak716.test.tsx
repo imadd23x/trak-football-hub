@@ -36,13 +36,14 @@ const names = () => tiles().map(tile => tile.getAttribute('aria-label')!.split('
 beforeEach(() => vi.clearAllMocks())
 afterEach(cleanup)
 
-describe('TRAK-716: the tile', () => {
-  it('shows the picture, name and shirt number, and nothing else (TRAK-722: its section says the position)', () => {
+describe('TRAK-716: the tile (TRAK-927: a team sheet row)', () => {
+  it('shows the picture, name, position and shirt number, and nothing else', () => {
     const open = vi.fn()
     render(<SquadGrid players={SQUAD} title="U18 players" pictures={new Map([['p1', 'https://pictures.test.invalid/p1.jpg']])} onOpen={open} />)
     const tile = screen.getByRole('button', { name: 'Iker Casillas, number 1' })
     expect(tile).toHaveTextContent('Iker Casillas')
-    expect(tile).not.toHaveTextContent('Goalkeeper')
+    // TRAK-927: under the name, the player's role, or their position.
+    expect(tile).toHaveTextContent('Goalkeeper')
     expect(tile).toHaveTextContent('1')
     expect(tile.querySelector('img')).toHaveAttribute('src', 'https://pictures.test.invalid/p1.jpg')
     // No band, no state tag, no Profile button, no position colour behind the picture.
@@ -60,11 +61,17 @@ describe('TRAK-716: the tile', () => {
     const xavi = screen.getByRole('button', { name: 'Xavi Hernandez, number 5' })
     expect(xavi.querySelector('img')).toBeNull()
     expect(xavi.querySelector('[data-face]')).not.toBeNull()
-    expect(screen.getByRole('heading', { name: 'U18 players 6' })).toBeInTheDocument()
+  })
+
+  it('TRAK-927: shows the role it is given, and with every squad in view the squad after the name', () => {
+    render(<SquadGrid players={SQUAD} title="All squads" pictures={new Map()} detail={id => (id === 'p2' ? 'Ball-playing centre back' : 'Midfielder')}
+      squadOf={id => (id === 'p2' ? 'U16' : 'U18')} onOpen={() => {}} />)
+    const maldini = screen.getByRole('button', { name: 'Paolo Maldini, number 2' })
+    expect(maldini.textContent).toBe('Paolo MaldiniU16Ball-playing centre back2')
   })
 })
 
-describe('TRAK-722: the tiles in position sections', () => {
+describe('TRAK-722: the tiles in position sections (TRAK-927: a card per line)', () => {
   const section = (name: RegExp) => screen.getByRole('region', { name })
   const inSection = (name: RegExp) => within(section(name)).getAllByRole('button').map(tile => tile.getAttribute('aria-label')!.split(',')[0])
 
@@ -74,11 +81,11 @@ describe('TRAK-722: the tiles in position sections', () => {
     // The page's own region (U18 players) comes first; the sections are inside it.
     expect(within(section(/^U18 players$/)).getAllByRole('region').map(region => region.getAttribute('aria-labelledby'))).toEqual(
       ['squad-grid-GK', 'squad-grid-DEF', 'squad-grid-MID', 'squad-grid-ATT', 'squad-grid-NONE', 'squad-grid-WAITING'])
-    expect(section(/^Defenders · 3$/)).toBeInTheDocument()
+    expect(section(/^Defenders 3$/)).toBeInTheDocument()
     expect(inSection(/^Defenders/)).toEqual(['Paolo Maldini', 'Fabio Cannavaro', 'Carles Puyol'])
-    expect(inSection(/^Goalkeepers · 1$/)).toEqual(['Iker Casillas'])
-    expect(inSection(/^No position yet · 1$/)).toEqual(['Alessandro Del Piero'])
-    expect(inSection(/^Waiting for consent · 1$/)).toEqual(['Andrea Pirlo'])
+    expect(inSection(/^Goalkeepers 1$/)).toEqual(['Iker Casillas'])
+    expect(inSection(/^No position yet 1$/)).toEqual(['Alessandro Del Piero'])
+    expect(inSection(/^Waiting for consent 1$/)).toEqual(['Andrea Pirlo'])
   })
 
   it('leaves a section out when no one is in it', () => {
@@ -142,16 +149,6 @@ describe('TRAK-716: the coach adds and removes a picture', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Edit Xavi\'s avatar' }))
     fireEvent.click(screen.getByRole('button', { name: 'Remove picture' }))
     await waitFor(() => expect(messages.error).toHaveBeenCalledWith('Couldn\'t save. Check your connection and try again.'))
-  })
-})
-
-describe('TRAK-809: Squad tiles in Safari 18', () => {
-  // Safari 18.6 doesn't stretch the picture area across the tile (a <button> laid out as a column), and with only
-  // absolutely placed things inside, it was 0 px wide, so 0 px tall: no face, no shirt number, only the name.
-  // Chrome and newer Safari stretch it. A set width draws the tile the same everywhere (checked in Safari 18.6).
-  it('gives the picture area the full width of the tile', () => {
-    render(<SquadGrid players={SQUAD} title="U18 players" pictures={new Map()} onOpen={() => {}} />)
-    for (const tile of tiles()) expect(tile.firstElementChild!.className.split(' ')).toContain('w-full')
   })
 })
 

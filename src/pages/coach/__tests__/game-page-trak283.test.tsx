@@ -81,7 +81,7 @@ describe('TRAK-283: a game\'s page', { timeout: 20_000 }, () => {
     const asked = events([game(soon())])
     renderApp('/coach/matches/g1')
     expect(await screen.findByRole('heading', { level: 1, name: 'vs Parkview Athletic' })).toBeInTheDocument()
-    expect(screen.getByText('Plan not written')).toBeInTheDocument()
+    expect(screen.getByText('No plan')).toBeInTheDocument()
     // TRAK-344: the header has no countdown; Game plan review has the one.
     expect(screen.queryByRole('timer')).toBeNull()
     const tabs = screen.getByRole('tablist', { name: 'This match' })
@@ -148,7 +148,7 @@ describe('TRAK-283: a game\'s page', { timeout: 20_000 }, () => {
     expect(screen.getByText('Logistics not shared')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Publish' }))
     expect(await screen.findByText('Shared')).toBeInTheDocument()
-    expect(screen.getByText('Plan not written')).toBeInTheDocument()
+    expect(screen.getByText('No plan')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull()
     expect(patches).toHaveLength(1)
     expect(patches[0].body).toEqual({ published: true })

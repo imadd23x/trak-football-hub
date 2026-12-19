@@ -335,7 +335,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     const plans: Plans = new Map()
     const { unexpected, errors } = await open(page, context, '/coach/matches/m-next?tab=plan', width, height, plans)
     await expect(page.getByRole('heading', { name: 'Instructions' })).toBeVisible()
-    await expect(page.getByText('Plan not written')).toBeVisible()
+    await expect(page.getByText('No plan')).toBeVisible()
     // TRAK-328: no empty instruction until one is added.
     await expect(page.getByRole('group', { name: /^Instruction \d$/ })).toHaveCount(0)
     await page.getByRole('button', { name: 'Add instruction' }).click()
@@ -400,7 +400,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
 // white words under AA. It takes the shared tint; so does the tab's "!". Light Pine is the coach's look (TRAK-853).
 test('the "needs you" chip on a match page: a tint with words that read in light Pine', async ({ page, context }, testInfo) => {
   const { unexpected, errors } = await open(page, context, '/coach/matches/m-next?tab=plan', 390, 844)
-  const chip = page.getByText('Plan not written')
+  const chip = page.getByText('No plan')
   const mark = page.getByRole('tab', { name: /Game plan/ }).getByText('!')
   await expect(chip).toBeVisible()
   await page.screenshot({ path: testInfo.outputPath('needs-you-chip.png') })

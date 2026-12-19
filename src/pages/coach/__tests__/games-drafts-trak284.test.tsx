@@ -80,7 +80,7 @@ describe('TRAK-284: plan drafts on Games home and in Needs you', { timeout: 30_0
     expect(within(next).getByText('Draft')).toBeInTheDocument()
     const strip = screen.getByRole('region', { name: 'Upcoming matches' })
     expect(within(within(strip).getByRole('link', { name: /Parkview Athletic/ })).getByText('Draft')).toBeInTheDocument()
-    expect(within(within(strip).getByRole('link', { name: /Riverside Rovers/ })).getByText('Plan not written')).toBeInTheDocument()
+    expect(within(within(strip).getByRole('link', { name: /Riverside Rovers/ })).getByText('No plan')).toBeInTheDocument()
     // TRAK-592: a match that has kicked off is in Past matches, not Upcoming.
     expect(within(strip).queryByRole('link', { name: /Harbour Town/ })).toBeNull()
 

@@ -97,7 +97,7 @@ describe('TRAK-283: Games home', { timeout: 20_000 }, () => {
     expect(screen.getByRole('button', { name: /^Past matches/ })).toHaveTextContent('2')
     const next = screen.getByRole('region', { name: 'Next match' })
     expect(within(next).getByText('vs Parkview Athletic')).toBeInTheDocument()
-    expect(within(next).getByText('Plan not written')).toBeInTheDocument()
+    expect(within(next).getByText('No plan')).toBeInTheDocument()
     // TRAK-333 (Imad, 2 Nov): the action is a split button with the match's other pages behind it, and no loop stepper.
     expect(within(next).getAllByRole('button', { name: 'Write plan' })).toHaveLength(1)
     await user.click(within(next).getByRole('button', { name: 'Write plan more actions' }))

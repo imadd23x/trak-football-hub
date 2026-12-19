@@ -111,7 +111,7 @@ const menu = async (user: ReturnType<typeof userEvent.setup>, card: HTMLElement,
 describe('TRAK-339: the Next training card', { timeout: 30_000 }, () => {
   // TRAK-584 (Kostas, 25 Nov): in the Next match card's style. A label over the name, the badge as Matches', one split
   // button, the countdown; no loop stepper and no message to players on the card (it's edited in Events).
-  it('not planned: Plan not written, and Plan session goes straight to the planner; Use a past plan and Logistics behind it', async () => {
+  it('not planned: No plan, and Plan session goes straight to the planner; Use a past plan and Logistics behind it', async () => {
     const user = userEvent.setup()
     database([training('soon', onTheMinute(Date.now() + 2 * DAY), { title: 'Pressing triggers', family_note: 'Bring shin pads.' }),
       training('later', onTheMinute(Date.now() + 4 * DAY))])
@@ -120,7 +120,7 @@ describe('TRAK-339: the Next training card', { timeout: 30_000 }, () => {
     // TRAK-422 (Kostas, 13 Nov): the page has the one coach page title, "Training", like every coach page.
     expect(screen.getByRole('heading', { level: 1, name: 'Training' })).not.toHaveClass('sr-only')
     expect(within(card).getByRole('heading', { level: 2, name: 'Next training' })).toBeInTheDocument()
-    expect(within(card).getByText('Plan not written')).toBeInTheDocument()
+    expect(within(card).getByText('No plan')).toBeInTheDocument()
     // TRAK-874: the whole card opens the training; until it starts, the large countdown says how long is left.
     expect(within(card).getByRole('link', { name: 'Pressing triggers' })).toHaveAttribute('href', '/coach/training/soon')
     expect(within(card).getByRole('timer', { name: 'Starts in' })).toBeInTheDocument()
@@ -227,7 +227,7 @@ describe('TRAK-339: the Next training card', { timeout: 30_000 }, () => {
     const row = (await screen.findAllByRole('region', { name: 'Upcoming trainings' }))[0]
     const links = within(row).getAllByRole('link')
     expect(links.map(link => link.getAttribute('href'))).toEqual(['/coach/training/soon', '/coach/training/later'])
-    expect(links[0]).toHaveTextContent('Plan not written')
+    expect(links[0]).toHaveTextContent('No plan')
     await waitFor(() => expect(links[1]).toHaveTextContent('Plan ready'))
   })
 })

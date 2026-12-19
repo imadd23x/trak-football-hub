@@ -280,14 +280,14 @@ function NextTraining({ training, phase, planned, draft, sessionId, onStart, onC
   )
 }
 
-/** TRAK-584: the Next training card's badge, as Matches' (lib/games/loop STATE): Plan not written and Draft wait on the
+/** TRAK-584: the Next training card's badge, as Matches' (lib/games/loop STATE): No plan and Draft wait on the
  *  coach; Plan ready is a match's Plan shared (a training plan is the coach's own); Started and Finished are a match's
  *  Locked at kick-off and Full time. */
 function cardBadge({ phase, started, planned, draft }: { phase: Phase; started: boolean; planned: boolean; draft: boolean }) {
   if (phase === 'after') return { label: shownWord(TRAINING_WORD, 'Finished'), tone: 'neutral' }
   if (started) return { label: i18n.t('coachTraining:started'), tone: 'neutral' }
   if (planned) return { label: shownWord(TRAINING_WORD, 'Plan ready'), tone: 'success' }
-  return draft ? { label: shownWord(TRAINING_WORD, 'Draft'), tone: 'attention' } : { label: shownWord(TRAINING_WORD, 'Plan not written'), tone: 'attention' }
+  return draft ? { label: shownWord(TRAINING_WORD, 'Draft'), tone: 'attention' } : { label: shownWord(TRAINING_WORD, 'No plan'), tone: 'attention' }
 }
 
 /** A training in a list (Upcoming, Past), as Matches' rows (TRAK-591): its name and when, its status in plain words, and

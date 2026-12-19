@@ -15,7 +15,7 @@ export const TRAINING_WORD: Readonly<Record<string, string>> = {
   'Today': 'coachHome:today',
   'Plan ready': 'coachTraining:planReady',
   'Draft': 'coachHome:stateDraft',
-  'Plan not written': 'coachMatches:statePlan',
+  'No plan': 'coachMatches:statePlan',
   'Yes': 'coachTraining:againYes',
   'Yes, with changes': 'coachTraining:againChanges',
   'No': 'coachTraining:againNo',

@@ -223,9 +223,10 @@ test("TRAK-459: Settings' section menu stays in view when a section opens on a l
 })
 
 // TRAK-477: Settings' section menu looks like every other page's tabs (TRAK-431's glass pill): the section in view is the
-// tinted pill with the green word. TRAK-919 (Kostas, 19 Dec: "B · Underline"): on a coach's phone the sections are words
-// over a thin line, the one in view dark and heavier with a 2 px line under it, and the row reaches its last section.
-test("TRAK-477 + TRAK-919: Settings' section menu is the glass pill on a laptop, an underline on a coach's phone", async ({ page, context }, testInfo) => {
+// tinted pill with the green word. TRAK-920 (Kostas, 19 Dec): on a coach's laptop its corners are the main side menu's
+// 12 px, not round ends. TRAK-919 (Kostas, 19 Dec: "B · Underline"): on a coach's phone the sections are words over a
+// thin line, the one in view dark and heavier with a 2 px line under it, and the row reaches its last section.
+test("TRAK-477 + TRAK-919/920: Settings' section menu is tinted with 12 px corners on a laptop, an underline on a coach's phone", async ({ page, context }, testInfo) => {
   const { unexpected } = await open(page, context, 'coach', '/settings', 1440, 900)
   const menu = page.getByRole('navigation', { name: 'Settings sections' })
   await expect(menu.getByRole('button', { name: 'Profile' })).toHaveAttribute('aria-current', 'true')
@@ -236,13 +237,14 @@ test("TRAK-477 + TRAK-919: Settings' section menu is the glass pill on a laptop,
     probe.style.cssText = 'background: color-mix(in oklab, var(--accent) 14%, var(--surface)); color: var(--accent-strong); border-radius: var(--radius-pill)'
     const want = getComputedStyle(probe), got = getComputedStyle(mark), track = getComputedStyle(list)
     const result = { tint: got.backgroundColor === want.backgroundColor, word: getComputedStyle(current).color === want.color,
-      pill: got.borderRadius === want.borderRadius, track: track.borderRadius === want.borderRadius && track.borderTopWidth === '1px' }
+      pill: got.borderRadius === want.borderRadius, track: track.borderRadius === want.borderRadius && track.borderTopWidth === '1px',
+      corner: got.borderRadius }
     probe.remove()
     return result
   })
   // The word's colour fades in (Arc's fast transition), so it waits, as the phone's check does.
-  await expect.poll(look).toMatchObject({ tint: true, word: true, pill: true })
-  await page.screenshot({ path: testInfo.outputPath('settings-menu-pill-1440.png') })
+  await expect.poll(look).toMatchObject({ tint: true, word: true, pill: false, corner: '12px' })
+  await page.screenshot({ path: testInfo.outputPath('settings-menu-1440.png') })
   await page.setViewportSize({ width: 390, height: 844 })
   const underline = () => menu.evaluate(nav => {
     const current = nav.querySelector('[aria-current]')!, mark = current.querySelector('span[aria-hidden="true"]')!, list = nav.querySelector('ul')!

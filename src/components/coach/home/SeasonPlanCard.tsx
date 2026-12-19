@@ -310,7 +310,7 @@ type MatchPlan = { goals: unknown; planWorked: (string | null)[] | null }
 
 /** TRAK-362: the squad's published matches this season, newest first, from the reads Matches home's Previous matches
  *  makes. Drafts, cancelled matches, other squads and last season never show. */
-function useSquadMatches(squad: string, plan: SeasonPlan) {
+export function useSquadMatches(squad: string, plan: SeasonPlan) {
   const games = useFeatureState('games')
   const matches = useGames(games.on)
   const evaluations = useGameEvaluations(games.on)
@@ -326,7 +326,7 @@ function useSquadMatches(squad: string, plan: SeasonPlan) {
 }
 
 /** TRAK-363: those matches' instructions and how each went, read once for the measure and the results. */
-function useMatchPlans(coachId: string, ids: string[]) {
+export function useMatchPlans(coachId: string, ids: string[]) {
   return useQuery({
     queryKey: ['coach', coachId, 'match-instructions', ids],
     enabled: ids.length > 0,

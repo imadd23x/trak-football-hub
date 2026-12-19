@@ -86,10 +86,10 @@ const noSidewaysScroll = (page: Page) => page.evaluate(() => document.documentEl
 const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 
 // TRAK-845 (Coach fixes 6/6): View plan rebuilt. Shared with nothing new: the badge and no Share button; a change brings
-// the one Share button, in the Not shared yet line. No Print. One objective edits in place; Edit objectives opens all of
-// them in a pop-up. Positions are the four lines with their counts, no line-up words. A phone, a laptop and a 27-inch.
+// the one Share button, in the Not shared yet line. No Print. Edit objectives opens all of them in a pop-up (TRAK-924:
+// the only way, the cards are read). Positions are the four lines with their counts, no line-up words. A phone, a laptop and a 27-inch.
 for (const [width, height] of [[1440, 900], [390, 844], [2560, 1440]] as const) {
-  test(`share at ${width} px: the tick, View plan, one objective in place, all in the pop-up, and Share the changes`, async ({ context, page }, testInfo) => {
+  test(`share at ${width} px: the tick, View plan, one objective changed and one removed in the pop-up, and Share the changes`, async ({ context, page }, testInfo) => {
     const unexpected: string[] = []
     const { shares, deletes } = await backend(context, unexpected)
     await page.setViewportSize({ width, height })
@@ -107,7 +107,7 @@ for (const [width, height] of [[1440, 900], [390, 844], [2560, 1440]] as const) 
     await share.click()
 
     // View plan: shared with nothing new, so the badge and no Share or Print button.
-    await expect(page.getByText(`Shared · ${today}`)).toBeVisible()
+    await expect(page.getByText(`Shared ${today}`, { exact: true })).toBeVisible()
     await expect(page).toHaveURL(/\/coach\/season-plan$/)
     expect(shares).toEqual([{ p_plan_id: 'plan-1', p_talked: true }])
     await expect(page.getByRole('navigation', { name: 'Season plan steps' })).toHaveCount(0)
@@ -147,17 +147,18 @@ for (const [width, height] of [[1440, 900], [390, 844], [2560, 1440]] as const) 
       await expect(page).toHaveURL(/\/coach\/season-plan$/)
     }
 
-    // One objective, in place: its words become fields, and the change waits to be shared.
-    await page.getByRole('button', { name: 'Edit Stay compact' }).click()
-    const one = page.getByRole('form', { name: 'Objective 2' })
-    await expect(page.getByRole('dialog')).toHaveCount(0)
+    // One objective changed in the pop-up (TRAK-924: the cards are read, not pressed), and the change waits to be shared.
+    await expect(page.getByRole('button', { name: 'Edit Stay compact' })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Edit objectives' }).click()
+    const one = page.getByRole('dialog', { name: 'Season objectives' })
     await one.getByRole('textbox', { name: 'Objective 2' }).fill('Stay compact as a unit')
-    await page.screenshot({ path: testInfo.outputPath(`one-in-place-${width}.png`) })
+    await page.screenshot({ path: testInfo.outputPath(`one-changed-${width}.png`) })
     await one.getByRole('button', { name: 'Save' }).click()
+    await expect(one).toHaveCount(0)
     await expect(page.getByText('Not shared yet: season objectives.')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Edit Stay compact as a unit' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 3, name: 'Stay compact as a unit' })).toBeVisible()
     await expect(page.getByRole('button', { name: /share/i })).toHaveCount(1)
-    await expect(page.getByText(/^Shared ·/)).toHaveCount(0)
+    await expect(page.getByText(/^Shared \d/)).toHaveCount(0)
 
     // All of them in the pop-up: remove one, and it retires into the history.
     await page.getByRole('button', { name: 'Edit objectives' }).click()
@@ -176,7 +177,7 @@ for (const [width, height] of [[1440, 900], [390, 844], [2560, 1440]] as const) 
 
     // Share the changes clears the line, with no second tick, and the Share button goes with it.
     await page.getByRole('button', { name: 'Share the changes' }).click()
-    await expect(page.getByText(`Shared · ${today}`)).toBeVisible()
+    await expect(page.getByText(`Shared ${today}`, { exact: true })).toBeVisible()
     await expect(page.getByText(/^Not shared yet/)).toHaveCount(0)
     await expect(page.getByRole('button', { name: /share/i })).toHaveCount(0)
     expect(shares).toEqual([{ p_plan_id: 'plan-1', p_talked: true }, { p_plan_id: 'plan-1', p_talked: false }])
@@ -189,7 +190,7 @@ for (const [width, height] of [[1440, 900], [390, 844], [2560, 1440]] as const) 
     await expect(card.getByText(/^\d+ weeks? left$/)).toBeVisible()
     await card.locator('button[aria-expanded]').first().click()
     await card.getByRole('button', { name: 'View plan' }).click()
-    await expect(page.getByText(`Shared · ${today}`)).toBeVisible()
+    await expect(page.getByText(`Shared ${today}`, { exact: true })).toBeVisible()
     for (const old of ['/coach/season-plan/positions', '/coach/season-plan/edit/objectives']) {
       await page.goto(old)
       await expect(page).toHaveURL(/\/coach\/season-plan$/)

@@ -70,7 +70,7 @@ beforeEach(() => {
 })
 afterEach(() => { vi.useRealTimers(); cleanup() })
 
-const card = (title: string) => screen.getByText(title, { selector: 'p' }).closest('div.rounded-2xl') as HTMLElement
+const card = (title: string) => screen.getByText(title, { selector: 'p' }).closest('li') as HTMLElement
 
 describe('TRAK-623: Add to To-do on an "Other" event in Events', { timeout: 20_000 }, () => {
   it("only the Other event's card offers it; a training, a cancelled and a finished event don't", async () => {

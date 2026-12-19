@@ -678,7 +678,8 @@ test.describe('TRAK-189 calendar on Dubai time', () => {
     await expect(page.getByRole('group', { name: 'Actions for League' }).getByRole('button', { name: 'Share League' })).toHaveCount(0)
     const share = page.getByRole('button', { name: 'Share League' })
     expect((await share.boundingBox())!.height).toBeGreaterThanOrEqual(36)
-    await page.getByText('Kit: White shirts, black shorts').click()
+    // TRAK-913: the kit is in the sheet now, not on the row; the row is tapped on its time.
+    await page.locator('li', { has: share }).getByText(/^\d{2}:\d{2}$/).first().click()
     // A match's sheet is titled by its opponent, as on coach Home.
     await expect(page.getByRole('dialog', { name: 'vs Rivals FC' })).toBeVisible()
     expect(unexpected).toEqual([])

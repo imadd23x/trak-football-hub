@@ -39,7 +39,7 @@ function fixtures() {
   )
 }
 
-const card = (title: string) => screen.getByText(title, { selector: 'p' }).closest('div.rounded-2xl') as HTMLElement
+const card = (title: string) => screen.getByText(title, { selector: 'p' }).closest('li') as HTMLElement
 
 describe('TRAK-159: the coach calendar cards', () => {
   beforeEach(() => signInAs(COACH))
@@ -69,7 +69,8 @@ describe('TRAK-159: the coach calendar cards', () => {
     // TRAK-271: the word is the danger red (the event colour is too light for text); the stripe is the event colour.
     // TRAK-427: the state is Arc's badge; a cancelled event's is its danger tone.
     expect(label.closest('[class*="danger"]')).not.toBeNull()
-    const stripe = card('Rained off').firstElementChild as HTMLElement
+    // TRAK-913: the row's coloured line, as Coming up's rows draw it.
+    const stripe = card('Rained off').querySelector('[aria-hidden="true"]') as HTMLElement
     expect(stripe.style.background).toBe(hexToRgb(CANCELLED_COLOR))
     // TRAK-189: not faded as well. On the light theme a 0.7 fade drops the label to
     // 3.8:1 and the details to 3.1:1 (axe, 19 Oct); red, label and stripe say it already.

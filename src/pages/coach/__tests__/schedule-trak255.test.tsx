@@ -62,7 +62,7 @@ function fixtures() {
   )
 }
 
-const card = (title: string) => screen.getByText(title, { selector: 'p' }).closest('div.rounded-2xl') as HTMLElement
+const card = (title: string) => screen.getByText(title, { selector: 'p' }).closest('li') as HTMLElement
 const cell = (date: string) => document.querySelector(`[data-day][data-date="${date}"]`) as HTMLElement
 
 async function open() {

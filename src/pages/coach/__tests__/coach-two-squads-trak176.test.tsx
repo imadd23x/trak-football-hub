@@ -157,8 +157,9 @@ describe('TRAK-176: one coach, two squads', { timeout: 20_000 }, () => {
     renderApp('/coach/schedule')
     expect(await screen.findByText('U14 training', { selector: 'p' })).toBeInTheDocument()
     await expectSquadPicked('All')
-    expect(screen.getByText(/· U14/)).toBeInTheDocument()
-    expect(screen.getByText(/· All squads/)).toBeInTheDocument()
+    // TRAK-913: each row names its squad before its place, as Coming up's rows.
+    expect(within(screen.getByText('U14 training', { selector: 'p' }).closest('li') as HTMLElement).getByText('U14')).toBeInTheDocument()
+    expect(within(screen.getByText('Whole roster training', { selector: 'p' }).closest('li') as HTMLElement).getByText('All squads')).toBeInTheDocument()
     await pickSquad('U16')
     expect(await screen.findByText('U16 training', { selector: 'p' })).toBeInTheDocument()
     expect(screen.getByText('Whole roster training', { selector: 'p' })).toBeInTheDocument()

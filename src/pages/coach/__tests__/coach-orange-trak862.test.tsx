@@ -63,7 +63,7 @@ describe('TRAK-862: orange main buttons and pills, on coach screens only', () =>
     ['pages/coach/CoachHomePage.tsx', 'pt-5 pb-24">'],
     ['components/coach/games/MatchAction.tsx', '<SplitButton className={NEXT_STEP_WIDTH}'],
     ['pages/coach/training/CoachTraining.tsx', '<SplitButton className={NEXT_STEP_WIDTH} label={action.label}'],
-    ['pages/coach/CoachSchedule.tsx', 'mt-3 flex flex-wrap items-center justify-end gap-2">'],
+    ['pages/coach/CoachSchedule.tsx', 'border-t border-line/60 pt-3">'],
     ['pages/coach/CoachFeedbackPage.tsx', "aria-label={t('coachSquad:assessName'"],
     ['components/coach/games/GamePlan.tsx', "t('coachMatches:nextLineUp')"],
     ['components/coach/games/Evaluation.tsx', '{next(step)}</Button>'],

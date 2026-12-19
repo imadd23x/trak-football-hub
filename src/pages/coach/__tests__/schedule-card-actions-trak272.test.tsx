@@ -59,7 +59,7 @@ const onLaptop = () => {
 const group = (title: string) => screen.getByRole('group', { name: `Actions for ${title}` })
 const names = (el: HTMLElement) => within(el).getAllByRole('button').map(b => b.getAttribute('aria-label') ?? b.textContent?.trim())
 /** TRAK-508: an event's card, found by its title. */
-const card = (title: string) => screen.getAllByText(title, { selector: 'p' })[0].closest('div.rounded-2xl') as HTMLElement
+const card = (title: string) => screen.getAllByText(title, { selector: 'p' })[0].closest('li') as HTMLElement
 /** TRAK-508: the card's next steps, the green buttons at its bottom right (outside the group of icons). */
 const steps = (title: string) => within(card(title)).getAllByRole('button')
   .filter(b => /_primary_/.test(b.className) && !b.closest('[role="group"]'))
@@ -102,10 +102,11 @@ describe('TRAK-272: each Schedule card has a button group of its actions', { tim
     await open()
     await userEvent.click(document.querySelector('[data-day][data-date="2026-10-21"]') as HTMLElement)
     expect(steps('Recovery')[0]).toHaveAttribute('aria-label', 'Take register for Recovery')
-    // TRAK-508: Needs you at the top right, on the title's row; the actions come after everything else.
+    // TRAK-913 (Kostas, 19 Dec): Needs you on the small state line under the title, as Coming up's rows; the actions
+    // come after everything else.
     const needs = within(card('Recovery')).getByText('Needs you')
-    expect(needs.parentElement).toContainElement(screen.getAllByText('Recovery', { selector: 'p' })[0])
     const all = [...card('Recovery').querySelectorAll('*')]
+    expect(all.indexOf(screen.getAllByText('Recovery', { selector: 'p' })[0])).toBeLessThan(all.indexOf(needs))
     expect(all.indexOf(needs)).toBeLessThan(all.indexOf(steps('Recovery')[0]))
   })
 
@@ -141,8 +142,9 @@ describe('TRAK-272: each Schedule card has a button group of its actions', { tim
 
   it('tapping the card opens its event sheet, as on coach Home', async () => {
     await open()
-    const card = group('Shooting').closest('div.rounded-2xl') as HTMLElement
-    await userEvent.click(within(card).getByText(/Main pitch/))
+    const card = group('Shooting').closest('li') as HTMLElement
+    // TRAK-913: the place is now the Maps link, so the row is tapped on its time.
+    await userEvent.click(within(card).getAllByText(/^\d{2}:\d{2}$/)[0])
     expect(await screen.findByRole('dialog', { name: /Shooting/ })).toBeInTheDocument()
   })
 

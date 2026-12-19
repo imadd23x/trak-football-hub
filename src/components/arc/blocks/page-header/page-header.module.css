@@ -99,6 +99,19 @@
   .title { font-size: var(--text-2xl); }
 }
 
+/* Trak (TRAK-918, Kostas, 19 Dec: "B · Underline"): for a coach, the page tabs are words over a thin line, no rounded
+   box; the chosen tab is dark and heavier, and its marker is a thicker line under it. Players' and parents' screens (the
+   family's match page included) keep the rounded tabs (data-frame), as TRAK-862's coach-only buttons. */
+:global(:root[data-layout="coach"]:not([data-frame])) .track {
+  gap: 0; padding: 0; border: 0; border-bottom: 1px solid rgb(var(--t-line)); border-radius: 0; background: none; box-shadow: none;
+}
+:global(:root[data-layout="coach"]:not([data-frame])) .tab,
+:global(:root[data-layout="coach"]:not([data-frame])) .tab::before { border-radius: 0; }
+:global(:root[data-layout="coach"]:not([data-frame])) .tab[data-state="active"] { color: rgb(var(--t-ink)); font-weight: 600; }
+:global(:root[data-layout="coach"]:not([data-frame])) .indicator {
+  inset: auto 0 0 0; height: 2px; border-radius: 0; background: rgb(var(--t-ink)); box-shadow: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .compact, .tab, .tab::before { transition: none; }
   .menu, .menu[data-state="closed"] { transform: none; transition: opacity var(--duration-instant) linear; }

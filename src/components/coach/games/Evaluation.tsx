@@ -7,7 +7,7 @@ import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import type { EventRow } from '@/lib/coach-events'
 import type { PlayerPlans } from '@/lib/games/lineup'
-import { formToSave, lineUpAtKickOff, publishSummary, whoPlayed, type EvaluationForm } from '@/lib/games/evaluation'
+import { formToSave, lineUpAtKickOff, publishSummary, type EvaluationForm } from '@/lib/games/evaluation'
 import type { useWhoCanCome } from './useGames'
 import { ResultStep } from './ResultStep'
 import { PlayersStep } from './PlayersStep'
@@ -18,7 +18,6 @@ import { LoadError } from '@/components/trak'
 import { Alert } from '@/components/arc/alert/alert'
 import { Button } from '@/components/arc/button/button'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
-import { Stepper } from '@/components/arc/stepper/stepper'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { useFeature } from '@/components/trak/parked'
 import { useFormations } from '@/components/coach/squad/formations/useFormations'
@@ -79,13 +78,13 @@ export function useEvaluationDraft({ game, form, onFormChange, listed, onSaved }
   ])
 
   const save = useMutation({
-    mutationFn: async ({ args }: { args: ReturnType<typeof formToSave>; version: number }) => {
+    mutationFn: async ({ args }: { args: ReturnType<typeof formToSave>; version: number; quiet: boolean }) => {
       const { error } = await supabase.rpc('save_game_evaluation', args)
       if (error) throw error
     },
     onSuccess: (_, sent) => {
       if (sent.version === version.current) setSavedNow(true)
-      onSaved?.()
+      if (!sent.quiet) onSaved?.()
       void refresh()
     },
     onError: (error: { code?: string; message?: string }) => setProblem(said(error, i18n.t('coachMatches:evSaveFailed'))),
@@ -111,7 +110,8 @@ export function useEvaluationDraft({ game, form, onFormChange, listed, onSaved }
 
   return {
     change, saving: save.isPending, savedNow, problem, published, publishing: publish.isPending, publishProblem,
-    submit: () => save.mutate({ args: formToSave(game.id, form, listed), version: version.current }),
+    /** `quiet` (TRAK-926's "Next: <name>"): no "Saved" toast on a phone; the header's Save draft still reads Saved. */
+    submit: (quiet?: boolean) => save.mutate({ args: formToSave(game.id, form, listed), version: version.current, quiet: quiet === true }),
     publish: (choices: PublishChoices) => { setPublishProblem(null); publish.mutate({ args: formToSave(game.id, form, listed), choices }) },
   }
 }
@@ -148,7 +148,6 @@ export function Evaluation({ game, opensAt, who, plans, shape = null, planFormat
 
   const { starters, bench, listed } = evaluationLineUp(plans, who.players)
   const named = (players: typeof starters) => players.map(p => ({ id: p.id, name: p.name, position: p.position }))
-  const played = whoPlayed(form, starters, bench)
   const coachName = profile?.full_name?.trim() || null
 
   if (publishedAt) {
@@ -175,10 +174,18 @@ export function Evaluation({ game, opensAt, who, plans, shape = null, planFormat
 
   return (
     <div className="grid gap-5 pt-4">
-      <Stepper steps={steps()} current={step} onStepSelect={onStep} label={t('nav:evaluation')} jumpAhead />
+      {/* TRAK-926 (mockup): the steps as three thin lines with their labels, pine up to the open one; any of them opens. */}
+      <ol aria-label={t('nav:evaluation')} className="grid grid-cols-3 gap-1.5 tablet:gap-3">
+        {steps().map((entry, i) => <li key={entry.id}>
+          <button type="button" aria-current={i === step ? 'step' : undefined} onClick={() => onStep(i)}
+            className={`w-full border-t-2 pt-3 text-left text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors tablet:text-sm ${
+              i <= step ? 'border-brand' : 'border-line'} ${i === step ? 'font-semibold text-ink' : 'text-ink-2 hover:text-ink'}`}>{entry.label}</button>
+        </li>)}
+      </ol>
       {step === 0 ? <ResultStep form={form} onFormChange={change} starters={named(starters)} bench={named(bench)} goals={planGoals}
           plans={plans} shape={shape} lines={lines} defaultSize={defaultSize} />
-        : step === 1 ? <PlayersStep eventId={game.id} form={form} onFormChange={change} played={named(played)} plans={plans} />
+        : step === 1 ? <PlayersStep form={form} onFormChange={change} starters={starters} bench={bench} plans={plans} shape={shape}
+            onNext={() => draft.submit(true)} onDone={() => onStep(2)} />
         : <PublishStep eventId={game.id} form={form} listed={listed} plans={plans} goals={planGoals.length} onStep={onStep} shape={shape} lines={lines}
             askCompetition={!game.competition} askHomeAway={game.home_away !== 'home' && game.home_away !== 'away'}
             onPublish={draft.publish} publishing={draft.publishing} problem={draft.publishProblem} />}

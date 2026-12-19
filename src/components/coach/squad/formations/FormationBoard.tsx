@@ -4,7 +4,7 @@ import { Avatar } from '@/components/arc/avatar/avatar'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { lineName, slotsOf, type Format } from '@/lib/games/formations'
 import type { Position } from '@/lib/positions'
-import { fitOf, slotPosition, type Fit, type Spot, type XI } from '@/lib/squad/formation-board'
+import { fitOf, slotPosition, topOf, type Fit, type Spot, type XI } from '@/lib/squad/formation-board'
 import type { Dragging } from './usePointerSwap'
 import { usePointerSwap } from './usePointerSwap'
 import { i18n, useTranslation } from '@/lib/i18n'
@@ -30,9 +30,6 @@ const lower = (position: string) => positionWord(position).toLocaleLowerCase()
 const lineWord = (line: string) => (line === 'Forward' ? i18n.t('coachSquad:fmForward') : line === 'Player' ? i18n.t('nav:player') : positionWord(line))
 const positionsShown = (position: string | null, also: readonly string[]) =>
   [position, ...also].filter(isPosition).map(p => i18n.t(SHORT_WORD[p])).join(' / ') || i18n.t('coachSquad:fmNoPosition')
-/** A place's height from the top: Matches puts the lines from y 8 (our keeper) to 88 (the front line); here they
- *  span 12% to 88%, so a face and its name always stay inside the pitch. */
-const topOf = (y: number) => 12 + ((88 - y) * 76) / 80
 const MARK = 'absolute grid size-4 place-items-center rounded-full border border-surface text-[10px] font-bold leading-none'
 
 function fitWords(player: BoardPlayer, fit: Fit) {

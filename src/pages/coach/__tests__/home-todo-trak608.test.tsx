@@ -76,26 +76,30 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); cleanup(); forgetScreens(); localStorage.clear() })
 
 const todo = () => screen.findByRole('region', { name: 'To-do' }, { timeout: 5000 })
-const rowOf = async (text: string | RegExp) => (await within(await todo()).findByText(text, {}, { timeout: 5000 })).closest('li')!
+// TRAK-922: the first open to-do is the pine block, the others rows of the list under it.
+const rowOf = async (text: string | RegExp) => (await within(await todo()).findByText(text, {}, { timeout: 5000 })).closest<HTMLElement>('li, [data-todo-first]')!
 const titles = async () => {
   const list = await todo()
-  await waitFor(() => expect(within(list).getAllByRole('listitem').length).toBeGreaterThan(0), { timeout: 5000 })
-  // TRAK-612: the dotted "Add a to-do" step at the end isn't a to-do.
-  return within(list).getAllByRole('listitem').filter(li => !within(li).queryByRole('button', { name: 'Add a to-do' }))
-    .map(li => li.querySelector('span.grid > span')!.textContent!.replace(/^Urgent: /, ''))
+  const items = () => [...list.querySelectorAll<HTMLElement>('[data-todo-first], [data-todo-rest] > li')]
+    // TRAK-612: the dotted "Add a to-do" step isn't a to-do.
+    .filter(li => !within(li).queryByRole('button', { name: 'Add a to-do' }) && li.querySelector('h3, span.grid > span'))
+  await waitFor(() => expect(items().length).toBeGreaterThan(0), { timeout: 5000 })
+  return items().map(li => li.querySelector('h3, span.grid > span')!.textContent!.replace(/^Urgent: /, ''))
 }
 
 describe('TRAK-608: the To-do on coach Home', { timeout: 20_000 }, () => {
   it('a training today: its plan (shared), the register from the start, notes after the end; Squad shape is gone', async () => {
     home({ events: [event('t1', 'training', '2026-11-04T16:00', { title: 'Pressing zones' })], practices: [practice('t1', 1, 'Rondos 4v1', 15)] })
     renderApp('/coach/home')
-    expect(await titles()).toEqual(["Today's training plan", 'Take the register', 'Write session notes'])
-    expect(within(await rowOf("Today's training plan")).getByText('✓ Shared')).toBeInTheDocument()
+    // TRAK-922: the done one, shared, goes to the bottom.
+    expect(await titles()).toEqual(['Take the register', 'Write session notes', "Today's training plan"])
+    expect(within(await rowOf("Today's training plan")).getByText('Shared')).toBeInTheDocument()
     expect(within(await rowOf('Take the register')).getByRole('button', { name: /^From / })).toBeDisabled()
     expect(within(await rowOf('Write session notes')).getByRole('button', { name: /^After / })).toBeDisabled()
     expect(screen.queryByRole('region', { name: 'Squad shape' })).toBeNull()
     expect(screen.queryByRole('region', { name: 'Today' })).toBeNull()
-    expect(screen.getByText('Training on today. Have a great session out there.')).toBeInTheDocument()
+    // TRAK-922: no line about the day under the greeting.
+    expect(screen.queryByText('Training on today. Have a great session out there.')).toBeNull()
   })
 
   it('no plan on the day is urgent and says by when; Plan training opens the planner', async () => {
@@ -105,7 +109,8 @@ describe('TRAK-608: the To-do on coach Home', { timeout: 20_000 }, () => {
     const row = await rowOf('No plan for today\'s training yet')
     expect(within(row).getByText('Urgent:')).toBeInTheDocument()
     expect(within(row).getByText(/^Plan it before /)).toBeInTheDocument()
-    expect(within(await todo()).getByText('Urgent')).toBeInTheDocument()
+    // TRAK-922: no Urgent legend; urgent ones come first.
+    expect(within(await todo()).queryByText('Urgent')).toBeNull()
     await user.click(within(row).getByRole('button', { name: 'Plan training' }))
     await waitFor(() => expect(window.location.pathname + window.location.search).toBe('/coach/training/t1?tab=plan'))
   })
@@ -124,14 +129,12 @@ describe('TRAK-608: the To-do on coach Home', { timeout: 20_000 }, () => {
     renderApp('/coach/home')
     expect((await titles())[0]).toBe('No plan for Parkview Athletic yet')
     expect(within(await rowOf('No plan for Parkview Athletic yet')).getByRole('button', { name: 'Write plan' })).toBeInTheDocument()
-    expect(screen.getByText("Match day. You've done the work this week. Good luck out there.")).toBeInTheDocument()
   })
 
   it('with nothing today, the next training\'s plan', async () => {
     home({ events: [event('t2', 'training', '2026-11-06T16:00')] })
     renderApp('/coach/home')
     expect(await titles()).toEqual(["Plan Friday's training"])
-    expect(screen.getByText('Nothing on today. A good day to get ahead on the week.')).toBeInTheDocument()
   })
 
   it('with All picked, a coach of two age groups sees which one each to-do is for', async () => {
@@ -166,11 +169,11 @@ describe('TRAK-608: the To-do on coach Home', { timeout: 20_000 }, () => {
     expect(await titles()).toEqual(['Take the register'])
   })
 
-  it('the greeting and the To-do come before Upcoming (TRAK-611)', async () => {
+  it('the greeting and the To-do come before Next 7 days (TRAK-611, TRAK-922)', async () => {
     home({ events: [event('t1', 'training', '2026-11-04T16:00')], practices: [practice('t1', 1, 'Rondos 4v1', 15)] })
     renderApp('/coach/home')
     const list = await todo()
-    const week = await screen.findByRole('region', { name: /^Upcoming/ }, { timeout: 5000 })
+    const week = await screen.findByRole('region', { name: 'Next 7 days' }, { timeout: 5000 })
     expect(list.compareDocumentPosition(week) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 })

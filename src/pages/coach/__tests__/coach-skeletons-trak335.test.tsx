@@ -127,14 +127,14 @@ describe('TRAK-335: skeletons while the coach app loads', { timeout: 30_000 }, (
   })
 
   // TRAK-461: one placeholder the size of the week grows into it.
-  // TRAK-611: Upcoming took the week strip's place on Home.
+  // TRAK-611: Upcoming took the week strip's place on Home; TRAK-922: as Next 7 days, one list.
   it("Home's Upcoming shows a placeholder while the events load, then the week", async () => {
     server.use(hold('coach_calendar_events', []))
     renderApp('/coach/home')
     const statuses = await screen.findAllByRole('status', { name: 'Loading the next 7 days…' }, { timeout: 5000 })
     expect(statuses.length).toBeGreaterThan(0)
     release()
-    expect(await within(await screen.findByRole('region', { name: 'Trainings' })).findByText('None this week.', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await within(await screen.findByRole('region', { name: 'Next 7 days' })).findByText('Nothing in the next 7 days.', {}, { timeout: 5000 })).toBeInTheDocument()
   })
 
   it('Training shows a skeleton while it loads', async () => {

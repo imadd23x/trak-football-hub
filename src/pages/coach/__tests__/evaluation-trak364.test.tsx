@@ -160,7 +160,7 @@ describe('TRAK-364 Home', () => {
     // Quinn was never assessed: elsewhere an Assess card; here the evaluation covers him.
     expect(within(section).queryByText('Quinn Synthetic')).toBeNull()
     expect(within(section).queryByText(/Never assessed/)).toBeNull()
-    await user().click(within(section).getByRole('button', { name: 'Open' }))
+    await user().click(within(section).getByRole('button', { name: 'Open reports' }))
     await waitFor(() => expect(window.location.pathname).toBe('/coach/evaluation'))
     expect(await screen.findByRole('heading', { level: 1, name: 'Reports' })).toBeInTheDocument()
   }, 30_000)

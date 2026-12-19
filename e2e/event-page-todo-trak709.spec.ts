@@ -1,5 +1,4 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
-import { chipContrast } from './chip-contrast'
 
 // TRAK-709 (Kostas's idea on TRAK-689, Imad's yes, 3 Dec): an "Other" event's own page has Add to To-do, as its card in
 // Events does (TRAK-623), in a real browser at 390 (phone) and 1280 (laptop). The button sits between the header and
@@ -101,22 +100,19 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1280, 800, 'laptop']
   })
 }
 
-// TRAK-852 (Imad, 16 Dec): an urgent to-do's number on Home was ink on a solid yellow. In light Pine that yellow is a deep
-// amber, and the number fell under AA. It is the tint the Urgent chip already had, today and in light Pine.
-test("an urgent to-do's number on Home: a tint with a number that reads in light Pine (the coach's look, TRAK-853)", async ({ page, context }, info) => {
+// TRAK-852's check of an urgent to-do's number is retired (TRAK-922): to-dos have no numbers. An urgent one comes first,
+// as the pine block, and a screen reader hears "Urgent:" before its title.
+test('an urgent to-do on Home: first, as the pine block, with no number', async ({ page, context }, info) => {
   const unexpected: string[] = [], errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   const todos: Todo[] = [{ id: 'todo-urgent', title: 'Order the bibs', due_on: day(0).toLocaleDateString('en-CA'), urgent: true, done_at: null,
     created_at: new Date().toISOString(), calendar_event_id: null }]
   await backend(context, event({}), todos, [], unexpected)
   await page.goto('/coach/home')
-  const row = page.getByRole('listitem').filter({ hasText: 'Order the bibs' })
-  const number = row.locator('span[aria-hidden]').first()
-  await expect(number).toHaveText('1')
+  const first = page.locator('[data-todo-first]')
+  await expect(first.getByRole('heading', { name: 'Urgent: Order the bibs' })).toBeVisible()
+  await expect(first).not.toContainText(/^\s*1/)
   await page.screenshot({ path: info.outputPath('urgent-to-do.png') })
-  const { fill, ratio } = await chipContrast(number)
-  expect.soft(fill, 'not the solid amber').not.toBe('176 120 0')
-  expect.soft(ratio, 'the number against its circle').toBeGreaterThanOrEqual(4.5)
   expect(errors).toEqual([])
   expect(unexpected).toEqual([])
 })

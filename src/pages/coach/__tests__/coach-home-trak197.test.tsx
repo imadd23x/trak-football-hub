@@ -225,7 +225,7 @@ describe('TRAK-262: coach Home', { timeout: 20_000 }, () => {
     // Yesterday's training ended, so its register is owed, and urgent.
     expect(await within(todo).findByText('Take the register', {}, { timeout: 5000 })).toBeInTheDocument()
     expect(within(todo).getByRole('button', { name: 'Take register' })).toBeInTheDocument()
-    expect(within(todo).getByText('Urgent')).toBeInTheDocument()
+    expect(within(todo).getByText('Urgent:')).toBeInTheDocument()
     // With Matches off, a played match asks nothing here, and there's never a "Log it" (TRAK-499).
     expect(screen.queryByRole('button', { name: 'Log it' })).toBeNull()
     expect(screen.queryByRole('region', { name: /Needs you/ })).toBeNull()

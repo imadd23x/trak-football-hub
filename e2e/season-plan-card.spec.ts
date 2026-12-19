@@ -79,16 +79,17 @@ for (const [width, height] of [[1280, 800], [834, 1112], [390, 844]] as const) {
     await page.setViewportSize({ width, height })
     await page.goto('/coach/home')
     const card = page.getByRole('region', { name: 'U16 season plan' })
-    // TRAK-549: a green label, the weeks left beside it, and the season as a bar; View plan at the top on a laptop.
+    // TRAK-549: a green label, the weeks left, and the season as a line. TRAK-922: View plan once it's open.
     await expect(card.getByText('Shared 1 Nov', { exact: true })).toBeVisible()
     await expect(card.getByText(/^\d+ weeks? left$/)).toBeVisible()
     await expect(card.getByRole('img', { name: /^Season from \d+ \w+ to \d+ \w+, \d+ weeks? left$/ })).toBeVisible()
     await expect(foldOf(page, 'U16')).toHaveAttribute('aria-expanded', 'false')
-    await expect(card.getByRole('button', { name: 'View plan' })).toHaveCount(width >= 1024 ? 1 : 0)
+    await expect(card.getByRole('button', { name: 'View plan' })).toHaveCount(0)
     await card.scrollIntoViewIfNeeded()
     await page.screenshot({ path: testInfo.outputPath(`card-folded-${width}.png`) })
 
     await foldOf(page, 'U16').click()
+    await expect(card.getByRole('button', { name: 'View plan' })).toBeVisible()
     // TRAK-363: measured from the one published match that carried it.
     await expect(card.getByText('Worked in 1 of 1 match · 100%')).toBeVisible()
     await card.getByRole('button', { name: 'Show players' }).click()

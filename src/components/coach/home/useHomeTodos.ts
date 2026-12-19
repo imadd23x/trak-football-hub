@@ -26,7 +26,7 @@ export type UpcomingEvent = { row: EventRow; step: HomeTodoEvent | null }
 export type UpcomingOther = { row: EventRow; today: boolean }
 
 /** Today's trainings and matches in view, for the greeting's line; and whether yesterday had a match. */
-export type HomeDay = { trainings: EventRow[]; matches: EventRow[]; matchYesterday: boolean; now: number; today: string }
+export type HomeDay = { now: number; today: string }
 
 /** The coach's To-do, each with its event's row (for its buttons), or null until the reads answer. */
 export function useHomeTodos({ coachId, inView, reports, trainingOn, gamesOn }: {
@@ -147,18 +147,8 @@ export function useHomeTodos({ coachId, inView, reports, trainingOn, gamesOn }: 
     return () => clearTimeout(timer)
   }, [now, nextChange])
 
-  const day = useMemo((): HomeDay | null => {
-    if (!records.data) return null
-    const live = records.data.rows.filter(row => !isCancelled(row) && row.starts_at && inView(row.squad ?? null))
-    const today = dayIn(zone.zone, new Date(now)), yesterday = dayIn(zone.zone, new Date(now - DAY))
-    const on = (row: EventRow, date: string) => dayIn(zone.zone, new Date(row.starts_at!)) === date
-    return {
-      trainings: live.filter(row => row.event_type === 'training' && on(row, today)),
-      matches: live.filter(row => row.event_type === 'match' && on(row, today)),
-      matchYesterday: live.some(row => row.event_type === 'match' && row.published && on(row, yesterday)),
-      now, today,
-    }
-  }, [records.data, inView, zone.zone, now])
+  // TRAK-922: the clock and the academy's day (the line about the day under the greeting is gone).
+  const day = useMemo((): HomeDay | null => records.data ? { now, today: dayIn(zone.zone, new Date(now)) } : null, [records.data, zone.zone, now])
 
   return {
     items, upcoming, week, others, day, failed,

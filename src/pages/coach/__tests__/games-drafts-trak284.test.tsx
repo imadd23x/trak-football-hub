@@ -93,7 +93,7 @@ describe('TRAK-284: plan drafts on Games home and in Needs you', { timeout: 30_0
     server.use(table('coach_calendar_events', [game('g1', 'Parkview Athletic', 3), game('g2', 'Riverside Rovers', 8)]))
     renderApp('/coach/home')
     const todo = await screen.findByRole('region', { name: 'To-do' }, { timeout: 5000 })
-    const card = (await within(todo).findByText('Write the plan for Parkview Athletic', {}, { timeout: 5000 })).closest('li')!
+    const card = (await within(todo).findByText('Write the plan for Parkview Athletic', {}, { timeout: 5000 })).closest<HTMLElement>('li, [data-todo-first]')!
     // TRAK-333: a split button, as every match action.
     await userEvent.click(within(card).getByRole('button', { name: 'Write plan' }))
     await waitFor(() => expect(window.location.pathname + window.location.search).toBe('/coach/matches/g1?tab=plan'))

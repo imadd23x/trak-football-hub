@@ -177,13 +177,19 @@ export const dateTag = () => (currentLanguage() === SOURCE_LANGUAGE ? 'en-GB' : 
 const DAY = 86_400_000
 const dayNumber = (iso: string) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))) / DAY
 
+/** TRAK-922: the weeks left in a season that's on (at least 1), by the device's day; null before it starts, after it
+ *  ends, or without both dates. */
+export function weeksLeft(plan: Pick<SeasonPlan, 'starts_on' | 'ends_on'>, today = localTodayISO()): number | null {
+  if (!plan.starts_on || !plan.ends_on || today < plan.starts_on || today > plan.ends_on) return null
+  return Math.max(1, Math.ceil((dayNumber(plan.ends_on) - dayNumber(today)) / 7))
+}
+
 /** TRAK-361: "34 weeks left", or when the season starts or that it's over, by the device's day. */
 export function seasonLeft(plan: Pick<SeasonPlan, 'starts_on' | 'ends_on'>, today = localTodayISO()): string | null {
   if (!plan.starts_on || !plan.ends_on) return null
   if (today < plan.starts_on) return i18n.t('seasonPlan:startsOn', { day: shortDate(`${plan.starts_on}T00:00:00`) })
   if (today > plan.ends_on) return i18n.t('seasonPlan:seasonOver')
-  const weeks = Math.max(1, Math.ceil((dayNumber(plan.ends_on) - dayNumber(today)) / 7))
-  return i18n.t('seasonPlan:weeksLeft', { count: weeks })
+  return i18n.t('seasonPlan:weeksLeft', { count: weeksLeft(plan, today)! })
 }
 
 /** TRAK-361: Home's folded line, where the plan stands and what comes next. */

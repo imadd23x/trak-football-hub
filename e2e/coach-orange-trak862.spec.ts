@@ -89,7 +89,7 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
     }
     // Icon buttons are round: the bell, and a phone's Events.
     await pill(page.getByRole('button', { name: 'Alerts' }))
-    if (label === 'phone') await pill(page.getByRole('link', { name: 'Events' }))
+    if (label === 'phone') await pill(page.getByRole('link', { name: 'Events', exact: true }))
     await page.waitForTimeout(400)
     await page.screenshot({ path: info.outputPath(`862-home-${label}.png`) })
 

@@ -117,14 +117,13 @@ function homeOrder() {
   )
 }
 const todo = () => screen.findByRole('region', { name: 'To-do' }, { timeout: 5000 })
-const titles = async () => {
-  const list = await todo()
-  return within(list).getAllByRole('listitem').filter(li => li.querySelector('span.grid > span'))
-    .map(li => li.querySelector('span.grid > span')!.textContent!.replace(/^Urgent: /, ''))
-}
+// TRAK-922: the first open to-do is the pine block (its title an h3), the rest rows; done ones last.
+const titles = async () => [...(await todo()).querySelectorAll('[data-todo-first], [data-todo-rest] > li')]
+  .map(li => li.querySelector('h3, span.grid > span')?.textContent?.replace(/^Urgent: /, '')).filter(Boolean)
 const training = () => home({ events: [event('t1', 'training', '2026-11-04T16:00')], practices: [practice('t1', 1, 'Rondos 4v1', 15)] })
 
 describe('TRAK-613: Change order', { timeout: 20_000 }, () => {
+  // TRAK-922: only the open ones move; the shared plan, done, stays at the bottom.
   it('moves a to-do up, saves the order for today, and Done brings the buttons back', async () => {
     training(); ownTodos(); homeOrder()
     renderApp('/coach/home')
@@ -132,10 +131,11 @@ describe('TRAK-613: Change order', { timeout: 20_000 }, () => {
     await userEvent.click(screen.getByRole('button', { name: 'Change order' }))
     expect(within(await todo()).queryByRole('button', { name: /^From / })).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Move up: Write session notes' }))
-    await waitFor(() => expect(orderPosts).toEqual([expect.objectContaining({ day: '2026-11-04', item_keys: ['training-plan:t1', 'notes:t1', 'register:t1'] })]))
+    await waitFor(() => expect(orderPosts).toEqual([expect.objectContaining({ day: '2026-11-04', item_keys: ['notes:t1', 'register:t1', 'training-plan:t1'] })]))
     expect(['all', 'U16']).toContain(orderPosts[0].squad_view)
-    expect(await titles()).toEqual(["Today's training plan", 'Write session notes', 'Take the register'])
-    expect(screen.getByRole('button', { name: 'Move up: Today\'s training plan' })).toBeDisabled()
+    expect(await titles()).toEqual(['Write session notes', 'Take the register', "Today's training plan"])
+    expect(screen.getByRole('button', { name: 'Move up: Write session notes' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: "Move up: Today's training plan" })).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Done' }))
     expect(within(await todo()).getByRole('button', { name: /^From / })).toBeDisabled()
   })
@@ -154,7 +154,7 @@ describe('TRAK-613: Change order', { timeout: 20_000 }, () => {
     renderApp('/coach/home')
     await within(await todo()).findByText('Order new bibs', {}, { timeout: 5000 })
     await userEvent.click(screen.getByRole('button', { name: 'Change order' }))
-    const row = within(await todo()).getByText('Order new bibs').closest('li')!
+    const row = within(await todo()).getByText('Order new bibs').closest<HTMLElement>('li, [data-todo-first]')!
     await userEvent.click(within(row).getByRole('button', { name: 'Urgent' }))
     await waitFor(() => expect(patched).toEqual([expect.objectContaining({ id: 'own-a', urgent: true })]))
     await waitFor(() => expect(orderPosts.at(-1)?.item_keys).toEqual(['own:own-a', 'training-plan:t1', 'register:t1', 'notes:t1']))

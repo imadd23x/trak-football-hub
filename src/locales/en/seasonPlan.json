@@ -397,8 +397,6 @@
   "joiningCount": "{{count}} of {{total}} told you about their game",
   "addChoices": "Add each player’s choice ({{count}})",
   "playersChoice": "{{name}}’s choice",
-  "playerObjectivesHeading": "Player objectives",
-  "placeFirst": "A player gets objectives once they have a position.",
   "pickALine": "Pick a line for {{name}}",
   "reportDays": "Report days",
   "rdPassed": "passed",
@@ -425,5 +423,8 @@
   "rulerDue": "Report due",
   "rulerDueShort": "Due",
   "objWorked": "{{worked}} of {{count}}",
-  "objWorkedWord": "worked"
+  "objWorkedWord": "worked",
+  "positionsAndObjectives": "Player positions and objectives",
+  "openPlayer": "Open player",
+  "editPositions": "Edit positions"
 }

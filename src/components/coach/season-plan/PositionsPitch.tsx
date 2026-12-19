@@ -67,21 +67,28 @@ export function PositionsPitch({ coachId, unplaced, lines, rolesOf, onMore }: {
       </div>
     </div>
 
-    {unplaced.length > 0 && <section aria-labelledby="pitch-unplaced" className="grid gap-2">
-      <h3 id="pitch-unplaced" className="text-sm font-medium text-ink-2">{t('seasonPlan:noPositionYet')} <span className="font-normal text-ink-3">· {unplaced.length}</span></h3>
-      <span className="flex flex-wrap gap-2">{unplaced.map(p => <button key={p.id} type="button" aria-haspopup="dialog" aria-label={p.player_name} onClick={() => onMore(p.id)}
-        className="inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-sm text-ink transition-colors hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-        {p.shirt_number != null && <b className="font-bold">{p.shirt_number}</b>}<span className="truncate">{p.player_name}</span>
-      </button>)}</span>
-    </section>}
+    <UnplacedPlayers unplaced={unplaced} onMore={onMore} />
 
     {line && <LineSheet coachId={coachId} line={line} lines={lines} unplaced={unplaced} rolesOf={rolesOf} pictures={pictures} returnFocusTo={opener}
       onClose={() => setOpen(null)} onMore={id => { setOpen(null); onMore(id) }} />}
   </div>
 }
 
-/** One line's pop-up: who is in it, then the rest of the squad, each with Add. */
-function LineSheet({ coachId, line, lines, unplaced, rolesOf, pictures, returnFocusTo, onClose, onMore }: {
+/** Players with no position yet, under the pitch, each opening the full panel. TRAK-925 shows them too. */
+export function UnplacedPlayers({ unplaced, onMore }: { unplaced: Player[]; onMore: (id: string) => void }) {
+  const { t } = useTranslation()
+  if (!unplaced.length) return null
+  return <section aria-labelledby="pitch-unplaced" className="grid gap-2">
+    <h3 id="pitch-unplaced" className="text-sm font-medium text-ink-2">{t('seasonPlan:noPositionYet')} <span className="font-normal text-ink-3">· {unplaced.length}</span></h3>
+    <span className="flex flex-wrap gap-2">{unplaced.map(p => <button key={p.id} type="button" aria-haspopup="dialog" aria-label={p.player_name} onClick={() => onMore(p.id)}
+      className="inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-sm text-ink transition-colors hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      {p.shirt_number != null && <b className="font-bold">{p.shirt_number}</b>}<span className="truncate">{p.player_name}</span>
+    </button>)}</span>
+  </section>
+}
+
+/** One line's pop-up: who is in it, then the rest of the squad, each with Add. TRAK-925's pencil opens it too. */
+export function LineSheet({ coachId, line, lines, unplaced, rolesOf, pictures, returnFocusTo, onClose, onMore }: {
   coachId: string
   line: Line
   lines: Line[]

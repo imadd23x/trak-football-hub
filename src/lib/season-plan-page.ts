@@ -1,4 +1,4 @@
-/* The season plan's page (Tarek, 24 Nov): the rules behind its Player objectives list and its week ruler (TRAK-924), and
+/* The season plan's page (Tarek, 24 Nov): the rules behind its week ruler (TRAK-924), and
    the squad's default formation, which a match's evaluation starts from. TRAK-845: the plan shows no formation. */
 
 /** The squad's default formation: the biggest format's when it has defaults for more than one. Null when none. */
@@ -7,9 +7,6 @@ export function defaultFormation<F extends { isDefault: boolean; format: number 
 }
 
 const dayNumber = (iso: string) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))) / 86_400_000
-
-/** Players without an objective first, otherwise in the order given (sort is stable). */
-export const missingFirst = <P>(players: P[], count: (p: P) => number) => [...players].sort((a, b) => Math.min(count(a), 1) - Math.min(count(b), 1))
 
 /* TRAK-924 (Coach reimagined 3/6, Imad 19 Dec): the season as one pillar per week, Monday to Sunday, from the week the
    season starts to the week it ends. A week with a report day is sent (on or before the last report sent), due (passed

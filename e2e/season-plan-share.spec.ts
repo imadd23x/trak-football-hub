@@ -112,11 +112,12 @@ for (const [width, height] of [[1440, 900], [390, 844], [2560, 1440]] as const) 
     expect(shares).toEqual([{ p_plan_id: 'plan-1', p_talked: true }])
     await expect(page.getByRole('navigation', { name: 'Season plan steps' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: /share|print/i })).toHaveCount(0)
-    for (const heading of ['Season', 'Season objectives', 'Positions', 'Player objectives'])
+    // TRAK-925: positions and player objectives are one section.
+    for (const heading of ['Season', 'Season objectives', 'Player positions and objectives'])
       await expect(page.getByRole('heading', { level: 2, name: heading, exact: true })).toBeVisible()
     // The four lines, each with its count, and no line-up.
     for (const line of ['Attackers · 1', 'Midfielders · 1', 'Defenders · 1', 'Goalkeepers · 1'])
-      await expect(page.locator('[data-line]').and(page.getByRole('button', { name: line, exact: true }))).toBeVisible()
+      await expect(page.locator('[data-stack]').and(page.getByRole('button', { name: line, exact: true }))).toBeVisible()
     await expect(page.getByText(/starting|bench|formation|pitch sheet/i)).toHaveCount(0)
     // Under the pitch, the one with no position; at the end, who is watched, each with the way on.
     await expect(page.getByRole('region', { name: 'No position yet · 1' }).getByRole('button', { name: 'Synthetic Player 05' })).toBeVisible()
@@ -126,7 +127,8 @@ for (const [width, height] of [[1440, 900], [390, 844], [2560, 1440]] as const) 
     await page.screenshot({ path: testInfo.outputPath(`view-plan-${width}.png`), fullPage: true })
 
     // As before: a player's objectives, a position for the watched one, the schedule and the reminder.
-    await page.getByRole('region', { name: 'Player objectives' }).getByRole('button', { name: /^Synthetic Player 01/ }).click()
+    await page.getByRole('button', { name: 'Goalkeepers · 1', exact: true }).click()
+    await page.getByRole('region', { name: 'Synthetic Player 01' }).getByRole('button', { name: "Edit Synthetic Player 01's objectives" }).click()
     await expect(page.getByRole('dialog', { name: "Synthetic's objectives" })).toBeVisible()
     await page.keyboard.press('Escape')
     await page.getByRole('button', { name: 'Give a position' }).click()

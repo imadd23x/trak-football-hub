@@ -21,6 +21,18 @@ describe('TRAK-352 positions', () => {
     expect([board.placed, board.total]).toEqual([4, 5])
   })
 
+  // TRAK-925: the plan's pitch draws one stack per line, and the rest under it, so nobody shows twice or goes missing.
+  it('puts every listed player in exactly one line, or under the pitch with no position yet', () => {
+    const squad = [
+      player('a', 'Lionel Messi', 'Attacker'), player('b', 'Virgil van Dijk', 'Defender'), player('c', 'Alisson Becker', 'Goalkeeper'),
+      player('d', 'Luka Modric', 'Midfielder'), player('e', 'Pedri Gonzalez', null), player('f', 'Bukayo Saka', 'Winger'), player('g', 'Rodri Hernandez', 'Midfielder'),
+    ]
+    const board = positionsBoard(squad, new Set(['g']))
+    const shown = [...board.lines.flatMap(l => l.players), ...board.unplaced].map(p => p.id).sort()
+    expect(shown).toEqual(['a', 'b', 'c', 'd', 'e', 'f'])
+    for (const p of board.lines.flatMap(l => l.players)) expect(board.lines.filter(l => l.players.includes(p))).toHaveLength(1)
+  })
+
   it('counts children waiting for consent without listing them', () => {
     const board = positionsBoard([player('a', 'Synthetic Amy', null), player('b', 'Synthetic Bo', 'Defender'), player('c', 'Synthetic Cy', null)], new Set(['a', 'b']))
     expect(board.waiting).toBe(2)

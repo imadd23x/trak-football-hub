@@ -397,8 +397,6 @@
   "joiningCount": "{{count}} από {{total}} σας είπαν για το παιχνίδι τους",
   "addChoices": "Προσθέστε την επιλογή κάθε παίκτη ({{count}})",
   "playersChoice": "Επιλογή: {{name}}",
-  "playerObjectivesHeading": "Στόχοι παικτών",
-  "placeFirst": "Ένας παίκτης παίρνει στόχους μόλις έχει θέση.",
   "pickALine": "Διαλέξτε γραμμή για: {{name}}",
   "reportDays": "Ημέρες αναφοράς",
   "rdPassed": "πέρασε",
@@ -425,5 +423,8 @@
   "rulerDue": "Εκκρεμεί αναφορά",
   "rulerDueShort": "Εκκρεμεί",
   "objWorked": "{{worked}} από {{count}}",
-  "objWorkedWord": "λειτούργησε"
+  "objWorkedWord": "λειτούργησε",
+  "positionsAndObjectives": "Θέσεις και στόχοι παικτών",
+  "openPlayer": "Άνοιγμα παίκτη",
+  "editPositions": "Επεξεργασία θέσεων"
 }

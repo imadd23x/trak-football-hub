@@ -53,7 +53,9 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
     supabase.from('matches').select('*').eq('id', id).eq('user_id', ownerId).maybeSingle()
       .then(({ data, error }) => {
         if (cancelled) return
-        setResult({ id, user, reloadKey, ownerId, match: data, failed: Boolean(error) })
+        // An address that isn't a real id (a typo, a link cut short): the database refuses it as malformed (22P02). That's
+        // not there, not a lost connection (TRAK-911).
+        setResult({ id, user, reloadKey, ownerId, match: data, failed: !!error && error.code !== '22P02' })
       })
     return () => { cancelled = true }
   }, [id, user, reloadKey, ownerId])

@@ -50,8 +50,8 @@ export function useHomeworkMoments(userId: string | undefined, taskId: string | 
     enabled: !!userId && !!taskId,
     queryFn: async () => {
       const { data, error } = await supabase.rpc('my_play_it_right_homework', { p_task_id: taskId! })
-      // Not this player's (or gone): nothing to show, and no point asking again.
-      if (error?.code === '42501') return null
+      // Not this player's (or gone), or not a real id (22P02, TRAK-911): nothing to show, and no point asking again.
+      if (error?.code === '42501' || error?.code === '22P02') return null
       if (error) throw error
       const row = data?.[0]
       if (!row) return null

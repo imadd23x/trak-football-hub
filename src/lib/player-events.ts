@@ -217,7 +217,9 @@ export function useOpenedEvent(userId: string | undefined, id: string | undefine
         const event = data ? toPlayerEvent(data as Record<string, unknown>) : null
         const changes = event ? changesSinceSeen(userId, event) : []
         if (event) markEventOpened(userId, event)
-        setResult({ id, reloadKey, event, failed: Boolean(error), changes })
+        // An address that isn't a real id (a typo, a link cut short): the database refuses it as malformed (22P02). That's
+        // not there, not a lost connection (TRAK-911).
+        setResult({ id, reloadKey, event, failed: !!error && error.code !== '22P02', changes })
       })
     return () => { cancelled = true }
   }, [id, userId, reloadKey])

@@ -71,6 +71,9 @@ export async function fetchParentAssessment(childId: string, target: AssessmentT
     // Nothing stops two assessments on one session; show the newest instead of erroring.
     .order('created_at', { ascending: false }).order('id', { ascending: false }).limit(1)
     .abortSignal(signal).retry(false).maybeSingle()
+  // An address that isn't a real id (a typo, a link cut short): the database refuses it as malformed (22P02). That's
+  // not there, not a lost connection (TRAK-911).
+  if (error?.code === '22P02') return { assessment: null }
   if (error) throw error
   return { assessment: data ?? null }
 }

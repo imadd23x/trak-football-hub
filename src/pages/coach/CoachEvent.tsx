@@ -36,6 +36,9 @@ export default function CoachEvent() {
     queryKey: ['coach', user?.id, 'event', eventId], enabled: !!user && !!eventId,
     queryFn: async (): Promise<EventRow | null> => {
       const { data, error } = await supabase.from('coach_calendar_events').select('*').eq('id', eventId!).eq('coach_user_id', user!.id).maybeSingle()
+      // An address that isn't a real id (a typo, a link cut short): the database refuses it as malformed (22P02). That's
+      // not there, not a lost connection (TRAK-911).
+      if (error?.code === '22P02') return null
       if (error) throw error
       return data
     },

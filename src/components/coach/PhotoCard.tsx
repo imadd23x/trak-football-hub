@@ -14,7 +14,10 @@ import { PINE_EVENT_COLOR } from '@/lib/coach-events'
    photo's gradient (its ::after) with z-index alone: as flex items they need no position, so the link's stretch still
    reaches the card's edges. The status shows once, beside the action.
    Until it starts, Arc's large countdown sits bottom right in white; where the row is too narrow it goes under the
-   buttons, still on the right. */
+   buttons, still on the right.
+   TRAK-933 (Imad, 19 Dec): that made a phone's card taller (about 350 to 420 px), so the photo, filling it, was blown up.
+   The photo is now at most a square at the top (the card's old shape on a phone), fading into the card's ground under the
+   countdown; a card wider than it is tall (a laptop) is filled as before. */
 const PHOTO = { match: 'stadium', training: 'training-ground' } as const
 /** A word on the photo in a small dark pill: the heading and the status. */
 export const PHOTO_CHIP = 'inline-flex min-h-8 items-center gap-1.5 rounded-full bg-ground/70 px-3 text-[13px] font-medium text-ink'
@@ -26,10 +29,10 @@ export function PhotoCard({ id, kind, href, heading, day, time, title, details, 
   const { i18n } = useTranslation()
   return (
     <section aria-labelledby={id} data-event-photo
-      className="arc relative isolate flex min-h-[340px] min-w-0 flex-col gap-8 overflow-hidden rounded-2xl p-5 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_40px_rgb(15_46_36/0.25)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-6">
+      className="arc relative isolate flex min-h-[340px] bg-ground min-w-0 flex-col gap-8 overflow-hidden rounded-2xl p-5 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_40px_rgb(15_46_36/0.25)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-6">
       <img src={`/events/${PHOTO[kind]}.jpg`} srcSet={`/events/${PHOTO[kind]}-phone.jpg 720w, /events/${PHOTO[kind]}.jpg 1280w`}
-        sizes="(min-width: 1024px) 45rem, 100vw" alt="" aria-hidden="true" decoding="async"
-        className="absolute inset-0 -z-10 size-full object-cover" />
+        sizes="(min-width: 1024px) 75vw, 100vw" alt="" aria-hidden="true" decoding="async"
+        className="absolute inset-x-0 top-0 -z-10 aspect-square max-h-full w-full object-cover [mask-image:linear-gradient(to_bottom,#000_85%,transparent)]" />
       <h2 id={id} className={`${PHOTO_CHIP} z-10 w-fit`}>
         <span aria-hidden="true" className="size-2 rounded-full" style={{ background: PINE_EVENT_COLOR[kind] }} />{heading}
       </h2>

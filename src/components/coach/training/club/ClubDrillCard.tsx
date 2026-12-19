@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n'
 import { CLUB_KIND_WORD, clubBookmarkId, clubDrillPath, playersAndTime, type ClubDrill } from '@/lib/training/club'
@@ -17,12 +18,15 @@ export function ClubPicture({ src, alt = '', className = '' }: { src: string | u
   )
 }
 
-export function ClubDrillCard({ drill, picture, used }: { drill: ClubDrill; picture: string | undefined; used?: number }) {
+export function ClubDrillCard({ drill, picture, used, footer }: { drill: ClubDrill; picture: string | undefined; used?: number
+  /** TRAK-929: a button under the card (the Drills tab's Add, Swap in, In session), inside its border. */
+  footer?: ReactNode }) {
   const { t } = useTranslation()
   const details = playersAndTime(drill)
-  return (
+  const box = 'overflow-hidden rounded-2xl border border-line bg-surface'
+  const link = (
     <Link to={clubDrillPath(drill.id)}
-      className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-transform active:scale-[.98] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      className={`flex flex-col transition-transform active:scale-[.98] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${footer ? 'flex-1 focus-visible:ring-inset' : `h-full ${box}`}`}>
       <ClubPicture src={picture} />
       <span className="grid gap-2 px-3 pt-2 pb-2.5 tablet:px-3.5 tablet:pb-3">
         <span className="text-[15px] font-medium leading-snug text-ink tablet:text-[17px]">{drill.name}</span>
@@ -32,17 +36,18 @@ export function ClubDrillCard({ drill, picture, used }: { drill: ClubDrill; pict
       </span>
     </Link>
   )
+  return footer ? <div className={`flex h-full flex-col ${box}`}>{link}{footer}</div> : link
 }
 
 /** Club drill cards in the Library's grid: two across on a phone, as many as fit on a laptop. Each has its bookmark. */
-export function ClubDrillCards({ drills, label }: { drills: readonly ClubDrill[]; label?: string }) {
+export function ClubDrillCards({ drills, label, action }: { drills: readonly ClubDrill[]; label?: string; action?: (d: ClubDrill) => ReactNode }) {
   const pictures = useClubPictures(drills.map(d => d.pictures[0] ?? ''))
   const uses = useClubDrillUses()
   return (
     <ul aria-label={label} className="grid grid-cols-2 gap-2.5 tablet:gap-3 tablet:[grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]">
       {drills.map(d => <li key={d.id} className="relative min-w-0">
         <ClubDrillCard drill={d} picture={d.pictures[0] ? pictures.data?.[d.pictures[0]] : undefined}
-          used={uses.isSuccess ? (uses.data[d.id]?.length ?? 0) : undefined} />
+          used={uses.isSuccess ? (uses.data[d.id]?.length ?? 0) : undefined} footer={action?.(d)} />
         <CardBookmark drill={{ id: clubBookmarkId(d.id), name: d.name }} />
       </li>)}
     </ul>

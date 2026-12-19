@@ -533,9 +533,6 @@ const DRAFT = (): Plans => new Map([
 ])
 /** A Trak colour token as the browser resolves it, and an Arc badge's tone and shape (TRAK-370). */
 const trak = (page: Page, token: string) => page.evaluate(name => `rgb(${getComputedStyle(document.documentElement).getPropertyValue(name).trim().split(/\s+/).join(', ')})`, token)
-const badge = (page: Page, text: string) => page.getByText(text, { exact: true }).first().locator('xpath=ancestor::span[contains(@class, "badge")][1]')
-const tone = (page: Page, text: string) => badge(page, text).evaluate(el => getComputedStyle(el).getPropertyValue('--badge-tone').replace(/\s+/g, ' ').trim()
-  .replace(/^rgb\((\d+) (\d+) (\d+)\)$/, 'rgb($1, $2, $3)'))
 
 // TRAK-317: a starter expected to stretch stands out on the pitch, with a key under it. TRAK-358 (Season plan 10/18;
 // Tarek, 6 Nov): on Formations' pitch every face has its markers: a yellow ring for Stretch, a green one for Lead, a ✓
@@ -857,26 +854,18 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     expect(keyboard.missed).toEqual([])
 
     // Player evaluation: every answer starts empty (TRAK-518); Zagorakis did part of his job, above what was expected.
+    // TRAK-926: he's opened from the line-up's pitch; his job and expected level are plain text, with no badges.
     await page.getByRole('button', { name: 'Next: Player evaluation' }).click()
-    const card = page.getByRole('button', { name: /^Theodoros Zagorakis/ })
-    await expect(card).toContainText('Not answered')
-    await expect(card).toContainText('Expected: Stretch')
-    // TRAK-370 (Imad, 5 Nov), here since TRAK-358 took Everyone's job off the line-up: stretch and context are Trak's
-    // orange, lead Trak's blue, on Arc's current badge (soft corners, no border).
-    const orange = await trak(page, '--t-orange')
-    expect(orange).toBe('rgb(154, 52, 18)') // light Pine's orange (TRAK-853)
-    expect(await tone(page, 'Expected: Stretch')).toBe(orange)
-    expect(await tone(page, 'Out of position')).toBe(orange)
-    expect(await tone(page, 'Expected: Lead')).toBe(await trak(page, '--t-info'))
-    const shape = await badge(page, 'Expected: Stretch').evaluate(el => ({ radius: getComputedStyle(el).borderTopLeftRadius, edge: getComputedStyle(el).borderTopColor }))
-    expect(shape).toEqual({ radius: '5px', edge: 'rgba(0, 0, 0, 0)' })
-    await card.click()
-    const expanded = page.locator('article').filter({ has: card })
-    await expect(expanded.getByText('Stay tight to their winger.', { exact: true })).toBeVisible()
-    await expanded.getByRole('group', { name: 'Did the job?' }).getByText('Partly').click()
-    await expanded.getByRole('group', { name: 'Against expectation' }).getByText('Above').click()
-    await expanded.getByRole('textbox', { name: /^Note to Theodoros/ }).fill('Brave all game.')
-    await expect(card).toContainText('Did part of the job · Above')
+    const pitch = page.getByRole('group', { name: '4-4-2, the line-up at kick-off' })
+    await pitch.getByRole('button', { name: 'Theodoros Zagorakis', exact: true }).click()
+    const panel = page.getByRole('heading', { level: 3, name: /Theodoros Zagorakis/ }).locator('xpath=ancestor::div[contains(@class, "rounded-2xl")][1]')
+    await expect(panel.getByText('Stay tight to their winger.', { exact: true })).toBeVisible()
+    await expect(panel.getByText('Expected level: Stretch', { exact: true })).toBeVisible()
+    for (const radio of await panel.getByRole('radio').all()) await expect(radio).not.toBeChecked()
+    await panel.getByRole('group', { name: 'Did the job?' }).getByText('Partly').click()
+    await panel.getByRole('group', { name: 'Against expectation' }).getByText('Above').click()
+    await panel.getByRole('textbox', { name: 'Note', exact: true }).fill('Brave all game.')
+    await expect(pitch.getByRole('button', { name: 'Theodoros Zagorakis, done' })).toBeVisible()
     await page.waitForTimeout(500)
     await page.screenshot({ path: testInfo.outputPath(`evaluation-players-${width}.png`), fullPage: true })
     expect(await sideways(page)).toBeLessThanOrEqual(0)
@@ -919,7 +908,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     ])
     const coach = await open(page, context, '/coach/matches/m-past?tab=evaluation', width, height, plans)
     await page.getByRole('button', { name: 'Next: Player evaluation' }).click()
-    await page.getByRole('button', { name: 'Next: Publish' }).click()
+    await page.getByRole('button', { name: 'Next: Publish' }).last().click() // TRAK-926: the bottom bar's (the panel has one too once everyone is done)
     // TRAK-375 (Imad, 5 Nov): one Evaluation review card, with no preview or "Who sees what".
     const review = page.getByRole('region', { name: 'Evaluation review' })
     // TRAK-829: idp is on here, so who came on and who moved are listed too; nobody, in this match.
@@ -1015,7 +1004,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await expect(page.getByRole('region', { name: 'Who played' }).getByRole('button', { name: 'Where Angelos played' })).toHaveText('ATT → MID')
 
     await page.getByRole('button', { name: 'Next: Player evaluation' }).click()
-    await page.getByRole('button', { name: 'Next: Publish' }).click()
+    await page.getByRole('button', { name: 'Next: Publish' }).last().click()
     const review = page.getByRole('region', { name: 'Evaluation review' })
     await expect(review.getByRole('listitem').filter({ hasText: /^Came on/ })).toHaveText('Came onCharisteas (ATT)')
     await expect(review.getByRole('listitem').filter({ hasText: /^Moved/ })).toHaveText('MovedCharisteas (ATT → MID)')
@@ -1087,7 +1076,7 @@ for (const [width, height] of [[390, 844], [1440, 900], [2560, 1440]] as const) 
     await expect(again.getByRole('combobox', { name: 'Match size' })).toContainText('5 a side')
 
     await page.getByRole('button', { name: 'Next: Player evaluation' }).click()
-    await page.getByRole('button', { name: 'Next: Publish' }).click()
+    await page.getByRole('button', { name: 'Next: Publish' }).last().click()
     const review = page.getByRole('region', { name: 'Evaluation review' })
     await expect(review.getByRole('listitem').filter({ hasText: /^Started/ }))
       .toHaveText('StartedZagorakis (MID), Charisteas (MID), Dellas (MID), Seitaridis (MID), Kapsis (MID)')

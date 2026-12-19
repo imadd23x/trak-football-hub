@@ -25,6 +25,8 @@ import type { SquadRoster } from './useSquadRoster'
 import { SquadByPosition } from './SquadByPosition'
 import { SquadGrid, SquadOutline } from './SquadGrid'
 import { usePlayerPictures } from './usePlayerPictures'
+import { usePlayerRoles } from './usePlayerRoles'
+import { ROLE_WORD, shown } from '@/lib/squad/trait-words'
 import { SquadAverage } from './SquadAverage'
 import { ARRIVE } from '@/components/coach/Outline'
 import { useFeature, useFeatureState } from '@/components/trak/parked'
@@ -101,6 +103,10 @@ export function PlayersTab({ roster, openId = null, report = false, sent = null,
     }
   })
   const squadOf = new Map(roster.players.map(p => [p.id, p.age_group?.trim() || null]))
+  // TRAK-927: the team sheet's line under a name: the player's first role, or their position.
+  const roles = usePlayerRoles(user?.id, grid.on)
+  const positionWords = new Map(players.map(p => [p.id, p.position]))
+  const detail = (id: string) => { const role = roles.of(id).roles[0]; return role ? shown(ROLE_WORD, role) : positionWords.get(id) ?? '' }
 
   const open = openId == null ? undefined : players.find(player => player.id === openId)
   return <>
@@ -115,7 +121,7 @@ export function PlayersTab({ roster, openId = null, report = false, sent = null,
       </div>}
       {!grid.known ? <SquadOutline label={t('coachSchedule:loadingSquad')} /> : grid.on
         ? <SquadGrid players={players} title={squadLabel ? t('coachSquad:squadPlayers', { squad: squadLabel }) : t('coachSquad:tabPlayers')}
-          pictures={pictures} onOpen={onOpen} />
+          pictures={pictures} detail={detail} squadOf={squadLabel ? undefined : id => squadOf.get(id) ?? null} onOpen={onOpen} />
         : <SquadByPosition players={roster.players} waiting={roster.consentPending} onOpen={onOpen}
           flags={new Map(players.map(player => [player.id, player.flag]))} />}
     </div>

@@ -55,7 +55,8 @@ export function UpcomingWeek({ week, others = null, inTodo, coachId, showSquad, 
                 ? <span className="rounded-full bg-raised px-2.5 py-1 text-[13px] font-medium text-ink-2">{t('coachHome:upcomingInTodo')}</span>
                 : step ? <TodoAction item={step} coachId={coachId} onChanged={onChanged} />
                 : kind === 'training' && !trainingOn ? null
-                : <span className="rounded-full bg-success/10 px-2.5 py-1 text-[13px] font-medium text-success">{t('coachHome:upcomingReady')}</span>}
+                // TRAK-917 (Kostas, 19 Dec): "✓ Ready" shows a tick, so it needs no box. "In To-do" keeps its box: no tick.
+                : <span className="text-[13px] font-medium text-success">{t('coachHome:upcomingReady')}</span>}
             </li>
           })}
         </ul>}

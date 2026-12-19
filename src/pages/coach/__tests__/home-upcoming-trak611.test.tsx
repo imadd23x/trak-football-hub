@@ -92,6 +92,8 @@ describe('TRAK-611: Upcoming on coach Home', { timeout: 20_000 }, () => {
     renderApp('/coach/home')
     expect(within(await rowOf('Trainings', 'Finishing')).getByRole('button', { name: 'Plan training' })).toBeInTheDocument()
     expect(within(await rowOf('Trainings', 'Pressing')).getByText('✓ Ready')).toBeInTheDocument()
+    // TRAK-917 (Kostas, 19 Dec): the tick says it, so no box.
+    expect(within(await rowOf('Trainings', 'Pressing')).getByText('✓ Ready').className).not.toMatch(/\bbg-|\brounded/)
     expect(within(await rowOf('Matches', 'vs Parkview Athletic')).getByRole('button', { name: 'Share plan' })).toBeInTheDocument()
     expect(within(await card('Trainings')).queryByText('Today session')).toBeNull()
     expect(within(await card('Trainings')).queryByText('Too far')).toBeNull()

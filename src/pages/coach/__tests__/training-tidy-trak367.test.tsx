@@ -173,8 +173,8 @@ describe('TRAK-367: the trail', { timeout: 30_000 }, () => {
     database([])
     renderApp('/coach/training')
     await user.click(await screen.findByRole('radio', { name: 'Drills' }, { timeout: 5000 }))
-    // TRAK-387: the Library's Technical tile (the old FA Library has a Technical tile too, below it).
-    await user.click(within(await screen.findByRole('region', { name: 'What kind of practice?' }, { timeout: 5000 })).getByRole('link', { name: /^Technical/ }))
+    // TRAK-929: a drill's card, from every drill on the Drills tab.
+    await user.click(await screen.findByRole('link', { name: /^Pass and follow/ }, { timeout: 5000 }))
     const trail = await screen.findByRole('navigation', { name: 'Breadcrumb trail' }, { timeout: 5000 })
     expect(within(trail).getAllByText('Training')).toHaveLength(1)
     expect(within(trail).getByText('Drills')).toBeInTheDocument()

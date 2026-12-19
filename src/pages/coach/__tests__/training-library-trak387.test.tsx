@@ -46,44 +46,54 @@ beforeEach(() => {
 afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals() })
 
 const cardNames = (list: HTMLElement) => within(list).getAllByRole('link').map(link => link.querySelector('span > span')?.textContent)
+const drillLinks = (list: HTMLElement) => within(list).queryAllByRole('link').map(link => link.getAttribute('href')).filter(href => href?.startsWith('/coach/training/drills/d/'))
 
 describe('TRAK-387: the Library home', { timeout: 20_000 }, () => {
-  it('Find a drill, My drills and All drills, the three kinds; no coach-made drills', async () => {
+  // TRAK-929: the landing is "Build a session" over every drill; My drills and the rest moved into one menu.
+  it('Build a session over every drill, once each, under the four kinds; one menu; no coach-made drills', async () => {
+    const user = userEvent.setup()
     renderApp('/coach/training/drills')
-    expect(await screen.findByRole('heading', { name: 'Find a drill' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Build a session' })).toBeInTheDocument()
     expect(screen.getByRole('searchbox', { name: 'Search drills' })).toBeInTheDocument()
-    expect(await screen.findByRole('link', { name: /My drills.*Nothing added yet/ })).toHaveAttribute('href', '/coach/training/drills/mine')
-    expect(screen.getByRole('link', { name: new RegExp(`All drills.*${LIBRARY.length} in all`) })).toHaveAttribute('href', '/coach/training/drills/all')
-    const kinds = within(screen.getByRole('region', { name: 'What kind of practice?' }))
-    expect(kinds.getByRole('link', { name: /^Technical/ })).toHaveAttribute('href', '/coach/training/drills/kind/technical')
-    expect(kinds.getByRole('link', { name: /^Skill/ })).toHaveAttribute('href', '/coach/training/drills/kind/skill')
-    expect(kinds.getByRole('link', { name: /^Game related/ })).toHaveAttribute('href', '/coach/training/drills/kind/game')
+    const list = await screen.findByRole('region', { name: new RegExp(`^All drills\\s*${LIBRARY.length}$`) })
+    await waitFor(() => expect(drillLinks(list)).toHaveLength(LIBRARY.length))
+    expect(new Set(drillLinks(list)).size).toBe(LIBRARY.length)
+    expect(within(list).getAllByRole('heading', { level: 3 }).map(h => h.textContent?.replace(/\d+$/, ''))).toEqual(['Get ready', 'Technical', 'Skill', 'Game related'])
+    // Browsing, a card only opens its drill: no Add.
+    expect(within(list).queryByRole('button', { name: /^Add: / })).toBeNull()
     // Kostas, 8 Nov: no coach-made drills for the pilot.
     expect(screen.queryByRole('button', { name: /New drill/ })).toBeNull()
     expect(screen.queryByRole('searchbox', { name: 'Search my drills' })).toBeNull()
-    // TRAK-394: Change any practice joins Individual work and Goalkeeping; the old FA Library's tiles left.
-    expect(kinds.getByRole('link', { name: 'Change any practice' })).toHaveAttribute('href', '/coach/training/drills/change')
+    // TRAK-394: the old FA Library's tiles left. TRAK-929: so did the kinds' tiles.
+    expect(screen.queryByRole('region', { name: 'What kind of practice?' })).toBeNull()
     expect(screen.queryByRole('region', { name: 'From the Library' })).toBeNull()
     expect(screen.queryByRole('link', { name: /Play It Right|Programmes/ })).toBeNull()
     // Kostas, 9 Nov: Steve checks the wording after the pilot, so no page says it's unchecked.
     expect(screen.queryByText(/coaching lead|not yet checked/)).toBeNull()
+    // No club drills here, so no Club drills in the menu.
+    await user.click(screen.getByRole('button', { name: 'My drills and more' }))
+    const menu = await screen.findByRole('menu')
+    expect(within(menu).getAllByRole('menuitem').map(item => item.textContent)).toEqual(['My drills · 0', 'Individual work', 'Goalkeeping', 'Change any practice'])
+    await user.click(within(menu).getByRole('menuitem', { name: 'My drills · 0' }))
+    await waitFor(() => expect(window.location.pathname).toBe('/coach/training/drills/mine'))
   })
 
-  it('typing shows results as picture cards in place of everything else, with the name it was found by', async () => {
+  it('typing narrows every group, each card saying the name it was found by', async () => {
     const user = userEvent.setup()
     renderApp('/coach/training/drills')
     await user.type(await screen.findByRole('searchbox', { name: 'Search drills' }), 'piggy in the middle')
-    const found = await screen.findByRole('list', { name: 'Drills found' })
-    expect(cardNames(found)).toEqual(LIBRARY.filter(d => d.type === 'Rondos').map(d => d.name))
-    expect(within(found).getAllByText('Also called piggy in the middle').length).toBeGreaterThan(0)
-    // TRAK-520 (Imad, 20 Nov): the count stays; "Each picture is set for N players." goes.
-    expect(screen.getByText('6 drills found.')).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'What kind of practice?' })).toBeNull()
+    const list = screen.getByRole('region', { name: /^All drills/ })
+    await waitFor(() => expect(cardNames(list)).toEqual(LIBRARY.filter(d => d.type === 'Rondos').map(d => d.name)))
+    expect(within(list).getAllByText(/Also called piggy in the middle/).length).toBeGreaterThan(0)
+    expect(within(list).getAllByRole('heading', { level: 3 }).map(h => h.textContent)).toEqual(['Skill6'])
     expect(window.location.search).toBe('?q=piggy+in+the+middle')
 
     await user.clear(screen.getByRole('searchbox', { name: 'Search drills' }))
     await user.type(screen.getByRole('searchbox', { name: 'Search drills' }), 'zzzz')
     expect(await screen.findByText(/No drills match/)).toBeInTheDocument()
+    // The search field's own clear brings every drill back.
+    await user.click(screen.getByRole('button', { name: 'Clear search' }))
+    await waitFor(() => expect(drillLinks(list)).toHaveLength(LIBRARY.length))
   })
 
   it('every picture is fitted to the squad picked, kept to 8–20 players', async () => {
@@ -107,7 +117,7 @@ describe('TRAK-387: the Library home', { timeout: 20_000 }, () => {
     await screen.findByText('No training coming up')
     await user.click(screen.getByRole('radio', { name: 'Drills' }))
     await waitFor(() => expect(window.location.pathname).toBe('/coach/training/drills'))
-    expect(await screen.findByRole('heading', { name: 'Find a drill' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Build a session' })).toBeInTheDocument()
     await user.click(screen.getByRole('radio', { name: 'Sessions' }))
     await waitFor(() => expect(window.location.pathname).toBe('/coach/training'))
   })

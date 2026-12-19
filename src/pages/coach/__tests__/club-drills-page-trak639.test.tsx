@@ -143,7 +143,11 @@ describe('TRAK-639: club drills in My drills', { timeout: 20_000 }, () => {
 
   it('the Drills tab counts bookmarked club drills', async () => {
     bookmarks(['c:club-2', 'lib-keep-the-ball'])
+    const user = userEvent.setup()
     renderApp('/coach/training/drills')
-    expect(await screen.findByRole('link', { name: /My drills.*2 drills/ })).toBeInTheDocument()
+    // TRAK-929: on the menu's My drills, and on Bookmarked.
+    expect(await screen.findByRole('button', { name: 'Bookmarked 2' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'My drills and more' }))
+    expect(await screen.findByRole('menuitem', { name: 'My drills · 2' })).toBeInTheDocument()
   })
 })

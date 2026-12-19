@@ -93,7 +93,8 @@ describe('TRAK-361 the Season plan card', () => {
     const card = await cardOf('U16')
     // TRAK-549: the state is a green label, with the weeks left beside it and the season as a bar under them.
     expect(await within(card).findByText('Shared 1 Nov')).toBeInTheDocument()
-    expect(within(card).getByText(/^\d+ weeks? left$/)).toBeInTheDocument()
+    // TRAK-922: the number in bold, then its words.
+    expect(card).toHaveTextContent(/\d+ weeks? left/)
     expect(within(card).getByRole('img', { name: /^Season from 1 Sept to 30 Jun, \d+ weeks? left$/ })).toBeInTheDocument()
     const button = fold(card)
     expect(button.tagName).toBe('BUTTON')
@@ -209,7 +210,8 @@ describe('TRAK-361 the Season plan card', () => {
     expect(fold(card)).toHaveAttribute('aria-expanded', 'false')
   }, 30_000)
 
-  it('on a laptop, View plan sits at the top beside the arrow, folded or open', async () => {
+  // TRAK-922 (mockup): folded, the row is the plan's line; open, View plan sits at the top beside the arrow.
+  it('on a laptop, View plan sits at the top beside the arrow once open', async () => {
     const real = window.matchMedia
     window.matchMedia = ((query: string) => ({ ...real(query), matches: query === SIDE_MENU_QUERY })) as typeof window.matchMedia
     try {
@@ -217,7 +219,9 @@ describe('TRAK-361 the Season plan card', () => {
       const card = await cardOf('U16')
       await within(card).findByText('Shared 1 Nov')
       expect(fold(card)).toHaveAttribute('aria-expanded', 'false')
-      await user().click(within(card).getByRole('button', { name: 'View plan' }))
+      expect(within(card).queryByRole('button', { name: 'View plan' })).toBeNull()
+      await user().click(fold(card))
+      await user().click(await within(card).findByRole('button', { name: 'View plan' }))
       await waitFor(() => expect(window.location.pathname).toBe('/coach/season-plan'))
     } finally { window.matchMedia = real }
   }, 30_000)

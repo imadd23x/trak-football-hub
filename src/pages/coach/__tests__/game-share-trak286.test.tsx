@@ -237,7 +237,7 @@ describe('TRAK-286: Needs you and Games home follow the share', { timeout: 30_00
     games({ g1: ['charisteas', 'basinas'] })
     renderApp('/coach/home')
     const todo = await screen.findByRole('region', { name: 'To-do' }, { timeout: 5000 })
-    const card = (await within(todo).findByText('Share the plan for Parkview Athletic', {}, { timeout: 5000 })).closest('li')!
+    const card = (await within(todo).findByText('Share the plan for Parkview Athletic', {}, { timeout: 5000 })).closest<HTMLElement>('li, [data-todo-first]')!
     // TRAK-333 (Imad, 2 Nov): split buttons; the match's other pages sit behind the chevron.
     await user.click(within(card).getByRole('button', { name: 'Share changes more actions' }))
     expect((await screen.findAllByRole('menuitem')).map(item => item.textContent)).toEqual(['View plan', 'Logistics'])

@@ -11,7 +11,7 @@ import { HomeGreeting } from '@/components/coach/home/HomeGreeting'
 import { useHomeTodos } from '@/components/coach/home/useHomeTodos'
 import { useHomeOrder } from '@/components/coach/home/useHomeOrder'
 import { useRemoveTodo, useSetUrgent } from '@/components/coach/home/useOwnTodos'
-import { applyOrder } from '@/lib/home-todos'
+import { applyOrder, openThenDone } from '@/lib/home-todos'
 import { toast } from 'sonner'
 import { UpcomingWeek } from '@/components/coach/home/UpcomingWeek'
 import { SeasonPlanCard } from '@/components/coach/home/SeasonPlanCard'
@@ -124,12 +124,14 @@ export default function CoachHomePage() {
   const order = useHomeOrder(user?.id, todos.day?.today ?? null, everySquad ? 'all' : coachSquad.squad ?? 'all')
   const ordered = useMemo(() => todos.items ? applyOrder(todos.items, order.saved) : null, [todos.items, order.saved])
   const saveOrder = (keys: string[]) => order.save(keys, { onError: () => toast.error(t('coachHome:orderSaveFailed')) })
+  // TRAK-922: only the open to-dos move (the done ones sit at the bottom), so a move never swaps with a done one.
   const move = (key: string, by: -1 | 1) => {
-    const keys = (ordered ?? []).map(({ todo }) => todo.key)
+    const { open, done } = openThenDone(ordered ?? [])
+    const keys = open.map(({ todo }) => todo.key)
     const from = keys.indexOf(key), to = from + by
     if (from < 0 || to < 0 || to >= keys.length) return
     ;[keys[from], keys[to]] = [keys[to], keys[from]]
-    saveOrder(keys)
+    saveOrder([...keys, ...done.map(({ todo }) => todo.key)])
   }
   const setUrgent = useSetUrgent()
   const remove = useRemoveTodo()
@@ -169,14 +171,15 @@ export default function CoachHomePage() {
         {/* TRAK-608 (New Home 2/8): the greeting, then the To-do in the Today card's and Squad shape's place. The week
             stays under it until Upcoming replaces it (5/8, TRAK-611). */}
         <div className={wide ? 'grid gap-8' : 'grid gap-6'}>
-          <HomeGreeting name={profile?.full_name || t('nav:coach')} day={todos.day} loading={!todos.items && !todos.failed} />
+          <HomeGreeting name={profile?.full_name || t('nav:coach')} day={todos.day} />
           {user && <TodoList items={ordered} failed={todos.failed} onRetry={todos.retry} coachId={user.id}
             showSquad={everySquad && coachSquad.squads.length >= 2} onChanged={todosChanged}
             onOpenReports={squad => { if (everySquad && squad) coachSquad.pick(squad); navigate('/coach/evaluation') }}
-            nextStep={nextStep} playerJob={playerJob} today={todos.day?.today ?? null} onMove={move} onSetUrgent={onSetUrgent} onRemove={onRemove} />}
-          {/* TRAK-611 (New Home 5/8): Upcoming in the week strip's place; Schedule keeps the strip. */}
-          {user && <UpcomingWeek week={todos.week} others={todos.others} inTodo={todoKeys} coachId={user.id} showSquad={everySquad && coachSquad.squads.length >= 2}
-            onChanged={todosChanged} matchesOn={gamesOn} trainingOn={trainingOn} />}
+            nextStep={nextStep} playerJob={playerJob} today={todos.day?.today ?? null} onMove={move} onSetUrgent={onSetUrgent} onRemove={onRemove}
+            facesOf={squad => roster.players.filter(p => p.age_group?.trim() === squad && !roster.consentPending.has(p.id)).map(p => ({ id: p.id, name: p.player_name }))} />}
+          {/* TRAK-611 (New Home 5/8): Upcoming in the week strip's place; TRAK-922: Next 7 days, one list. */}
+          {user && <UpcomingWeek coachId={user.id} today={todos.day?.today ?? null} week={todos.week} others={todos.others} inTodo={todoKeys} showSquad={everySquad && coachSquad.squads.length >= 2}
+            matchesOn={gamesOn} trainingOn={trainingOn} />}
         </div>
         {/* TRAK-350: the season plan, where the academy's switch is on; TRAK-361: the card that folds, one per squad under All. */}
         {user && <SeasonPlanCard coachId={user.id} squads={coachSquad.squads} squadsReady={coachSquad.ready} squadsFailed={coachSquad.failed} onRetry={coachSquad.retry}

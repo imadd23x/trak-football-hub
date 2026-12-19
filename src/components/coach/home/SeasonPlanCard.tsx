@@ -18,7 +18,7 @@ import { useWatchList } from '@/components/coach/season-plan/useWatching'
 import { gameTitle, gameWhen, useGameEvaluations, useGames, type Game } from '@/components/coach/games/useGames'
 import { instructionsWent, matchOutcome, matchResult } from '@/lib/games/results'
 import {
-  loadRemovedSeasonObjectives, loadSeasonObjectives, planLabel, removedSeasonObjectivesKey, seasonLeft, seasonObjectivesKey, seasonProgress, shortDate, useSeasonPlan,
+  loadRemovedSeasonObjectives, loadSeasonObjectives, planLabel, removedSeasonObjectivesKey, seasonLeft, seasonObjectivesKey, seasonProgress, shortDate, useSeasonPlan, weeksLeft,
   type SeasonObjective, type SeasonPlan,
 } from '@/lib/season-plan'
 import { measureObjectives } from '@/lib/season-objective-measure'
@@ -69,8 +69,10 @@ export function SeasonPlanCard({ coachId, squads, squadsReady, squadsFailed, onR
   const { on, known } = useFeatureState('season_plan')
   if (!known) return <PlanCardOutline label={t('seasonPlan:loadingPlan')} className={className} />
   if (!on) return null
+  // TRAK-922 (Imad, 19 Dec): under a "Season plans" heading, one row per squad, with the gaps live has between them.
   if (everySquad && squads.length >= 2) {
-    return <section aria-label={t('seasonPlan:seasonPlans')} className={`grid gap-3 ${className ?? ''}`}>
+    return <section aria-labelledby="season-plans-title" className={`grid gap-3 ${className ?? ''}`}>
+      <h2 id="season-plans-title" className="text-lg font-medium text-ink">{t('seasonPlan:seasonPlans')}</h2>
       {squads.map(s => <SquadPlanCard key={s} coachId={coachId} squad={s} onOpen={() => onPick(s)} />)}
     </section>
   }
@@ -80,7 +82,10 @@ export function SeasonPlanCard({ coachId, squads, squadsReady, squadsFailed, onR
     if (squadsFailed) return <section aria-label={t('seasonPlan:seasonPlan')} className={`${card} ${className ?? ''}`}><LoadError what={t('seasonPlan:yourPlanWhat')} onRetry={onRetry} /></section>
     return squadsReady ? null : <PlanCardOutline label={t('seasonPlan:loadingPlan')} className={className} />
   }
-  return <SquadPlanCard coachId={coachId} squad={only} onOpen={() => undefined} className={className} />
+  return <section aria-labelledby="season-plans-title" className={`grid gap-3 ${className ?? ''}`}>
+    <h2 id="season-plans-title" className="text-lg font-medium text-ink">{t('seasonPlan:seasonPlan')}</h2>
+    <SquadPlanCard coachId={coachId} squad={only} onOpen={() => undefined} />
+  </section>
 }
 
 function SquadPlanCard({ coachId, squad, onOpen, className }: { coachId: string; squad: string; onOpen: () => void; className?: string }) {
@@ -102,37 +107,44 @@ function SquadPlanCard({ coachId, squad, onOpen, className }: { coachId: string;
   // TRAK-549 (Season plan card 1/5, Kostas's 21 Nov mockup): before it's shared, the card is one line with its next step
   // on it, Start or Continue, and nothing to fold. TRAK-433 (Tarek, 15 Nov): Start stays compact, never full width.
   if (!plan || !plan.shared_at) {
-    return <section aria-label={t('seasonPlan:squadPlan', { squad })} className={`${card} relative overflow-hidden laptop:p-5 ${className ?? ''}`}>
+    return <section aria-label={t('seasonPlan:squadPlan', { squad })} className={`${ROW_CARD} ${className ?? ''}`}>
       <PitchLines />
-      <div className="relative flex items-center gap-4">
+      <div className={ROW}>
+        <SquadMark squad={squad} />
         {/* TRAK-573 (Kostas, 23 Nov): no calendar icon; "Not started" or "Not shared yet" says it. */}
-        <div className="grid min-w-0 flex-1 gap-1.5">
+        <div className="grid min-w-0 flex-1 justify-items-start gap-1">
           <Title squad={squad} years={plan ? years : null} />
-          <span><Badge tone={plan ? 'attention' : 'neutral'} size="md" pill>{plan ? t('seasonPlan:notSharedYet') : t('seasonPlan:notStarted')}</Badge></span>
+          <Badge tone={plan ? 'attention' : 'neutral'} size="md" pill>{plan ? t('seasonPlan:notSharedYet') : t('seasonPlan:notStarted')}</Badge>
         </div>
-        <Button size="sm" onClick={toPlan}>{plan ? t('seasonPlan:continue') : t('seasonPlan:start')}</Button>
+        <Button size="sm" className="relative" onClick={toPlan}>{plan ? t('seasonPlan:continue') : t('seasonPlan:start')}</Button>
       </div>
     </section>
   }
   const toggle = () => { remember(coachId, squad, !open); setOpen(!open) }
   const label = planLabel(plan)
+  const weeks = weeksLeft(plan)
   const left = seasonLeft(plan)
   const viewPlan = <Button variant="secondary" size="sm" onClick={toPlan}>{t('seasonPlan:viewPlan')}</Button>
   return (
-    <section aria-label={t('seasonPlan:squadPlan', { squad })} className={`${card} laptop:p-5 ${className ?? ''}`}>
-      {/* TRAK-549: the title and its state open and fold the card; View plan and the arrow sit at the top right. On a
-          phone View plan waits at the bottom of the open card, as before. */}
-      <div className="flex items-start gap-3">
+    <section aria-label={t('seasonPlan:squadPlan', { squad })} className={`${ROW_CARD} ${open ? '' : 'transition-colors hover:bg-raised/60'} ${className ?? ''}`}>
+      {/* TRAK-922 (Imad, 19 Dec): one row: the squad's number, its name and state, the season's line with today on it,
+          faint pitch lines, and the weeks left. A tap anywhere on it opens and folds it; open, the line gives way to
+          View plan. On a phone the line runs under the rest. */}
+      {!open && <PitchLines />}
+      <div className={`${ROW} cursor-pointer`}
+        onClick={event => { if (!(event.target as HTMLElement).closest('button, a')) toggle() }}>
+        <SquadMark squad={squad} />
         <button type="button" aria-expanded={open} aria-controls={`season-plan-body-${squad}`} onClick={toggle}
-          className="grid min-h-11 min-w-0 flex-1 gap-2 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          className="grid min-h-11 min-w-0 flex-1 justify-items-start gap-1 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary laptop:w-[240px] laptop:flex-none">
           <Title squad={squad} years={years} />
-          <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-ink-2">
-            <Badge tone={label.tone} size="md" dot={label.tone === 'success'} pill>{label.text}</Badge>
-            {left && <span>{left}</span>}
-          </span>
+          <Badge tone={label.tone} size="md" dot={label.tone === 'success'} pill>{label.text}</Badge>
         </button>
-        <div className="flex flex-none items-center gap-2">
-          {wide && viewPlan}
+        {!open && <SeasonBar plan={plan} left={left} />}
+        <div className="relative ml-auto flex flex-none items-center gap-3 laptop:gap-4">
+          {weeks != null
+            ? <span className="flex items-baseline gap-1.5 whitespace-nowrap text-sm text-ink-2"><b className="font-kit text-[26px] font-normal leading-none text-ink">{weeks}</b>{' '}{t('seasonPlan:weeksLeftWord', { count: weeks })}</span>
+            : left && <span className="text-sm text-ink-2">{left}</span>}
+          {open && wide && viewPlan}
           <button type="button" aria-expanded={open} aria-controls={`season-plan-body-${squad}`} onClick={toggle}
             aria-label={t(open ? 'seasonPlan:foldPlan' : 'seasonPlan:openPlan', { squad })}
             className="grid size-10 place-items-center rounded-xl text-ink-2 hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
@@ -140,13 +152,23 @@ function SquadPlanCard({ coachId, squad, onOpen, className }: { coachId: string;
           </button>
         </div>
       </div>
-      <SeasonBar plan={plan} left={left} />
-      {open && <div id={`season-plan-body-${squad}`} className={`grid gap-4 ${styles.body}`}>
+      {open && <div id={`season-plan-body-${squad}`} className={`grid gap-4 px-4 pb-4 laptop:px-5 laptop:pb-5 ${styles.body}`}>
         <SharedBody coachId={coachId} squad={squad} plan={plan} />
         {!wide && <div className="flex justify-end">{viewPlan}</div>}
       </div>}
     </section>
   )
+}
+
+/** A row's card, and the row inside it. */
+const ROW_CARD = 'arc relative overflow-hidden rounded-2xl border border-line bg-surface'
+const ROW = 'relative flex flex-wrap items-center gap-x-3.5 gap-y-3 p-4 laptop:flex-nowrap laptop:gap-x-5 laptop:px-5 laptop:py-[18px]'
+
+/** TRAK-922: the squad's number in a pine square ("18" for U18); a squad with no number, its first letters. */
+function SquadMark({ squad }: { squad: string }) {
+  return <span aria-hidden="true" className="grid size-[38px] flex-none place-items-center rounded-[10px] bg-brand font-kit text-[21px] leading-none text-on-brand">
+    {squad.match(/\d+/)?.[0] ?? squad.trim().slice(0, 2).toUpperCase()}
+  </span>
 }
 
 function Title({ squad, years }: { squad: string; years: string | null }) {
@@ -157,29 +179,30 @@ function Title({ squad, years }: { squad: string; years: string | null }) {
   </span>
 }
 
-/** TRAK-549 (Kostas, 22 Nov: keep it): the season from its first day to its last, filled to today. The words say it
- *  for a screen reader; no bar without both dates. */
+/** TRAK-549 (Kostas, 22 Nov: keep it): the season from its first day to its last, filled to today, with a dot for
+ *  today (TRAK-922: a thin line). The words say it for a screen reader; no line without both dates. */
 function SeasonBar({ plan, left }: { plan: SeasonPlan; left: string | null }) {
   const { t } = useTranslation()
   const progress = seasonProgress(plan)
   if (progress == null || !plan.starts_on || !plan.ends_on) return null
   const [from, to] = [shortDate(`${plan.starts_on}T00:00:00`), shortDate(`${plan.ends_on}T00:00:00`)]
   const at = `${Math.round(progress * 1000) / 10}%`
-  return <div role="img" aria-label={`${t('seasonPlan:seasonFromTo', { from, to })}${left ? `, ${left}` : ''}`} className="grid gap-1.5">
-    <div className="relative h-1.5 rounded-full bg-raised">
+  return <div role="img" aria-label={`${t('seasonPlan:seasonFromTo', { from, to })}${left ? `, ${left}` : ''}`}
+    className="order-last grid basis-full gap-1.5 laptop:order-none laptop:flex-1 laptop:basis-auto laptop:pr-24">
+    <div className="relative h-[3px] rounded-full bg-line/70">
       <span className="absolute inset-y-0 left-0 rounded-full bg-brand" style={{ width: at }} />
-      <span className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-brand bg-surface" style={{ left: at }} />
+      <span className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[2.5px] border-brand bg-surface" style={{ left: at }} />
     </div>
     <div aria-hidden="true" className="flex justify-between text-xs tabular-nums text-ink-3"><span>{from}</span><span>{to}</span></div>
   </div>
 }
 
-/** Faint pitch lines behind a card that isn't shared yet, on a laptop only (the mockup's). */
+/** TRAK-922: faint pitch lines at a row's right (the touchline, the box, halfway and its circle), as the mockup draws
+ *  them: Imad, 19 Dec, "i'd also like to keep the football pitch lines". */
 function PitchLines() {
-  return <svg aria-hidden="true" viewBox="0 0 260 160" fill="none" stroke="currentColor" strokeWidth="2"
-    className="pointer-events-none absolute -right-8 top-1/2 hidden h-40 w-[260px] -translate-y-1/2 text-line laptop:block">
-    <rect x="2" y="2" width="300" height="156" rx="4" /><line x1="130" y1="2" x2="130" y2="158" /><circle cx="130" cy="80" r="34" />
-    <circle cx="130" cy="80" r="3" fill="currentColor" /><rect x="2" y="40" width="40" height="80" /><rect x="2" y="60" width="14" height="40" />
+  return <svg aria-hidden="true" viewBox="0 0 260 80" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth="1.2"
+    className="pointer-events-none absolute inset-y-0 right-0 h-full w-[140px] text-line laptop:w-[250px]">
+    <path vectorEffect="non-scaling-stroke" d="M0 0v80M0 24h42v32H0M130 0v80" /><ellipse vectorEffect="non-scaling-stroke" cx="130" cy="40" rx="34" ry="34" />
   </svg>
 }
 
@@ -475,12 +498,14 @@ function ResultRow({ game, result, outcome, plan, names, open, onToggle }: {
   </li>
 }
 
-/** TRAK-884: Home's season plan card as an outline: its title and View plan, the shared pill, the season's line. */
+/** TRAK-884: Home's season plan row as an outline: the squad's square, its name and state, the season's line. */
 function PlanCardOutline({ label, className }: { label: string; className?: string }) {
-  return <Outline label={label} className={`${card} grid gap-3 ${className ?? ''}`}>
-    <div className="flex items-center justify-between gap-3"><Bone className="h-6 w-48" /><Bone className="h-9 w-24 rounded-full" /></div>
-    <div className="flex gap-2"><Bone className="h-6 w-28 rounded-full" /><Bone className="h-6 w-24" /></div>
-    <Bone className="h-1.5 w-full rounded-full" />
-    <div className="flex justify-between"><Bone className="h-4 w-12" /><Bone className="h-4 w-12" /></div>
+  return <Outline label={label} className={`${ROW_CARD} ${className ?? ''}`}>
+    <div className={ROW}>
+      <Bone className="size-[38px] rounded-[10px]" />
+      <span className="grid flex-1 gap-1.5 laptop:w-[240px] laptop:flex-none"><Bone className="h-6 w-48" /><Bone className="h-6 w-28 rounded-full" /></span>
+      <span className="order-last grid basis-full gap-1.5 laptop:order-none laptop:flex-1 laptop:basis-auto laptop:pr-24"><Bone className="h-[3px] w-full rounded-full" /><Bone className="h-4 w-full" /></span>
+      <Bone className="ml-auto h-7 w-28" />
+    </div>
   </Outline>
 }

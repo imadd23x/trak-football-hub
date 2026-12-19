@@ -118,7 +118,7 @@ describe("TRAK-612: the coach's own to-dos", { timeout: 20_000 }, () => {
     await userEvent.type(within(form).getByRole('textbox', { name: 'What do you need to do?' }), "Call Omar's dad")
     await userEvent.click(within(form).getByRole('button', { name: 'Add' }))
     await waitFor(() => expect(posted).toEqual([{ title: "Call Omar's dad", due_on: '2026-11-04', urgent: false }]))
-    const row = (await within(await todo()).findByText("Call Omar's dad", {}, { timeout: 5000 })).closest('li')!
+    const row = (await within(await todo()).findByText("Call Omar's dad", {}, { timeout: 5000 })).closest<HTMLElement>('li, [data-todo-first]')!
     expect(row).toHaveTextContent('Added by you')
     expect(within(row).getByRole('button', { name: 'Done' })).toBeInTheDocument()
   })
@@ -146,23 +146,32 @@ describe("TRAK-612: the coach's own to-dos", { timeout: 20_000 }, () => {
     await userEvent.click(within(form).getByRole('button', { name: 'Urgent' }))
     await userEvent.click(within(form).getByRole('button', { name: 'Add' }))
     await waitFor(() => expect(posted[0]).toMatchObject({ urgent: true }))
+    // TRAK-922: the first open to-do is the pine block.
     const first = await waitFor(() => {
-      const item = within(screen.getByRole('region', { name: 'To-do' })).getAllByRole('listitem')[0]
+      const item = screen.getByRole('region', { name: 'To-do' }).querySelector<HTMLElement>('[data-todo-first]')!
       expect(item).toHaveTextContent('Order new bibs')
       return item
     })
     expect(within(first).getByText('Urgent:')).toBeInTheDocument()
   })
 
+  // TRAK-922: ticked, it moves down among the done ones, shaded, and the toast can undo it.
   it('Done ticks it; it stays, ticked, for the day', async () => {
     home({ events: [] })
     ownTodos()
     mine = [{ id: 'own-a', coach_user_id: COACH.id, title: 'Send the photos', due_on: '2026-11-03', urgent: false, done_at: null, created_at: '2026-11-03T08:00:00Z' }]
     renderApp('/coach/home')
-    const row = (await within(await todo()).findByText('Send the photos', {}, { timeout: 5000 })).closest('li')!
+    const row = (await within(await todo()).findByText('Send the photos', {}, { timeout: 5000 })).closest<HTMLElement>('li, [data-todo-first]')!
     await userEvent.click(within(row).getByRole('button', { name: 'Done' }))
     await waitFor(() => expect(patched).toEqual([expect.objectContaining({ id: 'own-a', done_at: expect.any(String) })]))
-    expect(await within(row).findByText('✓ Done')).toBeInTheDocument()
+    expect(await screen.findByText('Send the photos: done')).toBeInTheDocument()
+    const done = await waitFor(() => {
+      const item = screen.getByRole('region', { name: 'To-do' }).querySelector<HTMLElement>('[data-todo-rest] > li:last-child')!
+      expect(item).toHaveTextContent('Send the photos')
+      return item
+    })
+    expect(within(done).getByText('Done')).toBeInTheDocument()
+    expect(within(done).getByRole('button', { name: 'Send the photos: not done yet' })).toBeInTheDocument()
     expect(orFilters[0]).toMatch(/^\(done_at\.is\.null,done_at\.gte\."\d{4}-\d\d-\d\dT[\d:.]+Z"\)$/)
   })
 })

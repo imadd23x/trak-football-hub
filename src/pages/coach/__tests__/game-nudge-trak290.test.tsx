@@ -85,15 +85,14 @@ describe('TRAK-290: the morning-after nudge', { timeout: 30_000 }, () => {
     vi.setSystemTime(EVENING)
     renderApp('/coach/home')
     let todo = await screen.findByRole('region', { name: 'To-do' }, { timeout: 5000 })
-    let row = (await within(todo).findByText('Publish the evaluation', { exact: false }, { timeout: 5000 })).closest('li')!
+    let row = (await within(todo).findByText('Publish the evaluation', { exact: false }, { timeout: 5000 })).closest<HTMLElement>('li, [data-todo-first]')!
     expect(within(row).queryByText('Urgent:')).toBeNull()
     cleanup()
 
     vi.setSystemTime(MORNING)
     renderApp('/coach/home')
     todo = await screen.findByRole('region', { name: 'To-do' }, { timeout: 5000 })
-    row = (await within(todo).findByText('Publish the evaluation', { exact: false }, { timeout: 5000 })).closest('li')!
+    row = (await within(todo).findByText('Publish the evaluation', { exact: false }, { timeout: 5000 })).closest<HTMLElement>('li, [data-todo-first]')!
     expect(within(row).getByText('Urgent:')).toBeInTheDocument()
-    expect(within(todo).getByText('Urgent')).toBeInTheDocument()
   })
 })

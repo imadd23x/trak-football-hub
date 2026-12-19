@@ -282,6 +282,27 @@ export function applyOrder<T extends { todo: HomeTodo }>(items: T[], saved: stri
   return [...fresh.filter(pressing), ...kept, ...fresh.filter(item => !pressing(item))]
 }
 
+/** TRAK-922 (Imad, 19 Dec): "the completed to-dos shouldn't show in between incomplete to-dos". The open ones first,
+ *  in the list's order (the first is Home's pine block), then the done ones, in theirs. */
+export function openThenDone<T extends { todo: HomeTodo }>(items: T[]): { open: T[]; done: T[] } {
+  return { open: items.filter(item => !item.todo.done), done: items.filter(item => item.todo.done) }
+}
+
+/** TRAK-922: what Next 7 days says beside a training or match, from its next missing step (upcomingSteps): nothing
+ *  missing is Ready; no plan yet, No plan; a plan not shared, Draft; a match not published yet or changed since sharing
+ *  says so. */
+export type WeekStatus = 'ready' | 'draft' | 'noPlan' | 'logistics' | 'changes'
+export function weekStatus(step: HomeTodo | null | undefined): WeekStatus {
+  switch (step?.step) {
+    case undefined: return 'ready'
+    case 'plan': return 'noPlan'
+    case 'share': case 'planDraft': return 'draft'
+    case 'logistics': return 'logistics'
+    case 'changes': return 'changes'
+    default: return 'ready'
+  }
+}
+
 /** Urgent first, then by rank, then the earlier event. */
 export function byOrder(a: HomeTodo, b: HomeTodo): number {
   return Number(b.urgent) - Number(a.urgent) || a.rank - b.rank || a.at - b.at || a.key.localeCompare(b.key)

@@ -1,12 +1,11 @@
 /**
  * TRAK-611 (New Home 5/8, spec TRAK-606): Upcoming, in the week strip's place on Home. Every training and match from
- * tomorrow to 7 days ahead, in two cards, each with its next missing step as its to-do's button, "✓ Ready" when nothing
- * is missing, and "In To-do" when the step is in today's list. Test people are named after footballers. The academy's
+ * tomorrow to 7 days ahead. TRAK-922: one list, Next 7 days, each row a link to its event with its status in words:
+ * No plan, Draft, Ready, or "In To-do" when the step is in today's list. Test people are named after footballers. The academy's
  * days are Dubai's (UTC+4); now is Wed 4 Nov at midday.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { cleanup, screen, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
@@ -75,12 +74,12 @@ beforeEach(() => {
 })
 afterEach(() => { vi.useRealTimers(); cleanup(); forgetScreens(); localStorage.clear() })
 
-const card = async (name: 'Trainings' | 'Matches') => screen.findByRole('region', { name }, { timeout: 5000 })
-const rowOf = async (name: 'Trainings' | 'Matches', text: string | RegExp) =>
-  (await within(await card(name)).findByText(text, {}, { timeout: 5000 })).closest('li')!
+// TRAK-922: Next 7 days, one list; each row is a link to its event, its status in words.
+const week = async () => screen.findByRole('region', { name: 'Next 7 days' }, { timeout: 5000 })
+const rowOf = async (text: string | RegExp) => (await within(await week()).findByText(text, {}, { timeout: 5000 })).closest('a')!
 
-describe('TRAK-611: Upcoming on coach Home', { timeout: 20_000 }, () => {
-  it('tomorrow to 7 days ahead, each with its next step or ✓ Ready; not today, not further', async () => {
+describe('TRAK-611: Next 7 days on coach Home', { timeout: 20_000 }, () => {
+  it('tomorrow to 7 days ahead in time order, each saying No plan, Ready or Draft; not today, not further', async () => {
     home({ events: [
       event('today', 'training', '2026-11-04T16:00', { title: 'Today session' }),
       event('thu', 'training', '2026-11-05T14:00', { title: 'Finishing' }),
@@ -90,50 +89,55 @@ describe('TRAK-611: Upcoming on coach Home', { timeout: 20_000 }, () => {
     ], practices: [practice('fri', 1, 'Rondos 4v1', 15), practice('today', 1, 'Rondos 4v1', 15)],
       gamePlans: [{ event_id: 'sat', formation: '4-3-3', format: 11, goals: [], updated_at: '2026-11-03T10:00:00Z' }] })
     renderApp('/coach/home')
-    expect(within(await rowOf('Trainings', 'Finishing')).getByRole('button', { name: 'Plan training' })).toBeInTheDocument()
-    expect(within(await rowOf('Trainings', 'Pressing')).getByText('✓ Ready')).toBeInTheDocument()
+    expect(within(await rowOf('Finishing')).getByText('No plan')).toBeInTheDocument()
+    expect(within(await rowOf('Pressing')).getByText('Ready')).toBeInTheDocument()
     // TRAK-917 (Kostas, 19 Dec): the tick says it, so no box.
-    expect(within(await rowOf('Trainings', 'Pressing')).getByText('✓ Ready').className).not.toMatch(/\bbg-|\brounded/)
-    expect(within(await rowOf('Matches', 'vs Parkview Athletic')).getByRole('button', { name: 'Share plan' })).toBeInTheDocument()
-    expect(within(await card('Trainings')).queryByText('Today session')).toBeNull()
-    expect(within(await card('Trainings')).queryByText('Too far')).toBeNull()
+    expect(within(await rowOf('Pressing')).getByText('Ready').className).not.toMatch(/\bbg-|\brounded/)
+    expect(within(await rowOf('vs Parkview Athletic')).getByText('Draft')).toBeInTheDocument()
+    const rows = within(await week()).getAllByRole('listitem')
+    expect(rows.map(li => li.textContent)).toEqual([expect.stringContaining('Finishing'), expect.stringContaining('Pressing'), expect.stringContaining('Parkview Athletic')])
+    // No button in a row: the whole row opens the event.
+    expect(within(await week()).queryByRole('button')).toBeNull()
+    expect(await rowOf('Finishing')).toHaveAttribute('href', '/coach/training/thu')
+    expect(await rowOf('vs Parkview Athletic')).toHaveAttribute('href', '/coach/matches/sat')
+    expect(within(await week()).getByRole('link', { name: /^All events/ })).toHaveAttribute('href', '/coach/schedule')
   })
 
   it("a step already in today's To-do says In To-do", async () => {
-    // A day with no events: Thursday's plan is a to-do, so Upcoming points there.
+    // A day with no events: Thursday's plan is a to-do, so the row points there.
     home({ events: [event('thu', 'training', '2026-11-05T14:00', { title: 'Finishing' })] })
     renderApp('/coach/home')
-    expect(within(await rowOf('Trainings', 'Finishing')).getByText('In To-do')).toBeInTheDocument()
+    expect(within(await rowOf('Finishing')).getByText('In To-do')).toBeInTheDocument()
   })
 
   it('an empty week says so; the week strip has left Home', async () => {
     home({ events: [] })
     renderApp('/coach/home')
-    expect(await within(await card('Trainings')).findByText('None this week.', {}, { timeout: 5000 })).toBeInTheDocument()
-    expect(within(await card('Matches')).getByText('None this week.')).toBeInTheDocument()
+    expect(await within(await week()).findByText('Nothing in the next 7 days.', {}, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'This week' })).toBeNull()
   })
 
-  it('a planned training still a draft offers Share, not Ready', async () => {
+  it('a planned training still a draft says Draft, not Ready', async () => {
     home({ events: [event('fri', 'training', '2026-11-06T14:00', { title: 'Pressing', published: false })], practices: [practice('fri', 1, 'Rondos 4v1', 15)] })
     renderApp('/coach/home')
-    const row = await rowOf('Trainings', 'Pressing')
-    expect(within(row).getByRole('button', { name: 'Share' })).toBeInTheDocument()
-    expect(within(row).queryByText('✓ Ready')).toBeNull()
+    const row = await rowOf('Pressing')
+    expect(within(row).getByText('Draft')).toBeInTheDocument()
+    expect(within(row).queryByText('Ready')).toBeNull()
   })
 
-  it('with Training off, a training is listed with no step and never "Ready"', async () => {
+  it('with Training off, a training is listed with no word about a plan, and opens its event page', async () => {
     home({ events: [event('fri', 'training', '2026-11-06T14:00', { title: 'Pressing' })], features: ['events'] })
     renderApp('/coach/home')
-    const row = await rowOf('Trainings', 'Pressing')
-    expect(within(row).queryByText('✓ Ready')).toBeNull()
-    expect(within(row).queryByRole('button')).toBeNull()
+    const row = await rowOf('Pressing')
+    for (const word of ['Ready', 'No plan', 'Draft']) expect(within(row).queryByText(word)).toBeNull()
+    expect(row.getAttribute('href')).not.toContain('/coach/training/')
   })
 
-  it('with Matches off, there is no Matches card', async () => {
-    home({ events: [], features: ['events', 'training'] })
+  it('with Matches off, a match is not listed', async () => {
+    home({ events: [event('sat', 'match', '2026-11-07T10:00', { title: 'League', opponent: 'Parkview Athletic' }),
+      event('fri', 'training', '2026-11-06T14:00', { title: 'Pressing' })], features: ['events', 'training'] })
     renderApp('/coach/home')
-    await card('Trainings')
-    expect(screen.queryByRole('region', { name: 'Matches' })).toBeNull()
+    await rowOf('Pressing')
+    expect(within(await week()).queryByText(/Parkview Athletic/)).toBeNull()
   })
 })

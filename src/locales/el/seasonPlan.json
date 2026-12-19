@@ -15,6 +15,8 @@
   "seasonOver": "η σεζόν τελείωσε",
   "weeksLeft_one": "απομένει {{count}} εβδομάδα",
   "weeksLeft_other": "απομένουν {{count}} εβδομάδες",
+  "weeksLeftWord_one": "εβδομάδα απομένει",
+  "weeksLeftWord_other": "εβδομάδες απομένουν",
   "notSharedYet": "Δεν έχει σταλεί",
   "changesNotShared": "Αλλαγές που δεν έχουν σταλεί",
   "sharedOn": "Στάλθηκε {{day}}",

@@ -75,7 +75,7 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); cleanup(); forgetScreens(); localStorage.clear() })
 
 const todo = () => screen.findByRole('region', { name: 'To-do' }, { timeout: 5000 })
-const rowOf = async (text: string | RegExp) => (await within(await todo()).findByText(text, {}, { timeout: 5000 })).closest('li')!
+const rowOf = async (text: string | RegExp) => (await within(await todo()).findByText(text, {}, { timeout: 5000 })).closest<HTMLElement>('li, [data-todo-first]')!
 const open = async (row: HTMLElement, name: RegExp) => {
   const toggle = within(row).getByRole('button', { name })
   expect(toggle).toHaveAttribute('aria-expanded', 'false')

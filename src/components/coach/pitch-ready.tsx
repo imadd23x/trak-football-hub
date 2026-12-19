@@ -14,15 +14,17 @@ export const BTN_DARK = `inline-flex min-h-11 items-center justify-center gap-2 
    panel with a thin line between its rows, and a heading is sentence case. They were outlined chips, a bordered card a
    row, and black capitals behind a bar. */
 const STATUS = 'inline-flex items-center gap-1 text-sm font-medium'
-/* TRAK-916 (Kostas, 19 Dec: "I am not a fan of the pill"): what's done and what waits on the coach are words too, with
-   no box (they were TRAK-872's green and yellow chips). What's done stays green; what waits on the coach is dark and
-   bold, because yellow is never words (TRAK-903). Quiet and lost were words already. */
-const WORD = 'inline-flex w-fit items-center gap-1 text-[13px] font-semibold'
-export const GOOD = `${WORD} text-success`
-export const WAIT = `${WORD} text-ink`
+/* TRAK-872 (Imad, 17 Dec, 4a-5): what waits on the coach is a solid yellow chip with dark words, what's done a green
+   chip. Quiet and lost stay words. */
+const CHIP = 'inline-flex w-fit items-center gap-1 rounded-full px-2.5 py-0.5 text-[13px] font-semibold'
+export const GOOD = `${CHIP} bg-success/10 text-success`
+export const WAIT = `${CHIP} bg-attention text-on-attention`
+/* TRAK-916 (Kostas, 19 Dec): a done status that carries a tick (Events' "Published", "All published") needs no box: the
+   tick says it. Green words. Statuses with no tick keep their chip, which is their only sign. */
+export const DONE = 'inline-flex w-fit items-center gap-1 text-[13px] font-semibold text-success'
 export const QUIET = `${STATUS} text-ink-2`
 export const LOST = `${STATUS} text-danger`
-/** A status's style for an Arc tone: green words good, dark bold words waiting, red lost, else quiet. */
+/** A status's style for an Arc tone: a green chip good, a yellow chip waiting, red lost, else quiet. */
 export const toneBadge = (tone: string) => tone === 'success' ? GOOD : tone === 'attention' || tone === 'warning' ? WAIT : tone === 'danger' ? LOST : QUIET
 /** A list's panel (the <ul>) and a row in it (the link). The row's kind, a match or a training, is ROW_BAR in its colour. */
 export const LIST = 'grid divide-y divide-line/60 overflow-hidden rounded-2xl border border-line bg-surface'

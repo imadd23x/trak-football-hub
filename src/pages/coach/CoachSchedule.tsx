@@ -40,7 +40,7 @@ import { WeekPicker, type WeekDay, type WeekEvent } from '@/components/arc/block
 import { weekDays } from '@/components/trak/WeekStrip'
 import { weekdayDayMonth } from '@/lib/squad/format'
 import { addDays, format, parseISO } from 'date-fns'
-import { BTN, BTN_DARK, CARD, GOOD, LIST, LIST_ROW, LOST, QUIET, ROW_BAR, RowWhen, SectionHeading, SquadBadge, WAIT } from '@/components/coach/pitch-ready'
+import { BTN, BTN_DARK, CARD, DONE, LIST, LIST_ROW, LOST, QUIET, ROW_BAR, RowWhen, SectionHeading, SquadBadge, WAIT } from '@/components/coach/pitch-ready'
 import { TimePicker } from '@/components/arc/time-picker/time-picker'
 import { Stepper } from '@/components/arc/stepper/stepper'
 import { Button } from '@/components/arc/button/button'
@@ -540,7 +540,7 @@ export default function CoachSchedule() {
               <PageTitle>{t('nav:events')}</PageTitle>
               <SquadBadge>{everySquad ? t('coachHome:allSquads') : squadName(coachSquad.squad)}</SquadBadge>
               {/* TRAK-154: the drafts waiting are the box under the month; with none, this says so. */}
-              {eventsOn && loaded && drafts.length === 0 && <span className={GOOD}>
+              {eventsOn && loaded && drafts.length === 0 && <span className={DONE}>
                 <CheckCircle2 aria-hidden size={16} strokeWidth={2.5} className="text-success" />{t('coachSchedule:allPublished')}</span>}
             </div>
             {/* TRAK-162: the CSV import is parked; no coach is offered it. */}
@@ -710,7 +710,7 @@ export default function CoachSchedule() {
                         {/* TRAK-159: an event with no time says so (the time column shows a dash); J8.5: a series week says it repeats. */}
                         {row && !ev.time && <span className="text-[13px] font-medium" style={{ color: NO_TIME_COLOR }}>{t('coachSchedule:noTimeSet')}</span>}
                         {row?.series_id && <span className={QUIET}>{t('coachSchedule:repeatsWeekly')}</span>}
-                        {state && <span className={cancelled ? LOST : !row?.published || startedLocked(row) ? QUIET : GOOD}>
+                        {state && <span className={cancelled ? LOST : !row?.published || startedLocked(row) ? QUIET : DONE}>
                           {!cancelled && row?.published && !startedLocked(row) && <Check aria-hidden size={14} strokeWidth={3} />}{state.text}</span>}
                         {!row && <span className={QUIET}>{t('coachHome:logged')}</span>}
                         {row && row.event_type === 'match' && sessionId && <span className={QUIET}>{t('coachSchedule:matchLogged')}</span>}

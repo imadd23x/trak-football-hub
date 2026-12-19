@@ -43,6 +43,9 @@ export function useGame(eventId: string | undefined) {
     queryFn: async (): Promise<EventRow | null> => {
       const { data, error } = await supabase.from('coach_calendar_events').select('*')
         .eq('id', eventId!).eq('coach_user_id', user!.id).eq('event_type', 'match').maybeSingle()
+      // An address that isn't a match's id (a typo, a shortened link): the database refuses it as malformed (22P02).
+      // That's no such match, not a lost connection.
+      if (error?.code === '22P02') return null
       if (error) throw error
       return data
     },

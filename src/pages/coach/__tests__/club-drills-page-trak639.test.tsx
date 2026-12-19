@@ -129,25 +129,26 @@ describe('TRAK-639: the Club drills page', { timeout: 20_000 }, () => {
   })
 })
 
-describe('TRAK-639: club drills in My drills', { timeout: 20_000 }, () => {
-  it('the bookmark keeps a club drill in My drills, first, and the tile counts it', async () => {
+describe('TRAK-639: club drills in Saved drills (TRAK-935: once My drills)', { timeout: 20_000 }, () => {
+  it('the bookmark saves a club drill, and Saved drills shows it', async () => {
     const added = bookmarks([])
     const user = userEvent.setup()
     renderApp('/coach/training/drills/club')
-    await user.click(await screen.findByRole('button', { name: /Add to My drills.*Wide overload/ }))
+    await user.click(await screen.findByRole('button', { name: /Save drill.*Wide overload/ }))
     await waitFor(() => expect(added).toEqual(['c:club-2']))
-    renderApp('/coach/training/drills/mine')
-    const club = await screen.findByRole('region', { name: 'Club drills' })
-    expect(names(within(club).getByRole('list'))).toEqual(['Wide overload'])
+    renderApp('/coach/training/drills?show=saved')
+    const list = await screen.findByRole('region', { name: /^Saved drills\s*1$/ })
+    await waitFor(() => expect(within(list).getAllByRole('list').map(names)).toEqual([['Wide overload']]))
   })
 
-  it('the Drills tab counts bookmarked club drills', async () => {
+  it('the Drills tab counts saved club drills, and shows them first', async () => {
     bookmarks(['c:club-2', 'lib-keep-the-ball'])
     const user = userEvent.setup()
     renderApp('/coach/training/drills')
-    // TRAK-929: on the menu's My drills, and on Bookmarked.
-    expect(await screen.findByRole('button', { name: 'Bookmarked 2' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'My drills and more' }))
-    expect(await screen.findByRole('menuitem', { name: 'My drills · 2' })).toBeInTheDocument()
+    const saved = await screen.findByRole('button', { name: /^Saved drills\s*2$/ })
+    expect(saved).toHaveAttribute('aria-pressed', 'false')
+    await user.click(saved)
+    const list = await screen.findByRole('region', { name: /^Saved drills\s*2$/ })
+    await waitFor(() => expect(within(list).getAllByRole('list').map(names)).toEqual([['Wide overload'], ['Keep the ball']]))
   })
 })

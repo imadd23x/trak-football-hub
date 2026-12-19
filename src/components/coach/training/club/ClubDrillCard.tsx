@@ -40,16 +40,19 @@ export function ClubDrillCard({ drill, picture, used, footer }: { drill: ClubDri
 }
 
 /** Club drill cards in the Library's grid: two across on a phone, as many as fit on a laptop. Each has its bookmark. */
-export function ClubDrillCards({ drills, label, action }: { drills: readonly ClubDrill[]; label?: string; action?: (d: ClubDrill) => ReactNode }) {
+/** TRAK-935: `className` and `more` as DrillCards'. */
+export function ClubDrillCards({ drills, label, action, className = 'grid grid-cols-2 gap-2.5 tablet:gap-3 tablet:[grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]', more }: { drills: readonly ClubDrill[]; label?: string; action?: (d: ClubDrill) => ReactNode
+  className?: string; more?: ReactNode }) {
   const pictures = useClubPictures(drills.map(d => d.pictures[0] ?? ''))
   const uses = useClubDrillUses()
   return (
-    <ul aria-label={label} className="grid grid-cols-2 gap-2.5 tablet:gap-3 tablet:[grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]">
+    <ul aria-label={label} className={className}>
       {drills.map(d => <li key={d.id} className="relative min-w-0">
         <ClubDrillCard drill={d} picture={d.pictures[0] ? pictures.data?.[d.pictures[0]] : undefined}
           used={uses.isSuccess ? (uses.data[d.id]?.length ?? 0) : undefined} footer={action?.(d)} />
         <CardBookmark drill={{ id: clubBookmarkId(d.id), name: d.name }} />
       </li>)}
+      {more && <li className="min-w-0">{more}</li>}
     </ul>
   )
 }

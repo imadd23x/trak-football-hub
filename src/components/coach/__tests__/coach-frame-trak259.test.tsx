@@ -125,7 +125,8 @@ describe('TRAK-259: the coach\'s frame', { timeout: 20_000 }, () => {
   })
 
   // TRAK-433 (Imad, 16 Nov): every coach page has the avatar on a phone, inner Training pages included.
-  const TRAINING_INNER = ['/coach/training/past', '/coach/training/drills/mine', '/coach/training/drills/all']
+  // TRAK-935: My drills' page is gone (it opens Saved drills on the Drills page, as drills/all opens Drills).
+  const TRAINING_INNER = ['/coach/training/past', '/coach/training/drills/all']
 
   it('TRAK-433: on a phone the inner Training pages have the avatar that opens the menu too', async () => {
     screenIs(false)

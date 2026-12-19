@@ -124,7 +124,7 @@ describe('TRAK-640: a club drill\'s page', { timeout: 30_000 }, () => {
 
     expect(screen.queryByRole('group', { name: 'Players today' })).toBeNull()
     expect(screen.queryByRole('button', { name: /Easier|Harder|Another drill/ })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Add to My drills' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Save drill' })).toBeInTheDocument()
   })
 
   it('not used yet says so; a drill the coach can\'t read goes back to Club drills', async () => {

@@ -1,6 +1,6 @@
 /**
- * TRAK-638 (Club drills 2/7, parent TRAK-636): Training › Drills gets a third tile, Club drills, when the academy has
- * its own drills, and Find a drill finds them first, with the club's picture. No club drills (or the switch off, which
+ * TRAK-638 (Club drills 2/7, parent TRAK-636): Training › Drills gets Club drills when the academy has its own drills
+ * (TRAK-935: the first row, and in the filter), and the search finds them first. No club drills (or the switch off, which
  * the database turns into none): the tab is as before. The drills here are invented. Test people are named after
  * footballers.
  */
@@ -53,55 +53,63 @@ afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals() })
 
 // TRAK-929: the tiles left; Club drills is in the Drills tab's one menu, and every club drill is in the list.
 describe('TRAK-638: Club drills on the Drills tab', { timeout: 20_000 }, () => {
-  it('an academy with club drills: each in its kind, before the Library\'s; the count covers both; Club drills in the menu', async () => {
+  // TRAK-935: the club's drills are the first row, and the filter's first row.
+  it('an academy with club drills: their row first; the count covers both; Club drills in the filter', async () => {
     server.use(table('club_drills', DRILLS))
     const user = userEvent.setup()
     renderApp('/coach/training/drills')
     const list = await screen.findByRole('region', { name: new RegExp(`^All drills\\s*${LIBRARY.length + 2}$`) })
-    const firstOf = (kind: string) => within(within(list).getByRole('region', { name: new RegExp(`^${kind}\\s*\\d+$`) })).getAllByRole('link')[0]
-    expect(firstOf('Skill')).toHaveAttribute('href', '/coach/training/drills/club/club-1')
-    expect(firstOf('Game related')).toHaveAttribute('href', '/coach/training/drills/club/club-2')
-    await user.click(screen.getByRole('button', { name: 'My drills and more' }))
-    // Kostas, 28 Nov: between My drills and the rest.
-    expect(within(await screen.findByRole('menu')).getAllByRole('menuitem').map(item => item.textContent))
-      .toEqual(['My drills · 0', 'Club drills', 'Individual work', 'Goalkeeping', 'Change any practice'])
-    await user.click(screen.getByRole('menuitem', { name: 'Club drills' }))
-    await waitFor(() => expect(window.location.pathname).toBe('/coach/training/drills/club'))
+    const rows = () => within(list).getAllByRole('heading', { level: 3 }).map(h => h.textContent)
+    await waitFor(() => expect(rows()[0]).toBe('Club drills2'))
+    const clubRow = within(list).getByRole('region', { name: /^Club drills\s*2$/ })
+    expect(within(clubRow).getAllByRole('link').map(a => a.getAttribute('href')))
+      .toEqual(['/coach/training/drills/club/club-1', '/coach/training/drills/club/club-2'])
+    await user.click(screen.getByRole('button', { name: 'All drills' }))
+    expect(within(await screen.findByRole('menu')).getAllByRole('menuitem').map(item => item.textContent).slice(0, 3))
+      .toEqual([`All drills${LIBRARY.length + 2}`, 'Club drills2', 'Get ready5'])
+    await user.click(screen.getByRole('menuitem', { name: /^Club drills/ }))
+    await waitFor(() => expect(window.location.search).toBe('?show=club'))
+    const only = await screen.findByRole('region', { name: /^Club drills\s*2$/ })
+    expect(within(only).getAllByRole('link')).toHaveLength(2)
   })
 
   it('no club drills (or the switch off): no Club drills, and the count is the Library\'s', async () => {
     const user = userEvent.setup()
     renderApp('/coach/training/drills')
     expect(await screen.findByRole('region', { name: new RegExp(`^All drills\\s*${LIBRARY.length}$`) })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'My drills and more' }))
+    await user.click(screen.getByRole('button', { name: 'All drills' }))
     await screen.findByRole('menu')
-    expect(screen.queryByRole('menuitem', { name: 'Club drills' })).toBeNull()
+    expect(screen.queryByRole('menuitem', { name: /^Club drills/ })).toBeNull()
   })
 })
 
 describe('TRAK-638: the search finds club drills first', { timeout: 20_000 }, () => {
-  it('club drills come first in their kind, with the club picture, then the Trak Library', async () => {
-    server.use(table('club_drills', DRILLS))
+  const search = async (words: string) => {
     const user = userEvent.setup()
     renderApp('/coach/training/drills')
-    const list = await screen.findByRole('region', { name: new RegExp(`^All drills\\s*${LIBRARY.length + 2}$`) })
-    await user.type(screen.getByRole('searchbox', { name: 'Search drills' }), 'press')
-    const skill = () => within(within(list).getByRole('region', { name: /^Skill\s*\d+$/ })).getAllByRole('link')
-    await waitFor(() => expect(skill()[0]).toHaveAttribute('href', '/coach/training/drills/club/club-1'))
-    const card = skill()[0]
-    expect(within(card).getByText('Skill')).toBeInTheDocument()
-    expect(await within(card).findByRole('presentation')).toHaveAttribute('src', expect.stringContaining('/club-drills/org-638/club-1/1.jpg'))
-    expect(skill().slice(1).every(a => a.getAttribute('href')?.startsWith('/coach/training/drills/d/'))).toBe(true)
-    expect(skill().length).toBeGreaterThan(1)
+    await screen.findByRole('region', { name: new RegExp(`^All drills\\s*${LIBRARY.length + 2}$`) })
+    await user.click(screen.getByRole('button', { name: 'Search drills' }))
+    await user.type(screen.getByRole('combobox', { name: 'Search drills' }), words)
+    return user
+  }
+
+  it('club drills come first, under Club drills, then the Trak Library', async () => {
+    server.use(table('club_drills', DRILLS))
+    const user = await search('press')
+    const groups = await screen.findAllByRole('group')
+    expect(groups[0]).toHaveAccessibleName('Club drills')
+    const options = screen.getAllByRole('option')
+    expect(options[0]).toHaveTextContent('Press the receiver')
+    expect(options[0]).toHaveAttribute('aria-selected', 'true')
+    expect(options.length).toBeGreaterThan(1)
+    await user.keyboard('{Enter}')
+    await waitFor(() => expect(window.location.pathname).toBe('/coach/training/drills/club/club-1'))
   })
 
   it('a club drill is found by the staff\'s own name, accents or not', async () => {
     server.use(table('club_drills', DRILLS))
-    const user = userEvent.setup()
-    renderApp('/coach/training/drills')
-    const list = await screen.findByRole('region', { name: new RegExp(`^All drills\\s*${LIBRARY.length + 2}$`) })
-    await user.type(screen.getByRole('searchbox', { name: 'Search drills' }), 'pressao recetor')
-    await waitFor(() => expect(within(list).getAllByRole('link').map(a => a.getAttribute('href'))).toEqual(['/coach/training/drills/club/club-1']))
+    await search('pressao recetor')
+    await waitFor(() => expect(screen.getAllByRole('option').map(o => o.textContent?.startsWith('Press the receiver'))).toEqual([true]))
   })
 })
 

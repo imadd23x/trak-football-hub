@@ -1,6 +1,6 @@
 /**
- * TRAK-387 (Drill Library 3/11, parent TRAK-384): Training › Drills is the new Library, from the 8 Nov mockup. Find a
- * drill, My drills and All drills, the three kinds of practice, a practice page, All drills with its filters, and a
+ * TRAK-387 (Drill Library 3/11, parent TRAK-384): Training › Drills is the new Library, from the 8 Nov mockup (TRAK-929
+ * and TRAK-935 reshaped its landing). Find a drill, My drills and All drills, the three kinds of practice, a practice page, All drills with its filters, and a
  * drill's page. Every picture is fitted to the coach's squad. No coach-made drills. Test people are named after
  * footballers.
  */
@@ -12,7 +12,7 @@ import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { table, rpc, SUPABASE_URL } from '../../../../tests/msw/supabase'
-import { LIBRARY } from '@/lib/training/library'
+import { LIBRARY, type LibraryDrill as Drill } from '@/lib/training/library'
 
 let n = 0
 let COACH = { id: 'coach-387' }
@@ -49,51 +49,83 @@ const cardNames = (list: HTMLElement) => within(list).getAllByRole('link').map(l
 const drillLinks = (list: HTMLElement) => within(list).queryAllByRole('link').map(link => link.getAttribute('href')).filter(href => href?.startsWith('/coach/training/drills/d/'))
 
 describe('TRAK-387: the Library home', { timeout: 20_000 }, () => {
-  // TRAK-929: the landing is "Build a session" over every drill; My drills and the rest moved into one menu.
-  it('Build a session over every drill, once each, under the four kinds; one menu; no coach-made drills', async () => {
+  // TRAK-929: the landing is "Build a session" over every drill. TRAK-935: in rows of five with Show all, each drill in
+  // one row; the filter (All drills or one row) in place of the menu.
+  const ROWS = { 'Get ready': (d: Drill) => d.kind === 'warmup', Technical: (d: Drill) => d.kind === 'technical' && d.focus === 'team',
+    Skill: (d: Drill) => d.kind === 'skill' && d.focus === 'team', 'Game related': (d: Drill) => d.kind === 'game' && d.focus === 'team',
+    'Individual work': (d: Drill) => d.focus === 'individual', Goalkeeping: (d: Drill) => d.focus === 'goalkeeping' }
+  const counts = Object.values(ROWS).map(keep => LIBRARY.filter(keep).length)
+
+  it('Build a session over every drill in rows of five, each drill in one row; the filter; no coach-made drills', async () => {
     const user = userEvent.setup()
     renderApp('/coach/training/drills')
     expect(await screen.findByRole('region', { name: 'Build a session' })).toBeInTheDocument()
-    expect(screen.getByRole('searchbox', { name: 'Search drills' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Search drills' })).toBeInTheDocument()
     const list = await screen.findByRole('region', { name: new RegExp(`^All drills\\s*${LIBRARY.length}$`) })
-    await waitFor(() => expect(drillLinks(list)).toHaveLength(LIBRARY.length))
-    expect(new Set(drillLinks(list)).size).toBe(LIBRARY.length)
-    expect(within(list).getAllByRole('heading', { level: 3 }).map(h => h.textContent?.replace(/\d+$/, ''))).toEqual(['Get ready', 'Technical', 'Skill', 'Game related'])
+    expect(counts.reduce((a, b) => a + b)).toBe(LIBRARY.length)
+    await waitFor(() => expect(drillLinks(list)).toHaveLength(counts.reduce((a, c) => a + Math.min(5, c), 0)))
+    expect(new Set(drillLinks(list)).size).toBe(drillLinks(list).length)
+    expect(within(list).getAllByRole('heading', { level: 3 }).map(h => h.textContent?.replace(/\d+$/, ''))).toEqual(Object.keys(ROWS))
+    expect(within(list).getAllByRole('button', { name: /^Show all / }).map(b => b.getAttribute('aria-label')))
+      .toEqual(Object.keys(ROWS).flatMap((name, i) => counts[i] > 5 ? [`Show all ${counts[i]}: ${name}`] : []))
     // Browsing, a card only opens its drill: no Add.
     expect(within(list).queryByRole('button', { name: /^Add: / })).toBeNull()
     // Kostas, 8 Nov: no coach-made drills for the pilot.
     expect(screen.queryByRole('button', { name: /New drill/ })).toBeNull()
     expect(screen.queryByRole('searchbox', { name: 'Search my drills' })).toBeNull()
-    // TRAK-394: the old FA Library's tiles left. TRAK-929: so did the kinds' tiles.
+    // TRAK-394: the old FA Library's tiles left. TRAK-929: so did the kinds' tiles. TRAK-935: and Change any practice.
     expect(screen.queryByRole('region', { name: 'What kind of practice?' })).toBeNull()
     expect(screen.queryByRole('region', { name: 'From the Library' })).toBeNull()
     expect(screen.queryByRole('link', { name: /Play It Right|Programmes/ })).toBeNull()
+    expect(screen.queryByText(/Change any practice/)).toBeNull()
     // Kostas, 9 Nov: Steve checks the wording after the pilot, so no page says it's unchecked.
     expect(screen.queryByText(/coaching lead|not yet checked/)).toBeNull()
-    // No club drills here, so no Club drills in the menu.
-    await user.click(screen.getByRole('button', { name: 'My drills and more' }))
+    // The filter: All drills, then each row with its count (no club drills here, so no Club drills).
+    await user.click(screen.getByRole('button', { name: 'All drills' }))
     const menu = await screen.findByRole('menu')
-    expect(within(menu).getAllByRole('menuitem').map(item => item.textContent)).toEqual(['My drills · 0', 'Individual work', 'Goalkeeping', 'Change any practice'])
-    await user.click(within(menu).getByRole('menuitem', { name: 'My drills · 0' }))
-    await waitFor(() => expect(window.location.pathname).toBe('/coach/training/drills/mine'))
+    expect(within(menu).getAllByRole('menuitem').map(item => item.textContent)).toEqual([`All drills${LIBRARY.length}`, ...Object.keys(ROWS).map((name, i) => `${name}${counts[i]}`)])
+    expect(within(menu).getByRole('menuitem', { name: /^All drills/ })).toHaveAttribute('aria-current', 'true')
+    await user.click(within(menu).getByRole('menuitem', { name: /^Individual work/ }))
+    const individual = await screen.findByRole('region', { name: new RegExp(`^Individual work\\s*${LIBRARY.filter(ROWS['Individual work']).length}$`) })
+    expect(window.location.search).toBe('?show=individual')
+    expect(drillLinks(individual)).toHaveLength(LIBRARY.filter(ROWS['Individual work']).length)
+    // Show all opens a whole row.
+    // The filter's button (it opens a menu) now reads Individual work.
+    await user.click(screen.getByRole('button', { name: /Individual work/, expanded: false }))
+    await user.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: /^All drills/ }))
+    await user.click(await screen.findByRole('button', { name: `Show all ${counts[2]}: Skill` }))
+    expect(drillLinks(await screen.findByRole('region', { name: new RegExp(`^Skill drills\\s*${counts[2]}$`) }))).toHaveLength(counts[2])
+    expect(window.location.search).toBe('?show=skill')
   })
 
-  it('typing narrows every group, each card saying the name it was found by', async () => {
+  // TRAK-935: Arc's Expanding search opens a drill; it no longer narrows the list.
+  it('the search opens a drill: found by another name, best first; nothing found says so; Escape folds it', async () => {
     const user = userEvent.setup()
     renderApp('/coach/training/drills')
-    await user.type(await screen.findByRole('searchbox', { name: 'Search drills' }), 'piggy in the middle')
-    const list = screen.getByRole('region', { name: /^All drills/ })
-    await waitFor(() => expect(cardNames(list)).toEqual(LIBRARY.filter(d => d.type === 'Rondos').map(d => d.name)))
-    expect(within(list).getAllByText(/Also called piggy in the middle/).length).toBeGreaterThan(0)
-    expect(within(list).getAllByRole('heading', { level: 3 }).map(h => h.textContent)).toEqual(['Skill6'])
-    expect(window.location.search).toBe('?q=piggy+in+the+middle')
+    await screen.findByRole('region', { name: /^All drills/ })
+    await user.click(screen.getByRole('button', { name: 'Search drills' }))
+    const field = screen.getByRole('combobox', { name: 'Search drills' })
+    expect(field).toHaveFocus()
+    await user.type(field, 'piggy in the middle')
+    const rondos = LIBRARY.filter(d => d.type === 'Rondos')
+    await waitFor(() => expect(screen.getAllByRole('option').map(o => o.textContent?.split(/\d/)[0])).toEqual(rondos.slice(0, 6).map(d => d.name)))
+    expect(screen.getAllByRole('option')[0]).toHaveAttribute('aria-selected', 'true')
+    // The list on the page stays as it was.
+    expect(drillLinks(screen.getByRole('region', { name: /^All drills/ })).length).toBeGreaterThan(6)
+    await user.keyboard('{Enter}')
+    await waitFor(() => expect(window.location.pathname).toBe(`/coach/training/drills/d/${rondos[0].id}`))
+  })
 
-    await user.clear(screen.getByRole('searchbox', { name: 'Search drills' }))
-    await user.type(screen.getByRole('searchbox', { name: 'Search drills' }), 'zzzz')
-    expect(await screen.findByText(/No drills match/)).toBeInTheDocument()
-    // The search field's own clear brings every drill back.
-    await user.click(screen.getByRole('button', { name: 'Clear search' }))
-    await waitFor(() => expect(drillLinks(list)).toHaveLength(LIBRARY.length))
+  it('a search that finds nothing says so, and Escape folds it back to its button', async () => {
+    const user = userEvent.setup()
+    renderApp('/coach/training/drills')
+    await screen.findByRole('region', { name: /^All drills/ })
+    await user.click(screen.getByRole('button', { name: 'Search drills' }))
+    await user.type(screen.getByRole('combobox', { name: 'Search drills' }), 'zzzz')
+    expect((await screen.findAllByText('No drills match “zzzz”')).length).toBeGreaterThan(0)
+    expect(screen.getByText('Try a shorter word or check the spelling.')).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Search drills' })).toHaveFocus())
   })
 
   it('every picture is fitted to the squad picked, kept to 8–20 players', async () => {
@@ -162,11 +194,12 @@ describe('TRAK-387: the Library’s pages', { timeout: 20_000 }, () => {
     expect(cardNames(found)[0]).toBe('Keep it with spare players')
   })
 
-  it('My drills says how to add one while it’s empty (TRAK-390 adds bookmarks)', async () => {
+  // TRAK-935: My drills is Saved drills, on the Drills page; its old address opens it.
+  it('Saved drills says how to save one while none are saved; My drills\' old address opens it', async () => {
     renderApp('/coach/training/drills/mine')
-    expect(await screen.findByRole('heading', { name: 'My drills', level: 1 })).toBeInTheDocument()
-    expect(await screen.findByText('Nothing in My drills yet')).toBeInTheDocument() // TRAK-432: Arc's empty state
-    expect(screen.getByText(/^Open a drill and choose Add to My drills/)).toBeInTheDocument()
+    expect(await screen.findByText('No saved drills yet. Save one with its bookmark.')).toBeInTheDocument()
+    expect(window.location.pathname + window.location.search).toBe('/coach/training/drills?show=saved')
+    expect(screen.getByRole('button', { name: /^Saved drills/ })).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('a drill’s page: the picture with a description, its key, the five details, why, how and what to watch for (TRAK-389 adds more)', async () => {

@@ -1,6 +1,6 @@
 /**
- * TRAK-408 (Languages 3/8, last part): the Drill Library's screens in Greek: the home, a drill's page and Change any
- * practice. The drills' own wording (names, kinds, how to play) is TRAK-409, so it stays English here. Test people
+ * TRAK-408 (Languages 3/8, last part): the Drill Library's screens in Greek: the home and a drill's page (TRAK-935:
+ * Change any practice is gone). The drills' own wording (names, kinds, how to play) is TRAK-409, so it stays English here. Test people
  * are named after footballers.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -33,17 +33,24 @@ beforeEach(async () => {
 afterEach(async () => { cleanup(); await i18n.changeLanguage(SOURCE_LANGUAGE); localStorage.clear() })
 
 describe('TRAK-408: the Drill Library in Greek', { timeout: 20_000 }, () => {
-  // TRAK-929: Build a session over every drill, and one menu.
-  it('the home: Build a session, All drills with its count, the kinds and the menu', async () => {
+  // TRAK-929: Build a session over every drill. TRAK-935: in rows with Show all; the search, the filter, Saved drills.
+  it('the home: Build a session, All drills with its count, the rows, Show all, the search, the filter and Saved drills', async () => {
     const user = userEvent.setup()
     renderApp('/coach/training/drills')
     expect(await screen.findByRole('region', { name: 'Φτιάξτε μια προπόνηση' })).toBeInTheDocument()
-    expect(screen.getByRole('searchbox', { name: 'Αναζήτηση ασκήσεων' })).toBeInTheDocument()
     const list = await screen.findByRole('region', { name: new RegExp(`^Όλες οι ασκήσεις\\s*${LIBRARY.length}$`) })
-    await waitFor(() => expect(within(list).getAllByRole('heading', { level: 3 }).map(h => h.textContent?.replace(/\d+$/, ''))).toEqual(['Προετοιμασία', 'Τεχνική', 'Δεξιότητα', 'Συνθήκες αγώνα']))
-    await user.click(screen.getByRole('button', { name: 'Οι Ασκήσεις μου και άλλα' }))
-    expect(within(await screen.findByRole('menu')).getAllByRole('menuitem').map(item => item.textContent))
-      .toEqual(['Οι Ασκήσεις μου · 0', 'Ατομική δουλειά', 'Τερματοφύλακες', 'Αλλάξτε οποιαδήποτε άσκηση'])
+    const rows = ['Προετοιμασία', 'Τεχνική', 'Δεξιότητα', 'Συνθήκες αγώνα', 'Ατομική δουλειά', 'Τερματοφύλακες']
+    await waitFor(() => expect(within(list).getAllByRole('heading', { level: 3 }).map(h => h.textContent?.replace(/\d+$/, ''))).toEqual(rows))
+    expect(within(list).getAllByText('Εμφάνιση όλων').length).toBeGreaterThan(0)
+    expect(screen.getByRole('button', { name: /^Αποθηκευμένες ασκήσεις/ })).toHaveAttribute('aria-pressed', 'false')
+    await user.click(screen.getByRole('button', { name: 'Όλες οι ασκήσεις' }))
+    expect(within(await screen.findByRole('menu')).getAllByRole('menuitem').map(item => item.textContent?.replace(/\d+$/, '')))
+      .toEqual(['Όλες οι ασκήσεις', ...rows])
+    await user.keyboard('{Escape}')
+    await user.click(screen.getByRole('button', { name: 'Αναζήτηση ασκήσεων' }))
+    await user.type(screen.getByRole('combobox', { name: 'Αναζήτηση ασκήσεων' }), 'zzzz')
+    expect((await screen.findAllByText('Καμία άσκηση δεν ταιριάζει με «zzzz»')).length).toBeGreaterThan(0)
+    expect(screen.queryByText(/No results|Try a shorter/)).toBeNull()
   })
 
   it("a drill's page: Players today, Easier, Harder, its sections and Add to training", async () => {
@@ -65,11 +72,5 @@ describe('TRAK-408: the Drill Library in Greek', { timeout: 20_000 }, () => {
     expect(await screen.findByText('Οι επιθετικοί κρατούν τη μπάλα όσο περισσότερο μπορούν.')).toBeInTheDocument()
     expect(screen.getByText('Οι παίκτες κινούνται πριν την πάσα, όχι μετά.')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Keep the ball' })).toBeNull()
-  })
-
-  it('Change any practice: its title and the five things in Greek', async () => {
-    renderApp('/coach/training/drills/change')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Αλλάξτε οποιαδήποτε άσκηση' })).toBeInTheDocument()
-    expect(screen.getByRole('group', { name: 'Πέντε πράγματα που διαμορφώνουν μια άσκηση' })).toBeInTheDocument()
   })
 })

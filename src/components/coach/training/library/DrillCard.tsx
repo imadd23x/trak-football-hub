@@ -32,17 +32,21 @@ export function DrillCard({ drill, players, level, note = '', footer }: { drill:
 }
 
 /** Cards in a grid: two across on a phone, as many as fit on a laptop. Each has its bookmark (TRAK-390). */
-export function DrillCards({ drills, players, level, notes, label, action }: {
+const CARD_GRID = 'grid grid-cols-2 gap-2.5 tablet:gap-3 tablet:[grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]'
+
+/** TRAK-935: `className` sets the grid in place of CARD_GRID; `more` is one more tile at the end (a row's Show all). */
+export function DrillCards({ drills, players, level, notes, label, action, className = CARD_GRID, more }: {
   drills: LibraryDrill[]; players: number; level: number; notes?: (d: LibraryDrill) => string; label?: string
-  action?: (d: LibraryDrill) => ReactNode
+  action?: (d: LibraryDrill) => ReactNode; className?: string; more?: ReactNode
 }) {
   return (
-    <ul aria-label={label} className="grid grid-cols-2 gap-2.5 tablet:gap-3 tablet:[grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]">
+    <ul aria-label={label} className={className}>
       {/* TRAK-409: each drill in the language showing; the card only shows it and links by id. */}
       {drills.map(d => <li key={d.id} className="relative min-w-0">
         <DrillCard drill={shownDrill(d)} players={players} level={level} note={notes?.(d)} footer={action?.(d)} />
         <CardBookmark drill={shownDrill(d)} />
       </li>)}
+      {more && <li className="min-w-0">{more}</li>}
     </ul>
   )
 }

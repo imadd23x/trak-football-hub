@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
+import { ArrowUpDown, Check, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useNavigate } from 'react-router-dom'
 import { format } from 'date-fns'
@@ -13,6 +14,7 @@ import { EventSheet } from '@/components/trak/EventSheet'
 import { toPlayerEvent } from '@/lib/player-events'
 import { venueParts } from '@/lib/venue-link'
 import { NEXT_STEP_SIZE, NEXT_STEP_WIDTH } from '@/components/coach/next-step'
+import { DONE } from '@/components/coach/pitch-ready'
 import { phoneEventTime } from '@/lib/event-time'
 import { evalDay } from '@/lib/evaluation'
 import { planPath, herePath } from '@/lib/training/plans'
@@ -22,21 +24,28 @@ import { isCancelled, type EventRow } from '@/lib/coach-events'
 import type { HomeTodoEvent } from './useHomeTodos'
 import { TodoPreview, type PreviewKind } from './TodoPreview'
 import { useAddTodo, useTickTodo, useUntickTodo } from './useOwnTodos'
+import { PlayerFace } from '@/components/trak/PlayerFace'
+import { openThenDone } from '@/lib/home-todos'
 import { shownTitle } from '@/lib/event-title'
 
-/* TRAK-608 (New Home 2/8, spec TRAK-606): Home's To-do. One numbered list in homeTodos()'s order (TRAK-607): an urgent
-   to-do has a yellow number, a done one a green tick, and a button that can't be used yet is greyed and says when it
-   opens. Each keeps the app's own next step: the week's (Take register, Share), the match's split button (TRAK-333),
-   or the training's planner. */
+/* TRAK-608 (New Home 2/8, spec TRAK-606): Home's To-do, in homeTodos()'s order (TRAK-607). Each keeps the app's own next
+   step: the week's (Take register, Share), the match's split button (TRAK-333), or the training's planner; a button
+   that can't be used yet is greyed and says when it opens.
+   TRAK-922 (Imad, 19 Dec): no numbers. The first open to-do is a pine block with the one orange button (Reports ready
+   also shows the squad's faces); every other open one is a white row with one outlined button; then Add a to-do; then
+   the done ones, shaded, each with a green tick and what happened ("Shared", "Published", "Done"). */
 
 const hhmm = (ms: number) => format(new Date(ms), 'HH:mm')
 
 /** TRAK-610: a suggestion that isn't an event's step: the top Players job (drafts, assess, positions, watched, stuck). */
 export type Suggestion = { key: string; title: string; line: string; action: ReactNode }
+/** A player on the Reports ready block. */
+export type TodoFace = { id: string; name: string }
 /** TRAK-653: a to-do's line under its title, two lines at most, and a word with no spaces breaks rather than widening the card. */
 const LINE = 'line-clamp-2 [overflow-wrap:anywhere]'
+const FACES_SHOWN = 5
 
-export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged, onOpenReports, nextStep = null, playerJob = null, today = null, onMove, onSetUrgent, onRemove }: {
+export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged, onOpenReports, nextStep = null, playerJob = null, today = null, onMove, onSetUrgent, onRemove, facesOf }: {
   /** null while loading. */
   items: HomeTodoEvent[] | null
   failed: boolean
@@ -53,71 +62,112 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
   playerJob?: Suggestion | null
   /** TRAK-612: the academy's day (YYYY-MM-DD), for adding a to-do; null until known. */
   today?: string | null
-  /** TRAK-613: Change order moves a to-do up (-1) or down (1). Without it there's no Change order. */
+  /** TRAK-613: Change order moves an open to-do up (-1) or down (1). Without it there's no Change order. */
   onMove?: (key: string, by: -1 | 1) => void
   /** TRAK-613: the coach's own to-do marked urgent, or not; and removed. */
   onSetUrgent?: (id: string, urgent: boolean) => void
   onRemove?: (id: string) => void
+  /** TRAK-922: a squad's players, for the faces on Reports ready. */
+  facesOf?: (squad: string | null) => TodoFace[]
 }) {
   const { t } = useTranslation()
-  const urgent = !!items?.some(({ todo }) => todo.urgent && !todo.done)
   // TRAK-609: which previews are open; each starts closed.
   const [open, setOpen] = useState<Set<string>>(() => new Set())
   const toggle = (key: string) => setOpen(now => { const next = new Set(now); if (!next.delete(key)) next.add(key); return next })
-  // TRAK-613: Change order puts ↑ and ↓ on every to-do (and Urgent and ✕ on the coach's own) in place of their buttons.
+  // TRAK-613: Change order puts ↑ and ↓ on every open to-do (and Urgent and the bin on the coach's own) in place of their buttons.
   const [ordering, setOrdering] = useState(false)
-  const canOrder = !!onMove && !!items && items.length > 1
+  const { open: pending, done } = openThenDone(items ?? [])
+  const canOrder = !!onMove && pending.length > 1
+  const [first, ...rest] = pending
+  const sub = ({ todo, row }: HomeTodoEvent, onPine = false) => todo.kind === 'own' && row
+    ? <OwnEventLine row={row} coachId={coachId} onChanged={onChanged} onPine={onPine} />
+    // TRAK-653: two lines at most. A training's name can be a pasted session plan (Kostas, 29 Oct), and Home
+    // showed all 1,000+ characters of it; the rest is still read out.
+    : <span className={`text-sm ${onPine ? 'text-on-brand/75' : 'text-ink-2'} ${LINE}`}>{[showSquad && todo.kind !== 'own' && !onPine ? squadName(todo.squad) : null, line(todo, row, t)].filter(Boolean).join(' · ')}</span>
+  const preview = ({ todo, row }: HomeTodoEvent, onPine = false) => row && previewOf(todo) && <>
+    <PreviewToggle kind={previewOf(todo)!} open={open.has(todo.key)} onPine={onPine} onToggle={() => toggle(todo.key)} />
+    {open.has(todo.key) && <TodoPreview kind={previewOf(todo)!} eventId={row.id} themes={row.training_themes ?? []} />}
+  </>
+  const step = ({ todo, row }: HomeTodoEvent, index: number) => ordering && onMove
+    ? <OrderButtons name={title(todo, row, t)} first={index === 0} last={index === pending.length - 1} onMove={by => onMove(todo.key, by)}
+      own={todo.kind === 'own' ? { urgent: todo.urgent, onUrgent: () => onSetUrgent?.(todo.key.slice('own:'.length), !todo.urgent),
+        onRemove: () => onRemove?.(todo.key.slice('own:'.length)) } : null} />
+    : action(todo, row, { t, coachId, onChanged, onOpenReports })
+  const faces = first?.todo.kind === 'reports' ? facesOf?.(first.todo.squad) ?? [] : []
   return <section aria-labelledby="todo-title" className="grid gap-3">
     <div className="flex items-center justify-between gap-3">
       <h2 id="todo-title" className="text-lg font-medium text-ink">{t('coachHome:todoTitle')}</h2>
       {(canOrder || ordering) && (ordering
         ? <Button size="sm" onClick={() => setOrdering(false)}>{t('coachHome:orderDone')}</Button>
-        : <Button size="sm" variant="ghost" onClick={() => setOrdering(true)}>{t('coachHome:orderChange')}</Button>)}
+        : <Button size="sm" variant="ghost" onClick={() => setOrdering(true)}><ArrowUpDown aria-hidden="true" size={16} />{t('coachHome:orderChange')}</Button>)}
       {/* TRAK-884: Change order's height kept while the to-dos load, so they don't move down when it comes. */}
       {!items && !failed && <span aria-hidden="true" className="h-9" />}
     </div>
     {failed ? <LoadError what={t('coachHome:todoWhat')} onRetry={onRetry} />
-      : !items ? <Outline label={t('coachHome:todoLoading')} className="overflow-hidden rounded-2xl border border-line bg-surface">
-        {/* TRAK-884: the to-dos' outline: numbered rows with their button, then Add a to-do. */}
-        {[0, 1, 2, 3, 4].map(i => <div key={i} className="grid grid-cols-[28px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 border-t border-line/60 p-4 first:border-t-0 laptop:grid-cols-[28px_minmax(0,1fr)_auto] laptop:px-5">
-          <Bone className="size-7 rounded-full" />
-          <span className="grid min-w-0 gap-1.5"><Bone className={`h-5 ${i % 2 ? 'w-40' : 'w-48'} max-w-full`} /><Bone className="h-5 w-56 max-w-full" /></span>
-          <span className="col-start-2 laptop:col-start-auto"><Bone className="h-11 w-36 rounded-full laptop:h-10" /></span>
-        </div>)}
-        <div className="p-3"><Bone className="h-11 w-full rounded-xl" /></div>
+      : !items ? <Outline label={t('coachHome:todoLoading')} className="grid gap-3">
+        {/* TRAK-884: the to-dos' outline: the pine block, then rows with their button, then Add a to-do. */}
+        <Bone className="h-[188px] w-full rounded-2xl laptop:h-[118px]" />
+        <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+          {[0, 1].map(i => <div key={i} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line/60 px-4 py-3.5 first:border-t-0 laptop:px-5 laptop:py-4">
+            <span className="grid min-w-0 flex-1 gap-1.5"><Bone className={`h-5 ${i ? 'w-40' : 'w-48'} max-w-full`} /><Bone className="h-5 w-56 max-w-full" /></span>
+            <Bone className="ml-auto h-10 w-28 rounded-full" />
+          </div>)}
+          <div className="flex items-center gap-3 border-t border-line/60 px-4 py-4 laptop:px-5"><Bone className="size-8 rounded-full" /><Bone className="h-5 w-28" /></div>
+        </div>
       </Outline>
-      : <ol className="arc overflow-hidden rounded-2xl border border-line bg-surface">
-        {!items.length && <li className="p-5 text-sm text-ink-2">{t('coachHome:todoNone')}</li>}
-        {items.map(({ todo, row }, index) => <li key={todo.key} className="grid grid-cols-[28px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 border-t border-line/60 p-4 first:border-t-0 laptop:grid-cols-[28px_minmax(0,1fr)_auto] laptop:px-5">
-          <span aria-hidden className={`grid size-7 place-items-center rounded-full border-[1.5px] text-[13px] font-semibold tabular-nums ${
-            todo.done ? 'border-success bg-success text-on-brand' : todo.urgent ? 'border-attention bg-attention text-on-attention' : 'border-line-strong text-ink-2'}`}>
-            {todo.done ? '✓' : index + 1}
-          </span>
-          <span className="grid min-w-0">
-            <span className={`text-base font-medium ${todo.done ? 'text-ink-2' : 'text-ink'}`}>
-              {todo.urgent && !todo.done && <span className="sr-only">{t('coachHome:urgent')}</span>}{title(todo, row, t)}
+      : <div className="grid gap-3">
+        {/* TRAK-922: the most important to-do, in pine. */}
+        {first && <div data-todo-first="" className="arc pine-buttons grid gap-4 rounded-2xl bg-brand p-5 text-on-brand laptop:flex laptop:items-center laptop:gap-6 laptop:px-7 laptop:py-6">
+          <div className="grid min-w-0 flex-1 gap-1.5">
+            <h3 className="text-[22px] font-semibold leading-tight tracking-tight laptop:text-[25px]">
+              {first.todo.urgent && <span className="sr-only">{t('coachHome:urgent')}</span>}{title(first.todo, first.row, t)}
+            </h3>
+            <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+              {showSquad && first.todo.kind !== 'own' && first.todo.squad && <span className="rounded-md bg-on-brand/15 px-2 py-0.5 font-kit text-[15px] leading-tight text-on-brand">{squadName(first.todo.squad)}</span>}
+              {sub(first, true)}
             </span>
-            {todo.kind === 'own' && row
-              ? <OwnEventLine row={row} coachId={coachId} onChanged={onChanged} />
-              // TRAK-653: two lines at most. A training's name can be a pasted session plan (Kostas, 29 Oct), and Home
-              // showed all 1,000+ characters of it; the rest is still read out.
-              : <span className={`text-sm text-ink-2 ${LINE}`}>{[showSquad && todo.kind !== 'own' ? squadName(todo.squad) : null, line(todo, row, t)].filter(Boolean).join(' · ')}</span>}
-            {row && previewOf(todo) && <PreviewToggle kind={previewOf(todo)!} open={open.has(todo.key)} onToggle={() => toggle(todo.key)} />}
-            {row && previewOf(todo) && open.has(todo.key) && <TodoPreview kind={previewOf(todo)!} eventId={row.id} themes={row.training_themes ?? []} />}
-          </span>
-          <span className="col-start-2 laptop:col-start-auto">{ordering && onMove
-            ? <OrderButtons name={title(todo, row, t)} first={index === 0} last={index === items.length - 1} onMove={by => onMove(todo.key, by)}
-              own={todo.kind === 'own' ? { urgent: todo.urgent, onUrgent: () => onSetUrgent?.(todo.key.slice('own:'.length), !todo.urgent),
-                onRemove: () => onRemove?.(todo.key.slice('own:'.length)) } : null} />
-            : action(todo, row, { t, coachId, onChanged, onOpenReports })}</span>
-        </li>)}
-        {/* TRAK-612: the last step, in dotted lines: the coach adds their own. */}
-        {today && !ordering && <AddTodo today={today} />}
-      </ol>}
+            {preview(first, true)}
+          </div>
+          {faces.length > 0 && !ordering && <div className="flex flex-none items-center gap-3">
+            <span aria-hidden="true" className="flex -space-x-2">
+              {faces.slice(0, FACES_SHOWN).map(face => <PlayerFace key={face.id} name={face.name} playerId={face.id} size="sm" className="ring-2 ring-brand" />)}
+            </span>
+            <span className="text-sm text-on-brand/75">{t('coachHome:playersCount', { count: faces.length })}</span>
+          </div>}
+          {/* On a phone its button fills the block's width. */}
+          <div className="flex-none [&_[data-split]>button:first-child]:flex-1 [&_[data-split]]:flex [&_[data-variant]]:w-full laptop:[&_[data-split]]:inline-flex laptop:[&_[data-variant]]:w-auto">{step(first, 0)}</div>
+        </div>}
+        <ul data-todo-rest="" className="arc overflow-hidden rounded-2xl border border-line bg-surface [&_[data-split]]:border-line [&_[data-variant=primary]:not(:disabled)]:border-line">
+          {!items.length && <li className="p-5 text-sm text-ink-2">{t('coachHome:todoNone')}</li>}
+          {rest.map((item, index) => <li key={item.todo.key} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line/60 px-4 py-3.5 first:border-t-0 laptop:px-5 laptop:py-4">
+            <span className="grid min-w-0 flex-1">
+              <span className="text-base font-medium text-ink">
+                {item.todo.urgent && <span className="sr-only">{t('coachHome:urgent')}</span>}{title(item.todo, item.row, t)}
+              </span>
+              {sub(item)}
+              {preview(item)}
+            </span>
+            <span className="ml-auto">{step(item, index + 1)}</span>
+          </li>)}
+          {/* TRAK-612: the coach adds their own; TRAK-922: above the done ones. */}
+          {today && !ordering && <AddTodo today={today} />}
+          {done.map(item => <li key={item.todo.key} className="flex items-center gap-3 border-t border-line/60 bg-raised/60 px-4 py-3.5 first:border-t-0 laptop:px-5">
+            {item.todo.kind === 'own'
+              ? <UntickButton id={item.todo.key.slice('own:'.length)} name={title(item.todo, item.row, t)} />
+              : <span aria-hidden="true" className={TICK}><Check size={16} strokeWidth={3} /></span>}
+            <span className="grid min-w-0 flex-1">
+              <span className="text-base font-medium text-ink-2">{title(item.todo, item.row, t)}</span>
+              {sub(item)}
+              {preview(item)}
+            </span>
+            <span className={`${DONE} flex-none`}>{t(doneWord(item.todo))}</span>
+          </li>)}
+        </ul>
+      </div>}
     {/* TRAK-610: once every to-do is done (a greyed one isn't), 2 suggestions at most. */}
     {items && items.every(({ todo }) => todo.done) && (nextStep || playerJob) && <div className="arc grid gap-1 rounded-2xl border border-line bg-surface px-4 py-3 laptop:px-5">
       {items.length > 0 && <p className="flex items-center gap-3 py-1 font-medium text-ink">
-        <span aria-hidden className="grid size-7 place-items-center rounded-full bg-success text-[13px] font-semibold text-on-brand">✓</span>{t('coachHome:todoAllDone')}
+        <span aria-hidden className={TICK}><Check size={16} strokeWidth={3} /></span>{t('coachHome:todoAllDone')}
       </p>}
       <h3 className="pt-1 text-sm font-medium text-ink-2">{t('coachHome:todoIfTime')}</h3>
       <ul aria-label={t('coachHome:todoIfTime')} className="grid">
@@ -126,17 +176,23 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
         {playerJob && <SuggestionRow title={playerJob.title} line={playerJob.line} action={playerJob.action} />}
       </ul>
     </div>}
-    {urgent && <p className="flex items-center gap-2 text-sm text-ink-3"><span aria-hidden className="size-3 rounded-full bg-attention" />{t('coachHome:todoUrgentKey')}</p>}
   </section>
 }
 
-/** TRAK-611: a to-do's own next step, for Upcoming's rows. */
-export function TodoAction({ item, coachId, onChanged }: { item: HomeTodoEvent; coachId: string; onChanged: () => void }) {
-  const { t } = useTranslation()
-  return <>{action(item.todo, item.row, { t, coachId, onChanged, onOpenReports: () => {} })}</>
+/** A done to-do's green tick. */
+const TICK = 'grid size-8 flex-none place-items-center rounded-full bg-success text-on-brand'
+
+/** TRAK-922: what a done to-do says at its end. */
+function doneWord(todo: Todo) {
+  switch (todo.kind) {
+    case 'training-plan': case 'match-plan': return 'coachHome:todoDoneShared' as const
+    case 'publish': return 'coachHome:todoDonePublished' as const
+    case 'own': return 'coachHome:todoDoneWord' as const
+    default: return 'coachHome:todoDoneSaved' as const
+  }
 }
 
-/** TRAK-613: a to-do's ↑ and ↓ while the coach changes the order; the coach's own also get Urgent and ✕. */
+/** TRAK-613: a to-do's ↑ and ↓ while the coach changes the order; the coach's own also get Urgent and the bin. */
 function OrderButtons({ name, first, last, onMove, own }: {
   name: string; first: boolean; last: boolean; onMove: (by: -1 | 1) => void
   own: { urgent: boolean; onUrgent: () => void; onRemove: () => void } | null
@@ -149,25 +205,41 @@ function OrderButtons({ name, first, last, onMove, own }: {
     {own && <button type="button" aria-pressed={own.urgent} onClick={own.onUrgent}
       className={`rounded-lg border px-3 text-[13px] font-medium ${own.urgent ? 'border-attention bg-attention/20 text-ink' : 'border-line bg-surface text-ink-2'}`}>
       {t('coachHome:todoAddUrgent')}</button>}
-    {own && <button type="button" className={square} aria-label={t('coachHome:orderRemove', { name })} onClick={own.onRemove}>✕</button>}
+    {own && <button type="button" className={square} aria-label={t('coachHome:orderRemove', { name })} onClick={own.onRemove}><Trash2 aria-hidden="true" size={16} /></button>}
   </span>
 }
 
-/** TRAK-612: ticks one of the coach's own to-dos. */
-function TickButton({ id }: { id: string }) {
+/** TRAK-612: ticks one of the coach's own to-dos; TRAK-922: its toast can undo it. */
+function TickButton({ id, name }: { id: string; name: string }) {
   const { t } = useTranslation()
   const tick = useTickTodo()
+  const untick = useUntick()
+  // Ticked, the row moves down and this button goes before the save is acknowledged: mutate's own callbacks would never
+  // run, so the toast hangs on the save's promise, which settles either way.
   return <Button size={NEXT_STEP_SIZE} variant="secondary" className={NEXT_STEP_WIDTH} loading={tick.isPending}
-    onClick={() => tick.mutate(id, { onError: () => toast.error(t('coachHome:todoTickFailed')) })}>{t('coachHome:todoDone')}</Button>
+    onClick={() => tick.mutateAsync(id).then(
+      () => toast.success(t('coachHome:todoTicked', { title: name }), { action: { label: t('coachHome:todoUndo'), onClick: () => untick(id) } }),
+      () => toast.error(t('coachHome:todoTickFailed')),
+    )}>{t('coachHome:todoDone')}</Button>
 }
 
-/** TRAK-749 (Kostas, 4 Dec): Undo on a ticked to-do of the coach's own; it's open again. */
-function UndoButton({ id }: { id: string }) {
+/** TRAK-749 (Kostas, 4 Dec): a ticked to-do of the coach's own is open again. */
+function useUntick() {
   const { t } = useTranslation()
   const untick = useUntickTodo()
-  return <Button size="sm" variant="ghost" loading={untick.isPending}
-    onClick={() => untick.mutate(id, { onError: (error: unknown) => toast.error((error as { code?: string } | null)?.code === '23505'
-      ? t('coachHome:eventTodoTaken') : t('coachHome:todoUndoFailed')) })}>{t('coachHome:todoUndo')}</Button>
+  // The toast's Undo outlives the row that made it, so this waits on the promise too.
+  return (id: string) => untick.mutateAsync(id).catch((error: unknown) => toast.error((error as { code?: string } | null)?.code === '23505'
+    ? t('coachHome:eventTodoTaken') : t('coachHome:todoUndoFailed')))
+}
+
+/** TRAK-922: a done to-do of the coach's own: its green tick takes the tick off, while it's still on Home (until midnight). */
+function UntickButton({ id, name }: { id: string; name: string }) {
+  const { t } = useTranslation()
+  const untick = useUntick()
+  return <button type="button" aria-label={t('coachHome:todoUntick', { title: name })} onClick={() => untick(id)}
+    className={`${TICK} hover:bg-success/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}>
+    <Check aria-hidden="true" size={16} strokeWidth={3} />
+  </button>
 }
 
 const addDays = (iso: string, days: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10)
@@ -194,14 +266,14 @@ function AddTodo({ today }: { today: string }) {
     })
   }
   const chip = (pressed: boolean) => `rounded-full border px-3 py-1 text-[13px] font-medium ${pressed ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface text-ink-2'}`
-  if (!open) return <li className="p-3 laptop:px-4">
+  if (!open) return <li className="border-t border-line/60 first:border-t-0">
     <button type="button" onClick={() => { setOpen(true); setNote(null) }}
-      className="grid w-full grid-cols-[28px_minmax(0,1fr)] items-center gap-3 rounded-xl border-[1.5px] border-dashed border-line-strong px-3 py-3 text-left text-[15px] font-medium text-ink-3 hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-      <span aria-hidden className="grid size-7 place-items-center rounded-full border-[1.5px] border-dashed border-line-strong text-base">+</span>{t('coachHome:todoAdd')}
+      className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left text-[15px] font-medium text-ink-2 hover:bg-raised/60 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary laptop:px-5">
+      <span aria-hidden className="grid size-8 flex-none place-items-center rounded-full border-[1.5px] border-dashed border-line-strong"><Plus size={16} /></span>{t('coachHome:todoAdd')}
     </button>
-    {note && <p role="status" className="mt-2 px-1 text-sm font-medium text-success">{note}</p>}
+    {note && <p role="status" className="px-4 pb-3 text-sm font-medium text-success laptop:px-5">{note}</p>}
   </li>
-  return <li className="p-3 laptop:px-4">
+  return <li className="border-t border-line/60 p-3 first:border-t-0 laptop:px-4">
     <form onSubmit={submit} aria-label={t('coachHome:todoAdd')} className="grid gap-3 rounded-xl border-[1.5px] border-dashed border-line-strong p-3">
       <input autoFocus value={text} maxLength={120} onChange={event => setText(event.target.value)} aria-label={t('coachHome:todoAddWhat')}
         placeholder={t('coachHome:todoAddWhat')} className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-[16px] text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary" />
@@ -225,16 +297,17 @@ function AddTodo({ today }: { today: string }) {
 
 /** TRAK-624 (Other events → To-do 4/6): a to-do added from an event says which event, as TRAK-615 does for trainings and
  *  matches: "Drinks · Sat 28 Nov · 19:00 · Café Nikos". A tap opens the event's sheet. A cancelled event says so first. */
-function OwnEventLine({ row, coachId, onChanged }: { row: EventRow; coachId: string; onChanged: () => void }) {
+function OwnEventLine({ row, coachId, onChanged, onPine = false }: { row: EventRow; coachId: string; onChanged: () => void; onPine?: boolean }) {
   const { t } = useTranslation()
+  const ink = onPine ? 'text-on-brand/75 decoration-on-brand/40 hover:text-on-brand' : 'text-ink-2 decoration-line hover:text-ink'
   const event = toPlayerEvent(row as unknown as Record<string, unknown>)
   const time = when(row)
   const cancelled = isCancelled(row)
   const text = [shownTitle(row), time?.date ? evalDay(time.date) : null, time?.time, row.venue ? venueParts(row.venue).text || null : null].filter(Boolean).join(' · ')
-  const label = <>{cancelled && <span className="font-medium text-danger">{t('coachHome:noteCancelled')} · </span>}{text}</>
-  if (!event) return <span className={`text-sm text-ink-2 ${LINE}`}>{label}</span>
+  const label = <>{cancelled && <span className={`font-medium ${onPine ? 'text-on-brand' : 'text-danger'}`}>{t('coachHome:noteCancelled')} · </span>}{text}</>
+  if (!event) return <span className={`text-sm ${onPine ? 'text-on-brand/75' : 'text-ink-2'} ${LINE}`}>{label}</span>
   return <EventSheet event={event} role="coach" trigger={
-    <button type="button" className={`justify-self-start rounded text-left text-sm text-ink-2 underline decoration-line underline-offset-[3px] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${LINE}`}>
+    <button type="button" className={`justify-self-start rounded text-left text-sm underline underline-offset-[3px] ${ink} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${LINE}`}>
       {label}
     </button>}>
     <EventSheetCoach event={event} coachId={coachId} onChanged={onChanged} />
@@ -267,10 +340,10 @@ const TOGGLE: Record<PreviewKind, ['coachHome:previewPlanShow' | 'coachHome:prev
   evaluation: ['coachHome:previewEvaluationShow', 'coachHome:previewEvaluationHide'],
 }
 
-function PreviewToggle({ kind, open, onToggle }: { kind: PreviewKind; open: boolean; onToggle: () => void }) {
+function PreviewToggle({ kind, open, onToggle, onPine = false }: { kind: PreviewKind; open: boolean; onToggle: () => void; onPine?: boolean }) {
   const { t } = useTranslation()
   return <button type="button" aria-expanded={open} onClick={onToggle}
-    className="mt-1 justify-self-start rounded text-sm font-medium text-ink-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+    className={`mt-1 justify-self-start rounded text-sm font-medium ${onPine ? 'text-on-brand/75 hover:text-on-brand' : 'text-ink-2 hover:text-ink'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}>
     {t(TOGGLE[kind][open ? 1 : 0])} <span aria-hidden>{open ? '▴' : '▾'}</span>
   </button>
 }
@@ -317,45 +390,28 @@ function line(todo: Todo, row: EventRow | null, t: T): string {
   }
 }
 
+/** An open to-do's one next step (TRAK-922: a done one says what happened instead, at the list's bottom). */
 function action(todo: Todo, row: EventRow | null, { t, coachId, onChanged, onOpenReports }: { t: T; coachId: string; onChanged: () => void; onOpenReports: (squad: string | null) => void }) {
   const button = (label: string, onClick?: () => void, disabled = false) =>
     <Button size={NEXT_STEP_SIZE} className={NEXT_STEP_WIDTH} disabled={disabled} onClick={onClick}>{label}</Button>
-  // TRAK-917 (Kostas, 19 Dec): every word here starts with a tick (✓ Done, ✓ Shared, ✓ Saved, ✓ Published), so no box.
-  const pill = (label: string) => <span className="inline-flex text-sm font-medium text-success">{label}</span>
-  // TRAK-749: a ticked one of the coach's own can be undone while it's still on Home (until midnight).
-  if (todo.kind === 'own') return todo.done
-    ? <span className="inline-flex items-center gap-2">{pill(t('coachHome:todoDoneShort'))}<UndoButton id={todo.key.slice('own:'.length)} /></span>
-    : <TickButton id={todo.key.slice('own:'.length)} />
+  if (todo.kind === 'own') return <TickButton id={todo.key.slice('own:'.length)} name={todo.title ?? ''} />
   if (!row && todo.kind !== 'reports') return null
   // Not yet: greyed, saying when it opens.
-  if (!todo.done && todo.opensAt) {
+  if (todo.opensAt) {
     const label = todo.kind === 'register' ? t('coachHome:todoFrom', { time: hhmm(todo.opensAt) })
       : todo.kind === 'evaluate' ? t('coachHome:todoAfterFullTime') : t('coachHome:todoAfter', { time: hhmm(todo.opensAt) })
     return button(label, undefined, true)
   }
   switch (todo.kind) {
-    case 'training-plan':
-      if (todo.step === 'shared') return pill(t('coachHome:todoShared'))
-      return <Go to={planPath(row!.id)} label={todo.step === 'plan' ? t('coachHome:todoPlanTraining') : t('coachHome:share')} />
+    case 'training-plan': return <Go to={planPath(row!.id)} label={todo.step === 'plan' ? t('coachHome:todoPlanTraining') : t('coachHome:share')} />
     // TRAK-611: a planned training still a draft is shared from its plan's Review & share, which publishes it first.
     case 'next-training': return <Go to={planPath(row!.id)} label={todo.step === 'share' ? t('coachHome:share') : t('coachHome:todoPlanTraining')} />
-    case 'register':
-      if (todo.done) return pill(t('coachHome:todoSaved'))
-      return <NextStep item={weekItem(row!, 'register')} coachId={coachId} roster={undefined} onChanged={onChanged} />
-    case 'notes':
-      if (todo.done) return pill(t('coachHome:todoSaved'))
-      return <Go to={herePath(row!.id)} label={t('coachHome:todoWriteNotes')} />
-    case 'match-plan':
-      if (todo.done) return pill(t('coachHome:todoShared'))
-      return <MatchAction state={todo.step as never} eventId={row!.id} />
-    case 'next-match': return <MatchAction state={todo.step as never} eventId={row!.id} />
-    case 'evaluate':
-      if (todo.done) return pill(t('coachHome:todoSaved'))
-      return <MatchAction state="fullTime" eventId={row!.id} />
-    case 'publish':
-      if (todo.done) return pill(t('coachHome:todoPublished'))
-      return <MatchAction state="evaluationDraft" eventId={row!.id} />
-    case 'reports': return button(t('coachHome:open'), () => onOpenReports(todo.squad))
+    case 'register': return <NextStep item={weekItem(row!, 'register')} coachId={coachId} roster={undefined} onChanged={onChanged} />
+    case 'notes': return <Go to={herePath(row!.id)} label={t('coachHome:todoWriteNotes')} />
+    case 'match-plan': case 'next-match': return <MatchAction state={todo.step as never} eventId={row!.id} />
+    case 'evaluate': return <MatchAction state="fullTime" eventId={row!.id} />
+    case 'publish': return <MatchAction state="evaluationDraft" eventId={row!.id} />
+    case 'reports': return button(t('coachHome:openReports'), () => onOpenReports(todo.squad))
   }
 }
 

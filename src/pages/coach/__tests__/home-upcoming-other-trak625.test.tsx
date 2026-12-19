@@ -1,11 +1,11 @@
 /**
- * TRAK-625 (Other events → To-do 5/6, spec TRAK-620; Makis's gentle reminder): Home's Upcoming gets a third card, Other,
- * from today to 7 days ahead. Each "Other" event shows Add to To-do, or In To-do once it's there. A cancelled one isn't
- * listed; with none, the card says so. Nothing is added for the coach. Now is Wed 4 Nov at midday.
+ * TRAK-625 (Other events → To-do 5/6, spec TRAK-620; Makis's gentle reminder): Home lists the coach's "Other" events from
+ * today to 7 days ahead. TRAK-922: they're rows of Next 7 days; a row opens the event, whose page has Add to To-do
+ * (TRAK-709), and says In To-do once it's there, Done once ticked. A cancelled one isn't listed. Nothing is added for
+ * the coach. Now is Wed 4 Nov at midday.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { cleanup, screen, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
@@ -109,12 +109,13 @@ function ownTodos() {
     }),
   )
 }
-const todo = () => screen.findByRole('region', { name: 'To-do' }, { timeout: 5000 })
 const other = (id: string, title: string, starts: string, over: Record<string, unknown> = {}) => event(id, 'other', starts, { title, venue: 'Café Nikos', ...over })
-const otherCard = async () => screen.findByRole('region', { name: 'Other' }, { timeout: 5000 })
+// TRAK-922: Next 7 days is one list; an Other event is a row in it, its Add to To-do on its own page (TRAK-709).
+const week = async () => screen.findByRole('region', { name: 'Next 7 days' }, { timeout: 5000 })
+const rowOf = async (text: string) => (await within(await week()).findByText(text, {}, { timeout: 5000 })).closest('a')!
 
-describe("TRAK-625: Upcoming's Other card", { timeout: 20_000 }, () => {
-  it("lists the Other events from today, with Add to To-do; not a cancelled one, a draft (TRAK-749), nor trainings", async () => {
+describe('TRAK-625: Other events in Next 7 days', { timeout: 20_000 }, () => {
+  it('lists the Other events from today among the rest; not a cancelled one, nor a draft (TRAK-749)', async () => {
     home({ events: [
       other('ev-drinks', 'Drinks', '2026-11-04T19:00'),
       other('ev-photo', 'Team photo', '2026-11-07T17:00'),
@@ -125,25 +126,17 @@ describe("TRAK-625: Upcoming's Other card", { timeout: 20_000 }, () => {
     ] })
     ownTodos()
     renderApp('/coach/home')
-    const card = await otherCard()
-    const rows = await within(card).findAllByRole('listitem', {}, { timeout: 5000 })
-    expect(rows.map(r => r.textContent)).toEqual([expect.stringContaining('DrinksToday · 19:00'), expect.stringContaining('Team photoSat 7 Nov · 17:00')])
-    expect(within(card).getByRole('button', { name: 'Add Drinks to To-do' })).toBeInTheDocument()
-    expect(within(card).queryByText('Kit handout')).toBeNull()
-    expect(within(card).queryByText('Quiz night')).toBeNull()
-    expect(within(card).queryByText('Training t1')).toBeNull()
-  })
-
-  it('Add to To-do from Upcoming: saved and linked, and the row says In To-do', async () => {
-    home({ events: [other('ev-drinks', 'Drinks', '2026-11-04T19:00')] })
-    ownTodos()
-    renderApp('/coach/home')
-    const card = await otherCard()
-    await userEvent.click(await within(card).findByRole('button', { name: 'Add Drinks to To-do' }, { timeout: 5000 }))
-    const form = await screen.findByRole('form', { name: 'Add to To-do' })
-    await userEvent.click(within(form).getByRole('button', { name: 'Add to To-do' }))
-    await waitFor(() => expect(posted).toEqual([{ title: 'Invite the team · Drinks', due_on: '2026-11-04', urgent: false, calendar_event_id: 'ev-drinks' }]))
-    expect(await within(card).findByText('In To-do', {}, { timeout: 5000 })).toBeInTheDocument()
+    const list = await week()
+    await within(list).findByText('Drinks', {}, { timeout: 5000 })
+    expect(within(list).getAllByRole('listitem').map(r => r.textContent)).toEqual([expect.stringContaining('Drinks'),
+      expect.stringContaining('Training t1'), expect.stringContaining('Team photo')])
+    expect(within(await rowOf('Drinks')).getByText('Today')).toBeInTheDocument()
+    expect(await rowOf('Drinks')).toHaveAttribute('href', '/coach/events/ev-drinks')
+    expect(within(list).queryByText('Kit handout')).toBeNull()
+    expect(within(list).queryByText('Quiz night')).toBeNull()
+    // Nothing to press on Home: the row opens the event, where Add to To-do is.
+    expect(within(list).queryByRole('button')).toBeNull()
+    expect(posted).toEqual([])
   })
 
   it('an event already in the To-do says In To-do, with its day when later', async () => {
@@ -151,13 +144,18 @@ describe("TRAK-625: Upcoming's Other card", { timeout: 20_000 }, () => {
     ownTodos()
     mine = [{ id: 'own-a', coach_user_id: COACH.id, title: 'Be there · Team photo', due_on: '2026-11-06', urgent: false, done_at: null, created_at: '2026-11-03T08:00:00Z', calendar_event_id: 'ev-photo' }]
     renderApp('/coach/home')
-    expect(await within(await otherCard()).findByText('In To-do · Fri 6 Nov', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await within(await rowOf('Team photo')).findByText('In To-do · Fri 6 Nov', {}, { timeout: 5000 })).toBeInTheDocument()
   })
 
-  it('with none, says so', async () => {
-    home({ events: [event('t1', 'training', '2026-11-05T16:00')] })
+  it('one due today says In To-do; once ticked, Done (TRAK-749)', async () => {
+    home({ events: [other('ev-drinks', 'Drinks', '2026-11-04T19:00'), other('ev-photo', 'Team photo', '2026-11-07T17:00')] })
     ownTodos()
+    mine = [
+      { id: 'own-a', coach_user_id: COACH.id, title: 'Invite the team · Drinks', due_on: '2026-11-04', urgent: false, done_at: null, created_at: '2026-11-03T08:00:00Z', calendar_event_id: 'ev-drinks' },
+      { id: 'own-b', coach_user_id: COACH.id, title: 'Be there · Team photo', due_on: '2026-11-04', urgent: false, done_at: '2026-11-04T09:00:00Z', created_at: '2026-11-03T08:00:00Z', calendar_event_id: 'ev-photo' },
+    ]
     renderApp('/coach/home')
-    expect(await within(await otherCard()).findByText('None this week.', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await within(await rowOf('Drinks')).findByText('In To-do', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await within(await rowOf('Team photo')).findByText('Done', {}, { timeout: 5000 })).toBeInTheDocument()
   })
 })

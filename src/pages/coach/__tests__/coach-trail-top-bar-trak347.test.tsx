@@ -103,7 +103,7 @@ describe('TRAK-347: on a laptop, the top bar is the trail', { timeout: 30_000 },
     renderApp('/coach/home')
     // TRAK-608: on a day with no events, the To-do takes the next match's next step.
     const todo = await screen.findByRole('region', { name: 'To-do' }, { timeout: 5000 })
-    const card = (await within(todo).findByText('Write the plan for Parkview Athletic', {}, { timeout: 5000 })).closest('li')!
+    const card = (await within(todo).findByText('Write the plan for Parkview Athletic', {}, { timeout: 5000 })).closest<HTMLElement>('li, [data-todo-first]')!
     await user.click(within(card).getByRole('button', { name: 'Write plan' }))
     expect(await crumbs('vs Parkview Athletic')).toEqual(['Home', 'vs Parkview Athletic'])
     await user.click(within(topBar()).getByRole('link', { name: 'Home' }))

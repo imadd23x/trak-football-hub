@@ -467,6 +467,10 @@
 /* TRAK-864 (Pen): on a coach's photo card (the next match, the next training) its next step is the card's one orange
    button, as Pen draws it; the same step in a list stays pine. */
 :root[data-layout="coach"]:not([data-frame]) [data-event-photo] .pine-buttons { --button-main: rgb(var(--t-you)); --button-main-ink: rgb(var(--t-on-you)); }
+/* TRAK-922 (Imad, 19 Dec): Home's first to-do is a pine block with the one orange button; every other to-do has one
+   outlined button (its border is set on the list, in TodoList). */
+:root[data-layout="coach"]:not([data-frame]) :is([data-todo-first], [data-todo-first] .pine-buttons) { --button-main: rgb(var(--t-you)); --button-main-ink: rgb(var(--t-on-you)); }
+[data-todo-rest], [data-todo-rest] .pine-buttons { --button-main: rgb(var(--t-surface)); --button-main-ink: rgb(var(--t-ink)); }
 /* TRAK-874: the coach's Next match and Next training cards are taller on a phone (the countdown sits under the buttons),
    so their title and details sit higher on the photo: the shade is deeper from the middle up, and the words keep 4.5:1.
    The player's pop-up (a player frame) keeps the shade above. */

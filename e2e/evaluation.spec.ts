@@ -78,15 +78,17 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
     await page.setViewportSize({ width, height })
     await page.goto('/coach/home')
 
-    // Home: one Reports ready card, missed a while ago, and no Assess card for Quinn, who was never assessed.
-    const card = page.getByRole('listitem').filter({ hasText: 'Reports ready' })
+    // Home: one Reports ready card, missed a while ago, and no Assess card for Quinn, who was never assessed. TRAK-922:
+    // it's the first to-do, the pine block, with the squad's faces (Rae waits for a parent, so not hers).
+    const card = page.locator('[data-todo-first]').filter({ hasText: 'Reports ready' })
     await expect(card).toBeVisible()
     // TRAK-538: once the due date is far enough back, Home leads with "Urgent: ".
     await expect(card.getByText(/^(Urgent: )?Due since \w{3} \d+ \w{3}\.$/)).toBeVisible()
+    await expect(card.getByText('2 players', { exact: true })).toBeVisible()
     await expect(page.getByText(/Never assessed/)).toHaveCount(0)
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
     await page.screenshot({ path: testInfo.outputPath(`home-${width}.png`) })
-    await card.getByRole('button', { name: 'Open' }).click()
+    await card.getByRole('button', { name: 'Open reports' }).click()
 
     // TRAK-842: nobody is ready until the coach presses Done; Rae waits for a parent, named under the list.
     await expect(page).toHaveURL(/\/coach\/evaluation$/)

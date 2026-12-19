@@ -212,9 +212,9 @@ test.describe('TRAK-171 Home follow-ups', () => {
       await page.clock.setFixedTime(new Date(Math.min(Date.now(), Date.parse(`${day}T13:00:00Z`))))
       await page.goto(`/${role}/home`)
       const week = page.getByRole('region', { name: 'This week' })
-      // TRAK-611 (#809): coach Home shows Upcoming, the next 7 days, in the week's place; Schedule has today's events.
+      // TRAK-611 (#809): coach Home shows the next 7 days in the week's place (TRAK-922: "Next 7 days"); Events has today's.
       if (role === 'coach') {
-        await expect(page.getByRole('heading', { name: /^Upcoming/ })).toBeVisible()
+        await expect(page.getByRole('heading', { name: 'Next 7 days' })).toBeVisible()
         await expect(week).toHaveCount(0)
       } else await expect(week).toBeVisible()
       if (role === 'player') await expect(page.getByText('Keep pressing after losing the ball.', { exact: true })).toBeVisible()
@@ -267,7 +267,7 @@ test.describe('TRAK-171 Home follow-ups', () => {
         // TRAK-255: the coach's is called Schedule, and a day with a started event that has no
         // register yet also says "needs you" (by the time of day this runs).
         // TRAK-876: the week strip in place of the month; today is picked.
-        await page.getByRole('link', { name: 'Events' }).click()
+        await page.getByRole('link', { name: 'Events', exact: true }).click()
         await expect(page.getByRole('button', { name: /, today, 2 events(, needs you)?$/ })).toHaveAttribute('aria-pressed', 'true')
         await page.screenshot({ path: testInfo.outputPath('coach-schedule-week.png'), fullPage: true })
         // The picked day's events, under the week.

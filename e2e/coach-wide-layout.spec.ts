@@ -116,7 +116,7 @@ for (const [label, width, height, pageWidth] of [
     expect(plus.x + plus.width).toBeLessThanOrEqual(width)
     // The avatar (top left) opens the side menu; the calendar sits beside the bell.
     await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Events' })).toBeVisible() // TRAK-255; TRAK-449
+    await expect(page.getByRole('link', { name: 'Events', exact: true })).toBeVisible() // TRAK-255; TRAK-449; TRAK-922: not "All events"
     await page.screenshot({ path: testInfo.outputPath(`coach-home-${width}.png`) })
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
     expect(unexpected).toEqual([])
@@ -154,11 +154,11 @@ test('coach Home on a laptop: the sidebar on the left, "+ Create" at the top rig
   await expect(page.getByRole('tablist', { name: 'Coach' })).toHaveCount(0)
 
   // TRAK-262: Home takes the menu pages' column on a laptop: TRAK-873's one coach width, centred beside the floating
-  // sidebar's 272 px. TRAK-653: the new Home (TRAK-606) stacks the To-do over Upcoming, each across it.
+  // sidebar's 272 px. TRAK-653: the new Home (TRAK-606) stacks the To-do over Next 7 days (TRAK-922), each across it.
   const shell = await box(page, '.trak-wide')
   expect(Math.round(shell.width)).toBe(col(1440))
   expect(Math.round(shell.x + shell.width / 2)).toBe(ROOM + (1440 - ROOM) / 2)
-  const [todo, upcoming] = [(await page.getByRole('region', { name: 'To-do' }).boundingBox())!, (await page.getByRole('region', { name: /^Upcoming/ }).boundingBox())!]
+  const [todo, upcoming] = [(await page.getByRole('region', { name: 'To-do' }).boundingBox())!, (await page.getByRole('region', { name: 'Next 7 days' }).boundingBox())!]
   expect(upcoming.y).toBeGreaterThan(todo.y + todo.height - 1)
   for (const part of [todo, upcoming]) expect(part.width).toBeGreaterThan(shell.width - 80)
   expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)

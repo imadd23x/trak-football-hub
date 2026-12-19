@@ -24,8 +24,10 @@ describe('TRAK-919: the phone Settings row', () => {
     expect(phone).toMatch(/\.highlight \{[^}]*inset: auto 0 0 0; height: 2px; border-radius: 0; background: rgb\(var\(--t-ink\)\);/)
   })
 
-  it('leaves the laptop menu alone (step 5 is separate)', () => {
-    const laptop = css.slice(0, css.indexOf('@container (max-width: 719px)'))
-    expect(laptop).not.toContain(COACH)
+  it("gives a coach's laptop menu the main side menu's 12 px corners, not round ends (TRAK-920)", () => {
+    const laptop = css.slice(css.indexOf('@container (min-width: 720px)'))
+    expect(laptop).toMatch(new RegExp(`^@container \\(min-width: 720px\\) \\{\\n  ${COACH.replace(/[()[\]:.*]/g, '\\$&')} \\.navItem \\{ border-radius: 12px; \\}`))
+    // Players and parents keep the pill: the base rule is unchanged.
+    expect(css).toMatch(/^\.navItem \{[^}]*border-radius: var\(--radius-pill\)/m)
   })
 })

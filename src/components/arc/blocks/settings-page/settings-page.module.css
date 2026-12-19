@@ -94,6 +94,12 @@
   .barCount { margin-right: 6px; }
   .dock { padding-inline: 12px; }
 }
+/* Trak (TRAK-920, Kostas, 19 Dec): on a laptop, a coach's Settings menu is a list going down, where a line under a word
+   doesn't suit; its chosen section (and the hover, the highlight inherits) gets the main side menu's 12 px corners
+   (sidebar-rail .item) instead of round ends. Players and parents keep the pill; the phone row is TRAK-919's underline. */
+@container (min-width: 720px) {
+  :global(:root[data-layout="coach"]:not([data-frame])) .navItem { border-radius: 12px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .navItem, .navItem > svg { transition: none; }
 }

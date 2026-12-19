@@ -1,6 +1,6 @@
 import { Component, type ReactNode } from 'react'
 import * as Sentry from '@sentry/react'
-import { isStaleBuildError, reloadForNewBuild } from '@/lib/stale-build'
+import { isStaleBuildError, page, reloadForNewBuild } from '@/lib/stale-build'
 import { i18n } from '@/lib/i18n'
 
 interface Props {
@@ -13,6 +13,8 @@ interface State {
   error?: Error
   /** TRAK-192: a screen from the previous release couldn't load. */
   staleBuild?: boolean
+  /** TRAK-909: a screen's file couldn't load because the device is offline. */
+  offline?: boolean
 }
 
 export class ErrorBoundary extends Component<Props, State> {
@@ -22,17 +24,33 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error, staleBuild: isStaleBuildError(error) }
+    const staleBuild = isStaleBuildError(error)
+    return { hasError: true, error, staleBuild, offline: staleBuild && !navigator.onLine }
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     // TRAK-192: after a deploy, reloading fetches the new release. That isn't
     // a fault; one that comes back straight after a reload is, so report it.
-    if (isStaleBuildError(error) && reloadForNewBuild()) return
+    // Offline, the file failed for want of signal: not a fault either.
+    if (isStaleBuildError(error) && (!navigator.onLine || reloadForNewBuild())) return
     Sentry.captureException(error, { extra: { componentStack: info.componentStack } })
   }
 
   render() {
+    if (this.state.hasError && this.state.offline) {
+      // Retry reloads only once the signal is back; offline it would land on the browser's no-connection page.
+      return (
+        <div className="mx-auto max-w-[430px] min-h-screen bg-ground px-5 flex flex-col items-center justify-center gap-4">
+          <p className="text-lg text-ink font-light text-center max-w-[280px]">{i18n.t('common:offlineTryAgain')}</p>
+          <button
+            onClick={() => { if (navigator.onLine) page.reload() }}
+            className="px-6 py-2.5 rounded-xl bg-brand text-on-brand text-sm font-bold active:scale-[0.97] transition-transform"
+          >
+            {i18n.t('common:retry')}
+          </button>
+        </div>
+      )
+    }
     if (this.state.hasError && this.state.staleBuild) {
       return (
         <div className="mx-auto max-w-[430px] min-h-screen bg-ground px-5 flex flex-col items-center justify-center gap-4">

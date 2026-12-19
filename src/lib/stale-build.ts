@@ -35,6 +35,9 @@ let reloading = false
  */
 export function reloadForNewBuild(now = Date.now()): boolean {
   if (reloading) return true
+  // Offline the file failed for want of signal, not a new release: a reload
+  // only lands on the browser's no-connection page (TRAK-909).
+  if (!navigator.onLine) return false
   try {
     const last = Number(sessionStorage.getItem(KEY) ?? 0)
     if (last && now - last < WINDOW_MS) return false

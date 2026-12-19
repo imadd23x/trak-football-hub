@@ -1,18 +1,16 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Pencil } from 'lucide-react'
 import { Alert } from '@/components/arc/alert/alert'
-import { Badge, type BadgeTone } from '@/components/arc/badge/badge'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { Button } from '@/components/arc/button/button'
-import { Input } from '@/components/arc/input/input'
-import { Textarea } from '@/components/arc/textarea/textarea'
 import {
-  OBJECTIVE_LINE_MAX, OBJECTIVE_TITLE_MAX, phaseLabel, removedSeasonObjectivesKey, seasonObjectivesKey, seasonPlanKey, shortDate,
+  phaseLabel, removedSeasonObjectivesKey, seasonObjectivesKey, seasonPlanKey, shortDate,
   writeSeasonObjectives, type ObjectiveDraft, type RemovedSeasonObjective, type SeasonObjective, type SeasonPlan,
 } from '@/lib/season-plan'
 import { shownObjective } from '@/lib/objective-words'
+import type { ObjectiveMeasure } from '@/lib/season-objective-measure'
 import { useTranslation } from '@/lib/i18n'
 import { SeasonObjectivesEditor, type EditableObjective } from './SeasonObjectivesEditor'
 
@@ -21,7 +19,6 @@ import { SeasonObjectivesEditor, type EditableObjective } from './SeasonObjectiv
    centred card on a laptop), where one is added or removed. Either way the change waits under "Not shared yet" until
    the coach shares it, and a removed one stays in the plan's history with its dates (TRAK-356). */
 
-const PHASE_TONE: Record<string, BadgeTone> = { in_possession: 'success', out_of_possession: 'info', transition: 'warning' } // TRAK-872: soft yellow in the light looks
 const draftOf = (o: SeasonObjective): ObjectiveDraft => ({ id: o.id, title: o.title, looksLike: o.looks_like, phase: o.phase })
 
 function useWriteObjectives(coachId: string, squad: string, plan: SeasonPlan, saved: SeasonObjective[]) {
@@ -40,39 +37,49 @@ function useWriteObjectives(coachId: string, squad: string, plan: SeasonPlan, sa
   })
 }
 
-export function SeasonObjectivesPart({ coachId, squad, plan, saved, removed }: {
+/* TRAK-924 (Coach reimagined 3/6, Imad 19 Dec): the objectives as cards to read, no longer pressed to edit in place: the
+   section's pencil opens all of them in the pop-up. Each card has its grey tag, its title, what it looks like, and a
+   block per match that measured it, filled when it Worked, with "5 of 7 worked". No coloured dots, no status words. */
+export function SeasonObjectivesPart({ coachId, squad, plan, saved, removed, measures }: {
   coachId: string
   squad: string
   plan: SeasonPlan
   saved: SeasonObjective[]
   removed: RemovedSeasonObjective[]
+  /** Each objective's measure from the squad's matches; null while it loads, or without Matches. */
+  measures: Map<string, ObjectiveMeasure> | null
 }) {
   const { t } = useTranslation()
-  const [editing, setEditing] = useState<string | null>(null)
   const [all, setAll] = useState(false)
   const editAll = useRef<HTMLButtonElement>(null)
 
   return <section aria-labelledby="plan-objectives" className="grid gap-3">
     <div className="flex items-center justify-between gap-3">
       <h2 id="plan-objectives" className="text-lg font-medium text-ink">{t('seasonPlan:seasonObjectives')}</h2>
-      <Button ref={editAll} size="sm" variant="secondary" aria-haspopup="dialog" onClick={() => { setEditing(null); setAll(true) }}>{t('seasonPlan:editObjectives')}</Button>
+      <button ref={editAll} type="button" aria-haspopup="dialog" aria-label={t('seasonPlan:editObjectives')} onClick={() => setAll(true)}
+        className="grid size-[42px] shrink-0 place-items-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <Pencil size={18} aria-hidden="true" />
+      </button>
     </div>
     {saved.length === 0
       ? <p className="rounded-2xl border border-line bg-surface p-5 text-sm text-ink-2 laptop:p-6">{t('seasonPlan:noSeasonObjectivesYet')}</p>
-      : <ol className="grid gap-4 tablet:grid-cols-3">{saved.map((o, index) => editing === o.id
-        ? <OneObjective key={o.id} coachId={coachId} squad={squad} plan={plan} saved={saved} objective={o} n={index + 1} onDone={() => setEditing(null)} />
-        : <li key={o.id} className="rounded-2xl border border-line bg-surface">
-          <button type="button" onClick={() => setEditing(o.id)} aria-label={t('seasonPlan:editWhat', { what: shownObjective(o.title) })}
-            className="grid h-full w-full content-start gap-2 rounded-2xl p-5 text-left transition-colors hover:bg-raised/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary laptop:p-6">
-            {o.phase && phaseLabel(o.phase) && <Badge size="sm" dot tone={PHASE_TONE[o.phase] ?? 'neutral'} className="justify-self-start">{phaseLabel(o.phase)}</Badge>}
-            <span className="flex items-start justify-between gap-3">
-              <span className="text-lg font-semibold leading-snug text-ink">{shownObjective(o.title)}</span>
-              <Pencil aria-hidden size={16} className="mt-1 shrink-0 text-ink-3" />
-            </span>
-            {o.looks_like && <span className="text-sm text-ink-2">{shownObjective(o.looks_like)}</span>}
-          </button>
-        </li>)}
-      </ol>}
+      : <ol className="grid gap-4 laptop:grid-cols-3">{saved.map(o => {
+        const m = measures?.get(o.id)
+        return <li key={o.id} className="flex flex-col gap-2.5 rounded-2xl border border-line bg-surface p-5">
+          {o.phase && phaseLabel(o.phase) && <span className="inline-flex h-[26px] items-center self-start whitespace-nowrap rounded-full bg-raised px-2.5 text-[13px] font-semibold text-ink">{phaseLabel(o.phase)}</span>}
+          <h3 className="text-lg font-semibold leading-snug text-ink">{shownObjective(o.title)}</h3>
+          {o.looks_like && <p className="text-sm text-ink-2">{shownObjective(o.looks_like)}</p>}
+          {measures && <div className="mt-auto flex items-center gap-3 border-t border-line/60 pt-3.5">
+            {m?.matches ? <>
+              <span aria-hidden="true" className="flex min-w-0 flex-wrap gap-1">{Array.from({ length: m.matches }, (_, i) =>
+                <i key={i} className={`size-3 rounded-[3px] ${i < m.worked ? 'bg-brand' : 'bg-line'}`} />)}</span>
+              <span className="inline-flex shrink-0 items-baseline gap-1.5 whitespace-nowrap text-[13.5px] text-ink-2">
+                <b className="font-kit text-[21px] font-normal leading-none text-ink">{t('seasonPlan:objWorked', { worked: m.worked, count: m.matches })}</b>{t('seasonPlan:objWorkedWord')}
+              </span>
+            </> : <span className="text-sm text-ink-3">{t('seasonPlan:noMatchYet')}</span>}
+          </div>}
+        </li>
+      })}</ol>}
     {removed.length > 0 && <div className="grid gap-1">
       <h3 className="text-sm font-medium text-ink-2">{t('seasonPlan:removed')}</h3>
       <ul className="grid gap-1">{removed.map(o => (
@@ -81,32 +88,6 @@ export function SeasonObjectivesPart({ coachId, squad, plan, saved, removed }: {
     </div>}
     {all && <AllObjectives coachId={coachId} squad={squad} plan={plan} saved={saved} returnFocusTo={editAll} onClose={() => setAll(false)} />}
   </section>
-}
-
-/** One objective in place: its words as fields, Cancel and Save. */
-function OneObjective({ coachId, squad, plan, saved, objective, n, onDone }: {
-  coachId: string; squad: string; plan: SeasonPlan; saved: SeasonObjective[]; objective: SeasonObjective; n: number; onDone: () => void
-}) {
-  const { t } = useTranslation()
-  const [title, setTitle] = useState(objective.title)
-  const [looksLike, setLooksLike] = useState(objective.looks_like)
-  const save = useWriteObjectives(coachId, squad, plan, saved)
-  const changed = title.trim() !== objective.title || looksLike.trim() !== objective.looks_like
-  const submit = (event: FormEvent) => {
-    event.preventDefault()
-    save.mutate(saved.map(o => (o.id === objective.id ? { ...draftOf(o), title, looksLike } : draftOf(o))), { onSuccess: onDone })
-  }
-  return <li className="rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-    <form onSubmit={submit} aria-label={t('seasonPlan:objectiveN', { n })} className="grid gap-3">
-      <Input label={t('seasonPlan:objectiveN', { n })} value={title} maxLength={OBJECTIVE_TITLE_MAX} autoFocus onChange={event => setTitle(event.target.value)} />
-      <Textarea label={t('seasonPlan:looksLike')} value={looksLike} maxLength={OBJECTIVE_LINE_MAX} rows={3} onChange={event => setLooksLike(event.target.value)} />
-      {save.isError && <Alert tone="danger" title={t('seasonPlan:editSaveFailed')} />}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button type="button" size="sm" variant="ghost" onClick={onDone}>{t('seasonPlan:cancel')}</Button>
-        <Button type="submit" size="sm" loading={save.isPending} disabled={!changed || !title.trim()}>{t('seasonPlan:save')}</Button>
-      </div>
-    </form>
-  </li>
 }
 
 /** Every objective in one pop-up, as the edit page had them (TRAK-356): add, remove, change. */

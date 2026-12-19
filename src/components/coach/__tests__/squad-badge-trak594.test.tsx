@@ -40,7 +40,7 @@ describe('every coach page uses it', () => {
     ['Squad', 'pages/coach/CoachSquadPage.tsx'],
     ['Matches', 'pages/coach/CoachGames.tsx'],
     ['Training', 'pages/coach/training/CoachTraining.tsx'],
-    ['Season plan', 'components/coach/season-plan/PlanView.tsx'],
+    // TRAK-924: the season plan names its squad in its title ("U18 season plan") instead.
   ])('%s', (_page, path) => {
     const source = read(path)
     expect(source).toMatch(/<SquadBadge>/)

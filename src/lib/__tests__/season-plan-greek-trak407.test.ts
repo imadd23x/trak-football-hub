@@ -7,7 +7,6 @@ import { i18n, showLanguage, SOURCE_LANGUAGE } from '@/lib/i18n'
 import { changesText, notSharedYet, phaseLabel, planLabel, seasonLeft, shownPreset, type SeasonPlan } from '@/lib/season-plan'
 import { progressLabel } from '@/lib/objective-progress'
 import { evalDay, firstDateLine, nextDateLine, rhythmText } from '@/lib/evaluation'
-import { nextReportText } from '@/lib/season-plan-page'
 import { ruleText, watchState } from '@/lib/watch-first'
 import { libraryFor } from '@/lib/player-objectives'
 import { lineGroupWord, shortWord } from '@/lib/position-words'
@@ -55,9 +54,6 @@ describe('TRAK-407: the season plan in Greek', () => {
     expect(rhythmText('4w')).toBe('every 4 weeks')
     expect(ruleText('t2')).toBe('after 2 trainings')
     expect(ruleText('w1')).toBe('after 1 week')
-    expect(nextReportText({ dueOn: null, next: '2026-11-29' }, '2026-11-24')).toBe('Next report: Sun 29 Nov (in 5 days)')
-    expect(nextReportText({ dueOn: null, next: '2026-11-25' }, '2026-11-24')).toBe('Next report: Wed 25 Nov (tomorrow)')
-    expect(nextReportText({ dueOn: '2026-11-24', next: null }, '2026-11-24')).toBe('Report due now')
     const watched = watchState({ since: '2026-11-01T12:00:00Z', rule: 't2', timeZone: 'UTC', now: new Date('2026-11-10T12:00:00Z'),
       sessions: [{ date: '2026-11-03', type: 'training', present: true }] })
     expect(watched).toEqual({ ready: false, why: null, progress: '1 of 2 trainings so far' })
@@ -86,7 +82,6 @@ describe('TRAK-407: the season plan in Greek', () => {
     expect(rhythmText('12w', '2027-05-29')).toBe('κάθε 12 εβδομάδες, το Σάββατο')
     expect(rhythmText('4w')).toBe('κάθε 4 εβδομάδες')
     expect(ruleText('t2')).toBe('μετά από 2 προπονήσεις')
-    expect(nextReportText({ dueOn: null, next: '2026-11-29' }, '2026-11-24')).toMatch(/^Επόμενη αναφορά: .+ \(σε 5 ημέρες\)$/)
     expect(shortWord('Defender')).toBe('ΑΜΥ')
     // A season objective picked from the presets in Greek, or saved earlier in English, is still found, and named in
     // Greek (TRAK-784).

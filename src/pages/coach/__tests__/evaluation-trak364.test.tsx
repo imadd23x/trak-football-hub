@@ -305,10 +305,9 @@ describe('TRAK-364 the rhythm', () => {
     renderApp('/coach/season-plan')
     // 24 Nov: the schedule, its next-report pill, and one Edit schedule screen (TRAK-845: the part is "Season").
     const season = await screen.findByRole('region', { name: 'Season' })
-    expect(within(season).getByText(/^Every 4 weeks, on \w+day$/)).toBeInTheDocument()
-    // TRAK-816: the report days on a line, the one due ringed.
-    expect(within(season).getByRole('img', { name: /^Report days: .+ \(next\)/ })).toBeInTheDocument()
-    expect(await within(season).findByText(/^Next report: /)).toBeInTheDocument()
+    expect(within(season).getByText(/^Report every 4 weeks, on \w+day$/)).toBeInTheDocument()
+    // TRAK-924: the season's weeks as a ruler, each report week sent, due or to come (TRAK-816's line went).
+    expect(within(season).getByRole('list', { name: 'Report weeks this season' })).toBeInTheDocument()
     await user().click(within(season).getByRole('button', { name: 'Edit schedule' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Season schedule' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()

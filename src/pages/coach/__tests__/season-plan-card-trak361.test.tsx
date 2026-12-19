@@ -243,7 +243,7 @@ describe('TRAK-361 the Season plan card', () => {
     // Opening U14's plan picks U14 first.
     await user().click(within(u14).getByRole('button', { name: 'View plan' }))
     await waitFor(() => expect(window.location.pathname).toBe('/coach/season-plan'))
-    expect(await screen.findByText(/^U14 · /)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'U14 season plan' })).toBeInTheDocument()
   }, 30_000)
 
   // TRAK-610: the watched player is a suggestion once nobody is due an assessment.

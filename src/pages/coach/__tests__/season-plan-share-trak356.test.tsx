@@ -145,7 +145,7 @@ describe('TRAK-356 Share', () => {
     expect(screen.queryByRole('checkbox')).toBeNull()
     await user().click(screen.getByRole('button', { name: 'Share now' }))
     await waitFor(() => expect(shares).toEqual([{ p_plan_id: 'plan-1', p_talked: false }]))
-    expect(await screen.findByText('Shared · 6 Nov')).toBeInTheDocument()
+    expect(await screen.findByText('Shared 6 Nov')).toBeInTheDocument()
     // TRAK-494 (Kostas, 20 Nov): the Shared box is its title alone.
     expect(screen.queryByText('Edits wait here until you share them.')).toBeNull()
     expect(screen.queryByText(/don.t see the season plan/)).toBeNull()
@@ -194,22 +194,22 @@ describe('TRAK-356 once shared', () => {
     expect(card).toHaveTextContent(/\d+ weeks? left/)
     await user().click(within(card).getByRole('button', { name: 'Open the U16 season plan' }))
     await user().click(screen.getByRole('button', { name: 'View plan' }))
-    expect(await screen.findByText('Shared · 1 Nov')).toBeInTheDocument()
+    expect(await screen.findByText('Shared 1 Nov')).toBeInTheDocument()
     // TRAK-845: the old objectives page's address too.
     for (const step of ['positions', 'objectives', 'share', 'edit/objectives']) {
       cleanup()
       renderApp(`/coach/season-plan/${step}`)
-      expect(await screen.findByText('Shared · 1 Nov')).toBeInTheDocument()
+      expect(await screen.findByText('Shared 1 Nov')).toBeInTheDocument()
       expect(window.location.pathname).toBe('/coach/season-plan')
       expect(screen.queryByRole('navigation', { name: 'Season plan steps' })).toBeNull()
     }
   }, 30_000)
 
-  it('shared with nothing new: no Share or Print; all objectives in a pop-up, one in place, and Cancel changes nothing', async () => {
+  it('shared with nothing new: no Share or Print; all objectives in a pop-up, and Cancel changes nothing', async () => {
     sharedPlan()
     objectives = [seasonObjective('so-1', 1, 'Win it back within 5 seconds'), seasonObjective('so-2', 2, 'Stay compact')]
     renderApp('/coach/season-plan')
-    expect(await screen.findByText('Shared · 1 Nov')).toBeInTheDocument()
+    expect(await screen.findByText('Shared 1 Nov')).toBeInTheDocument()
     await screen.findByRole('region', { name: 'Season objectives' })
     expect(screen.queryByRole('button', { name: /share|print/i })).toBeNull()
 
@@ -223,36 +223,31 @@ describe('TRAK-356 once shared', () => {
     expect(screen.getByText('Win it back within 5 seconds')).toBeInTheDocument()
     expect(screen.getByText('Stay compact')).toBeInTheDocument()
 
-    // One in place: its words become fields where the card was.
-    await user().click(screen.getByRole('button', { name: 'Edit Stay compact' }))
-    const one = screen.getByRole('form', { name: 'Objective 2' })
-    expect(within(one).getByLabelText('Objective 2')).toHaveValue('Stay compact')
-    expect(within(one).getByRole('button', { name: 'Save' })).toBeDisabled()
-    await user().click(within(one).getByRole('button', { name: 'Cancel' }))
-    expect(screen.getByRole('button', { name: 'Edit Stay compact' })).toBeInTheDocument()
+    // TRAK-924: a card is read, not pressed: the section's pencil is the one way to edit.
+    expect(screen.queryByRole('button', { name: 'Edit Stay compact' })).toBeNull()
 
     // 24 Nov: the dates and reports share one Edit schedule screen.
     await user().click(screen.getByRole('button', { name: 'Edit schedule' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Season schedule' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
     await user().click(screen.getByRole('button', { name: 'Season plan' }))
-    expect(await screen.findByText('Shared · 1 Nov')).toBeInTheDocument()
+    expect(await screen.findByText('Shared 1 Nov')).toBeInTheDocument()
     expect(writes).toEqual([])
   }, 30_000)
 
-  it('one objective edits in place, and the change waits under Not shared yet with the one Share button', async () => {
+  it('one objective edited in the pop-up waits under Not shared yet with the one Share button', async () => {
     sharedPlan()
     objectives = [seasonObjective('so-1', 1, 'Win it back within 5 seconds'), seasonObjective('so-2', 2, 'Stay compact')]
     renderApp('/coach/season-plan')
-    await user().click(await screen.findByRole('button', { name: 'Edit Stay compact' }))
-    const one = screen.getByRole('form', { name: 'Objective 2' })
-    await user().type(within(one).getByLabelText('Objective 2'), ' as a unit')
-    await user().click(within(one).getByRole('button', { name: 'Save' }))
+    await user().click(await screen.findByRole('button', { name: 'Edit objectives' }))
+    const all = await screen.findByRole('dialog', { name: 'Season objectives' })
+    await user().type(within(all).getByLabelText('Objective 2'), ' as a unit')
+    await user().click(within(all).getByRole('button', { name: 'Save' }))
     expect(await screen.findByText('Not shared yet: season objectives.')).toBeInTheDocument()
     expect(writes).toEqual([{ method: 'PATCH', table: 'season_objectives', body: { title: 'Stay compact as a unit', looks_like: '', phase: null } }])
-    expect(await screen.findByRole('button', { name: 'Edit Stay compact as a unit' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 3, name: 'Stay compact as a unit' })).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: /share/i }).map(b => b.textContent)).toEqual(['Share the changes'])
-    expect(screen.queryByText(/^Shared ·/)).toBeNull()
+    expect(screen.queryByText(/^Shared \d/)).toBeNull()
   }, 30_000)
 
   it('removing a season objective retires it into its history, and Share the changes clears the banner', async () => {
@@ -274,7 +269,7 @@ describe('TRAK-356 once shared', () => {
 
     await user().click(screen.getByRole('button', { name: 'Share the changes' }))
     await waitFor(() => expect(shares).toEqual([{ p_plan_id: 'plan-1', p_talked: false }]))
-    expect(await screen.findByText('Shared · 6 Nov')).toBeInTheDocument()
+    expect(await screen.findByText('Shared 6 Nov')).toBeInTheDocument()
     // The banner's old line crossfades out (Arc's alert).
     await waitFor(() => expect(screen.queryByText(/^Not shared yet/)).toBeNull())
     expect(screen.queryByRole('button', { name: /share/i })).toBeNull()
@@ -289,7 +284,7 @@ describe('TRAK-356 once shared', () => {
       rpc('save_player_position_and_roles', body => { placed.push(body); return null }))
     renderApp('/coach/home')
     await user().click(await screen.findByRole('button', { name: 'Place them' }))
-    expect(await screen.findByText('Shared · 1 Nov')).toBeInTheDocument()
+    expect(await screen.findByText('Shared 1 Nov')).toBeInTheDocument()
     expect(window.location.pathname).toBe('/coach/season-plan')
     // The header shows while the plan loads (24 Nov), so wait for the part itself.
     const positions = await screen.findByRole('region', { name: 'Positions' })
@@ -367,13 +362,13 @@ describe('TRAK-356 once shared', () => {
     expect(screen.getByText('Only you see this.')).toBeInTheDocument()
     await user().click(screen.getByRole('button', { name: '4 weeks' }))
     await user().click(screen.getByRole('button', { name: 'Cancel' }))
-    expect(await screen.findByText('Shared · 1 Nov')).toBeInTheDocument()
+    expect(await screen.findByText('Shared 1 Nov')).toBeInTheDocument()
     expect(writes).toEqual([])
 
     await user().click(screen.getByRole('button', { name: 'Edit reminder' }))
     await user().click(await screen.findByRole('button', { name: '4 weeks' }))
     await user().click(screen.getByRole('button', { name: 'Save' }))
-    expect(await screen.findByText('Shared · 1 Nov')).toBeInTheDocument()
+    expect(await screen.findByText('Shared 1 Nov')).toBeInTheDocument()
     expect(writes).toEqual([{ method: 'PATCH', table: 'season_plans', body: { watch_rule: 'w4' } }])
     expect(screen.queryByText(/^Not shared yet/)).toBeNull()
   }, 30_000)

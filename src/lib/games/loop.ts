@@ -21,7 +21,7 @@ export const STATE: Record<GameState, {
 }> = {
   // Publishing the match in Schedule is "share the logistics" (TRAK-282, step 1).
   logistics: { label: 'Logistics not shared', tone: 'neutral', action: { label: 'Share logistics', tab: 'logistics' } },
-  plan: { label: 'Plan not written', tone: 'attention', action: { label: 'Write plan', tab: 'plan' } },
+  plan: { label: 'No plan', tone: 'attention', action: { label: 'Write plan', tab: 'plan' } },
   // TRAK-284: a draft only the coach sees. Sharing it (TRAK-286) closes it. TRAK-344 (Imad, 3 Nov): "Draft", not
   // "Plan not shared"; Home's Needs you line still says why the match needs the coach.
   planDraft: { label: 'Draft', tone: 'attention', action: { label: 'Share plan', tab: 'plan', step: 'share' } },

@@ -52,7 +52,7 @@ export function trainingBadge({ phase, planned, here, draft = false }: { phase: 
   if (phase === 'after') return here != null ? { label: i18n.t('coachTraining:attendedCount', { count: here }), tone: 'success' } : { label: 'Finished', tone: 'neutral' }
   if (phase === 'day') return { label: 'Today', tone: 'success' }
   // TRAK-340: a plan started and kept as a draft. TRAK-589: amber, as the Next training card's and Matches' Draft.
-  return planned ? { label: 'Plan ready', tone: 'success' } : draft ? { label: 'Draft', tone: 'attention' } : { label: 'Plan not written', tone: 'attention' }
+  return planned ? { label: 'Plan ready', tone: 'success' } : draft ? { label: 'Draft', tone: 'attention' } : { label: 'No plan', tone: 'attention' }
 }
 
 /* Notes: "Would you run this session again?" (Kostas, 2 Nov). */

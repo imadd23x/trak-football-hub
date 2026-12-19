@@ -19,6 +19,9 @@ const STATUS = 'inline-flex items-center gap-1 text-sm font-medium'
 const CHIP = 'inline-flex w-fit items-center gap-1 rounded-full px-2.5 py-0.5 text-[13px] font-semibold'
 export const GOOD = `${CHIP} bg-success/10 text-success`
 export const WAIT = `${CHIP} bg-attention text-on-attention`
+/* TRAK-916 (Kostas, 19 Dec): a done status that carries a tick (Events' "Published", "All published") needs no box: the
+   tick says it. Green words. Statuses with no tick keep their chip, which is their only sign. */
+export const DONE = 'inline-flex w-fit items-center gap-1 text-[13px] font-semibold text-success'
 export const QUIET = `${STATUS} text-ink-2`
 export const LOST = `${STATUS} text-danger`
 /** A status's style for an Arc tone: a green chip good, a yellow chip waiting, red lost, else quiet. */

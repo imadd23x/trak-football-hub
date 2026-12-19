@@ -53,7 +53,7 @@ export default function CoachGame() {
   const { eventId } = useParams()
   const { t } = useTranslation()
   const game = useGame(eventId)
-  // Read beside the game, so the header's state never flips from "Plan not written" once the draft arrives.
+  // Read beside the game, so the header's state never flips from "No plan" once the draft arrives.
   const plan = useGamePlan(eventId)
   const players = useGamePlayers(eventId)
   const shares = useGameShares()

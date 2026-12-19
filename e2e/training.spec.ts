@@ -178,7 +178,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     // TRAK-584: the Next match card's style: a label over the name, Matches' badge, one split button.
     const next = page.getByRole('region', { name: 'Next training' })
     await expect(next.getByText('Before AEK U16 on Saturday')).toBeVisible()
-    await expect(next.getByText('Plan not written')).toBeVisible()
+    await expect(next.getByText('No plan')).toBeVisible()
     await expect(next.getByRole('button', { name: 'Plan session', exact: true })).toBeVisible()
     await expect(next.getByRole('button', { name: 'Plan session more actions' })).toBeVisible()
     const upcoming = page.getByRole('region', { name: 'Upcoming trainings' }).first()
@@ -199,7 +199,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     for (const row of look.rows) expect(row).toMatchObject(PLAIN_ROW)
     for (const status of await upcoming.getByRole('link').locator(':scope > :last-child').all()) expect((await chipContrast(status)).ratio).toBeGreaterThanOrEqual(4.5)
     await expect(next.getByRole('heading', { name: 'Next training' })).toHaveCSS('text-transform', 'none')
-    await expect(next.getByText('Plan not written')).toHaveCSS('border-top-width', '0px')
+    await expect(next.getByText('No plan')).toHaveCSS('border-top-width', '0px')
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
   })

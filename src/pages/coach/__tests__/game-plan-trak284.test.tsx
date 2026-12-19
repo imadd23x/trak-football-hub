@@ -96,7 +96,7 @@ describe('TRAK-284, TRAK-328: plan step 1, Tactics & analysis', { timeout: 30_00
     const { saves } = plans()
     renderApp('/coach/matches/g1?tab=plan')
     expect(await screen.findByRole('heading', { name: 'Instructions' })).toBeInTheDocument()
-    expect(screen.getByText('Plan not written')).toBeInTheDocument()
+    expect(screen.getByText('No plan')).toBeInTheDocument()
     const steps = screen.getByRole('navigation', { name: 'Game plan' })
     expect(steps).toHaveTextContent(/Tactics & analysis.*Line-up and jobs.*Review & share/)
     expect(steps.querySelector('[aria-current="step"]')).toHaveTextContent('Tactics & analysis')
@@ -172,7 +172,7 @@ describe('TRAK-284, TRAK-328: plan step 1, Tactics & analysis', { timeout: 30_00
     expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't save the plan. Check your connection and try again; everything you typed is still here.")
     expect(within(instruction(1)).getByLabelText('Instruction')).toHaveValue('Switch play to the free side')
     expect(screen.getByRole('button', { name: 'Save draft' })).toBeInTheDocument()
-    expect(screen.getByText('Plan not written')).toBeInTheDocument()
+    expect(screen.getByText('No plan')).toBeInTheDocument()
 
     state.failSaves = false
     await user.click(screen.getByRole('button', { name: 'Save draft' }))

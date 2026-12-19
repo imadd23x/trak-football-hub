@@ -5,7 +5,7 @@ import { i18n } from '@/lib/i18n'
 export const MATCH_WORD: Readonly<Record<string, string>> = {
   'Logistics not shared': 'coachMatches:stateLogistics',
   'Share logistics': 'coachMatches:actShareLogistics',
-  'Plan not written': 'coachMatches:statePlan',
+  'No plan': 'coachMatches:statePlan',
   'Write plan': 'coachMatches:actWritePlan',
   'Draft': 'coachHome:stateDraft',
   'Share plan': 'coachMatches:actSharePlan',

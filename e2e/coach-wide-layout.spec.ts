@@ -223,8 +223,9 @@ test("TRAK-459: Settings' section menu stays in view when a section opens on a l
 })
 
 // TRAK-477: Settings' section menu looks like every other page's tabs (TRAK-431's glass pill): the section in view is the
-// tinted pill with the green word, and on a phone the sections sit in one pill.
-test("TRAK-477: Settings' section menu is the glass pill on a laptop and a phone", async ({ page, context }, testInfo) => {
+// tinted pill with the green word. TRAK-919 (Kostas, 19 Dec: "B · Underline"): on a coach's phone the sections are words
+// over a thin line, the one in view dark and heavier with a 2 px line under it, and the row reaches its last section.
+test("TRAK-477 + TRAK-919: Settings' section menu is the glass pill on a laptop, an underline on a coach's phone", async ({ page, context }, testInfo) => {
   const { unexpected } = await open(page, context, 'coach', '/settings', 1440, 900)
   const menu = page.getByRole('navigation', { name: 'Settings sections' })
   await expect(menu.getByRole('button', { name: 'Profile' })).toHaveAttribute('aria-current', 'true')
@@ -243,8 +244,20 @@ test("TRAK-477: Settings' section menu is the glass pill on a laptop and a phone
   await expect.poll(look).toMatchObject({ tint: true, word: true, pill: true })
   await page.screenshot({ path: testInfo.outputPath('settings-menu-pill-1440.png') })
   await page.setViewportSize({ width: 390, height: 844 })
-  await expect.poll(look).toEqual({ tint: true, word: true, pill: true, track: true })
-  await page.screenshot({ path: testInfo.outputPath('settings-menu-pill-390.png') })
+  const underline = () => menu.evaluate(nav => {
+    const current = nav.querySelector('[aria-current]')!, mark = current.querySelector('span[aria-hidden="true"]')!, list = nav.querySelector('ul')!
+    const got = getComputedStyle(mark), track = getComputedStyle(list), word = getComputedStyle(current)
+    const ink = nav.appendChild(document.createElement('span'))
+    ink.style.color = 'rgb(var(--t-ink))'
+    const result = { mark: got.height === '2px' && got.borderRadius === '0px', word: word.color === getComputedStyle(ink).color && word.fontWeight === '600',
+      track: track.borderTopWidth === '0px' && track.borderBottomWidth === '1px' && track.borderRadius === '0px',
+      // The Android fix: the row is as wide as all its sections, so its line reaches the last one.
+      reaches: list.lastElementChild!.getBoundingClientRect().right <= list.getBoundingClientRect().right + 0.5 }
+    ink.remove()
+    return result
+  })
+  await expect.poll(underline).toEqual({ mark: true, word: true, track: true, reaches: true })
+  await page.screenshot({ path: testInfo.outputPath('settings-menu-underline-390.png') })
   expect(unexpected).toEqual([])
 })
 

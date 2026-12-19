@@ -66,10 +66,22 @@
   .sidebar nav { position: static; overflow-x: auto; padding-inline: 20px; scrollbar-width: none; }
   .sidebar nav::-webkit-scrollbar { display: none; }
   .sidebarHead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .navList { display: inline-flex; flex-direction: row; gap: 2px; padding: 4px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), var(--shadow-resting); }
+  /* TRAK-919: min-width: max-content, or Chrome (Android) makes the pill only as wide as the screen, so its outline stops
+     inside "Notifications" and the last sections sit outside it. Safari already drew it right. Every role. */
+  .navList { display: inline-flex; flex-direction: row; gap: 2px; min-width: max-content; padding: 4px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), var(--shadow-resting); }
   .navList > li { flex: none; }
   .navItem { min-height: 32px; gap: 6px; padding: 0 16px; }
   .navItem > svg { display: none; }
+  /* Trak (TRAK-919, Kostas, 19 Dec: "B · Underline"): for a coach the row is words over a thin line, as the page tabs
+     (TRAK-918); the chosen section is dark and heavier with a 2 px line under it. Players and parents keep the pill. */
+  :global(:root[data-layout="coach"]:not([data-frame])) .navList {
+    gap: 0; padding: 0; border: 0; border-bottom: 1px solid rgb(var(--t-line)); border-radius: 0; background: none; box-shadow: none;
+  }
+  :global(:root[data-layout="coach"]:not([data-frame])) .navItem { border-radius: 0; padding: 0 12px; }
+  :global(:root[data-layout="coach"]:not([data-frame])) .navItem[aria-current] { color: rgb(var(--t-ink)); font-weight: 600; }
+  :global(:root[data-layout="coach"]:not([data-frame])) .highlight {
+    inset: auto 0 0 0; height: 2px; border-radius: 0; background: rgb(var(--t-ink)); box-shadow: none;
+  }
   .main { padding: 0 20px 24px; }
   .pane { scroll-margin-top: 64px; }
   .row { grid-template-columns: minmax(0, 1fr); gap: 6px; }

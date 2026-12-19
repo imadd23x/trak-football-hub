@@ -1,9 +1,11 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { ArrowUpDown, Check, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useNavigate } from 'react-router-dom'
 import { format } from 'date-fns'
 import { Button } from '@/components/arc/button/button'
+import { DatePicker } from '@/components/arc/date-picker/date-picker'
+import { reelWords } from '@/lib/date-reel-words'
 import { LoadError } from '@/components/trak/LoadError'
 import { Bone, Outline } from '@/components/coach/Outline'
 import { MatchAction } from '@/components/coach/games/MatchAction'
@@ -19,8 +21,8 @@ import { phoneEventTime } from '@/lib/event-time'
 import { evalDay } from '@/lib/evaluation'
 import { planPath, herePath } from '@/lib/training/plans'
 import { squadName, type WeekItem } from '@/lib/coach-week'
-import { dateLocale, useTranslation } from '@/lib/i18n'
-import { isCancelled, type EventRow } from '@/lib/coach-events'
+import { currentLanguage, dateLocale, useTranslation } from '@/lib/i18n'
+import { dateAsDay, dayAsDate, isCancelled, type EventRow } from '@/lib/coach-events'
 import type { HomeTodoEvent } from './useHomeTodos'
 import { TodoPreview, type PreviewKind } from './TodoPreview'
 import { useAddTodo, useTickTodo, useUntickTodo } from './useOwnTodos'
@@ -137,7 +139,7 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
           {/* On a phone its button fills the block's width. */}
           <div className="flex-none [&_[data-split]>button:first-child]:flex-1 [&_[data-split]]:flex [&_[data-variant]]:w-full laptop:[&_[data-split]]:inline-flex laptop:[&_[data-variant]]:w-auto">{step(first, 0)}</div>
         </div>}
-        <ul data-todo-rest="" className="arc overflow-hidden rounded-2xl border border-line bg-surface [&_[data-split]]:border-line [&_[data-variant=primary]:not(:disabled)]:border-line">
+        <ul data-todo-rest="" className="arc overflow-hidden has-[[aria-expanded=true]]:overflow-visible rounded-2xl border border-line bg-surface [&_[data-split]]:border-line [&_[data-variant=primary]:not(:disabled)]:border-line">
           {!items.length && <li className="p-5 text-sm text-ink-2">{t('coachHome:todoNone')}</li>}
           {rest.map((item, index) => <li key={item.todo.key} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line/60 px-4 py-3.5 first:border-t-0 laptop:px-5 laptop:py-4">
             <span className="grid min-w-0 flex-1">
@@ -245,7 +247,9 @@ function UntickButton({ id, name }: { id: string; name: string }) {
 const addDays = (iso: string, days: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10)
 
 /** TRAK-612 (Kostas, 26 Nov): the dotted "Add a to-do" step. It opens in place: the words, Today / Tomorrow / Select a date (TRAK-648),
- *  and Urgent. Not linked to an event and not in + Create; only the coach sees it. */
+ *  and Urgent. Not linked to an event and not in + Create; only the coach sees it.
+ *  TRAK-934 (Imad, 19 Dec): Select a date is Arc's Date reel, as Tasks' Due (TRAK-880), and opens as it is chosen. The
+ *  list (data-todo-rest) shows what overflows it while the reel is open, so Done isn't cut off by its rounded edge. */
 function AddTodo({ today }: { today: string }) {
   const { t } = useTranslation()
   const add = useAddTodo()
@@ -255,6 +259,7 @@ function AddTodo({ today }: { today: string }) {
   const [date, setDate] = useState(() => addDays(today, 2))
   const [urgent, setUrgent] = useState(false)
   const [note, setNote] = useState<string | null>(null)
+  const dateId = useId()
   const dueOn = when === 'today' ? today : when === 'tomorrow' ? addDays(today, 1) : date
   const close = () => { setOpen(false); setText(''); setWhen('today'); setUrgent(false) }
   const submit = (event: FormEvent) => {
@@ -279,10 +284,11 @@ function AddTodo({ today }: { today: string }) {
         placeholder={t('coachHome:todoAddWhat')} className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-[16px] text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary" />
       <div role="group" aria-label={t('coachHome:todoAddWhen')} className="flex flex-wrap gap-2">
         {(['today', 'tomorrow', 'date'] as const).map(option => <button key={option} type="button" aria-pressed={when === option} className={chip(when === option)}
-          onClick={() => setWhen(option)}>{t(option === 'today' ? 'coachHome:todoAddToday' : option === 'tomorrow' ? 'coachHome:todoAddTomorrow' : 'coachHome:todoAddPick')}</button>)}
+          onClick={() => { setWhen(option); if (option === 'date') requestAnimationFrame(() => document.getElementById(dateId)?.click()) }}>{t(option === 'today' ? 'coachHome:todoAddToday' : option === 'tomorrow' ? 'coachHome:todoAddTomorrow' : 'coachHome:todoAddPick')}</button>)}
       </div>
-      {when === 'date' && <input type="date" value={date} min={today} onChange={event => setDate(event.target.value)} aria-label={t('coachHome:todoAddDate')}
-        className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-[16px] text-ink" />}
+      {when === 'date' && <DatePicker id={dateId} label={t('coachHome:todoAddDate')} className="arc-trak-field" value={dayAsDate(date)} minDate={dayAsDate(today)}
+        onChange={day => day && setDate(dateAsDay(day))} clearable={false} format={{ weekday: 'short', day: 'numeric', month: 'short' }}
+        locale={currentLanguage() === 'en' ? 'en-GB' : currentLanguage()} reel={reelWords()} />}
       <button type="button" aria-pressed={urgent} onClick={() => setUrgent(value => !value)}
         className={`flex items-center gap-2 justify-self-start rounded-full border px-3 py-1 text-[13px] font-medium ${urgent ? 'border-attention bg-attention/20 text-ink' : 'border-line bg-surface text-ink-2'}`}>
         <span aria-hidden className={`size-2.5 rounded-full border-[1.5px] border-attention ${urgent ? 'bg-attention' : ''}`} />{t('coachHome:todoAddUrgent')}

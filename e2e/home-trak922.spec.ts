@@ -22,7 +22,8 @@ async function backend(context: BrowserContext, unexpected: string[]) {
   const todos: Todo[] = [
     { id: 'td-1', title: 'Book the minibus', due_on: today, urgent: false, done_at: null, created_at: made, calendar_event_id: null },
     { id: 'td-2', title: 'Call the referee', due_on: today, urgent: false, done_at: null, created_at: made, calendar_event_id: null },
-    { id: 'td-3', title: 'Order new bibs', due_on: today, urgent: false, done_at: at(-1).toISOString(), created_at: made, calendar_event_id: null },
+    // Done an hour ago, but never before today's midnight: a run just after midnight would hide it as yesterday's.
+    { id: 'td-3', title: 'Order new bibs', due_on: today, urgent: false, done_at: new Date(Math.max(+at(-1), new Date().setHours(0, 0, 1, 0))).toISOString(), created_at: made, calendar_event_id: null },
   ]
   const user = { id: COACH, email: 'coach@e922.test', email_confirmed_at: '2026-10-01T00:00:00Z',
     created_at: '2026-10-01T00:00:00Z', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} }

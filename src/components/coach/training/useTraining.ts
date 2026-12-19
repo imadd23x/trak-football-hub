@@ -52,6 +52,9 @@ export function useTraining(eventId: string | undefined) {
     queryFn: async (): Promise<(Training & EventRow) | null> => {
       const { data, error } = await supabase.from('coach_calendar_events').select('*')
         .eq('id', eventId!).eq('coach_user_id', user!.id).eq('event_type', 'training').maybeSingle()
+      // An address that isn't a training's id (a typo, a shortened link): the database refuses it as malformed (22P02).
+      // That's no such training, not a lost connection.
+      if (error?.code === '22P02') return null
       if (error) throw error
       return data
     },
@@ -69,6 +72,8 @@ export function usePlan(eventId: string | undefined) {
     enabled: !!user && !!eventId,
     queryFn: async (): Promise<Plan | null> => {
       const plan = await supabase.from('training_plans').select('updated_at, note').eq('event_id', eventId!).maybeSingle()
+      // The same malformed address (22P02), read for its plan: there is no plan.
+      if (plan.error?.code === '22P02') return null
       if (plan.error) throw plan.error
       if (!plan.data) return null
       const practices = await supabase.from('training_plan_practices').select(PRACTICE_COLUMNS)

@@ -644,8 +644,8 @@ const TITLED_PAGES = [
   ['Matches', '/coach/matches', 'menu'], ['Training', '/coach/training', 'menu'], ['Drills', '/coach/training/drills', 'menu'],
   ['Feedback', '/coach/feedback', 'menu'], ['Settings', '/settings', 'menu'],
   ['Season plan', '/coach/season-plan', 'sub'], ['Evaluation', '/coach/evaluation', 'sub'], ['Past trainings', '/coach/training/past', 'sub'], ['Past matches', '/coach/matches/past', 'sub'],
-  ['My drills', '/coach/training/drills/mine', 'sub'], ['All drills', '/coach/training/drills/all', 'sub'], ['How Trak works', '/coach/how-trak-works', 'sub'],
-] as const
+  ['All drills', '/coach/training/drills/all', 'sub'], ['How Trak works', '/coach/how-trak-works', 'sub'],
+] as const // TRAK-935: My drills' page is gone (Saved drills, on Drills).
 for (const [label, width, height, size, menuTop, subTop] of [['a phone', 390, 844, 28, 20, 60], ['a laptop', 1440, 900, 32, 84, 84]] as const) {
   test(`TRAK-422: every coach page has the one title, at the same height, on ${label}`, async ({ browser }) => {
     const found: Record<string, string> = {}, wanted: Record<string, string> = {}

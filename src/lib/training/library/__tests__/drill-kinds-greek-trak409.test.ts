@@ -1,13 +1,13 @@
 /**
- * TRAK-409 (Languages 4/8), part 3: the Library's groups and drill types, Change any practice, the "Also called" search
+ * TRAK-409 (Languages 4/8), part 3: the Library's groups and drill types (TRAK-935: Change any practice is gone), the "Also called" search
  * notes, the drill picture's sizes and Who's here's line about a Library drill, in Greek. The names Trak keeps (plans,
  * addresses, filters) stay English; only what the coach reads changes.
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { i18n, showLanguage, SOURCE_LANGUAGE } from '@/lib/i18n'
 import {
-  CHARACTERISTICS, DETAILS, KINDS, LIBRARY, START_LEVEL, WARM_UP, fit, foundAs, kindLong, kindName, kindNote, layout, libraryDrill,
-  practiceKey, practiceLayout, score, searchDrills, shownCharacteristic, shownDrill, typeName,
+  DETAILS, KINDS, LIBRARY, START_LEVEL, WARM_UP, fit, foundAs, kindLong, kindName, kindNote, layout, libraryDrill,
+  score, searchDrills, shownDrill, typeName,
 } from '@/lib/training/library'
 import { fromLibrary, shownPlanDrill } from '@/lib/training/parts'
 import { adapt, applySuggestion } from '@/lib/training/turnout'
@@ -23,14 +23,13 @@ const squad = { players: 14, level: START_LEVEL }
 const keepTheBall = libraryDrill('lib-keep-the-ball')!
 const ALL_TYPES = [...KINDS.flatMap(k => k.types), ...WARM_UP.types]
 
-describe('TRAK-409: drill groups, types and Change any practice, in Greek', () => {
+describe('TRAK-409: drill groups and types, in Greek', () => {
   it('has a Greek name and other names for every drill type, and the same {{…}} slots', () => {
     expect(Object.keys(english.types).sort()).toEqual([...ALL_TYPES].sort())
     expect(Object.keys(greek.types).sort()).toEqual(Object.keys(english.types).sort())
     expect(Object.keys(greek.also).sort()).toEqual(Object.keys(english.also).sort())
     for (const type of ALL_TYPES) expect((greek.also as Record<string, string>)[type].split(', ').every(Boolean), type).toBe(true)
     expect(greek.foundAs).toContain('{{name}}')
-    expect(greek.practicePicture.wideLong).toMatch(/{{wide}}.*{{long}}/)
   })
 
   it('names the kinds, their notes and every drill type in Greek', async () => {
@@ -42,22 +41,6 @@ describe('TRAK-409: drill groups, types and Change any practice, in Greek', () =
     // The English names stay what plans and filters keep.
     expect(KINDS[1].name).toBe('Skill')
     expect(kindName('skill', 'en')).toBe('Skill')
-  })
-
-  it('reads Change any practice in Greek: questions, set-ups, answers, rules, key and picture', async () => {
-    await showLanguage('el')
-    for (const c of CHARACTERISTICS) {
-      const shown = shownCharacteristic(c)
-      expect(shown.key).toBe(c.key)
-      expect(shown.examples?.length ?? 0).toBe(c.examples?.length ?? 0)
-      const words = [shown.name, shown.question, ...(shown.examples ?? []).flatMap(x => [x.label, x.answer]), ...(shown.rules ?? []).flatMap(r => [r.title, r.text])]
-      for (const w of words) expect(LATIN.test(w), w).toBe(false)
-      for (let eg = 0; eg < Math.max(1, c.examples?.length ?? 0); eg++) {
-        for (const [, label] of practiceKey(c.key, eg, 'el')) expect(LATIN.test(label), label).toBe(false)
-        for (const shape of practiceLayout(c.key, eg, 'el')) if (shape.s === 'size') expect(LATIN.test(shape.text), shape.text).toBe(false)
-      }
-    }
-    expect(CHARACTERISTICS[0].name).toBe('Area shape and size')
   })
 
   it('writes the drill picture\'s sizes in Greek', async () => {

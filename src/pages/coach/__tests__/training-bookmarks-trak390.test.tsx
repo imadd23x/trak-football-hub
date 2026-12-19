@@ -1,7 +1,7 @@
 /**
- * TRAK-390 (Drill Library 5/11, parent TRAK-384): bookmarks. A bookmark in every card's corner and Add to My drills on
- * a drill's page; tap again to take it out; a short message each time; My drills on the Library home counts them and
- * its page shows them grouped by kind. Saved in the coach's own rows. Test people are named after footballers.
+ * TRAK-390 (Drill Library 5/11, parent TRAK-384): bookmarks. A bookmark in every card's corner and Save drill on a
+ * drill's page; tap again to take it out; a short message each time; Saved drills on the Drills page counts them and
+ * shows them (TRAK-935: Saved drills, once My drills and its own page). Saved in the coach's own rows. Test people are named after footballers.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, screen, waitFor, within } from '@testing-library/react'
@@ -62,61 +62,60 @@ beforeEach(() => {
 afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals() })
 
 describe('TRAK-390: bookmarks', { timeout: 20_000 }, () => {
-  it('a card’s bookmark adds the drill to My drills and takes it out again, with a message each time', async () => {
+  it('a card’s bookmark saves the drill and takes it out again, with a message each time', async () => {
     const user = userEvent.setup()
     const writes = bookmarksTable([])
     renderApp('/coach/training/drills/kind/skill')
-    const mark = await screen.findByRole('button', { name: 'Add to My drills: Keep the ball' })
+    const mark = await screen.findByRole('button', { name: 'Save drill: Keep the ball' })
     expect(mark).toHaveAttribute('aria-pressed', 'false')
     await user.click(mark)
-    expect(await screen.findByRole('button', { name: 'In My drills: Keep the ball' })).toHaveAttribute('aria-pressed', 'true')
-    expect(await screen.findByText('Added to My drills')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Saved: Keep the ball' })).toHaveAttribute('aria-pressed', 'true')
+    expect(await screen.findByText('Added to Saved drills')).toBeInTheDocument()
     expect(writes[0]).toMatchObject({ method: 'POST', body: { drill: drill('Keep the ball').id } })
 
-    await user.click(screen.getByRole('button', { name: 'In My drills: Keep the ball' }))
-    expect(await screen.findByRole('button', { name: 'Add to My drills: Keep the ball' })).toHaveAttribute('aria-pressed', 'false')
-    expect(await screen.findByText('Removed from My drills')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Saved: Keep the ball' }))
+    expect(await screen.findByRole('button', { name: 'Save drill: Keep the ball' })).toHaveAttribute('aria-pressed', 'false')
+    expect(await screen.findByText('Removed from Saved drills')).toBeInTheDocument()
     // Only the coach's own row, by the drill's Library id.
     expect(writes[1].method).toBe('DELETE')
     expect(writes[1].url.searchParams.get('coach_user_id')).toBe(`eq.${COACH.id}`)
     expect(writes[1].url.searchParams.get('drill')).toBe(`eq.${drill('Keep the ball').id}`)
   })
 
-  it('the drill page’s Add to My drills reads In My drills once added', async () => {
+  it('the drill page’s Save drill reads Saved once saved', async () => {
     const user = userEvent.setup()
     bookmarksTable([])
     renderApp(`/coach/training/drills/d/${drill('Four corners').id}`)
-    const add = await screen.findByRole('button', { name: 'Add to My drills' })
+    const add = await screen.findByRole('button', { name: 'Save drill' })
     await waitFor(() => expect(add).toBeEnabled())
     await user.click(add)
-    expect(await screen.findByRole('button', { name: 'In My drills' })).toHaveAttribute('aria-pressed', 'true')
+    expect(await screen.findByRole('button', { name: 'Saved' })).toHaveAttribute('aria-pressed', 'true')
   })
 
-  it('My drills on the home counts them; its page shows them grouped by kind', async () => {
+  it('Saved drills on the Drills page counts them and, pressed, shows only them', async () => {
     bookmarksTable([drill('Go wide first').id, drill('Keep the ball').id, drill('Moving warm-up').id, 'lib-gone-since'])
     const user = userEvent.setup()
     renderApp('/coach/training/drills')
-    // A drill no longer in the Library isn't counted. TRAK-929: the count is on the menu's My drills, and on Bookmarked.
-    expect(await screen.findByRole('button', { name: 'Bookmarked 3' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'My drills and more' }))
-    expect(await screen.findByRole('menuitem', { name: 'My drills · 3' })).toBeInTheDocument()
-    cleanup()
-    renderApp('/coach/training/drills/mine')
-    await screen.findByRole('heading', { name: 'My drills', level: 1 })
-    await waitFor(() => expect(screen.getAllByRole('heading', { level: 2 }).map(h => h.textContent))
-      .toEqual(['Get ready', 'Skill practices', 'Game related practices']))
-    const lists = screen.getAllByRole('list').filter(l => l.closest('section'))
-    expect(lists.map(l => within(l).getAllByRole('link').map(a => a.querySelector('span > span')?.textContent)))
-      .toEqual([['Moving warm-up'], ['Keep the ball'], ['Go wide first']])
-    expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(3)
+    // A drill no longer in the Library isn't counted.
+    const saved = await screen.findByRole('button', { name: /^Saved drills\s*3$/ })
+    expect(saved).toHaveAttribute('aria-pressed', 'false')
+    await user.click(saved)
+    expect(saved).toHaveAttribute('aria-pressed', 'true')
+    expect(window.location.search).toBe('?show=saved')
+    const list = await screen.findByRole('region', { name: /^Saved drills\s*3$/ })
+    await waitFor(() => expect(within(list).getAllByRole('link').map(a => a.querySelector('span > span')?.textContent))
+      .toEqual(['Moving warm-up', 'Keep the ball', 'Go wide first']))
+    expect(within(list).getAllByRole('button', { name: /^Saved: / })).toHaveLength(3)
+    await user.click(saved)
+    await screen.findByRole('region', { name: /^All drills/ })
   })
 
   it('a failed save puts the bookmark back and says so', async () => {
     const user = userEvent.setup()
     bookmarksTable([], { failWrites: true })
     renderApp('/coach/training/drills/kind/skill')
-    await user.click(await screen.findByRole('button', { name: 'Add to My drills: Keep the ball' }))
+    await user.click(await screen.findByRole('button', { name: 'Save drill: Keep the ball' }))
     expect(await screen.findByText('Couldn’t save. Check your connection and try again.')).toBeInTheDocument()
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Add to My drills: Keep the ball' })).toHaveAttribute('aria-pressed', 'false'))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save drill: Keep the ball' })).toHaveAttribute('aria-pressed', 'false'))
   })
 })

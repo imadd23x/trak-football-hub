@@ -24,7 +24,7 @@ import { openNewEvent } from '@/lib/create-day'
 import { PastPlanSheet } from '@/components/coach/training/PastPlanSheet'
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { PitchViewRoute, ToTab, TrainingRoute } from './CoachTrainingPlan'
-import { AllDrills, ChangePractice, ClubDrillPage, ClubDrills, DrillPage, LibraryHome, MyDrills, PracticePage } from './DrillLibrary'
+import { AllDrills, ClubDrillPage, ClubDrills, DrillPage, LibraryHome, PracticePage } from './DrillLibrary'
 import { LoadError, ONE_COLUMN } from '@/components/trak'
 import { Button } from '@/components/arc/button/button'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
@@ -75,11 +75,11 @@ export default function CoachTraining() {
       <Route path="past" element={<PastTrainings />} />
       {/* TRAK-387 (Drill Library 3/11): Drills is the new Library. */}
       <Route path="drills" element={<Page view="drills"><LibraryHome /></Page>} />
-      <Route path="drills/mine" element={<MyDrills />} />
+      {/* TRAK-935: My drills is Saved drills on the Drills page; Change any practice is gone (drills/* below). */}
+      <Route path="drills/mine" element={<Navigate to={`${TRAINING_PATH}/drills?show=saved`} replace />} />
       <Route path="drills/all" element={<AllDrills />} />
       <Route path="drills/club" element={<ClubDrills />} />
       <Route path="drills/club/:clubId" element={<ClubDrillPage />} />
-      <Route path="drills/change" element={<ChangePractice />} />
       <Route path="drills/kind/:kind" element={<PracticePage />} />
       <Route path="drills/d/:drillId" element={<DrillPage />} />
       <Route path="drills/*" element={<Navigate to={`${TRAINING_PATH}/drills`} replace />} />

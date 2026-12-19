@@ -4,11 +4,15 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, FocusEvent, ReactElement, ReactNode } from "react";
 import * as DropdownPrimitive from "@radix-ui/react-dropdown-menu";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { motionTokens } from "../lib/motion-tokens";
 import styles from "./dropdown-menu.module.css";
 
-export interface DropdownItem { label: string; onSelect?: () => void; disabled?: boolean; icon?: ReactNode; destructive?: boolean; separatorBefore?: boolean; }
+export interface DropdownItem { label: string; onSelect?: () => void; disabled?: boolean; icon?: ReactNode; destructive?: boolean; separatorBefore?: boolean;
+  /** Trak (TRAK-935): a quiet word or count at the item's end, such as how many drills a filter shows. */
+  hint?: string;
+  /** Trak (TRAK-935): the item showing now (a filter's choice), with a tick at its end. */
+  current?: boolean; }
 export interface DropdownMenuProps { label: string; items: DropdownItem[]; icon?: ReactNode;
   /** Trak (TRAK-565): a button of your own in place of the labelled one (it must take a ref and props, as EditIcon does). */
   trigger?: ReactElement; }
@@ -75,7 +79,7 @@ export function DropdownMenu({ label, items, icon, trigger }: DropdownMenuProps)
     <DropdownPrimitive.Portal><DropdownPrimitive.Content className={`arc ${styles.menu}`} sideOffset={6} align="end" collisionPadding={12} loop onFocus={onMenuFocus} onPointerMoveCapture={() => { pointer.current = true; }} onPointerDownCapture={() => { pointer.current = true; }} onCloseAutoFocus={onCloseAutoFocus} onKeyDownCapture={() => { pointer.current = false; }}>
       {/* One highlight glides between items for the pointer and jumps instantly for the keyboard. */}
       <motion.span className={styles.highlight} data-tone={highlight?.danger ? "danger" : undefined} aria-hidden="true" initial={false} animate={highlight ? { y: highlight.top, height: highlight.height, opacity: 1 } : { opacity: 0 }} transition={{ default: highlight?.glide && !reduced ? motionTokens.spring.snappy : { duration: 0 }, opacity: { duration: reduced ? 0 : .08 } }}/>
-      {items.map((item, index) => <Fragment key={item.label}>{item.separatorBefore && <DropdownPrimitive.Separator className={styles.separator}/>}<DropdownPrimitive.Item className={[styles.item, item.destructive ? styles.destructive : ""].filter(Boolean).join(" ")} data-tone={item.destructive ? "danger" : undefined} style={{ "--i": index } as CSSProperties} disabled={item.disabled} onSelect={item.onSelect}>{item.icon && <span className={styles.icon} aria-hidden="true">{item.icon}</span>}{item.label}</DropdownPrimitive.Item></Fragment>)}
+      {items.map((item, index) => <Fragment key={item.label}>{item.separatorBefore && <DropdownPrimitive.Separator className={styles.separator}/>}<DropdownPrimitive.Item className={[styles.item, item.destructive ? styles.destructive : ""].filter(Boolean).join(" ")} data-tone={item.destructive ? "danger" : undefined} style={{ "--i": index } as CSSProperties} disabled={item.disabled} onSelect={item.onSelect} aria-current={item.current || undefined}>{item.icon && <span className={styles.icon} aria-hidden="true">{item.icon}</span>}{item.label}{(item.hint || item.current !== undefined) && <span className={styles.end}>{item.hint}<Check className={styles.tick} size={16} strokeWidth={2} aria-hidden="true" data-on={item.current || undefined}/></span>}</DropdownPrimitive.Item></Fragment>)}
     </DropdownPrimitive.Content></DropdownPrimitive.Portal>
   </DropdownPrimitive.Root>;
 }

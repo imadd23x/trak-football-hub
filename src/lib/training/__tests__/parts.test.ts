@@ -70,7 +70,7 @@ describe('your usual and the three drills a part shows', () => {
     expect(tagFor(of(c), 'rondo', all, usage)).toBe('Your usual · 2 of your last 3')
     expect(tagFor(of(d), 'rondo', all, usage)).toBe('Last used Mon 26 Oct')
     expect(tagFor(of(a), 'rondo', all, usage)).toBe('')
-    expect(tagFor(of(a), 'rondo', all, usage, [a])).toBe('In My drills')
+    expect(tagFor(of(a), 'rondo', all, usage, [a])).toBe('Saved')
   })
 
   it('shows the usual, then those used lately, then the rest; the picked one always shows', () => {

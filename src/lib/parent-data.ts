@@ -98,6 +98,9 @@ export async function fetchParentEvents(childId: string, signal: AbortSignal): P
 export async function fetchParentEvent(childId: string, eventId: string, signal: AbortSignal): Promise<PlayerEvent | null> {
   const { data, error } = await supabase.rpc('child_events', { p_child: childId })
     .eq('id', eventId).abortSignal(signal).maybeSingle()
+  // An address that isn't a real id (a typo, a link cut short): the database refuses it as malformed (22P02). That's
+  // not there, not a lost connection (TRAK-911).
+  if (error?.code === '22P02') return null
   if (error) throw error
   return data ? toPlayerEvent(data) : null
 }

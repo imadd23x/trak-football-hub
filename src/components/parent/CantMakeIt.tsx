@@ -26,8 +26,10 @@ async function fetchAbsence(childId: string, eventId: string, signal: AbortSigna
   return data
 }
 
-/** Cancelled and past days take no report (the database also refuses after kickoff). */
+/** Cancelled and past days take no report, nor (TRAK-940) a timed event from kickoff, when the database starts refusing
+ *  it (absence_target). An untimed event takes one all its day, as there. */
 export const closed = (event: PlayerEvent) => event.status === 'cancelled' || event.date < new Date().toLocaleDateString('en-CA')
+  || (event.time !== null && !!event.startsAt && Date.parse(event.startsAt) <= Date.now())
 
 /** `self`: the player reporting for themselves, at or above their academy's
  *  consent age (TRAK-183). The words say "you"; the database decides.

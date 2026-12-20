@@ -14,7 +14,7 @@ import { useMarkOpened, wasOpened } from '@/lib/games/news'
 import { againstWords, didJobWords, fetchReview, whatWeAsked } from '@/lib/games/reviews'
 import { useOwnSlots, useSharedRoles } from '@/lib/games/shared-plans'
 import { useMySeason } from '@/lib/my-season'
-import { useReportsOwnAbsence, useUpcomingEvents } from '@/lib/player-events'
+import { hasEnded, useReportsOwnAbsence, useUpcomingEvents } from '@/lib/player-events'
 import {
   againstOf, didJobOf, letterOf, matchDay, matchLine, matchTitle, objectivesAt, seasonRecord, type Letter, type PlayerMatch,
 } from '@/lib/player-matches'
@@ -75,7 +75,8 @@ export function SeasonCard({ matches }: { matches: PlayerMatch[] }) {
 export function NextMatch({ me }: { me: string }) {
   const { t } = useTranslation()
   const upcoming = useUpcomingEvents(me)
-  const next = upcoming.data?.find(e => (e.kind === 'match' || e.kind === 'tournament') && e.status !== 'cancelled')
+  // TRAK-940: "from today on" includes today's match after full time; it belongs under Played, not Next.
+  const next = upcoming.data?.find(e => (e.kind === 'match' || e.kind === 'tournament') && e.status !== 'cancelled' && !hasEnded(e))
   const self = useReportsOwnAbsence(me)
   const roles = useSharedRoles(me)
   const slots = useOwnSlots(me)

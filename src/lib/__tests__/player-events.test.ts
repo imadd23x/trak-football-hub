@@ -30,7 +30,7 @@ describe('toPlayerEvent', () => {
       id: 'ev-1', kind: 'match', title: 'League match', date: '2026-11-14', time: '10:00', meetTime: '09:15',
       academy: { date: '2026-11-14', time: '10:00' },
       venue: 'Rivals Park', kit: 'White', kitSnapshot: null, opponent: 'Rivals FC', homeAway: 'away',
-      status: 'scheduled', cancelReason: null, sequence: 2, updatedAt: null, familyNote: null, startsAt: '2026-11-14T06:00:00Z', endTime: null,
+      status: 'scheduled', cancelReason: null, sequence: 2, updatedAt: null, familyNote: null, startsAt: '2026-11-14T06:00:00Z', endTime: null, endsAt: null,
     })
   })
 

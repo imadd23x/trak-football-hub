@@ -61,7 +61,6 @@
   "privateNoteWhat": "the private note",
   "noteExample": "e.g. First touch under pressure, positioning when defending set pieces",
   "overall": "Overall",
-  "ratingsLine": "Work rate {{workRate}} · Tactical {{tactical}} · Attitude {{attitude}} · Technical {{technical}} · Physical {{physical}} · Coachability {{coachability}}",
   "unpublishMessage": "Unpublish message",
   "waitTitle_parent": "Waiting for a parent",
   "waitTitle_signup": "Waiting for the player to sign up",
@@ -108,7 +107,6 @@
   "stage_exploring_hint": "Not in games yet",
   "stage_emerging_hint": "In some games",
   "stage_consistent_hint": "In most games",
-  "ratingsLineFour": "Technical {{technical}} · Tactical {{tactical}} · Physical {{physical}} · Attitude {{attitude}}",
   "noOverallStages": "Stages have no overall band",
   "reflectionIn": "self-reflection in"
 }

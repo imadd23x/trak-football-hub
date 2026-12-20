@@ -61,7 +61,6 @@
   "privateNoteWhat": "την προσωπική σημείωση",
   "noteExample": "π.χ. Πρώτο κοντρόλ υπό πίεση, τοποθέτηση στην άμυνα στις στημένες φάσεις",
   "overall": "Σύνολο",
-  "ratingsLine": "Εργατικότητα {{workRate}} · Τακτική {{tactical}} · Συμπεριφορά {{attitude}} · Τεχνική {{technical}} · Φυσική κατάσταση {{physical}} · Δεκτικότητα {{coachability}}",
   "unpublishMessage": "Απόσυρση μηνύματος",
   "waitTitle_parent": "Αναμένεται γονέας",
   "waitTitle_signup": "Αναμένεται η εγγραφή του παίκτη",
@@ -108,7 +107,6 @@
   "stage_exploring_hint": "Όχι ακόμη στους αγώνες",
   "stage_emerging_hint": "Σε μερικούς αγώνες",
   "stage_consistent_hint": "Στους περισσότερους αγώνες",
-  "ratingsLineFour": "Τεχνική {{technical}} · Τακτική {{tactical}} · Φυσική κατάσταση {{physical}} · Συμπεριφορά {{attitude}}",
   "noOverallStages": "Τα στάδια δεν έχουν συνολική βαθμίδα",
   "reflectionIn": "αυτοαξιολόγηση: εστάλη"
 }

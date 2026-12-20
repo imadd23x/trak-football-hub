@@ -1,8 +1,8 @@
 /**
  * TRAK-361 (Season plan 13/18, spec TRAK-348): Home's Season plan card under Needs you. The whole card folds, by mouse,
  * touch and keyboard, with a real button that says whether it's open; a reload keeps it as the coach left it, per squad.
- * Folded, one line says where the plan stands. Open: the season objectives ("No match yet"), the player objectives in
- * one folded row, worst first, and View plan. Under All, one folded row per squad, each opening its own card. A skeleton
+ * Folded, one line says where the plan stands. Open (TRAK-923): View plan at the top, the season objectives ("No match
+ * yet") and the player objectives in four groups of faces. Under All, one folded row per squad, each opening its own card. A skeleton
  * first, never "Not started" for a plan it hasn't read. Synthetic people.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -130,27 +130,18 @@ describe('TRAK-361 the Season plan card', () => {
     expect(fold(await cardOf('U16'))).toHaveAttribute('aria-expanded', 'false')
   }, 30_000)
 
-  it('shows the players as one bar, worst first, and Show players lists them; View plan opens the plan', async () => {
+  // TRAK-923: four groups, each with its count and faces; a player with no objective is in none of them.
+  it('shows the player objectives in four groups of faces; a face opens that player in the plan', async () => {
     renderApp('/coach/home')
     const card = await cardOf('U16')
     await user().click(fold(card))
-    // TRAK-550: each part of the open card is a section named by its title.
     for (const part of ['Season objectives', 'Results']) expect(await within(card).findByRole('region', { name: part })).toBeInTheDocument()
     const panel = within(card).getByRole('region', { name: 'Player objectives' })
-    expect(within(panel).getByText('1 player working on objectives · 1 watching')).toBeInTheDocument()
-    // TRAK-553: the squad at a glance, one bar split by group, worst first; Show players opens the names.
-    expect(within(panel).getByRole('img', { name: 'Not rated yet 1, Watching 1, No objective yet 1 of 3 players' })).toBeInTheDocument()
-    const players = within(panel).getByRole('button', { name: 'Show players' })
-    expect(players).toHaveAttribute('aria-expanded', 'false')
-    expect(within(panel).queryByText('Wins their headers')).toBeNull()
-    await user().click(players)
-    expect(players).toHaveAttribute('aria-expanded', 'true')
-    expect(players).toHaveAccessibleName('Hide players')
-    const groups = within(card).getAllByRole('heading', { level: 4 }).map(h => h.textContent)
-    expect(groups).toEqual(['Not rated yet · 1', 'Watching · 1', 'No objective yet · 1'])
-    expect(within(card).getByText('Wins their headers')).toBeInTheDocument()
-    await user().click(within(card).getByRole('button', { name: 'View plan' }))
+    expect(within(panel).getAllByRole('listitem').map(li => li.textContent)).toEqual(['Not yet0', 'Some progress0', 'On track0', 'Not rated yet1'])
+    expect(within(panel).getAllByRole('button').map(b => b.getAttribute('aria-label'))).toEqual(['Open Pat Synthetic’s objectives'])
+    await user().click(within(panel).getByRole('button', { name: 'Open Pat Synthetic’s objectives' }))
     await waitFor(() => expect(window.location.pathname).toBe('/coach/season-plan'))
+    expect(window.location.search).toBe('?player=pat')
   }, 30_000)
 
   it('a draft says it isn’t shared, with Continue on its line and nothing to fold', async () => {
@@ -198,14 +189,16 @@ describe('TRAK-361 the Season plan card', () => {
     expect(within(card).queryByRole('img', { name: /^Season from/ })).toBeNull()
   }, 30_000)
 
-  it('on a phone, View plan waits at the bottom of the open card; the arrow opens and folds it too', async () => {
+  it('on a phone, View plan shows at the top once open; the arrow opens and folds it too', async () => {
     renderApp('/coach/home')
     const card = await cardOf('U16')
     await within(card).findByText('Shared 1 Nov')
     expect(within(card).queryByRole('button', { name: 'View plan' })).toBeNull()
     await user().click(within(card).getByRole('button', { name: 'Open the U16 season plan' }))
     expect(fold(card)).toHaveAttribute('aria-expanded', 'true')
-    expect(await within(card).findByRole('button', { name: 'View plan' })).toBeInTheDocument()
+    const viewPlan = await within(card).findByRole('button', { name: 'View plan' })
+    // TRAK-923: in the row at the top, before the season objectives.
+    expect(viewPlan.compareDocumentPosition(await within(card).findByRole('region', { name: 'Season objectives' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     await user().click(within(card).getByRole('button', { name: 'Fold the U16 season plan' }))
     expect(fold(card)).toHaveAttribute('aria-expanded', 'false')
   }, 30_000)

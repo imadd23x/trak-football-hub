@@ -88,3 +88,11 @@ export function toObjectivesPayload(players: string[], open: (id: string) => { i
       ...(homework.length ? { homework } : {}) }]
   })
 }
+
+/** TRAK-923: a squad's players with objectives in the four groups Home shows (Not yet, Some progress, On track, Not rated
+ *  yet), each by their worst open objective's latest status. A player with no objective is in none. */
+export function progressGroups<P extends { id: string }>(players: P[], objectiveIds: (id: string) => string[],
+  latest: Map<string, { now: Progress; before: Progress | null }>) {
+  const status = new Map(players.filter(p => objectiveIds(p.id).length > 0).map(p => [p.id, playerProgress(objectiveIds(p.id), latest).status]))
+  return STATUS_ORDER.map(key => ({ key, players: players.filter(p => status.get(p.id) === key) }))
+}

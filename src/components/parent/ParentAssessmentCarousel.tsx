@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { ScrollArea } from '@/components/arc/scroll-area/scroll-area'
 import { MetadataLabel } from '@/components/trak'
 import { ParentAssessmentCard } from './ParentAssessmentCard'
@@ -55,8 +55,8 @@ export function ParentAssessmentCarousel({ assessments, allHref = '/parent/asses
         {allHref && <div aria-hidden={active !== cards.length} className="flex items-stretch min-w-0"
           style={{ flex: '0 0 100%', scrollSnapAlign: 'start', scrollSnapStop: 'always' }}>
           <Link to={allHref} tabIndex={active === cards.length ? 0 : -1}
-            className="w-full rounded-xl border border-border bg-card flex items-center justify-center gap-2 text-foreground min-h-44 p-5 focus-visible:ring-2 focus-visible:ring-primary">
-            All assessments <ArrowRight size={18} aria-hidden="true" />
+            className="w-full rounded-xl border border-border bg-card flex items-center justify-center text-foreground underline underline-offset-4 min-h-44 p-5 focus-visible:ring-2 focus-visible:ring-primary">
+            All assessments
           </Link>
         </div>}
       </ScrollArea>

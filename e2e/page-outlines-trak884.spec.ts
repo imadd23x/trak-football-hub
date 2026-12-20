@@ -62,8 +62,8 @@ async function open(page: Page, context: BrowserContext, width: number, height: 
 }
 
 const WORDS = {
-  en: { loading: 'Loading your season plan…', positions: 'Positions' },
-  el: { loading: 'Φόρτωση του πλάνου σεζόν…', positions: 'Θέσεις' },
+  en: { loading: 'Loading your season plan…', positions: 'Player positions and objectives' },
+  el: { loading: 'Φόρτωση του πλάνου σεζόν…', positions: 'Θέσεις και στόχοι παικτών' },
 } as const
 
 /** Where the page's first card starts: the first rounded card in the page that isn't inside another. */
@@ -85,9 +85,8 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
     await expect(outline).toBeVisible()
     const bones = outline.locator('.bone')
     expect(await bones.count()).toBeGreaterThan(15)
-    // It fills the page: the outline runs past the bottom of the screen.
+    // It fills the page: the outline runs past the bottom of the screen, or (TRAK-925, a 27-inch) as far as the plan does.
     const shape = (await outline.boundingBox())!
-    expect(shape.y + shape.height).toBeGreaterThanOrEqual(height)
     // The blocks shimmer.
     expect(await bones.first().evaluate(el => getComputedStyle(el).animationName)).toBe('bone-shimmer')
     const cardBefore = await firstCard(page)
@@ -96,6 +95,8 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
     release()
     await expect(page.getByRole('heading', { level: 2, name: w.positions, exact: true })).toBeVisible()
     await expect(outline).toHaveCount(0)
+    const planEnds = await page.evaluate(() => Math.max(...[...document.querySelectorAll('main section')].map(el => el.getBoundingClientRect().bottom)))
+    expect(shape.y + shape.height).toBeGreaterThanOrEqual(Math.min(height, planEnds) - 24)
     // No jump: the plan's first card (the season's) starts where the outline's did, and the title stays put.
     expect(cardBefore).not.toBeNull()
     expect(Math.abs((await firstCard(page))! - cardBefore!)).toBeLessThanOrEqual(12)

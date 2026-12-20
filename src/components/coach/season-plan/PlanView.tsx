@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bone, BONE_CARD, BoneList, Outline } from '@/components/coach/Outline'
+import { Bone, BONE_CARD, Outline } from '@/components/coach/Outline'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { ChevronRight } from 'lucide-react'
 import { Alert } from '@/components/arc/alert/alert'
 import { Button } from '@/components/arc/button/button'
 import { LoadError } from '@/components/trak/LoadError'
@@ -21,20 +20,16 @@ import {
 } from '@/lib/season-plan'
 import { useTranslation } from '@/lib/i18n'
 import { refusalText } from '@/lib/refusal-words'
-import { shortWord } from '@/lib/position-words'
-import { missingFirst } from '@/lib/season-plan-page'
 import { measureObjectives } from '@/lib/season-objective-measure'
 import { isWatchRule, ruleText } from '@/lib/watch-first'
-import { shownObjective } from '@/lib/objective-words'
 import { rhythmOf } from '@/lib/evaluation'
 import type { Tables } from '@/integrations/supabase/types'
 import { PlayerObjectivesSheet } from './PlayerObjectivesSheet'
 import { usePlayerObjectives } from './usePlayerObjectives'
 import { useWatchList, useWatchPlayers } from './useWatching'
-import { WatchBadge } from './WatchFirst'
 import { useSquadEvaluations } from './useEvaluation'
 import { WeekRuler } from './WeekRuler'
-import { PositionsPitch } from './PositionsPitch'
+import { PositionsObjectives } from './PositionsObjectives'
 import { SeasonObjectivesPart } from './SeasonObjectivesPart'
 
 /* TRAK-356 (Season plan 8/18, spec TRAK-348): View plan. Once shared, the set-up never comes back: the plan reads part
@@ -46,7 +41,8 @@ import { SeasonObjectivesPart } from './SeasonObjectivesPart'
    the header says so and offers nothing; a change brings the one Share button, in the "Not shared yet" line. No Print.
    Positions are the four lines on a pitch (the set-up's, TRAK-831), never a line-up: a player is moved or placed right
    there. On a laptop, positions and player objectives sit side by side. TRAK-881 (N1, Imad 17 Dec): one column,
-   positions then player objectives; the pitch is the line-up's (PositionsPitch). */
+   positions then player objectives; the pitch is the line-up's (PositionsPitch). TRAK-925 (Coach reimagined 4/6): the
+   two are one section, "Player positions and objectives" (PositionsObjectives); ?player= picks a placed player there. */
 
 type Player = Tables<'squad_players'>
 const PAGE = 'grid gap-6 pb-4 laptop:gap-8'
@@ -85,12 +81,15 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
     onError: (error: { code?: string; message?: string }) => setProblem(error.code === 'P0001' && error.message ? refusalText(error.message) : t('seasonPlan:shareFailed')),
   })
 
-  // A link to one player (Home's Set up, TRAK-355) opens their sheet once the squad is in.
+  // A link to one player opens them once the squad is in: picked on the pitch (TRAK-925, Home's dropdown), or with no
+  // position yet, their position sheet (Home's Set up, TRAK-355).
   const [params, setParams] = useSearchParams()
-  const asked = useRef(params.get('player'))
+  const [askedFor] = useState(() => params.get('player'))
+  const asked = useRef(askedFor)
   useEffect(() => {
     if (!asked.current || roster.isPending) return
-    if (roster.players.some(p => p.id === asked.current)) setOpenId(asked.current)
+    const who = roster.players.find(p => p.id === asked.current)
+    if (who && !isPosition(who.position)) setOpenId(who.id)
     asked.current = null
     setParams(current => { const next = new URLSearchParams(current); next.delete('player'); return next }, { replace: true })
   }, [roster.isPending, roster.players, setParams])
@@ -112,8 +111,6 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
     return <div className={PAGE}>{header}<SeasonPlanOutline label={t('seasonPlan:loadingPlan')} /></div>
   }
 
-  const placed = board.lines.flatMap(line => line.players)
-  const count = (p: Player) => objectives.of(p.id).length
   const opened = roster.players.find(p => p.id === openId)
   const positioned = roster.players.find(p => p.id === positionId)
   const plain = seasonObjectives.map(o => ({ id: o.id, title: o.title }))
@@ -162,37 +159,8 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
 
       <SeasonObjectivesPart coachId={coachId} squad={squad} plan={plan} saved={seasonObjectives} removed={removed.data ?? []} measures={measures} />
 
-      <section aria-labelledby="plan-positions" className="grid gap-3">
-        <h2 id="plan-positions" className={HEADING}>{t('seasonPlan:positions')}</h2>
-        <PositionsPitch coachId={coachId} unplaced={board.unplaced} lines={board.lines} rolesOf={roles.of} onMore={setPositionId} />
-      </section>
-
-      <section aria-labelledby="plan-players" className="grid gap-3">
-        <h2 id="plan-players" className={HEADING}>{t('seasonPlan:playerObjectivesHeading')}</h2>
-        {placed.length === 0 ? <p className="rounded-2xl border border-line bg-surface p-5 text-sm text-ink-2 laptop:p-6">{t('seasonPlan:placeFirst')}</p>
-          : <ul className={LIST}>{missingFirst(placed, count).map(player => {
-            const held = objectives.of(player.id)
-            const gone = objectives.removedOf(player.id)
-            return <li key={player.id} className={ROW}>
-              <button type="button" onClick={() => setOpenId(player.id)} aria-haspopup="dialog"
-                className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-raised/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary laptop:px-5">
-                <PlayerFace name={player.player_name} playerId={player.id} size="sm" />
-                <span className="grid min-w-0 flex-1 gap-0.5">
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium text-ink">{player.player_name}</span>
-                    <span className="text-sm text-ink-3">{shortWord(player.position)}</span>
-                    <WatchBadge watch={watchOf.get(player.id)} />
-                  </span>
-                  <span className={`text-sm ${held.length ? 'text-ink-2' : 'font-medium text-ink'}`}>
-                    {held.length ? held.map(o => shownObjective(o.title)).join(' · ') : t('seasonPlan:noObjectiveYet')}
-                  </span>
-                  {gone.length > 0 && <span className="text-xs text-ink-3">{t('seasonPlan:removedList', { list: gone.map(o => `${shownObjective(o.title)} (${shortDate(o.removed)})`).join(' · ') })}</span>}
-                </span>
-                <ChevronRight aria-hidden size={16} className="shrink-0 text-ink-3" /><span className="sr-only">{t('seasonPlan:edit')}</span>
-              </button>
-            </li>
-          })}</ul>}
-      </section>
+      <PositionsObjectives coachId={coachId} lines={board.lines} unplaced={board.unplaced} rolesOf={roles.of} objectivesOf={objectives.of}
+        initialPlayer={askedFor} onEditObjectives={setOpenId} onMore={setPositionId} />
 
       {watched.length > 0 && <section aria-labelledby="plan-watching" className="grid gap-3">
         <div className="flex items-center justify-between gap-3">
@@ -220,7 +188,8 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
   )
 }
 
-/** TRAK-884: the plan as an outline while it loads: the season's ruler (TRAK-924), the three objectives, the pitch, the players. */
+/** TRAK-884: the plan as an outline while it loads: the season's ruler (TRAK-924), the three objectives, and (TRAK-925)
+ *  the positions and objectives pitch. */
 export function SeasonPlanOutline({ label, className }: { label: string; className?: string }) {
   return <Outline label={label} className={`grid gap-6 laptop:gap-8 ${className ?? ''}`}>
     <Bone className="h-[270px] w-full rounded-2xl laptop:h-[256px]" />
@@ -230,9 +199,8 @@ export function SeasonPlanOutline({ label, className }: { label: string; classNa
         <Bone className="h-5 w-20 rounded-full" /><Bone className="h-6 w-full" /><Bone className="h-5 w-full" /><Bone className="hidden h-5 w-1/2 tablet:block" /></div>)}</div>
     </div>
     <div className="grid gap-3">
-      <Bone className="h-7 w-28" />
-      <div className="rounded-2xl border border-line bg-surface p-3 tablet:p-5 laptop:p-6"><Bone className="mx-auto aspect-[4/5] w-full max-w-[520px] rounded-2xl" /></div>
+      <div className="flex items-center justify-between gap-3"><Bone className="h-7 w-64" /><Bone className="size-[42px] rounded-full" /></div>
+      <Bone className="aspect-[68/92] w-full rounded-2xl laptop:aspect-[105/42] laptop:min-h-[400px]" />
     </div>
-    <div className="grid gap-3"><Bone className="h-7 w-44" /><BoneList rows={6} lead="face" /></div>
   </Outline>
 }

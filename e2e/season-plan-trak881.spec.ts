@@ -2,7 +2,8 @@ import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
 // TRAK-881 (Coach mockup 10/13, Imad 17 Dec): the season plan. Positions is the line-up's dark pitch, each line an Arc
 // Avatar group sized with the pitch; a line opens a 520 px pop-up with Arc's Presence stack, where Add moves a player in
-// and saves at once. The page is one column: Positions, then Player objectives. Edit objectives is a 520 px pop-up.
+// and saves at once. Edit objectives is a 520 px pop-up. TRAK-925: the pitch is "Player positions and objectives"'s,
+// a line's stack picks it and the section's pencil opens its pop-up.
 // Report day every is a Select of 4 to 12 weeks, 10 included, and Edit schedule lists the report days under its form.
 // A phone, a laptop and a 27-inch, in English and Greek. Production build, synthetic intercepted backend.
 const coachId = '97881000-0000-4000-8000-000000000001'
@@ -77,10 +78,10 @@ async function open(page: Page, context: BrowserContext, width: number, height: 
 }
 
 const WORDS = {
-  en: { positions: 'Positions', players: 'Player objectives', defenders: 'Defenders', add: 'Move Andrea Pirlo to Defenders', done: 'Done', rest: 'Rest of the squad',
+  en: { positions: 'Player positions and objectives', pitch: 'Positions', editPositions: 'Edit positions', defenders: 'Defenders', add: 'Move Andrea Pirlo to Defenders', done: 'Done', rest: 'Rest of the squad',
     editObjectives: 'Edit objectives', objectives: 'Season objectives', editSchedule: 'Edit schedule', every: 'Report day every', ten: '10 weeks', twelve: '12 weeks',
     reportDays: 'Report days', save: 'Save', noPosition: 'No position yet · 1' },
-  el: { positions: 'Θέσεις', players: 'Στόχοι παικτών', defenders: 'Αμυντικοί', add: 'Andrea Pirlo: μετακίνηση στους Αμυντικοί', done: 'Τέλος', rest: 'Υπόλοιπη ομάδα',
+  el: { positions: 'Θέσεις και στόχοι παικτών', pitch: 'Θέσεις', editPositions: 'Επεξεργασία θέσεων', defenders: 'Αμυντικοί', add: 'Andrea Pirlo: μετακίνηση στους Αμυντικοί', done: 'Τέλος', rest: 'Υπόλοιπη ομάδα',
     editObjectives: 'Επεξεργασία στόχων', objectives: 'Στόχοι σεζόν', editSchedule: 'Επεξεργασία προγράμματος', every: 'Ημέρα αναφοράς κάθε', ten: '10 εβδομάδες', twelve: '12 εβδομάδες',
     reportDays: 'Ημέρες αναφοράς', save: 'Αποθήκευση', noPosition: 'Χωρίς θέση ακόμα · 1' },
 } as const
@@ -94,22 +95,17 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
     const { unexpected, saves, patches } = await open(page, context, width, height, language)
     await expect(page.getByRole('heading', { level: 2, name: w.positions, exact: true })).toBeVisible()
 
-    // One column: Player objectives starts under Positions, at the same left edge (N1).
-    const positions = await box(page, 'section[aria-labelledby="plan-positions"]'), players = await box(page, 'section[aria-labelledby="plan-players"]')
-    expect(players.y).toBeGreaterThan(positions.y + positions.height - 1)
-    expect(Math.abs(players.x - positions.x)).toBeLessThanOrEqual(1)
-
-    // The dark pitch, four lines with their counts, attack at the top; the faces grow with the pitch (13% of it).
-    const pitch = await box(page, `[role="group"][aria-label="${w.positions}"]`)
-    expect(pitch.width).toBeLessThanOrEqual(520)
-    const lines = await page.locator('[data-line]').evaluateAll(els => els.map(el => [el.getAttribute('data-line'), el.getAttribute('aria-label'), Math.round(el.getBoundingClientRect().top)] as const))
-    expect(lines.map(([line]) => line)).toEqual(['Attacker', 'Midfielder', 'Defender', 'Goalkeeper'])
-    expect(lines.map(([, , top]) => top)).toEqual([...lines.map(([, , top]) => top)].sort((a, b) => a - b))
+    // The dark pitch, four lines with their counts: attack at the top on a phone, on the right from a laptop (TRAK-925).
+    await expect(page.locator(`[role="group"][aria-label="${w.pitch}"]`)).toBeVisible()
+    const lines = await page.locator('[data-stack]').evaluateAll(els => els.map(el => {
+      const r = el.getBoundingClientRect()
+      return [el.getAttribute('data-stack'), el.getAttribute('aria-label'), Math.round(r.top), Math.round(r.left)] as const
+    }))
+    const along = lines.map(([line, , top, left]) => [line, laptop ? -left : top] as const).sort((a, b) => a[1] - b[1]).map(([line]) => line)
+    expect(along).toEqual(['Attacker', 'Midfielder', 'Defender', 'Goalkeeper'])
     expect(lines.find(([line]) => line === 'Defender')![1]).toBe(`${w.defenders} · 2`)
-    const face = await page.locator('[data-line="Defender"] [role="img"]').first().boundingBox()
-    expect(face!.width).toBeGreaterThanOrEqual(36)
-    expect(face!.width).toBeLessThanOrEqual(72.5)
-    expect(Math.abs(face!.width - Math.min(72, Math.max(36, pitch.width * 0.13)))).toBeLessThanOrEqual(1)
+    const face = await page.locator('[data-stack="Defender"] [role="img"]').first().boundingBox()
+    expect(Math.round(face!.width)).toBe(36)
     // The one with no position yet stays under the pitch.
     await expect(page.getByRole('region', { name: w.noPosition }).getByRole('button', { name: /Francesco Totti/ })).toBeVisible()
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
@@ -117,7 +113,8 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
     await page.screenshot({ path: testInfo.outputPath(`881-plan-${width}-${language}.png`), fullPage: true })
 
     // A line's pop-up: who is in it (the Presence stack), then the rest of the squad, each with Add. 520 px on a laptop.
-    await page.locator('[data-line="Defender"]').click()
+    await page.locator('[data-stack="Defender"]').click()
+    await page.getByRole('button', { name: w.editPositions }).click()
     const sheet = page.getByRole('dialog', { name: w.defenders })
     await expect(sheet).toBeVisible()
     await expect(sheet.getByRole('button', { name: new RegExp(`^${w.defenders}, 2 `) })).toBeVisible()
@@ -134,10 +131,10 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
     await page.screenshot({ path: testInfo.outputPath(`881-line-added-${width}-${language}.png`) })
     await sheet.getByRole('button', { name: w.done, exact: true }).click()
     await expect(sheet).toHaveCount(0)
-    await expect(page.locator('[data-line="Defender"]')).toHaveAttribute('aria-label', `${w.defenders} · 3`)
+    await expect(page.locator('[data-stack="Defender"]')).toHaveAttribute('aria-label', `${w.defenders} · 3`)
 
     // Edit objectives: a 520 px pop-up on a laptop.
-    await page.getByRole('button', { name: w.editObjectives }).click()
+    await page.getByRole('button', { name: w.editObjectives, exact: true }).click()
     const all = page.getByRole('dialog', { name: w.objectives })
     await expect(all).toBeVisible()
     if (laptop) expect((await all.boundingBox())!.width).toBeLessThanOrEqual(521)

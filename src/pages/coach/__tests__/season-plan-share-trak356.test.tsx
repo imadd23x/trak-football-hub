@@ -276,7 +276,8 @@ describe('TRAK-356 once shared', () => {
   }, 30_000)
 
   // TRAK-845: on the set-up's pitch, the four lines with their counts, and under it who has no position yet: select
-  // them, then their line; or the pencil, for the full panel and its Watch first.
+  // them, then their line; or the pencil, for the full panel and its Watch first. TRAK-925: the pitch is the "Player
+  // positions and objectives" section's, and the section's pencil opens the picked line's pop-up.
   it('a player with no position is placed on the pitch: Home’s Place them lands on the plan, then a line’s Add', async () => {
     sharedPlan()
     const placed: unknown[] = []
@@ -287,7 +288,7 @@ describe('TRAK-356 once shared', () => {
     expect(await screen.findByText('Shared 1 Nov')).toBeInTheDocument()
     expect(window.location.pathname).toBe('/coach/season-plan')
     // The header shows while the plan loads (24 Nov), so wait for the part itself.
-    const positions = await screen.findByRole('region', { name: 'Positions' })
+    const positions = await screen.findByRole('region', { name: 'Player positions and objectives' })
     for (const line of ['Attackers · 0', 'Midfielders · 0', 'Defenders · 1', 'Goalkeepers · 0']) expect(within(positions).getByRole('button', { name: line })).toBeInTheDocument()
     expect(positions).not.toHaveTextContent(/starting|bench|formation/i)
     // TRAK-881: a player with no position opens the full panel.
@@ -297,10 +298,12 @@ describe('TRAK-356 once shared', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     // A line's pop-up: the rest of the squad, each with Add.
     await user().click(within(positions).getByRole('button', { name: 'Midfielders · 0' }))
+    await user().click(within(positions).getByRole('button', { name: 'Edit positions' }))
     await user().click(within(await screen.findByRole('dialog', { name: 'Midfielders' })).getByRole('button', { name: 'Move Uma Synthetic to Midfielders' }))
     await waitFor(() => expect(placed).toEqual([{ p_squad_player_id: 'uma', p_position: 'Midfielder', p_also_plays: [], p_roles: [] }]))
   }, 30_000)
 
+  // TRAK-925: the plan shows a player's objectives held now; the player's page keeps what was removed.
   it('names what waits, each player by first name, and a removed player objective shows in their history', async () => {
     sharedPlan()
     plan = { ...plan, unshared_parts: ['dates'], unshared_players: ['quinn'] }
@@ -310,8 +313,10 @@ describe('TRAK-356 once shared', () => {
     // TRAK-845: the line says it once, with the one Share button; the header shows no state while changes wait.
     expect(screen.queryByText('Changes not shared')).toBeNull()
     expect(screen.getAllByRole('button', { name: /share/i }).map(b => b.textContent)).toEqual(['Share the changes'])
-    const players = screen.getByRole('region', { name: 'Player objectives' })
-    expect(within(players).getByRole('button', { name: /^Pat Synthetic/ })).toHaveTextContent('Removed: Wins their headers (5 Nov)')
+    await user().click(within(screen.getByRole('region', { name: 'Player positions and objectives' })).getByRole('button', { name: 'Defenders · 1' }))
+    const card = await screen.findByRole('region', { name: 'Pat Synthetic' })
+    expect(card).toHaveTextContent('No objective yet')
+    expect(card).not.toHaveTextContent('Wins their headers')
 
     cleanup()
     renderApp('/coach/squad/player/pat')
@@ -320,15 +325,16 @@ describe('TRAK-356 once shared', () => {
     expect(section).toHaveTextContent('Wins their headers · given 1 Nov, removed 5 Nov')
   }, 30_000)
 
-  // TRAK-423: an Edit screen has no grey "Edit" over its title. 24 Nov (mockup): a player's row ends in a chevron,
-  // its accessible name still ending in Edit.
-  it("a player's row ends in the chevron, and an Edit screen is titled by its part alone", async () => {
+  // TRAK-423: an Edit screen has no grey "Edit" over its title. TRAK-925: a picked player's card edits their objectives
+  // with its pencil.
+  it("a picked player's pencil opens their objectives, and an Edit screen is titled by its part alone", async () => {
     sharedPlan()
     renderApp('/coach/season-plan')
-    const pat = within(await screen.findByRole('region', { name: 'Player objectives' })).getByRole('button', { name: /^Pat Synthetic/ })
-    expect(pat.querySelector('svg.lucide-chevron-right')).not.toBeNull()
-    expect(pat).toHaveAccessibleName(/Edit$/)
-    expect(within(pat).queryByText('Edit', { ignore: '.sr-only' })).toBeNull()
+    await user().click(within(await screen.findByRole('region', { name: 'Player positions and objectives' })).getByRole('button', { name: 'Midfielders · 1' }))
+    await user().click(within(await screen.findByRole('region', { name: 'Quinn Synthetic' })).getByRole('button', { name: "Edit Quinn Synthetic's objectives" }))
+    expect(await screen.findByRole('dialog', { name: /Quinn/ })).toBeInTheDocument()
+    await user().keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
 
     await user().click(screen.getByRole('button', { name: 'Edit schedule' }))
     const title = await screen.findByRole('heading', { level: 1, name: 'Season schedule' })

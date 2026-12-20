@@ -78,8 +78,15 @@ export function ratingColumns(scheme: Scheme, values: Record<AreaKey, number>) {
 export const lowBands = (values: Record<AreaKey, number>, scheme: Scheme) => scheme === SIX_AREAS ? []
   : scheme.keys.filter(key => scheme.scale === 'stages' ? values[key] === 0 : values[key] <= 4) as Band[]
 
-/** "Technical 7 · Tactical 6 · Physical 8 · Attitude 7", or each one's stage; a stage not picked yet is left blank. */
-export function fourLine(values: Record<AreaKey, number>, scheme: Scheme): string {
-  const shown = (key: AreaKey) => scheme.scale === 'stages' ? (isStage(values[key]) ? i18n.t(STAGES[values[key]].word) : '') : String(values[key])
-  return i18n.t('coachAssess:ratingsLineFour', { technical: shown('technical'), tactical: shown('tactical'), physical: shown('physical'), attitude: shown('attitude') })
+/** TRAK-957: each area's word and its score, or its stage word (blank while a stage isn't picked yet), in the
+ *  scheme's order. The Review step shows one row each: the word on the left, the score on the right. */
+export function areaRows(values: Record<AreaKey, number>, scheme: Scheme): { key: AreaKey; word: string; shown: string }[] {
+  return scheme.keys.map(key => ({
+    key, word: i18n.t(AREA_WORD[key]),
+    shown: scheme.scale === 'stages' ? (isStage(values[key]) ? i18n.t(STAGES[values[key]].word) : '') : String(values[key]),
+  }))
 }
+
+/** The same areas on one line, "Technical Emerging, Tactical Consistent, …" (the parent alert). */
+export const areasLine = (values: Record<AreaKey, number>, scheme: Scheme) =>
+  areaRows(values, scheme).map(row => `${row.word} ${row.shown}`.trim()).join(', ')

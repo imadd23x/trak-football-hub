@@ -13,7 +13,7 @@ import { MobileShell, BandPill, NavBar } from '@/components/trak'
 import { QuickAdd } from '@/components/coach/QuickAdd'
 import { SliderInput } from '@/components/trak/SliderInput'
 import { StageButtons } from '@/components/trak/StageButtons'
-import { AREA_WORD, SIX_AREAS, fourLine, isStage, ratingColumns, schemeFor, schemeOf, type AreaKey, type Scheme } from '@/lib/rating-areas'
+import { AREA_WORD, SIX_AREAS, areaRows, isStage, ratingColumns, schemeFor, schemeOf, type AreaKey, type Scheme } from '@/lib/rating-areas'
 import { scoreColor, scoreToBand } from '@/lib/rating-engine'
 import { BANDS } from '@/lib/types'
 import type { BandType } from '@/lib/types'
@@ -322,8 +322,6 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
   const stagesSet = !stages || scheme.keys.every(key => isStage(values[key]))
   // Until the switch answers, it isn't known whether this squad rates six or four: Next waits.
   const playerReady = !!playerId && formReady && !consentWait && stagesSet && idp.known
-  const ratingsLine = scheme === SIX_AREAS ? t('coachAssess:ratingsLine', { workRate, tactical, attitude, technical, physical, coachability })
-    : fourLine(values, scheme)
   const plan = useQuery({ queryKey: seasonPlanKey(userId, squad), queryFn: () => loadSeasonPlan(userId!, squad!), enabled: seasonPlanOn && !!userId && !!squad })
   const asksObjectives = seasonPlanOn && !!plan.data?.shared_at
   // TRAK-532 (Imad, 21 Nov): there, one Save (no Publish, no Save draft) and no message to the player; the private
@@ -819,8 +817,18 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
               // TRAK-500: only an opened row saved with a session or Started/Sub shows them.
               [t('coachAssess:sessionFallback'), openedSession ? sessionLabel(openedSession) : null],
               [t('coachAssess:appearance'), appearance ? appearanceWord(appearance) : null],
-              [t('coachAssess:overall'), stages ? null : `${bandWord(overallCfg.word)} · ${(Math.round(avg * 10) / 10).toFixed(1)}`],
-              [t('coachAssess:stepRatings'), ratingsLine],
+              // TRAK-957: the word on the left, its score on the right, one row each (no "·" line); at most 320 px wide, so on a
+              // laptop the score stays beside its word.
+              [t('coachAssess:overall'), stages ? null : <span className="flex max-w-xs justify-between gap-3">
+                <span className="min-w-0">{bandWord(overallCfg.word)}</span>
+                <span className="shrink-0 tabular-nums">{(Math.round(avg * 10) / 10).toFixed(1)}</span>
+              </span>],
+              [t('coachAssess:stepRatings'), <ul aria-label={t('coachAssess:stepRatings')} className="m-0 grid max-w-xs list-none gap-1 p-0">
+                {areaRows(values, scheme).map(row => <li key={row.key} className="flex justify-between gap-3">
+                  <span className="min-w-0">{row.word}</span>
+                  <span className="shrink-0 tabular-nums">{row.shown}</span>
+                </li>)}
+              </ul>],
               [t('coachAssess:stepObjectives'), !asksObjectives || !(finalCheckIn || playerObjectives.isSuccess) ? null
                 : <ul aria-label={t('coachAssess:stepObjectives')} className="m-0 grid list-none gap-1 p-0">
                   {(finalCheckIn

@@ -13,14 +13,14 @@ import { server } from '../../../../tests/msw/server'
 import { table, rpc, rpcRows } from '../../../../tests/msw/supabase'
 import { objectiveSteps } from '@/lib/my-season'
 
-const FOUR = { id: 'po-scan', slot: 1, title: 'Scan before you receive', status: 'open', current: 'on_track', supports: 'Play out from the back',
+const FOUR = { id: 'po-scan', slot: 1, title: 'Scan before you receive', status: 'open', current: 'on_track', supports: 'so-1',
   shared_at: '2026-10-01T08:00:00Z', history: [{ due_on: '2026-10-31', status: 'not_yet' }, { due_on: '2026-11-14', status: 'some_progress' },
     { due_on: '2026-11-22', status: 'some_progress' }, { due_on: '2026-11-28', status: 'on_track' }] }
 const ONE = { id: 'po-weak', slot: 2, title: 'Weak-foot passing', status: 'open', current: 'some_progress', supports: null,
   shared_at: '2026-11-01T08:00:00Z', history: [{ due_on: '2026-11-28', status: 'some_progress' }] }
 const NONE = { id: 'po-new', slot: 3, title: 'Attack the far post', status: 'open', current: null, supports: null,
   shared_at: '2026-12-01T08:00:00Z', history: [] }
-const MET = { id: 'po-met', slot: 4, title: 'Runs in behind', status: 'met', current: 'met', supports: 'Press as a team',
+const MET = { id: 'po-met', slot: 4, title: 'Runs in behind', status: 'met', current: 'met', supports: 'so-2',
   shared_at: '2026-09-01T08:00:00Z', history: [{ due_on: '2026-10-25', status: 'on_track' }, { due_on: '2026-11-29', status: 'met' }] }
 
 let n = 0

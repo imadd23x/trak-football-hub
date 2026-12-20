@@ -18,9 +18,11 @@ const card = 'rounded-2xl border border-line bg-surface'
 const day = (iso: string) => format(parseISO(iso), 'EEE d MMM', { locale: dateLocale() })
 
 /** One objective's card. A link to its pop-up; nothing inside it is a control of its own. */
-export function ObjectiveCard({ objective, to }: { objective: MyObjective; to: string }) {
+export function ObjectiveCard({ objective, squad, to }: { objective: MyObjective; squad: MySeasonObjective[]; to: string }) {
   const { t } = useTranslation()
   const title = shownObjective(objective.title)
+  // TRAK-936: `supports` is the squad objective's id; show its name, and nothing when the player can't read one.
+  const partOf = squad.find(s => s.id === objective.supports)?.title
   const { now, before, next, history } = objectiveSteps(objective)
   const met = objective.status === 'met' ? history.find(h => h.status === 'met')?.due_on ?? null : null
   return <article aria-label={title} className={`${card} overflow-hidden`}>
@@ -37,8 +39,8 @@ export function ObjectiveCard({ objective, to }: { objective: MyObjective; to: s
           </span>
         </li>)}
       </ol>}
-      {!met && objective.supports && <p className="m-0 flex items-center gap-2 border-t border-line pt-4 text-sm text-ink-3">
-        <Users size={14} aria-hidden="true" className="flex-none" />{t('common:partOf', { objective: shownObjective(objective.supports) })}
+      {!met && partOf && <p className="m-0 flex items-center gap-2 border-t border-line pt-4 text-sm text-ink-3">
+        <Users size={14} aria-hidden="true" className="flex-none" />{t('common:partOf', { objective: shownObjective(partOf) })}
       </p>}
     </DetailLink>
   </article>

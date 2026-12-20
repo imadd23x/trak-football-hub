@@ -92,14 +92,14 @@ export default function PlayerFrameObjectives() {
       <DevelopmentTabs active="objectives" />
       <Section label={t('common:yours')} read={season} what={t('common:yourSeason')}
         empty={plan === null ? t('common:seasonNotShared') : t('common:noOpenObjectives')} isEmpty={() => !open.length}>
-        {() => <div className="grid gap-3">{open.map(o => <ObjectiveCard key={o.id} objective={o} to={`${LIST}/${encodeURIComponent(o.id)}`} />)}</div>}
+        {() => <div className="grid gap-3">{open.map(o => <ObjectiveCard key={o.id} objective={o} squad={plan!.season_objectives} to={`${LIST}/${encodeURIComponent(o.id)}`} />)}</div>}
       </Section>
       <Section label={t('common:theSquad')} read={season} what={t('common:yourSeason')}
         empty={t('common:noSquadObjectives')} isEmpty={p => !p?.season_objectives.length}>
         {p => <SquadObjectives objectives={p!.season_objectives} />}
       </Section>
       {done.length > 0 && <Section label={t('common:doneThisSeason')} read={season} empty="">
-        {() => <div className="grid gap-3">{done.map(o => <ObjectiveCard key={o.id} objective={o} to={`${LIST}/${encodeURIComponent(o.id)}`} />)}</div>}
+        {() => <div className="grid gap-3">{done.map(o => <ObjectiveCard key={o.id} objective={o} squad={plan!.season_objectives} to={`${LIST}/${encodeURIComponent(o.id)}`} />)}</div>}
       </Section>}
     </div>
     <DetailOverList list={LIST} title={shownObjective(shown?.title) ?? t('common:yourObjectives')}>

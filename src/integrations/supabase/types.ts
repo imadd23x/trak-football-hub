@@ -653,6 +653,33 @@ export type Database = {
         }
         Relationships: []
       }
+      coach_saved_sessions: {
+        Row: {
+          coach_user_id: string
+          created_at: string
+          id: string
+          name: string
+          practices: Json
+          updated_at: string
+        }
+        Insert: {
+          coach_user_id?: string
+          created_at?: string
+          id?: string
+          name: string
+          practices: Json
+          updated_at?: string
+        }
+        Update: {
+          coach_user_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          practices?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
       coach_details: {
         Row: {
           coach_role: string | null

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Send, Sparkles, ClipboardList } from 'lucide-react'
+import { ArrowLeft, Send, ClipboardList } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import { toast } from 'sonner'
 import { supabase, SUPABASE_FUNCTIONS_URL, SUPABASE_PUBLISHABLE_KEY } from '@/integrations/supabase/client'
@@ -251,7 +251,6 @@ export default function CoachAssistant() {
           {messages.length === 0 && (
             <div className="rounded-2xl border border-line p-5" style={{ background: 'rgb(var(--t-surface))' }}>
               <div className="flex items-center gap-2 mb-2">
-                <Sparkles size={14} color="rgb(var(--t-brand))" />
                 <MetadataLabel text="TRY ASKING" />
               </div>
               <div className="space-y-2 mt-3">

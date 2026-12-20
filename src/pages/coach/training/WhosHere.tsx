@@ -2,7 +2,6 @@ import { useTranslation } from '@/lib/i18n'
 import { whyWord } from '@/lib/training/words'
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/contexts/AuthContext'
 import { registerProblem } from '@/lib/event-register'
@@ -146,9 +145,9 @@ function PartColumn({ part, index, count, squad, adaptation, choice, onChoose, o
       : planned?.ok && squad ? t('coachTraining:plannedFor', { squad, text: planned.text }) : ''}</p>
     {adaptation && (adaptation.status === 'same'
       ? <p className="text-sm text-brand">{adaptation.message}</p>
-      : <p className="flex gap-1.5 rounded-lg bg-raised p-3 text-sm text-ink">
-        <Sparkles aria-hidden size={16} className="mt-1 flex-none text-brand" />
-        <span>{adaptation.status === 'unknown' ? adaptation.message : <><span className="font-medium">{t('coachTraining:trakSuggests')}</span> {adaptation.message}</>}</span></p>)}
+      // TRAK-959: no sparkle; the word says what it is ("Suggestion:").
+      : <p className="rounded-lg bg-raised p-3 text-sm text-ink">
+        {adaptation.status === 'unknown' ? adaptation.message : <><span className="font-medium">{t('coachTraining:trakSuggests')}</span> {adaptation.message}</>}</p>)}
     <div className="mt-auto grid justify-items-start gap-1.5 pt-1">
       {offer && <SegmentedControl label={t('coachTraining:whatToDo', { part: part.name })} value={choice}
         options={[{ value: 'use', label: t('coachTraining:useIt') }, { value: 'keep', label: t('coachTraining:keep') }]} onValueChange={value => onChoose(value as Choice)} />}

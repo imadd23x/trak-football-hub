@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { supabase, SUPABASE_FUNCTIONS_URL, SUPABASE_PUBLISHABLE_KEY } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { MetadataLabel } from '@/components/trak'
-import { ChevronLeft, Sparkles, Loader2 } from 'lucide-react'
+import { ChevronLeft, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { trackEvent } from '@/lib/telemetry'
 import { useParked } from '@/components/trak/parked'
@@ -212,8 +212,9 @@ export default function CoachReviewFeedback() {
                 className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-[14px] font-medium text-on-brand disabled:opacity-40"
                 style={{ background: 'rgb(var(--t-brand))' }}
               >
-                {generating ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
-                {generating ? 'Drafting…' : 'Draft feedback'}
+                {/* TRAK-959: no sparkle; the words say what the button does. */}
+                {generating && <Loader2 size={16} className="animate-spin" />}
+                {generating ? 'Drafting…' : 'Write a first draft for me'}
               </button>
             )}
 

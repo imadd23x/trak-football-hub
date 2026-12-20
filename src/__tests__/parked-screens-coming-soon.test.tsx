@@ -148,7 +148,7 @@ const savedDraft = http.get(`${SUPABASE_URL}/rest/v1/player_feedback`, () =>
 // clicks, extra fixtures]
 const screens: [string, string, RegExp, RegExp[], ReturnType<typeof http.get>[]?][] = [
   ['player', '/player/passport', /PLAYER PASSPORT/i, [/^Share$/, /Save Image/]],
-  ['coach', '/coach/feedback/a-1', /Review feedback/i, [/Draft feedback/]],
+  ['coach', '/coach/feedback/a-1', /Review feedback/i, [/Write a first draft for me/]],
   ['coach', '/coach/feedback/a-1', /Review feedback/i, [/Send update|Send to/, /Draft again/], [savedDraft]],
   ['coach', '/coach/assistant', /TRY ASKING/i, [/./]],
   ['coach', '/coach/schedule', /Events/, [/Publish/, /Delete/]], // TRAK-424: the "+" is the frame's, not this page's

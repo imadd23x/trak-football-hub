@@ -421,7 +421,7 @@
   "rulerKind_coming": "έρχεται",
   "rulerKind_past": "πριν σταλεί το πλάνο",
   "rulerDue": "Εκκρεμεί αναφορά",
-  "rulerDueShort": "Εκκρεμεί",
+  "rulerDueShort": "Τώρα",
   "objWorked": "{{worked}} από {{count}}",
   "objWorkedWord": "λειτούργησε",
   "positionsAndObjectives": "Θέσεις και στόχοι παικτών",

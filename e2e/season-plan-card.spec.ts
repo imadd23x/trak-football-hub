@@ -1,4 +1,4 @@
-import { test, expect, type BrowserContext, type Page } from '@playwright/test'
+import { test, expect, type BrowserContext, type Locator, type Page } from '@playwright/test'
 
 // TRAK-361 (Season plan 13/18): Home's Season plan card in a real browser, on a laptop, a tablet and a phone. Folded it
 // is one line; open it shows View plan, then (TRAK-923) the report line, the season objectives, Results and the player
@@ -189,8 +189,7 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
     const labelBox = (await label.boundingBox())!
     expect(labelBox.x).toBeGreaterThanOrEqual(l.x)
     expect(labelBox.x + labelBox.width).toBeLessThanOrEqual(l.x + l.width)
-    const numbers = await line.locator('li[data-report] > span.tabular-nums').evaluateAll(spans => spans.map(s => s.getBoundingClientRect().toJSON() as DOMRect))
-    for (const n of numbers) expect(n.x >= labelBox.x + labelBox.width || n.x + n.width <= labelBox.x, 'the Due label covers no number').toBe(true)
+    await clearOfNumbers(line)
 
     // Season objectives: a block per match that measured it.
     const objectives = card.getByRole('region', { name: w.objectives })
@@ -225,29 +224,57 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
   })
 }
 
-// TRAK-923: the season's last report due, at the end of the line: its label (the longest, in Greek) stays inside the card.
-// The season ends on the fixed day (a later clock would outlive the synthetic session), shared after its other reports.
-for (const [width, height] of [[390, 844], [1440, 900]] as const) {
-  test(`TRAK-923: the last report due keeps its label inside the card at ${width} px (el)`, async ({ context, page }) => {
+// TRAK-923: the due label's yellow pill keeps clear of every report number beside it.
+async function clearOfNumbers(line: Locator) {
+  const pill = (await line.locator('li[data-report="due"] > span[aria-hidden="true"]').first().boundingBox())!
+  const numbers = await line.locator('li[data-report] > span.tabular-nums').evaluateAll(spans => spans.map(s => s.getBoundingClientRect().toJSON() as DOMRect))
+  expect(numbers.length).toBeGreaterThan(4)
+  for (const n of numbers) expect(n.x >= pill.x + pill.width + 1 || n.x + n.width <= pill.x - 1, `the due label covers number ${JSON.stringify(n)}`).toBe(true)
+}
+
+// TRAK-923: the report due in the middle of a ten-report season (the live shape: three before the plan was shared,
+// the fourth due) and the season's last report due, at the end of the line. Its label stays inside the card and clear
+// of the numbers beside it, in English and in Greek. A later clock would outlive the synthetic session, so the
+// seasons are placed around the fixed day.
+const SEASONS = {
+  middle: { starts_on: '2026-08-25', ends_on: '2027-05-30', eval_every: '4w', shared_eval_every: '4w', shared_at: '2026-12-01T10:00:00Z', kinds: /^(past ){3}due( coming){6}$/ },
+  last: { starts_on: '2026-01-05', ends_on: '2026-12-18', eval_every: '4w', shared_eval_every: '4w', shared_at: '2026-12-01T10:00:00Z', kinds: /^(past )+due$/ },
+}
+const SHORT = { en: ['Due', 'Report due'], el: ['Τώρα', 'Εκκρεμεί αναφορά'] }
+for (const [width, height, language, season] of [[390, 844, 'el', 'middle'], [390, 844, 'en', 'middle'], [390, 844, 'el', 'last'],
+  [390, 844, 'en', 'last'], [1440, 900, 'el', 'middle'], [1440, 900, 'el', 'last']] as const) {
+  test(`TRAK-923: the ${season} report due keeps its label inside the card and clear of its neighbours at ${width} px (${language})`, async ({ context, page }) => {
     const unexpected: string[] = []
     await backend(context, unexpected, ['U16'])
+    const { kinds: shape, ...dates } = SEASONS[season]
     await context.route('**/rest/v1/season_plans*', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify([{
-      id: 'plan-U16', squad: 'U16', starts_on: '2026-01-05', ends_on: '2026-12-18', shared_at: '2026-12-01T10:00:00Z', positions_known: 'yes',
-      watch_rule: 't2', last_shared_at: '2026-12-01T10:00:00Z', unshared_parts: [], unshared_players: [] }]) }))
-    await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
+      id: 'plan-U16', squad: 'U16', ...dates, positions_known: 'yes', watch_rule: 't2', last_shared_at: dates.shared_at, unshared_parts: [], unshared_players: [] }]) }))
+    if (language === 'el') await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
     await page.clock.setFixedTime(NOW)
     await page.setViewportSize({ width, height })
     await page.goto('/coach/home')
     const card = page.getByRole('region', { name: /U16/ }).first()
     await card.locator('button[aria-expanded]').first().click()
     const line = card.locator('section.bg-brand')
-    await expect(line.locator('li[data-report]').last()).toHaveAttribute('data-report', 'due')
+    await expect(line.locator('li[data-report="due"]')).toHaveCount(1)
     const kinds = await line.locator('li[data-report]').evaluateAll(lis => lis.map(li => li.getAttribute('data-report')))
-    expect(kinds.filter(k => k === 'due')).toHaveLength(1)
+    expect(kinds.join(' ')).toMatch(shape)
     const label = line.locator('li[data-report="due"] span[aria-hidden="true"] > span:visible')
-    await expect(label).toHaveText(width < 1024 ? 'Εκκρεμεί' : 'Εκκρεμεί αναφορά')
+    await expect(label).toHaveText(SHORT[language][width < 1024 ? 0 : 1])
+    // Clear of the phone's floating tab bar before anything is measured.
+    await line.evaluate(el => el.scrollIntoView({ block: 'center' }))
     const [b, l] = [(await label.boundingBox())!, (await line.boundingBox())!]
+    expect(b.x).toBeGreaterThanOrEqual(l.x)
     expect(b.x + b.width).toBeLessThanOrEqual(l.x + l.width)
+    // In the middle it sits between its neighbours' numbers; at the season's end it shifts inside the card and is drawn
+    // over the number beside it, never mixed with it.
+    if (season === 'middle') await clearOfNumbers(line)
+    else expect(await line.locator('li[data-report="due"] > span[aria-hidden="true"]').evaluate(pill => {
+      const box = pill.getBoundingClientRect()
+      return [...pill.closest('ol')!.querySelectorAll('li[data-report] > span.tabular-nums')].map(n => n.getBoundingClientRect())
+        .filter(n => n.right > box.left && n.left < box.right)
+        .every(n => pill.contains(document.elementFromPoint(n.left + n.width / 2, n.top + n.height / 2)))
+    })).toBe(true)
     expect(unexpected).toEqual([])
   })
 }

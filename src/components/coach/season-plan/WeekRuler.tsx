@@ -50,8 +50,8 @@ export function WeekRuler({ startsOn, endsOn, every, lastSent, sharedOn, today, 
         return <li key={w.monday} title={tip} aria-hidden={w.report ? undefined : true} data-week={w.kind} className="group relative flex h-full min-w-0 flex-1 items-end justify-center">
           {w.report && <span className="sr-only">{`${tip} · ${t(`seasonPlan:rulerKind_${w.kind}` as 'seasonPlan:rulerKind_sent')}`}</span>}
           {w === firstDue
-            // At either end of the season it keeps inside the card.
-            ? <span aria-hidden="true" className={`absolute bottom-[52px] ${i < 2 ? 'left-0' : i >= weeks.length - 2 ? 'right-0' : ''} whitespace-nowrap rounded-full bg-attention px-[5px] py-px text-[11px] font-semibold text-on-attention laptop:bottom-[66px] laptop:px-2 laptop:py-0.5 laptop:text-xs`}>
+            // At either end of the season it keeps inside the card, drawn over the number beside it.
+            ? <span aria-hidden="true" className={`absolute bottom-[52px] z-[1] ${i < 2 ? 'left-0' : i >= weeks.length - 2 ? 'right-0' : ''} whitespace-nowrap rounded-full bg-attention px-[5px] py-px text-[11px] font-semibold text-on-attention laptop:bottom-[66px] laptop:px-2 laptop:py-0.5 laptop:text-xs`}>
               <span className="laptop:hidden">{t('seasonPlan:rulerDueShort')}</span><span className="hidden laptop:inline">{t('seasonPlan:rulerDue')}</span>
             </span>
             : w.report && w.kind !== 'past' && <span aria-hidden="true" className="absolute bottom-[50px] text-[11px] font-semibold laptop:bottom-16 laptop:text-xs">{w.report.n}</span>}

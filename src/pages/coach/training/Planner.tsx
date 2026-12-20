@@ -3,7 +3,7 @@ import { refusalText } from '@/lib/refusal-words'
 import { partName, partNote } from '@/lib/training/words'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowRight, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/contexts/AuthContext'
 import { useWeekRoster } from '@/lib/coach-squad'
@@ -312,7 +312,7 @@ function PlannerBody({ training, saved, draft, past, players, open, logistics, c
               onClick={() => setParts(moveTo(parts, step, step + 1))} className="rounded-full" />
             <RemoveButton name={partName(part.name)} onRemove={() => remove(step)} />
           </span>
-          {step + 1 < parts.length && <Button className="pine-buttons" onClick={() => go(step + 1)}>{t('coachTraining:nextNamed', { name: partName(parts[step + 1].name) })}<ArrowRight aria-hidden size={16} /></Button>}
+          {step + 1 < parts.length && <Button className="pine-buttons" onClick={() => go(step + 1)}>{t('coachTraining:nextNamed', { name: partName(parts[step + 1].name) })}</Button>}
         </div>
       </section>
       <SessionCard parts={parts} length={length} current={part.key} onOpen={key => setAt(key)} onAdd={() => setSheet('add')}

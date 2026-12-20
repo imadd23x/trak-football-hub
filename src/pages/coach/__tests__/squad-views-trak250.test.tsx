@@ -407,7 +407,7 @@ describe('TRAK-250: Attributes tab', { timeout: 20_000 }, () => {
     expect(within(focus).getByRole('heading', { name: 'Tactical' })).toBeInTheDocument()
     expect(focus).toHaveTextContent('Lowest average (5.5)')
     // TRAK-419: Training is on here, so the button opens Training › Drills (the one library), not the old Library.
-    expect(within(focus).getByRole('link', { name: 'Open Drills →' })).toHaveAttribute('href', '/coach/training/drills')
+    expect(within(focus).getByRole('link', { name: 'Open Drills' })).toHaveAttribute('href', '/coach/training/drills')
     // TRAK-494 (Kostas, 20 Nov): no "How to read the range" box.
     expect(within(panel).queryByText('How to read the range')).toBeNull()
     expect(within(panel).getByText('Only you see this.')).toBeInTheDocument()

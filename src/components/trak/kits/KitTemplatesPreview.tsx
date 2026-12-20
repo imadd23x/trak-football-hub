@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { ArrowDown, ArrowDownToLine, ArrowUpRight, Check, ChevronRight, MapPin, Shirt, X } from 'lucide-react'
+import { ArrowDown, ArrowDownToLine, Check, ChevronRight, MapPin, Shirt, X } from 'lucide-react'
 import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer'
 import { KitIllustration } from './KitIllustration'
 import { KitPicker } from './KitPicker'
@@ -87,7 +87,7 @@ export function KitTemplatesPreview() {
           </fieldset>
           <div className="kit-editor-actions">
             <Drawer shouldScaleBackground={false}>
-              <DrawerTrigger asChild><button className="kit-primary-button">Preview announcement <ArrowUpRight size={18} /></button></DrawerTrigger>
+              <DrawerTrigger asChild><button className="kit-primary-button">Preview announcement</button></DrawerTrigger>
               <DrawerContent className="kit-event-sheet">
                 <div className="kit-sheet-scroll">
                   <div className="kit-sheet-top"><span className="kit-kicker">EVENT PREVIEW</span><DrawerClose asChild><button className="kit-sheet-close" aria-label="Close announcement"><X size={18} aria-hidden="true" /></button></DrawerClose></div>

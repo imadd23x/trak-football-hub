@@ -272,8 +272,8 @@ export type PastTraining = Training & { practices: SavedPractice[]; planned: boo
 
 const PAST_SHOWN = 100
 
-/** The coach's trainings that are over, newest first (the last 100), not cancelled: each with its plan, if it had one,
- *  and its Notes. */
+/** The coach's trainings that are over, newest first (the last 100), published and not cancelled: each with its plan,
+ *  if it had one, and its Notes. TRAK-939: a draft was never the squad's, so it never becomes a past training. */
 export function usePastTrainings() {
   const { user } = useAuth()
   return useQuery({
@@ -282,7 +282,7 @@ export function usePastTrainings() {
     queryFn: async (): Promise<PastTraining[]> => {
       const now = Date.now()
       const events = await supabase.from('coach_calendar_events').select(TRAINING_COLUMNS)
-        .eq('coach_user_id', user!.id).eq('event_type', 'training').neq('status', 'cancelled')
+        .eq('coach_user_id', user!.id).eq('event_type', 'training').eq('published', true).neq('status', 'cancelled')
         .lte('starts_at', new Date(now).toISOString()).order('starts_at', { ascending: false }).limit(PAST_SHOWN)
       if (events.error) throw events.error
       const over = (events.data ?? []).filter(event => trainingEnd(event) <= now)

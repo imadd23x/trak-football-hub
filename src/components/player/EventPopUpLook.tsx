@@ -6,7 +6,6 @@ import { KitAnnouncement } from '@/components/trak/kits/KitAnnouncement'
 import { GamePlanSection } from '@/components/player/GamePlanSection'
 import { LineUpCard } from '@/components/player/LineUpCard'
 import { YouPill, placeWords } from '@/components/player/EventRow'
-import { PINE_EVENT_COLOR } from '@/lib/coach-events'
 import { planBadge, useSharedPlan } from '@/lib/games/shared-plans'
 import { useMarkOpened, useScrollTo } from '@/lib/games/news'
 import type { LineUp } from '@/lib/games/share'
@@ -26,7 +25,6 @@ import { shownJob } from '@/lib/games/job-words'
    width (PlayerFrameEvents). A cancelled event keeps TRAK-704's pop-up. One column at every size (TRAK-752). */
 
 const PHOTO: Record<PlayerEvent['kind'], string> = { match: 'stadium', tournament: 'stadium', training: 'training-ground', other: 'dressing-room' }
-const KIND_WORD = { match: 'coachHome:legendMatch', tournament: 'coachHome:legendMatch', training: 'coachHome:legendTraining', other: 'coachHome:upcomingOther' } as const
 const card = 'rounded-2xl border border-line bg-surface'
 const chip = 'inline-flex min-h-7 items-center gap-1.5 rounded-full bg-ground/70 px-2.5 text-[13px] font-medium text-ink'
 
@@ -67,11 +65,8 @@ export function EventHero({ event, childId, updated, label, when: whenWords, sta
     className="relative isolate flex min-h-[248px] flex-col justify-between overflow-hidden rounded-2xl p-5 laptop:min-h-[288px] laptop:p-6">
     <img src={`/events/${photo}.jpg`} srcSet={`/events/${photo}-phone.jpg 720w, /events/${photo}.jpg 1280w`}
       sizes="(min-width: 1024px) 42rem, 100vw" alt="" aria-hidden="true" className="absolute inset-0 -z-10 size-full object-cover" />
-    <div className="relative z-10 flex flex-wrap items-start justify-between gap-2">
-      <span className={chip}>
-        <span aria-hidden="true" className="size-2 rounded-full" style={{ background: PINE_EVENT_COLOR[event.kind === 'tournament' ? 'match' : event.kind] }} />
-        {t(KIND_WORD[event.kind])}
-      </span>
+    {/* TRAK-955 (avoid list): no kind chip with a dot on the photo; the updated and home/away tags stay top right. */}
+    <div className="relative z-10 flex flex-wrap items-start justify-end gap-2">
       <span className="flex flex-wrap items-center gap-2">
         {updated ?? (planUpdated && <Badge tone="info" size="sm">{t('common:updated')}</Badge>)}
         {match && event.homeAway && <span className={chip}>{t(`coachSchedule:${event.homeAway}`)}</span>}

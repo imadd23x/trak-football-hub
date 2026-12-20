@@ -2,12 +2,12 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n'
 import { Countdown } from '@/components/arc/countdown/countdown'
-import { PINE_EVENT_COLOR } from '@/lib/coach-events'
 
 /* TRAK-864 (Pen, Imad 16 Dec): the next match's and the next training's card on a photo, as the player's next event
    (TRAK-729). Trak's own photo for the kind (public/events), darkened from the look's ground and kept dark in the day
-   look (data-event-photo in index.css), so the words on it are white. Its heading is a chip with the kind's dot; then
-   the day over the start in kit lettering, the name, a line of details; the action and the status last.
+   look (data-event-photo in index.css), so the words on it are white. Its heading ("Next match") is for screen readers
+   only (TRAK-955, avoid list: no chip with a dot on the photo); then the day over the start in kit lettering, the name,
+   a line of details; the action and the status last.
    The photo sits behind the card and its height comes from the words, so nothing moves while it loads.
    TRAK-874 (Imad, 17 Dec): a click anywhere on the card opens the match or the training: the name is the one link,
    stretched over the card, and the buttons sit above it, so nothing nests. The card's three parts are lifted over the
@@ -19,7 +19,7 @@ import { PINE_EVENT_COLOR } from '@/lib/coach-events'
    The photo is now at most a square at the top (the card's old shape on a phone), fading into the card's ground under the
    countdown; a card wider than it is tall (a laptop) is filled as before. */
 const PHOTO = { match: 'stadium', training: 'training-ground' } as const
-/** A word on the photo in a small dark pill: the heading and the status. */
+/** A word on the photo in a small dark pill: the status. */
 export const PHOTO_CHIP = 'inline-flex min-h-8 items-center gap-1.5 rounded-full bg-ground/70 px-3 text-[13px] font-medium text-ink'
 
 export function PhotoCard({ id, kind, href, heading, day, time, title, details, academy, status, startsAt, countdownLabel, onStart, children }: {
@@ -33,9 +33,7 @@ export function PhotoCard({ id, kind, href, heading, day, time, title, details, 
       <img src={`/events/${PHOTO[kind]}.jpg`} srcSet={`/events/${PHOTO[kind]}-phone.jpg 720w, /events/${PHOTO[kind]}.jpg 1280w`}
         sizes="(min-width: 1024px) 75vw, 100vw" alt="" aria-hidden="true" decoding="async"
         className="absolute inset-x-0 top-0 -z-10 aspect-square max-h-full w-full object-cover [mask-image:linear-gradient(to_bottom,#000_85%,transparent)]" />
-      <h2 id={id} className={`${PHOTO_CHIP} z-10 w-fit`}>
-        <span aria-hidden="true" className="size-2 rounded-full" style={{ background: PINE_EVENT_COLOR[kind] }} />{heading}
-      </h2>
+      <h2 id={id} className="sr-only">{heading}</h2>
       <div className="z-10 grid min-w-0 justify-items-start gap-1">
         <p className="text-sm text-ink">{day}</p>
         <p className="font-kit text-[62px] leading-[0.9] text-ink">{time ?? '–'}</p>

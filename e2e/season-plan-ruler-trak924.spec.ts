@@ -90,7 +90,7 @@ const WORDS = {
   en: { title: 'U16 season plan', shared: 'Shared 1 Sept', season: 'Season', rhythm: 'Report every 4 weeks, on Sunday', due: 'Report due', dueShort: 'Due',
     open: 'Open reports', edit: 'Edit schedule', every: 'Report day every', six: '6 weeks', save: 'Save', worked: '5 of 7worked', worked2: '2 of 4worked',
     none: 'No match yet', tag: 'Transition', weeks: 'Report weeks this season' },
-  el: { title: 'Πλάνο σεζόν U16', shared: 'Στάλθηκε 1 Σεπ', season: 'Σεζόν', rhythm: 'Αναφορά κάθε 4 εβδομάδες, την Κυριακή', due: 'Εκκρεμεί αναφορά', dueShort: 'Εκκρεμεί',
+  el: { title: 'Πλάνο σεζόν U16', shared: 'Στάλθηκε 1 Σεπ', season: 'Σεζόν', rhythm: 'Αναφορά κάθε 4 εβδομάδες, την Κυριακή', due: 'Εκκρεμεί αναφορά', dueShort: 'Τώρα',
     open: 'Άνοιγμα αναφορών', edit: 'Επεξεργασία προγράμματος', every: 'Ημέρα αναφοράς κάθε', six: '6 εβδομάδες', save: 'Αποθήκευση', worked: '5 από 7λειτούργησε',
     worked2: '2 από 4λειτούργησε', none: 'Κανένας αγώνας ακόμα', tag: 'Μετάβαση', weeks: 'Εβδομάδες αναφορών της σεζόν' },
 } as const
@@ -120,6 +120,12 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
     expect(kinds.indexOf('today')).toBe(15) // the 16th week: 31 Aug + 15 weeks = 14 Dec
     await expect(ruler.getByText(laptop ? w.due : w.dueShort, { exact: true })).toBeVisible()
     expect(await bg(page, 'li[data-week="due"] i')).toBe('rgb(234, 179, 8)')
+    // The due pill keeps clear of the report numbers beside it (in Greek too: a short word on a phone).
+    const pill = (await ruler.locator('li[data-week="due"] > span[aria-hidden="true"]:has(> span)').boundingBox())!
+    const numbers = await ruler.locator('li[data-week] > span[aria-hidden="true"]').evaluateAll(els =>
+      els.filter(el => /^\d+$/.test(el.textContent ?? '')).map(el => el.getBoundingClientRect().toJSON() as DOMRect))
+    expect(numbers.length).toBeGreaterThan(4)
+    for (const n of numbers) expect(n.x >= pill.x + pill.width + 1 || n.x + n.width <= pill.x - 1, `the due pill covers number ${JSON.stringify(n)}`).toBe(true)
     // Nine months named under the pillars, all inside the card; no "Today", no "weeks left".
     const card = (await ruler.boundingBox())!
     const labels = await ruler.locator('li span[aria-hidden="true"]').evaluateAll(els => els.map(el => el.getBoundingClientRect()).map(r => [r.left, r.right]))

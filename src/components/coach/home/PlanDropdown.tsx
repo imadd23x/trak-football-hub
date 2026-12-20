@@ -121,9 +121,9 @@ function ReportLine({ startsOn, endsOn, every, today, lastSent, sharedOn }: {
             className="absolute top-0 grid -translate-x-1/2 justify-items-center gap-2">
             <span className="sr-only">{`${tip} · ${t(`seasonPlan:rulerKind_${w.kind}` as 'seasonPlan:rulerKind_sent')}`}</span>
             <i aria-hidden="true" className={`block size-4 rounded-full ${POINT[w === firstDue ? 'due' : w.kind]}`} />
-            {/* As TRAK-924's ruler: near either end of the season the label keeps inside the card. */}
+            {/* As TRAK-924's ruler: near either end of the season the label keeps inside the card, drawn over the number beside it. */}
             {w === firstDue
-              ? <span aria-hidden="true" className={`absolute top-6 whitespace-nowrap rounded-full bg-attention px-1.5 text-[11px] font-semibold leading-5 text-on-attention laptop:px-2 laptop:text-xs ${
+              ? <span aria-hidden="true" className={`absolute top-6 z-[1] whitespace-nowrap rounded-full bg-attention px-1 text-[11px] font-semibold leading-5 text-on-attention laptop:px-2 laptop:text-xs ${
                 place(w.report.day) < 12 ? 'left-0' : place(w.report.day) > 88 ? 'right-0' : 'left-1/2 -translate-x-1/2'}`}>
                 <span className="laptop:hidden">{t('seasonPlan:rulerDueShort')}</span><span className="hidden laptop:inline">{t('seasonPlan:rulerDue')}</span>
               </span>

@@ -58,6 +58,8 @@ export interface PlayerEvent {
   startsAt?: string | null
   /** TRAK-750: HH:MM on the same clock as `time`: the start plus the length the coach set, or null where not known. */
   endTime?: string | null
+  /** TRAK-940: the end instant, where the read has it. */
+  endsAt?: string | null
 }
 
 export const EVENT_KIND_LABEL: Record<EventKind, string> = {
@@ -110,8 +112,12 @@ export function toPlayerEvent(row: Record<string, unknown>): PlayerEvent | null 
     familyNote: text(row[EVENT_COLUMNS.familyNote]),
     startsAt: text(row.starts_at),
     endTime: endClock(shown.time, row.starts_at, row.ends_at),
+    endsAt: text(row.ends_at),
   }
 }
+
+/** TRAK-940: its end has passed. Not known (no end in the read) counts as not ended. */
+export const hasEnded = (event: PlayerEvent) => !!event.endsAt && Date.parse(event.endsAt) <= Date.now()
 
 /**
  * PostgREST filter for "from today on". An untimed event is stored at local

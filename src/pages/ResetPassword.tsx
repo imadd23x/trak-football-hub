@@ -51,7 +51,7 @@ export default function ResetPassword() {
           TRAK
         </h1>
         <p
-          className="text-brand italic mt-1 tracking-[0.14em]"
+          className="text-ink-3 mt-1 tracking-[0.14em]"
           style={{ fontFamily: 'var(--t-font)', fontSize: 15 }}
         >
           football

@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react'
-import { ArrowRight, CalendarDays, ClipboardCheck, House, LayoutGrid, Lock, Settings, Target, TrafficCone, Users } from 'lucide-react'
+import { CalendarDays, ClipboardCheck, House, Lock, Settings, TrafficCone } from 'lucide-react'
 import type { LucideProps } from 'lucide-react'
 import { WIDE_COLUMN } from '@/components/trak'
 import { CoachTrail } from '@/components/coach/CoachTrail'
@@ -18,7 +18,10 @@ import { PageTop } from '@/components/coach/PageTop'
    Kostas, 16 Nov: too text-heavy; make it appealing to the eye. Each job now has its own colour and the menu's icon,
    one short line, and its steps drawn as a row of tags with arrows, in place of paragraphs. Kostas, 16 Nov (later):
    the steps are plain, not coloured, and no row of the four jobs under the intro: it was too colourful. The colours are
-   the assessment bands' readable shades and tints (lib/types.ts), as the Library's tiles use. */
+   the assessment bands' readable shades and tints (lib/types.ts), as the Library's tiles use.
+   TRAK-954 (avoid list, Kostas picked D on 20 Dec): the season's first steps sit on the page with no box, icon or
+   colour, a dark line above each; the jobs lose their top strip, the arrows between steps and the dots before notes.
+   Each job keeps its colour on its icon. */
 
 type Word = keyof typeof words
 type Icon = ComponentType<LucideProps>
@@ -28,10 +31,9 @@ const tone = (band: TileTone): Tone => {
   const found = TILE_TONES[band]
   return { text: found.text, bg: found.bg }
 }
-// The four jobs, each in its own colour; the season's first steps in calmer ones.
+// The four jobs, each in its own colour.
 const TONES = {
   scheduling: tone('Good'), assessing: tone('Steady'), training: tone('Developing'), matches: tone('Exceptional'),
-  squad: tone('Standout'), plan: tone('Mixed'), formations: tone('Exceptional'),
 }
 
 /** An icon on its colour's tint, in its colour. */
@@ -59,44 +61,36 @@ const Stage = ({ id, step, title, intro, children }: { id: string; step?: number
   )
 }
 
-/** One of the season's first steps: an icon, a name and one line. */
-const First = ({ icon, tone: colour, title, line }: { icon: Icon; tone: Tone; title: Word; line: Word }) => {
+/** One of the season's first steps: a dark line, a name and one line, straight on the page. */
+const First = ({ title, line }: { title: Word; line: Word }) => {
   const { t } = useTranslation()
   return (
-    <li className="flex items-start gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-      <Badge icon={icon} tone={colour} />
-      <div className="grid min-w-0 gap-1">
-        <p className="text-[16px] font-medium text-ink">{t(`coachHowTrakWorks:${title}`)}</p>
-        <p className="text-[14px] leading-snug text-ink-2">{t(`coachHowTrakWorks:${line}`)}</p>
-      </div>
+    <li className="grid min-w-0 content-start gap-1 border-t-2 border-ink pt-3">
+      <p className="text-[16px] font-medium text-ink">{t(`coachHowTrakWorks:${title}`)}</p>
+      <p className="text-[14px] leading-snug text-ink-2">{t(`coachHowTrakWorks:${line}`)}</p>
     </li>
   )
 }
 
-/** A job's steps, left to right: plain tags joined by arrows (Kostas, 16 Nov: the job's colour stays on its icon and edge). */
+/** A job's steps, left to right: plain tags, in order (TRAK-954: no arrows between them). */
 const Steps = ({ steps }: { steps: Word[] }) => {
   const { t } = useTranslation()
   return (
-    <ol aria-label={t('coachHowTrakWorks:steps')} className="flex flex-wrap items-center gap-x-1.5 gap-y-2">
-      {steps.map((step, index) =>
-        <li key={step} className="flex items-center gap-1.5">
-          <span className="rounded-full border border-line bg-raised px-3 py-1 text-[13px] font-medium text-ink">{t(`coachHowTrakWorks:${step}`)}</span>
-          {/* The arrow ends its step, so a row that wraps on a phone starts with a step, never an arrow. */}
-          {index < steps.length - 1 && <ArrowRight aria-hidden="true" size={14} className="text-ink-3" />}
-        </li>)}
+    <ol aria-label={t('coachHowTrakWorks:steps')} className="flex flex-wrap items-center gap-2">
+      {steps.map(step =>
+        <li key={step} className="rounded-full border border-line bg-raised px-3 py-1 text-[13px] font-medium text-ink">{t(`coachHowTrakWorks:${step}`)}</li>)}
     </ol>
   )
 }
 
-/** One of the four jobs: a coloured edge, its icon, its name, one line, its steps and up to two notes. */
+/** One of the four jobs: its coloured icon, its name, one line, its steps and up to two notes. */
 const Job = ({ id, icon, tone: colour, title, line, steps, notes }: {
   id: string; icon: Icon; tone: Tone; title: Word; line: Word; steps: Word[]; notes: (Word | false)[]
 }) => {
   const { t } = useTranslation()
   const shown = notes.filter((note): note is Word => !!note)
   return (
-    <section aria-labelledby={id} className="relative grid content-start gap-4 overflow-hidden rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1" style={{ background: colour.text }} />
+    <section aria-labelledby={id} className="grid content-start gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
       <div className="flex items-center gap-3">
         <Badge icon={icon} tone={colour} size="lg" />
         <div className="grid min-w-0 gap-1">
@@ -107,10 +101,7 @@ const Job = ({ id, icon, tone: colour, title, line, steps, notes }: {
       <Steps steps={steps} />
       {shown.length > 0 && <ul className="grid gap-2">
         {shown.map(note =>
-          <li key={note} className="flex items-start gap-2 text-[14px] leading-snug text-ink-2">
-            <span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 flex-none rounded-full" style={{ background: colour.text }} />
-            {t(`coachHowTrakWorks:${note}`)}
-          </li>)}
+          <li key={note} className="text-[14px] leading-snug text-ink-2">{t(`coachHowTrakWorks:${note}`)}</li>)}
       </ul>}
     </section>
   )
@@ -141,10 +132,10 @@ export default function CoachHowTrakWorks() {
           below={<p className="mb-4 max-w-[60ch] text-[15px] text-ink-2 laptop:mb-6">{t('coachHowTrakWorks:intro')}</p>} />
         <div className="grid gap-8 laptop:gap-10">
           <Stage id="how-before" step={1} title="beforeTitle">
-            <ul className={`grid gap-4 ${on.season ? 'tablet:grid-cols-3' : 'tablet:grid-cols-2'}`}>
-              <First icon={Users} tone={TONES.squad} title="beforeSquadTitle" line="beforeSquad" />
-              {on.season && <First icon={Target} tone={TONES.plan} title="beforePlanTitle" line="beforePlan" />}
-              <First icon={LayoutGrid} tone={TONES.formations} title="beforeFormationsTitle" line="beforeFormations" />
+            <ul className={`grid gap-5 tablet:gap-x-6 ${on.season ? 'tablet:grid-cols-3' : 'tablet:grid-cols-2'}`}>
+              <First title="beforeSquadTitle" line="beforeSquad" />
+              {on.season && <First title="beforePlanTitle" line="beforePlan" />}
+              <First title="beforeFormationsTitle" line="beforeFormations" />
             </ul>
           </Stage>
           <Stage id="how-week" step={2} title="weekTitle" intro="weekIntro">

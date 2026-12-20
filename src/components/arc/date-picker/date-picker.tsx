@@ -111,10 +111,12 @@ export function DatePicker({ label, value, onChange, description, placeholder = 
     if ((event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") && !open) { event.preventDefault(); show(); }
     if (event.key === "Escape") close();
   };
-  /** Tabbing past the popover closes it; focus moving within the field keeps it open. */
+  /** Tabbing past the popover closes it; focus moving within the field keeps it open. Trak (TRAK-938): Safari leaves a
+   *  pressed button (the month, an arrow) unfocused and hands focus to the box around the field, such as Create's
+   *  pop-up; that box holds the field, so focus hasn't left it. A press outside still closes it (pointerdown above). */
   const onBlur = (event: FocusEvent<HTMLDivElement>) => {
     const next = event.relatedTarget as Node | null;
-    if (open && next && !rootRef.current?.contains(next)) { window.clearTimeout(closeTimer.current); setOpen(false); }
+    if (open && next && !rootRef.current?.contains(next) && !next.contains(rootRef.current)) { window.clearTimeout(closeTimer.current); setOpen(false); }
   };
 
   return <div className={[styles.field, className].filter(Boolean).join(" ")} ref={rootRef} onBlur={onBlur}>

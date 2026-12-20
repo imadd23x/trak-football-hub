@@ -51,7 +51,7 @@ describe('FixtureImport', () => {
     await user().upload(fileInput(), csv('2026-11-14,10:00,,Rivals FC,,,', '2026-02-31,18:00,,Other FC,,,'))
 
     const bad = await screen.findByRole('listitem', { name: 'Line 3' })
-    expect(within(bad).getByText(/not a real date/i)).toBeInTheDocument()
+    expect(within(bad).getByText(/is not possible/i)).toBeInTheDocument()
     expect(screen.getByText(/1 needs fixing/i)).toBeInTheDocument()
     expect(addButton()).toBeDisabled()
 
@@ -60,7 +60,7 @@ describe('FixtureImport', () => {
     await user().clear(date)
     await user().type(date, '2026-02-28')
 
-    expect(within(bad).queryByText(/not a real date/i)).not.toBeInTheDocument()
+    expect(within(bad).queryByText(/is not possible/i)).not.toBeInTheDocument()
     expect(addButton()).toBeEnabled()
     expect(addButton()).toHaveAccessibleName('Add 2 fixtures')
     await user().click(addButton())

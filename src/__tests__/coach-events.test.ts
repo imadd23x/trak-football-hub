@@ -72,7 +72,7 @@ describe('coach event form', () => {
   })
 
   it('refuses an impossible date, a missing start time, and an untitled "other"', () => {
-    expect(formProblem({ ...match, date: '2026-02-31' })).toBe('Select a real date and time')
+    expect(formProblem({ ...match, date: '2026-02-31' })).toBe('Select a date and a start time')
     // TRAK-157: every event needs a start time, with or without a meet time.
     expect(formProblem({ ...match, time: '' })).toBe('Select a start time')
     expect(formProblem({ ...match, time: '', meetTime: '' })).toBe('Select a start time')

@@ -116,6 +116,8 @@ async function checkCard(page: Page, card: Locator, photo: string, label: string
   const src = await img.evaluate((el: HTMLImageElement) => el.currentSrc)
   expect(src).toMatch(new RegExp(`/events/${photo}(-phone)?\\.jpg$`))
   if (label === 'phone') expect(src).toContain(`/events/${photo}-phone.jpg`)
+  // TRAK-933: a laptop's card is wider than the phone copy (720 px), so it loads the full photo.
+  else expect(src).toContain(`/events/${photo}.jpg`)
   const time = card.locator('.font-kit')
   await expect(time).toHaveText(/^\d{2}:\d{2}$/)
   expect(await time.evaluate(el => getComputedStyle(el).fontFamily)).toMatch(/^"?Big Shoulders/)
@@ -199,6 +201,13 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
       expect(whole.y + whole.height - (clock.y + clock.height)).toBeLessThanOrEqual(26)
       if (label === 'phone') expect(clock.y).toBeGreaterThanOrEqual(row.y + row.height)
       else expect(Math.abs((clock.y + clock.height) - (row.y + row.height))).toBeLessThanOrEqual(12)
+      // TRAK-933 (Imad, 19 Dec): on a phone the countdown makes the card taller, and the photo stays the square at its
+      // top (the card's shape before), not blown up to fill it. A card wider than it is tall is filled.
+      const photo = await box(card.locator('img').first())
+      if (label === 'phone') {
+        expect(Math.abs(photo.height - photo.width)).toBeLessThanOrEqual(1)
+        expect(photo.height).toBeLessThan(whole.height - 40)
+      } else expect(Math.abs(photo.height - whole.height)).toBeLessThanOrEqual(1)
       await page.evaluate(() => document.fonts.ready)
       await card.screenshot({ path: info.outputPath(`874-${name.replace(' ', '-').toLowerCase()}-${width}.png`) })
       // A button does its own thing: its menu opens and the page stays.

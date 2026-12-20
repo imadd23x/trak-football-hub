@@ -118,15 +118,16 @@ function SquadPlanCard({ coachId, squad, onOpen, className }: { coachId: string;
           <Badge tone={label.tone} size="md" dot={label.tone === 'success'} pill>{label.text}</Badge>
         </button>
         {!open && <SeasonBar plan={plan} left={left} />}
-        {/* TRAK-923: open, the weeks left, View plan and the arrow; on a phone on their own line, View plan at its right. */}
+        {/* TRAK-923: open, the weeks left, View plan and the arrow; on a phone on their own line, View plan at its right.
+            Where the words are long (Greek on a phone) the weeks-left words wrap; View plan and the arrow never shrink. */}
         <div className={`relative flex flex-none items-center gap-3 laptop:ml-auto laptop:w-auto laptop:gap-4 ${open ? 'w-full' : 'ml-auto'}`}>
           {weeks != null
-            ? <span className="flex items-baseline gap-1.5 whitespace-nowrap text-sm text-ink-2"><b className="font-kit text-[26px] font-normal leading-none text-ink">{weeks}</b>{' '}{t('seasonPlan:weeksLeftWord', { count: weeks })}</span>
+            ? <span className="flex min-w-0 items-baseline gap-1.5 text-sm text-ink-2 laptop:whitespace-nowrap"><b className="shrink-0 font-kit text-[26px] font-normal leading-none text-ink">{weeks}</b>{' '}<span className="min-w-0">{t('seasonPlan:weeksLeftWord', { count: weeks })}</span></span>
             : left && <span className="text-sm text-ink-2">{left}</span>}
-          {open && <Button variant="secondary" size="sm" className="ml-auto laptop:ml-0" onClick={() => toPlan()}>{t('seasonPlan:viewPlan')}</Button>}
+          {open && <Button variant="secondary" size="sm" className="ml-auto shrink-0 laptop:ml-0" onClick={() => toPlan()}>{t('seasonPlan:viewPlan')}</Button>}
           <button type="button" aria-expanded={open} aria-controls={`season-plan-body-${squad}`} onClick={toggle}
             aria-label={t(open ? 'seasonPlan:foldPlan' : 'seasonPlan:openPlan', { squad })}
-            className="grid size-10 place-items-center rounded-xl text-ink-2 hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            className="grid size-10 shrink-0 place-items-center rounded-xl text-ink-2 hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             {open ? <ChevronUp size={20} aria-hidden="true" /> : <ChevronDown size={20} aria-hidden="true" />}
           </button>
         </div>

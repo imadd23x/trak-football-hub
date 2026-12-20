@@ -178,6 +178,13 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
     const [v, l] = [(await view.boundingBox())!, (await line.boundingBox())!]
     expect(v.y + v.height).toBeLessThanOrEqual(l.y)
     if (phone) expect(l.x + l.width - (v.x + v.width)).toBeLessThanOrEqual(60)
+    // View plan and the fold arrow stay whole inside the card (in Greek too: the weeks-left words wrap, never push them out).
+    const c = (await card.boundingBox())!
+    for (const b of [view, card.locator('button[aria-expanded][aria-label]').first()]) {
+      const r = (await b.boundingBox())!
+      expect(r.x).toBeGreaterThanOrEqual(c.x)
+      expect(r.x + r.width, 'a header button runs past the card').toBeLessThanOrEqual(c.x + c.width - 8)
+    }
 
     // The report line: past, then due, then coming; the first due one labelled, clear of its neighbours' numbers.
     const kinds = await line.locator('li[data-report]').evaluateAll(lis => lis.map(li => li.getAttribute('data-report')))

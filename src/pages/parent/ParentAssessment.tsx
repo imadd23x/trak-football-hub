@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { ArrowRight, UserRound } from 'lucide-react'
+import { UserRound } from 'lucide-react'
 import { MobileShell, NavBar } from '@/components/trak'
 import { ParentChildSelector, ParentFamilyContent, ParentLoadError, ParentLoading } from '@/components/parent/ParentFamily'
 import { ParentAssessmentCard } from '@/components/parent/ParentAssessmentCard'
@@ -91,11 +91,11 @@ export default function ParentAssessment() {
                 <div className={familyStack}>
                   {progress}
                   <div className="flex flex-wrap gap-x-6">
-                    {matchId && <Link to={`/parent/match/${encodeURIComponent(matchId)}`} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand">
-                      {t('common:matchDetails')} <ArrowRight size={16} aria-hidden="true" /></Link>}
+                    {matchId && <Link to={`/parent/match/${encodeURIComponent(matchId)}`} className="inline-flex min-h-11 items-center text-sm font-medium text-brand underline underline-offset-4">
+                      {t('common:matchDetails')}</Link>}
                     {/* TRAK-530: the new look lists reports, not assessments. */}
-                    <Link to="/parent/assessments" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand">
-                      {t('common:allReports')} <ArrowRight size={16} aria-hidden="true" /></Link>
+                    <Link to="/parent/assessments" className="inline-flex min-h-11 items-center text-sm font-medium text-brand underline underline-offset-4">
+                      {t('common:allReports')}</Link>
                   </div>
                 </div>
               </div>}

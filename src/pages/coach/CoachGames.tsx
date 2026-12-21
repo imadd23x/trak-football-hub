@@ -44,7 +44,7 @@ const FILL = { width: '100%' }
 const details = (game: Game) => [
   game.home_away === 'home' ? i18n.t('coachSchedule:home') : game.home_away === 'away' ? i18n.t('coachSchedule:away') : '',
   venueName(game.venue),
-].filter(Boolean).join(' · ')
+].filter(Boolean).join(', ')
 
 export default function CoachGames() {
   const { user } = useAuth()
@@ -176,7 +176,7 @@ export function CoachPastMatches() {
             {shownGames.length === 0 ? <p className="text-[15px] text-ink-2">{t('coachMatches:noPastMatch', { query: query.trim() })}</p>
               : <MatchList title={t('coachMatches:pastMatches')} rows={shownGames.map(game => {
                 const evaluation = evaluations.data?.get(game.id)
-                const line = [gameWhen(game).day, competitionOf(game), everySquad ? game.squad : null].filter(Boolean).join(' · ')
+                const line = [gameWhen(game).day, competitionOf(game), everySquad ? game.squad : null].filter(Boolean).join(', ')
                 if (evaluation?.publishedAt) {
                   // TRAK-362: said the same way as on Home's Season plan card.
                   const result = matchResult(evaluation.ourScore, evaluation.theirScore)

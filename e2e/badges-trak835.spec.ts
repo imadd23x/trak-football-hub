@@ -90,7 +90,7 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     const sheet = page.getByRole('dialog', { name: 'Matches' })
     await expect(sheet).toContainText('First goal')
     await expect(sheet).toContainText('Score your first goal.')
-    await expect(sheet).toContainText('Earned')
+    await expect(sheet).not.toContainText('Earned') // TRAK-960: the lit badge says it; no "● Earned" line
     const earnedPin = sheet.locator('[data-pin]')
     await expect(earnedPin).toHaveAttribute('data-pin', 'turning')
     await expect(earnedPin).not.toHaveCSS('filter', /grayscale/)

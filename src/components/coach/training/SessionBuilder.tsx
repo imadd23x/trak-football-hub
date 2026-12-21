@@ -91,7 +91,7 @@ export function BuildStart({ plan, onOpen }: { plan: ReturnType<typeof useNextPl
               {plan.everySquad && next.training.squad && <TrainingSquad squad={next.training.squad} />}</span>
             <span className="text-lg font-semibold">{gameWhen(next.training).day}</span>
             <span className={`text-sm ${ON_PINE_SOFT}`}>{[gameWhen(next.training).time, planWord(next),
-              minutes ? length ? t('coachTraining:minutesOf', { total: minutes, length }) : t('coachHome:minutes', { count: minutes }) : null].filter(Boolean).join(' · ')}</span>
+              minutes ? length ? t('coachTraining:minutesOf', { total: minutes, length }) : t('coachHome:minutes', { count: minutes }) : null].filter(Boolean).join(', ')}</span>
           </span>
           <ChevronRight aria-hidden size={20} className="flex-none" />
         </button>
@@ -192,7 +192,7 @@ export function BuilderPanel({ next, b, everySquad, onPick, onClose }: { next: N
   const end = length && training.ends_at ? localParts(training.ends_at).time : null
   const total = next.fits ? plannedMinutes(b.slots) : totalMinutes(next.parts)
   const over = length ? total - length : 0
-  const where = [start && end ? `${start} – ${end}` : start, venueName(training.venue)].filter(Boolean).join(' · ')
+  const where = [start && end ? `${start} – ${end}` : start, venueName(training.venue)].filter(Boolean).join(', ')
 
   return <section aria-label={t('coachTraining:nextTraining')} className={PANEL}>
     <div className="flex flex-wrap items-center gap-x-6 gap-y-3">

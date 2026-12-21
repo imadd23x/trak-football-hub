@@ -917,7 +917,7 @@
   "lib-steal-the-ball": {
     "name": "Steal the ball",
     "rule": "Win the ball and keep it",
-    "why": "Real tackles happen against someone who doesn’t want to lose the ball.",
+    "why": "In a match, tackles happen against someone who wants to keep the ball.",
     "how": [
       "Attackers each have a ball inside the area.",
       "Defenders try to win a ball and keep it.",

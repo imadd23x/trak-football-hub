@@ -80,10 +80,10 @@ async function open(page: Page, context: BrowserContext, width: number, height: 
 const WORDS = {
   en: { positions: 'Player positions and objectives', pitch: 'Positions', editPositions: 'Edit positions', defenders: 'Defenders', add: 'Move Andrea Pirlo to Defenders', done: 'Done', rest: 'Rest of the squad',
     editObjectives: 'Edit objectives', objectives: 'Season objectives', editSchedule: 'Edit schedule', every: 'Report day every', ten: '10 weeks', twelve: '12 weeks',
-    reportDays: 'Report days', save: 'Save', noPosition: 'No position yet · 1' },
+    reportDays: 'Report days', save: 'Save', noPosition: 'No position yet (1)' },
   el: { positions: 'Θέσεις και στόχοι παικτών', pitch: 'Θέσεις', editPositions: 'Επεξεργασία θέσεων', defenders: 'Αμυντικοί', add: 'Andrea Pirlo: μετακίνηση στους Αμυντικοί', done: 'Τέλος', rest: 'Υπόλοιπη ομάδα',
     editObjectives: 'Επεξεργασία στόχων', objectives: 'Στόχοι σεζόν', editSchedule: 'Επεξεργασία προγράμματος', every: 'Ημέρα αναφοράς κάθε', ten: '10 εβδομάδες', twelve: '12 εβδομάδες',
-    reportDays: 'Ημέρες αναφοράς', save: 'Αποθήκευση', noPosition: 'Χωρίς θέση ακόμα · 1' },
+    reportDays: 'Ημέρες αναφοράς', save: 'Αποθήκευση', noPosition: 'Χωρίς θέση ακόμα (1)' },
 } as const
 const noSidewaysScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
 const box = async (page: Page, selector: string) => (await page.locator(selector).first().boundingBox())!
@@ -103,7 +103,7 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
     }))
     const along = lines.map(([line, , top, left]) => [line, laptop ? -left : top] as const).sort((a, b) => a[1] - b[1]).map(([line]) => line)
     expect(along).toEqual(['Attacker', 'Midfielder', 'Defender', 'Goalkeeper'])
-    expect(lines.find(([line]) => line === 'Defender')![1]).toBe(`${w.defenders} · 2`)
+    expect(lines.find(([line]) => line === 'Defender')![1]).toBe(`${w.defenders} (2)`)
     const face = await page.locator('[data-stack="Defender"] [role="img"]').first().boundingBox()
     expect(Math.round(face!.width)).toBe(36)
     // The one with no position yet stays under the pitch.
@@ -131,7 +131,7 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
     await page.screenshot({ path: testInfo.outputPath(`881-line-added-${width}-${language}.png`) })
     await sheet.getByRole('button', { name: w.done, exact: true }).click()
     await expect(sheet).toHaveCount(0)
-    await expect(page.locator('[data-stack="Defender"]')).toHaveAttribute('aria-label', `${w.defenders} · 3`)
+    await expect(page.locator('[data-stack="Defender"]')).toHaveAttribute('aria-label', `${w.defenders} (3)`)
 
     // Edit objectives: a 520 px pop-up on a laptop.
     await page.getByRole('button', { name: w.editObjectives, exact: true }).click()

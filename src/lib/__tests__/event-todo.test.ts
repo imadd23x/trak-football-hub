@@ -53,7 +53,7 @@ describe('TRAK-622: Add to To-do on an event', () => {
   })
 
   it("leaves room for the event's name in a to-do's 120 characters", () => {
-    expect(wordsMax('Drinks')).toBe(111)
+    expect(wordsMax('Drinks')).toBe(109)
     expect(wordsMax('x'.repeat(200))).toBe(1)
   })
 })

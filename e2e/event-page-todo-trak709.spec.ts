@@ -76,7 +76,7 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1280, 800, 'laptop']
     await form.getByRole('button', { name: 'Add to To-do' }).click()
     await expect(page.getByText('In To-do')).toBeVisible()
     await expect(add).toHaveCount(0)
-    expect(posted).toEqual([expect.objectContaining({ title: 'Invite the team · Team drinks', urgent: false, calendar_event_id: 'ev-709' })])
+    expect(posted).toEqual([expect.objectContaining({ title: 'Invite the team for Team drinks', urgent: false, calendar_event_id: 'ev-709' })])
     await info.attach(`${label}-in-todo`, { body: await page.screenshot(), contentType: 'image/png' })
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
     expect(errors).toEqual([])

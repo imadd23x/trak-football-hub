@@ -36,13 +36,11 @@ import { shownJob } from '@/lib/games/job-words'
 
 const card = 'rounded-2xl border border-line bg-surface'
 const LETTER_WORD = { W: 'coachMatches:outcomeWon', D: 'coachMatches:outcomeDrew', L: 'coachMatches:outcomeLost' } as const
-const VERDICT_DOT: Record<string, string> = { yes: 'bg-success', partly: 'bg-warning', not_yet: 'bg-ink-3', above: 'bg-info', met: 'bg-success', below: 'bg-warning' }
 
-/** A result's word with its colour's dot: "• Won". */
+/** A result's word: "Won" (TRAK-960: no coloured dot beside it; the word says it). */
 function ResultWord({ letter, children }: { letter: Letter; children?: ReactNode }) {
   const { t } = useTranslation()
-  return <span className="inline-flex items-center gap-1.5">
-    <span aria-hidden="true" className="size-2 flex-none rounded-full" style={{ background: RESULT_COLOURS[letter].background }} />
+  return <span className="inline-flex items-center">
     {t(LETTER_WORD[letter])}{children}
   </span>
 }
@@ -127,14 +125,12 @@ export function PlayedRows({ matches, me, list }: { matches: PlayerMatch[]; me: 
   </ul>
 }
 
-/** One answered line of the evaluation: the question's text, then how it went beside its colour's dot. */
+/** One answered line of the evaluation: the question's text, then how it went (TRAK-960: no dot). */
 function Verdict({ label, text, value, words }: { label: string; text: string; value: string | null; words: string | null }) {
   return <div className="grid gap-1.5 px-5 py-4">
     <p className="m-0 text-[13px] text-ink-3">{label}</p>
     {text && <p className="m-0 whitespace-pre-line break-words text-[15px] text-ink">{text}</p>}
-    {value && words && <p className="m-0 flex items-center gap-2 text-[15px] font-medium text-ink">
-      <span aria-hidden="true" className={`size-2.5 flex-none rounded-full ${VERDICT_DOT[value]}`} />{words}
-    </p>}
+    {value && words && <p className="m-0 text-[15px] font-medium text-ink">{words}</p>}
   </div>
 }
 

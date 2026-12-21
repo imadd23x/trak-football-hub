@@ -90,7 +90,7 @@ describe('TRAK-639: the Club drills page', { timeout: 20_000 }, () => {
     const wide = within(attacking).getByRole('link', { name: /Wide overload/ })
     expect(wide).toHaveAttribute('href', '/coach/training/drills/club/club-2')
     expect(within(wide).getByText('Game related')).toBeInTheDocument()
-    expect(within(wide).getByText('23 + 2 GK · 6×3′')).toBeInTheDocument()
+    expect(within(wide).getByText('23 + 2 GK, 6×3′')).toBeInTheDocument()
     expect(await within(wide).findByText('Used in 2 trainings')).toBeInTheDocument()
     expect(within(screen.getByRole('region', { name: 'Defending' })).getByText('Used in 1 training')).toBeInTheDocument()
     expect(within(screen.getByRole('region', { name: 'Set pieces' })).getByText('Used in 0 trainings')).toBeInTheDocument()

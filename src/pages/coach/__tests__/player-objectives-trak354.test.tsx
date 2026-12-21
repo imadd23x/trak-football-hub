@@ -102,9 +102,9 @@ describe('TRAK-354 player objectives', () => {
     expect(within(pat).getByText('Up to two at once. Untick one first.')).toHaveAttribute('role', 'status')
     expect(within(pat).getByText('2 of 2 selected.', { exact: false })).toBeInTheDocument()
 
-    await user().click(within(pat).getByRole('button', { name: 'Save · next: Synthetic Bo Midfielder' }))
+    await user().click(within(pat).getByRole('button', { name: 'Save and go to Synthetic Bo Midfielder' }))
     await waitFor(() => expect(saves).toEqual([{ p_squad_player_id: 'p1', p_objectives: [lib('Steps in to win it the moment we lose it', 'so-press'), lib('Wins their headers')] }]))
-    expect(await screen.findByRole('button', { name: 'Save · next: Synthetic Cy Attacker' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Save and go to Synthetic Cy Attacker' })).toBeInTheDocument()
     expect(screen.getByText('1 of 3 players has one or two')).toBeInTheDocument()
   }, 30_000)
 
@@ -117,7 +117,7 @@ describe('TRAK-354 player objectives', () => {
     expect(within(cy).getByRole('button', { name: /^Shoots early from the edge/ })).toHaveTextContent(/^Shoots early from the edge$/)
     await user().click(option(cy, 'Runs in behind'))
     // Save · next goes round to the first player still without one, as the mockup's does.
-    await user().click(within(cy).getByRole('button', { name: 'Save · next: Synthetic Pat Defender' }))
+    await user().click(within(cy).getByRole('button', { name: 'Save and go to Synthetic Pat Defender' }))
     await waitFor(() => expect(saves[0].p_objectives).toEqual([{ title: 'Shoots early from the edge', source: 'own', season_objective_id: null }, lib('Runs in behind')]))
     await user().click(within(await screen.findByRole('dialog', { name: "Synthetic's objectives" })).getByRole('button', { name: 'Cancel' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())

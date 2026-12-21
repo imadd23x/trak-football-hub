@@ -17,7 +17,7 @@ export function DrillCard({ drill, players, level, note = '', footer }: { drill:
   const { t } = useTranslation()
   const { details } = fit(drill, players, level, shownLanguage())
   const focus = FOCUS[drill.focus]
-  const sub = [note, focus ? t(focus) : ''].filter(Boolean).join(' · ')
+  const sub = [note, focus ? t(focus) : ''].filter(Boolean).join(', ')
   const box = 'overflow-hidden rounded-2xl border border-line bg-surface'
   const link = <Link to={drillPath(drill.id)}
     className={`flex flex-col transition-transform active:scale-[.98] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${footer ? 'flex-1 focus-visible:ring-inset' : `h-full ${box}`}`}>
@@ -25,7 +25,7 @@ export function DrillCard({ drill, players, level, note = '', footer }: { drill:
     <span className="grid gap-2 px-3 pt-2 pb-2.5 tablet:px-3.5 tablet:pb-3">
       <span className="text-[15px] font-medium leading-snug text-ink tablet:text-[17px]">{drill.name}</span>
       {sub && <span className="text-[13px] leading-snug text-ink-3">{sub}</span>}
-      <span className="mt-1 hidden text-[13px] leading-snug text-brand tablet:block">{details.numbers} · {details.area}</span>
+      <span className="mt-1 hidden text-[13px] leading-snug text-brand tablet:block">{details.numbers}, {details.area}</span>
     </span>
   </Link>
   return footer ? <div className={`flex h-full flex-col ${box}`}>{link}{footer}</div> : link

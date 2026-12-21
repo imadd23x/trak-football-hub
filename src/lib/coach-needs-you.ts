@@ -33,7 +33,7 @@ export function needsYou({ players, waitingForParent, assessments, now, evaluate
   /** Squads whose evaluation replaces the per-player Assess cards. */
   evaluatedSquads?: Set<string>
 }): NeedsYouItem[] {
-  const detail = (p: (typeof players)[number]) => [p.position, p.shirt_number != null ? `#${p.shirt_number}` : null].filter(Boolean).join(' · ')
+  const detail = (p: (typeof players)[number]) => [p.position, p.shirt_number != null ? `#${p.shirt_number}` : null].filter(Boolean).join(', ')
   const byId = new Map(players.map(p => [p.id, p]))
   const evaluated = (p: (typeof players)[number]) => !!evaluatedSquads?.has(p.age_group?.trim() ?? '')
   const lastAssessed = new Map<string, number>()

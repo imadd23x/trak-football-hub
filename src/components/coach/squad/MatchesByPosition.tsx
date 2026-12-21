@@ -44,7 +44,7 @@ export function MatchesByPosition({ played, main }: { played: LinesPlayed; main:
         return <div key={value} aria-hidden="true" data-line={value}
           className={`relative z-[1] flex flex-col items-center justify-center gap-px p-1 text-center text-ink [&+&]:border-l [&+&]:border-dashed [&+&]:border-pitch/40 ${value === main ? 'rounded-lg ring-2 ring-inset ring-brand' : ''}`}
           style={{ background: count ? `rgb(var(--t-pitch) / ${(0.12 + (count / most) * 0.33).toFixed(2)})` : undefined }}>
-          <span className="whitespace-nowrap text-[11px] font-bold tracking-wide text-ink-2">{shortWord(value)}{value === main ? ` · ${t('coachSquad:mainShort')}` : ''}</span>
+          <span className="whitespace-nowrap text-[11px] font-bold tracking-wide text-ink-2">{shortWord(value)}{value === main ? ` (${t('coachSquad:mainShort').toLocaleLowerCase()})` : ''}</span>
           <b className="text-[26px] font-bold leading-none tracking-tight">{count || '–'}</b>
           <span className="min-h-[13px] text-[11px] text-ink-2">{count ? t('coachSquad:matchWord', { count }) : ''}</span>
         </div>

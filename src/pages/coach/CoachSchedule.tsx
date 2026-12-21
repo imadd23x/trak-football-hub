@@ -697,7 +697,7 @@ export default function CoachSchedule() {
                       ) : titleText}
                       {/* TRAK-508: no kind word on screen; the row's coloured line says it. A screen reader still hears it. */}
                       <span className="sr-only">{t(TYPE_WORD[ev.type])}</span>
-                      {/* TRAK-913: squad · place, as Coming up; the place itself opens Maps (TRAK-255). Meet time, kit and
+                      {/* TRAK-913: squad, place, as Coming up; the place itself opens Maps (TRAK-255). Meet time, kit and
                           home or away are in the event's pop-up. */}
                       {(place || everySquad) && <span className="flex min-w-0 items-center gap-1 text-[13px] text-ink-2">
                         {everySquad && <span className="flex-none">{squadName(ev.squad)}{place ? ' ·' : ''}</span>}
@@ -753,7 +753,7 @@ export default function CoachSchedule() {
                 <span className="grid min-w-0 flex-1">
                   <span className="break-words text-base font-medium text-ink">{shownTitle({ title: ev.title, opponent: ev.row!.opponent })}</span>
                   {(ev.venue || everySquad) && <span className="truncate text-[13px] text-ink-2">
-                    {[everySquad ? squadName(ev.squad) : null, ev.venue ? venueParts(ev.venue)?.text : null].filter(Boolean).join(' · ')}</span>}
+                    {[everySquad ? squadName(ev.squad) : null, ev.venue ? venueParts(ev.venue)?.text : null].filter(Boolean).join(', ')}</span>}
                 </span>
                 {!ev.row!.published && <span className={QUIET}>{t('coachHome:stateDraft')}</span>}
               </Link>

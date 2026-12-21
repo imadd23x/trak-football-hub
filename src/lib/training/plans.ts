@@ -54,7 +54,7 @@ export function sourceLabel(practice: Pick<Practice, 'source'> & { library_sessi
   if (practice.source === 'trak') return 'Trak drill'
   if (practice.source === 'library') {
     const session = practice.library_session ? sessionById(practice.library_session) : undefined
-    return session ? `Library · ${libraryOf(session).label}` : 'Library'
+    return session ? `Library: ${libraryOf(session).label}` : 'Library'
   }
   return practice.source === 'drill' ? 'Your drill' : 'Written here'
 }
@@ -91,7 +91,7 @@ export function overTime(planned: number, length: number | null): string | null 
 /** TRAK-367: a practice on one line: its part, then its drill ("Rondo · Rondo 4 v 2 with a target"). Only the name when
  *  they're the same, or it's an older plan with no parts. */
 export const practiceLine = (practice: { name: string; part?: string | null }) =>
-  practice.part && practice.part !== practice.name ? `${practice.part} · ${practice.name}` : practice.name
+  practice.part && practice.part !== practice.name ? `${practice.part}: ${practice.name}` : practice.name
 
 /* TRAK-297 (Training 4/5): Copy a past session. */
 
@@ -105,8 +105,8 @@ export function searchSessions<T extends { title: string; practices: { name: str
   })
 }
 
-/** "4 practices · 90 min · Rondos 4v1, Pressing zones, 8v8, Huddle". */
+/** "4 practices, 90 min: Rondos 4v1, Pressing zones, 8v8, Huddle". */
 export function sessionSummary(practices: Pick<Practice, 'name' | 'minutes'>[]): string {
   const count = i18n.t('coachTraining:practiceCount', { count: practices.length })
-  return [count, i18n.t('coachHome:minutes', { count: plannedMinutes(practices) }), practices.map(p => p.name).join(', ')].join(' · ')
+  return `${count}, ${i18n.t('coachHome:minutes', { count: plannedMinutes(practices) })}: ${practices.map(p => p.name).join(', ')}`
 }

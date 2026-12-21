@@ -221,7 +221,7 @@ function AccountSettings({ userId }: { userId: string }) {
   })
   const named = role !== 'player'
   const nameChanged = named && nameDraft !== displayName
-  const subtitle = role === 'coach' ? [coachRoleVal, coachClub].filter(Boolean).join(' · ') || t('settings:subtitleCoach')
+  const subtitle = role === 'coach' ? [coachRoleVal, coachClub].filter(Boolean).join(', ') || t('settings:subtitleCoach')
     : role === 'parent' ? t('settings:subtitleParent') : role === 'player' ? t('settings:subtitlePlayer') : t('settings:subtitleAcademy')
 
   const sections: SettingsSection[] = [

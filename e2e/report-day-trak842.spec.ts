@@ -79,7 +79,7 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1024, 768, 'small-lap
     const list = page.getByRole('list', { name: 'Players' })
     await expect(list.getByRole('listitem')).toHaveCount(8, { timeout: 15_000 })
     // One header line: the squad and the period, and the missed date beside it; no helper line.
-    await expect(page.getByText(/^U16 · Report period /)).toBeVisible()
+    await expect(page.getByText(/^U16, Report period /)).toBeVisible()
     await expect(page.getByText(/^Due since \w{3} \d+ \w{3}$/)).toBeVisible()
     // Imad, 18 Dec: the solid yellow with dark words, never amber words.
     const due = page.getByText(/^Due since \w{3} \d+ \w{3}$/)
@@ -112,7 +112,7 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1024, 768, 'small-lap
     await expect(faces.getByRole('button', { name: 'Pedri González, To do' })).toHaveAttribute('aria-current', 'true')
     // TRAK-907: one sheet, a row per band on every size.
     expect(await bandColumns(page)).toBe(1)
-    await expect(page.getByText('Last time 5 · Steady')).toBeVisible()
+    await expect(page.getByText('Last time 5 (Steady)')).toBeVisible()
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await page.waitForTimeout(300)
     await page.screenshot({ path: `test-results/trak842-player-${name}.png`, fullPage: true })

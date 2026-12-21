@@ -98,7 +98,7 @@ export default function CoachSeasonPlan() {
           : <PageTop title={t('nav:seasonPlan')} trail={<CoachTrail current={t('nav:seasonPlan')} />}
             // TRAK-884: the plan's squad and shared pills hold their place while it loads (on a phone they wrap under the title).
             pill={!loaded && <><Bone className="h-8 w-36 rounded-[10px]" /><Bone className="h-6 w-28 rounded-md" /></>}
-            below={squad && !season.isPending && <p className="-mt-1 text-sm text-ink-3">{sideMenu ? '' : `${squad} · `}{sharedOn ? t('seasonPlan:sharedOn', { day: shortDate(sharedOn) }) : season.plan ? t('seasonPlan:draftOnlyYou') : t('seasonPlan:notStarted')}</p>} />}
+            below={squad && !season.isPending && <p className="-mt-1 text-sm text-ink-3">{sideMenu ? '' : `${squad}, `}{sharedOn ? t('seasonPlan:sharedOn', { day: shortDate(sharedOn) }) : season.plan ? t('seasonPlan:draftOnlyYou') : t('seasonPlan:notStarted')}</p>} />}
         {!squad ? <p className="text-sm text-ink-2">{t('seasonPlan:pickOneSquad')}</p>
           : season.error || objectives.error ? (
             <div className="arc grid justify-items-start gap-3">

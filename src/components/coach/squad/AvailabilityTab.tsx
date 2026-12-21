@@ -207,12 +207,12 @@ export function AvailabilityTab({ roster }: { roster: SquadRoster }) {
 
   const { date, time } = phoneEventTime(event)
   const what = isMatch ? (event.opponent ? t('coachSchedule:vsOpponent', { opponent: event.opponent }) : shownTitle(event)) : shownTitle(event)
-  const heading = [dayLabel(date), what].filter(Boolean).join(' · ')
+  const heading = [dayLabel(date), what].filter(Boolean).join(', ')
   const details = [
     time ? t(isMatch ? 'coachSquad:kickOffAt' : 'coachSquad:startsAt', { time }) : '',
     event.home_away === 'home' ? t('coachSchedule:home') : event.home_away === 'away' ? t('coachSchedule:away') : '',
     venueName(event.venue),
-  ].filter(Boolean).join(' · ')
+  ].filter(Boolean).join(', ')
 
   const step = (by: number) => { toggle.reset(); setMoved(null); setPick(upcoming[at + by].id) }
   const readError = confirmedQuery.error ?? absentQuery.error

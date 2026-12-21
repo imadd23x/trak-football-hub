@@ -215,7 +215,7 @@ async function saveDraft(page: Page) {
 }
 /** TRAK-878 (4a-11): a job in the coach's own words is Custom at the end of the place's jobs, then the words. */
 async function ownJob(page: Page, name: string, words: string) {
-  await page.getByRole('combobox', { name: `Job · only ${name} sees it` }).click()
+  await page.getByRole('combobox', { name: `Job. Only ${name} sees it.` }).click()
   await page.getByRole('option', { name: 'Custom', exact: true }).click()
   await page.getByRole('textbox', { name: 'Job in your words' }).fill(words)
 }
@@ -422,7 +422,7 @@ test("a game's line-up at 390 px: the player's sheet opens, scrolls and closes w
   await expect(sheet).toBeVisible()
   await sheet.getByRole('combobox', { name: 'Who plays here?' }).click()
   await page.getByRole('option', { name: /^Theodoros Zagorakis/ }).click()
-  await expect(sheet.getByRole('combobox', { name: 'Job · only Theodoros sees it' })).toBeVisible()
+  await expect(sheet.getByRole('combobox', { name: 'Job. Only Theodoros sees it.' })).toBeVisible()
   await ownJob(page, 'Theodoros', 'Command the box on crosses.')
   await page.waitForTimeout(400)
   await page.screenshot({ path: testInfo.outputPath('line-up-sheet-390.png') })
@@ -433,7 +433,7 @@ test("a game's line-up at 390 px: the player's sheet opens, scrolls and closes w
   const box = (await sheet.boundingBox())!
   await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.75)
   await page.mouse.wheel(0, 1200)
-  await expect(sheet.getByRole('group', { name: 'Expectation · only you' })).toBeInViewport()
+  await expect(sheet.getByRole('group', { name: 'Expectation. Only you see it.' })).toBeInViewport()
 
   await page.keyboard.press('Escape')
   await expect(sheet).toBeHidden()
@@ -915,7 +915,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await expect(review.getByRole('list', { name: 'The plan' }).getByRole('listitem')).toHaveCount(6)
     await expect(review.getByRole('listitem').filter({ hasText: /^Came on/ })).toHaveText('Came onNobody')
     await expect(review.getByRole('listitem').filter({ hasText: /^Moved/ })).toHaveText('MovedNobody')
-    await expect(review.getByText('Won 2–1 · 1 goal without a scorer', { exact: true })).toBeVisible()
+    await expect(review.getByText('Won 2–1, 1 goal without a scorer', { exact: true })).toBeVisible()
     await expect(page.getByRole('region', { name: 'Preview' })).toHaveCount(0)
     await expect(page.getByRole('region', { name: 'Who sees what' })).toHaveCount(0)
     // This match was made before New event asked the competition (Imad, 29 Oct): the Publish step asks it.
@@ -1099,7 +1099,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await expect(header.getByRole('heading', { level: 1, name: 'vs Parkview Athletic U16' })).toBeVisible()
     // Imad, 6 Nov: the kick-off apart from the day, and the age group with no count.
     const details = header.getByRole('heading', { level: 1 }).locator('xpath=../following-sibling::div[1]').locator(':scope > *')
-    await expect(details).toHaveText([/^\w{3} \d{1,2} \w{3}$/, /^Kick-off 11:00/, 'Rehearsal Park · Home', 'U16'])
+    await expect(details).toHaveText([/^\w{3} \d{1,2} \w{3}$/, /^Kick-off 11:00/, 'Rehearsal Park, Home', 'U16'])
     const tabs = page.getByRole('tablist', { name: 'This match' })
     await expect(tabs.getByRole('tab', { name: 'Evaluation', exact: true })).toBeVisible()
     await expect(tabs.getByRole('tab', { name: /^Game plan \d to do$/ })).toBeVisible()
@@ -1228,12 +1228,12 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
     const w = language === 'el'
       ? { save: 'Αποθήκευση πρόχειρου', review: 'Έλεγχος & αποστολή', more: 'Περισσότερες ενέργειες', next: 'Επόμενο: Ενδεκάδα και ρόλοι',
           lineUp: 'Ενδεκάδα', shape: 'Μορφή και διάταξη', instructions: 'Οδηγίες', scouting: 'Σκάουτινγκ', keeper: 'Τερματοφύλακας, θέση 1',
-          who: 'Ποιος παίζει εδώ;', job: 'Ρόλος · τον βλέπει μόνο ο παίκτης (Theodoros)', custom: 'Άλλο', own: 'Ρόλος με δικά σας λόγια',
-          ready: 'Βγες μπροστά μόλις χάσουμε την μπάλα', expectation: 'Προσδοκία · μόνο εσείς', lead: 'Ηγέτης' }
+          who: 'Ποιος παίζει εδώ;', job: 'Ρόλος. Τον βλέπει μόνο ο παίκτης (Theodoros).', custom: 'Άλλο', own: 'Ρόλος με δικά σας λόγια',
+          ready: 'Βγες μπροστά μόλις χάσουμε την μπάλα', expectation: 'Προσδοκία. Τη βλέπετε μόνο εσείς.', lead: 'Ηγέτης' }
       : { save: 'Save draft', review: 'Review & share', more: 'More actions', next: 'Next: Line-up and jobs',
           lineUp: 'Line-up', shape: 'Format and shape', instructions: 'Instructions', scouting: 'Scouting', keeper: 'Goalkeeper, slot 1',
-          who: 'Who plays here?', job: 'Job · only Theodoros sees it', custom: 'Custom', own: 'Job in your words',
-          ready: 'Step in the moment we lose it', expectation: 'Expectation · only you', lead: 'Lead' }
+          who: 'Who plays here?', job: 'Job. Only Theodoros sees it.', custom: 'Custom', own: 'Job in your words',
+          ready: 'Step in the moment we lose it', expectation: 'Expectation. Only you see it.', lead: 'Lead' }
     const plans = DRAFT()
     const { unexpected, errors } = await open(page, context, '/coach/matches/m-next?tab=plan', width, height, plans)
     const title = page.getByRole('heading', { level: 1 })

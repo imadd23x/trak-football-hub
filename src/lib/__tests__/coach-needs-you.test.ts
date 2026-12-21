@@ -13,7 +13,7 @@ describe('needs you', () => {
   it('flags a player never assessed after 3 weeks as urgent, and one not assessed for 2 weeks as a warning', () => {
     const items = run([player('a', 'Thierry Henry'), player('b', 'Patrick Vieira')], [assessed('b', '2026-10-05T12:00:00Z')])
     expect(items.map(i => [i.name, i.kind, i.urgent])).toEqual([['Thierry Henry', 'assess', true], ['Patrick Vieira', 'assess', false]])
-    expect(items[0]).toMatchObject({ detail: 'Midfielder · #8', reason: 'Never assessed, 5 weeks in the squad' })
+    expect(items[0]).toMatchObject({ detail: 'Midfielder, #8', reason: 'Never assessed, 5 weeks in the squad' })
   })
 
   it('leaves out a player assessed this week, and one new to the squad', () => {

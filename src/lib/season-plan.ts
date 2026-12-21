@@ -195,7 +195,7 @@ export function seasonLeft(plan: Pick<SeasonPlan, 'starts_on' | 'ends_on'>, toda
 /** TRAK-361: Home's folded line, where the plan stands and what comes next. */
 export function planState(plan: SeasonPlan, today = localTodayISO()): string {
   const label = planLabel(plan)
-  return label.tone === 'attention' ? label.text : [label.text, seasonLeft(plan, today)].filter(Boolean).join(' · ')
+  return label.tone === 'attention' ? label.text : [label.text, seasonLeft(plan, today)].filter(Boolean).join(', ')
 }
 
 /** TRAK-549 (Season plan card 1/5): where a started plan stands, as the card's label: green once shared, the needs-you

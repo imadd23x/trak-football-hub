@@ -102,7 +102,7 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
       expect(await label.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
     }
     for (const [line, count] of [['Goalkeepers', 2], ['Defenders', 7], ['Midfielders', 7], ['Attackers', 6]] as const) {
-      await expect(page.getByRole('heading', { name: `${line} · ${count}` })).toBeVisible()
+      await expect(page.getByRole('heading', { name: `${line} (${count})` })).toBeVisible()
     }
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
     // Every tap has saved by now, so the screenshot can't lose anything (see e2e/season-plan.spec.ts, 4 Nov).
@@ -152,7 +152,7 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
     }
     await expect(page.getByRole('region', { name: /^No position yet/ })).toHaveCount(0)
     for (const [line, count] of [['Attackers', 6], ['Midfielders', 7], ['Defenders', 7], ['Goalkeepers', 2]] as const)
-      await expect(page.getByRole('button', { name: `${line} · ${count}`, exact: true })).toBeVisible()
+      await expect(page.getByRole('button', { name: `${line} (${count})`, exact: true })).toBeVisible()
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
 
     // A role, from the full panel: the pencil in the line's pop-up.
@@ -184,7 +184,7 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
     await expect(moved).toBeVisible()
     await expect(moved).not.toContainText('Winger')
     await midfield.getByRole('button', { name: 'Done', exact: true }).click()
-    await expect(page.getByRole('button', { name: 'Midfielders · 8', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Midfielders (8)', exact: true })).toBeVisible()
 
     // By keyboard: a line, then Add; Escape returns to the line.
     await page.locator('[data-line="Defender"]').focus()
@@ -196,7 +196,7 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
     await page.keyboard.press('Escape')
     await expect(defenders).toHaveCount(0)
     await expect(page.locator('[data-line="Defender"]')).toBeFocused()
-    await expect(page.getByRole('button', { name: 'Defenders · 8', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Defenders (8)', exact: true })).toBeVisible()
     expect(unexpected).toEqual([])
   })
 }

@@ -107,7 +107,7 @@ export function PositionsObjectives({ coachId, lines, unplaced, rolesOf, objecti
 
         {lines.map(l => {
           const word = lineGroupWord(l.short), lit = line === l.value
-          return <button key={l.value} type="button" data-stack={l.value} aria-expanded={lit} aria-label={`${word} · ${l.players.length}`}
+          return <button key={l.value} type="button" data-stack={l.value} aria-expanded={lit} aria-label={`${word} (${l.players.length})`}
             onClick={() => (lit ? fold() : pickLine(l.value))} style={{ '--x': `${ALONG[l.value]}%` } as CSSProperties}
             className={`absolute left-1/2 top-[calc(100%-var(--x))] grid -translate-x-1/2 -translate-y-1/2 justify-items-start gap-2 whitespace-nowrap rounded-[14px] border px-4 py-3 text-surface transition-colors laptop:left-[var(--x)] laptop:top-1/2 ${FOCUS} ${
               lit ? `border-surface bg-surface/20 ${l.players.length ? 'laptop:hidden' : ''}` : `border-surface/15 bg-surface/[.07] hover:bg-surface/[.13] ${line ? 'opacity-60 laptop:opacity-100' : ''}`}`}>

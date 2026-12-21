@@ -126,7 +126,7 @@ describe('TRAK-342: Who’s here', { timeout: 30_000 }, () => {
     expect(await screen.findByRole('tab', { name: 'After training', selected: true })).toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'Your plan, for all 6' })).toBeInTheDocument()
     expect(screen.getByText('Trak checks it once you’re done with the register.')).toBeInTheDocument()
-    expect(within(screen.getByRole('list', { name: 'Today’s plan' })).queryByText(/Trak suggests/)).toBeNull()
+    expect(within(screen.getByRole('list', { name: 'Today’s plan' })).queryByText(/Suggestion:/)).toBeNull()
     await user.click(await screen.findByRole('button', { name: 'Sadio Mané: present' }))
     await user.click(screen.getByRole('button', { name: 'Done: 5 here' }))
     await waitFor(() => expect(calls).toHaveLength(1))
@@ -143,7 +143,7 @@ describe('TRAK-342: Who’s here', { timeout: 30_000 }, () => {
     expect(column('Dry warm-up')).toHaveTextContent('No change')
     expect(column('Dry warm-up')).toHaveTextContent('Works with any number. No change.')
     expect(column('Rondo')).toHaveTextContent('planned for 6: 1 grid of 6 (4 v 2)')
-    expect(column('Rondo')).toHaveTextContent('Trak suggests: Change to 1 grid of 5 (4 v 1).')
+    expect(column('Rondo')).toHaveTextContent('Suggestion: Change to 1 grid of 5 (4 v 1).')
     // Free play needs two teams of at least 8 players: too few, and nothing to swap to.
     expect(column('Game')).toHaveTextContent('Free play doesn’t work well with 5.')
     expect(screen.getByText('1 part needs a change. Select “Use it” or “Keep” for each. 1 part doesn’t work with 5 players. Change it yourself.')).toBeInTheDocument()

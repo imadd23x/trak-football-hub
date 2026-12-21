@@ -4,7 +4,7 @@
   "stepPlayerBands": "Player & bands",
   "stepObjectivesNotes": "Objectives & notes",
   "thePlayer": "the player",
-  "logged": " · logged {{time}}",
+  "logged": ", logged {{time}}",
   "sessionFallback": "Session",
   "notSavedUnconfirmed": "Not saved, and the reason could not be confirmed. Check your connection and try again.",
   "notSavedNeedsParent": "Not saved. {{name}} needs a parent's approval before they can be assessed.",
@@ -61,7 +61,6 @@
   "privateNoteWhat": "the private note",
   "noteExample": "e.g. First touch under pressure, positioning when defending set pieces",
   "overall": "Overall",
-  "ratingsLine": "Work rate {{workRate}} · Tactical {{tactical}} · Attitude {{attitude}} · Technical {{technical}} · Physical {{physical}} · Coachability {{coachability}}",
   "unpublishMessage": "Unpublish message",
   "waitTitle_parent": "Waiting for a parent",
   "waitTitle_signup": "Waiting for the player to sign up",
@@ -94,7 +93,7 @@
   "messageToPlayerCaps": "MESSAGE TO THE PLAYER",
   "couldntLoadMessage": "Couldn't load the message. Publish still sends it.",
   "noMessage": "No message",
-  "privateNoteCaps": "PRIVATE NOTE · ONLY YOU",
+  "privateNoteCaps": "PRIVATE NOTE. ONLY YOU SEE IT.",
   "changePlayerButton": "Change",
   "stepObjectives": "Objectives",
   "objectivesCaps": "OBJECTIVES",
@@ -108,7 +107,6 @@
   "stage_exploring_hint": "Not in games yet",
   "stage_emerging_hint": "In some games",
   "stage_consistent_hint": "In most games",
-  "ratingsLineFour": "Technical {{technical}} · Tactical {{tactical}} · Physical {{physical}} · Attitude {{attitude}}",
   "noOverallStages": "Stages have no overall band",
   "reflectionIn": "self-reflection in"
 }

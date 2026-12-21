@@ -4,7 +4,7 @@
  * their latest ratings in the squad's scheme.
  */
 import { describe, expect, it } from 'vitest'
-import { FOUR_BANDS, FOUR_STAGES, SIX_AREAS, fourLine, isStage, ratingColumns, schemeFor, schemeOf, youngSquad } from '@/lib/rating-areas'
+import { FOUR_BANDS, FOUR_STAGES, SIX_AREAS, areaRows, areasLine, isStage, ratingColumns, schemeFor, schemeOf, youngSquad } from '@/lib/rating-areas'
 import { allSet, bandMove, latestRatings, ratingsAverage, sameRatings, startEntry, toPublish, type Ratings } from '@/lib/evaluation'
 
 const r = (n: number): Ratings => ({ work_rate: n, tactical: n, attitude: n, technical: n, physical: n, coachability: n })
@@ -43,9 +43,15 @@ describe('TRAK-813 the scheme a squad rates', () => {
     })
   })
 
-  it('the four-area line shows numbers, or stage words with a blank for one not picked', () => {
-    expect(fourLine({ ...r(7), physical: 8 }, FOUR_BANDS)).toBe('Technical 7 · Tactical 7 · Physical 8 · Attitude 7')
-    expect(fourLine({ ...r(1), physical: -1 }, FOUR_STAGES)).toBe('Technical Emerging · Tactical Emerging · Physical  · Attitude Emerging')
+  it('TRAK-957: one row per area, a number or a stage word, blank for a stage not picked', () => {
+    expect(areaRows({ ...r(7), physical: 8 }, FOUR_BANDS).map(row => [row.word, row.shown])).toEqual([['Technical', '7'], ['Tactical', '7'], ['Physical', '8'], ['Attitude', '7']])
+    expect(areaRows({ ...r(1), physical: -1 }, FOUR_STAGES).map(row => row.shown)).toEqual(['Emerging', 'Emerging', '', 'Emerging'])
+    expect(areaRows(r(6), SIX_AREAS).map(row => row.key)).toEqual(SIX_AREAS.keys)
+  })
+
+  it('TRAK-957: the one-line form joins the areas with commas, no dots', () => {
+    expect(areasLine({ ...r(7), physical: 8 }, FOUR_BANDS)).toBe('Technical 7, Tactical 7, Physical 8, Attitude 7')
+    expect(areasLine({ ...r(1), physical: -1 }, FOUR_STAGES)).toBe('Technical Emerging, Tactical Emerging, Physical, Attitude Emerging')
   })
 })
 

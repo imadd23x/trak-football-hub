@@ -11,7 +11,7 @@ import { useTranslation } from '@/lib/i18n'
 import { PlanDropdown } from './PlanDropdown'
 
 /* TRAK-361 (Season plan 13/18, spec TRAK-348): the season plan's card under Needs you, where the academy's switch is
-   on. Folded, one line: the state and what comes next ("Shared 3 Nov · 34 weeks left"). Open: the season objectives,
+   on. Folded, one line: the state and what comes next ("Shared 3 Nov, 34 weeks left"). Open: the season objectives,
    each "No match yet" until TRAK-363 measures them; the player objectives in one folded row that lists every player,
    worst first; and View plan. Open or folded is kept on this device, per coach and per squad (Tarek, 3 Nov: the whole
    card folds). Under All, one folded row per squad, each opening that squad's card. Not started: TRAK-350's Start.

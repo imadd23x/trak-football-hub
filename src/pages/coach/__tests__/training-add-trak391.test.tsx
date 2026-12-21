@@ -152,7 +152,7 @@ describe('TRAK-391: Add to training', { timeout: 30_000 }, () => {
         { key: 'd1', type: 'own', name: 'Shooting', minutes: 20, drill: { ...practice(1, 'Shooting'), position: undefined, minutes: 0 } }] } }])
     renderApp(drillPath(corners.id))
     const list = await openPicker(user)
-    expect(within(list).getAllByRole('listitem').map(li => li.textContent?.split(' · ').at(-1)?.replace(/Add$/, ''))).toEqual(['Planned', 'Draft'])
+    expect(within(list).getAllByRole('listitem').map(li => li.textContent?.split(', ').at(-1)?.replace(/Add$/, ''))).toEqual(['Planned', 'Draft'])
     await user.click(within(list).getByRole('button', { name: /^Add to Pressing triggers/ }))
     await screen.findByRole('region', { name: 'Training plan review' })
     expect(rows().map(r => r.includes('Four corners') ? 'corners' : r.includes('Our warm-up') ? 'warm-up' : r.includes('Our game') ? 'game' : r))

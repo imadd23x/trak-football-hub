@@ -2,6 +2,7 @@ import { useState, type DragEvent } from 'react'
 import { format, parseISO } from 'date-fns'
 import { dateLocale, i18n, useTranslation } from '@/lib/i18n'
 import { FileUp, Pencil, Trash2 } from 'lucide-react'
+import { dayAtTime } from '@/lib/day-at-time'
 import {
   FIXTURE_TEMPLATE_CSV,
   checkRows,
@@ -62,7 +63,7 @@ function summary(f: Fixture): string {
   const what = f.kind === 'match'
     ? `${i18n.t('coachSchedule:fxMatchVs', { opponent: f.opponent })}${side ? ` (${side})` : ''}`
     : i18n.t('coachSchedule:kindTraining')
-  return [day, f.kickoff ?? i18n.t('coachSchedule:fxTimeTbc'), what].join(' · ')
+  return [f.kickoff ? dayAtTime(day, f.kickoff) : `${day}, ${i18n.t('coachSchedule:fxTimeTbc')}`, what].join(', ')
 }
 
 export function FixtureImport({ onConfirm, existingKeys }: FixtureImportProps) {
@@ -183,7 +184,7 @@ export function FixtureImport({ onConfirm, existingKeys }: FixtureImportProps) {
               t('coachSchedule:fxToAdd', { count: toAdd.length }),
               needFixing > 0 ? t('coachSchedule:fxNeedFixing', { count: needFixing }) : null,
               known > 0 ? t('coachSchedule:fxKnown', { count: known }) : null,
-            ].filter(Boolean).join(' · ')}
+            ].filter(Boolean).join(', ')}
           </p>
 
           <ul className="space-y-2">

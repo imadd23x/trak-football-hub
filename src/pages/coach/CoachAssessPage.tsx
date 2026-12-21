@@ -13,7 +13,7 @@ import { MobileShell, BandPill, NavBar } from '@/components/trak'
 import { QuickAdd } from '@/components/coach/QuickAdd'
 import { SliderInput } from '@/components/trak/SliderInput'
 import { StageButtons } from '@/components/trak/StageButtons'
-import { AREA_WORD, SIX_AREAS, fourLine, isStage, ratingColumns, schemeFor, schemeOf, type AreaKey, type Scheme } from '@/lib/rating-areas'
+import { AREA_WORD, SIX_AREAS, areaRows, isStage, ratingColumns, schemeFor, schemeOf, type AreaKey, type Scheme } from '@/lib/rating-areas'
 import { scoreColor, scoreToBand } from '@/lib/rating-engine'
 import { BANDS } from '@/lib/types'
 import type { BandType } from '@/lib/types'
@@ -283,7 +283,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
   const loggedAt = (s: any) => s.created_at
     ? t('coachAssess:logged', { time: new Date(s.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) }) : ''
   // TRAK-425: the day reads "Mon 9 Nov" as everywhere else; the logged time still tells two same-day, same-title sessions apart (TRAK-100).
-  const sessionLabel = (s: any) => `${s.title || t('coachAssess:sessionFallback')}${s.session_date ? ` · ${format(parseISO(s.session_date), 'EEE d MMM')}` : ''}${loggedAt(s)}`
+  const sessionLabel = (s: any) => `${s.title || t('coachAssess:sessionFallback')}${s.session_date ? `, ${format(parseISO(s.session_date), 'EEE d MMM')}` : ''}${loggedAt(s)}`
   const message = shared.trim()
   // True only while the box holds exactly what the family can already read.
   const liveUnchanged = sharedPublished && publishedBody !== null && message === publishedBody.trim()
@@ -322,8 +322,6 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
   const stagesSet = !stages || scheme.keys.every(key => isStage(values[key]))
   // Until the switch answers, it isn't known whether this squad rates six or four: Next waits.
   const playerReady = !!playerId && formReady && !consentWait && stagesSet && idp.known
-  const ratingsLine = scheme === SIX_AREAS ? t('coachAssess:ratingsLine', { workRate, tactical, attitude, technical, physical, coachability })
-    : fourLine(values, scheme)
   const plan = useQuery({ queryKey: seasonPlanKey(userId, squad), queryFn: () => loadSeasonPlan(userId!, squad!), enabled: seasonPlanOn && !!userId && !!squad })
   const asksObjectives = seasonPlanOn && !!plan.data?.shared_at
   // TRAK-532 (Imad, 21 Nov): there, one Save (no Publish, no Save draft) and no message to the player; the private
@@ -665,7 +663,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
         {!selectedPlayer && <div className="arc">
           <Select label={t('nav:player')} placeholder={t('coachAssess:selectPlayer')} disabled={saving || choicesLoading} value={playerId} onValueChange={setPlayerId}
             options={players.filter(p => inSquad(p.age_group) || p.id === playerId).map(p => ({ value: p.id,
-              label: joining?.has(p.id) ? `${p.player_name} · ${t('coachAssess:reflectionIn')}` : p.player_name }))} />
+              label: joining?.has(p.id) ? `${p.player_name} (${t('coachAssess:reflectionIn')})` : p.player_name }))} />
         </div>}
 
         {/* ---- 3. no session to select (TRAK-500); an opened row says which one it is ---- */}
@@ -724,7 +722,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
             <span aria-hidden="true" className="h-1.5 w-24 overflow-hidden rounded-full bg-raised">
               <span className="block h-full rounded-full" style={{ width: `${avg * 10}%`, backgroundColor: scoreColor(avg) }} />
             </span>
-            <span className="text-sm text-ink-2">{bandWord(overallCfg.word)} · {(Math.round(avg * 10) / 10).toFixed(1)}</span>
+            <span className="text-sm text-ink-2">{bandWord(overallCfg.word)} ({(Math.round(avg * 10) / 10).toFixed(1)})</span>
           </span>
         </div>}
 
@@ -819,8 +817,18 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
               // TRAK-500: only an opened row saved with a session or Started/Sub shows them.
               [t('coachAssess:sessionFallback'), openedSession ? sessionLabel(openedSession) : null],
               [t('coachAssess:appearance'), appearance ? appearanceWord(appearance) : null],
-              [t('coachAssess:overall'), stages ? null : `${bandWord(overallCfg.word)} · ${(Math.round(avg * 10) / 10).toFixed(1)}`],
-              [t('coachAssess:stepRatings'), ratingsLine],
+              // TRAK-957: the word on the left, its score on the right, one row each (no "·" line); at most 320 px wide, so on a
+              // laptop the score stays beside its word.
+              [t('coachAssess:overall'), stages ? null : <span className="flex max-w-xs justify-between gap-3">
+                <span className="min-w-0">{bandWord(overallCfg.word)}</span>
+                <span className="shrink-0 tabular-nums">{(Math.round(avg * 10) / 10).toFixed(1)}</span>
+              </span>],
+              [t('coachAssess:stepRatings'), <ul aria-label={t('coachAssess:stepRatings')} className="m-0 grid max-w-xs list-none gap-1 p-0">
+                {areaRows(values, scheme).map(row => <li key={row.key} className="flex justify-between gap-3">
+                  <span className="min-w-0">{row.word}</span>
+                  <span className="shrink-0 tabular-nums">{row.shown}</span>
+                </li>)}
+              </ul>],
               [t('coachAssess:stepObjectives'), !asksObjectives || !(finalCheckIn || playerObjectives.isSuccess) ? null
                 : <ul aria-label={t('coachAssess:stepObjectives')} className="m-0 grid list-none gap-1 p-0">
                   {(finalCheckIn

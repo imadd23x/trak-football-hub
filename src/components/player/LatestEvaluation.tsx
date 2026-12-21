@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
 import { Badge } from '@/components/arc/badge/badge'
 import { CategoryBar } from '@/components/trak/CategoryBar'
 import { LoadError } from '@/components/trak/LoadError'
@@ -60,8 +59,8 @@ export function LatestReport({ childId, readerId, as }: { childId: string; reade
     </div>
     {now && <BandBars assessment={now} />}
     <Link to={`/${as}/report/${encodeURIComponent(latest.evaluation_id)}`}
-      className="inline-flex min-h-11 items-center gap-1 justify-self-start text-sm font-medium text-brand focus-visible:ring-2 focus-visible:ring-primary rounded-md">
-      {t('common:openReport')} <ArrowRight size={16} aria-hidden="true" />
+      className="inline-flex min-h-11 items-center justify-self-start text-sm font-medium text-brand underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+      {t('common:openReport')}
     </Link>
   </section>
 }

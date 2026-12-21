@@ -132,7 +132,7 @@ describe('TRAK-387: the Library home', { timeout: 20_000 }, () => {
     roster(15)
     renderApp('/coach/training/drills/kind/skill')
     // TRAK-520: the pictures say it; no "Each picture is set for 15 players." line.
-    expect((await screen.findAllByText('15 players, 6v2 and 5v2 · 11x11 m each')).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText('15 players, 6v2 and 5v2, 11x11 m each')).length).toBeGreaterThan(0)
     expect(screen.queryByText(/Each picture is set for/)).toBeNull()
   })
 

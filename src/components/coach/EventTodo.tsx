@@ -12,6 +12,7 @@ import { useTranslation } from '@/lib/i18n'
 import { EVENT_TODO_ACTIONS, EVENT_TODO_WHENS, dueOn, eventTodoStates, firstWhen, whenOffered, wordsMax,
   type EventTodoAction, type EventTodoState, type EventTodoWhen } from '@/lib/event-todo'
 import { useAddTodo, useLinkedTodos } from './home/useOwnTodos'
+import { dayAtTime } from '@/lib/day-at-time'
 
 /* TRAK-622 (Other events → To-do 2/6, spec TRAK-620; Kostas's 28 Nov mockup): Add to To-do on an "Other" event. One
    pop-up asks what to do (Invite the team, Be there, Bring or buy something, or the coach's own words) and when it shows
@@ -82,7 +83,7 @@ function AddEventTodoSheet({ event, today, open, onOpenChange }: {
   const due = dueOn(when, event.day, today)
   const doing = action === 'else' ? words.trim() : t(ACTION_WORD[action])
   const line = t('coachHome:eventTodoLine', { action: doing || t('coachHome:eventTodoElsePh'), event: event.title })
-  const place = [event.title, isToday ? t('coachHome:eventTodoToday') : evalDay(event.day), event.time, event.venue].filter(Boolean).join(' · ')
+  const place = [event.title, dayAtTime(isToday ? t('coachHome:eventTodoToday') : evalDay(event.day), event.time), event.venue].filter(Boolean).join(', ')
   const reset = () => { setAction('invite'); setWhen(firstWhen('invite', event.day, today)); setWords('') }
   const close = () => { onOpenChange(false); reset() }
   const pick = (next: EventTodoAction) => { setAction(next); setWhen(firstWhen(next, event.day, today)) }

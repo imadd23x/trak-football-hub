@@ -1,4 +1,4 @@
-/** Design standard step 2 (TRAK-769): the squad picker in the laptop rail is a compact pill, "U16 · 15", on one line. */
+/** Design standard step 2 (TRAK-769): the squad picker in the laptop rail is a compact pill, "U16, 15", on one line. */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -14,7 +14,7 @@ describe('the squad pill', () => {
       workspaces={[{ id: 'u16', name: 'U16', plan: '15 players', count: 15 }]} />)
     const trigger = screen.getByRole('button', { name: /U16/ })
     expect(trigger.getAttribute('data-size')).toBe('compact')
-    expect(trigger.textContent).toContain('U16 · 15')
+    expect(trigger.textContent).toContain('U16, 15')
     expect(trigger.textContent).not.toContain('15 players')
   })
 
@@ -39,7 +39,7 @@ describe('the pill keeps its count (step 2 review)', () => {
       workspaces={[{ id: 'all', name: 'All squads', plan: '41 players', count: 41 }]} />)
     const trigger = screen.getByRole('button', { name: /All squads/ })
     expect(trigger.querySelector('[data-pill-name]')?.textContent).toBe('All squads')
-    expect(trigger.querySelector('[data-pill-count]')?.textContent).toBe(' · 41')
+    expect(trigger.querySelector('[data-pill-count]')?.textContent).toBe(', 41')
     expect(css).toMatch(/\.compactLine\s*\{[^}]*font-size:\s*14px/)
     expect(css).toMatch(/\.pillCount\s*\{[^}]*flex:\s*none/)
   })

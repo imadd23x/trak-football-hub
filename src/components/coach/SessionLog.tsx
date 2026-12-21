@@ -65,7 +65,7 @@ export function SessionLog({ sessionId, coachId }: { sessionId: string; coachId:
                 (r.goals ?? 0) > 0 && t('coachSchedule:goalCount', { count: r.goals ?? 0 }),
                 (r.assists ?? 0) > 0 && t('coachSchedule:assistCount', { count: r.assists ?? 0 }),
                 r.card_received && r.card_received !== 'None' && cardWord(r.card_received),
-              ].filter(Boolean).join(' · ')}</span>
+              ].filter(Boolean).join(', ')}</span>
             </li>)}
           </ul>}
       </section>

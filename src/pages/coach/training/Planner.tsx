@@ -3,7 +3,7 @@ import { refusalText } from '@/lib/refusal-words'
 import { partName, partNote } from '@/lib/training/words'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowRight, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/contexts/AuthContext'
 import { useWeekRoster } from '@/lib/coach-squad'
@@ -266,7 +266,7 @@ function PlannerBody({ training, saved, draft, past, players, open, logistics, c
       <section aria-label={partName(part.name)} className="arc grid min-w-0 gap-5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="grid min-w-0 gap-1">
-            <p className="text-sm font-medium text-ink-2">{[t('coachTraining:partOf', { n: step + 1, total: parts.length }), partNote(part.type)].filter(Boolean).join(' · ')}</p>
+            <p className="text-sm font-medium text-ink-2">{[t('coachTraining:partOf', { n: step + 1, total: parts.length }), partNote(part.type)].filter(Boolean).join(', ')}</p>
             {/* TRAK-877 (Imad, 17 Dec): "for the rename of the drill or exercise, use ui arc's inline edit component". */}
             <InlineEdit key={part.key} as="h2" label={t('coachTraining:rename')} value={partName(part.name)} words={inlineEditWords()}
               validate={next => next.trim() ? null : t('coachTraining:partNameEmpty')}
@@ -312,7 +312,7 @@ function PlannerBody({ training, saved, draft, past, players, open, logistics, c
               onClick={() => setParts(moveTo(parts, step, step + 1))} className="rounded-full" />
             <RemoveButton name={partName(part.name)} onRemove={() => remove(step)} />
           </span>
-          {step + 1 < parts.length && <Button className="pine-buttons" onClick={() => go(step + 1)}>{t('coachTraining:nextNamed', { name: partName(parts[step + 1].name) })}<ArrowRight aria-hidden size={16} /></Button>}
+          {step + 1 < parts.length && <Button className="pine-buttons" onClick={() => go(step + 1)}>{t('coachTraining:nextNamed', { name: partName(parts[step + 1].name) })}</Button>}
         </div>
       </section>
       <SessionCard parts={parts} length={length} current={part.key} onOpen={key => setAt(key)} onAdd={() => setSheet('add')}
@@ -341,7 +341,7 @@ function ReviewShare({ training, parts, length, note, onNote, onEdit, onAdd, onB
     // Its drill, unless the part is named after it (a plan from before parts), and its minutes.
     ...parts.map((part, i): ReviewRow => ({ id: part.key, label: partName(part.name), status: part.drill ? 'good' : 'watch', onEdit: () => onEdit(i),
       detail: [!part.drill ? t('coachTraining:noDrillYet') : part.drill.name !== part.name ? part.drill.name : null,
-        t('coachHome:minutes', { count: part.minutes })].filter(Boolean).join(' · ') })),
+        t('coachHome:minutes', { count: part.minutes })].filter(Boolean).join(', ') })),
   ]
   const incomplete = rows.filter(row => row.status !== 'good').length
   // TRAK-493: once the training is over the countdown says "Finished", never "Started".

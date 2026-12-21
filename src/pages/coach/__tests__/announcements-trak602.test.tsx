@@ -79,7 +79,7 @@ describe('TRAK-602: the coach posts an announcement to their squad', { timeout: 
     expect(screen.getByText('500/500')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Post' })).toBeEnabled()
     await userEvent.paste('y')
-    expect(screen.getByText('501/500 · At most 500 characters.')).toBeInTheDocument()
+    expect(screen.getByText('501/500. At most 500 characters.')).toBeInTheDocument()
     const post = screen.getByRole('button', { name: 'Post' })
     expect(post).toBeDisabled()
     await userEvent.click(post)

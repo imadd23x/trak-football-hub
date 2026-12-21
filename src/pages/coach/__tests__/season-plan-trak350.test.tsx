@@ -137,7 +137,7 @@ describe('TRAK-350 the season plan, step 1', () => {
     renderApp('/coach/season-plan')
     expect(await screen.findByDisplayValue('Win the second ball')).toBeInTheDocument()
     expect(screen.getByDisplayValue('Stay compact')).toBeInTheDocument()
-    expect(screen.getByText('U16 · Draft, only you see it')).toBeInTheDocument()
+    expect(screen.getByText('U16, Draft, only you see it')).toBeInTheDocument()
   }, 30_000)
 
   it('holds three at most: a fourth can\'t be added', async () => {
@@ -224,11 +224,11 @@ describe('TRAK-350 the season plan, step 1', () => {
     renderApp('/coach/season-plan')
     expect(await screen.findByRole('heading', { name: 'Season plan', level: 1 })).toBeInTheDocument()
     await waitFor(() => expect(asked).toContain('season_plan'))
-    expect(screen.queryByText('U16 · Not started')).toBeNull()
+    expect(screen.queryByText('U16, Not started')).toBeNull()
     expect(screen.queryByText(/None yet/)).toBeNull()
     release()
     expect(await screen.findByDisplayValue('Stay compact')).toBeInTheDocument()
-    expect(screen.getByText('U16 · Draft, only you see it')).toBeInTheDocument()
+    expect(screen.getByText('U16, Draft, only you see it')).toBeInTheDocument()
   })
 
   it('shows nothing on Home with the switch off', async () => {

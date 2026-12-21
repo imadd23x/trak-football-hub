@@ -24,13 +24,13 @@ import { PageTop } from '@/components/coach/PageTop'
    TRAK-197 rules (player-attention.ts). With two squads it follows the squad
    picked here, on Home or in Squad (TRAK-176). */
 
-/* TRAK-407: `word` is a word key, read in the language showing. TRAK-903: `color` marks the row's edge; `text` is the
-   word's, and a warning's word is ink (yellow words can't be read). */
+/* TRAK-407: `word` is a word key, read in the language showing. TRAK-903: `text` is the word's colour, and a
+   warning's word is ink (yellow words can't be read). TRAK-953: no coloured row edge; the word says it. */
 const LEVEL = {
-  urgent: { word: 'coachAssess:levelUrgent', color: 'rgb(var(--t-danger))', text: 'rgb(var(--t-danger))' },
-  warning: { word: 'coachAssess:levelWarning', color: 'rgb(var(--t-warning))', text: 'rgb(var(--t-ink))' },
-  'on-track': { word: 'coachAssess:levelOnTrack', color: 'rgb(var(--t-success))', text: 'rgb(var(--t-success))' },
-} as const satisfies Record<AttentionLevel, { word: string; color: string; text: string }>
+  urgent: { word: 'coachAssess:levelUrgent', text: 'rgb(var(--t-danger))' },
+  warning: { word: 'coachAssess:levelWarning', text: 'rgb(var(--t-ink))' },
+  'on-track': { word: 'coachAssess:levelOnTrack', text: 'rgb(var(--t-success))' },
+} as const satisfies Record<AttentionLevel, { word: string; text: string }>
 
 /** `squad` is the one it was read for: after a switch, the other squad's rows never show. */
 type Overview = { squad: string | null; rows: AttentionRow[]; players: number }
@@ -159,7 +159,7 @@ export default function CoachFeedbackPage() {
               {overview.rows.map(row => (
                 <li key={row.playerId}
                   className="flex items-center gap-3 rounded-xl py-2.5 px-3 cursor-pointer active:scale-[0.99] transition-transform"
-                  style={{ background: 'rgb(var(--t-raised))', borderLeft: `3px solid ${LEVEL[row.level].color}` }}
+                  style={{ background: 'rgb(var(--t-raised))' }}
                   // TRAK-179: the player's profile, as Squad → Open profile.
                   {...openable(t('coachAssess:openProfileLevel', { name: row.name, level: t(LEVEL[row.level].word) }), () => navigate(`/coach/squad/player/${row.playerId}`))}>
                   <PlayerFace name={row.name} playerId={row.playerId} size="sm" className="arc flex-shrink-0" aria-hidden />
@@ -229,7 +229,7 @@ function FeedbackTable({ rows, show, onShow, onOpen, onAssess }: {
                   {t(LEVEL[row.level].word)}
                 </span>
               </td>
-              <td className="py-2.5 pr-3 text-[12px] text-ink-2">{row.reasons.join(' · ')}</td>
+              <td className="py-2.5 pr-3 text-[12px] text-ink-2">{row.reasons.join(', ')}</td>
               <td className="py-2.5 text-right">
                 {/* TRAK-423: the same small button as Home's Needs you. */}
                 <span className="arc"><Button size="sm" className="pine-buttons" aria-label={t('coachSquad:assessName', { name: row.name })} onClick={() => onAssess(row.playerId)}>

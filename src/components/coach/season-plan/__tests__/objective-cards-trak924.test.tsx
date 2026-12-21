@@ -60,9 +60,9 @@ describe('TRAK-924 the week ruler', () => {
     const weeks = within(season).getByRole('list', { name: 'Report weeks this season' })
     expect(weeks.querySelectorAll('li')).toHaveLength(39)
     expect(within(weeks).getAllByRole('listitem').map(li => li.textContent?.split('Report due')[0])).toEqual([
-      'Report 1 · Sun 20 Sep · sent', 'Report 2 · Sun 18 Oct · sent', 'Report 3 · Sun 15 Nov · sent', 'Report 4 · Sun 13 Dec · due',
-      'Report 5 · Sun 10 Jan · to come', 'Report 6 · Sun 7 Feb · to come', 'Report 7 · Sun 7 Mar · to come', 'Report 8 · Sun 4 Apr · to come',
-      'Report 9 · Sun 2 May · to come', 'Report 10 · Sun 30 May · to come',
+      'Report 1, Sun 20 Sep, sent', 'Report 2, Sun 18 Oct, sent', 'Report 3, Sun 15 Nov, sent', 'Report 4, Sun 13 Dec, due',
+      'Report 5, Sun 10 Jan, to come', 'Report 6, Sun 7 Feb, to come', 'Report 7, Sun 7 Mar, to come', 'Report 8, Sun 4 Apr, to come',
+      'Report 9, Sun 2 May, to come', 'Report 10, Sun 30 May, to come',
     ].map(text => expect.stringContaining(text)))
     // The one due says so; this week is the one highlighted; a pillar's title names its week.
     expect(weeks.querySelectorAll('[data-week="due"]')).toHaveLength(1)
@@ -74,7 +74,7 @@ describe('TRAK-924 the week ruler', () => {
   it('keeps "Report due" inside the card when the season\'s last report is the one due', () => {
     ruler('2027-05-30', '2027-05-02')
     const due = document.querySelector('[data-week="due"]')!
-    expect(due).toHaveAttribute('title', 'Report 10 · Sun 30 May')
+    expect(due).toHaveAttribute('title', 'Report 10, Sun 30 May')
     expect(due.querySelector('span[aria-hidden="true"]')).toHaveClass('right-0')
   })
 

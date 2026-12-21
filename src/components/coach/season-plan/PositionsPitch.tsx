@@ -55,10 +55,10 @@ export function PositionsPitch({ coachId, unplaced, lines, rolesOf, onMore }: {
         <Markings />
         {[...lines].reverse().map(l => {
           const word = lineGroupWord(l.short)
-          return <button key={l.value} type="button" data-line={l.value} aria-haspopup="dialog" aria-label={`${word} · ${l.players.length}`}
+          return <button key={l.value} type="button" data-line={l.value} aria-haspopup="dialog" aria-label={`${word} (${l.players.length})`}
             onClick={event => { opener.current = event.currentTarget; setOpen(l.value) }} style={{ top: `${TOP[l.value]}%` }}
             className="absolute inset-x-3 grid -translate-y-1/2 justify-items-center gap-2 rounded-xl py-2 transition-colors hover:bg-surface/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surface">
-            <span aria-hidden="true" className="text-sm font-semibold text-surface/90 laptop:text-base">{word} · {l.players.length}</span>
+            <span aria-hidden="true" className="text-sm font-semibold text-surface/90 laptop:text-base">{word} ({l.players.length})</span>
             {l.players.length
               ? <AvatarGroup size="fit" max={5} label={word} members={l.players.map(p => ({ name: p.player_name, src: pictures.get(p.id), fallback: <FaceDrawing name={p.player_name} playerId={p.id} /> }))} />
               : <span aria-hidden="true" className="grid size-[var(--face-size)] place-items-center rounded-full border-2 border-dashed border-surface/60 text-surface"><Plus size={18} /></span>}
@@ -79,7 +79,7 @@ export function UnplacedPlayers({ unplaced, onMore }: { unplaced: Player[]; onMo
   const { t } = useTranslation()
   if (!unplaced.length) return null
   return <section aria-labelledby="pitch-unplaced" className="grid gap-2">
-    <h3 id="pitch-unplaced" className="text-sm font-medium text-ink-2">{t('seasonPlan:noPositionYet')} <span className="font-normal text-ink-3">· {unplaced.length}</span></h3>
+    <h3 id="pitch-unplaced" className="text-sm font-medium text-ink-2">{t('seasonPlan:noPositionYet')} <span className="font-normal text-ink-3">({unplaced.length})</span></h3>
     <span className="flex flex-wrap gap-2">{unplaced.map(p => <button key={p.id} type="button" aria-haspopup="dialog" aria-label={p.player_name} onClick={() => onMore(p.id)}
       className="inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-sm text-ink transition-colors hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
       {p.shirt_number != null && <b className="font-bold">{p.shirt_number}</b>}<span className="truncate">{p.player_name}</span>
@@ -103,7 +103,7 @@ export function LineSheet({ coachId, line, lines, unplaced, rolesOf, pictures, r
   const save = useSavePositionAndRoles(coachId)
   const [failed, setFailed] = useState<string | null>(null)
   const word = lineGroupWord(line.short)
-  const rolesText = (p: Player) => rolesOf(p.id).roles.map(role => shown(ROLE_WORD, role)).join(' · ')
+  const rolesText = (p: Player) => rolesOf(p.id).roles.map(role => shown(ROLE_WORD, role)).join(', ')
   const others = [...unplaced, ...lines.filter(l => l.value !== line.value).flatMap(l => l.players)]
   const add = (who: Player) => {
     const held = rolesOf(who.id)

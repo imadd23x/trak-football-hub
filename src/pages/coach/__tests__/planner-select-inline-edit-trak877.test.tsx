@@ -83,7 +83,7 @@ describe('TRAK-877: a part\'s length in a Select, its name in Inline edit, no "E
     const user = userEvent.setup()
     renderApp('/coach/training/soon/plan')
     const warmup = await screen.findByRole('region', { name: 'Dry warm-up' })
-    expect(within(warmup).getByText('Part 1 of 5 · No ball')).toBeInTheDocument()
+    expect(within(warmup).getByText('Part 1 of 5, No ball')).toBeInTheDocument()
     for (const to of ['Passing & movement', 'Rondo', 'Functional drills', 'Game'])
       await user.click(screen.getByRole('button', { name: new RegExp(`^Next: ${to}`) }))
     const game = await screen.findByRole('region', { name: 'Game' })

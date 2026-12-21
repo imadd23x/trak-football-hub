@@ -128,7 +128,7 @@ export function MoreDrillsSheet({ part, players, usage, bookmarks, club = [], on
               return <li key={lib.id} className="flex items-center justify-between gap-3 py-3">
                 <div className="grid min-w-0 flex-1 gap-1">
                   <p className="text-[15px] font-medium text-ink break-words">{lib.name}</p>
-                  <p className="text-[13px] text-ink-3">{[d.numbers, d.area].filter(Boolean).join(' · ')}</p>
+                  <p className="text-[13px] text-ink-3">{[d.numbers, d.area].filter(Boolean).join(', ')}</p>
                   {tag && <p className="text-[13px] text-brand">{tag}</p>}
                 </div>
                 {picked ? <Badge tone="success"><Check aria-hidden size={14} />{t('coachTraining:picked')}</Badge>

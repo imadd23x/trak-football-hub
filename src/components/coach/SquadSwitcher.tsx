@@ -5,7 +5,7 @@ import { ALL_SQUADS, useCoachSquad } from '@/lib/coach-squad'
 import { TeamSwitcher } from '@/components/arc/team-switcher/team-switcher'
 
 /* TRAK-324 (Imad, 30 Oct): the coach picks their squad with Arc's team switcher, in the sidebar on a tablet or laptop
-   and at the top of a phone page: each squad with its size ("U17 · 26 players"), All squads first. The pick is
+   and at the top of a phone page: each squad with its size ("U17, 26 players"), All squads first. The pick is
    TRAK-305's: kept on this device, and every coach page follows it. Squads come from the roster, so there's no
    Create or Join. */
 

@@ -75,7 +75,7 @@ describe('TRAK-642: a training\'s View', { timeout: 30_000 }, () => {
   it('pictures, links to the drills, the club drill in the staff\'s wording, and the note', async () => {
     renderApp('/coach/training/ev-1/view')
     const list = await screen.findByRole('list', { name: 'Practices to run' })
-    expect(await screen.findByText('Note: 4 days before Santa Clara · Balls, tall cones, low cones, flat markers')).toBeInTheDocument()
+    expect(await screen.findByText('Note: 4 days before Santa Clara. Balls, tall cones, low cones, flat markers')).toBeInTheDocument()
     const [warmup, press, keep] = within(list).getAllByRole('listitem')
 
     // A part with no drill page: its name, no link, no picture.
@@ -83,7 +83,7 @@ describe('TRAK-642: a training\'s View', { timeout: 30_000 }, () => {
     expect(within(warmup).getByText('Activation')).toBeInTheDocument()
 
     expect(within(press).getByRole('link', { name: 'Press the receiver' })).toHaveAttribute('href', '/coach/training/drills/club/club-1')
-    expect(within(press).getByText('4×2′ · 20 players')).toBeInTheDocument()
+    expect(within(press).getByText('4×2′, 20 players')).toBeInTheDocument()
     expect(within(press).getByText('Club drill')).toBeInTheDocument()
     await waitFor(() => expect(press.querySelector('img')).toHaveAttribute('src', expect.stringContaining('/club-1/1.jpg')))
 

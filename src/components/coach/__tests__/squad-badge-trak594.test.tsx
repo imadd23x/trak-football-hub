@@ -24,8 +24,8 @@ describe('the squad badge beside the title', () => {
 
   it('is hidden on a laptop, where the side menu names the squad, but kept when the page is printed', () => {
     screenIs(true)
-    render(<SquadBadge>U18 · 26 players</SquadBadge>)
-    const badge = screen.getByText('U18 · 26 players')
+    render(<SquadBadge>U18, 26 players</SquadBadge>)
+    const badge = screen.getByText('U18, 26 players')
     expect(badge.className).toMatch(/(^| )hidden( |$)/)
     expect(badge.className).toMatch(/print:inline-flex/)
     // Only the print rule shows it: no plain inline-flex fighting "hidden".
@@ -48,6 +48,6 @@ describe('every coach page uses it', () => {
   })
 
   it("Season plan's set-up line drops the squad on a laptop and keeps the state", () => {
-    expect(read('pages/coach/CoachSeasonPlan.tsx')).toMatch(/\{sideMenu \? '' : `\$\{squad\} · `\}\{sharedOn/)
+    expect(read('pages/coach/CoachSeasonPlan.tsx')).toMatch(/\{sideMenu \? '' : `\$\{squad\}, `\}\{sharedOn/)
   })
 })

@@ -75,13 +75,13 @@ describe("TRAK-709: Add to To-do on an \"Other\" event's own page", { timeout: 2
     await userEvent.click(await screen.findByRole('button', { name: 'Add Drinks to To-do' }, { timeout: 8000 }))
     const form = await screen.findByRole('form', { name: 'Add to To-do' })
     await userEvent.click(within(form).getByRole('button', { name: 'Add to To-do' }))
-    await waitFor(() => expect(posted).toEqual([{ title: 'Invite the team · Drinks', due_on: TODAY, urgent: false, calendar_event_id: 'ev-drinks' }]))
+    await waitFor(() => expect(posted).toEqual([{ title: 'Invite the team for Drinks', due_on: TODAY, urgent: false, calendar_event_id: 'ev-drinks' }]))
     await waitFor(() => expect(screen.getByText('In To-do')).toBeInTheDocument())
     expect(screen.queryByRole('button', { name: 'Add Drinks to To-do' })).toBeNull()
   })
 
   it('an event already in the To-do says so, with no button', async () => {
-    todos = [{ id: 'old', title: 'Invite the team · Drinks', due_on: TODAY, urgent: false, done_at: null, created_at: '2026-11-28T05:00:00Z', calendar_event_id: 'ev-drinks' }]
+    todos = [{ id: 'old', title: 'Invite the team for Drinks', due_on: TODAY, urgent: false, done_at: null, created_at: '2026-11-28T05:00:00Z', calendar_event_id: 'ev-drinks' }]
     await page('Drinks')
     expect(await screen.findByText('In To-do', {}, { timeout: 8000 })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Add Drinks to To-do' })).toBeNull()

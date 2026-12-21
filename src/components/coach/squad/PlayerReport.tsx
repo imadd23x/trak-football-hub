@@ -222,9 +222,7 @@ function Tiles({ report, jobs }: { report: Report; jobs: boolean }) {
   const Way = change && { up: ArrowUp, down: ArrowDown, same: Minus }[change.way]
   const tiles = [
     s.overall && <Tile key="overall" id={`overall-tile-${report.squad_player_id}`} icon={Star} title={t('coachSquad:reportOverall')}>
-      <p className="flex min-w-0 items-center gap-2 text-2xl font-bold leading-tight text-ink xl:text-[2rem]">
-        <span aria-hidden="true" className="size-3 flex-none rounded-full" style={{ background: s.overall.color }} />{s.overall.word}
-      </p>
+      <p className="min-w-0 text-2xl font-bold leading-tight text-ink xl:text-[2rem]">{s.overall.word}</p>
       {change && Way && <p className="flex items-start gap-1 text-sm text-ink-2">
         {/* 3b: up is green; down and level stay grey. */}
         <Way size={15} strokeWidth={2} aria-hidden="true" className={`mt-0.5 flex-none ${change.way === 'up' ? 'text-success' : 'text-ink-3'}`} />
@@ -321,7 +319,7 @@ function Matches({ report, jobs }: { report: Report; jobs: boolean }) {
       <span className="whitespace-nowrap text-sm text-ink-3">{reportDate(m.day)}</span>
       <span className="grid min-w-0 gap-0.5">
         <span className="break-words text-sm text-ink">{t(m.home_away === 'away' ? 'coachSquad:reportAt' : 'coachSquad:reportVs', { opponent: m.opponent ?? t('coachSquad:reportOpponent') })}
-          {m.our_score != null && m.their_score != null && <span className="text-ink-3"> · {m.our_score}–{m.their_score}</span>}</span>
+          {m.our_score != null && m.their_score != null && <span className="text-ink-3">, {m.our_score}–{m.their_score}</span>}</span>
         {jobs && m.job && <span className="break-words text-xs text-ink-3">{t('coachSquad:reportJob', { job: shownJob(m.job) })}</span>}
       </span>
       {m.played ? <span className="grid justify-items-end text-sm">

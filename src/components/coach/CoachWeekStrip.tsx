@@ -107,11 +107,11 @@ function CoachWeek({ coachId, version, games, inView, squadLabel, squadOf, label
     // A match reads "vs Rivals FC", as everywhere events show.
     events: (byDate.get(date) ?? []).filter(item => strips.has(item.id))
       .map(({ id, kind, time, state, note, source }) => ({ id, kind, title: eventHeading(strips.get(id)!.event), time, state,
-        note: squadOf && labelEach ? `${squadOf(source.squad)} · ${note}` : note })),
+        note: squadOf && labelEach ? `${squadOf(source.squad)}, ${note}` : note })),
   }))
 
   return <WeekMorph loading={false}><WeekPicker key={dates[0]} loading={loadingWeek} title={weekTitle(offset, dates[0])}
-    subtitle={[`${format(parseISO(dates[0]), 'd')}–${format(parseISO(dates[6]), 'd MMMM', { locale })}`, squadLabel].filter(Boolean).join(' · ')}
+    subtitle={[`${format(parseISO(dates[0]), 'd')}–${format(parseISO(dates[6]), 'd MMMM', { locale })}`, squadLabel].filter(Boolean).join(', ')}
     days={days} onPrevWeek={() => setOffset(n => n - 1)} onNextWeek={() => setOffset(n => n + 1)}
     renderDetails={(id, trigger) => {
       const { event, item } = strips.get(id)!

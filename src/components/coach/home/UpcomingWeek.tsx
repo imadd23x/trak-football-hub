@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
 import { addDays, format } from 'date-fns'
-import { Check, ChevronRight } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { gameTitle } from '@/components/coach/games/useGames'
 import { BoneList, Outline } from '@/components/coach/Outline'
 import { useEventTodos } from '@/components/coach/EventTodo'
-import { DONE, FOCUS, LIST, MORE, RowWhen } from '@/components/coach/pitch-ready'
+import { FOCUS, LIST, MORE, RowWhen } from '@/components/coach/pitch-ready'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { EVENT_COLOR, type EventRow } from '@/lib/coach-events'
 import { squadName } from '@/lib/coach-week'
 import { eventPagePath } from '@/lib/event-edit'
@@ -32,14 +33,11 @@ const WORD = {
   logistics: 'coachMatches:stateLogistics', changes: 'coachMatches:stateChanges', inTodo: 'coachHome:upcomingInTodo',
   todoDone: 'coachHome:todoDoneWord',
 } as const
-/** TRAK-915's words, no box: Ready green with its tick (TRAK-916's DONE); what waits on the coach dark and bold; Draft
-    quiet. In To-do has no tick, so it keeps its grey box (TRAK-917). */
-const WORDS = 'inline-flex w-fit items-center gap-1 text-[13px] laptop:text-sm'
-const WAITS = `${WORDS} font-semibold text-ink`, CALM = `${WORDS} font-medium text-ink-2`
-const LOOK: Record<keyof typeof WORD, string> = {
-  ready: `${DONE} laptop:text-sm`, noPlan: WAITS, logistics: WAITS, changes: WAITS,
-  draft: CALM, inTodo: `${WORDS} whitespace-nowrap rounded-full bg-raised px-2.5 py-1 font-medium text-ink-2`, todoDone: `${DONE} laptop:text-sm`,
-}
+/** TRAK-966 (Mist, TRAK-964): Ready and Done tick; what waits on the coach is a needs pill, No plan without its
+    mark (Imad, 22 Dec); In To-do is a plain fact. */
+const TONE = {
+  ready: 'done', noPlan: 'needs', logistics: 'needs', changes: 'needs', draft: 'needs', inTodo: 'fact', todoDone: 'done',
+} as const
 
 export function UpcomingWeek({ coachId, today, week, others = null, inTodo, showSquad, matchesOn, trainingOn }: {
   coachId: string
@@ -100,10 +98,9 @@ export function UpcomingWeek({ coachId, today, week, others = null, inTodo, show
                   <span className="break-words text-base font-medium text-ink">{row.event_type === 'match' ? gameTitle(row) : shownTitle(row)}</span>
                   <span className="truncate text-sm text-ink-2">{showSquad && row.squad ? `${squadName(row.squad)} ${word.toLocaleLowerCase()}` : word}</span>
                 </span>
-                {status && <span className={LOOK[status]}>
-                  {(status === 'ready' || status === 'todoDone') && <Check aria-hidden="true" size={14} strokeWidth={3} />}
+                {status && <StatusPill tone={TONE[status]} mark={status !== 'noPlan'}>
                   {item.from ? t('coachHome:eventTodoInFrom', { day: evalDay(item.from) }) : t(WORD[status])}
-                </span>}
+                </StatusPill>}
               </span>
               <ChevronRight aria-hidden="true" size={18} className="flex-none text-ink-3" />
             </Link>

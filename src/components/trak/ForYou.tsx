@@ -31,9 +31,7 @@ export function ForYou({ childId, as, childFirst = '' }: { childId: string; as: 
                   <span className="truncate text-base font-medium text-ink">{title(item)}</span>
                   <span className="truncate text-sm text-ink-3">{when}</span>
                 </span>
-                <span className="flex items-start gap-2 text-sm text-ink-2">
-                  <span className="mt-1.5 size-2 flex-none rounded-full bg-brand" aria-hidden="true" /><span>{alert.title}</span>
-                </span>
+                <span className="text-sm text-ink-2">{alert.title}</span>
                 <span className="mt-auto"><Button size="sm" onClick={() => navigate(alert.path)}>{alert.action}</Button></span>
               </div>
             </li>

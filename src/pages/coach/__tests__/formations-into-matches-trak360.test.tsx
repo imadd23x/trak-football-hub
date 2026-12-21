@@ -235,7 +235,7 @@ describe('TRAK-360 Squad › Formations into matches', () => {
     copies = [{ event_id: 'm-alpha', copied_at: '2026-11-07T10:00:00Z', not_coming: 2, skipped: 1, coach_calendar_events: { opponent: 'Alpha', title: 'vs Alpha' } }]
     await openFormations()
     const section = await screen.findByRole('region', { name: 'Set for matchday' })
-    expect(within(section).getByText(/vs Alpha · copied Sat 7 Nov · 2 players not coming · 1 skipped/)).toBeInTheDocument()
+    expect(within(section).getByText(/vs Alpha, copied Sat 7 Nov, 2 players not coming, 1 skipped/)).toBeInTheDocument()
   })
 
   // TRAK-452 (11 Nov walk-through): no Set for matchday block until the formation has been copied to a match.

@@ -21,7 +21,7 @@ import { useJoiningAnswers } from '@/lib/self-reflection'
 import { useFeature } from '@/components/trak/parked'
 
 /* TRAK-354 (Season plan 6/18, spec TRAK-348): step 3, Player objectives. Every placed, consented player, by line;
-   a name opens their objectives, and Save · next goes on to the next player with none. The step saves with none.
+   a name opens their objectives, and Save and go to … goes on to the next player with none. The step saves with none.
    No position, no objectives: those players are named apart, with the way back to Positions. Players waiting for
    consent are counted, never listed, as in Positions. A link with ?player= opens that player's sheet. TRAK-795
    (Kostas, 11 Dec): watching means "no position yet", so nobody here is watched: every player stays in their line,
@@ -82,7 +82,7 @@ export function ObjectivesStep({ coachId, seasonObjectives, onBack, onPositions,
         <PlayerFace name={player.player_name} playerId={player.id} size="sm" />
         <span className="grid min-w-0 flex-1">
           <span className="truncate text-sm font-medium text-ink">{player.player_name}</span>
-          <span className={`text-xs ${held.length ? 'text-ink-3' : 'font-medium text-ink'}`}>{held.length ? held.map(o => shownObjective(o.title)).join(' · ') : t('seasonPlan:noObjectiveYet')}</span>
+          <span className={`text-xs ${held.length ? 'text-ink-3' : 'font-medium text-ink'}`}>{held.length ? held.map(o => shownObjective(o.title)).join(', ') : t('seasonPlan:noObjectiveYet')}</span>
         </span>
       </button>
     </li>
@@ -107,7 +107,7 @@ export function ObjectivesStep({ coachId, seasonObjectives, onBack, onPositions,
       {addChoices.isError && <Alert tone="danger" title={t('seasonPlan:couldntSaveShort')} />}
 
       {board.unplaced.length > 0 && <section aria-labelledby="objectives-unplaced" className="grid gap-2 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-        <h3 id="objectives-unplaced" className="text-base font-medium text-ink">{t('seasonPlan:noPositionYet')} <span className="font-normal text-ink-3">· {board.unplaced.length}</span></h3>
+        <h3 id="objectives-unplaced" className="text-base font-medium text-ink">{t('seasonPlan:noPositionYet')} <span className="font-normal text-ink-3">({board.unplaced.length})</span></h3>
         <p className="text-sm text-ink-2">{board.unplaced.map(p => p.player_name).join(', ')}</p>
         <span className="justify-self-start"><Button variant="secondary" size="sm" onClick={onPositions}>{t('seasonPlan:goToPositions')}</Button></span>
       </section>}
@@ -115,7 +115,7 @@ export function ObjectivesStep({ coachId, seasonObjectives, onBack, onPositions,
       <div className="grid items-start gap-4 laptop:grid-cols-2">
         {board.lines.filter(line => line.players.length > 0).map(line => (
           <section key={line.value} aria-labelledby={`objectives-${line.short}`} className="grid gap-1 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-            <h3 id={`objectives-${line.short}`} className="text-base font-medium text-ink">{lineGroupWord(line.short)} <span className="font-normal text-ink-3">· {line.players.length}</span></h3>
+            <h3 id={`objectives-${line.short}`} className="text-base font-medium text-ink">{lineGroupWord(line.short)} <span className="font-normal text-ink-3">({line.players.length})</span></h3>
             <ul className="m-0 list-none divide-y divide-line p-0">{line.players.map(row)}</ul>
           </section>
         ))}

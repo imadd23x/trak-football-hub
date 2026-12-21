@@ -36,7 +36,7 @@ export function MatchCard({ opponent, date, scoreUs, scoreThem, band, review = f
         <p className="text-[13px] font-medium text-ink truncate">{opponent}</p>
         <p className="text-[9px] text-ink-3 mt-[3px] tracking-[0.05em]"
           style={{ fontFamily: 'var(--t-font-mono)' }}>
-          {formattedDate}{competition ? ` · ${competition}` : ''}
+          {formattedDate}{competition ? `, ${competition}` : ''}
         </p>
       </div>
       <div className="flex items-center gap-2 flex-shrink-0">

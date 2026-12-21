@@ -95,7 +95,7 @@ function AddToPlan({ name, state, isIt }: { name: string; state: PlannerState; i
                 <span className="grid min-w-0 flex-1 gap-1">
                   <span className="truncate text-[15px] font-medium text-ink">{shownTitle(training)}</span>
                   <span className="text-sm text-ink-3">{[day, time, coming.everySquad ? training.squad : null,
-                    holds ? t('coachTraining:libHasDrill') : t(STATUS[status])].filter(Boolean).join(' · ')}</span>
+                    holds ? t('coachTraining:libHasDrill') : t(STATUS[status])].filter(Boolean).join(', ')}</span>
                 </span>
                 <Button size="sm" variant="secondary" aria-label={t('coachTraining:libAddToAria', { title: shownTitle(training), day })} onClick={() => add(training)}>{t('coachTraining:libAdd')}</Button>
               </li>

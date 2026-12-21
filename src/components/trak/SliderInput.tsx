@@ -30,7 +30,7 @@ export const SliderInput = forwardRef<HTMLDivElement, SliderInputProps>(
       <div ref={ref} className={`arc${disabled ? ' opacity-40 grayscale' : ''}`}
         style={{ '--control-fill': fill } as CSSProperties}>
         <ElasticSlider label={label} value={value} onValueChange={onChange} min={0} max={10} step={1}
-          marks={MARKS} format={score => `${score} · ${bandConfig(score).word}`} disabled={disabled} />
+          marks={MARKS} format={score => `${score} (${bandConfig(score).word})`} disabled={disabled} />
       </div>
     )
   },

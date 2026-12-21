@@ -113,7 +113,7 @@ describe('Match header', { timeout: 30_000 }, () => {
     expect(within(top).getByText('No plan')).toBeInTheDocument()
     // Imad, 6 Nov: the kick-off is its own item (a clock), apart from the day; the squad is its age group alone.
     expect(Array.from(details().children, item => item.textContent)).toEqual([expect.stringMatching(/^\w{3} \d{1,2} \w{3}$/),
-      expect.stringMatching(/^Kick-off \d\d:\d\d$/), 'Rehearsal Park · Home', 'U16'])
+      expect.stringMatching(/^Kick-off \d\d:\d\d$/), 'Rehearsal Park, Home', 'U16'])
     expect(tab(/^Logistics/)).toHaveAccessibleName('Logistics shared')
     // TRAK-516 (Imad, 20 Nov): no "After the match" beside Evaluation.
     expect(tab(/^Evaluation/)).toHaveAccessibleName('Evaluation')
@@ -156,7 +156,7 @@ describe('Match header', { timeout: 30_000 }, () => {
     renderApp('/coach/matches/g2')
     const top = await header('vs Mirdif Rangers')
     expect(within(top).getByText('Full time')).toBeInTheDocument()
-    expect(top).toHaveTextContent('Mirdif Stadium · Away')
+    expect(top).toHaveTextContent('Mirdif Stadium, Away')
     expect(details().lastElementChild).toHaveTextContent(/^U17$/)
     expect(tab(/^Evaluation/)).toHaveAccessibleName('Evaluation')
     // Locked at kick-off: nothing left to do on the plan, and no menu.

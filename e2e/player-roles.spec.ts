@@ -86,16 +86,16 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
     // The viewport only: a full-page capture can resize the window, and the sheet would lose its choices (4 Nov).
     await page.screenshot({ path: testInfo.outputPath(`roles-panel-${width}.png`) })
 
-    await panel.getByRole('button', { name: 'Save · next: Synthetic Player 02' }).click()
+    await panel.getByRole('button', { name: 'Save and go to Synthetic Player 02' }).click()
     await expect.poll(() => saves).toEqual([{ p_squad_player_id: 'sq-1', p_position: 'Defender', p_also_plays: ['Midfielder'], p_roles: ['Stopper', 'Win the second ball'] }])
     // The next player's own panel: Pat's had "As a midfielder" too, once Midfielder was ticked.
-    await expect(page.getByRole('button', { name: 'Save · next: Synthetic Player 03' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Save and go to Synthetic Player 03' })).toBeVisible()
     await page.getByRole('button', { name: 'Cancel' }).click()
 
     const row = page.getByRole('button', { name: /^Synthetic Player 01/ })
-    await expect(row).toContainText('Stopper, Win the second ball · also MID')
+    await expect(row).toContainText('Stopper, Win the second ball, also MID')
     await page.reload()
-    await expect(page.getByRole('button', { name: /^Synthetic Player 01/ })).toContainText('Stopper, Win the second ball · also MID')
+    await expect(page.getByRole('button', { name: /^Synthetic Player 01/ })).toContainText('Stopper, Win the second ball, also MID')
 
     await page.goto('/coach/squad/player/sq-1')
     const section = page.getByRole('region', { name: 'Position and roles' })
@@ -119,7 +119,7 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
     await expect(section.getByText('Midfielder, Attacker', { exact: true })).toBeVisible()
     const pitch = section.getByRole('img', { name: 'Matches by position: Goalkeeper 0, Defender 6, Midfielder 3, Attacker 1' })
     await expect(pitch).toBeVisible()
-    await expect(pitch.locator('[data-line="Defender"]')).toHaveText('DEF · Main6matches')
+    await expect(pitch.locator('[data-line="Defender"]')).toHaveText('DEF (main)6matches')
     const box = await pitch.boundingBox()
     expect(box!.height).toBeGreaterThan(100)
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)

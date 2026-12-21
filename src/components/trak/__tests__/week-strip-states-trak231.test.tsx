@@ -35,7 +35,7 @@ describe('TRAK-231: Today stays plain to see', () => {
 
   it('the day heading says Today on today, and only then', async () => {
     render(<WeekStrip events={[]} renderSheet={sheet} today={today} />)
-    expect(screen.getByText(/^Today · Wednesday 21 October$/i, { selector: 'p' })).toBeInTheDocument()
+    expect(screen.getByText(/^Today, Wednesday 21 October$/i, { selector: 'p' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: /Friday 23 October/ }))
     expect(screen.getByText(/^Friday 23 October$/i, { selector: 'p' })).toBeInTheDocument()
     expect(screen.queryByText(/^Today ·/i, { selector: 'p' })).toBeNull()

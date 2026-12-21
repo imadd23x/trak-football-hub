@@ -64,7 +64,7 @@ export const CLUB_DRILLS_PATH = `${DRILLS_PATH}/club`
 export const clubDrillPath = (id: string) => `${CLUB_DRILLS_PATH}/${id}`
 
 /** "29 players · 4×2′": players and time in the staff's wording, whichever there are. */
-export const playersAndTime = (d: Pick<ClubDrill, 'players' | 'timeLabel'>) => [d.players, d.timeLabel].filter(Boolean).join(' · ')
+export const playersAndTime = (d: Pick<ClubDrill, 'players' | 'timeLabel'>) => [d.players, d.timeLabel].filter(Boolean).join(', ')
 
 /** Lower case, no accents, so "contencao" finds "contenção". */
 const plain = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()

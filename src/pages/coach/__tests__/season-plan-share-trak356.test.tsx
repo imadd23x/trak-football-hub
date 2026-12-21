@@ -264,7 +264,7 @@ describe('TRAK-356 once shared', () => {
     const removed = screen.getByRole('heading', { name: 'Removed' }).parentElement!
     // September is "Sept" or "Sep", by the runtime's ICU: the app's own format.
     const added = new Date('2026-09-01T08:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
-    expect(removed).toHaveTextContent(`Stay compact · added ${added}, removed 6 Nov`)
+    expect(removed).toHaveTextContent(`Stay compact, added ${added}, removed 6 Nov`)
     expect(within(screen.getByRole('region', { name: 'Season objectives' })).getAllByRole('listitem')[0]).toHaveTextContent('Win it back within 5 seconds')
 
     await user().click(screen.getByRole('button', { name: 'Share the changes' }))
@@ -289,15 +289,15 @@ describe('TRAK-356 once shared', () => {
     expect(window.location.pathname).toBe('/coach/season-plan')
     // The header shows while the plan loads (24 Nov), so wait for the part itself.
     const positions = await screen.findByRole('region', { name: 'Player positions and objectives' })
-    for (const line of ['Attackers · 0', 'Midfielders · 0', 'Defenders · 1', 'Goalkeepers · 0']) expect(within(positions).getByRole('button', { name: line })).toBeInTheDocument()
+    for (const line of ['Attackers (0)', 'Midfielders (0)', 'Defenders (1)', 'Goalkeepers (0)']) expect(within(positions).getByRole('button', { name: line })).toBeInTheDocument()
     expect(positions).not.toHaveTextContent(/starting|bench|formation/i)
     // TRAK-881: a player with no position opens the full panel.
-    await user().click(within(screen.getByRole('region', { name: 'No position yet · 1' })).getByRole('button', { name: 'Uma Synthetic' }))
+    await user().click(within(screen.getByRole('region', { name: 'No position yet (1)' })).getByRole('button', { name: 'Uma Synthetic' }))
     expect(await within(await screen.findByRole('dialog', { name: "Uma's position and roles" })).findByRole('button', { name: 'Watch first' })).toBeInTheDocument()
     await user().keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     // A line's pop-up: the rest of the squad, each with Add.
-    await user().click(within(positions).getByRole('button', { name: 'Midfielders · 0' }))
+    await user().click(within(positions).getByRole('button', { name: 'Midfielders (0)' }))
     await user().click(within(positions).getByRole('button', { name: 'Edit positions' }))
     await user().click(within(await screen.findByRole('dialog', { name: 'Midfielders' })).getByRole('button', { name: 'Move Uma Synthetic to Midfielders' }))
     await waitFor(() => expect(placed).toEqual([{ p_squad_player_id: 'uma', p_position: 'Midfielder', p_also_plays: [], p_roles: [] }]))
@@ -313,7 +313,7 @@ describe('TRAK-356 once shared', () => {
     // TRAK-845: the line says it once, with the one Share button; the header shows no state while changes wait.
     expect(screen.queryByText('Changes not shared')).toBeNull()
     expect(screen.getAllByRole('button', { name: /share/i }).map(b => b.textContent)).toEqual(['Share the changes'])
-    await user().click(within(screen.getByRole('region', { name: 'Player positions and objectives' })).getByRole('button', { name: 'Defenders · 1' }))
+    await user().click(within(screen.getByRole('region', { name: 'Player positions and objectives' })).getByRole('button', { name: 'Defenders (1)' }))
     const card = await screen.findByRole('region', { name: 'Pat Synthetic' })
     expect(card).toHaveTextContent('No objective yet')
     expect(card).not.toHaveTextContent('Wins their headers')
@@ -322,7 +322,7 @@ describe('TRAK-356 once shared', () => {
     renderApp('/coach/squad/player/pat')
     const section = await screen.findByRole('region', { name: 'Objective' })
     expect(within(section).getByText('No objective yet.')).toBeInTheDocument()
-    expect(section).toHaveTextContent('Wins their headers · given 1 Nov, removed 5 Nov')
+    expect(section).toHaveTextContent('Wins their headers, given 1 Nov, removed 5 Nov')
   }, 30_000)
 
   // TRAK-423: an Edit screen has no grey "Edit" over its title. TRAK-925: a picked player's card edits their objectives
@@ -330,7 +330,7 @@ describe('TRAK-356 once shared', () => {
   it("a picked player's pencil opens their objectives, and an Edit screen is titled by its part alone", async () => {
     sharedPlan()
     renderApp('/coach/season-plan')
-    await user().click(within(await screen.findByRole('region', { name: 'Player positions and objectives' })).getByRole('button', { name: 'Midfielders · 1' }))
+    await user().click(within(await screen.findByRole('region', { name: 'Player positions and objectives' })).getByRole('button', { name: 'Midfielders (1)' }))
     await user().click(within(await screen.findByRole('region', { name: 'Quinn Synthetic' })).getByRole('button', { name: "Edit Quinn Synthetic's objectives" }))
     expect(await screen.findByRole('dialog', { name: /Quinn/ })).toBeInTheDocument()
     await user().keyboard('{Escape}')

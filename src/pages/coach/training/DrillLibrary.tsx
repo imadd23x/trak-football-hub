@@ -222,10 +222,10 @@ function DrillList({ adding }: { adding?: Builder }) {
   const action = (key: string) => adding?.has(key) ? t('coachTraining:inSession') : adding?.current ? t('coachTraining:swapIn') : t('coachTraining:libAdd')
   const libItem = (d: LibraryDrill): ExpandingSearchItem => ({
     id: `trak:${d.id}`, title: shownDrill(d).name, group: kind ? kindName(kind) : rowName(ROWS.find(r => r.keep(d))!.key),
-    meta: adding ? action(`trak:${d.id}`) : squad ? (({ numbers, area }) => `${numbers} · ${area}`)(fit(d, squad.players, squad.level, language).details) : undefined,
+    meta: adding ? action(`trak:${d.id}`) : squad ? (({ numbers, area }) => `${numbers}, ${area}`)(fit(d, squad.players, squad.level, language).details) : undefined,
   })
   const clubItem = (d: ClubDrill): ExpandingSearchItem => ({
-    id: `club:${d.id}`, title: d.name, group: rowName(CLUB), meta: adding ? action(`club:${d.id}`) : [d.players, d.timeLabel].filter(Boolean).join(' · ') || undefined,
+    id: `club:${d.id}`, title: d.name, group: rowName(CLUB), meta: adding ? action(`club:${d.id}`) : [d.players, d.timeLabel].filter(Boolean).join(', ') || undefined,
   })
   // Club drills first (TRAK-638), before the search keeps its first six.
   const find = (query: string) => [
@@ -387,7 +387,7 @@ function ClubDrillBody({ drill }: { drill: ClubDrill }) {
         {!uses.isSuccess ? null : usedIn.length
           ? <ul className="grid gap-1 text-[15px]">{usedIn.map(u => <li key={u.id}>
             <Link to={viewPath(u.id)} className="font-medium text-brand underline-offset-4 hover:underline">{gameWhen(u).day}</Link>
-            <span className="text-ink-3"> · {u.title}</span>
+            <span className="text-ink-3">, {u.title}</span>
           </li>)}</ul>
           : <p className="text-[15px] text-ink-3">{t('coachTraining:clubNotUsed')}</p>}
       </section>

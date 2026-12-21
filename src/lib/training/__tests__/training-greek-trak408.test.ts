@@ -39,11 +39,11 @@ describe('TRAK-408: Training in Greek', () => {
 
   it('counts who attended and a plan\'s practices in the language showing', async () => {
     expect(trainingBadge({ phase: 'after', planned: true, here: 14 }).label).toBe('14 attended')
-    expect(sessionSummary([{ name: 'Rondos', minutes: 15 }])).toBe('1 practice · 15 min · Rondos')
-    expect(sessionSummary([{ name: 'Rondos', minutes: 15 }, { name: '8v8', minutes: 30 }])).toBe('2 practices · 45 min · Rondos, 8v8')
+    expect(sessionSummary([{ name: 'Rondos', minutes: 15 }])).toBe('1 practice, 15 min: Rondos')
+    expect(sessionSummary([{ name: 'Rondos', minutes: 15 }, { name: '8v8', minutes: 30 }])).toBe('2 practices, 45 min: Rondos, 8v8')
     await showLanguage('el')
     expect(trainingBadge({ phase: 'after', planned: true, here: 14 }).label).toBe('14 συμμετείχαν')
-    expect(sessionSummary([{ name: 'Rondos', minutes: 15 }])).toBe('1 άσκηση · 15 λ. · Rondos')
+    expect(sessionSummary([{ name: 'Rondos', minutes: 15 }])).toBe('1 άσκηση, 15 λ.: Rondos')
   })
 
   it('says how a drill sets up for the players who came, in the language showing', async () => {

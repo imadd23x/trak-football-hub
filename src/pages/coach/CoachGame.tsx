@@ -190,8 +190,8 @@ function Game({ row, plan, players, sharedAt, evaluation }: { row: EventRow; pla
       details={<>
         {/* Imad, 6 Nov: the kick-off has its own clock, apart from the day; the squad is its age group, no count. */}
         <span><CalendarDays {...metaIcon} /><strong>{day}</strong></span>
-        {time && <span><Clock {...metaIcon} />{t('coachSquad:kickOffAt', { time })}{academy && ` · ${academy}`}</span>}
-        {(venueName(row.venue) || homeAway) && <span><MapPin {...metaIcon} />{venueName(row.venue) && <strong>{venueName(row.venue)}</strong>}{venueName(row.venue) && homeAway && ' · '}{homeAway}</span>}
+        {time && <span><Clock {...metaIcon} />{t('coachSquad:kickOffAt', { time })}{academy && `, ${academy}`}</span>}
+        {(venueName(row.venue) || homeAway) && <span><MapPin {...metaIcon} />{venueName(row.venue) && <strong>{venueName(row.venue)}</strong>}{venueName(row.venue) && homeAway && ', '}{homeAway}</span>}
         {row.squad && <span><Users {...metaIcon} />{row.squad}</span>}
       </>}
       primary={primary} secondary={secondary} menu={draft.remove ? [...menu, draft.remove] : menu} onFold={setFolded}

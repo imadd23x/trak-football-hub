@@ -246,7 +246,7 @@ describe('TRAK-263: Players view', { timeout: 20_000 }, () => {
     await within(panel).findByRole('button', { name: 'Leo M., number 8' })
     expect(tiles(panel)).toHaveLength(3)
     // TRAK-889: the squad average sits on top of the clusters.
-    expect(within(panel).getAllByRole('heading', { level: 2 }).map(h => h.textContent)).toEqual(['Squad average', 'Defenders · 1', 'Midfielders · 1', 'Attackers · 1'])
+    expect(within(panel).getAllByRole('heading', { level: 2 }).map(h => h.textContent)).toEqual(['Squad average', 'Defenders (1)', 'Midfielders (1)', 'Attackers (1)'])
     expect(cluster(panel, 'Defenders').getByRole('button', { name: 'Newcomer R., number 3' })).toBeInTheDocument()
     expect(cluster(panel, 'Attackers').getByRole('button', { name: 'Sami K., number 9' })).toHaveTextContent(/^9$/)
     // Only the face and the number show: no name, band, ratings graph or position words on the tile.
@@ -304,7 +304,7 @@ describe('TRAK-263: Players view', { timeout: 20_000 }, () => {
     const about = await within(panel).findByRole('region', { name: 'About Leo' })
     expect(await within(about).findByText('Left')).toBeInTheDocument()
     expect(within(about).getByText('Greece')).toBeInTheDocument()
-    expect(within(about).getByText(/^1\/1\/2012 · \d+ years old$/)).toBeInTheDocument()
+    expect(within(about).getByText(/^1\/1\/2012 \(\d+ years old\)$/)).toBeInTheDocument()
     expect(within(within(about).getByRole('list', { name: "Leo's traits" })).getAllByRole('listitem').map(li => li.textContent)).toEqual(['Places shots', 'Plays one-twos'])
     // TRAK-546: the season's radar lives only in the report.
     expect(within(panel).queryByText(/Average of 2 assessments since 1 July/)).toBeNull()
@@ -501,9 +501,9 @@ describe('TRAK-250: Availability tab', { timeout: 20_000 }, () => {
     renderApp('/coach/squad?tab=availability')
     const panel = await screen.findByRole('region', { name: 'Availability' })
 
-    expect(await within(panel).findByRole('heading', { name: 'Sat 24 Oct · vs Marina FC U10' })).toBeInTheDocument()
+    expect(await within(panel).findByRole('heading', { name: 'Sat 24 Oct, vs Marina FC U10' })).toBeInTheDocument()
     expect(panel).toHaveTextContent('Match')
-    expect(panel).toHaveTextContent('Kick-off 09:30 · Home · Academy pitch 1')
+    expect(panel).toHaveTextContent('Kick-off 09:30, Home, Academy pitch 1')
 
     const zayd = await within(await columnLater(panel, 'Confirmed')).findByRole('button', { name: /Zayd B\./ })
     expect(zayd).toHaveAttribute('aria-pressed', 'true')
@@ -521,7 +521,7 @@ describe('TRAK-250: Availability tab', { timeout: 20_000 }, () => {
       expect(new URL(url).searchParams.get('select')).toBe('squad_player_id')
     }
 
-    expect(panel).toHaveTextContent('1 confirmed · 3 not confirmed')
+    expect(panel).toHaveTextContent('1 confirmed, 3 not confirmed')
     expect(panel).toHaveTextContent('Goalkeepers: Zayd B.')
     expect(panel).toHaveTextContent("Families don't see this.")
     expect(within(panel).queryByRole('button', { name: /Remind/ })).toBeNull()
@@ -553,7 +553,7 @@ describe('TRAK-250: Availability tab', { timeout: 20_000 }, () => {
     await waitFor(() => expect(calls).toEqual([{ p_event_id: 'ev-1', p_squad_player_id: 'c3' }]))
     await waitFor(() => expect(child(panel, 'Confirmed', /Leo M\./)).not.toBeNull())
     expect(child(panel, 'Not confirmed', /Leo M\./)).toBeNull()
-    expect(panel).toHaveTextContent('2 confirmed · 2 not confirmed')
+    expect(panel).toHaveTextContent('2 confirmed, 2 not confirmed')
   })
 
   it('confirming by keyboard keeps focus on the child, now in Confirmed, and says so', async () => {
@@ -658,7 +658,7 @@ describe('TRAK-250: Availability tab', { timeout: 20_000 }, () => {
     expect(within(panel).queryByRole('button', { name: /Hamza Q\./ })).toBeNull()
     expect(within(column(panel, 'Confirmed')).queryByText(/Hamza/)).toBeNull()
     expect(within(column(panel, 'Not confirmed')).queryByText(/Hamza/)).toBeNull()
-    expect(panel).toHaveTextContent('0 confirmed · 3 not confirmed')
+    expect(panel).toHaveTextContent('0 confirmed, 3 not confirmed')
   })
 
   it('warns when no goalkeeper is confirmed', async () => {
@@ -674,18 +674,18 @@ describe('TRAK-250: Availability tab', { timeout: 20_000 }, () => {
     availabilityReads({ events: [MATCH_EVENT, TRAINING_EVENT], confirmed: { 'ev-1': ['c1'], 'ev-2': ['c2', 'c3'] } })
     renderApp('/coach/squad?tab=availability')
     const panel = await screen.findByRole('region', { name: 'Availability' })
-    await within(panel).findByRole('heading', { name: 'Sat 24 Oct · vs Marina FC U10' })
+    await within(panel).findByRole('heading', { name: 'Sat 24 Oct, vs Marina FC U10' })
     expect(within(panel).getByRole('button', { name: 'Previous event' })).toBeDisabled()
 
     await user.click(within(panel).getByRole('button', { name: 'Next event' }))
-    expect(await within(panel).findByRole('heading', { name: 'Tue 27 Oct · Tuesday training' })).toBeInTheDocument()
+    expect(await within(panel).findByRole('heading', { name: 'Tue 27 Oct, Tuesday training' })).toBeInTheDocument()
     expect(panel).toHaveTextContent('Training')
     await within(await columnLater(panel, 'Confirmed')).findByRole('button', { name: /Rayan S\./ })
     expect(child(panel, 'Confirmed', /Zayd B\./)).toBeNull()
     expect(within(panel).getByRole('button', { name: 'Next event' })).toBeDisabled()
 
     await user.click(within(panel).getByRole('button', { name: 'Previous event' }))
-    expect(await within(panel).findByRole('heading', { name: 'Sat 24 Oct · vs Marina FC U10' })).toBeInTheDocument()
+    expect(await within(panel).findByRole('heading', { name: 'Sat 24 Oct, vs Marina FC U10' })).toBeInTheDocument()
     await within(await columnLater(panel, 'Confirmed')).findByRole('button', { name: /Zayd B\./ })
   })
 

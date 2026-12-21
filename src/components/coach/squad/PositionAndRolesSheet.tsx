@@ -148,7 +148,7 @@ function Panel({ coachId, player, first, saved, own, saveLabel, saveNeedsChange,
         : <ol className="m-0 grid list-none gap-2 p-0">
           {history.data.map((change, index) => <li key={`${change.at}-${index}`} className="flex flex-wrap items-baseline justify-between gap-x-3">
             <span className="text-sm font-medium text-ink">{isPosition(change.to) ? t(POSITION_WORD[change.to]) : change.to}</span>
-            <span className="text-sm text-ink-3">{change.from ? t('coachSquad:fromPosition', { position: isPosition(change.from) ? t(POSITION_WORD[change.from]) : change.from }) : t('coachSquad:firstPlaced')} · {when(change.at)}</span>
+            <span className="text-sm text-ink-3">{change.from ? t('coachSquad:fromPosition', { position: isPosition(change.from) ? t(POSITION_WORD[change.from]) : change.from }) : t('coachSquad:firstPlaced')}, {when(change.at)}</span>
           </li>)}
         </ol>}
     </section>

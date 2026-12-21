@@ -37,10 +37,10 @@ import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
    Everyone is coming unless they're there. A family's "Can't make it" puts the child there, flagged, and the database
    keeps them there until the family undoes it; a report that comes after the coach placed them only flags them. */
 
-/** A tab's name and count on one line, as Pen writes it ("Bench 6"); "Bench · 6" to a screen reader. */
+/** A tab's name and count on one line, as Pen writes it ("Bench 6"), and read the same way (TRAK-962: no hidden dot). */
 /** The player card's previous and next buttons. */
 const arrow = 'grid size-10 place-items-center rounded-full border border-line text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
-const TabLabel = ({ name, count }: { name: string; count: number }) => <span>{name}<span className="sr-only"> ·</span> {count}</span>
+const TabLabel = ({ name, count }: { name: string; count: number }) => <span>{name} {count}</span>
 type List = 'bench' | 'not_selected' | 'not_attending'
 const LISTS = { 'list:bench': 'bench', 'list:not_selected': 'not_selected', 'list:not_attending': 'not_attending' } as const
 

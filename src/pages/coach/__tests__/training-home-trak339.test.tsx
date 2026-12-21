@@ -124,7 +124,7 @@ describe('TRAK-339: the Next training card', { timeout: 30_000 }, () => {
     // TRAK-874: the whole card opens the training; until it starts, the large countdown says how long is left.
     expect(within(card).getByRole('link', { name: 'Pressing triggers' })).toHaveAttribute('href', '/coach/training/soon')
     expect(within(card).getByRole('timer', { name: 'Starts in' })).toBeInTheDocument()
-    expect(within(card).getByText(/Pitch 2 · 90 min/)).toBeInTheDocument()
+    expect(within(card).getByText(/Pitch 2, 90 min/)).toBeInTheDocument()
     expect(within(card).queryByRole('list', { name: 'Where this training is' })).toBeNull()
     expect(within(card).queryByText('Bring shin pads.')).toBeNull()
     expect(within(card).getByRole('timer', { name: 'Starts in' })).toBeInTheDocument()

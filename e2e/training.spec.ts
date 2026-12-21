@@ -826,7 +826,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     const { unexpected, errors } = await open(page, context, '/coach/home', width, height)
     const todo = page.getByRole('region', { name: 'To-do' })
     const item = todo.getByRole('listitem').filter({ hasText: /Today.s training plan/ })
-    await expect(item).toContainText('U16 · Receiving under pressure')
+    await expect(item).toContainText('U16, Receiving under pressure')
     await item.getByRole('button', { name: 'Preview plan' }).click()
     const box = page.getByLabel('The plan')
     await expect(box.getByText('Warm-up: rondos 4v1', { exact: true })).toBeVisible()

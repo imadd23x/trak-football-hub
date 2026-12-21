@@ -48,11 +48,11 @@ describe('TRAK-407: Matches in Greek', () => {
   it('has a word for every evaluation answer, and sums a player up in the language showing', async () => {
     const lists = () => [optionWords('didJob', DID_JOB), optionWords('against', AGAINST), optionWords('planWorked', PLAN_WORKED)]
     expect(lists()).toEqual([DID_JOB, AGAINST, PLAN_WORKED])
-    expect(summary({ didJob: 'yes', against: 'met', note: '' })).toBe('Did the job · Met')
+    expect(summary({ didJob: 'yes', against: 'met', note: '' })).toBe('Did the job, Met')
     const english = lists().flat().map(option => option.label)
     await showLanguage('el')
     lists().flat().forEach((option, i) => expect(option.label).not.toBe(english[i]))
-    expect(summary({ didJob: 'yes', against: 'met', note: '' })).toBe('Έκανε τον ρόλο του · Όπως αναμενόταν')
+    expect(summary({ didJob: 'yes', against: 'met', note: '' })).toBe('Έκανε τον ρόλο του, Όπως αναμενόταν')
   })
 
   it('says a result and a title in the language showing', async () => {

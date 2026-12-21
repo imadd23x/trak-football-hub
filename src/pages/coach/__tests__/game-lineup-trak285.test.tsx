@@ -106,7 +106,7 @@ async function openLineUp(user: ReturnType<typeof userEvent.setup>) {
 }
 /** TRAK-878 (4a-11): a job in the coach's own words is Custom at the end of the place's jobs, then the words. */
 async function ownJob(user: ReturnType<typeof userEvent.setup>, name: string, words: string) {
-  await pickOption(`Job · only ${name} sees it`, 'Custom')
+  await pickOption(`Job. Only ${name} sees it.`, 'Custom')
   await user.type(screen.getByLabelText('Job in your words'), words)
 }
 const slot = (number: number) => screen.getByRole('button', { name: new RegExp(`slot ${number}(,|$)`, 'i') })
@@ -126,7 +126,7 @@ describe('TRAK-285: plan step 2, line-up and jobs', { timeout: 30_000 }, () => {
     await user.click(screen.getByRole('combobox', { name: 'Who plays here?' }))
     const options = await screen.findAllByRole('option')
     expect(options.map(option => option.textContent)).toEqual([
-      'Angelos Basinas', 'Angelos Charisteas', 'Theodoros Zagorakis', "Antonios Nikopolidis · can't make it",
+      'Angelos Basinas', 'Angelos Charisteas', 'Theodoros Zagorakis', "Antonios Nikopolidis (can't make it)",
     ])
     expect(options[3]).toHaveAttribute('aria-disabled', 'true')
     await user.click(options[3])
@@ -134,8 +134,8 @@ describe('TRAK-285: plan step 2, line-up and jobs', { timeout: 30_000 }, () => {
     expect(screen.queryByText(/Karagounis/)).toBeNull()
     expect(screen.queryByText(/Katsouranis/)).toBeNull()
     // TRAK-359: his family's report puts him in Not attending, flagged.
-    await user.click(screen.getByRole('tab', { name: 'Not attending · 1' }))
-    expect(within(screen.getByRole('tabpanel', { name: 'Not attending · 1' })).getByRole('button', { name: "Antonios Nikopolidis, not attending, can't make it" })).toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: 'Not attending 1' }))
+    expect(within(screen.getByRole('tabpanel', { name: 'Not attending 1' })).getByRole('button', { name: "Antonios Nikopolidis, not attending, can't make it" })).toBeInTheDocument()
   })
 
   it('a slot holds one player and a player one slot', async () => {
@@ -151,7 +151,7 @@ describe('TRAK-285: plan step 2, line-up and jobs', { timeout: 30_000 }, () => {
     expect(screen.getByRole('heading', { name: 'Theodoros Zagorakis' })).toBeInTheDocument()
 
     // Picking a player already on the pitch for another slot moves them.
-    await pick(user, 2, /^Theodoros Zagorakis · on the pitch/)
+    await pick(user, 2, /^Theodoros Zagorakis \(on the pitch/)
     expect(slot(1)).toHaveAccessibleName('Slot 1, empty')
     expect(slot(2)).toHaveAccessibleName('Theodoros Zagorakis, slot 2, context: out of position')
 
@@ -168,7 +168,7 @@ describe('TRAK-285: plan step 2, line-up and jobs', { timeout: 30_000 }, () => {
     await user.click(within(bench()).getByRole('button', { name: /^Angelos Charisteas, bench/ }))
     await user.click(screen.getByRole('radio', { name: 'Not selected' }))
     expect(screen.queryByLabelText(/^Job/)).toBeNull()
-    await user.type(screen.getByLabelText('Note to Angelos · only Angelos sees it'), 'Not this week. Your chance comes Tuesday.')
+    await user.type(screen.getByLabelText('Note to Angelos. Only Angelos sees it.'), 'Not this week. Your chance comes Tuesday.')
     await user.click(within(bench()).getByRole('button', { name: /^Angelos Basinas, bench/ }))
     await ownJob(user, 'Angelos', 'Be ready to come on at half-time.')
     await user.click(screen.getByRole('button', { name: 'Save draft' }))
@@ -181,11 +181,11 @@ describe('TRAK-285: plan step 2, line-up and jobs', { timeout: 30_000 }, () => {
 
     cleanup()
     await openLineUp(user)
-    await user.click(screen.getByRole('tab', { name: 'Not selected · 1' }))
-    const leftOut = screen.getByRole('tabpanel', { name: 'Not selected · 1' })
+    await user.click(screen.getByRole('tab', { name: 'Not selected 1' }))
+    const leftOut = screen.getByRole('tabpanel', { name: 'Not selected 1' })
     await user.click(within(leftOut).getByRole('button', { name: 'Angelos Charisteas, not selected, has a note' }))
     expect(screen.getByRole('radio', { name: 'Not selected' })).toBeChecked()
-    expect(screen.getByLabelText('Note to Angelos · only Angelos sees it')).toHaveValue('Not this week. Your chance comes Tuesday.')
+    expect(screen.getByLabelText('Note to Angelos. Only Angelos sees it.')).toHaveValue('Not this week. Your chance comes Tuesday.')
     await user.click(screen.getByRole('tab', { name: /^Bench/ }))
     await user.click(within(bench()).getByRole('button', { name: 'Angelos Basinas, bench, has a job' }))
     expect(screen.getByLabelText('Job in your words')).toHaveValue('Be ready to come on at half-time.')
@@ -196,16 +196,16 @@ describe('TRAK-285: plan step 2, line-up and jobs', { timeout: 30_000 }, () => {
     const { saves } = store()
     await openLineUp(user)
     // Everyone is coming: three on the bench, and Nikopolidis, whose family said so, is already in Not attending.
-    expect(screen.getByRole('tab', { name: 'Bench · 3' })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Not attending · 1' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Bench 3' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Not attending 1' })).toBeInTheDocument()
     await user.click(within(bench()).getByRole('button', { name: /^Angelos Charisteas, bench/ }))
     await user.click(screen.getByRole('radio', { name: 'Not attending' }))
     expect(screen.queryByLabelText(/^Job/)).toBeNull()
     expect(screen.queryByLabelText(/^Note/)).toBeNull()
-    expect(screen.getByRole('tab', { name: 'Bench · 2' })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Not attending · 2' })).toBeInTheDocument()
-    await user.click(screen.getByRole('tab', { name: 'Not attending · 2' }))
-    const panel = screen.getByRole('tabpanel', { name: 'Not attending · 2' })
+    expect(screen.getByRole('tab', { name: 'Bench 2' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Not attending 2' })).toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: 'Not attending 2' }))
+    const panel = screen.getByRole('tabpanel', { name: 'Not attending 2' })
     // The family-reported child can't be moved out: no choice, and why.
     await user.click(within(panel).getByRole('button', { name: "Antonios Nikopolidis, not attending, can't make it" }))
     expect(screen.queryByRole('radio', { name: 'Bench' })).toBeNull()
@@ -213,9 +213,9 @@ describe('TRAK-285: plan step 2, line-up and jobs', { timeout: 30_000 }, () => {
     // The coach's own mark moves back out.
     await user.click(within(panel).getByRole('button', { name: 'Angelos Charisteas, not attending' }))
     await user.click(screen.getByRole('radio', { name: 'Bench' }))
-    expect(screen.getByRole('tab', { name: 'Not attending · 1' })).toBeInTheDocument()
-    await user.click(screen.getByRole('tab', { name: 'Not attending · 1' }))
-    await user.click(within(screen.getByRole('tabpanel', { name: 'Not attending · 1' })).getByRole('button', { name: "Antonios Nikopolidis, not attending, can't make it" }))
+    expect(screen.getByRole('tab', { name: 'Not attending 1' })).toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: 'Not attending 1' }))
+    await user.click(within(screen.getByRole('tabpanel', { name: 'Not attending 1' })).getByRole('button', { name: "Antonios Nikopolidis, not attending, can't make it" }))
     await user.click(screen.getByRole('button', { name: 'Save draft' }))
     expect(await screen.findByRole('button', { name: 'Saved' })).toBeInTheDocument()
     expect(saves.at(-1)).toContainEqual({ event_id: 'g1', squad_player_id: 'nikopolidis', role: 'not_attending', slot: null, job: '', note: '', context: [], expectation: 'usual', context_custom: '' })

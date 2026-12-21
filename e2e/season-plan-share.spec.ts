@@ -116,18 +116,18 @@ for (const [width, height] of [[1440, 900], [390, 844], [2560, 1440]] as const) 
     for (const heading of ['Season', 'Season objectives', 'Player positions and objectives'])
       await expect(page.getByRole('heading', { level: 2, name: heading, exact: true })).toBeVisible()
     // The four lines, each with its count, and no line-up.
-    for (const line of ['Attackers · 1', 'Midfielders · 1', 'Defenders · 1', 'Goalkeepers · 1'])
+    for (const line of ['Attackers (1)', 'Midfielders (1)', 'Defenders (1)', 'Goalkeepers (1)'])
       await expect(page.locator('[data-stack]').and(page.getByRole('button', { name: line, exact: true }))).toBeVisible()
     await expect(page.getByText(/starting|bench|formation|pitch sheet/i)).toHaveCount(0)
     // Under the pitch, the one with no position; at the end, who is watched, each with the way on.
-    await expect(page.getByRole('region', { name: 'No position yet · 1' }).getByRole('button', { name: 'Synthetic Player 05' })).toBeVisible()
-    await expect(page.getByRole('heading', { level: 2, name: 'Watching · 1' })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'No position yet (1)' }).getByRole('button', { name: 'Synthetic Player 05' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: 'Watching (1)' })).toBeVisible()
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
     await page.waitForTimeout(400)
     await page.screenshot({ path: testInfo.outputPath(`view-plan-${width}.png`), fullPage: true })
 
     // As before: a player's objectives, a position for the watched one, the schedule and the reminder.
-    await page.getByRole('button', { name: 'Goalkeepers · 1', exact: true }).click()
+    await page.getByRole('button', { name: 'Goalkeepers (1)', exact: true }).click()
     await page.getByRole('region', { name: 'Synthetic Player 01' }).getByRole('button', { name: "Edit Synthetic Player 01's objectives" }).click()
     await expect(page.getByRole('dialog', { name: "Synthetic's objectives" })).toBeVisible()
     await page.keyboard.press('Escape')

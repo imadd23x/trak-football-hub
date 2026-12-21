@@ -55,7 +55,7 @@ describe('TRAK-378 Season plan on a phone', () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Menu' })).toBeNull(), { timeout: 5000 })
     // The shared helper opens the menu from the avatar, picks, and closes it again.
     await pickSquad('U16')
-    expect(await screen.findByText('U16 · Not started')).toBeInTheDocument()
+    expect(await screen.findByText('U16, Not started')).toBeInTheDocument()
   }, 30_000)
 
   it('on a laptop the sidebar holds the picker and the page has no avatar', async () => {

@@ -51,7 +51,7 @@ export function PlayerPanel({ target, players, onPlayers, candidates, shape, onT
     const options = [...candidates].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name)).map(player => {
       const plan = playerPlan(players, player.id)
       const tags = [player.absent ? t('coachMatches:cantMakeItWord') : player.confirmed ? '' : t('coachMatches:tagNotConfirmed'), plan.role === 'starter' ? t('coachMatches:tagOnPitch') : '']
-      return { value: player.id, label: [player.name, ...tags.filter(Boolean)].join(' · '), disabled: player.absent }
+      return { value: player.id, label: tags.some(Boolean) ? `${player.name} (${tags.filter(Boolean).join(', ')})` : player.name, disabled: player.absent }
     })
     return <div className="grid gap-3">
       <Combobox label={t('coachMatches:whoPlaysHere')} placeholder={t('coachMatches:searchSquad')} options={options} value=""

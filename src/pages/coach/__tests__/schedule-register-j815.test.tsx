@@ -105,7 +105,7 @@ describe('J8.15: the coach takes the register from the schedule', () => {
     expect(mark('Dan Roe')).toHaveAttribute('aria-pressed', 'false')
     for (const name of ['Cal Moss', 'Eli Fox']) expect(mark(name)).toHaveAttribute('aria-pressed', 'true')
     // The family's word is shown, with its reason when there is one.
-    expect(within(sheet).getByText("Can't make it · Family")).toBeInTheDocument()
+    expect(within(sheet).getByText("Can't make it: Family")).toBeInTheDocument()
     // Never tickable: no button, and the reason is said.
     expect(screen.queryByRole('button', { name: /^Wes Wait:/ })).toBeNull()
     expect(within(sheet).getByText(/Not recorded until a parent approves: Wes Wait/)).toBeInTheDocument()

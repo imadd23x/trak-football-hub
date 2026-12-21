@@ -214,7 +214,7 @@ export function Sparkline({ data, label, value, change, tone = "accent", width =
   const format = (at: number) => formatValue ? formatValue(safeData[at]!, at) : grouped.format(safeData[at]!);
   const point = format(index ?? last), when = labels?.[index ?? last];
   const headline = value === undefined ? undefined : scrubbing ? point : value;
-  const aside = index === null ? change ?? "" : value === undefined ? [point, when].filter(Boolean).join(" · ") : when ?? `${index + 1} of ${last + 1}`;
+  const aside = index === null ? change ?? "" : value === undefined ? [point, when].filter(Boolean).join(" on ") : when ?? `${index + 1} of ${last + 1}`;
   const pointAt = (clientX: number) => { const rect = plot.current?.getBoundingClientRect(); return rect?.width ? Math.max(0, Math.min(last, Math.round(((clientX - rect.left) / rect.width) * last))) : last; };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape" && scrubbing) { event.preventDefault(); setActive(null); return; }

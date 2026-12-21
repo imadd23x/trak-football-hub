@@ -107,5 +107,5 @@ export function playersShort(players: Players | null | undefined): string | null
   if (players.kind === 'any') return i18n.t('coachTraining:anyNumber')
   if (players.kind === 'pairs') return i18n.t('coachTraining:inPairs')
   if (players.kind === 'teams') return i18n.t('coachTraining:twoTeams')
-  return `${i18n.t('coachTraining:groupsOf', { g: players.g })}${players.labels?.[players.g] ? ` · ${players.labels[players.g]}` : ''}`
+  return `${i18n.t('coachTraining:groupsOf', { g: players.g })}${players.labels?.[players.g] ? `, ${players.labels[players.g]}` : ''}`
 }

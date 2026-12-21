@@ -35,6 +35,7 @@ import { useFeature } from '@/components/trak/parked'
 import { WhoAnswered } from '@/components/coach/WhoAnswered'
 import { shortDay } from '@/lib/task-answers'
 import { shownTitle } from '@/lib/event-title'
+import { dayAtTime } from '@/lib/day-at-time'
 
 /* TRAK-295 (Training 2/5, spec TRAK-293, mockup boards 3A and 5): a training's plan; only the coach sees it. TRAK-298
    (Training 5/5): the page runs the loop: Who's here opens the existing register, and the training closes on its own
@@ -157,7 +158,7 @@ function TrainingPage({ training, plan }: { training: Row; plan: Plan | null }) 
       crumbs={<CoachTrail current={day} />}
       details={<>
         <span><CalendarDays {...metaIcon} /><strong>{day}</strong></span>
-        {time && <span><Clock {...metaIcon} />{[time, minutes ? t('coachHome:minutes', { count: minutes }) : null, academy].filter(Boolean).join(' · ')}</span>}
+        {time && <span><Clock {...metaIcon} />{[time, minutes ? t('coachHome:minutes', { count: minutes }) : null, academy].filter(Boolean).join(', ')}</span>}
         {venueName(training.venue) && <span><MapPin {...metaIcon} /><strong>{venueName(training.venue)}</strong></span>}
         {training.squad && <span><Users {...metaIcon} />{training.squad}</span>}
       </>}
@@ -230,13 +231,13 @@ function Cancelled({ plan }: { plan: Plan | null }) {
   return <div className="grid gap-4 pt-4">
     <p className="text-[15px] text-ink-2">{t('coachTraining:cancelledCantChange')}</p>
     {practices.length > 0 && <ol aria-label={t('coachMatches:thePlan')} className="arc grid divide-y divide-line rounded-2xl border border-line bg-surface px-5 laptop:px-6">
-      {practices.map((practice, i) => <li key={i} className="py-3 text-[15px] text-ink">{t('coachHome:minutes', { count: practice.minutes })} · {practice.name}</li>)}
+      {practices.map((practice, i) => <li key={i} className="py-3 text-[15px] text-ink">{t('coachHome:minutes', { count: practice.minutes })}: {practice.name}</li>)}
     </ol>}
   </div>
 }
 
 /** The details a practice has, in the mockup's order: "20 × 30 m · 4v4 + 2". */
-const detailsLine = (practice: Practice) => DRILL_DETAILS.map(d => practice[d.key].trim()).filter(Boolean).join(' · ')
+const detailsLine = (practice: Practice) => DRILL_DETAILS.map(d => practice[d.key].trim()).filter(Boolean).join(', ')
 
 /* ── View ─────────────────────────────────────────────────────────────────── */
 
@@ -260,7 +261,7 @@ function PitchView({ training, plan }: { training: Training; plan: Plan | null }
   // TRAK-642: a note under the title: where the training sits around a match ("4 days before …"), and the plan's note.
   const near = matchNote(training, useNearMatches().data ?? [])
   const note = [near && t(near.when === 'before' ? 'coachTraining:viewMatchBefore' : 'coachTraining:viewMatchAfter', { count: near.count, opponent: near.opponent }),
-    plan?.note?.trim()].filter(Boolean).join(' · ')
+    plan?.note?.trim()].filter(Boolean).join('. ')
   // TRAK-429: the coach pages' width, its title where theirs is.
   return <div className="grid gap-5 pt-5">
     {/* TRAK-334: opened from Training home's View plan, the trail goes back there; from the training's page, to that,
@@ -268,8 +269,8 @@ function PitchView({ training, plan }: { training: Training; plan: Plan | null }
     <CoachTrail current={t('coachTraining:view')} parents={[{ label: day, href: `${TRAINING_PATH}/${training.id}` }]} />
     <header className="grid gap-1">
       <p className="text-sm font-medium text-ink-2">{t('coachTraining:view')}</p>
-      <h1 className={INNER_TITLE}>{[day, time].filter(Boolean).join(' · ')}</h1>
-      <p className="text-base text-ink-2 break-words">{[shownTitle(training), venueName(training.venue)].filter(Boolean).join(' · ')}</p>
+      <h1 className={INNER_TITLE}>{dayAtTime(day, time)}</h1>
+      <p className="text-base text-ink-2 break-words">{[shownTitle(training), venueName(training.venue)].filter(Boolean).join(', ')}</p>
       {note && <p className="text-[15px] text-ink-2 break-words">{t('coachTraining:viewNote', { text: note })}</p>}
     </header>
     {practices.length === 0 ? <p className="text-[17px] text-ink-2">{t('coachTraining:nothingPlannedYet')} <Link to={planPath(training.id)} className={linkClass}>{t('coachTraining:planIt')}</Link></p>
@@ -280,7 +281,7 @@ function PitchView({ training, plan }: { training: Training; plan: Plan | null }
           const href = own ? clubDrillPath(own.id) : lib ? drillPath(lib.id) : null
           const isClub = practice.source === 'club'
           // A club drill's line is its time and players, in the staff's wording.
-          const details = isClub ? [practice.time_label, practice.numbers?.trim()].filter(Boolean).join(' · ') : detailsLine(practice)
+          const details = isClub ? [practice.time_label, practice.numbers?.trim()].filter(Boolean).join(', ') : detailsLine(practice)
           const picture = own ? <ClubPicture src={own.pictures[0] ? pictures.data?.[own.pictures[0]] : undefined} />
             : lib && size.isSuccess ? <DrillPitch drill={lib} players={players} level={practice.trak_level ?? 3} variant="card" /> : null
           return <li key={i} className="flex flex-wrap gap-4 rounded-2xl border border-line bg-surface p-4 tablet:flex-nowrap tablet:p-5">

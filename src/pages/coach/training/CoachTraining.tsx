@@ -41,6 +41,7 @@ import { PageTop } from '@/components/coach/PageTop'
 import { BTN, CARD, LIST, LIST_ROW, MORE, PAST_ROW, ROW_BAR, RowWhen, SectionHeading, SquadBadge, toneBadge } from '@/components/coach/pitch-ready'
 import { PhotoCard } from '@/components/coach/PhotoCard'
 import { shownTitle } from '@/lib/event-title'
+import { dayAtTime } from '@/lib/day-at-time'
 
 /* TRAK-294 (Training 1/5, spec TRAK-293): Training home, behind the academy's training switch. Sessions lists the
    coach's trainings from Schedule (Coming up, then Last week); Drills holds My drills, then the Library's tiles.
@@ -263,7 +264,7 @@ function NextTraining({ training, phase, planned, draft, sessionId, onStart, onC
     <>
       <PhotoCard id="next-training" kind="training" href={`${TRAINING_PATH}/${training.id}`} heading={t('coachTraining:nextTraining')}
         day={today ? t('coachHome:today') : day} time={time} title={shownTitle(training)} academy={academy}
-        details={[venueName(training.venue), minutes ? t('coachHome:minutes', { count: minutes }) : null].filter(Boolean).join(' · ')}
+        details={[venueName(training.venue), minutes ? t('coachHome:minutes', { count: minutes }) : null].filter(Boolean).join(', ')}
         status={badge.label} startsAt={training.starts_at} countdownLabel={t('coachTraining:startsIn')} onStart={onStart}>
         <span className="arc pine-buttons"><SplitButton className={NEXT_STEP_WIDTH} label={action.label} onClick={action.onClick} disabled={'disabled' in action && action.disabled}
           actions={action.more} /></span>
@@ -271,9 +272,9 @@ function NextTraining({ training, phase, planned, draft, sessionId, onStart, onC
 
       <PastPlanSheet open={copying} onOpenChange={setCopying} training={training} />
       {user && <RegisterPopUp open={taking} onOpenChange={setTaking} event={{ ...training, event_type: 'training' }} coachId={user.id}
-        sessionId={null} description={[shownTitle(training), day, time].filter(Boolean).join(' · ')} onSaved={() => {}} onNotesSaved={onClosed} />}
+        sessionId={null} description={[shownTitle(training), dayAtTime(day, time)].filter(Boolean).join(', ')} onSaved={() => {}} onNotesSaved={onClosed} />}
       <BottomSheet className="arc" open={noting} onOpenChange={setNoting} detents={[0.92]} title={t('coachTraining:loopNotes')}
-        description={[shownTitle(training), day, time].filter(Boolean).join(' · ')}>
+        description={[shownTitle(training), dayAtTime(day, time)].filter(Boolean).join(', ')}>
         <div className="pb-4"><NotesForm training={training} planned={planned} onReview={plan} onClosed={() => { setNoting(false); onClosed() }} /></div>
       </BottomSheet>
     </>
@@ -296,7 +297,7 @@ function cardBadge({ phase, started, planned, draft }: { phase: Phase; started: 
 function TrainingRow({ training, when, line, badge, action }: { training: Training; when?: { day: string; time: string | null }; line: (string | null | undefined)[]; badge: { label: string; tone: string } | null
   /** TRAK-875: a button beside the row (Take register), outside its link so nothing nests. */
   action?: ReactNode }) {
-  const shownLine = line.filter(Boolean).join(' · ')
+  const shownLine = line.filter(Boolean).join(', ')
   return <li className={action ? 'flex items-center' : undefined}>
     <Link to={`${TRAINING_PATH}/${training.id}`} className={action ? `${LIST_ROW} min-w-0 flex-1` : LIST_ROW}>
       <span aria-hidden="true" className={ROW_BAR} style={{ background: EVENT_COLOR.training }} />
@@ -357,7 +358,7 @@ function PastTrainings() {
               </ul>}
           </div>}
         {taking && user && <RegisterPopUp open event={{ ...taking, event_type: 'training' }} coachId={user.id} sessionId={null}
-          description={[shownTitle(taking), gameWhen(taking).day, gameWhen(taking).time].filter(Boolean).join(' · ')}
+          description={[shownTitle(taking), dayAtTime(gameWhen(taking).day, gameWhen(taking).time)].filter(Boolean).join(', ')}
           onOpenChange={open => { if (!open) setTaking(null) }} onSaved={() => {}} />}
       </div>
     </div>

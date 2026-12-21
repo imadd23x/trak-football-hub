@@ -92,7 +92,7 @@ async function backend(context: BrowserContext, unexpected: string[]) {
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
 const pitch = (page: Page) => page.getByRole('group', { name: '4-4-2, starting players. Attacking upwards.' })
 const place = (page: Page, slot: number) => pitch(page).getByRole('button', { name: new RegExp(`slot ${slot}(,|$)`, 'i') })
-const tab = (page: Page, name: 'Bench' | 'Not selected') => page.getByRole('tab', { name: new RegExp(`^${name} · `) })
+const tab = (page: Page, name: 'Bench' | 'Not selected') => page.getByRole('tab', { name: new RegExp(`^${name} \\d`) })
 
 /** A real drag with the mouse's pointer events: press, move in steps, release over the target. Both ends are brought
  *  on screen first (a coach's own drag scrolls the page near its edges). */
@@ -119,8 +119,8 @@ for (const [width, height] of [[1440, 900], [1440, 690], [1280, 800], [834, 1112
     await page.goto('/coach/matches/m-358?tab=plan')
     await page.getByRole('button', { name: 'Next: Line-up and jobs' }).click()
     await expect(pitch(page)).toBeVisible()
-    await expect(tab(page, 'Bench')).toHaveAccessibleName('Bench · 10')
-    await expect(tab(page, 'Not selected')).toHaveAccessibleName('Not selected · 1')
+    await expect(tab(page, 'Bench')).toHaveAccessibleName('Bench 10')
+    await expect(tab(page, 'Not selected')).toHaveAccessibleName('Not selected 1')
     // The markers, in words: the keeper leads with a job; the defender is stretched, with a job and context.
     await expect(place(page, 1)).toHaveAccessibleName('Synthetic Goalkeeper 01, slot 1, lead, has a job')
     await expect(place(page, 2)).toHaveAccessibleName('Synthetic Defender 03, slot 2, stretch, has a job, context: first start')
@@ -158,7 +158,7 @@ for (const [width, height] of [[1440, 900], [1440, 690], [1280, 800], [834, 1112
     // Another: the stretched defender onto the Not selected tab. Left out, he keeps only a note.
     await drag(page, place(page, 2), tab(page, 'Not selected'))
     await expect(place(page, 2)).toHaveAccessibleName('Slot 2, empty')
-    await expect(tab(page, 'Not selected')).toHaveAccessibleName('Not selected · 2')
+    await expect(tab(page, 'Not selected')).toHaveAccessibleName('Not selected 2')
     await tab(page, 'Not selected').click()
     await expect(page.getByRole('group', { name: 'Not selected' }).getByRole('button', { name: 'Synthetic Defender 03, not selected' })).toBeVisible()
     // One panel at a time: the Bench's is hidden, not drawn under this one.

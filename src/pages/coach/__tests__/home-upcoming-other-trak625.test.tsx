@@ -142,17 +142,17 @@ describe('TRAK-625: Other events in Next 7 days', { timeout: 20_000 }, () => {
   it('an event already in the To-do says In To-do, with its day when later', async () => {
     home({ events: [other('ev-photo', 'Team photo', '2026-11-07T17:00')] })
     ownTodos()
-    mine = [{ id: 'own-a', coach_user_id: COACH.id, title: 'Be there · Team photo', due_on: '2026-11-06', urgent: false, done_at: null, created_at: '2026-11-03T08:00:00Z', calendar_event_id: 'ev-photo' }]
+    mine = [{ id: 'own-a', coach_user_id: COACH.id, title: 'Be there for Team photo', due_on: '2026-11-06', urgent: false, done_at: null, created_at: '2026-11-03T08:00:00Z', calendar_event_id: 'ev-photo' }]
     renderApp('/coach/home')
-    expect(await within(await rowOf('Team photo')).findByText('In To-do · Fri 6 Nov', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await within(await rowOf('Team photo')).findByText('In To-do for Fri 6 Nov', {}, { timeout: 5000 })).toBeInTheDocument()
   })
 
   it('one due today says In To-do; once ticked, Done (TRAK-749)', async () => {
     home({ events: [other('ev-drinks', 'Drinks', '2026-11-04T19:00'), other('ev-photo', 'Team photo', '2026-11-07T17:00')] })
     ownTodos()
     mine = [
-      { id: 'own-a', coach_user_id: COACH.id, title: 'Invite the team · Drinks', due_on: '2026-11-04', urgent: false, done_at: null, created_at: '2026-11-03T08:00:00Z', calendar_event_id: 'ev-drinks' },
-      { id: 'own-b', coach_user_id: COACH.id, title: 'Be there · Team photo', due_on: '2026-11-04', urgent: false, done_at: '2026-11-04T09:00:00Z', created_at: '2026-11-03T08:00:00Z', calendar_event_id: 'ev-photo' },
+      { id: 'own-a', coach_user_id: COACH.id, title: 'Invite the team for Drinks', due_on: '2026-11-04', urgent: false, done_at: null, created_at: '2026-11-03T08:00:00Z', calendar_event_id: 'ev-drinks' },
+      { id: 'own-b', coach_user_id: COACH.id, title: 'Be there for Team photo', due_on: '2026-11-04', urgent: false, done_at: '2026-11-04T09:00:00Z', created_at: '2026-11-03T08:00:00Z', calendar_event_id: 'ev-photo' },
     ]
     renderApp('/coach/home')
     expect(await within(await rowOf('Drinks')).findByText('In To-do', {}, { timeout: 5000 })).toBeInTheDocument()

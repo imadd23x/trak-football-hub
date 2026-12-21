@@ -283,7 +283,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
   const loggedAt = (s: any) => s.created_at
     ? t('coachAssess:logged', { time: new Date(s.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) }) : ''
   // TRAK-425: the day reads "Mon 9 Nov" as everywhere else; the logged time still tells two same-day, same-title sessions apart (TRAK-100).
-  const sessionLabel = (s: any) => `${s.title || t('coachAssess:sessionFallback')}${s.session_date ? ` · ${format(parseISO(s.session_date), 'EEE d MMM')}` : ''}${loggedAt(s)}`
+  const sessionLabel = (s: any) => `${s.title || t('coachAssess:sessionFallback')}${s.session_date ? `, ${format(parseISO(s.session_date), 'EEE d MMM')}` : ''}${loggedAt(s)}`
   const message = shared.trim()
   // True only while the box holds exactly what the family can already read.
   const liveUnchanged = sharedPublished && publishedBody !== null && message === publishedBody.trim()
@@ -663,7 +663,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
         {!selectedPlayer && <div className="arc">
           <Select label={t('nav:player')} placeholder={t('coachAssess:selectPlayer')} disabled={saving || choicesLoading} value={playerId} onValueChange={setPlayerId}
             options={players.filter(p => inSquad(p.age_group) || p.id === playerId).map(p => ({ value: p.id,
-              label: joining?.has(p.id) ? `${p.player_name} · ${t('coachAssess:reflectionIn')}` : p.player_name }))} />
+              label: joining?.has(p.id) ? `${p.player_name} (${t('coachAssess:reflectionIn')})` : p.player_name }))} />
         </div>}
 
         {/* ---- 3. no session to select (TRAK-500); an opened row says which one it is ---- */}
@@ -722,7 +722,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
             <span aria-hidden="true" className="h-1.5 w-24 overflow-hidden rounded-full bg-raised">
               <span className="block h-full rounded-full" style={{ width: `${avg * 10}%`, backgroundColor: scoreColor(avg) }} />
             </span>
-            <span className="text-sm text-ink-2">{bandWord(overallCfg.word)} · {(Math.round(avg * 10) / 10).toFixed(1)}</span>
+            <span className="text-sm text-ink-2">{bandWord(overallCfg.word)} ({(Math.round(avg * 10) / 10).toFixed(1)})</span>
           </span>
         </div>}
 

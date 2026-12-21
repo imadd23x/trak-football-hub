@@ -404,5 +404,6 @@
   "ieSave": "Save {{noun}}",
   "ieSaving": "Saving {{noun}}",
   "ieSaved": "{{label}} saved",
-  "ieFailed": "Couldn’t save “{{text}}”, so the last saved {{noun}} is back."
+  "ieFailed": "Couldn’t save “{{text}}”, so the last saved {{noun}} is back.",
+  "dayAtTime": "{{day}} at {{time}}"
 }

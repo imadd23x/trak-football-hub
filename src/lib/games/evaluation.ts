@@ -64,7 +64,7 @@ export const isAnswered = (answer: Answer, hasJob: boolean) => answer.against !=
 export const summary = (answer: Answer, hasJob = true) => {
   if (!isAnswered(answer, hasJob)) return i18n.t('coachMatches:notAnswered')
   const against = i18n.t(`coachMatches:against_${answer.against}` as 'coachMatches:saved')
-  return hasJob ? `${i18n.t(`coachMatches:didJob_${answer.didJob}_sum` as 'coachMatches:saved')} · ${against}` : against
+  return hasJob ? `${i18n.t(`coachMatches:didJob_${answer.didJob}_sum` as 'coachMatches:saved')}, ${against}` : against
 }
 
 /** Who the evaluation lists: the starters by slot, then everyone else who can be recorded and wasn't left out. */

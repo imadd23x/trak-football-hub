@@ -27,7 +27,7 @@ export function answerName(kind: string): string {
 
 /** Under a name: "Got it · Tue 1 Dec", the day the player answered, on the academy's clock. */
 export function answeredLine(answer: Pick<TaskAnswer, 'answer_kind' | 'answered_at' | 'time_zone'>): string {
-  return `${answerName(answer.answer_kind)} · ${shortDay(answer.answered_at, answer.time_zone)}`
+  return `${answerName(answer.answer_kind)}, ${shortDay(answer.answered_at, answer.time_zone)}`
 }
 
 /** Above a sent task's words: "Whole squad · Got it · due Fri 4 Dec", or "Paolo Maldini · Done · ended Sun 29 Nov" once
@@ -40,7 +40,7 @@ export function sentLine(task: SentTask, showSquad: boolean, now = Date.now()): 
     const day = shortDay(Date.parse(task.due_at) - 1, task.time_zone)
     when = Date.parse(task.due_at) <= now ? i18n.t('coachTasks:endedOn', { day }) : i18n.t('coachTasks:dueOn', { day })
   }
-  return [showSquad ? task.squad : null, who, answerName(task.answer_kind), when].filter(Boolean).join(' · ')
+  return [showSquad ? task.squad : null, who, answerName(task.answer_kind), when].filter(Boolean).join(', ')
 }
 
 /** Who answered `about` (a task, an announcement or a training), read once the coach opens the list. Kept per coach,

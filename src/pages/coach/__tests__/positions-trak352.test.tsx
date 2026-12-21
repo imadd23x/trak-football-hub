@@ -138,7 +138,7 @@ describe('TRAK-352 positions', () => {
     expect(placed).toHaveLength(22)
     expect(placed.map(p => p.position)).toEqual(pick)
     for (const [line, count] of [['Goalkeepers', 2], ['Defenders', 7], ['Midfielders', 7], ['Attackers', 6]] as const) {
-      expect(screen.getByRole('heading', { name: `${line} · ${count}` })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: `${line} (${count})` })).toBeInTheDocument()
     }
     expect(within(groupOf('Synthetic Player 01')).getByRole('button', { name: 'Goalkeeper' })).toHaveAttribute('aria-pressed', 'true')
   // 22 taps: 1.9 s here, over Vitest's 5 s default on CI's runner (5 Nov). Long journeys here get their own limit.
@@ -164,7 +164,7 @@ describe('TRAK-352 positions', () => {
     expect(await screen.findByRole('heading', { name: '1 of 2 placed' })).toBeInTheDocument()
     expect(within(groupOf('Synthetic Player 01')).queryAllByRole('button', { pressed: true })).toEqual([])
     expect(within(groupOf('Synthetic Player 02')).getByRole('button', { pressed: true })).toHaveAccessibleName('Defender')
-    expect(screen.getByRole('heading', { name: 'Midfielders · 0' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Midfielders (0)' })).toBeInTheDocument()
   })
 
   it('puts a failed tap back and says so', async () => {

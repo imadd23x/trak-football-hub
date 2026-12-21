@@ -115,7 +115,7 @@ function Picker({ coachId, player, first, seasonObjectives, choice, saved, saveL
           onClick={() => toggle({ title: o.title, source: six.includes(o) ? 'library' : 'own', seasonObjectiveId: o.seasonObjectiveId })}>
           <span className="text-sm font-medium text-ink">{shownObjective(o.title)}</span>
           {(o === theirs || o.supports) && <span className="text-xs text-ink-3">
-            {[o === theirs && t('seasonPlan:playersChoice', { name: first }), o.supports && t('seasonPlan:supports', { what: o.supports })].filter(Boolean).join(' · ')}
+            {[o === theirs && t('seasonPlan:playersChoice', { name: first }), o.supports && t('seasonPlan:supports', { what: o.supports })].filter(Boolean).join(', ')}
           </span>}
         </button>
       })}

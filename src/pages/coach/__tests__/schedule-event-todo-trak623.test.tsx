@@ -87,7 +87,7 @@ describe('TRAK-623: Add to To-do on an "Other" event in Events', { timeout: 20_0
     await userEvent.click(await screen.findByRole('button', { name: 'Add Drinks to To-do' }, { timeout: 8000 }))
     const form = await screen.findByRole('form', { name: 'Add to To-do' })
     await userEvent.click(within(form).getByRole('button', { name: 'Add to To-do' }))
-    await waitFor(() => expect(posted).toEqual([{ title: 'Invite the team · Drinks', due_on: TODAY, urgent: false, calendar_event_id: 'ev-drinks' }]))
+    await waitFor(() => expect(posted).toEqual([{ title: 'Invite the team for Drinks', due_on: TODAY, urgent: false, calendar_event_id: 'ev-drinks' }]))
     await waitFor(() => expect(within(card('Drinks')).getByText('In To-do')).toBeInTheDocument())
     expect(within(card('Drinks')).queryByRole('button', { name: 'Add Drinks to To-do' })).toBeNull()
   })
@@ -101,12 +101,12 @@ describe('TRAK-623: Add to To-do on an "Other" event in Events', { timeout: 20_0
     const form = await screen.findByRole('form', { name: 'Add to To-do' })
     await userEvent.click(within(form).getByRole('button', { name: 'Be there' }))
     await userEvent.click(within(form).getByRole('button', { name: 'Add to To-do' }))
-    await waitFor(() => expect(posted).toEqual([{ title: 'Be there · Drinks', due_on: TODAY, urgent: false, calendar_event_id: 'ev-drinks' }]))
+    await waitFor(() => expect(posted).toEqual([{ title: 'Be there for Drinks', due_on: TODAY, urgent: false, calendar_event_id: 'ev-drinks' }]))
     await waitFor(() => expect(within(sheet).getByText('In To-do')).toBeInTheDocument())
   })
 
   it('an event already in the To-do says so on its card', async () => {
-    todos = [{ id: 'old', title: 'Invite the team · Drinks', due_on: TODAY, urgent: false, done_at: null, created_at: '2026-11-28T05:00:00Z', calendar_event_id: 'ev-drinks' }]
+    todos = [{ id: 'old', title: 'Invite the team for Drinks', due_on: TODAY, urgent: false, done_at: null, created_at: '2026-11-28T05:00:00Z', calendar_event_id: 'ev-drinks' }]
     renderApp('/coach/schedule')
     expect(await within(await waitFor(() => card('Drinks'), { timeout: 8000 })).findByText('In To-do', {}, { timeout: 8000 })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Add Drinks to To-do' })).toBeNull()
@@ -122,7 +122,7 @@ describe('TRAK-623: Add to To-do on an "Other" event in Events', { timeout: 20_0
   })
 
   it('TRAK-749: once its to-do is ticked, the event says ✓ Done and never offers Add to To-do again', async () => {
-    todos = [{ id: 'old', title: 'Invite the team · Drinks', due_on: '2026-11-20', urgent: false, done_at: '2026-11-20T18:00:00Z', created_at: '2026-11-20T05:00:00Z', calendar_event_id: 'ev-drinks' }]
+    todos = [{ id: 'old', title: 'Invite the team for Drinks', due_on: '2026-11-20', urgent: false, done_at: '2026-11-20T18:00:00Z', created_at: '2026-11-20T05:00:00Z', calendar_event_id: 'ev-drinks' }]
     renderApp('/coach/schedule')
     expect(await within(await waitFor(() => card('Drinks'), { timeout: 8000 })).findByText('✓ Done', {}, { timeout: 8000 })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Add Drinks to To-do' })).toBeNull()

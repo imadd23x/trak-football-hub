@@ -127,7 +127,7 @@ describe('TRAK-286, TRAK-332: Review & share', { timeout: 30_000 }, () => {
     expect(within(parts).getAllByRole('listitem').map(item => item.querySelector('[class*="rowLabel"]')?.textContent))
       .toEqual(['Logistics', 'Tactics & analysis', 'Instructions', 'Line-up', 'Jobs'])
     expect(within(parts).getByText('1 instruction')).toBeInTheDocument()
-    expect(within(parts).getByText('1 of 11 placed · 1 on the bench')).toBeInTheDocument()
+    expect(within(parts).getByText('1 of 11 placed and 1 on the bench')).toBeInTheDocument()
     expect(within(parts).getByText('1 of 1 starters have one')).toBeInTheDocument()
     const share = within(card).getByRole('button', { name: 'Share plan' })
     expect(share).toBeDisabled()

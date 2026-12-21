@@ -93,9 +93,9 @@ describe('TRAK-670: who answered an announcement', { timeout: 20_000 }, () => {
 
     const card = fold.closest('article')!
     expect(await opened(card, /^Who answered/)).toEqual([
-      `Paolo Maldini | Got it · ${day(now - HOUR)}`,
-      `Alessandro Del Piero | Got it · ${day(now - 2 * HOUR)}`,
-      `Gianluigi Buffon | Got it · ${day(now - DAY - 2 * HOUR)}`,
+      `Paolo Maldini | Got it, ${day(now - HOUR)}`,
+      `Alessandro Del Piero | Got it, ${day(now - 2 * HOUR)}`,
+      `Gianluigi Buffon | Got it, ${day(now - DAY - 2 * HOUR)}`,
     ])
     expect(fold).toHaveAttribute('aria-expanded', 'true')
     expect(asked).toEqual(['a-1'])
@@ -144,14 +144,14 @@ describe('TRAK-670, TRAK-793: Tasks (was Sent tasks)', { timeout: 20_000 }, () =
     renderApp('/coach/tasks')
     expect(await screen.findByRole('heading', { level: 1, name: 'Tasks' })).toBeInTheDocument()
     await waitFor(() => expect(lines()).toEqual([
-      `Whole squad · Got it · due ${day(now + 3 * DAY - 1)}`,
-      `Paolo Maldini · Ready for review · due ${day(now + 5 * DAY - 1)}`,
-      `Whole squad · Done · ended ${day(now - 2 * DAY - 1)}`,
+      `Whole squad, Got it, due ${day(now + 3 * DAY - 1)}`,
+      `Paolo Maldini, Ready for review, due ${day(now + 5 * DAY - 1)}`,
+      `Whole squad, Done, ended ${day(now - 2 * DAY - 1)}`,
     ]))
     expect(asked).toEqual([])
     const first = screen.getAllByRole('article')[0]
     expect(await opened(first, /^Who answered: Bring your boots/)).toEqual([
-      `Alexander Isak | Got it · ${day(now - HOUR)}`, `Paolo Maldini | Got it · ${day(now - DAY)}`])
+      `Alexander Isak | Got it, ${day(now - HOUR)}`, `Paolo Maldini | Got it, ${day(now - DAY)}`])
     expect(asked).toEqual(['t-1'])
     // A past task still opens its list.
     const last = screen.getAllByRole('article')[2]
@@ -166,7 +166,7 @@ describe('TRAK-670, TRAK-793: Tasks (was Sent tasks)', { timeout: 20_000 }, () =
       sentTask('t-2', 'U16 kit check', 'done', null, now + DAY, now - 2 * HOUR, 'U16'))
     renderApp('/coach/tasks')
     await waitFor(() => expect(lines()).toEqual([
-      `U18 · Whole squad · Got it · due ${day(now + DAY - 1)}`, `U16 · Whole squad · Done · due ${day(now + DAY - 1)}`]))
+      `U18, Whole squad, Got it, due ${day(now + DAY - 1)}`, `U16, Whole squad, Done, due ${day(now + DAY - 1)}`]))
   })
 
   it('with one squad picked in the menu, only that squad’s tasks', async () => {
@@ -177,7 +177,7 @@ describe('TRAK-670, TRAK-793: Tasks (was Sent tasks)', { timeout: 20_000 }, () =
     tasks.push(sentTask('t-1', 'U18 kit check', 'got_it', null, now + DAY, now - HOUR, 'U18'),
       sentTask('t-2', 'U16 kit check', 'done', null, now + DAY, now - 2 * HOUR, 'U16'))
     renderApp('/coach/tasks')
-    await waitFor(() => expect(lines()).toEqual([`Whole squad · Done · due ${day(now + DAY - 1)}`]))
+    await waitFor(() => expect(lines()).toEqual([`Whole squad, Done, due ${day(now + DAY - 1)}`]))
   })
 
   it('says so when nothing has been sent', async () => {
@@ -246,11 +246,11 @@ describe('TRAK-670: who said Got it to a training plan', { timeout: 30_000 }, ()
     database(training('t-9', now + DAY))
     answers['t-9'] = [answer('Paolo Maldini', 'sp-1', 'got_it', now - HOUR), answer('Andrea Pirlo', 'sp-5', 'got_it', now - DAY)]
     renderApp('/coach/training/t-9?tab=plan')
-    expect(await screen.findByText(`Shared with U18 · saved ${day(Date.parse(SAVED_AT), undefined)}`)).toBeInTheDocument()
+    expect(await screen.findByText(`Shared with U18. Saved ${day(Date.parse(SAVED_AT), undefined)}.`)).toBeInTheDocument()
     const block = screen.getByRole('region', { name: 'Who said Got it' })
     expect(within(block).queryByText(/starts over/)).toBeNull()
     expect(await opened(block, /^Who said Got it: Training t-9/)).toEqual([
-      `Paolo Maldini | Got it · ${day(now - HOUR)}`, `Andrea Pirlo | Got it · ${day(now - DAY)}`])
+      `Paolo Maldini | Got it, ${day(now - HOUR)}`, `Andrea Pirlo | Got it, ${day(now - DAY)}`])
     expect(asked).toEqual(['t-9'])
     // TRAK-688: a change keeps every Got it, so there is no "starts over" note.
     expect(within(block).queryByText(/starts over/)).toBeNull()

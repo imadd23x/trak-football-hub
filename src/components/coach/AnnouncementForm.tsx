@@ -68,7 +68,7 @@ export function AnnouncementForm({ squads, picked, known, onPosted, inPopup = fa
             placeholder={t('coachTasks:messageExample')} className={field} />
         </label>
         <p id="announcement-count" className={`text-[12px] ${tooLong ? 'text-danger' : 'text-ink-3'}`}>
-          {t('coachTasks:characters', { n: length })}{tooLong && ` · ${t('coachTasks:tooLong')}`}
+          {t('coachTasks:characters', { n: length })}{tooLong && `. ${t('coachTasks:tooLong')}`}
         </p>
       </div>
       <label className="arc-trak-field grid gap-1.5">

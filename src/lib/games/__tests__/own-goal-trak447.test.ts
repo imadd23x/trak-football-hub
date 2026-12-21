@@ -35,7 +35,7 @@ describe('TRAK-447: own goals', () => {
 
   it('a player with no job reads only how they did against what was asked', () => {
     const answer = { didJob: 'yes' as const, against: 'met' as const, note: '' }
-    expect(summary(answer, true)).toBe('Did the job · Met')
+    expect(summary(answer, true)).toBe('Did the job, Met')
     expect(summary(answer, false)).toBe('Met')
   })
 

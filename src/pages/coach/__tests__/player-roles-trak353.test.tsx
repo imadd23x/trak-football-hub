@@ -113,14 +113,14 @@ describe('TRAK-353 Can also play and roles', () => {
     await user().type(within(pat).getByRole('textbox', { name: 'Your own role' }), '  Win the   second ball{Enter}')
     expect(choice(within(pat).getByRole('group', { name: 'Yours' }), 'Win the second ball')).toHaveAttribute('aria-pressed', 'true')
 
-    await user().click(within(pat).getByRole('button', { name: 'Save · next: Synthetic Bo Midfielder' }))
+    await user().click(within(pat).getByRole('button', { name: 'Save and go to Synthetic Bo Midfielder' }))
     await waitFor(() => expect(saves).toEqual([{ p_squad_player_id: 'p1', p_position: 'Defender', p_also_plays: ['Midfielder', 'Attacker'], p_roles: ['Stopper', 'Win the second ball'] }]))
 
     // The next player opens, and the role the coach created is theirs to pick too.
     const bo = await screen.findByRole('dialog', { name: "Synthetic's position and roles" })
     await waitFor(() => expect(within(bo).getByRole('group', { name: 'As a midfielder' })).toBeInTheDocument())
     expect(choice(within(bo).getByRole('group', { name: 'Yours' }), 'Win the second ball')).toHaveAttribute('aria-pressed', 'false')
-    expect(within(bo).getByRole('button', { name: 'Save · next: Synthetic Cy Attacker' })).toBeInTheDocument()
+    expect(within(bo).getByRole('button', { name: 'Save and go to Synthetic Cy Attacker' })).toBeInTheDocument()
   }, 30_000)
 
   it('a new main position leaves Can also play', async () => {
@@ -146,7 +146,7 @@ describe('TRAK-353 Can also play and roles', () => {
 
     await user().click(within(section).getByRole('button', { name: "Edit Synthetic's position and roles" }))
     const pat = await sheet('Synthetic')
-    expect(within(pat).getByText('first placed · 4 Nov 2026')).toBeInTheDocument()
+    expect(within(pat).getByText('first placed, 4 Nov 2026')).toBeInTheDocument()
     expect(within(pat).getByRole('button', { name: 'Save' })).toBeDisabled()
     await user().click(choice(within(pat).getByRole('group', { name: /Can also play/ }), 'Goalkeeper'))
     await user().click(choice(within(pat).getByRole('group', { name: 'As a defender' }), 'Covering centre back'))

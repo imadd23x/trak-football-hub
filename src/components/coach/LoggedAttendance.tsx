@@ -38,12 +38,12 @@ export function LoggedAttendance({ sessionId, coachId }: { sessionId: string; co
   return (
     <div className="space-y-5">
       <div>
-        <h3 className={heading}>{t('coachSchedule:attended')} · {register.came.length}</h3>
+        <h3 className={heading}>{t('coachSchedule:attended')} ({register.came.length})</h3>
         <People heading={t('coachSchedule:attended')} people={register.came} />
       </div>
       {register.missed.length > 0 && (
         <div>
-          <h3 className={heading}>{t('coachSchedule:didntCome')} · {register.missed.length}</h3>
+          <h3 className={heading}>{t('coachSchedule:didntCome')} ({register.missed.length})</h3>
           <People heading={t('coachSchedule:didntCome')} people={register.missed} />
         </div>
       )}

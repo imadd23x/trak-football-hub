@@ -196,7 +196,7 @@ export function FormationBoard({ title, shape, format, starters, players, bench,
           : t('coachSquad:fmPlaceEmpty', { slot, line }) + chosen
         return <BoardPlace key={slot} {...bind(spot, player?.name ?? t('coachSquad:fmPlaceN', { slot }))} at={at} on={on} over={drag?.over === spot}
           face={player ? { name: player.name, ring: ringClass(player, fit) } : null} line={slotPosition(shape, slot)} size={phone ? 'md' : 'lg'}
-          aria-label={label} title={player ? `${player.name} · ${fitWords(player, fit)}` : undefined}
+          aria-label={label} title={player ? `${player.name}, ${fitWords(player, fit)}` : undefined}
           data-fit={player ? (player.canPlay ? fit : 'gone') : 'empty'} onClick={() => tap(spot)} />
       }} />
       <DragGhost drag={drag} />
@@ -222,7 +222,7 @@ export function FormationBoard({ title, shape, format, starters, players, bench,
 
     <section aria-labelledby="formation-bench" className="grid content-start gap-3">
       <div className="grid gap-2">
-        <h3 id="formation-bench" className="text-base font-medium text-ink">{t('coachSquad:fmBench')} <span className="font-normal text-ink-3">· {bench.length}</span></h3>
+        <h3 id="formation-bench" className="text-base font-medium text-ink">{t('coachSquad:fmBench')} <span className="font-normal text-ink-3">({bench.length})</span></h3>
         <p className="text-sm text-ink-3">{t('coachSquad:fmBenchHelp')}</p>
       </div>
       {bench.length === 0 ? <p className="text-sm text-ink-2">{t('coachSquad:fmEveryoneStarting')}</p>
@@ -233,7 +233,7 @@ export function FormationBoard({ title, shape, format, starters, players, bench,
             const where = positionsShown(player.position, player.also)
             return <li key={player.id}>
               <BoardBenchFace {...bind(spot, player.name)} on={on} over={drag?.over === spot} onClick={() => tap(spot)}
-                face={{ name: player.name }} detail={`${player.shirt != null ? `#${player.shirt} · ` : ''}${where}`}
+                face={{ name: player.name }} detail={`${player.shirt != null ? `#${player.shirt}, ` : ''}${where}`}
                 aria-label={(player.shirt != null ? t('coachSquad:fmBenchPlayerNumber', { name: player.name, shirt: player.shirt, where }) : t('coachSquad:fmBenchPlayer', { name: player.name, where })) + (on ? t('coachSquad:fmSelectedSuffix') : '')} />
             </li>
           })}

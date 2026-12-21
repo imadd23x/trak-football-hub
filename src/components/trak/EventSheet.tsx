@@ -110,7 +110,7 @@ export function EventSheet({ event, role, trigger, squad, children }: {
     : date
   return (
     <SheetStateContext.Provider value={setState}>
-    <BottomSheet trigger={trigger} title={sheetTitle(event)} description={[squad, sheetPlace(event)].filter(Boolean).join(' · ') || undefined}
+    <BottomSheet trigger={trigger} title={sheetTitle(event)} description={[squad, sheetPlace(event)].filter(Boolean).join(', ') || undefined}
       aside={aside} detents={[0.62, 0.92]} initialDetent={event.kitSnapshot ? 1 : 0} className="arc">
       <div className="space-y-5 pb-4">
         <TimeRow event={event} />

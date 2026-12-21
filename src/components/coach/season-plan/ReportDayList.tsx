@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { ArrowDown, ArrowUp, Check, ChevronRight } from 'lucide-react'
-import { Badge } from '@/components/arc/badge/badge'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { Button } from '@/components/arc/button/button'
 import { ChipGroup } from '@/components/arc/chip-group/chip-group'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
@@ -9,6 +9,7 @@ import { useRemindReflections } from '@/lib/self-reflection'
 import { bandOf, type Ratings } from '@/lib/evaluation'
 import { bandWord } from '@/lib/band-words'
 import { RESULT_COLOURS } from '@/lib/fixed-colours'
+import { PINE_BANDS } from '@/lib/types'
 import type { Scheme } from '@/lib/rating-areas'
 import { useTranslation } from '@/lib/i18n'
 import { STATE_WORD } from './report-steps'
@@ -56,13 +57,13 @@ export function BandChip({ ratings, scheme, move = null }: { ratings: Ratings; s
   const { t } = useTranslation()
   if (scheme.scale === 'stages') return null
   const band = bandOf(ratings, scheme)
-  return <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs"
-    style={{ color: 'rgb(var(--t-ink))', background: band.bg, border: `1px solid ${band.border}` }}>
-    <span aria-hidden="true" className="size-1.5 rounded-full" style={{ background: band.color }} />
-    {bandWord(band.word)}
-    {move !== null && move > 0 && <><ArrowUp size={12} aria-hidden="true" /><span className="sr-only">{t('seasonPlan:rdUpBand')}</span></>}
-    {move !== null && move < 0 && <><ArrowDown size={12} aria-hidden="true" /><span className="sr-only">{t('seasonPlan:rdDownBand')}</span></>}
-  </span>
+  // TRAK-969: the Mist band pill, the bar in the band's own colour.
+  return <StatusPill tone="band" size="sm" color={PINE_BANDS[band.word as keyof typeof PINE_BANDS].color}>
+    <span className="inline-flex items-center gap-1">{bandWord(band.word)}
+      {move !== null && move > 0 && <><ArrowUp size={12} aria-hidden="true" /><span className="sr-only">{t('seasonPlan:rdUpBand')}</span></>}
+      {move !== null && move < 0 && <><ArrowDown size={12} aria-hidden="true" /><span className="sr-only">{t('seasonPlan:rdDownBand')}</span></>}
+    </span>
+  </StatusPill>
 }
 
 const CARD = 'rounded-2xl border border-line bg-surface p-5 laptop:p-6'
@@ -103,7 +104,7 @@ export function DayCard({ states, ready, toSend, next, onStart, onSend, reflecti
     </div>
     {reflections && <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4 text-sm text-ink-2">
       {t('seasonPlan:rdReflectionsInCount', { count: reflections.done, total: reflections.total })}
-      {left > 0 && (remind.isSuccess ? <Badge tone="success" size="sm">{t('seasonPlan:rdReminded')}</Badge>
+      {left > 0 && (remind.isSuccess ? <StatusPill tone="done" size="sm">{t('seasonPlan:rdReminded')}</StatusPill>
         : <Button size="sm" variant="secondary" loading={remind.isPending}
           onClick={() => remind.mutate({ squad: reflections.squad, reportDay: reflections.reportDay })}>{t('seasonPlan:rdRemind', { count: left })}</Button>)}
       {remind.isError && <p role="alert" className="basis-full text-danger">{t('seasonPlan:rdRemindFailed')}</p>}
@@ -163,9 +164,9 @@ export function DayList({ rows, scheme, onOpen }: { rows: DayRow[]; scheme: Sche
   return <ul aria-label={t('seasonPlan:rdStepPlayers')} className="m-0 grid list-none overflow-hidden rounded-2xl border border-line bg-surface p-0
     [&>li+li]:border-t [&>li]:border-line laptop:grid-cols-2 laptop:[&>li:nth-child(2)]:border-t-0 laptop:[&>li:nth-child(odd)]:border-r">
     {rows.map(row => {
-      const end = row.state === 'sent' ? <Badge tone="success" size="sm" className="shrink-0">{t('seasonPlan:rdSent')}</Badge>
+      const end = row.state === 'sent' ? <StatusPill tone="done" size="sm">{t('seasonPlan:rdSent')}</StatusPill>
         : row.state === 'ready' ? (row.ratings && scheme.scale !== 'stages' ? <BandChip ratings={row.ratings} scheme={scheme} move={row.move} />
-          : <Badge tone="success" size="sm" className="shrink-0">{t('seasonPlan:rdReady')}</Badge>)
+          : <StatusPill tone="done" size="sm">{t('seasonPlan:rdReady')}</StatusPill>)
           : <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-ink-3" />
       // Sent says so; to do and ready say it to a screen reader, which hears neither the arrow nor the ring.
       const inner = <>

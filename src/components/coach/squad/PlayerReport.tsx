@@ -5,7 +5,7 @@ import { PitchIcon } from '@/components/icons/PitchIcon'
 import { CARD as PITCH_CARD, SECTION_TITLE } from '@/components/coach/pitch-ready'
 import { useQuery } from '@tanstack/react-query'
 import { PlayerFace } from '@/components/trak/PlayerFace'
-import { Badge } from '@/components/arc/badge/badge'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { Button } from '@/components/arc/button/button'
 import { LoadError } from '@/components/trak/LoadError'
@@ -92,7 +92,7 @@ export function ReportPopup({ open, onClose, playerId, name, coachId, reportDay,
   return <BottomSheet className="arc" open={open} onOpenChange={next => { if (!next) onClose() }} wide detents={[1]}
     title={t('coachSquad:reportOf', { name: first, month: reportMonth(reportDay) })}
     description={report ? reportPeriod(report.period_from, report.report_day) : undefined}
-    aside={one && <Badge tone="success" size="md">{t('coachSquad:reportSent', { date: reportDate(one.sent_at) })}</Badge>}>
+    aside={one && <StatusPill tone="done">{t('coachSquad:reportSent', { date: reportDate(one.sent_at) })}</StatusPill>}>
     {query.isError ? <LoadError what={t('coachSquad:reportWhat', { name: first })} onRetry={() => { void query.refetch() }} />
       : !query.data ? <ReportOutline label={t('coachSquad:loadingReport', { name: first })} />
       : report ? <ReportBody report={report} name={name} sentAt={one?.sent_at} note={entry ? entry.note : one?.note} idp={idp} coach={coach} bare />
@@ -154,8 +154,8 @@ export function ReportBody({ report, name, sentAt, note, reader = 'coach', idp =
         </div>
         {/* On a phone the state sits on its own line under the title; on a laptop, at the card's right. */}
         <div className="w-full laptop:w-auto">{sentAt
-          ? <Badge tone="success" size="md">{t('coachSquad:reportSent', { date: reportDate(sentAt) })}</Badge>
-          : <Badge tone="attention" size="md">{t('coachSquad:reportInProgress', { date: reportDate(report.report_day) })}</Badge>}</div>
+          ? <StatusPill tone="done">{t('coachSquad:reportSent', { date: reportDate(sentAt) })}</StatusPill>
+          : <StatusPill tone="needs">{t('coachSquad:reportInProgress', { date: reportDate(report.report_day) })}</StatusPill>}</div>
       </div>
     </article>}
     <Tiles report={report} jobs={jobs} />

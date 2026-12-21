@@ -4,7 +4,7 @@
 import { useId, useState, type ReactElement, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
-import { Badge } from "../../badge/badge";
+import { StatusPill } from "@/components/trak/standard/StatusPill";
 import { Button } from "../../button/button";
 import { motionTokens } from "../../lib/motion-tokens";
 import { MorphBlock, SkeletonMorph } from "../../skeleton-morph/skeleton-morph";
@@ -171,8 +171,8 @@ export function WeekPicker({ title, subtitle, days, onPrevWeek, onNextWeek, rend
                     <span className={styles.slotMeta}>{entry.note}</span>
                   </span>
                   {/* Trak (TRAK-266): a badge in the colour key only where the coach is needed. */}
-                  {entry.state === "needs-you" && <Badge tone="attention" size="sm">{t("coachHome:needsYouTitle")}</Badge>}
-                  {entry.state === "clash" && <Badge tone="danger" size="sm">{t("coachHome:stateClash")}</Badge>}
+                  {entry.state === "needs-you" && <StatusPill tone="needs" size="sm">{t("coachHome:needsYouTitle")}</StatusPill>}
+                  {entry.state === "clash" && <StatusPill tone="risk" size="sm">{t("coachHome:stateClash")}</StatusPill>}
                   <span className={styles.slotCheck} aria-hidden="true"><Check size={14} strokeWidth={2} /></span>
                 </button>
               </li>;

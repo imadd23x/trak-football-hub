@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronDown, ChevronUp } from 'lucide-react'
-import { Badge } from '@/components/arc/badge/badge'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { Button } from '@/components/arc/button/button'
 import { LoadError } from '@/components/trak/LoadError'
 import { Bone, Outline } from '@/components/coach/Outline'
@@ -93,7 +93,7 @@ function SquadPlanCard({ coachId, squad, onOpen, className }: { coachId: string;
         {/* TRAK-573 (Kostas, 23 Nov): no calendar icon; "Not started" or "Not shared yet" says it. */}
         <div className="grid min-w-0 flex-1 justify-items-start gap-1">
           <Title squad={squad} years={plan ? years : null} />
-          <Badge tone={plan ? 'attention' : 'neutral'} size="md" pill>{plan ? t('seasonPlan:notSharedYet') : t('seasonPlan:notStarted')}</Badge>
+          <StatusPill tone={plan ? 'needs' : 'fact'}>{plan ? t('seasonPlan:notSharedYet') : t('seasonPlan:notStarted')}</StatusPill>
         </div>
         <Button size="sm" className="relative" onClick={() => toPlan()}>{plan ? t('seasonPlan:continue') : t('seasonPlan:start')}</Button>
       </div>
@@ -113,9 +113,10 @@ function SquadPlanCard({ coachId, squad, onOpen, className }: { coachId: string;
         onClick={event => { if (!(event.target as HTMLElement).closest('button, a')) toggle() }}>
         <SquadMark squad={squad} />
         <button type="button" aria-expanded={open} aria-controls={`season-plan-body-${squad}`} onClick={toggle}
-          className="grid min-h-11 min-w-0 flex-1 justify-items-start gap-1 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary laptop:w-[240px] laptop:flex-none">
+          className="grid min-h-11 min-w-min flex-1 justify-items-start gap-1 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary laptop:w-[240px] laptop:flex-none">
           <Title squad={squad} years={years} />
-          <Badge tone={label.tone} size="md" dot={label.tone === 'success'} pill>{label.text}</Badge>
+          {/* TRAK-969: the pill never wraps; on a phone where it can't sit beside the weeks left, they drop to their own line. */}
+          <StatusPill tone={label.tone === 'success' ? 'done' : 'needs'} className="whitespace-nowrap">{label.text}</StatusPill>
         </button>
         {!open && <SeasonBar plan={plan} left={left} />}
         {/* TRAK-923: open, the weeks left, View plan and the arrow; on a phone on their own line, View plan at its right.

@@ -1,4 +1,4 @@
-import { Badge } from '@/components/arc/badge/badge'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { useTranslation } from '@/lib/i18n'
 
 /* TRAK-355: the set-up steps' Watch first, as the sheets show it: "Watch first", or "Keep watching" for a player
@@ -10,5 +10,5 @@ export type WatchAction = { label: 'Watch first' | 'Keep watching'; onWatch: () 
 export function WatchBadge({ watch }: { watch: { ready: boolean } | undefined }) {
   const { t } = useTranslation()
   if (!watch) return null
-  return watch.ready ? <Badge tone="attention" size="sm">{t('coachSquad:watchReady')}</Badge> : <Badge tone="neutral" size="sm">{t('coachSquad:watchWatching')}</Badge>
+  return <StatusPill tone={watch.ready ? 'needs' : 'fact'} size="sm">{t(watch.ready ? 'coachSquad:watchReady' : 'coachSquad:watchWatching')}</StatusPill>
 }

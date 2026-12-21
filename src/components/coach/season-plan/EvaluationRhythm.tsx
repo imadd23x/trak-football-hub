@@ -1,6 +1,6 @@
 import { format, parseISO } from 'date-fns'
 import { Check } from 'lucide-react'
-import { Badge } from '@/components/arc/badge/badge'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { Select } from '@/components/arc/select/select'
 import { EVAL_WEEKS, evaluationDates, isEvalEvery, type EvalEvery } from '@/lib/evaluation'
 import { dateLocale, useTranslation } from '@/lib/i18n'
@@ -62,7 +62,7 @@ export function ReportDaysList({ days, current, dueNow }: {
         <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full border border-line text-[13px] text-ink-2">{index + 1}</span>
         <span className="min-w-0 flex-1 text-ink">{format(parseISO(d), 'EEEE d MMMM', { locale: dateLocale() })}</span>
         {state === 'past' && <><Check size={18} strokeWidth={2.4} aria-hidden="true" className="shrink-0 text-success" /><span className="sr-only">{t('seasonPlan:rdPassed')}</span></>}
-        {state === 'next' && <Badge tone={dueNow ? 'attention' : 'neutral'} size="sm">{t(dueNow ? 'seasonPlan:rdDueNowChip' : 'seasonPlan:rdNextChip')}</Badge>}
+        {state === 'next' && <StatusPill tone={dueNow ? 'needs' : 'fact'} size="sm">{t(dueNow ? 'seasonPlan:rdDueNowChip' : 'seasonPlan:rdNextChip')}</StatusPill>}
       </li>
     })}</ol>
   </section>

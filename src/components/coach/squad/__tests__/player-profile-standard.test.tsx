@@ -26,7 +26,7 @@ describe("a player's page in the season plan's look", () => {
 
   it('a waiting player shows a needs pill, then says why', () => {
     renderWaiting()
-    expect(screen.getByText('Waiting for consent').getAttribute('data-tone')).toBe('needs')
+    expect(screen.getByText('Waiting for consent').closest('[data-status]')).toHaveAttribute('data-status', 'needs')
     expect(screen.getByText(/Ada/, { selector: 'p' })).toBeInTheDocument()
   })
 

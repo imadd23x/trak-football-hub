@@ -7,7 +7,8 @@ import { ArrowDown, ArrowUp, Search, X } from "lucide-react";
 import { PlayerFace } from "@/components/trak/PlayerFace";
 import { GlassSegmented } from "../../glass-segmented/glass-segmented";
 import { motionTokens } from "../../lib/motion-tokens";
-import { BANDS } from "@/lib/types";
+import { BANDS, PINE_BANDS } from "@/lib/types";
+import { StatusPill } from "@/components/trak/standard/StatusPill";
 import styles from "./squad-directory.module.css";
 import { useTranslation } from "@/lib/i18n";
 import { bandWord } from "@/lib/band-words";
@@ -45,15 +46,17 @@ type Filter = (typeof FILTERS)[number];
 export function BandChip({ band, move = 0, waiting = false, staged = false }: { band: string | null; move?: -1 | 0 | 1; waiting?: boolean; staged?: boolean }) {
   const { t } = useTranslation();
   const config = BANDS.find(entry => entry.word === band);
-  if (waiting) return <span className={styles.chip} data-tone="needs">{t("coachSquad:waitingForConsent")}</span>;
+  // TRAK-969: Mist. Waiting needs the coach; Not assessed is a fact; a band is its bar in the band's own colour.
+  if (waiting) return <StatusPill tone="needs" size="sm">{t("coachSquad:waitingForConsent")}</StatusPill>;
   // TRAK-814: stages have no overall band, so a U12 player assessed in stages is not "Not assessed".
   if (!config && staged) return null;
-  if (!config) return <span className={styles.chip} data-empty="" data-tone="neutral">{t("coachSquad:notAssessed")}</span>;
-  return <span className={styles.chip} style={{ background: config.bg, borderColor: config.border, color: config.text }}>
-    {bandWord(config.word)}
-    {move === 1 && <ArrowUp size={12} strokeWidth={2.2} aria-label={t("coachSquad:up")} />}
-    {move === -1 && <ArrowDown size={12} strokeWidth={2.2} aria-label={t("coachSquad:down")} />}
-  </span>;
+  if (!config) return <StatusPill tone="fact" size="sm">{t("coachSquad:notAssessed")}</StatusPill>;
+  return <StatusPill tone="band" size="sm" color={PINE_BANDS[config.word as keyof typeof PINE_BANDS].color}>
+    <span className="inline-flex items-center gap-1">{bandWord(config.word)}
+      {move === 1 && <ArrowUp size={12} strokeWidth={2.2} aria-label={t("coachSquad:up")} />}
+      {move === -1 && <ArrowDown size={12} strokeWidth={2.2} aria-label={t("coachSquad:down")} />}
+    </span>
+  </StatusPill>;
 }
 
 /**

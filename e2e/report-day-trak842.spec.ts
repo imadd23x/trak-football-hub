@@ -81,10 +81,11 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1024, 768, 'small-lap
     // One header line: the squad and the period, and the missed date beside it; no helper line.
     await expect(page.getByText(/^U16, Report period /)).toBeVisible()
     await expect(page.getByText(/^Due since \w{3} \d+ \w{3}$/)).toBeVisible()
-    // Imad, 18 Dec: the solid yellow with dark words, never amber words.
+    // TRAK-969 (Mist everywhere, Imad 22 Dec): a needs pill, the yellow bar its mark, the words pine, never amber.
     const due = page.getByText(/^Due since \w{3} \d+ \w{3}$/)
-    expect(await due.evaluate(el => { const box = el.closest('[class*="badge"]') ?? el; return [getComputedStyle(box).backgroundColor, getComputedStyle(el).color] }))
-      .toEqual(['rgb(234, 179, 8)', 'rgb(46, 36, 0)'])
+    expect(await due.evaluate(el => { const pill = el.closest('[data-status]')!
+      return [pill.getAttribute('data-status'), getComputedStyle(pill.querySelector('[data-mark="bar"]')!).backgroundColor, getComputedStyle(el).color] }))
+      .toEqual(['needs', 'rgb(234, 179, 8)', 'rgb(20, 61, 48)'])
     await expect(page.getByText(/only you see them/)).toHaveCount(0)
     // TRAK-906: one card says where the day stands and holds the next button; no Send until one is ready.
     const summary = page.getByRole('region', { name: 'Report day' })

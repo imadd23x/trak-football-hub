@@ -75,7 +75,8 @@ describe('TRAK-229: band colours on light cards, words in readable shades', () =
     render(<MemoryRouter><CoachAssessmentCard assessment={{ id: 'as-card', created_at: '2026-10-12T10:00:00Z', published_at: null,
       work_rate: 10, tactical: 6, attitude: 8, technical: 4, physical: 7, coachability: 1 }} /></MemoryRouter>)
     const painted = bandPainted()
-    expect(painted.length).toBeGreaterThan(6)
+    // The six bars; the band pill's bar takes its Pine token since TRAK-969, so it is not counted here.
+    expect(painted.length).toBeGreaterThanOrEqual(6)
     onLight(painted)
   })
 

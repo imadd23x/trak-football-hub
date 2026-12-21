@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { SearchField } from '@/components/arc/search-field/search-field'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowDown, ArrowUp, Bookmark, ChevronRight, Minus, Plus, Repeat } from 'lucide-react'
@@ -18,7 +18,8 @@ import { viewPath } from '@/lib/training/plans'
 import { gameWhen } from '@/components/coach/games/useGames'
 import { CLUB_DRILLS_PATH, CLUB_GROUPS, CLUB_GROUP_WORD, CLUB_KIND_WORD, clubBookmarkId, clubDrillPath, searchClubDrills, type ClubDrill, type ClubGroup } from '@/lib/training/club'
 import { DrillCards } from '@/components/coach/training/library/DrillCard'
-import { BuildStart, BuilderPanel, DrillAdd, useBuilder, useNextPlan, type Builder, type NextPlan } from '@/components/coach/training/SessionBuilder'
+import { BuildStart, BuilderPanel, DrillAdd, LaterPanel, startLater, useBuilder, useLaterBuilder, useNextPlan, type Builder, type NextPlan } from '@/components/coach/training/SessionBuilder'
+import { SavedSessions } from '@/components/coach/training/SavedSessions'
 import { DropdownMenu } from '@/components/arc/dropdown-menu/dropdown-menu'
 import { ExpandingSearch, type ExpandingSearchItem } from '@/components/arc/expanding-search/expanding-search'
 import { DrillPitch, PitchKey } from '@/components/coach/training/library/DrillPitch'
@@ -115,10 +116,14 @@ const GroupLabel = ({ id, children }: { id: string; children: ReactNode }) =>
  *  over every drill. Opened, it builds that training's session in four parts (SessionBuilder), and the list below shows
  *  the drills of the part being filled, each with Add. The address keeps it open (?build=<training>), so Back from a
  *  drill's page returns to it. Replaces the landing's tiles, "What kind of practice?" and the links under it. TRAK-935:
- *  Change any practice and My drills' page are gone; Saved drills and the rows take their place. */
+ *  Change any practice and My drills' page are gone; Saved drills and the rows take their place. TRAK-930: Saved
+ *  sessions sit between the two, and `?build=later` builds a session to reuse. */
 export function LibraryHome() {
   const plan = useNextPlan()
   const [params, setParams] = useSearchParams()
+  // TRAK-930: Undo on a toast can come after the page has gone; only a page still showing closes its builder.
+  const showing = useRef(false)
+  useEffect(() => { showing.current = true; return () => { showing.current = false } }, [])
   const next = plan.next
   const open = (id: string | null) => setParams(current => {
     const p = new URLSearchParams(current)
@@ -126,12 +131,20 @@ export function LibraryHome() {
     p.delete('show')
     return p
   }, { replace: true })
-  if (next && params.get('build') === next.training.id) return <OpenBuilder key={next.training.id} next={next} everySquad={plan.everySquad} onClose={() => open(null)} />
+  const build = params.get('build')
+  if (build === LATER) return <OpenLater onClose={() => open(null)} />
+  if (next && build === next.training.id) return <OpenBuilder key={next.training.id} next={next} everySquad={plan.everySquad} onClose={() => open(null)} />
   return <div className="grid gap-9 pt-2">
-    <BuildStart plan={plan} onOpen={() => next && open(next.training.id)} />
+    <BuildStart plan={plan} onOpen={() => next && open(next.training.id)} onLater={() => { startLater(); open(LATER) }} />
+    {/* TRAK-930: after Use, the builder opens on the training if it's the next one; Undo closes it again. */}
+    <SavedSessions onEdit={session => { startLater(session); open(LATER) }} onUsed={id => { if (id === next?.training.id) open(id) }}
+      onUndone={id => { if (showing.current && new URLSearchParams(window.location.search).get('build') === id) open(null) }} />
     <DrillList />
   </div>
 }
+
+/** TRAK-930: `?build=later` is the session being built to reuse (SessionBuilder's startLater). */
+const LATER = 'later'
 
 /** The builder waits for the training's squad, whose size every drill is fitted to (as Plan session's are). */
 function OpenBuilder({ next, everySquad, onClose }: { next: NextPlan; everySquad: boolean; onClose: () => void }) {
@@ -146,6 +159,22 @@ function BuilderBody({ next, players, everySquad, onClose }: { next: NextPlan; p
   return <div className="grid gap-9 pt-2">
     <BuilderPanel next={next} b={b} everySquad={everySquad} onClose={onClose} onPick={b.pick} />
     <DrillList adding={next.fits ? b : undefined} />
+  </div>
+}
+
+/** TRAK-930: a session to reuse has no training: its drills are fitted to the squad picked at the top, as the list is. */
+function OpenLater({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation()
+  const { squad } = useLibrarySquad()
+  if (!squad) return <LoadingSkeleton label={t('coachTraining:libLoadingDrills')} rows={3} className="pt-2" />
+  return <LaterBody players={squad.players} onClose={onClose} />
+}
+
+function LaterBody({ players, onClose }: { players: number; onClose: () => void }) {
+  const b = useLaterBuilder(players, onClose)
+  return <div className="grid gap-9 pt-2">
+    <LaterPanel b={b} onPick={b.pick} />
+    <DrillList adding={b} />
   </div>
 }
 

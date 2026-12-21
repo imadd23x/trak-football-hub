@@ -28,8 +28,9 @@ const STATUS = { planned: 'coachTraining:libPlanned', draft: 'coachTraining:libD
 /** Whether a plan's drill is the one on the page. */
 type IsIt = (d: { source: DrillSource | string; trak_drill?: string | null; club_drill?: string | null }) => boolean
 
-/** The trainings coming up, each with how far its plan is and whether it already holds the drill. */
-function useComingUp(isIt: IsIt) {
+/** The trainings coming up, each with how far its plan is and whether it already holds the drill. TRAK-930: Use on a
+ *  saved session lists them too. */
+export function useComingUp(isIt: IsIt) {
   const { user } = useAuth()
   const coachSquad = useCoachSquad(user?.id)
   const trainings = useTrainings()
@@ -42,7 +43,7 @@ function useComingUp(isIt: IsIt) {
     const plan = planned.data?.find(s => s.id === training.id)
     const status: Status = draft ? 'draft' : plan ? 'planned' : 'none'
     const holds = !!draft?.parts.some(p => p.drill && isIt(p.drill)) || !!plan?.practices.some(p => isIt(p))
-    return { training, status, holds }
+    return { training, status, holds, planned: !!plan }
   })
   return {
     rows,

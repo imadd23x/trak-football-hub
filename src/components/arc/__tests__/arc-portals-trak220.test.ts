@@ -65,6 +65,7 @@ describe('TRAK-220: every Arc panel opened into <body> carries the arc class', (
       'src/components/coach/squad/PositionAndRolesSheet.tsx',
       'src/components/coach/squad/formations/NameSheet.tsx', 'src/components/coach/squad/formations/UseForMatchesSheet.tsx',
       'src/components/coach/training/PastPlanSheet.tsx', 'src/components/coach/training/PlannerSheets.tsx', 'src/components/coach/training/RegisterSheet.tsx',
+      'src/components/coach/training/SavedSessions.tsx', 'src/components/coach/training/SessionBuilder.tsx', // TRAK-930: Use, and Save for later's name.
       'src/components/coach/training/library/AddToTraining.tsx',
       'src/components/parent/CantMakeIt.tsx', // TRAK-441: the family week's Can't make it reasons.
       'src/components/player/Badges.tsx', // TRAK-835: a badge on My card or Home.

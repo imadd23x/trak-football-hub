@@ -57,7 +57,7 @@ describe("TRAK-748: the player's bell follows the switches", { timeout: 20_000 }
     renderApp('/player/home')
     const panel = await openBell(/^Alerts, 1 unread$/)
     expect(titles(panel)).toContain('New award: Player of the match, unread. Show details')
-    expect(within(panel).getByText('From Coach Xabi Alonso · vs Lakeside Athletic, 28 Nov')).toBeInTheDocument()
+    expect(within(panel).getByText('From Coach Xabi Alonso: vs Lakeside Athletic, 28 Nov')).toBeInTheDocument()
   })
 
   it("with the academy's awards switch off, it doesn't, and never reads them", async () => {
@@ -106,7 +106,7 @@ describe("TRAK-748: the parents' bell", { timeout: 20_000 }, () => {
     renderApp('/parent/home')
     const panel = await openBell(/^Alerts, 1 unread$/)
     await userEvent.click(within(panel).getByRole('button', { name: /^New award: Player of the Week.*Show details$/ }))
-    expect(within(panel).getByText('From Coach Xabi Alonso · Best in training all week')).toBeInTheDocument()
+    expect(within(panel).getByText('From Coach Xabi Alonso: Best in training all week')).toBeInTheDocument()
     await userEvent.click(within(panel).getByRole('button', { name: 'See the award' }))
     await waitFor(() => expect(window.location.hash).toBe('#recognition'))
     await waitFor(() => expect(scrolled.mock.contexts.some(el => (el as Element).id === 'recognition')).toBe(true))

@@ -40,7 +40,7 @@ describe('TRAK-194: player Home', () => {
   it('12. shows one quiet line under the header, with no greeting or chips', async () => {
     renderApp('/player/home')
     expect(await screen.findByText('Kostas Tsimikas')).toBeInTheDocument()
-    expect(await screen.findByText('Rehearsal Athens · U16')).toBeInTheDocument()
+    expect(await screen.findByText('Rehearsal Athens, U16')).toBeInTheDocument()
     expect(screen.queryByText(/^Good (morning|afternoon|evening)$/)).toBeNull()
     expect(screen.queryByText('Active')).toBeNull()
     expect(screen.queryByText('Rehearsal Athens U16')).toBeNull()
@@ -48,7 +48,7 @@ describe('TRAK-194: player Home', () => {
 
   it('13. has no "Recent matches"; Sessions still lists the match', async () => {
     renderApp('/player/home')
-    await screen.findByText('Rehearsal Athens · U16')
+    await screen.findByText('Rehearsal Athens, U16')
     expect(screen.queryByText('RECENT MATCHES')).toBeNull()
     expect(screen.queryByText('vs Panathinaikos U16')).toBeNull()
     cleanup()

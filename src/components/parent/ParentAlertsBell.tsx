@@ -79,7 +79,7 @@ export function ParentAlertsBell() {
           const award = development.data?.awards.find(item => item.id === alert.targetId)
           const coach = award?.coach_user_id ? development.data?.coachNames[award.coach_user_id] : undefined
           return { ...alert, title: t('common:newAward', { award: awardName(award?.award_type ?? '') }),
-            description: [fromCoach(coach), award?.awarded_for?.trim()].filter(Boolean).join(' · '),
+            description: [fromCoach(coach), award?.awarded_for?.trim()].filter(Boolean).join(': '),
             action: { label: t('common:seeTheAward'), onSelect: () => navigate('/parent/home#recognition') } }
         }
         if (alert.kind === 'news') {

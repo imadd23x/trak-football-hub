@@ -39,8 +39,8 @@ describe('Fix 6: the bell says what changed', () => {
 
   it('several moves read as one line; a change with nothing to compare keeps "Now …"', () => {
     const moved = eventAlert(training({ venue: 'Pitch 1' }), { 'ev-1': 2 }, ['Time: 18:00 → 19:00', 'Venue: Pitch 2 → Pitch 1'])
-    expect(moved.description).toBe('Time: 18:00 → 19:00 · Venue: Pitch 2 → Pitch 1')
-    expect(eventAlert(training(), { 'ev-1': 2 }, []).description).toMatch(/^Now .*19:00 · Pitch 2$/)
+    expect(moved.description).toBe('Time: 18:00 → 19:00. Venue: Pitch 2 → Pitch 1')
+    expect(eventAlert(training(), { 'ev-1': 2 }, []).description).toMatch(/^Now .*19:00, Pitch 2$/)
     // A new event never says what moved.
     expect(eventAlert(training(), {}, ['Time: 18:00 → 19:00']).description).not.toContain('→')
   })

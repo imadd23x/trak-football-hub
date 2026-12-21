@@ -125,7 +125,7 @@ export default function ParentHome() {
             ) : (
               <>
                 {details && <p className="text-xs text-muted-foreground text-center -mt-1 pb-4">
-                  {[position, details.current_club, details.age_group].filter(Boolean).join(' · ')}
+                  {[position, details.current_club, details.age_group].filter(Boolean).join(', ')}
                 </p>}
                 {/* TRAK-163: the selected child's week, Monday to Sunday, under the header. */}
                 {week}

@@ -68,7 +68,7 @@ describe('TRAK-778: progress on the account', () => {
     const saved = backend([week[0].id])
     renderApp(`/player/development/play-it-right/${week[0].id}`)
     await user.click(await screen.findByRole('button', { name: week[0].opts[0] }, { timeout: 8000 }))
-    expect(await screen.findByText('Your call · the best call')).toBeInTheDocument()
+    expect(await screen.findByText('Your call was the best call')).toBeInTheDocument()
     expect(saved).toHaveLength(0)
   }, 30_000)
 

@@ -92,14 +92,14 @@ describe('TRAK-827: on Home', () => {
     const box = link.closest('section')!
     expect(box.querySelector('#home-from-coach')).toHaveTextContent('From Coach Xabi Alonso')
     const row = link.closest('article')!
-    expect(row).toHaveTextContent('Homework · 1 of 2 this week')
+    expect(row).toHaveTextContent('Homework: 1 of 2 this week')
     expect(within(box).queryByRole('link', { name: 'Skipping' })).toBeNull()
     expect(within(box).queryByRole('link', { name: 'Quick feet' })).toBeNull()
 
     await user.click(within(row).getByRole('button', { name: 'Done: Hop and stick' }))
     await waitFor(() => expect(done).toEqual(['hw-1']))
     expect(await within(row).findByText('Done for this week')).toBeInTheDocument()
-    expect(row).toHaveTextContent('Homework · 2 of 2 this week')
+    expect(row).toHaveTextContent('Homework: 2 of 2 this week')
     expect(within(row).queryByRole('button', { name: /^Done/ })).toBeNull()
   }, 20_000)
 
@@ -118,7 +118,7 @@ describe('TRAK-827: the drill page', () => {
     const done = backend()
     renderApp('/player/home/homework/hw-1')
     expect(await screen.findByRole('heading', { level: 1, name: 'Hop and stick' }, { timeout: 8000 })).toBeInTheDocument()
-    expect(screen.getByText('Homework · Physical')).toBeInTheDocument()
+    expect(screen.getByText('Homework: Physical')).toBeInTheDocument()
     expect(screen.getByText('8 min')).toBeInTheDocument()
     expect(screen.getByText(`2× a week until ${day(shift(18))}`, { exact: false })).toBeInTheDocument()
     expect(screen.getAllByRole('listitem')).toHaveLength(3)

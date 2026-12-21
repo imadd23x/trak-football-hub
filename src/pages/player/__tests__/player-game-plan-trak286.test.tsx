@@ -74,7 +74,7 @@ describe('TRAK-286: the shared game plan on the player\'s event page', { timeout
     const section = await screen.findByRole('region', { name: 'Game plan' })
     // TRAK-328 (Imad, 2 Nov): the plan's goals are instructions for the player too.
     expect(within(section).getByRole('heading', { name: 'Instructions' })).toBeInTheDocument()
-    expect(within(section).getByText('1 · Win the second ball')).toBeInTheDocument()
+    expect(within(section).getByText('1. Win the second ball')).toBeInTheDocument()
     expect(within(section).getByText('Your job')).toBeInTheDocument()
     expect(within(section).getByText('Stay tight to their winger.')).toBeInTheDocument()
     expect(within(section).queryByText('Updated')).toBeNull()

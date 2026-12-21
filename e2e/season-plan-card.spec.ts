@@ -148,6 +148,32 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
   })
 }
 
+// Imad, 21 Dec: every row draws TRAK-549's pitch at its own shape: the centre circle is round, never stretched to the
+// row's height, and the same size in a shared, a not started and a not shared yet row. On a phone, no pitch at all.
+for (const [width, height] of [[1280, 800], [834, 1112], [390, 844]] as const) {
+  test(`the pitch lines keep their shape in every season plan row at ${width} px`, async ({ context, page }, testInfo) => {
+    const unexpected: string[] = []
+    await backend(context, unexpected, ['U12', 'U14', 'U16'], { U14: 'none', U16: 'draft' })
+    await page.setViewportSize({ width, height })
+    await page.goto('/coach/home')
+    const rows = page.getByRole('region', { name: 'Season plans' })
+    await expect(rows.getByText('Not shared yet', { exact: true })).toBeVisible()
+    const PITCH = 'svg[aria-hidden="true"]:has(circle, ellipse)'
+    await expect(rows.locator(PITCH)).toHaveCount(3)
+    for (const squad of ['U12', 'U14', 'U16']) {
+      const pitch = page.getByRole('region', { name: `${squad} season plan` }).locator(PITCH)
+      if (width < 768) { await expect(pitch).toBeHidden(); continue }
+      const circle = (await pitch.locator('circle, ellipse').first().boundingBox())!
+      expect(Math.abs(circle.width - circle.height), `${squad}: circle ${circle.width}×${circle.height}`).toBeLessThanOrEqual(1)
+      expect(Math.round(circle.width), squad).toBe(70) // 68 across, plus the 2 px line
+    }
+    expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
+    await rows.scrollIntoViewIfNeeded()
+    await rows.screenshot({ path: testInfo.outputPath(`pitch-lines-${width}.png`) })
+    expect(unexpected).toEqual([])
+  })
+}
+
 // TRAK-923 (Coach reimagined 2/6, mockup 19 Dec): the open card. View plan in the header; the report line in pine, its
 // points in order (past, due, coming) with the first due one labelled; each season objective with a block per match;
 // Results as a count and cards, then All results; Player objectives in four groups of faces, a face opening the plan

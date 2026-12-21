@@ -25,13 +25,14 @@ const source = (path: string) => readFileSync(resolve(__dirname, '../../../..', 
 const child = { id: 'child-855', name: 'Paolo Rossi', squad_player_id: 'sq-855' } as never
 
 describe('TRAK-855 parent Home in light Pine', () => {
-  it('P1: a status is its word in its colour, with no chip and no blue', () => {
-    const tones = { not_yet: 'text-ink-2', some_progress: 'text-ink', on_track: 'text-success', met: 'text-success' } as const
+  // TRAK-967 (Mist, Imad 22 Dec): an objective's status is a Mist pill, its colour only in the mark; no blue.
+  it('P1: a status is a Mist pill: Not yet a fact, Some progress watch, On track good, Met done', () => {
+    const tones = { not_yet: 'fact', some_progress: 'watch', on_track: 'good', met: 'done' } as const
     for (const [status, tone] of Object.entries(tones)) {
       const { container, unmount } = render(<ObjectiveStatusChip status={status as keyof typeof tones} />)
-      const word = container.firstElementChild as HTMLElement
-      expect(word.className.split(' ')).toContain(tone)
-      expect(word.className).not.toMatch(/rounded-full|bg-|text-info/)
+      const pill = container.firstElementChild as HTMLElement
+      expect(pill).toHaveAttribute('data-status', tone)
+      expect(pill.className).not.toMatch(/text-info|text-success|text-attention/)
       unmount()
     }
   })
@@ -44,8 +45,10 @@ describe('TRAK-855 parent Home in light Pine', () => {
     expect(card.getAttribute('style') ?? '').not.toMatch(/brand|box-shadow/)
     const marker = screen.getByText('New')
     expect(marker.closest('[class*="uppercase"]')).toBeNull()
-    // TRAK-903: no amber; Some progress is ink.
-    expect(screen.getByText('Some progress').className.split(' ')).toContain('text-ink')
+    // TRAK-903: no amber; Some progress is ink words, its yellow only the Mist mark (TRAK-967).
+    const progress = screen.getByText('Some progress').closest('[data-status]') as HTMLElement
+    expect(progress).toHaveAttribute('data-status', 'watch')
+    expect(progress.className.split(' ')).toContain('text-ink')
   })
 
   it('P5: a For you card has the thin line edge, not a heavier one', () => {

@@ -113,7 +113,7 @@ describe('TRAK-730: Matches in the player look', () => {
       .toEqual(['Won', 'Lost', 'Won', 'Drew', 'Won'])
 
     const next = await screen.findByRole('article', { name: 'at Palm City' }, { timeout: 8000 })
-    expect(await within(next).findByText("You're starting, forward")).toHaveClass('bg-you')
+    expect((await within(next).findByText("You're starting, forward")).closest('[data-status]')).toHaveAttribute('data-status', 'good')
     expect(within(next).getByRole('link').getAttribute('href')).toBe('/player/events/ev-next')
 
     const played = within(await region('Played')).getByRole('list', { name: 'Played' })

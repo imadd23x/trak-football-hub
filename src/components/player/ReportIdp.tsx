@@ -1,4 +1,4 @@
-import { Badge } from '@/components/arc/badge/badge'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { ObjectivePath } from '@/components/player/ObjectivePath'
 import { AREA_WORD, type AreaKey } from '@/lib/rating-areas'
 import { evalDay } from '@/lib/evaluation'
@@ -23,7 +23,7 @@ export function readerOf(as: 'player' | 'parent' | 'coach', name: string, coachN
 
 /** "Your choice" on an objective the player chose. A quiet chip: it names, it does not report a change (TRAK-852). */
 export function ChoiceTag({ o, reader }: { o: { source?: string }; reader: Reader }) {
-  return o.source === 'player' ? <Badge size="sm">{reader.choice}</Badge> : null
+  return o.source === 'player' ? <StatusPill tone="fact" size="sm">{reader.choice}</StatusPill> : null
 }
 
 /** The coach's word and the player's own, side by side; before the player gives one, the coach's path alone. */

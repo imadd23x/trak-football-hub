@@ -1,3 +1,4 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -8,7 +9,6 @@ import { dayAtTime } from '@/lib/day-at-time'
 import { LoadError, MobileShell, NavBar } from '@/components/trak'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { FamilyPageTitle } from '@/components/trak/FamilyPageTitle'
-import { Badge } from '@/components/arc/badge/badge'
 import { Button } from '@/components/arc/button/button'
 import { fetchParentEvents, fetchParentMatches } from '@/lib/parent-data'
 import { academyLine, eventHeading, noteEventsShown, type PlayerEvent } from '@/lib/player-events'
@@ -84,7 +84,7 @@ export function FamilyMatches() {
                       <span className="truncate text-[15px] font-medium text-ink">{title(event)}</span>
                       <span className="truncate text-sm text-ink-3">{[dayAtTime(day(event), event.time), side(event)].filter(Boolean).join(', ')}</span>
                     </span>
-                    {event.status === 'cancelled' && <Badge tone="danger" size="sm">{t('coachHome:noteCancelled')}</Badge>}
+                    {event.status === 'cancelled' && <StatusPill tone="risk" size="sm">{t('coachHome:noteCancelled')}</StatusPill>}
                   </Link>
                 </li>)}</ul>
               </section>}
@@ -111,13 +111,13 @@ function NextMatch({ event, title, line, role, unopened }: {
   return <section aria-labelledby="next-match" className={card}>
     <div className="flex items-center justify-between gap-3">
       <h2 id="next-match" className={h2}>{t('coachMatches:nextMatch')}</h2>
-      {shared && <Badge tone={role === 'starter' ? 'success' : 'neutral'} dot>{t(`common:you_${role as 'starter'}`)}</Badge>}
+      {shared && <StatusPill tone={role === 'starter' ? 'good' : 'fact'}>{t(`common:you_${role as 'starter'}`)}</StatusPill>}
     </div>
     <p className="mt-3 break-words text-[22px] font-medium leading-tight tracking-[-0.01em] text-ink">{title}</p>
     <p className="mt-2 text-[15px] text-ink-2">{line}</p>
     <div className="mt-4 flex items-center gap-3">
       <Button onClick={() => navigate(`/player/event/${event.id}${shared ? '#game-plan' : ''}`)}>{t(shared ? 'common:openGamePlan' : 'common:openMatch')}</Button>
-      {shared && unopened && <Badge tone="success" size="sm">{t('common:new')}</Badge>}
+      {shared && unopened && <StatusPill tone="needs" size="sm">{t('common:new')}</StatusPill>}
     </div>
   </section>
 }

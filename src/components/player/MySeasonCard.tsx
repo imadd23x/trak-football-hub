@@ -1,3 +1,4 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from '@/lib/i18n'
 import { Button } from '@/components/arc/button/button'
@@ -23,8 +24,7 @@ export function MySeasonCard() {
         boxShadow: plan.is_new ? '0 0 0 2px rgb(var(--t-brand) / 0.14)' : undefined }}>
       <div className="flex items-center justify-between gap-2.5">
         <h2 className="text-[18px] font-medium text-ink" style={font}>{t('common:mySeason')}</h2>
-        {plan.is_new && <span className="rounded-full px-[9px] py-[3px] text-[12px] font-semibold"
-          style={{ color: 'rgb(var(--t-brand))', background: 'rgb(var(--t-brand) / 0.12)' }}>{t('common:new')}</span>}
+        {plan.is_new && <StatusPill tone="needs" size="sm">{t('common:new')}</StatusPill>}
       </div>
       <div className="grid gap-2.5">
         <h3 className="text-[15px] font-medium text-ink-2" style={font}>{t('common:squadObjectives')}</h3>

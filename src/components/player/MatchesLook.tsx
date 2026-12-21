@@ -1,9 +1,9 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { RESULT_COLOURS } from '@/lib/fixed-colours'
 import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { ChevronRight, Lock, Shirt } from 'lucide-react'
-import { Badge } from '@/components/arc/badge/badge'
 import { useFamilyAcademy } from '@/components/trak/FamilyFrame'
 import { SectionLabel } from '@/components/trak/standard/SectionLabel'
 import { fetchOwnAbsences } from '@/components/trak/WeekStrip'
@@ -36,6 +36,8 @@ import { shownJob } from '@/lib/games/job-words'
 
 const card = 'rounded-2xl border border-line bg-surface'
 const LETTER_WORD = { W: 'coachMatches:outcomeWon', D: 'coachMatches:outcomeDrew', L: 'coachMatches:outcomeLost' } as const
+/** TRAK-967 (Mist): a result's pill. */
+const LETTER_TONE = { W: 'good', D: 'fact', L: 'risk' } as const
 
 /** A result's word: "Won" (TRAK-960: no coloured dot beside it; the word says it). */
 function ResultWord({ letter, children }: { letter: Letter; children?: ReactNode }) {
@@ -109,7 +111,7 @@ export function PlayedRows({ matches, me, list }: { matches: PlayerMatch[]; me: 
             <span className="grid min-w-0 flex-1 gap-0.5">
               <span className="flex flex-wrap items-center gap-2">
                 <span className="break-words text-[15px] font-medium text-ink">{matchTitle(m)}</span>
-                {m.played && !wasOpened(me, me, 'review', m.event_id, new Date(0).toISOString()) && <Badge tone="success" size="sm">{t('common:new')}</Badge>}
+                {m.played && !wasOpened(me, me, 'review', m.event_id, new Date(0).toISOString()) && <StatusPill tone="needs" size="sm">{t('common:new')}</StatusPill>}
               </span>
               <span className="text-sm text-ink-3"><ResultWord letter={letter}>, {matchDay(m, 'EEE d MMM')}</ResultWord></span>
             </span>
@@ -144,7 +146,7 @@ export function ScoreTop({ match }: { match: PlayerMatch }) {
   const theirs = match.opponent ?? match.title
   const side = match.home_away === 'home' || match.home_away === 'away' ? t(`coachSchedule:${match.home_away}`).toLocaleLowerCase() : null
   return <section aria-label={t('common:matchScore')} className={`${card} grid justify-items-center gap-3 p-5 text-center laptop:p-6`}>
-    <span className="inline-flex min-h-7 items-center rounded-full bg-ground/70 px-2.5 text-[13px] font-medium text-ink"><ResultWord letter={letterOf(match)} /></span>
+    <StatusPill tone={LETTER_TONE[letterOf(match)]}><ResultWord letter={letterOf(match)} /></StatusPill>
     <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3">
       <span className="break-words text-[15px] font-medium text-ink">{ours}</span>
       <span className="font-kit text-[88px] leading-[0.85] text-ink">{match.our_score}–{match.their_score}</span>

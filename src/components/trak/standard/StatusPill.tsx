@@ -24,7 +24,7 @@ export function StatusPill({ tone, size = 'md', on = 'card', mark = true, color,
   const sm = size === 'sm'
   const tick = mark && tone === 'done'
   const bar = mark && (tone === 'band' ? !!color : !!BAR[tone])
-  return <span data-status={tone} className={cn('inline-flex w-fit max-w-full items-center rounded-full border tracking-[-0.1px]',
+  return <span data-status={tone} className={cn('inline-flex w-fit max-w-full shrink-0 items-center rounded-full border tracking-[-0.1px]',
     sm ? 'min-h-[22px] gap-[5px] py-0.5 pr-[9px] text-[13px]' : 'min-h-[26px] gap-1.5 py-[3px] pr-2.5 text-sm',
     bar || tick ? (sm ? 'pl-[7px]' : 'pl-2') : (sm ? 'pl-[9px]' : 'pl-2.5'),
     on === 'page' ? 'border-line bg-surface' : 'border-line/60 bg-ground',

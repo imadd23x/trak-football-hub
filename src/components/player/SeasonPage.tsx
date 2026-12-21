@@ -1,5 +1,5 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import type { UseQueryResult } from '@tanstack/react-query'
-import { Badge } from '@/components/arc/badge/badge'
 import { LoadError } from '@/components/trak'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { FamilyPage } from '@/components/trak/FamilyPage'
@@ -19,7 +19,7 @@ export function SeasonPage({ query, home, child }: { query: UseQueryResult<MySea
   const years = plan && seasonYears(plan)
   const next = plan && nextEvaluation(plan)
   return <FamilyPage title={title} from={{ label: t('nav:home'), href: home }}
-    status={years ? <Badge>{years}</Badge> : undefined}
+    status={years ? <StatusPill tone="fact" on="page">{years}</StatusPill> : undefined}
     details={next ? <span>{t('common:nextEvaluation')} <strong>{evalDay(next)}</strong></span> : undefined}>
     {query.isError ? <LoadError what={child ? title : t('common:yourSeason')} onRetry={() => { void query.refetch() }} retrying={query.isFetching} />
       : plan ? <SeasonCards plan={plan} child={child} />

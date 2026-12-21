@@ -1,7 +1,7 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import type { ReactNode } from 'react'
 import { differenceInCalendarDays, format, parseISO } from 'date-fns'
 import { Clock, Lock, MapPin, NotebookText, Shirt, Timer } from 'lucide-react'
-import { Badge } from '@/components/arc/badge/badge'
 import { KitAnnouncement } from '@/components/trak/kits/KitAnnouncement'
 import { GamePlanSection } from '@/components/player/GamePlanSection'
 import { LineUpCard } from '@/components/player/LineUpCard'
@@ -26,7 +26,6 @@ import { shownJob } from '@/lib/games/job-words'
 
 const PHOTO: Record<PlayerEvent['kind'], string> = { match: 'stadium', tournament: 'stadium', training: 'training-ground', other: 'dressing-room' }
 const card = 'rounded-2xl border border-line bg-surface'
-const chip = 'inline-flex min-h-7 items-center gap-1.5 rounded-full bg-ground/70 px-2.5 text-[13px] font-medium text-ink'
 
 /** The player's own starting place in a shared line-up, for "You're starting, forward". */
 export function ownSlot(lineUp: LineUp | null | undefined) {
@@ -68,15 +67,15 @@ export function EventHero({ event, childId, updated, label, when: whenWords, sta
     {/* TRAK-955 (avoid list): no kind chip with a dot on the photo; the updated and home/away tags stay top right. */}
     <div className="relative z-10 flex flex-wrap items-start justify-end gap-2">
       <span className="flex flex-wrap items-center gap-2">
-        {updated ?? (planUpdated && <Badge tone="info" size="sm">{t('common:updated')}</Badge>)}
-        {match && event.homeAway && <span className={chip}>{t(`coachSchedule:${event.homeAway}`)}</span>}
+        {updated ?? (planUpdated && <StatusPill tone="watch" size="sm">{t('common:updated')}</StatusPill>)}
+        {match && event.homeAway && <StatusPill tone="fact" size="sm">{t(`coachSchedule:${event.homeAway}`)}</StatusPill>}
       </span>
     </div>
     <div className="relative z-10 grid justify-items-start gap-1">
       <p className="m-0 text-sm text-ink-2">{whenWords ?? when}</p>
       <p className="m-0 font-kit text-[72px] leading-[0.9] text-ink laptop:text-[88px]">{start ?? event.time ?? '–'}</p>
       <p className="m-0 text-[22px] font-medium text-ink">{line}</p>
-      {place && <p className="m-0 mt-2"><YouPill>{place}</YouPill></p>}
+      {place && <p className="m-0 mt-2"><YouPill role={plan.data?.plan.role}>{place}</YouPill></p>}
       {children && <div className="arc mt-3 flex flex-wrap items-center gap-2">{children}</div>}
     </div>
   </section>

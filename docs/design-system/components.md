@@ -19,16 +19,21 @@ heading.
 
 ## StatusPill
 
-A status in words, tone on tint. The words carry the meaning; colour and icon add to it.
+Mist (TRAK-965, Pen page `wuASz`): one look for every status. The words are always pine; colour is only the mark.
 
 ```tsx
-<StatusPill tone="good">All placed</StatusPill>
+<StatusPill tone="done">All placed</StatusPill>
 <StatusPill tone="needs">1 missing</StatusPill>
-<StatusPill tone="neutral" size="sm">Default for 11-a-side</StatusPill>
+<StatusPill tone="needs" mark={false}>No plan</StatusPill>
+<StatusPill tone="fact" size="sm">Default for 11-a-side</StatusPill>
+<StatusPill tone="band" color={band.color}>Steady</StatusPill>
 ```
 
-`tone`: `'good' | 'needs' | 'neutral'`. `size`: `'sm'` (12 px) or `'md'` (14 px). `icon`: `'check' | 'dot' | 'none'`;
-by default good has a check, needs a dot, neutral nothing.
+`tone`: `needs` (yellow bar, the only bold one: it waits on the coach, or on a player's screen the reader), `watch`
+(yellow bar), `risk` (red bar), `good` (green bar), `done` (green tick), `fact` (no mark, `ink-2` words), `band` (the
+bar in `color`, a band's colour from `BANDS`). `mark={false}` drops the mark (No plan). `size`: `'md'` 26 px with
+14 px words, `'sm'` 22 px with 13 px. `on`: `'card'` (default: mist fill on a white card) or `'page'` (white fill on
+the mist page); inside `[data-event-photo]` it turns to glass by itself. Flat, fully rounded, 1 px hairline.
 
 ## NumberBlock
 
@@ -46,7 +51,7 @@ green, needs yellow (`attention`), neutral ink.
 A card: white, `line` edge, 16 px corners, 20/24 px padding. A titled card is a region named by its title.
 
 ```tsx
-<SectionCard title="Positions" pill={<StatusPill tone="good">All placed</StatusPill>}
+<SectionCard title="Positions" pill={<StatusPill tone="done">All placed</StatusPill>}
   action={<Button variant="ghost">View pitch</Button>} footer={<UnitPills />}>
   <NumberBlock value="15 / 15" caption="players placed" progress={1} tone="good" />
 </SectionCard>
@@ -61,7 +66,7 @@ A card: white, `line` edge, 16 px corners, 20/24 px padding. A titled card is a 
 optionally `subtitle` and `pill` beside it. Put a `DetailsStrip` in its `below` for a page's facts:
 
 ```tsx
-<PageTop title="Season plan" subtitle="U16 · 15 players" pill={<StatusPill tone="good">Shared 22 Nov</StatusPill>}
+<PageTop title="Season plan" subtitle="U16 · 15 players" pill={<StatusPill tone="done">Shared 22 Nov</StatusPill>}
   below={<DetailsStrip items={[{ icon: CalendarDays, label: 'Season', value: '3 Aug 2026 — 30 May 2027' }]}
     callout="Next report: Sun 29 Nov 2026" action={<Button variant="ghost">Edit schedule</Button>} />} />
 ```

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
-import type { Tone } from './StatusPill'
+type Tone = 'good' | 'needs' | 'neutral'
 
 const FILL: Record<Tone, string> = { good: 'bg-success', needs: 'bg-attention', neutral: 'bg-ink' }
 

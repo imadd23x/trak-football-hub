@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Pencil } from 'lucide-react'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { Alert } from '@/components/arc/alert/alert'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { Button } from '@/components/arc/button/button'
@@ -66,7 +67,7 @@ export function SeasonObjectivesPart({ coachId, squad, plan, saved, removed, mea
       : <ol className="grid gap-4 laptop:grid-cols-3">{saved.map(o => {
         const m = measures?.get(o.id)
         return <li key={o.id} className="flex flex-col gap-2.5 rounded-2xl border border-line bg-surface p-5">
-          {o.phase && phaseLabel(o.phase) && <span className="inline-flex h-[26px] items-center self-start whitespace-nowrap rounded-full bg-raised px-2.5 text-[13px] font-semibold text-ink">{phaseLabel(o.phase)}</span>}
+          {o.phase && phaseLabel(o.phase) && <StatusPill tone="fact">{phaseLabel(o.phase)}</StatusPill>}
           <h3 className="text-lg font-semibold leading-snug text-ink">{shownObjective(o.title)}</h3>
           {o.looks_like && <p className="text-sm text-ink-2">{shownObjective(o.looks_like)}</p>}
           {measures && <div className="mt-auto flex items-center gap-3 border-t border-line/60 pt-3.5">

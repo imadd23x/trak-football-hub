@@ -24,6 +24,7 @@ import { measureObjectives } from '@/lib/season-objective-measure'
 import { isWatchRule, ruleText } from '@/lib/watch-first'
 import { rhythmOf } from '@/lib/evaluation'
 import type { Tables } from '@/integrations/supabase/types'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { PlayerObjectivesSheet } from './PlayerObjectivesSheet'
 import { usePlayerObjectives } from './usePlayerObjectives'
 import { useWatchList, useWatchPlayers } from './useWatching'
@@ -98,11 +99,9 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
   const changes = notSharedYet(plan, id => names.get(id))
   const shared = lastShared(plan)
   const board = positionsBoard(roster.players, roster.consentPending)
-  // TRAK-924: the squad in the title, as the side menu may be on All squads; beside it "Shared 1 Sept", a word with a dot.
+  // TRAK-924: the squad in the title, as the side menu may be on All squads; beside it "Shared 1 Sept" (TRAK-969: a Mist pill).
   const header = <PageTop title={t('seasonPlan:squadPlan', { squad })} trail={<CoachTrail current={t('nav:seasonPlan')} />}
-    pill={!changes.length && <span className="inline-flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-ink">
-      <span aria-hidden="true" className="size-2 rounded-full bg-success" />{shared ? t('seasonPlan:sharedOn', { day: shortDate(shared) }) : t('seasonPlan:shared')}
-    </span>} />
+    pill={!changes.length && <StatusPill tone="done" on="page">{shared ? t('seasonPlan:sharedOn', { day: shortDate(shared) }) : t('seasonPlan:shared')}</StatusPill>} />
 
   if (roster.error || objectives.error || removed.error) {
     return <div className={PAGE}>{header}<LoadError what={t('seasonPlan:yourPlanWhat')} onRetry={() => { roster.retry(); void objectives.refetch(); void removed.refetch() }} /></div>

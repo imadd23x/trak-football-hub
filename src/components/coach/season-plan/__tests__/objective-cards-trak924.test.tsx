@@ -19,11 +19,11 @@ const cards = (measures: Map<string, ObjectiveMeasure> | null) => render(<QueryC
 </QueryClientProvider>)
 
 describe('TRAK-924 the season objective cards', () => {
-  it('shows a grey tag, the title, what it looks like and a block per match, filled when it Worked', () => {
+  it('shows a fact tag, the title, what it looks like and a block per match, filled when it Worked', () => {
     cards(new Map([['so-1', measure('so-1', 7, 5)]]))
     const [first, second] = screen.getAllByRole('listitem')
     expect(within(first).getByRole('heading', { level: 3, name: 'Win it back within 5 seconds' })).toBeInTheDocument()
-    expect(within(first).getByText('Transition')).toHaveClass('bg-raised')
+    expect(within(first).getByText('Transition').closest('[data-status]')).toHaveAttribute('data-status', 'fact')
     expect(within(first).getByText('The nearest three press.')).toBeInTheDocument()
     expect(first).toHaveTextContent('5 of 7worked')
     const blocks = [...first.querySelectorAll('i')]

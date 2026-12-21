@@ -323,7 +323,7 @@ async function secondChildFixture(page: Page, context: BrowserContext) {
 }
 
 // TRAK-194: parent Home lists no matches; the child's line under the header says whose Home it is.
-const homeLine = (child: { club: string }) => `${child.club} · Senior`
+const homeLine = (child: { club: string }) => `${child.club}, Senior`
 
 test('existing parent accepts a second child, recovers a failed family refresh and keeps both links after reload', async ({ page, context }) => {
   const observed = await secondChildFixture(page, context);
@@ -392,7 +392,7 @@ test('existing parent accepts a second child, recovers a failed family refresh a
   await expect(page.getByText(homeLine(alex), { exact: true })).toHaveCount(0);
 
   await page.getByRole('tab', { name: 'Profile', exact: true }).click();
-  await expect(page.getByText('Parent account · 2 children linked', { exact: true })).toBeVisible();
+  await expect(page.getByText('Parent account with 2 children linked', { exact: true })).toBeVisible();
   // TRAK-181: no "Following" picker on Profile; each child has a consent line.
   await expect(page.getByRole('combobox', { name: 'Following' })).toHaveCount(0);
   // TRAK-73: the linked children are listed on the Profile itself.

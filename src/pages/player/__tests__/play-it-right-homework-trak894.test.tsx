@@ -68,7 +68,7 @@ describe('TRAK-894: Play It Right homework for the player', () => {
       const link = await screen.findByRole('link', { name: title }, { timeout: 8000 })
       const card = link.closest('article')!
       expect(card).toHaveTextContent('Otto Rehhagel')
-      expect(card).toHaveTextContent('Homework')
+      expect(card).toHaveTextContent('From Coach Otto Rehhagel, homework')
       expect(within(card as HTMLElement).getByRole('button', { name: 'Open' })).toBeInTheDocument()
       expect(within(card as HTMLElement).getByRole('button', { name: `Done: ${title}` })).toBeInTheDocument()
     }

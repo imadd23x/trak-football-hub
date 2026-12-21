@@ -234,7 +234,7 @@ describe('TRAK-289: publishing the evaluation', { timeout: 30_000 }, () => {
     expect(after).toHaveTextContent('You did part of your job')
     expect(after).toHaveTextContent('What we asked: A big ask today. A solid job is a good game. (out of position)')
     expect(after).toHaveTextContent('Went beyond what we asked.')
-    expect(within(after).getByRole('heading', { name: 'From Coach Otto Rehhagel · just for you' })).toBeInTheDocument()
+    expect(within(after).getByRole('heading', { name: 'From Coach Otto Rehhagel, just for you' })).toBeInTheDocument()
     expect(after).toHaveTextContent('Brave all game.')
 
     await user.click(within(preview).getByRole('button', { name: 'As the parent' }))

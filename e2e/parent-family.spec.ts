@@ -68,13 +68,13 @@ await context.route('**/*',async route=>{
  const following=page.getByRole('group',{name:'Following'});
  await expect(following.getByRole('button',{name:'Alex Example'})).toBeVisible();
  // TRAK-194: Home lists no matches; each child's line says whose Home it is.
- await expect(page.getByText('Alex Academy · U15',{exact:true})).toBeVisible();
+ await expect(page.getByText('Alex Academy, U15',{exact:true})).toBeVisible();
  await page.screenshot({path:testInfo.outputPath('home-mobile.png'),fullPage:true});
  await following.getByRole('button').click();
  await page.getByRole('menuitem',{name:'Zara Example'}).click();
  await expect(following.getByRole('button',{name:'Zara Example'})).toBeVisible();
- await expect(page.getByText('Zara Academy · U15',{exact:true})).toBeVisible();
- await expect(page.getByText('Alex Academy · U15',{exact:true})).toHaveCount(0);
+ await expect(page.getByText('Zara Academy, U15',{exact:true})).toBeVisible();
+ await expect(page.getByText('Alex Academy, U15',{exact:true})).toHaveCount(0);
  await page.getByRole('tab',{name:'Events',exact:true}).click();
  await expect(page.getByRole('combobox')).toHaveValue(zara);
  // TRAK-181: Trak draws the picker and its chevron, so Safari can't swap in its own grey bar.
@@ -82,7 +82,7 @@ await context.route('**/*',async route=>{
  await expect(page.getByTestId('family-select-chevron')).toBeVisible();
  await expect(page.getByText('D 0–0',{exact:true})).toBeVisible();
  await expect(page.getByText('Difficult',{exact:true})).toBeVisible();
- await expect(page.getByText('1 Sept · Synthetic League · Test Pitch',{exact:true})).toBeVisible();
+ await expect(page.getByText('1 Sept, Synthetic League, Test Pitch',{exact:true})).toBeVisible();
  await page.screenshot({path:testInfo.outputPath('matches-mobile.png'),fullPage:true});
  failMatches=true;
  await page.reload();
@@ -104,10 +104,10 @@ await context.route('**/*',async route=>{
  await page.keyboard.press('Escape');
  await expect(alertsSheet).toHaveCount(0);
  await expect(following.getByRole('button',{name:'Zara Example'})).toBeVisible();
- await expect(page.getByText('Zara Academy · U15',{exact:true})).toBeVisible();
- await expect(page.getByText('Alex Academy · U15',{exact:true})).toHaveCount(0);
+ await expect(page.getByText('Zara Academy, U15',{exact:true})).toBeVisible();
+ await expect(page.getByText('Alex Academy, U15',{exact:true})).toHaveCount(0);
  await page.getByRole('tab',{name:'Profile',exact:true}).click();
- await expect(page.getByText('Parent account · 2 children linked',{exact:true})).toBeVisible();
+ await expect(page.getByText('Parent account with 2 children linked',{exact:true})).toBeVisible();
  // TRAK-181: no "Following" picker on Profile; each child has a consent line.
  await expect(page.getByRole('combobox',{name:'Following'})).toHaveCount(0);
  await expect(page.getByRole('list',{name:'Linked children'})).toContainText('Alex Example');

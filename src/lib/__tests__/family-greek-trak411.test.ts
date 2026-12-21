@@ -29,7 +29,7 @@ describe('TRAK-411: the family Home in Greek', () => {
     expect(newsAlert(item({}), 'parent', 'Nikos').title).toBe('Nikos starts')
     expect(newsAlert(item({ kind: 'plan_changed', role: 'bench' }), 'parent', 'Nikos').title).toBe('Changed: Nikos is on the bench')
     expect(newsAlert(item({ kind: 'review', score: [2, 1] }), 'player', 'Nikos')).toMatchObject({
-      title: 'Your coach evaluated your match', description: 'Match vs Panionios (home) · won 2–1', action: 'Read evaluation', bellLabel: 'Read' })
+      title: 'Your coach evaluated your match', description: 'Match vs Panionios (home), won 2–1', action: 'Read evaluation', bellLabel: 'Read' })
     expect(eventAlert(event, {}).title).toBe('New: Match vs Panionios (home)')
     expect(assessmentAlertTitle('Maria')).toBe('New assessment from Coach Maria')
     expect(reportAlertTitle(null)).toBe('New report from your coach')
@@ -39,7 +39,7 @@ describe('TRAK-411: the family Home in Greek', () => {
     await showLanguage('el')
     expect(newsAlert(item({}), 'parent', 'Nikos').title).toBe('Nikos: βασικός')
     expect(newsAlert(item({ kind: 'review', score: [2, 1] }), 'player', 'Nikos')).toMatchObject({
-      title: 'Ο προπονητής σου αξιολόγησε τον αγώνα σου', description: 'Αγώνας με Panionios (εντός) · νίκη 2–1' })
+      title: 'Ο προπονητής σου αξιολόγησε τον αγώνα σου', description: 'Αγώνας με Panionios (εντός), νίκη 2–1' })
     expect(eventAlert({ ...event, status: 'cancelled' } as PlayerEvent, {}).title).toBe('Ακυρώθηκε: Αγώνας με Panionios (εντός)')
     expect(reportAlertTitle('Maria')).toBe('Νέα αναφορά από τον προπονητή Maria')
   })

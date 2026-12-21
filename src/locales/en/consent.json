@@ -24,7 +24,7 @@
   "reviewApprovals": "Review approvals",
   "reviewApproval": "Review {{name}}'s approval",
   "childToApprove": "Child to approve",
-  "childOption": "{{name}} · Age {{age}}",
+  "childOption": "{{name}} (age {{age}})",
   "waitingCount": "{{index}} of {{count}} waiting",
   "barTitle": "Approve {{name}}'s Trak account?",
   "barText": "Their coach records how they train and play, and you see their progress.",

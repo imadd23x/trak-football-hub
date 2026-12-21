@@ -118,14 +118,14 @@ describe('TRAK-819: the self-reflection', () => {
     await user.click(screen.getByRole('button', { name: 'Next' }))
 
     expect(screen.getByRole('heading', { level: 1, name: 'What do you want to work on next?' })).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: /Wins their headers/ })).toHaveTextContent('From your answers · Physical')
+    expect(screen.getByRole('radio', { name: /Wins their headers/ })).toHaveTextContent('From your answers: Physical')
     await user.click(screen.getByRole('radio', { name: /Wins their headers/ }))
     await user.click(screen.getByRole('button', { name: 'Next' }))
 
     expect(screen.getByRole('heading', { level: 1, name: 'Send it to Coach Xabi Alonso' })).toBeInTheDocument()
     expect(screen.getByText('You said On track')).toBeInTheDocument()
     expect(screen.getByText('Taller players')).toBeInTheDocument()
-    expect(screen.getByText('Next · Physical')).toBeInTheDocument()
+    expect(screen.getByText('Next: Physical')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Send to Coach Xabi Alonso' }))
 
     await waitFor(() => expect(calls).toEqual([{ p_squad_player_id: 'sq-819', p_report_day: shift(5), p_answers: {
@@ -144,7 +144,7 @@ describe('TRAK-819: the self-reflection', () => {
     const ask = await screen.findByRole('region', { name: 'Your self-reflection' }, { timeout: 8000 })
     expect(within(ask).getByText('With a parent')).toBeInTheDocument()
     await user.click(within(ask).getByRole('button', { name: 'Start' }))
-    expect(await screen.findByText('With a parent · Objective 1')).toBeInTheDocument()
+    expect(await screen.findByText('With a parent, objective 1')).toBeInTheDocument()
     await user.click(screen.getByRole('radio', { name: /Met/ }))
     await user.click(screen.getByRole('button', { name: 'Next' }))
     expect(screen.getByRole('heading', { level: 1, name: 'What did you enjoy most?' })).toBeInTheDocument()
@@ -172,7 +172,7 @@ describe('TRAK-819: the self-reflection', () => {
     expect(screen.queryByRole('region', { name: /^From Coach/ })).toBeNull()
     await user.click(await screen.findByRole('button', { name: /^Alerts/ }))
     const panel = await screen.findByRole('dialog', { name: 'Alerts' })
-    expect(within(panel).getByText(`Your self-reflection · Report day ${day(shift(5))}`)).toBeInTheDocument()
+    expect(within(panel).getByText(`Your self-reflection, report day ${day(shift(5))}`)).toBeInTheDocument()
     await user.click(within(panel).getByRole('button', { name: /^From Coach Xabi Alonso, .*Show details$/ }))
     await user.click(within(panel).getByRole('button', { name: 'Open' }))
     await waitFor(() => expect(window.location.pathname).toBe('/player/home/self-reflection'))

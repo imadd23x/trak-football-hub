@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/arc/button/button'
 import { ScrollArea } from '@/components/arc/scroll-area/scroll-area'
 import { eventDay, eventHeading } from '@/lib/player-events'
-import { newsAlert, useFamilyNews, type NewsItem } from '@/lib/games/news'
+import { newsAlert, newsLine, useFamilyNews, type NewsItem } from '@/lib/games/news'
 import { i18n, useTranslation } from '@/lib/i18n'
 
 /* TRAK-441 slice 2 (spec "For you", Imad 12 Nov) and TRAK-436: the family's "Needs you". One card per new thing from
@@ -24,7 +24,7 @@ export function ForYou({ childId, as, childFirst = '' }: { childId: string; as: 
         <ul className="flex gap-3 px-1 pb-1">
           {news.map(item => {
             const alert = newsAlert(item, as, childFirst)
-            const when = item.kind === 'review' ? alert.description.split(' · ').pop() : `${eventDay(item.event)}, ${item.event.time ?? t('family:timeTbcLower')}`
+            const when = item.kind === 'review' ? newsLine(item) ?? eventHeading(item.event) : `${eventDay(item.event)}, ${item.event.time ?? t('family:timeTbcLower')}`
             return <li key={alert.id} className="w-[248px] flex-none" style={{ scrollSnapAlign: 'start' }}>
               <div className="flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
                 <span className="grid min-w-0">

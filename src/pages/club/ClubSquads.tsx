@@ -222,7 +222,7 @@ export default function ClubSquads() {
                 <div className="flex-1 min-w-0">
                   <div style={{ fontSize: 14, color: 'rgb(var(--t-ink))' }}>{p.name}</div>
                   <div style={{ fontSize: 12, color: 'rgb(var(--t-ink-3))' }}>
-                    {p.position} · {p.ageGroup}
+                    {p.position}, {p.ageGroup}
                   </div>
                 </div>
                 <span className="px-2.5 py-1 rounded-full text-[11px]"
@@ -270,7 +270,7 @@ export default function ClubSquads() {
               <div className="flex-1 min-w-0">
                 <div style={{ fontSize: 14, color: 'rgb(var(--t-ink))' }}>{p.name}</div>
                 <div style={{ fontSize: 12, color: 'rgb(var(--t-ink-3))' }}>
-                  {p.position} · {p.ageGroup} · {p.matchCount} matches
+                  {p.position}, {p.ageGroup}, {p.matchCount} matches
                 </div>
                 <div style={{ fontSize: 11, color: 'rgb(var(--t-ink-3))' }}>{p.coachName}</div>
               </div>

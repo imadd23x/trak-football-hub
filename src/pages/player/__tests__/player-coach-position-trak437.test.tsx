@@ -41,7 +41,7 @@ describe('TRAK-437: the position the coach set', () => {
   it("shows the coach's position on Home, not the sign-up one", async () => {
     server.use(rpcRows('season_plan_for_player', [PLAN]))
     renderApp('/player/home')
-    expect(await screen.findByText('Midfielder · Rehearsal Athens · U16')).toBeInTheDocument()
+    expect(await screen.findByText('Midfielder, Rehearsal Athens, U16')).toBeInTheDocument()
     expect(screen.queryByText(/Attacker/)).toBeNull()
   })
 
@@ -55,13 +55,13 @@ describe('TRAK-437: the position the coach set', () => {
   it('shows no position where the plan is not shared, never the sign-up value', async () => {
     server.use(rpcRows('season_plan_for_player', []))
     renderApp('/player/home')
-    expect(await screen.findByText('Rehearsal Athens · U16')).toBeInTheDocument()
+    expect(await screen.findByText('Rehearsal Athens, U16')).toBeInTheDocument()
     expect(screen.queryByText(/Attacker/)).toBeNull()
   })
 
   it('shows no position where the coach has set none', async () => {
     server.use(rpcRows('season_plan_for_player', [{ ...PLAN, position: null }]))
     renderApp('/player/home')
-    expect(await screen.findByText('Rehearsal Athens · U16')).toBeInTheDocument()
+    expect(await screen.findByText('Rehearsal Athens, U16')).toBeInTheDocument()
   })
 })

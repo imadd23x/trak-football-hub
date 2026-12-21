@@ -700,7 +700,7 @@ export default function CoachSchedule() {
                       {/* TRAK-913: squad, place, as Coming up; the place itself opens Maps (TRAK-255). Meet time, kit and
                           home or away are in the event's pop-up. */}
                       {(place || everySquad) && <span className="flex min-w-0 items-center gap-1 text-[13px] text-ink-2">
-                        {everySquad && <span className="flex-none">{squadName(ev.squad)}{place ? ' ·' : ''}</span>}
+                        {everySquad && <span className="flex-none">{squadName(ev.squad)}{place ? ',' : ''}</span>}
                         {place && <a href={place.mapsUrl} target="_blank" rel="noopener noreferrer" aria-label={`${place.text}, ${t('coachSchedule:openInMaps')}`}
                           className="flex min-h-6 min-w-0 items-center gap-1 underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                           <MapPin size={13} aria-hidden="true" className="flex-none" /><span className="truncate">{place.text}</span></a>}</span>}

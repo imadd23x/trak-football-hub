@@ -81,7 +81,7 @@ describe('TRAK-893: Play It Right homework from Tasks', { timeout: 20_000 }, () 
     // The player's card, as their Home will show it.
     const preview = screen.getByTestId('task-preview')
     expect(within(preview).getByText('Play It Right: Match day')).toBeInTheDocument()
-    expect(preview.textContent).toContain('Homework')
+    expect(preview.textContent).toContain(', homework')
     await userEvent.click(screen.getByRole('button', { name: 'Send' }))
     await waitFor(() => expect(sent).toEqual([{
       p_squad: 'U16', p_squad_player_id: null, p_part: 'match', p_due_on: day, p_moment_ids: calls('match').slice(5, 10),

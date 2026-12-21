@@ -64,7 +64,7 @@ describe('TRAK-777: playing a moment', () => {
     await waitFor(() => expect(window.location.pathname).toBe(`/player/development/play-it-right/${first.id}`))
 
     const moment = await screen.findByRole('article', { name: first.title })
-    expect(moment).toHaveTextContent('Commitment · Match moment')
+    expect(moment).toHaveTextContent('Commitment: match moment')
     expect(within(moment).getByText(first.panels.map(p => 'cap' in p ? p.cap : '').find(Boolean)!)).toBeInTheDocument()
     const calls = within(screen.getByRole('list', { name: first.q })).getAllByRole('button')
     expect(calls.map(c => c.textContent)).toEqual(shownOrder(first.id, first.opts.length).map(i => first.opts[i]))
@@ -87,7 +87,7 @@ describe('TRAK-777: playing a moment', () => {
     expect(await screen.findByRole('article', { name: second.title })).toBeInTheDocument()
     // The best call this time: one tag says both.
     await user.click(screen.getByRole('button', { name: second.opts[0] }))
-    expect(screen.getByText('Your call · the best call')).toBeInTheDocument()
+    expect(screen.getByText('Your call was the best call')).toBeInTheDocument()
     expect(screen.queryByText('The best call')).toBeNull()
 
     await user.click(screen.getByRole('link', { name: 'Play It Right' }))

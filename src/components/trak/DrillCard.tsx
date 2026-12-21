@@ -11,9 +11,9 @@ import type { PlanPractice } from '@/lib/player-plans'
 export function DrillCard({ practice: p }: { practice: PlanPractice }) {
   const { t } = useTranslation()
   const drill = libraryDrill(p.trak_drill)
-  const details = [p.area, p.numbers, p.direction, p.targets, p.conditions].filter(Boolean).join(' · ')
+  const details = [p.area, p.numbers, p.direction, p.targets, p.conditions].filter(Boolean).join(', ')
   return <li className="grid gap-2 border-t border-line pt-4">
-    <p className="text-sm text-ink-3">{[p.part, t('coachHome:minutes', { count: p.minutes })].filter(Boolean).join(' · ')}</p>
+    <p className="text-sm text-ink-3">{[p.part, t('coachHome:minutes', { count: p.minutes })].filter(Boolean).join(', ')}</p>
     <h3 className="text-base font-medium text-ink">{p.name}</h3>
     {/* ponytail: drawn for a squad of 15, as a drill whose squad size isn't known; the coach's own squad size if it differs much. */}
     {drill && <div className="max-w-sm overflow-hidden rounded-xl"><DrillPitch drill={drill} players={FALLBACK_PLAYERS} level={p.trak_level ?? START_LEVEL} variant="card" /></div>}

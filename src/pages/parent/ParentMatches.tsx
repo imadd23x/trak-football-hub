@@ -53,7 +53,7 @@ function Events() {
                       <div className="flex-1 min-w-0">
                         <p className="text-[13px] font-medium text-ink truncate">{match.opponent || match.competition || 'Match'}</p>
                         <p className="text-[11px] mt-1 text-ink-2">
-                          {[formatParentDate(match.match_date ?? match.created_at), match.competition, match.venue].filter(Boolean).join(' · ')}
+                          {[formatParentDate(match.match_date ?? match.created_at), match.competition, match.venue].filter(Boolean).join(', ')}
                         </p>
                       </div>
                       <div className="text-right shrink-0 self-center">

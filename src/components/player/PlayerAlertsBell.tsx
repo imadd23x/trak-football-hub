@@ -12,6 +12,7 @@ import { newsAlert, useFamilyNews, type NewsItem } from '@/lib/games/news'
 import { reportAlert, useFamilyReports, type FamilyReport } from '@/lib/player-report'
 import { format, parseISO } from 'date-fns'
 import { dateLocale, useTranslation } from '@/lib/i18n'
+import { listLine } from '@/lib/list-line'
 import { useMySeason } from '@/lib/my-season'
 import { reflectionDay } from '@/lib/self-reflection'
 import { JOINING, SELF_REFLECTION } from '@/components/player/SelfReflectionCard'
@@ -123,10 +124,10 @@ export function PlayerAlertsBell({ userId, events, news = [], assessment, assess
   const ask = reflectionTasks.find(task => !task.source_id)
   const joining = reflectionTasks.find(task => task.source_id)
   if (joining) alerts.push({ id: `reflection-${joining.task_id}`, title: fromCoach(joining.coach_name), readOnClose: true, date: joining.sent_at,
-    description: [t('reflection:aboutYourGame'), t('reflection:threeQuestions')].join(' · '),
+    description: listLine([t('reflection:aboutYourGame'), t('reflection:threeQuestions')]),
     action: { label: t('reflection:start'), onSelect: () => navigate(JOINING) } })
   if (ask && askDay) alerts.push({ id: `reflection-${ask.task_id}`, title: fromCoach(ask.coach_name), readOnClose: true, date: ask.sent_at,
-    description: [t('reflection:yourReflection'), t('reflection:reportDay', { date: format(parseISO(askDay), 'EEE d MMM', { locale: dateLocale() }) })].join(' · '),
+    description: listLine([t('reflection:yourReflection'), t('reflection:reportDay', { date: format(parseISO(askDay), 'EEE d MMM', { locale: dateLocale() }) })]),
     action: { label: t('reflection:open'), onSelect: () => navigate(SELF_REFLECTION) } })
   for (const item of news) {
     const { path, action, bellLabel, ...alert } = newsAlert(item, 'player', '')
@@ -163,7 +164,7 @@ export function PlayerAlertsBell({ userId, events, news = [], assessment, assess
     const plan = task.source_type === 'training_plan' && task.source_id
     alerts.push({
       id: `task-${task.task_id}`, title: fromCoach(task.coach_name), readOnClose: true, date: task.sent_at,
-      description: [task.title, task.due_at && dueLabel(task.due_at, task.time_zone)].filter(Boolean).join(' · '),
+      description: listLine([task.title, task.due_at && dueLabel(task.due_at, task.time_zone)]),
       details: plan ? undefined : frame ? answerOf(task) : !asks ? <span className="text-xs text-ink-3">{t('common:taskYouSaid', { answer })}</span> : undefined,
       // In the frame, a task from "+" names no event, so it opens Home, where My tasks is.
       action: plan ? { label: t('common:openPlan'), onSelect: () => navigate(eventAt(plan), { state: { from: pathname } }) }
@@ -175,7 +176,7 @@ export function PlayerAlertsBell({ userId, events, news = [], assessment, assess
   // The award leads (the 4 Dec picture): a bell title is one line, and "Coach … named you …" lost the award on a phone.
   for (const award of frame ? awards ?? [] : []) alerts.push({
     id: `award-${award.id}`, date: award.at, title: t('common:newAward', { award: awardName(award.type) }),
-    description: [fromCoach(award.coach), award.match ?? award.why].filter(Boolean).join(' · '),
+    description: [fromCoach(award.coach), award.match ?? award.why].filter(Boolean).join(': '),
     action: { label: t('common:openAwards'), onSelect: () => navigate('/player/card#awards') },
   })
   alerts.sort((a, b) => (Date.parse(b.date ?? '') || 0) - (Date.parse(a.date ?? '') || 0))

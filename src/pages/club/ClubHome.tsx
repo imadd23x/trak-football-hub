@@ -213,7 +213,7 @@ export default function ClubHome() {
               <div className="flex items-start justify-between">
                 <div>
                   <div style={{ fontSize: 18, color: 'rgb(var(--t-ink))' }}>{c.team || 'Squad'}</div>
-                  <div style={{ fontSize: 13, color: 'rgb(var(--t-ink-3))' }}>{c.name} · {c.coachRole}</div>
+                  <div style={{ fontSize: 13, color: 'rgb(var(--t-ink-3))' }}>{c.name}, {c.coachRole}</div>
                 </div>
                 <div className="text-right">
                   <div style={{ fontSize: 13, color: 'rgb(var(--t-ink))' }}>{c.playerCount} players</div>

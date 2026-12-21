@@ -16,7 +16,7 @@ export function DetailsStrip({ items, callout, action }: {
         <span className="font-medium text-ink-3">{label}</span>
         <span className="font-semibold text-ink tabular-nums">{value}</span>
       </div>)}
-      {callout && <StatusPill tone="needs">{callout}</StatusPill>}
+      {callout && <StatusPill tone="needs" on="page">{callout}</StatusPill>}
     </div>
     {action && <div className="shrink-0 self-start laptop:self-auto">{action}</div>}
   </div>

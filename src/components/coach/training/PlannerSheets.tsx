@@ -1,3 +1,4 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { useLanguage, useTranslation } from '@/lib/i18n'
 import { partName, partNote } from '@/lib/training/words'
 import { useEffect, useMemo, useState } from 'react'
@@ -11,10 +12,9 @@ import { ClubPicture } from './club/ClubDrillCard'
 import { useClubDrillUses, useClubPictures } from './useTraining'
 import { KIND_ORDER, LIBRARY, START_LEVEL, changedBy, fit, kindLong, kindName, nextLevel, typeName, searchDrills, shownDrill, step, type Changed, type LibraryDrill } from '@/lib/training/library'
 import { DrillPitch, PitchKey } from './library/DrillPitch'
-import { AboutDrill, CHIP, ChangeNote, DetailList } from './library/DrillInfo'
+import { AboutDrill, ChangeNote, DetailList } from './library/DrillInfo'
 import { HEADING } from '@/components/coach/pitch-ready'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
-import { Badge } from '@/components/arc/badge/badge'
 import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/arc/input/input'
 import { SearchField } from '@/components/arc/search-field/search-field'
@@ -131,7 +131,7 @@ export function MoreDrillsSheet({ part, players, usage, bookmarks, club = [], on
                   <p className="text-[13px] text-ink-3">{[d.numbers, d.area].filter(Boolean).join(', ')}</p>
                   {tag && <p className="text-[13px] text-brand">{tag}</p>}
                 </div>
-                {picked ? <Badge tone="success"><Check aria-hidden size={14} />{t('coachTraining:picked')}</Badge>
+                {picked ? <StatusPill tone="done">{t('coachTraining:picked')}</StatusPill>
                   : <Button size="sm" variant="secondary" aria-label={t('coachTraining:pickNamed', { name: lib.name })} onClick={() => onPick(d)}>{t('coachTraining:pick')}</Button>}
               </li>
             })}
@@ -171,7 +171,7 @@ function ClubChoices({ part, club, query, onPick }: { part: Part; club: readonly
             <p className="text-[13px] text-ink-3">{playersAndTime(drill)}</p>
             {uses.isSuccess && <p className="text-[13px] text-brand">{t('coachTraining:clubUsedIn', { count: used })}</p>}
           </div>
-          {picked ? <Badge tone="success"><Check aria-hidden size={14} />{t('coachTraining:picked')}</Badge>
+          {picked ? <StatusPill tone="done">{t('coachTraining:picked')}</StatusPill>
             : <Button size="sm" variant="secondary" aria-label={t('coachTraining:pickNamed', { name: drill.name })} onClick={() => onPick(fromClub(drill))}>{t('coachTraining:pick')}</Button>}
         </li>
       })}
@@ -204,8 +204,8 @@ export function ViewDrillSheet({ drill, part, players, onClose, onUse }: {
   return <BottomSheet className="arc" wide open onOpenChange={next => { if (!next) onClose() }} detents={[0.96]} title={shown.name}>
     <div className="grid gap-4 pb-4">
       <p className="flex flex-wrap gap-1.5">
-        <span className={CHIP}>{kindName(drill.kind)}</span>
-        {drill.kind !== 'warmup' && <span className={CHIP}>{typeName(drill.type)}</span>}
+        <StatusPill tone="fact" size="sm">{kindName(drill.kind)}</StatusPill>
+        {drill.kind !== 'warmup' && <StatusPill tone="fact" size="sm">{typeName(drill.type)}</StatusPill>}
       </p>
       <div className="grid items-start gap-4 laptop:grid-cols-[minmax(0,1.4fr)_minmax(260px,1fr)]">
         <div className="grid gap-3">

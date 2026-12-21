@@ -65,7 +65,7 @@ describe('the standard pieces', () => {
     expect(card).toContain('border-line/60')
     expect(page).toContain('bg-surface')
     expect(page).toMatch(/\bborder-line\b(?!\/)/)
-    expect(card).toContain('[[data-event-photo]_&]:bg-ink/[.12]')
+    expect(card).toContain('[[data-event-photo]_&]:bg-ground/60')
   })
 
   it('NumberBlock exposes progress as a progressbar at 93 for 14/15', () => {

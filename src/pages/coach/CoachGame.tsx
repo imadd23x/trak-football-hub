@@ -1,3 +1,5 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
+import { mistTone } from '@/components/coach/pitch-ready'
 import { TOP_BAR as RAIL_TOP_BAR } from '@/components/arc/blocks/sidebar-rail/sidebar-rail'
 import { useTranslation } from '@/lib/i18n'
 import { MATCH_WORD } from '@/lib/games/match-words'
@@ -186,7 +188,8 @@ function Game({ row, plan, players, sharedAt, evaluation }: { row: EventRow; pla
   return <div className={`${twoPane ? WIDE_COLUMN : ONE_COLUMN} ${ARRIVE}`}>
     <PageHeader className="[--ph-bleed:1.25rem] tablet:[--ph-bleed:2rem]" top={wide ? TOP_BAR : '0px'}
       title={gameTitle(row)} crumbs={<CoachTrail current={gameTitle(row)} />}
-      status={cancelled ? <Badge tone="danger" dot>{t('coachHome:noteCancelled')}</Badge> : <Badge tone={state.tone} dot>{shown(MATCH_WORD, state.label)}</Badge>}
+      status={cancelled ? <StatusPill tone="risk" on="page">{t('coachHome:noteCancelled')}</StatusPill>
+        : <StatusPill tone={mistTone(state.tone)} mark={state !== STATE.plan} on="page">{shown(MATCH_WORD, state.label)}</StatusPill>}
       details={<>
         {/* Imad, 6 Nov: the kick-off has its own clock, apart from the day; the squad is its age group, no count. */}
         <span><CalendarDays {...metaIcon} /><strong>{day}</strong></span>
@@ -202,7 +205,7 @@ function Game({ row, plan, players, sharedAt, evaluation }: { row: EventRow; pla
       tabs={cancelled ? [] : TABS.map(entry => ({ value: entry.id, label: t(entry.label), extra: extras[entry.id] || undefined }))}>
       {cancelled ? <p className="pt-4 text-[15px] text-ink-2">{t('coachMatches:matchCancelled')}</p> : <>
         <PageHeaderPanel value="logistics">
-          <div className="pt-4"><Badge tone={row.published ? 'success' : 'neutral'}>{row.published ? t('coachMatches:sharedBadge') : t('coachHome:stateDraft')}</Badge></div>
+          <div className="pt-4"><StatusPill tone={row.published ? 'done' : 'fact'} on="page">{row.published ? t('coachMatches:sharedBadge') : t('coachHome:stateDraft')}</StatusPill></div>
           <EventLogistics row={row} />
         </PageHeaderPanel>
         <PageHeaderPanel value="plan">

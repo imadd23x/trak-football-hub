@@ -7,7 +7,6 @@ import { HEADING } from '@/components/coach/pitch-ready'
    drill pop-up, so the two read the same: what the last press changed, the five details with the changed ones marked,
    and why, how to play and what to watch for. */
 
-export const CHIP = 'rounded-full border border-line bg-raised px-2.5 py-0.5 text-[13px] font-medium text-ink-2'
 
 /** What the last press changed, or what pressing does. */
 export function ChangeNote({ changed }: { changed: Changed | null }) {

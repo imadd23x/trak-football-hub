@@ -9,7 +9,7 @@ export type Tone = 'needs' | 'watch' | 'risk' | 'done' | 'good' | 'fact' | 'band
 
 const BAR: Partial<Record<Tone, string>> = { needs: 'bg-attention', watch: 'bg-attention', risk: 'bg-danger', good: 'bg-success' }
 
-export function StatusPill({ tone, size = 'md', on = 'card', mark = true, color, children }: {
+export function StatusPill({ tone, size = 'md', on = 'card', mark = true, color, className, children }: {
   tone: Tone
   /** md: 26 px, 14 px words (Pen's standard). sm: 22 px, 13 px (compact). */
   size?: 'sm' | 'md'
@@ -19,6 +19,8 @@ export function StatusPill({ tone, size = 'md', on = 'card', mark = true, color,
   mark?: boolean
   /** tone "band": the band's colour, from BANDS. */
   color?: string
+  /** Where it sits in a layout, such as a list row's max-w-[40%]; never its look. */
+  className?: string
   children: ReactNode
 }) {
   const sm = size === 'sm'
@@ -28,9 +30,11 @@ export function StatusPill({ tone, size = 'md', on = 'card', mark = true, color,
     sm ? 'min-h-[22px] gap-[5px] py-0.5 pr-[9px] text-[13px]' : 'min-h-[26px] gap-1.5 py-[3px] pr-2.5 text-sm',
     bar || tick ? (sm ? 'pl-[7px]' : 'pl-2') : (sm ? 'pl-[9px]' : 'pl-2.5'),
     on === 'page' ? 'border-line bg-surface' : 'border-line/60 bg-ground',
-    '[[data-event-photo]_&]:border-ink/20 [[data-event-photo]_&]:bg-ink/[.12]',
+    // TRAK-968: on a photo a dark glass, not Pen's 12% white: a long label (Greek "Χωρίς πλάνο") reached a bright part of
+    // the photo at 3:1; the words need 4.5:1 there (coach-photo-cards-trak864).
+    '[[data-event-photo]_&]:border-ink/20 [[data-event-photo]_&]:bg-ground/60',
     tone === 'fact' ? 'text-ink-2' : 'text-ink', tone === 'needs' ? 'font-semibold' : 'font-medium',
-    'leading-[1.2]' /* after the size: cn drops a line height that comes before text-sm's own */)}>
+    'leading-[1.2]' /* after the size: cn drops a line height that comes before text-sm's own */, className)}>
     {bar && <span aria-hidden="true" data-mark="bar" className={cn('w-[3px] shrink-0 rounded-sm', sm ? 'h-[11px]' : 'h-3', BAR[tone])}
       style={tone === 'band' ? { background: color } : undefined} />}
     {tick && <Check aria-hidden="true" data-mark="tick" size={sm ? 12 : 13} strokeWidth={3} className="shrink-0 text-success" />}

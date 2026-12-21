@@ -1,10 +1,10 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { useTranslation } from '@/lib/i18n'
 import { optionWords } from '@/lib/games/match-words'
 import { useQuery } from '@tanstack/react-query'
 import { Plus, Trash2 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { loadSeasonObjectives, seasonObjectivesKey, useSeasonPlan } from '@/lib/season-plan'
-import { Badge } from '@/components/arc/badge/badge'
 import { LIMITS, MAX_GOALS, STRENGTHS, emptyGoal, type Goal, type PlanForm, type Strength } from '@/lib/games/plan'
 import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/arc/input/input'
@@ -30,7 +30,7 @@ const card = 'grid min-w-0 content-start gap-4 rounded-2xl border border-line bg
 function ObjectiveTag({ goal, names }: { goal: Goal; names: Map<string, string> }) {
   const { t } = useTranslation()
   if (!goal.seasonObjectiveId) return null
-  return <span className="arc"><Badge size="sm">{names.get(goal.seasonObjectiveId) ? t('coachMatches:seasonObjectiveNamed', { name: names.get(goal.seasonObjectiveId) }) : t('coachMatches:seasonObjective')}</Badge></span>
+  return <StatusPill tone="fact" size="sm">{names.get(goal.seasonObjectiveId) ? t('coachMatches:seasonObjectiveNamed', { name: names.get(goal.seasonObjectiveId) }) : t('coachMatches:seasonObjective')}</StatusPill>
 }
 
 /** The instructions as they locked: each numbered, its title over what it looks like. */

@@ -456,5 +456,7 @@
   "minPlannedWord": "min planned",
   "minWord": "min",
   "editSession": "Edit {{name}}",
-  "deleteSession": "Delete {{name}}"
+  "deleteSession": "Delete {{name}}",
+  "forObjectives": "For your objectives",
+  "noForObjectives": "No drills for your objectives yet."
 }

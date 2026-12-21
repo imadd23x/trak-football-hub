@@ -66,7 +66,7 @@ describe('TRAK-638: Club drills on the Drills tab', { timeout: 20_000 }, () => {
       .toEqual(['/coach/training/drills/club/club-1', '/coach/training/drills/club/club-2'])
     await user.click(screen.getByRole('button', { name: 'All drills' }))
     expect(within(await screen.findByRole('menu')).getAllByRole('menuitem').map(item => item.textContent).slice(0, 3))
-      .toEqual([`All drills${LIBRARY.length + 2}`, 'Club drills2', 'Get ready5'])
+      .toEqual([`All drills${LIBRARY.length + 2}`, 'For your objectives0', 'Club drills2'])
     await user.click(screen.getByRole('menuitem', { name: /^Club drills/ }))
     await waitFor(() => expect(window.location.search).toBe('?show=club'))
     const only = await screen.findByRole('region', { name: /^Club drills\s*2$/ })

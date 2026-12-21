@@ -456,5 +456,7 @@
   "minPlannedWord": "λ. στο πλάνο",
   "minWord": "λ.",
   "editSession": "Επεξεργασία: {{name}}",
-  "deleteSession": "Διαγραφή: {{name}}"
+  "deleteSession": "Διαγραφή: {{name}}",
+  "forObjectives": "Για τους στόχους σας",
+  "noForObjectives": "Καμία άσκηση για τους στόχους σας ακόμα."
 }

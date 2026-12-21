@@ -1,15 +1,17 @@
 import { useMemo } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { useFeature } from '@/components/trak/parked'
 import type { Json, Tables } from '@/integrations/supabase/types'
 import { WEEK, trainingEnd } from '@/lib/training/sessions'
 import type { NearMatch, SavedPractice } from '@/lib/training/plans'
-import { toSave, type Part } from '@/lib/training/parts'
+import { partsFromSaved, toSave, type Part, type SavedPart } from '@/lib/training/parts'
+import { sessionParts, withoutGone } from '@/lib/training/build'
 import type { Again } from '@/lib/training/next'
 import type { EventRow } from '@/lib/coach-events'
 import { clubDrillFromRow, type ClubDrill } from '@/lib/training/club'
+import { objectiveKey, type ObjectiveKey } from '@/lib/objective-words'
 
 /* TRAK-294 (Training 1/5): the coach's own trainings for Training home, not cancelled (a published event is cancelled,
    never deleted), from a week ago on. (Coach-made drills left on 8 Nov; TRAK-390 bookmarks Library drills instead.)
@@ -70,18 +72,20 @@ export function usePlan(eventId: string | undefined) {
   return useQuery({
     queryKey: ['coach', user?.id, 'training-plan', eventId],
     enabled: !!user && !!eventId,
-    queryFn: async (): Promise<Plan | null> => {
-      const plan = await supabase.from('training_plans').select('updated_at, note').eq('event_id', eventId!).maybeSingle()
-      // The same malformed address (22P02), read for its plan: there is no plan.
-      if (plan.error?.code === '22P02') return null
-      if (plan.error) throw plan.error
-      if (!plan.data) return null
-      const practices = await supabase.from('training_plan_practices').select(PRACTICE_COLUMNS)
-        .eq('event_id', eventId!).order('position')
-      if (practices.error) throw practices.error
-      return { updatedAt: plan.data.updated_at, note: plan.data.note, practices: practices.data ?? [] }
-    },
+    queryFn: () => readPlan(eventId!),
   })
+}
+
+async function readPlan(eventId: string): Promise<Plan | null> {
+  const plan = await supabase.from('training_plans').select('updated_at, note').eq('event_id', eventId).maybeSingle()
+  // The same malformed address (22P02), read for its plan: there is no plan.
+  if (plan.error?.code === '22P02') return null
+  if (plan.error) throw plan.error
+  if (!plan.data) return null
+  const practices = await supabase.from('training_plan_practices').select(PRACTICE_COLUMNS)
+    .eq('event_id', eventId).order('position')
+  if (practices.error) throw practices.error
+  return { updatedAt: plan.data.updated_at, note: plan.data.note, practices: practices.data ?? [] }
 }
 
 /** The trainings the coach has planned. The database returns only their own plans. */
@@ -147,14 +151,20 @@ export function useSavePlan(eventId: string) {
   const { user } = useAuth()
   const client = useQueryClient()
   return useMutation({
-    mutationFn: async ({ parts, note }: { parts: Part[]; note: string }) => {
-      const { error } = await supabase.rpc('save_training_plan', { p_event_id: eventId, p_practices: toSave(parts), p_note: note.trim() })
-      if (error) throw error
-    },
-    onSuccess: () => Promise.all(['training-plan', 'training-plans', 'past-sessions', 'past-trainings', 'training-drafts']
-      .map(key => client.invalidateQueries({ queryKey: key === 'training-plan' ? ['coach', user?.id, key, eventId] : ['coach', user?.id, key] }))),
+    mutationFn: ({ parts, note }: { parts: Part[]; note: string }) => savePlan(eventId, parts, note),
+    onSuccess: () => planChanged(client, user?.id, eventId),
   })
 }
+
+async function savePlan(eventId: string, parts: Part[], note: string) {
+  const { error } = await supabase.rpc('save_training_plan', { p_event_id: eventId, p_practices: toSave(parts), p_note: note.trim() })
+  if (error) throw error
+}
+
+/** Every list that shows a training's plan, read again. */
+const planChanged = (client: QueryClient, uid: string | undefined, eventId: string) =>
+  Promise.all(['training-plan', 'training-plans', 'past-sessions', 'past-trainings', 'training-drafts']
+    .map(key => client.invalidateQueries({ queryKey: key === 'training-plan' ? ['coach', uid, key, eventId] : ['coach', uid, key] })))
 
 /* ── TRAK-340: drafts ─────────────────────────────────────────────────── */
 
@@ -463,5 +473,140 @@ export function useToggleBookmark() {
     },
     onError: (_error, _vars, context) => client.setQueryData(key, context?.before),
     onSettled: () => client.invalidateQueries({ queryKey: key }),
+  })
+}
+
+/* ── TRAK-930: saved sessions (DB17) ─────────────────────────────────────── */
+
+/** A session the coach built to reuse, like a saved workout: no training, only its parts. */
+export type SavedSession = { id: string; name: string; parts: Part[]; createdAt: string }
+
+const SESSIONS_KEY = (uid: string | undefined) => ['coach', uid, 'saved-sessions']
+
+/** The coach's saved sessions, newest first. The database returns only their own. */
+export function useSavedSessions() {
+  const { user } = useAuth()
+  return useQuery({
+    queryKey: SESSIONS_KEY(user?.id),
+    enabled: !!user,
+    queryFn: async (): Promise<SavedSession[]> => {
+      const { data, error } = await supabase.from('coach_saved_sessions').select('id, name, practices, created_at')
+        .order('created_at', { ascending: false })
+      if (error) throw error
+      return (data ?? []).map(row => ({ id: row.id, name: row.name, createdAt: row.created_at,
+        parts: sessionParts(Array.isArray(row.practices) ? row.practices as unknown as Omit<SavedPart, 'position'>[] : []) }))
+    },
+  })
+}
+
+/** Saves a session: a new one, or the one it edits (`id`). */
+export function useKeepSession() {
+  const { user } = useAuth()
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, name, parts }: { id?: string | null; name: string; parts: Part[] }) => {
+      const row = { name: name.trim(), practices: toSave(parts) }
+      const { error } = id ? await supabase.from('coach_saved_sessions').update(row).eq('id', id).select('id').single()
+        : await supabase.from('coach_saved_sessions').insert(row).select('id').single()
+      if (error) throw error
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: SESSIONS_KEY(user?.id) }),
+  })
+}
+
+/** Deletes a saved session; it leaves the list at once, and comes back if the delete fails. */
+export function useDeleteSession() {
+  const { user } = useAuth()
+  const client = useQueryClient()
+  const key = SESSIONS_KEY(user?.id)
+  return useMutation({
+    mutationFn: async (session: SavedSession) => {
+      const { error } = await supabase.from('coach_saved_sessions').delete().eq('id', session.id)
+      if (error) throw error
+    },
+    onMutate: async session => {
+      await client.cancelQueries({ queryKey: key })
+      const before = client.getQueryData<SavedSession[]>(key)
+      client.setQueryData<SavedSession[]>(key, (now = []) => now.filter(s => s.id !== session.id))
+      return { before }
+    },
+    onError: (_error, _session, context) => client.setQueryData(key, context?.before),
+    onSettled: () => client.invalidateQueries({ queryKey: key }),
+  })
+}
+
+/** Undo for a delete: the session back as it was, in its place (its id and when it was made). Plain, so a toast's Undo
+ *  works after the page that deleted it has gone. */
+export async function putSessionBack(client: QueryClient, uid: string | undefined, session: SavedSession) {
+  const { error } = await supabase.from('coach_saved_sessions')
+    .insert({ id: session.id, name: session.name, practices: toSave(session.parts), created_at: session.createdAt }).select('id').single()
+  await client.invalidateQueries({ queryKey: SESSIONS_KEY(uid) })
+  if (error) throw error
+}
+
+/** Which of the parts' club drills and coach's own drills are still there (the database shows only those the coach may
+ *  use), as drill keys. */
+async function aliveDrills(parts: Part[]): Promise<Set<string>> {
+  const ids = (pick: (p: Part) => string | null | undefined) => [...new Set(parts.flatMap(p => pick(p) ? [pick(p)!] : []))]
+  const club = ids(p => p.drill?.source === 'club' ? p.drill.club_drill : null), own = ids(p => p.drill?.drill_id)
+  const [c, o] = await Promise.all([
+    club.length ? supabase.from('club_drills').select('id').in('id', club) : null,
+    own.length ? supabase.from('coach_drills').select('id').in('id', own) : null,
+  ])
+  if (c?.error) throw c.error
+  if (o?.error) throw o.error
+  return new Set([...(c?.data ?? []).map(r => `club:${r.id}`), ...(o?.data ?? []).map(r => `drill:${r.id}`)])
+}
+
+/** What a training had before a saved session replaced it: its saved plan, and its draft. */
+export type Replaced = { eventId: string; plan: Plan | null; draft: Draft | undefined }
+
+/** Uses a saved session for a training: its plan becomes the session's (save_training_plan, as the builder saves), the
+ *  training's note kept. A drill gone since leaves its part empty. Returns what the training had, for Undo. */
+export function useUseSession() {
+  const { user } = useAuth()
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ session, eventId }: { session: SavedSession; eventId: string }): Promise<Replaced> => {
+      const [plan, alive] = await Promise.all([readPlan(eventId), aliveDrills(session.parts)])
+      const draft = client.getQueryData<Map<string, Draft>>(['coach', user?.id, 'training-drafts'])?.get(eventId)
+      await savePlan(eventId, withoutGone(session.parts, alive), plan?.note ?? draft?.note ?? '')
+      return { eventId, plan, draft }
+    },
+    onSuccess: (_replaced, { eventId }) => planChanged(client, user?.id, eventId),
+  })
+}
+
+/** Undo for Use: the training's saved plan back, and its draft. A plan can't be removed, so this is offered only when
+ *  the training had one. Plain, like putSessionBack. */
+export async function putPlanBack(client: QueryClient, uid: string | undefined, { eventId, plan, draft }: Replaced) {
+  if (plan) {
+    const parts = partsFromSaved(plan.practices)
+    await savePlan(eventId, withoutGone(parts, await aliveDrills(parts)), plan.note)
+  }
+  if (draft) {
+    const { error } = await supabase.from('training_plan_drafts')
+      .upsert({ event_id: eventId, step: Math.min(draft.step, 12), body: { parts: draft.parts, note: draft.note } as unknown as Json }, { onConflict: 'event_id' })
+      .select('event_id').single()
+    if (error) throw error
+  }
+  await planChanged(client, uid, eventId)
+}
+
+/** TRAK-931: the ready-made season objectives of the squad picked at the top, or of every squad the coach plans on All
+ *  (`squad` null), for Drills' "For your objectives". Read again on each visit: the season plan's pages change them. */
+export function useObjectiveKeys(squad: string | null) {
+  const { user } = useAuth()
+  return useQuery({
+    queryKey: ['coach', user?.id, 'objective-keys', squad],
+    enabled: useFeature('season_plan') && !!user,
+    staleTime: 0,
+    queryFn: async (): Promise<Set<ObjectiveKey>> => {
+      let read = supabase.from('season_objectives').select('title, status, season_plans!inner(squad, coach_user_id)').eq('season_plans.coach_user_id', user!.id)
+      if (squad) read = read.eq('season_plans.squad', squad)
+      const { data, error } = await read
+      if (error) throw error
+      return new Set(data.flatMap(o => (o.status === 'retired' ? [] : objectiveKey(o.title) ?? [])))
+    },
   })
 }

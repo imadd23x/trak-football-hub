@@ -73,7 +73,7 @@ export function FamilyEvents() {
   const line = (event: PlayerEvent) => {
     const place = event.venue ? venueParts(event.venue).text : null
     const side = event.homeAway ? t(event.homeAway === 'home' ? 'coachSchedule:home' : 'coachSchedule:away') : null
-    return [event.time, event.kind === 'match' ? side ?? place : place].filter(Boolean).join(' · ')
+    return [event.time, event.kind === 'match' ? side ?? place : place].filter(Boolean).join(', ')
   }
 
   return (

@@ -6,6 +6,9 @@
 /* While the tag rides the thumb it carries the value, so the readout steps back instead of competing with it. */
 .root[data-tag] .readout { opacity: 0; }
 .body { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+/* Trak (TRAK-941): the row reaches half a thumb past each side, so the rail starts under the label and ends under the
+   readout; a thumb at either limit hangs into the card's inside space instead of pushing the rail in. */
+.body { margin-inline: calc(var(--elastic-thumb) / -2); }
 .start, .end { display: flex; color: var(--text-muted); will-change: transform; }
 .start { grid-area: 1 / 1; margin-right: var(--space-3); }
 .end { grid-area: 1 / 3; margin-left: var(--space-3); }

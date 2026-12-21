@@ -58,7 +58,7 @@ describe('TRAK-776: Development › Play It Right', () => {
     // The account started now: week 1, Commitment.
     const week = await screen.findByRole('region', { name: 'Commitment' }, { timeout: 8000 })
     const total = weekCalls(1).length
-    expect(week).toHaveTextContent('This week · Part 1 of 6')
+    expect(week).toHaveTextContent('This week: Part 1 of 6')
     expect(within(week).getByRole('heading', { name: 'Commitment' })).toHaveClass('font-kit')
     expect(week).toHaveTextContent(`0 of ${total} moments this week`)
     expect(week.querySelectorAll('.h-1\\.5')).toHaveLength(total)

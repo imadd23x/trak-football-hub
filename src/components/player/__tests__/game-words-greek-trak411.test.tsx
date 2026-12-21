@@ -25,8 +25,8 @@ describe('TRAK-411: game words in Greek', () => {
     expect(words(review)).toEqual({ didJob: 'You did your job', asked: 'Your normal game. (first start)', against: 'Went beyond what we asked' })
     render(<><GamePlanSection plan={plan} as="player" coachName="Rami" childName="" />
       <GameReviewSection review={review} as="player" childName="" /><ParentAssessmentBands assessment={bands} /></>)
-    expect(screen.getByText('Your job · bench', { exact: false })).toBeInTheDocument()
-    expect(screen.getAllByText('From Coach Rami · just for you')).toHaveLength(2)
+    expect(screen.getByText('Your job (bench)', { exact: false })).toBeInTheDocument()
+    expect(screen.getAllByText('From Coach Rami, just for you')).toHaveLength(2)
     expect(screen.getByText('Final score 2–1')).toBeInTheDocument()
     expect(screen.getByText('Work Rate')).toBeInTheDocument()
     expect(screen.getByText('Not assessed')).toBeInTheDocument()
@@ -39,7 +39,7 @@ describe('TRAK-411: game words in Greek', () => {
     render(<><GamePlanSection plan={plan} as="player" coachName={null} childName="" />
       <GameReviewSection review={review} as="player" childName="" /><ParentAssessmentBands assessment={bands} /></>)
     expect(screen.getByText('Οδηγίες')).toBeInTheDocument()
-    expect(screen.getByText('Από τον προπονητή σου · μόνο για σένα')).toBeInTheDocument()
+    expect(screen.getByText('Από τον προπονητή σου, μόνο για σένα')).toBeInTheDocument()
     expect(screen.getByText('Τελικό σκορ 2–1')).toBeInTheDocument()
     expect(screen.getByText('Μετά τον αγώνα')).toBeInTheDocument()
     expect(screen.queryByText('Work Rate')).toBeNull()

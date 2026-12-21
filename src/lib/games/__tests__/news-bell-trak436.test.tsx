@@ -26,15 +26,15 @@ const item = (over: Partial<NewsItem> = {}): NewsItem =>
 describe('TRAK-436: what the bell says', () => {
   it("the player's: his plan is in, it changed, the coach reviewed his match", () => {
     expect(newsAlert(item(), 'player', '')).toMatchObject({
-      id: 'news-plan-parkview', title: 'Your game plan is in', description: 'Match vs Parkview Athletic U16 (home) · Sat 14 Nov, 11:00',
+      id: 'news-plan-parkview', title: 'Your game plan is in', description: 'Match vs Parkview Athletic U16 (home), Sat 14 Nov at 11:00',
       date: '2026-11-13T15:00:00Z', path: '/player/event/parkview#game-plan', action: 'Open game plan',
     })
     expect(newsAlert(item({ kind: 'plan_changed' }), 'player', '').title).toBe('Your game plan changed')
     expect(newsAlert(item({ kind: 'review', eventId: 'lakeside', event: match({ id: 'lakeside', opponent: 'Lakeside FC U16', homeAway: 'away' }), score: [2, 1] }), 'player', ''))
-      .toMatchObject({ title: 'Coach Otto Rehhagel evaluated your match', description: 'Match vs Lakeside FC U16 (away) · won 2–1',
+      .toMatchObject({ title: 'Coach Otto Rehhagel evaluated your match', description: 'Match vs Lakeside FC U16 (away), won 2–1',
         path: '/player/event/lakeside#review', action: 'Read evaluation', bellLabel: 'Read' })
     expect(newsAlert(item({ kind: 'review', coachName: null, score: [1, 1] }), 'player', '')).toMatchObject({
-      title: 'Your coach evaluated your match', description: 'Match vs Parkview Athletic U16 (home) · drew 1–1' })
+      title: 'Your coach evaluated your match', description: 'Match vs Parkview Athletic U16 (home), drew 1–1' })
   })
 
   it("the parent's: what the match page says (starts, bench, not in the squad), how it went; never a job or a note", () => {
@@ -43,7 +43,7 @@ describe('TRAK-436: what the bell says', () => {
     expect(newsAlert(item({ role: 'not_selected' }), 'parent', 'Giourkas').title).toBe('Giourkas isn’t in the squad this week')
     expect(newsAlert(item({ kind: 'plan_changed', role: 'bench' }), 'parent', 'Giourkas').title).toBe('Changed: Giourkas is on the bench')
     const review = newsAlert(item({ kind: 'review', score: [0, 3] }), 'parent', 'Giourkas')
-    expect(review).toMatchObject({ title: 'How Giourkas’s match went', description: 'Match vs Parkview Athletic U16 (home) · lost 0–3',
+    expect(review).toMatchObject({ title: 'How Giourkas’s match went', description: 'Match vs Parkview Athletic U16 (home), lost 0–3',
       path: '/parent/event/parkview#review', action: 'Read evaluation' })
     for (const alert of [newsAlert(item(), 'parent', 'Giourkas'), review]) expect(JSON.stringify(alert)).not.toMatch(/job|note/i)
   })

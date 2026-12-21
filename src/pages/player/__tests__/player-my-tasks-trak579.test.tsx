@@ -14,6 +14,9 @@ import { server } from '../../../../tests/msw/server'
 import { table, rpc, rpcRows } from '../../../../tests/msw/supabase'
 import { dueLabel } from '@/lib/tasks'
 
+/** TRAK-963: after a comma the due day starts small, "due Fri 4 Dec". */
+const low = (text: string) => text.charAt(0).toLocaleLowerCase() + text.slice(1)
+
 // A new id per test: the app's query cache is keyed by user, so a shared id would carry one test's tasks into the next.
 let n = 0
 let PLAYER = { id: 'player-579' }
@@ -81,7 +84,7 @@ describe('TRAK-579: My tasks on the player Home', () => {
     expect(within(region).queryAllByRole('heading', { level: 3 }).map(h => h.textContent)).toEqual(titlesOf(region))
     expect(titlesOf(region)).toEqual(['Task today', 'Task soon', 'Task changed', 'Task later', 'Task none'])
     expect(within(cards(region)[0]).getByText('Due today')).toHaveClass('bg-attention', 'text-on-attention')
-    expect(within(cards(region)[1]).getByText(/Due /).className).not.toContain('bg-attention')
+    expect(within(cards(region)[1]).getByText(/due /).className).not.toContain('bg-attention')
   })
 
   it('marks a changed Got it as Updated and asks again', async () => {
@@ -97,7 +100,7 @@ describe('TRAK-579: My tasks on the player Home', () => {
     setup(() => [task('a', { title: 'Bring your shin pads', answer_kind: 'done' })])
     renderApp('/player/home')
     const card = cards(await section())[0]
-    expect(within(card).getByText(`From Coach · ${dueLabel(inDays(2), 'Asia/Dubai')}`)).toBeInTheDocument()
+    expect(within(card).getByText(`From Coach, ${low(dueLabel(inDays(2), 'Asia/Dubai'))}`)).toBeInTheDocument()
     expect(within(card).getByRole('button', { name: 'Done: Bring your shin pads' })).toBeInTheDocument()
     expect(dueLabel('2026-11-29T10:00:00Z', 'Asia/Dubai', Date.parse('2026-11-25T10:00:00Z'))).toBe('Due Sun 29 Nov')
     // 21:30 UTC is already the 26th in Dubai, still the 25th in Athens.

@@ -250,7 +250,7 @@ describe('TRAK-787: in Trak, in Greek', () => {
     const c = G.moments[first.id]
     await user.click(screen.getByRole('button', { name: 'Παίξε μια στιγμή' }))
     const moment = await screen.findByRole('article', { name: c.title })
-    expect(moment).toHaveTextContent(`${G.code.commit.name} · Στιγμή αγώνα`)
+    expect(moment).toHaveTextContent(`${G.code.commit.name}: στιγμή αγώνα`)
     const calls = within(screen.getByRole('list', { name: c.q })).getAllByRole('button')
     expect(calls.map(b => b.textContent)).toEqual(shownOrder(first.id, c.opts.length).map(i => c.opts[i]))
 

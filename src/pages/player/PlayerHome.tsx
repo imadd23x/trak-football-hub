@@ -322,7 +322,7 @@ export default function PlayerHome() {
         {header}
         {/* TRAK-194 (Kostas, 16 Oct): one quiet line, as parent Home has it, not a greeting and chips that look like buttons. */}
         {!look && details && <p className="text-xs text-muted-foreground text-center -mt-1 pb-4">
-          {[position, details.current_club, rosterSquad(rosterRows, details.age_group)].filter(Boolean).join(' · ')}
+          {[position, details.current_club, rosterSquad(rosterRows, details.age_group)].filter(Boolean).join(', ')}
         </p>}
         <div className={look ? 'grid grid-cols-[minmax(0,1fr)] gap-5 laptop:gap-6' : ''}>
         <div className={look ? 'grid grid-cols-[minmax(0,1fr)] content-start gap-5' : ''}>

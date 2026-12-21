@@ -83,7 +83,7 @@ describe('TRAK-387: the Library home', { timeout: 20_000 }, () => {
     // The filter: All drills, then each row with its count (no club drills here, so no Club drills).
     await user.click(screen.getByRole('button', { name: 'All drills' }))
     const menu = await screen.findByRole('menu')
-    expect(within(menu).getAllByRole('menuitem').map(item => item.textContent)).toEqual([`All drills${LIBRARY.length}`, ...Object.keys(ROWS).map((name, i) => `${name}${counts[i]}`)])
+    expect(within(menu).getAllByRole('menuitem').map(item => item.textContent)).toEqual([`All drills${LIBRARY.length}`, 'For your objectives0', ...Object.keys(ROWS).map((name, i) => `${name}${counts[i]}`)])
     expect(within(menu).getByRole('menuitem', { name: /^All drills/ })).toHaveAttribute('aria-current', 'true')
     await user.click(within(menu).getByRole('menuitem', { name: /^Individual work/ }))
     const individual = await screen.findByRole('region', { name: new RegExp(`^Individual work\\s*${LIBRARY.filter(ROWS['Individual work']).length}$`) })

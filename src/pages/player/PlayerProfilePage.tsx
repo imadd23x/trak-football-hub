@@ -245,8 +245,8 @@ function ProfileLook({ position, ageGroup }: { position?: string | null; ageGrou
   const name = profile?.full_name || ''
   const coaches = links.data?.coaches.filter(Boolean) ?? []
   const parents = links.data?.parents ?? []
-  const who = [position, ageGroup].filter(Boolean).join(' · ')
-  const where = [academy?.name, coaches.length ? t('common:coachNamed', { name: coaches.join(', ') }) : null].filter(Boolean).join(' · ')
+  const who = [position, ageGroup].filter(Boolean).join(', ')
+  const where = [academy?.name, coaches.length ? t('common:coachNamed', { name: coaches.join(', ') }) : null].filter(Boolean).join(', ')
   return (
     <MobileShell width="wide">
       <div className="pt-3 pb-28 laptop:pt-6">

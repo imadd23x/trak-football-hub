@@ -74,7 +74,7 @@ describe('academy dashboard correctness and recovery', () => {
     await loadRoute('/club/home', 'coach_assessments')
     expect(screen.getByText('1 Coaches')).toBeInTheDocument()
     expect(screen.getByText('1 players')).toBeInTheDocument()
-    expect(screen.getByText('Synthetic Coach · Head Coach')).toBeInTheDocument()
+    expect(screen.getByText('Synthetic Coach, Head Coach')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
@@ -351,7 +351,7 @@ it('routed home ignores a late assessment response after switching academy even 
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 20)) })
     expect(screen.getByText('Total Players').nextElementSibling).toHaveTextContent('0')
     expect(screen.getByText('Assessments this week').nextElementSibling).toHaveTextContent('0')
-    expect(screen.queryByText('Old Academy Coach · Head Coach')).not.toBeInTheDocument()
+    expect(screen.queryByText('Old Academy Coach, Head Coach')).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Next Academy' })).toBeInTheDocument()
   } finally {
     release()

@@ -139,10 +139,10 @@ describe('parent family navigation', () => {
     const user = userEvent.setup()
     renderFamily()
     // TRAK-194: Home lists no matches; the child's line and award show whose Home it is.
-    expect(await screen.findByText('Alex academy · U15')).toBeInTheDocument()
+    expect(await screen.findByText('Alex academy, U15')).toBeInTheDocument()
     await followChild('Zara')
-    expect(screen.queryByText('Alex academy · U15')).not.toBeInTheDocument()
-    expect(await screen.findByText('Zara academy · U15')).toBeInTheDocument()
+    expect(screen.queryByText('Alex academy, U15')).not.toBeInTheDocument()
+    expect(await screen.findByText('Zara academy, U15')).toBeInTheDocument()
     expect(screen.getByText('Zara teamwork')).toBeInTheDocument()
     expect(screen.queryByText('Alex teamwork')).not.toBeInTheDocument()
 
@@ -161,7 +161,7 @@ describe('parent family navigation', () => {
     await user.click(screen.getByRole('tab', { name: 'Profile' }))
     // TRAK-73: the header counts the linked children. TRAK-181: Profile has no
     // "Following" picker; each child has its own line below.
-    expect(await screen.findByText('Parent account · 2 children linked')).toBeInTheDocument()
+    expect(await screen.findByText('Parent account with 2 children linked')).toBeInTheDocument()
     expect(screen.queryByText(/^Following Zara/)).not.toBeInTheDocument()
     expect(screen.queryByRole('combobox', { name: 'Following' })).not.toBeInTheDocument()
     // TRAK-73: the linked children are on the Profile, one "Linked" row each.
@@ -229,7 +229,7 @@ describe('parent family navigation', () => {
     // TRAK-181: Profile lists the new child; the picker for following them is on the other tabs.
     const connections = await screen.findByRole('list', { name: 'Linked children' })
     expect(await within(connections).findByText('Zara')).toBeInTheDocument()
-    expect(screen.getByText('Parent account · 2 children linked')).toBeInTheDocument()
+    expect(screen.getByText('Parent account with 2 children linked')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('tab', { name: 'Events' }))
     expect(await screen.findByRole('option', { name: 'Zara' })).toBeInTheDocument()
     await userEvent.selectOptions(screen.getByRole('combobox'), 'Zara')
@@ -295,7 +295,7 @@ describe('parent alerts bell', () => {
     }
     // TRAK-436: a row opens its details; "Read evaluation" (fix 8) goes to the match's page, at the evaluation.
     await userEvent.click(await within(sheet).findByRole('button', { name: /How Alex’s match went/ }))
-    expect(within(sheet).getByText('Match vs Rivals FC (home) · won 2–1')).toBeInTheDocument()
+    expect(within(sheet).getByText('Match vs Rivals FC (home), won 2–1')).toBeInTheDocument()
     await userEvent.click(await within(sheet).findByRole('button', { name: 'Read evaluation' }))
     expect(await screen.findByText('Event page game-Alex')).toBeInTheDocument()
   })
@@ -339,7 +339,7 @@ describe('J8.11 events in the parent alerts bell', () => {
     expect(await screen.findByRole('button', { name: 'Alerts, 2 unread' })).toBeInTheDocument()
     const sheet = await openAlerts()
     expect(within(sheet).getByText('New: Training')).toBeInTheDocument()
-    expect(within(sheet).getByText('Mon 16 Nov, 18:00 · Main pitch')).toBeInTheDocument()
+    expect(within(sheet).getByText('Mon 16 Nov at 18:00, Main pitch')).toBeInTheDocument()
   })
 
   it('the coach moves it: one more on the next load, saying "Changed" and the new time; Mark all read clears it', async () => {
@@ -369,7 +369,7 @@ describe('J8.11 events in the parent alerts bell', () => {
     renderFamily()
     const sheet = await openAlerts()
     expect(await within(sheet).findByText('Cancelled: Training')).toBeInTheDocument()
-    expect(within(sheet).getByText('Mon 16 Nov, 18:00 · Pitch closed')).toBeInTheDocument()
+    expect(within(sheet).getByText('Mon 16 Nov at 18:00. Pitch closed')).toBeInTheDocument()
   })
 
   it('an event alert opens that event', async () => {
@@ -433,10 +433,10 @@ describe('J7 parent open', () => {
 
   it('records the shown assessment once, and the sibling\'s when the parent switches child', async () => {
     renderFamily()
-    expect(await screen.findByText('Alex academy · U15')).toBeInTheDocument()
+    expect(await screen.findByText('Alex academy, U15')).toBeInTheDocument()
     await waitFor(async () => expect(await views()).toEqual([{ assessment_id: 'assessment-Alex' }]))
     await followChild('Zara')
-    expect(await screen.findByText('Zara academy · U15')).toBeInTheDocument()
+    expect(await screen.findByText('Zara academy, U15')).toBeInTheDocument()
     await waitFor(async () => expect(await views()).toEqual([{ assessment_id: 'assessment-Alex' }, { assessment_id: 'assessment-Zara' }]))
   })
 
@@ -543,11 +543,11 @@ describe('truthful parent ratings', () => {
       { ...match('Backfilled'), match_date: '2026-08-01', created_at: '2026-09-21T10:00:00Z' },
     ])))
     const { client } = renderFamily('/parent/alerts')
-    expect(await screen.findByText('vs Backfilled opposition · 0–0')).toBeInTheDocument()
+    expect(await screen.findByText('vs Backfilled opposition, 0–0')).toBeInTheDocument()
     const alerts = screen.getAllByText('Match logged')
     expect(alerts).toHaveLength(20)
     expect(alerts[0].parentElement).toHaveTextContent('vs Backfilled opposition')
-    expect(screen.queryByText('vs Fixture 20 opposition · 0–0')).not.toBeInTheDocument()
+    expect(screen.queryByText('vs Fixture 20 opposition, 0–0')).not.toBeInTheDocument()
     // Alerts must not reorder the shared match cache used by the Matches view.
     // Assert before navigation: a mount refetch could hide an in-place mutation.
     const cachedMatches = client.getQueryData<{ id: string }[]>(['parent', 'parent-a', 'Alex', 'matches'])
@@ -567,7 +567,7 @@ describe('truthful parent ratings', () => {
     expect(screen.getByText('Not rated')).toBeInTheDocument()
     expect(screen.getByText('Score not recorded')).toBeInTheDocument()
     expect(screen.getByText('D 0–0')).toBeInTheDocument()
-    expect(screen.getAllByText('1 Sept · League')).toHaveLength(2)
+    expect(screen.getAllByText('1 Sept, League')).toHaveLength(2)
   })
 
   // TRAK-435: Home has no rating average any more; the summary is the count and the results.
@@ -597,13 +597,13 @@ describe('TRAK-437: the parent Home shows the coach\'s position', () => {
       return HttpResponse.json(child === 'Alex' ? [plan('Midfielder')] : [])
     }))
     renderFamily()
-    expect(await screen.findByText('Midfielder · Alex academy · U15')).toBeInTheDocument()
-    expect(screen.queryByText(/^mid · /)).toBeNull()
+    expect(await screen.findByText('Midfielder, Alex academy, U15')).toBeInTheDocument()
+    expect(screen.queryByText(/^mid, /)).toBeNull()
   })
 
   it('shows no position when the coach has set none', async () => {
     server.use(http.post(endpoint('rpc/season_plan_for_player'), () => HttpResponse.json([plan(null)])))
     renderFamily()
-    expect(await screen.findByText('Alex academy · U15')).toBeInTheDocument()
+    expect(await screen.findByText('Alex academy, U15')).toBeInTheDocument()
   })
 })

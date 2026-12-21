@@ -45,7 +45,7 @@ describe('TRAK-408: the Drill Library in Greek', { timeout: 20_000 }, () => {
     expect(screen.getByRole('button', { name: /^Αποθηκευμένες ασκήσεις/ })).toHaveAttribute('aria-pressed', 'false')
     await user.click(screen.getByRole('button', { name: 'Όλες οι ασκήσεις' }))
     expect(within(await screen.findByRole('menu')).getAllByRole('menuitem').map(item => item.textContent?.replace(/\d+$/, '')))
-      .toEqual(['Όλες οι ασκήσεις', ...rows])
+      .toEqual(['Όλες οι ασκήσεις', 'Για τους στόχους σας', ...rows])
     await user.keyboard('{Escape}')
     await user.click(screen.getByRole('button', { name: 'Αναζήτηση ασκήσεων' }))
     await user.type(screen.getByRole('combobox', { name: 'Αναζήτηση ασκήσεων' }), 'zzzz')

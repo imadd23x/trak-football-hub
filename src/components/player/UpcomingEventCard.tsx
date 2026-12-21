@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { eventDay, eventHeading, eventTime, type PlayerEvent } from '@/lib/player-events'
 import { venueName } from '@/lib/venue-link'
+import { dayAtTime } from '@/lib/day-at-time'
 // The coach calendar's colours (TRAK-159, founders 12 Oct): one constant everywhere.
 import { CANCELLED_COLOR, EVENT_COLOR } from '@/lib/coach-events'
 import { withAlpha } from '@/lib/with-alpha'
@@ -22,7 +23,7 @@ export function UpcomingEventCard({ event, changed, nextUp = false, linkBase = '
 }) {
   const cancelled = event.status === 'cancelled'
   const heading = eventHeading(event)
-  const where = [event.meetTime ? `Meet ${event.meetTime}` : null, venueName(event.venue)].filter(Boolean).join(' · ')
+  const where = [event.meetTime ? `Meet ${event.meetTime}` : null, venueName(event.venue)].filter(Boolean).join(', ')
   return (
     <Link
       to={`${linkBase}/${event.id}`}
@@ -39,7 +40,7 @@ export function UpcomingEventCard({ event, changed, nextUp = false, linkBase = '
             {plan === 'review' ? 'Coach’s evaluation' : plan === 'updated' ? 'Updated' : 'Plan shared'}</Badge></span>}
         </div>
         <p className={`text-[13px] font-medium truncate ${cancelled ? 'line-through text-ink-2' : 'text-ink'}`}>{heading}</p>
-        <p className="text-[11px] mt-1 text-ink-2">{eventDay(event)} · {eventTime(event)}</p>
+        <p className="text-[11px] mt-1 text-ink-2">{event.time ? dayAtTime(eventDay(event), event.time) : `${eventDay(event)}, ${eventTime(event)}`}</p>
         {where && <p className="text-[11px] text-ink-3 truncate">{where}</p>}
         {event.kind === 'match' && event.kit && <p className="text-[11px] text-ink-3">Kit: {event.kit}</p>}
         {cancelled && event.cancelReason && <p className="text-[11px] text-danger">{event.cancelReason}</p>}

@@ -53,7 +53,7 @@ export default function ParentProfilePage() {
           {/* TRAK-73: the account, and how many children it follows. */}
           <p className="text-sm text-muted-foreground mt-1">
             {loading || children.length === 0 ? 'Parent account'
-              : `Parent account · ${children.length} ${children.length === 1 ? 'child' : 'children'} linked`}
+              : `Parent account with ${children.length} ${children.length === 1 ? 'child' : 'children'} linked`}
           </p>
         </div>
 
@@ -126,7 +126,7 @@ function ChildRow({ parentId, child }: { parentId: string; child: ParentChild })
     queryKey: ['own-consent', parentId, child.id],
     queryFn: ({ signal }) => hasOwnConsent(parentId, child.id, signal),
   })
-  const line = [plan?.squad, plan?.position].filter(Boolean).join(' · ')
+  const line = [plan?.squad, plan?.position].filter(Boolean).join(', ')
   return <li className="flex items-center gap-3 px-5 py-3">
     <Avatar name={child.name} size="md" />
     <span className="grid min-w-0 flex-1 gap-0.5">

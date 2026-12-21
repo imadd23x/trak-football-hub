@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { SearchField } from '@/components/arc/search-field/search-field'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowDown, ArrowUp, Bookmark, ChevronRight, Minus, Plus, Repeat } from 'lucide-react'
@@ -11,14 +11,16 @@ import {
   shownDrill, squadPlayers, type Changed, kindInfo, libraryDrill, type DrillTypeName, nextLevel, refit, searchDrills, step, typesOf,
   type Kind, type LibraryDrill, type Squad,
 } from '@/lib/training/library'
-import { useAcademyName, useBookmarks, useClubDrills, useClubDrillUses, useClubPictures, useSquadSize } from '@/components/coach/training/useTraining'
+import { useAcademyName, useBookmarks, useClubDrills, useClubDrillUses, useClubPictures, useObjectiveKeys, useSquadSize } from '@/components/coach/training/useTraining'
+import { forObjectives } from '@/lib/training/library/objectives'
 import { ClubDrillCards, ClubPicture } from '@/components/coach/training/club/ClubDrillCard'
 import { AddClubToTraining } from '@/components/coach/training/library/AddToTraining'
 import { viewPath } from '@/lib/training/plans'
 import { gameWhen } from '@/components/coach/games/useGames'
 import { CLUB_DRILLS_PATH, CLUB_GROUPS, CLUB_GROUP_WORD, CLUB_KIND_WORD, clubBookmarkId, clubDrillPath, searchClubDrills, type ClubDrill, type ClubGroup } from '@/lib/training/club'
 import { DrillCards } from '@/components/coach/training/library/DrillCard'
-import { BuildStart, BuilderPanel, DrillAdd, useBuilder, useNextPlan, type Builder, type NextPlan } from '@/components/coach/training/SessionBuilder'
+import { BuildStart, BuilderPanel, DrillAdd, LaterPanel, startLater, useBuilder, useLaterBuilder, useNextPlan, type Builder, type NextPlan } from '@/components/coach/training/SessionBuilder'
+import { SavedSessions } from '@/components/coach/training/SavedSessions'
 import { DropdownMenu } from '@/components/arc/dropdown-menu/dropdown-menu'
 import { ExpandingSearch, type ExpandingSearchItem } from '@/components/arc/expanding-search/expanding-search'
 import { DrillPitch, PitchKey } from '@/components/coach/training/library/DrillPitch'
@@ -115,10 +117,14 @@ const GroupLabel = ({ id, children }: { id: string; children: ReactNode }) =>
  *  over every drill. Opened, it builds that training's session in four parts (SessionBuilder), and the list below shows
  *  the drills of the part being filled, each with Add. The address keeps it open (?build=<training>), so Back from a
  *  drill's page returns to it. Replaces the landing's tiles, "What kind of practice?" and the links under it. TRAK-935:
- *  Change any practice and My drills' page are gone; Saved drills and the rows take their place. */
+ *  Change any practice and My drills' page are gone; Saved drills and the rows take their place. TRAK-930: Saved
+ *  sessions sit between the two, and `?build=later` builds a session to reuse. */
 export function LibraryHome() {
   const plan = useNextPlan()
   const [params, setParams] = useSearchParams()
+  // TRAK-930: Undo on a toast can come after the page has gone; only a page still showing closes its builder.
+  const showing = useRef(false)
+  useEffect(() => { showing.current = true; return () => { showing.current = false } }, [])
   const next = plan.next
   const open = (id: string | null) => setParams(current => {
     const p = new URLSearchParams(current)
@@ -126,12 +132,20 @@ export function LibraryHome() {
     p.delete('show')
     return p
   }, { replace: true })
-  if (next && params.get('build') === next.training.id) return <OpenBuilder key={next.training.id} next={next} everySquad={plan.everySquad} onClose={() => open(null)} />
+  const build = params.get('build')
+  if (build === LATER) return <OpenLater onClose={() => open(null)} />
+  if (next && build === next.training.id) return <OpenBuilder key={next.training.id} next={next} everySquad={plan.everySquad} onClose={() => open(null)} />
   return <div className="grid gap-9 pt-2">
-    <BuildStart plan={plan} onOpen={() => next && open(next.training.id)} />
+    <BuildStart plan={plan} onOpen={() => next && open(next.training.id)} onLater={() => { startLater(); open(LATER) }} />
+    {/* TRAK-930: after Use, the builder opens on the training if it's the next one; Undo closes it again. */}
+    <SavedSessions onEdit={session => { startLater(session); open(LATER) }} onUsed={id => { if (id === next?.training.id) open(id) }}
+      onUndone={id => { if (showing.current && new URLSearchParams(window.location.search).get('build') === id) open(null) }} />
     <DrillList />
   </div>
 }
+
+/** TRAK-930: `?build=later` is the session being built to reuse (SessionBuilder's startLater). */
+const LATER = 'later'
 
 /** The builder waits for the training's squad, whose size every drill is fitted to (as Plan session's are). */
 function OpenBuilder({ next, everySquad, onClose }: { next: NextPlan; everySquad: boolean; onClose: () => void }) {
@@ -149,6 +163,22 @@ function BuilderBody({ next, players, everySquad, onClose }: { next: NextPlan; p
   </div>
 }
 
+/** TRAK-930: a session to reuse has no training: its drills are fitted to the squad picked at the top, as the list is. */
+function OpenLater({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation()
+  const { squad } = useLibrarySquad()
+  if (!squad) return <LoadingSkeleton label={t('coachTraining:libLoadingDrills')} rows={3} className="pt-2" />
+  return <LaterBody players={squad.players} onClose={onClose} />
+}
+
+function LaterBody({ players, onClose }: { players: number; onClose: () => void }) {
+  const b = useLaterBuilder(players, onClose)
+  return <div className="grid gap-9 pt-2">
+    <LaterPanel b={b} onPick={b.pick} />
+    <DrillList adding={b} />
+  </div>
+}
+
 /* TRAK-935 (Imad's feedback on TRAK-929, 19 Dec, mockup first): the rows, in order. Each drill sits in one: the four
    kinds hold the team drills, Individual work and Goalkeeping the rest. The club's own come first, when it has some. */
 type RowKey = Kind | 'individual' | 'goalkeeping'
@@ -157,7 +187,7 @@ const ROWS: { key: RowKey; keep: (d: LibraryDrill) => boolean }[] = [
   { key: 'individual', keep: d => d.focus === 'individual' },
   { key: 'goalkeeping', keep: d => d.focus === 'goalkeeping' },
 ]
-const CLUB = 'club', SAVED = 'saved', SHELF = 5
+const CLUB = 'club', SAVED = 'saved', OBJECTIVES = 'objectives', SHELF = 5
 /** A row: five cards and Show all, two across on a phone; one line from a tablet up, sideways when it doesn't fit. */
 const SHELF_GRID = 'grid grid-cols-2 gap-2.5 tablet:-m-1 tablet:gap-4 tablet:overflow-x-auto tablet:p-1 tablet:[grid-template-columns:repeat(5,minmax(160px,1fr))_minmax(118px,.7fr)]'
 
@@ -174,12 +204,15 @@ function ShowAll({ count, name, onShow }: { count: number; name: string; onShow:
 
 /** Every drill in rows of five, each with Show all. Above them: Arc's Expanding search (it opens a drill; it doesn't
  *  narrow the list), the filter (All drills or one row) and Saved drills (the bookmarked ones). The filter and Saved
- *  drills live in the address. While the builder fills a part: that part's kind, each card with Add, Swap in or In
- *  session, and the search adds the drill it finds. A card opens the drill's page, as before. */
+ *  drills live in the address. TRAK-931: For your objectives, in the filter, keeps the drills that train the squad's
+ *  ready-made season objectives (lib/training/library/objectives.ts). While the builder fills a part: that part's
+ *  kind, each card with Add, Swap in or In session, and the search adds the drill it finds. A card opens the drill's
+ *  page, as before. */
 function DrillList({ adding }: { adding?: Builder }) {
   const { t, language } = useLanguage()
   const navigate = useNavigate()
-  const { squad } = useLibrarySquad()
+  const { squad, name } = useLibrarySquad()
+  const objectives = useObjectiveKeys(name)
   const bookmarks = useBookmarks()
   const club = useClubDrills().data ?? []
   const [show, setShow] = useQueryParam('show')
@@ -194,14 +227,15 @@ function DrillList({ adding }: { adding?: Builder }) {
   const saved = show === SAVED
   const row = kind ? undefined : ROWS.find(r => r.key === show)
   const clubRow = !kind && show === CLUB && club.length > 0
+  const mine = !kind && show === OBJECTIVES, forYours = LIBRARY.filter(forObjectives(objectives.data ?? new Set()))
   const libraryAll = LIBRARY.filter(ofKind), clubAll = club.filter(ofKind)
   const savedCount = libraryAll.filter(libMarked).length + clubAll.filter(clubMarked).length
   // What shows: Saved drills, one row, the part's kind while building, or every row.
-  const lib = saved ? libraryAll.filter(libMarked) : row ? LIBRARY.filter(row.keep) : clubRow ? [] : libraryAll
-  const clubShown = saved ? clubAll.filter(clubMarked) : row ? [] : clubAll
+  const lib = saved ? libraryAll.filter(libMarked) : row ? LIBRARY.filter(row.keep) : mine ? forYours : clubRow ? [] : libraryAll
+  const clubShown = saved ? clubAll.filter(clubMarked) : row || mine ? [] : clubAll
   const title = saved ? t('coachTraining:savedDrills') : kind ? t('coachTraining:kindDrills', { kind: kindName(kind) })
     : row ? (row.key === 'individual' || row.key === 'goalkeeping' ? rowName(row.key) : t('coachTraining:kindDrills', { kind: kindName(row.key) }))
-    : clubRow ? rowName(CLUB) : t('coachTraining:libAllDrills')
+    : clubRow ? rowName(CLUB) : mine ? t('coachTraining:forObjectives') : t('coachTraining:libAllDrills')
   const notes = (d: LibraryDrill) => kindName(d.kind)
   const libAction = adding && ((d: LibraryDrill) =>
     <DrillAdd b={adding} drillKey={`trak:${d.id}`} name={shownDrill(d).name} choice={() => libraryChoice(d, adding.players)} />)
@@ -215,7 +249,8 @@ function DrillList({ adding }: { adding?: Builder }) {
     document.getElementById('drills-heading')?.scrollIntoView({ block: 'start' })
   }
   const filter = [
-    { label: t('coachTraining:libAllDrills'), hint: String(LIBRARY.length + club.length), current: !saved && !row && !clubRow, onSelect: () => setShow('') },
+    { label: t('coachTraining:libAllDrills'), hint: String(LIBRARY.length + club.length), current: !saved && !row && !clubRow && !mine, onSelect: () => setShow('') },
+    { label: t('coachTraining:forObjectives'), hint: String(forYours.length), current: mine, onSelect: () => showRow(OBJECTIVES) },
     ...shelves.map(g => ({ label: rowName(g.key), hint: String(g.lib.length + g.club.length), current: g.key === (clubRow ? CLUB : row?.key), onSelect: () => showRow(g.key) })),
   ]
   // The search: every drill (the part's kind while building), found by Trak's own search, grouped by row.
@@ -253,7 +288,7 @@ function DrillList({ adding }: { adding?: Builder }) {
           words={{ noResults: query => t('coachTraining:searchNone', { query }), resultsFor: query => t('coachTraining:searchFor', { query }),
             count: n => t('coachTraining:searchCount', { count: n }), clear: t('coachTraining:searchClear') }} />
       </div>
-      {!kind && <div className="arc"><DropdownMenu label={row ? rowName(row.key) : clubRow ? rowName(CLUB) : t('coachTraining:libAllDrills')} items={filter} /></div>}
+      {!kind && <div className="arc"><DropdownMenu label={row ? rowName(row.key) : clubRow ? rowName(CLUB) : mine ? t('coachTraining:forObjectives') : t('coachTraining:libAllDrills')} items={filter} /></div>}
       <button type="button" aria-pressed={saved} onClick={() => setShow(saved ? '' : SAVED)}
         className={`inline-flex h-11 items-center gap-2 rounded-xl border px-3.5 text-[15px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${saved ? 'border-brand/30 bg-brand/10 text-brand' : 'border-line bg-surface text-ink hover:bg-raised'}`}>
         <Bookmark aria-hidden size={16} strokeWidth={2} fill={saved ? 'currentColor' : 'none'} />{t('coachTraining:savedDrills')}
@@ -261,9 +296,10 @@ function DrillList({ adding }: { adding?: Builder }) {
       </button>
     </div>
     {/* TRAK-884: the cards as an outline until the squad's drills are known. */}
-    {!squad ? <LoadingSkeleton label={t('coachTraining:libLoadingDrills')} rows={3} />
-      : !count ? <p className="rounded-2xl border border-line bg-surface p-5 text-[15px] text-ink-2 laptop:p-6">{saved ? t('coachTraining:noSaved') : t('coachTraining:libNoneYet')}</p>
-      : saved || row || clubRow || kind ? <div className="grid gap-3">
+    {!squad || (mine && objectives.isLoading) ? <LoadingSkeleton label={t('coachTraining:libLoadingDrills')} rows={3} />
+      : mine && objectives.isError ? <LoadError onRetry={() => void objectives.refetch()} retrying={objectives.isFetching} />
+      : !count ? <p className="rounded-2xl border border-line bg-surface p-5 text-[15px] text-ink-2 laptop:p-6">{saved ? t('coachTraining:noSaved') : mine ? t('coachTraining:noForObjectives') : t('coachTraining:libNoneYet')}</p>
+      : saved || row || clubRow || mine || kind ? <div className="grid gap-3">
         {clubShown.length > 0 && <ClubDrillCards drills={clubShown} action={clubAction} label={rowName(CLUB)} />}
         {lib.length > 0 && <DrillCards drills={lib} players={squad.players} level={squad.level} notes={notes} action={libAction} label={title} />}
       </div>

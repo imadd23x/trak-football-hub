@@ -1,6 +1,6 @@
 import { START_LEVEL, partFor, type Kind, type LibraryDrill } from './library'
 import { partInfo, type PartType } from './shelf'
-import { clubPartType, fromClub, fromLibrary, isSameDrill, newKey, type Part, type PlanDrill } from './parts'
+import { clubPartType, fromClub, fromLibrary, isSameDrill, newKey, partsFromSaved, type Part, type PlanDrill, type SavedPart } from './parts'
 import type { ClubDrill } from './club'
 
 /* TRAK-929 (Coach reimagined Drills 1/3, 19 Dec mockup): the Drills tab builds the next training's session in four
@@ -65,3 +65,22 @@ export const inSession = (slots: Slots, drill: PlanDrill) => slots.some(p => !!p
 /** Part `i` five minutes longer or shorter, between 5 and 60 (what a plan part takes). */
 export const withMinutes = (slots: Slots, i: number, by: number): Slots =>
   slots.map((p, j) => j === i && p ? { ...p, minutes: Math.min(60, Math.max(5, p.minutes + by)) } : p)
+
+/* TRAK-930 (Coach reimagined Drills 2/3): saved sessions. A saved session keeps what save_training_plan takes (toSave),
+   in order, so using one for a training passes it there unchanged. */
+
+/** A saved session's practices as the builder's parts. */
+export const sessionParts = (practices: readonly Omit<SavedPart, 'position'>[]): Part[] =>
+  partsFromSaved(practices.map((p, i) => ({ ...p, position: i + 1 })))
+
+/** The kind a part's colour comes from (its slot), or null for a part outside the four. */
+export const kindOfPart = (part: Pick<Part, 'type'>): Kind | null => SLOTS[slotOf(part.type)]?.kind ?? null
+
+/** The parts with their drill gone left empty: a club drill or one of the coach's own, deleted since the session was
+ *  saved (`alive` holds the drill keys still there, lib/training/parts drillKey). An empty part isn't saved, so using the
+ *  session never names a drill the database no longer has. Library drills live in the app and are never gone. */
+export const withoutGone = (parts: readonly Part[], alive: ReadonlySet<string>): Part[] => parts.map(p => {
+  const d = p.drill
+  const gone = !!d && ((d.source === 'club' && !!d.club_drill && !alive.has(`club:${d.club_drill}`)) || (!!d.drill_id && !alive.has(`drill:${d.drill_id}`)))
+  return gone ? { ...p, drill: null } : p
+})

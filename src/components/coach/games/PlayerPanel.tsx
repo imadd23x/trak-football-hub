@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { i18n, useTranslation } from '@/lib/i18n'
 import { optionWords } from '@/lib/games/match-words'
 import { lineWord } from '@/lib/position-words'
-import { lineName } from '@/lib/games/formations'
+import { lineName, slotsOf } from '@/lib/games/formations'
 import {
   CONTEXT, EXPECTATIONS, PLAYER_LIMITS, RETIRED_CONTEXT, contextWord, place, playerPlan, setContext, setRole, takeOff,
   type Expectation, type PlayerPlan, type PlayerPlans,
@@ -27,7 +27,9 @@ import { LockedValue } from './LockedValue'
    note; then context and the expectation (only the coach, until the evaluation is published). Off the pitch, bench or
    not selected sits here (Imad, 28 Oct). TRAK-287: locked at kick-off, the sheet only shows. TRAK-371 (Imad, 5 Nov):
    "Move to bench" is a real button, and the job box shows an example. TRAK-372 (Imad, 5 Nov): locked, the job and the
-   note are written, not boxes; nothing written says so. */
+   note are written, not boxes; nothing written says so. TRAK-944 (Tarek, 20 Dec): off the pitch, "Move to the pitch"
+   is the way back: select a place, and whoever plays there goes to the bench. Not for a child whose family said they
+   can't make it, as "Who plays here?" can't select them. */
 
 export type Target = { kind: 'slot'; slot: number } | { kind: 'player'; id: string }
 
@@ -66,6 +68,11 @@ export function PlayerPanel({ target, players, onPlayers, candidates, shape, onT
   const plan = playerPlan(players, player.id)
   const first = firstName(player.name)
   const set = (next: Partial<PlayerPlan>) => onPlayers({ ...players, [player.id]: { ...plan, ...next } })
+  const places = slotsOf(shape).map(({ slot }) => {
+    const there = candidates.find(other => playerPlan(players, other.id).role === 'starter' && playerPlan(players, other.id).slot === slot)
+    const name = t('coachMatches:slotTitle', { line: lineWord(lineName(shape, slot)), slot })
+    return { value: String(slot), label: there ? `${name} (${there.name})` : name }
+  })
 
   return <div className="grid gap-4">
     <p className="text-sm text-ink-2">{plan.role === 'starter' && plan.slot != null ? t('coachMatches:slotTitle', { line: lineWord(lineName(shape, plan.slot)), slot: plan.slot }) : plan.role === 'bench' ? t('coachSquad:fmBench') : plan.role === 'not_attending' ? t('coachMatches:notAttending') : t('coachMatches:notSelected')}</p>
@@ -74,8 +81,12 @@ export function PlayerPanel({ target, players, onPlayers, candidates, shape, onT
       ? <span><Button variant="secondary" size="sm" onClick={() => onPlayers(takeOff(players, player.id))}>{t('coachMatches:moveToBench')}</Button></span>
       : plan.role === 'not_attending' && player.absent
         ? <p className="text-sm text-ink-3">{t('coachMatches:staysNotAttending', { name: first })}</p>
-        : <RadioGroup label={t('coachMatches:roleGroupLabel')} name={`role-${player.id}`} options={roleOptions()} value={plan.role}
-            onValueChange={role => onPlayers(setRole(players, player.id, role as 'bench' | 'not_selected' | 'not_attending'))} />}
+        : <>
+          {!player.absent && <Select label={t('coachMatches:moveToPitch')} description={t('coachMatches:moveToPitchNote')} placeholder={t('coachMatches:selectPlace')}
+            value="" options={places} onValueChange={slot => onPlayers(place(players, player.id, Number(slot)))} />}
+          <RadioGroup label={t('coachMatches:roleGroupLabel')} name={`role-${player.id}`} options={roleOptions()} value={plan.role}
+            onValueChange={role => onPlayers(setRole(players, player.id, role as 'bench' | 'not_selected' | 'not_attending'))} />
+        </>}
     {plan.role === 'not_attending' ? <p className="text-sm text-ink-3">{t('coachMatches:familySeesNotInSquad', { name: first })}</p>
     : plan.role === 'not_selected' ? <>
       {locked ? <LockedValue label={t('coachMatches:noteTo', { name: first })} value={plan.note.trim() || t('coachMatches:noNote')} />

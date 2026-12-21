@@ -131,7 +131,7 @@ describe('Coach–player P18: Send a task from "+"', { timeout: 20_000 }, () => 
     expect(screen.getByText('How players will see it')).toBeInTheDocument()
     expect(within(preview).getByRole('heading', { name: 'Bring your shin pads' })).toBeInTheDocument()
     const dueWords = new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
-    expect(within(preview).getByText(`From Coach Otto Rehhagel · Due ${dueWords}`)).toBeInTheDocument()
+    expect(within(preview).getByText(`From Coach Otto Rehhagel, due ${dueWords}`)).toBeInTheDocument()
     expect(within(preview).getByRole('button', { name: 'Done: Bring your shin pads' })).toBeInTheDocument()
     expect(preview).toHaveAttribute('inert')
     // Changing the words changes the preview; sending still sends the task once.

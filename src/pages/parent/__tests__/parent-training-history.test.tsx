@@ -77,14 +77,14 @@ describe('TRAK-77: parent training history', () => {
     }))
     const user = userEvent.setup()
     renderMatches()
-    expect(await screen.findByText('Technical · Tactical')).toBeInTheDocument()
+    expect(await screen.findByText('Technical, Tactical')).toBeInTheDocument()
     expect(screen.getByText(formatParentDate('2026-09-20'))).toBeInTheDocument()
     expect(screen.getByText('Present')).toBeInTheDocument()
 
     await user.selectOptions(screen.getByRole('combobox', { name: 'Following' }), 'Zara')
     expect(await screen.findByText('Finishing')).toBeInTheDocument()
     expect(screen.getByText('Late')).toBeInTheDocument()
-    expect(screen.queryByText('Technical · Tactical')).toBeNull()
+    expect(screen.queryByText('Technical, Tactical')).toBeNull()
     expect(asked).toEqual(['Alex', 'Zara'])
   })
 
@@ -102,7 +102,7 @@ describe('TRAK-77: parent training history', () => {
     expect(await screen.findByText('Finishing')).toBeInTheDocument()
     await act(async () => { alexHeld.resolve(); await new Promise(r => setTimeout(r, 30)) })
     expect(screen.getByText('Finishing')).toBeInTheDocument()
-    expect(screen.queryByText('Technical · Tactical')).toBeNull()
+    expect(screen.queryByText('Technical, Tactical')).toBeNull()
   })
 
   it('tells the parent their own approval is what the training is waiting for', async () => {
@@ -123,7 +123,7 @@ describe('TRAK-77: parent training history', () => {
     expect(screen.queryByText('No training recorded yet.')).toBeNull()
     fail = false
     await user.click(screen.getAllByRole('button', { name: 'Retry' }).at(-1)!)
-    expect(await screen.findByText('Technical · Tactical')).toBeInTheDocument()
+    expect(await screen.findByText('Technical, Tactical')).toBeInTheDocument()
   })
 })
 

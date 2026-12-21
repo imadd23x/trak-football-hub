@@ -43,7 +43,7 @@ export function usePlayerPlan(eventId: string | null) {
 }
 
 /** "What we're working on" (not "Today": the plan shows before and after the day too): the plan's parts, once each, in order. */
-export const workingOn = (plan: PlanPractice[]) => [...new Set(plan.map(p => p.part || p.name))].join(' · ')
+export const workingOn = (plan: PlanPractice[]) => [...new Set(plan.map(p => p.part || p.name))].join(', ')
 
 /** The plan's Got it, when the player has one to give or take back. */
 export const planTask = (tasks: MyTask[] | undefined, eventId: string) =>

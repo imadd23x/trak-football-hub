@@ -111,8 +111,9 @@ function AllObjectives({ coachId, squad, plan, saved, returnFocusTo, onClose }: 
     : save.mutate(list, { onSuccess: onClose, onError: () => setProblem(t('seasonPlan:editSaveFailed')) }))
 
   // TRAK-881 (Imad 17 Dec: "the popover screen is too big"): a 520 px card on a laptop.
+  // TRAK-948: no "Your changes wait…" subtitle; the plan page already marks the changes Not shared yet.
   return <BottomSheet className="arc" narrow open onOpenChange={open => { if (!open) onClose() }} title={t('seasonPlan:seasonObjectives')}
-    description={t('seasonPlan:changesWait')} initialDetent={1} returnFocusTo={returnFocusTo}>
+    initialDetent={1} returnFocusTo={returnFocusTo}>
     <div className="grid gap-5 pb-4">
       <SeasonObjectivesEditor bare objectives={list} focusKey={focusKey} removeWord="Remove" onChange={change} onAdd={add} />
       {problem && <Alert tone={problem === t('seasonPlan:editSaveFailed') ? 'danger' : 'warning'} title={problem} />}

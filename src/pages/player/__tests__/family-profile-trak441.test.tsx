@@ -94,8 +94,8 @@ describe("TRAK-441 slice 6: the player's Profile in the coach's look", () => {
   it('who he is, his reports newest first, and Account', async () => {
     screenIs(false)
     renderApp('/player/profile')
-    expect(await screen.findByText('Right back · U16', {}, { timeout: 5000 })).toBeInTheDocument()
-    expect(await screen.findByText('Rehearsal FC · Coach Otto Rehhagel')).toBeInTheDocument()
+    expect(await screen.findByText('Right back, U16', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText('Rehearsal FC, Coach Otto Rehhagel')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: 'Profile' })).toBeInTheDocument()
 
     const reports = await screen.findByRole('region', { name: 'Reports' })

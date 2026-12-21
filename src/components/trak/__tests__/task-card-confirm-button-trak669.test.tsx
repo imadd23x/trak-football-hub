@@ -64,7 +64,7 @@ describe('TRAK-669: TaskCard', () => {
     const onAnswer = vi.fn()
     render(<MemoryRouter><TaskCard task={task()} offline={false} onAnswer={onAnswer} /></MemoryRouter>)
     expect(screen.getByRole('heading', { name: 'Bring water' })).toBeInTheDocument()
-    expect(screen.getByText(/^From Coach · Due /)).toBeInTheDocument()
+    expect(screen.getByText(/^From Coach, due /)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Got it: Bring water' }))
     expect(onAnswer).toHaveBeenCalledWith(false)
   })

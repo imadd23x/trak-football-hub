@@ -10,7 +10,6 @@ import { LoadError } from '@/components/trak'
 import { Alert } from '@/components/arc/alert/alert'
 import { Badge } from '@/components/arc/badge/badge'
 import { Button } from '@/components/arc/button/button'
-import { Checkbox } from '@/components/arc/checkbox/checkbox'
 import { DatePicker } from '@/components/arc/date-picker/date-picker'
 import { SplitButton } from '@/components/arc/split-button/split-button'
 import { TimePicker } from '@/components/arc/time-picker/time-picker'
@@ -28,7 +27,8 @@ import { MatchClock } from './MatchClock'
    no detail for Logistics or Tactics & analysis. TRAK-371 (Imad, 5 Nov): Jobs is ready once any starter has a job; a
    coach never has to give everyone one. Match header (Imad, 6 Nov): the header's menu can open Schedule here, so the
    page holds whether it's open (`picking`). Imad, 6 Nov: no repeats: "Shared at Fri 19:00" is the heading, with no
-   badge or line under it, and a plan locked unshared says "Not shared" alone. */
+   badge or line under it, and a plan locked unshared says "Not shared" alone. TRAK-943 (Tarek, 20 Dec): no face-to-face
+   tick; Share waits only for the logistics. */
 
 const list = (names: string[]) => names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')}${i18n.t('coachSquad:fmAnd')}${names.at(-1)}`
 const dates = () => (currentLanguage() === 'en' ? 'en-GB' : currentLanguage())
@@ -54,8 +54,6 @@ export function ShareStep({ game, form, who, sharedAt, changes, onShare, onSched
    *  gone out now). */
   picking: boolean; onPicking: (open: boolean) => void
 }) {
-  // The face-to-face tick.
-  const [talked, setTalked] = useState(false)
   const { t } = useTranslation()
 
   if (who.error) return <LoadError what={t('coachMatches:whoCanComeWhat')} onRetry={who.retry} />
@@ -79,7 +77,7 @@ export function ShareStep({ game, form, who, sharedAt, changes, onShare, onSched
   ]
   const band = incomplete === 0 ? { status: 'good' as const, label: t('coachMatches:readyToShare') }
     : { status: game.published ? 'watch' as const : 'risk' as const, label: t('coachMatches:incompleteCount', { count: incomplete }) }
-  const holdsBack = !game.published || !talked
+  const holdsBack = !game.published
 
   return (
     <div className="arc">
@@ -91,16 +89,17 @@ export function ShareStep({ game, form, who, sharedAt, changes, onShare, onSched
             <h4 id="plan-not-shared" className={sub}>{t('coachMatches:notShared')}</h4>
           </section>
         ) : sharedAt == null ? <>
-          {/* TRAK-345 (Imad, 3 Nov): the tick says this and nothing else; Schedule (it was "Share at…") opens under the button.
-              TRAK-369 (Imad, 4 Nov): no line for who gets it, nor one for the tick; only the logistics say why Share waits. */}
-          <Checkbox label={t('coachMatches:talkedThrough')} checked={talked} onCheckedChange={value => setTalked(value === true)} />
+          {/* TRAK-345 (Imad, 3 Nov): Schedule (it was "Share at…") opens under the button. TRAK-369 (Imad, 4 Nov): no line
+              for who gets it; only the logistics say why Share waits. */}
+          {/* shortcut: share_game_plan and schedule_game_plan still refuse a first share without p_talked, so the app sends
+              yes for the coach (TRAK-943); drop the check in a migration when those functions next change. */}
           <div className="flex flex-wrap items-center gap-3">
             {!game.published && <span className="text-sm text-ink-3">{t('coachMatches:publishFirst')}</span>}
-            <span className="ml-auto"><SplitButton label={sharing ? t('coachMatches:sharing') : t('coachMatches:actSharePlan')} onClick={() => onShare(talked)}
+            <span className="ml-auto"><SplitButton label={sharing ? t('coachMatches:sharing') : t('coachMatches:actSharePlan')} onClick={() => onShare(true)}
               disabled={holdsBack || sharing} actions={[{ label: t('coachMatches:schedule'), onSelect: () => onPicking(true), disabled: holdsBack }]} /></span>
           </div>
           {picking && <ShareAt game={game} initial={{ day: localTodayISO(), time: '' }} cta={when => when ? t('coachMatches:scheduleFor', { when }) : t('coachMatches:schedule')}
-            busy={sharing} ready={!holdsBack} onSchedule={at => onSchedule(at, talked)} onCancel={() => onPicking(false)} />}
+            busy={sharing} ready={!holdsBack} onSchedule={at => onSchedule(at, true)} onCancel={() => onPicking(false)} />}
           {problem && <p role="alert" className="text-sm text-danger">{problem}</p>}
         </> : waiting ? (
           <section aria-labelledby="plan-scheduled" className="grid gap-3">
@@ -139,7 +138,7 @@ export function ShareAt({ game, initial, cta, busy, ready, onSchedule, onCancel 
   game: EventRow; initial: { day: string; time: string }; busy: boolean
   /** The button's words, given the day and time picked ("Thu 19:30"), or null until both are. */
   cta: (when: string | null) => string
-  /** Whatever else must be true first (the face-to-face tick, the logistics). */
+  /** Whatever else must be true first (the logistics). */
   ready: boolean
   onSchedule: (at: string) => void; onCancel: () => void
 }) {

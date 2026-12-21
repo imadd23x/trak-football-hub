@@ -51,7 +51,7 @@ export function PreviousMatches({ matches, reviewed, readerId, childId, open }: 
             <span className="grid min-w-0 flex-1 gap-0.5">
               <span className="truncate text-[15px] font-medium text-ink">{match.opponent ? t('events:vs', { opponent: match.opponent }) : competition || t('coachSchedule:kindMatch')}</span>
               <span className="truncate text-sm text-ink-3">
-                {[day && format(parseISO(day), 'EEE d MMM', { locale: dateLocale() }), word ? t(word) : competition].filter(Boolean).join(' · ')}
+                {[day && format(parseISO(day), 'EEE d MMM', { locale: dateLocale() }), word ? t(word) : competition].filter(Boolean).join(', ')}
               </span>
             </span>
             {/* TRAK-855: the two badges stack, so in Greek the name and the date keep their room (side by side they cut both). */}

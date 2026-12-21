@@ -282,7 +282,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     // The filter: All drills, then each row with its count.
     const heading = page.locator('#drills-heading')
     await page.getByRole('button', { name: 'All drills', exact: true }).click()
-    await expect(page.getByRole('menuitem')).toHaveText(['All drills54', 'Get ready5', 'Technical8', 'Skill15', 'Game related13', 'Individual work8', 'Goalkeeping5'])
+    await expect(page.getByRole('menuitem')).toHaveText(['All drills54', 'For your objectives0', 'Get ready5', 'Technical8', 'Skill15', 'Game related13', 'Individual work8', 'Goalkeeping5'])
     await expect(page.getByRole('menuitem', { name: /^All drills/ })).toHaveAttribute('aria-current', 'true')
     await page.waitForTimeout(400)
     await page.screenshot({ path: testInfo.outputPath(`training-drills-filter-${width}.png`) })

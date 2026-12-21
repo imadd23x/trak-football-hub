@@ -18,14 +18,14 @@ describe('parentAlerts: events', () => {
   it('lists an event the bell has not seen before as new, dated when it last changed', () => {
     expect(alertsFor([event()])).toEqual([{
       id: 'event-ev-1', kind: 'event', targetId: 'ev-1', title: 'New: Training',
-      description: 'Mon 16 Nov, 18:00 · Main pitch', date: '2026-10-10T08:00:00Z',
+      description: 'Mon 16 Nov at 18:00, Main pitch', date: '2026-10-10T08:00:00Z',
     }])
   })
 
   it('says "Changed" with the new day and time once the coach edits an event the bell already had', () => {
     const [alert] = alertsFor([event({ sequence: 3, time: '18:30' })], { 'ev-1': 2 })
     expect(alert.title).toBe('Changed: Training')
-    expect(alert.description).toBe('Now Mon 16 Nov, 18:30 · Main pitch')
+    expect(alert.description).toBe('Now Mon 16 Nov at 18:30, Main pitch')
   })
 
   it('keeps an unedited event as new, however often the bell has shown it', () => {
@@ -37,7 +37,7 @@ describe('parentAlerts: events', () => {
       kind: 'match', opponent: 'Rivals FC', homeAway: 'away', status: 'cancelled', cancelReason: 'Pitch closed', sequence: 4,
     })], { 'ev-1': 2 })
     expect(alert.title).toBe('Cancelled: Match vs Rivals FC (away)')
-    expect(alert.description).toBe('Mon 16 Nov, 18:00 · Pitch closed')
+    expect(alert.description).toBe('Mon 16 Nov at 18:00. Pitch closed')
   })
 
   it('never shows midnight for an event with no time yet', () => {

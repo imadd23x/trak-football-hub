@@ -152,7 +152,7 @@ export default function ClubRadar() {
           color: 'rgb(var(--t-ink-3))',
           marginTop: 5,
         }}>
-          Avg score ≥ 7.5 · 2+ assessments · last 60 days
+          Avg score ≥ 7.5, 2+ assessments, last 60 days
         </p>
       </div>
 
@@ -212,10 +212,10 @@ export default function ClubRadar() {
                     {p.name}
                   </div>
                   <div style={{ fontFamily: 'var(--t-font)', fontSize: 12, color: 'rgb(var(--t-ink-3))', marginTop: 1 }}>
-                    {p.position} · {p.team}
+                    {p.position}, {p.team}
                   </div>
                   <div style={{ fontFamily: 'var(--t-font-mono)', fontSize: 10, color: 'rgb(var(--t-ink-3))', marginTop: 3 }}>
-                    {p.assessmentCount} assessments · speak to {p.coachName}
+                    {p.assessmentCount} assessments, speak to {p.coachName}
                   </div>
                 </div>
 

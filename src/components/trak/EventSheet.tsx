@@ -1,9 +1,10 @@
 import { useState, type ReactElement, type ReactNode } from 'react'
 import { format, parseISO } from 'date-fns'
 import { Link, useLocation } from 'react-router-dom'
-import { Ban, CalendarPlus, Check, CircleCheck, CircleDashed, MapPin } from 'lucide-react'
+import { Ban, CalendarPlus, CircleCheck, CircleDashed, MapPin } from 'lucide-react'
 import { SheetStateContext, type SheetState } from '@/components/trak/event-sheet-state'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { CANCELLED_COLOR } from '@/lib/coach-events'
 import { updatedNote } from '@/lib/alert-read-state'
 import { academyLine, kindWord, meetText } from '@/lib/player-events'
@@ -104,9 +105,9 @@ export function EventSheet({ event, role, trigger, squad, children }: {
 
   const date = format(parseISO(event.date), 'EEE d MMM', { locale: dateLocale() })
   // TRAK-554: the date at top right, and under it "Published" when the coach's part says so (only EventSheetCoach does).
-  // TRAK-917 (Kostas, 19 Dec): it shows a tick, so it needs no box: green words.
+  // TRAK-966 (Mist): a done pill with its tick.
   const aside = state === 'published' && !cancelled
-    ? <span className="grid justify-items-end gap-1.5">{date}<span className="inline-flex items-center gap-1 text-[13px] font-semibold text-success"><Check size={12} strokeWidth={3} aria-hidden="true" />{t('events:published')}</span></span>
+    ? <span className="grid justify-items-end gap-1.5">{date}<StatusPill tone="done" size="sm">{t('events:published')}</StatusPill></span>
     : date
   return (
     <SheetStateContext.Provider value={setState}>

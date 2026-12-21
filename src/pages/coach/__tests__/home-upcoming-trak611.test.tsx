@@ -89,11 +89,13 @@ describe('TRAK-611: Next 7 days on coach Home', { timeout: 20_000 }, () => {
     ], practices: [practice('fri', 1, 'Rondos 4v1', 15), practice('today', 1, 'Rondos 4v1', 15)],
       gamePlans: [{ event_id: 'sat', formation: '4-3-3', format: 11, goals: [], updated_at: '2026-11-03T10:00:00Z' }] })
     renderApp('/coach/home')
-    expect(within(await rowOf('Finishing')).getByText('No plan')).toBeInTheDocument()
-    expect(within(await rowOf('Pressing')).getByText('Ready')).toBeInTheDocument()
-    // TRAK-917 (Kostas, 19 Dec): the tick says it, so no box.
-    expect(within(await rowOf('Pressing')).getByText('Ready').className).not.toMatch(/\bbg-|\brounded/)
-    expect(within(await rowOf('vs Parkview Athletic')).getByText('Draft')).toBeInTheDocument()
+    // TRAK-966 (Mist): No plan waits on the coach with no mark (Imad, 22 Dec); Ready ticks; Draft waits with its bar.
+    const pill = async (row: string, word: string) => within(await rowOf(row)).getByText(word).closest('[data-status]')!
+    const noPlan = await pill('Finishing', 'No plan')
+    expect(noPlan.getAttribute('data-status')).toBe('needs')
+    expect(noPlan.querySelector('[data-mark]')).toBeNull()
+    expect((await pill('Pressing', 'Ready')).querySelector('[data-mark="tick"]')).not.toBeNull()
+    expect((await pill('vs Parkview Athletic', 'Draft')).querySelector('[data-mark="bar"]')).not.toBeNull()
     const rows = within(await week()).getAllByRole('listitem')
     expect(rows.map(li => li.textContent)).toEqual([expect.stringContaining('Finishing'), expect.stringContaining('Pressing'), expect.stringContaining('Parkview Athletic')])
     // No button in a row: the whole row opens the event.

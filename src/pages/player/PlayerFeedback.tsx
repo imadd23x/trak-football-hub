@@ -1,3 +1,4 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { useEffect, useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -7,7 +8,6 @@ import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell, NavBar } from '@/components/trak'
 import { trackEvent } from '@/lib/telemetry'
 import { markOpened, wasOpened } from '@/lib/games/news'
-import { Badge } from '@/components/arc/badge/badge'
 import { useFamilyLook } from '@/components/trak/FamilyFrame'
 import { FamilyPage, familyCard, familyColumns, familyH2, familyStack } from '@/components/trak/FamilyPage'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
@@ -151,7 +151,7 @@ function FeedbackPage({ state, assessmentId, readerId, onRetry }: { state: Feedb
     <p className="mt-2 whitespace-pre-wrap break-words text-[15px] text-ink-2">{state.body}</p>
   </section>
   return shell(<FamilyPage title={loaded?.evaluation ? t('nav:evaluation') : t('common:coachFeedback')} from={{ label: t('nav:home'), href: '/player/home' }}
-    status={fresh.current ? <Badge tone="success" dot>{t('common:new')}</Badge> : undefined}
+    status={fresh.current ? <StatusPill tone="needs" on="page">{t('common:new')}</StatusPill> : undefined}
     details={loaded?.created ? <span><strong>{evalDay(loaded.created)}</strong></span> : undefined}>
     {!loaded ? <p role="alert" className="text-[15px] text-ink-2">{t('common:couldntLoadFeedback')}{' '}
       <button type="button" onClick={onRetry} className="font-medium text-brand underline underline-offset-2">{t('coachTraining:tryAgain')}</button></p>

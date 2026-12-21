@@ -1,7 +1,7 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { useNavigate } from 'react-router-dom'
 import { format, parseISO } from 'date-fns'
 import { CheckCircle2, ChevronRight, Lock, Users } from 'lucide-react'
-import { Badge } from '@/components/arc/badge/badge'
 import { Button } from '@/components/arc/button/button'
 import { DetailLink } from '@/components/player/DetailOverList'
 import { useFamilyFeature } from '@/components/trak/parked'
@@ -38,7 +38,7 @@ export function ReportWaitingCard({ one }: { one: FamilyReport }) {
     className="arc grid gap-3 rounded-2xl border border-line bg-surface p-5 text-left hover:bg-raised focus-visible:ring-2 focus-visible:ring-primary laptop:p-6">
     <span className="flex items-center gap-2">
       <span className="flex-1 text-sm text-ink-3">{reportPeriod(one.report.period_from, one.report.report_day)}</span>
-      <Badge tone="success" size="sm">{t('common:new')}</Badge>
+      <StatusPill tone="needs" size="sm">{t('common:new')}</StatusPill>
     </span>
     <span className="flex items-center gap-2">
       <span className="flex-1 text-[22px] font-medium leading-tight text-ink">{coach ? t('reflection:reportHere', { name: coach }) : t('reflection:reportHereUnnamed')}</span>

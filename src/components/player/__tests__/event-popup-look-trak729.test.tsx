@@ -84,7 +84,8 @@ describe('TRAK-729: an event pop-up in the player look', () => {
     expect(within(hero).getByText(/, in 4 days$/)).toBeInTheDocument()
     expect(within(hero).getByText('16:00')).toHaveClass('font-kit')
     expect(within(hero).getByText('at Palm City')).toBeInTheDocument()
-    expect(await within(hero).findByText("You're starting, forward")).toHaveClass('bg-you')
+    // TRAK-967 (Mist): a starter's place is a good pill.
+    expect((await within(hero).findByText("You're starting, forward")).closest('[data-status]')).toHaveAttribute('data-status', 'good')
     expect(hero.querySelector('img')!.getAttribute('src')).toBe('/events/stadium.jpg')
 
     const pop = await dialog()
@@ -110,7 +111,8 @@ describe('TRAK-729: an event pop-up in the player look', () => {
     role = 'bench'
     plan()
     renderApp('/player/events/ev-m')
-    expect(await within(await top()).findByText('On the bench')).toHaveClass('bg-you')
+    // TRAK-967 (Mist): the bench is a plain fact pill.
+    expect((await within(await top()).findByText('On the bench')).closest('[data-status]')).toHaveAttribute('data-status', 'fact')
   }, 20_000)
 
   it('left out: TRAK-704\'s "Not in the squad" and the coach\'s note, no pitch, no place at the top', async () => {

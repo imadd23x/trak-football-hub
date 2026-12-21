@@ -1,5 +1,5 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { ChevronRight, CircleCheck, CircleX } from 'lucide-react'
-import { Badge } from '@/components/arc/badge/badge'
 import { DetailLink } from '@/components/player/DetailOverList'
 import { CantMakeItButton, UndoCantMakeIt, closed } from '@/components/parent/CantMakeIt'
 import { CANCELLED_COLOR, PINE_EVENT_COLOR } from '@/lib/coach-events'
@@ -61,8 +61,8 @@ export function EventRow({ event, to, childId, self, absence, role, slot, update
         <span className={`truncate text-[15px] font-medium ${cancelled ? 'text-ink-3 line-through' : 'text-ink'}`}>{title}</span>
         {sub && <span className="truncate text-sm text-ink-3">{sub}</span>}
       </span>
-      {cancelled ? <Badge tone="danger" size="sm">{t('coachHome:noteCancelled')}</Badge>
-        : updated && <Badge tone="info" size="sm">{updated}</Badge>}
+      {cancelled ? <StatusPill tone="risk" size="sm">{t('coachHome:noteCancelled')}</StatusPill>
+        : updated && <StatusPill tone="watch" size="sm">{updated}</StatusPill>}
       <ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
     </DetailLink>
     {!cancelled && <Place role={role} slot={slot} />}
@@ -90,9 +90,9 @@ export function placeWords(role?: string, slot?: { formation: string; slot: numb
   return slot ? i18n.t('common:youreStartingAs', { line: lineWord(lineName(slot.formation, slot.slot)).toLocaleLowerCase() }) : i18n.t('common:youreStarting')
 }
 
-/** Starting or on the bench, in the look's "you" colour (L4). */
-export function YouPill({ children }: { children: string }) {
-  return <span className="inline-flex min-h-8 items-center rounded-full bg-you px-3 text-sm font-medium text-on-you">{children}</span>
+/** Starting or on the bench. TRAK-967 (Mist): a starter's place is good, the bench a plain fact. */
+export function YouPill({ role, children }: { role?: string; children: string }) {
+  return <StatusPill tone={role === 'starter' ? 'good' : 'fact'}>{children}</StatusPill>
 }
 
 /** A match's place for this player: starting or on the bench in orange, "Not in the squad" quiet. Nothing before the
@@ -101,5 +101,5 @@ function Place({ role, slot }: { role?: string; slot?: { formation: string; slot
   const { t } = useTranslation()
   if (role === 'not_selected') return <p className="m-0 px-4 pb-3 text-sm text-ink-3">{t('common:you_not_selected')}</p>
   const words = placeWords(role, slot)
-  return words ? <p className="m-0 px-4 pb-3"><YouPill>{words}</YouPill></p> : null
+  return words ? <p className="m-0 px-4 pb-3"><YouPill role={role}>{words}</YouPill></p> : null
 }

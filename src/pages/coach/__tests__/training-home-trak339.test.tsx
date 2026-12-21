@@ -121,6 +121,8 @@ describe('TRAK-339: the Next training card', { timeout: 30_000 }, () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Training' })).not.toHaveClass('sr-only')
     expect(within(card).getByRole('heading', { level: 2, name: 'Next training' })).toBeInTheDocument()
     expect(within(card).getByText('No plan')).toBeInTheDocument()
+    // TRAK-968 (Mist): No plan waits on the coach with no mark (Imad, 22 Dec).
+    expect(within(card).getByText('No plan').closest('[data-status="needs"]')!.querySelector('[data-mark]')).toBeNull()
     // TRAK-874: the whole card opens the training; until it starts, the large countdown says how long is left.
     expect(within(card).getByRole('link', { name: 'Pressing triggers' })).toHaveAttribute('href', '/coach/training/soon')
     expect(within(card).getByRole('timer', { name: 'Starts in' })).toBeInTheDocument()
@@ -274,9 +276,8 @@ describe('TRAK-339: Past trainings', { timeout: 30_000 }, () => {
     const items = within(list).getAllByRole('listitem')
     expect(items).toHaveLength(2)
     expect(items[0]).toHaveTextContent('Pressing')
-    // Kostas, 26 Nov: who came is the badge, "2 attended". TRAK-852: in green words, no box.
-    await waitFor(() => expect(within(items[0]).getByText('2 attended').className).toMatch(/\btext-success\b/))
-    expect(within(items[0]).getByText('2 attended').className).not.toMatch(/\bborder/)
+    // Kostas, 26 Nov: who came is the badge, "2 attended". TRAK-968 (Mist): a plain fact pill.
+    await waitFor(() => expect(within(items[0]).getByText('2 attended').closest('[data-status]')).toHaveAttribute('data-status', 'fact'))
     // TRAK-875 (Imad, 17 Dec): a training with no register takes it from its row, in the register pop-up; the button is
     // its only word for it.
     expect(items[1]).not.toHaveTextContent(/No register taken|Finished/)

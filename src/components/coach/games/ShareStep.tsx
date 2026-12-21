@@ -1,3 +1,4 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { currentLanguage, dateLocale, i18n, useTranslation } from '@/lib/i18n'
 import { useState } from 'react'
 import { format } from 'date-fns'
@@ -8,7 +9,6 @@ import { planParts, readers, shareWall } from '@/lib/games/share'
 import type { useWhoCanCome } from './useGames'
 import { LoadError } from '@/components/trak'
 import { Alert } from '@/components/arc/alert/alert'
-import { Badge } from '@/components/arc/badge/badge'
 import { Button } from '@/components/arc/button/button'
 import { DatePicker } from '@/components/arc/date-picker/date-picker'
 import { SplitButton } from '@/components/arc/split-button/split-button'
@@ -105,7 +105,7 @@ export function ShareStep({ game, form, who, sharedAt, changes, onShare, onSched
           <section aria-labelledby="plan-scheduled" className="grid gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 id="plan-scheduled" className={sub}>{t('coachMatches:scheduled')}</h4>
-              <Badge tone="info">{t('coachMatches:sharesAt', { when: format(new Date(sharedAt), 'EEE HH:mm', { locale: dateLocale() }) })}</Badge>
+              <StatusPill tone="fact">{t('coachMatches:sharesAt', { when: format(new Date(sharedAt), 'EEE HH:mm', { locale: dateLocale() }) })}</StatusPill>
             </div>
             <p className="text-sm text-ink-2">{t('coachMatches:scheduledBody', { count: reading.length, when: format(new Date(sharedAt), 'EEE d MMM, HH:mm', { locale: dateLocale() }) })}</p>
             {picking

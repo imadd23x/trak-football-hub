@@ -38,7 +38,6 @@ export const listLook = async (region: Locator) => ({
     return { edge: row.borderLeftWidth, shadow: row.boxShadow, statusEdge: status.borderTopWidth, statusFill: status.backgroundColor }
   })),
 })
-/** TRAK-852: a row has no edge or shadow, and its status no outline. TRAK-872 (Imad, 17 Dec): the status may be a chip
- *  again, a yellow fill when it waits on the coach and a soft green when it's done, so its fill isn't pinned here; its
- *  words are still read against it (chipContrast). */
-export const PLAIN_ROW = { edge: '0px', shadow: 'none', statusEdge: '0px' }
+/** TRAK-852: a row has no edge or shadow. TRAK-968 (Mist, TRAK-964, Imad 22 Dec): its status is a Mist pill, flat with a
+ *  1 px hairline, so its fill isn't pinned here; its words are still read against it (chipContrast). */
+export const PLAIN_ROW = { edge: '0px', shadow: 'none', statusEdge: '1px' }

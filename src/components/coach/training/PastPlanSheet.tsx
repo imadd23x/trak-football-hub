@@ -1,3 +1,4 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { useTranslation } from '@/lib/i18n'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -5,7 +6,6 @@ import { planPath, searchSessions, sessionSummary, type PlannerState } from '@/l
 import { gameWhen } from '@/components/coach/games/useGames'
 import { LoadError } from '@/components/trak'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
-import { Badge } from '@/components/arc/badge/badge'
 import { Button } from '@/components/arc/button/button'
 import { SearchField } from '@/components/arc/search-field/search-field'
 import { useNotes, usePastSessions, type Training } from './useTraining'
@@ -60,7 +60,7 @@ export function PastPlanSheet({ open, onOpenChange, training }: { open: boolean;
                   <p className="text-[15px] text-ink break-words"><span className="font-medium">{shownTitle(session)}</span>
                     <span className="text-sm text-ink-3">, {gameWhen(session).day}</span></p>
                   <p className="text-[13px] text-ink-3 break-words">{sessionSummary(session.practices)}</p>
-                  {again(session.id) && <span className="mt-1 inline-block"><Badge size="sm" tone="success">{t('coachTraining:runAgainBadge')}</Badge></span>}
+                  {again(session.id) && <span className="mt-1 inline-block"><StatusPill tone="fact" size="sm">{t('coachTraining:runAgainBadge')}</StatusPill></span>}
                 </div>
                 <Button size="sm" variant="secondary" aria-label={t('coachTraining:useThisPlanNamed', { title: shownTitle(session), day: gameWhen(session).day })}
                   onClick={() => { onOpenChange(false); copyInto(training, { ...session, day: gameWhen(session).day }) }}>{t('coachTraining:useThisPlan')}</Button>

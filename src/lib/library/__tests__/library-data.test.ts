@@ -107,7 +107,7 @@ describe('TRAK-264: what a session says about itself', () => {
   })
 
   it('says its week and players in one line', () => {
-    expect(sessionLine(byTitle('Pressing and covering session: read and react'))).toBe('Week 1 · 14 players')
+    expect(sessionLine(byTitle('Pressing and covering session: read and react'))).toBe('Week 1, 14 players')
     expect(playersOf(byTitle('Pressing and covering session: pressing for glory'))).toBe('11–12 players')
     expect(sizeOf(SESSIONS.find(s => s.format.length === 3)!)).toBe('Any size')
     expect(sizeOf(byTitle('Pressing session: diamond duel'))).toBe('1–4 a side')

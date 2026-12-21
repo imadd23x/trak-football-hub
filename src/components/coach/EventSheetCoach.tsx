@@ -197,7 +197,9 @@ export function EventSheetCoach({ event, coachId, onChanged }: { event: StripEve
         <section aria-labelledby={`attending-${event.id}`}>
           {/* The heading carries the count; no separate "Coming" line (Imad, 16 Oct). */}
           <h3 id={`attending-${event.id}`} className={heading}>
-            {past ? t('coachSchedule:attended') : t('coachSchedule:attending')}{row.published && squad.data ? ` · ${(squad.data.came ?? squad.data.coming).length}` : ''}
+            {row.published && squad.data
+              ? t(past ? 'coachSchedule:attendedCount' : 'coachSchedule:attendingCount', { count: (squad.data.came ?? squad.data.coming).length })
+              : past ? t('coachSchedule:attended') : t('coachSchedule:attending')}
           </h3>
           {!row.published ? null : squad.isError ? (
             <p role="alert" className="text-[13px] text-ink-2">{t('coachSchedule:couldntLoadComing')}{' '}

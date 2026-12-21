@@ -35,8 +35,8 @@ export function dueOn(when: EventTodoWhen, eventDay: string, today: string): str
   return day > today ? day : today
 }
 
-/** How long the coach's own words can be, so "<words> · <event>" fits a to-do. */
-export const wordsMax = (eventTitle: string) => Math.max(1, TODO_MAX - ' · '.length - eventTitle.length)
+/** How long the coach's own words can be, so "<words> for <event>" fits a to-do. */
+export const wordsMax = (eventTitle: string) => Math.max(1, TODO_MAX - ' for '.length - eventTitle.length)
 
 /** A to-do as Home reads it, with the event it's for (null for one added on Home). */
 export type LinkedTodo = { id: string; dueOn: string; doneAt: string | null; eventId?: string | null }

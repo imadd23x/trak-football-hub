@@ -30,8 +30,8 @@ import { useFeature } from '@/components/trak/parked'
    with four big buttons. A tap saves at once through set_player_position(), so nothing waits to be saved. Players
    still waiting for consent aren't listed, only counted. Placed players group by line. The coach can skip it, and
    Not yet saves with nobody placed. TRAK-353: a name opens the player's position, roles and Can also play, and
-   Save · next goes on to the next player without a role. TRAK-355: Not yet watches everyone, with the squad's
-   reminder picked there; Watch first on one player does the same for them; Save · next passes over a watched player
+   Save and go to … goes on to the next player without a role. TRAK-355: Not yet watches everyone, with the squad's
+   reminder picked there; Watch first on one player does the same for them; Save and go to … passes over a watched player
    until their reminder is due; and Home's card opens a due player here (?player=). TRAK-795 (Kostas, 11 Dec):
    watching means "no position yet". Not yet watches only the players with none, placing a player ends their watch
    (the database does), and the sheet offers Watch first only until a position is picked. */
@@ -173,7 +173,7 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
   const detail = (player: Player) => {
     const { also, roles: held } = roles.of(player.id)
     return [player.shirt_number != null && `#${player.shirt_number}`, isPosition(player.position) && (held.length ? held.map(role => shown(ROLE_WORD, role)).join(', ') : t('seasonPlan:noRoleYet')),
-      also.length > 0 && t('seasonPlan:alsoPlays', { list: also.map(shortWord).join(', ') })].filter(Boolean).join(' · ')
+      also.length > 0 && t('seasonPlan:alsoPlays', { list: also.map(shortWord).join(', ') })].filter(Boolean).join(', ')
   }
   const row = (player: Player) => (
     <li key={player.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
@@ -232,7 +232,7 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
 
       {pitch ? <PositionsPitch coachId={coachId} unplaced={board.unplaced} lines={board.lines} rolesOf={roles.of} onMore={setOpenId} /> : <>
       <section aria-labelledby="positions-unplaced" className="grid gap-2 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-        <h3 id="positions-unplaced" className="text-base font-medium text-ink">{t('seasonPlan:noPositionYet')} <span className="font-normal text-ink-3">· {board.unplaced.length}</span></h3>
+        <h3 id="positions-unplaced" className="text-base font-medium text-ink">{t('seasonPlan:noPositionYet')} <span className="font-normal text-ink-3">({board.unplaced.length})</span></h3>
         {board.unplaced.length === 0
           ? <p className="text-sm text-ink-2">{t('seasonPlan:everyonePlaced')}</p>
           : <>
@@ -243,7 +243,7 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
       <div className="grid items-start gap-4 laptop:grid-cols-2">
         {board.lines.map(line => (
           <section key={line.value} aria-labelledby={`positions-${line.short}`} className="grid gap-2 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-            <h3 id={`positions-${line.short}`} className="text-base font-medium text-ink">{lineGroupWord(line.short)} <span className="font-normal text-ink-3">· {line.players.length}</span></h3>
+            <h3 id={`positions-${line.short}`} className="text-base font-medium text-ink">{lineGroupWord(line.short)} <span className="font-normal text-ink-3">({line.players.length})</span></h3>
             {line.players.length === 0 ? <p className="text-sm text-ink-3">{t('seasonPlan:noneYet')}</p> : <ul className="divide-y divide-line">{line.players.map(row)}</ul>}
           </section>
         ))}

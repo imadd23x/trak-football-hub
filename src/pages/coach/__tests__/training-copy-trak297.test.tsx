@@ -113,7 +113,7 @@ describe('TRAK-297: Copy a past session', { timeout: 30_000 }, () => {
     const list = await within(copy).findByRole('list', { name: 'Past plans' })
     expect(within(list).getAllByRole('listitem').map(item => item.querySelector('span')?.textContent))
       .toEqual(['Pressing zones', 'Finishing under pressure'])
-    expect(within(list).getByText('3 practices · 70 min · Rondos 4v1, Pressing duels, Game 8v8')).toBeInTheDocument()
+    expect(within(list).getByText('3 practices, 70 min: Rondos 4v1, Pressing duels, Game 8v8')).toBeInTheDocument()
     await user.type(within(copy).getByRole('searchbox', { name: 'Search past plans' }), '3v2')
     await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(1))
     await user.clear(within(copy).getByRole('searchbox', { name: 'Search past plans' }))

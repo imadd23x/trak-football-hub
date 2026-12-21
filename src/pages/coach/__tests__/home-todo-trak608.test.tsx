@@ -145,7 +145,7 @@ describe('TRAK-608: the To-do on coach Home', { timeout: 20_000 }, () => {
       { id: 'sp-2', coach_user_id: COACH.id, player_name: 'Virgil van Dijk', age_group: 'U14', status: 'active', created_at: '2026-10-01T08:00:00Z' },
     ]))
     renderApp('/coach/home')
-    const rows = await within(await todo()).findAllByText(/^U1[46] · /, {}, { timeout: 5000 })
+    const rows = await within(await todo()).findAllByText(/^U1[46], /, {}, { timeout: 5000 })
     expect(rows.length).toBeGreaterThanOrEqual(2)
   })
 
@@ -158,9 +158,9 @@ describe('TRAK-608: the To-do on coach Home', { timeout: 20_000 }, () => {
     ], practices: [practice('t3', 1, 'Rondos 4v1', 15)] })
     renderApp('/coach/home')
     const list = await screen.findByRole('region', { name: 'To-do' }, { timeout: 5000 })
-    expect(await within(list).findByText('vs Parkview Athletic · Sun 1 Nov', {}, { timeout: 5000 })).toBeInTheDocument()
-    expect(within(list).getByText('vs Parkview Athletic · Mon 2 Nov')).toBeInTheDocument()
-    expect(within(list).getAllByText(/^Finishing · Tue 3 Nov · \d\d:\d\d$/).length).toBeGreaterThan(0)
+    expect(await within(list).findByText('vs Parkview Athletic, Sun 1 Nov', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(within(list).getByText('vs Parkview Athletic, Mon 2 Nov')).toBeInTheDocument()
+    expect(within(list).getAllByText(/^Finishing, Tue 3 Nov at \d\d:\d\d$/).length).toBeGreaterThan(0)
   })
 
   it('with Training and Games off, a training asks only for its register', async () => {

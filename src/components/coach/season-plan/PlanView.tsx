@@ -164,7 +164,7 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
 
       {watched.length > 0 && <section aria-labelledby="plan-watching" className="grid gap-3">
         <div className="flex items-center justify-between gap-3">
-          <h2 id="plan-watching" className={HEADING}>{t('seasonPlan:watching')} <span className="font-normal text-ink-3">· {watched.length}</span></h2>
+          <h2 id="plan-watching" className={HEADING}>{t('seasonPlan:watching')} <span className="font-normal text-ink-3">({watched.length})</span></h2>
           <Button size="sm" variant="secondary" onClick={() => navigate('/coach/season-plan/edit/reminder')}>{t('seasonPlan:editReminder')}</Button>
         </div>
         <p className="text-sm text-ink-2">{t('seasonPlan:reminderLine', { rule: ruleText(rule) })}</p>

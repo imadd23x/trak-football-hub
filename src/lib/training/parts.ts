@@ -261,7 +261,7 @@ export function tagFor(d: PlanDrill, type: PartType, all: PlanDrill[], usage: Us
   const usageTag = !u ? '' : same(usualFor(type, all, usage), d) ? i18n.t('coachTraining:tagUsual', { count: u.count, plans: usage.plans })
     : i18n.t('coachTraining:tagLastUsed', { day: u.last })
   // TRAK-641: a club drill always says so, then how the coach has used it.
-  if (d.source === 'club') return [i18n.t('coachTraining:clubChip'), usageTag].filter(Boolean).join(' · ')
+  if (d.source === 'club') return [i18n.t('coachTraining:clubChip'), usageTag].filter(Boolean).join(', ')
   if (usageTag) return usageTag
   const lib = libraryOf(d)
   if (lib) return same(usualFor(type, all, usage), d) ? i18n.t('coachTraining:tagStarter') : bookmarks.includes(lib.id) ? i18n.t('coachTraining:tagInMyDrills') : ''
@@ -314,7 +314,7 @@ export function minuteLabel(m: number, part: Pick<Part, 'minutes' | 'drill'>): s
   const own = d?.source === 'club' && d.time_label && (d.minutes ? d.minutes === m : part.minutes === m)
   // TRAK-877: "min" in the language showing ("λ." in Greek).
   const minutes = i18n.t('coachHome:minutes', { count: m })
-  return own ? `${d!.time_label} · ${minutes}` : minutes
+  return own ? `${d!.time_label}, ${minutes}` : minutes
 }
 
 /** TRAK-877 (Imad, 17 Dec): How long, "starting from 10 mins, 15, 20, 25, up to 60 mins", for every part; a saved
@@ -365,4 +365,4 @@ export function partColour(index: number, count: number): string {
 
 
 /** "1 · Rondo" over the drill's name; a plan from before parts names its part after its drill, so just "1" then. */
-export const partLine = (part: Part, index: number) => part.drill && part.name === part.drill.name ? `${index + 1}` : `${index + 1} · ${partName(part.name)}`
+export const partLine = (part: Part, index: number) => part.drill && part.name === part.drill.name ? `${index + 1}` : `${index + 1}. ${partName(part.name)}`

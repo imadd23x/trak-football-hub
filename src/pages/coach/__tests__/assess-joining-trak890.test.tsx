@@ -53,7 +53,7 @@ describe('TRAK-890: the joining answers on Assess player', { timeout: 30_000 }, 
   it('marks who has answered, and shows their three answers above the bands', async () => {
     showForm()
     await waitFor(() => expect(reflectionQuery).toBe('is.null'))
-    await pickOption('Player', 'Pedri Gonzalez · self-reflection in')
+    await pickOption('Player', 'Pedri Gonzalez (self-reflection in)')
     const card = await screen.findByRole('region', { name: "Pedri's self-reflection" })
     expect(card).toHaveTextContent('Best at')
     // Saved as keys, or own words after "own:"; the coach reads words (live check, 18 Dec: keys showed).
@@ -62,7 +62,7 @@ describe('TRAK-890: the joining answers on Assess player', { timeout: 30_000 }, 
     expect(card).toHaveTextContent('Found hard, or stays away from')
     expect(card).toHaveTextContent('Going up for headers')
     expect(card).toHaveTextContent("I'm not sure of my timing")
-    expect(card).toHaveTextContent('Wants to work on · Physical')
+    expect(card).toHaveTextContent('Wants to work on: Physical')
     expect(card).toHaveTextContent('Win more headers')
     // Reading only: no Add, as on report day.
     expect(screen.queryByRole('button', { name: 'Add' })).not.toBeInTheDocument()

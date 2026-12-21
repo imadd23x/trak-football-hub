@@ -96,7 +96,7 @@ function PostedCard({ item, showSquad, onWithdrawn }: { item: Posted; showSquad:
     item.got_it_by && t('coachTasks:gotItBy', { day: shortDay(dayAsDate(item.got_it_by)!) }), item.withdrawn_at && t('coachTasks:withdrawn')]
   return (
     <article className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-      <p className="text-sm text-ink-3">{facts.filter(Boolean).join(' · ')}</p>
+      <p className="text-sm text-ink-3">{facts.filter(Boolean).join(', ')}</p>
       <p className="whitespace-pre-wrap break-words text-base text-ink">{item.body}</p>
       {item.link && <a href={item.link} target="_blank" rel="noopener noreferrer" className="w-fit text-sm font-medium text-brand underline">{t('coachTasks:openLink')}</a>}
       {item.got_it_by && <WhoAnswered about={item.id} name={about} />}

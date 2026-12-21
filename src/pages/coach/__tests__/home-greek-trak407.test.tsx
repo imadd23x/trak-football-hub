@@ -32,10 +32,10 @@ describe('TRAK-407: the coach\'s Home in Greek', () => {
   })
 
   it('writes the week\'s notes and the squad\'s name in the language showing', async () => {
-    expect(notes()).toEqual(['Draft · only you see it'])
+    expect(notes()).toEqual(['Draft. Only you can see it.'])
     expect(squadName(null)).toBe('All squads')
     await showLanguage('el')
-    expect(notes()).toEqual(['Πρόχειρο · το βλέπετε μόνο εσείς'])
+    expect(notes()).toEqual(['Πρόχειρο. Το βλέπετε μόνο εσείς.'])
     expect(squadName(null)).toBe('Όλες οι ομάδες')
     expect(squadName('U14')).toBe('U14')
   })

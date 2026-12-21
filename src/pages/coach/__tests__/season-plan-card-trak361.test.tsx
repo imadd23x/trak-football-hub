@@ -249,7 +249,7 @@ describe('TRAK-361 the Season plan card', () => {
     renderApp('/coach/home')
     await user().click(await screen.findByRole('button', { name: 'Set up' }, { timeout: 5000 }))
     await waitFor(() => expect(window.location.pathname).toMatch(/^\/coach\/season-plan/))
-    expect(await screen.findByText(/^U14 · /)).toBeInTheDocument()
+    expect(await screen.findByText(/^U14, /)).toBeInTheDocument()
     expect(screen.queryByText('Select one squad in the menu to plan its season.')).toBeNull()
   }, 30_000)
 
@@ -289,7 +289,7 @@ describe('TRAK-361 the folded line', () => {
     shared_at: '2026-11-03T10:00:00Z', last_shared_at: '2026-11-03T10:00:00Z', unshared_parts: [], unshared_players: [], ...patch,
   })
   it('says when it was shared and how many weeks are left, by the day', () => {
-    expect(planState(plan({}), '2026-11-06')).toBe('Shared 3 Nov · 34 weeks left')
+    expect(planState(plan({}), '2026-11-06')).toBe('Shared 3 Nov, 34 weeks left')
     expect(seasonLeft(plan({}), '2027-06-29')).toBe('1 week left')
     expect(seasonLeft(plan({}), '2027-07-01')).toBe('season over')
     expect(seasonLeft(plan({ starts_on: '2026-12-01' }), '2026-11-06')).toMatch(/^starts 1 Dec$/)

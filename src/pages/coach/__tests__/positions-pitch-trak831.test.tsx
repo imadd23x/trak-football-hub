@@ -83,10 +83,10 @@ describe('TRAK-831: positions on a pitch', () => {
     renderApp('/coach/season-plan/positions')
     expect(await screen.findByRole('heading', { name: '0 of 4 placed' })).toBeInTheDocument()
     // Attack at the top, the goalkeeper at the bottom; nobody has a line yet.
-    expect(lineButtons()).toEqual(['Attackers · 0', 'Midfielders · 0', 'Defenders · 0', 'Goalkeepers · 0'])
-    expect(screen.getByRole('region', { name: 'No position yet · 4' })).toBeInTheDocument()
+    expect(lineButtons()).toEqual(['Attackers (0)', 'Midfielders (0)', 'Defenders (0)', 'Goalkeepers (0)'])
+    expect(screen.getByRole('region', { name: 'No position yet (4)' })).toBeInTheDocument()
 
-    await u.click(screen.getByRole('button', { name: 'Defenders · 0' }))
+    await u.click(screen.getByRole('button', { name: 'Defenders (0)' }))
     const sheet = await screen.findByRole('dialog', { name: 'Defenders' })
     await u.click(within(sheet).getByRole('button', { name: 'Move Traianos Dellas to Defenders' }))
     await waitFor(() => expect(saves).toEqual([{ p_squad_player_id: 'p4', p_position: 'Defender', p_also_plays: [], p_roles: [] }]))
@@ -98,13 +98,13 @@ describe('TRAK-831: positions on a pitch', () => {
     expect(screen.getByRole('heading', { name: '1 of 4 placed' })).toBeInTheDocument()
 
     for (const [name, to] of [['Antonios Nikopolidis', 'Goalkeepers'], ['Angelos Basinas', 'Midfielders'], ['Angelos Charisteas', 'Attackers']]) {
-      await u.click(screen.getByRole('button', { name: `${to} · 0` }))
+      await u.click(screen.getByRole('button', { name: `${to} (0)` }))
       await u.click(within(await screen.findByRole('dialog', { name: to })).getByRole('button', { name: `Move ${name} to ${to}` }))
       await u.click(await screen.findByRole('button', { name: 'Done' }))
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     }
     expect(await screen.findByRole('heading', { name: '4 of 4 placed' })).toBeInTheDocument()
-    expect(lineButtons()).toEqual(['Attackers · 1', 'Midfielders · 1', 'Defenders · 1', 'Goalkeepers · 1'])
+    expect(lineButtons()).toEqual(['Attackers (1)', 'Midfielders (1)', 'Defenders (1)', 'Goalkeepers (1)'])
     expect(screen.queryByRole('region', { name: /^No position yet/ })).toBeNull()
   }, 30_000)
 
@@ -114,7 +114,7 @@ describe('TRAK-831: positions on a pitch', () => {
     also = [{ squad_player_id: 'p4', position: 'Midfielder' }]
     roles = [{ squad_player_id: 'p4', role: 'Stopper' }, { squad_player_id: 'p4', role: 'Box-to-box' }, { squad_player_id: 'p4', role: 'Reads the game' }]
     renderApp('/coach/season-plan/positions')
-    await u.click(await screen.findByRole('button', { name: 'Attackers · 1' }))
+    await u.click(await screen.findByRole('button', { name: 'Attackers (1)' }))
     const sheet = await screen.findByRole('dialog', { name: 'Attackers' })
     // The rest of the squad says where each one plays now.
     expect(within(sheet).getByRole('region', { name: 'Rest of the squad' })).toHaveTextContent('Traianos DellasDefenders')
@@ -130,7 +130,7 @@ describe('TRAK-831: positions on a pitch', () => {
     const u = user()
     failSaving = true
     renderApp('/coach/season-plan/positions')
-    await u.click(await screen.findByRole('button', { name: 'Midfielders · 0' }))
+    await u.click(await screen.findByRole('button', { name: 'Midfielders (0)' }))
     const sheet = await screen.findByRole('dialog', { name: 'Midfielders' })
     await u.click(within(sheet).getByRole('button', { name: 'Move Angelos Basinas to Midfielders' }))
     expect(await within(sheet).findByText("Couldn't save Angelos Basinas's position. Check your connection and tap again.")).toBeInTheDocument()
@@ -141,7 +141,7 @@ describe('TRAK-831: positions on a pitch', () => {
   it('a player with no position yet opens the full panel', async () => {
     const u = user()
     renderApp('/coach/season-plan/positions')
-    await u.click(within(await screen.findByRole('region', { name: 'No position yet · 4' })).getByRole('button', { name: 'Angelos Basinas' }))
+    await u.click(within(await screen.findByRole('region', { name: 'No position yet (4)' })).getByRole('button', { name: 'Angelos Basinas' }))
     expect(await screen.findByRole('dialog', { name: "Angelos's position and roles" })).toBeInTheDocument()
   })
 

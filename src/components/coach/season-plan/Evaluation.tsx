@@ -78,7 +78,7 @@ function lastValue(value: number | undefined, scheme: Scheme): string | null {
   if (value == null) return null
   if (scheme.scale === 'stages') return isStage(value) ? i18n.t(STAGES[value].word) : null
   const band = BANDS.find(b => b.word.toLowerCase() === scoreToBand(value))
-  return band ? `${value} · ${bandWord(band.word)}` : String(value)
+  return band ? `${value} (${bandWord(band.word)})` : String(value)
 }
 
 /** The report day `dueOn`. `players` are the consented players of the squad; `latest` each one's latest ratings;

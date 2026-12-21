@@ -1,6 +1,6 @@
 /**
  * TRAK-624 (Other events → To-do 4/6, spec TRAK-620): a to-do added from an event (Add to To-do) shows in Home's To-do
- * on its day, like the coach's own, and says which event it's for: "Drinks · Wed 4 Nov · 19:00 · Café Nikos". A tap on
+ * on its day, like the coach's own, and says which event it's for: "Drinks, Wed 4 Nov at 19:00, Café Nikos". A tap on
  * that line opens the event's sheet. A cancelled event says Cancelled first. Done ticks it. Test people are named after
  * footballers. Now is Wed 4 Nov at midday.
  */
@@ -112,7 +112,7 @@ function ownTodos() {
 }
 const todo = () => screen.findByRole('region', { name: 'To-do' }, { timeout: 5000 })
 const drinks = (over: Record<string, unknown> = {}) => event('ev-drinks', 'other', '2026-11-04T19:00', { title: 'Drinks', venue: 'Café Nikos', ...over })
-const linked = (over: Partial<Own> = {}): Own => ({ id: 'own-ev', coach_user_id: COACH.id, title: 'Invite the team · Drinks', due_on: '2026-11-04',
+const linked = (over: Partial<Own> = {}): Own => ({ id: 'own-ev', coach_user_id: COACH.id, title: 'Invite the team for Drinks', due_on: '2026-11-04',
   urgent: false, done_at: null, created_at: '2026-11-03T08:00:00Z', calendar_event_id: 'ev-drinks', ...over })
 const rowOf = async (text: string) => (await within(await todo()).findByText(text, {}, { timeout: 5000 })).closest<HTMLElement>('li, [data-todo-first]')!
 
@@ -122,8 +122,8 @@ describe('TRAK-624: a to-do added from an event, in Home\'s To-do', { timeout: 2
     ownTodos()
     mine = [linked()]
     renderApp('/coach/home')
-    const row = await rowOf('Invite the team · Drinks')
-    expect(within(row).getByRole('button', { name: 'Drinks · Wed 4 Nov · 19:00 · Café Nikos' })).toBeInTheDocument()
+    const row = await rowOf('Invite the team for Drinks')
+    expect(within(row).getByRole('button', { name: 'Drinks, Wed 4 Nov at 19:00, Café Nikos' })).toBeInTheDocument()
     expect(row).not.toHaveTextContent('Added by you')
     expect(within(row).getByRole('button', { name: 'Done' })).toBeInTheDocument()
   })
@@ -133,8 +133,8 @@ describe('TRAK-624: a to-do added from an event, in Home\'s To-do', { timeout: 2
     ownTodos()
     mine = [linked()]
     renderApp('/coach/home')
-    const row = await rowOf('Invite the team · Drinks')
-    await userEvent.click(within(row).getByRole('button', { name: /^Drinks · Wed 4 Nov/ }))
+    const row = await rowOf('Invite the team for Drinks')
+    await userEvent.click(within(row).getByRole('button', { name: /^Drinks, Wed 4 Nov/ }))
     expect(await screen.findByRole('dialog', { name: 'Drinks' })).toBeInTheDocument()
   })
 
@@ -143,8 +143,8 @@ describe('TRAK-624: a to-do added from an event, in Home\'s To-do', { timeout: 2
     ownTodos()
     mine = [linked()]
     renderApp('/coach/home')
-    const row = await rowOf('Invite the team · Drinks')
-    expect(within(row).getByRole('button', { name: 'Cancelled · Drinks · Wed 4 Nov · 19:00 · Café Nikos' })).toBeInTheDocument()
+    const row = await rowOf('Invite the team for Drinks')
+    expect(within(row).getByRole('button', { name: 'Cancelled: Drinks, Wed 4 Nov at 19:00, Café Nikos' })).toBeInTheDocument()
     await userEvent.click(within(row).getByRole('button', { name: 'Done' }))
     await waitFor(() => expect(patched).toEqual([expect.objectContaining({ id: 'own-ev', done_at: expect.any(String) })]))
   })
@@ -156,7 +156,7 @@ describe('TRAK-624: a to-do added from an event, in Home\'s To-do', { timeout: 2
     renderApp('/coach/home')
     await todo()
     await waitFor(() => expect(screen.queryByText('Loading your to-do…')).toBeNull(), { timeout: 5000 })
-    expect(within(await todo()).queryByText('Invite the team · Drinks')).toBeNull()
+    expect(within(await todo()).queryByText('Invite the team for Drinks')).toBeNull()
   })
 
   // TRAK-922: ticked, it moves down among the done ones, "Done" with its own undo; Next 7 days says Done too.
@@ -165,17 +165,17 @@ describe('TRAK-624: a to-do added from an event, in Home\'s To-do', { timeout: 2
     ownTodos()
     mine = [linked()]
     renderApp('/coach/home')
-    let row = await rowOf('Invite the team · Drinks')
+    let row = await rowOf('Invite the team for Drinks')
     await userEvent.click(within(row).getByRole('button', { name: 'Done' }))
     await waitFor(() => expect(patched).toEqual([expect.objectContaining({ id: 'own-ev', done_at: expect.any(String) })]))
-    const undo = await screen.findByRole('button', { name: 'Invite the team · Drinks: not done yet' }, { timeout: 5000 })
+    const undo = await screen.findByRole('button', { name: 'Invite the team for Drinks: not done yet' }, { timeout: 5000 })
     expect(within(undo.closest('li')!).getByText('Done')).toBeInTheDocument()
     const week = await screen.findByRole('region', { name: 'Next 7 days' }, { timeout: 5000 })
     await waitFor(() => expect(within(within(week).getByText('Drinks').closest('a')!).getByText('Done')).toBeInTheDocument())
     expect(screen.queryByRole('button', { name: 'Add Drinks to To-do' })).toBeNull()
     await userEvent.click(undo)
     await waitFor(() => expect(patched.at(-1)).toEqual({ id: 'own-ev', done_at: null }))
-    row = await rowOf('Invite the team · Drinks')
+    row = await rowOf('Invite the team for Drinks')
     expect(await within(row).findByRole('button', { name: 'Done' })).toBeInTheDocument()
     await waitFor(() => expect(within(within(week).getByText('Drinks').closest('a')!).getByText('In To-do')).toBeInTheDocument())
   })

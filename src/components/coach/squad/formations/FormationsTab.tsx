@@ -228,7 +228,7 @@ function Playbook({ coachId, squad, roster }: { coachId: string; squad: string; 
           className={`flex min-h-16 items-center gap-3 rounded-xl border p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${f.id === saved.id ? 'border-brand bg-brand/10' : 'border-line bg-surface'}`}>
           <span className="grid min-w-0 flex-1">
             <span className="truncate text-[15px] font-semibold text-ink">{shown.name}</span>
-            <span className="text-sm text-ink-3">{shown.shape} · {changed ? t('coachSquad:fmUnsaved') : t('coachSquad:fmStartersSaved', { count: Object.keys(shown.starters).length })}</span>
+            <span className="text-sm text-ink-3">{shown.shape}, {changed ? t('coachSquad:fmUnsaved') : t('coachSquad:fmStartersSaved', { count: Object.keys(shown.starters).length })}</span>
           </span>
           {f.id === saved.id && <Check size={18} aria-hidden="true" className="shrink-0 text-brand" />}
         </button>

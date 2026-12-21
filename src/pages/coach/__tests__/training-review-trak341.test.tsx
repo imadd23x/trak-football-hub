@@ -111,7 +111,7 @@ describe('TRAK-341: a saved plan’s Review page', { timeout: 30_000 }, () => {
     database([training('soon', onTheMinute(Date.now() + DAY))], SAVED)
     renderApp('/coach/training/soon?tab=plan')
     expect(await screen.findByRole('region', { name: 'Training plan review' })).toBeInTheDocument()
-    expect(plan()).toEqual(['Logistics', 'Dry warm-upDynamic warm-up · 10 min', 'RondoRondo 4 v 2 · 15 min'])
+    expect(plan()).toEqual(['Logistics', 'Dry warm-upDynamic warm-up, 10 min', 'RondoRondo 4 v 2, 15 min'])
     expect(screen.getByRole('button', { name: 'Edit rondo' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add a part' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Change the plan' })).toBeNull()

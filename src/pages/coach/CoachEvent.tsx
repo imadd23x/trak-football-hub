@@ -77,7 +77,7 @@ function EventPage({ row }: { row: EventRow }) {
         : <Badge tone={row.published ? 'success' : 'neutral'} dot>{row.published ? t('coachHome:notePublished') : t('coachHome:stateDraft')}</Badge>}
       details={<>
         <span><CalendarDays {...metaIcon} /><strong>{day}</strong></span>
-        {time && <span><Clock {...metaIcon} />{time}{academy && ` · ${academy}`}</span>}
+        {time && <span><Clock {...metaIcon} />{time}{academy && `, ${academy}`}</span>}
         {venueName(row.venue) && <span><MapPin {...metaIcon} /><strong>{venueName(row.venue)}</strong></span>}
         {row.squad && <span><Users {...metaIcon} />{row.squad}</span>}
       </>}

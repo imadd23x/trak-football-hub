@@ -161,7 +161,7 @@ describe('TRAK-298: View', { timeout: 30_000 }, () => {
     const list = await screen.findByRole('list', { name: 'Practices to run' })
     const rows = within(list).getAllByRole('listitem')
     expect(rows).toHaveLength(2)
-    const start = screen.getByRole('heading', { level: 1 }).textContent!.split(' · ')[1]
+    const start = screen.getByRole('heading', { level: 1 }).textContent!.split(' at ')[1]
     expect(rows[0]).toHaveTextContent(new RegExp(`^${start}15min`))
     expect(rows[0]).toHaveTextContent('10 × 10 m')
     expect(rows[1]).toHaveTextContent('25min')

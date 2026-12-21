@@ -19,7 +19,7 @@ export function RegisterSheet({ training, sheet, sessionId, onClose }: {
   const client = useQueryClient()
   if (!user) return null
   return <BottomSheet className="arc" open={!!sheet} onOpenChange={open => { if (!open) onClose() }} detents={[0.62, 0.92]}
-    title={sheet === 'log' ? t('coachTraining:theLog') : t('coachTraining:loopHere')} description={[gameWhen(training).day, shownTitle(training)].join(' · ')}>
+    title={sheet === 'log' ? t('coachTraining:theLog') : t('coachTraining:loopHere')} description={[gameWhen(training).day, shownTitle(training)].join(', ')}>
     <div className="pb-4">
       {sheet === 'register' && <TakeRegister eventId={training.id} coachId={user.id} sessionId={sessionId} squad={training.squad ?? null}
         onSaved={() => {

@@ -229,7 +229,7 @@ function FeedbackTable({ rows, show, onShow, onOpen, onAssess }: {
                   {t(LEVEL[row.level].word)}
                 </span>
               </td>
-              <td className="py-2.5 pr-3 text-[12px] text-ink-2">{row.reasons.join(' · ')}</td>
+              <td className="py-2.5 pr-3 text-[12px] text-ink-2">{row.reasons.join(', ')}</td>
               <td className="py-2.5 text-right">
                 {/* TRAK-423: the same small button as Home's Needs you. */}
                 <span className="arc"><Button size="sm" className="pine-buttons" aria-label={t('coachSquad:assessName', { name: row.name })} onClick={() => onAssess(row.playerId)}>

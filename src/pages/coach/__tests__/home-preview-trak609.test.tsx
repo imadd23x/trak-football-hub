@@ -119,7 +119,7 @@ describe('TRAK-609: previews on the To-do', { timeout: 20_000 }, () => {
     await open(row, /Preview plan/)
     const box = await within(row).findByLabelText('The plan', {}, { timeout: 5000 })
     expect(await within(box).findByText('4-3-3')).toBeInTheDocument()
-    expect(within(box).getByText('2 starters · 1 on the bench')).toBeInTheDocument()
+    expect(within(box).getByText('2 starters and 1 on the bench')).toBeInTheDocument()
     expect(within(box).getByText('Press high')).toBeInTheDocument()
   })
 

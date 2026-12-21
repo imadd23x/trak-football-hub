@@ -117,7 +117,7 @@ describe('TRAK-289: publishing the evaluation', { timeout: 30_000 }, () => {
     const card = screen.getByRole('region', { name: 'Evaluation review' })
     const parts = within(within(card).getByRole('list', { name: 'The plan' })).getAllByRole('listitem')
     expect(parts.map(part => part.textContent)).toEqual([
-      'ResultWon 2–1 · 1 goal without a scorer',
+      'ResultWon 2–1, 1 goal without a scorer',
       'Who played2 played',
       'Did the plan work?1 of 2 answered',
       // TRAK-518: every answer starts empty, so there is no Yes · Met to count changes from; both players are answered.

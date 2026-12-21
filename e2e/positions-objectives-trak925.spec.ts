@@ -87,10 +87,10 @@ async function open(page: Page, context: BrowserContext, width: number, height: 
 const WORDS = {
   en: { section: 'Player positions and objectives', pitch: 'Positions', mid: 'Midfielders', gk: 'Goalkeepers', def: 'Defenders', att: 'Attackers',
     onTrack: 'On track', unrated: 'Not rated yet', none: 'No objective yet', edit: (n: string) => `Edit ${n}'s objectives`, open: 'Open player',
-    editPositions: 'Edit positions', noPosition: 'No position yet · 1' },
+    editPositions: 'Edit positions', noPosition: 'No position yet (1)' },
   el: { section: 'Θέσεις και στόχοι παικτών', pitch: 'Θέσεις', mid: 'Μέσοι', gk: 'Τερματοφύλακες', def: 'Αμυντικοί', att: 'Επιθετικοί',
     onTrack: 'Σε καλό δρόμο', unrated: 'Χωρίς βαθμολογία ακόμα', none: 'Χωρίς στόχο ακόμα', edit: (n: string) => `Επεξεργασία στόχων: ${n}`, open: 'Άνοιγμα παίκτη',
-    editPositions: 'Επεξεργασία θέσεων', noPosition: 'Χωρίς θέση ακόμα · 1' },
+    editPositions: 'Επεξεργασία θέσεων', noPosition: 'Χωρίς θέση ακόμα (1)' },
 } as const
 const noSidewaysScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
 const inside = (a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) =>
@@ -104,7 +104,7 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
     const section = page.getByRole('region', { name: w.section })
     await expect(section).toBeVisible()
     const pitch = section.getByRole('group', { name: w.pitch, exact: true })
-    for (const line of [`${w.att} · 2`, `${w.mid} · 3`, `${w.def} · 2`, `${w.gk} · 1`]) await expect(pitch.getByRole('button', { name: line, exact: true })).toBeVisible()
+    for (const line of [`${w.att} (2)`, `${w.mid} (3)`, `${w.def} (2)`, `${w.gk} (1)`]) await expect(pitch.getByRole('button', { name: line, exact: true })).toBeVisible()
     await expect(section.getByRole('region', { name: w.noPosition })).toBeVisible()
     await expect(page.locator('[data-chip]')).toHaveCount(0)
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
@@ -112,7 +112,7 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
     await page.screenshot({ path: testInfo.outputPath(`925-closed-${width}-${language}.png`), fullPage: true })
 
     // A line fans out, its first player (by name) picked, with focus on them.
-    const mid = pitch.getByRole('button', { name: `${w.mid} · 3`, exact: true })
+    const mid = pitch.getByRole('button', { name: `${w.mid} (3)`, exact: true })
     await mid.click()
     const fan = section.locator('[data-chips]')
     await expect(fan).toHaveAttribute('aria-label', w.mid)
@@ -175,13 +175,13 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
     await expect(mid).toBeFocused()
 
     // A tap on the pitch away from the stacks folds it too.
-    await pitch.getByRole('button', { name: `${w.def} · 2`, exact: true }).click()
+    await pitch.getByRole('button', { name: `${w.def} (2)`, exact: true }).click()
     await expect(section.getByRole('region', { name: 'Alessandro Nesta' })).toBeVisible()
     await pitch.click({ position: laptop ? { x: pitchBox!.width / 2, y: 20 } : { x: 20, y: pitchBox!.height / 2 } })
     await expect(page.locator('[data-chip]')).toHaveCount(0)
 
     // Open player goes to their page.
-    await pitch.getByRole('button', { name: `${w.att} · 2`, exact: true }).click()
+    await pitch.getByRole('button', { name: `${w.att} (2)`, exact: true }).click()
     await section.getByRole('region', { name: 'Ronaldo Nazario' }).getByRole('button', { name: w.open }).click()
     await expect(page).toHaveURL(/\/coach\/squad\/player\/sq-8$/)
     expect(unexpected).toEqual([])

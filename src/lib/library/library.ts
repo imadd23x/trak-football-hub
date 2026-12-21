@@ -145,13 +145,13 @@ export const sizeOf = (session: LibrarySession) =>
 const WEEK: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }
 export const weekOf = (session: LibrarySession) => WEEK[session.programme_week] ?? 0
 
-/** "Ages 12–16 · 14 players · 44×30-yard pitch": what a coach checks before picking a session. */
+/** "Ages 12–16, 14 players, 44×30-yard pitch": what a coach checks before picking a session. */
 export function factsLine(session: LibrarySession) {
   return [
     agesLabel(session.ages),
     playersOf(session) ?? sizeOf(session),
     pitchOf(session),
-  ].filter(Boolean).join(' · ')
+  ].filter(Boolean).join(', ')
 }
 
 // ---------- Programmes and their weeks ----------
@@ -208,7 +208,7 @@ export function sessionLine(session: LibrarySession): string {
     playersOf(session) ?? sizeOf(session),
     session.ages.length === 0 ? 'every age' : '',
   ]
-  return parts.filter(Boolean).join(' · ')
+  return parts.filter(Boolean).join(', ')
 }
 
 // ---------- Search ----------

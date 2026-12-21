@@ -188,7 +188,7 @@ describe('TRAK-340: a new plan', { timeout: 30_000 }, () => {
     expect(session()[2]).toContain('No drill yet')
     expect(screen.getByText('Started from the parts you used last time.')).toBeInTheDocument()
     const warmup = await part('Warm-up')
-    expect(within(warmup).getByRole('button', { name: /^Tag games/, pressed: true })).toHaveTextContent('Your usual · 1 of your last 1')
+    expect(within(warmup).getByRole('button', { name: /^Tag games/, pressed: true })).toHaveTextContent('Your usual: 1 of your last 1')
     await user.click(screen.getByRole('button', { name: 'Start from Trak’s 5 parts' }))
     await waitFor(() => expect(session()).toHaveLength(5))
     expect(screen.queryByRole('button', { name: 'Start from Trak’s 5 parts' })).toBeNull()

@@ -53,15 +53,15 @@ describe('TRAK-622: Add to To-do on an event', { timeout: 15_000 }, () => {
   it('an event today: Invite the team, Today, saved and linked; the button turns into In To-do', async () => {
     show(drinks)
     const form = await openPopup('Add Drinks to To-do')
-    expect(screen.getByText('Drinks · Today · 19:00 · Café Nikos')).toBeInTheDocument()
+    expect(screen.getByText('Drinks, Today at 19:00, Café Nikos')).toBeInTheDocument()
     expect(within(form).getByRole('button', { name: 'Invite the team' })).toHaveAttribute('aria-pressed', 'true')
     expect(within(form).getByRole('button', { name: 'Today' })).toHaveAttribute('aria-pressed', 'true')
     expect(within(form).getByRole('button', { name: 'The day before' })).toBeDisabled()
     expect(within(form).getByRole('button', { name: 'On the day' })).toBeDisabled()
     expect(within(form).getByText('Drinks is today, so it shows in your To-do today.')).toBeInTheDocument()
-    expect(within(form).getByRole('status')).toHaveTextContent('Your To-do will sayInvite the team · DrinksShows today')
+    expect(within(form).getByRole('status')).toHaveTextContent('Your To-do will sayInvite the team for DrinksShows today')
     await userEvent.click(within(form).getByRole('button', { name: 'Add to To-do' }))
-    await waitFor(() => expect(posted).toEqual([{ title: 'Invite the team · Drinks', due_on: TODAY, urgent: false, calendar_event_id: 'ev-drinks' }]))
+    await waitFor(() => expect(posted).toEqual([{ title: 'Invite the team for Drinks', due_on: TODAY, urgent: false, calendar_event_id: 'ev-drinks' }]))
     expect(await screen.findByText('In To-do')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Add Drinks to To-do' })).toBeNull()
   })
@@ -71,13 +71,13 @@ describe('TRAK-622: Add to To-do on an event', { timeout: 15_000 }, () => {
     const form = await openPopup('Add Team photo to To-do')
     await userEvent.click(within(form).getByRole('button', { name: 'Bring or buy something' }))
     expect(within(form).getByRole('button', { name: 'The day before' })).toHaveAttribute('aria-pressed', 'true')
-    expect(within(form).getByRole('status')).toHaveTextContent('Bring or buy something · Team photoShows from Mon 30 Nov')
+    expect(within(form).getByRole('status')).toHaveTextContent('Bring or buy something for Team photoShows from Mon 30 Nov')
     await userEvent.click(within(form).getByRole('button', { name: 'Be there' }))
     expect(within(form).getByRole('button', { name: 'On the day' })).toHaveAttribute('aria-pressed', 'true')
     await userEvent.click(within(form).getByRole('button', { name: 'The day before' }))
     await userEvent.click(within(form).getByRole('button', { name: 'Add to To-do' }))
-    await waitFor(() => expect(posted).toEqual([{ title: 'Be there · Team photo', due_on: '2026-11-30', urgent: false, calendar_event_id: 'ev-photo' }]))
-    expect(await screen.findByText('In To-do · Mon 30 Nov')).toBeInTheDocument()
+    await waitFor(() => expect(posted).toEqual([{ title: 'Be there for Team photo', due_on: '2026-11-30', urgent: false, calendar_event_id: 'ev-photo' }]))
+    expect(await screen.findByText('In To-do for Mon 30 Nov')).toBeInTheDocument()
   })
 
   it("Something else: the coach's own words, and nothing saves without them", async () => {
@@ -87,9 +87,9 @@ describe('TRAK-622: Add to To-do on an event', { timeout: 15_000 }, () => {
     const add = within(form).getByRole('button', { name: 'Add to To-do' })
     expect(add).toBeDisabled()
     await userEvent.type(within(form).getByRole('textbox', { name: 'Something else' }), 'Collect the shirts')
-    expect(within(form).getByRole('status')).toHaveTextContent('Collect the shirts · Team photo')
+    expect(within(form).getByRole('status')).toHaveTextContent('Collect the shirts for Team photo')
     await userEvent.click(add)
-    await waitFor(() => expect(posted).toEqual([{ title: 'Collect the shirts · Team photo', due_on: '2026-12-01', urgent: false, calendar_event_id: 'ev-photo' }]))
+    await waitFor(() => expect(posted).toEqual([{ title: 'Collect the shirts for Team photo', due_on: '2026-12-01', urgent: false, calendar_event_id: 'ev-photo' }]))
   })
 
   it('TRAK-710: on a phone it opens at its tallest height (85%), not at 45% with its buttons below the fold', async () => {
@@ -110,7 +110,7 @@ describe('TRAK-622: Add to To-do on an event', { timeout: 15_000 }, () => {
   })
 
   it('an event already In To-do shows that, with no button; a ticked one offers it again', async () => {
-    rows = [{ id: 'old', title: 'Invite the team · Drinks', due_on: TODAY, urgent: false, done_at: null, created_at: '2026-11-28T07:00:00Z', calendar_event_id: 'ev-drinks' }]
+    rows = [{ id: 'old', title: 'Invite the team for Drinks', due_on: TODAY, urgent: false, done_at: null, created_at: '2026-11-28T07:00:00Z', calendar_event_id: 'ev-drinks' }]
     const first = show(drinks)
     expect(await screen.findByText('In To-do')).toBeInTheDocument()
     first.unmount()

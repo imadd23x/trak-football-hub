@@ -119,7 +119,7 @@ function ReportLine({ startsOn, endsOn, every, today, lastSent, sharedOn }: {
           const tip = t('seasonPlan:rulerReport', { n: w.report.n, day: evalDay(w.report.day) })
           return <li key={w.report.day} title={tip} data-report={w.kind} style={{ left: at(w.report.day) }}
             className="absolute top-0 grid -translate-x-1/2 justify-items-center gap-2">
-            <span className="sr-only">{`${tip} · ${t(`seasonPlan:rulerKind_${w.kind}` as 'seasonPlan:rulerKind_sent')}`}</span>
+            <span className="sr-only">{`${tip}, ${t(`seasonPlan:rulerKind_${w.kind}` as 'seasonPlan:rulerKind_sent')}`}</span>
             <i aria-hidden="true" className={`block size-4 rounded-full ${POINT[w === firstDue ? 'due' : w.kind]}`} />
             {/* As TRAK-924's ruler: near either end of the season the label keeps inside the card, drawn over the number beside it. */}
             {w === firstDue

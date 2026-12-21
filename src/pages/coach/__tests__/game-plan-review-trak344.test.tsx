@@ -86,7 +86,7 @@ describe('TRAK-344: the match page says each thing once', { timeout: 30_000 }, (
     expect(screen.getByRole('heading', { level: 1, name: 'vs Parkview Athletic' })).toBeInTheDocument()
     // Match header (Imad, 6 Nov): the day, the kick-off, then where, each with its icon.
     const header = screen.getByRole('region', { name: 'vs Parkview Athletic' })
-    expect(header).toHaveTextContent(/\w{3} \d{1,2} \w{3}Kick-off \d\d:\d\dRehearsal Park · Home/)
+    expect(header).toHaveTextContent(/\w{3} \d{1,2} \w{3}Kick-off \d\d:\d\dRehearsal Park, Home/)
     expect(within(screen.getByRole('heading', { level: 1 }).parentElement!).getByText('Draft')).toBeInTheDocument()
     expect(screen.queryByText('Plan not shared')).toBeNull()
     const timers = screen.getAllByRole('timer')
@@ -118,7 +118,7 @@ describe('TRAK-344: the match page says each thing once', { timeout: 30_000 }, (
       'Logistics',
       'Tactics & analysis',
       'Instructions1 instruction',
-      'Line-up1 of 11 placed · 1 on the bench',
+      'Line-up1 of 11 placed and 1 on the bench',
       'Jobs1 of 1 starters have one',
     ])
     // Screen readers still hear each part's status, from its icon.

@@ -114,8 +114,8 @@ describe('TRAK-171: coach Home week includes logged sessions', () => {
       expect(within(sheet).getByText('Logged.')).toBeInTheDocument()
       if (id === 'saved-training') {
         // TRAK-182 (live run 3): who came and who didn't, from the saved register.
-        expect(await within(sheet).findByText('Attended · 1')).toBeInTheDocument()
-        expect(within(sheet).getByText("Didn't come · 1")).toBeInTheDocument()
+        expect(await within(sheet).findByText('Attended (1)')).toBeInTheDocument()
+        expect(within(sheet).getByText("Didn't come (1)")).toBeInTheDocument()
         fireEvent.click(within(sheet).getByRole('button', { name: "Show names: Didn't come" }))
         expect(within(within(sheet).getByRole('list', { name: "Didn't come" })).getByText('Beth Mead')).toBeInTheDocument()
       } else {

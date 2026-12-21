@@ -46,9 +46,9 @@ describe('TRAK-407: the coach\'s Squad in Greek', () => {
   })
 
   it('writes a date of birth and age in the language showing', async () => {
-    expect(bornLine('2012-02-26', new Date(2026, 9, 22))).toBe('26/2/2012 · 14 years old')
+    expect(bornLine('2012-02-26', new Date(2026, 9, 22))).toBe('26/2/2012 (14 years old)')
     await showLanguage('el')
-    expect(bornLine('2012-02-26', new Date(2026, 9, 22))).toBe('26/2/2012 · 14 ετών')
+    expect(bornLine('2012-02-26', new Date(2026, 9, 22))).toBe('26/2/2012 (14 ετών)')
   })
 
   it('counts formations\' players and matches in Greek, and in English as before', async () => {

@@ -23,7 +23,7 @@ describe('a saved plan’s practices', () => {
     expect(sourceLabel({ source: 'trak' })).toBe('Trak drill')
     expect(sourceLabel({ source: 'library' })).toBe('Library')
     expect(sourceLabel({ source: 'library', library_session: 'pressing-and-covering-session-pressing-duels' }))
-      .toBe('Library · Defending')
+      .toBe('Library: Defending')
   })
 })
 
@@ -54,7 +54,7 @@ describe('TRAK-297: past sessions', () => {
   })
 
   it('sums a session up: practices, minutes and their names', () => {
-    expect(sessionSummary(sessions[0].practices)).toBe('2 practices · 40 min · Rondos 4v1, Pressing on the trigger')
-    expect(sessionSummary(sessions[1].practices)).toBe('1 practice · 20 min · Finishing 3v2')
+    expect(sessionSummary(sessions[0].practices)).toBe('2 practices, 40 min: Rondos 4v1, Pressing on the trigger')
+    expect(sessionSummary(sessions[1].practices)).toBe('1 practice, 20 min: Finishing 3v2')
   })
 })

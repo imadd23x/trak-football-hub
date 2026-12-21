@@ -102,7 +102,7 @@ for (const [width, height, name] of [[1280, 800, 'laptop'], [390, 844, 'phone']]
     expect(saves).toEqual([{ p_squad_player_id: 'pedri', p_objectives: [
       { title: 'Scans before receiving', source: 'library', season_objective_id: null },
       { title: 'Wins their headers', source: 'own', season_objective_id: null }] }])
-    await expect(page.getByRole('button', { name: /^Pedri González/ })).toContainText('Scans before receiving · Wins their headers')
+    await expect(page.getByRole('button', { name: /^Pedri González/ })).toContainText('Scans before receiving, Wins their headers')
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
   })

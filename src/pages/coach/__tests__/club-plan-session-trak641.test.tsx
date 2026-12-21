@@ -99,12 +99,12 @@ describe('TRAK-641: Plan session suggests the club\'s own drills', { timeout: 30
     expect(choices.map(b => b.textContent?.replace('Club drill', '').trim())).toEqual(['Attacking patterns', 'Wing crossing', 'Combination play'])
     for (const c of choices) expect(c).toHaveTextContent('Club drill')
     expect(within(passing).getByRole('button', { name: /^Attacking patterns/, pressed: true })).toBeInTheDocument()
-    expect(howLong(passing)).toHaveTextContent('15′ · 15 min')
+    expect(howLong(passing)).toHaveTextContent('15′, 15 min')
     // View drill opens the club drill's own page.
     expect(within(passing).getByRole('link', { name: 'View drill: Wing crossing' })).toHaveAttribute('href', '/coach/training/drills/club/club-2')
 
     await userEvent.click(within(passing).getByRole('button', { name: /^Wing crossing/ }))
-    await waitFor(() => expect(howLong(passing)).toHaveTextContent('2×10′ · 20 min'))
+    await waitFor(() => expect(howLong(passing)).toHaveTextContent('2×10′, 20 min'))
   })
 
   it('Find another drill opens on Club drills: the part\'s first, then the club\'s others; one picked sets its minutes', async () => {
@@ -119,12 +119,12 @@ describe('TRAK-641: Plan session suggests the club\'s own drills', { timeout: 30
     expect(within(sheet).getByRole('button', { name: 'Club drills', pressed: true })).toBeInTheDocument()
     expect(within(sheet).getAllByRole('heading', { level: 3 }).map(h => h.textContent)).toEqual(['Club drills for Passing & movement', 'Other club drills'])
     const others = within(sheet).getByRole('list', { name: 'Other club drills' })
-    expect(within(others).getByText('20 + 2 GK · 4×6′')).toBeInTheDocument()
+    expect(within(others).getByText('20 + 2 GK, 4×6′')).toBeInTheDocument()
     expect(within(sheet).getByRole('button', { name: 'Select Wing crossing' })).toBeInTheDocument()
     expect(within(sheet).getByText('Selected')).toBeInTheDocument()
     await user.click(within(others).getByRole('button', { name: 'Select Build-up v creation' }))
     await waitFor(() => expect(within(passing).getByRole('button', { name: /^Build-up v creation/, pressed: true })).toBeInTheDocument())
-    expect(howLong(passing)).toHaveTextContent('4×6′ · 24 min')
+    expect(howLong(passing)).toHaveTextContent('4×6′, 24 min')
 
     // All is the Trak Library, as before.
     await user.click(within(passing).getByRole('button', { name: /^Find another drill/ }))
@@ -138,10 +138,10 @@ describe('TRAK-641: Plan session suggests the club\'s own drills', { timeout: 30
 describe('TRAK-641: How long? in the staff\'s wording', () => {
   const drill = { source: 'club', time_label: '4×6′', minutes: 24 } as never
   it('the club drill\'s own length reads as the staff write it; every other choice as minutes', () => {
-    expect(minuteLabel(24, { minutes: 24, drill })).toBe('4×6′ · 24 min')
+    expect(minuteLabel(24, { minutes: 24, drill })).toBe('4×6′, 24 min')
     expect(minuteLabel(25, { minutes: 24, drill })).toBe('25 min')
     expect(minuteLabel(15, { minutes: 15, drill: null })).toBe('15 min')
     // A plan read back keeps no drill minutes: the part's length is the drill's.
-    expect(minuteLabel(8, { minutes: 8, drill: { source: 'club', time_label: '4×2′', minutes: 0 } as never })).toBe('4×2′ · 8 min')
+    expect(minuteLabel(8, { minutes: 8, drill: { source: 'club', time_label: '4×2′', minutes: 0 } as never })).toBe('4×2′, 8 min')
   })
 })

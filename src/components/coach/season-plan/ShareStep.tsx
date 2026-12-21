@@ -101,7 +101,7 @@ export function ShareStep({ coachId, squad, plan, seasonObjectives, onBack, onSe
       </section>
 
       {watched.length > 0 && <section aria-labelledby="share-watching" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-        <h2 id="share-watching" className="text-lg font-medium text-ink">{t('seasonPlan:watchingFirstTitle')} <span className="font-normal text-ink-3">· {watched.length}</span></h2>
+        <h2 id="share-watching" className="text-lg font-medium text-ink">{t('seasonPlan:watchingFirstTitle')} <span className="font-normal text-ink-3">({watched.length})</span></h2>
         <p className="text-sm text-ink-2">{watched.map(p => p.player_name).join(', ')}</p>
         <WatchRulePicker coachId={coachId} squad={squad} plan={plan} />
       </section>}

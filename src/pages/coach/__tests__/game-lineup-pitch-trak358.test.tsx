@@ -116,10 +116,10 @@ async function openLineUp(user: ReturnType<typeof userEvent.setup>) {
 const slot = (number: number) => screen.getByRole('button', { name: new RegExp(`slot ${number}(,|$)`, 'i') })
 const bench = () => screen.getByRole('tabpanel', { name: /^Bench/ })
 const benchFace = (name: string) => within(bench()).getByRole('button', { name: new RegExp(`^${name}, bench`) })
-const tab = (name: 'Bench' | 'Not selected') => screen.getByRole('tab', { name: new RegExp(`^${name} · `) })
+const tab = (name: 'Bench' | 'Not selected') => screen.getByRole('tab', { name: new RegExp(`^${name} \\d`) })
 /** TRAK-878 (4a-11): a job in the coach's own words is Custom at the end of the place's jobs, then the words. */
 async function ownJob(user: ReturnType<typeof userEvent.setup>, name: string, words: string) {
-  await pickOption(`Job · only ${name} sees it`, 'Custom')
+  await pickOption(`Job. Only ${name} sees it.`, 'Custom')
   await user.type(screen.getByLabelText('Job in your words'), words)
 }
 const sheet = () => screen.getByRole('complementary')
@@ -151,13 +151,13 @@ describe('TRAK-358: the match line-up on Formations\' pitch', { timeout: 30_000 
     const user = userEvent.setup()
     const { saves } = store()
     await openLineUp(user)
-    expect(tab('Bench')).toHaveAccessibleName('Bench · 5')
+    expect(tab('Bench')).toHaveAccessibleName('Bench 5')
 
     // A drag from the bench into goal; beside the pitch, the sheet follows him.
     drag(benchFace('Synthetic Goalkeeper 01'), slot(1))
     expect(slot(1)).toHaveAccessibleName('Synthetic Goalkeeper 01, slot 1')
     expect(within(bench()).queryByRole('button', { name: /^Synthetic Goalkeeper 01/ })).toBeNull()
-    expect(tab('Bench')).toHaveAccessibleName('Bench · 4')
+    expect(tab('Bench')).toHaveAccessibleName('Bench 4')
     expect(screen.getByRole('complementary', { name: 'Synthetic Goalkeeper 01' })).toBeInTheDocument()
 
     // A tap on a place, then who plays there.
@@ -180,15 +180,15 @@ describe('TRAK-358: the match line-up on Formations\' pitch', { timeout: 30_000 
     // A starter onto the Not selected tab is left out, and back onto Bench is on the bench.
     drag(slot(3), tab('Not selected'))
     expect(slot(3)).toHaveAccessibleName('Slot 3, empty')
-    expect(tab('Not selected')).toHaveAccessibleName('Not selected · 1')
+    expect(tab('Not selected')).toHaveAccessibleName('Not selected 1')
     await user.click(tab('Not selected'))
     const leftOut = screen.getByRole('tabpanel', { name: /^Not selected/ })
     drag(within(leftOut).getByRole('button', { name: 'Synthetic Defender 02, not selected' }), tab('Bench'))
-    expect(tab('Not selected')).toHaveAccessibleName('Not selected · 0')
+    expect(tab('Not selected')).toHaveAccessibleName('Not selected 0')
     // A bench player onto the Not selected panel itself.
     await user.click(tab('Bench'))
     drag(benchFace('Synthetic Midfielder 05'), tab('Not selected'))
-    expect(tab('Not selected')).toHaveAccessibleName('Not selected · 1')
+    expect(tab('Not selected')).toHaveAccessibleName('Not selected 1')
 
     await user.click(screen.getByRole('button', { name: 'Save draft' }))
     expect(await screen.findByRole('button', { name: 'Saved' })).toBeInTheDocument()
@@ -235,7 +235,7 @@ describe('TRAK-358: the match line-up on Formations\' pitch', { timeout: 30_000 
     const leftOut = () => within(screen.getByRole('tabpanel', { name: /^Not selected/ })).getByRole('button', { name: /^Synthetic Attacker 04/ })
     expect(leftOut()).toHaveAccessibleName('Synthetic Attacker 04, not selected')
     expect(marks(leftOut()).done).toBe(false)
-    await user.type(within(sheet()).getByLabelText('Note to Synthetic · only Synthetic sees it'), 'Your chance comes Tuesday.')
+    await user.type(within(sheet()).getByLabelText('Note to Synthetic. Only Synthetic sees it.'), 'Your chance comes Tuesday.')
     expect(leftOut()).toHaveAccessibleName('Synthetic Attacker 04, not selected, has a note')
     expect(marks(leftOut())).toEqual({ done: true, context: false, ring: null })
   })

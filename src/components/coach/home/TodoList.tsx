@@ -29,6 +29,7 @@ import { useAddTodo, useTickTodo, useUntickTodo } from './useOwnTodos'
 import { PlayerFace } from '@/components/trak/PlayerFace'
 import { openThenDone } from '@/lib/home-todos'
 import { shownTitle } from '@/lib/event-title'
+import { dayAtTime } from '@/lib/day-at-time'
 
 /* TRAK-608 (New Home 2/8, spec TRAK-606): Home's To-do, in homeTodos()'s order (TRAK-607). Each keeps the app's own next
    step: the week's (Take register, Share), the match's split button (TRAK-333), or the training's planner; a button
@@ -85,7 +86,7 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
     ? <OwnEventLine row={row} coachId={coachId} onChanged={onChanged} onPine={onPine} />
     // TRAK-653: two lines at most. A training's name can be a pasted session plan (Kostas, 29 Oct), and Home
     // showed all 1,000+ characters of it; the rest is still read out.
-    : <span className={`text-sm ${onPine ? 'text-on-brand/75' : 'text-ink-2'} ${LINE}`}>{[showSquad && todo.kind !== 'own' && !onPine ? squadName(todo.squad) : null, line(todo, row, t)].filter(Boolean).join(' · ')}</span>
+    : <span className={`text-sm ${onPine ? 'text-on-brand/75' : 'text-ink-2'} ${LINE}`}>{[showSquad && todo.kind !== 'own' && !onPine ? squadName(todo.squad) : null, line(todo, row, t)].filter(Boolean).join(', ')}</span>
   const preview = ({ todo, row }: HomeTodoEvent, onPine = false) => row && previewOf(todo) && <>
     <PreviewToggle kind={previewOf(todo)!} open={open.has(todo.key)} onPine={onPine} onToggle={() => toggle(todo.key)} />
     {open.has(todo.key) && <TodoPreview kind={previewOf(todo)!} eventId={row.id} themes={row.training_themes ?? []} />}
@@ -309,8 +310,8 @@ function OwnEventLine({ row, coachId, onChanged, onPine = false }: { row: EventR
   const event = toPlayerEvent(row as unknown as Record<string, unknown>)
   const time = when(row)
   const cancelled = isCancelled(row)
-  const text = [shownTitle(row), time?.date ? evalDay(time.date) : null, time?.time, row.venue ? venueParts(row.venue).text || null : null].filter(Boolean).join(' · ')
-  const label = <>{cancelled && <span className={`font-medium ${onPine ? 'text-on-brand' : 'text-danger'}`}>{t('coachHome:noteCancelled')} · </span>}{text}</>
+  const text = [shownTitle(row), dayAtTime(time?.date ? evalDay(time.date) : null, time?.time), row.venue ? venueParts(row.venue).text || null : null].filter(Boolean).join(', ')
+  const label = <>{cancelled && <span className={`font-medium ${onPine ? 'text-on-brand' : 'text-danger'}`}>{t('coachHome:noteCancelled')}: </span>}{text}</>
   if (!event) return <span className={`text-sm ${onPine ? 'text-on-brand/75' : 'text-ink-2'} ${LINE}`}>{label}</span>
   return <EventSheet event={event} role="coach" trigger={
     <button type="button" className={`justify-self-start rounded text-left text-sm underline underline-offset-[3px] ${ink} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${LINE}`}>
@@ -380,17 +381,17 @@ function title(todo: Todo, row: EventRow | null, t: T): string {
 
 function line(todo: Todo, row: EventRow | null, t: T): string {
   const time = when(row)
-  const event = [!row || row.event_type === 'match' ? null : shownTitle(row), time?.time, row?.venue].filter(Boolean).join(' · ')
+  const event = [!row || row.event_type === 'match' ? null : shownTitle(row), time?.time, row?.venue].filter(Boolean).join(', ')
   switch (todo.kind) {
     case 'training-plan': return todo.step === 'plan' && time?.time ? t('coachHome:todoPlanBefore', { time: time.time }) : event
     case 'match-plan': return todo.step === 'plan' || todo.step === 'logistics'
       ? t('coachHome:todoWriteBefore', { time: time?.time ?? '' }) : event
     // TRAK-615 (Kostas, live check of 27 Nov): which match or training it's for, with its day, so two to-dos with the
     // same title (two matches to evaluate, two trainings' notes) are always told apart.
-    case 'evaluate': case 'publish': return [row ? gameTitle(row) : null, time?.date ? evalDay(time.date) : null].filter(Boolean).join(' · ')
-    case 'register': case 'notes': return [row ? shownTitle(row) : null, time?.date ? evalDay(time.date) : null, time?.time].filter(Boolean).join(' · ')
+    case 'evaluate': case 'publish': return [row ? gameTitle(row) : null, time?.date ? evalDay(time.date) : null].filter(Boolean).join(', ')
+    case 'register': case 'notes': return [row ? shownTitle(row) : null, dayAtTime(time?.date ? evalDay(time.date) : null, time?.time)].filter(Boolean).join(', ')
     case 'reports': return t('coachHome:evaluationDueSince', { day: evalDay(new Date(todo.at).toISOString().slice(0, 10)) })
-    case 'next-training': case 'next-match': return [time?.date ? evalDay(time.date) : null, time?.time].filter(Boolean).join(' · ')
+    case 'next-training': case 'next-match': return dayAtTime(time?.date ? evalDay(time.date) : null, time?.time)
     case 'own': return t('coachHome:todoAddedByYou')
     default: return event
   }

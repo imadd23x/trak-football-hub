@@ -60,7 +60,7 @@ const enter = [...motionTokens.ease.enter] as [number, number, number, number];
 const glide = { type: "spring", visualDuration: .24, bounce: 0 } as const;
 const fmt = new Intl.NumberFormat("en-US");
 const memberLabel = (n: number) => `${fmt.format(n)} ${n === 1 ? "member" : "members"}`;
-const metaOf = (ws: Workspace) => [ws.plan, ws.members != null ? memberLabel(ws.members) : null].filter(Boolean).join(" · ");
+const metaOf = (ws: Workspace) => [ws.plan, ws.members != null ? memberLabel(ws.members) : null].filter(Boolean).join(", ");
 const slugOf = (name: string) => name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const cx = (...names: (string | false | undefined | null)[]) => names.filter(Boolean).join(" ");
 
@@ -430,7 +430,7 @@ export function TeamSwitcher({
       >
         {shown && <Swap k={shown.id} reduced={reduced} className={styles.triggerTile}><WorkspaceTile workspace={shown} size={size === "compact" ? 28 : 32} /></Swap>}
         {size === "compact" && triggerStatus === "idle"
-          ? <span className={styles.compactLine}><span data-pill-name className={styles.pillName}>{shown?.name}</span>{shown?.count != null && <span data-pill-count className={styles.pillCount}> · {shown.count}</span>}</span>
+          ? <span className={styles.compactLine}><span data-pill-name className={styles.pillName}>{shown?.name}</span>{shown?.count != null && <span data-pill-count className={styles.pillCount}>, {shown.count}</span>}</span>
           : <span className={styles.triggerText}>
           <Swap k={shown?.id ?? "none"} reduced={reduced} className={styles.triggerName}><span className={styles.truncate}>{shown?.name}</span></Swap>
           <Swap k={`${triggerStatus}:${shown?.id}`} reduced={reduced} className={styles.triggerMeta}>
@@ -555,7 +555,7 @@ export function TeamSwitcher({
                           <Swap k={draft.name.charAt(0).toUpperCase()} reduced={reduced}><WorkspaceTile workspace={draft} size={40} /></Swap>
                           <span className={styles.rowText}>
                             <span className={cx(styles.rowName, styles.truncate, !name.trim() && styles.placeholderName)}>{draft.name}</span>
-                            <span className={cx(styles.rowMeta, styles.truncate)}>{name.trim() ? `/${slugOf(name) || "workspace"}` : "Free plan"} · You are the owner</span>
+                            <span className={cx(styles.rowMeta, styles.truncate)}>{name.trim() ? `/${slugOf(name) || "workspace"}` : "Free plan"}, you are the owner</span>
                           </span>
                         </div>
                         <Input label="Workspace name" autoFocus value={name} maxLength={48} placeholder="Northwind Labs" autoComplete="off" error={formError}
@@ -572,7 +572,7 @@ export function TeamSwitcher({
                               <span className={cx(styles.rowName, styles.truncate, !invitePreview && styles.placeholderName)}>{invitePreview?.name ?? "No invite yet"}</span>
                             </Swap>
                             <Swap k={`m:${invitePreview?.id ?? "none"}`} reduced={reduced}>
-                              <span className={cx(styles.rowMeta, styles.truncate)}>{invitePreview ? `Invited as ${invitePreview.role ?? "Member"} · ${invitePreview.members != null ? memberLabel(invitePreview.members) : "Pending"}` : "Paste a link to preview the workspace"}</span>
+                              <span className={cx(styles.rowMeta, styles.truncate)}>{invitePreview ? `Invited as ${invitePreview.role ?? "Member"}, ${invitePreview.members != null ? memberLabel(invitePreview.members) : "Pending"}` : "Paste a link to preview the workspace"}</span>
                             </Swap>
                           </span>
                         </div>

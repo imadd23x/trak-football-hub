@@ -82,18 +82,18 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
     // The viewport only: a full-page capture can resize the window, and the sheet would lose its picks (4 Nov).
     await page.screenshot({ path: testInfo.outputPath(`objectives-sheet-${width}.png`) })
-    await page.getByRole('button', { name: 'Save · next: Synthetic Player 02' }).click()
+    await page.getByRole('button', { name: 'Save and go to Synthetic Player 02' }).click()
 
     // 02 to 05: one each; 03 gets the coach's own.
     for (const [next, title] of [['03', 'Holds the line together'], ['04', null], ['05', 'Scans before receiving'], ['06', 'Screens the back four']] as const) {
       const dialog = page.getByRole('dialog', { name: "Synthetic's objectives" })
-      await expect(dialog.getByRole('button', { name: `Save · next: Synthetic Player ${next}` })).toBeVisible()
+      await expect(dialog.getByRole('button', { name: `Save and go to Synthetic Player ${next}` })).toBeVisible()
       if (title) await pick(page, title).click()
       else {
         await dialog.getByRole('textbox', { name: 'Create your own' }).fill('Talks to the keeper at every corner')
         await dialog.getByRole('button', { name: 'Create' }).click()
       }
-      await dialog.getByRole('button', { name: `Save · next: Synthetic Player ${next}` }).click()
+      await dialog.getByRole('button', { name: `Save and go to Synthetic Player ${next}` }).click()
     }
     await expect.poll(() => saves.length).toBe(5)
     await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()

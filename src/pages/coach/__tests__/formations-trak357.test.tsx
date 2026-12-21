@@ -110,14 +110,14 @@ describe('TRAK-357 Squad › Formations', () => {
     const cards = await openFormations()
     await waitFor(() => expect(within(cards).getAllByRole('button')).toHaveLength(3))
     expect(within(cards).getAllByRole('button').map(b => b.textContent)).toEqual([
-      'Attacking tactic3-4-3 · 11 starters saved', 'Park the bus5-4-1 · 11 starters saved', 'Balanced4-3-3 · 11 starters saved'])
+      'Attacking tactic3-4-3, 11 starters saved', 'Park the bus5-4-1, 11 starters saved', 'Balanced4-3-3, 11 starters saved'])
     expect(starts).toHaveLength(1)
     for (const f of saved) expect(f.formation_players).toHaveLength(11)
     for (const f of saved) expect(unique(f.formation_players)).toBe(true)
     // By position: the keeper in goal, the back three defenders.
     expect(place(1)).toHaveAccessibleName(/^Synthetic Goalkeeper 01, Goalkeeper, place 1\. Plays here\./)
     expect(place(2)).toHaveAccessibleName(/Defender .*Plays here\./)
-    expect(screen.getByText('11 starters · 7 on the bench')).toBeInTheDocument()
+    expect(screen.getByText('11 starters and 7 on the bench')).toBeInTheDocument()
 
     cleanup()
     await openFormations()

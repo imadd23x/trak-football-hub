@@ -167,7 +167,7 @@ test(`Assess in light Pine: the overall band is a plain row, and the private not
   await expect.soft(overall).toHaveCSS('background-color', card)
   await expect.soft(overall).toHaveCSS('box-shadow', 'none')
   await expect.soft(overall.getByText('Overall band', { exact: true })).toHaveCSS('text-transform', 'none')
-  await expect.soft(overall).toContainText(/Steady · 5\.0/)
+  await expect.soft(overall).toContainText(/Steady \(5\.0\)/)
   await page.screenshot({ path: info.outputPath(`assess-overall.png`) })
 
   await page.getByRole('button', { name: 'Next' }).click()

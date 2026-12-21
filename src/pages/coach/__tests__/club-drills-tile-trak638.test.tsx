@@ -123,7 +123,7 @@ describe('TRAK-638: club drill search and wording', () => {
     expect(searchClubDrills('   ', drills)).toEqual([])
   })
   it('players and time in the staff\'s wording, whichever there are', () => {
-    expect(playersAndTime(drills[1])).toBe('20 + 2 GK · 2×12′')
+    expect(playersAndTime(drills[1])).toBe('20 + 2 GK, 2×12′')
     expect(playersAndTime({ players: '', timeLabel: '15′' })).toBe('15′')
   })
   it('an unknown kind or group from the database still shows', () => {

@@ -56,7 +56,7 @@ export function SquadByPosition({ players, waiting, flags, onOpen }: {
         const id = `squad-cluster-${group.key}`
         return <section key={group.key} aria-labelledby={id} className="grid gap-3.5">
           <SectionHeading id={id} bar={CLUSTER[group.key].bar}>
-            {t(CLUSTER[group.key].word)} <span className="text-ink-3">· {group.players.length}</span>
+            {t(CLUSTER[group.key].word)} <span className="text-ink-3">({group.players.length})</span>
           </SectionHeading>
           <ul aria-label={t(CLUSTER[group.key].word)}
             className={`${CARD} m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-x-3 gap-y-5 p-4 sm:p-6`}>

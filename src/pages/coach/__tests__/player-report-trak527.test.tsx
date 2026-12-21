@@ -84,7 +84,7 @@ describe('TRAK-527 a player\'s report', () => {
     const card = await screen.findByRole('article', { name: 'Nikos’s November report' })
     expect(within(card).getByRole('heading', { name: 'Nikos’s November report' })).toBeInTheDocument()
     expect(within(card).getByText('Report period 26 Oct to 29 Nov')).toBeInTheDocument()
-    expect(within(card).getByText('In progress · send on 29 Nov')).toBeInTheDocument()
+    expect(within(card).getByText('In progress. Send on 29 Nov.')).toBeInTheDocument()
     // TRAK-883: the tiles at the top. The overall band now (7, 7, 7, 7, 7 and 8 average 7.2, Good), up from the last
     // report's (6, Steady); trainings attended; the matches played (TRAK-902). No homework yet, so no tile.
     const overall = screen.getByRole('group', { name: 'Overall' })

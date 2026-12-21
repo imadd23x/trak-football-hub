@@ -222,9 +222,7 @@ function Tiles({ report, jobs }: { report: Report; jobs: boolean }) {
   const Way = change && { up: ArrowUp, down: ArrowDown, same: Minus }[change.way]
   const tiles = [
     s.overall && <Tile key="overall" id={`overall-tile-${report.squad_player_id}`} icon={Star} title={t('coachSquad:reportOverall')}>
-      <p className="flex min-w-0 items-center gap-2 text-2xl font-bold leading-tight text-ink xl:text-[2rem]">
-        <span aria-hidden="true" className="size-3 flex-none rounded-full" style={{ background: s.overall.color }} />{s.overall.word}
-      </p>
+      <p className="min-w-0 text-2xl font-bold leading-tight text-ink xl:text-[2rem]">{s.overall.word}</p>
       {change && Way && <p className="flex items-start gap-1 text-sm text-ink-2">
         {/* 3b: up is green; down and level stay grey. */}
         <Way size={15} strokeWidth={2} aria-hidden="true" className={`mt-0.5 flex-none ${change.way === 'up' ? 'text-success' : 'text-ink-3'}`} />

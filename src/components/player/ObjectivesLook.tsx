@@ -1,7 +1,7 @@
 import { format, parseISO } from 'date-fns'
 import { Users } from 'lucide-react'
 import { DetailLink } from '@/components/player/DetailOverList'
-import { ObjectivePath, PROGRESS_TONE } from '@/components/player/ObjectivePath'
+import { ObjectivePath } from '@/components/player/ObjectivePath'
 import { objectiveSteps, type MyObjective, type MySeasonObjective } from '@/lib/my-season'
 import { progressLabel } from '@/lib/objective-progress'
 import { dateLocale, useTranslation } from '@/lib/i18n'
@@ -34,9 +34,7 @@ export function ObjectiveCard({ objective, squad, to }: { objective: MyObjective
         className="m-0 grid list-none gap-2 border-t border-line p-0 pt-4">
         {history.map(h => <li key={h.due_on} className="grid grid-cols-[6.5rem_1fr] items-center gap-3 text-sm">
           <span className="text-ink-3">{day(h.due_on)}</span>
-          <span className="flex items-center gap-2 text-ink">
-            <span aria-hidden="true" className={`size-2 flex-none rounded-full ${PROGRESS_TONE[h.status]}`} />{progressLabel(h.status)}
-          </span>
+          <span className="text-ink">{progressLabel(h.status)}</span>
         </li>)}
       </ol>}
       {!met && partOf && <p className="m-0 flex items-center gap-2 border-t border-line pt-4 text-sm text-ink-3">

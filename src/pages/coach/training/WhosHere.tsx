@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useAuth } from '@/contexts/AuthContext'
 import { registerProblem } from '@/lib/event-register'
-import { libraryOf, partColour, partLine, partsFromSaved, shownPlanDrill, type Part } from '@/lib/training/parts'
+import { libraryOf, partLine, partsFromSaved, shownPlanDrill, type Part } from '@/lib/training/parts'
 import { adapt, setupFor, playersOf, applySuggestion, type Adaptation } from '@/lib/training/turnout'
 import { useHere, useRegisters, useSavePlan, useSquadSize, type Plan, type Training } from '@/components/coach/training/useTraining'
 import { TakeRegister } from '@/components/coach/TakeRegister'
@@ -105,7 +105,7 @@ export function WhosHere({ training, plan, onPlan, onSaved }: {
         </div>
         <ol aria-label={t('coachTraining:todaysPlan')} className="grid gap-3 tablet:grid-cols-2 laptop:grid-cols-5">
           {parts.map((part, i) => <li key={part.key}>
-            <PartColumn part={part} index={i} count={parts.length} squad={size} adaptation={adaptations.get(part.key)} choice={choiceOf(part.key)}
+            <PartColumn part={part} index={i} squad={size} adaptation={adaptations.get(part.key)} choice={choiceOf(part.key)}
               onChoose={choice => setChoices(c => ({ ...c, [part.key]: choice }))}
               onChange={() => onPlan(i)} />
           </li>)}
@@ -120,8 +120,8 @@ export function WhosHere({ training, plan, onPlan, onSaved }: {
 }
 
 /** One part: what was planned for the squad, and Trak's suggestion for those here. */
-function PartColumn({ part, index, count, squad, adaptation, choice, onChoose, onChange }: {
-  part: Part; index: number; count: number; squad: number | null; adaptation: Adaptation | undefined; choice: Choice
+function PartColumn({ part, index, squad, adaptation, choice, onChoose, onChange }: {
+  part: Part; index: number; squad: number | null; adaptation: Adaptation | undefined; choice: Choice
   onChoose: (choice: Choice) => void; onChange: () => void
 }) {
   const { t } = useTranslation()
@@ -136,8 +136,7 @@ function PartColumn({ part, index, count, squad, adaptation, choice, onChoose, o
     : adaptation.status === 'swap' ? { label: t('coachTraining:swap'), tone: 'warning' as const } : { label: t('coachTraining:checkIt'), tone: 'neutral' as const }
   const offer = adaptation && (adaptation.status === 'adjust' || (adaptation.status === 'swap' && !!adaptation.alt))
   return <article aria-label={part.name} className="flex h-full flex-col gap-2 rounded-xl border border-line p-3.5">
-    <span className="flex items-center gap-1.5 text-[13px] text-ink-3">
-      <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: partColour(index, count) }} />{partLine(part, index)}</span>
+    <span className="text-[13px] text-ink-3">{partLine(part, index)}</span>
     {badge && <span><Badge size="sm" tone={badge.tone}>{badge.label}</Badge></span>}
     <p className="text-[15px] font-medium text-ink break-words">{shown?.name ?? t('coachTraining:noDrillYet')}</p>
     <p className="text-[13px] text-ink-3">{t('coachHome:minutes', { count: part.minutes })}{lib && shown

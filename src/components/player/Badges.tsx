@@ -125,9 +125,8 @@ function BadgeSheet({ badge, counts, onClose }: { badge: Badge | null; counts: B
       <BadgeMark key={badge.id} badge={badge} on={on} size={176} turn date={earnedOn(badge, counts)} />
       <p className="m-0 font-kit text-[38px] uppercase leading-none text-ink">{t(name(badge))}</p>
       <p className="m-0 text-[15px] font-medium text-ink">{t(`badges:${badge.id}_how` as 'badges:kickoff_how')}</p>
-      {on ? <p className="m-0 inline-flex items-center gap-2 text-sm font-semibold text-ink-2">
-        <span aria-hidden="true" className="size-2 rounded-full bg-success" />{t('badges:earned')}
-      </p> : badge.target > 1 && <Progress value={progressOf(badge, counts)} target={badge.target} wide />}
+      {/* TRAK-960: no "● Earned" line; the badge lights up once earned. One not earned yet keeps its progress bar. */}
+      {!on && badge.target > 1 && <Progress value={progressOf(badge, counts)} target={badge.target} wide />}
     </div>}
   </BottomSheet>
 }

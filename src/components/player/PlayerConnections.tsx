@@ -71,9 +71,7 @@ function ConnectionRow({ label, names }: { label: string; names: string[] }) {
   const connected = names.length > 0
   return (
     <div className="py-3 flex items-center gap-2 border-b border-line last:border-b-0">
-      {/* Green when linked, red when not; the words say it too. */}
-      <span aria-hidden="true" className="w-2 h-2 rounded-full flex-shrink-0"
-        style={{ background: connected ? 'rgb(var(--t-brand))' : 'rgb(var(--t-danger) / 0.85)' }} />
+      {/* TRAK-960: no green/red dot; the words say whether it's connected. */}
       <div className="min-w-0">
         <div className="text-[9px] font-medium uppercase tracking-[0.12em] text-ink-3" style={{ fontFamily: 'var(--t-font-mono)' }}>{label}</div>
         <div className={`truncate text-[13px] ${connected ? 'text-ink' : 'text-ink-3'}`}>{connected ? names.join(', ') : 'Not connected'}</div>

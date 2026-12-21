@@ -1,6 +1,6 @@
 /**
- * TRAK-345 (Imad, 3 Nov, Matches round 3): the share footer of Game plan review. The tick says "I’ve talked selection
- * through with the players" and nothing else; Share plan's chevron offers "Schedule", not "Share at…", and Schedule
+ * TRAK-345 (Imad, 3 Nov, Matches round 3): the share footer of Game plan review. It has no face-to-face copy (TRAK-943
+ * took the tick out too); Share plan's chevron offers "Schedule", not "Share at…", and Schedule
  * opens the day and the time under the button. (Its green and the one line are the browser test's: games.spec.) Test
  * people are named after footballers.
  */
@@ -70,11 +70,10 @@ beforeEach(() => {
 afterEach(() => { cleanup(); localStorage.clear() })
 
 describe('TRAK-345: Share plan', { timeout: 30_000 }, () => {
-  it('the tick says "I’ve talked selection through with the players", and nothing else', async () => {
+  it('no tick and no face-to-face copy', async () => {
     renderApp('/coach/matches/g1?tab=plan&step=share')
     const card = await screen.findByRole('region', { name: 'Game plan review' })
-    const tick = within(card).getByRole('checkbox', { name: 'I’ve talked selection through with the players' })
-    expect(tick).not.toHaveAccessibleDescription()
+    expect(within(card).queryByRole('checkbox')).toBeNull()
     expect(within(card).queryByText(/face to face|Before this goes out|hear it from you first/)).toBeNull()
   })
 
@@ -82,7 +81,6 @@ describe('TRAK-345: Share plan', { timeout: 30_000 }, () => {
     const user = userEvent.setup()
     renderApp('/coach/matches/g1?tab=plan&step=share')
     const card = await screen.findByRole('region', { name: 'Game plan review' })
-    await user.click(within(card).getByRole('checkbox', { name: 'I’ve talked selection through with the players' }))
     await user.click(within(card).getByRole('button', { name: 'Share plan more actions' }))
     expect((await screen.findAllByRole('menuitem')).map(item => item.textContent)).toEqual(['Schedule'])
     await user.click(screen.getByRole('menuitem', { name: 'Schedule' }))

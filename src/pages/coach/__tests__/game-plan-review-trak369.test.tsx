@@ -1,11 +1,10 @@
 /**
  * TRAK-369 (Imad, 4 Nov, Matches round 4): Game plan review's top row is two halves, the gauge with "N incomplete"
  * under it and "Kick-off in" with its countdown, with nothing between them. Before sharing, the card no longer says who
- * gets the plan or "Tick … to share"; Share plan still waits for the tick. Test people are named after footballers.
+ * gets the plan or "Tick … to share"; since TRAK-943 there is no tick, and Share plan is ready at once. Test people are named after footballers.
  */
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
@@ -88,14 +87,11 @@ describe('TRAK-369: Game plan review, round 4', { timeout: 30_000 }, () => {
     expect(row.children[1]).toHaveTextContent(/^Kick-off in/)
   })
 
-  it('before sharing: no line for who gets it and none for the tick; Share plan still waits for the tick', async () => {
-    const user = userEvent.setup()
+  it('before sharing: no line for who gets it and none for the tick; Share plan is ready at once', async () => {
     const card = await review()
     expect(within(card).queryByText(/and their families/)).toBeNull()
     expect(within(card).queryByText(/^Tick /)).toBeNull()
     const share = within(card).getByRole('button', { name: 'Share plan' })
-    expect(share).toBeDisabled()
-    await user.click(within(card).getByRole('checkbox', { name: 'I’ve talked selection through with the players' }))
     expect(share).toBeEnabled()
   })
 })

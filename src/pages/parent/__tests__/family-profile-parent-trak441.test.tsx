@@ -89,7 +89,7 @@ describe("TRAK-441 slice 6: the parent's Profile in the coach's look", () => {
     expect(screen.getAllByText('Eleni Seitaridi').length).toBeGreaterThan(0)
     const children = await screen.findByRole('region', { name: 'Your children' })
     expect(within(children).getByText('Giourkas Seitaridis')).toBeInTheDocument()
-    expect(await within(children).findByText('U16 · Right back')).toBeInTheDocument()
+    expect(await within(children).findByText('U16, Right back')).toBeInTheDocument()
     expect(await within(children).findByText('Consent given')).toBeInTheDocument()
 
     const account = screen.getByRole('region', { name: 'Account' })

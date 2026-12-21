@@ -1,6 +1,6 @@
 /**
  * TRAK-677 (Makis's rules for every player screen, checked 1 Dec): each task card says who it's from plus what it's
- * about ("From Coach · Training plan"), and My tasks, its cards and the bell's announcements follow the language
+ * about ("From Coach, training plan"), and My tasks, its cards and the bell's announcements follow the language
  * switch. English stays word for word as it was. Test people are named after footballers.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -12,6 +12,9 @@ import { server } from '../../../../tests/msw/server'
 import { table, rpc, rpcRows } from '../../../../tests/msw/supabase'
 import { dueLabel } from '@/lib/tasks'
 import { showLanguage } from '@/lib/i18n'
+
+/** TRAK-963: after a comma the due day starts small, "due Fri 4 Dec". */
+const low = (text: string) => text.charAt(0).toLocaleLowerCase() + text.slice(1)
 
 let n = 0
 let PLAYER = { id: 'player-677' }
@@ -67,9 +70,9 @@ describe('TRAK-677: My tasks says what each task is about, in the language showi
     renderApp('/player/home')
     const region = await screen.findByRole('region', { name: 'My tasks' }, { timeout: 5000 })
     const due = dueLabel(DUE, 'Asia/Dubai')
-    expect(within(card(region, 'Bring water')).getByText(`From Coach · ${due}`)).toBeInTheDocument()
-    expect(within(card(region, 'Training plan: Finishing')).getByText(`From Coach · Training plan · ${due}`)).toBeInTheDocument()
-    expect(within(card(region, NOTICE.body)).getByText(`From Coach · Announcement · ${due}`)).toBeInTheDocument()
+    expect(within(card(region, 'Bring water')).getByText(`From Coach, ${low(due)}`)).toBeInTheDocument()
+    expect(within(card(region, 'Training plan: Finishing')).getByText(`From Coach, training plan, ${low(due)}`)).toBeInTheDocument()
+    expect(within(card(region, NOTICE.body)).getByText(`From Coach, announcement, ${low(due)}`)).toBeInTheDocument()
   })
 
   it('in Greek: the heading, who and what, the due day, the answers and Undo', async () => {
@@ -78,8 +81,8 @@ describe('TRAK-677: My tasks says what each task is about, in the language showi
     const region = await screen.findByRole('region', { name: 'Οι εργασίες μου' }, { timeout: 5000 })
     const due = dueLabel(DUE, 'Asia/Dubai')
     expect(due).toMatch(/^Έως /)
-    expect(within(card(region, NOTICE.body)).getByText(`Από τον προπονητή · Ανακοίνωση · ${due}`)).toBeInTheDocument()
-    expect(within(card(region, 'Training plan: Finishing')).getByText(`Από τον προπονητή · Πλάνο προπόνησης · ${due}`)).toBeInTheDocument()
+    expect(within(card(region, NOTICE.body)).getByText(`Από τον προπονητή, ανακοίνωση, ${low(due)}`)).toBeInTheDocument()
+    expect(within(card(region, 'Training plan: Finishing')).getByText(`Από τον προπονητή, πλάνο προπόνησης, ${low(due)}`)).toBeInTheDocument()
     expect(within(region).getByRole('button', { name: 'Έγινε: Bring water' })).toBeInTheDocument()
     expect(within(region).getByRole('button', { name: `Εντάξει: ${NOTICE.body}` })).toBeInTheDocument()
     await userEvent.click(within(region).getByRole('button', { name: 'Έγινε: Bring water' }))
@@ -122,10 +125,10 @@ describe('TRAK-677: My tasks says what each task is about, in the language showi
     renderApp('/player/home')
     const region = await screen.findByRole('region', { name: 'My tasks' }, { timeout: 5000 })
     const due = dueLabel(DUE, 'Asia/Dubai')
-    expect(within(card(region, 'Bring water')).getByText(`From Coach Alex Ferguson · ${due}`)).toBeInTheDocument()
-    expect(within(card(region, NOTICE.body)).getByText(`From Coach Alex Ferguson · Announcement · ${due}`)).toBeInTheDocument()
+    expect(within(card(region, 'Bring water')).getByText(`From Coach Alex Ferguson, ${low(due)}`)).toBeInTheDocument()
+    expect(within(card(region, NOTICE.body)).getByText(`From Coach Alex Ferguson, announcement, ${low(due)}`)).toBeInTheDocument()
     // The "Coach" placeholder is no name: never "Coach Coach".
-    expect(within(card(region, 'Training plan: Finishing')).getByText(`From Coach · Training plan · ${due}`)).toBeInTheDocument()
+    expect(within(card(region, 'Training plan: Finishing')).getByText(`From Coach, training plan, ${low(due)}`)).toBeInTheDocument()
     await userEvent.click(await screen.findByRole('button', { name: /^Alerts/ }))
     const panel = await screen.findByRole('dialog', { name: 'Alerts' })
     expect(await row(panel, NOTICE.body)).toHaveAccessibleName(/^From Coach Alex Ferguson, /)
@@ -138,8 +141,8 @@ describe('TRAK-677: My tasks says what each task is about, in the language showi
     await userEvent.click(await screen.findByRole('button', { name: /^Alerts/ }))
     const panel = await screen.findByRole('dialog', { name: 'Alerts' })
     const due = dueLabel(DUE, 'Asia/Dubai')
-    expect(within(panel).getByText(`Bring water · ${due}`)).toBeInTheDocument()
-    expect(within(panel).getByText(`Training plan: Finishing · ${due}`)).toBeInTheDocument()
+    expect(within(panel).getByText(`Bring water, ${low(due)}`)).toBeInTheDocument()
+    expect(within(panel).getByText(`Training plan: Finishing, ${low(due)}`)).toBeInTheDocument()
     // Newest first: the announcement (sent an hour ago), the plan, then the task from "+".
     const titles = within(panel).getAllByRole('button', { name: /^From Coach.*Show details$/ }).map(b => b.getAttribute('aria-label'))
     expect(titles).toEqual([expect.stringMatching(/^From Coach Alex Ferguson, /), expect.stringMatching(/^From Coach, /), expect.stringMatching(/^From Coach Alex Ferguson, /)])

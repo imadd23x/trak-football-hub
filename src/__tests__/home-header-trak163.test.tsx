@@ -119,7 +119,7 @@ describe('player bell', () => {
     await userEvent.click(screen.getByRole('button', { name: /^Alerts/ }))
     const panel = await screen.findByRole('dialog', { name: 'Alerts' })
     expect(within(panel).getByText('New: Technical')).toBeInTheDocument()
-    expect(within(panel).getByText('Mon 12 Oct, 18:00 · Main pitch')).toBeInTheDocument()
+    expect(within(panel).getByText('Mon 12 Oct at 18:00, Main pitch')).toBeInTheDocument()
     // Arc's notification center: closing keeps the count; Mark all read clears it.
     await userEvent.keyboard('{Escape}')
     expect(await screen.findByRole('button', { name: 'Alerts, 2 unread' })).toBeInTheDocument()

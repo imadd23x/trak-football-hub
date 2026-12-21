@@ -244,7 +244,7 @@ export function PlayItRightHomework() {
             <span aria-hidden="true" className={`grid size-8 flex-none place-items-center rounded-full text-sm font-medium ${played.has(m.id) ? 'bg-success text-on-brand' : 'bg-raised text-ink-2'}`}>
               {played.has(m.id) ? <Check size={15} /> : i + 1}</span>
             <span className="min-w-0 flex-1 text-[15px] font-medium text-ink">{words.moment(m).title}
-              {played.has(m.id) && <span className="sr-only"> · {t('playItRight:played')}</span>}</span>
+              {played.has(m.id) && <span className="sr-only">, {t('playItRight:played')}</span>}</span>
             <ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
           </Link>
         </li>)}

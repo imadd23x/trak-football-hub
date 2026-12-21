@@ -102,7 +102,7 @@ afterEach(() => { cleanup(); release?.(); expect(unexpected).toEqual([]); vi.uns
 async function open() {
   await supabase.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token })
   window.history.replaceState({}, '', '/parent/profile'); render(<App />)
-  await screen.findByText('Parent account · 2 children linked')
+  await screen.findByText('Parent account with 2 children linked')
 }
 const section = (name: string) => screen.getByRole('region', { name: `Consent for ${name}` })
 async function confirm(name = 'Amber Synthetic') {

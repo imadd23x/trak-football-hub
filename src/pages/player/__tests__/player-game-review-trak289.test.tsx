@@ -75,7 +75,7 @@ describe('TRAK-289: After the match on the player\'s pages', { timeout: 30_000 }
     expect(within(section).getByText('You did part of your job')).toBeInTheDocument()
     expect(within(section).getByText('What we asked: A big ask today. A solid job is a good game. (out of position)')).toBeInTheDocument()
     expect(within(section).getByText('Went beyond what we asked.')).toBeInTheDocument()
-    expect(await within(section).findByRole('heading', { name: 'From Coach Otto Rehhagel · just for you' })).toBeInTheDocument()
+    expect(await within(section).findByRole('heading', { name: 'From Coach Otto Rehhagel, just for you' })).toBeInTheDocument()
     expect(within(section).getByText('Brave all game.')).toBeInTheDocument()
     const page = section.textContent
     cleanup()

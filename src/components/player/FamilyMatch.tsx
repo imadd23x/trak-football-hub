@@ -110,8 +110,8 @@ export function FamilyMatch({ event, changes, updated, child, as, back, under, c
         onClick: click => { click.preventDefault(); back.go() } }, { label: title }]} />}
       details={<>
         <span><CalendarDays {...meta} /><strong>{eventDay(event)}</strong></span>
-        {event.time && <span><Clock {...meta} />{t(isMatch ? 'coachSquad:kickOffAt' : 'coachSquad:startsAt', { time: event.time })}{academy && ` · ${academy}`}</span>}
-        {(place || side) && <span><MapPin {...meta} />{place && <strong>{place}</strong>}{place && side && ' · '}{side}</span>}
+        {event.time && <span><Clock {...meta} />{t(isMatch ? 'coachSquad:kickOffAt' : 'coachSquad:startsAt', { time: event.time })}{academy && `, ${academy}`}</span>}
+        {(place || side) && <span><MapPin {...meta} />{place && <strong>{place}</strong>}{place && side && ', '}{side}</span>}
         {!asPlayer && <span><UserRound {...meta} />{child.name}</span>}
       </>}
       tabsLabel={title} value={picked ?? first} onValueChange={next => setPicked(next as Tab)}

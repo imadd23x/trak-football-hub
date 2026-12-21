@@ -1,6 +1,6 @@
 {
   "tab": "Play It Right",
-  "thisWeekPart": "This week · Part {{n}} of 6",
+  "thisWeekPart": "This week: Part {{n}} of 6",
   "weekCount": "{{done}} of {{total}} moments this week",
   "howLong": "About 5 minutes. Two a day is plenty. No scores and no rankings.",
   "allParts": "All six parts, any time",
@@ -9,11 +9,11 @@
   "moments_other": "{{count}} moments",
   "talk": "Need to talk to someone? Your coach, a parent or the academy’s welfare officer.",
   "play": "Play a moment",
-  "matchMoment": "{{part}} · Match moment",
+  "matchMoment": "{{part}}: match moment",
   "thinks": "{{who}} thinks",
   "yourCall": "Your call",
   "bestCall": "The best call",
-  "yourBestCall": "Your call · the best call",
+  "yourBestCall": "Your call was the best call",
   "coachSaw": "What the coach saw",
   "whyMatters": "Why it matters",
   "forYou": "For you",
@@ -24,7 +24,7 @@
   "done": "Done",
   "notFound": "This moment isn’t here.",
   "open": "Open",
-  "homeworkPart": "Homework · Part {{n}} of 6",
+  "homeworkPart": "Homework: Part {{n}} of 6",
   "theFive": "The five moments",
   "played": "played"
 }

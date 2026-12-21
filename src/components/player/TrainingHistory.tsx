@@ -107,7 +107,7 @@ function TrainingRow({ row }: { row: Row }) {
   const attendance = ATTENDANCE[row.attendance as keyof typeof ATTENDANCE]
   return <>
     <span className="grid min-w-0 gap-0.5">
-      <span className="text-[15px] font-medium text-ink">{row.focus?.length ? row.focus.join(' · ') : t('family:thTraining')}</span>
+      <span className="text-[15px] font-medium text-ink">{row.focus?.length ? row.focus.join(', ') : t('family:thTraining')}</span>
       <span className="text-sm text-ink-3">{formatParentDate(row.session_date)}</span>
     </span>
     <span className="shrink-0 text-sm text-ink-2">{attendance ? t(attendance) : row.attendance}</span>

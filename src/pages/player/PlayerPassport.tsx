@@ -175,7 +175,7 @@ export default function PlayerPassport() {
     try {
       const outcome = await shareOrSaveImage(await captureCard(), {
         filename: 'trak-passport.png',
-        title: `${profile?.full_name ?? 'Player'} · TRAK Passport`,
+        title: `TRAK Passport: ${profile?.full_name ?? 'Player'}`,
       })
       if (outcome === 'saved') toast.success('Passport saved as image')
       if (outcome === 'failed') toast.error('Could not export passport')
@@ -343,14 +343,14 @@ export default function PlayerPassport() {
                       </span>
                     </div>
 
-                    {/* Club · age group */}
+                    {/* Club, age group */}
                     <div style={{
                       fontSize: 12, color: 'rgba(255,255,255,0.4)',
                       marginBottom: 12,
                       maxWidth: CONTENT - 32, overflow: 'hidden',
                       whiteSpace: 'nowrap', textOverflow: 'ellipsis',
                     }}>
-                      {s.club}{s.ageGroup ? ` · ${s.ageGroup}` : ''}
+                      {s.club}{s.ageGroup ? `, ${s.ageGroup}` : ''}
                     </div>
 
                     {/* 3 stats inline */}
@@ -450,7 +450,7 @@ export default function PlayerPassport() {
               fontSize: 0,
             }}>
               <span style={{ ...MONO, display: 'inline-block', verticalAlign: 'middle', fontSize: 11, textTransform: 'uppercase', color: '#C8F25A' }}>TRAK</span>
-              <span style={{ ...MONO, display: 'inline-block', verticalAlign: 'middle', fontSize: 9, color: 'rgba(255,255,255,0.2)', marginLeft: 6 }}>· Verified Career Record</span>
+              <span style={{ ...MONO, display: 'inline-block', verticalAlign: 'middle', fontSize: 9, color: 'rgba(255,255,255,0.2)', marginLeft: 6 }}>Verified Career Record</span>
               <span style={{ ...MONO, display: 'inline-block', verticalAlign: 'middle', fontSize: 9, color: 'rgba(255,255,255,0.18)', float: 'right' }}>trak.football</span>
             </div>
 

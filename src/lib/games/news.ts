@@ -7,6 +7,7 @@ import { eventDay, eventHeading, toPlayerEvent, type PlayerEvent } from '@/lib/p
 import { rosterRows } from './shared-plans'
 import { noteSeenWrite } from '@/lib/seen-marks'
 import { i18n } from '@/lib/i18n'
+import { dayAtTime } from '@/lib/day-at-time'
 
 /* TRAK-441 slice 2 ("For you", Imad 12 Nov) and TRAK-436: what the coach sent a child that the family hasn't opened
    yet: a game plan shared or changed, and a match review published. Read from the same copies the match page reads
@@ -105,11 +106,18 @@ const ROLE_WORDS: Record<string, 'family:roleStarts' | 'family:roleBench' | 'fam
 
 /** The bell's alert for an item: a player reads his own plan and review; a parent what the match page tells them, the
  *  role and how it went, never the job or the note (TRAK-319). Opens the match page at the plan or the review. */
+/** TRAK-963: the line under an item's match: how it went ("won 3–1") for a review, else when it is
+ *  ("Sat 28 Nov at 19:00"). The match's own name when a review has no score. */
+export function newsLine(item: NewsItem) {
+  if (item.kind === 'review') {
+    const [ours, theirs] = item.score ?? [0, 0]
+    return item.score ? i18n.t(ours > theirs ? 'family:resultWon' : ours < theirs ? 'family:resultLost' : 'family:resultDrew', { score: `${ours}–${theirs}` }) : null
+  }
+  return item.event.time ? dayAtTime(eventDay(item.event), item.event.time) : `${eventDay(item.event)}, ${i18n.t('family:timeTbcLower')}`
+}
+
 export function newsAlert(item: NewsItem, as: 'player' | 'parent', childFirst: string) {
   const review = item.kind === 'review'
-  const [ours, theirs] = item.score ?? [0, 0]
-  const result = item.score ? i18n.t(ours > theirs ? 'family:resultWon' : ours < theirs ? 'family:resultLost' : 'family:resultDrew', { score: `${ours}–${theirs}` }) : null
-  const when = `${eventDay(item.event)}, ${item.event.time ?? i18n.t('family:timeTbcLower')}`
   const role = i18n.t(ROLE_WORDS[item.role ?? ''] ?? 'family:roleStarts', { name: childFirst })
   const title = as === 'player'
     // Fix 8 (Kostas, 1 Dec): one word for the match's evaluation, everywhere.
@@ -119,7 +127,7 @@ export function newsAlert(item: NewsItem, as: 'player' | 'parent', childFirst: s
       : item.kind === 'plan_changed' ? i18n.t('family:changedPrefix', { text: role }) : role
   return {
     id: `news-${review ? 'review' : 'plan'}-${item.eventId}`, title, date: item.at,
-    description: [eventHeading(item.event), review ? result : when].filter(Boolean).join(' · '),
+    description: [eventHeading(item.event), newsLine(item)].filter(Boolean).join(', '),
     path: `/${as}/event/${item.eventId}#${review ? 'review' : 'game-plan'}`,
     action: i18n.t(review ? 'family:readEvaluation' : as === 'player' ? 'family:openGamePlan' : 'family:openMatch'),
     // Kostas, 1 Dec: in the bell, "Read" (the title already says it's the evaluation), so it fits on one line beside

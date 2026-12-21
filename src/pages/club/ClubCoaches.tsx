@@ -156,7 +156,7 @@ export default function ClubCoaches() {
                 <div className="flex-1 min-w-0">
                   <div style={{ fontSize: 15, color: 'rgb(var(--t-ink))' }}>{c.name}</div>
                   <div style={{ fontSize: 12, color: 'rgb(var(--t-ink-3))' }}>
-                    {c.coachRole} · {c.team}
+                    {c.coachRole}, {c.team}
                   </div>
                 </div>
                 {c.inviteCode && (

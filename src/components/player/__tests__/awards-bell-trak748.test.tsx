@@ -38,8 +38,8 @@ describe("TRAK-748: the player's bell", () => {
     const panel = await openBell(/^Alerts, 2 unread$/)
     // The award leads: a bell title is one line. Who gave it and its match (or why) under it.
     expect(titles(panel)).toEqual(['New award: Player of the match, unread. Show details', 'New award: Player of the Week, unread. Show details'])
-    expect(within(panel).getByText('From Coach Xabi Alonso · vs Lakeside Athletic, 28 Nov')).toBeInTheDocument()
-    expect(within(panel).getByText('From Coach · Best in training all week')).toBeInTheDocument()
+    expect(within(panel).getByText('From Coach Xabi Alonso: vs Lakeside Athletic, 28 Nov')).toBeInTheDocument()
+    expect(within(panel).getByText('From Coach: Best in training all week')).toBeInTheDocument()
     await userEvent.click(within(panel).getByRole('button', { name: /^New award: Player of the match.*Show details$/ }))
     await userEvent.click(within(panel).getByRole('button', { name: 'See your awards' }))
     expect(screen.getByTestId('at')).toHaveTextContent('/player/card#awards')

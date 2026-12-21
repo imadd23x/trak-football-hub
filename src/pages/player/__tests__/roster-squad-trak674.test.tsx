@@ -55,14 +55,14 @@ describe("TRAK-674: the player's screens", () => {
   it("Home says the coach's squad, not the sign-up age group", async () => {
     server.use(roster([{ age_group: 'U18', status: 'active' }]))
     renderApp('/player/home')
-    expect(await screen.findByText('Rehearsal FC · U18')).toBeInTheDocument()
+    expect(await screen.findByText('Rehearsal FC, U18')).toBeInTheDocument()
     expect(screen.queryByText(/U17/)).toBeNull()
   })
 
   it('Home keeps the sign-up age group while the player is on no roster', async () => {
     server.use(roster([]))
     renderApp('/player/home')
-    expect(await screen.findByText('Rehearsal FC · U17')).toBeInTheDocument()
+    expect(await screen.findByText('Rehearsal FC, U17')).toBeInTheDocument()
   })
 
   it("the Profile says the coach's squad", async () => {

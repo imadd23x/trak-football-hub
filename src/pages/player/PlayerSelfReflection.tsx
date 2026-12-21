@@ -25,6 +25,7 @@ import { reportDate } from '@/lib/player-report'
 import { ANSWERS, YOUNG_ANSWERS, nextChoices, nextPeriod, reflectionDay, useJoining, useMyReflections, useSendReflection, type Band, type Joining,
   type ReflectionAnswers, OWN, answerWord } from '@/lib/self-reflection'
 import { useTranslation } from '@/lib/i18n'
+import { listLine } from '@/lib/list-line'
 
 /* TRAK-819 (IDP 9/27, index TRAK-810): the self-reflection, one question a screen (IDP v7 mockup): a word for each open
    objective, what went best, what was hard (and why, from U13), what to work on next (U12 and under: where to play
@@ -85,7 +86,7 @@ function Flow({ plan, day, after, done }: { plan: Asker; day: string | null; aft
   const step = steps[at]
   const coach = plan.coach_name?.trim()
   const named = (key: Named): string => (coach ? t(`reflection:${key}`, { name: coach }) : t(`reflection:${key}Unnamed`))
-  const eyebrow = (text?: string) => [young && t('reflection:withParent'), text].filter(Boolean).join(' · ') || undefined
+  const eyebrow = (text?: string) => listLine([young && t('reflection:withParent'), text]) || undefined
   const keys = young ? YOUNG_ANSWERS : ANSWERS
   const label = answerWord
   const choices = nextChoices(picked.hard, isPosition(plan.position) ? plan.position : null, open.map(o => o.title))

@@ -698,7 +698,7 @@ test("the player's event page at 390 px: the shared game plan", async ({ page, c
   const { unexpected, errors } = await open(page, context, '/player/event/m-next', 390, 844, plans, PLAYER)
   const section = page.getByRole('region', { name: 'Game plan' })
   await expect(section).toBeVisible()
-  await expect(section.getByText('1 · Win it back in their half')).toBeVisible()
+  await expect(section.getByText('1. Win it back in their half')).toBeVisible()
   await expect(section.getByText('Your job')).toBeVisible()
   await expect(section.getByText('Stay tight to their winger.')).toBeVisible()
   // TRAK-441: the whole line-up on the coach's pitch, his own place marked, and the bench.
@@ -944,7 +944,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     const kid = await open(phone, player, '/player/event/m-past', width, height, plans, PLAYER)
     const after = phone.getByRole('region', { name: 'After the match' })
     await expect(after.getByText('You did part of your job')).toBeVisible()
-    await expect(after.getByText('From Coach Fernando Santos · just for you')).toBeVisible()
+    await expect(after.getByText('From Coach Fernando Santos, just for you')).toBeVisible()
     await phone.waitForTimeout(500)
     await phone.screenshot({ path: testInfo.outputPath(`player-after-the-game-${width}.png`), fullPage: true })
     expect(await sideways(phone)).toBeLessThanOrEqual(0)

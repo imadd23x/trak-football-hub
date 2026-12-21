@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { aboutWord, answerWord, dueLabel, fromCoach, taskGroup, type MyTask } from '@/lib/tasks'
 import { useTranslation } from '@/lib/i18n'
+import { listLine } from '@/lib/list-line'
 import { Button } from '@/components/arc/button/button'
 import { usePlayItRightWords } from '@/lib/library/play-it-right-words'
 import { homeworkTitle } from '@/lib/play-it-right-homework'
@@ -10,7 +11,7 @@ import { AnswerButton } from './AnswerButton'
 /* TRAK-669 (coach–player rename 2/6, Makis's contract): one task on the player's My tasks (TRAK-579), moved here from
    MyTasks.tsx unchanged. Updated when the coach has changed what it's about; its title, who it's from and when it's
    due on the academy's clock; and its one answer (AnswerButton, TRAK-697), with Undo until it's due.
-   TRAK-677: in the language showing, and "From Coach · Training plan" says what it's about (Makis's rules).
+   TRAK-677: in the language showing, and "From Coach, training plan" says what it's about (Makis's rules).
    Kostas, 1 Dec: a row in My tasks' one box, under a thin line: what, who and when, then the answer under them, so
    every line stays whole on a phone.
    TRAK-894 (B1): Play It Right homework opens its five moments (title and Open); Done stays the player's to press. */
@@ -49,9 +50,9 @@ export function TaskCard({ task, offline, onAnswer, line = true, opens = true }:
           : homework ? <HomeworkTitle title={task.title} /> : task.title}</h3>
         {/* TRAK-684: the coach's name. Kostas, 1 Dec: due today is the one hint of priority; TRAK-903, a yellow box with dark words. */}
         {dueToday
-          ? <p className="text-sm text-ink-3">{[fromCoach(task.coach_name), aboutWord(task.source_type)].filter(Boolean).join(' · ')} · <span
+          ? <p className="text-sm text-ink-3">{listLine([fromCoach(task.coach_name), aboutWord(task.source_type)])}, <span
             className="rounded-md bg-attention px-1.5 py-0.5 font-medium text-on-attention">{dueLabel(task.due_at!, task.time_zone)}</span></p>
-          : <p className="text-sm text-ink-3">{[fromCoach(task.coach_name), aboutWord(task.source_type), task.due_at && dueLabel(task.due_at, task.time_zone)].filter(Boolean).join(' · ')}</p>}
+          : <p className="text-sm text-ink-3">{listLine([fromCoach(task.coach_name), aboutWord(task.source_type), task.due_at && dueLabel(task.due_at, task.time_zone)])}</p>}
       </div>
       <div className={open ? 'flex flex-wrap items-center gap-2' : undefined}>
         {open && <Button size="sm" variant="secondary" onClick={() => navigate(homeworkPath(task.task_id))}>{t('playItRight:open')}</Button>}

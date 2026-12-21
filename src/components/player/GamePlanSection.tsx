@@ -32,7 +32,7 @@ export function GamePlanSection({ plan, as, coachName, childName, updated = fals
     <h3 className="text-[13px] font-medium text-ink">{t('family:gpInstructions')}</h3>
     <ol className="mt-2 grid gap-2">
       {goals.map((goal, i) => <li key={i} className="grid gap-1 text-[13px]">
-        <span className="text-ink">{i + 1} · {shownObjective(goal.title || goal.looksLike)}</span>
+        <span className="text-ink">{i + 1}. {shownObjective(goal.title || goal.looksLike)}</span>
         {goal.title && goal.looksLike && <span className="text-ink-2">{shownObjective(goal.looksLike)}</span>}
       </li>)}
     </ol>

@@ -60,7 +60,7 @@ describe('TRAK-214 guardian Events: Match history', () => {
     // (jsdom drops rgb(var(--t-…)) colours, so the surface and border are checked in the browser.)
     expect(card).toHaveClass('rounded-2xl', 'p-3.5')
     expect(card).toHaveTextContent('Synthetic Rovers 1')
-    expect(card).toHaveTextContent('League · Home')
+    expect(card).toHaveTextContent('League, Home')
     expect(card).toHaveTextContent('W 2–1')
 
     const upcoming = screen.getByRole('region', { name: 'Upcoming' })

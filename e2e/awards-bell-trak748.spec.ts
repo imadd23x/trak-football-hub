@@ -73,7 +73,7 @@ test('phone: a new award rings Home\'s bell, and opens My card at its Awards', a
   const alert = panel.getByRole('button', { name: /^New award: Player of the match, unread/ })
   await expect(alert).toBeVisible()
   await alert.click()
-  await expect(panel.getByText('From Coach Xabi Alonso · vs Lakeside Athletic, 28 Nov')).toBeVisible()
+  await expect(panel.getByText('From Coach Xabi Alonso: vs Lakeside Athletic, 28 Nov')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
   await page.screenshot({ path: 'test-results/trak748-bell-phone.png' })
 

@@ -54,7 +54,7 @@ describe('TRAK-76: player training history', () => {
     let asked: unknown
     server.use(rpc('family_training_history', args => { asked = args; return [TECH, PLAIN] }))
     renderApp('/player/matches')
-    expect(await screen.findByText('Technical · Tactical')).toBeInTheDocument()
+    expect(await screen.findByText('Technical, Tactical')).toBeInTheDocument()
     expect(screen.getByText(formatParentDate('2026-09-23'))).toBeInTheDocument()
     expect(screen.getByText('Present')).toBeInTheDocument()
     // No structured focus: just "Training", never a guess. (In the section:
@@ -80,7 +80,7 @@ describe('TRAK-76: player training history', () => {
     expect(screen.queryByText('No training recorded yet.')).toBeNull()
     fail = false
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
-    expect(await screen.findByText('Technical · Tactical')).toBeInTheDocument()
+    expect(await screen.findByText('Technical, Tactical')).toBeInTheDocument()
   })
 
   it('tells a player waiting for approval why there is nothing yet', async () => {
@@ -102,9 +102,9 @@ describe('TRAK-76: player training history', () => {
     await waitFor(() => expect(calls).toBe(1))
     // A same-account token refresh re-reads (the result can have changed).
     await act(async () => { await supabase.auth.refreshSession() })
-    expect(await screen.findByText('Technical · Tactical')).toBeInTheDocument()
+    expect(await screen.findByText('Technical, Tactical')).toBeInTheDocument()
     await act(async () => { first.resolve(); await new Promise(r => setTimeout(r, 30)) })
-    expect(screen.getByText('Technical · Tactical')).toBeInTheDocument()
+    expect(screen.getByText('Technical, Tactical')).toBeInTheDocument()
     expect(screen.queryByText('Late')).toBeNull()
   })
 })

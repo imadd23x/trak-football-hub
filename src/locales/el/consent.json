@@ -24,7 +24,7 @@
   "reviewApprovals": "Δείτε τις εγκρίσεις",
   "reviewApproval": "Δείτε την έγκριση για το παιδί {{name}}",
   "childToApprove": "Παιδί για έγκριση",
-  "childOption": "{{name}} · Ηλικία {{age}}",
+  "childOption": "{{name}} (ηλικία {{age}})",
   "waitingCount": "{{index}} από {{count}} σε αναμονή",
   "barTitle": "Εγκρίνετε τον λογαριασμό Trak του παιδιού {{name}};",
   "barText": "Ο προπονητής καταγράφει πώς προπονείται και πώς παίζει, κι εσείς βλέπετε την πρόοδό του.",

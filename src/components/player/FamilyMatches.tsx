@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { format, parseISO } from 'date-fns'
 import { useAuth } from '@/contexts/AuthContext'
 import { dateLocale, useTranslation } from '@/lib/i18n'
+import { dayAtTime } from '@/lib/day-at-time'
 import { LoadError, MobileShell, NavBar } from '@/components/trak'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { FamilyPageTitle } from '@/components/trak/FamilyPageTitle'
@@ -68,7 +69,7 @@ export function FamilyMatches() {
               {next ? <NextMatch event={next} title={title(next)} role={roles.data?.get(next.id)}
                 line={[next.date === format(new Date(), 'yyyy-MM-dd') ? t('coachHome:today') : day(next),
                   next.time && t('coachSquad:kickOffAt', { time: next.time }), academyLine(next), side(next),
-                  next.venue && venueParts(next.venue).text].filter(Boolean).join(' · ')}
+                  next.venue && venueParts(next.venue).text].filter(Boolean).join(', ')}
                 unopened={!wasOpened(me, me, 'plan', next.id, EVER)} />
                 : <section aria-labelledby="next-match" className={card}>
                   <h2 id="next-match" className={h2}>{t('coachMatches:nextMatch')}</h2>
@@ -81,7 +82,7 @@ export function FamilyMatches() {
                     className="flex items-center gap-3 rounded-2xl-inset px-5 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                     <span className="grid min-w-0 flex-1 gap-0.5">
                       <span className="truncate text-[15px] font-medium text-ink">{title(event)}</span>
-                      <span className="truncate text-sm text-ink-3">{[day(event), event.time, side(event)].filter(Boolean).join(' · ')}</span>
+                      <span className="truncate text-sm text-ink-3">{[dayAtTime(day(event), event.time), side(event)].filter(Boolean).join(', ')}</span>
                     </span>
                     {event.status === 'cancelled' && <Badge tone="danger" size="sm">{t('coachHome:noteCancelled')}</Badge>}
                   </Link>

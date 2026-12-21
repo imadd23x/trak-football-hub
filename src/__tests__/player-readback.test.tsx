@@ -33,7 +33,7 @@ const match = (id: string, owner = account) => ({
 // TRAK-194: one line under Home's header holds position, club and age group. TRAK-435 (12 Nov): Home reads no matches
 // (no card built on match ratings), so this line is how these tests see a Home load finish.
 // TRAK-437: the position is the coach's (the season plan's read), nothing here, so the line is club and age group.
-const homeLine = (club: string) => `${club} · U15`
+const homeLine = (club: string) => `${club}, U15`
 const event = { id: 'event-a', coach_user_id: 'coach-a', title: 'Team training', event_type: 'training', published: true, event_date: '2026-09-28', starts_at: '2026-09-28T17:00:00Z', time_known: true }
 const assessment = {
   id: 'assessment-a', squad_player_id: 'squad-a', coach_user_id: 'coach-a',

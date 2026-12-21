@@ -83,7 +83,7 @@ describe('TRAK-784: ready-made objectives in the reader\'s language', () => {
     render(<><SquadObjectives objectives={squad} /><GamePlanSection plan={plan} as="player" coachName="Rami" childName="" /></>)
     expect(screen.getByText(english.preset0Title)).toBeInTheDocument()
     expect(screen.getByText(english.preset0Looks)).toBeInTheDocument()
-    expect(screen.getByText(`1 · ${english.preset1Title}`)).toBeInTheDocument()
+    expect(screen.getByText(`1. ${english.preset1Title}`)).toBeInTheDocument()
     expect(screen.getByText(english.preset1Looks)).toBeInTheDocument()
     expect(screen.getByText(OWN)).toBeInTheDocument()
     cleanup()

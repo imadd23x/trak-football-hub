@@ -8,6 +8,7 @@ import { eventDay, eventHeading, toPlayerEvent, upcomingEventsFilter, type Playe
 import { fetchCoachNames, PARENT_ASSESSMENT_COLUMNS, type ParentAssessment } from './parent-assessments'
 import { venueName } from '@/lib/venue-link'
 import { currentLanguage, i18n, SOURCE_LANGUAGE } from '@/lib/i18n'
+import { dayAtTime } from '@/lib/day-at-time'
 export type { ParentAssessment } from './parent-assessments'
 
 export interface ParentChild {
@@ -172,11 +173,12 @@ export interface ParentAlert {
  * that never saw the old version gets "New", and the title never flips back.
  */
 export function eventAlert(event: PlayerEvent, firstSeen: Record<string, number>, changes: string[] = []): ParentAlert {
-  const when = `${eventDay(event)}, ${event.time ?? i18n.t('family:timeTbcLower')}`
+  // TRAK-963: "Sat 28 Nov at 19:00", as the coach's screens.
+  const when = event.time ? dayAtTime(eventDay(event), event.time) : `${eventDay(event)}, ${i18n.t('family:timeTbcLower')}`
   const heading = eventHeading(event)
   const base = { id: `event-${event.id}`, kind: 'event' as const, targetId: event.id, date: event.updatedAt }
   if (event.status === 'cancelled') {
-    return { ...base, cancelled: true, title: i18n.t('family:alertCancelled', { heading }), description: [when, event.cancelReason].filter(Boolean).join(' · ') }
+    return { ...base, cancelled: true, title: i18n.t('family:alertCancelled', { heading }), description: [when, event.cancelReason].filter(Boolean).join('. ') }
   }
   const changed = firstSeen[event.id] !== undefined && event.sequence > firstSeen[event.id]
   return {
@@ -184,8 +186,8 @@ export function eventAlert(event: PlayerEvent, firstSeen: Record<string, number>
     title: i18n.t(changed ? 'family:alertChanged' : 'family:alertNew', { heading }),
     // Fix 6 (Kostas, 1 Dec): a changed event says what moved, as its page does ("Time: 18:00 → 19:00"), from this
     // device's copy (changesSinceSeen). With no copy to compare, or when something else changed, "Now …" as before.
-    description: changed && changes.length ? changes.join(' · ')
-      : [changed ? i18n.t('family:alertNow', { when }) : when, venueName(event.venue)].filter(Boolean).join(' · '),
+    description: changed && changes.length ? changes.join('. ')
+      : [changed ? i18n.t('family:alertNow', { when }) : when, venueName(event.venue)].filter(Boolean).join(', '),
   }
 }
 
@@ -214,7 +216,7 @@ export function parentAlerts(matches: ParentMatch[], development: ParentDevelopm
       .sort((a, b) => (Date.parse(b.created_at ?? '') || 0) - (Date.parse(a.created_at ?? '') || 0))
       .slice(0, 20).map((match): ParentAlert => ({
         id: `match-${match.id}`, kind: 'match', targetId: match.id, title: 'Match logged', date: match.created_at,
-        description: `vs ${match.opponent || match.competition || 'Unknown'}${match.team_score != null && match.opponent_score != null ? ` · ${match.team_score}–${match.opponent_score}` : ''}`,
+        description: `vs ${match.opponent || match.competition || 'Unknown'}${match.team_score != null && match.opponent_score != null ? `, ${match.team_score}–${match.opponent_score}` : ''}`,
       })),
     ...(assessments ? development?.assessments ?? [] : []).map((assessment): ParentAlert => ({
       id: `assessment-${assessment.id}`, kind: 'assessment', targetId: assessment.id, date: assessment.created_at,
@@ -225,7 +227,7 @@ export function parentAlerts(matches: ParentMatch[], development: ParentDevelopm
     })),
     ...(awards ? development?.awards ?? [] : []).map((award): ParentAlert => ({
       id: `award-${award.id}`, kind: 'award', targetId: award.id, title: formatParentAward(award.award_type), date: award.created_at,
-      description: [award.awarded_for, `by ${coach(award.coach_user_id)}`].filter(Boolean).join(' · '),
+      description: [award.awarded_for, `by ${coach(award.coach_user_id)}`].filter(Boolean).join(', '),
     })),
     ...events.map(event => eventAlert(event, eventsFirstSeen, eventChanges?.(event))),
   ].sort((a, b) => (Date.parse(b.date ?? '') || 0) - (Date.parse(a.date ?? '') || 0))

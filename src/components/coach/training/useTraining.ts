@@ -11,6 +11,7 @@ import { sessionParts, withoutGone } from '@/lib/training/build'
 import type { Again } from '@/lib/training/next'
 import type { EventRow } from '@/lib/coach-events'
 import { clubDrillFromRow, type ClubDrill } from '@/lib/training/club'
+import { objectiveKey, type ObjectiveKey } from '@/lib/objective-words'
 
 /* TRAK-294 (Training 1/5): the coach's own trainings for Training home, not cancelled (a published event is cancelled,
    never deleted), from a week ago on. (Coach-made drills left on 8 Nov; TRAK-390 bookmarks Library drills instead.)
@@ -590,4 +591,22 @@ export async function putPlanBack(client: QueryClient, uid: string | undefined, 
     if (error) throw error
   }
   await planChanged(client, uid, eventId)
+}
+
+/** TRAK-931: the ready-made season objectives of the squad picked at the top, or of every squad the coach plans on All
+ *  (`squad` null), for Drills' "For your objectives". Read again on each visit: the season plan's pages change them. */
+export function useObjectiveKeys(squad: string | null) {
+  const { user } = useAuth()
+  return useQuery({
+    queryKey: ['coach', user?.id, 'objective-keys', squad],
+    enabled: useFeature('season_plan') && !!user,
+    staleTime: 0,
+    queryFn: async (): Promise<Set<ObjectiveKey>> => {
+      let read = supabase.from('season_objectives').select('title, status, season_plans!inner(squad, coach_user_id)').eq('season_plans.coach_user_id', user!.id)
+      if (squad) read = read.eq('season_plans.squad', squad)
+      const { data, error } = await read
+      if (error) throw error
+      return new Set(data.flatMap(o => (o.status === 'retired' ? [] : objectiveKey(o.title) ?? [])))
+    },
+  })
 }

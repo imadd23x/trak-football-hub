@@ -39,7 +39,8 @@ export function SeasonObjectivesEditor({ objectives, focusKey, removeWord, onCha
         <h2 id="season-objectives" className={bare ? 'sr-only' : 'text-lg font-medium text-ink'}>{t('seasonPlan:seasonObjectives')}</h2>
         <span className="text-sm text-ink-3">{t('seasonPlan:countOfMax', { count: objectives.length, max: MAX_SEASON_OBJECTIVES })}</span>
       </div>
-      {objectives.length === 0 && <p className="text-sm text-ink-3">{t('seasonPlan:noneYet')}</p>}
+      {/* TRAK-948: in the pop-up the count and the suggestions already say it; the heading stays for screen readers. */}
+      {!bare && objectives.length === 0 && <p className="text-sm text-ink-3">{t('seasonPlan:noneYet')}</p>}
       <ol className="grid gap-4">
         {objectives.map((o, index) => (
           <li key={o.key} className="grid gap-2 rounded-xl border border-line p-3">
@@ -59,7 +60,7 @@ export function SeasonObjectivesEditor({ objectives, focusKey, removeWord, onCha
         ))}
       </ol>
       <div className="grid gap-2">
-        <h3 className="text-sm font-medium text-ink-2">{t('seasonPlan:addOne')}</h3>
+        <h3 className={bare ? 'sr-only' : 'text-sm font-medium text-ink-2'}>{t('seasonPlan:addOne')}</h3>
         <div className="flex flex-wrap gap-2">
           {presets.filter(preset => !chosen.has(preset.title)).map(preset => (
             <AddChip key={preset.title} disabled={full} title={preset.looksLike} onClick={() => onAdd(preset.title, preset.looksLike, preset.phase)}>

@@ -708,7 +708,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
             none; consent withdrawn mid-edit keeps them on screen, locked by the fieldset, with what the coach set (J5). */}
         {stepId === 'player' && formReady && (!consentWait || started) && <>
         {/* ---- 5. sliders on a light card (TRAK-229); each fill takes its band's colour ---- */}
-        <div className="rounded-2xl bg-surface border border-line p-[14px_16px] space-y-5 tablet:space-y-0 tablet:grid tablet:grid-cols-2 tablet:gap-x-10 tablet:gap-y-5">
+        <div className="rounded-2xl bg-surface border border-line p-5 laptop:p-6 space-y-5 tablet:space-y-0 tablet:grid tablet:grid-cols-2 tablet:gap-x-10 tablet:gap-y-5">
           {scheme.keys.map(key => stages
             ? <StageButtons key={key} label={t(AREA_WORD[key])} value={values[key]} onChange={setters[key]} disabled={!formReady || saving || consentWait} />
             : <SliderInput key={key} label={t(AREA_WORD[key])} value={values[key]} onChange={setters[key]} disabled={!formReady || saving || consentWait} />)}
@@ -716,7 +716,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
 
         {/* ---- 6. overall band: a plain row on a card, the bar in the band's colour as the sliders above (TRAK-852,
             Imad 16 Dec; it was a box in the band's tint, TRAK-229). Stages have none (TRAK-813). ---- */}
-        {!stages && <div role="group" aria-labelledby="assess-overall" className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-[14px_16px]">
+        {!stages && <div role="group" aria-labelledby="assess-overall" className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
           <span id="assess-overall" className="text-[15px] font-medium text-ink">{t('coachAssess:overallBand')}</span>
           <span className="flex min-w-0 items-center gap-3">
             <span aria-hidden="true" className="h-1.5 w-24 overflow-hidden rounded-full bg-raised">

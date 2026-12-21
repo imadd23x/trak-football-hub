@@ -40,6 +40,13 @@ async function loadAssessments(ids: string[]): Promise<AssessmentRow[]> {
   return (data ?? []).map(row => ({ ...row, created_at: row.created_at ?? '' }))
 }
 
+/** The coach's players and nothing else: the roster's own read, shared with it (TRAK-947: Home's Preview plan names a
+ *  line-up with it, so it waits on no consent or assessments). */
+export function useRosterPlayers() {
+  const { user } = useAuth()
+  return useQuery({ queryKey: [...ROOT(user?.id), 'players'], queryFn: () => loadPlayers(user!.id), enabled: !!user })
+}
+
 /** `everySquad`: every squad whatever the frame's pick (Games' line-ups); the frame's All (TRAK-305) counts too. */
 export function useSquadRoster({ everySquad: always = false }: { everySquad?: boolean } = {}) {
   const { user } = useAuth()
@@ -48,7 +55,7 @@ export function useSquadRoster({ everySquad: always = false }: { everySquad?: bo
   const { squad, squads, setSquad, inSquad, ready, failed, retry: retrySquads, everySquad: allPicked } = useCoachSquad(userId)
   const everySquad = always || allPicked
 
-  const all = useQuery({ queryKey: [...ROOT(userId), 'players'], queryFn: () => loadPlayers(userId!), enabled: !!userId })
+  const all = useRosterPlayers()
   // Until the squads are known the squad in view is a guess, so nothing is shown (no flash of every squad).
   // Memoized on the data, so the returned values keep their identity between renders and tabs can use them as deps.
   const players = useMemo(() => (ready && all.data ? all.data.filter(p => everySquad || inSquad(p.age_group)) : NONE),

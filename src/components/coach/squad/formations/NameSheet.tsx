@@ -33,7 +33,8 @@ export function NameSheet({ mode, problem, saving, onClose, onDone }: {
     onDone({ name: trimmed, format, shape })
   }
   const error = empty ? t('coachSquad:fmNameMissing') : problem
-  return <BottomSheet className="arc" open onOpenChange={open => { if (!open) onClose() }} title={t('coachSquad:fmNew')}>
+  // TRAK-937: the shape list is taller than the form; a laptop's card lets it open past its edge, a phone's sheet opens tall.
+  return <BottomSheet className="arc" roomForPickers initialDetent={1} open onOpenChange={open => { if (!open) onClose() }} title={t('coachSquad:fmNew')}>
     <form onSubmit={submit} className="grid gap-4 pb-4">
       <label className="grid gap-2">
         <span className="text-sm font-medium text-ink">{t('coachSquad:fmName')}</span>

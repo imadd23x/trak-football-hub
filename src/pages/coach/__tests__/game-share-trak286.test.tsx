@@ -1,7 +1,7 @@
 /**
  * TRAK-286 (Games 4/8): the plan's Share step, Review & share since TRAK-332 (Imad, 2 Nov): one card (Arc Account
- * health, adapted) reviews each part with its own Edit, and Share plan in it waits only for the logistics and the
- * face-to-face tick; it saves what's typed, then shares. Once shared, edits wait for "Share changes with N", which names
+ * health, adapted) reviews each part with its own Edit, and Share plan in it waits only for the logistics (TRAK-943 took
+ * the face-to-face tick out); it saves what's typed, then shares. Once shared, edits wait for "Share changes with N", which names
  * who changed. Needs you and Games home follow: "Plan not shared" goes once shared, "Changes not shared · N players"
  * comes while edits wait. Test people are named after footballers.
  */
@@ -117,7 +117,7 @@ afterEach(() => { cleanup(); localStorage.clear() })
 const shareStep = () => renderApp('/coach/matches/g1?tab=plan&step=share')
 
 describe('TRAK-286, TRAK-332: Review & share', { timeout: 30_000 }, () => {
-  it('reviews every part at a glance; Share plan waits for the face-to-face tick, saves what is typed, then shares', async () => {
+  it('reviews every part at a glance; Share plan is ready at once, saves what is typed, then shares', async () => {
     const user = userEvent.setup()
     const calls = store()
     shareStep()
@@ -130,9 +130,8 @@ describe('TRAK-286, TRAK-332: Review & share', { timeout: 30_000 }, () => {
     expect(within(parts).getByText('1 of 11 placed and 1 on the bench')).toBeInTheDocument()
     expect(within(parts).getByText('1 of 1 starters have one')).toBeInTheDocument()
     const share = within(card).getByRole('button', { name: 'Share plan' })
-    expect(share).toBeDisabled()
+    expect(share).toBeEnabled()
 
-    await user.click(within(card).getByRole('checkbox', { name: 'I’ve talked selection through with the players' }))
     await user.click(share)
 
     await waitFor(() => expect(calls.map(call => call.fn)).toEqual(['save plan', 'save line-up', 'share']))
@@ -195,10 +194,9 @@ describe('TRAK-286, TRAK-332: Review & share', { timeout: 30_000 }, () => {
       HttpResponse.json({ code: 'P0001', message: 'This match has kicked off, so its plan can\'t be shared' }, { status: 400 })))
     shareStep()
     const card = await screen.findByRole('region', { name: 'Game plan review' })
-    await user.click(within(card).getByRole('checkbox', { name: /talked selection through/ }))
     await user.click(within(card).getByRole('button', { name: 'Share plan' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('This match has kicked off, so its plan can\'t be shared')
-    expect(screen.getByRole('checkbox', { name: /talked selection through/ })).toBeChecked()
+    expect(within(card).getByRole('button', { name: 'Share plan' })).toBeEnabled()
   })
 
   it('a starter whose family says they can\'t make it is flagged on the pitch, and still reads the plan', async () => {
@@ -211,8 +209,7 @@ describe('TRAK-286, TRAK-332: Review & share', { timeout: 30_000 }, () => {
     expect(keeper).toHaveAccessibleName("Antonios Nikopolidis, slot 1, has a job, can't make it")
     expect(keeper.querySelector('[data-mark="absent"]')).not.toBeNull()
     await user.click(screen.getByRole('button', { name: 'Next: Review & share' }))
-    await user.click(await screen.findByRole('checkbox', { name: /talked selection through/ }))
-    await user.click(screen.getByRole('button', { name: 'Share plan' }))
+    await user.click(await screen.findByRole('button', { name: 'Share plan' }))
     expect(await screen.findByRole('region', { name: /^Shared at / })).toBeInTheDocument()
   })
 })

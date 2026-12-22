@@ -205,19 +205,19 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
       if (label === 'phone') expect(clock.y).toBeGreaterThanOrEqual(row.y + row.height)
       else expect(Math.abs((clock.y + clock.height) - (row.y + row.height))).toBeLessThanOrEqual(12)
       // TRAK-933, then Imad, 22 Dec ("way too zoomed in"): the photo is never cut to the card's shape. A phone shows it
-      // whole across the top, in its own shape; from 640 px it fills the right 62% of the card (at most 640 px), top to
-      // bottom, so a wide card no longer shows a third of it blown up.
+      // whole across the top, in its own shape. Imad, 22 Dec, again ("too zoomed in"): from 640 px it is whole too, the
+      // card's height in its own shape, on the right; only a card too narrow for it trims it, at 60% of the card.
       const img = card.locator('img').first()
       await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0), { timeout: 5000 }).toBe(true)
       const photo = await box(img)
+      const shape = await img.evaluate((el: HTMLImageElement) => el.naturalHeight / el.naturalWidth)
       if (label === 'phone') {
-        const shape = await img.evaluate((el: HTMLImageElement) => el.naturalHeight / el.naturalWidth)
         expect(Math.abs(photo.height - photo.width * shape)).toBeLessThanOrEqual(1)
         expect(photo.height).toBeLessThanOrEqual(whole.height)
       } else {
         expect(Math.abs(photo.height - whole.height)).toBeLessThanOrEqual(1)
         expect(Math.abs(photo.x + photo.width - (whole.x + whole.width))).toBeLessThanOrEqual(1)
-        expect(photo.width).toBeLessThanOrEqual(Math.min(whole.width * 0.62, 640) + 1)
+        expect(Math.abs(photo.width - Math.min(photo.height / shape, whole.width * 0.6))).toBeLessThanOrEqual(1)
       }
       await page.evaluate(() => document.fonts.ready)
       await card.screenshot({ path: info.outputPath(`874-${name.replace(' ', '-').toLowerCase()}-${width}.png`) })

@@ -126,25 +126,4 @@ describe('TRAK-363 season objectives measured on Home', () => {
     expect(attention).toHaveTextContent('Stay compact: didn’t work in the last two matches.')
     expect(attention).not.toHaveTextContent('Win it back')
   }, 30_000)
-
-  it('counts the season’s results and shows the last four as cards, then All results', async () => {
-    matches.push({ id: 'm5', day: '2026-10-31', opponent: 'Synthetic Athletic' })
-    evaluations.push(published('m5', 1, 2))
-    renderApp('/coach/home')
-    const results = await part('Results')
-    expect(results).toHaveTextContent('2won1drawn2lost')
-    const cards = within(results).getAllByRole('listitem')
-    // Newest first, four of them, then All results with the season's count.
-    expect(cards.slice(0, 4).map(c => c.textContent)).toEqual([
-      expect.stringMatching(/vs Synthetic Athletic1–2Lost$/), expect.stringMatching(/vs Synthetic Typed3–0Won$/),
-      expect.stringMatching(/vs Synthetic City0–1Lost$/), expect.stringMatching(/vs Synthetic United1–1Drew$/),
-    ])
-    expect(within(results).queryByText(/Synthetic Rovers/)).toBeNull()
-    const all = within(results).getByRole('link', { name: /All results/ })
-    expect(all).toHaveTextContent('5All results')
-    expect(all).toHaveAttribute('href', '/coach/matches/past')
-    // TRAK-915: the outcome is a coloured word, no box.
-    expect(within(cards[0]).getByText('Lost')).toHaveClass('text-danger')
-    expect(within(cards[0]).getByText('Lost').className).not.toMatch(/\bbg-|rounded/)
-  }, 30_000)
 })

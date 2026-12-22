@@ -18,7 +18,7 @@ import { EventSheet } from '@/components/trak/EventSheet'
 import { toPlayerEvent } from '@/lib/player-events'
 import { venueParts } from '@/lib/venue-link'
 import { NEXT_STEP_SIZE, NEXT_STEP_WIDTH } from '@/components/coach/next-step'
-import { DONE } from '@/components/coach/pitch-ready'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { phoneEventTime } from '@/lib/event-time'
 import { evalDay } from '@/lib/evaluation'
 import { planPath, herePath } from '@/lib/training/plans'
@@ -172,7 +172,7 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
               {sub(item)}
               {preview(item)}
             </span>
-            <span className={`${DONE} flex-none`}>{t(doneWord(item.todo))}</span>
+            <StatusPill tone="done" size="sm">{t(doneWord(item.todo))}</StatusPill>
             </div>
             {below(item)}
           </li>)}

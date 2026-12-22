@@ -1,4 +1,4 @@
-import { Badge } from '@/components/arc/badge/badge'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { currentLanguage, i18n } from '@/lib/i18n'
 
 /* TRAK-671 (coach–player rename 3/6, Makis's contract for P03): a changed event tells the player "Updated 12 Nov", the
@@ -21,5 +21,5 @@ export function updatedWords(at: string | null | undefined, timeZone?: string | 
 }
 
 export function UpdatedBadge({ at, timeZone }: { at: string | null | undefined; timeZone?: string | null }) {
-  return <Badge tone="info" size="sm">{updatedWords(at, timeZone)}</Badge>
+  return <StatusPill tone="watch" size="sm">{updatedWords(at, timeZone)}</StatusPill>
 }

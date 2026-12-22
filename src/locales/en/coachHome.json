@@ -166,7 +166,6 @@
   "todoAddSave": "Add",
   "todoAddedFor": "Added for {{day}}. It shows on your to-do that day.",
   "todoDone": "Done",
-  "todoDoneShort": "✓ Done",
   "todoAddFailed": "Couldn't add the to-do. Try again.",
   "todoTickFailed": "Couldn't tick it. Try again.",
   "todoUndo": "Undo",

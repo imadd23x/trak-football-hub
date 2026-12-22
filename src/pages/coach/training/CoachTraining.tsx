@@ -1,3 +1,4 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { i18n, useTranslation } from '@/lib/i18n'
 import { TRAINING_WORD } from '@/lib/training/words'
 import { shown as shownWord } from '@/lib/squad/trait-words'
@@ -38,7 +39,7 @@ import { GlassSegmented } from '@/components/arc/glass-segmented/glass-segmented
 import { HeroListOutline, SearchListOutline } from '@/components/coach/Outline'
 import { EditIcon } from '@/components/trak/IconAction'
 import { PageTop } from '@/components/coach/PageTop'
-import { BTN, CARD, LIST, LIST_ROW, MORE, PAST_ROW, ROW_BAR, RowWhen, SectionHeading, SquadBadge, toneBadge } from '@/components/coach/pitch-ready'
+import { BTN, CARD, LIST, LIST_ROW, MORE, PAST_ROW, ROW_BAR, RowWhen, SectionHeading, SquadBadge } from '@/components/coach/pitch-ready'
 import { PhotoCard } from '@/components/coach/PhotoCard'
 import { shownTitle } from '@/lib/event-title'
 import { dayAtTime } from '@/lib/day-at-time'
@@ -265,7 +266,7 @@ function NextTraining({ training, phase, planned, draft, sessionId, onStart, onC
       <PhotoCard id="next-training" kind="training" href={`${TRAINING_PATH}/${training.id}`} heading={t('coachTraining:nextTraining')}
         day={today ? t('coachHome:today') : day} time={time} title={shownTitle(training)} academy={academy}
         details={[venueName(training.venue), minutes ? t('coachHome:minutes', { count: minutes }) : null].filter(Boolean).join(', ')}
-        status={badge.label} startsAt={training.starts_at} countdownLabel={t('coachTraining:startsIn')} onStart={onStart}>
+        status={<StatusPill tone={trainingTone(badge.label)} mark={badge.label !== 'No plan'}>{shownWord(TRAINING_WORD, badge.label)}</StatusPill>} startsAt={training.starts_at} countdownLabel={t('coachTraining:startsIn')} onStart={onStart}>
         <span className="arc pine-buttons"><SplitButton className={NEXT_STEP_WIDTH} label={action.label} onClick={action.onClick} disabled={'disabled' in action && action.disabled}
           actions={action.more} /></span>
       </PhotoCard>
@@ -291,6 +292,10 @@ function cardBadge({ phase, started, planned, draft }: { phase: Phase; started: 
   return draft ? { label: shownWord(TRAINING_WORD, 'Draft'), tone: 'attention' } : { label: shownWord(TRAINING_WORD, 'No plan'), tone: 'attention' }
 }
 
+/** TRAK-968 (Mist): Plan ready ticks; Draft and No plan wait on the coach (No plan without its mark, Imad 22 Dec);
+ *  Today, Finished and the attendance are plain facts. `label` is trainingBadge's own word, before it's translated. */
+const trainingTone = (label: string) => label === 'Plan ready' ? 'done' : label === 'Draft' || label === 'No plan' ? 'needs' : 'fact'
+
 /** A training in a list (Upcoming, Past), as Matches' rows (TRAK-591): its name and when, its status in plain words, and
  *  the whole row opens it. TRAK-852: a row in the list's one panel, the training's colour a thin bar in it. TRAK-875: a
  *  row with Take register beside it has no status word: the button says it. */
@@ -306,7 +311,7 @@ function TrainingRow({ training, when, line, badge, action }: { training: Traini
         <span className="break-words text-base font-medium text-ink">{shownTitle(training)}</span>
         {shownLine && <span className="truncate text-[13px] tabular-nums text-ink-2">{shownLine}</span>}
       </span>
-      {badge && <span className={`${toneBadge(badge.tone)} max-w-[40%] justify-end text-right`}>{shownWord(TRAINING_WORD, badge.label)}</span>}
+      {badge && <StatusPill tone={trainingTone(badge.label)} mark={badge.label !== 'No plan'} className="max-w-[40%]">{shownWord(TRAINING_WORD, badge.label)}</StatusPill>}
     </Link>
     {action && <span className="flex-none pr-4">{action}</span>}
   </li>

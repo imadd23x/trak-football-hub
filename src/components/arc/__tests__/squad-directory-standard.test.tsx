@@ -83,11 +83,9 @@ describe('the Players list, grouped by line', () => {
 
   it('a player waiting for consent says so in a needs pill', () => {
     render(<SquadDirectory title="U16 players" players={[p('7', 'Ada', 'MID', 8, { waiting: true })]} onOpen={() => {}} />)
-    expect(screen.getByText('Waiting for consent').getAttribute('data-tone')).toBe('needs')
-    const needs = rule('.chip[data-tone="needs"]')
-    // TRAK-903 (Imad, 18 Dec): no amber words; the yellow tint carries the warning, the words stay ink.
-    expect(needs).toMatch(/color:\s*var\(--foreground\)/)
-    expect(needs).toMatch(/background:\s*color-mix\(in oklab, var\(--attention\) 10%, transparent\)/)
-    expect(needs).toMatch(/border-color:\s*color-mix\(in oklab, var\(--attention\) 25%, transparent\)/)
+    // TRAK-969: a Mist needs pill, its yellow bar the mark, the words ink.
+    const pill = screen.getByText('Waiting for consent').closest('[data-status]')!
+    expect(pill.getAttribute('data-status')).toBe('needs')
+    expect(pill.querySelector('[data-mark="bar"]')).toHaveClass('bg-attention')
   })
 })

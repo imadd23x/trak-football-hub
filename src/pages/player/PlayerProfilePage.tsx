@@ -1,9 +1,9 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { useEffect, useState } from 'react'
 import { rosterSquad, type RosterRow } from '@/lib/roster-squad'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { Check } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell, NavBar, MetadataLabel } from '@/components/trak'
@@ -20,7 +20,6 @@ import { useFamilyAcademy, useFamilyLook } from '@/components/trak/FamilyFrame'
 import { FamilyPageTitle } from '@/components/trak/FamilyPageTitle'
 import { FamilyRows, familyCard, familyColumns, familyH2, familyStack } from '@/components/trak/FamilyPage'
 import { Avatar } from '@/components/arc/avatar/avatar'
-import { Badge } from '@/components/arc/badge/badge'
 import { languageOf, useLanguage } from '@/lib/i18n'
 
 export default function PlayerProfilePage() {
@@ -268,7 +267,7 @@ function ProfileLook({ position, ageGroup }: { position?: string | null; ageGrou
             <h2 className={familyH2}>{t('settings:account')}</h2>
             <FamilyRows rows={[
               { label: t('common:calendar'), to: '/settings#calendar',
-                value: calendar.data ? <Badge tone="success" size="sm" icon={<Check />}>{t('common:inYourCalendar')}</Badge> : undefined },
+                value: calendar.data ? <StatusPill tone="done" size="sm">{t('common:inYourCalendar')}</StatusPill> : undefined },
               { label: t('settings:language'), to: '/settings#language', value: languageOf(language).name },
               // A parent whose name RLS hides is still linked: "Linked" then (live, 16 Nov: the row was empty), never "Not connected".
               ...(links.isSuccess ? [{ label: t('common:yourParent'), value: parents.length ? parents.filter(Boolean).join(', ') || t('common:linked') : t('common:notConnected') }] : []),

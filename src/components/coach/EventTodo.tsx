@@ -13,6 +13,7 @@ import { EVENT_TODO_ACTIONS, EVENT_TODO_WHENS, dueOn, eventTodoStates, firstWhen
   type EventTodoAction, type EventTodoState, type EventTodoWhen } from '@/lib/event-todo'
 import { useAddTodo, useLinkedTodos } from './home/useOwnTodos'
 import { dayAtTime } from '@/lib/day-at-time'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 
 /* TRAK-622 (Other events → To-do 2/6, spec TRAK-620; Kostas's 28 Nov mockup): Add to To-do on an "Other" event. One
    pop-up asks what to do (Invite the team, Be there, Bring or buy something, or the coach's own words) and when it shows
@@ -136,9 +137,9 @@ function AddEventTodoSheet({ event, today, open, onOpenChange }: {
 /** "In To-do", with the day it shows from when that's later than today. */
 function InTodoChip({ dueOn: day, today }: { dueOn: string; today: string }) {
   const { t } = useTranslation()
-  return <span className="whitespace-nowrap rounded-full bg-raised px-2.5 py-1 text-[13px] font-medium text-ink-2">
+  return <StatusPill tone="fact" size="sm">
     {day > today ? t('coachHome:eventTodoInFrom', { day: evalDay(day) }) : t('coachHome:upcomingInTodo')}
-  </span>
+  </StatusPill>
 }
 
 /** Add to To-do for one event, "In To-do" once it's added, "✓ Done" once its to-do is ticked (TRAK-749: one per event). */
@@ -152,8 +153,8 @@ export function EventTodoButton({ event, today, inTodo, variant = 'secondary', s
 }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
-  // TRAK-917 (Kostas, 19 Dec): "✓ Done" shows a tick, so it needs no box. "In To-do" keeps its box: no tick.
-  if (inTodo?.done) return <span className="whitespace-nowrap text-[13px] font-medium text-success">{t('coachHome:todoDoneShort')}</span>
+  // TRAK-966 (Mist): Done is a done pill with its tick, In To-do a fact pill.
+  if (inTodo?.done) return <StatusPill tone="done" size="sm">{t('coachHome:todoDoneWord')}</StatusPill>
   if (inTodo) return <InTodoChip dueOn={inTodo.dueOn} today={today} />
   return <>
     <Button type="button" variant={variant} size={size} aria-label={t('coachHome:eventTodoAddNamed', { event: event.title })}

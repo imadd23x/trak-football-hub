@@ -19,12 +19,10 @@ import { Countdown } from '@/components/arc/countdown/countdown'
    The photo is now at most a square at the top (the card's old shape on a phone), fading into the card's ground under the
    countdown; a card wider than it is tall (a laptop) is filled as before. */
 const PHOTO = { match: 'stadium', training: 'training-ground' } as const
-/** A word on the photo in a small dark pill: the status. */
-export const PHOTO_CHIP = 'inline-flex min-h-8 items-center gap-1.5 rounded-full bg-ground/70 px-3 text-[13px] font-medium text-ink'
 
 export function PhotoCard({ id, kind, href, heading, day, time, title, details, academy, status, startsAt, countdownLabel, onStart, children }: {
   id: string; kind: 'match' | 'training'; href: string; heading: string; day: string; time: string | null; title: string
-  details?: string; academy?: string | null; status: string; startsAt: string; countdownLabel: string; onStart: () => void; children: ReactNode
+  details?: string; academy?: string | null; status: ReactNode; startsAt: string; countdownLabel: string; onStart: () => void; children: ReactNode
 }) {
   const { i18n } = useTranslation()
   return (
@@ -42,7 +40,7 @@ export function PhotoCard({ id, kind, href, heading, day, time, title, details, 
         {academy && <p className="text-xs text-ink">{academy}</p>}
       </div>
       <div className="pointer-events-none z-10 mt-auto flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="pointer-events-auto flex flex-wrap items-center gap-3">{children}<span className={`${PHOTO_CHIP} pointer-events-none`}>{status}</span></div>
+        <div className="pointer-events-auto flex flex-wrap items-center gap-3">{children}<span className="pointer-events-none">{status}</span></div>
         {Date.parse(startsAt) > Date.now() && <div className="ml-auto grid w-[min(100%,360px)] justify-items-end gap-2">
           <p aria-hidden="true" className="text-[13px] font-medium text-ink-2">{countdownLabel}</p>
           <Countdown className="w-full !justify-end" target={startsAt} label={countdownLabel} completeLabel={null}

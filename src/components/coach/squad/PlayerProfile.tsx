@@ -5,6 +5,7 @@ import { FaceDrawing } from '@/components/trak/PlayerFace'
 import { Bone, BONE_CARD, Outline } from '@/components/coach/Outline'
 import { ScrollArea } from '@/components/arc/scroll-area/scroll-area'
 import { BandChip, type SquadPlayer } from '@/components/arc/blocks/team-directory/squad-directory'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { CoachAssessmentCard } from '@/components/coach/CoachAssessmentCard'
 import { LoadError } from '@/components/trak/LoadError'
 import { areasFor, schemeFor } from '@/lib/rating-areas'
@@ -170,7 +171,7 @@ export function PlayerProfile({ player, squad, coachId, picture, facts, factsFai
               <Fact label={t('coachSquad:born')}>{facts.born ? bornLine(facts.born, new Date()) : notSet}</Fact>
               <Fact label={t('coachSquad:traits')}>{facts.traits.length
                 ? <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label={t('coachSquad:traitsOf', { name: first })}>
-                    {facts.traits.map(trait => <li key={trait} className="rounded-lg border-2 border-line bg-raised px-2.5 py-0.5 text-sm font-bold text-ink">{shown(TRAIT_WORD, trait)}</li>)}
+                    {facts.traits.map(trait => <li key={trait} className="flex"><StatusPill tone="fact" size="sm">{shown(TRAIT_WORD, trait)}</StatusPill></li>)}
                   </ul>
                 : <span className="font-semibold text-ink-3">{t('coachSquad:nonePicked')}</span>}</Fact>
             </dl>}</Grows>}

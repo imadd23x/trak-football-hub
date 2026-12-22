@@ -79,10 +79,9 @@ describe('TRAK-363 season objectives in Instructions', { timeout: 30_000 }, () =
     expect(within(first).getByLabelText('Instruction')).toHaveValue('Win it back within 5 seconds')
     expect(within(first).getByLabelText('What it looks like')).toHaveValue('The nearest three press.')
     expect(within(first).getByText('Season objective: Win it back within 5 seconds')).toBeInTheDocument()
-    // TRAK-852 (Imad, 16 Dec; fault F4): a quiet chip, where it was blue on the green page.
+    // TRAK-852 (Imad, 16 Dec; fault F4): a quiet chip, where it was blue on the green page. TRAK-968: a Mist fact pill.
     const tag = within(first).getByText('Season objective: Win it back within 5 seconds')
-    expect(tag.closest('[class*="neutral"]')).not.toBeNull()
-    expect(tag.closest('[class*="info"]')).toBeNull()
+    expect(tag.closest('[data-status]')).toHaveAttribute('data-status', 'fact')
     expect(within(picks.parentElement!).queryByRole('button', { name: 'Win it back within 5 seconds' })).toBeNull()
 
     await user.type(within(first).getByLabelText('Instruction'), ', all of us')

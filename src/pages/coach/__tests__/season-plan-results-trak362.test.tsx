@@ -2,7 +2,8 @@
  * TRAK-362 (Season plan 14/18, spec TRAK-348): match results inside Home's open Season plan card. One row per published
  * match evaluation for the squad this season, newest first, with the date, the opponent and the score, said as Matches
  * home's Previous matches says it. Drafts, cancelled matches, another squad's and last season's never show. TRAK-923:
- * the latest four as cards, then All results with the season's count. Synthetic people.
+ * the latest four as cards, then All results with the season's count. TRAK-971: Kostas took Results out of the card
+ * (22 Dec); what's left here checks they stay out, and how a result is said elsewhere. Synthetic people.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, screen, within } from '@testing-library/react'
@@ -92,39 +93,14 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); forgetScreens(); localStorage.clear() })
 
-const results = async () => {
-  const card = await screen.findByRole('region', { name: 'U16 season plan' })
-  return within(card).findByRole('region', { name: 'Results' })
-}
-/** The match cards, without All results. */
-const cards = (scope: HTMLElement) => within(scope).getAllByRole('listitem').filter(li => !within(li).queryByRole('link'))
-
-describe('TRAK-362 results in the Season plan card', () => {
-  it('shows only the squad’s published matches this season, newest first, with the score said as Matches home says it', async () => {
+describe('TRAK-971 no results in the Season plan card', () => {
+  it('shows no Results, no match cards and no All results, while the season objectives stay', async () => {
     renderApp('/coach/home')
-    const list = await results()
-    expect(cards(list).map(c => c.textContent)).toEqual([
-      expect.stringMatching(/vs Synthetic United2–1Won$/),
-      expect.stringMatching(/vs Synthetic Rovers1–1Drew$/),
-    ])
-    for (const gone of ['Synthetic Draft', 'Synthetic Cancelled', 'Synthetic Juniors', 'Synthetic Old']) expect(within(list).queryByText(new RegExp(gone))).toBeNull()
-    expect(list).toHaveTextContent('1won1drawn0lost')
-  }, 30_000)
-
-  it('shows the latest four, then All results with the season’s count', async () => {
-    matches = Array.from({ length: 5 }, (_, i) => ({ id: `m-${i}`, day: `2026-10-0${i + 1}`, opponent: `Synthetic ${i + 1}` }))
-    evaluations = matches.map((m, i) => published(m.id, i, 0))
-    renderApp('/coach/home')
-    const list = await results()
-    expect(cards(list).map(c => c.textContent?.match(/Synthetic \d/)?.[0])).toEqual(['Synthetic 5', 'Synthetic 4', 'Synthetic 3', 'Synthetic 2'])
-    expect(within(list).getByRole('link', { name: /All results/ })).toHaveTextContent('5All results')
-  }, 30_000)
-
-  it('says when there is no published match yet', async () => {
-    evaluations = []
-    renderApp('/coach/home')
-    const list = await results()
-    expect(within(list).getByText('No published match yet this season.')).toBeInTheDocument()
+    const card = await screen.findByRole('region', { name: 'U16 season plan' })
+    expect(await within(card).findByRole('region', { name: 'Season objectives' })).toBeInTheDocument()
+    expect(within(card).queryByRole('region', { name: 'Results' })).toBeNull()
+    expect(within(card).queryByRole('link', { name: /All results/ })).toBeNull()
+    for (const gone of ['Synthetic United', 'Synthetic Rovers', '1won1drawn0lost']) expect(card).not.toHaveTextContent(gone)
   }, 30_000)
 })
 

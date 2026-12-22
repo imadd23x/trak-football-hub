@@ -1,7 +1,5 @@
 import { useId } from 'react'
-import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronRight } from 'lucide-react'
 import { LoadError } from '@/components/trak/LoadError'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { PlayerFace } from '@/components/trak/PlayerFace'
@@ -9,9 +7,7 @@ import { useSquadRoster } from '@/components/coach/squad/useSquadRoster'
 import { usePlayerObjectives } from '@/components/coach/season-plan/usePlayerObjectives'
 import { useObjectiveProgress } from '@/components/coach/season-plan/useObjectiveProgress'
 import { useSquadEvaluations } from '@/components/coach/season-plan/useEvaluation'
-import { gameTitle, gameWhen } from '@/components/coach/games/useGames'
 import { latestProgress, progressGroups, progressLabel, type PlayerProgress } from '@/lib/objective-progress'
-import { matchOutcome, resultCounts } from '@/lib/games/results'
 import { dateTag, loadSeasonObjectives, seasonObjectivesKey, type SeasonObjective, type SeasonPlan } from '@/lib/season-plan'
 import { measureObjectives } from '@/lib/season-objective-measure'
 import { evalDay, evaluationDates, rhythmOf, rhythmText } from '@/lib/evaluation'
@@ -22,13 +18,12 @@ import { useMatchPlans, useSquadMatches } from './useSquadMatches'
 
 /* TRAK-923 (Coach reimagined 2/6, mockup 19 Dec): what a shared season plan's row on Home opens to. The report line in
    pine (one point per report day: sent white, the due one yellow, coming ones outlined, today a small white dot); the
-   season objectives, each with a block per match that measured it; Results, the season's count and the last four
-   matches as cards, then All results; and Player objectives, four groups of faces, each face opening the season plan
-   with that player. TRAK-551's Needs your attention stays, under the season objectives. Status words have no box
-   (TRAK-915). */
+   season objectives, each with a block per match that measured it; and Player objectives, four groups of faces, each
+   face opening the season plan with that player. TRAK-551's Needs your attention stays, under the season objectives.
+   Status words have no box (TRAK-915). TRAK-971: no Results here any more; a season plan is about objectives, and
+   past matches live in Matches. */
 const H = 'text-[17px] font-semibold text-ink'
 const KIT = 'font-kit font-normal leading-none'
-const LAST_RESULTS = 4
 
 export function PlanDropdown({ coachId, squad, plan, onOpenPlayer }: {
   coachId: string; squad: string; plan: SeasonPlan
@@ -59,7 +54,6 @@ export function PlanDropdown({ coachId, squad, plan, onOpenPlayer }: {
     {plan.starts_on && plan.ends_on && <ReportLine startsOn={plan.starts_on} endsOn={plan.ends_on} every={rhythmOf(plan).every}
       today={evaluation.today} lastSent={mine?.lastDueOn ?? null} sharedOn={mine?.sharedOn ?? evaluation.today} />}
     <Objectives objectives={objectives.data ?? []} matches={matches} plans={matchPlans.data} />
-    {matches.on && <Results matches={matches} />}
     <section aria-labelledby={`plan-players-${squad}`} className="grid gap-4 border-t border-line pt-5">
       <h3 id={`plan-players-${squad}`} className={H}>{t('seasonPlan:playerObjectivesTitle')}</h3>
       <ul className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-5 p-0 laptop:grid-cols-4">
@@ -174,44 +168,5 @@ function Objectives({ objectives, matches, plans }: {
         {stuck.map(o => <p key={o.id} className="text-sm text-ink-2">{t('seasonPlan:didntWorkLastTwo', { title: shownObjective(o.title) })}</p>)}
       </div>
     </div>}
-  </section>
-}
-
-const OUTCOME_COLOUR = { success: 'text-success', neutral: 'text-ink-2', danger: 'text-danger' } as const
-
-/** The season's count, then the last four published matches as cards and All results. On a phone they scroll sideways. */
-function Results({ matches }: { matches: ReturnType<typeof useSquadMatches> }) {
-  const { t } = useTranslation()
-  const id = useId()
-  const counts = resultCounts(matches.published.map(game => matches.scores(game.id)))
-  const card = 'grid w-[152px] flex-none snap-start gap-1 rounded-2xl p-4 laptop:w-auto'
-  return <section aria-labelledby={id} className="grid min-w-0 gap-3">
-    <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
-      <h3 id={id} className={H}>{t('seasonPlan:results')}</h3>
-      {(['won', 'drawn', 'lost'] as const).map(k => <span key={k} className="inline-flex items-baseline gap-1.5 text-sm text-ink-2">
-        <b className={`${KIT} text-[28px] text-ink`}>{counts[k]}</b>{t(`seasonPlan:results_${k}`)}
-      </span>)}
-    </div>
-    {matches.published.length === 0 ? <p className="text-sm text-ink-3">{t('seasonPlan:noPublishedMatch')}</p>
-      : <ul className="-mx-1 m-0 flex list-none snap-x gap-3 overflow-x-auto p-1 laptop:mx-0 laptop:grid laptop:grid-cols-5 laptop:overflow-visible laptop:p-0">
-        {matches.published.slice(0, LAST_RESULTS).map(game => {
-          const scores = matches.scores(game.id), outcome = matchOutcome(scores.ourScore, scores.theirScore)
-          return <li key={game.id} className={`${card} bg-raised`}>
-            <span className="text-[13px] text-ink-3">{gameWhen(game).day}</span>
-            <span className="truncate text-[15px] font-medium text-ink">{gameTitle(game)}</span>
-            <span className="mt-1 flex items-end justify-between gap-2">
-              <b className={`${KIT} text-[34px] text-ink`}>{outcome.score ?? '–'}</b>
-              <span className={`text-sm font-semibold ${OUTCOME_COLOUR[outcome.tone]}`}>{outcome.word}</span>
-            </span>
-          </li>
-        })}
-        <li className="flex flex-none snap-start">
-          <Link to="/coach/matches/past"
-            className={`${card} content-center justify-items-center border border-line bg-surface hover:bg-raised/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}>
-            <b className={`${KIT} text-[34px] text-ink`}>{matches.published.length}</b>
-            <span className="inline-flex items-center gap-1 text-sm font-medium text-ink">{t('seasonPlan:allResults')}<ChevronRight size={15} aria-hidden="true" /></span>
-          </Link>
-        </li>
-      </ul>}
   </section>
 }

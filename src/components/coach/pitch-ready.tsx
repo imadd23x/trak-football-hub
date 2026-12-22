@@ -10,22 +10,10 @@ export const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visi
 export const CARD = 'rounded-2xl border-2 border-line bg-surface shadow-sm'
 export const BTN = `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-line bg-surface px-4 py-2 text-sm font-bold text-ink transition-colors hover:border-ink disabled:opacity-50 print:hidden ${FOCUS}`
 export const BTN_DARK = `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-brand bg-brand px-4 py-2 text-sm font-bold text-on-brand shadow-sm transition-colors hover:bg-brand/90 disabled:opacity-50 print:hidden ${FOCUS}`
-/* TRAK-852 (the Pen drawing, as coach Home already has it): a status is its words in the status's colour, a list is one
-   panel with a thin line between its rows, and a heading is sentence case. They were outlined chips, a bordered card a
-   row, and black capitals behind a bar. */
-const STATUS = 'inline-flex items-center gap-1 text-sm font-medium'
-/* TRAK-872 (Imad, 17 Dec, 4a-5): what waits on the coach is a solid yellow chip with dark words, what's done a green
-   chip. Quiet and lost stay words. */
-const CHIP = 'inline-flex w-fit items-center gap-1 rounded-full px-2.5 py-0.5 text-[13px] font-semibold'
-export const GOOD = `${CHIP} bg-success/10 text-success`
-export const WAIT = `${CHIP} bg-attention text-on-attention`
-/* TRAK-916 (Kostas, 19 Dec): a done status that carries a tick (Events' "Published", "All published") needs no box: the
-   tick says it. Green words. Statuses with no tick keep their chip, which is their only sign. */
-export const DONE = 'inline-flex w-fit items-center gap-1 text-[13px] font-semibold text-success'
-export const QUIET = `${STATUS} text-ink-2`
-export const LOST = `${STATUS} text-danger`
-/** A status's style for an Arc tone: a green chip good, a yellow chip waiting, red lost, else quiet. */
-export const toneBadge = (tone: string) => tone === 'success' ? GOOD : tone === 'attention' || tone === 'warning' ? WAIT : tone === 'danger' ? LOST : QUIET
+/** TRAK-968 (Mist, TRAK-964): a match or training state's Arc tone as its Mist pill's. Shared, ready and published
+ *  are done; what waits on the coach needs; anything else is a plain fact. The status pill is StatusPill. */
+export const mistTone = (tone: string): 'done' | 'needs' | 'fact' =>
+  tone === 'success' ? 'done' : tone === 'attention' || tone === 'warning' ? 'needs' : 'fact'
 /** A list's panel (the <ul>) and a row in it (the link). The row's kind, a match or a training, is ROW_BAR in its colour. */
 export const LIST = 'grid divide-y divide-line/60 overflow-hidden rounded-2xl border border-line bg-surface'
 export const LIST_ROW = 'relative flex items-center justify-between gap-3 p-4 pl-7 transition-colors hover:bg-raised/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary'

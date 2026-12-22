@@ -1,6 +1,6 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { format, parseISO } from 'date-fns'
 import { ArrowDown, ArrowRight, ArrowUp, ChevronRight, FileText } from 'lucide-react'
-import { Badge } from '@/components/arc/badge/badge'
 import { DetailLink } from '@/components/player/DetailOverList'
 import { bandStep, levelOf, reportMonth, seasonColumns, type FamilyReport } from '@/lib/player-report'
 import { BANDS, PINE_BANDS } from '@/lib/types'
@@ -87,7 +87,7 @@ export function ReportRowsLook({ reports, list, tagOf }: { reports: FamilyReport
             <span className="text-[15px] font-medium text-ink">{name}</span>
             <span className="text-sm text-ink-3">{format(parseISO(r.report.report_day), 'EEE d MMM', { locale: dateLocale() })}</span>
           </span>
-          {tag && <Badge tone={tag === 'new' ? 'success' : 'info'} size="sm">{t(`common:${tag}`)}</Badge>}
+          {tag && <StatusPill tone={tag === 'new' ? 'needs' : 'watch'} size="sm">{t(`common:${tag}`)}</StatusPill>}
           <ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
         </DetailLink>
       </li>

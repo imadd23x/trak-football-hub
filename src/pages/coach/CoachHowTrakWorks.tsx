@@ -9,6 +9,7 @@ import { useTranslation } from '@/lib/i18n'
 import { TILE_TONES, type TileTone } from '@/lib/types'
 import type words from '@/locales/en/coachHowTrakWorks.json'
 import { PageTop } from '@/components/coach/PageTop'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 
 /* TRAK-418 (11 Nov review; Kostas, 12 Nov: option A, a coach's own page). Settings › How Trak works opened a page
    written for players; a coach now reads this one. It reads in the order a coach meets Trak: first, before the season,
@@ -72,13 +73,13 @@ const First = ({ title, line }: { title: Word; line: Word }) => {
   )
 }
 
-/** A job's steps, left to right: plain tags, in order (TRAK-954: no arrows between them). */
+/** A job's steps, left to right: fact pills, in order (TRAK-954: no arrows between them; TRAK-966: Mist). */
 const Steps = ({ steps }: { steps: Word[] }) => {
   const { t } = useTranslation()
   return (
     <ol aria-label={t('coachHowTrakWorks:steps')} className="flex flex-wrap items-center gap-2">
       {steps.map(step =>
-        <li key={step} className="rounded-full border border-line bg-raised px-3 py-1 text-[13px] font-medium text-ink">{t(`coachHowTrakWorks:${step}`)}</li>)}
+        <li key={step}><StatusPill tone="fact" size="sm">{t(`coachHowTrakWorks:${step}`)}</StatusPill></li>)}
     </ol>
   )
 }

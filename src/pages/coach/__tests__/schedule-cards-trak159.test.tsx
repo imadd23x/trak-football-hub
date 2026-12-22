@@ -66,9 +66,10 @@ describe('TRAK-159: the coach calendar cards', () => {
     renderApp('/coach/schedule')
     await screen.findByText('Rained off', { selector: 'p' })
     const label = within(card('Rained off')).getByText('Cancelled')
-    // TRAK-271: the word is the danger red (the event colour is too light for text); the stripe is the event colour.
-    // TRAK-427: the state is Arc's badge; a cancelled event's is its danger tone.
-    expect(label.closest('[class*="danger"]')).not.toBeNull()
+    // TRAK-966 (Mist): the state is a risk pill; its red bar says it, the word stays ink.
+    const pill = label.closest('[data-status="risk"]')
+    expect(pill).not.toBeNull()
+    expect(pill!.querySelector('[data-mark="bar"]')!.className).toContain('bg-danger')
     // TRAK-913: the row's coloured line, as Coming up's rows draw it.
     const stripe = card('Rained off').querySelector('[aria-hidden="true"]') as HTMLElement
     expect(stripe.style.background).toBe(hexToRgb(CANCELLED_COLOR))

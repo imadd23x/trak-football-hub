@@ -121,10 +121,11 @@ describe('TRAK-623: Add to To-do on an "Other" event in Events', { timeout: 20_0
     expect(within(sheet).queryByRole('button', { name: /to To-do/ })).toBeNull()
   })
 
-  it('TRAK-749: once its to-do is ticked, the event says ✓ Done and never offers Add to To-do again', async () => {
+  it('TRAK-749: once its to-do is ticked, the event says Done (a Mist done pill, TRAK-966) and never offers Add to To-do again', async () => {
     todos = [{ id: 'old', title: 'Invite the team for Drinks', due_on: '2026-11-20', urgent: false, done_at: '2026-11-20T18:00:00Z', created_at: '2026-11-20T05:00:00Z', calendar_event_id: 'ev-drinks' }]
     renderApp('/coach/schedule')
-    expect(await within(await waitFor(() => card('Drinks'), { timeout: 8000 })).findByText('✓ Done', {}, { timeout: 8000 })).toBeInTheDocument()
+    const done = await within(await waitFor(() => card('Drinks'), { timeout: 8000 })).findByText('Done', {}, { timeout: 8000 })
+    expect(done.closest('[data-status="done"]')!.querySelector('[data-mark="tick"]')).not.toBeNull()
     expect(screen.queryByRole('button', { name: 'Add Drinks to To-do' })).toBeNull()
   })
 })

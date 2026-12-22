@@ -1,3 +1,4 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { SearchField } from '@/components/arc/search-field/search-field'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -26,7 +27,7 @@ import { ExpandingSearch, type ExpandingSearchItem } from '@/components/arc/expa
 import { DrillPitch, PitchKey } from '@/components/coach/training/library/DrillPitch'
 import { PageBookmark } from '@/components/coach/training/library/BookmarkButton'
 import { AddToTraining } from '@/components/coach/training/library/AddToTraining'
-import { AboutDrill, CHIP, ChangeNote, DetailList } from '@/components/coach/training/library/DrillInfo'
+import { AboutDrill, ChangeNote, DetailList } from '@/components/coach/training/library/DrillInfo'
 import { HEADING } from '@/components/coach/pitch-ready'
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { LoadError, WIDE_COLUMN } from '@/components/trak'
@@ -376,9 +377,9 @@ export function ClubDrillPage() {
     <LoadError what={t('coachTraining:clubDrills')} onRetry={() => void club.refetch()} retrying={club.isFetching} /></SubPage>
   if (!drill) return <SubPage title={t('coachTraining:clubDrills')}><LoadingSkeleton label={t('coachTraining:libLoadingDrill')} rows={2} /></SubPage>
   return <SubPage title={drill.name} intro={<span className="flex flex-wrap gap-1.5">
-      <span className={CHIP}>{t(CLUB_KIND_WORD[drill.kind])}</span>
-      <span className={CHIP}>{t(CLUB_GROUP_WORD[drill.group])}</span>
-      <span className={CHIP}>{t('coachTraining:clubChip')}</span>
+      <StatusPill tone="fact" size="sm">{t(CLUB_KIND_WORD[drill.kind])}</StatusPill>
+      <StatusPill tone="fact" size="sm">{t(CLUB_GROUP_WORD[drill.group])}</StatusPill>
+      <StatusPill tone="fact" size="sm">{t('coachTraining:clubChip')}</StatusPill>
     </span>}>
     <ClubDrillBody key={drill.id} drill={drill} />
   </SubPage>
@@ -549,9 +550,9 @@ function DrillHead({ drill }: { drill: LibraryDrill }) {
   const { t } = useTranslation()
   return <span className="grid gap-2">
     <span className="flex flex-wrap gap-1.5">
-      <span className={CHIP}>{kindName(drill.kind)}</span>
-      {drill.kind !== 'warmup' && <span className={CHIP}>{typeName(drill.type)}</span>}
-      {drill.focus !== 'team' && <span className={CHIP}>{drill.focus === 'individual' ? t('coachTraining:libFocusIndividual') : t('coachTraining:libFocusGoalkeeping')}</span>}
+      <StatusPill tone="fact" size="sm">{kindName(drill.kind)}</StatusPill>
+      {drill.kind !== 'warmup' && <StatusPill tone="fact" size="sm">{typeName(drill.type)}</StatusPill>}
+      {drill.focus !== 'team' && <StatusPill tone="fact" size="sm">{drill.focus === 'individual' ? t('coachTraining:libFocusIndividual') : t('coachTraining:libFocusGoalkeeping')}</StatusPill>}
     </span>
   </span>
 }

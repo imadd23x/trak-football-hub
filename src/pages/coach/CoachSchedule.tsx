@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo, useRef, type ReactNode } from 'react'
 import { ARRIVE, Bone, BoneList } from '@/components/coach/Outline'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { AlertTriangle, Check, CheckCircle2, ChevronLeft, ChevronRight, Pencil, Send, Trash2, Ban, X, FileUp, ExternalLink, MapPin, ClipboardCheck, ClipboardList, CalendarDays } from 'lucide-react'
+import { AlertTriangle, ChevronLeft, ChevronRight, Pencil, Send, Trash2, Ban, X, FileUp, ExternalLink, MapPin, ClipboardCheck, ClipboardList, CalendarDays } from 'lucide-react'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
 import { ButtonGroup, type ButtonGroupItem } from '@/components/arc/button-group/button-group'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
@@ -27,7 +27,7 @@ import { QuickAdd } from '@/components/coach/QuickAdd'
 import { useGameEvaluations } from '@/components/coach/games/useGames'
 import { useFeature, useParked } from '@/components/trak/parked'
 import {
-  CANCELLED_COLOR, COMPETITIONS, DURATIONS, clashMessage, draftClashes, EVENT_COLOR, lockedMessage, startedLocked, FAMILY_NOTE_MAX, NO_TIME_COLOR, WEEKDAYS, blankForm, canDelete, cancelPatch, dateAsDay, dayAsDate, formatEventDay,
+  CANCELLED_COLOR, COMPETITIONS, DURATIONS, clashMessage, draftClashes, EVENT_COLOR, lockedMessage, startedLocked, FAMILY_NOTE_MAX, WEEKDAYS, blankForm, canDelete, cancelPatch, dateAsDay, dayAsDate, formatEventDay,
   isCancelled, pastDateProblem, seriesDates, thisAndFollowing, whatProblem,
   type Clash, type EventKind, type EventRow, type Repeat,
 } from '@/lib/coach-events'
@@ -40,7 +40,8 @@ import { WeekPicker, type WeekDay, type WeekEvent } from '@/components/arc/block
 import { weekDays } from '@/components/trak/WeekStrip'
 import { weekdayDayMonth } from '@/lib/squad/format'
 import { addDays, format, parseISO } from 'date-fns'
-import { BTN, BTN_DARK, CARD, DONE, LIST, LIST_ROW, LOST, QUIET, ROW_BAR, RowWhen, SectionHeading, SquadBadge, WAIT } from '@/components/coach/pitch-ready'
+import { BTN, BTN_DARK, CARD, LIST, LIST_ROW, ROW_BAR, RowWhen, SectionHeading, SquadBadge } from '@/components/coach/pitch-ready'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { TimePicker } from '@/components/arc/time-picker/time-picker'
 import { Stepper } from '@/components/arc/stepper/stepper'
 import { Button } from '@/components/arc/button/button'
@@ -540,8 +541,7 @@ export default function CoachSchedule() {
               <PageTitle>{t('nav:events')}</PageTitle>
               <SquadBadge>{everySquad ? t('coachHome:allSquads') : squadName(coachSquad.squad)}</SquadBadge>
               {/* TRAK-154: the drafts waiting are the box under the month; with none, this says so. */}
-              {eventsOn && loaded && drafts.length === 0 && <span className={DONE}>
-                <CheckCircle2 aria-hidden size={16} strokeWidth={2.5} className="text-success" />{t('coachSchedule:allPublished')}</span>}
+              {eventsOn && loaded && drafts.length === 0 && <StatusPill tone="done" on="page">{t('coachSchedule:allPublished')}</StatusPill>}
             </div>
             {/* TRAK-162: the CSV import is parked; no coach is offered it. */}
             {FIXTURE_IMPORT_ENABLED && <div className="flex flex-wrap items-center gap-2.5">
@@ -601,13 +601,12 @@ export default function CoachSchedule() {
                 // TRAK-413: Trak's own "Training" and "vs …" in the language showing; the coach's title as typed.
                 const evTitle = shownTitle({ title: ev.title, opponent: row?.opponent })
                 const cancelled = !!row && isCancelled(row)
-                // TRAK-255: the state in words and colour; a draft is a dashed card only the coach sees.
+                // TRAK-255: the state in words (its pill's tone is below); a draft is a dashed card only the coach sees.
                 const state = !row ? null
-                  // TRAK-271: the word is the danger red; the event colour is too light for text, so it is the chip's edge.
-                  : cancelled ? { text: t('coachHome:noteCancelled'), color: undefined, edge: CANCELLED_COLOR, fill: 'transparent' }
-                  : !row.published ? { text: t('coachSchedule:draftOnlyYou'), color: 'rgb(var(--t-ink-3))', fill: 'transparent' }
-                  : startedLocked(row) ? { text: t('coachSchedule:startedFixed'), color: 'rgb(var(--t-ink-2))', fill: 'rgb(var(--t-raised))' }
-                  : { text: t('coachHome:notePublished'), color: 'rgb(var(--t-brand))', fill: 'transparent' }
+                  : cancelled ? t('coachHome:noteCancelled')
+                  : !row.published ? t('coachSchedule:draftOnlyYou')
+                  : startedLocked(row) ? t('coachSchedule:startedFixed')
+                  : t('coachHome:notePublished')
                 const place = ev.venue ? venueParts(ev.venue) : null
                 const sessionId = row ? registerSession.get(row.id) : undefined
                 const started = !!row && hasStarted(row)
@@ -706,14 +705,15 @@ export default function CoachSchedule() {
                           <MapPin size={13} aria-hidden="true" className="flex-none" /><span className="truncate">{place.text}</span></a>}</span>}
                       {/* The state under the place, in words, as Coming up's quiet words. */}
                       {(waiting || state || !row || (row?.event_type === 'match' && sessionId)) && <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-                        {waiting && <span className={WAIT}>{t('coachHome:needsYouTitle')}</span>}
+                        {/* TRAK-966 (Mist): Needs you waits on the coach; Cancelled is risk, Published done; a draft,
+                            Started and the plain facts are fact pills. */}
+                        {waiting && <StatusPill tone="needs" size="sm">{t('coachHome:needsYouTitle')}</StatusPill>}
                         {/* TRAK-159: an event with no time says so (the time column shows a dash); J8.5: a series week says it repeats. */}
-                        {row && !ev.time && <span className="text-[13px] font-medium" style={{ color: NO_TIME_COLOR }}>{t('coachSchedule:noTimeSet')}</span>}
-                        {row?.series_id && <span className={QUIET}>{t('coachSchedule:repeatsWeekly')}</span>}
-                        {state && <span className={cancelled ? LOST : !row?.published || startedLocked(row) ? QUIET : DONE}>
-                          {!cancelled && row?.published && !startedLocked(row) && <Check aria-hidden size={14} strokeWidth={3} />}{state.text}</span>}
-                        {!row && <span className={QUIET}>{t('coachHome:logged')}</span>}
-                        {row && row.event_type === 'match' && sessionId && <span className={QUIET}>{t('coachSchedule:matchLogged')}</span>}
+                        {row && !ev.time && <StatusPill tone="watch" size="sm">{t('coachSchedule:noTimeSet')}</StatusPill>}
+                        {row?.series_id && <StatusPill tone="fact" size="sm">{t('coachSchedule:repeatsWeekly')}</StatusPill>}
+                        {state && <StatusPill size="sm" tone={cancelled ? 'risk' : !row?.published || startedLocked(row) ? 'fact' : 'done'}>{state}</StatusPill>}
+                        {!row && <StatusPill tone="fact" size="sm">{t('coachHome:logged')}</StatusPill>}
+                        {row && row.event_type === 'match' && sessionId && <StatusPill tone="fact" size="sm">{t('coachSchedule:matchLogged')}</StatusPill>}
                       </span>}
                       {row && !cancelled && clashes.has(row.id) && (() => { const c = clashes.get(row.id)!
                         return <span className="text-[13px] font-medium text-ink">{t('coachSchedule:clashLine', { title: shownTitle(c), start: c.start, end: c.end })}</span> })()}
@@ -755,7 +755,7 @@ export default function CoachSchedule() {
                   {(ev.venue || everySquad) && <span className="truncate text-[13px] text-ink-2">
                     {[everySquad ? squadName(ev.squad) : null, ev.venue ? venueParts(ev.venue)?.text : null].filter(Boolean).join(', ')}</span>}
                 </span>
-                {!ev.row!.published && <span className={QUIET}>{t('coachHome:stateDraft')}</span>}
+                {!ev.row!.published && <StatusPill tone="fact" size="sm">{t('coachHome:stateDraft')}</StatusPill>}
               </Link>
             </li>)}
           </ul>

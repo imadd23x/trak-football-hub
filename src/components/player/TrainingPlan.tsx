@@ -1,6 +1,6 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { Badge } from '@/components/arc/badge/badge'
 import { LoadError } from '@/components/trak/LoadError'
 import { useTranslation } from '@/lib/i18n'
 import { answerWord, useAnswerTask, useMyTasks, type MyTask } from '@/lib/tasks'
@@ -67,7 +67,7 @@ function GotIt({ task, offline, onSaid }: { task: MyTask; offline: boolean; onSa
   }
   return <span className="flex items-center gap-3">
     {/* TRAK-688 (fix 10, Kostas 2 Dec): changed drills say Updated; the player's Got it stays and isn't asked again. */}
-    {(task.outdated || task.updated) && <Badge tone="info" size="sm">{t('common:updated')}</Badge>}
+    {(task.outdated || task.updated) && <StatusPill tone="watch" size="sm">{t('common:updated')}</StatusPill>}
     {/* TRAK-669: the task's one answer is AnswerButton (TRAK-697), as on My tasks. TRAK-676: named after the plan. */}
     <AnswerButton primary label={answerWord('got_it')} name={task.title} answered={task.answered} outdated={task.outdated} disabled={offline}
       undoUntil={task.due_at} onAnswer={() => send(false)} onUndo={() => send(true)} />

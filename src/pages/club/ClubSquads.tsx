@@ -9,6 +9,7 @@ import { BANDS } from '@/lib/types'
 import { AlertTriangle } from 'lucide-react'
 import { withAlpha } from '@/lib/with-alpha'
 import { i18n, useTranslation } from '@/lib/i18n'
+import { lineWord } from '@/lib/position-words'
 
 type PlayerRow = {
   id: string
@@ -224,7 +225,7 @@ export default function ClubSquads() {
                 <div className="flex-1 min-w-0">
                   <div style={{ fontSize: 14, color: 'rgb(var(--t-ink))' }}>{p.name}</div>
                   <div style={{ fontSize: 12, color: 'rgb(var(--t-ink-3))' }}>
-                    {p.position}, {p.ageGroup}
+                    {lineWord(p.position)}, {p.ageGroup}
                   </div>
                 </div>
                 <span className="px-2.5 py-1 rounded-full text-[11px]"
@@ -272,7 +273,7 @@ export default function ClubSquads() {
               <div className="flex-1 min-w-0">
                 <div style={{ fontSize: 14, color: 'rgb(var(--t-ink))' }}>{p.name}</div>
                 <div style={{ fontSize: 12, color: 'rgb(var(--t-ink-3))' }}>
-                  {p.position}, {p.ageGroup}, {t('parked:matchCount', { count: p.matchCount })}
+                  {lineWord(p.position)}, {p.ageGroup}, {t('parked:matchCount', { count: p.matchCount })}
                 </div>
                 <div style={{ fontSize: 11, color: 'rgb(var(--t-ink-3))' }}>{p.coachName}</div>
               </div>

@@ -6,6 +6,7 @@ import { scoreToBand } from '@/lib/rating-engine'
 import { BANDS } from '@/lib/types'
 import { withAlpha } from '@/lib/with-alpha'
 import { i18n, useTranslation } from '@/lib/i18n'
+import { lineWord } from '@/lib/position-words'
 
 const THRESHOLD = 7.5
 const MIN_ASSESSMENTS = 2
@@ -214,7 +215,7 @@ export default function ClubRadar() {
                     {p.name}
                   </div>
                   <div style={{ fontFamily: 'var(--t-font)', fontSize: 12, color: 'rgb(var(--t-ink-3))', marginTop: 1 }}>
-                    {p.position}, {p.team}
+                    {lineWord(p.position)}, {p.team}
                   </div>
                   <div style={{ fontFamily: 'var(--t-font-mono)', fontSize: 10, color: 'rgb(var(--t-ink-3))', marginTop: 3 }}>
                     {t('parked:radarAssessments', { count: p.assessmentCount, coach: p.coachName })}

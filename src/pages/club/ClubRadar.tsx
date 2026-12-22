@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client'
 import { scoreToBand } from '@/lib/rating-engine'
 import { BANDS } from '@/lib/types'
 import { withAlpha } from '@/lib/with-alpha'
+import { i18n, useTranslation } from '@/lib/i18n'
 
 const THRESHOLD = 7.5
 const MIN_ASSESSMENTS = 2
@@ -27,6 +28,7 @@ function initials(name: string) {
 }
 
 export default function ClubRadar() {
+  const { t } = useTranslation()
   const [players, setPlayers] = useState<RadarPlayer[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -89,7 +91,7 @@ export default function ClubRadar() {
     ])
 
     const coachNameMap: Record<string, string> = {}
-    for (const p of profiles ?? []) coachNameMap[p.user_id] = p.full_name || 'Coach'
+    for (const p of profiles ?? []) coachNameMap[p.user_id] = p.full_name || i18n.t('parked:coach')
     const coachTeamMap: Record<string, string> = {}
     for (const cd of coachDetails ?? []) coachTeamMap[cd.user_id] = cd.team || '—'
 
@@ -108,7 +110,7 @@ export default function ClubRadar() {
           name: sp.player_name,
           position: sp.position || '—',
           team: coachTeamMap[sp.coach_user_id] || '—',
-          coachName: coachNameMap[sp.coach_user_id] || 'Coach',
+          coachName: coachNameMap[sp.coach_user_id] || i18n.t('parked:coach'),
           avgScore: q.avg,
           assessmentCount: q.count,
           band: bandCfg.word,
@@ -134,7 +136,7 @@ export default function ClubRadar() {
             textTransform: 'uppercase',
             color: 'rgb(var(--t-ink-3))',
           }}>
-            Movement Radar
+            {t('parked:movementRadar')}
           </span>
         </div>
         <h1 style={{
@@ -144,7 +146,7 @@ export default function ClubRadar() {
           color: 'rgb(var(--t-ink))',
           lineHeight: 1.15,
         }}>
-          Players to Watch
+          {t('parked:playersToWatch')}
         </h1>
         <p style={{
           fontFamily: 'var(--t-font-mono)',
@@ -152,13 +154,13 @@ export default function ClubRadar() {
           color: 'rgb(var(--t-ink-3))',
           marginTop: 5,
         }}>
-          Avg score ≥ 7.5, 2+ assessments, last 60 days
+          {t('parked:radarRule')}
         </p>
       </div>
 
       {/* Content */}
       {loading ? (
-        <div style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13, paddingTop: 8 }}>Loading…</div>
+        <div style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13, paddingTop: 8 }}>{t('common:loading')}</div>
       ) : players.length === 0 ? (
         <ClubCard className="p-6">
           <div className="flex flex-col items-center text-center gap-3">
@@ -174,17 +176,17 @@ export default function ClubRadar() {
               <TrendingUp size={20} color="rgb(var(--t-ink-3))" />
             </div>
             <p style={{ fontFamily: 'var(--t-font)', fontSize: 14, color: 'rgb(var(--t-ink-2))' }}>
-              No players above the threshold yet
+              {t('parked:radarNone')}
             </p>
             <p style={{ fontFamily: 'var(--t-font)', fontSize: 12, color: 'rgb(var(--t-ink-3))', lineHeight: 1.6 }}>
-              Players need at least 2 assessments in the last 60 days to appear here. Keep your coaches assessing regularly.
+              {t('parked:radarNoneHint')}
             </p>
           </div>
         </ClubCard>
       ) : (
         <>
           <SectionLabel>
-            {players.length} {players.length === 1 ? 'player' : 'players'} flagged
+            {t('parked:radarFlagged', { count: players.length })}
           </SectionLabel>
           <div className="mt-3 space-y-2">
             {players.map(p => (
@@ -215,7 +217,7 @@ export default function ClubRadar() {
                     {p.position}, {p.team}
                   </div>
                   <div style={{ fontFamily: 'var(--t-font-mono)', fontSize: 10, color: 'rgb(var(--t-ink-3))', marginTop: 3 }}>
-                    {p.assessmentCount} assessments, speak to {p.coachName}
+                    {t('parked:radarAssessments', { count: p.assessmentCount, coach: p.coachName })}
                   </div>
                 </div>
 

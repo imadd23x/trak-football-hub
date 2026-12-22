@@ -19,6 +19,7 @@ import type homework from '@/locales/en/homework.json'
 import type howTrakWorks from '@/locales/en/howTrakWorks.json'
 import type nav from '@/locales/en/nav.json'
 import type objectives from '@/locales/en/objectives.json'
+import type parked from '@/locales/en/parked.json'
 import type jobs from '@/locales/en/jobs.json'
 import type playItRight from '@/locales/en/playItRight.json'
 import type reflection from '@/locales/en/reflection.json'
@@ -54,6 +55,7 @@ declare module 'i18next' {
       howTrakWorks: typeof howTrakWorks
       nav: typeof nav
       objectives: typeof objectives
+      parked: typeof parked
       jobs: typeof jobs
       playItRight: typeof playItRight
       reflection: typeof reflection

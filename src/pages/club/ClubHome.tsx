@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { scoreToBand } from '@/lib/rating-engine'
 import { BANDS } from '@/lib/types'
 import { withAlpha } from '@/lib/with-alpha'
+import { useTranslation } from '@/lib/i18n'
 
 type CoachRow = {
   userId: string
@@ -25,11 +26,12 @@ function getBandColor(bandKey: string) {
 }
 
 export default function ClubHome() {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const [coaches, setCoaches] = useState<CoachRow[]>([])
   const [totalPlayers, setTotalPlayers] = useState(0)
   const [assessmentsThisWeek, setAssessmentsThisWeek] = useState(0)
-  const [clubName, setClubName] = useState('Academy')
+  const [clubName, setClubName] = useState('')
   const [loading, setLoading] = useState(true)
   const [loadFailed, setLoadFailed] = useState(false)
   const [retry, setRetry] = useState(0)
@@ -43,7 +45,7 @@ export default function ClubHome() {
     setCoaches([])
     setTotalPlayers(0)
     setAssessmentsThisWeek(0)
-    setClubName('Academy')
+    setClubName('')
     setLoading(true)
     setLoadFailed(false)
     if (!userId) return () => controller.abort()
@@ -84,7 +86,7 @@ export default function ClubHome() {
       if (profileError) throw profileError
 
       const nameMap: Record<string, string> = {}
-      for (const p of profiles ?? []) { nameMap[p.user_id] = p.full_name || 'Coach' }
+      for (const p of profiles ?? []) { nameMap[p.user_id] = p.full_name || '' }
 
       // 4. Fetch all squad_players across all coaches
       const { data: squadPlayers, error: squadError } = await supabase
@@ -147,10 +149,10 @@ export default function ClubHome() {
 
         return {
           userId: cd.user_id,
-          name: nameMap[cd.user_id] || 'Coach',
+          name: nameMap[cd.user_id] || '',
           team: cd.team || '—',
           currentClub: cd.current_club || '—',
-          coachRole: cd.coach_role || 'Coach',
+          coachRole: cd.coach_role || '',
           playerCount: mySquad.length,
           assessmentsThisWeek: myWeekAssessments,
           bandDist,
@@ -180,11 +182,11 @@ export default function ClubHome() {
 
   return (
     <ClubShell>
-      <AcademyDashboardHeader club={currentAccount ? clubName : 'Academy'} coaches={ready ? coaches.length : null} />
+      <AcademyDashboardHeader club={currentAccount ? clubName : ''} coaches={ready ? coaches.length : null} />
 
       {/* Academy-wide stats */}
       <ClubCard className="p-5 mb-5">
-        <SectionLabel>Total Players</SectionLabel>
+        <SectionLabel>{t('parked:totalPlayers')}</SectionLabel>
         <div className="mt-3 flex items-end justify-between">
           <div style={{ fontFamily: 'var(--t-font)', fontWeight: 300, fontSize: 64, lineHeight: 1, color: 'rgb(var(--t-brand))' }}>
             {ready ? totalPlayers : '—'}
@@ -192,32 +194,32 @@ export default function ClubHome() {
         </div>
         <div className="mt-4 flex items-center justify-between px-4 py-3"
           style={{ background: 'rgb(var(--t-ground))', border: '1px solid rgb(var(--t-line))', borderRadius: 12 }}>
-          <span style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13 }}>Assessments this week</span>
+          <span style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13 }}>{t('parked:assessmentsThisWeek')}</span>
           <span style={{ color: 'rgb(var(--t-ink))', fontSize: 16 }}>{ready ? assessmentsThisWeek : '—'}</span>
         </div>
       </ClubCard>
 
-      <SectionLabel>Squads</SectionLabel>
+      <SectionLabel>{t('parked:squads')}</SectionLabel>
       <div className="mt-3 space-y-3">
         {failed ? (
           <div className="[&_button]:min-h-11">
-            <LoadError what="your academy overview" onRetry={() => setRetry(value => value + 1)} />
+            <LoadError what={t('parked:overviewWhat')} onRetry={() => setRetry(value => value + 1)} />
           </div>
         ) : pending ? (
-          <div style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13, paddingTop: 8 }}>Loading…</div>
+          <div style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13, paddingTop: 8 }}>{t('common:loading')}</div>
         ) : coaches.length === 0 ? (
-          <div style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13, paddingTop: 8 }}>No coaches connected yet. Trak sets up your coaches' accounts.</div>
+          <div style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13, paddingTop: 8 }}>{t('parked:noCoaches')}</div>
         ) : (
           coaches.map(c => (
             <ClubCard key={c.userId} className="p-4">
               <div className="flex items-start justify-between">
                 <div>
-                  <div style={{ fontSize: 18, color: 'rgb(var(--t-ink))' }}>{c.team || 'Squad'}</div>
-                  <div style={{ fontSize: 13, color: 'rgb(var(--t-ink-3))' }}>{c.name}, {c.coachRole}</div>
+                  <div style={{ fontSize: 18, color: 'rgb(var(--t-ink))' }}>{c.team || t('parked:squad')}</div>
+                  <div style={{ fontSize: 13, color: 'rgb(var(--t-ink-3))' }}>{c.name || t('parked:coach')}, {c.coachRole || t('parked:coach')}</div>
                 </div>
                 <div className="text-right">
-                  <div style={{ fontSize: 13, color: 'rgb(var(--t-ink))' }}>{c.playerCount} players</div>
-                  <div style={{ fontSize: 12, color: 'rgb(var(--t-ink-3))' }}>{c.assessmentsThisWeek} assessed this week</div>
+                  <div style={{ fontSize: 13, color: 'rgb(var(--t-ink))' }}>{t('parked:squadPlayers', { count: c.playerCount })}</div>
+                  <div style={{ fontSize: 12, color: 'rgb(var(--t-ink-3))' }}>{t('parked:assessedThisWeek', { count: c.assessmentsThisWeek })}</div>
                 </div>
               </div>
               {Object.keys(c.bandDist).length > 0 && (
@@ -233,7 +235,7 @@ export default function ClubHome() {
       </div>
 
       <div className="mt-6 px-4 py-3" style={{ background: 'rgb(var(--t-raised))', border: '1px solid rgb(var(--t-line))', borderRadius: 12, color: 'rgb(var(--t-ink-3))', fontSize: 12, lineHeight: 1.5 }}>
-        Read-only view. Performance data belongs to players and coaches. Club administrators can monitor activity but cannot edit player or coach records.
+        {t('parked:readOnly')}
       </div>
     </ClubShell>
   )

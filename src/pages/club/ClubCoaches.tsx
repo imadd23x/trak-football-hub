@@ -5,6 +5,8 @@ import { useAuth } from '@/contexts/AuthContext'
 import { toast } from 'sonner'
 import { UserMinus } from 'lucide-react'
 import { useParked } from '@/components/trak/parked'
+import { format } from 'date-fns'
+import { dateLocale, i18n, useTranslation } from '@/lib/i18n'
 
 type CoachRow = {
   userId: string
@@ -23,12 +25,13 @@ function initials(name: string) {
 }
 
 export default function ClubCoaches() {
+  const { t } = useTranslation()
   // TRAK-85: parked, so actions say "Coming soon" and send nothing.
   const { parked, comingSoon } = useParked()
   const { user } = useAuth()
   const [coaches, setCoaches] = useState<CoachRow[]>([])
   const [loading, setLoading] = useState(true)
-  const [clubName, setClubName] = useState('Academy')
+  const [clubName, setClubName] = useState('')
   const [removing, setRemoving] = useState<string | null>(null)
 
   useEffect(() => { if (user) loadData() }, [user])
@@ -59,7 +62,7 @@ export default function ClubCoaches() {
       .in('user_id', coachIds)
     const profileMap: Record<string, { name: string; invite_code: string | null }> = {}
     for (const p of profiles ?? []) {
-      profileMap[p.user_id] = { name: p.full_name || 'Coach', invite_code: p.invite_code }
+      profileMap[p.user_id] = { name: p.full_name || i18n.t('parked:coach'), invite_code: p.invite_code }
     }
 
     // Squad player counts per coach
@@ -98,8 +101,8 @@ export default function ClubCoaches() {
 
     const rows: CoachRow[] = coachDetails.map(cd => ({
       userId: cd.user_id,
-      name: profileMap[cd.user_id]?.name || 'Coach',
-      coachRole: cd.coach_role || 'Coach',
+      name: profileMap[cd.user_id]?.name || i18n.t('parked:coach'),
+      coachRole: cd.coach_role || i18n.t('parked:coach'),
       team: cd.team || '—',
       currentClub: cd.current_club || '—',
       inviteCode: profileMap[cd.user_id]?.invite_code ?? null,
@@ -139,12 +142,12 @@ export default function ClubCoaches() {
     <ClubShell>
       <ClubHeader club={clubName} coaches={coaches.length} />
 
-      <SectionLabel>Connected Coaches</SectionLabel>
+      <SectionLabel>{t('parked:connectedCoaches')}</SectionLabel>
       <div className="mt-3 mb-6 space-y-3">
         {loading ? (
-          <div style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13, paddingTop: 8 }}>Loading…</div>
+          <div style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13, paddingTop: 8 }}>{t('common:loading')}</div>
         ) : coaches.length === 0 ? (
-          <div style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13, paddingTop: 8 }}>No coaches connected yet. Trak sets up your coaches' accounts.</div>
+          <div style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13, paddingTop: 8 }}>{t('parked:noCoaches')}</div>
         ) : (
           coaches.map(c => (
             <ClubCard key={c.userId} className="p-4">
@@ -169,10 +172,10 @@ export default function ClubCoaches() {
                 )}
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2">
-                <Stat label="Players" value={c.playerCount} />
-                <Stat label="This Month" value={c.assessmentsThisMonth} />
-                <Stat label="Last Active" value={c.lastAssessmentDate
-                  ? new Date(c.lastAssessmentDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+                <Stat label={t('parked:players')} value={c.playerCount} />
+                <Stat label={t('parked:thisMonth')} value={c.assessmentsThisMonth} />
+                <Stat label={t('parked:lastActive')} value={c.lastAssessmentDate
+                  ? format(new Date(c.lastAssessmentDate), 'd MMM', { locale: dateLocale() })
                   : '—'} />
               </div>
               {/* Remove from academy */}
@@ -183,7 +186,7 @@ export default function ClubCoaches() {
                 style={{ background: 'rgb(var(--t-raised))', border: '1px solid rgb(var(--t-line))', color: 'rgb(var(--t-ink-3))', fontSize: 12 }}
               >
                 <UserMinus size={13} />
-                {removing === c.userId ? 'Removing…' : 'Remove from academy'}
+                {removing === c.userId ? t('parked:removing') : t('parked:removeFromAcademy')}
               </button>
             </ClubCard>
           ))
@@ -191,7 +194,7 @@ export default function ClubCoaches() {
       </div>
 
       <div className="px-4 py-3" style={{ background: 'rgb(var(--t-raised))', border: '1px solid rgb(var(--t-line))', borderRadius: 12, color: 'rgb(var(--t-ink-3))', fontSize: 12, lineHeight: 1.5 }}>
-        Players join through your academy's roster, not codes.
+        {t('parked:playersJoin')}
       </div>
     </ClubShell>
   )

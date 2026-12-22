@@ -8,6 +8,7 @@ import { scoreToBand } from '@/lib/rating-engine'
 import { BANDS } from '@/lib/types'
 import { AlertTriangle } from 'lucide-react'
 import { withAlpha } from '@/lib/with-alpha'
+import { i18n, useTranslation } from '@/lib/i18n'
 
 type PlayerRow = {
   id: string
@@ -30,6 +31,7 @@ function getBandConfig(bandKey: string) {
 }
 
 export default function ClubSquads() {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const [players, setPlayers] = useState<PlayerRow[]>([])
   const [orphanedPlayers, setOrphanedPlayers] = useState<PlayerRow[]>([])
@@ -37,7 +39,7 @@ export default function ClubSquads() {
   const [filter, setFilter] = useState<string>('All')
   const [loading, setLoading] = useState(true)
   const [coachCount, setCoachCount] = useState(0)
-  const [clubName, setClubName] = useState('Academy')
+  const [clubName, setClubName] = useState('')
   const [loadFailed, setLoadFailed] = useState(false)
   const [retry, setRetry] = useState(0)
   const [ownerId, setOwnerId] = useState<string>()
@@ -52,7 +54,7 @@ export default function ClubSquads() {
     setAgeGroups([])
     setFilter('All')
     setCoachCount(0)
-    setClubName('Academy')
+    setClubName('')
     setLoading(true)
     setLoadFailed(false)
     if (!userId) return () => controller.abort()
@@ -104,7 +106,7 @@ export default function ClubSquads() {
           .abortSignal(signal)
         if (signal.aborted) return
         if (profileError) throw profileError
-        for (const p of coachProfiles ?? []) { coachNameMap[p.user_id] = p.full_name || 'Coach' }
+        for (const p of coachProfiles ?? []) { coachNameMap[p.user_id] = p.full_name || i18n.t('parked:coach') }
       }
 
       // Fetch latest assessment per squad player for band
@@ -159,8 +161,8 @@ export default function ClubSquads() {
           name: sp.player_name,
           position: sp.position || '—',
           ageGroup: sp.age_group ?? (sp.age != null ? String(sp.age) : '—'),
-          coachName: sp.coach_user_id ? (coachNameMap[sp.coach_user_id] || 'Coach') : 'No coach',
-          latestBand: bandCfg?.word ?? 'Unassessed',
+          coachName: sp.coach_user_id ? (coachNameMap[sp.coach_user_id] || i18n.t('parked:coach')) : i18n.t('parked:noCoach'),
+          latestBand: bandCfg?.word ?? i18n.t('parked:unassessed'),
           latestBandColor: bandCfg?.color ?? '',
           matchCount,
           status: sp.status || 'active',
@@ -198,7 +200,7 @@ export default function ClubSquads() {
 
   return (
     <ClubShell>
-      <AcademyDashboardHeader club={currentAccount ? clubName : 'Academy'} coaches={ready ? coachCount : null} />
+      <AcademyDashboardHeader club={currentAccount ? clubName : ''} coaches={ready ? coachCount : null} />
 
       {/* Orphaned players alert */}
       {ready && orphanedPlayers.length > 0 && (
@@ -206,12 +208,12 @@ export default function ClubSquads() {
           <SectionLabel>
             <span className="flex items-center gap-1.5">
               <AlertTriangle size={12} style={{ color: 'rgb(var(--t-warning))' }} />
-              Players Without a Coach
+              {t('parked:playersWithoutCoach')}
             </span>
           </SectionLabel>
           <div className="mt-3 mb-6 space-y-2">
             <div className="px-4 py-3 mb-3" style={{ background: 'rgb(var(--t-warning) / 0.06)', border: '1px solid rgb(var(--t-warning) / 0.2)', borderRadius: 12, color: 'rgb(var(--t-ink-2))', fontSize: 12, lineHeight: 1.5 }}>
-              These players' coach has left the academy. Their assessment history is preserved. Assign them to a new coach to continue tracking.
+              {t('parked:orphanNote')}
             </div>
             {orphanedPlayers.map(p => (
               <ClubCard key={p.id} className="p-3 flex items-center gap-3" style={{ borderColor: 'rgb(var(--t-warning) / 0.15)' }}>
@@ -227,7 +229,7 @@ export default function ClubSquads() {
                 </div>
                 <span className="px-2.5 py-1 rounded-full text-[11px]"
                   style={{ color: 'rgb(var(--t-ink))', background: 'rgb(var(--t-warning) / 0.1)', border: '1px solid rgb(var(--t-warning) / 0.3)' }}>
-                  Unassigned
+                  {t('parked:unassigned')}
                 </span>
               </ClubCard>
             ))}
@@ -235,7 +237,7 @@ export default function ClubSquads() {
         </>
       )}
 
-      <SectionLabel>Filter by age group</SectionLabel>
+      <SectionLabel>{t('parked:filterByAgeGroup')}</SectionLabel>
       <div className="mt-3 mb-5 flex gap-2 flex-wrap">
         {(ready ? ageGroups : []).map(g => {
           const active = filter === g
@@ -244,22 +246,22 @@ export default function ClubSquads() {
               style={active
                 ? { color: 'rgb(var(--t-on-brand))', background: 'rgb(var(--t-brand))', border: '1px solid rgb(var(--t-brand))' }
                 : { color: 'rgb(var(--t-ink-3))', background: 'transparent', border: '1px solid rgb(var(--t-line))' }}>
-              {g}
+              {g === 'All' ? t('parked:allAgeGroups') : g}
             </button>
           )
         })}
       </div>
 
-      <SectionLabel>{ready ? filtered.length : '—'} Players</SectionLabel>
+      <SectionLabel>{ready ? t('parked:playersHeading', { count: filtered.length }) : t('parked:playersHeadingUnknown')}</SectionLabel>
       <div className="mt-3 space-y-2">
         {failed ? (
           <div className="[&_button]:min-h-11">
-            <LoadError what="your academy squads" onRetry={() => setRetry(value => value + 1)} />
+            <LoadError what={t('parked:squadsWhat')} onRetry={() => setRetry(value => value + 1)} />
           </div>
         ) : pending ? (
-          <div style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13, paddingTop: 8 }}>Loading…</div>
+          <div style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13, paddingTop: 8 }}>{t('common:loading')}</div>
         ) : filtered.length === 0 ? (
-          <div style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13, paddingTop: 8 }}>No players found.</div>
+          <div style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13, paddingTop: 8 }}>{t('parked:noPlayers')}</div>
         ) : (
           filtered.map(p => (
             <ClubCard key={p.id} className="p-3 flex items-center gap-3">
@@ -270,7 +272,7 @@ export default function ClubSquads() {
               <div className="flex-1 min-w-0">
                 <div style={{ fontSize: 14, color: 'rgb(var(--t-ink))' }}>{p.name}</div>
                 <div style={{ fontSize: 12, color: 'rgb(var(--t-ink-3))' }}>
-                  {p.position}, {p.ageGroup}, {p.matchCount} matches
+                  {p.position}, {p.ageGroup}, {t('parked:matchCount', { count: p.matchCount })}
                 </div>
                 <div style={{ fontSize: 11, color: 'rgb(var(--t-ink-3))' }}>{p.coachName}</div>
               </div>

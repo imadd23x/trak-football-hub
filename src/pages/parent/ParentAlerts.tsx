@@ -6,8 +6,10 @@ import { useParentChildren } from '@/contexts/ParentChildrenContext'
 import { useParentDevelopment, useParentMatches } from '@/hooks/useParentData'
 import { formatParentDate, parentAlerts } from '@/lib/parent-data'
 import { trackEvent } from '@/lib/telemetry'
+import { useTranslation } from '@/lib/i18n'
 
 export default function ParentAlerts() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
   const { selectedChild } = useParentChildren()
@@ -25,14 +27,14 @@ export default function ParentAlerts() {
   return (
     <MobileShell>
       <div className="pt-3 pb-4">
-        <h1 className="text-xl text-foreground mb-5">Alerts</h1>
+        <h1 className="text-xl text-foreground mb-5">{t('parked:alerts')}</h1>
         <ParentChildSelector />
         <ParentFamilyContent>
-          {hasError ? <ParentLoadError message="Couldn't load alerts." onRetry={() => { void matches.refetch(); void development.refetch() }} />
+          {hasError ? <ParentLoadError message={t('parked:alertsFailed')} onRetry={() => { void matches.refetch(); void development.refetch() }} />
             : loading ? <ParentLoading />
               : alerts.length === 0 ? <div className="text-center py-12">
-                <p className="text-sm text-foreground">No alerts yet</p>
-                <p className="text-xs text-muted-foreground mt-1">Match updates, assessments and recognition will appear here.</p>
+                <p className="text-sm text-foreground">{t('parked:noAlerts')}</p>
+                <p className="text-xs text-muted-foreground mt-1">{t('parked:noAlertsHint')}</p>
               </div> : <div className="divide-y divide-border">
                 {alerts.map(alert => <div key={alert.id} className="py-4">
                   <p className="text-sm text-foreground">{alert.title}</p>

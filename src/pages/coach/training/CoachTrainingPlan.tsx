@@ -149,9 +149,10 @@ function TrainingPage({ training, plan }: { training: Row; plan: Plan | null }) 
     : <StatusPill tone={plan ? 'done' : 'needs'} mark={!!plan} on="page">{plan ? t('coachTraining:readyBadge') : t('coachTraining:notPlanned')}</StatusPill>
 
   return <>
-    {/* Plan session one column (25 Nov): on a laptop, the Training plan tab drops the header's empty action row, as the
-        family pages do, so the plan starts under the title. */}
-    <PageHeader className={`[--ph-bleed:1.25rem] tablet:[--ph-bleed:2rem] ${tab === 'plan' && !primary && !secondary.length ? 'laptop:![--ph-bar:0px]' : ''}`} top={wide ? TOP_BAR : '0px'}
+    {/* TRAK-975 (Imad, 22 Dec): as the match page, on a laptop the title is in the pinned top row with the actions at its
+        end, on every tab. The Training plan tab no longer drops that row (Plan session one column, 25 Nov), so switching
+        to it moves nothing. */}
+    <PageHeader className="[--ph-bleed:1.25rem] tablet:[--ph-bleed:2rem]" top={wide ? TOP_BAR : '0px'} actionsAt={wide ? 'title' : 'bar'}
       title={shownTitle(training)} status={status}
       // TRAK-367: the trail says which training by its day, as a training's name can be long. TRAK-569 (phone review,
       // 23 Nov): no coach avatar beside it (the side menu isn't needed here), as a match's page.

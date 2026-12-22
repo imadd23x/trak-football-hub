@@ -198,7 +198,8 @@ function Game({ row, plan, players, sharedAt, evaluation }: { row: EventRow; pla
         {row.squad && <span><Users {...metaIcon} />{row.squad}</span>}
       </>}
       primary={primary} secondary={secondary} menu={draft.remove ? [...menu, draft.remove] : menu} onFold={setFolded}
-      // TRAK-878 (mockup): on a laptop Save draft and Review & share sit at the end of the title row.
+      // TRAK-878 (mockup): on a laptop Save draft and Review & share sit at the end of the title row, which is the pinned
+      // top row (TRAK-975), so they stay in one place as the page scrolls.
       actionsAt={wide ? 'title' : 'bar'} moreLabel={t('common:moreActions')}
       notice={tab === 'plan' ? planDraft.problem : tab === 'evaluation' ? evaluationDraft.problem : null}
       tabsLabel={t('coachMatches:thisMatch')} value={tab} onValueChange={next => setParams({ tab: next }, { replace: true })}

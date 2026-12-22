@@ -594,9 +594,9 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     expect(errors).toEqual([])
   })
 
-  // TRAK-633: a training with no plan yet, opened on Logistics, then its Training plan tab. On a laptop that tab drops the
-  // header's top row, so its small title has nowhere to go: at the top of the page only the page title shows, and it
-  // stays that way when scrolled. On a phone the row stays, and the small title comes once the page title has gone.
+  // TRAK-633: a training with no plan yet, opened on Logistics, then its Training plan tab. At the top of the page only
+  // the page title shows; the small title comes once the page title has gone. TRAK-975: a laptop too, as the tab keeps
+  // the header's top row (the title is in it there), so the small title takes the title's place.
   test(`Training plan tab at ${width} px: the small title never covers the page title`, async ({ page, context }, testInfo) => {
     const { unexpected, errors } = await open(page, context, '/coach/training/t-thu', width, height)
     const small = page.getByRole('button', { name: /, back to top$/ })
@@ -609,7 +609,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await page.screenshot({ path: testInfo.outputPath(`training-plan-tab-top-${width}.png`) })
     await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight }))
     await page.waitForTimeout(400)
-    await expect(small).toHaveCount(width >= 1280 ? 0 : 1)
+    await expect(small).toHaveCount(1)
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
   })

@@ -1,6 +1,7 @@
 /**
  * TRAK-290 (Games 8/8): Share at… The Share step's split button offers a time behind Share now's chevron; scheduling
- * waits for the same face-to-face tick, saves what's typed, then sends the academy's day and time. A scheduled plan
+ * waits only for a published match, as Share does (TRAK-943 took the tick out), saves what's typed, then sends the
+ * academy's day and time. A scheduled plan
  * waits with "Shares Mon 12:00": saving rewrites what waits (Imad, 29 Oct: it goes out as saved), Change time moves
  * it, Share now sends it, and at its time it is shared with no reload. The clock is faked: Mon 2 Nov 2026, 10:00 in
  * Dubai. Test people are named after footballers.
@@ -114,14 +115,13 @@ afterEach(() => { vi.useRealTimers(); cleanup(); localStorage.clear() })
 const shareStep = () => renderApp('/coach/matches/g1?tab=plan&step=share')
 
 describe('TRAK-290: Share at…', { timeout: 30_000 }, () => {
-  it('sits behind Share plan\'s chevron: it waits for the tick, saves what is typed, then schedules on the academy\'s clock', async () => {
+  it('sits behind Share plan\'s chevron: it is ready at once, saves what is typed, then schedules on the academy\'s clock', async () => {
     const user = userEvent.setup()
     const calls = store()
     shareStep()
     await screen.findByRole('region', { name: 'Game plan review' })
-    expect(screen.getByRole('button', { name: 'Share plan more actions' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Share plan more actions' })).toBeEnabled()
 
-    await user.click(screen.getByRole('checkbox', { name: /talked selection through/ }))
     await user.click(screen.getByRole('button', { name: 'Share plan more actions' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Schedule' }))
     expect(screen.getByText('Any time before kick-off. Until then, only you see it.')).toBeInTheDocument()
@@ -190,7 +190,6 @@ describe('TRAK-290: Share at…', { timeout: 30_000 }, () => {
       HttpResponse.json({ code: 'P0001', message: 'Select a time before kick-off' }, { status: 400 })))
     shareStep()
     await screen.findByRole('region', { name: 'Game plan review' })
-    await user.click(screen.getByRole('checkbox', { name: /talked selection through/ }))
     await user.click(screen.getByRole('button', { name: 'Share plan more actions' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Schedule' }))
     await pickDate(user, 'Day', '2026-11-07')

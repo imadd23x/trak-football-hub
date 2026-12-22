@@ -1,10 +1,10 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { i18n, useTranslation } from '@/lib/i18n'
 import { partName } from '@/lib/training/words'
 import type { KeyboardEvent } from 'react'
 import { Reorder, useDragControls, type DragControls } from 'motion/react'
 import { Check, GripVertical, Plus, Search } from 'lucide-react'
 import { partColour, partLine, playersLine, totalMinutes, type Part, type PlanDrill } from '@/lib/training/parts'
-import { Badge } from '@/components/arc/badge/badge'
 import { Button } from '@/components/arc/button/button'
 import { EditIcon, RemoveIcon } from '@/components/trak/IconAction'
 import { ShareIcon } from '@/components/coach/ShareEventButton'
@@ -23,7 +23,8 @@ export function DrillTile({ drill, picked, tag, onPick }: { drill: PlanDrill; pi
     {picked && <span className="absolute right-3 top-3 inline-flex h-[22px] w-[22px] items-center justify-center rounded-full bg-brand text-on-brand">
       <Check aria-hidden size={13} /></span>}
     <span className="pr-7 text-[15px] font-medium leading-snug text-ink break-words">{drill.name}</span>
-    {tag && <span className={`mt-auto rounded-full px-2.5 py-0.5 text-[12px] font-medium ${strong ? 'bg-brand/10 text-brand' : 'bg-raised text-ink-2'}`}>{tag}</span>}
+    {/* TRAK-968 (Mist): why it's offered; a strong reason (your usual, a starter, in My drills) is good, the rest plain facts. */}
+    {tag && <span className="mt-auto"><StatusPill tone={strong ? 'good' : 'fact'} size="sm">{tag}</StatusPill></span>}
   </button>
 }
 

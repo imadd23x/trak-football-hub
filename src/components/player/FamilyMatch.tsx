@@ -1,3 +1,4 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import type { UseQueryResult } from '@tanstack/react-query'
@@ -16,7 +17,6 @@ import { TOP_BAR } from '@/components/arc/blocks/sidebar-rail/sidebar-rail'
 import { PageHeader, PageHeaderPanel } from '@/components/arc/blocks/page-header/page-header'
 import { ArcProvider } from '@/components/arc/lib/arc-provider'
 import { Breadcrumb } from '@/components/arc/breadcrumb/breadcrumb'
-import { Badge } from '@/components/arc/badge/badge'
 import { LockIcon } from '@/components/icons/LockIcon'
 import { EventDetails } from './EventDetails'
 import { LineUpCard } from './LineUpCard'
@@ -86,16 +86,17 @@ export function FamilyMatch({ event, changes, updated, child, as, back, under, c
   // Not attending never reaches a family: the database's copy reads Not selected (20261107100000).
   const role = plan.data && (plan.data.plan.role === 'not_attending' ? 'not_selected' : plan.data.plan.role)
   const [ours, theirs] = review.data ? [review.data.ourScore, review.data.theirScore] : [0, 0]
-  const status = cancelled ? <Badge tone="danger" dot>{t('coachHome:noteCancelled')}</Badge>
-    : review.data ? <Badge tone={ours > theirs ? 'success' : 'neutral'} dot>{t(ours > theirs ? 'common:matchWon' : ours < theirs ? 'common:matchLost' : 'common:matchDrew', { ours, theirs })}</Badge>
-    : role ? <Badge tone={role === 'starter' ? 'success' : 'neutral'} dot>{asPlayer ? t(`common:you_${role}`) : t(`common:child_${role}`, { name: child.name })}</Badge>
+  // TRAK-967 (Mist): Cancelled is risk; Won good, Lost risk, Drew a fact; a starter good, any other place a fact.
+  const status = cancelled ? <StatusPill tone="risk" on="page">{t('coachHome:noteCancelled')}</StatusPill>
+    : review.data ? <StatusPill on="page" tone={ours > theirs ? 'good' : ours < theirs ? 'risk' : 'fact'}>{t(ours > theirs ? 'common:matchWon' : ours < theirs ? 'common:matchLost' : 'common:matchDrew', { ours, theirs })}</StatusPill>
+    : role ? <StatusPill on="page" tone={role === 'starter' ? 'good' : 'fact'}>{asPlayer ? t(`common:you_${role}`) : t(`common:child_${role}`, { name: child.name })}</StatusPill>
     : undefined
 
   const place = event.venue ? venueParts(event.venue).text : null
   const side = event.homeAway === 'home' ? t('coachSchedule:home') : event.homeAway === 'away' ? t('coachSchedule:away') : null
   const academy = academyLine(event)
-  const extra = (tab: Tab) => news.current === tab ? <Badge tone="success" size="sm">{t('common:new')}</Badge>
-    : tab === 'plan' && plan.data && planBadge(plan.data.plan.updated, event) === 'updated' ? <Badge tone="info" size="sm">{t('common:updated')}</Badge>
+  const extra = (tab: Tab) => news.current === tab ? <StatusPill tone="needs" size="sm">{t('common:new')}</StatusPill>
+    : tab === 'plan' && plan.data && planBadge(plan.data.plan.updated, event) === 'updated' ? <StatusPill tone="watch" size="sm">{t('common:updated')}</StatusPill>
     : undefined
   // An alert opens the page at the plan (#game-plan); otherwise at the latest thing the coach sent.
   const first: Tab = hash === '#game-plan' && asPlayer && plan.data ? 'plan' : review.data ? 'evaluation' : asPlayer && plan.data ? 'plan' : 'logistics'
@@ -187,7 +188,7 @@ function Evaluation({ query, eventId, child, asPlayer }: { query: UseQueryResult
   if (!query.data) return <Quiet query={query} loadFailed={t('common:couldntLoadReview')} empty={t('coachMatches:afterMatch')} />
   const review = query.data
   const asked = whatWeAsked(review.expectation, review.context, review.contextCustom)
-  const against = <Badge tone={review.against === 'above' ? 'success' : 'neutral'} dot>{t(`coachMatches:against_${review.against}`)}</Badge>
+  const against = <StatusPill tone={review.against === 'above' ? 'good' : 'fact'}>{t(`coachMatches:against_${review.against}`)}</StatusPill>
   if (!asPlayer) return <div className={split}><section className={card}>
     <h2 className={h2}>{t('common:howItWentFor', { name: child.name })}</h2>
     <p className={`mt-3 ${label}`}>{t('common:whatWeAsked')}</p>

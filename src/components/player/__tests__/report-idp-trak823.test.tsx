@@ -187,9 +187,8 @@ describe('TRAK-823: a parent reads the same report', () => {
     const objectives = screen.getByRole('region', { name: 'Objectives' })
     expect(within(objectives).getByRole('img', { name: /^Pedri: Scan before you receive: Some progress/ })).toBeInTheDocument()
     expect(within(objectives).getByText('Pedri’s choice')).toBeInTheDocument()
-    // TRAK-852 (Imad, 16 Dec; fault F4): a quiet chip, where it was blue.
-    expect(within(objectives).getByText('Pedri’s choice').closest('[class*="neutral"]')).not.toBeNull()
-    expect(within(objectives).getByText('Pedri’s choice').closest('[class*="info"]')).toBeNull()
+    // TRAK-852 (Imad, 16 Dec; fault F4): a quiet chip, where it was blue. TRAK-967: a Mist fact pill.
+    expect(within(objectives).getByText('Pedri’s choice').closest('[data-status]')).toHaveAttribute('data-status', 'fact')
     const next = screen.getByRole('region', { name: 'Next period’s objectives' })
     expect(within(next).getByText('7 Dec to 17 Jan')).toBeInTheDocument()
     expect(within(next).getByText('Win the first header')).toBeInTheDocument()

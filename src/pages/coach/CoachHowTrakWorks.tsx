@@ -9,6 +9,7 @@ import { useTranslation } from '@/lib/i18n'
 import { TILE_TONES, type TileTone } from '@/lib/types'
 import type words from '@/locales/en/coachHowTrakWorks.json'
 import { PageTop } from '@/components/coach/PageTop'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 
 /* TRAK-418 (11 Nov review; Kostas, 12 Nov: option A, a coach's own page). Settings › How Trak works opened a page
    written for players; a coach now reads this one. It reads in the order a coach meets Trak: first, before the season,
@@ -23,8 +24,9 @@ import { PageTop } from '@/components/coach/PageTop'
    colour, a dark line above each; the jobs lose their top strip, the arrows between steps and the dots before notes.
    Each job keeps its colour on its icon.
    TRAK-945 (Tarek's copy and design review, 21 Dec): every text is one of the standard's type roles (five sizes: the
-   page title, the 18 px section heading, 15 px body for names, 14 px captions, 12 px step tags); the section headings
-   lose their numbered circles, which used the brand colour for no action. */
+   page title, the 18 px section heading, 15 px body for names, 14 px captions, and the steps as the standard's small
+   status pill, 13 px, since TRAK-966); the section headings lose their numbered circles, which used the brand colour
+   for no action. */
 
 type Word = keyof typeof words
 type Icon = ComponentType<LucideProps>
@@ -68,13 +70,13 @@ const First = ({ title, line }: { title: Word; line: Word }) => {
   )
 }
 
-/** A job's steps, left to right: plain tags, in order (TRAK-954: no arrows between them). */
+/** A job's steps, left to right: fact pills, in order (TRAK-954: no arrows between them; TRAK-966: Mist). */
 const Steps = ({ steps }: { steps: Word[] }) => {
   const { t } = useTranslation()
   return (
     <ol aria-label={t('coachHowTrakWorks:steps')} className="flex flex-wrap items-center gap-2">
       {steps.map(step =>
-        <li key={step} className="rounded-full border border-line bg-raised px-3 py-1 text-[12px] font-medium text-ink">{t(`coachHowTrakWorks:${step}`)}</li>)}
+        <li key={step}><StatusPill tone="fact" size="sm">{t(`coachHowTrakWorks:${step}`)}</StatusPill></li>)}
     </ol>
   )
 }

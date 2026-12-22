@@ -9,6 +9,7 @@ import { fetchCoachNames, PARENT_ASSESSMENT_COLUMNS, type ParentAssessment } fro
 import { venueName } from '@/lib/venue-link'
 import { currentLanguage, i18n, SOURCE_LANGUAGE } from '@/lib/i18n'
 import { dayAtTime } from '@/lib/day-at-time'
+import { isAwardType } from '@/lib/player-awards'
 export type { ParentAssessment } from './parent-assessments'
 
 export interface ParentChild {
@@ -152,6 +153,7 @@ export function formatParentDate(value: string | null): string {
 }
 
 export function formatParentAward(type: string): string {
+  if (isAwardType(type)) return i18n.t(`family:alertAward_${type}`)
   return type.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
 }
 
@@ -208,26 +210,29 @@ export function parentAlerts(matches: ParentMatch[], development: ParentDevelopm
   { awards?: boolean, assessments?: boolean, events?: PlayerEvent[], eventsFirstSeen?: Record<string, number>,
     /** Fix 6: what moved since this device's copy (changesSinceSeen), for a changed event's line. */
     eventChanges?: (event: PlayerEvent) => string[] } = {}): ParentAlert[] {
-  const coach = (id: string | null) => (id && development?.coachNames[id]) || 'Coach'
+  const byCoach = (id: string | null) => {
+    const name = id ? development?.coachNames[id]?.trim() : null
+    return name && name !== 'Coach' ? i18n.t('family:alertAwardBy', { name }) : i18n.t('family:alertAwardByCoach')
+  }
   return [
     // Activity is ordered by when it was recorded, including backfilled games.
     // Copy first: the shared query cache remains in match-date order.
     ...[...matches]
       .sort((a, b) => (Date.parse(b.created_at ?? '') || 0) - (Date.parse(a.created_at ?? '') || 0))
       .slice(0, 20).map((match): ParentAlert => ({
-        id: `match-${match.id}`, kind: 'match', targetId: match.id, title: 'Match logged', date: match.created_at,
-        description: `vs ${match.opponent || match.competition || 'Unknown'}${match.team_score != null && match.opponent_score != null ? `, ${match.team_score}–${match.opponent_score}` : ''}`,
+        id: `match-${match.id}`, kind: 'match', targetId: match.id, title: i18n.t('family:alertMatchLogged'), date: match.created_at,
+        description: `${i18n.t('events:vs', { opponent: match.opponent || match.competition || i18n.t('family:alertUnknownOpponent') })}${match.team_score != null && match.opponent_score != null ? `, ${match.team_score}–${match.opponent_score}` : ''}`,
       })),
     ...(assessments ? development?.assessments ?? [] : []).map((assessment): ParentAlert => ({
       id: `assessment-${assessment.id}`, kind: 'assessment', targetId: assessment.id, date: assessment.created_at,
       title: assessmentAlertTitle(assessment.coach_user_id ? development?.coachNames[assessment.coach_user_id] : null),
       // TRAK-815: stages have no band; the alert names each one's stage.
       description: assessment.scale === 'stages' ? areasLine(assessment as unknown as Record<AreaKey, number>, FOUR_STAGES)
-        : assessment.coach_rating == null ? 'Not assessed' : bandConfig(scoreToBand(assessment.coach_rating)).word,
+        : assessment.coach_rating == null ? i18n.t('family:alertNotAssessed') : bandConfig(scoreToBand(assessment.coach_rating)).word,
     })),
     ...(awards ? development?.awards ?? [] : []).map((award): ParentAlert => ({
       id: `award-${award.id}`, kind: 'award', targetId: award.id, title: formatParentAward(award.award_type), date: award.created_at,
-      description: [award.awarded_for, `by ${coach(award.coach_user_id)}`].filter(Boolean).join(', '),
+      description: [award.awarded_for, byCoach(award.coach_user_id)].filter(Boolean).join(', '),
     })),
     ...events.map(event => eventAlert(event, eventsFirstSeen, eventChanges?.(event))),
   ].sort((a, b) => (Date.parse(b.date ?? '') || 0) - (Date.parse(a.date ?? '') || 0))

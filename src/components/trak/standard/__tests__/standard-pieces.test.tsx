@@ -13,36 +13,59 @@ describe('the standard pieces', () => {
     expect(screen.getByRole('button', { name: 'Edit' })).toBeTruthy()
   })
 
-  it('StatusPill good shows a check and success colours', () => {
-    const { container } = render(<StatusPill tone="good">All placed</StatusPill>)
-    const pill = container.firstElementChild as HTMLElement
-    expect(pill.className).toContain('text-success')
-    expect(pill.className).toContain('bg-success/10')
-    expect(pill.querySelector('svg')).toBeTruthy()
-    expect(pill.textContent).toBe('All placed')
+  /* TRAK-965 (Mist, Pen page wuASz): words always pine, colour only in the mark, bold only for what waits on you. */
+  const pill = (el: JSX.Element) => render(el).container.firstElementChild as HTMLElement
+  const mark = (p: HTMLElement) => p.querySelector('[data-mark]')
+
+  it.each([
+    ['needs', 'bar', 'bg-attention', 'font-semibold', 'text-ink'],
+    ['watch', 'bar', 'bg-attention', 'font-medium', 'text-ink'],
+    ['risk', 'bar', 'bg-danger', 'font-medium', 'text-ink'],
+    ['good', 'bar', 'bg-success', 'font-medium', 'text-ink'],
+    ['done', 'tick', 'text-success', 'font-medium', 'text-ink'],
+  ] as const)('StatusPill %s: a %s mark in %s, %s %s words', (tone, kind, colour, weight, ink) => {
+    const p = pill(<StatusPill tone={tone}>Words</StatusPill>)
+    expect(mark(p)?.getAttribute('data-mark')).toBe(kind)
+    expect(mark(p)?.getAttribute('class')).toContain(colour)
+    expect(mark(p)?.getAttribute('aria-hidden')).toBe('true')
+    expect(p.className).toContain(weight)
+    expect(p.className).toContain(ink)
+    expect(p.className).not.toMatch(/text-(success|danger|attention|on-attention)\b/)
+    expect(p.textContent).toBe('Words')
   })
 
-  it('StatusPill bare is the same words and tick with no box (TRAK-917)', () => {
-    const { container } = render(<StatusPill tone="good" bare>All changes saved</StatusPill>)
-    const pill = container.firstElementChild as HTMLElement
-    expect(pill.className).toContain('text-success')
-    expect(pill.className).not.toMatch(/\bbg-|\brounded|\bborder|\bpx-/)
-    expect(pill.querySelector('svg')).toBeTruthy()
+  it('StatusPill fact has no mark and quieter words', () => {
+    const p = pill(<StatusPill tone="fact">Default</StatusPill>)
+    expect(mark(p)).toBeNull()
+    expect(p.className).toContain('text-ink-2')
+    expect(p.className).toContain('pl-2.5')
   })
 
-  it('StatusPill needs is the solid yellow chip with dark words and no mark (TRAK-872)', () => {
-    const { container } = render(<StatusPill tone="needs">1 missing</StatusPill>)
-    const pill = container.firstElementChild as HTMLElement
-    expect(pill.className).toContain('bg-attention')
-    expect(pill.className).toContain('text-on-attention')
-    expect(pill.querySelector('svg, [data-dot]')).toBeNull()
+  it('StatusPill needs without a mark is still bold: No plan (Imad, 22 Dec)', () => {
+    const p = pill(<StatusPill tone="needs" mark={false}>No plan</StatusPill>)
+    expect(mark(p)).toBeNull()
+    expect(p.className).toContain('font-semibold')
+    expect(p.className).toContain('pl-2.5')
   })
 
-  it('StatusPill neutral shows no icon', () => {
-    const { container } = render(<StatusPill tone="neutral">Default</StatusPill>)
-    const pill = container.firstElementChild as HTMLElement
-    expect(pill.querySelector('svg, [data-dot]')).toBeNull()
-    expect(pill.className).toContain('bg-raised')
+  it('StatusPill band draws its bar in the band colour', () => {
+    const p = pill(<StatusPill tone="band" color="rgb(1, 2, 3)">Steady</StatusPill>)
+    expect((mark(p) as HTMLElement).style.background).toBe('rgb(1, 2, 3)')
+  })
+
+  it('StatusPill sizes: 26 px standard with 14 px words, 22 px compact with 13 px', () => {
+    expect(pill(<StatusPill tone="done">A</StatusPill>).className).toMatch(/min-h-\[26px\].*text-sm/)
+    expect(pill(<StatusPill tone="done" size="sm">A</StatusPill>).className).toMatch(/min-h-\[22px\].*text-\[13px\]/)
+  })
+
+  it('StatusPill surfaces: mist on a card, white on the page, glass over a photo', () => {
+    const card = pill(<StatusPill tone="fact">A</StatusPill>).className
+    const page = pill(<StatusPill tone="fact" on="page">A</StatusPill>).className
+    expect(card).toContain('bg-ground')
+    expect(card).toContain('border-line/60')
+    expect(page).toContain('bg-surface')
+    expect(page).toMatch(/\bborder-line\b(?!\/)/)
+    expect(card).toContain('[[data-event-photo]_&]:bg-ground/60')
   })
 
   it('NumberBlock exposes progress as a progressbar at 93 for 14/15', () => {
@@ -59,7 +82,7 @@ describe('the standard pieces', () => {
   })
 
   it('SectionCard renders its title as h3, pill, action and footer in order', () => {
-    render(<SectionCard title="Positions" pill={<StatusPill tone="good">All placed</StatusPill>}
+    render(<SectionCard title="Positions" pill={<StatusPill tone="done">All placed</StatusPill>}
       action={<button type="button">View pitch</button>} footer={<p>Footer</p>}><p>Body</p></SectionCard>)
     const card = screen.getByRole('region', { name: 'Positions' })
     const order = [within(card).getByRole('heading', { level: 3 }), within(card).getByText('All placed'),
@@ -72,7 +95,7 @@ describe('the standard pieces', () => {
   it('no piece uses a colour outside the tokens', () => {
     const { container } = render(<>
       <SectionLabel>A</SectionLabel>
-      {(['good', 'needs', 'neutral'] as const).map(tone => <StatusPill key={tone} tone={tone}>{tone}</StatusPill>)}
+      {(['needs', 'watch', 'risk', 'done', 'good', 'fact'] as const).map(tone => <StatusPill key={tone} tone={tone}>{tone}</StatusPill>)}
       <NumberBlock value="1" caption="c" progress={0.5} />
       <SectionCard title="T" footer="F">B</SectionCard>
     </>)

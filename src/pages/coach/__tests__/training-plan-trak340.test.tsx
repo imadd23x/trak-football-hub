@@ -362,8 +362,10 @@ describe('TRAK-340: drafts and a saved plan', { timeout: 30_000 }, () => {
     expect(card).toHaveAttribute('data-event-photo')
     expect(within(card).getByText('Draft')).toBeInTheDocument()
     const row = within(screen.getByRole('region', { name: 'Upcoming trainings' })).getByRole('link', { name: /Pressing triggers/ })
-    expect(within(row).getByText('Draft').className).toMatch(/\bbg-attention\b.*\btext-on-attention\b/) // TRAK-872: a yellow chip
-    expect(within(row).getByText('Draft').className).not.toMatch(/\bborder/)
+    // TRAK-968 (Mist): a draft waits on the coach: a needs pill with its yellow bar.
+    const draft = within(row).getByText('Draft').closest('[data-status]')!
+    expect(draft).toHaveAttribute('data-status', 'needs')
+    expect(draft.querySelector('[data-mark="bar"]')).not.toBeNull()
     expect(screen.queryByRole('heading', { name: 'Open drafts' })).toBeNull()
     await user.click(within(card).getByRole('button', { name: 'Continue plan' }))
     expect(await part('Rondo')).toBeInTheDocument()

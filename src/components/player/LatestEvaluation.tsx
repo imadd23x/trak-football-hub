@@ -1,5 +1,5 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { Link } from 'react-router-dom'
-import { Badge } from '@/components/arc/badge/badge'
 import { CategoryBar } from '@/components/trak/CategoryBar'
 import { LoadError } from '@/components/trak/LoadError'
 import { wasOpened } from '@/lib/games/news'
@@ -54,7 +54,7 @@ export function LatestReport({ childId, readerId, as }: { childId: string; reade
     <div className="flex items-center justify-between gap-3">
       <h2 id="latest-report" className="text-lg font-medium text-ink">{t('common:latestReport')}</h2>
       <span className="flex items-center gap-2 text-sm text-ink-3">
-        {reportMonth(latest.report.report_day)}{fresh && <Badge tone="success" size="sm">{t('common:new')}</Badge>}
+        {reportMonth(latest.report.report_day)}{fresh && <StatusPill tone="needs" size="sm">{t('common:new')}</StatusPill>}
       </span>
     </div>
     {now && <BandBars assessment={now} />}

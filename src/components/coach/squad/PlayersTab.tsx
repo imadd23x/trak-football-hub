@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { COACH_SCREEN_PATH } from '@/lib/coach-places'
 import { useAuth } from '@/contexts/AuthContext'
 import type { PositionGroup, SquadPlayer } from '@/components/arc/blocks/team-directory/squad-directory'
-import { Badge } from '@/components/arc/badge/badge'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { Button } from '@/components/arc/button/button'
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
@@ -98,8 +98,8 @@ export function PlayersTab({ roster, openId = null, report = false, sent = null,
       waiting: roster.consentPending.has(p.id),
       flag: watchOf.has(p.id) ? <WatchBadge watch={watchOf.get(p.id)} />
         // TRAK-423: a state, like Draft; the Assess button is on the player's page.
-        : owed.get(p.id) === 'assess' ? <Badge tone="attention" size="sm">{t('coachHome:stateDue')}</Badge>
-        : owed.get(p.id) === 'draft' ? <Badge tone="attention" size="sm">{t('coachHome:stateDraft')}</Badge> : undefined,
+        : owed.get(p.id) === 'assess' ? <StatusPill tone="needs" size="sm">{t('coachHome:stateDue')}</StatusPill>
+        : owed.get(p.id) === 'draft' ? <StatusPill tone="needs" size="sm">{t('coachHome:stateDraft')}</StatusPill> : undefined,
     }
   })
   const squadOf = new Map(roster.players.map(p => [p.id, p.age_group?.trim() || null]))

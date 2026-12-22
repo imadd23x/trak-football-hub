@@ -97,14 +97,13 @@ describe('Formations on the design standard', () => {
     expect(state.saveAsync).not.toHaveBeenCalled()
   })
 
-  it('its saved state is green words with a tick, no box, in a live region (TRAK-917)', () => {
+  it('its saved state is a Mist done pill with its tick, in a live region (TRAK-965)', () => {
     show([formation()])
     const statuses = within(screen.getByRole('region', { name: 'Saturday 4-3-3' })).getAllByRole('status')
     const saved = statuses.find(status => status.textContent?.includes('All changes saved'))
-    const words = saved?.querySelector('.text-success') as HTMLElement
-    expect(words).not.toBeNull()
-    expect(words.querySelector('svg')).not.toBeNull()
-    expect(words.className).not.toMatch(/\bbg-|\brounded|\bborder/)
+    const pill = saved?.querySelector('[data-status="done"]') as HTMLElement
+    expect(pill).not.toBeNull()
+    expect(pill.querySelector('[data-mark="tick"]')).not.toBeNull()
   })
 
   it("Delete and Set for matchday sit in the card's footer", () => {
@@ -116,10 +115,10 @@ describe('Formations on the design standard', () => {
     expect(within(footer).getByRole('heading', { name: 'Set for matchday' })).toBeInTheDocument()
   })
 
-  it('the default badge is a neutral pill', () => {
+  it('the default badge is a fact pill', () => {
     show([formation({ isDefault: true })])
     const badge = screen.getByText('Default for 11 a side')
-    expect(badge.closest('.bg-raised')).not.toBeNull()
+    expect(badge.closest('[data-status="fact"]')).not.toBeNull()
   })
 })
 

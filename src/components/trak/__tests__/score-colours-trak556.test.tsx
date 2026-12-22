@@ -55,9 +55,11 @@ describe('TRAK-556: one score, one colour', () => {
   it("the coach's assessment card shows its overall band in the band's pill (TRAK-557)", () => {
     const { container } = render(<MemoryRouter><CoachAssessmentCard assessment={{ id: 'as-557', created_at: '2026-11-22T10:00:00Z',
       published_at: '2026-11-22T10:00:00Z', work_rate: 8, tactical: 8, attitude: 8, technical: 8, physical: 8, coachability: 7 }} /></MemoryRouter>)
-    const pills = [...container.querySelectorAll<HTMLElement>('span[style*="background"]')].filter(el => el.textContent === 'Good')
-    const css = (c: string) => c.startsWith('#') ? rgb(c) : c // jsdom keeps a border's hex as written
-    expect(pills.map(el => [css(el.style.background || el.style.backgroundColor), css(el.style.borderColor)])).toEqual([[rgb('#DCFCE7'), rgb('#15803D')]])
+    // TRAK-969: a Mist band pill, the bar in the band's own colour (its Pine token), the word in ink.
+    const pills = [...container.querySelectorAll<HTMLElement>('[data-status="band"]')].filter(el => el.textContent === 'Good')
+    expect(pills).toHaveLength(1)
+    // jsdom drops a colour written with var(), so this checks only that the bar is drawn.
+    expect(pills[0].querySelector('[data-mark="bar"]')).not.toBeNull()
   })
 
   it("a band's pill keeps its band's colour, with white words on violet and crimson", () => {

@@ -1,3 +1,4 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { useTranslation } from '@/lib/i18n'
 import { whyWord } from '@/lib/training/words'
 import { useMemo, useState } from 'react'
@@ -9,7 +10,6 @@ import { libraryOf, partLine, partsFromSaved, shownPlanDrill, type Part } from '
 import { adapt, setupFor, playersOf, applySuggestion, type Adaptation } from '@/lib/training/turnout'
 import { useHere, useRegisters, useSavePlan, useSquadSize, type Plan, type Training } from '@/components/coach/training/useTraining'
 import { TakeRegister } from '@/components/coach/TakeRegister'
-import { Badge } from '@/components/arc/badge/badge'
 import { Button } from '@/components/arc/button/button'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { EditIcon } from '@/components/trak/IconAction'
@@ -131,13 +131,14 @@ function PartColumn({ part, index, squad, adaptation, choice, onChoose, onChange
   const lib = libraryOf(part.drill)
   // TRAK-409: a Library drill in the coach's language while it is still the Library's own.
   const shown = part.drill ? shownPlanDrill(part.drill, squad) : null
-  const badge = !adaptation ? null : adaptation.status === 'same' ? { label: t('coachTraining:noChange'), tone: 'success' as const }
-    : adaptation.status === 'adjust' ? { label: t('coachTraining:adjust'), tone: 'warning' as const }
-    : adaptation.status === 'swap' ? { label: t('coachTraining:swap'), tone: 'warning' as const } : { label: t('coachTraining:checkIt'), tone: 'neutral' as const }
+  // TRAK-968 (Mist): No change is good; Adjust and Swap wait on the coach; Check it is a plain fact.
+  const badge = !adaptation ? null : adaptation.status === 'same' ? { label: t('coachTraining:noChange'), tone: 'good' as const }
+    : adaptation.status === 'adjust' ? { label: t('coachTraining:adjust'), tone: 'needs' as const }
+    : adaptation.status === 'swap' ? { label: t('coachTraining:swap'), tone: 'needs' as const } : { label: t('coachTraining:checkIt'), tone: 'fact' as const }
   const offer = adaptation && (adaptation.status === 'adjust' || (adaptation.status === 'swap' && !!adaptation.alt))
   return <article aria-label={part.name} className="flex h-full flex-col gap-2 rounded-xl border border-line p-3.5">
     <span className="text-[13px] text-ink-3">{partLine(part, index)}</span>
-    {badge && <span><Badge size="sm" tone={badge.tone}>{badge.label}</Badge></span>}
+    {badge && <StatusPill size="sm" tone={badge.tone}>{badge.label}</StatusPill>}
     <p className="text-[15px] font-medium text-ink break-words">{shown?.name ?? t('coachTraining:noDrillYet')}</p>
     <p className="text-[13px] text-ink-3">{t('coachHome:minutes', { count: part.minutes })}{lib && shown
       ? t('coachTraining:plannedDetail', { detail: [shown.numbers, shown.area].filter(Boolean).join(', ') })

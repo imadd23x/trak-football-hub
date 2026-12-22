@@ -77,10 +77,8 @@
   "matchByMatch": "{{title}}: αγώνας προς αγώνα",
   "needsAttention": "Χρειάζεται την προσοχή σας",
   "didntWorkLastTwo": "{{title}}: δεν λειτούργησε στους δύο τελευταίους αγώνες.",
-  "results": "Αποτελέσματα",
   "showFewer": "Λιγότερα",
   "showAll": "Όλα ({{count}})",
-  "noPublishedMatch": "Δεν υπάρχει ακόμα δημοσιευμένος αγώνας αυτή τη σεζόν.",
   "loadingHowPlanWent": "Φόρτωση του πώς πήγε το πλάνο…",
   "noInstructions": "Χωρίς οδηγίες",
   "seasonObjectiveOf": "Στόχος σεζόν: {{name}}",
@@ -428,9 +426,5 @@
   "openPlayer": "Άνοιγμα παίκτη",
   "editPositions": "Επεξεργασία θέσεων",
   "reportsSentWord": "αναφορές στάλθηκαν",
-  "results_won": "νίκες",
-  "results_drawn": "ισοπαλίες",
-  "results_lost": "ήττες",
-  "allResults": "Όλα τα αποτελέσματα",
   "openPlayerObjectives": "Άνοιξε τους στόχους: {{name}}"
 }

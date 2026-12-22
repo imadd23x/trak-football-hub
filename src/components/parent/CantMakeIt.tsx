@@ -9,6 +9,11 @@ import { ABSENCE_REASONS, absenceReasonWord, type AbsenceReason } from '@/lib/ab
 import { dateLocale, useTranslation } from '@/lib/i18n'
 import { refusalText } from '@/lib/refusal-words'
 
+/** TRAK-949 (J4): the database's refusals say why (absence_target's 42501, a reason not on the list's 22023); anything
+ *  else, such as no connection, is one clear line, not the browser's "TypeError: Failed to fetch". */
+const problemText = (error: Error & { code?: string }, who: 'you' | 'parent', t: ReturnType<typeof useTranslation>['t']) =>
+  error.code === '42501' || error.code === '22023' ? refusalText(error.message) : t(`family:couldntSendAnswer_${who}`)
+
 /* TRAK-137 (J8.14, Imad 8 Oct): like a school register, everyone counts as
    coming; a guardian reports the exception (or, since TRAK-183, a player at or
    above their academy's consent age, for themselves). The database decides who may and
@@ -58,7 +63,7 @@ export function CantMakeIt({ event, child, self = false, onDone, full = false }:
   })
 
   if (closed(event)) return null
-  const refusal = change.error && <p role="alert" className="text-sm text-destructive mt-2">{refusalText(change.error.message)}</p>
+  const refusal = change.error && <p role="alert" className="text-sm text-destructive mt-2">{problemText(change.error, who, t)}</p>
   // TRAK-808 (Kostas, 13 Dec): the actions are plain buttons, not pills like the reasons: the event's boxes' corners
   // and border, and Tell the coach filled.
   const action = 'min-h-11 shrink-0 px-5 rounded-2xl border text-sm font-semibold focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50'
@@ -117,8 +122,9 @@ export function CantMakeItButton({ event, child, self = false }: { event: Player
 }
 
 /** TRAK-728 (player look): Undo on an event's row, beside "You can't make it". The same undo as in Details; the
- *  database refuses it after kick-off. */
+ *  database refuses it after kick-off. Only the player's own rows show it, so its words say "you". */
 export function UndoCantMakeIt({ event, child, label }: { event: PlayerEvent; child: { id: string }; label: string }) {
+  const { t } = useTranslation()
   const client = useQueryClient()
   const undo = useMutation({
     mutationFn: async () => {
@@ -130,6 +136,6 @@ export function UndoCantMakeIt({ event, child, label }: { event: PlayerEvent; ch
   if (closed(event)) return null
   return <span className="grid justify-items-end gap-1">
     <ArcButton variant="secondary" size="sm" loading={undo.isPending} onClick={() => undo.mutate()}>{label}</ArcButton>
-    {undo.error && <span role="alert" className="text-sm text-danger">{refusalText(undo.error.message)}</span>}
+    {undo.error && <span role="alert" className="text-sm text-danger">{problemText(undo.error, 'you', t)}</span>}
   </span>
 }

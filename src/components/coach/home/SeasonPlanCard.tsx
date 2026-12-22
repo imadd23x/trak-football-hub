@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronDown, ChevronUp } from 'lucide-react'
-import { Badge } from '@/components/arc/badge/badge'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { Button } from '@/components/arc/button/button'
 import { LoadError } from '@/components/trak/LoadError'
 import { Bone, Outline } from '@/components/coach/Outline'
@@ -93,7 +93,7 @@ function SquadPlanCard({ coachId, squad, onOpen, className }: { coachId: string;
         {/* TRAK-573 (Kostas, 23 Nov): no calendar icon; "Not started" or "Not shared yet" says it. */}
         <div className="grid min-w-0 flex-1 justify-items-start gap-1">
           <Title squad={squad} years={plan ? years : null} />
-          <Badge tone={plan ? 'attention' : 'neutral'} size="md" pill>{plan ? t('seasonPlan:notSharedYet') : t('seasonPlan:notStarted')}</Badge>
+          <StatusPill tone={plan ? 'needs' : 'fact'}>{plan ? t('seasonPlan:notSharedYet') : t('seasonPlan:notStarted')}</StatusPill>
         </div>
         <Button size="sm" className="relative" onClick={() => toPlan()}>{plan ? t('seasonPlan:continue') : t('seasonPlan:start')}</Button>
       </div>
@@ -113,9 +113,10 @@ function SquadPlanCard({ coachId, squad, onOpen, className }: { coachId: string;
         onClick={event => { if (!(event.target as HTMLElement).closest('button, a')) toggle() }}>
         <SquadMark squad={squad} />
         <button type="button" aria-expanded={open} aria-controls={`season-plan-body-${squad}`} onClick={toggle}
-          className="grid min-h-11 min-w-0 flex-1 justify-items-start gap-1 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary laptop:w-[240px] laptop:flex-none">
+          className="grid min-h-11 min-w-min flex-1 justify-items-start gap-1 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary laptop:w-[240px] laptop:flex-none">
           <Title squad={squad} years={years} />
-          <Badge tone={label.tone} size="md" dot={label.tone === 'success'} pill>{label.text}</Badge>
+          {/* TRAK-969: the pill never wraps; on a phone where it can't sit beside the weeks left, they drop to their own line. */}
+          <StatusPill tone={label.tone === 'success' ? 'done' : 'needs'} className="whitespace-nowrap">{label.text}</StatusPill>
         </button>
         {!open && <SeasonBar plan={plan} left={left} />}
         {/* TRAK-923: open, the weeks left, View plan and the arrow; on a phone on their own line, View plan at its right.
@@ -176,12 +177,15 @@ function SeasonBar({ plan, left }: { plan: SeasonPlan; left: string | null }) {
   </div>
 }
 
-/** TRAK-922: faint pitch lines at a row's right (the touchline, the box, halfway and its circle), as the mockup draws
- *  them: Imad, 19 Dec, "i'd also like to keep the football pitch lines". */
+/** TRAK-549 (Kostas's 21 Nov mockup): faint pitch lines at a row's right: the goal line, both boxes, halfway, the centre
+ *  circle and its spot. Imad, 21 Dec: every row draws this pitch, at its own shape (TRAK-922 had stretched a redrawn one
+ *  to the row's height). The two long lines run past the drawing, so they meet the card's edges at any height. On a
+ *  phone the row has no room beside its words, so no pitch there (as TRAK-549 had it). */
 function PitchLines() {
-  return <svg aria-hidden="true" viewBox="0 0 260 80" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth="1.2"
-    className="pointer-events-none absolute inset-y-0 right-0 h-full w-[140px] text-line laptop:w-[250px]">
-    <path vectorEffect="non-scaling-stroke" d="M0 0v80M0 24h42v32H0M130 0v80" /><ellipse vectorEffect="non-scaling-stroke" cx="130" cy="40" rx="34" ry="34" />
+  return <svg aria-hidden="true" viewBox="0 0 260 160" fill="none" stroke="currentColor" strokeWidth="2"
+    className="pointer-events-none absolute -right-8 top-1/2 hidden h-40 w-[260px] -translate-y-1/2 overflow-visible text-line tablet:block">
+    <path d="M2-400V560M130-400V560" /><circle cx="130" cy="80" r="34" /><circle cx="130" cy="80" r="3" fill="currentColor" />
+    <rect x="2" y="40" width="40" height="80" /><rect x="2" y="60" width="14" height="40" />
   </svg>
 }
 

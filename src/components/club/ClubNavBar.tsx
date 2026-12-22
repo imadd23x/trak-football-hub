@@ -1,16 +1,18 @@
 import { NavLink } from 'react-router-dom'
 import { TrendingUp } from 'lucide-react'
 import { IconOverview, IconSquad, IconCoaches, IconProfile } from '@/components/icons/TrakIcons'
+import { useTranslation } from '@/lib/i18n'
 
 const tabs = [
-  { to: '/club/home',    label: 'Overview', Icon: IconOverview },
-  { to: '/club/squads',  label: 'Squads',   Icon: IconSquad    },
-  { to: '/club/radar',   label: 'Radar',    Icon: ({ size, color }: { size: number; color: string }) => <TrendingUp size={size} color={color} /> },
-  { to: '/club/coaches', label: 'Coaches',  Icon: IconCoaches  },
-  { to: '/club/profile', label: 'Profile',  Icon: IconProfile  },
+  { to: '/club/home',    label: 'parked:tabOverview' as const, Icon: IconOverview },
+  { to: '/club/squads',  label: 'parked:tabSquads' as const, Icon: IconSquad    },
+  { to: '/club/radar',   label: 'parked:tabRadar' as const, Icon: ({ size, color }: { size: number; color: string }) => <TrendingUp size={size} color={color} /> },
+  { to: '/club/coaches', label: 'parked:tabCoaches' as const, Icon: IconCoaches  },
+  { to: '/club/profile', label: 'parked:tabProfile' as const, Icon: IconProfile  },
 ]
 
 export function ClubNavBar() {
+  const { t } = useTranslation()
   return (
     <nav
       className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-ground/95 backdrop-blur"
@@ -34,7 +36,7 @@ export function ClubNavBar() {
                     color: isActive ? 'rgb(var(--t-brand))' : 'rgb(var(--t-ink-3))',
                   }}
                 >
-                  {label}
+                  {t(label)}
                 </span>
                 {isActive && (
                   <span

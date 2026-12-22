@@ -1,3 +1,4 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { TOP_BAR as RAIL_TOP_BAR } from '@/components/arc/blocks/sidebar-rail/sidebar-rail'
 import { useTranslation } from '@/lib/i18n'
 import { partName, TRAINING_WORD } from '@/lib/training/words'
@@ -13,7 +14,6 @@ import { clubDrillPath } from '@/lib/training/club'
 import { drillPath, libraryDrill, squadPlayers } from '@/lib/training/library'
 import { DrillPitch } from '@/components/coach/training/library/DrillPitch'
 import { ClubPicture } from '@/components/coach/training/club/ClubDrillCard'
-import { CHIP } from '@/components/coach/training/library/DrillInfo'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { startedLocked, type EventRow } from '@/lib/coach-events'
 import { gameWhen } from '@/components/coach/games/useGames'
@@ -26,7 +26,6 @@ import { EventLogistics } from '@/components/coach/EventLogistics'
 import { useDraftActions } from '@/components/coach/useDraftActions'
 import { Planner, type PlannerOpen } from './Planner'
 import { WhosHere } from './WhosHere'
-import { Badge } from '@/components/arc/badge/badge'
 import { PageHeader, PageHeaderPanel, type PageHeaderAction } from '@/components/arc/blocks/page-header/page-header'
 import { ARRIVE, EventPageOutline } from '@/components/coach/Outline'
 import { INNER_TITLE } from '@/components/coach/PageTop'
@@ -144,9 +143,10 @@ function TrainingPage({ training, plan }: { training: Row; plan: Plan | null }) 
     : loop.closed ? [{ key: 'log', label: t('coachTraining:viewLog'), icon: <Notebook {...icon} />, onSelect: () => setLog(true) }]
     : plan ? [{ key: 'view', label: t('coachTraining:view'), icon: <Eye {...icon} />, onSelect: () => navigate(viewPath(training.id)) }]
     : []
-  const status = cancelled ? <Badge tone="danger" dot>{t('coachHome:noteCancelled')}</Badge>
-    : loop.closed ? <Badge tone="success" dot>{t('coachTraining:closedBadge')}</Badge>
-    : <Badge tone={plan ? 'success' : 'attention'} dot>{plan ? t('coachTraining:readyBadge') : t('coachTraining:notPlanned')}</Badge>
+  // TRAK-968 (Mist): Not planned waits on the coach without a mark, as No plan (Imad, 22 Dec).
+  const status = cancelled ? <StatusPill tone="risk" on="page">{t('coachHome:noteCancelled')}</StatusPill>
+    : loop.closed ? <StatusPill tone="done" on="page">{t('coachTraining:closedBadge')}</StatusPill>
+    : <StatusPill tone={plan ? 'done' : 'needs'} mark={!!plan} on="page">{plan ? t('coachTraining:readyBadge') : t('coachTraining:notPlanned')}</StatusPill>
 
   return <>
     {/* Plan session one column (25 Nov): on a laptop, the Training plan tab drops the header's empty action row, as the
@@ -170,7 +170,7 @@ function TrainingPage({ training, plan }: { training: Row; plan: Plan | null }) 
         <PageHeaderPanel value="logistics">
           <div className="grid gap-4">
             <div className="pt-4">
-              <Badge tone={training.published ? 'success' : 'neutral'}>{training.published ? t('coachMatches:sharedBadge') : t('coachHome:stateDraft')}</Badge>
+              <StatusPill tone={training.published ? 'done' : 'fact'} on="page">{training.published ? t('coachMatches:sharedBadge') : t('coachHome:stateDraft')}</StatusPill>
               <EventLogistics row={training} />
             </div>
             <div><Link to={`/coach/schedule?event=${training.id}`} className={linkClass}>{t('coachTraining:openInSchedule')}</Link></div>
@@ -217,7 +217,7 @@ function AfterNotes({ training, planned, onReview }: { training: Row; planned: b
   return <section aria-labelledby="notes" className="arc grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
     <h2 id="notes" className="text-lg font-medium text-ink">{t('coachTraining:loopNotes')}</h2>
     {saved ? <p className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
-      {answer && <Badge size="sm" tone={saved.again === 'no' ? 'warning' : 'success'}>{t('coachTraining:runItAgain', { answer: shown(TRAINING_WORD, answer) })}</Badge>}
+      {answer && <StatusPill tone="fact" size="sm">{t('coachTraining:runItAgain', { answer: shown(TRAINING_WORD, answer) })}</StatusPill>}
       {saved.note && <span className="break-words">“{saved.note}”</span>}
     </p>
       : <NotesForm training={training} planned={planned} onReview={onReview} onClosed={() => {}} />}
@@ -297,7 +297,7 @@ function PitchView({ training, plan }: { training: Training; plan: Plan | null }
                 : <p className="text-[22px] font-medium leading-snug text-ink break-words">{practice.name}</p>}
               {practice.tell.trim() && <p className="text-[19px] leading-snug text-ink break-words">“{practice.tell.trim()}”</p>}
               {details && <p className="text-[17px] text-ink-2 break-words">{details}</p>}
-              {isClub && <span className={`${CHIP} justify-self-start`}>{t('coachTraining:clubChip')}</span>}
+              {isClub && <StatusPill tone="fact" size="sm">{t('coachTraining:clubChip')}</StatusPill>}
             </div>
             {picture && href && <Link to={href} aria-hidden tabIndex={-1}
               className="block w-full flex-none self-center overflow-hidden rounded-xl border border-line tablet:w-[220px]">{picture}</Link>}

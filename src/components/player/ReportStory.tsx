@@ -1,3 +1,4 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
@@ -66,19 +67,17 @@ function Game({ one, heading = true }: { one: FamilyReport; heading?: boolean })
   const now = ratingsOn(one.report, one.report.report_day)
   const before = one.report.last_report_day ? ratingsOn(one.report, one.report.last_report_day) : null
   const up = now ? movedUp(now, before) : [], down = now ? movedDown(now, before) : []
-  const chips = (label: string, keys: typeof up, Icon: typeof ArrowUp) => keys.length > 0 && <div className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
+  // TRAK-967 (Mist): a part that moved up is a good pill, one that moved down a watch pill.
+  const chips = (label: string, keys: typeof up, tone: 'good' | 'watch') => keys.length > 0 && <div className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
     <span>{label}</span>
-    {CATEGORIES.filter(([, key]) => keys.includes(key)).map(([word, key]) => <span key={key}
-      className="inline-flex min-h-7 items-center gap-1 rounded-full border border-line bg-raised px-2.5 text-[13px] font-medium text-ink">
-      <Icon size={13} aria-hidden="true" />{t(word)}
-    </span>)}
+    {CATEGORIES.filter(([, key]) => keys.includes(key)).map(([word, key]) => <StatusPill key={key} tone={tone} size="sm">{t(word)}</StatusPill>)}
   </div>
   return <section aria-labelledby="story-game" data-story="game" className="grid content-start gap-4">
     {heading ? <StepHeading><span id="story-game">{t('common:yourGame')}</span></StepHeading>
       : <h2 id="story-game" className="m-0 text-[17px] font-medium text-ink">{t('common:yourGame')}</h2>}
     {now && <div className="rounded-2xl border border-line bg-surface p-5"><BandBars assessment={now} before={before} steps /></div>}
-    {chips(t('common:movedUpLabel'), up, ArrowUp)}
-    {chips(t('common:movedDownLabel'), down, ArrowDown)}
+    {chips(t('common:movedUpLabel'), up, 'good')}
+    {chips(t('common:movedDownLabel'), down, 'watch')}
   </section>
 }
 

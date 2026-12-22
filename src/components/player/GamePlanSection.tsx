@@ -1,5 +1,5 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { useId } from 'react'
-import { Badge } from '@/components/arc/badge/badge'
 import { useTranslation } from '@/lib/i18n'
 import type { SharedPlan } from '@/lib/games/share'
 import { shownObjective } from '@/lib/objective-words'
@@ -41,7 +41,7 @@ export function GamePlanSection({ plan, as, coachName, childName, updated = fals
     <section aria-labelledby={id} className="arc grid gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <h2 id={id} className="text-[17px] font-medium text-ink">{t('coachHome:gamePlan')}</h2>
-        {updated && <Badge size="sm" tone="info">{t('common:updated')}</Badge>}
+        {updated && <StatusPill tone="watch" size="sm">{t('common:updated')}</StatusPill>}
       </div>
       {!jobFirst && instructions}
       <div className={panel}>

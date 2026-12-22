@@ -90,9 +90,9 @@ for (const [width, height] of [[1280, 800], [834, 1112], [390, 844]] as const) {
 
     await foldOf(page, 'U16').click()
     await expect(card.getByRole('button', { name: 'View plan' })).toBeVisible()
-    // TRAK-363: measured from the one published match that carried it; the draft never shows (TRAK-362).
+    // TRAK-363: measured from the one published match that carried it. TRAK-971: no match cards in the card any more.
     await expect(card.getByRole('region', { name: 'Season objectives' })).toContainText('Stay compact1 of 1worked')
-    await expect(card.getByText('vs Synthetic United')).toBeVisible()
+    await expect(card.getByText('vs Synthetic United')).toHaveCount(0)
     await expect(card.getByText('vs Synthetic Draft')).toHaveCount(0)
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
     await card.scrollIntoViewIfNeeded()
@@ -148,15 +148,41 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
   })
 }
 
+// Imad, 21 Dec: every row draws TRAK-549's pitch at its own shape: the centre circle is round, never stretched to the
+// row's height, and the same size in a shared, a not started and a not shared yet row. On a phone, no pitch at all.
+for (const [width, height] of [[1280, 800], [834, 1112], [390, 844]] as const) {
+  test(`the pitch lines keep their shape in every season plan row at ${width} px`, async ({ context, page }, testInfo) => {
+    const unexpected: string[] = []
+    await backend(context, unexpected, ['U12', 'U14', 'U16'], { U14: 'none', U16: 'draft' })
+    await page.setViewportSize({ width, height })
+    await page.goto('/coach/home')
+    const rows = page.getByRole('region', { name: 'Season plans' })
+    await expect(rows.getByText('Not shared yet', { exact: true })).toBeVisible()
+    const PITCH = 'svg[aria-hidden="true"]:has(circle, ellipse)'
+    await expect(rows.locator(PITCH)).toHaveCount(3)
+    for (const squad of ['U12', 'U14', 'U16']) {
+      const pitch = page.getByRole('region', { name: `${squad} season plan` }).locator(PITCH)
+      if (width < 768) { await expect(pitch).toBeHidden(); continue }
+      const circle = (await pitch.locator('circle, ellipse').first().boundingBox())!
+      expect(Math.abs(circle.width - circle.height), `${squad}: circle ${circle.width}×${circle.height}`).toBeLessThanOrEqual(1)
+      expect(Math.round(circle.width), squad).toBe(70) // 68 across, plus the 2 px line
+    }
+    expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
+    await rows.scrollIntoViewIfNeeded()
+    await rows.screenshot({ path: testInfo.outputPath(`pitch-lines-${width}.png`) })
+    expect(unexpected).toEqual([])
+  })
+}
+
 // TRAK-923 (Coach reimagined 2/6, mockup 19 Dec): the open card. View plan in the header; the report line in pine, its
 // points in order (past, due, coming) with the first due one labelled; each season objective with a block per match;
-// Results as a count and cards, then All results; Player objectives in four groups of faces, a face opening the plan
+// (TRAK-971: no Results any more); Player objectives in four groups of faces, a face opening the plan
 // with that player. The clock is fixed on Friday 18 Dec 2026, so the plan shared on 1 Nov has report days due.
 const WORDS = {
   en: { view: 'View plan', due: 'Report due', dueShort: 'Due', objectives: 'Season objectives', results: 'Results', players: 'Player objectives',
-    worked: 'Stay compact1 of 1worked', counts: '1won0drawn0lost', won: 'Won', all: 'All results', face: 'Open Synthetic Player U16 2’s objectives' },
-  el: { view: 'Προβολή πλάνου', due: 'Εκκρεμεί αναφορά', dueShort: '', objectives: 'Στόχοι σεζόν', results: 'Αποτελέσματα', players: '', worked: '', counts: '',
-    won: 'Νίκη', all: 'Όλα τα αποτελέσματα', face: 'Άνοιξε τους στόχους: Synthetic Player U16 2' },
+    worked: 'Stay compact1 of 1worked', face: 'Open Synthetic Player U16 2’s objectives' },
+  el: { view: 'Προβολή πλάνου', due: 'Εκκρεμεί αναφορά', dueShort: '', objectives: 'Στόχοι σεζόν', results: 'Αποτελέσματα', players: '', worked: '',
+    face: 'Άνοιξε τους στόχους: Synthetic Player U16 2' },
 }
 const NOW = new Date('2026-12-18T10:00:00')
 for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [1440, 900, 'en'], [2560, 1440, 'en']] as const) {
@@ -203,17 +229,8 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
     if (w.worked) await expect(objectives).toContainText(w.worked)
     await expect(objectives.locator('i.bg-brand')).toHaveCount(1)
 
-    // Results: the count, one card (the draft never shows), then All results with the season's count.
-    const results = card.getByRole('region', { name: w.results })
-    if (w.counts) await expect(results).toContainText(w.counts)
-    await expect(results.getByRole('listitem')).toHaveCount(2)
-    const won = results.getByText(w.won, { exact: true })
-    await expect(won).toHaveCSS('color', await page.evaluate(() => `rgb(${getComputedStyle(document.documentElement).getPropertyValue('--t-success').trim().split(/\s+/).join(', ')})`))
-    // TRAK-915: a word, no box.
-    await expect(won).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
-    const all = results.getByRole('link', { name: new RegExp(w.all) })
-    await expect(all).toHaveAttribute('href', '/coach/matches/past')
-    await expect(all).toContainText('1')
+    // TRAK-971: no Results in the card any more.
+    await expect(card.getByRole('region', { name: w.results })).toHaveCount(0)
 
     // Player objectives: four groups, side by side from a laptop, two by two on a phone; the one held objective unrated.
     const groups = card.locator('li[data-group]')

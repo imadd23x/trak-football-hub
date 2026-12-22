@@ -81,7 +81,8 @@ describe('TRAK-728: Events in the player look', () => {
     const match = await row('at Harbour Athletic')
     expect(within(match).getByText('Away, meet 15:00')).toBeInTheDocument()
     const place = await within(match).findByText("You're starting, defender")
-    expect(place).toHaveClass('bg-you')
+    // TRAK-967 (Mist): a starter's place is a good pill.
+    expect(place.closest('[data-status]')).toHaveAttribute('data-status', 'good')
   }, 20_000)
 
   it("the answer: You're going with Can't make it; You can't make it, school, with Undo, which takes it back", async () => {

@@ -42,10 +42,6 @@
 .personName, .personRole { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .personName { font-size: 15px; font-weight: 600; }
 .personRole { color: var(--text-muted); font-size: var(--text-xs); }
-.chip { display: inline-flex; flex: none; align-items: center; gap: 3px; border: 1px solid; border-radius: var(--radius-pill); padding: 2px 8px; font-size: var(--text-xs); font-weight: 500; white-space: nowrap; }
-.chip[data-empty] { border-color: var(--border); color: var(--text-muted); font-weight: 400; }
-/* Design standard: a waiting player's pill, needs-you amber; the words carry the meaning. */
-.chip[data-tone="needs"] { color: var(--foreground); background: color-mix(in oklab, var(--attention) 10%, transparent); border-color: color-mix(in oklab, var(--attention) 25%, transparent); font-weight: 600; }
 /* Design standard step 3: each line's label opens its cluster; the clusters sit 24 px apart. */
 .groupRow { padding: 4px 10px 6px; }
 .groupRow:not(:first-child) { margin-top: 24px; }

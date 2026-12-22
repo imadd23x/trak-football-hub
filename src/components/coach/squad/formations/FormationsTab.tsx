@@ -241,9 +241,9 @@ function Playbook({ coachId, squad, roster }: { coachId: string; squad: string; 
       pill={<>
         <InlineEdit key={saved.id} as="h3" className="![--weight:700]" label={t('coachSquad:fmName')} value={current.name} maxLength={NAME_MAX} words={inlineEditWords()}
           validate={next => !next ? t('coachSquad:fmNameMissing') : nameTaken(next) ? t('coachSquad:fmNameTaken') : null} onSave={rename} />
-        {/* TRAK-917 (Kostas, 19 Dec): "All changes saved" shows a tick, so no box. Unsaved changes keeps its box: no tick. */}
+        {/* TRAK-965 (Mist, Imad 22 Dec: every status one pill): unsaved waits on the coach, saved is done with its tick. */}
         <span role="status">{dirty ? <StatusPill tone="needs" size="sm">{t('coachSquad:fmUnsaved')}</StatusPill>
-          : <StatusPill tone="good" size="sm" bare>{t('coachSquad:fmAllSaved')}</StatusPill>}</span>
+          : <StatusPill tone="done" size="sm">{t('coachSquad:fmAllSaved')}</StatusPill>}</span>
       </>}
       action={<div className="flex flex-wrap items-center gap-2">
         {dirty && <Button variant="ghost" onClick={discard}>{t('coachSquad:fmDiscard')}</Button>}
@@ -277,7 +277,7 @@ function Playbook({ coachId, squad, roster }: { coachId: string; squad: string; 
         <Button variant="secondary" size="sm" disabled={writes.save.isPending} onClick={() => saveThen(() => { setUseProblem(null); setUsing(true) })}>{t('coachSquad:fmUse')}</Button>
         <Button variant="secondary" size="sm" disabled={writes.save.isPending} loading={writes.setDefault.isPending} onClick={() => saveThen(() => makeDefault(!saved.isDefault))}>
           {saved.isDefault ? t('coachSquad:fmRemoveDefault') : t('coachSquad:fmMakeDefault', { count: current.format })}</Button>
-        {saved.isDefault && <StatusPill tone="neutral" size="sm">{t('coachSquad:fmDefaultBadge', { count: saved.format })}</StatusPill>}
+        {saved.isDefault && <StatusPill tone="fact" size="sm">{t('coachSquad:fmDefaultBadge', { count: saved.format })}</StatusPill>}
       </div>
 
       {/* TRAK-453: one control for format and shape, the one a match's line-up has; a shape in another format switches the format. */}

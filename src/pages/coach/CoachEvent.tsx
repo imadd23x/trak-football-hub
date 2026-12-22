@@ -16,7 +16,7 @@ import { useDraftActions } from '@/components/coach/useDraftActions'
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { LoadError, ONE_COLUMN } from '@/components/trak'
 import { EventPageOutline } from '@/components/coach/Outline'
-import { Badge } from '@/components/arc/badge/badge'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { PageHeader } from '@/components/arc/blocks/page-header/page-header'
 import { useTranslation } from '@/lib/i18n'
 import { shownTitle } from '@/lib/event-title'
@@ -73,8 +73,8 @@ function EventPage({ row }: { row: EventRow }) {
   return (
     <PageHeader className="[--ph-bleed:1.25rem] tablet:[--ph-bleed:2rem]" top={wide ? `${RAIL_TOP_BAR}px` : '0px'}
       title={shownTitle(row)} crumbs={<CoachTrail current={shownTitle(row)} />}
-      status={isCancelled(row) ? <Badge tone="danger" dot>{t('coachHome:noteCancelled')}</Badge>
-        : <Badge tone={row.published ? 'success' : 'neutral'} dot>{row.published ? t('coachHome:notePublished') : t('coachHome:stateDraft')}</Badge>}
+      status={isCancelled(row) ? <StatusPill tone="risk" on="page">{t('coachHome:noteCancelled')}</StatusPill>
+        : <StatusPill tone={row.published ? 'done' : 'fact'} on="page">{row.published ? t('coachHome:notePublished') : t('coachHome:stateDraft')}</StatusPill>}
       details={<>
         <span><CalendarDays {...metaIcon} /><strong>{day}</strong></span>
         {time && <span><Clock {...metaIcon} />{time}{academy && `, ${academy}`}</span>}

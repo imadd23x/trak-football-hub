@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, ChevronLeft, ChevronRight, Circle, TriangleAlert } from 'lucide-react'
@@ -8,6 +8,7 @@ import { localTodayISO, phoneEventTime, toInstant } from '@/lib/event-time'
 import { splitAvailability, type AvailPlayer } from '@/lib/squad/availability'
 import { quoted, weekdayDayMonth as dayLabel } from '@/lib/squad/format'
 import type { Tables } from '@/integrations/supabase/types'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { Card, Missing } from './parts'
 import { SquadLoadError } from './SquadLoadError'
 import type { SquadRoster } from './useSquadRoster'
@@ -43,16 +44,6 @@ async function loadEvents(coachId: string, since: string, squad: string | null):
 }
 
 
-function Chip({ children, tone = 'raised' }: { children: ReactNode; tone?: 'raised' | 'brand' }) {
-  return (
-    <span className="inline-flex min-w-6 items-center justify-center rounded-full px-2.5 py-0.5 text-[12px] font-medium"
-      style={tone === 'brand'
-        ? { background: 'rgb(var(--t-brand) / 0.12)', color: 'rgb(var(--t-brand))' }
-        : { background: 'rgb(var(--t-raised))', color: 'rgb(var(--t-ink))' }}>
-      {children}
-    </span>
-  )
-}
 
 type Row = AvailPlayer & { absent: boolean }
 
@@ -107,7 +98,7 @@ function Column({ slug, title, note, rows, pressed, busy, onToggle }: {
     <section aria-labelledby={id} className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="flex items-center justify-between gap-2 px-4 pt-4">
         <h3 id={id} className="text-[15px] font-medium text-ink">{title}</h3>
-        <Chip>{rows.length}</Chip>
+        <StatusPill tone="fact" size="sm">{rows.length}</StatusPill>
       </div>
       <p className="px-4 pt-1 text-[12px] text-ink-3">{note}</p>
       {rows.length === 0 ? <p className="px-4 py-5 text-[13px] text-ink-3">{t('coachSquad:noOneHere')}</p> : (
@@ -227,7 +218,7 @@ export function AvailabilityTab({ roster }: { roster: SquadRoster }) {
     <div className="pt-2">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-          <Chip tone="brand">{isMatch ? t('coachSchedule:kindMatch') : event.event_type === 'training' ? t('coachSchedule:kindTraining') : t('coachSquad:chipEvent')}</Chip>
+          <StatusPill tone="fact" size="sm" on="page">{isMatch ? t('coachSchedule:kindMatch') : event.event_type === 'training' ? t('coachSchedule:kindTraining') : t('coachSquad:chipEvent')}</StatusPill>
           <h2 className="text-[20px] font-medium tracking-[-0.01em] text-ink">{heading}</h2>
         </div>
         <div className="flex items-center gap-2">

@@ -1,11 +1,11 @@
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { format, parseISO } from 'date-fns'
-import { Badge } from '@/components/arc/badge/badge'
 import { dateLocale, useTranslation } from '@/lib/i18n'
 import { competitionLabel } from '@/lib/coach-events'
 import { COMPETITION_WORD } from '@/lib/games/match-words'
-import { matchResult } from '@/lib/games/results'
+import { RESULT_PILL, matchResult } from '@/lib/games/results'
 import { wasOpened } from '@/lib/games/news'
 import type { ParentMatch } from '@/lib/parent-data'
 import { useSeenMarks } from '@/lib/seen-marks'
@@ -56,8 +56,8 @@ export function PreviousMatches({ matches, reviewed, readerId, childId, open }: 
             </span>
             {/* TRAK-855: the two badges stack, so in Greek the name and the date keep their room (side by side they cut both). */}
             <span className="flex shrink-0 flex-col items-end gap-1">
-              {eventId && !wasOpened(readerId, childId, 'review', eventId, EVER) && <Badge tone="success" size="sm">{t('common:reviewIn')}</Badge>}
-              {match.team_score != null && match.opponent_score != null && <Badge size="sm">{matchResult(match.team_score, match.opponent_score).label}</Badge>}
+              {eventId && !wasOpened(readerId, childId, 'review', eventId, EVER) && <StatusPill tone="needs" size="sm">{t('common:reviewIn')}</StatusPill>}
+              {match.team_score != null && match.opponent_score != null && <StatusPill size="sm" tone={RESULT_PILL[matchResult(match.team_score, match.opponent_score).tone]}>{matchResult(match.team_score, match.opponent_score).label}</StatusPill>}
             </span>
           </Link>
         </li>

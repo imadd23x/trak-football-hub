@@ -1,6 +1,8 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { ArrowUpDown, Check, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { motionTokens } from '@/components/arc/motion-tokens'
 import { useNavigate } from 'react-router-dom'
 import { format } from 'date-fns'
 import { Button } from '@/components/arc/button/button'
@@ -16,7 +18,7 @@ import { EventSheet } from '@/components/trak/EventSheet'
 import { toPlayerEvent } from '@/lib/player-events'
 import { venueParts } from '@/lib/venue-link'
 import { NEXT_STEP_SIZE, NEXT_STEP_WIDTH } from '@/components/coach/next-step'
-import { DONE } from '@/components/coach/pitch-ready'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { phoneEventTime } from '@/lib/event-time'
 import { evalDay } from '@/lib/evaluation'
 import { planPath, herePath } from '@/lib/training/plans'
@@ -89,8 +91,11 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
     : <span className={`text-sm ${onPine ? 'text-on-brand/75' : 'text-ink-2'} ${LINE}`}>{[showSquad && todo.kind !== 'own' && !onPine ? squadName(todo.squad) : null, line(todo, row, t)].filter(Boolean).join(', ')}</span>
   const preview = ({ todo, row }: HomeTodoEvent, onPine = false) => row && previewOf(todo) && <>
     <PreviewToggle kind={previewOf(todo)!} open={open.has(todo.key)} onPine={onPine} onToggle={() => toggle(todo.key)} />
-    {open.has(todo.key) && <TodoPreview kind={previewOf(todo)!} eventId={row.id} themes={row.training_themes ?? []} />}
+    {/* TRAK-947: a match plan in a row opens under the whole row (below), not squeezed beside its step or its tick. */}
+    {(onPine || previewOf(todo) !== 'match-plan') && <PreviewPanel open={open.has(todo.key)} kind={previewOf(todo)!} eventId={row.id} themes={row.training_themes ?? []} />}
   </>
+  const below = ({ todo, row }: HomeTodoEvent) => row && previewOf(todo) === 'match-plan'
+    && <PreviewPanel open={open.has(todo.key)} kind="match-plan" eventId={row.id} themes={[]} />
   const step = ({ todo, row }: HomeTodoEvent, index: number) => ordering && onMove
     ? <OrderButtons name={title(todo, row, t)} first={index === 0} last={index === pending.length - 1} onMove={by => onMove(todo.key, by)}
       own={todo.kind === 'own' ? { urgent: todo.urgent, onUrgent: () => onSetUrgent?.(todo.key.slice('own:'.length), !todo.urgent),
@@ -142,7 +147,8 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
         </div>}
         <ul data-todo-rest="" className="arc overflow-hidden has-[[aria-expanded=true]]:overflow-visible rounded-2xl border border-line bg-surface [&_[data-split]]:border-line [&_[data-variant=primary]:not(:disabled)]:border-line">
           {!items.length && <li className="p-5 text-sm text-ink-2">{t('coachHome:todoNone')}</li>}
-          {rest.map((item, index) => <li key={item.todo.key} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line/60 px-4 py-3.5 first:border-t-0 laptop:px-5 laptop:py-4">
+          {rest.map((item, index) => <li key={item.todo.key} className="border-t border-line/60 px-4 py-3.5 first:border-t-0 laptop:px-5 laptop:py-4">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span className="grid min-w-0 flex-1">
               <span className="text-base font-medium text-ink">
                 {item.todo.urgent && <span className="sr-only">{t('coachHome:urgent')}</span>}{title(item.todo, item.row, t)}
@@ -151,10 +157,13 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
               {preview(item)}
             </span>
             <span className="ml-auto">{step(item, index + 1)}</span>
+            </div>
+            {below(item)}
           </li>)}
           {/* TRAK-612: the coach adds their own; TRAK-922: above the done ones. */}
           {today && !ordering && <AddTodo today={today} />}
-          {done.map(item => <li key={item.todo.key} className="flex items-center gap-3 border-t border-line/60 bg-raised/60 px-4 py-3.5 first:border-t-0 laptop:px-5">
+          {done.map(item => <li key={item.todo.key} className="border-t border-line/60 bg-raised/60 px-4 py-3.5 first:border-t-0 laptop:px-5">
+            <div className="flex items-center gap-3">
             {item.todo.kind === 'own'
               ? <UntickButton id={item.todo.key.slice('own:'.length)} name={title(item.todo, item.row, t)} />
               : <span aria-hidden="true" className={TICK}><Check size={16} strokeWidth={3} /></span>}
@@ -163,7 +172,9 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
               {sub(item)}
               {preview(item)}
             </span>
-            <span className={`${DONE} flex-none`}>{t(doneWord(item.todo))}</span>
+            <StatusPill tone="done" size="sm">{t(doneWord(item.todo))}</StatusPill>
+            </div>
+            {below(item)}
           </li>)}
         </ul>
       </div>}
@@ -347,11 +358,26 @@ const TOGGLE: Record<PreviewKind, ['coachHome:previewPlanShow' | 'coachHome:prev
   evaluation: ['coachHome:previewEvaluationShow', 'coachHome:previewEvaluationHide'],
 }
 
+/** TRAK-947: a match plan's preview opens and closes smoothly (its height and a fade, in Arc's motion tokens, under the
+ *  standard's 200 ms; at once with reduced motion). The other previews still appear and go at once, as before. */
+function PreviewPanel({ open, kind, eventId, themes }: { open: boolean; kind: PreviewKind; eventId: string; themes: readonly string[] }) {
+  const still = useReducedMotion()
+  if (kind !== 'match-plan') return open ? <TodoPreview kind={kind} eventId={eventId} themes={themes} /> : null
+  return <AnimatePresence initial={false}>
+    {open && <motion.div key="plan" className="min-w-0" style={{ overflow: 'hidden' }}
+      initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1, transitionEnd: { overflow: 'visible' } }}
+      exit={{ height: 0, opacity: 0, overflow: 'hidden' }}
+      transition={still ? { duration: 0 } : { duration: motionTokens.duration.exit, ease: [...motionTokens.ease.standard] }}>
+      <TodoPreview kind={kind} eventId={eventId} themes={themes} />
+    </motion.div>}
+  </AnimatePresence>
+}
+
 function PreviewToggle({ kind, open, onToggle, onPine = false }: { kind: PreviewKind; open: boolean; onToggle: () => void; onPine?: boolean }) {
   const { t } = useTranslation()
   return <button type="button" aria-expanded={open} onClick={onToggle}
     className={`mt-1 justify-self-start rounded text-sm font-medium ${onPine ? 'text-on-brand/75 hover:text-on-brand' : 'text-ink-2 hover:text-ink'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}>
-    {t(TOGGLE[kind][open ? 1 : 0])} <span aria-hidden>{open ? '▴' : '▾'}</span>
+    {t(TOGGLE[kind][open ? 1 : 0])} <span aria-hidden className={`inline-block transition-transform duration-200 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}>▾</span>
   </button>
 }
 type Todo = HomeTodoEvent['todo']

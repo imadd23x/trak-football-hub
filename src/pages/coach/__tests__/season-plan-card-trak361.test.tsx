@@ -135,7 +135,9 @@ describe('TRAK-361 the Season plan card', () => {
     renderApp('/coach/home')
     const card = await cardOf('U16')
     await user().click(fold(card))
-    for (const part of ['Season objectives', 'Results']) expect(await within(card).findByRole('region', { name: part })).toBeInTheDocument()
+    expect(await within(card).findByRole('region', { name: 'Season objectives' })).toBeInTheDocument()
+    // TRAK-971: Results came out of the card.
+    expect(within(card).queryByRole('region', { name: 'Results' })).toBeNull()
     const panel = within(card).getByRole('region', { name: 'Player objectives' })
     expect(within(panel).getAllByRole('listitem').map(li => li.textContent)).toEqual(['Not yet0', 'Some progress0', 'On track0', 'Not rated yet1'])
     expect(within(panel).getAllByRole('button').map(b => b.getAttribute('aria-label'))).toEqual(['Open Pat Synthetic’s objectives'])

@@ -11,9 +11,8 @@ import { NavBar, WIDE_COLUMN } from '@/components/trak'
 import { LoadError } from '@/components/trak/LoadError'
 import { ARRIVE, Bone } from '@/components/coach/Outline'
 import { CoachTrail } from '@/components/coach/CoachTrail'
-import { TriangleAlert } from 'lucide-react'
 import { Alert } from '@/components/arc/alert/alert'
-import { Badge } from '@/components/arc/badge/badge'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { Button } from '@/components/arc/button/button'
 import { useSquadRoster } from '@/components/coach/squad/useSquadRoster'
 import { useReportDayAnswers, useSentOnDay, useSquadEvaluations } from '@/components/coach/season-plan/useEvaluation'
@@ -111,9 +110,8 @@ export default function CoachEvaluation() {
   const period = squad && due?.dueOn && plan?.starts_on ? <p className="-mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-3">
       {t('seasonPlan:rdBelow', { squad, period: reportPeriod(periodFrom(lastReportDay, plan.starts_on), due.dueOn) })}
       {/* TRAK-842: a missed date as a small mark beside the period, not a box of its own. */}
-      {/* Imad, 18 Dec: the solid yellow with dark words (TRAK-872), never amber words. */}
-      {due.since && due.since < evaluations.today && <Badge tone="attention" size="lg" icon={<TriangleAlert size={15} aria-hidden="true" />}>
-        {t('seasonPlan:rdDueSince', { date: evalDay(due.since) })}</Badge>}
+      {/* TRAK-969: a Mist needs pill (Mist everywhere, Imad 22 Dec). */}
+      {due.since && due.since < evaluations.today && <StatusPill tone="needs" on="page">{t('seasonPlan:rdDueSince', { date: evalDay(due.since) })}</StatusPill>}
     </p>
     // TRAK-884: the period line keeps its place while the reports load.
     : squad && (season.isPending || !evaluations.ready)

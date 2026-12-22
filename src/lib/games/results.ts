@@ -4,6 +4,8 @@
 import { i18n } from '@/lib/i18n'
 
 export type ResultTone = 'success' | 'neutral' | 'danger'
+/** TRAK-967 (Mist): a result's pill tone. */
+export const RESULT_PILL = { success: 'good', neutral: 'fact', danger: 'risk' } as const
 
 /** "Won 2–1", "Drew 0–0", "Lost 1–3", or "Published" before a score is in. */
 export function matchResult(our: number | null, their: number | null): { label: string; tone: ResultTone } {

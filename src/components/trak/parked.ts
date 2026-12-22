@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/integrations/supabase/client'
+import { i18n } from '@/lib/i18n'
 
 /* TRAK-85: a parked screen shows as designed, with a small "Coming soon" pill.
    Its actions stay visible; when tapped they say "Coming soon" and send
@@ -11,13 +12,11 @@ import { supabase } from '@/integrations/supabase/client'
 
 export const ParkedContext = createContext(false)
 
-export const COMING_SOON = 'Coming soon'
-
 /** In a parked screen: `if (parked) return comingSoon()` at the top of every
     handler that would write, call AI, share or download. */
 export function useParked() {
   const parked = useContext(ParkedContext)
-  return { parked, comingSoon: () => { toast(COMING_SOON, { description: 'This will be available in a future update.' }) } }
+  return { parked, comingSoon: () => { toast(i18n.t('parked:comingSoon'), { description: i18n.t('parked:comingSoonDetail') }) } }
 }
 
 /* TRAK-124 (J8.1): a feature the operator switches on per academy, with no

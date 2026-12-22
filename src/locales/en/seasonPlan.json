@@ -77,10 +77,8 @@
   "matchByMatch": "{{title}}: match by match",
   "needsAttention": "Needs your attention",
   "didntWorkLastTwo": "{{title}}: didn’t work in the last two matches.",
-  "results": "Results",
   "showFewer": "Show fewer",
   "showAll": "Show all {{count}}",
-  "noPublishedMatch": "No published match yet this season.",
   "loadingHowPlanWent": "Loading how the plan went…",
   "noInstructions": "No instructions",
   "seasonObjectiveOf": "Season objective: {{name}}",
@@ -428,9 +426,5 @@
   "openPlayer": "Open player",
   "editPositions": "Edit positions",
   "reportsSentWord": "reports sent",
-  "results_won": "won",
-  "results_drawn": "drawn",
-  "results_lost": "lost",
-  "allResults": "All results",
   "openPlayerObjectives": "Open {{name}}’s objectives"
 }

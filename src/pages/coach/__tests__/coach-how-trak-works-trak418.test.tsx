@@ -32,14 +32,14 @@ describe("TRAK-418: a coach's own How Trak works", () => {
     await waitFor(() => expect(window.location.pathname).toBe('/coach/how-trak-works'))
     expect(await screen.findByRole('heading', { level: 1, name: 'How Trak works' })).toBeInTheDocument()
     // Kostas, 12 Nov: in the order a coach meets Trak, then the four core jobs. The switches answer after the page opens.
-    // The stage's number is a badge read as part of the order, not the name.
-    expect(screen.getAllByRole('heading', { level: 2 }).map(h => h.textContent)).toEqual(['1Before the season', '2Every week', 'Good to know'])
+    // TRAK-945: the stages are plain section headings, with no numbered badge.
+    expect(screen.getAllByRole('heading', { level: 2 }).map(h => h.textContent)).toEqual(['Before the season', 'Every week', 'Good to know'])
     for (const stage of ['Before the season', 'Every week']) expect(screen.getByRole('heading', { level: 2, name: stage })).toBeInTheDocument()
     for (const job of ['Scheduling', 'Assessing', 'Planning training', 'Preparing for matches'])
       expect(await screen.findByRole('heading', { level: 3, name: job })).toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 3 }).map(h => h.textContent)).toEqual(['Scheduling', 'Assessing', 'Planning training', 'Preparing for matches'])
     expect(screen.getByText('Season plan')).toBeInTheDocument()
-    expect(screen.getByText(/^Objectives for the squad and each player/)).toBeInTheDocument()
+    expect(screen.getByText(/^Set objectives for the squad and each player/)).toBeInTheDocument()
     // The players' page talked about a rating engine and self-rating; none of that here.
     expect(screen.queryByText(/self-rat|Performance Band|6\.5/i)).toBeNull()
   }, 20_000)

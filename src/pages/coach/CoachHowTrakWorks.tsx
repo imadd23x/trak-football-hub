@@ -22,7 +22,11 @@ import { StatusPill } from '@/components/trak/standard/StatusPill'
    the assessment bands' readable shades and tints (lib/types.ts), as the Library's tiles use.
    TRAK-954 (avoid list, Kostas picked D on 20 Dec): the season's first steps sit on the page with no box, icon or
    colour, a dark line above each; the jobs lose their top strip, the arrows between steps and the dots before notes.
-   Each job keeps its colour on its icon. */
+   Each job keeps its colour on its icon.
+   TRAK-945 (Tarek's copy and design review, 21 Dec): every text is one of the standard's type roles (five sizes: the
+   page title, the 18 px section heading, 15 px body for names, 14 px captions, and the steps as the standard's small
+   status pill, 13 px, since TRAK-966); the section headings lose their numbered circles, which used the brand colour
+   for no action. */
 
 type Word = keyof typeof words
 type Icon = ComponentType<LucideProps>
@@ -44,19 +48,12 @@ const Badge = ({ icon: Icon, tone: { text, bg }, size = 'md' }: { icon: Icon; to
     <Icon size={size === 'lg' ? 24 : 20} strokeWidth={1.75} />
   </span>
 
-/** A stage of the coach's year: its number and its name. */
-const Stage = ({ id, step, title, intro, children }: { id: string; step?: number; title: Word; intro?: Word; children: ReactNode }) => {
+/** A stage of the coach's year, under a section heading. */
+const Stage = ({ id, title, children }: { id: string; title: Word; children: ReactNode }) => {
   const { t } = useTranslation()
   return (
     <section aria-labelledby={id} className="grid gap-4">
-      <div>
-        <h2 id={id} className="flex items-center gap-2.5 text-[19px] font-medium text-ink">
-          {step && <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-full text-[14px]"
-            style={{ background: 'rgb(var(--t-brand))', color: 'rgb(var(--t-on-brand))' }}>{step}</span>}
-          {t(`coachHowTrakWorks:${title}`)}
-        </h2>
-        {intro && <p className="mt-2 text-[15px] text-ink-2">{t(`coachHowTrakWorks:${intro}`)}</p>}
-      </div>
+      <h2 id={id} className="text-lg font-medium text-ink">{t(`coachHowTrakWorks:${title}`)}</h2>
       {children}
     </section>
   )
@@ -67,7 +64,7 @@ const First = ({ title, line }: { title: Word; line: Word }) => {
   const { t } = useTranslation()
   return (
     <li className="grid min-w-0 content-start gap-1 border-t-2 border-ink pt-3">
-      <p className="text-[16px] font-medium text-ink">{t(`coachHowTrakWorks:${title}`)}</p>
+      <p className="text-[15px] font-medium text-ink">{t(`coachHowTrakWorks:${title}`)}</p>
       <p className="text-[14px] leading-snug text-ink-2">{t(`coachHowTrakWorks:${line}`)}</p>
     </li>
   )
@@ -95,7 +92,7 @@ const Job = ({ id, icon, tone: colour, title, line, steps, notes }: {
       <div className="flex items-center gap-3">
         <Badge icon={icon} tone={colour} size="lg" />
         <div className="grid min-w-0 gap-1">
-          <h3 id={id} className="text-[17px] font-medium text-ink">{t(`coachHowTrakWorks:${title}`)}</h3>
+          <h3 id={id} className="text-[15px] font-medium text-ink">{t(`coachHowTrakWorks:${title}`)}</h3>
           <p className="text-[14px] leading-snug text-ink-2">{t(`coachHowTrakWorks:${line}`)}</p>
         </div>
       </div>
@@ -132,14 +129,14 @@ export default function CoachHowTrakWorks() {
         <PageTop className="arc" menu={false} title={t('coachHowTrakWorks:title')} trail={<CoachTrail current={t('coachHowTrakWorks:title')} />}
           below={<p className="mb-4 max-w-[60ch] text-[15px] text-ink-2 laptop:mb-6">{t('coachHowTrakWorks:intro')}</p>} />
         <div className="grid gap-8 laptop:gap-10">
-          <Stage id="how-before" step={1} title="beforeTitle">
+          <Stage id="how-before" title="beforeTitle">
             <ul className={`grid gap-5 tablet:gap-x-6 ${on.season ? 'tablet:grid-cols-3' : 'tablet:grid-cols-2'}`}>
               <First title="beforeSquadTitle" line="beforeSquad" />
               {on.season && <First title="beforePlanTitle" line="beforePlan" />}
               <First title="beforeFormationsTitle" line="beforeFormations" />
             </ul>
           </Stage>
-          <Stage id="how-week" step={2} title="weekTitle" intro="weekIntro">
+          <Stage id="how-week" title="weekTitle">
             <div className="grid gap-4 tablet:grid-cols-2">
               {on.events && <Job id="how-scheduling" icon={CalendarDays} tone={TONES.scheduling} title="schedulingTitle" line="schedulingLine"
                 steps={['schedulingStep1', 'schedulingStep2', 'schedulingStep3']} notes={['schedulingNote']} />}

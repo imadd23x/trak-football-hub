@@ -7,8 +7,10 @@ import { supabase } from '@/integrations/supabase/client'
 import { IconHowItWorks } from '@/components/icons/TrakIcons'
 import { toast } from 'sonner'
 import { useParked } from '@/components/trak/parked'
+import { useTranslation } from '@/lib/i18n'
 
 export default function ClubProfile() {
+  const { t } = useTranslation()
   // TRAK-85: parked, so actions say "Coming soon" and send nothing.
   const { parked, comingSoon } = useParked()
   const { user, profile } = useAuth()
@@ -98,27 +100,27 @@ export default function ClubProfile() {
             border: '1px solid rgb(var(--t-brand) / 0.2)',
           }}
         >
-          Administrator
+          {t('parked:administrator')}
         </span>
       </div>
 
       {/* Academy Info Card */}
       {orgName && (
         <ClubCard className="p-5 mb-5">
-          <SectionLabel>Academy</SectionLabel>
+          <SectionLabel>{t('parked:academy')}</SectionLabel>
           <div className="mt-2" style={{ fontSize: 20, fontWeight: 400, color: 'rgb(var(--t-ink))' }}>
             {orgName}
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3">
             <div className="px-3 py-2" style={{ background: 'rgb(var(--t-ground))', border: '1px solid rgb(var(--t-line))', borderRadius: 12 }}>
               <div style={{ fontFamily: 'var(--t-font-mono)', fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgb(var(--t-ink-3))' }}>
-                Coaches
+                {t('parked:coaches')}
               </div>
               <div style={{ fontSize: 18, color: 'rgb(var(--t-ink))', marginTop: 2 }}>{coachCount}</div>
             </div>
             <div className="px-3 py-2" style={{ background: 'rgb(var(--t-ground))', border: '1px solid rgb(var(--t-line))', borderRadius: 12 }}>
               <div style={{ fontFamily: 'var(--t-font-mono)', fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgb(var(--t-ink-3))' }}>
-                Players
+                {t('parked:players')}
               </div>
               <div style={{ fontSize: 18, color: 'rgb(var(--t-ink))', marginTop: 2 }}>{playerCount}</div>
             </div>
@@ -129,9 +131,9 @@ export default function ClubProfile() {
       {/* Academy Join Code */}
       {joinCode && (
         <ClubCard className="p-5 mb-5">
-          <SectionLabel>Academy Join Code</SectionLabel>
+          <SectionLabel>{t('parked:joinCode')}</SectionLabel>
           <p className="mt-1" style={{ fontSize: 12, color: 'rgb(var(--t-ink-3))', lineHeight: 1.5 }}>
-            Share this code with coaches so they can join your academy.
+            {t('parked:joinCodeHint')}
           </p>
           <button
             onClick={copyCode}
@@ -164,9 +166,9 @@ export default function ClubProfile() {
               <IconHowItWorks size={16} color="rgb(var(--t-brand))" />
             </div>
             <div>
-              <SectionLabel>HOW TRAK WORKS</SectionLabel>
+              <SectionLabel>{t('parked:howTrakWorks')}</SectionLabel>
               <p className="text-[12px] text-ink-2 mt-1" style={{ fontFamily: 'var(--t-font)' }}>
-                Performance bands &amp; rating engine
+                {t('parked:howTrakWorksHint')}
               </p>
             </div>
           </div>
@@ -186,9 +188,9 @@ export default function ClubProfile() {
               <SettingsIcon size={16} className="text-ink-2" />
             </div>
             <div>
-              <SectionLabel>SETTINGS</SectionLabel>
+              <SectionLabel>{t('parked:settings')}</SectionLabel>
               <p className="text-[12px] text-ink-2 mt-1" style={{ fontFamily: 'var(--t-font)' }}>
-                Account, password, access
+                {t('parked:settingsHint')}
               </p>
             </div>
           </div>

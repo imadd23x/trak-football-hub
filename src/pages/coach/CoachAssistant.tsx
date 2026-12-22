@@ -9,6 +9,7 @@ import { MobileShell, NavBar, MetadataLabel, PitchDiagram, detectDiagrams, PRESE
 import type { DiagramData } from '@/components/trak'
 import { trackEvent } from '@/lib/telemetry'
 import { useParked } from '@/components/trak/parked'
+import { useTranslation } from '@/lib/i18n'
 
 type Msg = { role: 'user' | 'assistant'; content: string }
 type Segment = { type: 'text'; content: string } | { type: 'diagram'; data: DiagramData }
@@ -97,6 +98,7 @@ function extractPlan(content: string) {
 export default function CoachAssistant() {
   // TRAK-85: parked, so actions say "Coming soon" and send nothing.
   const { parked, comingSoon } = useParked()
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { user } = useAuth()
   const [messages, setMessages] = useState<Msg[]>([])
@@ -111,12 +113,12 @@ export default function CoachAssistant() {
       .then(({ data }) => { if (data?.team) setAgeGroup(data.team) })
   }, [user])
 
-  const tag = ageGroup || 'my team'
+  const tag = ageGroup || t('parked:myTeam')
   const PROMPTS = [
-    `Plan a training session for ${tag}`,
-    `3 drills to work on finishing`,
-    `Warm-up ideas for match day`,
-    `How do I improve my team's pressing?`,
+    t('parked:promptPlan', { team: tag }),
+    t('parked:promptFinishing'),
+    t('parked:promptWarmUp'),
+    t('parked:promptPressing'),
   ]
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -233,16 +235,16 @@ export default function CoachAssistant() {
             onClick={() => navigate(-1)}
             className="flex items-center justify-center"
             style={{ width: 36, height: 36, borderRadius: 999, background: 'rgb(var(--t-surface))', border: '1px solid rgb(var(--t-line))' }}
-            aria-label="Back"
+            aria-label={t('parked:back')}
           >
             <ArrowLeft size={16} color="rgb(var(--t-ink-2))" />
           </button>
           <div>
             <p className="text-[9px] tracking-[0.12em] uppercase" style={{ fontFamily: 'var(--t-font-mono)', color: 'rgb(var(--t-ink-3))' }}>
-              Coach
+              {t('parked:assistantEyebrow')}
             </p>
             <h1 className="text-[22px] leading-tight" style={{ fontFamily: 'var(--t-font)', fontWeight: 300, color: 'rgb(var(--t-ink))' }}>
-              Assistant
+              {t('parked:assistantTitle')}
             </h1>
           </div>
         </div>
@@ -251,7 +253,7 @@ export default function CoachAssistant() {
           {messages.length === 0 && (
             <div className="rounded-2xl border border-line p-5" style={{ background: 'rgb(var(--t-surface))' }}>
               <div className="flex items-center gap-2 mb-2">
-                <MetadataLabel text="TRY ASKING" />
+                <MetadataLabel text={t('parked:tryAsking')} />
               </div>
               <div className="space-y-2 mt-3">
                 {PROMPTS.map((p, i) => (
@@ -353,13 +355,13 @@ export default function CoachAssistant() {
             <span className="text-[9px] tracking-[0.08em] text-ink-3 flex items-center gap-1.5"
               style={{ fontFamily: 'var(--t-font-mono)' }}>
               <span>ⓘ</span>
-              <span>About these recommendations</span>
+              <span>{t('parked:aboutRecommendations')}</span>
               <span className="ml-auto">{showDisclosure ? '▲' : '▼'}</span>
             </span>
             {showDisclosure && (
               <p className="text-[11px] leading-[1.6] text-ink-3 mt-1.5 pr-2"
                 style={{ fontFamily: 'var(--t-font)' }}>
-                Drills and session plans are AI-generated based on established football coaching methodology, following UEFA coaching principles — warm-up, technical focus, game application. These are a starting point. Not every suggestion will suit your squad's age group or level, so your judgment as a coach always takes priority.
+                {t('parked:aboutRecommendationsText')}
               </p>
             )}
           </button>
@@ -369,7 +371,7 @@ export default function CoachAssistant() {
               value={input}
               onChange={e => setInput(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }}
-              placeholder="Ask for a drill, session plan, or idea…"
+              placeholder={t('parked:askPlaceholder')}
               rows={1}
               className="flex-1 outline-none resize-none p-2 text-[13px]"
               style={{ background: 'transparent', color: 'rgb(var(--t-ink))', maxHeight: 120 }}
@@ -383,7 +385,7 @@ export default function CoachAssistant() {
                 background: input.trim() && !isLoading ? 'rgb(var(--t-brand))' : 'rgb(var(--t-raised))',
                 color: 'rgb(var(--t-on-brand))',
               }}
-              aria-label="Send"
+              aria-label={t('parked:send')}
             >
               <Send size={14} />
             </button>

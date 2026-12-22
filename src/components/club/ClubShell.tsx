@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { ClubNavBar } from './ClubNavBar'
+import { useTranslation } from '@/lib/i18n'
 
 export function ClubShell({ children }: { children: ReactNode }) {
   return (
@@ -43,15 +44,16 @@ export function ClubCard({ children, className = '', style }: { children: ReactN
   )
 }
 
-export function ClubHeader({ club = 'Academy', coaches = 0 }: { club?: string; coaches?: number }) {
+export function ClubHeader({ club, coaches = 0 }: { club?: string; coaches?: number }) {
+  const { t } = useTranslation()
   return (
     <div className="mb-6">
       <h1 style={{ fontFamily: 'var(--t-font)', fontWeight: 300, fontSize: 28, color: 'rgb(var(--t-ink))' }}>
-        {club}
+        {club || t('parked:academy')}
       </h1>
       <div className="mt-3 flex gap-2">
-        <Pill label="Pilot Active" accent />
-        <Pill label={`${coaches} Coaches`} />
+        <Pill label={t('parked:pilotActive')} accent />
+        <Pill label={t('parked:coachesCount', { count: coaches })} />
       </div>
     </div>
   )

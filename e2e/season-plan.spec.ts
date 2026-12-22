@@ -96,7 +96,7 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
     await page.reload()
     try {
       // TRAK-598: on a laptop the side menu's picker names the squad, so the line gives only the state.
-      await expect(page.getByText(width >= 1024 ? 'Draft, only you see it' : 'U16, Draft, only you see it', { exact: true })).toBeVisible()
+      await expect(page.getByText(width >= 1024 ? 'Draft' : 'U16, Draft', { exact: true })).toBeVisible()
       await expect(page.getByLabel('Objective 1', { exact: true })).toHaveValue('Stay compact')
       await expect(page.getByLabel('Objective 2', { exact: true })).toHaveValue('Win the second ball')
     } catch (error) {

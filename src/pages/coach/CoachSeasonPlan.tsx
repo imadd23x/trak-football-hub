@@ -29,6 +29,7 @@ import { localTodayISO } from '@/lib/event-time'
 import { PageTop } from '@/components/coach/PageTop'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { useTranslation } from '@/lib/i18n'
+import { OnlyYou } from '@/components/coach/games/OnlyYou'
 
 /* TRAK-350 (Season plan 2/18, spec TRAK-348): the season plan's set-up, step 1. The season's dates and up to three
    season objectives (the mockup's six, or the coach's own), each editable and deletable. It saves as a draft only the
@@ -98,7 +99,9 @@ export default function CoachSeasonPlan() {
           : <PageTop title={t('nav:seasonPlan')} trail={<CoachTrail current={t('nav:seasonPlan')} />}
             // TRAK-884: the plan's squad and shared pills hold their place while it loads (on a phone they wrap under the title).
             pill={!loaded && <><Bone className="h-8 w-36 rounded-[10px]" /><Bone className="h-6 w-28 rounded-md" /></>}
-            below={squad && !season.isPending && <p className="-mt-1 text-sm text-ink-3">{sideMenu ? '' : `${squad}, `}{sharedOn ? t('seasonPlan:sharedOn', { day: shortDate(sharedOn) }) : season.plan ? t('seasonPlan:draftOnlyYou') : t('seasonPlan:notStarted')}</p>} />}
+            below={squad && !season.isPending && <p className="-mt-1 flex items-center gap-2 text-sm text-ink-3">
+              <span>{sideMenu ? '' : `${squad}, `}{sharedOn ? t('seasonPlan:sharedOn', { day: shortDate(sharedOn) }) : season.plan ? t('seasonPlan:draft') : t('seasonPlan:notStarted')}</span>
+              {!sharedOn && season.plan && <OnlyYou small />}</p>} />}
         {!squad ? <p className="text-sm text-ink-2">{t('seasonPlan:pickOneSquad')}</p>
           : season.error || objectives.error ? (
             <div className="arc grid justify-items-start gap-3">

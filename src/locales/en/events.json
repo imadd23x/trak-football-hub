@@ -25,7 +25,7 @@
   "trainingGround": "Training ground",
   "statusCancelled": "Cancelled.",
   "statusLogged": "Logged.",
-  "statusDraft": "Draft. Only you see this.",
+  "statusDraft": "Draft",
   "kickoff": "Kick-off",
   "starts": "Starts",
   "rowReason": "Reason",

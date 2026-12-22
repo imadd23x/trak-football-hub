@@ -95,9 +95,11 @@ describe('TRAK-182: the event sheet', () => {
     // TRAK-223: the meet line says how long before kick-off it is.
     const meet = within(sheet).getByText('16:15, 45 min before kick-off')
     expect(meet.compareDocumentPosition(within(sheet).getByRole('link', { name: 'Open in Maps' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(within(sheet).getByText('Draft. Only you see this.')).toBeInTheDocument()
+    // Imad, 22 Dec: Draft, and a lock that says only the coach sees it (it said so in words).
+    expect(within(sheet).getByText('Draft')).toBeInTheDocument()
+    expect(within(sheet).getByRole('button', { name: 'Only you can see this' })).toBeInTheDocument()
     expect(within(sheet).getByText('White')).toBeInTheDocument()
-    // TRAK-494 (Kostas, 20 Nov): no helper line under a draft; "Draft. Only you see this." says it.
+    // TRAK-494 (Kostas, 20 Nov): no helper line under a draft; Draft and its lock say it.
     expect(within(sheet).queryByText('Families see this once you publish.')).toBeNull()
     expect(within(sheet).queryByRole('button', { name: 'Share' })).toBeNull()
     expect(within(sheet).queryByRole('button', { name: 'Cancel event' })).toBeNull()

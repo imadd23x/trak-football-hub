@@ -4,7 +4,7 @@ import { scoreColor, scoreToBand } from '@/lib/rating-engine'
 import { useTranslation } from '@/lib/i18n'
 import { STAGES, STAGE_COUNT, isStage, stageColours } from '@/lib/rating-areas'
 import { bandWord } from '@/lib/band-words'
-import { Badge } from '@/components/arc/badge/badge'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 
 interface CategoryBarProps {
   label: string
@@ -16,7 +16,8 @@ interface CategoryBarProps {
   move?: -1 | 0 | 1
   /** TRAK-814: a stage, 0 to 2 (U12 and under), drawn as three steps with its word instead of a band. */
   stage?: number | null
-  /** TRAK-889: a yellow chip beside the label, e.g. the squad average's "Lowest". Inside an `.arc` container. */
+  /** TRAK-889: a pill beside the label, e.g. the squad average's "Lowest": a Mist watch pill (Imad, 22 Dec; it was a
+   *  solid yellow chip). It overhangs its line (-my-1), so its bar lines up with the bar beside it. */
   tag?: string
 }
 
@@ -30,7 +31,7 @@ export function CategoryBar({ label, score, steps, move = 0, stage, tag }: Categ
       <div className="flex justify-between items-center min-h-4">
         {/* The design standard's caption role (14 px medium ink-3): the 9 px tracked capitals were below readable size. */}
         <span className="inline-flex items-center gap-2 text-sm font-medium text-ink-3">
-          {label}{tag && <Badge tone="attention" size="sm">{tag}</Badge>}
+          {label}{tag && <StatusPill tone="watch" size="sm" className="-my-1">{tag}</StatusPill>}
         </span>
         {/* TRAK-557: the word in Trak's ink; the bar carries the colour. */}
         {/* TRAK-814: in the language showing (a Greek screen said "Τεχνική Good"). */}
@@ -58,7 +59,7 @@ function StageSteps({ label, stage, tag }: { label: string; stage: number | null
   return (
     <div role="img" aria-label={[tag ? `${label}, ${tag}` : label, word].filter(Boolean).join(': ')} className="space-y-1.5">
       <div aria-hidden="true" className="flex justify-between items-center min-h-4 gap-3">
-        <span className="inline-flex items-center gap-2 text-sm font-medium text-ink-3">{label}{tag && <Badge tone="attention" size="sm">{tag}</Badge>}</span>
+        <span className="inline-flex items-center gap-2 text-sm font-medium text-ink-3">{label}{tag && <StatusPill tone="watch" size="sm" className="-my-1">{tag}</StatusPill>}</span>
         {word && <span className="text-sm text-ink">{word}</span>}
       </div>
       <div aria-hidden="true" className="grid grid-cols-3 gap-1">

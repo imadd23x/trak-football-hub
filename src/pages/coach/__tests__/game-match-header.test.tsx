@@ -143,7 +143,7 @@ describe('Match header', { timeout: 30_000 }, () => {
     await user.click(headerButton('More actions'))
     await user.click(await screen.findByRole('menuitem', { name: 'Schedule share' }))
     const review = await screen.findByRole('region', { name: 'Game plan review' })
-    expect(await within(review).findByText('Any time before kick-off. Until then, only you see it.')).toBeInTheDocument()
+    expect(await within(review).findByText('Any time before kick-off.')).toBeInTheDocument()
     expect(window.location.search).toBe('?tab=plan')
   })
 

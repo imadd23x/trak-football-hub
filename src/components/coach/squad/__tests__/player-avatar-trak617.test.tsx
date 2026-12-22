@@ -74,7 +74,8 @@ describe('TRAK-617: the coach selects a player\'s avatar', () => {
     for (const colour of ['Black', 'Dark brown', 'Brown', 'Light brown', 'Charcoal']) expect(screen.getByRole('button', { name: colour })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Automatic' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.queryByText(/skin/i)).toBeNull()
-    expect(screen.getByText('A drawing, never a photo. Only you see it.')).toBeInTheDocument()
+    expect(screen.getByText('A drawing, never a photo.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Only you can see this' })).toBeInTheDocument()
   })
 
   it('saves the selected style and colour, writing only the avatar\'s columns', async () => {

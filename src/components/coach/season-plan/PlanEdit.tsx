@@ -14,6 +14,7 @@ import { EvaluationRhythm, ReportDaysList } from './EvaluationRhythm'
 import { useSquadEvaluations } from './useEvaluation'
 import { evaluationDates, evaluationDue, nextDateLine, rhythmOf, type EvalEvery } from '@/lib/evaluation'
 import { i18n, useTranslation } from '@/lib/i18n'
+import { OnlyYou } from '@/components/coach/games/OnlyYou'
 
 /* TRAK-356 (Season plan 8/18, spec TRAK-348): one part of a shared plan, edited on one screen (Tarek, 1 Nov). Cancel
    leaves it as it was; Save keeps the change, which waits under "Not shared yet" until the coach shares the changes.
@@ -56,8 +57,11 @@ function EditScreen({ part, problem, saving, canSave, onSave, children, after }:
       </button>
       {/* TRAK-423: no grey "Edit" over the title; the page already says what it is. */}
       <header className="grid gap-1">
-        <h1 className="text-[22px] font-medium tracking-[-0.01em] text-ink">{t(PLAN_PARTS[part])}</h1>
-        <p className="text-sm text-ink-3">{part === 'reminder' ? t('seasonPlan:onlyYouSee') : t('seasonPlan:changesWait')}</p>
+        <div className="flex items-center gap-2">
+          <h1 className="text-[22px] font-medium tracking-[-0.01em] text-ink">{t(PLAN_PARTS[part])}</h1>
+          {part === 'reminder' && <OnlyYou />}
+        </div>
+        {part !== 'reminder' && <p className="text-sm text-ink-3">{t('seasonPlan:changesWait')}</p>}
       </header>
       {children}
       {problem && <Alert tone={problem === saveFailed() ? 'danger' : 'warning'} title={problem} />}

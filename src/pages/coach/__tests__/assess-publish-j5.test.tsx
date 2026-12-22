@@ -124,7 +124,8 @@ describe('J5: message to the player, private note, publish', { timeout: 20_000 }
     await choose('player-b')
     await toMessage()
     // TRAK-63 (25 Sep): parents see bands only, never the coach's message.
-    expect(screen.getByText('Only Bella sees this.')).toBeInTheDocument()
+    // Imad, 22 Dec: a lock beside the message's heading says it, as the private note's does.
+    expect(screen.getByRole('button', { name: 'Only Bella sees this' })).toBeInTheDocument()
     expect(screen.queryByText(/parents/i)).toBeNull()
     expect(screen.getByText(/Message to Bella/)).toBeInTheDocument()
     // TRAK-182 (Imad, 16 Oct): one step for both, message first, each in its own
@@ -316,8 +317,8 @@ describe('J5: message to the player, private note, publish', { timeout: 20_000 }
     await assessStep('Review')
     expect(screen.queryByRole('button', { name: 'Save draft' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Publish' })).toBeInTheDocument()
-    // The private note is marked as the coach's own on Review too.
-    expect(screen.getByText('Only you see this.')).toBeInTheDocument()
+    // The private note is marked as the coach's own on Review too, by its lock.
+    expect(screen.getByRole('button', { name: 'Only you can see this' })).toBeInTheDocument()
   })
 
   it('Unpublish retracts a published message at once, and writes nothing else', async () => {

@@ -13,6 +13,7 @@ import { KitAnnouncement } from '@/components/trak/kits/KitAnnouncement'
 import { dateLocale, i18n, useTranslation } from '@/lib/i18n'
 import { venueParts } from '@/lib/venue-link'
 import { shownTitle } from '@/lib/event-title'
+import { OnlyYou } from '@/components/coach/games/OnlyYou'
 
 /* TRAK-182 (Imad, 15 Oct): an event opens in Arc's bottom sheet. Imad's 16 Oct
    layout: the opponent (or the session's name) at top left with Home / Away /
@@ -119,6 +120,7 @@ export function EventSheet({ event, role, trigger, squad, children }: {
           <p className="flex items-center gap-2 text-[14px]">
             <Icon size={16} aria-hidden="true" style={{ color }} />
             <span className="font-medium text-ink">{status.text}</span>
+            {status.tone === 'draft' && <OnlyYou small />}
           </p>
         )}
         {rows.length > 0 && (

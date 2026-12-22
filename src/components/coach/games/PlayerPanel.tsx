@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { i18n, useTranslation } from '@/lib/i18n'
 import { optionWords } from '@/lib/games/match-words'
 import { lineWord } from '@/lib/position-words'
@@ -20,6 +20,7 @@ import { slotPosition } from '@/lib/squad/formation-board'
 import { JOBS, jobKey, jobWords, shownJob, type JobKey } from '@/lib/games/job-words'
 import { Textarea } from '@/components/arc/textarea/textarea'
 import { LockedValue } from './LockedValue'
+import { OnlyYou } from './OnlyYou'
 
 /* TRAK-285 (Games 3/8): what the line-up's sheet holds (a bottom sheet on a phone, a panel beside the pitch on a
    tablet or laptop). An empty slot: who plays there, Confirmed first, then Not confirmed, then "Can't make it",
@@ -89,33 +90,39 @@ export function PlayerPanel({ target, players, onPlayers, candidates, shape, onT
         </>}
     {plan.role === 'not_attending' ? <p className="text-sm text-ink-3">{t('coachMatches:familySeesNotInSquad', { name: first })}</p>
     : plan.role === 'not_selected' ? <>
-      {locked ? <LockedValue label={t('coachMatches:noteTo', { name: first })} value={plan.note.trim() || t('coachMatches:noNote')} />
-        : <Textarea label={t('coachMatches:noteTo', { name: first })} rows={3} value={plan.note} maxLength={PLAYER_LIMITS.note}
-            onChange={event => set({ note: event.target.value })} />}
+      <Private name={first}>{locked ? <LockedValue label={t('coachMatches:noteToName', { name: first })} value={plan.note.trim() || t('coachMatches:noNote')} />
+        : <Textarea label={t('coachMatches:noteToName', { name: first })} rows={3} value={plan.note} maxLength={PLAYER_LIMITS.note}
+            onChange={event => set({ note: event.target.value })} />}</Private>
       <p className="text-sm text-ink-3">{t('coachMatches:familySeesNotInSquad', { name: first })}</p>
     </> : <>
-      {locked ? <LockedValue label={t('coachMatches:jobLabel', { name: first })} value={shownJob(plan.job.trim()) || t('coachMatches:noJob')} />
-        : <JobPick key={player.id} label={t('coachMatches:jobLabel', { name: first })} job={plan.job} onJob={job => set({ job })}
-            position={plan.role === 'starter' && plan.slot != null ? slotPosition(shape, plan.slot) : player.position} />}
+      <Private name={first}>{locked ? <LockedValue label={t('coachMatches:jobLabel')} value={shownJob(plan.job.trim()) || t('coachMatches:noJob')} />
+        : <JobPick key={player.id} label={t('coachMatches:jobLabel')} job={plan.job} onJob={job => set({ job })}
+            position={plan.role === 'starter' && plan.slot != null ? slotPosition(shape, plan.slot) : player.position} />}</Private>
       {locked ? <>
-        <LockedValue label={t('coachMatches:contextOnlyYou')} value={[...plan.context.map(contextWord), plan.contextCustom?.trim()].filter(Boolean).join(', ') || t('coachSchedule:none')} />
-        <LockedValue label={t('coachMatches:expectationOnlyYou')} value={optionWords('expectation', EXPECTATIONS).find(level => level.value === plan.expectation)?.label ?? t('coachMatches:expectation_usual')} />
+        <Private><LockedValue label={t('coachMatches:context')} value={[...plan.context.map(contextWord), plan.contextCustom?.trim()].filter(Boolean).join(', ') || t('coachSchedule:none')} /></Private>
+        <Private><LockedValue label={t('coachMatches:expectation')} value={optionWords('expectation', EXPECTATIONS).find(level => level.value === plan.expectation)?.label ?? t('coachMatches:expectation_usual')} /></Private>
       </> : <>
-        <div className="grid gap-2">
-          <p className="text-sm font-medium text-ink">{t('coachMatches:contextOnlyYou')}</p>
+        <Private><div className="grid gap-2">
+          <p className="text-sm font-medium text-ink">{t('coachMatches:context')}</p>
           <ContextChips plan={plan} onPlan={next => onPlayers({ ...players, [player.id]: next })} />
-        </div>
+        </div></Private>
         {/* TRAK-878 (4b, Pen): Stretch | Usual | Lead as one switch; it was three choices, one under the other. */}
-        <div className="grid gap-2">
-          <p className="text-sm font-medium text-ink">{t('coachMatches:expectationOnlyYou')}</p>
-          <SegmentedControl label={t('coachMatches:expectationOnlyYou')} className="[&>div]:w-full [&_button]:flex-1 [&_button]:px-2"
+        <Private><div className="grid gap-2">
+          <p className="text-sm font-medium text-ink">{t('coachMatches:expectation')}</p>
+          <SegmentedControl label={t('coachMatches:expectation')} className="[&>div]:w-full [&_button]:flex-1 [&_button]:px-2"
             options={optionWords('expectation', EXPECTATIONS).map(({ value, label }) => ({ value, label }))} value={plan.expectation}
             onValueChange={value => set({ expectation: value as Expectation })} />
-        </div>
+        </div></Private>
       </>}
       <p className="text-sm text-ink-3">{t('coachMatches:familySeesStarts', { name: first })}</p>
     </>}
   </div>
+}
+
+/** Imad, 22 Dec: the lock at the right end of a field's label line, in place of "Only you see it" in the label. `name`:
+ *  the player sees it too. The field's label stays its control's name. */
+function Private({ name, children }: { name?: string; children: ReactNode }) {
+  return <div className="relative">{children}<span className="absolute right-0 top-0"><OnlyYou name={name} small /></span></div>
 }
 
 /** Stands for Custom among the jobs; never a saved value. */

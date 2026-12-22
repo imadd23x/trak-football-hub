@@ -106,7 +106,9 @@ async function openLineUp(user: ReturnType<typeof userEvent.setup>) {
 }
 /** TRAK-878 (4a-11): a job in the coach's own words is Custom at the end of the place's jobs, then the words. */
 async function ownJob(user: ReturnType<typeof userEvent.setup>, name: string, words: string) {
-  await pickOption(`Job. Only ${name} sees it.`, 'Custom')
+  // Imad, 22 Dec: the label is "Job"; its lock says who sees it.
+  expect(screen.getAllByRole('button', { name: `Only ${name} sees this` }).length).toBeGreaterThan(0)
+  await pickOption('Job', 'Custom')
   await user.type(screen.getByLabelText('Job in your words'), words)
 }
 const slot = (number: number) => screen.getByRole('button', { name: new RegExp(`slot ${number}(,|$)`, 'i') })
@@ -168,7 +170,7 @@ describe('TRAK-285: plan step 2, line-up and jobs', { timeout: 30_000 }, () => {
     await user.click(within(bench()).getByRole('button', { name: /^Angelos Charisteas, bench/ }))
     await user.click(screen.getByRole('radio', { name: 'Not selected' }))
     expect(screen.queryByLabelText(/^Job/)).toBeNull()
-    await user.type(screen.getByLabelText('Note to Angelos. Only Angelos sees it.'), 'Not this week. Your chance comes Tuesday.')
+    await user.type(screen.getByLabelText('Note to Angelos'), 'Not this week. Your chance comes Tuesday.')
     await user.click(within(bench()).getByRole('button', { name: /^Angelos Basinas, bench/ }))
     await ownJob(user, 'Angelos', 'Be ready to come on at half-time.')
     await user.click(screen.getByRole('button', { name: 'Save draft' }))
@@ -185,7 +187,7 @@ describe('TRAK-285: plan step 2, line-up and jobs', { timeout: 30_000 }, () => {
     const leftOut = screen.getByRole('tabpanel', { name: 'Not selected 1' })
     await user.click(within(leftOut).getByRole('button', { name: 'Angelos Charisteas, not selected, has a note' }))
     expect(screen.getByRole('radio', { name: 'Not selected' })).toBeChecked()
-    expect(screen.getByLabelText('Note to Angelos. Only Angelos sees it.')).toHaveValue('Not this week. Your chance comes Tuesday.')
+    expect(screen.getByLabelText('Note to Angelos')).toHaveValue('Not this week. Your chance comes Tuesday.')
     await user.click(screen.getByRole('tab', { name: /^Bench/ }))
     await user.click(within(bench()).getByRole('button', { name: 'Angelos Basinas, bench, has a job' }))
     expect(screen.getByLabelText('Job in your words')).toHaveValue('Be ready to come on at half-time.')

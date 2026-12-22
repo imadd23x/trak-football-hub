@@ -119,7 +119,9 @@ const benchFace = (name: string) => within(bench()).getByRole('button', { name: 
 const tab = (name: 'Bench' | 'Not selected') => screen.getByRole('tab', { name: new RegExp(`^${name} \\d`) })
 /** TRAK-878 (4a-11): a job in the coach's own words is Custom at the end of the place's jobs, then the words. */
 async function ownJob(user: ReturnType<typeof userEvent.setup>, name: string, words: string) {
-  await pickOption(`Job. Only ${name} sees it.`, 'Custom')
+  // Imad, 22 Dec: the label is "Job"; its lock says who sees it.
+  expect(screen.getAllByRole('button', { name: `Only ${name} sees this` }).length).toBeGreaterThan(0)
+  await pickOption('Job', 'Custom')
   await user.type(screen.getByLabelText('Job in your words'), words)
 }
 const sheet = () => screen.getByRole('complementary')
@@ -235,7 +237,7 @@ describe('TRAK-358: the match line-up on Formations\' pitch', { timeout: 30_000 
     const leftOut = () => within(screen.getByRole('tabpanel', { name: /^Not selected/ })).getByRole('button', { name: /^Synthetic Attacker 04/ })
     expect(leftOut()).toHaveAccessibleName('Synthetic Attacker 04, not selected')
     expect(marks(leftOut()).done).toBe(false)
-    await user.type(within(sheet()).getByLabelText('Note to Synthetic. Only Synthetic sees it.'), 'Your chance comes Tuesday.')
+    await user.type(within(sheet()).getByLabelText('Note to Synthetic'), 'Your chance comes Tuesday.')
     expect(leftOut()).toHaveAccessibleName('Synthetic Attacker 04, not selected, has a note')
     expect(marks(leftOut())).toEqual({ done: true, context: false, ring: null })
   })

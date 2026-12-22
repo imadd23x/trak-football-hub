@@ -120,7 +120,8 @@ describe('TRAK-371: the Game plan before kick-off', { timeout: 30_000 }, () => {
     await user.click(await screen.findByRole('button', { name: 'Next: Line-up and jobs' }))
     await user.click(await screen.findByRole('button', { name: 'Theodoros Zagorakis, slot 4' }))
     // TRAK-878: the job is picked from a list, or Custom, the coach's own words in a box with example text.
-    await pickOption('Job. Only Theodoros sees it.', 'Custom')
+    expect(screen.getAllByRole('button', { name: 'Only Theodoros sees this' }).length).toBeGreaterThan(0)
+    await pickOption('Job', 'Custom')
     expect(screen.getByLabelText('Job in your words').getAttribute('placeholder')).toMatch(/^e\.g\. /)
     expect(screen.queryByRole('button', { name: 'Take off the pitch' })).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Move to bench' }))

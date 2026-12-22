@@ -16,6 +16,7 @@ import { TimePicker } from '@/components/arc/time-picker/time-picker'
 import { PlanReview, type ReviewRow } from '@/components/arc/blocks/plan-review/plan-review'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { MatchClock } from './MatchClock'
+import { OnlyYou } from './OnlyYou'
 
 /* TRAK-286 (Games 4/8): plan step 3, Share (TRAK-282). In the app only: no email, no push. TRAK-287: locked at kick-off,
    nothing is shared any more; the lock's alert says what wasn't. TRAK-290: Share at… behind the share button's chevron;
@@ -156,7 +157,7 @@ export function ShareAt({ game, initial, cta, busy, ready, onSchedule, onCancel 
         <TimePicker label={t('coachMatches:time')} className="arc-trak-field min-w-0" value={time} onChange={setTime} minuteStep={5} format="24h"
           placeholder={t('coachSchedule:pickTime')} emptyAt="19:00" />
       </div>
-      <p className="text-sm text-ink-3">{t('coachMatches:anyTimeBefore')}</p>
+      <p className="flex items-center gap-2 text-sm text-ink-3">{t('coachMatches:anyTimeBefore')}<OnlyYou small /></p>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" disabled={!ready || !day || !time} loading={busy} onClick={() => onSchedule(`${day}T${time}`)}>{cta(when)}</Button>
         <Button size="sm" variant="ghost" onClick={onCancel}>{t('coachSchedule:cancel')}</Button>

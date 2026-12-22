@@ -124,7 +124,7 @@ describe('TRAK-290: Share at…', { timeout: 30_000 }, () => {
 
     await user.click(screen.getByRole('button', { name: 'Share plan more actions' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Schedule' }))
-    expect(screen.getByText('Any time before kick-off. Until then, only you see it.')).toBeInTheDocument()
+    expect(screen.getByText('Any time before kick-off.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Schedule' })).toBeDisabled()
 
     await pickDate(user, 'Day', '2026-11-05')

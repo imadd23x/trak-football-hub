@@ -17,7 +17,11 @@ import { Countdown } from '@/components/arc/countdown/countdown'
    buttons, still on the right.
    TRAK-933 (Imad, 19 Dec): that made a phone's card taller (about 350 to 420 px), so the photo, filling it, was blown up.
    The photo is now at most a square at the top (the card's old shape on a phone), fading into the card's ground under the
-   countdown; a card wider than it is tall (a laptop) is filled as before. */
+   countdown; a card wider than it is tall (a laptop) is filled as before.
+   Imad, 22 Dec: still "way too zoomed in": a 1104 × 340 laptop card showed a third of the stadium, and a phone's square
+   half the training ground. Now the photo is never cut to the card's shape. On a phone it sits across the top in its
+   own shape and fades into the ground. From 640 px it fills the right 62% of the card (at most 640 px wide), fading in
+   from the left behind the words, so a 16:9 photo shows almost whole and the stadium about half its height. */
 const PHOTO = { match: 'stadium', training: 'training-ground' } as const
 
 export function PhotoCard({ id, kind, href, heading, day, time, title, details, academy, status, startsAt, countdownLabel, onStart, children }: {
@@ -30,7 +34,7 @@ export function PhotoCard({ id, kind, href, heading, day, time, title, details, 
       className="arc relative isolate flex min-h-[340px] bg-ground min-w-0 flex-col gap-8 overflow-hidden rounded-2xl p-5 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_40px_rgb(15_46_36/0.25)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-6">
       <img src={`/events/${PHOTO[kind]}.jpg`} srcSet={`/events/${PHOTO[kind]}-phone.jpg 720w, /events/${PHOTO[kind]}.jpg 1280w`}
         sizes="(min-width: 1024px) 75vw, 100vw" alt="" aria-hidden="true" decoding="async"
-        className="absolute inset-x-0 top-0 -z-10 aspect-square max-h-full w-full object-cover [mask-image:linear-gradient(to_bottom,#000_85%,transparent)]" />
+        className="absolute inset-x-0 top-0 -z-10 w-full object-cover [mask-image:linear-gradient(to_bottom,#000_70%,transparent)] sm:inset-x-auto sm:inset-y-0 sm:right-0 sm:h-full sm:w-[62%] sm:max-w-[640px] sm:[mask-image:linear-gradient(to_right,transparent,#000_40%)]" />
       <h2 id={id} className="sr-only">{heading}</h2>
       <div className="z-10 grid min-w-0 justify-items-start gap-1">
         <p className="text-sm text-ink">{day}</p>

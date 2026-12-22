@@ -749,11 +749,12 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
         {/* TRAK-532: no message to the player where the squad's plan is shared (one Save). */}
         {!oneSave && <div className="space-y-1.5">
           <div className="flex justify-between items-center">
-            <div>
+            {/* Imad, 22 Dec: the lock says who sees it, as the private note's below. */}
+            <div className="flex items-center gap-2">
               <label htmlFor="assess-message" className="text-lg font-medium text-ink">
                 {t('coachAssess:messageTo', { name: firstName })}
               </label>
-              <p className="text-sm text-ink-3">{t('coachAssess:onlyNameSees', { name: firstName })}</p>
+              <OnlyYou name={firstName} />
             </div>
             <span className="text-[10px] text-ink-3">{shared.length}/300</span>
           </div>
@@ -841,7 +842,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
                   </li>)}
                 </ul>],
               [t('coachAssess:messageTo', { name: firstName }), oneSave ? null : message || t('coachSchedule:none')],
-              [t('coachAssess:privateNote'), <>{note.trim() || t('coachSchedule:none')}<span className="block mt-1 text-[11px] text-ink-3">{t('coachSquad:onlyYou')}</span></>],
+              [t('coachAssess:privateNote'), <span className="flex items-start justify-between gap-3"><span className="min-w-0">{note.trim() || t('coachSchedule:none')}</span><OnlyYou small /></span>],
             ] as const).filter(([, value]) => value !== null).map(([term, value]) => (
               <div key={term} className="flex gap-3 px-4 py-3">
                 <dt className="w-28 shrink-0 text-ink-3">{term}</dt>

@@ -365,7 +365,7 @@ describe('TRAK-356 once shared', () => {
 
     await user().click(within(watching).getByRole('button', { name: 'Edit reminder' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Watching reminder' })).toBeInTheDocument()
-    expect(screen.getByText('Only you see this.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Only you can see this' })).toBeInTheDocument()
     await user().click(screen.getByRole('button', { name: '4 weeks' }))
     await user().click(screen.getByRole('button', { name: 'Cancel' }))
     expect(await screen.findByText('Shared 1 Nov')).toBeInTheDocument()

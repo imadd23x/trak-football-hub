@@ -410,7 +410,9 @@ describe('TRAK-250: Attributes tab', { timeout: 20_000 }, () => {
     expect(within(focus).getByRole('link', { name: 'Open Drills' })).toHaveAttribute('href', '/coach/training/drills')
     // TRAK-494 (Kostas, 20 Nov): no "How to read the range" box.
     expect(within(panel).queryByText('How to read the range')).toBeNull()
-    expect(within(panel).getByText('Only you see this.')).toBeInTheDocument()
+    // Imad, 22 Dec: the lock at the focus's top right, not a line under it.
+    expect(within(focus).getByRole('button', { name: 'Only you can see this' })).toBeInTheDocument()
+    expect(within(panel).queryByText('Only you see this.')).toBeNull()
   })
 
   it('empty squad', async () => {

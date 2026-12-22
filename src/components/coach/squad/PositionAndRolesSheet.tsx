@@ -11,6 +11,7 @@ import { usePlayerRoles, usePositionHistory, useSavePositionAndRoles, type Playe
 import { currentLanguage, useTranslation } from '@/lib/i18n'
 import { POSITION_WORD } from '@/lib/position-words'
 import { ROLE_HEADING_WORD, ROLE_WORD, shown } from '@/lib/squad/trait-words'
+import { OnlyYou } from '@/components/coach/games/OnlyYou'
 
 /* TRAK-353 (Season plan 5/18, spec TRAK-348): one panel for a player's main position, roles and Can also play, opened
    from a name in the Positions step and from the player's page (Tarek, 5 Nov: a bottom sheet, like Edit profile).
@@ -47,7 +48,7 @@ export function PositionAndRolesSheet({ coachId, player, open, onOpenChange, sav
   const roles = usePlayerRoles(coachId, open)
   const { t } = useTranslation()
   const first = player.name.split(' ')[0]
-  return <BottomSheet className="arc" open={open} onOpenChange={onOpenChange} title={t('coachSquad:sheetTitle', { name: first })} description={t('coachSquad:onlyYou')} initialDetent={1} returnFocusTo={returnFocusTo}>
+  return <BottomSheet className="arc" open={open} onOpenChange={onOpenChange} title={t('coachSquad:sheetTitle', { name: first })} aside={<OnlyYou />} initialDetent={1} returnFocusTo={returnFocusTo}>
     {roles.isError ? <LoadError what={t('coachSquad:rolesWhat', { name: first })} onRetry={() => { void roles.refetch() }} />
       : !roles.data ? <LoadingSkeleton label={t('coachSquad:loadingRoles', { name: first })} lines={3} />
       // Keyed by player, so Save · next starts the next one fresh.

@@ -9,6 +9,7 @@ import { useTranslation } from '@/lib/i18n'
 import { useFeature } from '@/components/trak/parked'
 import { DRILLS_PATH } from '@/lib/training/library/paths'
 import { ATTRIBUTE_WORD } from '@/lib/squad/attribute-words'
+import { OnlyYou } from '@/components/coach/games/OnlyYou'
 
 /* TRAK-250: Squad > Attributes. The six assessment attributes averaged across the squad, week by week,
    with the spread of each child's latest value. Coach-only: it is never shown to players or parents. */
@@ -115,7 +116,10 @@ export function AttributesTab({ roster }: { roster: SquadRoster }) {
 
           <aside className="flex min-w-0 flex-col gap-3.5">
             <section aria-label={t('coachSquad:focusThisWeek')} className="rounded-2xl border-2 border-ink bg-surface p-4">
-              <p className="text-[12px] font-medium text-ink-3">{t('coachSquad:focusThisWeek')}</p>
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-[12px] font-medium text-ink-3">{t('coachSquad:focusThisWeek')}</p>
+                <OnlyYou small />
+              </div>
               <h3 className="mt-1 text-[24px] font-medium tracking-[-0.01em] text-ink">{t(ATTRIBUTE_WORD[focus.row.key])}</h3>
               <p className="mt-1.5 text-[13px] text-ink-2">{focus.sentence}</p>
               {/* TRAK-419: where Training is on, Drills is the one library. TRAK-783: the old Library that opened where
@@ -126,9 +130,6 @@ export function AttributesTab({ roster }: { roster: SquadRoster }) {
                 {t('coachSquad:openDrills')}
               </Link>}
             </section>
-            <p className="rounded-xl bg-raised p-3 text-[12px] text-ink-3">
-              {t('coachSquad:coachOnlyNote')}
-            </p>
           </aside>
         </div>
       )}

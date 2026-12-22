@@ -9,6 +9,7 @@ import { useTranslation } from '@/lib/i18n'
 import { useSavePlayerAvatar } from './usePlayerAvatars'
 import { RemoveIcon } from '@/components/trak/IconAction'
 import { useSavePlayerPicture } from './usePlayerPictures'
+import { OnlyYou } from '@/components/coach/games/OnlyYou'
 
 /** In HAIR_STYLE_COUNT's order (the drawing's crop, short and curls). */
 const STYLE_WORD = ['coachSquad:hairCrop', 'coachSquad:hairShort', 'coachSquad:hairCurls'] as const
@@ -63,7 +64,7 @@ export function PlayerAvatarEditor({ playerId, name, coachId, picture, children 
   const option = (on: boolean) => `rounded-full border-2 transition-colors ${RING} ${on ? 'border-brand' : 'border-line'}`
 
   // TRAK-566: opens at 92%, as the page's other sheets do.
-  return <BottomSheet className="arc" open={open} onOpenChange={onOpenChange} title={t('coachSquad:avatarTitle', { name: first })} description={t(pictures ? 'coachSquad:pictureOnlyYou' : 'coachSquad:avatarOnlyYou')} initialDetent={1}
+  return <BottomSheet className="arc" open={open} onOpenChange={onOpenChange} title={t('coachSquad:avatarTitle', { name: first })} description={pictures ? undefined : t('coachSquad:avatarDrawing')} aside={<OnlyYou />} initialDetent={1}
     trigger={<button type="button" aria-label={t('coachSquad:editAvatarOf', { name: first })} title={t('coachSquad:editAvatarOf', { name: first })}
       className={`group relative block rounded-full ${RING}`}>
       {children}

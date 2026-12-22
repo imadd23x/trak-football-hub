@@ -67,6 +67,8 @@ import { MorphBlock, SkeletonMorph } from '@/components/arc/skeleton-morph/skele
 import { currentLanguage, dateLocale, i18n, useLanguage } from '@/lib/i18n'
 import { PageTitle } from '@/components/coach/PageTop'
 import { shownTitle } from '@/lib/event-title'
+import { OnlyYou } from '@/components/coach/games/OnlyYou'
+import { Alert } from '@/components/arc/alert/alert'
 
 /* TRAK-127 (J8.4): the coach creates, edits and cancels events. A save is a
    draft only the coach sees; Publish sends it to families (Imad, 9 Oct). Once
@@ -604,7 +606,7 @@ export default function CoachSchedule() {
                 // TRAK-255: the state in words (its pill's tone is below); a draft is a dashed card only the coach sees.
                 const state = !row ? null
                   : cancelled ? t('coachHome:noteCancelled')
-                  : !row.published ? t('coachSchedule:draftOnlyYou')
+                  : !row.published ? t('coachHome:stateDraft')
                   : startedLocked(row) ? t('coachSchedule:startedFixed')
                   : t('coachHome:notePublished')
                 const place = ev.venue ? venueParts(ev.venue) : null
@@ -712,14 +714,19 @@ export default function CoachSchedule() {
                         {row && !ev.time && <StatusPill tone="watch" size="sm">{t('coachSchedule:noTimeSet')}</StatusPill>}
                         {row?.series_id && <StatusPill tone="fact" size="sm">{t('coachSchedule:repeatsWeekly')}</StatusPill>}
                         {state && <StatusPill size="sm" tone={cancelled ? 'risk' : !row?.published || startedLocked(row) ? 'fact' : 'done'}>{state}</StatusPill>}
+                        {/* Imad, 22 Dec: a draft's lock says only the coach sees it (it said so in its pill). */}
+                        {row && !row.published && !cancelled && <OnlyYou small />}
                         {!row && <StatusPill tone="fact" size="sm">{t('coachHome:logged')}</StatusPill>}
                         {row && row.event_type === 'match' && sessionId && <StatusPill tone="fact" size="sm">{t('coachSchedule:matchLogged')}</StatusPill>}
                       </span>}
-                      {row && !cancelled && clashes.has(row.id) && (() => { const c = clashes.get(row.id)!
-                        return <span className="text-[13px] font-medium text-ink">{t('coachSchedule:clashLine', { title: shownTitle(c), start: c.start, end: c.end })}</span> })()}
                       {row?.published && !cancelled && user && <EventAbsences coachId={user.id} eventId={row.id} />}
                       {cancelled && row?.cancel_reason && <span className="text-[13px] text-ink-3">{row.cancel_reason}</span>}
                     </span>
+                    {/* Imad, 22 Dec: a clash is Arc's warning notice across the row, above its buttons; it was a line under
+                        the pills. */}
+                    {row && !cancelled && clashes.has(row.id) && (() => { const c = clashes.get(row.id)!
+                      return <div className="arc w-full"><Alert tone="warning" title={t('coachSchedule:clashTitle', { title: shownTitle(c), start: c.start, end: c.end })}>
+                        {t('coachSchedule:clashFix')}</Alert></div> })()}
                     {(items.length > 0 || todoOffered) && (
                       <div className="arc pine-buttons flex w-full flex-wrap items-center justify-end gap-2 border-t border-line/60 pt-3">
                         {groupItems.length > 0 && <ButtonGroup label={t('coachSchedule:actionsFor', { title: evTitle })} items={groupItems} variant="outline" size="md" />}

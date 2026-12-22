@@ -114,7 +114,8 @@ describe('TRAK-943: share a game plan without a tick', { timeout: 30_000 }, () =
     await screen.findByRole('region', { name: 'Game plan review' })
     await user.click(screen.getByRole('button', { name: 'Share plan more actions' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Schedule' }))
-    expect(screen.getByText('Any time before kick-off. Until then, only you see it.')).toBeInTheDocument()
+    expect(screen.getByText('Any time before kick-off.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Only you can see this' })).toBeInTheDocument()
   })
 
   it('an unpublished match still waits: Share plan stays off until the match is published', async () => {

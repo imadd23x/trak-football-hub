@@ -7,6 +7,7 @@ import { Card } from '@/components/arc/card/card'
 import { SplitButton } from '@/components/arc/split-button/split-button'
 import { BandChip } from '@/components/arc/blocks/team-directory/squad-directory'
 import { CategoryBar, MetadataLabel } from '@/components/trak'
+import { OnlyYou } from '@/components/coach/games/OnlyYou'
 import { scoreToBand } from '@/lib/rating-engine'
 import { BANDS } from '@/lib/types'
 import { progressLabel } from '@/lib/objective-progress'
@@ -111,7 +112,7 @@ export function CoachAssessmentCard({ assessment, playerName, message, messageFa
           <p className="mt-1 text-foreground">{messageFailed ? t('coachAssess:couldntLoadMessage') : message || t('coachAssess:noMessage')}</p>
         </div>
         {note ? <div>
-          <MetadataLabel text={t('coachAssess:privateNoteCaps')} />
+          <span className="flex items-center gap-2"><MetadataLabel text={t('coachAssess:privateNote')} /><OnlyYou small /></span>
           <p className="mt-1 italic text-muted-foreground">{note}</p>
         </div> : null}
       </div>}

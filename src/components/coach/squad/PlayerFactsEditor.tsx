@@ -7,6 +7,7 @@ import { PLAYER_TRAIT_GROUPS, toggleTrait, type PreferredFoot } from '@/lib/play
 import { useSavePlayerFacts, type PlayerFacts } from './usePlayerFacts'
 import { useTranslation } from '@/lib/i18n'
 import { TRAIT_GROUP_WORD, TRAIT_WORD, shown } from '@/lib/squad/trait-words'
+import { OnlyYou } from '@/components/coach/games/OnlyYou'
 
 const FEET = [
   { value: null, label: 'coachSchedule:notSet' }, { value: 'left', label: 'coachSquad:footLeft' }, { value: 'right', label: 'coachSquad:footRight' }, { value: 'both', label: 'coachSquad:footBoth' },
@@ -25,7 +26,7 @@ export function PlayerFactsEditor({ playerId, name, coachId, facts, open, onOpen
   const { t } = useTranslation()
   const first = name.split(' ')[0]
   // TRAK-566: opens at 92%, as the page's other sheets do, so the page behind doesn't show through the top half.
-  return <BottomSheet className="arc" open={open} onOpenChange={onOpenChange} title={t('coachSquad:profileTitle', { name: first })} description={t('coachSquad:onlyYou')} initialDetent={1}
+  return <BottomSheet className="arc" open={open} onOpenChange={onOpenChange} title={t('coachSquad:profileTitle', { name: first })} aside={<OnlyYou />} initialDetent={1}
     returnFocusTo={returnFocusTo}>
     {/* The sheet mounts its content only while open, so each opening starts from the saved facts. */}
     <FactsForm playerId={playerId} coachId={coachId} facts={facts} first={first} onSaved={() => onOpenChange(false)} />

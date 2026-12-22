@@ -82,7 +82,10 @@ describe('TRAK-218: a series refused for an overlap', { timeout: 30_000 }, () =>
     fixtures([game(today), row('d-clash', today), row('d-free', today, { title: 'Recovery', start_time: '19:00:00', end_time: '20:00:00' })])
     await open('Game Day')
     const card = (title: string) => screen.getByText(title, { selector: 'p' }).closest('li') as HTMLElement
-    expect(within(card('Training')).getByText('Clashes with Game Day, 17:00–18:30. Change the time to publish it.')).toBeInTheDocument()
+    // Imad, 22 Dec: a warning notice across the row, its fix under the clash.
+    const notice = within(card('Training')).getByRole('status')
+    expect(notice).toHaveTextContent('Clashes with Game Day, 17:00–18:30')
+    expect(notice).toHaveTextContent('Change the time to publish it.')
     expect(within(card('Recovery')).queryByText(/Clashes with/)).toBeNull()
     expect(within(card('Game Day')).queryByText(/Clashes with/)).toBeNull()
   })

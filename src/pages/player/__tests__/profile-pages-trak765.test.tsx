@@ -1,7 +1,7 @@
 /**
- * TRAK-765 (Imad, 5 Dec): in the player look, Profile takes in Settings. Calendar, Language, Notifications and Account
- * each open a page of Profile's own (/player/profile/<page>), and a player's /settings goes to Profile. A child's
- * username login has no Notifications. Test people are footballers.
+ * TRAK-765 (Imad, 5 Dec), TRAK-992: in the player frame, Settings is the player's own page. Each row opens a page of
+ * its own (/player/profile/<row>), and a player's /settings goes there. A child's username login has no Notifications.
+ * Test people are footballers.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, screen, within } from '@testing-library/react'
@@ -44,16 +44,14 @@ afterEach(() => { cleanup(); vi.restoreAllMocks() })
 
 const at = () => window.location.pathname + window.location.hash
 
-describe('TRAK-765: Profile takes in Settings', () => {
-  it('Account: the email, Send reset email, This phone with Sign out, Leave Trak with Delete my account', async () => {
+describe("TRAK-765: a player's Settings rows", () => {
+  it('Account: the email, Send reset email, This device with Sign out, Leave Trak with Delete my account', async () => {
     signInAs(PLAYER)
     backend()
     renderApp('/player/profile/account')
     await screen.findByText(`${PLAYER.id}@example.test`, undefined, { timeout: 8000 })
-    const rows = screen.getAllByRole('listitem')
-    expect(rows.map(row => row.textContent)).toEqual(expect.arrayContaining([
-      `Email${PLAYER.id}@example.test`, 'PasswordSend reset email', 'This phoneSign out', 'Leave TrakDelete my account',
-    ]))
+    for (const label of ['Email', 'Password', 'This device', 'Leave Trak']) expect(screen.getByText(label)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Send reset email' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Delete my account' })).toBeInTheDocument()
   }, 15_000)
@@ -88,31 +86,39 @@ describe('TRAK-765: Profile takes in Settings', () => {
     expect(screen.getByRole('button', { name: 'New link' })).toBeInTheDocument()
   }, 15_000)
 
-  it("a player's /settings#calendar opens Profile › Calendar, and /settings opens Profile", async () => {
+  it("a player's /settings#calendar and /settings/calendar open the Calendar row, an old #profile Your details, and /settings the rows", async () => {
     signInAs(PLAYER)
     backend()
     renderApp('/settings#calendar')
     await screen.findByText('Get a new link', undefined, { timeout: 8000 })
     expect(at()).toBe('/player/profile/calendar')
     cleanup()
+    renderApp('/settings/calendar')
+    await screen.findByText('Get a new link', undefined, { timeout: 8000 })
+    expect(at()).toBe('/player/profile/calendar')
+    cleanup()
+    renderApp('/settings#profile')
+    await screen.findByText('Shirt number', undefined, { timeout: 8000 })
+    expect(at()).toBe('/player/profile/details')
+    cleanup()
     renderApp('/settings')
-    await screen.findByRole('navigation', { name: 'Profile' }, { timeout: 8000 })
+    await screen.findByRole('navigation', { name: 'Settings' }, { timeout: 8000 })
     expect(at()).toBe('/player/profile')
-  }, 20_000)
+  }, 30_000)
 
-  it("a child's username login: no Notifications row, and its page leads back to Profile", async () => {
+  it("a child's username login: no Notifications row, and its address leads back to the rows", async () => {
     PLAYER = { ...PLAYER, email: `pedri8@child.trakfootball.com` }
     signInAs(PLAYER)
     backend()
     renderApp('/player/profile/notifications')
-    const list = await screen.findByRole('navigation', { name: 'Profile' }, { timeout: 8000 })
+    const list = await screen.findByRole('navigation', { name: 'Settings' }, { timeout: 8000 })
     expect(at()).toBe('/player/profile')
     await within(list).findByText('English')
     expect(within(list).queryByRole('link', { name: /Notifications/ })).toBeNull()
     expect(within(list).getByRole('link', { name: /Account/ })).toBeInTheDocument()
   }, 15_000)
 
-  it('Profile › Account › Sign out signs the player out', async () => {
+  it('Settings › Account › Sign out signs the player out', async () => {
     const user = userEvent.setup()
     signInAs(PLAYER)
     backend()

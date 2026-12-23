@@ -56,18 +56,22 @@ export function SettingsList({ items, open, to, label }: {
   const opened = openedItem(items, open)
   if (!wide) {
     return opened ? <div className="grid grid-cols-[minmax(0,1fr)] gap-6">{opened.content}</div>
-      : <FamilyRows rows={items.map(({ id, label: name, value, icon: Icon, content, href }) =>
-          ({ key: id, label: name, value, icon: <Icon />, to: href ?? (content ? to(id) : undefined) }))} />
+      : <nav aria-label={label}><FamilyRows rows={items.map(({ id, label: name, value, icon: Icon, content, href }) =>
+          ({ key: id, label: name, value, icon: <Icon />, to: href ?? (content ? to(id) : undefined) }))} /></nav>
   }
   const shown = opened ?? items.find(item => item.content)
   const line = 'flex min-h-11 items-center gap-3 rounded-[10px] px-3 py-1.5 text-[15px] text-ink'
   return <div className={`${CARD} grid grid-cols-[280px_minmax(0,1fr)] overflow-hidden`}>
     <nav aria-label={label} className="grid content-start gap-0.5 border-r border-line p-3">
       {items.map(({ id, label: name, value, icon: Icon, content, href }) => {
+        // Words beside the name shorten to fit. A status keeps its size: one too long for the line sits under the name.
+        const status = value != null && typeof value !== 'string'
         const body = <>
           <Icon size={18} aria-hidden="true" className="flex-none text-ink-2" />
-          <span className="min-w-0 flex-1">{name}</span>
-          {value != null && <span className="min-w-0 truncate text-[13px] font-normal text-ink-2">{value}</span>}
+          <span className={`flex min-w-0 flex-1 items-center gap-x-3 gap-y-1 ${status ? 'flex-wrap' : ''}`}>
+            <span className={status ? 'flex-auto' : 'min-w-0 flex-1'}>{name}</span>
+            {value != null && <span className={`text-[13px] font-normal text-ink-2 ${status ? 'flex-none' : 'min-w-0 truncate'}`}>{value}</span>}
+          </span>
         </>
         if (!content && !href) return <div key={id} className={line}>{body}</div>
         const current = id === shown?.id

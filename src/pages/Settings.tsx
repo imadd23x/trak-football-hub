@@ -8,7 +8,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useParentChildren } from '@/contexts/ParentChildrenContext'
 import { RouteGuard } from '@/components/layout/RouteGuard'
 import { useFeatureState } from '@/components/trak/parked'
-import { isProfilePage, remindersKey, useRemindersOn, type SwitchColumn } from '@/lib/profile-pages'
+import { remindersKey, useRemindersOn, type SwitchColumn } from '@/lib/profile-pages'
 import { assertSettingsAccount, getSettingsAccount } from '@/lib/settings-account'
 import { useAccountActions } from '@/hooks/use-account-actions'
 import { useChooseLanguage } from '@/hooks/use-choose-language'
@@ -30,6 +30,7 @@ import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/arc/input/input'
 import { SettingsRow, SettingsRows } from '@/components/arc/blocks/settings-page/settings-page'
 import { PersonCard, SettingsCard, SettingsList, openedItem, type SettingsItem } from '@/components/trak/SettingsList'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { LANGUAGES, languageOf, useLanguage, useTranslation } from '@/lib/i18n'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { COACH_HOW_PATH } from '@/lib/coach-places'
@@ -50,16 +51,16 @@ export default function Settings() {
   </RouteGuard>
 }
 
-/** TRAK-765 (Imad, 5 Dec): in the player look, Settings is part of Profile, so a player's /settings goes there, to the
-    page its section names (/settings#calendar → /player/profile/calendar); any other section, Profile itself. Coaches
-    and parents keep this page, and so does a player whose academy has the new player screens off. */
+/** TRAK-765 (Imad, 5 Dec): in the player frame, Settings is the player's own page (/player/profile), so a player's
+    /settings goes there, to the row it names (/settings/calendar, or an old /settings#calendar). A player whose
+    academy has the new player screens off keeps this page, as coaches do. */
 function PlayerSettings({ userId }: { userId: string }) {
-  const { hash } = useLocation()
+  const { pathname, hash } = useLocation()
   const frame = useFeatureState('player_frame')
   if (!frame.known) return null
   if (frame.on) {
-    const section = hash.slice(1)
-    return <Navigate to={isProfilePage(section) ? `/player/profile/${section}` : '/player/profile'} replace />
+    const row = pathname.split('/')[2] ?? hash.slice(1)
+    return <Navigate to={row ? `/player/profile/${OLD_SECTION[row] ?? row}` : '/player/profile'} replace />
   }
   return <AccountSettings key={userId} userId={userId} />
 }
@@ -322,12 +323,15 @@ export function useSettingsItems(userId: string): { items: SettingsItem[]; perso
       id: 'notifications', label: t('settings:notifications'), icon: Bell,
       value: switchOn.isSuccess ? t(switchOn.data ? 'common:on' : 'common:off') : undefined,
       content: <SettingsCard className="py-1 laptop:py-0">
-        {role === 'coach' ? <NotificationSwitch userId={userId} column="cant_make_it_alerts" words="cantMakeIt" /> : <EventReminders userId={userId} />}
+        {role === 'coach' ? <NotificationSwitch userId={userId} column="cant_make_it_alerts" words="cantMakeIt" />
+          // TRAK-765: a player's line is the short one.
+          : <EventReminders userId={userId} hint={role === 'player' ? t('settings:eventRemindersShort') : undefined} />}
       </SettingsCard>,
     }] : []),
     // TRAK-133 (J8.10): add Trak to a phone calendar, see when it last synced, get a new link.
     ...(family ? [{
-      id: 'calendar', label: t('settings:calendar'), icon: CalendarDays, value: calendar.data ? t('common:inYourCalendar') : undefined,
+      id: 'calendar', label: t('settings:calendar'), icon: CalendarDays,
+      value: calendar.data ? <StatusPill tone="done" size="sm">{t('common:inYourCalendar')}</StatusPill> : undefined,
       content: <CalendarSettings look />,
     }] : []),
     ...(role === 'club' ? [{

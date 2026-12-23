@@ -234,7 +234,7 @@ describe('Settings rows', () => {
     mount()
     const nav = await rows()
     // A row's name is its first words; what it is set to now follows ("Language English").
-    expect(within(nav).getAllByRole('link').map(link => link.querySelector('span')?.textContent)).toEqual(names)
+    expect(within(nav).getAllByRole('link').map(link => link.querySelector('span span')?.textContent)).toEqual(names)
     // The first row is open until another is picked.
     expect(screen.getByRole('heading', { level: 2, name: 'Your details' })).toBeInTheDocument()
     // TRAK-418: a coach reads their own page; everyone else the shared one. The row opens it.

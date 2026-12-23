@@ -1,11 +1,11 @@
-import { test, expect, type BrowserContext } from '@playwright/test'
+import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
-// TRAK-735 (Player look 12/15, index TRAK-723): with player_frame on, Profile in a real browser on a
-// laptop (1440×900) and a phone (390×844): the shirt badge in kit lettering, the rows with their state, the App's
-// theme, and Who sees your Trak with the coach and the parent by name, last; one column at both sizes; nothing scrolls
-// sideways. TRAK-765: the rows take in Settings (Notifications, Account, each a page of Profile's own); no Settings row,
-// no Sign out button; a player's /settings opens Profile. Production build, synthetic
-// intercepted backend.
+// TRAK-735 (Player look 12/15, index TRAK-723), TRAK-992 (one Settings design): with player_frame on, the player's
+// Settings in a real browser on a laptop (1440×900 and 1024×768) and a phone (390×844): the card with the shirt badge
+// in kit lettering and the coach by name, then the rows with their state. On a phone each row opens its own page; on a
+// laptop the rows are a list beside the opened row, in one card, one column of 860 px. Who can see your Trak is part of
+// How Trak works. A player's /settings opens it. Nothing scrolls sideways. Production build, synthetic intercepted
+// backend.
 const PLAYER = '97735000-0000-4000-8000-000000000001'
 const PLAN = {
   squad_player_id: 'sq-735', squad: 'U16', coach_name: 'Luis Enrique', time_zone: 'Asia/Dubai', starts_on: '2026-08-01',
@@ -13,7 +13,7 @@ const PLAN = {
   season_objectives: [], objectives: [], is_new: false, shared_at: '2026-08-01T10:00:00Z',
 }
 
-async function backend(context: BrowserContext, unexpected: string[]) {
+async function backend(context: BrowserContext, unexpected: string[], language: string | null = null) {
   const user = { id: PLAYER, email: 'player@profile735.test', email_confirmed_at: '2026-10-01T00:00:00Z',
     created_at: '2026-10-01T00:00:00Z', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} }
   const exp = Math.floor(Date.now() / 1000) + 3600
@@ -44,7 +44,7 @@ async function backend(context: BrowserContext, unexpected: string[]) {
     // The player's own profile, or the names of his coach and parent.
     if (path === '/rest/v1/profiles') return json((url.searchParams.get('user_id') ?? '').startsWith('in.')
       ? [{ user_id: 'coach-735', full_name: 'Luis Enrique' }, { user_id: 'parent-735', full_name: 'Sheila Ebana' }]
-      : [{ user_id: PLAYER, id: PLAYER, role: 'player', full_name: 'Lamine Yamal' }])
+      : [{ user_id: PLAYER, id: PLAYER, role: 'player', full_name: 'Lamine Yamal', language }])
     if (path in rows) return json(rows[path])
     // Every other read is empty.
     if (path.startsWith('/rest/v1/')) return json(req.method() === 'GET' || path.startsWith('/rest/v1/rpc/') ? [] : null)
@@ -53,58 +53,117 @@ async function backend(context: BrowserContext, unexpected: string[]) {
   })
 }
 
-for (const [width, height, label] of [[1440, 900, 'laptop'], [390, 844, 'phone']] as const) {
-  test(`Profile in the player look, on a ${label}: you, the rows, the theme and who sees your Trak, in one column; Account is its own page`, async ({ page, context }) => {
+const ROWS = ['Your details', 'Your parentLinked', 'AppearanceTrak, Light', 'LanguageEnglish', 'NotificationsOn', 'CalendarIn your calendar', 'How Trak works', 'Account']
+const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+
+for (const [width, height, label] of [[1440, 900, 'laptop'], [1024, 768, 'small laptop'], [390, 844, 'phone']] as const) {
+  test(`A player's Settings on a ${label}: the card, the rows with their state, each row's page, and who can see in How Trak works`, async ({ page, context }, info) => {
     const unexpected: string[] = [], errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     await page.setViewportSize({ width, height })
     await backend(context, unexpected)
     await page.goto('/player/profile')
-    await expect(page.getByRole('heading', { level: 1, name: 'Profile' })).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeAttached({ timeout: 15_000 })
 
-    const you = page.getByRole('region', { name: 'You', exact: true })
-    await expect(you).toContainText('Lamine Yamal', { timeout: 15_000 })
-    await expect(you).toContainText('Right wing, U16')
-    await expect(you).toContainText('Crescent Park, Coach Luis Enrique, 2026/27')
-    const badge = you.locator('[data-shirt="10"]')
+    // The card: the badge opens My card; the coach by name, never "Linked".
+    await expect(page.getByText('Right wing, U16')).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByText('Crescent Park, Coach Luis Enrique, 2026/27')).toBeVisible()
+    const badge = page.getByRole('link', { name: 'My card' }).locator('[data-shirt="10"]')
     await expect(badge).toHaveText('10')
     await expect(badge).toHaveCSS('font-family', /Big Shoulders/)
     expect((await badge.boundingBox())!.width).toBe(64)
+    await expect(page.getByRole('region', { name: 'Parent invitations' })).toHaveCount(0)
+    await expect(page.getByText('Who can see your Trak')).toHaveCount(0)
 
-    const rows = page.getByRole('navigation', { name: 'Profile' }).getByRole('listitem')
-    await expect(rows).toHaveText(['CalendarIn your calendar', 'LanguageEnglish', 'NotificationsOn', 'Your parentLinked', 'How Trak works', 'Account'])
-    const who = page.getByRole('region', { name: 'Who can see your Trak' })
-    // TRAK-756: each with what they see.
-    await expect(who.getByRole('listitem')).toHaveText(['YouEverything your coaches share with you',
+    const list = page.getByRole('navigation', { name: 'Settings' })
+    if (width >= 1024) {
+      // The rows as a list, 280 px wide, beside the opened row in one card; Your details shows until a row is picked.
+      await expect(list).toContainText(ROWS.join(''))
+      const pane = page.getByRole('region', { name: 'Your details' })
+      await expect(pane).toContainText('Lamine Yamal')
+      await expect(pane).toContainText('10, from your coach')
+      await expect(list.getByRole('link', { name: 'Your details' })).toHaveAttribute('aria-current', 'page')
+      const [menu, shown] = [(await list.boundingBox())!, (await pane.boundingBox())!]
+      expect(Math.round(menu.width)).toBe(280)
+      expect(Math.round(shown.x)).toBe(Math.round(menu.x + menu.width))
+      // One column, 860 px at most.
+      expect(Math.round(menu.width + shown.width)).toBeLessThanOrEqual(860)
+      await page.screenshot({ path: info.outputPath(`player-settings-${width}.png`), fullPage: true })
+
+      await list.getByRole('link', { name: /Appearance/ }).click()
+      await expect(page).toHaveURL(/\/player\/profile\/appearance$/)
+      const look = page.getByRole('region', { name: 'Appearance' })
+      await expect(look.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: /^Trak/ })).toHaveAttribute('aria-checked', 'true')
+      await expect(look.getByRole('group', { name: 'Dark or light' }).getByRole('button', { name: 'Light' })).toHaveAttribute('aria-pressed', 'true')
+      // The top bar names the row and leads back to Settings.
+      await expect(page.getByRole('heading', { level: 1, name: 'Appearance' })).toBeAttached()
+      await page.screenshot({ path: info.outputPath(`player-settings-appearance-${width}.png`), fullPage: true })
+      await list.getByRole('link', { name: /Account/ }).click()
+      await expect(page).toHaveURL(/\/player\/profile\/account$/)
+      await expect(page.getByRole('region', { name: 'Account' }).getByRole('button', { name: 'Sign out' })).toBeVisible()
+    } else {
+      await expect(list.getByRole('listitem')).toHaveText(ROWS)
+      await page.screenshot({ path: info.outputPath('player-settings-390.png'), fullPage: true })
+
+      // A row opens its own page: the header names it and leads back to Settings.
+      await list.getByRole('link', { name: /Your details/ }).click()
+      await expect(page).toHaveURL(/\/player\/profile\/details$/)
+      await expect(page.getByRole('heading', { level: 1, name: 'Your details' })).toBeVisible()
+      await expect(page.getByText('10, from your coach')).toBeVisible()
+      await expect(list).toHaveCount(0)
+      await page.screenshot({ path: info.outputPath('player-settings-details-390.png'), fullPage: true })
+      await page.getByRole('link', { name: 'Settings' }).first().click()
+      await expect(page).toHaveURL(/\/player\/profile$/)
+
+      await list.getByRole('link', { name: /Appearance/ }).click()
+      await expect(page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio')).toHaveCount(4)
+      await expect(page.getByRole('group', { name: 'Dark or light' })).toBeVisible()
+      await page.screenshot({ path: info.outputPath('player-settings-appearance-390.png'), fullPage: true })
+
+      await page.goto('/player/profile/account')
+      await expect(page.getByRole('heading', { level: 1, name: 'Account' })).toBeVisible({ timeout: 15_000 })
+      await expect(page.getByText('This device')).toBeVisible()
+      for (const name of ['Send reset email', 'Sign out', 'Delete my account']) await expect(page.getByRole('button', { name })).toBeVisible()
+      await page.screenshot({ path: info.outputPath('player-settings-account-390.png'), fullPage: true })
+    }
+    expect(await fits(page)).toBe(true)
+
+    // How Trak works starts with who can see the player's Trak, each with what they see (TRAK-756).
+    await page.goto('/player/profile')
+    await list.getByRole('link', { name: 'How Trak works' }).click()
+    await expect(page).toHaveURL(/\/how-it-works$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'How Trak works' })).toBeAttached()
+    await expect(page.getByRole('region', { name: 'Who can see your Trak' }).getByRole('listitem')).toHaveText(['YouEverything your coaches share with you',
       'Your coachesWhat they write about you, and your repliesLuis Enrique',
       'Your parentYour reports, objectives, events and attendanceSheila Ebana',
       'Your teammatesThe line-up and what the squad is working on'])
-    await expect(page.getByRole('region', { name: 'Parent invitations' })).toHaveCount(0)
-    await expect(page.getByRole('radiogroup', { name: 'Application theme' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(0)
+    expect(await fits(page)).toBe(true)
+    await page.screenshot({ path: info.outputPath(`player-how-${width}.png`), fullPage: true })
 
-    // One column, in the phone's order: You, the rows, App, Who sees. Polled: each part loads into place.
-    await expect.poll(async () => {
-      const boxes = await Promise.all([you, page.getByRole('navigation', { name: 'Profile' }), page.getByRole('region', { name: 'App' }), who]
-        .map(part => part.boundingBox()))
-      return boxes.every((box, i) => i === 0 || box!.y >= boxes[i - 1]!.y + boxes[i - 1]!.height)
-    }).toBe(true)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
-
-    // TRAK-765: Account opens its own page under Profile: the top bar names it and leads back to Profile.
-    await rows.getByRole('link', { name: /Account/ }).click()
-    await expect(page).toHaveURL(/\/player\/profile\/account$/)
-    await expect(page.getByRole('heading', { level: 1, name: 'Account' })).toBeAttached()
-    await expect(page.getByRole('listitem').filter({ hasText: 'This phone' }).getByRole('button', { name: 'Sign out' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Delete my account' })).toBeVisible()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
-    await page.getByRole('link', { name: 'Profile' }).first().click()
-    await expect(page).toHaveURL(/\/player\/profile$/)
-
-    // A player's Settings is Profile now.
+    // A player's /settings is this page; an old link to a section opens that row.
     await page.goto('/settings#language')
     await expect(page).toHaveURL(/\/player\/profile\/language$/, { timeout: 15_000 })
     await expect(page.getByRole('radio', { name: 'English' })).toHaveAttribute('aria-checked', 'true')
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
+  })
+}
+
+// English and Greek fit: Greek words run longer, so the rows and their statuses are checked in it too.
+for (const [width, height] of [[1024, 768], [820, 1180], [390, 844]] as const) {
+  test(`A player's Settings in Greek at ${width} px: every row and its status fit`, async ({ page, context }, info) => {
+    const unexpected: string[] = [], errors: string[] = []
+    page.on('pageerror', error => errors.push(error.message))
+    await page.setViewportSize({ width, height })
+    await backend(context, unexpected, 'el')
+    await page.goto('/player/profile')
+    const list = page.getByRole('navigation', { name: 'Ρυθμίσεις' })
+    await expect(list.getByText('Στο ημερολόγιό σου')).toBeVisible({ timeout: 15_000 })
+    await expect(list.getByText('Ελληνικά')).toBeVisible()
+    // No word in the list is cut short, and nothing runs past the window.
+    expect(await list.locator('span').evaluateAll(els => els.filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.textContent))).toEqual([])
+    expect(await fits(page)).toBe(true)
+    await page.screenshot({ path: info.outputPath(`player-settings-el-${width}.png`), fullPage: true })
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
   })

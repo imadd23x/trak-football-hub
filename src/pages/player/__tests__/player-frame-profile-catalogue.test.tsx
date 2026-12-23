@@ -1,6 +1,6 @@
 /**
- * Profile in the player frame: the Application theme offers Trak (the default), Next-gen, Hellenic Olympic and Gold, with
- * Dark and Light beside it. TRAK-856: the player look is always on, so the tests of the Profile without it went; the
+ * The player's Settings, Appearance (TRAK-992): the theme offers Trak (the default), Next-gen, Hellenic Olympic and Gold,
+ * with Dark and Light under it. TRAK-856: the player look is always on, so the tests of the Profile without it went; the
  * look's own tests (TRAK-735) cover the player's details.
  */
 import { readFileSync } from 'node:fs'
@@ -38,11 +38,11 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.restoreAllMocks(); html().classList.remove('trak-nextgen', 'trak-pine'); delete html().dataset.palette; localStorage.clear() })
 
-describe('Profile: a catalogue of options', () => {
+describe("A player's Settings: Appearance", () => {
 
-  it('the Application theme offers Trak first, as the default, and switches the look to the one chosen', async () => {
-    renderApp('/player/profile')
-    const themes = await screen.findByRole('radiogroup', { name: 'Application theme' }, { timeout: 5000 })
+  it('the theme offers Trak first, as the default, and switches the look to the one chosen', async () => {
+    renderApp('/player/profile/appearance')
+    const themes = await screen.findByRole('radiogroup', { name: 'Theme' }, { timeout: 5000 })
     expect(within(themes).getAllByRole('radio').map(radio => radio.textContent)).toEqual([
       expect.stringContaining('Trak'), expect.stringContaining('Next-gen'), expect.stringContaining('Hellenic Olympic'), expect.stringContaining('Gold'),
     ])
@@ -66,9 +66,9 @@ describe('Profile: a catalogue of options', () => {
   }, 15_000)
 
   // TRAK-803 (Kostas, 12 Dec): every theme has a Light now (TRAK-799), so choosing a theme keeps Dark or Light.
-  it('TRAK-754: Dark and Light sit beside the Application theme; choosing a theme keeps Dark or Light (TRAK-803)', async () => {
-    renderApp('/player/profile')
-    const mode = await screen.findByRole('group', { name: 'Appearance' }, { timeout: 5000 })
+  it('TRAK-754: Dark and Light sit under the theme; choosing a theme keeps Dark or Light (TRAK-803)', async () => {
+    renderApp('/player/profile/appearance')
+    const mode = await screen.findByRole('group', { name: 'Dark or light' }, { timeout: 5000 })
     // TRAK-856 (Imad, 14 Dec): nothing chosen on this device yet, so Light, in the Trak theme (light Pine, TRAK-762).
     expect(within(mode).getByRole('button', { name: 'Light' })).toHaveAttribute('aria-pressed', 'true')
     await waitFor(() => expect(html()).toHaveClass('trak-pine'))
@@ -79,7 +79,7 @@ describe('Profile: a catalogue of options', () => {
     expect(html()).toHaveClass('trak-pine')
     expect(localStorage.getItem('trak.player-theme')).toBe('dark')
     expect(within(mode).getByRole('button', { name: 'Dark' })).toHaveAttribute('aria-pressed', 'true')
-    await userEvent.click(within(screen.getByRole('radiogroup', { name: 'Application theme' })).getByRole('radio', { name: /Gold/ }))
+    await userEvent.click(within(screen.getByRole('radiogroup', { name: 'Theme' })).getByRole('radio', { name: /Gold/ }))
     await waitFor(() => expect(html()).toHaveClass('trak-nextgen'))
     expect(html().dataset.palette).toBe('gold')
     expect(html().dataset.theme).toBe('dark')

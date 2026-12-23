@@ -1,6 +1,6 @@
 import { createContext, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { CalendarDays, ChartColumn, ChevronLeft, ChevronRight, Ellipsis, House, IdCard, UserRound, type LucideIcon } from 'lucide-react'
+import { CalendarDays, ChartColumn, ChevronLeft, ChevronRight, Ellipsis, House, IdCard, Settings, type LucideIcon } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { useMedia } from '@/hooks/use-media'
 import { SidebarRail } from '@/components/arc/blocks/sidebar-rail/sidebar-rail'
@@ -36,7 +36,7 @@ import { usePlayerPalette, usePlayerTheme } from '@/lib/player-theme'
 
 export type PlayerSectionId = 'home' | 'events' | 'development' | 'matches' | 'stats' | 'card' | 'profile'
 
-type Section = { id: PlayerSectionId; path: string; word: 'home' | 'events' | 'development' | 'matches' | 'stats' | 'myCard' | 'profile'; Icon: LucideIcon | typeof PitchIcon }
+type Section = { id: PlayerSectionId; path: string; word: 'home' | 'events' | 'development' | 'matches' | 'stats' | 'myCard' | 'settings'; Icon: LucideIcon | typeof PitchIcon }
 
 /** The seven sections, in the menu's order. Matches keeps Trak's pitch (TRAK-265) and Events its calendar;
  *  Development is a little player running onto the ball (TRAK-766). */
@@ -47,7 +47,8 @@ export const PLAYER_SECTIONS: Section[] = [
   { id: 'matches', path: '/player/matches', word: 'matches', Icon: PitchIcon },
   { id: 'stats', path: '/player/stats', word: 'stats', Icon: ChartColumn },
   { id: 'card', path: '/player/card', word: 'myCard', Icon: IdCard },
-  { id: 'profile', path: '/player/profile', word: 'profile', Icon: UserRound },
+  // TRAK-992: the player's own page is Settings, under the coach's gear; its address stays /player/profile.
+  { id: 'profile', path: '/player/profile', word: 'settings', Icon: Settings },
 ]
 
 /** A tablet held upright and a phone: these four in the tab bar; the rest sit behind More. */
@@ -62,6 +63,8 @@ const UNDER: [RegExp, PlayerSectionId][] = [
   [/^\/player\/(event\/|calendar|trainings)/, 'events'],
   [/^\/player\/(feedback|report)\//, 'development'],
   [/^\/player\/(season|passport)/, 'home'],
+  // TRAK-992: How Trak works opens from a row of Settings.
+  [/^\/how-it-works$/, 'profile'],
 ]
 
 /** The section a page belongs to: its own, or the one it sits under. */

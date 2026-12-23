@@ -1,167 +1,120 @@
-import { useId, useState, type ReactNode } from 'react'
-import { Navigate, useParams } from 'react-router-dom'
+import { useId, useState } from 'react'
+import { Link, Navigate, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { Bell, CalendarDays, Check, CircleHelp, ClipboardList, KeyRound, Languages, User, Users, UsersRound } from 'lucide-react'
+import { Check, Palette, UserRound, Users } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell } from '@/components/trak'
-import { SectionLabel } from '@/components/trak/standard/SectionLabel'
-import { useFamilyAcademy } from '@/components/trak/FamilyFrame'
-import { FamilyRows, familyCard } from '@/components/trak/FamilyPage'
-import { useCalendarLinkStatus } from '@/components/trak/AddToCalendar'
+import { useFamilyAcademy, useFrameTrail } from '@/components/trak/FamilyFrame'
+import { PersonCard, SettingsCard, SettingsList, openedItem, type SettingsItem } from '@/components/trak/SettingsList'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
+import { EditIcon } from '@/components/trak/IconAction'
 import { ShirtBadge } from '@/components/player/ShirtBadge'
 import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/arc/input/input'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
+import { SettingsRow, SettingsRows } from '@/components/arc/blocks/settings-page/settings-page'
 import { ParentInviteCard } from '@/components/player/ParentInviteCard'
-import { loadConnections } from '@/components/player/PlayerConnections'
-import { ProfilePage } from '@/pages/player/ProfilePages'
-import { isProfilePage, useRemindersOn } from '@/lib/profile-pages'
-import { isTechnicalChildAddress } from '@/lib/child-login'
+import { usePlayerPeople } from '@/components/player/WhoCanSee'
+import { useSettingsItems } from '@/pages/Settings'
 import { seasonYears, useMySeason } from '@/lib/my-season'
 import { rosterSquad } from '@/lib/roster-squad'
 import { playerShirtKey } from '@/lib/player-shirt'
 import { PLAYER_PALETTES, setPlayerPalette, setPlayerTheme, usePlayerPalette, usePlayerTheme, type PlayerPalette } from '@/lib/player-theme'
-import { languageOf, useLanguage } from '@/lib/i18n'
+import { useSideMenuScreen } from '@/lib/side-menu-screen'
+import { useLanguage } from '@/lib/i18n'
 
-/* Profile inside the player frame (TRAK-703), one column: a catalogue of what the player can change, each with its value.
+/* The player's Settings inside the player frame, at /player/profile (TRAK-703, TRAK-735, TRAK-765). Since TRAK-992 it
+   is the one Settings design (SettingsList): the player's card, then the rows, each on its own page on a phone
+   (/player/profile/<row>) and beside the list on a laptop. One column on every screen (L13).
    - Your details: name, position and squad are read only (the roster owns the name, TRAK-103; the coach sets position
-     and squad, TRAK-437/674). The shirt number is the player's own until the coach puts one on the roster.
-   - App: language and, for a player with their own email, event reminders.
-   - The parent invite card, and Account (password, How Trak works, all settings, sign out).
-   Calendar and "Who can see your Trak" left this page; the calendar stays in Settings.
-   Since TRAK-856 the page is always ProfileLook (TRAK-735), and Settings folds into it (TRAK-765): its rows open
-   /player/profile/<page> (ProfilePages). */
+     and squad, TRAK-437/674). The shirt number is the player's own until the coach puts one on the roster (#928).
+   - Your parent only says whether one is linked; with none, the invite card sits above the rows.
+   - Appearance: the theme and Dark or Light, kept on this device.
+   - Language, Notifications, Calendar, How Trak works and Account are every role's (useSettingsItems). A child's
+     username login gets no email, so no Notifications row (TRAK-136).
+   Who can see your Trak is part of How Trak works (WhoCanSee). */
 
 type Squad = { squad: string | null; rosterShirt: number | null; ownShirt: number | null }
 
 export default function PlayerFrameProfile() {
+  const { user } = useAuth()
+  return user ? <PlayerSettings userId={user.id} /> : null
+}
+
+/** The frame's header names an opened row and leads back to Settings. */
+function Trail({ title }: { title: string }) {
+  useFrameTrail(title, '/player/profile')
+  return null
+}
+
+function PlayerSettings({ userId }: { userId: string }) {
   const { t } = useLanguage()
-  const { user, profile } = useAuth()
-  const academy = useFamilyAcademy('player')
+  const { profile } = useAuth()
   const { page } = useParams()
+  const wide = useSideMenuScreen()
+  const academy = useFamilyAcademy('player')
   // TRAK-437: the position the coach set, nothing if none.
   const plan = useMySeason().data
-  const connections = useQuery({
-    queryKey: ['player-connections', user?.id],
-    queryFn: ({ signal }) => loadConnections(user!.id, signal),
-    enabled: !!user,
-  })
+  const { coaches, parents } = usePlayerPeople(userId)
   // TRAK-674: the squad the coach put the player in, never the sign-up copy; the shirt on the roster wins over his own.
   const squad = useQuery({
-    queryKey: ['player-profile', 'squad', user?.id],
-    enabled: !!user,
+    queryKey: ['player-profile', 'squad', userId],
     queryFn: async ({ signal }): Promise<Squad> => {
       const [roster, details] = await Promise.all([
-        supabase.from('squad_players').select('age_group, status, shirt_number').eq('linked_player_id', user!.id).abortSignal(signal),
-        supabase.from('player_details').select('shirt_number').eq('user_id', user!.id).abortSignal(signal).maybeSingle(),
+        supabase.from('squad_players').select('age_group, status, shirt_number').eq('linked_player_id', userId).abortSignal(signal),
+        supabase.from('player_details').select('shirt_number').eq('user_id', userId).abortSignal(signal).maybeSingle(),
       ])
       if (roster.error) throw roster.error
       if (details.error) throw details.error
       const rosterShirt = roster.data.find(row => row.status === 'active' && row.shirt_number != null)?.shirt_number ?? null
       return { squad: rosterSquad(roster.data), rosterShirt, ownShirt: details.data?.shirt_number ?? null }
     },
-  })
-  if (!user) return null
-  // TRAK-765: one of Profile's own pages.
-  if (page !== undefined) {
-    return isProfilePage(page) ? <ProfilePage page={page} userId={user.id} /> : <Navigate to="/player/profile" replace />
-  }
+  }).data
+  const palette = usePlayerPalette()
+  const mode = usePlayerTheme()
+  // Every role's rows after Your details; the player's own details replace the shared ones.
+  const shared = useSettingsItems(userId).items.slice(1)
   const name = profile?.full_name || ''
-  const childLogin = isTechnicalChildAddress(user.email)
-  const coaches = connections.data?.coaches.map(coach => coach || t('common:linked')) ?? []
-  return <ProfileLook userId={user.id} name={name} position={plan?.position} season={plan ? seasonYears(plan) : null}
-    academy={academy?.name} coaches={coaches} parents={connections.data?.parents} squad={squad.data} childLogin={childLogin} />
-}
-
-/* TRAK-735 (player look 12/15), one column on phone and laptop (L13): who you are, the rows, the App's theme, and who
-   sees your Trak. The player's own shirt number stays editable until the coach puts one on the roster (#928).
-   TRAK-765 (Imad, 5 Dec): Profile takes in Settings. The rows are Calendar, Language, Notifications, Your parent, How
-   Trak works and Account, each with an arrow to its page; no Settings row, and Sign out moved into Account. A child's
-   username login gets no email, so no Notifications row (TRAK-136).
-   Who sees your Trak: each row's "what they see" line is what the access rules back (5 Dec check, TRAK-756).
-   - You: what a coach shares; coach-only notes and drafts never are.
-   - Coaches: each reads what they wrote, plus the player's Can't make it (with the reason) and task answers; not
-     player_details, the profile or matches the player logged.
-   - Parents: reports (the family copy), shared objectives, events and attendance; not the job, tasks or line-up.
-   - Teammates: the shared line-up (game_lineup_for_players) and the squad's objectives (season_plan_for_player). */
-function ProfileLook({ userId, name, position, season, academy, coaches, parents, squad, childLogin }: {
-  userId: string; name: string; position?: string | null; season: string | null; academy?: string
-  coaches: string[]; parents?: (string | undefined)[]; squad?: Squad; childLogin: boolean
-}) {
-  const { t, language } = useLanguage()
-  const calendar = useCalendarLinkStatus()
-  const reminders = useRemindersOn(userId, !childLogin)
+  const position = plan?.position
+  const items: SettingsItem[] = [
+    {
+      id: 'details', label: t('common:yourDetails'), icon: UserRound,
+      content: <SettingsCard><SettingsRows>
+        <SettingsRow label={t('settings:name')}>{name || '—'}</SettingsRow>
+        <SettingsRow label={t('common:position')}>{position || '—'}</SettingsRow>
+        <SettingsRow label={t('common:squad')}>{squad?.squad || '—'}</SettingsRow>
+        <ShirtRow userId={userId} read={squad} />
+      </SettingsRows></SettingsCard>,
+    },
+    ...(parents ? [{ id: 'parent', label: t('common:yourParent'), icon: Users,
+      value: parents.length ? <StatusPill tone="done" size="sm">{t('common:linked')}</StatusPill> : t('common:notConnected') }] : []),
+    {
+      id: 'appearance', label: t('common:appearance'), icon: Palette,
+      value: `${t(`common:${PALETTE_WORDS[palette].name}`)}, ${t(mode === 'light' ? 'common:themeLight' : 'common:themeDark')}`,
+      content: <><ThemeChoice /><DarkOrLight /></>,
+    },
+    ...shared,
+  ]
+  const opened = openedItem(items, page)
+  if (page !== undefined && !opened) return <Navigate to="/player/profile" replace />
   const shirt = squad ? squad.rosterShirt ?? squad.ownShirt : undefined
-  const parentNames = parents?.map(parent => parent || t('common:linked')) ?? []
-  const where = [academy, coaches.length ? t('common:coachNamed', { name: coaches.join(', ') }) : null, season].filter(Boolean).join(', ')
+  const where = [academy?.name, coaches.length ? t('common:coachNamed', { name: coaches.join(', ') }) : null, plan ? seasonYears(plan) : null].filter(Boolean).join(', ')
   return <MobileShell width="page">
-    <div className="arc grid grid-cols-[minmax(0,1fr)] gap-6 pb-4 laptop:pt-6">
-      <section aria-label={t('common:you')} className="flex items-center gap-4">
-        <ShirtBadge shirt={shirt} name={name || '?'} large />
-        <div className="grid min-w-0 gap-0.5">
-          <p className="truncate text-[20px] font-medium tracking-[-0.01em] text-ink">{name}</p>
-          {(position || squad?.squad) && <p className="text-[15px] text-ink-2">{[position, squad?.squad].filter(Boolean).join(', ')}</p>}
-          {where && <p className="text-sm text-ink-2">{where}</p>}
-        </div>
-      </section>
-
-      {squad && squad.rosterShirt == null && <Rows><ShirtRow userId={userId} read={squad} /></Rows>}
-      {parents?.length === 0 && <ParentInviteCard />}
-
-      <nav aria-label={t('nav:profile')}>
-        <FamilyRows rows={[
-          { icon: <CalendarDays />, label: t('common:calendar'), to: '/player/profile/calendar', value: calendar.data ? t('common:inYourCalendar') : undefined },
-          { icon: <Languages />, label: t('settings:language'), to: '/player/profile/language', value: languageOf(language).name },
-          ...(!childLogin ? [{ icon: <Bell />, label: t('settings:notifications'), to: '/player/profile/notifications',
-            value: reminders.isSuccess ? t(reminders.data ? 'common:on' : 'common:off') : undefined }] : []),
-          // Opens nothing today, as on the family look's Profile; the invite card above is where a parent is asked.
-          ...(parents ? [{ icon: <Users />, label: t('common:yourParent'), value: t(parents.length ? 'common:linked' : 'common:notConnected') }] : []),
-          { icon: <CircleHelp />, label: t('nav:howTrakWorks'), to: '/how-it-works' },
-          { icon: <KeyRound />, label: t('settings:account'), to: '/player/profile/account' },
-        ]} />
-      </nav>
-
-      <Group id="profile-app" label={t('common:appSettings')}>
-        <div className={`${familyCard} grid gap-5`}>
-          <ThemeChoice />
-          <DarkOrLight />
-        </div>
-      </Group>
-
-      <Group id="profile-who-sees" label={t('common:whoCanSee')}>
-        <FamilyRows rows={[
-          { key: 'you', icon: <User />, label: t('common:you'), line: t('common:seesYou') },
-          ...(coaches.length ? [{ key: 'coaches', icon: <ClipboardList />, label: t('common:yourCoaches'), line: t('common:seesCoaches'), value: coaches.join(', ') }] : []),
-          ...(parentNames.length ? [{ key: 'parents', icon: <Users />, label: t(parentNames.length > 1 ? 'common:yourParents' : 'common:yourParent'), line: t('common:seesParents'), value: parentNames.join(', ') }] : []),
-          ...(squad?.squad ? [{ key: 'teammates', icon: <UsersRound />, label: t('common:yourTeammates'), line: t('common:seesTeammates') }] : []),
-        ]} />
-      </Group>
+    {opened && <Trail title={opened.label} />}
+    <div className="arc mx-auto grid w-full max-w-[860px] grid-cols-[minmax(0,1fr)] gap-6 pb-4 laptop:pt-6">
+      {(!opened || wide) && <>
+        <PersonCard name={name} lines={[[position, squad?.squad].filter(Boolean).join(', '), where]}
+          mark={<Link to="/player/card" aria-label={t('nav:myCard')} className="flex-none rounded-xl"><ShirtBadge shirt={shirt} name={name || '?'} large /></Link>} />
+        {parents?.length === 0 && <ParentInviteCard />}
+      </>}
+      <SettingsList items={items} open={opened?.id} to={id => `/player/profile/${id}`} label={t('nav:settings')} />
     </div>
   </MobileShell>
 }
 
-const rowLine = 'flex min-h-[52px] items-center gap-3 px-5 py-3 text-[15px]'
-
-function Group({ id, label, hint, children }: { id: string; label: string; hint?: string; children: ReactNode }) {
-  return <section aria-labelledby={id} className="grid gap-3">
-    <SectionLabel id={id}>{label}</SectionLabel>
-    {hint && <p className="-mt-1 text-sm text-ink-3">{hint}</p>}
-    {children}
-  </section>
-}
-
-function Rows({ children }: { children: ReactNode }) {
-  return <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">{children}</ul>
-}
-
-function Row({ label, value }: { label: string; value: ReactNode }) {
-  return <li className={rowLine}>
-    <span className="flex-1 text-ink-2">{label}</span>
-    <span className="min-w-0 truncate text-right text-ink">{value}</span>
-  </li>
-}
+const subHeading = 'text-lg font-medium text-ink laptop:text-[15px]'
 
 /** The shirt number: the coach's from the roster (read only), else the player's own, which he can change (1 to 99). */
 function ShirtRow({ userId, read }: { userId: string; read?: Squad }) {
@@ -172,7 +125,7 @@ function ShirtRow({ userId, read }: { userId: string; read?: Squad }) {
   const [error, setError] = useState<string | undefined>()
   const [saving, setSaving] = useState(false)
   const label = t('common:shirtNumber')
-  if (read?.rosterShirt != null) return <Row label={label} value={t('common:shirtFromCoach', { number: read.rosterShirt })} />
+  if (read?.rosterShirt != null) return <SettingsRow label={label}>{t('common:shirtFromCoach', { number: read.rosterShirt })}</SettingsRow>
   const own = read?.ownShirt ?? null
   const save = async () => {
     const value = draft?.trim() ?? ''
@@ -195,26 +148,23 @@ function ShirtRow({ userId, read }: { userId: string; read?: Squad }) {
       toast.success(t('common:shirtSaved'))
     } catch { toast.error(t('common:shirtSaveError')) } finally { setSaving(false) }
   }
-  if (draft === null) return <li>
-    <button type="button" aria-controls={formId} aria-expanded={false} disabled={!read}
-      onClick={() => { setError(undefined); setDraft(own == null ? '' : String(own)) }}
-      className={`${rowLine} w-full text-left hover:bg-raised focus-visible:bg-raised`}>
-      <span className="flex-1 text-ink-2">{label}</span>
-      <span className="text-ink">{own ?? t('common:notSet')}</span>
-      <span className="text-sm font-medium text-brand">{t('common:edit')}</span>
-    </button>
-  </li>
-  return <li id={formId} className="grid gap-3 px-5 py-4">
-    <form className="grid gap-3" onSubmit={event => { event.preventDefault(); void save() }}>
-      <Input label={label} inputMode="numeric" autoFocus value={draft} error={error} disabled={saving} maxLength={2}
-        onChange={event => { setError(undefined); setDraft(event.target.value.replace(/\D/g, '')) }}
-        onKeyDown={event => { if (event.key === 'Escape') setDraft(null) }} />
-      <div className="flex gap-2">
-        <Button type="submit" size="sm" loading={saving}>{t('common:save')}</Button>
-        <Button type="button" size="sm" variant="secondary" disabled={saving} onClick={() => setDraft(null)}>{t('common:cancel')}</Button>
-      </div>
-    </form>
-  </li>
+  // TRAK-455: edit is a pencil, never the word.
+  if (draft === null) return <SettingsRow label={label}>
+    <span className="-my-2 flex items-center gap-1">
+      <span className="flex-1 laptop:flex-none">{own ?? t('common:notSet')}</span>
+      <EditIcon label={`${t('common:edit')}: ${label}`} aria-controls={formId} aria-expanded={false} disabled={!read}
+        onClick={() => { setError(undefined); setDraft(own == null ? '' : String(own)) }} />
+    </span>
+  </SettingsRow>
+  return <form id={formId} className="grid gap-3 py-4" onSubmit={event => { event.preventDefault(); void save() }}>
+    <Input label={label} inputMode="numeric" autoFocus value={draft} error={error} disabled={saving} maxLength={2}
+      onChange={event => { setError(undefined); setDraft(event.target.value.replace(/\D/g, '')) }}
+      onKeyDown={event => { if (event.key === 'Escape') setDraft(null) }} />
+    <div className="flex justify-end gap-2">
+      <Button type="button" size="sm" variant="secondary" disabled={saving} onClick={() => setDraft(null)}>{t('common:cancel')}</Button>
+      <Button type="submit" size="sm" loading={saving}>{t('common:save')}</Button>
+    </div>
+  </form>
 }
 
 const PALETTE_WORDS: Record<PlayerPalette, { name: 'themeTrak' | 'themeNextgen' | 'themeHellenic' | 'themeGold'; hint: 'themeTrakHint' | 'themeNextgenHint' | 'themeHellenicHint' | 'themeGoldHint' }> = {
@@ -224,42 +174,43 @@ const PALETTE_WORDS: Record<PlayerPalette, { name: 'themeTrak' | 'themeNextgen' 
   gold: { name: 'themeGold', hint: 'themeGoldHint' },
 }
 
-/** TRAK-754: Dark or Light, beside the Application theme; it moved here from the frame's top bar. Kept on this device. */
+/** TRAK-754: Dark or Light, under the theme. Kept on this device. */
 function DarkOrLight() {
   const { t } = useLanguage()
-  return <div className="grid gap-2">
-    <span aria-hidden="true" className="text-sm font-medium text-ink">{t('common:appearance')}</span>
-    <SegmentedControl label={t('common:appearance')} value={usePlayerTheme()} onValueChange={value => setPlayerTheme(value === 'light' ? 'light' : 'dark')}
-      options={[{ value: 'dark', label: t('common:themeDark') }, { value: 'light', label: t('common:themeLight') }]} />
-  </div>
+  const label = t('settings:darkOrLight')
+  return <section className="grid gap-3">
+    <h3 aria-hidden="true" className={subHeading}>{label}</h3>
+    <div><SegmentedControl label={label} value={usePlayerTheme()} onValueChange={value => setPlayerTheme(value === 'light' ? 'light' : 'dark')}
+      options={[{ value: 'light', label: t('common:themeLight') }, { value: 'dark', label: t('common:themeDark') }]} /></div>
+  </section>
 }
 
-/** The Application theme: four choices, each with its own colours (its light ones when Light is on), Trak first.
+/** The theme: four choices, each with its own colours (its light ones when Light is on), Trak first.
     Kept on this device; choosing one keeps Dark or Light (TRAK-803). */
 function ThemeChoice() {
   const { t } = useLanguage()
   const palette = usePlayerPalette()
   const labelId = useId()
-  return <div className="grid gap-2">
-    <span id={labelId} className="text-sm font-medium text-ink">{t('common:appTheme')}</span>
-    <div role="radiogroup" aria-labelledby={labelId} className="grid gap-2">
-      {PLAYER_PALETTES.map(option => {
-        const chosen = option === palette
-        return <button key={option} type="button" role="radio" aria-checked={chosen}
-          onClick={() => setPlayerPalette(option)}
-          className={`flex min-h-[56px] items-center gap-3 rounded-xl border px-3 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:ring-brand ${chosen ? 'border-brand bg-brand/10' : 'border-line hover:bg-raised'}`}>
-          <span data-swatch={option} aria-hidden="true" className="relative h-9 w-9 flex-none overflow-hidden rounded-lg border border-line"
-            style={{ background: 'rgb(var(--sw-ground))' }}>
-            <span className="absolute bottom-1 left-1 h-3 w-3 rounded-full" style={{ background: 'rgb(var(--sw-brand))' }} />
-            <span className="absolute right-1 top-1 h-2 w-2 rounded-full" style={{ background: 'rgb(var(--sw-second))' }} />
-          </span>
-          <span className="grid flex-1 gap-0.5">
-            <span className="text-[15px] text-ink">{t(`common:${PALETTE_WORDS[option].name}`)}</span>
-            <span className="text-xs text-ink-3">{t(`common:${PALETTE_WORDS[option].hint}`)}</span>
-          </span>
-          {chosen && <Check size={18} aria-hidden="true" className="flex-none text-brand" />}
-        </button>
+  return <section className="grid gap-3">
+    <h3 id={labelId} className={subHeading}>{t('settings:theme')}</h3>
+    <div role="radiogroup" aria-labelledby={labelId}
+      className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface laptop:rounded-none laptop:border-0 laptop:bg-transparent">
+        {PLAYER_PALETTES.map(option => {
+          const chosen = option === palette
+          return <button key={option} type="button" role="radio" aria-checked={chosen} onClick={() => setPlayerPalette(option)}
+            className="flex min-h-[64px] w-full items-center gap-3 px-5 py-3 text-left hover:bg-raised focus-visible:bg-raised laptop:px-0 laptop:hover:bg-transparent">
+            <span data-swatch={option} aria-hidden="true" className="relative h-9 w-9 flex-none overflow-hidden rounded-lg border border-line"
+              style={{ background: 'rgb(var(--sw-ground))' }}>
+              <span className="absolute bottom-1 left-1 h-3 w-3 rounded-full" style={{ background: 'rgb(var(--sw-brand))' }} />
+              <span className="absolute right-1 top-1 h-2 w-2 rounded-full" style={{ background: 'rgb(var(--sw-second))' }} />
+            </span>
+            <span className="grid flex-1 gap-0.5">
+              <span className="text-[15px] font-medium text-ink">{t(`common:${PALETTE_WORDS[option].name}`)}</span>
+              <span className="text-[13px] text-ink-2">{t(`common:${PALETTE_WORDS[option].hint}`)}</span>
+            </span>
+            {chosen && <Check size={18} aria-hidden="true" className="flex-none text-brand" />}
+          </button>
       })}
     </div>
-  </div>
+  </section>
 }

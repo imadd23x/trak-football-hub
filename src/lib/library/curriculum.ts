@@ -33,6 +33,9 @@ export type Round =
   /** The practice. With `count`, a player can beat their own best number of those, in `seconds` where it has them. */
   | { id: string; type: 'do'; minutes: number; steps: string[]; harder?: string; count?: string; seconds?: number }
 
+/** A round of one kind, e.g. RoundOf<'clock'>. */
+export type RoundOf<T extends Round['type'], R extends Round = Round> = R extends Round ? T extends R['type'] ? R : never : never
+
 export interface Topic {
   id: string
   code: string

@@ -32,7 +32,7 @@ export function SeasonTiles({ matches }: { matches: PlayerMatch[] }) {
     [t('common:matchesPlayed'), c.played, c.of], [t('common:starts'), c.starts], [t('common:goals'), c.goals], [t('common:assists'), c.assists],
   ]
   return <dl className="m-0 grid grid-cols-2 gap-3">{tiles.map(([label, value, of]) =>
-    <div key={label} className={`${card} flex flex-col-reverse gap-2 p-5 laptop:p-6`}>
+    <div key={label} className={`${card} flex flex-col-reverse items-center gap-2 p-5 text-center laptop:p-6`}>
       <dt className="text-sm text-ink-3">{label}</dt>
       <dd className="m-0"><Count value={value} of={of} /></dd>
     </div>)}

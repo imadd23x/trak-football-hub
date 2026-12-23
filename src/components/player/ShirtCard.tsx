@@ -35,13 +35,14 @@ export function ShirtCard({ name, academy, squad, shirt, position, level, counts
   const band = level == null ? null : bandOfScore(level)
   const filled = band ? BANDS.length - BANDS.indexOf(band) : 0
   return <section aria-label={t('nav:myCard')} className="grid grid-cols-[minmax(0,1fr)] rounded-2xl bg-you p-5 text-on-you laptop:p-6">
-    {(academy || squad) && <p className="m-0 flex justify-between gap-3 text-sm font-semibold">
-      <span className="min-w-0 truncate">{academy}</span><span>{squad}</span>
+    {/* TRAK-987 (Imad, 23 Dec): every line on the centre line; the club and the age group share one, no comma. */}
+    {(academy || squad) && <p className="m-0 flex justify-center gap-1.5 text-sm font-semibold">
+      {academy && <span className="min-w-0 truncate">{academy}</span>}{squad && <span className="shrink-0">{squad}</span>}
     </p>}
     <p ref={surnameRef} className="m-0 mt-4 whitespace-nowrap text-center font-kit leading-none">{surname}</p>
     {shirt != null && <p ref={shirtRef} data-shirt={shirt} className="m-0 whitespace-nowrap text-center font-kit leading-[0.85]">{shirt}</p>}
-    {(position || band) && <div className="mt-4 flex items-center justify-between gap-3 text-[15px] font-semibold">
-      <span>{position}</span>
+    {(position || band) && <div className="mt-4 grid justify-items-center gap-1 text-center text-[15px] font-semibold">
+      {position && <span>{position}</span>}
       {band && <span role="img" aria-label={`${t('common:level')}: ${bandWord(band.word)}`} className="inline-flex items-center gap-2">
         <span aria-hidden="true">{bandWord(band.word)}</span>
         <span aria-hidden="true" className="flex gap-1">

@@ -1,24 +1,28 @@
 # Spacing and corners
 
-One standard for every Trak screen: coach, player, parent and the signed-out pages.
-Set by TRAK-464 (PR #642, 15 Nov 2026), part of the design system (TRAK-241).
-New and changed screens follow it. Colours and text sizes are in [Colour and type](colour-and-type.md);
-the shared pieces that apply all three are in [Components](components.md).
+One standard for every Trak screen: coach, parent, player, academy admin and the signed-out pages.
+Set by TRAK-464 (PR #642, 15 Nov 2026), part of the design system (TRAK-241). Confirmed on 23 Dec 2026 with one
+change: buttons are pills on every role. New and changed screens follow it. Colours and text sizes are in
+[Colour and type](colour-and-type.md); the shared pieces that apply all three are in [Components](components.md).
 
 ## Corners
 
-Four sizes. Round things (avatars, pills, dots) stay round.
+Four sizes. Round things (buttons, pills, avatars, dots) are round.
 
 | Size | Used for | Tailwind | CSS token |
 |---|---|---|---|
 | 16 px | Cards, sheets, panels, menus | `rounded-2xl` (`rounded-3xl` is also 16 px) | `--radius-panel`, `--radius-surface` |
-| 12 px | Boxes, inputs and buttons inside a card (unless they sit 8 px or less from the card's edge: see below); list rows | `rounded-xl`, `rounded-lg`, `rounded-md` | `--radius-control`, `--radius` |
+| 12 px | Boxes and inputs inside a card (unless they sit 8 px or less from the card's edge: see below); list rows | `rounded-xl`, `rounded-lg`, `rounded-md` | `--radius-control`, `--radius` |
 | 8 px | Small labels and chips | `rounded-sm` | |
 | 4 px | Tiny things: checkboxes, small marks | `rounded` | |
+| Round | Buttons, pills, avatars, dots | `rounded-full` | `--radius-button` |
 
 - Thin bars and chart keys (2 px tall or wide) may use 2 px.
 - No one-off sizes such as `rounded-[14px]`. Use the nearest size above (except a corner worked out by the rule below).
-- A button joined to another (split button) keeps the outer corners at 12 px and squares the inner ones.
+  Main had 23 one-off corners outside that rule on 21 Dec; TRAK-986 removes them.
+- A button joined to another (split button) keeps its outer ends round and squares the inner ones.
+- Buttons are pills on the coach's screens (`--radius-button` in `src/index.css`). Parent, academy and signed-out
+  buttons follow in TRAK-985 and the player's in TRAK-984; until then they have 12 px corners.
 
 ### A shape close inside a card follows the card's corner
 
@@ -29,7 +33,7 @@ the corner. So the inner corner follows the outer one:
 - **Inner corner = outer corner − border − padding.** E.g. a card of 16 px with a 1 px border and 5 px of
   padding: 16 − 1 − 5 = 10 px.
 - **Never below half the outer corner.**
-- **Only within 8 px of the edge.** A button further in keeps 12 px.
+- **Only within 8 px of the edge.** A box further in keeps 12 px.
 - **Pills stay pills.**
 
 | Where | Outer / border / padding | Inner | CSS token |
@@ -46,7 +50,6 @@ the corner. So the inner corner follows the outer one:
 
 - The week picker's day buttons, time slots and empty box take the theme's control corner (`--radius-control`), so they are
   never rounder than their card.
-- The Settings save bar is a pill, so its Discard and Save buttons are pills.
 
 One-off places (TRAK-761):
 
@@ -54,8 +57,8 @@ One-off places (TRAK-761):
 |---|---|---|
 | Season plan › formation › View (Pitch / List) | 12 / 2 / 2 | 8 px (`rounded-sm`) |
 | Drill card bookmark (Drill Library, club drills) | 16 / 1 / 5; on a tablet 16 / 1 / 7 | 10 px (`rounded-[10px]`); 8 px (`tablet:rounded-sm`) |
-| Row links in a list (player Matches, family Events, previous matches): the focus ring | 16 / 1 / 0 | 15 px (`rounded-2xl-inset`: Next-gen 7, Hellenic and Gold 9) |
-| Player Home › Your season: the four count tiles | 16 / 1 / 5 | 10 px (`rounded-[var(--radius-menu-item)]`: Next-gen 4, Hellenic and Gold 5) |
+| Row links in a list (player Matches, family Events, previous matches): the focus ring | 16 / 1 / 0 | 15 px (`rounded-2xl-inset`) |
+| Player Home › Your season: the four count tiles | 16 / 1 / 5 | 10 px (`rounded-[var(--radius-menu-item)]`) |
 
 - A corner worked out by this rule may be written as `rounded-[Npx]`, with the sum in a comment beside it. It is
   the one exception to "no one-off sizes".
@@ -63,9 +66,12 @@ One-off places (TRAK-761):
   button in the Squad search, the open select list's close circle (24 px, drawn inside its 36 px hit area) and the
   close button in the open Create menu.
 
-The tokens are worked out from `--radius-panel` on each `.arc` element, so a theme with smaller corners
-(Next-gen 8 px: 4 px; Hellenic and Gold 10 px: 5 px) gets its own result, the floor included. Use a token,
-never a number in a component's file.
+The tokens are worked out from `--radius-panel` on each `.arc` element. Use a token, never a number in a
+component's file.
+
+A player's look changes colours only (Imad, 23 Dec), so every look has these corners. Until TRAK-984 lands,
+Next-gen still has 8 px panels and Hellenic Olympic and Gold 10 px, and the tokens work out smaller inner corners
+for them. Don't build on that.
 
 ## Spacing
 

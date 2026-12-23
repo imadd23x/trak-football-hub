@@ -204,21 +204,13 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
       expect(whole.y + whole.height - (clock.y + clock.height)).toBeLessThanOrEqual(26)
       if (label === 'phone') expect(clock.y).toBeGreaterThanOrEqual(row.y + row.height)
       else expect(Math.abs((clock.y + clock.height) - (row.y + row.height))).toBeLessThanOrEqual(12)
-      // TRAK-933, then Imad, 22 Dec ("way too zoomed in"): the photo is never cut to the card's shape. A phone shows it
-      // whole across the top, in its own shape. Imad, 22 Dec, again ("too zoomed in"): from 640 px it is whole too, the
-      // card's height in its own shape, on the right; only a card too narrow for it trims it, at 60% of the card.
+      // Imad, 23 Dec: on every screen the photo fills the whole card, nothing left empty, zoomed no more than filling it
+      // needs (object-fit: cover).
       const img = card.locator('img').first()
       await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0), { timeout: 5000 }).toBe(true)
-      const photo = await box(img)
-      const shape = await img.evaluate((el: HTMLImageElement) => el.naturalHeight / el.naturalWidth)
-      if (label === 'phone') {
-        expect(Math.abs(photo.height - photo.width * shape)).toBeLessThanOrEqual(1)
-        expect(photo.height).toBeLessThanOrEqual(whole.height)
-      } else {
-        expect(Math.abs(photo.height - whole.height)).toBeLessThanOrEqual(1)
-        expect(Math.abs(photo.x + photo.width - (whole.x + whole.width))).toBeLessThanOrEqual(1)
-        expect(Math.abs(photo.width - Math.min(photo.height / shape, whole.width * 0.6))).toBeLessThanOrEqual(1)
-      }
+      const [photo, frame] = await Promise.all([box(img), box(card)])
+      for (const side of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(photo[side] - frame[side]), side).toBeLessThanOrEqual(1)
+      await expect(img).toHaveCSS('object-fit', 'cover')
       await page.evaluate(() => document.fonts.ready)
       await card.screenshot({ path: info.outputPath(`874-${name.replace(' ', '-').toLowerCase()}-${width}.png`) })
       // A button does its own thing: its menu opens and the page stays.

@@ -477,11 +477,12 @@
 :root[data-layout="coach"]:not([data-frame]) [data-event-photo]::after {
   background-image: linear-gradient(180deg, rgb(var(--t-ground) / 0.45) 0%, rgb(var(--t-ground) / 0.7) 40%, rgb(var(--t-ground) / 0.96) 100%);
 }
-/* Imad, 22 Dec: from 640 px the photo sits whole on the right, beside the words, not behind them, so the shade is light
-   and the photo can be seen; it deepens at the bottom only, under the countdown. */
+/* Imad, 23 Dec: from 640 px the photo fills the wide card, so the shade sits behind the words on the left and under
+   the countdown at the bottom, and leaves the rest of the photo light enough to see. */
 @media (min-width: 640px) {
   :root[data-layout="coach"]:not([data-frame]) [data-event-photo]::after {
-    background-image: linear-gradient(180deg, rgb(var(--t-ground) / 0.1) 0%, rgb(var(--t-ground) / 0.2) 55%, rgb(var(--t-ground) / 0.85) 100%);
+    background-image: linear-gradient(90deg, rgb(var(--t-ground) / 0.8) 0%, rgb(var(--t-ground) / 0.35) 40%, transparent 65%),
+      linear-gradient(180deg, transparent 40%, rgb(var(--t-ground) / 0.85) 100%);
   }
 }
 /* The event photo stays dark in the day look, so the white time and the buttons on it keep their contrast; its event

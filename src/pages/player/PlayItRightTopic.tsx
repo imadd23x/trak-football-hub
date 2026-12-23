@@ -8,8 +8,10 @@ import { Button } from '@/components/arc/button/button'
 import { Skeleton } from '@/components/arc/skeleton/skeleton'
 import { DevelopmentTabs } from '@/components/player/DevelopmentTabs'
 import { Reveal } from '@/components/player/play-it-right/Reveal'
+import { WhoToCall } from '@/components/player/play-it-right/WhoToCall'
 import { ROUND_TITLE, playableRounds } from '@/components/player/play-it-right/round'
 import { PlayRound } from '@/components/player/play-it-right/rounds'
+import { useHelpContacts, type HelpContacts } from '@/lib/help-contacts'
 import { topicById, type Topic } from '@/lib/library/curriculum'
 import { minuteStarted } from '@/lib/play-it-right-best'
 import { PLAY_IT_RIGHT, useCurriculum, usePlayed } from '@/lib/play-it-right-player'
@@ -18,10 +20,11 @@ import { useTranslation } from '@/lib/i18n'
 /* TRAK-998 (Play It Right, new content 3/12, index TRAK-995; look: play-it-right-rounds.html there): one topic, from
    start to end. Start says what it's about; the rounds come one at a time under a bar of how far they are; the end says
    the idea again. A finished round is saved by its id, once; no answer and no time. Coming back opens the first round
-   not played yet. Private to the player. Nothing links here until TRAK-1002. */
+   not played yet. A safety topic says who to call on each of its screens (TRAK-1001). Private to the player. Nothing links here until TRAK-1002. */
 
-/** Ask for help: nothing of it is ever saved, not even that it was opened. */
+/** Ask for help: nothing of it is ever saved, not even that it was opened, and what was played is never asked for. */
 const NEVER_SAVED = 'att17'
+const NOTHING: ReadonlySet<string> = new Set()
 
 const NAV = `inline-flex min-h-11 items-center gap-1 rounded-md text-[15px] font-medium text-brand
   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`
@@ -36,8 +39,10 @@ function HowFar({ at, total, name }: { at: number; total: number; name: string }
   </div>
 }
 
-function PlayTopic({ topic, tacticalNote, played, markPlayed }: {
-  topic: Topic; tacticalNote: string; played: ReadonlySet<string>; markPlayed: (id: string) => void
+interface TopicProps { topic: Topic; tacticalNote: string; contacts: HelpContacts }
+
+function PlayTopic({ topic, tacticalNote, contacts, played, markPlayed }: TopicProps & {
+  played: ReadonlySet<string>; markPlayed?: (id: string) => void
 }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -70,7 +75,7 @@ function PlayTopic({ topic, tacticalNote, played, markPlayed }: {
       </div>
       <Reveal key={round.id} className="grid gap-5">
         <PlayRound round={round} topic={topic} tacticalNote={tacticalNote} onNext={() => setAt(at + 1)}
-          onFinish={() => { if (topic.id !== NEVER_SAVED) markPlayed(round.id) }} />
+          onFinish={() => markPlayed?.(round.id)} />
       </Reveal>
     </> : <>
       <Link to={PLAY_IT_RIGHT} className={`${NAV} justify-self-start`}><ChevronLeft size={18} aria-hidden="true" />{t('playItRight:tab')}</Link>
@@ -86,23 +91,38 @@ function PlayTopic({ topic, tacticalNote, played, markPlayed }: {
         <div><Button onClick={() => navigate(PLAY_IT_RIGHT)}>{t('playItRight:done')}</Button></div>
       </Reveal>}
     </>}
+    {topic.alwaysOpen && <WhoToCall contacts={contacts} askForHelp={topic.id === NEVER_SAVED} />}
   </article>
+}
+
+const Loading = () => {
+  const { t } = useTranslation()
+  return <div className="max-w-[640px] pt-11"><Skeleton lines={4} label={t('common:loading')} /></div>
+}
+
+/** Every topic but Ask for help: opens where they left off, and saves each round played. */
+function SavedTopic({ userId, ...props }: TopicProps & { userId: string }) {
+  const { played, markPlayed, ready } = usePlayed(userId)
+  return ready ? <PlayTopic {...props} played={played} markPlayed={markPlayed} /> : <Loading />
 }
 
 export default function PlayItRightTopic() {
   const { t } = useTranslation()
   const { user } = useAuth()
   const { topicId } = useParams()
-  const { played, markPlayed, ready } = usePlayed(user?.id)
+  const contacts = useHelpContacts(user?.id)
   const curriculum = useCurriculum()
   if (!user) return null
   const topic = curriculum.data && topicById(curriculum.data, topicId)
 
   let body
   if (curriculum.isError) body = <LoadError what={t('playItRight:topic')} onRetry={() => void curriculum.refetch()} retrying={curriculum.isFetching} />
-  else if (!curriculum.data || (topic && !ready)) body = <div className="max-w-[640px] pt-11"><Skeleton lines={4} label={t('common:loading')} /></div>
+  else if (!curriculum.data) body = <Loading />
   else if (!topic) body = <p className="m-0 text-[15px] text-ink-2">{t('playItRight:notFound')}</p>
-  else body = <PlayTopic key={topic.id} topic={topic} tacticalNote={curriculum.data.tacticalNote} played={played} markPlayed={markPlayed} />
+  else {
+    const props = { topic, tacticalNote: curriculum.data.tacticalNote, contacts }
+    body = topic.id === NEVER_SAVED ? <PlayTopic key={topic.id} {...props} played={NOTHING} /> : <SavedTopic key={topic.id} {...props} userId={user.id} />
+  }
 
   return <MobileShell>
     <div className="arc grid gap-6 pb-4 laptop:gap-8">

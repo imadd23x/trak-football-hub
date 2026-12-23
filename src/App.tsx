@@ -289,6 +289,9 @@ const App = () => (
             <Route path="/parent/event/:id" element={<RouteGuard allowedRole="parent"><ParentEvent /></RouteGuard>} />
             <Route path="/parent/alerts" element={<RouteGuard allowedRole="parent"><ParkedScreen><ParentAlerts /></ParkedScreen></RouteGuard>} />
             <Route path="/parent/profile" element={<RouteGuard allowedRole="parent"><ParentProfilePage /></RouteGuard>} />
+            {/* TRAK-992: a Settings row's own page, and a child's page. */}
+            <Route path="/parent/profile/:page" element={<RouteGuard allowedRole="parent"><ParentProfilePage /></RouteGuard>} />
+            <Route path="/parent/profile/child/:childId" element={<RouteGuard allowedRole="parent"><ParentProfilePage /></RouteGuard>} />
             <Route path="/parent/consent" element={<RouteGuard allowedRole="parent"><ParentConsent /></RouteGuard>} />
             </Route>
 

@@ -66,7 +66,6 @@ const row = async (name: string) => fireEvent.click(within(await rows()).getByRo
 
 function mount() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  // TRAK-261: a parent's Family and Consent read the family, as in the app.
   return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={['/settings']}><ParentChildrenProvider><Settings /></ParentChildrenProvider></MemoryRouter></QueryClientProvider>)
 }
 
@@ -87,8 +86,8 @@ describe('settings controls reflect supported behavior', () => {
     if (role === 'player') expect(screen.queryByDisplayValue('8')).toBeNull()
     // TRAK-72 item 11: the academy's name, shown read-only.
     if (role === 'coach') await screen.findAllByText('Test Academy')
-    // TRAK-261 (Imad, 22 Oct): a parent's family and consent are in Settings too.
-    if (role === 'parent') for (const name of ['Family', 'Consent']) expect(within(list).getByRole('link', { name })).toBeInTheDocument()
+    // TRAK-992: a parent's children and consent are on their Profile and each child's page, not rows here.
+    if (role === 'parent') for (const name of ['Family', 'Consent']) expect(within(list).queryByRole('link', { name })).toBeNull()
 
     // The switches are read from the database, never from old browser values: J8.13's reminder
     // setting for a parent or a player (TRAK-136), a coach's in-app switch (TRAK-261).
@@ -182,7 +181,7 @@ describe('settings controls reflect supported behavior', () => {
     }))
     mount()
     // TRAK-261: the name is a field; the save bar appears once it changes.
-    const draft = screen.getByRole('textbox', { name: 'Full name' })
+    const draft = await screen.findByRole('textbox', { name: 'Full name' })
     expect(draft).toHaveValue('Settings User')
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
     fireEvent.change(draft, { target: { value: ' Revised Name ' } })
@@ -226,7 +225,7 @@ describe('Settings rows', () => {
   it.each<[Role, string[]]>([
     // TRAK-406: everyone has Language, after Your details (and a coach's Club).
     ['coach', ['Your details', 'Club', 'Language', 'Notifications', 'How Trak works', 'Account']],
-    ['parent', ['Your details', 'Language', 'Family', 'Consent', 'Notifications', 'Calendar', 'How Trak works', 'Account']],
+    ['parent', ['Your details', 'Language', 'Notifications', 'Calendar', 'How Trak works', 'Account']],
     ['player', ['Your details', 'Language', 'Notifications', 'Calendar', 'How Trak works', 'Account']],
     ['club', ['Your details', 'Language', 'Access', 'How Trak works', 'Account']],
   ])('a %s sees exactly their rows', async (role, names) => {

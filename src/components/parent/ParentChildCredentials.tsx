@@ -8,8 +8,11 @@ import { fetchChildCredentials, resetChildPassword, type ChildCredential } from 
 import { passwordHint, validatePassword } from '@/lib/password'
 import { ChildPasswordError } from '@/lib/child-login'
 import { useTranslation } from '@/lib/i18n'
+import { ConsentButton } from './ParentConsentWithdrawal'
 
-export function ParentChildCredentials() {
+/** `only` (TRAK-992) picks the logins to show, in the family look's card and with no title over them: a child's own on
+ *  that child's page, and on Profile the ones no linked child claims (a first sign-in not finished). */
+export function ParentChildCredentials({ only }: { only?: (child: ChildCredential) => boolean }) {
   const { t } = useTranslation()
   const { parentId } = useParentChildren()
   const query = useQuery({
@@ -18,19 +21,21 @@ export function ParentChildCredentials() {
     enabled: !!parentId, staleTime: 0, retry: false, networkMode: 'always',
   })
   if (!parentId) return null
-  if (query.isPending) return <p role="status" className="text-sm text-muted-foreground">{t('family:clLoading')}</p>
-  if (query.isError) return <div className="p-4 border border-border rounded-xl">
+  // With `only` nothing holds the place while the logins load: most children have none to show.
+  if (query.isPending) return only ? null : <p role="status" className="text-sm text-muted-foreground">{t('family:clLoading')}</p>
+  if (query.isError) return <div className={only ? 'flex flex-col items-start gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6' : 'p-4 border border-border rounded-xl'}>
     <p role="alert" className="text-sm text-destructive">{t('family:clLoadFailed')}</p>
     <Button variant="outline" onClick={() => { void query.refetch() }}>{t('family:clRetry')}</Button>
   </div>
-  if (!query.data?.length) return null
-  return <div className="space-y-3">
-    <MetadataLabel text={t('family:clTitle')} />
-    {query.data.map(child => <ChildPasswordCard key={`${parentId}:${child.roster_child_id}`} parentId={parentId} child={child} />)}
+  const logins = only ? query.data?.filter(only) : query.data
+  if (!logins?.length) return null
+  return <div className={only ? 'grid gap-4' : 'space-y-3'}>
+    {!only && <MetadataLabel text={t('family:clTitle')} />}
+    {logins.map(child => <ChildPasswordCard key={`${parentId}:${child.roster_child_id}`} parentId={parentId} child={child} look={!!only} />)}
   </div>
 }
 
-function ChildPasswordCard({ parentId, child }: { parentId: string; child: ChildCredential }) {
+function ChildPasswordCard({ parentId, child, look }: { parentId: string; child: ChildCredential; look: boolean }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [password, setPassword] = useState('')
@@ -67,8 +72,9 @@ function ChildPasswordCard({ parentId, child }: { parentId: string; child: Child
       if (!controller.signal.aborted) { request.current = null; setBusy(false) }
     }
   }
-  return <section aria-label={t('family:clLogin', { name: child.first_name })} className="rounded-xl border border-border p-4 space-y-3">
-    <h2 className="text-base text-foreground">{t('family:clLogin', { name: child.first_name })}</h2>
+  // The look's card is the consent card's (consentSkin), which it sits under on a child's page.
+  return <section aria-label={t('family:clLogin', { name: child.first_name })} className={look ? 'grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6' : 'rounded-xl border border-border p-4 space-y-3'}>
+    <h2 className={look ? 'text-lg font-medium text-ink' : 'text-base text-foreground'}>{t('family:clLogin', { name: child.first_name })}</h2>
     <p className="text-sm text-muted-foreground">{t('family:clUsername')} <strong className="text-foreground">{child.username}</strong></p>
     {saved && <p role="status" className="text-sm text-foreground">{t('family:clSaved', { name: child.first_name })}</p>}
     {signOutFailed && <p role="alert" className="text-sm text-destructive">{t('family:clSignOutFailed', { name: child.first_name })}</p>}
@@ -81,6 +87,6 @@ function ChildPasswordCard({ parentId, child }: { parentId: string; child: Child
       <Button type="submit" disabled={busy}>{busy ? t('family:clSaving') : t('family:clSave')}</Button>
       {/* type="button": inside the form, a plain button would submit it. */}
       <Button type="button" variant="ghost" disabled={busy} onClick={clearForm}>{t('common:cancel')}</Button>
-    </form> : <Button variant="outline" onClick={() => { setOpen(true); setError(null); setSaved(false); setSignOutFailed(false) }}>{t('family:clSetNew')}</Button>}
+    </form> : <div className="flex"><ConsentButton look={look} className="" onClick={() => { setOpen(true); setError(null); setSaved(false); setSignOutFailed(false) }}>{t('family:clSetNew')}</ConsentButton></div>}
   </section>
 }

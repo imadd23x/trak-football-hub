@@ -1,26 +1,20 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
-import { ArrowLeft, Bell, BookOpen, Building2, CalendarDays, Check, KeyRound, Languages, LogOut, ShieldCheck, UserRound, Users } from 'lucide-react'
+import { ArrowLeft, Bell, BookOpen, Building2, CalendarDays, Check, KeyRound, Languages, LogOut, ShieldCheck, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/contexts/AuthContext'
-import { useParentChildren } from '@/contexts/ParentChildrenContext'
 import { RouteGuard } from '@/components/layout/RouteGuard'
 import { useFeatureState } from '@/components/trak/parked'
 import { remindersKey, useRemindersOn, type SwitchColumn } from '@/lib/profile-pages'
 import { assertSettingsAccount, getSettingsAccount } from '@/lib/settings-account'
 import { useAccountActions } from '@/hooks/use-account-actions'
 import { useChooseLanguage } from '@/hooks/use-choose-language'
-import { isTechnicalChildAddress, childUsername } from '@/lib/child-login'
+import { childUsername } from '@/lib/child-login'
 import { ONE_COLUMN } from '@/components/trak/MobileShell'
 import { CalendarSettings, useCalendarLinkStatus } from '@/components/trak/AddToCalendar'
 import { OwnConsentSettings } from '@/components/player/OwnConsentCard'
-import { ParentFamilyContent } from '@/components/parent/ParentFamily'
-import { ParentConnections } from '@/components/parent/ParentConnections'
-import { ParentChildCredentials } from '@/components/parent/ParentChildCredentials'
-import { ParentConsentWithdrawal } from '@/components/parent/ParentConsentWithdrawal'
-import { RosterConsentWithdrawals } from '@/components/parent/ApprovedAwaitingSignup'
 import { Avatar } from '@/components/arc/avatar/avatar'
 import { AVATAR_BUCKET } from '@/lib/avatar-url'
 import { PHOTO_TYPES, photoProblem } from '@/lib/profile-photo'
@@ -47,20 +41,20 @@ const nameSchema = z
 export default function Settings() {
   const { user, profile } = useAuth()
   return <RouteGuard allowedRole={profile?.role ?? ''}>
-    {user && (profile?.role === 'player' ? <PlayerSettings userId={user.id} /> : <AccountSettings key={user.id} userId={user.id} />)}
+    {user && (profile?.role === 'player' || profile?.role === 'parent' ? <FamilySettings userId={user.id} role={profile.role} /> : <AccountSettings key={user.id} userId={user.id} />)}
   </RouteGuard>
 }
 
-/** TRAK-765 (Imad, 5 Dec): in the player frame, Settings is the player's own page (/player/profile), so a player's
-    /settings goes there, to the row it names (/settings/calendar, or an old /settings#calendar). A player whose
-    academy has the new player screens off keeps this page, as coaches do. */
-function PlayerSettings({ userId }: { userId: string }) {
+/** TRAK-765 (Imad, 5 Dec), TRAK-992: a player's Settings is their own page in the player frame (/player/profile), and
+    a parent's is the Settings rows on their Profile (/parent/profile). So their /settings goes there, to the row it
+    names (/settings/calendar, or an old /settings#calendar). With the academy's new screens off they keep this page. */
+function FamilySettings({ userId, role }: { userId: string; role: 'player' | 'parent' }) {
   const { pathname, hash } = useLocation()
-  const frame = useFeatureState('player_frame')
-  if (!frame.known) return null
-  if (frame.on) {
+  const look = useFeatureState(role === 'player' ? 'player_frame' : 'family_look')
+  if (!look.known) return null
+  if (look.on) {
     const row = pathname.split('/')[2] ?? hash.slice(1)
-    return <Navigate to={row ? `/player/profile/${OLD_SECTION[row] ?? row}` : '/player/profile'} replace />
+    return <Navigate to={`/${role}/profile${row ? `/${OLD_SECTION[row] ?? row}` : ''}`} replace />
   }
   return <AccountSettings key={userId} userId={userId} />
 }
@@ -306,17 +300,6 @@ export function useSettingsItems(userId: string): { items: SettingsItem[]; perso
       id: 'language', label: t('settings:language'), icon: Languages, value: languageOf(language).name,
       content: <LanguageChoice userId={userId} />,
     },
-    // TRAK-261 (Imad, 22 Oct): a parent's linked children and consent are here too, as on their Profile tab.
-    ...(role === 'parent' ? [{
-      id: 'family', label: t('settings:family'), icon: Users,
-      content: <SettingsCard className="grid gap-3 py-5 laptop:py-0">
-        <ParentFamilyContent><ParentConnections bare /></ParentFamilyContent>
-        <ParentChildCredentials key={userId} />
-      </SettingsCard>,
-    }, {
-      id: 'consent', label: t('common:consent'), icon: ShieldCheck,
-      content: <SettingsCard><ParentConsent /></SettingsCard>,
-    }] : []),
     // TRAK-136 (J8.13): the reminder 2 days before each event goes to guardians and to players with their own
     // email; a child's username login never gets email. TRAK-261: a coach's in-app switch.
     ...(hasSwitch ? [{
@@ -398,16 +381,6 @@ export function LanguageChoice({ userId }: { userId: string }) {
       </li>
     })}
   </ul>
-}
-
-/** A parent's consent: each signed-up child's withdrawal, and approved children who have no account yet (TRAK-98).
- *  TRAK-855 (P13a): rows between hairlines in the section's panel, not cards in it. */
-function ParentConsent() {
-  const family = useParentChildren()
-  return <div className="divide-y divide-line">
-    {family.selectedChild && <ParentConsentWithdrawal bare />}
-    <RosterConsentWithdrawals bare />
-  </div>
 }
 
 /* ------- notifications ------- */

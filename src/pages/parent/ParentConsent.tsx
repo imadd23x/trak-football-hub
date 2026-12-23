@@ -4,7 +4,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { X } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/contexts/AuthContext'
-import { MobileShell } from '@/components/trak'
+import { MobileShell, NavBar } from '@/components/trak'
+import { FamilyPage } from '@/components/trak/FamilyPage'
 import { Button } from '@/components/ui/button'
 import { Button as ArcButton } from '@/components/arc/button/button'
 import { Switch } from '@/components/arc/switch/switch'
@@ -308,16 +309,18 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
     </Button>)}
   </div></MobileShell>
 
+  // TRAK-897: a parent page like the others: the title, the usual text sizes, and the tab bar on a phone.
   if (!child) {
     return (
-      <MobileShell>
-        <div className="p-6">
-          <p className="text-sm text-foreground mb-2">{t('consent:nothingTitle')}</p>
-          <p className="text-xs text-muted-foreground mb-4">
-            {t('consent:nothingText')}
-          </p>
-          <Button onClick={() => navigate('/parent/home')} variant="outline">{t('consent:goHome')}</Button>
+      <MobileShell width="wide">
+        <div className="pb-28">
+          <FamilyPage title={t('consent:approvalsTitle')} from={{ label: t('nav:home'), href: '/parent/home' }}>
+            <p className="text-[15px] font-medium text-ink">{t('consent:nothingTitle')}</p>
+            <p className="mt-1 text-[15px] text-ink-2">{t('consent:nothingText')}</p>
+            <ArcButton size="lg" variant="secondary" className="mt-5" onClick={() => navigate('/parent/home')}>{t('consent:goHome')}</ArcButton>
+          </FamilyPage>
         </div>
+        <NavBar role="parent" activeTab="/parent/home" onNavigate={navigate} />
       </MobileShell>
     )
   }

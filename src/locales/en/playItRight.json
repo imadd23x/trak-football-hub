@@ -26,5 +26,18 @@
   "open": "Open",
   "homeworkPart": "Homework: Part {{n}} of 6",
   "theFive": "The five moments",
-  "played": "played"
+  "played": "played",
+  "start": "Start",
+  "ready": "Ready",
+  "nextRound": "Next",
+  "roundOf": "Round {{n}} of {{total}}",
+  "timesUp": "Time’s up. What would you do?",
+  "secondsLeft": "Seconds left",
+  "finishLine": "Finish the line",
+  "missingWord": "missing word",
+  "tryAnother": "Not that one. Try another.",
+  "iKnow": "I know this",
+  "nowTry": "Now try it",
+  "harder": "Harder:",
+  "topic": "the topic"
 }

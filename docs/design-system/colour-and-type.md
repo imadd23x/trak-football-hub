@@ -1,10 +1,11 @@
 # Colour and type
 
-One standard for every Trak screen, with [Spacing and corners](spacing-and-corners.md) and
-[Components](components.md). The look is light Pine, Trak's look for every role (Imad, 11 Dec 2026; index TRAK-850):
-a mist-green page, white cards, pine-green words and main buttons, yellow for "needs you", Instrument Sans, and kit
-lettering for times and scores. Since TRAK-858 these are the base colours. Light Pine replaced TRAK-768's white and
-slate standard (`docs/superpowers/specs/2026-11-24-trak-design-standard-design.md`, kept as history).
+One standard for every Trak screen, with [Spacing and corners](spacing-and-corners.md),
+[Components](components.md), [Navigation and basics](navigation-and-basics.md) and
+[Feedback and loading](feedback-and-loading.md). The look is light Pine, Trak's look for every role (Imad,
+11 Dec 2026; index TRAK-850): a mist-green page, white cards, pine-green words, an orange pill for the next step,
+yellow for "needs you", Instrument Sans, and kit lettering for times and scores. Since TRAK-858 these are the base
+colours.
 
 ## Colour
 
@@ -27,8 +28,8 @@ adds a look (see "Player looks" below).
 | `line` | `--t-line` | card edges, dividers | #D3DDD6 (211 221 214) |
 | `line-soft` | `--t-line-soft` | hairlines inside a card | #E6ECE7 (230 236 231) |
 | `line-strong` | `--t-line-strong` | text boxes, pickers | #6F887C (111 136 124) |
-| `brand` / `on-brand` | `--t-brand` / `--t-on-brand` | main buttons, selected states / their text | pine #143D30 / mist #EEF2EC |
-| `you` / `on-you` | `--t-you` / `--t-on-you` | a coach's one main button; the player's own card and row / their text | orange #FF6B35 / #0F2E24 |
+| `brand` / `on-brand` | `--t-brand` / `--t-on-brand` | selected states, a next step on a list row / their text | pine #143D30 / mist #EEF2EC |
+| `you` / `on-you` | `--t-you` / `--t-on-you` | the next-step button; the player's shirt badge, own card and row / their text | orange #FF6B35 / #0F2E24 |
 | `success` | `--t-success` | done, good | #116B39 (17 107 57) |
 | `pitch` | `--t-pitch` | the pitch's fill and markings | pine #143D30 |
 | `warning` | `--t-warning` | heads-up words | #92400E (146 64 14) |
@@ -39,11 +40,13 @@ adds a look (see "Player looks" below).
 
 Rules:
 
-- **Brand means "do this" or "selected".** A tick, a completed state or a "saved" message is `success`, not `brand`.
-  The pitch is `pitch`.
-- **A coach's one thing to do next is orange.** On a coach's screens every button is a pill, and a solid main button
-  is `you` with `on-you` words (5.2:1, TRAK-862). Next steps in a list, Next between steps and a picked choice stay
-  pine (`pine-buttons`). Player and parent screens keep pine main buttons.
+- **The next step is orange, on every role** (Imad, 22 Dec). The button Trak wants pressed next is a solid `you`
+  pill with `on-you` words (5.2:1). The rules for how many are in [Components](components.md) ("Buttons"). Built
+  for the coach (TRAK-862, TRAK-977). Parent, academy and signed-out screens still have pine main buttons until
+  TRAK-985, and the player's follow the look until TRAK-984.
+- **Brand means "selected".** A picked choice, the current tab and Next between steps are pine. So is a next step
+  on a list row (`pine-buttons`), which is never orange. A tick, a completed state or a "saved" message is
+  `success`, not `brand`. The pitch is `pitch`.
 - **A link inside a sentence is underlined** (`underline underline-offset-2`). Pine `brand` is the same colour as
   `ink` and only 1.9:1 beside `ink-2`, so colour alone can't show it's a link.
 - **Contrast.** Text is at least 4.5:1 on the page, a card and a chip. The tightest pairs are `ink-3` on a `raised`
@@ -52,8 +55,8 @@ Rules:
 - **Yellow is always a fill.** "Needs you" is a solid `attention` chip with `on-attention` words (8.0:1), for every
   role (TRAK-872): use `StatusPill`'s `needs` tone or Arc's `attention` badge. Yellow is never used for words: it is
   only 1.9:1 on white. A heads-up badge (`warning`) is a soft yellow with the same dark words.
-- **Other status is tone on tint:** text in the tone, background `tone/10`, edge `tone/25`. Use `StatusPill` rather
-  than writing these classes.
+- **Status is `StatusPill`** on every role: pine words, colour only in the mark (Mist, TRAK-964). Don't write status
+  classes by hand.
 - **Pop-ups are white cards.** Arc's floating panels (pop-ups, sheets, menus, pickers) take `surface`; chips and tracks
   inside them keep `raised` (TRAK-852).
 - **An event's photo stays dark** (the next match and training cards, the player's event pop-up): it takes dark Pine's
@@ -70,30 +73,44 @@ Latin and Latin-ext, Inter in Latin, Latin-ext and Greek. Headings use the text 
 
 **Kit lettering** (`font-kit`) is Big Shoulders, extra-bold (800), in Latin and Latin-ext. It has no Greek, so a Greek
 name falls back to Inter, extra-bold. It is for shirt numbers, the surname on a player's card, clock times, scores and
-big counts.
+big counts, on every role, parents included. Win, draw and loss marks have one shape.
 
 Figures that line up (dates, counts, scores, minutes) use `tabular-nums`. Big Shoulders has no equal-width digits (its
 "1" is about half as wide as the others, and `tabular-nums` does nothing in it). So kit lettering is for a figure that
 stands alone or starts a row, such as the time at the start of a schedule row. Figures that must line up down a column
 (a table of minutes, stats rows, a score table) stay in the text font with `tabular-nums`.
 
-| Role | Style | Where it lives |
-|---|---|---|
-| Page title | 28 px on a phone, 32 px from a tablet; extra-bold; tracking −0.02em | `PAGE_TITLE` in `src/components/coach/PageTop.tsx` |
-| Inner page title (a match, a training) | 28 px, 36 px from 560 px wide; extra-bold; tracking −0.03em | `INNER_TITLE`, same file |
-| Page subtitle | 16 px medium `ink-3` | `PageTop`'s `subtitle` |
-| Section heading (coach and parent screens) | 18 px medium, sentence case, `ink` | `text-lg font-medium text-ink` on the section's `h2` |
-| Section label (academy and player screens) | 12 px bold uppercase, tracking 0.12em, `ink-3` | `SectionLabel` |
-| Card title | 20 px bold, tracking −0.01em | `SectionCard`'s `title` |
-| Body, a row's name | 15 px, regular or medium, `ink` | |
-| Caption, meta | 14 px regular, `ink-2` or `ink-3`; 12 to 13 px in a dense list or a footnote | |
-| Big figure | 36 px extra-bold, tabular | `NumberBlock` |
-| Clock times, scores, big counts | Kit lettering: 22 px in a list, larger on a photo card or a player's screen | `font-kit` |
-| Buttons and pills | 14 px semibold; a small pill 12 px | Arc `Button`, `StatusPill` |
+### Sizes
+
+Eight named text sizes and three kit-lettering sizes (Imad, 23 Dec). No `text-[Npx]`. Nothing under 12 px. Picture:
+[text sizes](pictures/text-sizes.png).
+
+| Name | Size | Style | For | Until TRAK-980 |
+|---|---|---|---|---|
+| `text-note` | 12 px | regular or semibold | small pills, footnotes | `text-xs` |
+| `text-meta` | 13 px | regular, `ink-2` or `ink-3` | meta lines in a dense list | `text-[13px]` |
+| `text-caption` | 14 px | regular; semibold on buttons and pills | captions, buttons, pills | `text-sm` |
+| `text-body` | 15 px | regular or medium, `ink` | body text, a row's name | `text-[15px]` |
+| `text-heading` | 18 px | medium, sentence case, `ink` | section headings, a pop-up's title | `text-lg` |
+| `text-card` | 20 px | semibold (bold today), tracking −0.01em | card titles (`SectionCard`'s `title`) | `text-xl` |
+| `text-title` | 28 px; 32 px from a tablet | extra-bold, tracking −0.02em | page titles (`PAGE_TITLE` in `src/components/coach/PageTop.tsx`) | `PAGE_TITLE` |
+| `text-figure` | 36 px | extra-bold, tabular | big figures (`NumberBlock`) | `text-4xl` |
+| `kit-row` | 22 px | kit lettering | a time or a score in a list | `font-kit text-[22px]` |
+| `kit-card` | 44 px | kit lettering | a figure on a card or a tile | `font-kit text-[44px]` |
+| `kit-hero` | 88 px | kit lettering | a figure on a photo, a player's level | `font-kit text-[88px]` |
+
+The names are set once in `tailwind.config.ts` by TRAK-980. Until then they don't exist: use the class in the last
+column and no other size. That pull request also settles the two sizes outside the list today: the inner page title
+(28 px, 36 px from 560 px wide, `INNER_TITLE`) and the page subtitle (16 px medium `ink-3`).
 
 These are phone sizes. On a coach's tablet or laptop, text from 12 to 17 px is 2 px larger and 22 px becomes 26 px
 (TRAK-254, `src/index.css`); section headings, page titles and big figures keep their size. The text colours are the
 same on every screen size.
+
+### Weights
+
+Four: regular, medium, semibold, and extra-bold for page titles, big figures and kit lettering. Light, bold and black
+fold into the nearest of the four (TRAK-980).
 
 ## Rating bands
 
@@ -113,13 +130,19 @@ is always shown beside its colour.
 
 ## Player looks
 
-Only the player has a choice of look, in Profile:
+Only the player has a choice of look, in the player's Settings (called Profile until TRAK-992):
 
 - **Dark or Light.** A player who never chose starts on Light (TRAK-856).
 - **Four themes:** Trak (Pine, the default), Next-gen, Hellenic Olympic and Gold.
 
+**A look changes colours only** (Imad, 23 Dec). The font, the corners and the pieces stay Trak's. The main button
+takes the look's own colour: orange in Trak, the look's main colour in the others, so every part of the screen is in
+line with the look. The shirt badge stays orange in every look. Picture: [player themes](pictures/player-themes.png).
+
 The choice is saved on the device (`src/lib/player-theme.ts`). `PlayerFrame` puts it on `<html>`: `.trak-pine` or
 `.trak-nextgen`, `data-theme`, and `data-palette` for Hellenic Olympic and Gold. Light Trak is the base colours plus
 the player's own day shades for bands and events. Dark Trak, and the other three themes in Dark and Light, set their
-own colours in `src/index.css`. The Next-gen themes write in Inter and have their own corners
-(`spacing-and-corners.md`).
+own colours in `src/index.css`.
+
+Until TRAK-984 lands, Next-gen, Hellenic Olympic and Gold also write in Inter and have their own corners, and the
+player's main buttons are not yet pills in the look's colour. Don't build on either.

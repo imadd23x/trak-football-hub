@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trak settings: one design for coach, parent and player</title>
+<meta name="claude:search" content="A clickable mockup of the Settings and Profile screens of Trak, a football academy app, for three roles: coach, parent and player. Switch the role and the screen (phone or laptop) at the top, then tap any row to open its page: details, language, notifications, calendar, appearance, account. Light green and white screens with one orange button.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Big+Shoulders+Display:wght@800&display=swap" rel="stylesheet">
+<style>
+/* ---------- the mockup's own frame (not product UI) ---------- */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: #DCE3DD; color: #143D30; font: 15px/1.4 'Instrument Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.stagebar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: center; padding: 12px 16px; background: #fff; border-bottom: 1px solid #D3DDD6; }
+.stagebar .grp { display: flex; align-items: center; gap: 10px; }
+.stagebar .lbl { font-size: 13px; color: #4A6659; }
+.seg { display: inline-flex; padding: 3px; background: #E3EAE4; border-radius: 999px; }
+.seg button { height: 34px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; font-size: 14px; font-weight: 500; color: #4A6659; }
+.seg button[aria-pressed="true"] { background: #fff; color: #143D30; box-shadow: 0 0 0 1px #D3DDD6; }
+.stage { padding: 24px 16px 48px; display: flex; justify-content: center; }
+#fit { transform-origin: top center; }
+:focus-visible { outline: 2px solid #143D30; outline-offset: 2px; }
+
+/* ---------- Trak tokens (Light Pine). A player's theme swaps the colours only. ---------- */
+.screen {
+  --ground: #EEF2EC; --card: #FFFFFF; --box: #E3EAE4; --ink: #143D30; --ink2: #4A6659; --line: #D3DDD6;
+  --brand: #143D30; --on-brand: #EEF2EC; --you: #FF6B35; --on-you: #0F2E24; --main: #FF6B35; --on-main: #0F2E24;
+  --ok: #116B39; --danger: #B91C1C;
+  position: relative; overflow: hidden; background: var(--ground); color: var(--ink);
+}
+.screen :focus-visible { outline-color: var(--ink); }
+.phone { width: 390px; height: 820px; border-radius: 46px; border: 10px solid #1A1F1C; }
+.laptop { width: 1280px; height: 820px; border-radius: 14px; border: 1px solid #B9C6BD; display: flex; }
+
+/* text sizes: the eight named sizes of rule A2 */
+.t-note { font-size: 12px; } .t-meta { font-size: 13px; } .t-caption { font-size: 14px; } .t-body { font-size: 15px; }
+.t-heading { font-size: 18px; font-weight: 500; letter-spacing: -.005em; }
+.t-card { font-size: 20px; font-weight: 500; letter-spacing: -.01em; }
+.t-title { font-size: 28px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
+.laptop .t-title { font-size: 32px; }
+.ink2 { color: var(--ink2); }
+.kit { font-family: 'Big Shoulders Display', 'Instrument Sans', sans-serif; font-weight: 800; line-height: 1; }
+
+/* pieces */
+.ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.pad { padding: 20px; } .laptop .pad { padding: 24px; }
+.stack { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
+.sect { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.rows { overflow: hidden; }
+.row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 20px; border: 0; border-top: 1px solid var(--line); background: transparent; text-align: left; }
+.row:first-child { border-top: 0; }
+button.row:hover { background: color-mix(in srgb, var(--box) 45%, transparent); }
+button.row:active { background: var(--box); }
+.row .ico { color: var(--ink2); }
+.row .name { flex: 1; min-width: 0; font-size: 15px; }
+.row .name small { display: block; font-size: 13px; color: var(--ink2); }
+.row .val { font-size: 15px; color: var(--ink2); text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .go { width: 18px; height: 18px; color: var(--ink2); }
+.row.kv .name { color: var(--ink2); } .row.kv .val { color: var(--ink); }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--ground); border: 1px solid var(--line); font-size: 13px; font-weight: 500; color: var(--ink); white-space: nowrap; }
+.pill i { width: 3px; height: 12px; border-radius: 2px; background: var(--ok); }
+.pill.off i { background: var(--danger); } .pill.none i { display: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 14px; font-weight: 600; white-space: nowrap; transition: transform .08s ease; }
+.btn:active { transform: scale(.97); }
+.btn.lg { height: 44px; padding: 0 20px; font-size: 15px; }
+.btn.main { background: var(--main); border-color: var(--main); color: var(--on-main); }
+.btn.danger { color: var(--danger); }
+.btn .ico { width: 16px; height: 16px; }
+.btn.wide { width: 100%; }
+.iconbtn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.avatar { display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: 999px; background: var(--box); color: var(--ink); font-weight: 600; }
+.avatar.s { width: 32px; height: 32px; font-size: 12px; } .avatar.m { width: 40px; height: 40px; font-size: 14px; } .avatar.l { width: 56px; height: 56px; font-size: 20px; }
+.badge { display: inline-flex; align-items: center; justify-content: center; flex: none; border: 0; padding: 0; border-radius: 10px; background: var(--you); color: var(--on-you); }
+.badge.s { width: 32px; height: 32px; font-size: 22px; } .badge.l { width: 56px; height: 56px; font-size: 36px; border-radius: 14px; }
+.who { display: flex; align-items: center; gap: 16px; }
+.who p { margin: 0; }
+.field { display: grid; gap: 6px; }
+.field label { font-size: 14px; color: var(--ink2); }
+.field input { height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); width: 100%; }
+.field input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+.switch { position: relative; flex: none; width: 44px; height: 26px; border-radius: 999px; border: 0; background: var(--box); transition: background .15s ease; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 999px; background: var(--card); box-shadow: 0 1px 2px rgb(0 0 0 / .25); transition: left .15s ease; }
+.switch[aria-checked="true"] { background: var(--brand); } .switch[aria-checked="true"]::after { left: 21px; }
+.savebar { display: flex; align-items: center; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+.savebar span { flex: 1; font-size: 14px; color: var(--ink2); }
+.note { padding: 20px; border: 1px dashed var(--ink2); border-radius: 16px; color: var(--ink2); font-size: 14px; }
+.theme { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 20px; border: 0; border-top: 1px solid var(--line); background: transparent; text-align: left; }
+.theme:first-child { border-top: 0; }
+.sw { display: inline-flex; flex: none; width: 44px; height: 44px; border-radius: 12px; align-items: flex-end; justify-content: flex-end; padding: 6px; gap: 3px; border: 1px solid var(--line); }
+.sw b { width: 10px; height: 10px; border-radius: 999px; }
+.inseg { display: inline-flex; padding: 3px; background: var(--box); border-radius: 999px; }
+.inseg button { height: 34px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: var(--ink2); font-size: 14px; font-weight: 500; }
+.inseg button[aria-pressed="true"] { background: var(--card); color: var(--ink); }
+
+/* phone layout */
+.scroll { position: absolute; inset: 0; overflow-y: auto; padding: 20px 20px 120px; scrollbar-width: none; }
+.scroll::-webkit-scrollbar { display: none; }
+.top { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.top .t-title { flex: 1; margin: 0; }
+.back { display: inline-flex; align-items: center; gap: 2px; margin: 0 0 6px -6px; padding: 6px 8px 6px 2px; border: 0; background: transparent; color: var(--ink2); font-size: 15px; border-radius: 999px; }
+.back .ico { width: 18px; height: 18px; }
+.tabbar { position: absolute; left: 16px; right: 16px; bottom: 18px; display: flex; gap: 10px; align-items: center; }
+.tabs { flex: 1; display: flex; justify-content: space-around; padding: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 6px 20px rgb(20 61 48 / .10); }
+.tab { display: grid; justify-items: center; gap: 2px; min-width: 56px; padding: 6px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--ink); }
+.tab[aria-current="page"] { background: var(--box); }
+.fab { display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); box-shadow: 0 6px 20px rgb(20 61 48 / .10); }
+
+/* laptop layout */
+.rail { flex: none; width: 232px; margin: 12px 0 12px 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+.rail .org { display: flex; align-items: center; gap: 10px; padding: 6px 4px 10px; font-size: 14px; font-weight: 500; }
+.rail .pick { display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 12px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 12px; font-size: 14px; font-weight: 500; }
+.rail .item { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; border-radius: 10px; font-size: 14px; font-weight: 500; }
+.rail .item .ico { width: 18px; height: 18px; color: var(--ink2); }
+.rail .item[aria-current="page"] { background: var(--box); }
+.rail .foot { margin-top: auto; display: grid; gap: 4px; }
+.rail .me { display: flex; align-items: center; gap: 10px; padding: 10px 4px 0; border-top: 1px solid var(--line); margin-top: 6px; }
+.rail .me p { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.25; } .rail .me small { display: block; font-size: 12px; font-weight: 400; color: var(--ink2); }
+.work { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bar { display: flex; align-items: center; gap: 10px; height: 64px; padding: 0 32px 0 24px; }
+.trail { flex: 1; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink2); }
+.trail button { border: 0; background: transparent; padding: 4px 6px; border-radius: 8px; color: var(--ink2); }
+.trail button:hover { background: var(--box); color: var(--ink); }
+.trail .here { color: var(--ink); font-weight: 500; padding: 4px 6px; }
+.trail .ico { width: 16px; height: 16px; }
+.body { flex: 1; overflow-y: auto; padding: 4px 32px 40px 24px; }
+.col { max-width: 1000px; } .col.one { max-width: 860px; margin: 0 auto; } .col.read { max-width: 640px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.panes { display: grid; grid-template-columns: 280px minmax(0, 1fr); }
+.panes .list { padding: 12px; border-right: 1px solid var(--line); display: grid; gap: 2px; align-content: start; }
+.panes .li { display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; font-size: 15px; text-align: left; }
+.panes button.li:hover { background: color-mix(in srgb, var(--box) 50%, transparent); }
+.panes .li[aria-current="true"] { background: var(--box); font-weight: 500; }
+.panes .li .ico { width: 18px; height: 18px; color: var(--ink2); }
+.panes .li .name { flex: 1; } .panes .li .val { font-size: 13px; color: var(--ink2); }
+.panes .pane { padding: 24px 28px 28px; display: grid; gap: 20px; align-content: start; min-height: 420px; grid-template-columns: minmax(0, 1fr); }
+.pane .inner { max-width: 520px; display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+.pane .rows.flat { border: 0; border-radius: 0; background: transparent; }
+.pane .rows.flat .row { padding-left: 0; padding-right: 0; }
+
+/* loading: a skeleton with the shape of the page (rule B2) */
+.sk { background: var(--box); border-radius: 8px; animation: pulse 1s ease-in-out infinite alternate; }
+@keyframes pulse { from { opacity: .55; } to { opacity: 1; } }
+
+/* pop-up and toast */
+.veil { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgb(10 30 24 / .45); }
+.phone .veil { align-items: flex-end; padding: 12px; }
+.dialog { position: relative; width: 100%; max-width: 440px; padding: 24px; display: grid; gap: 12px; }
+.dialog h2 { margin: 0; padding-right: 40px; } .dialog p { margin: 0; color: var(--ink2); }
+.dialog .x { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; }
+.dialog .acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.phone .dialog .acts { flex-direction: column-reverse; } .phone .dialog .acts .btn { height: 44px; }
+.toast { position: absolute; z-index: 40; left: 50%; bottom: 96px; transform: translateX(-50%); max-width: calc(100% - 40px); padding: 10px 16px; border-radius: 999px; background: var(--ink); color: var(--ground); font-size: 14px; text-align: center; }
+.laptop .toast { bottom: 28px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="stagebar">
+  <div class="grp"><span class="lbl">Role</span><div class="seg" id="roles"></div></div>
+  <div class="grp"><span class="lbl">Screen</span><div class="seg" id="screens"></div></div>
+</div>
+<div class="stage"><div id="fit"><div id="device"></div></div></div>
+
+<script>
+/* ============================ icons (Lucide outlines) ============================ */
+const P = {
+  right: '<path d="m9 18 6-6-6-6"/>', left: '<path d="m15 18-6-6 6-6"/>', check: '<path d="M20 6 9 17l-5-5"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  team: '<path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  cal: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>',
+  lang: '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>',
+  book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+  key: '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
+  club: '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>',
+  palette: '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
+  out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+  home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  more: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  dev: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+  match: '<rect width="20" height="12" x="2" y="6" rx="2"/>',
+  cone: '<path d="m20.9 18.55-8-15.98a1 1 0 0 0-1.8 0l-8 15.98"/><ellipse cx="12" cy="19" rx="9" ry="3"/>',
+  horn: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  tasks: '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+  gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  panel: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
+  updown: '<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>',
+  pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+  clip: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+}
+const ico = (n, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`
+
+/* ============================ the three people ============================ */
+const WHO = {
+  coach:  { name: 'Jurgen Klopp', initials: 'JK', lines: ['Head coach', 'Trak Test Academy'], email: 'jurgen.klopp@example.com', home: 'Settings' },
+  parent: { name: 'Cesare Maldini', initials: 'CM', lines: ['Parent', 'Trak Test Academy'], email: 'cesare.maldini@example.com', home: 'Profile' },
+  player: { name: 'Paolo Maldini', initials: 'PM', lines: ['Defender, U18', 'Trak Test Academy, Coach Jurgen Klopp, 2026/27'], email: 'paolo.maldini@example.com', home: 'Settings' },
+}
+const CHILDREN = {
+  paolo:  { name: 'Paolo Maldini', first: 'Paolo', initials: 'PM', squad: 'U18', position: 'Defender', coach: 'Jurgen Klopp', username: null },
+  daniel: { name: 'Daniel Maldini', first: 'Daniel', initials: 'DM', squad: 'U14', position: 'Midfielder', coach: 'Pep Guardiola', username: 'daniel.maldini' },
+}
+const REPORTS = [['December report', '13 Dec'], ['November report', '15 Nov'], ['October report', '18 Oct']]
+const THEMES = {
+  trak:     { name: 'Trak', hint: 'Pine green and orange' },
+  nextgen:  { name: 'Next-gen', hint: 'Obsidian and mint' },
+  hellenic: { name: 'Hellenic Olympic', hint: 'Aegean night and Olympic gold' },
+  gold:     { name: 'Gold', hint: 'Warm obsidian and championship gold' },
+}
+/* The colours each theme has on live (src/index.css). The main button: orange in Trak, the theme's own colour elsewhere. */
+const C = (ground, card, box, ink, ink2, line, brand, onBrand, you, onYou, main, onMain, ok, danger) =>
+  ({ ground, card, box, ink, ink2, line, brand, 'on-brand': onBrand, you, 'on-you': onYou, main, 'on-main': onMain, ok, danger })
+const COLOURS = {
+  'trak-light':     C('#EEF2EC', '#FFFFFF', '#E3EAE4', '#143D30', '#4A6659', '#D3DDD6', '#143D30', '#EEF2EC', '#FF6B35', '#0F2E24', '#FF6B35', '#0F2E24', '#116B39', '#B91C1C'),
+  'trak-dark':      C('#143D30', '#1C4A3B', '#28594A', '#F3F6F1', '#A8C2B6', '#376053', '#EEF2EC', '#143D30', '#FF6B35', '#0F2E24', '#FF6B35', '#0F2E24', '#7BD9A2', '#FCA5A5'),
+  'nextgen-light':  C('#F3F6FA', '#FFFFFF', '#E8EDF4', '#0E1116', '#373F4D', '#DDE2EA', '#08705E', '#FFFFFF', '#F2C94C', '#071512', '#08705E', '#FFFFFF', '#116B39', '#B91C1C'),
+  'nextgen-dark':   C('#0E1116', '#161A22', '#1D222C', '#F3F6FA', '#C5CEDB', '#30333A', '#3CE3C2', '#071512', '#F2C94C', '#071512', '#3CE3C2', '#071512', '#7BD9A2', '#FCA5A5'),
+  'hellenic-light': C('#ECF2F9', '#FFFFFF', '#E0E8F3', '#081224', '#2E3D5A', '#E4D8B4', '#7A5C00', '#FFFFFF', '#38BDF8', '#091220', '#7A5C00', '#FFFFFF', '#116B39', '#B91C1C'),
+  'hellenic-dark':  C('#081224', '#0D1A2E', '#12223A', '#F4F7FB', '#C7D4E6', '#3D3E34', '#E8BE4B', '#091220', '#38BDF8', '#091220', '#E8BE4B', '#091220', '#7BD9A2', '#FCA5A5'),
+  'gold-light':     C('#FAF6ED', '#FFFFFF', '#F3ECDC', '#141005', '#4A402C', '#EADEC0', '#805E08', '#FFFFFF', '#38BDF8', '#141005', '#805E08', '#FFFFFF', '#116B39', '#B91C1C'),
+  'gold-dark':      C('#0B0A08', '#15130F', '#1E1B15', '#FAF6ED', '#CFC7B4', '#3A311A', '#E5B84B', '#141005', '#7DD3FC', '#141005', '#E5B84B', '#141005', '#7BD9A2', '#FCA5A5'),
+}
+
+/* ============================ state ============================ */
+let S = {
+  role: 'coach', screen: 'laptop', open: null, child: null, stub: null, dialog: null,
+  lang: { coach: 'English', parent: 'English', player: 'English' },
+  notif: { coach: true, parent: true, player: true },
+  cal: { parent: true, player: false },
+  name: { coach: WHO.coach.name, parent: WHO.parent.name }, draft: null, photo: true,
+  shirt: 3, shirtDraft: null, palette: 'trak', mode: 'light',
+  consent: { paolo: true, daniel: true }, pw: false,
+}
+let loading = false, toastText = '', toastTimer = 0
+const first = id => CHILDREN[id].first
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+
+/* ============================ rows: one order for every role ============================
+   Your details, then the role's own rows, then Language, Notifications, Calendar, How Trak works, Account. */
+function rowsFor(role) {
+  const onOff = S.notif[role] ? 'On' : 'Off'
+  const rows = [{ id: 'details', icon: 'user', label: 'Your details' }]
+  if (role === 'coach') rows.push({ id: 'club', icon: 'club', label: 'Club', value: 'Trak Test Academy' })
+  if (role === 'player') rows.push(
+    { id: 'parentlink', icon: 'users', label: 'Your parent', pill: pill('Linked'), still: true },
+    { id: 'appearance', icon: 'palette', label: 'Appearance', value: `${THEMES[S.palette].name}, ${S.mode === 'dark' ? 'Dark' : 'Light'}` })
+  rows.push({ id: 'language', icon: 'lang', label: 'Language', value: S.lang[role] }, { id: 'notifications', icon: 'bell', label: 'Notifications', value: onOff })
+  if (role !== 'coach') rows.push({ id: 'calendar', icon: 'cal', label: 'Calendar', pill: S.cal[role] ? pill('In your calendar') : '' })
+  rows.push({ id: 'how', icon: 'book', label: 'How Trak works' }, { id: 'account', icon: 'key', label: 'Account' })
+  return rows
+}
+const labelOf = id => (rowsFor(S.role).find(r => r.id === id) || {}).label || ''
+const pill = (text, kind = '') => `<span class="pill ${kind}"><i></i>${esc(text)}</span>`
+const kv = (k, v) => `<div class="row kv"><span class="name">${k}</span><span class="val">${v}</span></div>`
+const act = (k, button) => `<div class="row kv"><span class="name">${k}</span>${button}</div>`
+
+/* ============================ what each row opens ============================ */
+function page(id, flat) {
+  const role = S.role, rowsClass = flat ? 'rows flat' : 'card rows'
+  if (id === 'details') {
+    if (role === 'player') {
+      const editing = S.shirtDraft !== null
+      return `<div class="${rowsClass}">
+        ${kv('Name', esc(WHO.player.name))}${kv('Position', 'Defender')}${kv('Squad', 'U18')}
+        ${editing ? '' : act('Shirt number', `<span class="val" style="color:var(--ink)">${S.shirt}</span><button class="iconbtn" style="width:36px;height:36px" data-a="shirtEdit" aria-label="Change your shirt number">${ico('pencil')}</button>`)}
+      </div>
+      ${editing ? `<div class="sect"><div class="field"><label for="shirt">Shirt number</label><input id="shirt" inputmode="numeric" maxlength="2" value="${esc(S.shirtDraft)}" data-i="shirt"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="shirtCancel">Cancel</button><button class="btn main" data-a="shirtSave">Save</button></div></div>` : ''}`
+    }
+    const changed = S.draft !== null && S.draft !== S.name[role]
+    return `${role === 'coach' ? `<div class="who"><span class="avatar l">${S.photo ? WHO.coach.initials : ico('user')}</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-a="toast" data-v="Photo updated.">${S.photo ? 'Change photo' : 'Add photo'}</button>${S.photo ? '<button class="btn" data-a="photoOff">Remove photo</button>' : ''}</div></div>` : ''}
+      <div class="field"><label for="fullname">Full name</label><input id="fullname" autocomplete="name" value="${esc(S.draft ?? S.name[role])}" data-i="name"></div>
+      <div class="savebar" data-savebar ${changed ? '' : 'hidden'}><span>1 change not saved</span><button class="btn" data-a="discard">Discard</button><button class="btn main" data-a="saveName">Save</button></div>`
+  }
+  if (id === 'club') return `<div class="${rowsClass}">${kv('Club', 'Trak Test Academy')}${kv('Age group', 'U18, U16')}${kv('Role', 'Head coach')}</div>`
+  if (id === 'language') return `<div class="${rowsClass}" role="radiogroup" aria-label="Language">${['English', 'Ελληνικά'].map(l =>
+    `<button class="row" role="radio" aria-checked="${S.lang[role] === l}" data-a="lang" data-v="${l}"><span class="name">${l}</span>${S.lang[role] === l ? ico('check', 'ico go') : ''}</button>`).join('')}</div>`
+  if (id === 'notifications') {
+    const [label, line] = role === 'coach' ? ["Can't make it", "In the bell when a family says their child can't make an event."]
+      : ['Event reminders', role === 'parent' ? "An email 2 days before each event, listing what's on, when and where. One email a day, whatever the number of children." : 'An email 2 days before each event']
+    return `<div class="${rowsClass}"><div class="row"><span class="name">${label}<small>${line}</small></span>
+      <button class="switch" role="switch" aria-checked="${S.notif[role]}" aria-label="${label}" data-a="notif"></button></div></div>`
+  }
+  if (id === 'calendar') {
+    const added = S.cal[role]
+    return `<div class="${rowsClass}">
+        <div class="row"><span class="name">Trak in your calendar${added ? '<small>Last synced 2h ago</small>' : ''}</span>${added ? pill('In your calendar') : pill('Not added yet', 'none')}</div>
+        ${added ? act('Get a new link', '<button class="btn" data-a="calNew">New link</button>') : ''}
+      </div>
+      <div class="sect"><button class="btn lg ${added ? '' : 'main'}" data-a="calAdd">Add to Apple Calendar</button>
+        <button class="btn lg" data-a="calAdd">Add to Google Calendar</button><button class="btn lg" data-a="calAdd">Other calendar</button></div>`
+  }
+  if (id === 'appearance') return `<div class="sect"><h2 class="t-heading" style="margin:0">Theme</h2>
+      <div class="card rows" role="radiogroup" aria-label="Theme">${Object.entries(THEMES).map(([key, t]) => {
+        const c = COLOURS[`${key}-${S.mode}`]
+        return `<button class="theme" role="radio" aria-checked="${S.palette === key}" data-a="palette" data-v="${key}">
+          <span class="sw" style="background:${c.ground};border-color:${c.line}"><b style="background:${c.brand}"></b><b style="background:${c.main}"></b></span>
+          <span class="name" style="flex:1"><span class="t-body" style="display:block;font-weight:500">${t.name}</span><span class="t-meta ink2">${t.hint}</span></span>
+          ${S.palette === key ? ico('check', 'ico go') : ''}</button>` }).join('')}</div></div>
+    <div class="sect"><h2 class="t-heading" style="margin:0">Dark or light</h2>
+      <div><div class="inseg">${['light', 'dark'].map(m => `<button aria-pressed="${S.mode === m}" data-a="mode" data-v="${m}">${m === 'light' ? 'Light' : 'Dark'}</button>`).join('')}</div></div></div>`
+  if (id === 'how') return `<div class="stack">${role === 'player' ? whoSees(rowsClass) : ''}<div class="note">${role === 'player' ? 'The rest of How Trak works' : 'The How Trak works page'} opens here. It isn't part of this mockup.</div></div>`
+  if (id === 'account') return `<div class="${rowsClass}">
+      ${kv('Email', esc(WHO[role].email))}
+      ${act('Password', '<button class="btn" data-a="toast" data-v="Check your email for a reset link">Send reset email</button>')}
+      ${act('This device', `<button class="btn" data-a="toast" data-v="Signed out">${ico('out')}Sign out</button>`)}
+      ${act('Leave Trak', '<button class="btn danger" data-a="dialog" data-v="delete">Delete my account</button>')}
+    </div>`
+  return ''
+}
+
+/* A parent's child: everything about that child in one place. */
+function childPage(id) {
+  const c = CHILDREN[id], given = S.consent[id]
+  return `<div class="card rows">${kv('Squad', c.squad)}${kv('Position', c.position)}${kv('Coach', c.coach)}</div>
+    <div class="sect"><h2 class="t-heading" style="margin:0">Consent</h2>
+      <div class="card rows">${act(given ? 'Your approval' : 'Your approval', `${given ? pill('Consent given') : pill('Consent withdrawn', 'off')}`)}
+      ${given ? act(`Withdraw consent for ${c.first}`, `<button class="btn danger" data-a="dialog" data-v="withdraw">Withdraw</button>`) : ''}</div></div>
+    ${c.username ? `<div class="sect"><h2 class="t-heading" style="margin:0">${c.first}'s login</h2>
+      <div class="card rows">${kv('Username', c.username)}${S.pw ? '' : act('Password', '<button class="btn" data-a="pwOpen">Set a new password</button>')}</div>
+      ${S.pw ? `<div class="field"><label for="pw1">${c.first}'s new password</label><input id="pw1" type="password" autocomplete="new-password"></div>
+        <div class="field"><label for="pw2">Confirm ${c.first}'s password</label><input id="pw2" type="password" autocomplete="new-password"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="pwCancel">Cancel</button><button class="btn main" data-a="pwSave">Save new password</button></div>` : ''}</div>` : ''}`
+}
+
+/* ============================ blocks shared by phone and laptop ============================ */
+const mark = (role, size) => role === 'player'
+  ? `<button class="badge ${size === 'l' ? 'l' : 's'} kit" data-a="stub" data-v="Your card" aria-label="Open your card">${S.shirt}</button>`
+  : `<span class="avatar ${size}">${WHO[role].initials}</span>`
+function personCard(role) {
+  const w = WHO[role], name = role === 'player' ? w.name : S.name[role]
+  return `<section class="card pad who">${mark(role, 'l')}<div style="min-width:0"><p class="t-card">${esc(name)}</p><p class="t-body ink2">${w.lines[0]}</p><p class="t-caption ink2">${w.lines[1]}</p></div></section>`
+}
+const childrenBlock = () => `<section class="sect"><h2 class="t-heading" style="margin:0">Your children</h2><div class="card rows">${Object.entries(CHILDREN).map(([id, c]) =>
+{
+  // On a phone the status sits under the name, so a long name keeps its line.
+  const status = S.consent[id] ? pill('Consent given') : pill('Consent withdrawn', 'off'), narrow = S.screen === 'phone'
+  return `<button class="row" data-a="child" data-v="${id}"><span class="avatar m">${c.initials}</span><span class="name" style="font-weight:500">${c.name}<small style="font-weight:400">${c.squad}, ${c.position}</small>${narrow ? `<span style="display:block;margin-top:6px">${status}</span>` : ''}</span>
+    ${narrow ? '' : status}${ico('right', 'ico go')}</button>` }).join('')}</div></section>`
+const reportsBlock = () => `<section class="sect"><h2 class="t-heading" style="margin:0">Paolo's reports</h2><div class="card rows">${REPORTS.map(([n, d]) =>
+  `<button class="row" data-a="stub" data-v="${n}"><span class="name">${n}</span><span class="val">${d}</span>${ico('right', 'ico go')}</button>`).join('')}</div></section>`
+const whoSees = rowsClass => `<section class="sect"><h2 class="t-heading" style="margin:0">Who can see your Trak</h2><div class="${rowsClass}">
+  <div class="row">${ico('user')}<span class="name">You<small>Everything your coaches share with you</small></span></div>
+  <div class="row">${ico('clip')}<span class="name">Your coaches<small>What they write about you, and your replies</small></span><span class="val">Jurgen Klopp</span></div>
+  <div class="row">${ico('users')}<span class="name">Your parent<small>Your reports, objectives, events and attendance</small></span><span class="val">Cesare Maldini</span></div>
+  <div class="row">${ico('team')}<span class="name">Your teammates<small>The line-up and what the squad is working on</small></span></div></div></section>`
+const rowList = role => `<div class="card rows">${rowsFor(role).map(r => r.still
+  ? `<div class="row">${ico(r.icon)}<span class="name">${r.label}</span>${r.pill || ''}</div>`
+  : `<button class="row" data-a="open" data-v="${r.id}">${ico(r.icon)}<span class="name">${r.label}</span>${r.pill || (r.value ? `<span class="val">${esc(r.value)}</span>` : '')}${ico('right', 'ico go')}</button>`).join('')}</div>`
+const sk = (w, h = 14) => `<span class="sk" style="display:block;width:${w};height:${h}px"></span>`
+const skRows = n => `<div class="card rows">${Array.from({ length: n }, (_, i) => `<div class="row"><span class="sk" style="width:20px;height:20px;border-radius:6px"></span>${sk(`${90 + (i * 37) % 80}px`)}</div>`).join('')}</div>`
+const skCard = () => `<section class="card pad who"><span class="sk" style="width:56px;height:56px;border-radius:999px"></span><div style="display:grid;gap:8px">${sk('150px', 18)}${sk('110px')}</div></section>`
+
+/* ============================ phone ============================ */
+const TABS = {
+  coach: [['home', 'Home'], ['users', 'Squad'], ['match', 'Matches'], ['cone', 'Training']],
+  parent: [['home', 'Home'], ['cal', 'Events'], ['user', 'Profile']],
+  player: [['home', 'Home'], ['cal', 'Events'], ['dev', 'Development'], ['match', 'Matches'], ['more', 'More']],
+}
+function phone() {
+  const role = S.role, w = WHO[role], current = role === 'coach' ? '' : role === 'parent' ? 'Profile' : 'More'
+  let body
+  if (loading) body = `<div class="top">${sk('32px', 32)}${sk('120px', 28)}</div><div class="stack">${skCard()}${role === 'parent' ? skRows(2) : ''}${skRows(6)}</div>`
+  else if (S.stub) body = inner(w.home, S.stub, `<div class="note">${esc(S.stub)} opens here. It isn't part of this mockup.</div>`)
+  else if (S.child) body = inner(w.home, CHILDREN[S.child].name, childPage(S.child))
+  else if (S.open) body = inner(w.home, labelOf(S.open), page(S.open))
+  else body = `<div class="top">${mark(role, 's')}<h1 class="t-title">${w.home}</h1><button class="iconbtn" aria-label="Alerts">${ico('bell')}</button></div>
+    <div class="stack">${personCard(role)}${role === 'parent' ? childrenBlock() + reportsBlock() : ''}
+      ${role === 'parent' ? `<section class="sect"><h2 class="t-heading" style="margin:0">Settings</h2>${rowList(role)}</section>` : rowList(role)}
+      </div>`
+  return `<div class="screen phone" style="${colours()}"><div class="scroll" data-scroll>${body}</div>
+    <nav class="tabbar" aria-label="Main"><div class="tabs">${TABS[role].map(([i, t]) => `<span class="tab" ${t === current ? 'aria-current="page"' : ''}>${ico(i)}${t}</span>`).join('')}</div>
+      ${role === 'coach' ? `<span class="fab" aria-label="Create">${ico('plus')}</span>` : ''}</nav>${overlays()}</div>`
+}
+const inner = (backTo, title, content) => `<button class="back" data-a="back">${ico('left')}${backTo}</button><h1 class="t-title" style="margin:0 0 20px">${esc(title)}</h1><div class="stack">${content}</div>`
+
+/* ============================ laptop ============================ */
+const RAIL = {
+  coach: [['home', 'Home'], ['cal', 'Events'], ['users', 'Squad'], ['match', 'Matches'], ['cone', 'Training'], ['horn', 'Announcements'], ['tasks', 'Tasks']],
+  parent: [['home', 'Home'], ['cal', 'Events']],
+  player: [['home', 'Home'], ['cal', 'Events'], ['dev', 'Development'], ['match', 'Matches']],
+}
+function laptop() {
+  const role = S.role, w = WHO[role], opened = S.open || 'details'
+  const here = S.stub || (S.child ? CHILDREN[S.child].name : labelOf(opened))
+  const deep = S.stub || S.child
+  let content
+  if (loading) content = `${sk('200px', 34)}<div style="height:20px"></div><div class="stack">${skCard()}<div class="card panes"><div class="list">${Array.from({ length: 6 }, () => `<div class="li">${sk('120px')}</div>`).join('')}</div><div class="pane">${sk('140px', 20)}${sk('320px', 44)}${sk('260px')}</div></div></div>`
+  else if (S.stub) content = `<h1 class="t-title" style="margin:0 0 20px">${esc(S.stub)}</h1><div class="col read"><div class="note">${esc(S.stub)} opens here. It isn't part of this mockup.</div></div>`
+  else if (S.child) content = `<h1 class="t-title" style="margin:0 0 20px">${CHILDREN[S.child].name}</h1><div class="col read stack">${childPage(S.child)}</div>`
+  else content = `<h1 class="t-title" style="margin:0 0 20px">${w.home}</h1><div class="stack">${personCard(role)}
+      ${role === 'parent' ? `<div class="two">${childrenBlock()}${reportsBlock()}</div>` : ''}
+      <section class="sect">${role === 'parent' ? '<h2 class="t-heading" style="margin:0">Settings</h2>' : ''}
+        <div class="card panes"><div class="list">${rowsFor(role).map(r => r.still
+          ? `<div class="li">${ico(r.icon)}<span class="name">${r.label}</span>${r.pill}</div>`
+          : `<button class="li" aria-current="${r.id === opened}" data-a="open" data-v="${r.id}">${ico(r.icon)}<span class="name">${r.label}</span>${r.pill || (r.value ? `<span class="val">${esc(r.value)}</span>` : '')}</button>`).join('')}</div>
+          <div class="pane"><h2 class="t-heading" style="margin:0">${labelOf(opened)}</h2><div class="inner">${page(opened, true)}</div></div></div></section>
+      </div>`
+  return `<div class="screen laptop" style="${colours()}">
+    <aside class="rail card"><div class="org"><span class="avatar s">TT</span>Trak Test Academy</div>
+      ${role === 'coach' ? `<div class="pick">All squads, 45${ico('updown')}</div>` : role === 'parent' ? `<div class="pick">Paolo Maldini${ico('updown')}</div>` : ''}
+      ${RAIL[role].map(([i, t]) => `<span class="item">${ico(i)}${t}</span>`).join('')}
+      <div class="foot"><span class="item" aria-current="page">${ico(role === 'parent' ? 'user' : 'gear')}${w.home}</span>
+        <div class="me">${mark(role, 's')}<p>${esc(role === 'player' ? w.name : S.name[role])}<small>${role[0].toUpperCase() + role.slice(1)}</small></p></div></div></aside>
+    <div class="work"><div class="bar"><nav class="trail" aria-label="You are here">${ico('panel')}
+        <button data-a="back">${w.home}</button>${ico('right')}<span class="here">${esc(here)}</span></nav>
+        <button class="iconbtn" aria-label="Alerts">${ico('bell')}</button>${role === 'coach' ? `<span class="btn" style="height:40px">${ico('plus')}Create</span>` : ''}</div>
+      <div class="body" data-scroll><div class="col ${role === 'player' && !deep ? 'one' : ''}">${content}</div></div></div>${overlays()}</div>`
+}
+
+/* ============================ pop-up, toast, colours ============================ */
+function overlays() {
+  let d = ''
+  if (S.dialog === 'delete') d = dialog('Delete your account?', `Your sign-in and profile will be removed.${S.role === 'parent' ? ' It also withdraws the approvals you gave for your children.' : ''} Some academy history and consent records may be retained. This cannot be undone.`, 'Cancel', 'Delete my account', 'deleteYes')
+  if (S.dialog === 'withdraw' && S.child) d = dialog(`Withdraw consent for ${first(S.child)}?`, `This does not delete their account or past records. It does not withdraw another guardian's approval.`, 'Keep consent', 'Withdraw consent', 'withdrawYes')
+  return d + (toastText ? `<div class="toast" role="status">${esc(toastText)}</div>` : '')
+}
+const dialog = (title, text, keep, go, action) => `<div class="veil" data-a="closeDialog"><div class="card dialog" role="alertdialog" aria-modal="true" aria-label="${esc(title)}" data-stop>
+  <button class="iconbtn x" data-a="closeDialog" aria-label="Close">${ico('x')}</button><h2 class="t-heading">${esc(title)}</h2><p class="t-body">${esc(text)}</p>
+  <div class="acts"><button class="btn" data-a="closeDialog">${keep}</button><button class="btn danger" data-a="${action}">${go}</button></div></div></div>`
+function colours() {
+  const c = COLOURS[S.role === 'player' ? `${S.palette}-${S.mode}` : 'trak-light']
+  return Object.entries(c).map(([k, v]) => `--${k}:${v}`).join(';')
+}
+function toast(text) { toastText = text; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastText = ''; render() }, 2400) }
+
+/* ============================ render ============================ */
+let lastView = ''
+function render() {
+  const view = [S.role, S.screen, S.open, S.child, S.stub].join('|'), box = document.querySelector('[data-scroll]')
+  const keep = view === lastView && box ? box.scrollTop : 0; lastView = view
+  const seg = (el, list, cur, a) => el.innerHTML = list.map(([v, t]) => `<button aria-pressed="${cur === v}" data-a="${a}" data-v="${v}">${t}</button>`).join('')
+  seg(document.getElementById('roles'), [['coach', 'Coach'], ['parent', 'Parent'], ['player', 'Player']], S.role, 'role')
+  seg(document.getElementById('screens'), [['phone', 'Phone'], ['laptop', 'Laptop']], S.screen, 'screen')
+  document.getElementById('device').innerHTML = S.screen === 'phone' ? phone() : laptop()
+  const now = document.querySelector('[data-scroll]'); if (now) now.scrollTop = keep
+  fit()
+}
+function fit() {
+  const w = S.screen === 'phone' ? 390 : 1280, h = 820, room = document.querySelector('.stage').clientWidth - 32, k = Math.min(1, room / w), f = document.getElementById('fit')
+  f.style.transform = `scale(${k})`; f.style.width = `${w}px`; f.style.height = `${h * k}px`; f.style.marginLeft = f.style.marginRight = `${Math.min(0, (room - w) / 2)}px`
+}
+function load() { loading = true; render(); setTimeout(() => { loading = false; render() }, 450) }
+const home = () => { S.open = S.child = S.stub = S.dialog = null; S.draft = S.shirtDraft = null; S.pw = false }
+
+/* ============================ actions ============================ */
+const DO = {
+  role(v) { S.role = v; S.screen = v === 'coach' ? 'laptop' : 'phone'; home(); load() }, // coach: laptop first; parent and player: phone first
+  screen(v) { S.screen = v; home(); load() },
+  open(v) { S.open = v; S.child = S.stub = null; S.draft = S.shirtDraft = null },
+  child(v) { S.child = v; S.open = S.stub = null; S.pw = false },
+  stub(v) { S.stub = v; S.open = S.child = null },
+  back() { home() },
+  lang(v) { S.lang[S.role] = v },
+  notif() { const on = S.notif[S.role] = !S.notif[S.role]; toast(`${S.role === 'coach' ? "Can't make it" : 'Event reminders'} ${on ? 'on' : 'off'}`) },
+  palette(v) { S.palette = v }, mode(v) { S.mode = v },
+  calAdd() { S.cal[S.role] = true; toast('Added. No calendar has synced yet') }, calNew() { toast('Link copied') },
+  photoOff() { S.photo = false; toast('Photo removed.') },
+  discard() { S.draft = null },
+  saveName() { const v = (S.draft || '').trim(); if (v.length < 2) return toast('Name is too short'); S.name[S.role] = v; S.draft = null; toast('Name updated') },
+  shirtEdit() { S.shirtDraft = String(S.shirt) }, shirtCancel() { S.shirtDraft = null },
+  shirtSave() { const n = Number(S.shirtDraft); if (!(Number.isInteger(n) && n >= 1 && n <= 99)) return toast('Choose a number from 1 to 99'); S.shirt = n; S.shirtDraft = null; toast('Shirt number saved') },
+  pwOpen() { S.pw = true }, pwCancel() { S.pw = false },
+  pwSave() { const n = first(S.child); S.pw = false; toast(`Password set for ${n}. ${n} is now signed out on every device.`) },
+  dialog(v) { S.dialog = v }, closeDialog() { S.dialog = null },
+  deleteYes() { S.dialog = null; toast('Your account would be deleted here') },
+  withdrawYes() { S.consent[S.child] = false; S.dialog = null; toast(`Your consent for ${first(S.child)} has been withdrawn.`) },
+  toast(v) { toast(v) },
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if (!el) return
+  if (el.classList.contains('veil') && e.target.closest('[data-stop]')) return // a click inside the pop-up doesn't close it
+  const fn = DO[el.dataset.a]; if (!fn) return
+  const loadingStarted = fn(el.dataset.v)
+  if (!loading) render()
+})
+document.addEventListener('input', e => {
+  const kind = e.target.dataset.i
+  if (kind === 'name') { S.draft = e.target.value; const bar = document.querySelector('[data-savebar]'); if (bar) bar.hidden = S.draft === S.name[S.role] }
+  if (kind === 'shirt') S.shirtDraft = e.target.value
+})
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.dialog) { S.dialog = null; render() } })
+addEventListener('resize', fit)
+
+/* keep the viewer's place when the page is republished */
+function start(saved) { if (saved && saved.role) S = Object.assign(S, saved); render() }
+window.claude?.hot?.snapshot?.(() => S)
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {})
+</script>
+</body>
+</html>

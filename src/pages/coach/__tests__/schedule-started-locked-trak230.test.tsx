@@ -13,8 +13,9 @@ import { atMorningToday } from '../../../../tests/support/clock'
 /**
  * TRAK-230 (20 Oct live run, S4/S7; Kostas, 21 Oct, option A): once an event
  * has started, what families were told is fixed. The schedule offers no Edit
- * and no Cancel for it, and a link asking for either says why; a draft whose
- * time has passed can still be published or deleted. The database refuses the
+ * and no Cancel for it, and a link asking for either says why. TRAK-1008 (Imad,
+ * 23 Dec): a draft told families nothing, so after its time it can still be
+ * edited (a clash moved), published or deleted. The database refuses the
  * change too (supabase/tests/started_event_locked.sql), and its words reach
  * the coach as they are.
  */
@@ -57,7 +58,7 @@ afterEach(() => { server.events.removeAllListeners(); vi.useRealTimers() })
 const toastText = () => [...document.querySelectorAll('[data-sonner-toast]')].map(t => t.textContent ?? '').join(' | ')
 
 describe('TRAK-230: a started event is fixed', { timeout: 20_000 }, () => {
-  it('the list offers Edit and Cancel only for what is still to come; a passed draft can still be published or deleted', async () => {
+  it('the list offers Edit and Cancel only for what is still to come; a passed draft can still be edited, published or deleted', async () => {
     renderApp('/coach/schedule')
     await screen.findByText('Late', { selector: 'p' })
     await waitFor(() => expect(screen.queryByRole('note', { name: 'This screen is coming soon' })).toBeNull())
@@ -66,7 +67,7 @@ describe('TRAK-230: a started event is fixed', { timeout: 20_000 }, () => {
     expect(endActions('Late')).toEqual(['Cancel'])
     expect(screen.queryByRole('button', { name: 'Edit Early' })).toBeNull()
     expect(endActions('Early')).toEqual([])
-    expect(screen.queryByRole('button', { name: 'Edit Old draft' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Edit Old draft' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Publish Old draft' })).toBeInTheDocument()
     expect(endActions('Old draft')).toEqual(['Delete'])
   })

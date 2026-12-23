@@ -2,7 +2,8 @@
 -- TRAK-230 (J8, 20 Oct live run, S4/S7; Kostas 21 Oct, option A): once an
 -- event has started, what families were told is fixed. The coach can't change
 -- its details or cancel it; publishing a draft is still allowed (the rehearsal
--- runs registers on events started earlier today). An event with no start time
+-- runs registers on events started earlier today). TRAK-1008 (Imad, 23 Dec): a
+-- draft told families nothing, so it changes after its start too. An event with no start time
 -- locks when its day is over. The register and the match log are other tables
 -- and stay open (TRAK-185). The operator can still correct a row (TRAK-184).
 -- Synthetic fixtures; the whole suite rolls back.
@@ -48,8 +49,8 @@ $$;
 
 -- ── Fixtures ───────────────────────────────────────────────────────────────
 -- Academy (100, Dubai clock), coach A (10). Events: 800 yesterday 17:00
--- published (started); 801 in 5 days published; 802 yesterday 10:00 draft;
--- 804 today, no time (old row); 805 yesterday, no time (old row).
+-- published (started); 801 in 5 days published; 802 and 803 yesterday 10:00
+-- drafts; 804 today, no time (old row); 805 yesterday, no time (old row).
 INSERT INTO auth.users(id,email,email_confirmed_at)
  SELECT pg_temp.l230id(n), 'synthetic-'||n||'@locked230.invalid', now() FROM unnest(ARRAY[1,10]) n;
 INSERT INTO public.profiles(user_id,role,full_name)
@@ -65,7 +66,7 @@ INSERT INTO public.academy_features(organization_id,feature) VALUES(pg_temp.l230
 INSERT INTO public.coach_calendar_events(id,coach_user_id,title,event_type,starts_at,event_date,start_time,end_time,venue,published)
 SELECT pg_temp.l230id(n), pg_temp.l230id(10), t, 'training', (pg_temp.l230day(k) + s) AT TIME ZONE 'Asia/Dubai',
        pg_temp.l230day(k), s, s + interval '90 minutes', 'Main Pitch', p
-FROM (VALUES (800,'Finishing',-1,time '17:00',true),(801,'Pressing',5,time '17:00',true),(802,'Shape',-1,time '10:00',false)) v(n,t,k,s,p);
+FROM (VALUES (800,'Finishing',-1,time '17:00',true),(801,'Pressing',5,time '17:00',true),(802,'Shape',-1,time '10:00',false),(803,'Clash',-1,time '10:00',false)) v(n,t,k,s,p);
 -- Old untimed rows, as they were made before TRAK-157 refused them.
 SET LOCAL session_replication_role = replica;
 INSERT INTO public.coach_calendar_events(id,coach_user_id,title,event_type,starts_at,event_date,start_time,venue,published,organization_id)
@@ -91,7 +92,11 @@ SELECT pg_temp.l230ok(pg_temp.l230upd(800, $s$venue = venue$s$), '2 CONTROL savi
 
 -- ── 3. Publishing a started draft still works ──────────────────────────────
 SELECT pg_temp.l230ok(pg_temp.l230upd(802, $s$published = true$s$), '3 a draft whose time has passed can still be published (S7 runs its register)');
-SELECT pg_temp.l230locked(pg_temp.l230upd(802, $s$venue = 'Second Pitch'$s$), '3 but once started, published or not, its details are fixed');
+SELECT pg_temp.l230locked(pg_temp.l230upd(802, $s$venue = 'Second Pitch'$s$), '3 but once published, a started event''s details are fixed');
+
+-- ── 3b. A started draft still changes (TRAK-1008) ──────────────────────────
+SELECT pg_temp.l230ok(pg_temp.l230upd(803, $s$start_time = '19:00', end_time = '20:30', event_date = event_date + 2$s$), '3b a started draft moves to another day and time');
+SELECT pg_temp.l230ok(pg_temp.l230upd(803, $s$venue = 'Second Pitch', title = 'Moved'$s$), '3b and its details change');
 
 -- ── 4. No start time: locked when its day is over ──────────────────────────
 SELECT pg_temp.l230ok(pg_temp.l230upd(804, $s$venue = 'Second Pitch'$s$), '4 an untimed event today still changes');
@@ -104,7 +109,7 @@ SELECT pg_temp.l230ok(pg_temp.l230upd(800, $s$venue = 'Municipal Ground'$s$), '5
 DO $$ DECLARE failures text; total integer;
 BEGIN
   SELECT count(*) INTO total FROM pg_temp.l230_results;
-  IF total <> 13 THEN RAISE EXCEPTION 'Started-event lock: % checks ran; expected 13', total; END IF;
+  IF total <> 15 THEN RAISE EXCEPTION 'Started-event lock: % checks ran; expected 15', total; END IF;
   SELECT string_agg(label || ' [' || coalesce(detail, '') || ']', E'\n') INTO failures FROM pg_temp.l230_results WHERE NOT ok;
   IF failures IS NOT NULL THEN RAISE EXCEPTION 'Started-event lock checks failed:%', E'\n' || failures; END IF;
   RAISE NOTICE 'Started-event lock: % of % passed', total, total;

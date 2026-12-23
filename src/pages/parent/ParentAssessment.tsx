@@ -11,7 +11,7 @@ import { useEvaluationProgress } from '@/lib/evaluation-progress'
 import { trackEvent } from '@/lib/telemetry'
 import { markOpened, wasOpened } from '@/lib/games/news'
 import { ChevronLeft } from 'lucide-react'
-import { Badge } from '@/components/arc/badge/badge'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { useFamilyLook } from '@/components/trak/FamilyFrame'
 import { FamilyPage, familyCard, familyColumns, familyH2, familyStack } from '@/components/trak/FamilyPage'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
@@ -76,7 +76,7 @@ export default function ParentAssessment() {
         {query.isPending ? <LoadingSkeleton className="pt-12" label={t('common:loadingEvaluation')} lines={4} />
           : <FamilyPage title={assessment?.evaluation_id ? t('nav:evaluation') : t('common:coachAssessment')}
             from={sessionId ? { label: t('nav:events'), href: '/parent/matches' } : { label: t('nav:home'), href: '/parent/home' }}
-            status={fresh.current ? <Badge tone="success" dot>{t('common:new')}</Badge> : undefined}
+            status={fresh.current ? <StatusPill tone="needs" on="page">{t('common:new')}</StatusPill> : undefined}
             details={<>{assessment?.created_at && <span><strong>{evalDay(assessment.created_at)}</strong></span>}<span><UserRound size={14} strokeWidth={1.75} aria-hidden="true" />{name}</span></>}>
             {query.isError ? <p role="alert" className="text-[15px] text-ink-2">{t('common:couldntLoadFeedback')}{' '}
               <button type="button" onClick={() => { void query.refetch() }} className="font-medium text-brand underline underline-offset-2">{t('coachTraining:tryAgain')}</button></p>

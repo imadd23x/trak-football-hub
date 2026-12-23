@@ -1540,6 +1540,17 @@ export type Database = {
         }
         Relationships: []
       }
+      play_it_right_best: {
+        Row: {
+          best: number
+          round_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       play_it_right_homework: {
         Row: {
           coach_user_id: string
@@ -3140,6 +3151,21 @@ export type Database = {
           p_squad_player_id: string | null
         }
         Returns: string
+      }
+      send_play_it_right_topic: {
+        Args: {
+          p_due_on: string
+          p_round_ids: string[]
+          p_squad: string
+          p_squad_player_id: string | null
+          p_topic: string
+          p_topic_name: string
+        }
+        Returns: string
+      }
+      save_play_it_right_best: {
+        Args: { p_best: number; p_round_id: string }
+        Returns: number
       }
       my_play_it_right_homework: {
         Args: { p_child?: string; p_task_id: string }

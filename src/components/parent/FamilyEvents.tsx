@@ -20,7 +20,7 @@ import { fetchOwnAbsences, weekTitle } from '@/components/trak/WeekStrip'
 import { ChildSwitcher, ParentFamilyContent } from '@/components/parent/ParentFamily'
 import { PreviousMatches } from '@/components/player/PreviousMatches'
 import { TrainingHistory } from '@/components/player/TrainingHistory'
-import { Badge } from '@/components/arc/badge/badge'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 
 /* TRAK-441 slice 4 (spec "Events", Imad 12 Nov), behind family_look: the parent's Events in the coach's look. The
    chosen child's events as day tiles, grouped by week, each saying what changed (Cancelled, Time changed, Can't make
@@ -62,12 +62,12 @@ export function FamilyEvents() {
 
   const badge = (event: PlayerEvent): ReactNode => {
     const role = roles.data?.get(event.id)
-    if (event.status === 'cancelled') return <Badge tone="danger" size="sm">{t('coachHome:noteCancelled')}</Badge>
-    if (parentId && timeChangedSinceSeen(parentId, event)) return <Badge tone="warning" size="sm">{t('common:timeChanged')}</Badge>
-    if (isChanged(event, seen)) return <Badge tone="warning" size="sm">{t('common:changed')}</Badge>
-    if (absences.data?.has(event.id)) return <Badge size="sm">{t('common:cantMakeItSent')}</Badge>
-    if (role && ROLES.has(role) && selectedChild) return <Badge tone={role === 'starter' ? 'success' : 'neutral'} size="sm">
-      {t(`common:child_${role as 'starter'}`, { name: firstName(selectedChild) })}</Badge>
+    if (event.status === 'cancelled') return <StatusPill tone="risk" size="sm">{t('coachHome:noteCancelled')}</StatusPill>
+    if (parentId && timeChangedSinceSeen(parentId, event)) return <StatusPill tone="watch" size="sm">{t('common:timeChanged')}</StatusPill>
+    if (isChanged(event, seen)) return <StatusPill tone="watch" size="sm">{t('common:changed')}</StatusPill>
+    if (absences.data?.has(event.id)) return <StatusPill tone="fact" size="sm">{t('common:cantMakeItSent')}</StatusPill>
+    if (role && ROLES.has(role) && selectedChild) return <StatusPill tone={role === 'starter' ? 'good' : 'fact'} size="sm">
+      {t(`common:child_${role as 'starter'}`, { name: firstName(selectedChild) })}</StatusPill>
     return null
   }
   const line = (event: PlayerEvent) => {

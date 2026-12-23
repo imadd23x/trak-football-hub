@@ -130,7 +130,7 @@ is always shown beside its colour.
 
 ## Player looks
 
-Only the player has a choice of look, in the player's Settings (called Profile until TRAK-992):
+Only the player has a choice of look, in the player's Settings, under Appearance:
 
 - **Dark or Light.** A player who never chose starts on Light (TRAK-856).
 - **Four themes:** Trak (Pine, the default), Next-gen, Hellenic Olympic and Gold.

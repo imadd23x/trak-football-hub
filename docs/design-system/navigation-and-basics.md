@@ -86,7 +86,9 @@ open it in a browser and switch the role and the screen at the top. Its names an
 - "Emails" is called "Notifications". The parent has one Settings page, not two.
 - Settings is an opened page for Create: Create is white there.
 
-Built in TRAK-992. Until then, don't add a row or a page to today's Settings outside this order.
+Built with `SettingsList` and `PersonCard` (`src/components/trak/SettingsList.tsx`). The rows every role has come
+from `useSettingsItems` (`src/pages/Settings.tsx`); a role adds its own rows on its own page. A new row goes into
+this order, and its page opens at `<the role's Settings>/<row>`.
 
 ## Signed-out pages
 

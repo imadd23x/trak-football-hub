@@ -306,7 +306,7 @@ for (const [width, height] of [[1024, 768], [1440, 900]] as const) {
 }
 
 // English and Greek fit: Greek words run longer, so the rows and their statuses are checked in it too.
-for (const [width, height] of [[1440, 900], [1024, 768], [390, 844]] as const) {
+for (const [width, height] of [[1440, 900], [1024, 768], [820, 1180], [390, 844]] as const) {
   test(`parent, Greek at ${width} px: every row and its status fit`, async ({ page, context }, info) => {
     const seen = await open(page, context, 'parent', '/parent/profile', width, height, 'el')
     const list = page.getByRole('navigation', { name: 'Ρυθμίσεις' })

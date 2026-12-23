@@ -45,7 +45,8 @@ async function backend(context: BrowserContext, role: Role, unexpected: string[]
     }
     if (role === 'parent') {
       if (path === '/rest/v1/player_parent_links') return json([{ player_user_id: DANIEL }, { player_user_id: CHRISTIAN }])
-      if (path === '/rest/v1/parental_consents') return json([{ id: '99200000-0000-4000-8000-00000000000a' }])
+      if (path === '/rest/v1/parental_consents') return json([{ id: '99200000-0000-4000-8000-00000000000a', relationship_declared: 'legal_guardian',
+        purposes: { coaching_records: true, recognition: true }, notice_version: '2026-10-09.1', consent_text: 'Synthetic approval wording.' }])
       if (path === '/rest/v1/squad_players') return json([{ id: 'sq-992', coach_user_id: COACH }])
       // Two reports sent, except in the Greek cases: the children's list with nothing beside it.
       if (path === '/rest/v1/report_for_family') return json(language ? [] : ['2026-10-25', '2026-11-29'].map(report_day => ({
@@ -235,6 +236,7 @@ test("parent, phone: who they are, their children, then the Settings rows; a row
   await expect(page.getByRole('heading', { level: 1, name: 'Daniel Maldini' })).toBeVisible()
   for (const value of ['U16', 'Left back', 'Stefano Pioli']) await expect(page.getByText(value, { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Withdraw consent for Daniel Maldini' })).toBeVisible()
+  await expect(page.getByRole('switch', { name: 'Recognition awards' })).toBeChecked() // TRAK-768: the awards answer
   const login = page.getByRole('region', { name: "Daniel's login" })
   await expect(login.getByText('daniel11')).toBeVisible()
   expect(await fits(page)).toBe(true)

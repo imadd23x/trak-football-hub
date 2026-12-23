@@ -6,7 +6,8 @@ import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 // (390×844) get Home, Events, Development, Matches and More. Switch off: today's four tabs. Nothing scrolls sideways.
 // Production build, synthetic intercepted backend.
 const PLAYER = '97695000-0000-4000-8000-000000000001'
-const SECTIONS = ['Home', 'Events', 'Development', 'Matches', 'Stats', 'My card', 'Profile']
+// TRAK-992: the player's last section is Settings; the player's card is the profile.
+const SECTIONS = ['Home', 'Events', 'Development', 'Matches', 'Stats', 'My card', 'Settings']
 
 async function backend(context: BrowserContext, features: string[], unexpected: string[]) {
   const user = { id: PLAYER, email: 'player@frame695.test', email_confirmed_at: '2026-10-01T00:00:00Z',
@@ -87,7 +88,7 @@ for (const [width, height, label] of [[834, 1112, 'tablet held upright'], [390, 
     await bar.getByRole('tab', { name: 'More' }).click()
     const sheet = page.getByRole('dialog', { name: 'More' })
     // TRAK-726: in the look, My card leads More.
-    await expect(sheet.getByRole('link')).toHaveText(['My card', 'Stats', 'Profile'])
+    await expect(sheet.getByRole('link')).toHaveText(['My card', 'Stats', 'Settings'])
     await sheet.getByRole('link', { name: 'Stats' }).click()
     await expect(page).toHaveURL(/\/player\/stats$/)
     await expect(page.getByRole('dialog', { name: 'More' })).toHaveCount(0)

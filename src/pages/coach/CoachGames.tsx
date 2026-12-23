@@ -11,9 +11,9 @@ import { gameTitle, gameWhen, useGameEvaluations, useGamePlanChanges, useGamePla
 import { RESULT_PILL, matchResult } from '@/lib/games/results'
 import { EVENT_COLOR } from '@/lib/coach-events'
 import { LoadError, ONE_COLUMN } from '@/components/trak'
-import { PitchIcon } from '@/components/icons/PitchIcon'
 import { Button } from '@/components/arc/button/button'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
+import { EmptyScene } from '@/components/arc/blocks/empty-states/empty-states'
 import { MatchAction } from '@/components/coach/games/MatchAction'
 import { MorphBlock, SkeletonMorph } from '@/components/arc/skeleton-morph/skeleton-morph'
 import { i18n, useTranslation } from '@/lib/i18n'
@@ -24,7 +24,7 @@ import { PhotoCard } from '@/components/coach/PhotoCard'
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { SearchField } from '@/components/arc/search-field/search-field'
 import { SearchListOutline } from '@/components/coach/Outline'
-import { BTN, CARD, LIST, LIST_ROW, MORE, PAST_ROW, ROW_BAR, RowWhen, SectionHeading, SquadBadge, mistTone } from '@/components/coach/pitch-ready'
+import { CARD, LIST, LIST_ROW, MORE, PAST_ROW, ROW_BAR, RowWhen, SectionHeading, SquadBadge, mistTone } from '@/components/coach/pitch-ready'
 import { venueName } from '@/lib/venue-link'
 
 /* TRAK-283 (Games 1/8): Games home. The next game with where it is in its loop and its one next action, and every match of the squad in view. TRAK-320 (Imad, 30 Oct): a published match moves to Previous matches,
@@ -81,21 +81,15 @@ export default function CoachGames() {
         {games.error || plans.error || shares.error || evaluations.error
             ? <LoadError what={t('coachMatches:matchesWhat')} onRetry={() => { void games.refetch(); void plans.refetch(); void shares.refetch(); void evaluations.refetch() }}
                 retrying={games.isFetching || plans.isFetching || shares.isFetching || evaluations.isFetching} />
-          : !loading && ordered.length === 0 ? (
-            <div className={`${CARD} arc mt-2`}>
-              <EmptyState icon={<PitchIcon size={24} strokeWidth={1.5} />} title={t('coachMatches:noMatchesYet')}
-                description={t('coachMatches:noMatchesBody')}
-                action={<Button onClick={() => openNewEvent('match')}>{t('coachMatches:addMatch')}</Button>} />
-            </div>
-          ) : <SkeletonMorph loading={loading} stagger={0} loadingLabel={t('coachSquad:fmMatchesLoading')}>
+          : <SkeletonMorph loading={loading} stagger={0} loadingLabel={t('coachSquad:fmMatchesLoading')}>
             {/* TRAK-461: while the matches load, each part of the page is a placeholder of its shape that grows into it. */}
             <div className="grid gap-6 sm:gap-7">
               <MorphBlock height={196} radius={16} className="grid min-w-0" style={FILL}>{!loading && (next ? <NextGame game={next} state={stateOf(next)} step={gameState(next, now, progress(next))} onKickOff={() => setNow(Date.now())} /> : (
-                <section aria-labelledby="next-game" className={`${CARD} grid gap-3 p-5 sm:p-6`}>
-                  <SectionHeading id="next-game">{t('coachMatches:nextMatch')}</SectionHeading>
-                  <p className="text-sm font-semibold text-ink-2">{t('coachMatches:noMatchComing')}</p>
-                  <button type="button" onClick={() => openNewEvent('match')} className={`${BTN} w-fit`}>{t('coachMatches:addMatch')}</button>
-                </section>
+                // Imad, 23 Dec: as Training's, in Arc's Empty states look; no matches at all is the same page.
+                <div className={`${CARD} arc`}>
+                  <EmptyScene scene="match" title={t('coachMatches:noMatchTitle')}
+                    action={<Button onClick={() => openNewEvent('match')}>{t('coachMatches:addMatch')}</Button>} />
+                </div>
               ))}</MorphBlock>
 
               <MorphBlock height={160} radius={16} className="grid min-w-0" style={FILL}>{!loading && upcoming.length > 0 &&

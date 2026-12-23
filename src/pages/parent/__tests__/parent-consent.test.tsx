@@ -4,7 +4,7 @@
  * migration. This does not establish backend authentication, consent policy
  * or academy enforcement; those need independent database/runtime evidence.
  */
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { Session } from '@supabase/supabase-js'
 import { http, HttpResponse } from 'msw'
@@ -264,6 +264,16 @@ describe('parent consent read and grant recovery through the real route', () => 
     expect(window.location.pathname).toBe('/parent/consent')
     expect(screen.queryByRole('button', { name: /retry/i })).not.toBeInTheDocument()
     expect(pendingBodies).toEqual([{}])
+    expect(grantBodies).toEqual([])
+  })
+
+  it('TRAK-897: with nothing to approve, it has a page title and the tab bar, and Home goes home', async () => {
+    await openConsent([{ data: [] }])
+    expect(await screen.findByRole('heading', { level: 1, name: 'Approvals' })).toBeInTheDocument()
+    expect(screen.getByText('None of your children are waiting on your approval.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Go to home' })).toBeInTheDocument()
+    await userEvent.click(within(document.querySelector<HTMLElement>('[data-floating-bar]')!).getByText('Home'))
+    await waitFor(() => expect(window.location.pathname).toBe('/parent/home'))
     expect(grantBodies).toEqual([])
   })
 

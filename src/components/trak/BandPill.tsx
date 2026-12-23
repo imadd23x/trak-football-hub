@@ -1,8 +1,11 @@
 import { forwardRef, memo } from 'react'
+import { bandWord } from '@/lib/band-words'
+import { useTranslation } from '@/lib/i18n'
 import { BANDS, type BandType } from '@/lib/types'
 
 export const BandPill = memo(
   forwardRef<HTMLSpanElement, { band: BandType }>(function BandPill({ band }, ref) {
+    useTranslation()
     const config = BANDS.find(b => b.word.toLowerCase() === band) ?? BANDS[BANDS.length - 1]
     return (
       <span
@@ -19,7 +22,7 @@ export const BandPill = memo(
           letterSpacing: '-0.03em',
         }}
       >
-        {config.word}
+        {bandWord(config.word)}
       </span>
     )
   }),

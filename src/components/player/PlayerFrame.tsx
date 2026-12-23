@@ -18,6 +18,7 @@ import { OfflineBanner, PageSaysOffline } from '@/components/player/OfflineBanne
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { useUpcomingEvents, type PlayerEvent } from '@/lib/player-events'
 import { useTranslation } from '@/lib/i18n'
+import { bandWord } from '@/lib/band-words'
 import { usePlayerShirt } from '@/lib/player-shirt'
 import { bandOfScore, overallOf, ratingsOn, useFamilyReports } from '@/lib/player-report'
 import { useMySeason } from '@/lib/my-season'
@@ -140,7 +141,7 @@ export function PlayerFrame() {
   const toCard = <Link to="/player/card" aria-label={t('nav:myCard')} className="grid min-h-11 min-w-11 flex-none place-items-center rounded-xl">{badge()}</Link>
   const rated = latest ? ratingsOn(latest.report, latest.report.report_day) : null
   const overall = rated ? overallOf(rated) : null
-  const band = overall != null ? bandOfScore(overall).word : null
+  const band = overall != null ? bandWord(bandOfScore(overall).word) : null
   const cardLine = band ? [band, position?.toLowerCase()].filter(Boolean).join(', ') : position
   const label = (section: Section) => t(`nav:${section.word}`)
   const active = page?.under ? sectionOf(page.under) : sectionOf(pathname)

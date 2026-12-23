@@ -17,6 +17,7 @@ import { ReportBands } from '@/components/coach/squad/ReportBands'
 import { useAuth } from '@/contexts/AuthContext'
 import { progressLabel, type Progress } from '@/lib/objective-progress'
 import { useTranslation } from '@/lib/i18n'
+import { bandWord } from '@/lib/band-words'
 import { homeworkName } from '@/lib/training/library/homework'
 import {
   bandChange, loadPlayerReport, loadSentReports, playerReportKey, reportDate, reportDayOf, reportMonth, reportPeriod, reportSummary,
@@ -222,11 +223,11 @@ function Tiles({ report, jobs }: { report: Report; jobs: boolean }) {
   const Way = change && { up: ArrowUp, down: ArrowDown, same: Minus }[change.way]
   const tiles = [
     s.overall && <Tile key="overall" id={`overall-tile-${report.squad_player_id}`} icon={Star} title={t('coachSquad:reportOverall')}>
-      <p className="min-w-0 text-2xl font-bold leading-tight text-ink xl:text-[2rem]">{s.overall.word}</p>
+      <p className="min-w-0 text-2xl font-bold leading-tight text-ink xl:text-[2rem]">{bandWord(s.overall.word)}</p>
       {change && Way && <p className="flex items-start gap-1 text-sm text-ink-2">
         {/* 3b: up is green; down and level stay grey. */}
         <Way size={15} strokeWidth={2} aria-hidden="true" className={`mt-0.5 flex-none ${change.way === 'up' ? 'text-success' : 'text-ink-3'}`} />
-        {change.way === 'same' ? t('coachSquad:reportSame') : t(change.way === 'up' ? 'coachSquad:reportUp' : 'coachSquad:reportDown', { band: change.before.word })}
+        {change.way === 'same' ? t('coachSquad:reportSame') : t(change.way === 'up' ? 'coachSquad:reportUp' : 'coachSquad:reportDown', { band: bandWord(change.before.word) })}
       </p>}
     </Tile>,
     s.trainings.total > 0 && <Tile key="trainings" id={`trainings-tile-${report.squad_player_id}`} icon={TrafficCone} title={t('nav:trainings')}>

@@ -241,8 +241,8 @@ for (const as of ['coach', 'player', 'parent'] as const) for (const [width, heig
     await expect(tiles.locator('h3')).toHaveText(as === 'parent' ? [w.overall, w.trainings, w.matches] : [w.overall, w.trainings, w.matches, w.homework])
     // The same numbers as the report: overall Good, up from Steady; 5 of 6 trainings; 2 of 3 matches played, on every
     // copy (TRAK-902); homework 9 of 12.
-    await expect(page.getByRole('group', { name: w.overall })).toContainText('Good')
-    await expect(page.getByRole('group', { name: w.overall })).toContainText('Steady')
+    await expect(page.getByRole('group', { name: w.overall })).toContainText(language === 'el' ? 'Καλός' : 'Good')
+    await expect(page.getByRole('group', { name: w.overall })).toContainText(language === 'el' ? 'Σταθερός' : 'Steady')
     await expect(page.getByRole('group', { name: w.trainings })).toContainText(w.attended)
     await expect(page.getByRole('group', { name: w.trainings }).locator('.sr-only')).toHaveText(language === 'el' ? '5 από 6' : '5 of 6')
     await expect(page.getByRole('group', { name: w.matches })).toContainText(w.played)

@@ -1,6 +1,7 @@
 import { supabase } from '@/integrations/supabase/client'
 import { FOUR_STAGES, areasLine, type AreaKey } from '@/lib/rating-areas'
 import { rosterSquad } from '@/lib/roster-squad'
+import { bandWord } from '@/lib/band-words'
 import { scoreToBand } from '@/lib/rating-engine'
 import { bandConfig } from '@/lib/types'
 import type { Tables } from '@/integrations/supabase/types'
@@ -228,7 +229,7 @@ export function parentAlerts(matches: ParentMatch[], development: ParentDevelopm
       title: assessmentAlertTitle(assessment.coach_user_id ? development?.coachNames[assessment.coach_user_id] : null),
       // TRAK-815: stages have no band; the alert names each one's stage.
       description: assessment.scale === 'stages' ? areasLine(assessment as unknown as Record<AreaKey, number>, FOUR_STAGES)
-        : assessment.coach_rating == null ? i18n.t('family:alertNotAssessed') : bandConfig(scoreToBand(assessment.coach_rating)).word,
+        : assessment.coach_rating == null ? i18n.t('family:alertNotAssessed') : bandWord(bandConfig(scoreToBand(assessment.coach_rating)).word),
     })),
     ...(awards ? development?.awards ?? [] : []).map((award): ParentAlert => ({
       id: `award-${award.id}`, kind: 'award', targetId: award.id, title: formatParentAward(award.award_type), date: award.created_at,

@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Minus } from 'lucide-react'
 import { ATTRIBUTE_WORD } from '@/lib/squad/attribute-words'
 import { STAGES, STAGE_COUNT, areasOf, isStage, stageColours, type AreaKey } from '@/lib/rating-areas'
 import { BANDS, PINE_BANDS } from '@/lib/types'
+import { bandWord } from '@/lib/band-words'
 import { bandOfScore, inStages, overallOf, ratingsOn, reportDate, type PlayerReport, type ReportAssessment } from '@/lib/player-report'
 import { useTranslation } from '@/lib/i18n'
 
@@ -44,9 +45,9 @@ export function ReportBands({ report, overall = true, pine = false, title, head 
   const key = picked && keys.includes(picked) ? picked : keys[0]
 
   // Lanes from the top: Exceptional to Difficult, or Consistent to Exploring.
-  const lanes = stages ? [...STAGES].reverse().map(s => t(s.word)) : BANDS.map(b => b.word)
+  const lanes = stages ? [...STAGES].reverse().map(s => t(s.word)) : BANDS.map(b => bandWord(b.word))
   const lane = (v: number) => (stages ? STAGE_COUNT - 1 - v : BANDS.findIndex(b => b.word === bandOfScore(v).word))
-  const word = (v: number) => (stages ? (isStage(v) ? t(STAGES[v].word) : '') : bandOfScore(v).word)
+  const word = (v: number) => (stages ? (isStage(v) ? t(STAGES[v].word) : '') : bandWord(bandOfScore(v).word))
   const band = (v: number) => {
     const b = stages ? stageColours(v) : bandOfScore(v)
     return pine ? PINE_BANDS[b.word as keyof typeof PINE_BANDS] : b

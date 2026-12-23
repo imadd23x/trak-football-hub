@@ -1,5 +1,7 @@
 import { forwardRef, type CSSProperties } from 'react'
 import { ElasticSlider } from '@/components/arc/elastic-slider/elastic-slider'
+import { bandWord } from '@/lib/band-words'
+import { useTranslation } from '@/lib/i18n'
 import { BANDS } from '@/lib/types'
 import { scoreColor, scoreToBand } from '@/lib/rating-engine'
 
@@ -24,13 +26,14 @@ const MARKS = [2, 4, 6, 8]
 
 export const SliderInput = forwardRef<HTMLDivElement, SliderInputProps>(
   function SliderInput({ label, value, onChange, disabled }, ref) {
+    useTranslation()
     // TRAK-555: the fill takes the score's own colour, not its band's.
     const fill = scoreColor(value)
     return (
       <div ref={ref} className={`arc${disabled ? ' opacity-40 grayscale' : ''}`}
         style={{ '--control-fill': fill } as CSSProperties}>
         <ElasticSlider label={label} value={value} onValueChange={onChange} min={0} max={10} step={1}
-          marks={MARKS} format={score => `${score} (${bandConfig(score).word})`} disabled={disabled} />
+          marks={MARKS} format={score => `${score} (${bandWord(bandConfig(score).word)})`} disabled={disabled} />
       </div>
     )
   },

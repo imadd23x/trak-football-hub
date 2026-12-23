@@ -108,7 +108,7 @@ for (const [label, width, height, pageWidth] of [
     expect(Math.round(shell.width)).toBe(pageWidth)
     expect(Math.round(shell.x + shell.width / 2)).toBe(Math.round(width / 2))
     const nav = (await page.getByRole('navigation', { name: 'Coach' }).boundingBox())!
-    const plus = (await page.getByRole('button', { name: 'Quick add' }).boundingBox())!
+    const plus = (await page.getByRole('button', { name: 'Create' }).boundingBox())!
     // The bar floats above the bottom edge, centred, with the "+" beside it inside the screen.
     expect(nav.y + nav.height).toBeLessThan(height)
     expect(Math.abs(nav.x + nav.width / 2 - width / 2)).toBeLessThanOrEqual(1)
@@ -422,9 +422,27 @@ for (const [label, width, height, language] of [['a phone', 390, 844, 'en'], ['a
   })
 }
 
+// Design rules A7b (Imad, 23 Dec): Create is orange on Home and the list pages, and white on a page opened from them.
+for (const [label, width, height] of [['a laptop', 1440, 900], ['an upright tablet', 820, 1180]] as const) {
+  test(`Create on ${label}: orange on Home, white on an opened page`, async ({ page, context }, testInfo) => {
+    const { errors } = await open(page, context, 'coach', '/coach/home', width, height, ['events', 'games', 'training'])
+    const create = page.getByRole('button', { name: 'Create', exact: true })
+    await expect(create).toHaveCSS('background-color', 'rgb(255, 107, 53)')
+    await page.goto('/coach/training/drills')
+    await expect(create).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+    await expect(create).toHaveCSS('color', 'rgb(20, 61, 48)')
+    await page.screenshot({ path: testInfo.outputPath(`create-white-${width}.png`) })
+    // Its menu and forms keep their own colours: New event's Save draft is still the orange button.
+    await create.click()
+    await page.getByRole('menu', { name: 'Create' }).getByRole('menuitem', { name: 'New event' }).click()
+    await expect(page.getByRole('dialog', { name: 'New event' }).getByRole('button', { name: 'Save draft' })).toHaveCSS('background-color', 'rgb(255, 107, 53)')
+    expect(errors).toEqual([])
+  })
+}
+
 // TRAK-265 (Imad, 22 Oct): the "+" is Arc's Action morph; the phone's sidebar sheet works; one title in the breadcrumb.
 test('the "+" grows into its menu with a close button, and Escape folds it back', async ({ page, context }, testInfo) => {
-  for (const [width, height, name] of [[390, 844, 'Quick add'], [1440, 900, 'Create']] as const) {
+  for (const [width, height, name] of [[390, 844, 'Create'], [1440, 900, 'Create']] as const) {
     const { unexpected, errors } = await open(page, context, 'coach', '/coach/home', width, height)
     await page.getByRole('button', { name, exact: true }).click()
     const menu = page.getByRole('menu', { name })
@@ -437,7 +455,7 @@ test('the "+" grows into its menu with a close button, and Escape folds it back'
     await page.waitForTimeout(500)
     await page.screenshot({ path: testInfo.outputPath(`coach-create-${width}.png`) })
     await page.keyboard.press('Escape')
-    if (name === 'Create') {
+    if (width >= 1024) {
       // TRAK-712: on a laptop New event is a centred pop-up; Escape shuts it and focus goes back to Create.
       await expect(form).toHaveCount(0)
       await expect(page.getByRole('button', { name, exact: true })).toBeFocused()

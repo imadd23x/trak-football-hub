@@ -100,8 +100,8 @@ describe('TRAK-713: Send a task on a laptop opens in the pop-up', { timeout: 20_
   it('a phone opens Tasks, with its New task form, instead of a form in the "+"', async () => {
     screenIs(false)
     renderApp('/coach/schedule')
-    await userEvent.click(await screen.findByRole('button', { name: 'Quick add' }, { timeout: 5_000 }))
-    const menu = await screen.findByRole('menu', { name: 'Quick add' })
+    await userEvent.click(await screen.findByRole('button', { name: 'Create' }, { timeout: 5_000 }))
+    const menu = await screen.findByRole('menu', { name: 'Create' })
     await userEvent.click(await within(menu).findByRole('menuitem', { name: 'Send a task' }))
     const what = await screen.findByRole('textbox', { name: 'What to do' })
     expect(what.closest('[data-face]')).toBeNull()

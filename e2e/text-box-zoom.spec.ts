@@ -69,7 +69,7 @@ test.describe('TRAK-178 on a phone', () => {
     const unexpected = await signedInCoach(page)
     await page.goto('/coach/schedule')
     // TRAK-689: New event is the "+"'s short form; the rest is filled in on the event's own page.
-    await page.getByRole('button', { name: /^(Quick add|Create)$/ }).click()
+    await page.getByRole('button', { name: 'Create' }).click()
     await page.getByRole('menuitem', { name: 'New event' }).click()
     const sheet = page.getByRole('dialog', { name: 'New event' })
     await expect(sheet.getByLabel('Title', { exact: true })).toBeVisible()

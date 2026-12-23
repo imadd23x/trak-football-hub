@@ -14,7 +14,7 @@ import { CoachCreate } from '@/components/coach/QuickAdd'
 import { CoachFrameContext, useCoachFrame, type CoachFrame as Frame } from '@/components/coach/coach-frame-context'
 import { SquadSwitcher } from '@/components/coach/SquadSwitcher'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
-import { BARLESS, COACH_SCREEN_PATH, placeOf, tabOf, type CoachScreen } from '@/lib/coach-places'
+import { BARLESS, COACH_SCREEN_PATH, openedPage, placeOf, tabOf, type CoachScreen } from '@/lib/coach-places'
 import { PlayerAvatarsProvider } from '@/components/coach/squad/usePlayerAvatars'
 import { CoachTrailProvider, TrailLink, type Trail } from '@/components/coach/CoachTrail'
 import { useTranslation } from '@/lib/i18n'
@@ -128,7 +128,7 @@ function Framed({ userId, name }: { userId: string; name: string }) {
       profile={{ name, detail: identity?.role ?? undefined, avatar: <Avatar name={name} src={photo ?? undefined} size="sm" /> }}
       active={screen ?? ''} onSelect={select} foldKey="trak.coach.railFolded" float
       afterBrand={switcher}
-      actions={<><CoachAlertsBell coachId={userId} /><CoachCreate placement="top" onSaved={saved} /></>}>
+      actions={<><CoachAlertsBell coachId={userId} /><CoachCreate placement="top" quiet={openedPage(pathname)} onSaved={saved} /></>}>
       {/* TRAK-617: every coach screen draws a player with the avatar the coach selected. */}
       <PlayerAvatarsProvider coachId={userId}><Suspense fallback={<div className="min-h-screen bg-ground" />}><Outlet /></Suspense></PlayerAvatarsProvider>
     </SidebarRail>
@@ -144,7 +144,7 @@ function Framed({ userId, name }: { userId: string; name: string }) {
           ...(games ? [{ value: 'games', label: t('nav:matches'), icon: <PitchIcon /> }] : []),
           ...(training ? [{ value: 'training', label: t('nav:training'), icon: <TrafficCone /> }] : []),
         ]}
-        actionNode={<CoachCreate placement="bar" onSaved={saved} />} />
+        actionNode={<CoachCreate placement="bar" quiet={openedPage(pathname)} onSaved={saved} />} />
     </div>}
   </CoachTrailProvider></CoachFrameContext.Provider>
 }

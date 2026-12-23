@@ -57,8 +57,8 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
     // New event: on a laptop a pop-up in <body>, outside the frame, that takes the look from <html>; on a phone the form
     // grows out of the "+" (TRAK-712).
     if (label === 'phone') {
-      await page.getByRole('button', { name: 'Quick add' }).click()
-      await page.getByRole('menu', { name: 'Quick add' }).getByRole('menuitem', { name: 'New event' }).click()
+      await page.getByRole('button', { name: 'Create' }).click()
+      await page.getByRole('menu', { name: 'Create' }).getByRole('menuitem', { name: 'New event' }).click()
     } else {
       await page.getByRole('button', { name: 'Create', exact: true }).click()
       await page.getByRole('menu', { name: 'Create' }).getByRole('menuitem', { name: 'New event' }).click()

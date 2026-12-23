@@ -75,7 +75,7 @@ test('coach saves squad kits, publishes a kit event and reopens its announcement
   await page.clock.setFixedTime(clockAt)
   await page.goto('/coach/schedule')
   // TRAK-689: New event is the "+"'s short form; More details opens the match's own page, where Kit is a group of its own.
-  await page.getByRole('button', { name: /^(Quick add|Create)$/ }).click()
+  await page.getByRole('button', { name: 'Create' }).click()
   await page.getByRole('menuitem', { name: 'New event' }).click()
   const form = page.getByRole('dialog', { name: 'New event' })
   await form.getByRole('button', { name: 'Match', exact: true }).click()

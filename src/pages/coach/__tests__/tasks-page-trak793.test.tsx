@@ -93,8 +93,8 @@ describe('TRAK-793: Tasks, with the New task form on top', { timeout: 30_000 }, 
 
   it('on a phone, "+" › Send a task opens Tasks at its form', async () => {
     renderApp('/coach/schedule')
-    await userEvent.click(await screen.findByRole('button', { name: 'Quick add' }))
-    const menu = await screen.findByRole('menu', { name: 'Quick add' })
+    await userEvent.click(await screen.findByRole('button', { name: 'Create' }))
+    const menu = await screen.findByRole('menu', { name: 'Create' })
     await userEvent.click(await within(menu).findByRole('menuitem', { name: 'Send a task' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Tasks' })).toBeInTheDocument()
     expect(window.location.pathname).toBe('/coach/tasks')

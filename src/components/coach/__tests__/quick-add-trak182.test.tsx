@@ -49,14 +49,14 @@ afterEach(() => { server.events.removeAllListeners() })
 
 async function openMenu() {
   renderApp('/coach/schedule')
-  const plus = await screen.findByRole('button', { name: 'Quick add' })
+  const plus = await screen.findByRole('button', { name: 'Create' })
   expect(plus).toHaveAttribute('aria-expanded', 'false')
   await userEvent.click(plus)
-  return screen.findByRole('menu', { name: 'Quick add' })
+  return screen.findByRole('menu', { name: 'Create' })
 }
 
 /** TRAK-259: the "+" is Arc's glass menu; closed is what its trigger says (its panel morphs back into it). */
-const closed = () => waitFor(() => expect(screen.getByRole('button', { name: 'Quick add' })).toHaveAttribute('aria-expanded', 'false'))
+const closed = () => waitFor(() => expect(screen.getByRole('button', { name: 'Create' })).toHaveAttribute('aria-expanded', 'false'))
 
 describe('TRAK-182: the quick-add button', { timeout: 20_000 }, () => {
   // TRAK-265 (Imad, 22 Oct): Arc's Action morph. The "+" grows into the menu, which has its title and a close button.
@@ -65,7 +65,7 @@ describe('TRAK-182: the quick-add button', { timeout: 20_000 }, () => {
     const items = within(menu).getAllByRole('menuitem').map(i => i.textContent)
     // TRAK-499 (Imad, 19 Nov): Log training and Log match are gone; Training and Matches replaced them.
     expect(items).toEqual(['Assess player', 'New event'])
-    expect(screen.getByRole('button', { name: 'Close quick add' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Close create' })).toBeInTheDocument()
     // Opening focuses the first action; the arrows wrap.
     await waitFor(() => expect(within(menu).getByRole('menuitem', { name: 'Assess player' })).toHaveFocus())
     await userEvent.keyboard('{ArrowDown}')
@@ -75,7 +75,7 @@ describe('TRAK-182: the quick-add button', { timeout: 20_000 }, () => {
     await userEvent.keyboard('{ArrowUp}')
     await waitFor(() => expect(within(menu).getByRole('menuitem', { name: 'New event' })).toHaveFocus())
     await userEvent.keyboard('{Escape}')
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Quick add' })).toHaveFocus())
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Create' })).toHaveFocus())
     await closed()
   })
 
@@ -89,21 +89,21 @@ describe('TRAK-182: the quick-add button', { timeout: 20_000 }, () => {
   // Imad, 16 Oct: an X to leave a form, and Back to the menu. TRAK-259: the "+" itself closes the menu.
   it('X closes the menu and a form; Back returns from a form to the menu; Escape steps back', async () => {
     await openMenu()
-    await userEvent.click(screen.getByRole('button', { name: 'Close quick add' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Close create' }))
     await closed()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Quick add' }))
-    const menu = await screen.findByRole('menu', { name: 'Quick add' })
+    await userEvent.click(screen.getByRole('button', { name: 'Create' }))
+    const menu = await screen.findByRole('menu', { name: 'Create' })
     await userEvent.click(within(menu).getByRole('menuitem', { name: 'New event' }))
     const form = await screen.findByRole('dialog', { name: 'New event' })
-    await userEvent.click(within(form).getByRole('button', { name: 'Back to quick add' }))
-    await userEvent.click(within(await screen.findByRole('menu', { name: 'Quick add' })).getByRole('menuitem', { name: 'New event' }))
+    await userEvent.click(within(form).getByRole('button', { name: 'Back to create' }))
+    await userEvent.click(within(await screen.findByRole('menu', { name: 'Create' })).getByRole('menuitem', { name: 'New event' }))
     const event = await screen.findByRole('dialog', { name: 'New event' })
     // Escape goes back to the menu, then folds it into the "+".
     await userEvent.keyboard('{Escape}')
-    expect(await screen.findByRole('menu', { name: 'Quick add' })).toBeInTheDocument()
-    await userEvent.click(within(screen.getByRole('menu', { name: 'Quick add' })).getByRole('menuitem', { name: 'New event' }))
-    await userEvent.click(within(await screen.findByRole('dialog', { name: 'New event' })).getByRole('button', { name: 'Close quick add' }))
+    expect(await screen.findByRole('menu', { name: 'Create' })).toBeInTheDocument()
+    await userEvent.click(within(screen.getByRole('menu', { name: 'Create' })).getByRole('menuitem', { name: 'New event' }))
+    await userEvent.click(within(await screen.findByRole('dialog', { name: 'New event' })).getByRole('button', { name: 'Close create' }))
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'New event' })).toBeNull())
     expect(event).not.toBeInTheDocument()
     await closed()
@@ -140,7 +140,7 @@ describe('TRAK-182: the quick-add button', { timeout: 20_000 }, () => {
     await userEvent.click(within(form).getByRole('button', { name: 'Save draft' }))
     expect(within(form).getByRole('alert')).toHaveTextContent('Add the opponent')
     await userEvent.keyboard('{Escape}')
-    expect(await screen.findByRole('menu', { name: 'Quick add' })).toBeInTheDocument()
+    expect(await screen.findByRole('menu', { name: 'Create' })).toBeInTheDocument()
     expect(inserted).toEqual([])
   })
 
@@ -226,7 +226,7 @@ describe('TRAK-182: the quick-add button', { timeout: 20_000 }, () => {
     // "Coming soon" is a toast (useParked); the form never opens and nothing is written.
     await new Promise(resolve => setTimeout(resolve, 100))
     expect(screen.queryByRole('dialog', { name: 'New event' })).toBeNull()
-    expect(screen.getByRole('menu', { name: 'Quick add' })).toBeInTheDocument()
+    expect(screen.getByRole('menu', { name: 'Create' })).toBeInTheDocument()
     expect(inserted).toEqual([])
   })
 

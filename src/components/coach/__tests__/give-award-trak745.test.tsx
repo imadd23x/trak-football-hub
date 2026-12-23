@@ -51,8 +51,8 @@ beforeEach(() => {
 
 async function openMenu() {
   renderApp('/coach/schedule')
-  await userEvent.click(await screen.findByRole('button', { name: 'Quick add' }))
-  return screen.findByRole('menu', { name: 'Quick add' })
+  await userEvent.click(await screen.findByRole('button', { name: 'Create' }))
+  return screen.findByRole('menu', { name: 'Create' })
 }
 
 async function openGiveAward() {

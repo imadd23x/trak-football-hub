@@ -72,7 +72,7 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 
     // Create: orange with pine words, at the top of a laptop and in a phone's bar.
-    const create = label === 'phone' ? page.getByRole('button', { name: 'Quick add' }) : page.getByRole('button', { name: 'Create', exact: true })
+    const create = label === 'phone' ? page.getByRole('button', { name: 'Create' }) : page.getByRole('button', { name: 'Create', exact: true })
     await expect(create).toHaveCSS('background-color', ORANGE)
     await expect(create).toHaveCSS('color', PINE_ON_ORANGE)
     await pill(create)
@@ -94,7 +94,7 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
     await page.screenshot({ path: info.outputPath(`862-home-${label}.png`) })
 
     // New event: its Save draft is the orange pill; More details a quiet one.
-    const dialog = await openNewEvent(page, label === 'phone', { quickAdd: 'Quick add', create: 'Create', newEvent: 'New event' })
+    const dialog = await openNewEvent(page, label === 'phone', { quickAdd: 'Create', create: 'Create', newEvent: 'New event' })
     const save = dialog.getByRole('button', { name: 'Save draft' })
     await expect(save).toHaveCSS('background-color', ORANGE)
     await expect(save).toHaveCSS('color', PINE_ON_ORANGE)
@@ -122,7 +122,7 @@ test('Greek, on a phone and a laptop: the words on the orange show whole', async
       await expect(create).toHaveCSS('background-color', ORANGE)
       expect(await whole(create)).toBe(true)
     }
-    const dialog = await openNewEvent(page, label === 'phone', { quickAdd: 'Γρήγορη προσθήκη', create: 'Δημιουργία', newEvent: 'Νέα δραστηριότητα' })
+    const dialog = await openNewEvent(page, label === 'phone', { quickAdd: 'Δημιουργία', create: 'Δημιουργία', newEvent: 'Νέα δραστηριότητα' })
     const save = dialog.getByRole('button', { name: 'Αποθήκευση πρόχειρου' })
     await expect(save).toHaveCSS('background-color', ORANGE)
     expect(await whole(save)).toBe(true)

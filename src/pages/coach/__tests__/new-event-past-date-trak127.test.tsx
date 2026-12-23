@@ -69,11 +69,11 @@ describe('TRAK-127: New event is for what is coming', { timeout: 30_000 }, () =>
   })
 })
 
-describe('TRAK-127: Quick add New event is for what is coming', { timeout: 30_000 }, () => {
+describe('TRAK-127: New event from Create is for what is coming', { timeout: 30_000 }, () => {
   it('a past date says so, offers no log, and Save draft stays shut', async () => {
     renderApp('/coach/schedule')
-    await userEvent.click(await screen.findByRole('button', { name: 'Quick add' }))
-    const menu = await screen.findByRole('menu', { name: 'Quick add' })
+    await userEvent.click(await screen.findByRole('button', { name: 'Create' }))
+    const menu = await screen.findByRole('menu', { name: 'Create' })
     await userEvent.click(within(menu).getByRole('menuitem', { name: 'New event' }))
     const form = await screen.findByRole('dialog', { name: 'New event' })
     await pickDate(userEvent, 'Date', yesterday)

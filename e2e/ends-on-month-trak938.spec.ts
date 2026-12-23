@@ -44,7 +44,7 @@ const monthAfter = (page: Page, shown: string, add: number) => page.evaluate(([s
 for (const engine of ['chromium', 'webkit'] as const) {
   for (const [device, size, opener, menu] of [
     ['laptop', { width: 1280, height: 800 }, 'Create', 'Create'],
-    ['phone', { width: 390, height: 844 }, 'Quick add', 'Quick add'],
+    ['phone', { width: 390, height: 844 }, 'Create', 'Create'],
   ] as const) {
     test(`${engine}, ${device}: Ends on's month title and arrows change the month without closing it`, async ({ playwright, baseURL }) => {
       const browser = await playwright[engine].launch()

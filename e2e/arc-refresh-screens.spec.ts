@@ -227,7 +227,7 @@ test.describe('TRAK-182 coach screens', () => {
     await context.route(url => url.pathname === '/rest/v1/coach_calendar_events', route =>
       route.request().method() === 'POST' ? route.fulfill({ status: 201, contentType: 'application/json', body: '[{"id":"new-1"}]' }) : route.fallback())
     await page.goto('/coach/schedule')
-    const plus = page.getByRole('button', { name: 'Quick add' })
+    const plus = page.getByRole('button', { name: 'Create' })
     await expect(plus).toBeVisible()
     const settle = async () => {
       // motion's springs run in JavaScript: wait until the surface stops moving.
@@ -241,7 +241,7 @@ test.describe('TRAK-182 coach screens', () => {
     }
     await settle(); await page.screenshot({ path: testInfo.outputPath('quick-add-1-plus.png') })
     await plus.click()
-    await expect(page.getByRole('menu', { name: 'Quick add' })).toBeVisible()
+    await expect(page.getByRole('menu', { name: 'Create' })).toBeVisible()
     await settle(); await page.screenshot({ path: testInfo.outputPath('quick-add-2-menu.png') })
     await page.getByRole('menuitem', { name: 'New event' }).click()
     const form = page.getByRole('dialog', { name: 'New event' })
@@ -272,7 +272,7 @@ test.describe('TRAK-182 coach screens', () => {
     await page.waitForTimeout(300)
     await page.screenshot({ path: testInfo.outputPath('quick-add-4-check.png') })
     await expect(form).toHaveCount(0, { timeout: 3000 })
-    await expect(page.getByRole('button', { name: 'Quick add', exact: true })).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.getByRole('button', { name: 'Create', exact: true })).toHaveAttribute('aria-expanded', 'false')
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
   })
@@ -759,7 +759,7 @@ test.describe('The "+" form\'s pickers on a phone', () => {
     const unexpected: string[] = []
     await coachBackend(context, unexpected)
     await page.goto('/coach/home')
-    await page.getByRole('button', { name: 'Quick add' }).click()
+    await page.getByRole('button', { name: 'Create' }).click()
     await page.getByText('New event', { exact: true }).click()
     await page.waitForTimeout(600)
     // Whole on screen, and not cut by an ancestor: the point a little inside each corner is the panel itself.

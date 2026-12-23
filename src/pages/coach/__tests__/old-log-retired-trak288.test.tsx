@@ -100,7 +100,7 @@ describe('TRAK-288: with Games on, the evaluation replaces the match log', { tim
     fixtures()
     renderApp('/coach/schedule')
     // TRAK-689: from the "+"'s New event, as the 4-step form is gone. The evaluation asks the competition.
-    await userEvent.click(await screen.findByRole('button', { name: 'Quick add' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Create' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'New event' }))
     const sheet = await screen.findByRole('dialog', { name: 'New event' })
     await userEvent.click(within(sheet).getByRole('button', { name: 'Match' }))
@@ -120,7 +120,7 @@ describe('TRAK-288: with Games on, the evaluation replaces the match log', { tim
   it('a past training offers no log', async () => {
     fixtures()
     renderApp('/coach/schedule')
-    await userEvent.click(await screen.findByRole('button', { name: 'Quick add' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Create' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'New event' }))
     const sheet = await screen.findByRole('dialog', { name: 'New event' })
     await pickDate(userEvent, 'Date', YESTERDAY)

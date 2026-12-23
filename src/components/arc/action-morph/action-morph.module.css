@@ -34,7 +34,7 @@
 /* At the top the closed button is a glass pill of its own; in the tab bar it sits on the slot's glass (GlassTabBar). */
 /* Trak, design standard (TRAK-769): closed, the top "+ Create" is the main button, filled near-black. The fill is on
    the fab face, which fades in once the shape has shrunk, so a closing panel never turns dark (review). */
-.root[data-anchor="top"][data-view="fab"] .shape { border: 1px solid var(--button-main, var(--accent)); background: var(--surface); box-shadow: var(--shadow-resting); }
+.root[data-anchor="top"][data-view="fab"] .shape { border: 1px solid var(--button-main-edge, var(--button-main, var(--accent))); background: var(--surface); box-shadow: var(--shadow-resting); }
 .root[data-anchor="top"] .fab { background: var(--button-main, var(--accent)); color: var(--button-main-ink, var(--accent-foreground)); font-weight: 600; }
 /* Trak (TRAK-862, Pen): a coach's Create is orange with pine words, at the top and in the phone's bar (src/index.css). */
 .root[data-anchor="bottom"][data-view="fab"] .fab { background: var(--button-main, transparent); color: var(--button-main-ink, var(--accent)); }

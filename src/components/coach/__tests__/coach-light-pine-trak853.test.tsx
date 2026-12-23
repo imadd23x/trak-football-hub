@@ -34,7 +34,7 @@ beforeEach(() => {
 describe('TRAK-858: a coach gets the base look, with nothing added', { timeout: 20_000 }, () => {
   it("a coach's pages add no class and no theme to <html>", async () => {
     renderApp('/coach/home')
-    await screen.findByRole('button', { name: 'Quick add' })
+    await screen.findByRole('button', { name: 'Create' })
     expect(html()).toEqual({ pine: false, theme: undefined })
   })
 })

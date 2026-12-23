@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
 import { differenceInCalendarWeeks } from 'date-fns'
 import { MOMENTS, PARTS, type Moment, type Part } from '@/lib/library/play-it-right'
+import { loadCurriculum } from '@/lib/library/curriculum'
 
 /* TRAK-776 (Stats and Development 3/6, index TRAK-773): Play It Right for players, in Development. The old weekly plan
    has 18 weeks, each on one part of the code (week 1 Commitment, 2 Behaviour and attitude, 3 Sportsmanship…, week 7
@@ -41,6 +42,11 @@ export const playMomentPath = (moment: Moment) => `${PLAY_IT_RIGHT}/${encodeURIC
 /** TRAK-894 (B1): a coach's Play It Right homework, by its task, and a moment in it. */
 export const homeworkPath = (taskId: string, moment?: Moment) =>
   `${PLAY_IT_RIGHT}/homework/${encodeURIComponent(taskId)}${moment ? `/${encodeURIComponent(moment.id)}` : ''}`
+
+/** TRAK-998: a topic's own page. Its content comes with the app, so it opens offline too once it has loaded. */
+export const topicPath = (topicId: string) => `${PLAY_IT_RIGHT}/topic/${encodeURIComponent(topicId)}`
+export const useCurriculum = () =>
+  useQuery({ queryKey: ['play-it-right-curriculum'], queryFn: loadCurriculum, staleTime: Infinity, networkMode: 'always' })
 
 /** The homework's part and its five moments, in the order the coach's send stored them (TRAK-892's
  *  my_play_it_right_homework: only the player it was sent to reads it). Null when there's none. */
@@ -104,5 +110,7 @@ export function usePlayed(userId: string | undefined) {
     void supabase.from('play_it_right_played').upsert({ moment_id: momentId }, { onConflict: 'user_id,moment_id', ignoreDuplicates: true })
       .then(({ error }) => { if (error) console.warn('Play It Right: a moment played was not saved', error.message) })
   }
-  return { played, markPlayed }
+  // Known, or not to be had for now (it failed, or there's no signal): what this visit played still counts.
+  const ready = !saved.isPending || saved.fetchStatus === 'paused'
+  return { played, markPlayed, ready }
 }

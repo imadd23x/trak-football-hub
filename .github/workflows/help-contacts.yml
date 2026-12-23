@@ -1,0 +1,41 @@
+name: Help contacts
+
+# TRAK-1001: enters who each academy's players can call (Ask for help). The names and numbers are real people's and this
+# repository is public, so they live in the ACADEMY_HELP_CONTACTS secret and never in a file, a log or an error:
+#
+#   [{"academy": "<organisation id>", "contact_name": "…", "contact_phone": "+30 …", "helpline_name": "…", "helpline_phone": "…"}]
+#
+# Set the secret, run this by hand on main, and read how many academies were entered. An academy named is replaced
+# whole; the others stay. It is only ever run by hand, so a deploy can't put an old number back. Retire it when the
+# academy admin area edits them.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  enter:
+    name: Enter help contacts
+    runs-on: ubuntu-latest
+    if: github.repository == 'kostasanastasioubusiness-lang/trak-football-hub' && github.ref == 'refs/heads/main'
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      CONTACTS: ${{ secrets.ACADEMY_HELP_CONTACTS }}
+    steps:
+      - name: Enter them
+        # psql repeats a failing statement's values, and only the whole secret is masked: its errors are not printed.
+        run: |
+          set -euo pipefail
+          if [ -z "$DB_URL" ] || [ -z "$CONTACTS" ]; then
+            echo "::error::Set the SUPABASE_DB_URL and ACADEMY_HELP_CONTACTS secrets first."
+            exit 1
+          fi
+          if entered=$(psql "$DB_URL" -X -q -A -t -v ON_ERROR_STOP=1 -v contacts="$CONTACTS" 2>/dev/null \
+            <<< "SELECT trak_private.set_academy_help_contacts(:'contacts'::jsonb);"); then
+            echo "Academies entered: $entered"
+          else
+            echo "::error::Nothing was entered. Check that the secret is valid JSON, each academy id exists, and each name has a phone (digits and spaces, with an optional + in front)."
+            exit 1
+          fi

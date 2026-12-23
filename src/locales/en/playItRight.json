@@ -84,5 +84,11 @@
   "bestStill": "Your best is still {{best}}",
   "notSaved": "Your number wasn’t saved.",
   "tryAgain": "Try again",
-  "goAgain": "Go again"
+  "goAgain": "Go again",
+  "whoToCall": "Who to call",
+  "call": "Call",
+  "tellAdult": "Tell an adult you trust: a parent, your coach or another grown-up.",
+  "atAcademy": "At your academy",
+  "helpline": "Helpline",
+  "emergency": "Emergency number"
 }

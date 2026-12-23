@@ -15,6 +15,8 @@ export const server = setupServer(...authHandlers(), consentBatchFromSingle(), t
   table('user_seen_marks', []), http.post(`${SUPABASE_URL}/rest/v1/user_seen_marks`, () => new HttpResponse(null, { status: 201 })),
   // TRAK-778: Play It Right reads the moments the player has played (none) and saves each one played.
   table('play_it_right_played', []), http.post(`${SUPABASE_URL}/rest/v1/play_it_right_played`, () => new HttpResponse(null, { status: 201 })),
+  // TRAK-1001: a Play It Right topic asks who the player can call; nothing on file unless a test says so.
+  rpc('my_help_contacts', () => []),
   // TRAK-413: a signed-in account that never picked a language, read in Greek, fills it in; nothing is filled unless a
   // test says so. Only that call (language=is.null): any other profile update still needs its own handler.
   http.patch(`${SUPABASE_URL}/rest/v1/profiles`, ({ request }) =>

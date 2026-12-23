@@ -4,7 +4,7 @@ import { TRAINING_WORD } from '@/lib/training/words'
 import { shown as shownWord } from '@/lib/squad/trait-words'
 import { useLayoutEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
-import { Check, ChevronRight, History, Info, TrafficCone, X } from 'lucide-react'
+import { Check, ChevronRight, History, Info, X } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCoachSquad } from '@/lib/coach-squad'
 import { localTodayISO, phoneEventTime } from '@/lib/event-time'
@@ -29,6 +29,7 @@ import { AllDrills, ClubDrillPage, ClubDrills, DrillPage, LibraryHome, PracticeP
 import { LoadError, ONE_COLUMN } from '@/components/trak'
 import { Button } from '@/components/arc/button/button'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
+import { EmptyScene } from '@/components/arc/blocks/empty-states/empty-states'
 import { ScrollArea } from '@/components/arc/scroll-area/scroll-area'
 import { SplitButton } from '@/components/arc/split-button/split-button'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
@@ -189,8 +190,8 @@ function SessionsView() {
             sessionId={registers.data?.get(next.training.id) ?? null} onStart={() => setNow(Date.now())}
             onClosed={() => setClosed(shownTitle(next.training))} />
             : <div className={`${CARD} arc`}>
-              <EmptyState icon={<TrafficCone size={24} strokeWidth={1.5} />} title={t('coachTraining:noTrainingComing')}
-                description={t('coachTraining:addInSchedule')}
+              {/* Imad, 23 Dec: Arc's Empty states look, as Matches'. */}
+              <EmptyScene scene="training" title={t('coachTraining:noTrainingComing')}
                 action={<Button onClick={() => openNewEvent('training')}>{t('coachTraining:addTraining')}</Button>} />
             </div>}
 

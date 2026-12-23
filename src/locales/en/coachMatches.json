@@ -1,10 +1,10 @@
 {
   "matchesWhat": "your matches",
   "noMatchesYet": "No matches yet",
-  "noMatchesBody": "Add a match in Events. Its game plan and evaluation will live here.",
   "addMatch": "Add a match",
   "nextMatch": "Next match",
   "noMatchComing": "No match coming up.",
+  "noMatchTitle": "No match coming up",
   "open": "Open",
   "kickOffIn": "Kick-off in",
   "locked": "Locked",

@@ -1,14 +1,13 @@
 import { supabase } from '@/integrations/supabase/client'
 import { displayEventTime } from '@/lib/event-time'
-import { isCancelled, startedLocked, type EventRow } from '@/lib/coach-events'
+import { isCancelled, startPassed, type EventRow } from '@/lib/coach-events'
 
 /* TRAK-154 (J8.6): every draft still to come, in one place, published in one tap, so a season's imported fixtures or a
    weekly series never depend on the coach remembering each one. */
 
-/** The drafts a coach can still publish, earliest first: not published, not cancelled, not started (the database
- *  refuses any change to a started event, TRAK-230, and one refusal would stop the whole publish). */
+/** The drafts still to come, earliest first: not published, not cancelled, not started. */
 export function upcomingDrafts(rows: EventRow[], now = Date.now()): EventRow[] {
-  return rows.filter(r => !r.published && !isCancelled(r) && !startedLocked(r, now))
+  return rows.filter(r => !r.published && !isCancelled(r) && !startPassed(r, now))
     .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
 }
 

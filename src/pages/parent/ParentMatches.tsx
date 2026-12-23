@@ -10,7 +10,7 @@ import { formatParentDate, parentMatchHref, matchResult } from '@/lib/parent-dat
 import { fetchAssessedSessionIds } from '@/lib/parent-assessments'
 import { EVENT_COLOR } from '@/lib/coach-events'
 import { useReviews } from '@/lib/games/reviews'
-import { Badge } from '@/components/arc/badge/badge'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { useFamilyLook } from '@/components/trak/FamilyFrame'
 import { FamilyEvents } from '@/components/parent/FamilyEvents'
 
@@ -57,7 +57,7 @@ function Events() {
                         </p>
                       </div>
                       <div className="text-right shrink-0 self-center">
-                        {reviewOf(match) ? <span className="arc"><Badge size="sm" tone="success">Coach’s evaluation</Badge></span>
+                        {reviewOf(match) ? <StatusPill tone="needs" size="sm">Coach’s evaluation</StatusPill>
                           : <ParentRating rating={match.computed_rating} />}
                         <p className="text-[11px] text-ink-2 mt-1">{matchResult(match)
                           ? `${matchResult(match)} ${match.team_score}–${match.opponent_score}` : 'Score not recorded'}</p>

@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { Badge } from '@/components/arc/badge/badge'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { Button } from '@/components/arc/button/button'
 import { ObjectiveStatusChip } from '@/components/player/ObjectiveStatusChip'
 import { objectiveWord, useMySeason } from '@/lib/my-season'
@@ -25,7 +25,7 @@ export function FamilySeasonCard({ child }: { child: ParentChild }) {
     <section aria-label={t('nav:seasonPlan')} className="arc mb-3.5 grid gap-3 rounded-2xl border border-line bg-surface p-4">
       <div className="flex items-center justify-between gap-2.5">
         <h2 className="text-[18px] font-medium text-ink" style={font}>{t('nav:seasonPlan')}</h2>
-        {plan.is_new && <Badge tone="success" size="sm">{t('common:new')}</Badge>}
+        {plan.is_new && <StatusPill tone="needs" size="sm">{t('common:new')}</StatusPill>}
       </div>
       <div className="grid gap-2.5">
         <h3 className="text-[15px] font-medium text-ink-2" style={font}>{t('family:squadObjectives')}</h3>

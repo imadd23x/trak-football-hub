@@ -39,5 +39,20 @@
   "iKnow": "I know this",
   "nowTry": "Now try it",
   "harder": "Harder:",
-  "topic": "the topic"
+  "topic": "the topic",
+  "swipeTitle": "{{right}} or {{left}}?",
+  "swipeHow": "Swipe right for “{{right}}”, left for “{{left}}”",
+  "right": "Right.",
+  "nextCard": "Next card: {{text}}",
+  "ofTotal": "{{n}} of {{total}}",
+  "firstTime": "right first time",
+  "check": "Check",
+  "inPlace_one": "{{count}} is in the right place. Have one more go.",
+  "inPlace_other": "{{count}} are in the right place. Have one more go.",
+  "noneInPlace": "Not yet. Have one more go.",
+  "rightPlace": "In the right place",
+  "rightOrder": "This is the right order.",
+  "moveStep": "Move {{step}}. Place {{n}} of {{total}}. Use the up and down arrow keys.",
+  "placeOf": "Place {{n}} of {{total}}",
+  "swipeHint": "Swipe, or use the buttons."
 }

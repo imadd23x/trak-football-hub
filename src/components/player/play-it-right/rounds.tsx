@@ -1,14 +1,18 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useReducedMotion } from 'motion/react'
-import { TriangleAlert } from 'lucide-react'
+import { Check, TriangleAlert, X } from 'lucide-react'
 import { Button } from '@/components/arc/button/button'
+import { CardStack } from '@/components/arc/card-stack/card-stack'
+import { ReorderableList } from '@/components/arc/reorderable-list/reorderable-list'
 import { useTranslation } from '@/lib/i18n'
 import type { RoundOf, SceneLine, Topic } from '@/lib/library/curriculum'
 import { Reveal } from './Reveal'
 import { RoundClock } from './RoundClock'
 
 /* TRAK-998 (Play It Right, new content 3/12, index TRAK-995): the first six kinds of round. Each says when it is
-   finished (`onFinish`) and then moves on (`onNext`). No round has a score, and no answer or time leaves the screen. */
+   finished (`onFinish`) and then moves on (`onNext`). No answer or time leaves the screen, and nothing is scored: a pile
+   of cards says how many were right first time, there and then, and forgets it.
+   TRAK-999 (4/12): swipe cards, and put it in order. */
 
 export const ROUND_TITLE = 'm-0 font-kit text-[44px] leading-none text-balance text-ink focus:outline-none'
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
@@ -152,6 +156,96 @@ function FillRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps<
   </>
 }
 
+/** Swipe cards: each says why straight away. One sorted wrong goes to the bottom of the pile until it is right. */
+function SwipeRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps<RoundOf<'swipe'>>) {
+  const { t } = useTranslation()
+  const [left, right] = round.labels
+  // The pile, top first; a card that comes back joins the end as a new one.
+  const [pile, setPile] = useState(() => round.cards.map((_, card) => ({ card, again: false })))
+  const [sorted, setSorted] = useState(0)
+  const [firstTime, setFirstTime] = useState(0)
+  const [last, setLast] = useState<{ card: number; correct: boolean } | null>(null)
+  const note = useRef<HTMLDivElement>(null)
+  const deck = useRef<HTMLDivElement>(null)
+  const done = sorted === pile.length
+  // The two buttons are gone, so the focus goes to what the pile said, just before Next.
+  useEffect(() => { if (done) note.current?.focus({ preventScroll: true }) }, [done])
+  // On a very small phone the buttons would open behind the menu. A frame later: the page goes to its top first.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => deck.current?.scrollIntoView?.({ block: 'nearest' }))
+    return () => cancelAnimationFrame(frame)
+  }, [])
+  const decide = ({ card, again }: { card: number; again: boolean }, side: 'left' | 'right') => {
+    const correct = round.cards[card].right === (side === 'right')
+    setLast({ card, correct })
+    setSorted(sorted + 1)
+    if (!correct) setPile([...pile, { card, again: true }])
+    else if (!again) setFirstTime(firstTime + 1)
+    if (correct && sorted + 1 === pile.length) onFinish()
+  }
+  const result = t('playItRight:ofTotal', { n: firstTime, total: round.cards.length })
+  const said = <div ref={note} tabIndex={-1} role="status" className="grid min-h-[42px] w-full max-w-96 content-center focus:outline-none">
+    {!last ? <p className="m-0 text-[13px] text-ink-3">{t('playItRight:swipeHint')}</p>
+      : <p className="m-0 flex gap-2 text-[15px] leading-snug text-ink">
+        {last.correct ? <Check size={18} aria-hidden="true" className="mt-0.5 flex-none text-success" />
+          : <X size={18} aria-hidden="true" className="mt-0.5 flex-none text-ink-3" />}
+        <span><b className="font-medium">{last.correct ? t('playItRight:right') : `${round.labels[round.cards[last.card].right ? 1 : 0]}.`}</b> {round.cards[last.card].why}</span></p>}
+    {last && <span className="sr-only"> {done ? `${result} ${t('playItRight:firstTime')}`
+      : t('playItRight:nextCard', { text: round.cards[pile[sorted].card].text })}</span>}
+  </div>
+  return <>
+    <Title>{t('playItRight:swipeTitle', { right, left: left.toLocaleLowerCase() })}</Title>
+    <div ref={deck} className="scroll-mb-24"><CardStack items={pile} getKey={item => String(pile.indexOf(item))} getLabel={({ card }) => round.cards[card].text}
+      labels={{ left, right }} label={t('playItRight:swipeHow', { right, left })} onDecide={decide}
+      renderCard={({ card }, up) => <div className="grid h-full content-center bg-brand p-5 font-kit text-[30px] leading-[1.05] text-balance text-on-brand">
+        {up && round.cards[card].text}</div>}
+      empty={<Reveal className="grid h-full content-center justify-items-center gap-1 text-center">
+        <span className="font-kit text-[64px] leading-none tabular-nums text-ink">{result}</span>
+        <span className={BODY}>{t('playItRight:firstTime')}</span>
+      </Reveal>} note={said} /></div>
+    {done && <Reveal className="grid gap-5">
+      {topic.area === 'tac' && <p className="m-0 text-[13px] text-ink-3">{tacticalNote}</p>}
+      <Onward onClick={onNext}>{t('playItRight:nextRound')}</Onward>
+    </Reveal>}
+  </>
+}
+
+/** Put it in order: Check, one more go with the ones in place marked, and then the right order shows. */
+function OrderRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps<RoundOf<'order'>>) {
+  const { t } = useTranslation()
+  const shuffled = useShuffled(round.steps.length)
+  const inOrder = (places: number[]) => places.every((step, i) => step === i)
+  // Never handed over already in order.
+  const [places, setPlaces] = useState(() => inOrder(shuffled) ? [...shuffled].reverse() : shuffled)
+  const [state, setState] = useState<'first' | 'checked' | 'second' | 'right' | 'shown'>('first')
+  const over = state === 'right' || state === 'shown'
+  const kept = places.filter((step, i) => step === i)
+  const rows = useMemo(() => places.map(step => ({ id: String(step), title: round.steps[step] })), [places, round])
+  const total = places.length
+  const check = () => {
+    if (!inOrder(places) && state === 'first') return setState('checked')
+    setState(inOrder(places) ? 'right' : 'shown')
+    setPlaces(round.steps.map((_, i) => i))
+    onFinish()
+  }
+  return <>
+    <Title>{round.title}</Title>
+    <Scene lines={round.scene} />
+    <ReorderableList items={rows} label={round.title} locked={over}
+      onReorder={next => { setPlaces(next.map(row => Number(row.id))); if (state === 'checked') setState('second') }}
+      marked={state === 'checked' ? new Set(kept.map(String)) : undefined} markLabel={t('playItRight:rightPlace')}
+      placeLabel={n => t('playItRight:placeOf', { n, total })}
+      handleLabel={(row, n) => t('playItRight:moveStep', { step: row.title, n, total })} />
+    <p role="status" className="m-0 min-h-6 text-[15px] leading-snug text-ink">
+      {state === 'checked' && (kept.length ? t('playItRight:inPlace', { count: kept.length }) : t('playItRight:noneInPlace'))}
+      {over && <><b className="font-medium">{t(state === 'right' ? 'playItRight:right' : 'playItRight:rightOrder')}</b> {round.why}</>}</p>
+    {over ? <Reveal className="grid gap-5">
+      {topic.area === 'tac' && <p className="m-0 text-[13px] text-ink-3">{tacticalNote}</p>}
+      <Onward onClick={onNext}>{t('playItRight:nextRound')}</Onward>
+    </Reveal> : <div><Button onClick={check}>{t('playItRight:check')}</Button></div>}
+  </>
+}
+
 /** What to be careful of. On a safety topic it carries the warning mark. */
 function Care({ topic }: { topic: Topic }) {
   if (!topic.care) return null
@@ -192,8 +286,8 @@ function DoRound({ round, topic, onFinish, onNext }: RoundProps<RoundOf<'do'>>) 
   </>
 }
 
-/** The kinds that play today. TRAK-999 and TRAK-1000 add the other four; until then a topic goes past them. */
-const PLAYABLE = ['call', 'reply', 'clock', 'fill', 'know', 'do'] as const
+/** The kinds that play today. TRAK-1000 adds the other two; until then a topic goes past them. */
+const PLAYABLE = ['call', 'reply', 'clock', 'fill', 'swipe', 'order', 'know', 'do'] as const
 export type PlayableRound = RoundOf<(typeof PLAYABLE)[number]>
 export const playableRounds = (topic: Topic) =>
   topic.rounds.filter((r): r is PlayableRound => (PLAYABLE as readonly string[]).includes(r.type))
@@ -203,6 +297,8 @@ export function PlayRound({ round, ...rest }: RoundProps<PlayableRound>) {
     case 'call': case 'reply': return <CallRound round={round} {...rest} />
     case 'clock': return <ClockRound round={round} {...rest} />
     case 'fill': return <FillRound round={round} {...rest} />
+    case 'swipe': return <SwipeRound round={round} {...rest} />
+    case 'order': return <OrderRound round={round} {...rest} />
     case 'know': return <KnowRound round={round} {...rest} />
     case 'do': return <DoRound round={round} {...rest} />
   }

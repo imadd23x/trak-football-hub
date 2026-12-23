@@ -1,0 +1,13 @@
+.list { display: grid; gap: 8px; width: 100%; margin: 0; padding: 0; list-style: none; outline: none; }
+.row { position: relative; display: flex; min-width: 0; align-items: center; gap: var(--space-3); min-height: 56px; border: 1px solid var(--border); border-radius: var(--radius-control); padding: 7px 7px 7px var(--space-4); background: var(--surface); color: var(--foreground); user-select: none; -webkit-user-select: none; }
+/* Reorder.Item writes z-index inline while dragging; a keyboard lift needs the same stacking. */
+.row[data-lifted] { z-index: 1 !important; border-color: var(--accent); background: var(--accent-soft); }
+.row[data-marked] { border-color: var(--success); }
+.place { flex: none; min-width: 1ch; color: var(--text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.copy { min-width: 0; flex: 1; font-size: .9375rem; font-weight: 500; line-height: 1.375; overflow-wrap: anywhere; }
+.mark { flex: none; color: var(--success); }
+/* No finger on a handle ever scrolls the page. */
+.row .handle { width: 44px; height: 44px; min-height: 44px; flex: none; padding: 0; border-radius: max(calc(var(--radius-control) - 8px), calc(var(--radius-control) / 2)); color: var(--text-muted); cursor: grab; touch-action: none; }
+.row[data-lifted] .handle { color: var(--foreground); cursor: grabbing; }
+
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -40,7 +40,8 @@ function backend(played: string[] = []) {
   return saved
 }
 
-const KINDS = ['call', 'reply', 'clock', 'fill', 'know', 'do']
+// TRAK-999's two kinds have their own test (play-it-right-cards-trak999); here they are only played through.
+const KINDS = ['call', 'reply', 'clock', 'fill', 'know', 'do', 'swipe', 'order']
 const path = (id: string) => `/player/development/play-it-right/topic/${id}`
 const open = async (id: string) => {
   const c: Curriculum = await loadCurriculum()
@@ -57,7 +58,7 @@ describe('TRAK-998: a topic, from Start to Done', () => {
   it('First touch: Start, each round in turn, the idea again, Done; every round saved once by its id, and nothing else', async () => {
     const saved = backend()
     const { topic, rounds } = await open('tec05')
-    expect(rounds.map(r => r.type)).toEqual(['clock', 'call', 'fill', 'call', 'do'])
+    expect(rounds.map(r => r.type)).toEqual(['clock', 'swipe', 'call', 'fill', 'call', 'do'])
     await heading('First touch')
     expect(screen.getByText(topic.idea)).toBeInTheDocument()
     expect(screen.getByText(topic.why)).toBeInTheDocument()
@@ -66,7 +67,7 @@ describe('TRAK-998: a topic, from Start to Done', () => {
     // Beat the clock: the question and the answers wait for Ready.
     const clock = rounds[0] as RoundOf<'clock'>
     await heading(clock.title)
-    expect(screen.getByRole('progressbar', { name: 'First touch' })).toHaveAttribute('aria-valuetext', 'Round 1 of 5')
+    expect(screen.getByRole('progressbar', { name: 'First touch' })).toHaveAttribute('aria-valuetext', 'Round 1 of 6')
     expect(screen.queryByText(clock.ask)).toBeNull()
     expect(screen.queryByRole('button', { name: clock.options[0].text })).toBeNull()
     await press('Ready')
@@ -77,8 +78,13 @@ describe('TRAK-998: a topic, from Start to Done', () => {
     expect(screen.queryByRole('timer')).toBeNull()
     await press('Next')
 
+    const cards = rounds[1] as RoundOf<'swipe'>
+    await heading('Do it or leave it?')
+    for (const card of cards.cards) await press(cards.labels[card.right ? 1 : 0])
+    await press('Next')
+
     // Make the call: their own answer and the best one say what happens; the third stays quiet.
-    const call = rounds[1] as RoundOf<'call'>
+    const call = rounds[2] as RoundOf<'call'>
     await heading(call.title)
     await press(call.options[1].text)
     const answers = within(screen.getByRole('list', { name: call.ask })).getAllByRole('listitem')
@@ -94,7 +100,7 @@ describe('TRAK-998: a topic, from Start to Done', () => {
     await press('Next')
 
     // Finish the line: a wrong word can't be selected again, the right one fills the gap.
-    const fill = rounds[2] as RoundOf<'fill'>
+    const fill = rounds[3] as RoundOf<'fill'>
     await screen.findByText('Finish the line')
     await press(fill.words[1])
     expect(screen.getByRole('status')).toHaveTextContent('Not that one. Try another.')
@@ -105,30 +111,32 @@ describe('TRAK-998: a topic, from Start to Done', () => {
     expect(screen.getByRole('status')).toHaveTextContent(fill.why)
     await press('Next')
 
-    const last = rounds[3] as RoundOf<'call'>
+    const last = rounds[4] as RoundOf<'call'>
     await heading(last.title)
     await press(last.options[0].text)
     await press('Next')
 
     // Now try it: the practice, as steps.
-    const practice = rounds[4] as RoundOf<'do'>
+    const practice = rounds[5] as RoundOf<'do'>
     await heading('Now try it')
     expect(screen.getAllByRole('listitem').map(li => li.textContent)).toEqual(practice.steps.map((s, i) => `${i + 1}${s}`))
     await press('Done')
 
     expect(await screen.findByRole('heading', { name: 'Done' })).toBeInTheDocument()
     expect(screen.getByText(topic.idea)).toBeInTheDocument()
-    await waitFor(() => expect(saved).toHaveLength(5))
+    await waitFor(() => expect(saved).toHaveLength(6))
     expect(saved).toEqual(rounds.map(r => ({ moment_id: r.id })))
     await press('Done')
     await waitFor(() => expect(window.location.pathname).toBe('/player/development/play-it-right'))
   }, 40_000)
 
   it('coming back opens the first round not played yet; a round played before saves nothing again', async () => {
-    const saved = backend(['tec051', 'tec058'])
+    const saved = backend(['tec051', 'tec055', 'tec058'])
     const { rounds } = await open('tec05')
-    await heading((rounds[1] as RoundOf<'call'>).title)
+    await heading((rounds[2] as RoundOf<'call'>).title)
     // Back goes to the round before, which plays again.
+    await press('Back')
+    await heading('Do it or leave it?')
     await press('Back')
     const clock = rounds[0] as RoundOf<'clock'>
     await heading(clock.title)
@@ -147,9 +155,9 @@ describe('TRAK-998: a topic, from Start to Done', () => {
   }, 30_000)
 
   it('the answers keep their places once one is selected', async () => {
-    backend(['att031'])
+    backend(['att031', 'att035'])
     const { rounds } = await open('att03')
-    const call = rounds[1] as RoundOf<'call'>
+    const call = rounds[2] as RoundOf<'call'>
     await heading(call.title)
     const order = () => within(screen.getByRole('list', { name: call.ask })).getAllByRole('listitem')
       .map(li => call.options.findIndex(o => li.textContent?.includes(o.text)))
@@ -159,9 +167,9 @@ describe('TRAK-998: a topic, from Start to Done', () => {
   }, 30_000)
 
   it('answer back: the answers are chat messages', async () => {
-    backend(['att031', 'att032'])
+    backend(['att031', 'att035', 'att032'])
     const { rounds } = await open('att03')
-    const reply = rounds[2] as RoundOf<'reply'>
+    const reply = rounds[3] as RoundOf<'reply'>
     await heading(reply.title)
     expect(screen.getByRole('list', { name: reply.ask })).toHaveAttribute('data-chat')
     await press(reply.options[1].text)

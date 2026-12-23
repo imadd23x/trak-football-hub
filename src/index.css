@@ -471,6 +471,10 @@
    outlined button (its border is set on the list, in TodoList). */
 :root[data-layout="coach"]:not([data-frame]) :is([data-todo-first], [data-todo-first] .pine-buttons) { --button-main: rgb(var(--t-you)); --button-main-ink: rgb(var(--t-on-you)); }
 [data-todo-rest], [data-todo-rest] .pine-buttons { --button-main: rgb(var(--t-surface)); --button-main-ink: rgb(var(--t-ink)); }
+/* Design rules A7b (Imad, 23 Dec): on an opened page the page's own next step is the one orange button, so Create is
+   white with a line round it, as every outlined button. Only its closed face: the menu and forms inside keep theirs. */
+.create-quiet { --button-main-edge: rgb(var(--t-line)); }
+.create-quiet [data-face="fab"] { --button-main: rgb(var(--t-surface)); --button-main-ink: rgb(var(--t-ink)); }
 /* TRAK-874: the coach's Next match and Next training cards are taller on a phone (the countdown sits under the buttons),
    so their title and details sit higher on the photo: the shade is deeper from the middle up, and the words keep 4.5:1.
    The player's pop-up (a player frame) keeps the shade above. */

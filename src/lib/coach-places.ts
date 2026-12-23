@@ -12,6 +12,10 @@ export const COACH_SCREEN_PATH: Record<CoachScreen, string> = {
   announcements: '/coach/announcements', sentTasks: '/coach/tasks', settings: '/settings',
 }
 
+/** Design rules A7b (Imad, 23 Dec): a page opened from a nav row's page (a match, a player, Drills) is an opened page.
+ *  Its own next step is the one orange button there, so Create is white on it; on the nav rows' pages Create is orange. */
+export const openedPage = (path: string) => !Object.values(COACH_SCREEN_PATH).includes(path.replace(/\/+$/, '') || '/')
+
 /** Training › Past trainings: where the old log's Sessions history and session pages send old links (TRAK-426, TRAK-783). */
 export const PAST_TRAININGS_PATH = `${COACH_SCREEN_PATH.training}/past`
 

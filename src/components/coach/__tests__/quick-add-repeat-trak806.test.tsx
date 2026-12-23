@@ -51,8 +51,8 @@ function inDays(days: number) {
 
 async function openNewEvent() {
   renderApp('/coach/schedule')
-  await userEvent.click(await screen.findByRole('button', { name: 'Quick add' }))
-  const menu = await screen.findByRole('menu', { name: 'Quick add' })
+  await userEvent.click(await screen.findByRole('button', { name: 'Create' }))
+  const menu = await screen.findByRole('menu', { name: 'Create' })
   await userEvent.click(within(menu).getByRole('menuitem', { name: 'New event' }))
   return screen.findByRole('dialog', { name: 'New event' })
 }

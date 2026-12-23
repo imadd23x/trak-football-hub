@@ -99,8 +99,9 @@ export function QuickAdd({ onSaved }: { onSaved?: () => void; corner?: 'top' | '
   return null
 }
 
-/** The coach's "+". `bar`: round, in the phone's glass tab bar, growing upward. `top`: "+ Create" at a laptop's top right, growing down. */
-export function CoachCreate({ placement, onSaved }: { placement: 'bar' | 'top'; onSaved?: () => void }) {
+/** The coach's "+". `bar`: round, in the phone's glass tab bar, growing upward. `top`: "+ Create" at a laptop's top right, growing down.
+ *  `quiet`: white, on an opened page (design rules A7b); its menu and forms stay as they are. It is called Create on every screen. */
+export function CoachCreate({ placement, quiet, onSaved }: { placement: 'bar' | 'top'; quiet?: boolean; onSaved?: () => void }) {
   const { user } = useAuth()
   const { t } = useTranslation()
   // TRAK-176: a new event belongs to the squad picked; wait until the squads are known.
@@ -291,9 +292,9 @@ export function CoachCreate({ placement, onSaved }: { placement: 'bar' | 'top'; 
   const dialogFace = faces.find(face => face.id === view && inDialog(face.id))
   const returnFocus = useReturnFocus(opener, createButton)
   return <>
-    <ActionMorph label={bar ? t('nav:quickAdd') : t('nav:create')} anchor={bar ? 'bottom' : 'top'} lift={bar ? keyboard : 0}
+    <ActionMorph label={t('nav:create')} anchor={bar ? 'bottom' : 'top'} lift={bar ? keyboard : 0}
       // At the top the root needs a size of its own: in the bar the slot gives it one.
-      className={bar ? undefined : 'arc'} style={bar ? undefined : { width: topWidth, height: 44 }} rows={rows}
+      className={[bar ? '' : 'arc', quiet ? 'create-quiet' : ''].join(' ').trim() || undefined} style={bar ? undefined : { width: topWidth, height: 44 }} rows={rows}
       view={dialogFace ? 'fab' : view} onViewChange={show} onSelect={choose} buttonRef={createButton}
       faces={faces.filter(face => !inDialog(face.id))}
       trigger={bar

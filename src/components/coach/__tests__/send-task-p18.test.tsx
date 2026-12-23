@@ -51,8 +51,8 @@ beforeEach(() => {
 
 async function openSendTask() {
   renderApp('/coach/schedule')
-  await userEvent.click(await screen.findByRole('button', { name: 'Quick add' }))
-  const menu = await screen.findByRole('menu', { name: 'Quick add' })
+  await userEvent.click(await screen.findByRole('button', { name: 'Create' }))
+  const menu = await screen.findByRole('menu', { name: 'Create' })
   await userEvent.click(await within(menu).findByRole('menuitem', { name: 'Send a task' }))
   return screen.findByRole('textbox', { name: 'What to do' })
 }
@@ -61,8 +61,8 @@ describe('Coach–player P18: Send a task from "+"', { timeout: 20_000 }, () => 
   it('is not offered where the academy\'s tasks switch is off', async () => {
     tasksOn = false
     renderApp('/coach/schedule')
-    await userEvent.click(await screen.findByRole('button', { name: 'Quick add' }))
-    const menu = await screen.findByRole('menu', { name: 'Quick add' })
+    await userEvent.click(await screen.findByRole('button', { name: 'Create' }))
+    const menu = await screen.findByRole('menu', { name: 'Create' })
     await waitFor(() => expect(within(menu).getAllByRole('menuitem').map(i => i.textContent)).toEqual(['Assess player', 'New event']))
   })
 

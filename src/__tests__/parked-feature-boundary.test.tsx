@@ -141,8 +141,8 @@ describe('retained coach entry points', () => {
     ])))
     renderApp('/coach/home')
     // TRAK-262: Home's Assess card left; the "+" has Assess player.
-    await userEvent.click(await screen.findByRole('button', { name: 'Quick add' }))
-    await userEvent.click(within(await screen.findByRole('menu', { name: 'Quick add' })).getByRole('menuitem', { name: 'Assess player' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Create' }))
+    await userEvent.click(within(await screen.findByRole('menu', { name: 'Create' })).getByRole('menuitem', { name: 'Assess player' }))
     await waitFor(() => expect(window.location.pathname).toBe('/coach/assess'))
     expect(await screen.findByRole('heading', { name: 'Assessment' })).toBeInTheDocument()
     expect(screen.queryByText('Quick Assess')).toBeNull()

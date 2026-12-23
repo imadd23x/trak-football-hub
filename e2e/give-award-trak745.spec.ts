@@ -50,7 +50,7 @@ for (const [width, height, label] of [[1280, 800, 'laptop'], [390, 844, 'phone']
     await page.setViewportSize({ width, height })
     await backend(context, given, unexpected)
     await page.goto('/coach/schedule')
-    const menuName = label === 'laptop' ? 'Create' : 'Quick add'
+    const menuName = 'Create'
     await page.getByRole('button', { name: menuName, exact: true }).click()
     await page.getByRole('menu', { name: menuName }).getByRole('menuitem', { name: 'Give an award' }).click()
     // The laptop's in Create's pop-up (TRAK-711); the phone's grows out of the "+" as Send a task does.

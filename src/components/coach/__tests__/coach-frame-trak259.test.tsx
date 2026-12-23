@@ -67,7 +67,7 @@ describe('TRAK-259: the coach\'s frame', { timeout: 20_000 }, () => {
     expect(within(tabs).getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Home', 'Squad'])
     expect(within(tabs).getByRole('tab', { name: 'Home' })).toHaveAttribute('aria-selected', 'true')
     const nav = tabs.closest('nav')!
-    expect(within(nav).getByRole('button', { name: 'Quick add' })).toBeInTheDocument()
+    expect(within(nav).getByRole('button', { name: 'Create' })).toBeInTheDocument()
     expect(screen.queryByRole('tab', { name: /Feedback|Profile|Calendar|Events/ })).toBeNull()
   })
 

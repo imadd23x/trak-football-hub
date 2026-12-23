@@ -59,15 +59,15 @@ describe('TRAK-602: the coach posts an announcement to their squad', { timeout: 
   it('is not offered in "+" where the announcements switch is off', async () => {
     switches = ['events']
     renderApp('/coach/schedule')
-    await userEvent.click(await screen.findByRole('button', { name: 'Quick add' }))
-    const menu = await screen.findByRole('menu', { name: 'Quick add' })
+    await userEvent.click(await screen.findByRole('button', { name: 'Create' }))
+    const menu = await screen.findByRole('menu', { name: 'Create' })
     await waitFor(() => expect(within(menu).getAllByRole('menuitem').map(i => i.textContent)).toEqual(['Assess player', 'New event']))
   })
 
   it('opens from "+" when the switch is on', async () => {
     renderApp('/coach/schedule')
-    await userEvent.click(await screen.findByRole('button', { name: 'Quick add' }))
-    const menu = await screen.findByRole('menu', { name: 'Quick add' })
+    await userEvent.click(await screen.findByRole('button', { name: 'Create' }))
+    const menu = await screen.findByRole('menu', { name: 'Create' })
     await userEvent.click(await within(menu).findByRole('menuitem', { name: 'Post announcement' }))
     expect(await screen.findByRole('heading', { name: 'New announcement' })).toBeInTheDocument()
   })

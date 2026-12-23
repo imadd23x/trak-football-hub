@@ -61,8 +61,8 @@ describe('TRAK-715: Assess player on a laptop opens in the pop-up', { timeout: 2
   it('a phone still goes to the Assessment page', async () => {
     screenIs(false)
     renderApp('/coach/schedule')
-    await userEvent.click(await screen.findByRole('button', { name: 'Quick add' }, { timeout: 5_000 }))
-    const menu = await screen.findByRole('menu', { name: 'Quick add' })
+    await userEvent.click(await screen.findByRole('button', { name: 'Create' }, { timeout: 5_000 }))
+    const menu = await screen.findByRole('menu', { name: 'Create' })
     await userEvent.click(within(menu).getByRole('menuitem', { name: 'Assess player' }))
     await waitFor(() => expect(window.location.pathname).toBe('/coach/assess'))
     expect(screen.queryByRole('dialog', { name: 'Assess player' })).toBeNull()

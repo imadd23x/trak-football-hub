@@ -132,9 +132,9 @@ describe('TRAK-270, TRAK-424: one add button, and needs you in yellow', { timeou
   it('has no add button of its own, and the frame\'s "+" opens New event on the chosen day', async () => {
     await open()
     expect(screen.queryByRole('button', { name: 'Add event' })).toBeNull()
-    expect(screen.getAllByRole('button', { name: 'Quick add' })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: 'Create' })).toHaveLength(1)
     await userEvent.click(cell('2026-10-21'))
-    await userEvent.click(screen.getByRole('button', { name: 'Quick add' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Create' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'New event' }))
     const form = await screen.findByRole('dialog', { name: 'New event' })
     expect(within(form).getByRole('button', { name: /^Date\b/ })).toHaveTextContent(/21 Oct/)

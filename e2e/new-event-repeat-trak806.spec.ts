@@ -82,8 +82,8 @@ for (const [device, size, open] of [
     await page.getByRole('menu', { name: 'Create' }).getByRole('menuitem', { name: 'New event' }).click()
   }],
   ['phone', { width: 390, height: 844 }, async (page: Page) => {
-    await page.getByRole('button', { name: 'Quick add' }).click()
-    await page.getByRole('menu', { name: 'Quick add' }).getByRole('menuitem', { name: 'New event' }).click()
+    await page.getByRole('button', { name: 'Create' }).click()
+    await page.getByRole('menu', { name: 'Create' }).getByRole('menuitem', { name: 'New event' }).click()
   }],
 ] as const) {
   test(`on a ${device}, New event's Repeats weekly makes every week as drafts in one write`, async ({ page, context }) => {
@@ -110,8 +110,8 @@ for (const [device, size, open] of [
 for (const [device, size, open] of [
   ['laptop', { width: 1280, height: 800 }, (page: Page) => page.getByRole('button', { name: 'Create', exact: true }).click()
     .then(() => page.getByRole('menu', { name: 'Create' }).getByRole('menuitem', { name: 'New event' }).click())],
-  ['phone', { width: 390, height: 844 }, (page: Page) => page.getByRole('button', { name: 'Quick add' }).click()
-    .then(() => page.getByRole('menu', { name: 'Quick add' }).getByRole('menuitem', { name: 'New event' }).click())],
+  ['phone', { width: 390, height: 844 }, (page: Page) => page.getByRole('button', { name: 'Create' }).click()
+    .then(() => page.getByRole('menu', { name: 'Create' }).getByRole('menuitem', { name: 'New event' }).click())],
 ] as const) {
   test(`on a ${device}, an off Repeats weekly switch is visible without hovering`, async ({ page, context }) => {
     const unexpected: string[] = []

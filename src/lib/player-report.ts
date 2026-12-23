@@ -3,6 +3,7 @@ import { addDays, format, parseISO } from 'date-fns'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
 import { dateLocale, i18n } from '@/lib/i18n'
+import { bandWord } from '@/lib/band-words'
 import { scoreToBand } from '@/lib/rating-engine'
 import { BANDS, bandConfig, type BandConfig } from '@/lib/types'
 import { evaluationDates, rhythmOf, type EvaluationDue } from '@/lib/evaluation'
@@ -262,7 +263,7 @@ export function levelOf(reports: FamilyReport[]) {
   const band = latest ? reportSummary(latest.report).overall : null
   if (!latest || !band) return null
   const change = bandChange(latest.report)
-  const line = change ? i18n.t(`common:level${change.way === 'up' ? 'Up' : change.way === 'down' ? 'Down' : 'Same'}`, { band: change.before.word, month: change.month }) : null
+  const line = change ? i18n.t(`common:level${change.way === 'up' ? 'Up' : change.way === 'down' ? 'Down' : 'Same'}`, { band: bandWord(change.before.word), month: change.month }) : null
   return { band, way: change?.way ?? null, line }
 }
 

@@ -14,6 +14,8 @@ import {
   bandStep, fullReportPath, levelOf, movedDown, movedUp, ratingsOn, reportPeriod, reportSummary, stepAfter, storySteps, type FamilyReport, type StoryStep,
 } from '@/lib/player-report'
 import { BANDS } from '@/lib/types'
+import { bandWord } from '@/lib/band-words'
+import { useFit } from '@/components/player/use-fit'
 import { dateLocale, useTranslation } from '@/lib/i18n'
 import { shownObjective } from '@/lib/objective-words'
 
@@ -45,13 +47,15 @@ function StepHeading({ children }: { children: ReactNode }) {
 function Level({ one }: { one: FamilyReport }) {
   const { t } = useTranslation()
   const level = levelOf([one])
+  const shown = level ? bandWord(level.band.word) : '—'
+  const wordRef = useFit<HTMLParagraphElement>(undefined, shown)
   const Arrow = level?.way === 'up' ? ArrowUp : level?.way === 'down' ? ArrowDown : ArrowRight
   const step = level ? bandStep(level.band) : 0
   const from = one.coachName ? t('common:fromCoachOn', { coach: t('common:coachNamed', { name: one.coachName }), day: dayOf(one.sent_at) }) : dayOf(one.sent_at)
   return <section aria-labelledby="story-level" data-story="level" className="grid min-h-full content-between gap-6 rounded-2xl bg-you p-5 text-on-you laptop:p-6">
-    <div className="grid gap-3">
+    <div className="grid min-w-0 gap-3">
       <h2 id="story-level" className="m-0 text-[15px] font-medium">{t('common:yourLevel')}</h2>
-      <p className="m-0 font-kit text-[96px] leading-[0.85] laptop:text-[112px]">{level?.band.word ?? '—'}</p>
+      <p ref={wordRef} className="m-0 min-w-0 whitespace-nowrap font-kit text-[96px] leading-[0.85] [&:lang(el)]:leading-[1.1] laptop:text-[112px]">{shown}</p>
       {level?.line && <p className="m-0 flex items-center gap-1.5 text-[17px] font-medium"><Arrow size={18} aria-hidden="true" />{level.line}</p>}
       <div aria-hidden="true" className="grid grid-cols-5 gap-1.5">
         {BANDS.map((b, i) => <div key={b.word} data-filled={i < step ? '' : undefined} className={`h-2 rounded-full ${i < step ? 'bg-on-you' : 'bg-on-you/25'}`} />)}

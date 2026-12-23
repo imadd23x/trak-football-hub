@@ -5,6 +5,8 @@ import { DetailLink } from '@/components/player/DetailOverList'
 import { bandStep, levelOf, reportMonth, seasonColumns, type FamilyReport } from '@/lib/player-report'
 import { BANDS, PINE_BANDS } from '@/lib/types'
 import { dateLocale, useTranslation } from '@/lib/i18n'
+import { bandWord } from '@/lib/band-words'
+import { useFit } from '@/components/player/use-fit'
 import { useSeenMarks } from '@/lib/seen-marks'
 
 /* TRAK-732 (Player look 9/15, index TRAK-723): Development › Reports in the player look, the level first. Your level:
@@ -18,16 +20,19 @@ import { useSeenMarks } from '@/lib/seen-marks'
 const card = 'rounded-2xl border border-line bg-surface'
 const colour = (word: string) => PINE_BANDS[word as keyof typeof PINE_BANDS].color
 
-/** Your level: the band in kit lettering, the line against the report before, the five steps. */
+/** Your level: the band in kit lettering, the line against the report before, the five steps. Greek falls back to Inter,
+ *  wider and with tails under the line: it shrinks to fit and has more line height (TRAK-895). */
 export function YourLevel({ reports }: { reports: FamilyReport[] }) {
   const { t } = useTranslation()
   const level = levelOf(reports)
+  const shown = level ? bandWord(level.band.word) : ''
+  const wordRef = useFit<HTMLParagraphElement>(undefined, shown)
   if (!level) return null
   const Arrow = level.way === 'up' ? ArrowUp : level.way === 'down' ? ArrowDown : ArrowRight
   const step = bandStep(level.band)
   return <section aria-labelledby="your-level" className={`${card} grid gap-3 p-5 laptop:p-6`}>
     <h2 id="your-level" className="m-0 text-sm font-normal text-ink-3">{t('common:yourLevel')}</h2>
-    <p className="m-0 font-kit text-[88px] leading-[0.85] text-ink laptop:text-[112px]">{level.band.word}</p>
+    <p ref={wordRef} className="m-0 min-w-0 whitespace-nowrap font-kit text-[88px] leading-[0.85] [&:lang(el)]:leading-[1.1] text-ink laptop:text-[112px]">{shown}</p>
     {level.line && <p className="m-0 flex items-center gap-1.5 text-[15px] text-ink">
       <Arrow size={16} aria-hidden="true" className="flex-none text-ink-2" />{level.line}
     </p>}
@@ -38,34 +43,39 @@ export function YourLevel({ reports }: { reports: FamilyReport[] }) {
   </section>
 }
 
-/** This season: a column per report, the next as a dashed outline, the band key under them. */
+/** This season: a column per report, the next as a dashed outline, the band key under them. Every column is the same
+ *  width. The words under them show only on a wide laptop: a season of monthly reports leaves a column about 20 px on a
+ *  phone, so there the key says them, the next report's too (TRAK-895). */
 export function SeasonColumns({ reports, next }: { reports: FamilyReport[]; next: string | null }) {
   const { t } = useTranslation()
   const columns = seasonColumns(reports)
   const nextMonth = next ? format(parseISO(next), 'LLL', { locale: dateLocale() }) : null
   return <div className={`${card} grid gap-4 p-5 laptop:p-6`}>
-    <ol aria-label={t('common:thisSeason')} className="m-0 grid list-none auto-cols-fr grid-flow-col items-end gap-2 p-0 laptop:gap-3">
-      {columns.map(c => <li key={c.id} aria-label={`${c.month}: ${c.band.word}`} className="grid gap-2 text-center">
+    <ol aria-label={t('common:thisSeason')} className="m-0 grid list-none auto-cols-fr grid-flow-col items-end gap-1.5 p-0 laptop:gap-3">
+      {columns.map(c => <li key={c.id} aria-label={`${c.month}: ${bandWord(c.band.word)}`} className="grid grid-cols-[minmax(0,1fr)] gap-2 text-center">
         <span aria-hidden="true" className="flex h-24 items-end laptop:h-32">
-          <span data-step={c.step} className="w-full rounded-xl" style={{ height: `${c.step * 20}%`, background: colour(c.band.word) }} />
+          <span data-step={c.step} className="w-full rounded-sm laptop:rounded-xl" style={{ height: `${c.step * 20}%`, background: colour(c.band.word) }} />
         </span>
         <span aria-hidden="true" className="grid">
-          <span className="text-[13px] font-medium text-ink">{c.band.word}</span>
-          <span className="text-[13px] text-ink-3">{c.month}</span>
+          <span className="hidden text-[13px] font-medium text-ink xl:block">{bandWord(c.band.word)}</span>
+          <span className="whitespace-nowrap text-xs text-ink-3 laptop:text-[13px]">{c.month}</span>
         </span>
       </li>)}
-      {nextMonth && <li aria-label={`${t('common:nextReport')}: ${nextMonth}`} className="grid gap-2 text-center">
-        <span aria-hidden="true" className="h-24 rounded-xl border-2 border-dashed border-line-strong laptop:h-32" />
+      {nextMonth && <li aria-label={`${t('common:nextReport')}: ${nextMonth}`} className="grid grid-cols-[minmax(0,1fr)] gap-2 text-center">
+        <span aria-hidden="true" className="h-24 rounded-sm border-2 border-dashed border-line-strong laptop:h-32 laptop:rounded-xl" />
         <span aria-hidden="true" className="grid">
-          <span className="text-[13px] font-medium text-ink-2">{t('common:nextReport')}</span>
-          <span className="text-[13px] text-ink-3">{nextMonth}</span>
+          <span className="hidden text-[13px] font-medium text-ink-2 xl:block">{t('common:nextReport')}</span>
+          <span className="whitespace-nowrap text-xs text-ink-3 laptop:text-[13px]">{nextMonth}</span>
         </span>
       </li>}
     </ol>
     <ul aria-label={t('common:bands')} className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 border-t border-line p-0 pt-3">
       {BANDS.map(b => <li key={b.word} className="flex items-center gap-1.5 text-[13px] text-ink-3">
-        <span aria-hidden="true" className="size-2 flex-none rounded-full" style={{ background: colour(b.word) }} />{b.word}
+        <span aria-hidden="true" className="size-2 flex-none rounded-full" style={{ background: colour(b.word) }} />{bandWord(b.word)}
       </li>)}
+      {nextMonth && <li aria-hidden="true" className="flex items-center gap-1.5 text-[13px] text-ink-3 xl:hidden">
+        <span className="size-2.5 flex-none rounded-[3px] border border-dashed border-line-strong" />{t('common:nextReport')}
+      </li>}
     </ul>
   </div>
 }

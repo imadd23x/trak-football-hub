@@ -9,6 +9,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell, NavBar, MetadataLabel } from '@/components/trak'
 import { IconPassport, IconHowItWorks } from '@/components/icons/TrakIcons'
 import { ChevronRight, Settings as SettingsIcon } from 'lucide-react'
+import { bandWord } from '@/lib/band-words'
 import { bandForScore, scoreColor } from '@/lib/rating-engine'
 import { ParentInviteCard } from '@/components/player/ParentInviteCard'
 import { PlayerConnections } from '@/components/player/PlayerConnections'
@@ -20,9 +21,10 @@ import { useFamilyAcademy, useFamilyLook } from '@/components/trak/FamilyFrame'
 import { FamilyPageTitle } from '@/components/trak/FamilyPageTitle'
 import { FamilyRows, familyCard, familyColumns, familyH2, familyStack } from '@/components/trak/FamilyPage'
 import { Avatar } from '@/components/arc/avatar/avatar'
-import { languageOf, useLanguage } from '@/lib/i18n'
+import { languageOf, useLanguage, useTranslation } from '@/lib/i18n'
 
 export default function PlayerProfilePage() {
+  useTranslation()
   const { user, profile } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -120,7 +122,7 @@ export default function PlayerProfilePage() {
                       <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: scoreColor(cat.score) }} />
                     </div>
                     <span className="text-[11px] font-semibold w-[68px] text-right flex-shrink-0 text-ink">
-                      {bandInfo.word}
+                      {bandWord(bandInfo.word)}
                     </span>
                   </div>
                 )
@@ -138,7 +140,7 @@ export default function PlayerProfilePage() {
                             {new Date(a.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                           </span>
                           <span className="flex items-center gap-2 text-[11px] font-semibold" style={{ color: band.text }}>
-                            {band.word}<ChevronRight size={14} className="text-ink-3" />
+                            {bandWord(band.word)}<ChevronRight size={14} className="text-ink-3" />
                           </span>
                         </button>
                       </li>

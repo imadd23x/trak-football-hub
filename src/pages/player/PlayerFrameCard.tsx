@@ -17,6 +17,7 @@ import { againstOf, matchDay, matchTitle, seasonTotals, usePlayerMatches, type P
 import { awardIcon, useAwardName, usePlayerAwards, type PlayerAward } from '@/lib/player-awards'
 import { bandChange, overallOf, reportMonth, reportSummary, useFamilyReports, type FamilyReport } from '@/lib/player-report'
 import { useTranslation } from '@/lib/i18n'
+import { bandWord } from '@/lib/band-words'
 import { usePlayerShirt } from '@/lib/player-shirt'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 
@@ -125,7 +126,7 @@ function MyCard({ who, latest, matches, readerId, awards }: { who: Who; latest: 
 
   if (reveal && change) return <div className={`${card} grid justify-items-start gap-4`}>
     <h2 className="m-0 text-[20px] font-medium tracking-[-0.01em] text-ink">{t('common:yourCardUpdated')}</h2>
-    <p className="m-0 text-[15px] text-ink-2">{t(change.way === 'up' ? 'common:levelUp' : 'common:levelDown', { band: change.before.word, month: change.month })}</p>
+    <p className="m-0 text-[15px] text-ink-2">{t(change.way === 'up' ? 'common:levelUp' : 'common:levelDown', { band: bandWord(change.before.word), month: change.month })}</p>
     <Button onClick={() => setReveal(false)}>{t('common:seeMyCard')}</Button>
   </div>
 

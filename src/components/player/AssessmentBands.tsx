@@ -1,3 +1,5 @@
+import { bandWord } from '@/lib/band-words'
+import { useTranslation } from '@/lib/i18n'
 import { bandForScore, scoreColor } from '@/lib/rating-engine'
 
 export type AssessmentScores = {
@@ -6,6 +8,7 @@ export type AssessmentScores = {
 
 /** One assessment's six coach bands: on player Home, and on the assessment's own screen (TRAK-171). */
 export function AssessmentBands({ scores }: { scores: AssessmentScores }) {
+  useTranslation()
   return (
     <ul aria-label="Your bands" className="space-y-3 mt-4">
       {[
@@ -28,7 +31,7 @@ export function AssessmentBands({ scores }: { scores: AssessmentScores }) {
               style={{ width: `${(cat.score / 10) * 100}%`, backgroundColor: scoreColor(cat.score) }} />
           </div>
           <span className="text-[11px] flex-shrink-0 w-[72px] text-right text-ink">
-            {band.word}
+            {bandWord(band.word)}
           </span>
         </li>
         )

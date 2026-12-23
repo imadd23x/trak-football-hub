@@ -1,6 +1,7 @@
-import { useLayoutEffect, useRef } from 'react'
 import { BANDS } from '@/lib/types'
 import { bandOfScore } from '@/lib/player-report'
+import { bandWord } from '@/lib/band-words'
+import { useFit } from '@/components/player/use-fit'
 import { useTranslation } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
@@ -12,26 +13,6 @@ import { cn } from '@/lib/utils'
 export const surnameOf = (name: string) => {
   const words = name.trim().split(/\s+/)
   return (words.length > 1 ? words.slice(1) : words).join(' ')
-}
-
-/** Kit lettering at `max` px, shrunk to the line when it's wider: never cut, never on two lines. Again once the font has
- *  loaded and when the card's width changes. */
-function useFit<T extends HTMLElement>(max: number, text: string) {
-  const ref = useRef<T>(null)
-  useLayoutEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const fit = () => {
-      el.style.fontSize = `${max}px`
-      if (el.clientWidth > 0 && el.scrollWidth > el.clientWidth) el.style.fontSize = `${Math.floor(max * el.clientWidth / el.scrollWidth)}px`
-    }
-    fit()
-    const observer = new ResizeObserver(fit)
-    if (el.parentElement) observer.observe(el.parentElement)
-    void document.fonts?.ready.then(fit)
-    return () => observer.disconnect()
-  }, [max, text])
-  return ref
 }
 
 type ShirtCardProps = {
@@ -61,8 +42,8 @@ export function ShirtCard({ name, academy, squad, shirt, position, level, counts
     {shirt != null && <p ref={shirtRef} data-shirt={shirt} className="m-0 whitespace-nowrap text-center font-kit leading-[0.85]">{shirt}</p>}
     {(position || band) && <div className="mt-4 flex items-center justify-between gap-3 text-[15px] font-semibold">
       <span>{position}</span>
-      {band && <span role="img" aria-label={`${t('common:level')}: ${band.word}`} className="inline-flex items-center gap-2">
-        <span aria-hidden="true">{band.word}</span>
+      {band && <span role="img" aria-label={`${t('common:level')}: ${bandWord(band.word)}`} className="inline-flex items-center gap-2">
+        <span aria-hidden="true">{bandWord(band.word)}</span>
         <span aria-hidden="true" className="flex gap-1">
           {BANDS.map((_, i) => <span key={i} {...(i < filled && { 'data-filled': '' })} className={cn('h-1.5 w-4 rounded-full', i < filled ? 'bg-on-you' : 'bg-on-you/25')} />)}
         </span>

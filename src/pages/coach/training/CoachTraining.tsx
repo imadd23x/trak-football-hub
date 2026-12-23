@@ -19,7 +19,7 @@ import {
   useDrafts, useHere, useNotes, usePastTrainings, usePlannedTrainings, useRegisters, useTrainings, type Draft, type Training,
 } from '@/components/coach/training/useTraining'
 import { NotesForm } from '@/components/coach/training/NotesForm'
-import { EVENT_COLOR, startedLocked } from '@/lib/coach-events'
+import { EVENT_COLOR, startPassed } from '@/lib/coach-events'
 import { squadName } from '@/lib/coach-week'
 import { openNewEvent } from '@/lib/create-day'
 import { PastPlanSheet } from '@/components/coach/training/PastPlanSheet'
@@ -238,7 +238,7 @@ function NextTraining({ training, phase, planned, draft, sessionId, onStart, onC
   const minutes = trainingMinutes(training)
   // TRAK-493: once the training is over it says "Finished", never "Started". TRAK-874: said once, as its status.
   const ended = useTrainingEnded(training)
-  const started = startedLocked(training)
+  const started = startPassed(training)
   const badge = cardBadge({ phase: ended ? 'after' : phase, started, planned, draft: !!draft })
   // Who's here opens as the register does everywhere else: published, not cancelled, started.
   const registerWhy = registerProblem({ ...training, event_type: 'training' }, new Date())

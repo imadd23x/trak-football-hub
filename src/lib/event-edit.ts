@@ -1,5 +1,5 @@
 import {
-  blankRepeat, formProblem, formToRow, pastDateProblem, repeatProblem, rowToForm, startedLocked, weekdayOf, whatProblem,
+  blankRepeat, formProblem, formToRow, pastDateProblem, repeatProblem, rowToForm, startPassed, weekdayOf, whatProblem,
   type EventForm, type EventKind, type EventRow, type Repeat,
 } from '@/lib/coach-events'
 import { localTodayISO } from '@/lib/event-time'
@@ -47,7 +47,7 @@ export const draftOf = (row: EventRow): GroupDraft => {
 
 /** A weekly repeat is offered on a draft that isn't a match, isn't in a series yet and hasn't started. */
 export const canRepeat = (row: EventRow) =>
-  !row.published && row.event_type !== 'match' && !row.series_id && !startedLocked(row)
+  !row.published && row.event_type !== 'match' && !row.series_id && !startPassed(row)
 
 /** A new repeat's weekdays: the ones chosen, and always the event's own day, as the event is already on it. */
 export const repeatDays = ({ form, repeat }: Pick<GroupDraft, 'form' | 'repeat'>) =>

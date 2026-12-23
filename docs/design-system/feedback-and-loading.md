@@ -46,3 +46,8 @@ from or went. It never delays the result. Reduced motion is respected.
 | A page failed to load | an inline Arc `alert` with Retry |
 | An action failed | a toast |
 | An action worked | a toast only where the screen doesn't already show the result |
+
+One exception (Imad, 23 Dec, TRAK-994): the coach's Matches and Training pages, when nothing is coming up, use Arc's
+Empty states block (`src/components/arc/blocks/empty-states/`). It's one drawing, a pitch or a cone, that changes
+from one to the other between the two pages. The same rule holds: one line and one action. Don't swap it for
+`empty-state`.

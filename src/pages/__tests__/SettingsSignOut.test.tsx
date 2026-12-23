@@ -19,8 +19,8 @@ beforeEach(() => { state.authenticated = true; signOut.mockReset(); });
 afterEach(cleanup);
 
 function tree() {
-  return (<MemoryRouter initialEntries={['/settings']}><Routes>
-    <Route path="/settings" element={<Settings />} />
+  return (<MemoryRouter initialEntries={['/settings/account']}><Routes>
+    <Route path="/settings/:page" element={<Settings />} />
     <Route path="/" element={<h1>Signed out landing</h1>} />
   </Routes></MemoryRouter>);
 }

@@ -52,23 +52,25 @@ test('a coach picks Ελληνικά on a laptop: the menu and Settings turn Gre
   const menu = page.getByRole('navigation', { name: 'Synthetic Academy' })
   await expect(menu.getByRole('button', { name: 'Squad' })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-  await page.getByRole('group', { name: 'Language' }).getByRole('button', { name: 'Ελληνικά' }).click()
+  // TRAK-992: Language is a Settings row; on a laptop it opens beside the list.
+  await page.getByRole('navigation', { name: 'Settings', exact: true }).getByRole('link', { name: /^Language/ }).click()
+  await page.getByRole('radiogroup', { name: 'Language' }).getByRole('radio', { name: 'Ελληνικά' }).click()
 
   await expect(menu.getByRole('button', { name: 'Ομάδα' })).toBeVisible()
   await expect(menu.getByRole('button', { name: 'Ρυθμίσεις' })).toHaveAttribute('aria-current', 'page')
   await expect(page.getByRole('heading', { name: 'Γλώσσα', exact: true })).toBeVisible()
-  await expect(page.getByRole('navigation', { name: 'Ενότητες ρυθμίσεων' }).getByRole('button'))
-    .toHaveText(['Προφίλ', 'Σύλλογος', 'Γλώσσα', 'Ειδοποιήσεις', 'Πώς λειτουργεί το Trak', 'Λογαριασμός'])
+  const rows = page.getByRole('navigation', { name: 'Ρυθμίσεις', exact: true })
+  await expect(rows.getByRole('link')).toHaveText([/^Τα στοιχεία σας$/, /^Σύλλογος/, /^ΓλώσσαΕλληνικά$/, /^Ειδοποιήσεις/, /^Πώς λειτουργεί το Trak$/, /^Λογαριασμός$/])
   // Kostas's words (10 Nov review): "+ Δημιουργία", wider than "+ Create", shows whole.
   const create = page.getByRole('button', { name: 'Δημιουργία' })
   await expect(create).toBeVisible()
   expect(await create.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
-  // A long section name wraps rather than running out of the list.
-  const how = page.getByRole('navigation', { name: 'Ενότητες ρυθμίσεων' }).getByRole('button', { name: 'Πώς λειτουργεί το Trak' })
+  // A long row name wraps rather than running out of the list.
+  const how = rows.getByRole('link', { name: 'Πώς λειτουργεί το Trak' })
   expect(await how.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
   await expect(page.locator('html')).toHaveAttribute('lang', 'el')
   await expect.poll(() => account.language).toBe('el')
-  await expect(page.getByRole('button', { name: 'Ελληνικά' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('radio', { name: 'Ελληνικά' })).toBeChecked()
   await page.waitForTimeout(600) // the switch's slide and the toast settle, for the picture
   await page.screenshot({ path: testInfo.outputPath('settings-greek-1440.png') })
 

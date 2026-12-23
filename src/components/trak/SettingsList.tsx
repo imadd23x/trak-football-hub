@@ -1,0 +1,84 @@
+import { useId, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import type { LucideIcon } from 'lucide-react'
+import { useSideMenuScreen } from '@/lib/side-menu-screen'
+import { FamilyRows } from './FamilyPage'
+
+/* TRAK-992 (design rules, 23 Dec; docs/design-system/navigation-and-basics.md, Settings): one Settings design on
+   every role. On a phone, a card of rows and each row opens its own page; on a laptop, the same rows as a list beside
+   the opened row, in one card. The page that shows it puts the person's card above it and names the opened row in its
+   own header (the coach's trail, the family frame's). */
+
+export interface SettingsItem {
+  id: string
+  label: string
+  icon: LucideIcon
+  /** What it is set to now, beside its name. */
+  value?: ReactNode
+  /** What the row opens. A row with neither this nor `href` only says something (a player's parent). */
+  content?: ReactNode
+  /** A row that opens a page of its own (How Trak works). */
+  href?: string
+}
+
+/** The row an address opens: /settings/language opens "language". */
+export const openedItem = (items: SettingsItem[], id: string | undefined) => items.find(item => item.id === id && item.content)
+
+const CARD = 'rounded-2xl border border-line bg-surface'
+const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
+
+/** The person's card above the rows: their mark, their name and up to two lines. */
+export function PersonCard({ mark, name, lines }: { mark: ReactNode; name: string; lines: (string | null | undefined | false)[] }) {
+  return <section className={`${CARD} flex items-center gap-4 p-5 laptop:p-6`}>
+    {mark}
+    <div className="grid min-w-0 gap-0.5">
+      <p className="truncate text-xl font-medium tracking-[-0.01em] text-ink">{name}</p>
+      {lines.filter(Boolean).map((line, at) => <p key={at} className={`text-ink-2 ${at ? 'text-[13px]' : 'text-[15px]'}`}>{line}</p>)}
+    </div>
+  </section>
+}
+
+/** A group on a row's page: a card on a phone. On a laptop the pane is the card, so the group is flat in it. */
+export function SettingsCard({ className = '', children }: { className?: string; children: ReactNode }) {
+  return <div className={`${CARD} px-5 laptop:rounded-none laptop:border-0 laptop:bg-transparent laptop:px-0 ${className}`}>{children}</div>
+}
+
+export function SettingsList({ items, open, to, label }: {
+  items: SettingsItem[]
+  /** The opened row's id, from the address. On a laptop the first row is open until one is picked. */
+  open?: string
+  to: (id: string) => string
+  /** Names the list for a screen reader: "Settings". */
+  label: string
+}) {
+  const wide = useSideMenuScreen()
+  const headingId = useId()
+  const opened = openedItem(items, open)
+  if (!wide) {
+    return opened ? <div className="grid grid-cols-[minmax(0,1fr)] gap-6">{opened.content}</div>
+      : <FamilyRows rows={items.map(({ id, label: name, value, icon: Icon, content, href }) =>
+          ({ key: id, label: name, value, icon: <Icon />, to: href ?? (content ? to(id) : undefined) }))} />
+  }
+  const shown = opened ?? items.find(item => item.content)
+  const line = 'flex min-h-11 items-center gap-3 rounded-[10px] px-3 py-1.5 text-[15px] text-ink'
+  return <div className={`${CARD} grid grid-cols-[280px_minmax(0,1fr)] overflow-hidden`}>
+    <nav aria-label={label} className="grid content-start gap-0.5 border-r border-line p-3">
+      {items.map(({ id, label: name, value, icon: Icon, content, href }) => {
+        const body = <>
+          <Icon size={18} aria-hidden="true" className="flex-none text-ink-2" />
+          <span className="min-w-0 flex-1">{name}</span>
+          {value != null && <span className="min-w-0 truncate text-[13px] font-normal text-ink-2">{value}</span>}
+        </>
+        if (!content && !href) return <div key={id} className={line}>{body}</div>
+        const current = id === shown?.id
+        // Picking another row swaps the pane: it is the same page, so Back leaves Settings and the trail stays one step.
+        return <Link key={id} to={href ?? to(id)} replace={!href && !!opened} aria-current={current ? 'page' : undefined}
+          className={`${line} ${FOCUS} ${current ? 'bg-raised font-medium' : 'hover:bg-raised/50'}`}>{body}</Link>
+      })}
+    </nav>
+    {shown && <section aria-labelledby={headingId} className="grid min-h-[420px] grid-cols-[minmax(0,1fr)] content-start gap-5 px-7 pb-7 pt-6">
+      <h2 id={headingId} className="text-lg font-medium text-ink">{shown.label}</h2>
+      <div className="grid max-w-[520px] grid-cols-[minmax(0,1fr)] gap-5">{shown.content}</div>
+    </section>}
+  </div>
+}

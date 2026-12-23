@@ -71,7 +71,7 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
     await page.screenshot({ path: info.outputPath(`coach-new-event-${label}.png`) })
     await page.keyboard.press('Escape')
 
-    await page.goto('/settings')
+    await page.goto('/settings/account')
     await page.getByRole('button', { name: 'Sign out' }).click()
     await expect(page).not.toHaveURL(/\/(coach|settings)/)
     await expect.poll(() => look(page)).toEqual(DAY)

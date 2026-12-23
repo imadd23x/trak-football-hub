@@ -1,8 +1,7 @@
 /**
- * TRAK-460: a coach adds, changes and removes their profile picture in Settings › Profile. A file that is not an image,
- * or is over 5 MB, is refused with a plain message before anything is sent. Only a coach gets the controls; a player or
- * guardian still reads "Profile photos are coming soon." Account deletion removes the picture first and stops, with a
- * message, if it cannot.
+ * TRAK-460: a coach adds, changes and removes their profile picture in Settings › Your details (TRAK-992: a row's own
+ * page). A file that is not an image, or is over 5 MB, is refused with a plain message before anything is sent. Only a
+ * coach gets the controls. Account deletion removes the picture first and stops, with a message, if it cannot.
  */
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -48,8 +47,8 @@ vi.mock('@/lib/settings-account', () => {
   return { assertSettingsAccount: () => Promise.resolve(), getSettingsAccount: () => Promise.resolve({ client, user: { id: '46000000-0000-4000-8000-000000000001' } }) }
 })
 
-const renderSettings = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-  <MemoryRouter><Settings /></MemoryRouter></QueryClientProvider>)
+const renderSettings = (row = 'details') => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+  <MemoryRouter initialEntries={[`/settings/${row}`]}><Settings /></MemoryRouter></QueryClientProvider>)
 const fileInput = () => document.querySelector('input[type=file]') as HTMLInputElement
 const pick = (file: File) => fireEvent.change(fileInput(), { target: { files: [file] } })
 const png = (size = 1024) => Object.defineProperty(new File(['x'], 'me.png', { type: 'image/png' }), 'size', { value: size })
@@ -67,7 +66,6 @@ describe('TRAK-460: a coach\'s profile picture', () => {
   it('uploads an image under the coach\'s own id and points the profile at it', async () => {
     renderSettings()
     expect(await screen.findByRole('button', { name: 'Add photo' })).toBeInTheDocument()
-    expect(screen.queryByText('Profile photos are coming soon.')).toBeNull()
     const file = png()
     pick(file)
     await waitFor(() => expect(messages.success).toHaveBeenCalledWith('Photo updated.'))
@@ -119,16 +117,17 @@ describe('TRAK-460: a coach\'s profile picture', () => {
     account.avatar = COACH
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     account.remove.mockResolvedValue({ data: null, error: { message: 'denied' } })
-    renderSettings()
+    renderSettings('account')
     fireEvent.click(await screen.findByRole('button', { name: 'Delete my account' }))
     await waitFor(() => expect(messages.error).toHaveBeenCalledWith(expect.stringContaining('your account was not deleted')))
     expect(account.rpc).not.toHaveBeenCalled()
   })
 
-  it('gives a player no controls: the coming-soon line stays', async () => {
+  it('gives a player no controls', async () => {
     account.role = 'player'
     renderSettings()
-    expect(await screen.findByText('Profile photos are coming soon.')).toBeInTheDocument()
+    expect(await screen.findByText('Name')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /photo/i })).toBeNull()
     expect(fileInput()).toBeNull()
   })
 })

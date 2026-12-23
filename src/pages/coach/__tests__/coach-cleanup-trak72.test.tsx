@@ -11,7 +11,7 @@
  *      to share an invite code
  */
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
@@ -79,8 +79,9 @@ describe('TRAK-72 / TRAK-418 the old Profile and manual addresses', () => {
     const writes = profileWrites()
     renderApp('/coach/profile')
     await waitFor(() => expect(window.location.pathname).toBe('/settings'))
-    // Settings shows the role twice (the header line and the Club section), and the age group once.
+    // Settings shows the role on the coach's card, and the age group on the Club row's page (TRAK-992).
     expect((await screen.findAllByText('Head Coach')).length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByRole('link', { name: /^Club/ }))
     expect(await screen.findByText('U15s')).toBeInTheDocument()
     expect(screen.queryByText(/invite code/i)).toBeNull()
     await new Promise(resolve => setTimeout(resolve, 50))
@@ -198,7 +199,7 @@ describe('TRAK-72 item 11: the club comes from the academy', () => {
   // TRAK-418: Settings is the coach's profile now (the old Profile page is gone).
   it('Settings names the academy and never shows a stale typed club', async () => {
     coachInAcademy('Old Typed Club')
-    renderApp('/settings')
+    renderApp('/settings/club') // TRAK-992: the Club row's page
     expect(await screen.findByText('Synthetic Academy FC')).toBeInTheDocument()
     expect(screen.getByText('U15s')).toBeInTheDocument()
     expect(screen.queryByText('Old Typed Club')).toBeNull()

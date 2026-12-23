@@ -6,7 +6,7 @@
  * profile. Real App, AuthProvider and SDK, with MSW behind them.
  */
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../tests/support/render-app'
@@ -49,8 +49,10 @@ describe('TRAK-12: staff are set up by Trak', () => {
         return HttpResponse.json(null)
       }),
     )
-    // TRAK-418: the old Profile page is gone; its address opens Settings, whose Club section is read-only (TRAK-459: with no line under its title).
+    // TRAK-418: the old Profile page is gone; its address opens Settings, whose Club row is read-only (TRAK-992: a row
+    // with its own page; TRAK-459: with no line under its title).
     renderApp('/coach/profile')
+    fireEvent.click(await screen.findByRole('link', { name: /^Club/ }))
     expect(await screen.findByRole('heading', { name: 'Club' })).toBeInTheDocument()
     expect(screen.queryByPlaceholderText('TRK-XXXX')).toBeNull()
     expect(screen.queryByRole('button', { name: /^join$/i })).toBeNull()

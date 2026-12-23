@@ -99,7 +99,7 @@ describe('TRAK-177: a 15–17 player\'s own consent', () => {
   it('lets a player who agreed withdraw in Settings, after confirming', async () => {
     setup('player-own-settings', { age: 16, consent_age: 15, required: false, own_choice: true })
     server.use(rpc('my_calendar_link', () => []), rpc('my_notification_settings', () => ({ event_reminders: true })))
-    renderApp('/settings')
+    renderApp('/settings/account') // TRAK-992: on Account, under its rows
     await userEvent.click(await screen.findByRole('button', { name: 'Withdraw my consent' }))
     expect(calls).toEqual([])
     await userEvent.click(screen.getByRole('button', { name: 'Yes, withdraw' }))
@@ -110,9 +110,8 @@ describe('TRAK-177: a 15–17 player\'s own consent', () => {
   it('shows nothing about own consent in Settings to a player whose parent decides', async () => {
     setup('player-own-settings-14', { age: 14, consent_age: 15, required: false, own_choice: null })
     server.use(rpc('my_calendar_link', () => []), rpc('my_notification_settings', () => ({ event_reminders: true })))
-    renderApp('/settings')
-    // TRAK-261: Calendar is a section of Arc's settings page (its menu names it too).
-    await screen.findByRole('heading', { name: 'Calendar' })
+    renderApp('/settings/account')
+    await screen.findByRole('button', { name: 'Delete my account' })
     expect(screen.queryByRole('button', { name: 'Withdraw my consent' })).not.toBeInTheDocument()
   })
 

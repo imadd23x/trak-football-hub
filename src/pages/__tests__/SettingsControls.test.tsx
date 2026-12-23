@@ -7,6 +7,7 @@ import { server } from '../../../tests/msw/server'
 import { SUPABASE_URL, rpc, table } from '../../../tests/msw/supabase'
 import Settings from '../Settings'
 import { ParentChildrenProvider } from '@/contexts/ParentChildrenContext'
+import { SIDE_MENU_QUERY } from '@/lib/side-menu-screen'
 
 type Role = 'player' | 'coach' | 'parent' | 'club'
 const state = vi.hoisted(() => ({
@@ -54,12 +55,19 @@ beforeEach(() => {
     rpc('family_feature_on', () => false),
   )
 })
-afterEach(cleanup)
+afterEach(() => { cleanup(); window.matchMedia = realMatchMedia })
+
+// TRAK-992: Settings is rows, each with its own page. On a laptop the rows are a list beside the opened row (Your
+// details until another is picked), so a test picks the row it is about.
+const realMatchMedia = window.matchMedia
+beforeEach(() => { window.matchMedia = ((query: string) => ({ ...realMatchMedia(query), matches: query === SIDE_MENU_QUERY })) as typeof window.matchMedia })
+const rows = () => screen.findByRole('navigation', { name: 'Settings' })
+const row = async (name: string) => fireEvent.click(within(await rows()).getByRole('link', { name: new RegExp(`^${name}`) }))
 
 function mount() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   // TRAK-261: a parent's Family and Consent read the family, as in the app.
-  return render(<QueryClientProvider client={client}><MemoryRouter><ParentChildrenProvider><Settings /></ParentChildrenProvider></MemoryRouter></QueryClientProvider>)
+  return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={['/settings']}><ParentChildrenProvider><Settings /></ParentChildrenProvider></MemoryRouter></QueryClientProvider>)
 }
 
 describe('settings controls reflect supported behavior', () => {
@@ -70,41 +78,34 @@ describe('settings controls reflect supported behavior', () => {
     const legacy = JSON.stringify({ notifyMatchUpdates: false, passportVisibility: 'link' })
     localStorage.setItem('trak.settings.v1', legacy)
     mount()
-    // The switches are read from the database, never from old browser values: J8.13's reminder
-    // setting for a parent or a player (TRAK-136), a coach's two in-app switches (TRAK-261).
-    if (role === 'parent' || role === 'player') {
-      expect(await screen.findByRole('switch', { name: 'Event reminders' })).toBeChecked()
-      expect(screen.getAllByRole('switch')).toHaveLength(1)
-    } else if (role === 'coach') {
-      expect(await screen.findByRole('switch', { name: "Can't make it" })).toBeChecked()
-      // TRAK-614: Needs you left Home, and its switch left Settings.
-      expect(screen.queryByRole('switch', { name: 'Needs you' })).toBeNull()
-      expect(screen.getAllByRole('switch')).toHaveLength(1)
-    } else {
-      expect(screen.queryByRole('switch')).not.toBeInTheDocument()
-      expect(screen.queryByRole('heading', { name: 'Notifications' })).not.toBeInTheDocument()
-    }
-    expect(screen.queryByText('Who can see my passport')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Anyone with link' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Send reset email' })).toBeEnabled()
+    const list = await rows()
+    // Your details. TRAK-460: only a coach has a picture to add (their own); G7 keeps every other role off photos.
     expect(screen.queryByRole('button', { name: 'Change profile photo' })).not.toBeInTheDocument()
-    // TRAK-460: only a coach has a picture to add (their own); G7 keeps every other role off photos.
     if (role === 'coach') expect(document.querySelector('input[type="file"]')).toBeInTheDocument()
     else expect(document.querySelector('input[type="file"]')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Sign out' })).toBeEnabled()
-    expect(screen.getByRole('button', { name: 'Delete my account' })).toBeEnabled()
-
     // TRAK-71: a player has no position or shirt-number editor here.
     if (role === 'player') expect(screen.queryByDisplayValue('8')).toBeNull()
     // TRAK-72 item 11: the academy's name, shown read-only.
-    if (role === 'coach') await screen.findByText('Test Academy')
+    if (role === 'coach') await screen.findAllByText('Test Academy')
     // TRAK-261 (Imad, 22 Oct): a parent's family and consent are in Settings too.
-    if (role === 'parent') {
-      expect(screen.getByRole('heading', { name: 'Family' })).toBeInTheDocument()
-      expect(screen.getByRole('heading', { name: 'Consent' })).toBeInTheDocument()
+    if (role === 'parent') for (const name of ['Family', 'Consent']) expect(within(list).getByRole('link', { name })).toBeInTheDocument()
+
+    // The switches are read from the database, never from old browser values: J8.13's reminder
+    // setting for a parent or a player (TRAK-136), a coach's in-app switch (TRAK-261).
+    if (role === 'club') expect(within(list).queryByRole('link', { name: /^Notifications/ })).toBeNull()
+    else {
+      await row('Notifications')
+      expect(await screen.findByRole('switch', { name: role === 'coach' ? "Can't make it" : 'Event reminders' })).toBeChecked()
+      // TRAK-614: Needs you left Home, and its switch left Settings.
+      expect(screen.getAllByRole('switch')).toHaveLength(1)
     }
-    // TRAK-459: no section has a line under its title, Consent included (Imad, 15 Nov).
-    expect(document.querySelectorAll('section > header > p')).toHaveLength(0)
+    expect(screen.queryByText('Who can see my passport')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Anyone with link' })).not.toBeInTheDocument()
+
+    await row('Account')
+    expect(screen.getByRole('button', { name: 'Send reset email' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Delete my account' })).toBeEnabled()
     expect(localStorage.getItem('trak.settings.v1')).toBe(legacy)
   })
 
@@ -112,12 +113,11 @@ describe('settings controls reflect supported behavior', () => {
     state.role = role
     mount()
     if (role === 'player' || role === 'parent') {
-      expect(await screen.findByText('Not added yet')).toBeInTheDocument()
+      await row('Calendar')
+      expect(await screen.findByText(/Not added yet/)).toBeInTheDocument()
       expect(screen.getByRole('heading', { name: 'Calendar' })).toBeInTheDocument()
     } else {
-      await screen.findByRole('button', { name: 'Sign out' })
-      expect(screen.queryByRole('heading', { name: 'Calendar' })).toBeNull()
-      expect(screen.queryByText('Not added yet')).toBeNull()
+      expect(within(await rows()).queryByRole('link', { name: /^Calendar/ })).toBeNull()
     }
   })
 
@@ -130,6 +130,7 @@ describe('settings controls reflect supported behavior', () => {
     }))
     mount()
     // TRAK-765: a player's Settings waits for the look switch (on, it would open Profile instead).
+    await row('Account')
     fireEvent.click(await screen.findByRole('button', { name: 'Send reset email' }))
     await waitFor(() => expect(state.success).toHaveBeenCalledWith('Check your email for a reset link'))
     expect(requests).toEqual([expect.objectContaining({ email: 'settings@example.test' })])
@@ -141,6 +142,7 @@ describe('settings controls reflect supported behavior', () => {
     server.use(http.post(`${SUPABASE_URL}/rest/v1/rpc/delete_my_account`, deletion))
     try {
       mount()
+      await row('Account')
       fireEvent.click(await screen.findByRole('button', { name: 'Delete my account' }))
       expect(confirm).toHaveBeenCalledWith(expect.stringContaining('academy history and consent records may be retained'))
       expect(confirm).not.toHaveBeenCalledWith(expect.stringContaining('deletes all your data'))
@@ -159,6 +161,7 @@ describe('settings controls reflect supported behavior', () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     try {
       mount()
+      await row('Account')
       fireEvent.click(await screen.findByRole('button', { name: 'Delete my account' }))
       const text = String(confirm.mock.calls[0]?.[0] ?? '')
       expect(text.includes('withdraws the approvals you gave')).toBe(warned)
@@ -181,20 +184,20 @@ describe('settings controls reflect supported behavior', () => {
     // TRAK-261: the name is a field; the save bar appears once it changes.
     const draft = screen.getByRole('textbox', { name: 'Full name' })
     expect(draft).toHaveValue('Settings User')
-    expect(screen.queryByRole('button', { name: 'Save changes' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
     fireEvent.change(draft, { target: { value: ' Revised Name ' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(state.error).toHaveBeenCalledWith('Could not save name'))
     expect(draft).toBeInTheDocument()
     expect(draft).toHaveValue(' Revised Name ')
     expect(state.success).not.toHaveBeenCalled()
 
     fail = false
-    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(state.success).toHaveBeenCalledWith('Name updated'))
     expect(requests).toEqual([{ full_name: 'Revised Name' }, { full_name: 'Revised Name' }])
     expect(screen.getByRole('textbox', { name: 'Full name' })).toHaveValue('Revised Name')
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Save changes' })).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument())
   })
 
   // TRAK-103: a player's name is the academy's roster name. The database
@@ -218,22 +221,24 @@ describe('settings controls reflect supported behavior', () => {
   })
 })
 
-// TRAK-261 (Imad, 22 Oct): Arc's settings page, each role exactly its sections; Billing became How Trak works.
-describe("Settings on Arc's settings page", () => {
+// TRAK-261 (Imad, 22 Oct): each role exactly its rows; Billing became How Trak works. TRAK-992: the one order.
+describe('Settings rows', () => {
   it.each<[Role, string[]]>([
-    // TRAK-406: everyone has Language, after Profile (and a coach's Club).
-    ['coach', ['Profile', 'Club', 'Language', 'Notifications', 'How Trak works', 'Account']],
-    ['parent', ['Profile', 'Language', 'Family', 'Consent', 'Notifications', 'Calendar', 'How Trak works', 'Account']],
-    ['player', ['Profile', 'Language', 'Notifications', 'Calendar', 'How Trak works', 'Account']],
-    ['club', ['Profile', 'Language', 'Access', 'How Trak works', 'Account']],
-  ])('a %s sees exactly their sections', async (role, sections) => {
+    // TRAK-406: everyone has Language, after Your details (and a coach's Club).
+    ['coach', ['Your details', 'Club', 'Language', 'Notifications', 'How Trak works', 'Account']],
+    ['parent', ['Your details', 'Language', 'Family', 'Consent', 'Notifications', 'Calendar', 'How Trak works', 'Account']],
+    ['player', ['Your details', 'Language', 'Notifications', 'Calendar', 'How Trak works', 'Account']],
+    ['club', ['Your details', 'Language', 'Access', 'How Trak works', 'Account']],
+  ])('a %s sees exactly their rows', async (role, names) => {
     state.role = role
     mount()
-    const nav = await screen.findByRole('navigation', { name: 'Settings sections' })
-    expect(within(nav).getAllByRole('button').map(b => b.textContent)).toEqual(sections)
-    for (const name of sections) expect(screen.getByRole('heading', { name })).toBeInTheDocument()
-    // TRAK-418: a coach reads their own page; everyone else the shared one.
-    expect(screen.getByRole('link', { name: 'Read how Trak works' })).toHaveAttribute('href', role === 'coach' ? '/coach/how-trak-works' : '/how-it-works')
+    const nav = await rows()
+    // A row's name is its first words; what it is set to now follows ("Language English").
+    expect(within(nav).getAllByRole('link').map(link => link.querySelector('span')?.textContent)).toEqual(names)
+    // The first row is open until another is picked.
+    expect(screen.getByRole('heading', { level: 2, name: 'Your details' })).toBeInTheDocument()
+    // TRAK-418: a coach reads their own page; everyone else the shared one. The row opens it.
+    expect(within(nav).getByRole('link', { name: 'How Trak works' })).toHaveAttribute('href', role === 'coach' ? '/coach/how-trak-works' : '/how-it-works')
   })
 
   it("a coach's switches each save their own column and nothing else", async () => {
@@ -245,6 +250,8 @@ describe("Settings on Arc's settings page", () => {
       return HttpResponse.json(body, { status: 201 })
     }))
     mount()
+    await row('Notifications')
+    expect(within(await rows()).getByRole('link', { name: 'Notifications On' })).toBeInTheDocument()
     fireEvent.click(await screen.findByRole('switch', { name: "Can't make it" }))
     await waitFor(() => expect(screen.getByRole('switch', { name: "Can't make it" })).not.toBeChecked())
     expect(saves).toEqual([{ user_id: 'settings-user', cant_make_it_alerts: false }])
@@ -265,7 +272,7 @@ describe('Settings → Notifications: event reminders', () => {
 
   it('is on until the parent turns it off, and saves exactly that for this account', async () => {
     server.use(saveHandler())
-    mount()
+    mount(); await row('Notifications')
     const reminders = await screen.findByRole('switch', { name: 'Event reminders' })
     expect(reminders).toBeChecked()
     expect(screen.getByText(/an email 2 days before each event/i)).toBeInTheDocument()
@@ -277,13 +284,13 @@ describe('Settings → Notifications: event reminders', () => {
 
   it('shows a saved "off" as off', async () => {
     server.use(table('notification_settings', [{ event_reminders: false }]))
-    mount()
+    mount(); await row('Notifications')
     expect(await screen.findByRole('switch', { name: 'Event reminders' })).not.toBeChecked()
   })
 
   it('a failed save stays as it was and says so', async () => {
     server.use(saveHandler(true))
-    mount()
+    mount(); await row('Notifications')
     const reminders = await screen.findByRole('switch', { name: 'Event reminders' })
     fireEvent.click(reminders)
     await waitFor(() => expect(state.error).toHaveBeenCalledWith("Couldn't save your reminder setting. Try again."))
@@ -293,7 +300,7 @@ describe('Settings → Notifications: event reminders', () => {
   it('a failed read offers a retry instead of showing a switch that may be wrong', async () => {
     server.use(http.get(`${SUPABASE_URL}/rest/v1/notification_settings`, () =>
       HttpResponse.json({ message: 'Synthetic failure' }, { status: 500 })))
-    mount()
+    mount(); await row('Notifications')
     expect(await screen.findByText("Couldn't load your reminder setting.")).toBeInTheDocument()
     expect(screen.queryByRole('switch')).not.toBeInTheDocument()
   })
@@ -302,6 +309,8 @@ describe('Settings → Notifications: event reminders', () => {
     state.role = 'player'
     state.email = 'striker7@child.trakfootball.com'
     mount()
+    expect(within(await rows()).queryByRole('link', { name: /^Notifications/ })).toBeNull()
+    await row('Account')
     await screen.findByRole('button', { name: 'Ask your guardian' })
     expect(screen.queryByRole('switch')).not.toBeInTheDocument()
   })

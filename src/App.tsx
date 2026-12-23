@@ -218,6 +218,8 @@ const App = () => (
                 Settings and How Trak works are shared; the frame shows only for a coach. */}
             <Route element={<CoachFrame />}>
             <Route path="/settings" element={<Settings />} />
+            {/* TRAK-992: a Settings row's own page (/settings/language). */}
+            <Route path="/settings/:page" element={<Settings />} />
             <Route path="/how-it-works" element={<HowTrakWorks />} />
             <Route path="/coach/home" element={<RouteGuard allowedRole="coach"><CoachHomePage /></RouteGuard>} />
             {/* TRAK-351: /coach/squad/player/:id is a player's own page, inside Squad so the list keeps its place. */}

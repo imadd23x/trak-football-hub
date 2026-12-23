@@ -28,7 +28,8 @@ describe("TRAK-418: a coach's own How Trak works", () => {
   it('Settings opens it, and it is written for a coach, not a player', async () => {
     coach('coach-418-a', () => true)
     renderApp('/settings')
-    await userEvent.click(await screen.findByRole('link', { name: 'Read how Trak works' }))
+    // TRAK-992: How Trak works is a Settings row, and the row opens the page.
+    await userEvent.click(await screen.findByRole('link', { name: 'How Trak works' }))
     await waitFor(() => expect(window.location.pathname).toBe('/coach/how-trak-works'))
     expect(await screen.findByRole('heading', { level: 1, name: 'How Trak works' })).toBeInTheDocument()
     // Kostas, 12 Nov: in the order a coach meets Trak, then the four core jobs. The switches answer after the page opens.

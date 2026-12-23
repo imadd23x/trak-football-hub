@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client'
 import Settings from '../Settings'
 import { PlayerConnections } from '@/components/player/PlayerConnections'
 import { ParentChildrenProvider } from '@/contexts/ParentChildrenContext'
+import { SIDE_MENU_QUERY } from '@/lib/side-menu-screen'
 
 const messages = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
 vi.mock('sonner', () => ({ toast: { success: messages.success, error: messages.error, warning: vi.fn() } }))
@@ -100,29 +101,36 @@ beforeEach(async () => {
     }),
   )
 })
-afterEach(() => { cleanup(); client.clear(); vi.restoreAllMocks() })
+afterEach(() => { cleanup(); client.clear(); vi.restoreAllMocks(); window.matchMedia = realMatchMedia })
+
+// TRAK-992: Settings is rows, each with its own page. On a laptop the rows are a list beside the opened row (Your
+// details until another is picked), so a test stays on one page and picks the row it is about.
+const realMatchMedia = window.matchMedia
+beforeEach(() => { window.matchMedia = ((query: string) => ({ ...realMatchMedia(query), matches: query === SIDE_MENU_QUERY })) as typeof window.matchMedia })
+const row = (name: string) => fireEvent.click(within(screen.getByRole('navigation', { name: 'Settings' })).getByRole('link', { name: new RegExp(`^${name}`) }))
 
 function mount() {
   return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={['/settings']}><AuthProvider>
     {/* TRAK-261: a parent's Family and Consent read the family, as in the app. */}
-    <ParentChildrenProvider><Controls /><Routes><Route path="/settings" element={<Settings />} /><Route path="/" element={<h1>Signed out landing</h1>} /></Routes></ParentChildrenProvider>
+    <ParentChildrenProvider><Controls /><Routes><Route path="/settings" element={<Settings />} /><Route path="/settings/:page" element={<Settings />} /><Route path="/" element={<h1>Signed out landing</h1>} /></Routes></ParentChildrenProvider>
   </AuthProvider></MemoryRouter></QueryClientProvider>)
 }
 function mountConnections() {
   return render(<QueryClientProvider client={client}><MemoryRouter><AuthProvider><PlayerConnections /></AuthProvider></MemoryRouter></QueryClientProvider>)
 }
-// TRAK-261: the name is a field (Arc's settings page); a change brings the save bar.
+// TRAK-261: the name is a field; a change brings the save bar under it.
 const nameField = () => screen.getByRole('textbox', { name: 'Full name' })
 async function ready() { await screen.findByDisplayValue('Synthetic Parent A') }
 async function switchToB() {
   fireEvent.click(screen.getByRole('button', { name: 'Sign in B' }))
   await waitFor(() => expect(screen.getByTestId('identity')).toHaveTextContent('b:b'))
-  await screen.findByDisplayValue('Synthetic Parent B')
+  // B's own card, beside the name the test's own output shows.
+  await waitFor(() => expect(screen.getAllByText('Synthetic Parent B').length).toBeGreaterThan(1))
 }
 const chooseName = (value: string) => {
   fireEvent.change(nameField(), { target: { value } })
 }
-const save = () => fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+const save = () => fireEvent.click(screen.getByRole('button', { name: 'Save' }))
 
 describe('Settings with real AuthProvider, route guard and Supabase SDK', () => {
   it('refreshes the visible/context name only after an acknowledged write', async () => {
@@ -148,7 +156,8 @@ describe('Settings with real AuthProvider, route guard and Supabase SDK', () => 
     expect(messages.success).not.toHaveBeenCalled()
     fail = false
     save()
-    await screen.findByText('Changes saved')
+    // Saved: nothing is left to save, so the bar goes.
+    await waitFor(() => expect(screen.queryByRole('group', { name: 'Unsaved changes' })).toBeNull())
     await waitFor(() => expect(messages.success).toHaveBeenCalledWith('Name updated'))
   })
 
@@ -159,6 +168,8 @@ describe('Settings with real AuthProvider, route guard and Supabase SDK', () => 
     await switchToB()
     expect(screen.queryByAltText('Profile')).not.toBeInTheDocument()
     expect(screen.queryByDisplayValue('Unsubmitted A draft')).not.toBeInTheDocument()
+    expect(screen.getByDisplayValue('Synthetic Parent B')).toBeInTheDocument()
+    row('Account')
     expect(screen.getByText('b@synthetic.test.invalid')).toBeInTheDocument()
     expect(requests.filter(r => r.path === 'storage')).toEqual([])
   })
@@ -168,11 +179,12 @@ describe('Settings with real AuthProvider, route guard and Supabase SDK', () => 
     let loads = 0
     server.use(http.get(`${url}/rest/v1/coach_details`, ({ request }) => { loads++; return rowResponse(request, { team: 'U15', coach_role: 'Head Coach', organization_id: 'org-a' }) }),
       http.post(`${url}/auth/v1/token`, () => HttpResponse.json(session('a', 'token-a-refreshed'))))
-    mount(); await ready(); await screen.findByText('Synthetic Academy')
+    // The academy is on the coach's card and beside the Club row.
+    mount(); await ready(); await screen.findAllByText('Synthetic Academy')
     chooseName('Unsubmitted A name')
     await act(async () => { const { error } = await supabase.auth.refreshSession(); expect(error).toBeNull() })
     expect(screen.getByDisplayValue('Unsubmitted A name')).toBeInTheDocument()
-    expect(screen.getByText('Synthetic Academy')).toBeInTheDocument()
+    expect(screen.getAllByText('Synthetic Academy').length).toBeGreaterThan(0)
     expect(loads).toBe(1)
   })
 
@@ -184,12 +196,12 @@ describe('Settings with real AuthProvider, route guard and Supabase SDK', () => 
       return failB ? HttpResponse.json({ message: 'unavailable' }, { status: 403 }) : rowResponse(request, { organization_id: 'org-b' })
     }))
     mount(); await ready(); await waitFor(() => expect(started).toBe(true))
-    await switchToB(); await screen.findByRole('alert')
+    await switchToB(); row('Club'); await screen.findByRole('alert')
     await act(async () => { held.resolve(); await held.promise; await new Promise(resolve => setTimeout(resolve, 20)) })
     expect(screen.queryByText('Late A academy')).not.toBeInTheDocument()
     failB = false
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
-    // The academy shows in the Club section and under the coach's name.
+    // The academy shows in the Club row and under the coach's name.
     expect((await screen.findAllByText('B academy')).length).toBeGreaterThan(0)
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
@@ -203,7 +215,7 @@ describe('Settings with real AuthProvider, route guard and Supabase SDK', () => 
     mount(); await waitFor(() => expect(screen.getAllByText(profiles.a.full_name).length).toBeGreaterThan(1))
     expect(screen.queryByText('Position')).toBeNull()
     expect(screen.queryByText('Shirt number')).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Save changes' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
     expect(screen.queryByText('Connections')).toBeNull()
   })
 
@@ -280,25 +292,26 @@ describe('Settings with real AuthProvider, route guard and Supabase SDK', () => 
   it('shows a coach their academy, age group and role read-only, and writes nothing', async () => {
     profiles.a.role = 'coach'
     mount(); await ready()
-    await screen.findByText('Synthetic Academy')
+    // The only input on Your details is the display name (TRAK-261: always a field, saved by the save bar).
+    expect(screen.getAllByRole('textbox')).toEqual([nameField()])
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
+    row('Club')
+    expect((await screen.findAllByText('Synthetic Academy')).length).toBeGreaterThan(0)
     expect(screen.getByText('U15')).toBeInTheDocument()
-    expect(screen.getByText('Head Coach')).toBeInTheDocument()
-    // TRAK-459: no section has a line under its title.
+    expect(screen.getAllByText('Head Coach').length).toBeGreaterThan(0)
+    // TRAK-459: no row's page has a line under its title.
     expect(screen.queryByText(/Your academy sets these/)).toBeNull()
-    expect(document.querySelectorAll('section header p')).toHaveLength(0)
     expect(screen.queryByText('Typed club')).toBeNull()
     expect(screen.queryByPlaceholderText('Club name')).toBeNull()
     expect(screen.queryByRole('combobox')).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Save changes' })).toBeNull()
-    // The only input left on the page is the display name (TRAK-261: always a field, saved by the save bar).
-    expect(screen.getAllByRole('textbox')).toEqual([nameField()])
+    expect(screen.queryByRole('textbox')).toBeNull()
     expect(requests.filter(r => r.path === 'coach_details')).toEqual([])
   })
 
   it('shows a dash, not a typed club, for a coach with no academy', async () => {
     profiles.a.role = 'coach'
     server.use(http.get(`${url}/rest/v1/coach_details`, ({ request }) => rowResponse(request, { current_club: 'Typed club', team: null, coach_role: null, organization_id: null })))
-    mount(); await ready()
+    mount(); await ready(); row('Club')
     await screen.findByRole('heading', { name: 'Club' })
     expect(screen.getAllByText('—')).toHaveLength(3)
     expect(screen.queryByText('Typed club')).toBeNull()
@@ -344,14 +357,14 @@ describe('Settings with real AuthProvider, route guard and Supabase SDK', () => 
     server.use(http.post(`${url}/rest/v1/rpc/delete_my_account`, async ({ request }) => {
       deletes.push(request.headers.get('Authorization')!); await held.promise; return HttpResponse.json(null)
     }))
-    mount(); await ready()
+    mount(); await ready(); row('Account')
     fireEvent.click(screen.getByRole('button', { name: 'Delete my account' }))
     fireEvent.click(screen.getByRole('button', { name: 'Delete my account' }))
     await waitFor(() => expect(deletes).toEqual(['Bearer token-a'])); await switchToB()
     await act(async () => { held.resolve(); await held.promise; await new Promise(resolve => setTimeout(resolve, 20)) })
     expect(requests.filter(r => r.path === 'logout')).toEqual([])
     expect((await supabase.auth.getSession()).data.session?.user.id).toBe('b')
-    expect(screen.getByDisplayValue('Synthetic Parent B')).toBeInTheDocument()
+    expect(screen.getAllByText('Synthetic Parent B').length).toBeGreaterThan(1)
     expect(messages.error).not.toHaveBeenCalled()
   })
 
@@ -360,7 +373,7 @@ describe('Settings with real AuthProvider, route guard and Supabase SDK', () => 
     server.use(http.post(`${url}/rest/v1/rpc/delete_my_account`, ({ request }) => {
       expect(request.headers.get('Authorization')).toBe('Bearer token-a'); return HttpResponse.json(null)
     }))
-    mount(); await ready(); fireEvent.click(screen.getByRole('button', { name: 'Delete my account' }))
+    mount(); await ready(); row('Account'); fireEvent.click(screen.getByRole('button', { name: 'Delete my account' }))
     await screen.findByRole('heading', { name: 'Signed out landing' })
     expect(requests.filter(r => r.path === 'logout')).toEqual([{ method: 'POST', path: 'logout', authorization: 'Bearer token-a' }])
   })
@@ -369,9 +382,9 @@ describe('Settings with real AuthProvider, route guard and Supabase SDK', () => 
     let fail = true
     server.use(http.post(`${url}/auth/v1/logout`, () => fail
       ? HttpResponse.json({ message: 'offline' }, { status: 500 }) : new HttpResponse(null, { status: 204 })))
-    mount(); await ready(); fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+    mount(); await ready(); row('Account'); fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
     await waitFor(() => expect(messages.error).toHaveBeenCalled())
-    expect(screen.getByDisplayValue('Synthetic Parent A')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Account' })).toBeInTheDocument()
     expect((await supabase.auth.getSession()).data.session?.user.id).toBe('a')
     fail = false; fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
     await screen.findByRole('heading', { name: 'Signed out landing' })

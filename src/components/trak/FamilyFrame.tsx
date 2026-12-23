@@ -23,7 +23,8 @@ const UNDER: [RegExp, string][] = [
   [/^\/parent\/assessments/, '/parent/profile'],
   // TRAK-441 slice 5: an evaluation opens from Home's Latest evaluation, so it sits under Home (a match's stays under Events).
   // TRAK-529: a report opens from Home's Latest report.
-  [/^\/parent\/(season|assessment\/|report\/)/, '/parent/home'],
+  // TRAK-897: Consent with nothing to approve.
+  [/^\/parent\/(season|assessment\/|report\/|consent)/, '/parent/home'],
 ]
 
 /**

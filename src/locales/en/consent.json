@@ -19,6 +19,7 @@
   "loginsTitle": "Your children's logins",
   "viewLogin": "View {{name}}'s login",
   "createLogin": "Create {{name}}'s login",
+  "approvalsTitle": "Approvals",
   "nothingTitle": "Nothing to approve",
   "nothingText": "None of your children are waiting on your approval.",
   "reviewApprovals": "Review approvals",

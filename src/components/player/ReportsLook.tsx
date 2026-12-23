@@ -43,27 +43,29 @@ export function YourLevel({ reports }: { reports: FamilyReport[] }) {
   </section>
 }
 
-/** This season: a column per report, the next as a dashed outline, the band key under them. */
+/** This season: a column per report, the next as a dashed outline, the band key under them. Every column is the same
+ *  width. The words under them show only on a wide laptop: a season of monthly reports leaves a column about 20 px on a
+ *  phone, so there the key says them, the next report's too (TRAK-895). */
 export function SeasonColumns({ reports, next }: { reports: FamilyReport[]; next: string | null }) {
   const { t } = useTranslation()
   const columns = seasonColumns(reports)
   const nextMonth = next ? format(parseISO(next), 'LLL', { locale: dateLocale() }) : null
   return <div className={`${card} grid gap-4 p-5 laptop:p-6`}>
-    <ol aria-label={t('common:thisSeason')} className="m-0 grid list-none auto-cols-fr grid-flow-col items-end gap-2 p-0 laptop:gap-3">
-      {columns.map(c => <li key={c.id} aria-label={`${c.month}: ${bandWord(c.band.word)}`} className="grid gap-2 text-center">
+    <ol aria-label={t('common:thisSeason')} className="m-0 grid list-none auto-cols-fr grid-flow-col items-end gap-1.5 p-0 laptop:gap-3">
+      {columns.map(c => <li key={c.id} aria-label={`${c.month}: ${bandWord(c.band.word)}`} className="grid grid-cols-[minmax(0,1fr)] gap-2 text-center">
         <span aria-hidden="true" className="flex h-24 items-end laptop:h-32">
-          <span data-step={c.step} className="w-full rounded-xl" style={{ height: `${c.step * 20}%`, background: colour(c.band.word) }} />
+          <span data-step={c.step} className="w-full rounded-sm laptop:rounded-xl" style={{ height: `${c.step * 20}%`, background: colour(c.band.word) }} />
         </span>
         <span aria-hidden="true" className="grid">
-          <span className="text-[13px] font-medium text-ink">{bandWord(c.band.word)}</span>
-          <span className="text-[13px] text-ink-3">{c.month}</span>
+          <span className="hidden text-[13px] font-medium text-ink xl:block">{bandWord(c.band.word)}</span>
+          <span className="whitespace-nowrap text-xs text-ink-3 laptop:text-[13px]">{c.month}</span>
         </span>
       </li>)}
-      {nextMonth && <li aria-label={`${t('common:nextReport')}: ${nextMonth}`} className="grid gap-2 text-center">
-        <span aria-hidden="true" className="h-24 rounded-xl border-2 border-dashed border-line-strong laptop:h-32" />
+      {nextMonth && <li aria-label={`${t('common:nextReport')}: ${nextMonth}`} className="grid grid-cols-[minmax(0,1fr)] gap-2 text-center">
+        <span aria-hidden="true" className="h-24 rounded-sm border-2 border-dashed border-line-strong laptop:h-32 laptop:rounded-xl" />
         <span aria-hidden="true" className="grid">
-          <span className="text-[13px] font-medium text-ink-2">{t('common:nextReport')}</span>
-          <span className="text-[13px] text-ink-3">{nextMonth}</span>
+          <span className="hidden text-[13px] font-medium text-ink-2 xl:block">{t('common:nextReport')}</span>
+          <span className="whitespace-nowrap text-xs text-ink-3 laptop:text-[13px]">{nextMonth}</span>
         </span>
       </li>}
     </ol>
@@ -71,6 +73,9 @@ export function SeasonColumns({ reports, next }: { reports: FamilyReport[]; next
       {BANDS.map(b => <li key={b.word} className="flex items-center gap-1.5 text-[13px] text-ink-3">
         <span aria-hidden="true" className="size-2 flex-none rounded-full" style={{ background: colour(b.word) }} />{bandWord(b.word)}
       </li>)}
+      {nextMonth && <li aria-hidden="true" className="flex items-center gap-1.5 text-[13px] text-ink-3 xl:hidden">
+        <span className="size-2.5 flex-none rounded-[3px] border border-dashed border-line-strong" />{t('common:nextReport')}
+      </li>}
     </ul>
   </div>
 }

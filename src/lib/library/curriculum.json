@@ -270,6 +270,7 @@
      ],
      "ask": "What is the best way to finish the run?",
      "pitch": {
+      "moves": "ball",
       "view": "attack",
       "me": [
        50,
@@ -575,6 +576,7 @@
      ],
      "ask": "Where do you put the ball?",
      "pitch": {
+      "moves": "ball",
       "view": "attack",
       "me": [
        40,
@@ -1424,6 +1426,7 @@
      ],
      "ask": "Where does the cross go?",
      "pitch": {
+      "moves": "ball",
       "view": "attack",
       "me": [
        88,
@@ -1965,6 +1968,7 @@
      ],
      "ask": "Where does it go?",
      "pitch": {
+      "moves": "ball",
       "view": "defend",
       "me": [
        50,
@@ -2233,6 +2237,7 @@
      ],
      "ask": "Where do you play it?",
      "pitch": {
+      "moves": "ball",
       "view": "attack",
       "me": [
        50,
@@ -2713,8 +2718,8 @@
       ],
       "opponents": [
        [
-        38,
-        33
+        34,
+        34
        ],
        [
         68,
@@ -4643,6 +4648,7 @@
      ],
      "ask": "Where does the ball go?",
      "pitch": {
+      "moves": "ball",
       "view": "defend",
       "me": [
        58,

@@ -26,6 +26,8 @@ export interface ElasticSliderProps {
   format?: (value: number) => string;
   /** Show the value beside the label. The bubble over the thumb still appears while dragging or using keys. */
   showValue?: boolean;
+  /** Trak (TRAK-1000): false leaves the bubble out, for a page that already shows the value large. */
+  showBubble?: boolean;
   /** Icons at either end. The one on the side being pulled past its limit is pushed outward with the track. */
   startIcon?: ReactNode;
   endIcon?: ReactNode;
@@ -66,7 +68,7 @@ const bubbleEnter = { ...spring.snappy, opacity: { duration: duration.fast, ease
  * end and springs back with the release velocity, a value tag hangs off the thumb and sways with its speed, and marks act as detents
  * the thumb clicks into. Arrows, Shift+arrows, PageUp, PageDown, Home, and End work as in a native range input.
  */
-export function ElasticSlider({ label, value, defaultValue, onValueChange, onValueCommit, min = 0, max = 100, step: stepProp = 1, largeStep, marks, format, showValue = true, startIcon, endIcon, name, disabled, className }: ElasticSliderProps) {
+export function ElasticSlider({ label, value, defaultValue, onValueChange, onValueCommit, min = 0, max = 100, step: stepProp = 1, largeStep, marks, format, showValue = true, showBubble = true, startIcon, endIcon, name, disabled, className }: ElasticSliderProps) {
   const reduced = useReducedMotion() ?? false;
   const labelId = useId();
   const step = stepProp > 0 ? stepProp : 1;
@@ -285,7 +287,7 @@ export function ElasticSlider({ label, value, defaultValue, onValueChange, onVal
 
   const text = formatValue(current);
   const labelled = markList.filter(mark => mark.label);
-  const bubble = dragging || keyed || linger;
+  const bubble = showBubble && (dragging || keyed || linger);
 
   return <div className={[styles.root, className].filter(Boolean).join(" ")} data-disabled={disabled || undefined} data-dragging={dragging || undefined} data-tag={bubble || undefined} data-marks={labelled.length > 0 || undefined}>
     <div className={styles.header}>

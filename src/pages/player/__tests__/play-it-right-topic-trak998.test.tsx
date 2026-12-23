@@ -31,6 +31,7 @@ function backend(played: string[] = []) {
     rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame'].includes(p_feature as string)),
     rpcRows('family_academy', [{ name: 'Crescent Park', logo_url: null }]),
     rpc('my_tasks', () => []), rpc('season_plan_for_player', () => []),
+    table('play_it_right_best', []), rpc('save_play_it_right_best', body => (body as { p_best: number }).p_best),
     table('play_it_right_played', played.map(moment_id => ({ moment_id }))),
     http.post(`${SUPABASE_URL}/rest/v1/play_it_right_played`, async ({ request }) => {
       saved.push(await request.json())
@@ -40,8 +41,8 @@ function backend(played: string[] = []) {
   return saved
 }
 
-// TRAK-999's two kinds have their own test (play-it-right-cards-trak999); here they are only played through.
-const KINDS = ['call', 'reply', 'clock', 'fill', 'know', 'do', 'swipe', 'order']
+// TRAK-999's and TRAK-1000's kinds have their own tests; here they are only played through.
+const KINDS = ['call', 'reply', 'clock', 'fill', 'know', 'do', 'swipe', 'order', 'pitch', 'guess']
 const path = (id: string) => `/player/development/play-it-right/topic/${id}`
 const open = async (id: string) => {
   const c: Curriculum = await loadCurriculum()
@@ -120,6 +121,9 @@ describe('TRAK-998: a topic, from Start to Done', () => {
     const practice = rounds[5] as RoundOf<'do'>
     await heading('Now try it')
     expect(screen.getAllByRole('listitem').map(li => li.textContent)).toEqual(practice.steps.map((s, i) => `${i + 1}${s}`))
+    // Something to count (play-it-right-spot-guess-best-trak1000).
+    await press('I counted already')
+    await press('Save')
     await press('Done')
 
     expect(await screen.findByRole('heading', { name: 'Done' })).toBeInTheDocument()

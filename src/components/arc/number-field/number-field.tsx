@@ -36,6 +36,8 @@ export interface NumberFieldProps {
   size?: NumberFieldSize;
   /** A short note beside the label when a press meets a limit or a typed value passes one. `false` hides it; a function writes the copy. */
   limitHint?: boolean | ((edge: "min" | "max", limit: number) => string);
+  /** Trak (TRAK-1000): the two buttons' names in the reader's language. "Increase" and "Decrease" with the label without it. */
+  stepLabel?: (more: boolean) => string;
 }
 
 export type NumberFieldSize = "sm" | "md" | "lg";
@@ -215,11 +217,11 @@ function LimitNote({ id, edge, text }: { id: string; edge: 1 | -1 | 0; text: str
 }
 
 /** Pointer presses hold to repeat; keyboard and assistive clicks (detail 0) take one step. */
-function StepButton({ toward, label, disabled, controls, limit, pressed, iconRef, onPress, onRelease, onActivate }: { toward: 1 | -1; label: string; disabled?: boolean; controls: string; limit: boolean; pressed: boolean; iconRef: Ref<HTMLSpanElement>; onPress: () => void; onRelease: () => void; onActivate: () => void }) {
+function StepButton({ toward, name, disabled, controls, limit, pressed, iconRef, onPress, onRelease, onActivate }: { toward: 1 | -1; name: string; disabled?: boolean; controls: string; limit: boolean; pressed: boolean; iconRef: Ref<HTMLSpanElement>; onPress: () => void; onRelease: () => void; onActivate: () => void }) {
   const Icon = toward > 0 ? Plus : Minus;
   // A limit dims the button but keeps it focusable, so a press there strains the value instead of dropping focus.
   // Mouse presses keep focus where it was: an open draft commits with the step, and the stepper never steals the ring.
-  return <button type="button" className={styles.step} disabled={disabled} aria-controls={controls} aria-label={`${toward > 0 ? "Increase" : "Decrease"} ${label}`} aria-disabled={limit || undefined} data-pressed={pressed || undefined}
+  return <button type="button" className={styles.step} disabled={disabled} aria-controls={controls} aria-label={name} aria-disabled={limit || undefined} data-pressed={pressed || undefined}
     onPointerDown={event => { if (event.button === 0) onPress(); }} onPointerUp={onRelease} onPointerLeave={onRelease} onPointerCancel={onRelease}
     onMouseDown={event => event.preventDefault()} onClick={event => { if (event.detail === 0) onActivate(); }} onContextMenu={event => event.preventDefault()}>
     <span ref={iconRef} className={styles.icon}><Icon size={16} strokeWidth={1.75} aria-hidden="true" /></span>
@@ -231,7 +233,7 @@ function StepButton({ toward, label, disabled, controls, limit, pressed, iconRef
  * large steps, Home and End jump to the limits, and `scrub` lets the label be dragged. Typing edits a plain draft that
  * applies live while valid; the rolling digits return once it commits on Enter, blur, or the next step.
  */
-export function NumberField({ label, value, defaultValue = 0, onValueChange, min = 0, max = Number.MAX_SAFE_INTEGER, step: stepProp = 1, largeStep, description, disabled, id, prefix, suffix, scrub = false, locale = "en-US", formatOptions, size = "md", limitHint = true }: NumberFieldProps) {
+export function NumberField({ label, value, defaultValue = 0, onValueChange, min = 0, max = Number.MAX_SAFE_INTEGER, step: stepProp = 1, largeStep, description, disabled, id, prefix, suffix, scrub = false, locale = "en-US", formatOptions, size = "md", limitHint = true, stepLabel }: NumberFieldProps) {
   const reduced = useReducedMotion();
   const generatedId = useId();
   const inputId = id ?? generatedId;
@@ -440,7 +442,7 @@ export function NumberField({ label, value, defaultValue = 0, onValueChange, min
     setAnnouncement(spoken(latest.current));
   }
 
-  const stepper = (toward: 1 | -1) => ({ toward, label, disabled, controls: inputId, limit: toward > 0 ? shown >= max : shown <= min, pressed: pressed === toward });
+  const stepper = (toward: 1 | -1) => ({ toward, name: stepLabel?.(toward > 0) ?? `${toward > 0 ? "Increase" : "Decrease"} ${label}`, disabled, controls: inputId, limit: toward > 0 ? shown >= max : shown <= min, pressed: pressed === toward });
   /** A typed value past a limit holds a calm warning until it commits and springs back. */
   const outside: 1 | -1 | 0 = typed === null ? 0 : typed > max ? 1 : typed < min && underWarn ? -1 : 0;
   const noteEdge = limitHint ? outside || pushed : 0;

@@ -8,8 +8,10 @@ import { Button } from '@/components/arc/button/button'
 import { Skeleton } from '@/components/arc/skeleton/skeleton'
 import { DevelopmentTabs } from '@/components/player/DevelopmentTabs'
 import { Reveal } from '@/components/player/play-it-right/Reveal'
-import { PlayRound, ROUND_TITLE, playableRounds } from '@/components/player/play-it-right/rounds'
+import { ROUND_TITLE, playableRounds } from '@/components/player/play-it-right/round'
+import { PlayRound } from '@/components/player/play-it-right/rounds'
 import { topicById, type Topic } from '@/lib/library/curriculum'
+import { minuteStarted } from '@/lib/play-it-right-best'
 import { PLAY_IT_RIGHT, useCurriculum, usePlayed } from '@/lib/play-it-right-player'
 import { useTranslation } from '@/lib/i18n'
 
@@ -41,7 +43,12 @@ function PlayTopic({ topic, tacticalNote, played, markPlayed }: {
   const navigate = useNavigate()
   const rounds = playableRounds(topic)
   // -1 is the start and rounds.length the end. Chosen once, so saving a round doesn't move them on.
-  const [at, setAt] = useState(() => rounds.some(r => played.has(r.id)) ? rounds.findIndex(r => !played.has(r.id)) : -1)
+  // A minute they are counting in comes first (TRAK-1000).
+  const [at, setAt] = useState(() => {
+    const counting = rounds.findIndex(r => minuteStarted(r.id) !== null)
+    if (counting >= 0) return counting
+    return rounds.some(r => played.has(r.id)) ? rounds.findIndex(r => !played.has(r.id)) : -1
+  })
   const article = useRef<HTMLElement>(null)
   const opened = useRef(at)
   useEffect(() => {

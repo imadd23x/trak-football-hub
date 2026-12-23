@@ -130,5 +130,12 @@
   "pirFiveMoments": "Send five moments of that part",
   "pirDayFromToday": "Select a day from today on",
   "pirSquadTwoThatWeek": "This squad has two homework items that week",
-  "pirPlayerTwoThatWeek": "This player has two homework items that week"
+  "pirPlayerTwoThatWeek": "This player has two homework items that week",
+  "pirSelectTopic": "Select a Play It Right topic",
+  "pirNeverHomework": "This topic is never homework",
+  "pirTopicSquadOnly": "This topic goes to the whole squad",
+  "pirTopicRounds": "Send the rounds of that topic",
+  "pirBestPlayerOnly": "Only a player keeps their own best",
+  "pirNoBest": "This round keeps no best",
+  "pirBestNumber": "Enter a number from 0 to 999"
 }

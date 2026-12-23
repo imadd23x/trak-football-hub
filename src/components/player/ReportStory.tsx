@@ -98,9 +98,9 @@ function Did({ one, heading = true }: { one: FamilyReport; heading?: boolean }) 
     {heading ? <StepHeading><span id="story-did">{t('common:whatYouDid')}</span></StepHeading>
       : <h2 id="story-did" className="m-0 text-[17px] font-medium text-ink">{t('common:whatYouDid')}</h2>}
     {counts.length > 0 && <dl className="m-0 grid grid-cols-2 gap-3">
-      {counts.map(([label, n, total]) => <div key={label} className={`${tile} flex flex-col-reverse`}>
+      {counts.map(([label, n, total]) => <div key={label} className={`${tile} flex flex-col-reverse items-center justify-items-center text-center`}>
         <dt className="text-sm text-ink-3">{label}</dt>
-        <dd className="m-0 flex items-baseline gap-1.5 text-ink">
+        <dd className="m-0 flex items-baseline justify-center gap-1.5 text-ink">
           <span className="font-kit text-[44px] leading-none">{n}</span>
           <span className="text-sm text-ink-3">{t('common:ofTotal', { total })}</span>
         </dd>

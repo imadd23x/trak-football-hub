@@ -22,13 +22,20 @@ import styles from "./page-header.module.css";
    - No toast: a failed action's `notice` is pinned under the tabs (role="alert") until the next change.
    - React 18: no boolean `inert` prop.
    - TRAK-878 (Imad, 17 Dec, 4a-13): folded on a phone, the main button becomes Arc's Split button and the folded actions sit
-     under it, in place of a "…" beside it. `actionsAt="title"` puts the actions at the end of the title row and drops
-     the top row: a laptop, where the frame's top bar holds the trail. Once the title row is under the pinned tabs, the
-     actions come back at the end of the tabs (Imad, 18 Dec), so a coach far down the line-up can still save. */
+     under it, in place of a "…" beside it.
+   - TRAK-975 (Imad, 22 Dec: "in line with Arc's page header, how the tabs work and how the buttons follow"):
+     `actionsAt="title"` is a laptop, where the frame's top bar holds the trail. There the title and its status take the
+     trail's place in the pinned top row, with the actions at its end, so the actions sit in one place from the top of
+     the page to the bottom, as Arc's. Once the details are under the row, the title trades places with the compact
+     title. The tabs pin under the row and keep their width (TRAK-878 had the actions leave the title row and grow in
+     at the end of the tabs, which narrowed them). */
 
 /** Secondary actions fold into the overflow menu when the trail would get less room than this, and return with a little slack. */
 const LEAD_MIN = 240;
 const LEAD_RETURN = 272;
+/** Trak (TRAK-975): with the title in the top row, the actions fold sooner, so the title wraps less. */
+const TITLE_MIN = 400;
+const TITLE_RETURN = 432;
 
 export type PageHeaderAction = { key: string; label: string; icon?: ReactNode; onSelect: () => void; loading?: boolean; disabled?: boolean };
 export type PageHeaderTab = { value: string; label: string; extra?: ReactNode };
@@ -91,7 +98,7 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
   menu?: PageHeaderAction[];
   /** Told when the secondary actions fold into the menu or come back, as a folded action's label can't be seen. */
   onFold?: (folded: boolean) => void;
-  /** Trak (TRAK-878): the top row ("bar"), or the end of the title row with no top row ("title"). */
+  /** Trak (TRAK-878, TRAK-975): with the trail in the top row ("bar"), or with the title in its place ("title"). */
   actionsAt?: "bar" | "title";
   /** The name of the menu of more actions, read out. */
   moreLabel?: string;
@@ -115,8 +122,8 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
   const intro = useRef<HTMLDivElement>(null);
   const titleRow = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const tabRow = useRef<HTMLDivElement>(null);
   const hasTabs = tabs.length > 0;
+  const inBar = actionsAt === "title", hasDetails = !!details;
   const [condensed, setCondensed] = useState(false);
   const [layout, setLayout] = useState({ measured: false, collapsed: false, animate: false });
   // Trak (TRAK-633): the top row's height. A page can drop the row (--ph-bar: 0px), even on one tab only, as a training's
@@ -124,9 +131,9 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
   const [barHeight, setBarHeight] = useState<number | null>(null);
 
   // Only the header width is observed. The first measurement applies at once; later width changes fold the actions with a spring.
-  // Trak (TRAK-878): the actions are read when the row resizes, as they move between the top row and the title row. The
-  // actions are watched too: a main button that comes with a step (Review & share after the review step, which has none)
-  // leaves the row's width as it was, and the row kept both buttons and squeezed the trail to a few letters.
+  // Trak (TRAK-878): the actions are watched too, not only the row: a main button that comes with a step (Review & share
+  // after the review step, which has none) leaves the row's width as it was, and the row kept both buttons and squeezed
+  // the trail to a few letters.
   useEffect(() => {
     const row = bar.current;
     if (!row || typeof ResizeObserver === "undefined") return;
@@ -136,7 +143,8 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
       setBarHeight(row.offsetHeight);
       const room = row.clientWidth - fold.offsetWidth - fixed.offsetWidth - 16;
       setLayout(current => {
-        const collapsed = current.measured && current.collapsed ? room < LEAD_RETURN : room < LEAD_MIN;
+        const [min, back] = actionsAt === "title" ? [TITLE_MIN, TITLE_RETURN] : [LEAD_MIN, LEAD_RETURN];
+        const collapsed = current.measured && current.collapsed ? room < back : room < min;
         return current.measured && current.collapsed === collapsed ? current : { measured: true, collapsed, animate: current.measured };
       });
     });
@@ -149,22 +157,25 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
   // Trak: compact once the title has scrolled under the pinned top row. Measured again whenever the row's height changes
   // (TRAK-633: measured once, a row that went from 56 px to none left the title "under" it at the top of the page, and
   // both titles showed on top of each other). With no row there is nowhere to put the compact title, so it never shows.
-  // TRAK-878: with the actions in the title row, the line is the pinned tabs, and past it the actions sit at their end.
+  // TRAK-975: with the title in the top row, what goes under the row is the details; with none, it never gets compact.
   useEffect(() => {
-    const row = actionsAt === "title" ? tabRow.current : bar.current, heading = titleRow.current;
+    const row = bar.current, heading = inBar ? intro.current : titleRow.current;
     if (!row || !heading || typeof IntersectionObserver === "undefined") return;
     if (row.offsetHeight === 0) { setCondensed(false); return; }
-    const under = Math.round(parseFloat(getComputedStyle(row).top) + row.offsetHeight);
+    // TRAK-975: a tall row's pinned top comes from its measured height (--ph-row), so that height is added back, not
+    // the row's height now: while the row shrinks (its actions folding) the two differ, and the margin went negative.
+    const height = inBar && barHeight ? barHeight : row.offsetHeight;
+    const under = Math.max(0, Math.round(parseFloat(getComputedStyle(row).top) + height));
     const observer = new IntersectionObserver(([entry]) => {
       setCondensed(!entry.isIntersecting && entry.boundingClientRect.bottom <= (entry.rootBounds?.top ?? under) + 1);
     }, { rootMargin: `-${under}px 0px 0px 0px` });
     observer.observe(heading);
     return () => observer.disconnect();
-  }, [top, barHeight, actionsAt, hasTabs]);
-  const compact = condensed && actionsAt === "bar", pinned = condensed && actionsAt === "title";
+  }, [top, barHeight, inBar, hasDetails]);
+  const compact = condensed;
 
-  /** Switching tabs while scrolled past the details shows the top of the new tab under the pinned rows. TRAK-878: not
-   *  only while compact; with no top row (--ph-bar: 0px) the header is never compact, and the tab opened under the tabs. */
+  /** Switching tabs while scrolled past the details shows the top of the new tab under the pinned rows, with the compact
+   *  title kept. TRAK-878: not only while compact; with no top row (--ph-bar: 0px) the header is never compact. */
   function selectTab(next: string) {
     const row = bar.current, details = intro.current;
     if (row && details) {
@@ -186,14 +197,13 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
 
   // TRAK-878: folded, the main button is a Split button with the folded actions under it; with no main button, a "…".
   const split = !!primary && layout.collapsed && menuActions.length > 0;
-  // Measured where they sit first (the top row or the title row); the copy at the end of the tabs follows that measure.
-  const actions = (measure: boolean, away = false) => <div className={away ? `${styles.actions} ${styles.away}` : styles.actions} {...inertUnless(!away)}>
+  const actions = <div className={styles.actions}>
     <motion.div className={styles.secondary} {...inertUnless(!layout.collapsed)} initial={false} animate={layout.collapsed ? { width: 0, opacity: 0 } : { width: "auto", opacity: 1 }} transition={layout.animate && !reduce ? { width: motionTokens.spring.smooth, opacity: { duration: layout.collapsed ? motionTokens.duration.fast : motionTokens.duration.standard, ease: [...motionTokens.ease.standard], delay: layout.collapsed ? .04 : .08 } } : still}>
-      <div ref={measure ? folded : undefined} className={styles.secondaryInner}>
+      <div ref={folded} className={styles.secondaryInner}>
         {secondary.map(action => <ActionButton key={action.key} action={action} variant="secondary" />)}
       </div>
     </motion.div>
-    <div ref={measure ? trailing : undefined} className={styles.trailing}>
+    <div ref={trailing} className={styles.trailing}>
       {primary && (split
         ? <SplitButton className={styles.split} label={primary.label} icon={primary.icon} onClick={primary.onSelect} disabled={primary.disabled || primary.loading} menuLabel={moreLabel}
             actions={menuActions.map(action => ({ label: action.label, icon: action.icon, onSelect: action.onSelect, disabled: action.disabled || action.loading }))} />
@@ -205,13 +215,18 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
   /** Leaving copy fades fast; arriving copy settles on the smooth spring with a short blur. */
   const swap = (entering: boolean): Transition => reduce ? still : { ...motionTokens.spring.smooth, opacity: { duration: entering ? motionTokens.duration.standard : motionTokens.duration.fast, ease: [...motionTokens.ease.standard], delay: entering ? .05 : 0 }, filter: { duration: entering ? motionTokens.duration.standard : motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } };
   const shown = { opacity: 1, y: 0, filter: blur(0) };
+  const heading = <h1 ref={titleRef} id={`${id}-title`} className={styles.title} tabIndex={-1}>{title}</h1>;
 
   return (
     <TabsPrimitive.Root asChild value={value} onValueChange={selectTab}>
-      <section className={["arc", styles.frame, className].filter(Boolean).join(" ")} style={{ ["--ph-top" as string]: top, ...(actionsAt === "title" ? { ["--ph-bar" as string]: "0px" } : {}) }} aria-labelledby={`${id}-title`} data-measured={layout.measured || undefined}>
-        <div ref={bar} className={split && actionsAt === "bar" ? `${styles.bar} ${styles.splitBar}` : styles.bar}>
+      <section className={["arc", styles.frame, className].filter(Boolean).join(" ")} style={{ ["--ph-top" as string]: top, ...(inBar && barHeight ? { ["--ph-row" as string]: `${barHeight}px` } : {}) }} aria-labelledby={`${id}-title`} data-measured={layout.measured || undefined}>
+        <div ref={bar} className={inBar ? `${styles.bar} ${styles.barTall}` : split ? `${styles.bar} ${styles.splitBar}` : styles.bar}>
           <div className={styles.lead}>
-            <motion.div className={styles.crumbs} {...inertUnless(!compact)} initial={false} animate={compact ? { opacity: 0, y: -8, filter: blur(motionTokens.blur.subtle) } : shown} transition={swap(!condensed)}>{crumbs}</motion.div>
+            {/* TRAK-975: the title in the trail's place. It is never inert, as "back to top" focuses it while it fades in.
+                The trail is still rendered: on a laptop a coach's trail shows itself in the top bar (CoachTrail). */}
+            {inBar
+              ? <>{crumbs}<motion.div className={styles.barTitle} style={compact ? { pointerEvents: "none" } : undefined} initial={false} animate={compact ? { opacity: 0, y: -8, filter: blur(motionTokens.blur.subtle) } : shown} transition={swap(!condensed)}>{heading}{status && <span className={styles.barStatus}>{status}</span>}</motion.div></>
+              : <motion.div className={styles.crumbs} {...inertUnless(!compact)} initial={false} animate={compact ? { opacity: 0, y: -8, filter: blur(motionTokens.blur.subtle) } : shown} transition={swap(!condensed)}>{crumbs}</motion.div>}
             {/* Trak: only while compact, so the title and its badge are never on the page twice. */}
             <AnimatePresence initial={false}>
               {compact && <motion.button key="compact" type="button" className={styles.compact} aria-label={`${title}, back to top`} onClick={backToTop} initial={{ opacity: 0, y: 14, filter: blur(motionTokens.blur.soft) }} animate={shown} exit={{ opacity: 0, y: 14, filter: blur(motionTokens.blur.soft), transition: swap(false) }} transition={swap(true)}>
@@ -221,23 +236,19 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
             </AnimatePresence>
           </div>
 
-          {actionsAt === "bar" && actions(true)}
+          {actions}
         </div>
 
-        <div ref={intro} className={styles.intro}>
-          <div ref={titleRow} className={[styles.titleRow, actionsAt === "title" ? styles.titleRowActions : ""].filter(Boolean).join(" ")}>
-            <h1 ref={titleRef} id={`${id}-title`} className={styles.title} tabIndex={-1}>{title}</h1>
-            {status}
-            {actionsAt === "title" && actions(true, pinned)}
-          </div>
+        {(!inBar || hasDetails) && <div ref={intro} className={inBar ? `${styles.intro} ${styles.introDetails}` : styles.intro}>
+          {!inBar && <div ref={titleRow} className={styles.titleRow}>{heading}{status}</div>}
           {details && <div className={styles.meta}>{details}</div>}
-        </div>
+        </div>}
 
         {hasTabs && <LayoutGroup id={id}>
-          <motion.div ref={tabRow} layoutScroll className={styles.tabs}>
+          <motion.div layoutScroll className={styles.tabs}>
             {/* Trak (TRAK-431, Kostas 16 Nov): every page's tabs look like Squad's big glass pill: the tabs sit in one pill
-                and the one shown is a tinted pill inside it, in place of the underline. The pill is the tab list, so the
-                actions can sit beside it in the pinned row. */}
+                and the one shown is a tinted pill inside it, in place of the underline (a coach's are underlined again
+                since TRAK-918). Nothing sits beside them (TRAK-975), so they keep the column's width. */}
             <TabsPrimitive.List asChild aria-label={tabsLabel}>
               <div className={styles.track}>
                 {tabs.map(item => <TabsPrimitive.Trigger key={item.value} value={item.value} className={styles.tab}>
@@ -247,12 +258,6 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
                 </TabsPrimitive.Trigger>)}
               </div>
             </TabsPrimitive.List>
-            {/* TRAK-878: hidden from everyone the moment the title row is back, then it folds away. */}
-            {actionsAt === "title" && <motion.div className={styles.pinned} aria-hidden={!pinned || undefined} {...inertUnless(pinned)} initial={false}
-              animate={pinned ? { width: "auto", opacity: 1, visibility: "visible" } : { width: 0, opacity: 0, transitionEnd: { visibility: "hidden" } }}
-              transition={reduce ? still : { width: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } }}>
-              {actions(false)}
-            </motion.div>}
           </motion.div>
         </LayoutGroup>}
         {notice && <p role="alert" className={styles.notice}>{notice}</p>}

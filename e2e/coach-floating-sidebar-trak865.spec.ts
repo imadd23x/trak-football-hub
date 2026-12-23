@@ -224,6 +224,39 @@ for (const language of ['en', 'el'] as const) {
 }
 
 
+// TRAK-975: on a laptop the title is in the pinned top row. A long one wraps there, nothing cut, and the row pins by its
+// last 56 px: scrolled, the buttons and the compact title sit in that strip, under the top bar and over the tabs.
+test('TRAK-975: at 1024 px a long match title wraps in the top row, which pins by its last line', async ({ page, context }, info) => {
+  const unexpected: string[] = [], errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.setViewportSize({ width: 1024, height: 768 })
+  await backend(context, unexpected)
+  await page.goto('/coach/matches/m-next?tab=plan')
+  const title = page.getByRole('heading', { level: 1 })
+  await expect(title).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  await page.waitForTimeout(500)
+  const line = parseFloat(await title.evaluate(el => getComputedStyle(el).lineHeight))
+  expect((await title.boundingBox())!.height).toBeGreaterThan(line * 1.5)
+  expect((await column(page))!.cut).toEqual([])
+  await page.screenshot({ path: info.outputPath('975-long-title-top-1024.png') })
+
+  const review = page.getByRole('button', { name: 'Review & share', exact: true })
+  const atTop = (await review.boundingBox())!
+  await page.mouse.wheel(0, 600)
+  await expect(page.getByRole('button', { name: /, back to top$/ })).toBeVisible()
+  await page.waitForTimeout(500)
+  const [pinned, tabs, compact] = await Promise.all([review, page.getByRole('tablist'), page.getByRole('button', { name: /, back to top$/ })].map(async el => (await el.boundingBox())!))
+  expect(pinned.y).toBeGreaterThanOrEqual(64)
+  expect(pinned.y + pinned.height).toBeLessThanOrEqual(tabs.y)
+  expect(Math.abs(pinned.y + pinned.height / 2 - (compact.y + compact.height / 2))).toBeLessThan(8)
+  // It went up with the title's first lines, then stopped.
+  expect(pinned.y).toBeLessThan(atTop.y)
+  await page.screenshot({ path: info.outputPath('975-long-title-scrolled-1024.png') })
+  expect(unexpected).toEqual([])
+  expect(errors).toEqual([])
+})
+
 // TRAK-865 part 3: each Logistics group opens inside its card: the fixture keeps three fifths, and
 // Kit or Message open, the two cards stack.
 for (const language of ['en', 'el'] as const) {

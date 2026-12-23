@@ -1093,7 +1093,8 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     const header = page.getByRole('region', { name: 'vs Parkview Athletic U16' })
     await expect(header.getByRole('heading', { level: 1, name: 'vs Parkview Athletic U16' })).toBeVisible()
     // Imad, 6 Nov: the kick-off apart from the day, and the age group with no count.
-    const details = header.getByRole('heading', { level: 1 }).locator('xpath=../following-sibling::div[1]').locator(':scope > *')
+    // TRAK-975: on a laptop the title is in the top row and the details under it, so they are found by what they say.
+    const details = header.locator('xpath=.//div[*[starts-with(normalize-space(.), "Kick-off")]]').locator(':scope > *')
     await expect(details).toHaveText([/^\w{3} \d{1,2} \w{3}$/, /^Kick-off 11:00/, 'Rehearsal Park, Home', 'U16'])
     const tabs = page.getByRole('tablist', { name: 'This match' })
     await expect(tabs.getByRole('tab', { name: 'Evaluation', exact: true })).toBeVisible()
@@ -1134,13 +1135,22 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await page.screenshot({ path: testInfo.outputPath(`header-menu-${width}.png`) })
     await page.keyboard.press('Escape')
     await expect(menu).toHaveCount(0)
+    const more = page.getByRole('button', { name: 'More actions', exact: true })
+    const moreAtTop = (await more.boundingBox())!
     await page.mouse.wheel(0, 700)
     const compact = page.getByRole('button', { name: 'vs Parkview Athletic U16, back to top' })
-    // TRAK-878: on a laptop the actions are in the title row and there is no top row; only the tabs pin.
-    const wide = width >= 1024
-    await expect(compact).toHaveCount(wide ? 0 : 1)
+    // TRAK-975: as Arc's Page header on every screen: the top row pins with the compact title in it, the buttons don't
+    // move, and the tabs pin under the row at the column's width.
+    await expect(compact).toBeVisible()
     await expect(tabs).toBeInViewport()
-    await expect(header.getByRole('heading', { level: 1 })).not.toBeInViewport()
+    await page.waitForTimeout(500)
+    const moreScrolled = (await more.boundingBox())!
+    expect(Math.abs(moreScrolled.x - moreAtTop.x)).toBeLessThanOrEqual(1)
+    expect(Math.abs(moreScrolled.y - moreAtTop.y)).toBeLessThanOrEqual(1)
+    expect(Math.abs((await tabs.boundingBox())!.width - column.width)).toBeLessThanOrEqual(1)
+    // The page title is gone: scrolled away on a phone; on a laptop it stays in the pinned row, faded out.
+    if (width >= 1024) await expect(header.getByRole('heading', { level: 1 }).locator('xpath=..')).toHaveCSS('opacity', '0')
+    else await expect(header.getByRole('heading', { level: 1 })).not.toBeInViewport()
     // One scroll, the window's: nothing in the page scrolls on its own.
     const scrollers = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('body *')].filter(el => {
       const overflow = getComputedStyle(el).overflowY
@@ -1152,15 +1162,14 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
 
     // A tab while compact keeps the compact row and shows the top of the new tab.
     await tabs.getByRole('tab', { name: /^Logistics/ }).click()
-    if (!wide) await expect(compact).toBeVisible()
+    await expect(compact).toBeVisible()
     await expect(page.getByRole('button', { name: 'Edit Match', exact: true })).toBeInViewport()
     const pinnedTabs = (await tabs.boundingBox())!
     expect((await page.getByRole('button', { name: 'Edit Match', exact: true }).boundingBox())!.y).toBeGreaterThan(pinnedTabs.y + pinnedTabs.height)
     // The compact title goes back to the top.
-    if (wide) await page.evaluate(() => window.scrollTo(0, 0))
-    else await compact.click()
+    await compact.click()
     await expect(header.getByRole('heading', { level: 1 })).toBeInViewport()
-    if (!wide) await expect(header.getByRole('heading', { level: 1 })).toBeFocused()
+    await expect(header.getByRole('heading', { level: 1 })).toBeFocused()
     await expect(compact).toHaveCount(0)
 
     // Another match: its own header, and after full time its Evaluation is open.
@@ -1212,7 +1221,7 @@ test("a game's plan on a phone: a long season objective's chip stays inside its 
 })
 
 // TRAK-878 (Coach mockup 7/13, Imad 17 Dec): the match page. On a laptop Save draft and Review & share sit at the end of
-// the title row; on a phone (4a-13) Review & share is Arc's Split button with Save draft under it, and no "…". Tactics
+// the title row (the pinned top row since TRAK-975); on a phone (4a-13) Review & share is Arc's Split button with Save draft under it, and no "…". Tactics
 // and Logistics are one column (N1). The line-up is the pitch beside the picked player's card, which starts on the
 // goalkeeper (4c); a job is picked from ready-made jobs for the place, or Custom, the coach's own words; Expectation
 // is one switch (4b).
@@ -1314,50 +1323,65 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
   })
 }
 
-// TRAK-878 (Imad, 18 Dec, 2a): on a laptop the title row scrolls away with Save draft and Review & share in it. Once it
-// is under the pinned tabs, the two sit at the end of the tabs, so a coach far down the line-up can still save; back at
-// the top they are in the title row again. One of each at any time.
-test('TRAK-878: on a laptop the header buttons pin beside the tabs once the title row has scrolled away', async ({ page, context }, testInfo) => {
+// TRAK-975 (Imad, 22 Dec, Arc's Page header): on a laptop the title row is the pinned top row, so Save draft and Review &
+// share never move and a coach far down the line-up can still save. Scrolled, the title gives way to the compact title,
+// and the tabs keep the column's width under the row. One of each button at any time.
+test('TRAK-975: on a laptop the header buttons stay put in the pinned title row as the page scrolls', async ({ page, context }, testInfo) => {
   const plans = DRAFT()
   const { unexpected, errors } = await open(page, context, '/coach/matches/m-next?tab=plan', 1440, 900, plans)
   const title = page.getByRole('heading', { level: 1 })
   const tabs = page.getByRole('tablist', { name: 'This match' })
   const save = page.getByRole('button', { name: 'Save draft' })
   const review = page.getByRole('button', { name: 'Review & share', exact: true })
+  const more = page.getByRole('button', { name: 'More actions', exact: true })
+  const compact = page.getByRole('button', { name: 'vs Parkview Athletic U16, back to top' })
   const middle = (box: { y: number; height: number }) => box.y + box.height / 2
+  const boxes = () => Promise.all([save, review, more].map(async el => (await el.boundingBox())!))
   await expect(review).toBeVisible()
-  expect(Math.abs(middle((await save.boundingBox())!) - middle((await title.boundingBox())!))).toBeLessThan(20)
+  await page.waitForTimeout(500)
+  const header = (await page.getByRole('region', { name: 'vs Parkview Athletic U16' }).boundingBox())!
+  const atTop = await boxes()
+  expect(Math.abs(middle(atTop[0]) - middle((await title.boundingBox())!))).toBeLessThan(20)
+  // The "…" (Schedule share) last, at the column's edge.
+  expect(Math.abs(atTop[2].x + atTop[2].width - (header.x + header.width))).toBeLessThanOrEqual(1)
 
   await page.getByRole('button', { name: 'Next: Line-up and jobs' }).click()
   await page.getByRole('button', { name: /^Theodoros Zagorakis, slot 4/ }).click()
   await page.getByRole('textbox', { name: 'Job in your words' }).fill('Mark their 7.')
   await page.mouse.wheel(0, 900)
-  await expect(title).not.toBeInViewport()
-  await expect(save).toBeInViewport()
+  // The title stays in the pinned row, faded out, and the compact title takes its place.
+  await expect(compact).toBeVisible()
+  await expect(title.locator('xpath=..')).toHaveCSS('opacity', '0')
   await page.waitForTimeout(500)
-  const more = page.getByRole('button', { name: 'More actions', exact: true })
-  const [pill, saveBox, reviewBox, moreBox, header] = await Promise.all([tabs, save, review, more, page.getByRole('region', { name: 'vs Parkview Athletic U16' })].map(async el => (await el.boundingBox())!))
-  for (const box of [saveBox, reviewBox, moreBox]) expect(Math.abs(middle(box) - middle(pill))).toBeLessThanOrEqual(1)
-  expect(saveBox.x).toBeGreaterThan(pill.x + pill.width)
-  // The "…" (Schedule share) last, at the column's edge.
-  expect(Math.abs(moreBox.x + moreBox.width - (header.x + header.width))).toBeLessThanOrEqual(1)
-  await page.screenshot({ path: testInfo.outputPath('878-pinned-1440.png') })
+  // Where they were at the top; the compact title beside them, the tabs under them at the column's width.
+  const scrolled = await boxes()
+  scrolled.forEach((box, i) => {
+    expect(Math.abs(box.x - atTop[i].x)).toBeLessThanOrEqual(1)
+    expect(Math.abs(box.y - atTop[i].y)).toBeLessThanOrEqual(1)
+  })
+  expect(Math.abs(middle((await compact.boundingBox())!) - middle(scrolled[0]))).toBeLessThan(20)
+  const pill = (await tabs.boundingBox())!
+  expect(pill.y).toBeGreaterThanOrEqual(scrolled[0].y + scrolled[0].height)
+  expect(Math.abs(pill.width - header.width)).toBeLessThanOrEqual(1)
+  await page.screenshot({ path: testInfo.outputPath('975-scrolled-1440.png') })
   expect(await sideways(page)).toBeLessThanOrEqual(0)
 
-  // Pinned, the job saves from there.
+  // Scrolled, the job saves from there.
   await save.click()
   await expect.poll(() => plans.get('line-up:m-next:sq-1')).toMatchObject({ slot: 4, job: 'Mark their 7.' })
   await expect(page.getByRole('button', { name: 'Saved' })).toBeInViewport()
 
-  // Back at the top: the title row again, and nothing left at the end of the tabs.
-  await page.evaluate(() => window.scrollTo(0, 0))
-  await expect(title).toBeInViewport()
+  // Back at the top: the title again, one of each button, still in the same place.
+  await compact.click()
+  await expect(title.locator('xpath=..')).toHaveCSS('opacity', '1')
+  await expect(title).toBeFocused()
   await expect(page.getByRole('button', { name: 'Saved' })).toHaveCount(1)
   await expect(review).toHaveCount(1)
   await expect(more).toHaveCount(1)
   await page.waitForTimeout(500)
-  expect(Math.abs(middle((await review.boundingBox())!) - middle((await title.boundingBox())!))).toBeLessThan(20)
-  await expect.poll(async () => Math.abs((await tabs.boundingBox())!.width - header.width), { timeout: 3000 }).toBeLessThanOrEqual(1)
+  const [reviewBack, moreBack] = await Promise.all([review, more].map(async el => (await el.boundingBox())!))
+  expect(Math.abs(reviewBack.y - atTop[1].y)).toBeLessThanOrEqual(1)
+  expect(Math.abs(moreBack.x - atTop[2].x)).toBeLessThanOrEqual(1)
   expect(unexpected).toEqual([])
   expect(errors).toEqual([])
 })

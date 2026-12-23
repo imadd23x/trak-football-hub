@@ -1,0 +1,26 @@
+/* Arc's free Empty states block (uiarc.dev, MIT), adapted for Trak: the page's card holds it, so no card or tabs here;
+   Arc's accent tones take Trak's brand (Trak has no --link-accent or --accent-soft). */
+.root { container-type: inline-size; width: 100%; color: var(--foreground); }
+
+.panel { display: flex; flex-direction: column; align-items: center; gap: var(--space-5); padding: clamp(24px, 6cqi, 48px) clamp(16px, 4cqi, 40px); text-align: center; }
+
+/* The drawing keeps one aspect ratio, so switching scenes never changes the layout. */
+.stage { width: min(100%, 288px); aspect-ratio: 320 / 216; }
+.art { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* Strokes stay 1.5px on screen at any size. Colors come from tones and cross over on CSS transitions while the geometry springs. */
+.shape { vector-effect: non-scaling-stroke; fill: none; stroke: none; stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round; transition: fill var(--duration-considered) var(--ease-standard), stroke var(--duration-considered) var(--ease-standard); }
+.shape[data-tone="outline"] { fill: var(--surface); stroke: var(--foreground); }
+.shape[data-tone="tuck"] { fill: var(--surface); stroke: var(--border-strong); }
+.shape[data-tone="subtle"] { fill: var(--surface); stroke: var(--border-strong); }
+/* Opaque, so the line under the plus never shows through it. */
+.shape[data-tone="shade"] { fill: color-mix(in srgb, var(--accent) 14%, var(--surface)); stroke: var(--accent); }
+.shape[data-tone="accent"] { fill: var(--surface); stroke: var(--accent); }
+.shape:is([data-kind="stroke"], [data-kind="mark"])[data-tone] { fill: none; }
+
+.copy { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); width: 100%; }
+.title { margin: 0; color: var(--foreground); font-size: var(--text-lg); font-weight: 500; line-height: var(--leading-body); text-wrap: balance; }
+
+@media (prefers-reduced-motion: reduce) {
+  .shape { transition: none; }
+}

@@ -1,25 +1,36 @@
 # Components
 
 The shared pieces that apply [Colour and type](colour-and-type.md) and [Spacing and corners](spacing-and-corners.md).
-New and changed screens build with these instead of their own classes. Set by TRAK-768.
+New and changed screens build with these instead of their own classes. Set by TRAK-768; the rules for every role
+were decided on 22 and 23 Dec 2026 (TRAK-978).
 
-All import from `@/components/trak/standard` (also re-exported from `@/components/trak`). Every piece uses role tokens
-only; `standard-pieces.test.tsx` checks.
+If a screen needs a piece this file lacks, add the piece to the shared set in its own pull request, with a section
+here. Then use it. Don't keep a private copy in a page file.
 
-## SectionLabel
+Trak's own pieces import from `@/components/trak/standard` (also re-exported from `@/components/trak`). Every piece
+uses role tokens only; `standard-pieces.test.tsx` checks. Arc's pieces live in `src/components/arc/` and are used as
+they come: don't restyle one in a page file.
 
-The small uppercase label above each section of a page.
+## Section heading
+
+One style on every role (Imad, 22 Dec): 18 px medium, sentence case, `ink`. No small capitals. Picture:
+[section headings](pictures/section-headings.png).
 
 ```tsx
 <SectionLabel action={<Button variant="secondary">Edit objectives</Button>}>Season objectives</SectionLabel>
 ```
 
-`as` (`'h2'` default, or `'h3'`), `id`, `action`. Its class is exported as `SECTION_LABEL` for a label that isn't a
-heading.
+`as` (`'h2'` default, or `'h3'`), `id`, `action`. Its class is exported as `SECTION_LABEL` for a heading that isn't a
+heading element.
+
+Until TRAK-981 lands, `SectionLabel` still draws 12 px small capitals. Coach and parent screens write
+`text-lg font-medium text-ink` on the section's `h2`; player and academy screens use `SectionLabel`, which changes in
+one place.
 
 ## StatusPill
 
-Mist (TRAK-965, Pen page `wuASz`): one look for every status. The words are always pine; colour is only the mark.
+Mist (TRAK-964): one look for every status, on every role. The words are always pine; colour is only the mark. The
+same status has the same word and the same look in a list, beside a page title and on a photo.
 
 ```tsx
 <StatusPill tone="done">All placed</StatusPill>
@@ -35,6 +46,8 @@ bar in `color`, a band's colour from `BANDS`). `mark={false}` drops the mark (No
 14 px words, `'sm'` 22 px with 13 px. `on`: `'card'` (default: mist fill on a white card) or `'page'` (white fill on
 the mist page); inside `[data-event-photo]` it turns to glass by itself. Flat, fully rounded, 1 px hairline.
 
+Live on coach and player screens. Parent screens take it in TRAK-988, the signed-out pages in TRAK-976.
+
 ## NumberBlock
 
 A big figure with its caption on the baseline, and an optional thin progress bar.
@@ -46,9 +59,19 @@ A big figure with its caption on the baseline, and an optional thin progress bar
 `progress` runs from 0 to 1 and is announced as a progress bar named by the caption. `tone` colours the bar: good
 green, needs yellow (`attention`), neutral ink.
 
-## SectionCard
+## Cards
 
-A card: white, `line` edge, 16 px corners, 20/24 px padding. A titled card is a region named by its title.
+One card, three named kinds beside it (Imad, 23 Dec). No hand-built shell. A new kind needs the owner's yes.
+Picture: [cards, by job](pictures/cards-by-job.png).
+
+| Kind | What it is | How many |
+|---|---|---|
+| Card (`SectionCard`) | The default and the only shell: white, a 1 px `line` edge, 16 px corners, 20 px inside (24 on a laptop). Rows, forms, lists and pop-ups sit in it | any |
+| Photo card (`src/components/coach/PhotoCard.tsx`) | The next match and the next training, on a dark photo | one a page |
+| Next-step card | The pine block on Home with the one orange button | one a page |
+| Tile | A kit-lettered figure with its label | any |
+
+The player's card stays Trak's own. Nothing else looks like it.
 
 ```tsx
 <SectionCard title="Positions" pill={<StatusPill tone="done">All placed</StatusPill>}
@@ -57,17 +80,31 @@ A card: white, `line` edge, 16 px corners, 20/24 px padding. A titled card is a 
 </SectionCard>
 ```
 
-`title`, `pill`, `action` make the header row (`titleAs` is `'h3'` under a section label, `'h2'` where nothing labels the card from above); `footer` sits under a `line-soft` hairline; `as` is `'section'` (default),
-`'div'` or `'article'`.
+`title`, `pill`, `action` make the header row (`titleAs` is `'h3'` under a section heading, `'h2'` where nothing
+labels the card from above); `footer` sits under a `line-soft` hairline; `as` is `'section'` (default), `'div'` or
+`'article'`. A titled card is a region named by its title.
+
+**Symmetry** (Imad, 23 Dec). Picture: [the tile and the player's card](pictures/tile-and-players-card.png).
+
+- A tile's figure and its label sit on the tile's centre line, with the same space left and right.
+- Every line of the player's card sits on the centre line, in this order: club and age group, name, number,
+  position, rating band, then the three figures.
+- The club and the age group share the top line with no comma: "Trak Test Academy U18".
+
+Until TRAK-986 lands, pages still hold hand-built shells and `coach/pitch-ready.tsx` has its own 2 px card. Don't
+copy either: a new card is a `SectionCard`. The tile and the player's card are centred in TRAK-987.
 
 ## Page header
+
+One header on every role. The rule, with its two phone forms and its laptop form, is in
+[Navigation and basics](navigation-and-basics.md).
 
 `PageTop` (`src/components/coach/PageTop.tsx`) is every coach page's header: the title in the standard style, and
 optionally `subtitle` and `pill` beside it. Put a `DetailsStrip` in its `below` for a page's facts:
 
 ```tsx
 <PageTop title="Season plan" subtitle="U16 · 15 players" pill={<StatusPill tone="done">Shared 22 Nov</StatusPill>}
-  below={<DetailsStrip items={[{ icon: CalendarDays, label: 'Season', value: '3 Aug 2026 — 30 May 2027' }]}
+  below={<DetailsStrip items={[{ icon: CalendarDays, label: 'Season', value: '3 Aug 2026 to 30 May 2027' }]}
     callout="Next report: Sun 29 Nov 2026" action={<Button variant="ghost">Edit schedule</Button>} />} />
 ```
 
@@ -75,16 +112,64 @@ optionally `subtitle` and `pill` beside it. Put a `DetailsStrip` in its `below` 
 
 ## Buttons
 
-Arc's `Button` (`@/components/arc/button/button`), with no Trak-only variants:
+Arc's `Button` (`@/components/arc/button/button`), with no Trak-only variants. Every role's buttons are pills
+(Imad, 22 Dec). Pictures: [buttons](pictures/buttons.png), [one orange button](pictures/one-orange-button.png).
 
 | Standard | Arc variant | Look |
 |---|---|---|
-| Main | `primary` | pine fill, mist text; on a coach's screens an orange pill with pine text (see colour-and-type.md) |
+| Main | `primary` | an orange `you` pill with `on-you` words: the next step |
 | Outlined | `secondary` | `line` edge, `ink` text; the edge darkens on hover |
 | Plain | `ghost` | no edge, `ink-2` text, `raised` on hover |
 | Delete | `danger` | `danger` text |
 
-Every size is at least 44 px tall, with 12 px corners and 14 px semibold text.
+Every size is at least 44 px tall, with 14 px semibold text.
+
+**One orange button.**
+
+- The button Trak wants pressed next is orange, on every role.
+- On an opened page it is the only orange button. Create is orange on Home and the list pages and turns white with
+  a `line` edge on an opened page (`create-quiet`, set by `openedPage` in `src/lib/coach-places.ts`, TRAK-977).
+- On Home's to-do list only the top row's step is orange (`data-todo-first`); the others are outlined.
+- The next step on each row of a list (Events, Matches, Training) is never orange: Create is the list page's orange
+  button. Those rows, Next between steps and a picked choice are pine (`pine-buttons`, TRAK-862).
+- On a player's screen the shirt badge stays orange on purpose. It opens the player's card, stats, badges and
+  awards.
+- The menu is called Create on every screen size.
+
+**No hand-styled `<button>`.** An icon button, a row that opens a page and a chip are shared pieces. Until TRAK-985
+adds them, use Arc's `Button` (`ghost` with an icon for an icon button) and Arc's `chip-group`.
+
+Built for the coach (`--button-main` and `--radius-button` in `src/index.css`). Parent, academy and signed-out
+screens become orange pills in TRAK-985; the player's buttons follow the player's look in TRAK-984. Until then
+their main buttons are pine or the look's colour with 12 px corners: use `primary` and they change in one place.
+
+## Tabs, segmented controls and chips
+
+Each has one job (Imad, 23 Dec). Picture: [tabs](pictures/tabs.png).
+
+| Piece | Job | Arc piece |
+|---|---|---|
+| Underline tabs | switch between a page's sections, on every role | `tabs` |
+| Segmented control | switch the view of the same content (Pitch or List) | `segmented-control` |
+| Chips | filter a list | `chip-group` |
+
+Until TRAK-983 lands, the player's Development and the parent's Settings still switch sections with pills.
+
+## Event row
+
+A training, a match or another event in a list is one shared piece (Imad, 23 Dec): the colour bar, the day, the
+kit-lettered time, the name, then the place or the squad. A role adds only its last part: the coach's status and
+steps, the player's reply buttons. Picture: [event rows](pictures/event-rows.png).
+
+- Parent and player Events look the same.
+- The coach's Events tab takes the same row.
+- The coach's Training tab keeps its own layout.
+
+Not a shared piece yet (TRAK-989). Until then reuse that role's existing row. Don't draw a fourth.
+
+## Loading, empty and failed
+
+Arc's `skeleton`, `empty-state` and `alert`. The rules are in [Feedback and loading](feedback-and-loading.md).
 
 ## Frame (laptop)
 
@@ -98,9 +183,9 @@ parent frame (`FamilyFrame`). Set by TRAK-769.
   `foldKey`, the rail remembers the person's fold on the device (`CoachFrame` uses `trak.coach.railFolded`; the family
   frame keeps none). A window under 760 px wide always starts folded.
 - **Top bar:** 64 px, sticky, `ground` at 95% with a blur, a `line-soft` hairline under it. Left: the fold button and
-  the trail (14 px, the current page semibold). Right: the bell (44 px outlined square with its count) and "+ Create"
-  (the main button, 44 px, as wide as its word). Full-height pages fit under it (`calc(100vh - 64px)`).
+  the trail (14 px, the current page semibold). Right: the bell (44 px, outlined, with its count) and Create (44 px, as wide as its word; orange or white by the rule above). Full-height pages fit under
+  it (`calc(100vh - 64px)`).
 - **Squad picker:** Arc's `TeamSwitcher` with `size="compact"`: one 44 px line, "U16 · 15" (`squadPill`), a dark
   28 px tile and a chevron. The open menu still lists each squad with its size in players.
-- **Phone and tablet:** the glass tab bar with "+" stays; the avatar opens the same rail as a sheet, with the same row
-  styles.
+- **Phone and tablet:** the glass tab bar with Create (a "+") stays; the avatar opens the same rail as a sheet, with
+  the same row styles.

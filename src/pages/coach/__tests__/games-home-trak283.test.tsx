@@ -152,12 +152,12 @@ describe('TRAK-283: Games home', { timeout: 20_000 }, () => {
     expect(within(sheet).getByLabelText('Opponent')).toBeInTheDocument()
   })
 
-  it('a failed read says so with Retry, never "No matches yet"', async () => {
+  it('a failed read says so with Retry, never "No match coming up"', async () => {
     server.use(tableError('coach_calendar_events', 500, { message: 'unavailable' }))
     renderApp('/coach/matches')
     const failure = await screen.findByRole('alert', {}, { timeout: 5000 })
     expect(within(failure).getByRole('button', { name: /Retry/ })).toBeInTheDocument()
-    expect(screen.queryByText('No matches yet')).toBeNull()
+    expect(screen.queryByText('No match coming up')).toBeNull()
   })
 
   it('with the switch off, Games is parked like any other screen', async () => {

@@ -255,11 +255,16 @@ export const isCancelled = (row: Pick<EventRow, 'status'>) => row.status === 'ca
 /** Delete is only for a mistake nobody has seen: a draft never published. */
 export const canDelete = (row: Pick<EventRow, 'published' | 'status'>) => !row.published && !isCancelled(row)
 
+/** Whether an event's start has passed. An old event with no start time passes when its day is over. */
+export function startPassed(row: Pick<EventRow, 'starts_at' | 'start_time'>, now = Date.now()): boolean {
+  return Date.parse(row.starts_at) + (row.start_time ? 0 : 86_400_000) <= now
+}
+
 /** TRAK-230 (Kostas, 21 Oct, option A): once an event has started, what families were told is
     fixed: no edit and no cancel, only its register or match log (refuse_started_event_change).
-    An old event with no start time locks when its day is over. */
-export function startedLocked(row: Pick<EventRow, 'starts_at' | 'start_time'>, now = Date.now()): boolean {
-  return Date.parse(row.starts_at) + (row.start_time ? 0 : 86_400_000) <= now
+    TRAK-1008 (Imad, 23 Dec): a draft told families nothing, so it stays editable, a clash included. */
+export function startedLocked(row: Pick<EventRow, 'starts_at' | 'start_time' | 'published'>, now = Date.now()): boolean {
+  return row.published && startPassed(row, now)
 }
 export const STARTED_LOCKED = "This event has started, so it can't be changed. Use its register or match log instead."
 /** The database's refusal of a change to a started event, in the language showing (TRAK-791; English: its own words). */

@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { Check, ChevronRight, Settings as SettingsIcon } from 'lucide-react'
+import { ChevronRight, Settings as SettingsIcon } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { useParentChildren } from '@/contexts/ParentChildrenContext'
 import { ParentFamilyContent } from '@/components/parent/ParentFamily'
@@ -13,7 +13,7 @@ import { ParentChildCredentials } from '@/components/parent/ParentChildCredentia
 import { MobileShell, NavBar, MetadataLabel } from '@/components/trak'
 import { IconHowItWorks } from '@/components/icons/TrakIcons'
 import { Avatar } from '@/components/arc/avatar/avatar'
-import { Badge } from '@/components/arc/badge/badge'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { supabase } from '@/integrations/supabase/client'
 import { useCalendarLinkStatus } from '@/components/trak/AddToCalendar'
 import { useFamilyAcademy, useFamilyLook } from '@/components/trak/FamilyFrame'
@@ -133,7 +133,7 @@ function ChildRow({ parentId, child }: { parentId: string; child: ParentChild })
       <span className="truncate text-[15px] font-medium text-ink">{child.name}</span>
       {line && <span className="text-sm text-ink-3">{line}</span>}
     </span>
-    {consent.data && <Badge tone="success" size="sm" icon={<Check />}>{t('common:consentGiven')}</Badge>}
+    {consent.data && <StatusPill tone="done" size="sm">{t('common:consentGiven')}</StatusPill>}
   </li>
 }
 
@@ -193,7 +193,7 @@ function ProfileLook() {
               <h2 className={familyH2}>{t('settings:account')}</h2>
               <FamilyRows rows={[
                 { label: t('common:calendar'), to: '/settings#calendar',
-                  value: calendar.data ? <Badge tone="success" size="sm" icon={<Check />}>{t('common:inYourCalendar')}</Badge> : undefined },
+                  value: calendar.data ? <StatusPill tone="done" size="sm">{t('common:inYourCalendar')}</StatusPill> : undefined },
                 { label: t('common:emails'), to: '/settings#notifications', value: emails.isSuccess ? t(emails.data ? 'common:on' : 'common:off') : undefined },
                 { label: t('settings:language'), to: '/settings#language', value: languageOf(language).name },
                 { label: t('common:consent'), onClick: () => setConsentOpen(open => !open), expanded: consentOpen, controls: consentId },

@@ -7,7 +7,7 @@ import { MobileShell, NavBar } from '@/components/trak'
 import { ParentFamilyContent } from '@/components/parent/ParentFamily'
 import { FamilyPage } from '@/components/trak/FamilyPage'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
-import { Badge } from '@/components/arc/badge/badge'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { ReportBody } from '@/components/coach/squad/PlayerReport'
 import { useFamilyFeature } from '@/components/trak/parked'
 import { reportMonth, reportPeriod, useFamilyReports, useReportShown } from '@/lib/player-report'
@@ -36,7 +36,7 @@ function Report({ as, childId, readerId, childName }: { as: As; childId: string;
   if (reports.isPending) return <LoadingSkeleton className="pt-12" label={t('common:loadingReport')} lines={4} />
   const title = one ? t('coachSquad:sentReportName', { month: reportMonth(one.report.report_day) }) : t('coachSquad:report')
   return <FamilyPage title={title} from={{ label: t('nav:home'), href: `/${as}/home` }}
-    status={fresh.current ? <Badge tone="success" dot>{t('common:new')}</Badge> : undefined}
+    status={fresh.current ? <StatusPill tone="needs" on="page">{t('common:new')}</StatusPill> : undefined}
     details={one && <>
       <span><strong>{reportPeriod(one.report.period_from, one.report.report_day)}</strong></span>
       {childName && <span><UserRound size={14} strokeWidth={1.75} aria-hidden="true" />{childName}</span>}

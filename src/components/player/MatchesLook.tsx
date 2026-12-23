@@ -54,7 +54,7 @@ export function SeasonCard({ matches }: { matches: PlayerMatch[] }) {
   const counts: [string, number][] = [[t('coachMatches:outcomeWon'), record.won], [t('coachMatches:outcomeDrew'), record.drew], [t('coachMatches:outcomeLost'), record.lost]]
   return <div className={`${card} grid gap-4 p-5 laptop:p-6`}>
     <dl className="m-0 grid grid-cols-3 gap-3">
-      {counts.map(([word, count]) => <div key={word} className="flex flex-col-reverse">
+      {counts.map(([word, count]) => <div key={word} className="flex flex-col-reverse items-center text-center">
         <dt className="text-sm text-ink-3">{word}</dt>
         <dd className="m-0 font-kit text-[44px] leading-none text-ink">{count}</dd>
       </div>)}
@@ -164,7 +164,7 @@ export function YouCard({ match }: { match: PlayerMatch }) {
       {t(match.started ? 'common:youStarted' : 'common:youCameOn')}<Shirt size={18} aria-hidden="true" />
     </p>
     <dl className="m-0 grid grid-cols-2 gap-3">
-      {([['goalsLabel', match.goals], ['assistsLabel', match.assists]] as const).map(([key, count]) => <div key={key} className="flex flex-col-reverse">
+      {([['goalsLabel', match.goals], ['assistsLabel', match.assists]] as const).map(([key, count]) => <div key={key} className="flex flex-col-reverse items-center text-center">
         <dt className="text-sm">{t(`common:${key}`, { count })}</dt>
         <dd className="m-0 font-kit text-[52px] leading-none">{count}</dd>
       </div>)}

@@ -95,18 +95,18 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
     // Development opens on Objectives; three tabs.
     await page.goto('/player/development')
     await expect(page).toHaveURL(/\/player\/development\/objectives$/, { timeout: 15_000 })
-    await expect(page.getByRole('radio')).toHaveText(['Objectives', 'Play It Right', 'Reports'])
+    await expect(page.getByRole('tablist', { name: 'Development' }).getByRole('tab')).toHaveText(['Objectives', 'Play It Right', 'Reports'])
     await expect(page.getByText('Track back after losing the ball')).toBeVisible()
     await page.screenshot({ path: info.outputPath(`2-objectives-${label}.png`), fullPage: true })
 
     // Reports is the list alone.
-    await page.getByRole('radio', { name: 'Reports' }).click()
+    await page.getByRole('tab', { name: 'Reports' }).click()
     await expect(page.getByRole('list', { name: 'Reports' }).getByRole('link', { name: 'November report' })).toBeVisible({ timeout: 15_000 })
     await expect(page.getByRole('region', { name: 'Your level' })).toHaveCount(0)
     await page.screenshot({ path: info.outputPath(`3-reports-${label}.png`), fullPage: true })
 
     // Play It Right: week 1, Commitment, one moment played on the account.
-    await page.getByRole('radio', { name: 'Play It Right' }).click()
+    await page.getByRole('tab', { name: 'Play It Right' }).click()
     const week = page.getByRole('region', { name: 'Commitment' })
     await expect(week).toContainText('This week: Part 1 of 6', { timeout: 15_000 })
     await expect(week).toContainText(/1 of \d+ moments this week/)

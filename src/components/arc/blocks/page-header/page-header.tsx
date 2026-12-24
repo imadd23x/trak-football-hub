@@ -246,9 +246,8 @@ export function PageHeader({ title, status, crumbs, details, primary, secondary 
 
         {hasTabs && <LayoutGroup id={id}>
           <motion.div layoutScroll className={styles.tabs}>
-            {/* Trak (TRAK-431, Kostas 16 Nov): every page's tabs look like Squad's big glass pill: the tabs sit in one pill
-                and the one shown is a tinted pill inside it, in place of the underline (a coach's are underlined again
-                since TRAK-918). Nothing sits beside them (TRAK-975), so they keep the column's width. */}
+            {/* Trak (TRAK-983): underlined words on every role. Nothing sits beside them (TRAK-975), so they keep the
+                column's width. */}
             <TabsPrimitive.List asChild aria-label={tabsLabel}>
               <div className={styles.track}>
                 {tabs.map(item => <TabsPrimitive.Trigger key={item.value} value={item.value} className={styles.tab}>

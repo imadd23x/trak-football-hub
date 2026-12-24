@@ -33,6 +33,7 @@ import { CoachTrail } from '@/components/coach/CoachTrail'
 import { LoadError, WIDE_COLUMN } from '@/components/trak'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { ChipGroup } from '@/components/arc/chip-group/chip-group'
+import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { Button } from '@/components/arc/button/button'
 import { PageTop } from '@/components/coach/PageTop'
 import { useLanguage, useTranslation } from '@/lib/i18n'
@@ -404,9 +405,8 @@ function ClubDrillBody({ drill }: { drill: ClubDrill }) {
     <div className="grid gap-3.5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
       <ClubPicture src={pictures.data?.[shown]} alt={t('coachTraining:clubPictureAlt', { name: drill.name })} className="rounded-xl border border-line" />
       {drill.pictures.length > 1 && <div className="arc">
-        <ChipGroup label={t('coachTraining:clubPictures')} multiple={false} value={[shown]}
-          options={drill.pictures.map((p, i) => ({ value: p, label: t('coachTraining:clubPicture', { n: i + 1 }) }))}
-          onValueChange={next => next[0] && setShown(next[0])} />
+        <SegmentedControl label={t('coachTraining:clubPictures')} value={shown} onValueChange={setShown}
+          options={drill.pictures.map((p, i) => ({ value: p, label: t('coachTraining:clubPicture', { n: i + 1 }) }))} />
       </div>}
       <dl className="grid overflow-hidden rounded-xl border border-line tablet:grid-cols-4">
         {facts.map(f => <div key={f.key}

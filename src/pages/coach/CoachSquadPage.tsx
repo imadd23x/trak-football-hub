@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { useNavigate, useLocation, useMatch, useSearchParams } from 'react-router-dom'
 import { Users } from 'lucide-react'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
-import { GlassSegmented } from '@/components/arc/glass-segmented/glass-segmented'
+import { SectionTabs } from '@/components/trak/standard'
 import { NavBar, WIDE_COLUMN } from '@/components/trak'
 import { useSquadRoster } from '@/components/coach/squad/useSquadRoster'
 import { SquadLoadError } from '@/components/coach/squad/SquadLoadError'
@@ -88,8 +88,8 @@ export default function CoachSquadPage() {
           {/* On a phone the views take the full width, under the title; on a coach's tablet or laptop they sit in the header. */}
           <div className="arc w-full tablet:w-[440px]">
             {/* TRAK-884: the views wait for the season plan's switch, so one set never shows and then changes. */}
-            {seasonPlan.known ? <GlassSegmented label={t('coachSquad:squadView')} value={active} onValueChange={choose} fullWidth
-              options={tabs.map(tab => ({ value: tab.id, label: t(tab.label) }))} /> : <Bone className="h-11 w-full rounded-full" />}
+            {seasonPlan.known ? <SectionTabs label={t('coachSquad:squadView')} value={active} onValueChange={choose}
+              options={tabs.map(tab => ({ value: tab.id, label: t(tab.label) }))} /> : <Bone className="h-11 w-full rounded-xl" />}
           </div>
         </PageTop>}
 

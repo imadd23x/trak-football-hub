@@ -22,6 +22,7 @@ import { FamilyPageTitle } from '@/components/trak/FamilyPageTitle'
 import { FamilyRows, familyCard, familyColumns, familyH2, familyStack } from '@/components/trak/FamilyPage'
 import { Avatar } from '@/components/arc/avatar/avatar'
 import { languageOf, useLanguage, useTranslation } from '@/lib/i18n'
+import { RowButton } from '@/components/trak/standard'
 
 export default function PlayerProfilePage() {
   useTranslation()
@@ -134,7 +135,7 @@ export default function PlayerProfilePage() {
                     const band = bandForScore((a.work_rate + a.tactical + a.attitude + a.technical + a.physical + a.coachability) / 6)
                     return (
                       <li key={a.id}>
-                        <button onClick={() => navigate(`/player/feedback/${a.id}`)}
+                        <RowButton onClick={() => navigate(`/player/feedback/${a.id}`)}
                           className="w-full flex items-center justify-between py-2 text-left">
                           <span className="text-note text-ink-2">
                             {new Date(a.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -142,7 +143,7 @@ export default function PlayerProfilePage() {
                           <span className="flex items-center gap-2 text-note font-semibold" style={{ color: band.text }}>
                             {bandWord(band.word)}<ChevronRight size={14} className="text-ink-3" />
                           </span>
-                        </button>
+                        </RowButton>
                       </li>
                     )
                   })}
@@ -152,9 +153,9 @@ export default function PlayerProfilePage() {
         )}
 
         {/* My Passport */}
-        <button
+        <RowButton
           onClick={() => navigate('/player/passport')}
-          className="w-full flex items-center justify-between rounded-2xl p-5 laptop:p-6 border border-line bg-surface text-left hover:bg-surface transition-colors"
+          className="w-full flex items-center justify-between rounded-2xl p-5 laptop:p-6 border border-line bg-surface text-left hover:bg-surface"
         >
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl flex items-center justify-center"
@@ -169,7 +170,7 @@ export default function PlayerProfilePage() {
             </div>
           </div>
           <ChevronRight size={18} className="text-ink-3" />
-        </button>
+        </RowButton>
 
         {/* Connections, moved here from Settings (TRAK-71) */}
         <PlayerConnections />
@@ -178,9 +179,9 @@ export default function PlayerProfilePage() {
         <ParentInviteCard />
 
         {/* How TRAK works link */}
-        <button
+        <RowButton
           onClick={() => navigate('/how-it-works')}
-          className="w-full flex items-center justify-between rounded-2xl p-5 laptop:p-6 border border-line bg-surface text-left hover:bg-surface transition-colors"
+          className="w-full flex items-center justify-between rounded-2xl p-5 laptop:p-6 border border-line bg-surface text-left hover:bg-surface"
         >
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl flex items-center justify-center"
@@ -195,12 +196,12 @@ export default function PlayerProfilePage() {
             </div>
           </div>
           <ChevronRight size={18} className="text-ink-3" />
-        </button>
+        </RowButton>
 
         {/* Settings entry */}
-        <button
+        <RowButton
           onClick={() => navigate('/settings')}
-          className="w-full flex items-center justify-between rounded-2xl p-5 laptop:p-6 border border-line bg-surface text-left hover:bg-surface transition-colors"
+          className="w-full flex items-center justify-between rounded-2xl p-5 laptop:p-6 border border-line bg-surface text-left hover:bg-surface"
         >
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-raised flex items-center justify-center">
@@ -214,7 +215,7 @@ export default function PlayerProfilePage() {
             </div>
           </div>
           <ChevronRight size={18} className="text-ink-3" />
-        </button>
+        </RowButton>
 
 
       </div>

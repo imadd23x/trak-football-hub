@@ -15,6 +15,7 @@ import {
 import { BADGE_EDGE, BADGE_METAL } from '@/lib/fixed-colours'
 import { frontNow, pinFront, pinsWork, turnPin } from '@/components/player/badge-pin'
 import { useTranslation } from '@/lib/i18n'
+import { RowButton } from '@/components/trak/standard'
 
 /* TRAK-835 (IDP 25/27, index TRAK-810): the badges on My card and Home, where the academy's badges switch is on (the
    player only; the counts are TRAK-834's). My card: how many of all, Next up, then every badge by set; a badge opens its
@@ -107,12 +108,12 @@ function Grid({ badges, counts, onOpen }: { badges: readonly Badge[]; counts: Ba
   return <div className="grid grid-cols-3 gap-x-2 gap-y-5 laptop:grid-cols-6">
     {badges.map(badge => {
       const on = earned(badge, counts)
-      return <button key={badge.id} type="button" onClick={() => onOpen(badge)} aria-label={on ? `${t(name(badge))}, ${t('badges:earned')}` : undefined}
-        className="flex min-w-0 flex-col items-center gap-2 rounded-xl text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      return <RowButton key={badge.id} onClick={() => onOpen(badge)} label={on ? `${t(name(badge))}, ${t('badges:earned')}` : undefined}
+        className="flex min-w-0 flex-col items-center gap-2 rounded-xl text-center">
         <BadgeMark badge={badge} on={on} lazy />
         <span className="text-meta font-semibold leading-tight text-ink">{t(name(badge))}</span>
         {!on && badge.target > 1 && <Progress value={progressOf(badge, counts)} target={badge.target} />}
-      </button>
+      </RowButton>
     })}
   </div>
 }
@@ -159,14 +160,14 @@ export function HomeBadges() {
       return <>
         {fresh.length ? <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${card}`}>
           {fresh.map(badge => <li key={badge.id}>
-            <button type="button" onClick={() => show(badge)} className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-raised focus-visible:bg-raised focus-visible:outline-none">
+            <RowButton onClick={() => show(badge)} className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-raised focus-visible:bg-raised">
               <BadgeMark badge={badge} size={56} />
               <span className="grid min-w-0 flex-1 gap-0.5">
                 <span className="text-caption text-ink-3">{t('badges:newBadge')}</span>
                 <span className="text-body font-medium text-ink">{t(name(badge))}</span>
               </span>
               <ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
-            </button>
+            </RowButton>
           </li>)}
         </ul>
           : <Link to="/player/card" aria-label={`${t('badges:title')}, ${t('badges:of', { n: got.length, total: BADGES.length })}`}

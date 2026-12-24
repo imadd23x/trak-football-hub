@@ -30,7 +30,9 @@ import { EditIcon } from '@/components/trak/IconAction'
 import { DropdownMenu } from '@/components/arc/dropdown-menu/dropdown-menu'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { CategoryBar } from '@/components/trak/CategoryBar'
-import { BADGE, BTN, BTN_DARK, CARD, SECTION_TITLE } from '@/components/coach/pitch-ready'
+import { BADGE, CARD, SECTION_TITLE } from '@/components/coach/pitch-ready'
+import { TextButton } from '@/components/trak/standard'
+import { Button } from '@/components/arc/button/button'
 
 const FOOT = { left: 'coachSquad:footLeft', right: 'coachSquad:footRight', both: 'coachSquad:footBoth' } as const
 /** TRAK-451 (walk-through of 11 Nov): every block on the page has the same bold title. TRAK-546: Position and roles, and
@@ -189,7 +191,7 @@ export function PlayerProfile({ player, squad, coachId, picture, facts, factsFai
         <div className="flex items-baseline justify-between gap-3">
           <h4 id={`assessments-${player.id}`} className={TITLE}>{t('coachSquad:assessments')}</h4>
           {/* TRAK-568 (phone review, 23 Nov): no "Swipe for earlier" line; the slider bar under the cards already says so. */}
-          {list.length > SHOWN && <button type="button" onClick={() => showAll(!all)} className="text-caption font-extrabold text-ink underline">{all ? t('coachSquad:showLatest', { count: SHOWN }) : t('coachSquad:allCount', { count: list.length })}</button>}
+          {list.length > SHOWN && <TextButton onClick={() => showAll(!all)} className="text-caption font-extrabold text-ink underline">{all ? t('coachSquad:showLatest', { count: SHOWN }) : t('coachSquad:allCount', { count: list.length })}</TextButton>}
         </div>
         {/* TRAK-501 (Imad, 19 Nov): before the first assessment, the six bands empty, where the first card will be. */}
         {list.length === 0 ? <div role="group" aria-label={t('coachSquad:noAssessmentYet')} className={`${INNER} grid gap-2.5 laptop:w-[calc(50%-6px)]`}>
@@ -216,13 +218,13 @@ export function PlayerProfile({ player, squad, coachId, picture, facts, factsFai
     {/* TRAK-423: the same small button as Home's Needs you, named for the player. TRAK-501: in the page's grid,
         justify-self keeps its own width (self-start only set its height, so it spanned the page). */}
     <div className="flex flex-wrap gap-2.5">
-      <button type="button" className={BTN_DARK} aria-label={t('coachSquad:assessName', { name: first })}
-        onClick={() => navigate('/coach/assess', { state: { preselectedPlayerId: player.id } })}>
+      <Button type="button" aria-label={t('coachSquad:assessName', { name: first })}
+        onClick={() => navigate('/coach/assess', { state: { preselectedPlayerId: player.id } })} className="arc print:hidden">
         {t('coachHome:assess')}
-      </button>
-      {onViewReport && <button type="button" className={BTN} aria-label={t('coachSquad:viewReportName', { name: first })} onClick={onViewReport}>
+      </Button>
+      {onViewReport && <Button type="button" aria-label={t('coachSquad:viewReportName', { name: first })} onClick={onViewReport} variant="secondary" className="arc print:hidden">
         {t('coachSquad:viewReport')}
-      </button>}
+      </Button>}
     </div>
   </>
 }

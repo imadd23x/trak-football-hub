@@ -21,8 +21,8 @@ Four sizes. Round things (buttons, pills, avatars, dots) are round.
 - No one-off sizes such as `rounded-[14px]`. Use the nearest size above (except a corner worked out by the rule below).
   Main had 23 one-off corners outside that rule on 21 Dec; TRAK-986 removes them.
 - A button joined to another (split button) keeps its outer ends round and squares the inner ones.
-- Buttons are pills on the coach's screens (`--radius-button` in `src/index.css`). Parent, academy and signed-out
-  buttons follow in TRAK-985 and the player's in TRAK-984; until then they have 12 px corners.
+- Buttons are pills on every role's screens (`--radius-button` in `src/index.css`) but the player's, which have 12 px
+  corners until TRAK-984.
 
 ### A shape close inside a card follows the card's corner
 

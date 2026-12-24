@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils'
 import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { ArrowUpDown, Check, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -32,6 +33,7 @@ import { PlayerFace } from '@/components/trak/PlayerFace'
 import { openThenDone } from '@/lib/home-todos'
 import { shownTitle } from '@/lib/event-title'
 import { dayAtTime } from '@/lib/day-at-time'
+import { Chip, IconButton, RowButton, TextButton } from '@/components/trak/standard'
 
 /* TRAK-608 (New Home 2/8, spec TRAK-606): Home's To-do, in homeTodos()'s order (TRAK-607). Each keeps the app's own next
    step: the week's (Take register, Share), the match's split button (TRAK-333), or the training's planner; a button
@@ -194,6 +196,7 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
 }
 
 /** A done to-do's green tick. */
+const URGENT = 'border-attention bg-attention/20 text-ink hover:border-attention'
 const TICK = 'grid size-8 flex-none place-items-center rounded-full bg-success text-on-brand'
 
 /** TRAK-922: what a done to-do says at its end. */
@@ -212,14 +215,12 @@ function OrderButtons({ name, first, last, onMove, own }: {
   own: { urgent: boolean; onUrgent: () => void; onRemove: () => void } | null
 }) {
   const { t } = useTranslation()
-  const square = 'grid size-9 place-items-center rounded-lg border border-line bg-surface text-ink disabled:text-line-strong disabled:opacity-50'
   return <span className="flex flex-wrap gap-1.5">
-    <button type="button" className={square} disabled={first} aria-label={t('coachHome:orderUp', { name })} onClick={() => onMove(-1)}>↑</button>
-    <button type="button" className={square} disabled={last} aria-label={t('coachHome:orderDown', { name })} onClick={() => onMove(1)}>↓</button>
-    {own && <button type="button" aria-pressed={own.urgent} onClick={own.onUrgent}
-      className={`rounded-lg border px-3 text-meta font-medium ${own.urgent ? 'border-attention bg-attention/20 text-ink' : 'border-line bg-surface text-ink-2'}`}>
-      {t('coachHome:todoAddUrgent')}</button>}
-    {own && <button type="button" className={square} aria-label={t('coachHome:orderRemove', { name })} onClick={own.onRemove}><Trash2 aria-hidden="true" size={16} /></button>}
+    <IconButton disabled={first} label={t('coachHome:orderUp', { name })} onClick={() => onMove(-1)} kind="outlined" className="size-9">↑</IconButton>
+    <IconButton disabled={last} label={t('coachHome:orderDown', { name })} onClick={() => onMove(1)} kind="outlined" className="size-9">↓</IconButton>
+    {own && <Chip on={own.urgent} onClick={own.onUrgent} className={own.urgent ? URGENT : undefined}>
+      {t('coachHome:todoAddUrgent')}</Chip>}
+    {own && <IconButton label={t('coachHome:orderRemove', { name })} onClick={own.onRemove} kind="outlined" className="size-9"><Trash2 aria-hidden="true" size={16} /></IconButton>}
   </span>
 }
 
@@ -250,10 +251,9 @@ function useUntick() {
 function UntickButton({ id, name }: { id: string; name: string }) {
   const { t } = useTranslation()
   const untick = useUntick()
-  return <button type="button" aria-label={t('coachHome:todoUntick', { title: name })} onClick={() => untick(id)}
-    className={`${TICK} hover:bg-success/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}>
+  return <IconButton label={t('coachHome:todoUntick', { title: name })} onClick={() => untick(id)} className="size-8 bg-success text-on-brand hover:bg-success/85 hover:text-on-brand focus-visible:ring-offset-2">
     <Check aria-hidden="true" size={16} strokeWidth={3} />
-  </button>
+  </IconButton>
 }
 
 const addDays = (iso: string, days: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10)
@@ -282,12 +282,11 @@ function AddTodo({ today }: { today: string }) {
       onError: () => toast.error(t('coachHome:todoAddFailed')),
     })
   }
-  const chip = (pressed: boolean) => `rounded-full border px-3 py-1 text-meta font-medium ${pressed ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface text-ink-2'}`
   if (!open) return <li className="border-t border-line/60 first:border-t-0">
-    <button type="button" onClick={() => { setOpen(true); setNote(null) }}
-      className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left text-body font-medium text-ink-2 hover:bg-raised/60 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary laptop:px-5">
+    <RowButton onClick={() => { setOpen(true); setNote(null) }}
+      className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left text-body font-medium text-ink-2 hover:bg-raised/60 hover:text-ink focus-visible:ring-inset laptop:px-5">
       <span aria-hidden className="grid size-8 flex-none place-items-center rounded-full border-[1.5px] border-dashed border-line-strong"><Plus size={16} /></span>{t('coachHome:todoAdd')}
-    </button>
+    </RowButton>
     {note && <p role="status" className="px-4 pb-3 text-caption font-medium text-success laptop:px-5">{note}</p>}
   </li>
   return <li className="border-t border-line/60 p-3 first:border-t-0 laptop:px-4">
@@ -295,16 +294,15 @@ function AddTodo({ today }: { today: string }) {
       <input autoFocus value={text} maxLength={120} onChange={event => setText(event.target.value)} aria-label={t('coachHome:todoAddWhat')}
         placeholder={t('coachHome:todoAddWhat')} className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-body text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary" />
       <div role="group" aria-label={t('coachHome:todoAddWhen')} className="flex flex-wrap gap-2">
-        {(['today', 'tomorrow', 'date'] as const).map(option => <button key={option} type="button" aria-pressed={when === option} className={chip(when === option)}
-          onClick={() => { setWhen(option); if (option === 'date') requestAnimationFrame(() => document.getElementById(dateId)?.click()) }}>{t(option === 'today' ? 'coachHome:todoAddToday' : option === 'tomorrow' ? 'coachHome:todoAddTomorrow' : 'coachHome:todoAddPick')}</button>)}
+        {(['today', 'tomorrow', 'date'] as const).map(option => <Chip key={option} on={when === option}
+          onClick={() => { setWhen(option); if (option === 'date') requestAnimationFrame(() => document.getElementById(dateId)?.click()) }}>{t(option === 'today' ? 'coachHome:todoAddToday' : option === 'tomorrow' ? 'coachHome:todoAddTomorrow' : 'coachHome:todoAddPick')}</Chip>)}
       </div>
       {when === 'date' && <DatePicker id={dateId} label={t('coachHome:todoAddDate')} className="arc-trak-field" value={dayAsDate(date)} minDate={dayAsDate(today)}
         onChange={day => day && setDate(dateAsDay(day))} clearable={false} format={{ weekday: 'short', day: 'numeric', month: 'short' }}
         locale={currentLanguage() === 'en' ? 'en-GB' : currentLanguage()} reel={reelWords()} />}
-      <button type="button" aria-pressed={urgent} onClick={() => setUrgent(value => !value)}
-        className={`flex items-center gap-2 justify-self-start rounded-full border px-3 py-1 text-meta font-medium ${urgent ? 'border-attention bg-attention/20 text-ink' : 'border-line bg-surface text-ink-2'}`}>
+      <Chip on={urgent} onClick={() => setUrgent(value => !value)} className={cn('flex items-center gap-2 justify-self-start', urgent && URGENT)}>
         <span aria-hidden className={`size-2.5 rounded-full border-[1.5px] border-attention ${urgent ? 'bg-attention' : ''}`} />{t('coachHome:todoAddUrgent')}
-      </button>
+      </Chip>
       <div className="flex flex-wrap justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={close}>{t('coachHome:todoAddCancel')}</Button>
         <Button type="submit" size="sm" loading={add.isPending} disabled={!text.trim()}>{t('coachHome:todoAddSave')}</Button>
@@ -325,9 +323,9 @@ function OwnEventLine({ row, coachId, onChanged, onPine = false }: { row: EventR
   const label = <>{cancelled && <span className={`font-medium ${onPine ? 'text-on-brand' : 'text-danger'}`}>{t('coachHome:noteCancelled')}: </span>}{text}</>
   if (!event) return <span className={`text-caption ${onPine ? 'text-on-brand/75' : 'text-ink-2'} ${LINE}`}>{label}</span>
   return <EventSheet event={event} role="coach" trigger={
-    <button type="button" className={`justify-self-start rounded text-left text-caption underline underline-offset-[3px] ${ink} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${LINE}`}>
+    <TextButton className={`justify-self-start text-left text-caption underline underline-offset-[3px] ${ink} ${LINE}`}>
       {label}
-    </button>}>
+    </TextButton>}>
     <EventSheetCoach event={event} coachId={coachId} onChanged={onChanged} />
   </EventSheet>
 }
@@ -375,10 +373,10 @@ function PreviewPanel({ open, kind, eventId, themes }: { open: boolean; kind: Pr
 
 function PreviewToggle({ kind, open, onToggle, onPine = false }: { kind: PreviewKind; open: boolean; onToggle: () => void; onPine?: boolean }) {
   const { t } = useTranslation()
-  return <button type="button" aria-expanded={open} onClick={onToggle}
-    className={`mt-1 justify-self-start rounded text-caption font-medium ${onPine ? 'text-on-brand/75 hover:text-on-brand' : 'text-ink-2 hover:text-ink'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}>
+  return <TextButton aria-expanded={open} onClick={onToggle}
+    className={`mt-1 justify-self-start text-caption ${onPine ? 'text-on-brand/75 hover:text-on-brand' : 'text-ink-2 hover:text-ink'}`}>
     {t(TOGGLE[kind][open ? 1 : 0])} <span aria-hidden className={`inline-block transition-transform duration-200 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}>▾</span>
-  </button>
+  </TextButton>
 }
 type Todo = HomeTodoEvent['todo']
 

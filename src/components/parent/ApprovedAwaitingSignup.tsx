@@ -67,21 +67,21 @@ function RosterChildConsent({ parentId, rosterChildId, name, onWithdrawn, look }
     <h2 className={c.title}>{t('consent:consentFor', { name })}</h2>
     {state === 'active' && <>
       <p className={c.quiet}>{t('consent:approvedNoAccount', { name })}</p>
-      {c.one(<ConsentButton look={look} className="min-h-11 h-auto whitespace-normal" onClick={() => setState('confirm')}>{t('consent:withdrawFor', { name })}</ConsentButton>)}
+      {c.one(<ConsentButton onClick={() => setState('confirm')}>{t('consent:withdrawFor', { name })}</ConsentButton>)}
     </>}
     {(state === 'confirm' || state === 'writing') && <>
       <p className={c.text}>{t('consent:withdrawAskRoster', { name })}</p>
       <div className={c.actions}>
-        <ConsentButton look={look} danger className="min-h-11 h-auto whitespace-normal border-destructive hover:bg-destructive/10" disabled={state === 'writing'} onClick={() => { void withdraw() }}>
+        <ConsentButton danger disabled={state === 'writing'} onClick={() => { void withdraw() }}>
           {state === 'writing' ? t('consent:withdrawing') : t('consent:confirmWithdrawal', { name })}
         </ConsentButton>
-        <ConsentButton look={look} className="min-h-11" disabled={state === 'writing'} onClick={() => setState('active')}>{t('consent:keep')}</ConsentButton>
+        <ConsentButton disabled={state === 'writing'} onClick={() => setState('active')}>{t('consent:keep')}</ConsentButton>
       </div>
     </>}
     {state === 'done' && <p role="status" className={c.text}>{t('consent:withdrawn', { name })}</p>}
     {state === 'write-error' && <>
       <p role="alert" className={c.text}>{t('consent:withdrawUnconfirmedRoster')}</p>
-      {c.one(<ConsentButton look={look} className="min-h-11" onClick={() => setState('active')}>{t('consent:checkAgain')}</ConsentButton>)}
+      {c.one(<ConsentButton onClick={() => setState('active')}>{t('consent:checkAgain')}</ConsentButton>)}
     </>}
   </section>
 }

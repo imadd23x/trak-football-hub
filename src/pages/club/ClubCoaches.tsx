@@ -7,6 +7,8 @@ import { UserMinus } from 'lucide-react'
 import { useParked } from '@/components/trak/parked'
 import { format } from 'date-fns'
 import { dateLocale, i18n, useTranslation } from '@/lib/i18n'
+import { Chip } from '@/components/trak/standard'
+import { Button } from '@/components/arc/button/button'
 
 type CoachRow = {
   userId: string
@@ -163,12 +165,10 @@ export default function ClubCoaches() {
                   </div>
                 </div>
                 {c.inviteCode && (
-                  <button
-                    onClick={() => copyCode(c.inviteCode!)}
-                    className="px-2 py-1 rounded-sm transition-colors text-note"
-                    style={{ fontFamily: 'var(--t-font-mono)', color: 'rgb(var(--t-brand))', background: 'rgb(var(--t-brand) / 0.08)', border: '1px solid rgb(var(--t-brand) / 0.2)' }}>
+                  <Chip
+                    onClick={() => copyCode(c.inviteCode!)} className="min-h-8 px-2.5 text-note">
                     TRK-{c.inviteCode}
-                  </button>
+                  </Chip>
                 )}
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2">
@@ -179,15 +179,12 @@ export default function ClubCoaches() {
                   : '—'} />
               </div>
               {/* Remove from academy */}
-              <button
+              <Button type="button"
                 onClick={() => handleRemoveCoach(c.userId, c.name)}
-                disabled={removing === c.userId}
-                className="mt-3 w-full flex items-center justify-center gap-2 py-2 rounded-xl transition-colors text-note"
-                style={{ background: 'rgb(var(--t-raised))', border: '1px solid rgb(var(--t-line))', color: 'rgb(var(--t-ink-3))' }}
-              >
+                disabled={removing === c.userId} variant="danger" className="arc mt-3 w-full">
                 <UserMinus size={13} />
                 {removing === c.userId ? t('parked:removing') : t('parked:removeFromAcademy')}
-              </button>
+              </Button>
             </ClubCard>
           ))
         )}

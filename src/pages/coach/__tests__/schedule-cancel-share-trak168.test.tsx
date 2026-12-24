@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -62,16 +62,23 @@ async function cancelWith(reason: string) {
   await userEvent.click(within(sheet).getByRole('button', { name: 'Cancel event' }))
 }
 
-const shared = (link: HTMLElement) => decodeURIComponent(new URL(link.getAttribute('href')!).searchParams.get('text')!)
+/** Presses Share, without a share sheet: the message in the WhatsApp link it opens in a new tab. */
+async function shared(dialog: HTMLElement) {
+  const open = vi.spyOn(window, 'open').mockReturnValue(null)
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Share' }))
+  expect(open).toHaveBeenCalledTimes(1)
+  const [url, target] = open.mock.calls[0]
+  open.mockRestore()
+  expect(url).toMatch(/^https:\/\/wa\.me\/\?text=/) // no number: WhatsApp asks which chat
+  expect(target).toBe('_blank')
+  return new URL(String(url)).searchParams.get('text')!
+}
 
 describe('TRAK-168: right after Cancel event, Share to WhatsApp', () => {
   it('offers the cancellation message, with its reason and the event link, and nothing is sent until a chat is picked', async () => {
     await cancelWith('Pitch waterlogged')
     const done = await screen.findByRole('dialog', { name: 'Event cancelled' })
-    const link = within(done).getByRole('link', { name: 'Share' })
-    expect(link.getAttribute('href')).toMatch(/^https:\/\/wa\.me\/\?text=/) // no number: WhatsApp asks which chat
-    expect(link).toHaveAttribute('target', '_blank')
-    const text = shared(link)
+    const text = await shared(done)
     expect(text).toContain('CANCELLED')
     expect(text).toContain('U14 Match vs Synthetic Rovers')
     expect(text).toContain('Pitch waterlogged')
@@ -83,9 +90,9 @@ describe('TRAK-168: right after Cancel event, Share to WhatsApp', () => {
 
   it('leaves out a reason that names a child', async () => {
     await cancelWith('Ade Okafor is ill')
-    const link = within(await screen.findByRole('dialog', { name: 'Event cancelled' })).getByRole('link', { name: 'Share' })
-    expect(shared(link)).not.toMatch(/Ade|Okafor|is ill|Reason/)
-    expect(shared(link)).toContain('CANCELLED')
+    const text = await shared(await screen.findByRole('dialog', { name: 'Event cancelled' }))
+    expect(text).not.toMatch(/Ade|Okafor|is ill|Reason/)
+    expect(text).toContain('CANCELLED')
   })
 
   // TRAK-176: a coach with two squads; the message names the event's own squad,
@@ -98,8 +105,8 @@ describe('TRAK-168: right after Cancel event, Share to WhatsApp', () => {
       { id: 'sq-3', age_group: 'U16', status: 'active', player_name: 'Cal Mensah' },
     ]))
     await cancelWith('')
-    const link = within(await screen.findByRole('dialog', { name: 'Event cancelled' })).getByRole('link', { name: 'Share' })
-    expect(shared(link).split('\n')[0]).toBe('*❌ CANCELLED | U16 Match vs Synthetic Rovers (Away)*')
+    const text = await shared(await screen.findByRole('dialog', { name: 'Event cancelled' }))
+    expect(text.split('\n')[0]).toBe('*❌ CANCELLED | U16 Match vs Synthetic Rovers (Away)*')
   })
 
   it('offers nothing to share when the cancel fails', async () => {
@@ -107,7 +114,7 @@ describe('TRAK-168: right after Cancel event, Share to WhatsApp', () => {
     await cancelWith('Pitch waterlogged')
     expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't cancel the event")
     expect(screen.queryByRole('dialog', { name: 'Event cancelled' })).toBeNull()
-    expect(screen.queryByRole('link', { name: 'Share' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Share' })).toBeNull()
     await waitFor(() => expect(screen.getByRole('dialog', { name: 'Cancel event' })).toBeInTheDocument())
   })
 })

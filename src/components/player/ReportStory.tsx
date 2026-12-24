@@ -18,6 +18,7 @@ import { bandWord } from '@/lib/band-words'
 import { useFit } from '@/components/player/use-fit'
 import { dateLocale, useTranslation } from '@/lib/i18n'
 import { shownObjective } from '@/lib/objective-words'
+import { IconButton, TextButton } from '@/components/trak/standard'
 
 /* TRAK-733 (Player look 10/15, index TRAK-723): a report in the player look, told one thing at a time on a phone.
    1 Your level: the band in kit lettering on the "you" colour, the change from the report before, the band in five
@@ -234,10 +235,9 @@ export function ReportStory({ one, onClose }: { one: FamilyReport; onClose: () =
         {steps.map((s, i) => <li key={s} aria-current={i === at ? 'step' : undefined} data-done={i <= at ? '' : undefined}
           className={`h-1 rounded-full ${i <= at ? 'bg-ink' : 'bg-line'}`} />)}
       </ol> : <div className="flex-1" />}
-      <button type="button" onClick={onClose} aria-label={t('coachSchedule:close')}
-        className="-mr-2 grid size-11 flex-none place-items-center rounded-full text-ink hover:bg-raised focus-visible:ring-2 focus-visible:ring-primary">
+      <IconButton onClick={onClose} label={t('coachSchedule:close')} className="-mr-2 text-ink">
         <X size={22} aria-hidden="true" />
-      </button>
+      </IconButton>
     </div>
     {/* A tap anywhere but a control moves; the keyboard and a screen reader use the arrows and the buttons below. */}
     <div onClick={tap} data-testid="story-body" aria-busy={!Step} className="grid cursor-pointer select-none">
@@ -248,10 +248,10 @@ export function ReportStory({ one, onClose }: { one: FamilyReport; onClose: () =
     <div className="grid gap-3">
       {last && <Finish one={one} />}
       <div className="flex justify-between">
-        <button type="button" onClick={() => go(-1)} disabled={at === 0}
-          className="sr-only rounded-md px-3 py-2 text-caption font-medium text-ink focus:not-sr-only focus-visible:ring-2 focus-visible:ring-primary">{t('common:storyBack')}</button>
-        <button type="button" onClick={() => go(1)} disabled={last}
-          className="sr-only rounded-md px-3 py-2 text-caption font-medium text-ink focus:not-sr-only focus-visible:ring-2 focus-visible:ring-primary">{t('common:storyNext')}</button>
+        <TextButton onClick={() => go(-1)} disabled={at === 0}
+          className="sr-only px-3 py-2 text-caption text-ink focus:not-sr-only">{t('common:storyBack')}</TextButton>
+        <TextButton onClick={() => go(1)} disabled={last}
+          className="sr-only px-3 py-2 text-caption text-ink focus:not-sr-only">{t('common:storyNext')}</TextButton>
       </div>
     </div>
   </div>
@@ -281,10 +281,9 @@ export function StoryScreen({ open, title, onClose, withClose = false, children 
         style={{ paddingTop: 'calc(12px + env(safe-area-inset-top, 0px))', paddingBottom: 'calc(16px + env(safe-area-inset-bottom, 0px))' }}>
         <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>
         {withClose ? <div className="grid content-start gap-4">
-          <button type="button" onClick={onClose} aria-label={t('coachSchedule:close')}
-            className="-mr-2 grid size-11 place-items-center justify-self-end rounded-full text-ink hover:bg-raised focus-visible:ring-2 focus-visible:ring-primary">
+          <IconButton onClick={onClose} label={t('coachSchedule:close')} className="-mr-2 justify-self-end text-ink">
             <X size={22} aria-hidden="true" />
-          </button>
+          </IconButton>
           {children}
         </div> : children}
       </DialogPrimitive.Content>

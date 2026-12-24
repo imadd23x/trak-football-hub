@@ -6,7 +6,6 @@ import { toast } from 'sonner'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell, NavBar } from '@/components/trak'
 import { FamilyPage } from '@/components/trak/FamilyPage'
-import { Button } from '@/components/ui/button'
 import { Button as ArcButton } from '@/components/arc/button/button'
 import { Switch } from '@/components/arc/switch/switch'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
@@ -30,6 +29,7 @@ import {
   type ConsentPurposeKey,
 } from '@/lib/consent'
 import { i18n, useTranslation } from '@/lib/i18n'
+import { IconButton } from '@/components/trak/standard'
 
 /* One list for both kinds of waiting child. 'roster' is a child the academy
    rostered who has no account yet (TRAK-11 phase 1): the name is a first name,
@@ -261,11 +261,11 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
           <p className="text-note text-muted-foreground">
             {t('consent:inviteSavedLong', { name })}
           </p>
-          <Button variant="outline" disabled={state === 'sending'}
-            onClick={() => { void inviteChild(invitation.rosterChildId, name) }}>{t('consent:sendAgain')}</Button>
-          <Button onClick={() => { if (children.length) setInvitation(null); else navigate('/parent/home') }}>
+          <ArcButton className="arc" variant="secondary" disabled={state === 'sending'}
+            onClick={() => { void inviteChild(invitation.rosterChildId, name) }}>{t('consent:sendAgain')}</ArcButton>
+          <ArcButton className="arc" onClick={() => { if (children.length) setInvitation(null); else navigate('/parent/home') }}>
             {children.length ? t('consent:approveNext') : t('consent:goHome')}
-          </Button>
+          </ArcButton>
         </div>
       </MobileShell>
     )
@@ -296,7 +296,7 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
         <div className="p-6">
           {savedFor && <p role="status" className="text-caption text-foreground mb-2">{t('consent:savedFor', { name: savedFor })}</p>}
           <p role="alert" className="text-caption text-foreground mb-4">{loadError}</p>
-          <Button onClick={() => { void load() }} variant="outline">{t('common:retry')}</Button>
+          <ArcButton className="arc" onClick={() => { void load() }} variant="secondary">{t('common:retry')}</ArcButton>
         </div>
       </MobileShell>
     )
@@ -304,9 +304,10 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
 
   if (logins.length > 0 && !child) return <MobileShell><div className="p-6 flex flex-col gap-4">
     <h1 className="text-card text-foreground">{t('consent:loginsTitle')}</h1>
-    {logins.map(item => <Button key={item.roster_child_id} onClick={() => setLoginChild(item)}>
+    {/* TRAK-985: one orange button, for the first child still to do. */}
+    {logins.map((item, index) => <ArcButton className="arc" variant={index ? 'secondary' : 'primary'} key={item.roster_child_id} onClick={() => setLoginChild(item)}>
       {t(item.ready ? 'consent:viewLogin' : 'consent:createLogin', { name: item.first_name })}
-    </Button>)}
+    </ArcButton>)}
   </div></MobileShell>
 
   // TRAK-897: a parent page like the others: the title, the usual text sizes, and the tab bar on a phone.
@@ -328,11 +329,10 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
   const firstName = child.full_name.split(' ')[0]
   if (folded) return (
     <ConsentSurface face="chip" chip aboveNav={embedded}>
-      <button type="button" aria-label={children.length > 1 ? t('consent:reviewApprovals') : t('consent:reviewApproval', { name: firstName })} aria-haspopup="dialog"
-        onClick={() => { setSkipped([]); setFace('bar') }}
-        className="grid size-full place-items-center text-ink focus-visible:ring-2 focus-visible:ring-primary rounded-full">
+      <IconButton label={children.length > 1 ? t('consent:reviewApprovals') : t('consent:reviewApproval', { name: firstName })} aria-haspopup="dialog"
+        onClick={() => { setSkipped([]); setFace('bar') }} className="size-full text-ink">
         <InfoIcon />
-      </button>
+      </IconButton>
     </ConsentSurface>
   )
 
@@ -375,10 +375,9 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
           <div className="flex items-start justify-between gap-3">
             <h2 id="consent-title" tabIndex={-1} ref={panelHeading}
               className="text-heading font-medium text-ink outline-none">{t('consent:panelTitle', { name: firstName })}</h2>
-            <button type="button" aria-label={t('consent:closeDetails')} disabled={submitting} onClick={() => setFace('bar')}
-              className="-mr-2 -mt-1 grid size-8 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-raised focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50">
+            <IconButton label={t('consent:closeDetails')} disabled={submitting} onClick={() => setFace('bar')} className="-my-2 -mr-3">
               <X size={16} aria-hidden="true" />
-            </button>
+            </IconButton>
           </div>
           {/* Locked while the approval saves, so the stored choices are the ones on screen. */}
           <fieldset disabled={submitting} className="contents">

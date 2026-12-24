@@ -14,6 +14,7 @@ import { FamilyMatch } from '@/components/player/FamilyMatch'
 import { eventTimeZone, useMyTasks, useSeenOnOpen } from '@/lib/tasks'
 import { UpdatedBadge } from '@/components/trak/UpdatedBadge'
 import { TrainingPlan } from '@/components/player/TrainingPlan'
+import { TextButton } from '@/components/trak/standard'
 
 /** TRAK-645: the bottom menu marks the event's own tab; an "Other" event has none, so Home. */
 const TAB: Record<EventKind, string> = {
@@ -45,10 +46,10 @@ export default function PlayerEvent() {
   const updated = sawChange && updatedAt ? <UpdatedBadge at={updatedAt} timeZone={zone} /> : null
   const changes = current?.changes ?? []
   const back = (
-    <button type="button" onClick={backTo.go}
+    <TextButton onClick={backTo.go}
       className="flex items-center gap-1 text-meta text-ink-2">
       <ChevronLeft size={16} /> {backTo.label}
-    </button>
+    </TextButton>
   )
 
   let body: JSX.Element

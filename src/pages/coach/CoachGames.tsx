@@ -26,6 +26,7 @@ import { SearchField } from '@/components/arc/search-field/search-field'
 import { SearchListOutline } from '@/components/coach/Outline'
 import { CARD, LIST, LIST_ROW, MORE, PAST_ROW, ROW_BAR, RowWhen, SectionHeading, SquadBadge, mistTone } from '@/components/coach/pitch-ready'
 import { venueName } from '@/lib/venue-link'
+import { RowButton, TextButton } from '@/components/trak/standard'
 
 /* TRAK-283 (Games 1/8): Games home. The next game with where it is in its loop and its one next action, and every match of the squad in view. TRAK-320 (Imad, 30 Oct): a published match moves to Previous matches,
    newest first, with its result, and opens on its evaluation.
@@ -100,11 +101,11 @@ export default function CoachGames() {
                     return { game, to: `/coach/matches/${game.id}`, when: { day, time }, line: everySquad ? game.squad ?? '' : '',
                       tone: mistTone(state.tone), label: shown(MATCH_WORD, state.label) }
                   })}
-                  more={upcoming.length > UPCOMING_SHOWN && <button type="button" className={MORE} onClick={() => setAllUpcoming(!allUpcoming)}>
-                    {allUpcoming ? t('coachTraining:showFewer') : t('coachTraining:showAll', { count: upcoming.length })}</button>} />}</MorphBlock>
+                  more={upcoming.length > UPCOMING_SHOWN && <TextButton className={MORE} onClick={() => setAllUpcoming(!allUpcoming)}>
+                    {allUpcoming ? t('coachTraining:showFewer') : t('coachTraining:showAll', { count: upcoming.length })}</TextButton>} />}</MorphBlock>
 
-              {!loading && <button type="button" className={PAST_ROW} onClick={() => navigate(PAST_PATH)}>{t('coachMatches:pastMatches')}
-                <span className="ml-auto text-caption tabular-nums text-ink-3">{played.length}</span><ChevronRight aria-hidden size={18} className="text-ink-3" /></button>}
+              {!loading && <RowButton className={PAST_ROW} onClick={() => navigate(PAST_PATH)}>{t('coachMatches:pastMatches')}
+                <span className="ml-auto text-caption tabular-nums text-ink-3">{played.length}</span><ChevronRight aria-hidden size={18} className="text-ink-3" /></RowButton>}
             </div>
           </SkeletonMorph>}
       </div>

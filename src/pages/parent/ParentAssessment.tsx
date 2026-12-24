@@ -19,6 +19,7 @@ import { BandBars } from '@/components/player/LatestEvaluation'
 import { evalDay } from '@/lib/evaluation'
 import { useTranslation } from '@/lib/i18n'
 import { firstName } from '@/lib/parent-data'
+import { IconButton, TextButton } from '@/components/trak/standard'
 
 /** TRAK-402: mounted only for an evaluation's assessment. The coach's note stays the child's: a family reads the band, the
     six ratings and this Progress, and is told so in one line. */
@@ -38,7 +39,7 @@ function EvaluationProgressLook({ assessmentId, childId }: { assessmentId: strin
   const progress = useEvaluationProgress([assessmentId], childId)
   return progress.isError
     ? <p role="alert" className="text-body text-ink-2">{t('common:couldntLoadProgress')}{' '}
-      <button type="button" onClick={() => { void progress.refetch() }} className="font-medium text-brand underline underline-offset-2">{t('coachTraining:tryAgain')}</button></p>
+      <TextButton onClick={() => { void progress.refetch() }} className="underline underline-offset-2">{t('coachTraining:tryAgain')}</TextButton></p>
     : <EvaluationProgressCard objectives={progress.data?.get(assessmentId)?.objectives ?? []} look />
 }
 
@@ -79,7 +80,7 @@ export default function ParentAssessment() {
             status={fresh.current ? <StatusPill tone="needs" on="page">{t('common:new')}</StatusPill> : undefined}
             details={<>{assessment?.created_at && <span><strong>{evalDay(assessment.created_at)}</strong></span>}<span><UserRound size={14} strokeWidth={1.75} aria-hidden="true" />{name}</span></>}>
             {query.isError ? <p role="alert" className="text-body text-ink-2">{t('common:couldntLoadFeedback')}{' '}
-              <button type="button" onClick={() => { void query.refetch() }} className="font-medium text-brand underline underline-offset-2">{t('coachTraining:tryAgain')}</button></p>
+              <TextButton onClick={() => { void query.refetch() }} className="underline underline-offset-2">{t('coachTraining:tryAgain')}</TextButton></p>
               : <div className={familyColumns}>
                 <div className={familyStack}>
                   {assessment ? <section aria-label={t('common:bands')} className={familyCard}>
@@ -109,10 +110,9 @@ export default function ParentAssessment() {
       {/* TRAK-204 (Kostas, 19 Oct): an event opened by mistake goes straight back, as Match details does.
           With nothing behind it (a link opened fresh), Back goes to Events. */}
       <div className="flex items-center justify-between gap-3">
-        <button type="button" aria-label="Back" onClick={() => { if (location.key !== 'default') navigate(-1); else navigate('/parent/matches') }}
-          className="inline-flex min-h-11 min-w-11 -ml-2 items-center justify-center rounded-xl text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary">
+        <IconButton label="Back" onClick={() => { if (location.key !== 'default') navigate(-1); else navigate('/parent/matches') }} className="-ml-2">
           <ChevronLeft size={20} aria-hidden="true" />
-        </button>
+        </IconButton>
         <Link to="/parent/assessments" className="inline-flex min-h-11 items-center text-caption text-muted-foreground">All assessments</Link>
       </div>
       <h1 className="text-card text-foreground mb-5">{assessment?.evaluation_id ? 'Evaluation' : 'Coach assessment'}</h1>

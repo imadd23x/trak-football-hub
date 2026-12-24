@@ -200,7 +200,6 @@ do what its row says.
 | One page header | TRAK-982 | Coach: `PageTop`. Other roles: reuse that role's nearest header. Don't draw a ninth |
 | Tabs, segmented controls, chips | TRAK-983 | New screens follow the rule now |
 | A player's look changes colours only | TRAK-984 | Don't add a font, a corner or a piece per look |
-| Orange pills on parent, academy and signed-out screens | TRAK-985 | Use Arc `Button` `primary`. Its colour and shape change in one place |
 | One card shell, three named kinds | TRAK-986 | New cards use `SectionCard`. Don't hand-build a shell |
 | One event row | TRAK-989 | Reuse that role's existing row. Don't draw a fourth |
 | Skeletons on every page | TRAK-990 | A new page loads with a skeleton now |
@@ -231,7 +230,7 @@ about a second. Each line keeps the day's count as its ceiling. In its first wee
 | Text sizes | no `text-[…]`, no size outside the named list (`text-sizes-trak980.test.ts`, live) | 0 |
 | Weights | only the four weights (the same test, live) | 0 |
 | Headings | headings come from the shared heading piece | 108 recipes |
-| Buttons | no `<button className=` outside the shared set | 275 |
+| Buttons | no hand-styled `<button>` outside the shared set (`buttons-trak985.test.tsx`, live) | 0 |
 | Cards | no hand-built card shell | 191 |
 | Status | no status chip outside `StatusPill` | `StatusPill` in 5 files |
 | Corners | no one-off `rounded-[…]` | 23 |

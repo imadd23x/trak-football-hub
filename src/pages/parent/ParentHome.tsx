@@ -25,6 +25,7 @@ import { SeasonSoFar } from '@/components/player/SeasonSoFar'
 import { useTranslation } from '@/lib/i18n'
 import { useAwardName } from '@/lib/player-awards'
 import { familyCard, familyH2 } from '@/components/trak/FamilyPage'
+import { RowButton } from '@/components/trak/standard'
 
 export default function ParentHome() {
   const { t } = useTranslation()
@@ -100,10 +101,10 @@ export default function ParentHome() {
         <ApprovedAwaitingList />
         {/* TRAK-111: only for a login still to make; a ready one is listed until the child's first sign-in. */}
         {loginQuery.isError ? <ParentLoadError message={t('family:loginsFailed')} onRetry={() => {void loginQuery.refetch()}} />
-          : loginQuery.data?.some(login => !login.ready) && <button onClick={()=>navigate('/parent/consent')}
+          : loginQuery.data?.some(login => !login.ready) && <RowButton onClick={()=>navigate('/parent/consent')}
             className="w-full text-left rounded-xl border border-primary/30 bg-primary/10 p-4 mb-4">
             <p className="text-caption text-foreground">{t('family:finishLogin')}</p>
-          </button>}
+          </RowButton>}
         <ParentFamilyContent>
           {hasError ? <ParentLoadError onRetry={() => { void matchQuery.refetch(); void developmentQuery.refetch() }} />
             : loading ? <ParentLoading /> : look ? (

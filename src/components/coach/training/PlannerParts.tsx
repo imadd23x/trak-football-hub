@@ -8,6 +8,7 @@ import { partColour, partLine, playersLine, totalMinutes, type Part, type PlanDr
 import { Button } from '@/components/arc/button/button'
 import { EditIcon, RemoveIcon } from '@/components/trak/IconAction'
 import { ShareIcon } from '@/components/coach/ShareEventButton'
+import { IconButton, RowButton, TextButton } from '@/components/trak/standard'
 
 /* TRAK-340 (Training redo 2/5, spec TRAK-338, 2 Nov prototype): the planner's pieces. A drill tile (its name only since
    TRAK-404), the time bar, and Your session: the whole session at a glance, each part a card that opens it. */
@@ -18,23 +19,23 @@ export function DrillTile({ drill, picked, tag, onPick }: { drill: PlanDrill; pi
   const strong = tag.startsWith(t('coachTraining:tagUsualStart')) || tag === t('coachTraining:tagStarter') || tag === t('coachTraining:tagInMyDrills')
   // TRAK-404 (Kostas, 10 Nov): the name only (and why it's offered); View drill, under the tile, has the rest.
   // As the mockup (Kostas, 3 Nov): the tick sits in the corner of the picked drill.
-  return <button type="button" aria-pressed={picked} onClick={onPick}
-    className={`relative flex h-full w-full flex-col items-start gap-1.5 rounded-2xl border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${picked ? 'border-2 border-brand bg-brand/5' : 'border-line bg-surface hover:bg-raised'}`}>
+  return <RowButton aria-pressed={picked} onClick={onPick}
+    className={`relative flex h-full w-full flex-col items-start gap-1.5 rounded-2xl border p-3.5 text-left ${picked ? 'border-2 border-brand bg-brand/5' : 'border-line bg-surface hover:bg-raised'}`}>
     {picked && <span className="absolute right-3 top-3 inline-flex h-[22px] w-[22px] items-center justify-center rounded-full bg-brand text-on-brand">
       <Check aria-hidden size={13} /></span>}
     <span className="pr-7 text-body font-medium leading-snug text-ink break-words">{drill.name}</span>
     {/* TRAK-968 (Mist): why it's offered; a strong reason (your usual, a starter, in My drills) is good, the rest plain facts. */}
     {tag && <span className="mt-auto"><StatusPill tone={strong ? 'good' : 'fact'} size="sm">{tag}</StatusPill></span>}
-  </button>
+  </RowButton>
 }
 
 export function ActionTile({ icon, label, note, onClick }: { icon: 'plus' | 'search'; label: string; note?: string; onClick: () => void }) {
-  return <button type="button" onClick={onClick}
-    className="flex h-full min-h-[72px] w-full flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-line bg-surface p-3.5 text-center text-brand hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+  return <RowButton onClick={onClick}
+    className="flex h-full min-h-[72px] w-full flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-line bg-surface p-3.5 text-center text-brand hover:bg-raised">
     {icon === 'plus' ? <Plus aria-hidden size={18} /> : <Search aria-hidden size={18} />}
     <span className="text-body font-medium text-ink">{label}</span>
     {note && <span className="text-meta text-ink-3">{note}</span>}
-  </button>
+  </RowButton>
 }
 
 /** The session's minutes as one bar, each part its share; spare time shows as a gap. */
@@ -82,9 +83,9 @@ export function SessionCard({ parts, length, current, onOpen, onAdd, onReview, o
     </ol>
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <Button size="sm" variant="secondary" onClick={onAdd}><Plus aria-hidden size={16} />{t('coachTraining:addAPart')}</Button>
-      {!standard && <button type="button" onClick={onStandard}
-        className="min-h-9 rounded text-caption font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-        {t('coachTraining:startFromTrak')}</button>}
+      {!standard && <TextButton onClick={onStandard}
+        className="min-h-9 text-caption">
+        {t('coachTraining:startFromTrak')}</TextButton>}
       {fromShape && <p className="text-meta text-ink-3">{t('coachTraining:startedFromShape')}</p>}
       <span className="flex-1" />
       <Button onClick={onReview}><ShareIcon size={16} tight />{t('coachMatches:reviewShare')}</Button>
@@ -99,8 +100,8 @@ function SessionTile({ part, index, count, state, onOpen }: {
   const { t } = useTranslation()
   const drill = !part.drill ? t('coachTraining:noDrillYet') : part.drill.name !== part.name ? part.drill.name : null
   // The current part's ring sits inside its border, so picking another part never shifts the row.
-  return <button type="button" onClick={onOpen} aria-current={state === 'now' ? 'step' : undefined}
-    className={`flex h-full w-full items-start gap-2.5 rounded-xl border p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${state === 'now' ? 'border-brand bg-brand/5 ring-1 ring-inset ring-brand' : 'border-line hover:bg-raised'}`}>
+  return <RowButton onClick={onOpen} aria-current={state === 'now' ? 'step' : undefined}
+    className={`flex h-full w-full items-start gap-2.5 rounded-xl border p-3 text-left ${state === 'now' ? 'border-brand bg-brand/5 ring-1 ring-inset ring-brand' : 'border-line hover:bg-raised'}`}>
     <span className="inline-flex h-6 w-6 flex-none items-center justify-center rounded-full border border-line text-note text-ink-2">
       {state === 'done' && part.drill ? <Check aria-hidden size={14} /> : index + 1}</span>
     <span className="grid min-w-0 flex-1 gap-0.5">
@@ -113,7 +114,7 @@ function SessionTile({ part, index, count, state, onOpen }: {
         <span className="ml-auto flex-none text-ink-2">{t('coachHome:minutes', { count: part.minutes })}</span>
       </span>
     </span>
-  </button>
+  </RowButton>
 }
 
 /** What moves a part, in Your session and on Review: drag it, or the up and down arrow keys. `busy` ignores both for now,
@@ -129,10 +130,9 @@ function MoveHandle({ name, index, count, controls, onMove, busy = false }: {
     if (event.key === 'ArrowDown' && index < count - 1) onMove(1)
   }
   const { t } = useTranslation()
-  return <button type="button" aria-label={t('coachTraining:moveNamed', { name })} title={t('coachTraining:dragToMove')} onKeyDown={keys}
-    onPointerDown={event => { if (!busy && typeof (event.target as Element).setPointerCapture === 'function') controls.start(event) }} style={{ touchAction: 'none' }}
-    className="inline-flex h-11 w-7 flex-none cursor-grab items-center justify-center rounded-lg text-ink-3 hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-    <GripVertical aria-hidden size={16} /></button>
+  return <IconButton label={t('coachTraining:moveNamed', { name })} title={t('coachTraining:dragToMove')} onKeyDown={keys}
+    onPointerDown={event => { if (!busy && typeof (event.target as Element).setPointerCapture === 'function') controls.start(event) }} style={{ touchAction: 'none' }} className="w-7 cursor-grab rounded-lg text-ink-3">
+    <GripVertical aria-hidden size={16} /></IconButton>
 }
 
 

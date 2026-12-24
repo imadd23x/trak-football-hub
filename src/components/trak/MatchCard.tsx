@@ -2,6 +2,7 @@ import { BandPill } from './BandPill'
 import { Badge } from '@/components/arc/badge/badge'
 import type { BandType } from '@/lib/types'
 import { parseDisplayDate } from '@/lib/calendar'
+import { RowButton } from '@/components/trak/standard'
 
 interface MatchCardProps {
   opponent: string
@@ -27,7 +28,7 @@ export function MatchCard({ opponent, date, scoreUs, scoreThem, band, review = f
   const resultColor = result === 'W' ? 'rgb(var(--t-success))' : result === 'L' ? 'rgb(var(--t-danger))' : 'rgb(var(--t-ink))' // TRAK-903: a draw in ink, no amber
 
   return (
-    <button
+    <RowButton
       onClick={onClick}
       className="w-full flex items-center justify-between rounded-xl px-4 py-3 text-left active:scale-[0.99] transition-transform"
       style={{ background: 'rgb(var(--t-surface))', border: '1px solid rgb(var(--t-line))' }}
@@ -47,6 +48,6 @@ export function MatchCard({ opponent, date, scoreUs, scoreThem, band, review = f
         )}
         {band ? <BandPill band={band} /> : review && <span className="arc"><Badge size="sm" tone="success">Coach’s evaluation</Badge></span>}
       </div>
-    </button>
+    </RowButton>
   )
 }

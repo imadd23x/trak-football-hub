@@ -5,6 +5,7 @@ import { useTranslation } from '@/lib/i18n'
 import { PlayerFace } from '@/components/trak/PlayerFace'
 import { LoadError } from '@/components/trak/LoadError'
 import { answeredLine, useTaskAnswers } from '@/lib/task-answers'
+import { TextButton } from '@/components/trak/standard'
 
 /* TRAK-670 (Tarek's mockup, 1 Dec; Kostas's OK, 2 Dec): who answered, folded away until the coach opens it. Names
    only, newest first, each with its answer and day; never a count, and never who hasn't answered (Kostas, 25 Nov). It
@@ -34,12 +35,12 @@ export function WhoAnswered({ about, label, name, note }: { about: string; label
   </ul>
 
   return <div className="grid gap-2">
-    <button type="button" aria-expanded={open} aria-controls={listId} aria-label={name ? `${heading}: ${name}` : undefined}
+    <TextButton aria-expanded={open} aria-controls={listId} label={name ? `${heading}: ${name}` : undefined}
       onClick={() => setOpen(was => !was)}
-      className="flex min-h-11 w-fit items-center gap-1.5 rounded text-caption font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      className="flex min-h-11 w-fit items-center gap-1.5 text-caption text-ink">
       {heading}
       <ChevronDown size={16} aria-hidden="true" className={`transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
-    </button>
+    </TextButton>
     <div id={listId} hidden={!open} className="grid gap-3 pb-1">
       {body}
       {open && note && <p className="text-meta text-ink-3">{note}</p>}

@@ -29,6 +29,7 @@ import { progressSummary, useEvaluationProgress } from '@/lib/evaluation-progres
 import { useMySeason } from '@/lib/my-season'
 import { rosterSquad, type RosterRow } from '@/lib/roster-squad'
 import { useTranslation } from '@/lib/i18n'
+import { TextButton } from '@/components/trak/standard'
 
 
 export default function PlayerHome() {
@@ -381,7 +382,7 @@ export default function PlayerHome() {
             {feedbackLoadFailed ? (
               <p role="alert" className="mt-4 text-note text-ink-2">
                 Couldn't load your coach's message.{' '}
-                <button type="button" onClick={() => setReloadKey(k => k + 1)} className="underline text-brand">Retry</button>
+                <TextButton onClick={() => setReloadKey(k => k + 1)} className="underline">Retry</TextButton>
               </p>
             ) : coachAssessmentNote ? (
               <div className="mt-4 rounded-xl border border-border bg-card p-5">

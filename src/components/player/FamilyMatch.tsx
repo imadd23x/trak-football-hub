@@ -23,6 +23,7 @@ import { LineUpCard } from './LineUpCard'
 import { useSeenMarks } from '@/lib/seen-marks'
 import { shownObjective } from '@/lib/objective-words'
 import { shownJob } from '@/lib/games/job-words'
+import { TextButton } from '@/components/trak/standard'
 
 /* TRAK-441 slice 3.3 (Imad, 12 Nov): a match as a player and a parent read it, in the coach's look: his match header
    (the match said once: who, day, kick-off, venue, and a badge) over tabs. A player: Logistics, Game plan, Evaluation.
@@ -139,7 +140,7 @@ function OnlyYou() {
 function Quiet({ query, loadFailed, empty }: { query: UseQueryResult<unknown>; loadFailed: string; empty: string }) {
   const { t } = useTranslation()
   return <p className="pt-4 text-body text-ink-2">{query.isError ? <>{loadFailed}{' '}
-    <button type="button" onClick={() => void query.refetch()} className="rounded font-medium text-brand underline-offset-4 hover:underline">{t('coachTraining:tryAgain')}</button>
+    <TextButton onClick={() => void query.refetch()}>{t('coachTraining:tryAgain')}</TextButton>
   </> : empty}</p>
 }
 

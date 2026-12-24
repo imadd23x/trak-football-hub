@@ -63,7 +63,7 @@ test.describe('TRAK-178 on a phone', () => {
   test('no text box is small enough for iPhone to zoom in on it', async ({ page }) => {
     await page.goto('/')
     expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches), 'a touch screen').toBe(true)
-    await expect(page.getByLabel('Password')).toBeVisible()
+    await expect(page.getByLabel('Password', { exact: true })).toBeVisible()
     for (const { box, px } of await boxSizes(page)) expect(px, `sign-in: ${box}`).toBeGreaterThanOrEqual(16)
 
     const unexpected = await signedInCoach(page)
@@ -84,7 +84,7 @@ test.describe('TRAK-178 on a phone', () => {
 test('a desktop keeps the design\'s smaller boxes', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/')
-  await expect(page.getByLabel('Password')).toBeVisible()
+  await expect(page.getByLabel('Password', { exact: true })).toBeVisible()
   expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(false)
   const sizes = await boxSizes(page)
   expect(sizes.length).toBeGreaterThan(0)

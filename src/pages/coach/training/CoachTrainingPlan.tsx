@@ -35,6 +35,7 @@ import { WhoAnswered } from '@/components/coach/WhoAnswered'
 import { shortDay } from '@/lib/task-answers'
 import { shownTitle } from '@/lib/event-title'
 import { dayAtTime } from '@/lib/day-at-time'
+import { TextButton } from '@/components/trak/standard'
 
 /* TRAK-295 (Training 2/5, spec TRAK-293, mockup boards 3A and 5): a training's plan; only the coach sees it. TRAK-298
    (Training 5/5): the page runs the loop: Who's here opens the existing register, and the training closes on its own
@@ -184,8 +185,8 @@ function TrainingPage({ training, plan }: { training: Row; plan: Plan | null }) 
         </PageHeaderPanel>
         <PageHeaderPanel value="after">
           <div className="grid gap-6 laptop:gap-8 pt-4">
-            {registers.error && <p role="alert" className="text-caption text-danger">{t('coachTraining:couldntCheckRegister')} <button type="button"
-              className={`min-h-11 ${linkClass}`} onClick={() => void registers.refetch()}>{t('coachTraining:tryAgain')}</button></p>}
+            {registers.error && <p role="alert" className="text-caption text-danger">{t('coachTraining:couldntCheckRegister')} <TextButton
+              className={`min-h-11 ${linkClass}`} onClick={() => void registers.refetch()}>{t('coachTraining:tryAgain')}</TextButton></p>}
             <WhosHere training={training} plan={plan} onPlan={part => openPlan(part ?? null)} onSaved={() => setFresh(n => n + 1)} />
             {over && <AfterNotes training={training} planned={!!plan} onReview={() => openPlan()} />}
           </div>

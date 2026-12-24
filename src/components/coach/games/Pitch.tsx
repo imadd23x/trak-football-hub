@@ -6,6 +6,7 @@ import { markerWords, markersOf, type PlayerPlan } from '@/lib/games/lineup'
 import { slotPosition } from '@/lib/squad/formation-board'
 import { BoardFace, BoardPitch, BoardPlace, type FaceMarks } from '@/components/coach/squad/formations/FormationBoard'
 import type { usePointerSwap } from '@/components/coach/squad/formations/usePointerSwap'
+import { RowButton } from '@/components/trak/standard'
 
 /* TRAK-285 (Games 3/8): the line-up's pitch. Each slot of the formation is a button: an empty one opens the player
    picker, a filled one the player's sheet. TRAK-358 (Season plan 10/18, spec TRAK-348): it's Formations' pitch,
@@ -84,13 +85,13 @@ export function ListFace({ player, plan, list, detail, on, onOpen, swap }: {
   const spot: LineUpSpot = `player:${player.id}`
   const drag: HTMLAttributes<HTMLButtonElement> = swap ? swap.bind(spot, player.name) : {}
   const over = swap?.drag?.over === spot
-  return <button type="button" {...drag} aria-pressed={on}
-    className={`flex min-h-14 w-full select-none items-center gap-3 rounded-xl px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors ${
+  return <RowButton {...drag} aria-pressed={on}
+    className={`flex min-h-14 w-full select-none items-center gap-3 rounded-xl px-3 py-2 text-left motion-safe:transition-colors ${
       over ? 'bg-brand/20' : on ? 'bg-brand/10' : ''}`}
-    aria-label={i18n.t('coachMatches:listFace', { name: player.name, list: i18n.t(list === 'bench' ? 'coachMatches:listBench' : list === 'not selected' ? 'coachMatches:listNotSelected' : 'coachMatches:listNotAttending'), said: said(plan, !!player.absent) })} data-ring={markersOf(plan).ring ?? undefined}
+    label={i18n.t('coachMatches:listFace', { name: player.name, list: i18n.t(list === 'bench' ? 'coachMatches:listBench' : list === 'not selected' ? 'coachMatches:listNotSelected' : 'coachMatches:listNotAttending'), said: said(plan, !!player.absent) })} data-ring={markersOf(plan).ring ?? undefined}
     onClick={() => { if (!swap?.wasDrag()) onOpen() }}>
     <BoardFace {...marks(player.name, plan, !!player.absent, player.picture)} size="md" />
     <span className="min-w-0 flex-1 truncate font-medium text-ink">{player.name}</span>
     <span className="shrink-0 text-caption text-ink-3">{detail}</span>
-  </button>
+  </RowButton>
 }

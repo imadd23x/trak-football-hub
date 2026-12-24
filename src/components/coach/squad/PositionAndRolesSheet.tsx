@@ -12,6 +12,7 @@ import { currentLanguage, useTranslation } from '@/lib/i18n'
 import { POSITION_WORD } from '@/lib/position-words'
 import { ROLE_HEADING_WORD, ROLE_WORD, shown } from '@/lib/squad/trait-words'
 import { OnlyYou } from '@/components/coach/games/OnlyYou'
+import { Chip } from '@/components/trak/standard'
 
 /* TRAK-353 (Season plan 5/18, spec TRAK-348): one panel for a player's main position, roles and Can also play, opened
    from a name in the Positions step and from the player's page (Tarek, 5 Nov: a bottom sheet, like Edit profile).
@@ -22,8 +23,6 @@ import { OnlyYou } from '@/components/coach/games/OnlyYou'
 const ROLE_LENGTH = 60
 const ROLE_COUNT = 30
 const PRESETS = Object.values(ROLES).flat()
-const pill = (on: boolean) =>
-  `min-h-10 rounded-full border px-3.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${on ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface text-ink'}`
 const same = (a: string[], b: string[]) => [...a].sort().join('|') === [...b].sort().join('|')
 const when = (at: string) => new Date(at).toLocaleDateString(currentLanguage() === 'en' ? 'en-GB' : currentLanguage(), { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -97,20 +96,20 @@ function Panel({ coachId, player, first, saved, own, saveLabel, saveNeedsChange,
   }
 
   const createOwn = writing === null
-    ? <button type="button" onClick={() => setWriting('')} className={`${pill(false)} border-dashed text-brand`}>{t('coachSquad:createOwn')}</button>
+    ? <Chip onClick={() => setWriting('')} className="border-dashed text-brand">{t('coachSquad:createOwn')}</Chip>
     : <span className="flex items-center gap-2">
       {/* It opens on the coach's own tap, to be typed in. */}
       <input autoFocus aria-label={t('coachSquad:yourOwnRole')} maxLength={ROLE_LENGTH} value={writing} onChange={e => setWriting(e.target.value)} onKeyDown={onOwnKey}
         placeholder={t('coachSquad:yourOwnRole')} className="min-h-10 w-48 rounded-full border border-line bg-surface px-3.5 text-caption text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-      <button type="button" onClick={addOwn} className={pill(false)}>{t('coachSquad:add')}</button>
+      <Button type="button" onClick={addOwn} variant="secondary" className="arc">{t('coachSquad:add')}</Button>
     </span>
 
   return <form onSubmit={submit} className="grid gap-6 pb-4">
     <fieldset className="grid gap-2">
       <legend className="mb-2 text-caption font-medium text-ink">{t('coachSquad:mainPosition')}</legend>
       <div className="flex flex-wrap gap-2">
-        {POSITIONS.map(p => <button key={p.value} type="button" aria-pressed={main === p.value} className={pill(main === p.value)}
-          onClick={() => { setMain(p.value); setAlso(list => pickMain(p.value, list)); setRefused(false) }}>{t(POSITION_WORD[p.value])}</button>)}
+        {POSITIONS.map(p => <Chip key={p.value} on={main === p.value}
+          onClick={() => { setMain(p.value); setAlso(list => pickMain(p.value, list)); setRefused(false) }}>{t(POSITION_WORD[p.value])}</Chip>)}
       </div>
     </fieldset>
 
@@ -120,8 +119,8 @@ function Panel({ coachId, player, first, saved, own, saveLabel, saveNeedsChange,
         {groups.map((group, index) => <div key={group.heading} role="group" aria-label={shown(ROLE_HEADING_WORD, group.heading)} className="grid gap-2">
           <p className="text-caption text-ink-3">{shown(ROLE_HEADING_WORD, group.heading)}</p>
           <div className="flex flex-wrap gap-2">
-            {group.roles.map(role => <button key={role} type="button" aria-pressed={chosen.includes(role)} className={pill(chosen.includes(role))}
-              onClick={() => toggleRole(role)}>{shown(ROLE_WORD, role)}</button>)}
+            {group.roles.map(role => <Chip key={role} on={chosen.includes(role)}
+              onClick={() => toggleRole(role)}>{shown(ROLE_WORD, role)}</Chip>)}
             {index === groups.length - 1 && createOwn}
           </div>
         </div>)}
@@ -133,8 +132,8 @@ function Panel({ coachId, player, first, saved, own, saveLabel, saveNeedsChange,
         <div className="flex flex-wrap gap-2">
           {POSITIONS.filter(p => p.value !== main).map(p => {
             const on = also.includes(p.value), full = !on && also.length >= 2
-            return <button key={p.value} type="button" aria-pressed={on} aria-disabled={full || undefined} className={`${pill(on)} ${full ? 'opacity-60' : ''}`}
-              onClick={() => { const next = toggleAlso(also, p.value, main); setAlso(next.also); setRefused(next.refused) }}>{t(POSITION_WORD[p.value])}</button>
+            return <Chip key={p.value} on={on} aria-disabled={full || undefined}
+              onClick={() => { const next = toggleAlso(also, p.value, main); setAlso(next.also); setRefused(next.refused) }} className={full ? 'opacity-60' : undefined}>{t(POSITION_WORD[p.value])}</Chip>
           })}
         </div>
         <p role="status" className="min-h-5 text-caption text-ink-2">{refused ? t('coachSquad:upToTwoRefused') : ''}</p>

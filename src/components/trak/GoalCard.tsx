@@ -1,6 +1,7 @@
 import { TrakCard } from './TrakCard'
 import { MetadataLabel } from './MetadataLabel'
 import type { GoalCategory, ProgressLevel } from '@/lib/types'
+import { RowButton } from '@/components/trak/standard'
 
 interface GoalCardProps {
   title: string
@@ -17,7 +18,7 @@ export function GoalCard({ title, category, targetNumber, currentNumber, progres
 
   return (
     <TrakCard>
-      <button onClick={onTap} className="w-full text-left space-y-2">
+      <RowButton onClick={onTap} className="w-full text-left space-y-2">
         <p className="text-caption text-ink">{title}</p>
         <MetadataLabel text={category} />
         {progress !== null && (
@@ -33,7 +34,7 @@ export function GoalCard({ title, category, targetNumber, currentNumber, progres
             {progressLevel.replace(/_/g, ' ')}
           </span>
         )}
-      </button>
+      </RowButton>
     </TrakCard>
   )
 }

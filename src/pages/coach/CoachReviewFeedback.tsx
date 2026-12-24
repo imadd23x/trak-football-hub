@@ -8,6 +8,8 @@ import { toast } from 'sonner'
 import { trackEvent } from '@/lib/telemetry'
 import { useParked } from '@/components/trak/parked'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { IconButton } from '@/components/trak/standard'
+import { Button } from '@/components/arc/button/button'
 
 /**
  * T2 — the coach reviews every word before a child sees it.
@@ -182,10 +184,9 @@ export default function CoachReviewFeedback() {
     <div className="flex flex-col mx-auto max-w-[430px] bg-ground min-h-[100dvh]">
       <div className="flex items-center gap-3 px-5 py-3 shrink-0"
         style={{ borderBottom: '1px solid rgb(var(--t-line))' }}>
-        <button onClick={() => navigate(-1)} aria-label="Back"
-          className="flex items-center justify-center w-[34px] h-[34px] rounded-xl bg-raised border border-line">
+        <IconButton onClick={() => navigate(-1)} label="Back" kind="outlined" className="size-9">
           <ChevronLeft size={16} className="text-ink-2" />
-        </button>
+        </IconButton>
         <h1 className="flex-1 text-center text-heading font-semibold text-ink -ml-[34px] pointer-events-none">
           Review feedback
         </h1>
@@ -206,16 +207,13 @@ export default function CoachReviewFeedback() {
             </p>
 
             {!draft && (
-              <button
+              <Button type="button"
                 onClick={generate}
-                disabled={generating}
-                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-caption font-medium text-on-brand disabled:opacity-40"
-                style={{ background: 'rgb(var(--t-brand))' }}
-              >
+                disabled={generating} className="arc w-full">
                 {/* TRAK-959: no sparkle; the words say what the button does. */}
                 {generating && <Loader2 size={16} className="animate-spin" />}
                 {generating ? 'Drafting…' : 'Write a first draft for me'}
-              </button>
+              </Button>
             )}
 
             {draft && (
@@ -263,22 +261,17 @@ export default function CoachReviewFeedback() {
                   />
                 </div>
 
-                <button
+                <Button type="button"
                   onClick={publish}
-                  disabled={publishing}
-                  className="w-full py-3.5 rounded-xl text-caption font-medium text-on-brand disabled:opacity-40"
-                  style={{ background: 'rgb(var(--t-brand))' }}
-                >
+                  disabled={publishing} className="arc w-full">
                   {publishing ? 'Sending…' : published ? 'Send update' : `Send to ${playerName.split(' ')[0] || 'player'}`}
-                </button>
+                </Button>
 
-                <button
+                <Button type="button"
                   onClick={generate}
-                  disabled={generating}
-                  className="w-full py-3 rounded-xl text-note text-ink-3 border border-line disabled:opacity-40"
-                >
+                  disabled={generating} variant="secondary" className="arc w-full">
                   {generating ? 'Drafting…' : 'Draft again'}
-                </button>
+                </Button>
               </>
             )}
           </>

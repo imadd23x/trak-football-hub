@@ -10,6 +10,7 @@ import type { DiagramData } from '@/components/trak'
 import { trackEvent } from '@/lib/telemetry'
 import { useParked } from '@/components/trak/parked'
 import { useTranslation } from '@/lib/i18n'
+import { IconButton, RowButton } from '@/components/trak/standard'
 
 type Msg = { role: 'user' | 'assistant'; content: string }
 type Segment = { type: 'text'; content: string } | { type: 'diagram'; data: DiagramData }
@@ -231,14 +232,11 @@ export default function CoachAssistant() {
     <MobileShell>
       <div className="pt-3 pb-32 flex flex-col" style={{ minHeight: '100vh' }}>
         <div className="flex items-center gap-3 mb-4">
-          <button
+          <IconButton
             onClick={() => navigate(-1)}
-            className="flex items-center justify-center"
-            style={{ width: 36, height: 36, borderRadius: 999, background: 'rgb(var(--t-surface))', border: '1px solid rgb(var(--t-line))' }}
-            aria-label={t('parked:back')}
-          >
+            label={t('parked:back')} kind="outlined" className="size-9">
             <ArrowLeft size={16} color="rgb(var(--t-ink-2))" />
-          </button>
+          </IconButton>
           <div>
             <p className="text-note tracking-[0.12em] uppercase" style={{ fontFamily: 'var(--t-font-mono)', color: 'rgb(var(--t-ink-3))' }}>
               {t('parked:assistantEyebrow')}
@@ -257,14 +255,14 @@ export default function CoachAssistant() {
               </div>
               <div className="space-y-2 mt-3">
                 {PROMPTS.map((p, i) => (
-                  <button
+                  <RowButton
                     key={i}
                     onClick={() => send(p)}
-                    className="w-full text-left rounded-xl p-3 transition"
+                    className="w-full text-left rounded-xl p-3"
                     style={{ background: 'rgb(var(--t-raised))', border: '1px solid rgb(var(--t-line))' }}
                   >
                     <span className="text-note" style={{ color: 'rgb(var(--t-ink))' }}>{p}</span>
-                  </button>
+                  </RowButton>
                 ))}
               </div>
             </div>
@@ -320,18 +318,18 @@ export default function CoachAssistant() {
 
                 {/* Log this session button — shown on completed training plan responses */}
                 {!isStreaming && m.role === 'assistant' && isSessionPlan(m.content) && (
-                  <button
+                  <RowButton
                     onClick={() => {
                       const plan = extractPlan(m.content)
                       navigate('/coach/sessions/add', { state: { fromAssistant: plan } })
                     }}
-                    className="flex items-center gap-2 mt-3 px-3 py-2 rounded-xl w-full transition-colors active:scale-[0.98]"
+                    className="flex items-center gap-2 mt-3 px-3 py-2 rounded-xl w-full active:scale-[0.98]"
                     style={{ background: 'rgb(var(--t-brand) / 0.08)', border: '1px solid rgb(var(--t-brand) / 0.2)' }}>
                     <ClipboardList size={13} color="rgb(var(--t-brand))" />
                     <span className="text-note font-medium" style={{ color: 'rgb(var(--t-brand))', fontFamily: 'var(--t-font)' }}>
                       Log this as a session
                     </span>
-                  </button>
+                  </RowButton>
                 )}
               </div>
             )
@@ -348,7 +346,7 @@ export default function CoachAssistant() {
           style={{ background: 'linear-gradient(to top, rgb(var(--t-ground) / 1) 60%, rgb(var(--t-ground) / 0))' }}
         >
           {/* Disclosure note */}
-          <button
+          <RowButton
             onClick={() => setShowDisclosure(v => !v)}
             className="w-full text-left mb-1.5 px-1"
           >
@@ -364,7 +362,7 @@ export default function CoachAssistant() {
                 {t('parked:aboutRecommendationsText')}
               </p>
             )}
-          </button>
+          </RowButton>
 
           <div className="flex items-end gap-2 rounded-2xl p-2" style={{ background: 'rgb(var(--t-surface))', border: '1px solid rgb(var(--t-line))' }}>
             <textarea
@@ -376,19 +374,12 @@ export default function CoachAssistant() {
               className="flex-1 outline-none resize-none p-2 text-meta"
               style={{ background: 'transparent', color: 'rgb(var(--t-ink))', maxHeight: 120 }}
             />
-            <button
+            <IconButton
               onClick={() => send()}
               disabled={isLoading || !input.trim()}
-              className="rounded-full flex items-center justify-center"
-              style={{
-                width: 36, height: 36,
-                background: input.trim() && !isLoading ? 'rgb(var(--t-brand))' : 'rgb(var(--t-raised))',
-                color: 'rgb(var(--t-on-brand))',
-              }}
-              aria-label={t('parked:send')}
-            >
+              label={t('parked:send')} className={`size-9 text-on-brand hover:text-on-brand ${input.trim() && !isLoading ? 'bg-brand hover:bg-brand/90' : 'bg-raised'}`}>
               <Send size={14} />
-            </button>
+            </IconButton>
           </div>
         </div>
       </div>

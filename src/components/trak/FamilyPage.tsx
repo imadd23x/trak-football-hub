@@ -7,6 +7,7 @@ import { ArcProvider } from '@/components/arc/lib/arc-provider'
 import { Breadcrumb } from '@/components/arc/breadcrumb/breadcrumb'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { useFrameTrail } from './FamilyFrame'
+import { RowButton } from '@/components/trak/standard'
 
 /* TRAK-441 slices 5 and 6 (mockup, 12 Nov): the family pages' shared parts, the coach's. */
 
@@ -64,7 +65,7 @@ export function FamilyRows({ rows }: { rows: FamilyRow[] }) {
   return <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
     {rows.map(row => <li key={row.key ?? row.label}>
       {row.to ? <Link to={row.to} className={press}>{body(row, true)}</Link>
-        : row.onClick ? <button type="button" onClick={row.onClick} aria-expanded={row.expanded} aria-controls={row.controls} className={press}>{body(row, true)}</button>
+        : row.onClick ? <RowButton onClick={row.onClick} aria-expanded={row.expanded} aria-controls={row.controls} className={press}>{body(row, true)}</RowButton>
         // No chevron: its value lines up with the others' (20 px side, 16 px chevron, 12 px gap).
         : <div className={`${line} pr-12`}>{body(row, false)}</div>}
     </li>)}

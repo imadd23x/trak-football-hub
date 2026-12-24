@@ -3,6 +3,7 @@ import { Eye, EyeOff } from 'lucide-react'
 import { Input } from './input'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
+import { IconButton } from '@/components/trak/standard'
 
 interface PasswordInputProps extends Omit<ComponentProps<'input'>, 'type'> {
   label: string
@@ -22,12 +23,11 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
       <Input {...props} ref={ref} id={inputId} aria-label={label}
         type={visible ? 'text' : 'password'} value={value} disabled={disabled}
         className={cn('h-11 pr-12', className)} />
-      <button type="button" disabled={disabled} aria-controls={inputId} aria-pressed={visible}
-        aria-label={t(visible ? 'common:hideWhat' : 'common:showWhat', { what: label.toLowerCase() })}
-        onClick={() => setVisible(current => !current)}
-        className="absolute bottom-0 right-0 flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50">
+      <IconButton disabled={disabled} aria-controls={inputId} aria-pressed={visible}
+        label={t(visible ? 'common:hideWhat' : 'common:showWhat', { what: label.toLowerCase() })}
+        onClick={() => setVisible(current => !current)} className="absolute bottom-0 right-0">
         {visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
-      </button>
+      </IconButton>
     </div>
   },
 )

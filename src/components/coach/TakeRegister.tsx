@@ -8,6 +8,8 @@ import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { i18n, useTranslation } from '@/lib/i18n'
 import { refusalText } from '@/lib/refusal-words'
 import { absenceReasonWord } from '@/lib/absence-reasons'
+import { RowButton, TextButton } from '@/components/trak/standard'
+import { Button } from '@/components/arc/button/button'
 
 /**
  * TRAK-138 (J8.15): the register of an event that went ahead. It opens
@@ -118,7 +120,7 @@ export function TakeRegister({ eventId, coachId, sessionId, squad: eventSquad = 
     return (
       <p role="alert" className="text-note text-ink-2" style={font}>
         {t('coachSchedule:couldntLoadRegister')}{' '}
-        <button type="button" onClick={() => setAttempt(n => n + 1)} className="underline text-brand">{t('common:retry')}</button>
+        <TextButton onClick={() => setAttempt(n => n + 1)} className="underline">{t('common:retry')}</TextButton>
       </p>
     )
   }
@@ -134,8 +136,7 @@ export function TakeRegister({ eventId, coachId, sessionId, squad: eventSquad = 
           {/* TRAK-875 (mockup): the count, and All here beside it to mark everyone present at once. */}
           <div className="flex items-center justify-between gap-3">
             <p className="text-note text-ink-2" style={font}>{t('coachSchedule:presentAbsent', { present: present.size, absent })}</p>
-            <button type="button" disabled={absent === 0} onClick={() => { setError(null); setPresent(new Set(loaded.players.map(p => p.id))) }}
-              className="min-h-11 rounded-lg px-3 text-caption font-medium text-ink hover:bg-raised disabled:opacity-40" style={font}>{t('coachSchedule:allHere')}</button>
+            <Button type="button" disabled={absent === 0} onClick={() => { setError(null); setPresent(new Set(loaded.players.map(p => p.id))) }} size="sm" variant="ghost" className="arc">{t('coachSchedule:allHere')}</Button>
           </div>
           <ul className={wide ? 'grid gap-1.5 tablet:grid-cols-3 laptop:grid-cols-6' : 'space-y-1.5'}>
             {loaded.players.map(p => {
@@ -144,8 +145,8 @@ export function TakeRegister({ eventId, coachId, sessionId, squad: eventSquad = 
               const reason = loaded.familyReason.get(p.id)
               return (
                 <li key={p.id}>
-                  <button type="button" onClick={() => toggle(p.id)} aria-pressed={on}
-                    aria-label={t(on ? 'coachSchedule:playerPresent' : 'coachSchedule:playerAbsent', { name: p.name })}
+                  <RowButton onClick={() => toggle(p.id)} aria-pressed={on}
+                    label={t(on ? 'coachSchedule:playerPresent' : 'coachSchedule:playerAbsent', { name: p.name })}
                     className={`w-full flex items-center gap-3 rounded-xl px-3 ${wide ? 'py-2' : 'py-2.5'} text-left`}
                     style={{ background: on ? 'rgb(var(--t-brand) / 0.08)' : 'rgb(var(--t-raised))', border: `1px solid ${on ? 'rgb(var(--t-brand) / 0.3)' : 'rgb(var(--t-line))'}` }}>
                     <span className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0"
@@ -165,7 +166,7 @@ export function TakeRegister({ eventId, coachId, sessionId, squad: eventSquad = 
                     {!wide && <span className="text-note" style={{ ...font, color: on ? 'rgb(var(--t-brand))' : 'rgb(var(--t-ink-3))' }}>
                       {on ? t('coachSchedule:present') : t('coachSchedule:absent')}
                     </span>}
-                  </button>
+                  </RowButton>
                 </li>
               )
             })}
@@ -179,11 +180,9 @@ export function TakeRegister({ eventId, coachId, sessionId, squad: eventSquad = 
       )}
       {error && <p role="alert" className="text-note text-danger" style={font}>{error}</p>}
       {loaded.players.length > 0 && (
-        <button type="button" onClick={save} disabled={saving}
-          className={`${wide ? 'w-full tablet:w-auto tablet:px-8' : 'w-full'} py-3 rounded-xl text-caption font-medium disabled:opacity-50`}
-          style={{ background: 'rgb(var(--t-brand))', color: 'rgb(var(--t-on-brand))' }}>
+        <Button type="button" onClick={save} disabled={saving} className={`arc w-full ${wide ? 'tablet:w-auto' : ''}`}>
           {saving ? t('coachSchedule:savingDots') : wide ? t('coachSchedule:doneHere', { count: present.size }) : t('coachSchedule:saveRegister')}
-        </button>
+        </Button>
       )}
     </div>
   )

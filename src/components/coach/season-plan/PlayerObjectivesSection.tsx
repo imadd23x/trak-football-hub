@@ -12,6 +12,7 @@ import { SECTION_TITLE } from '@/components/coach/pitch-ready'
 import { useTranslation } from '@/lib/i18n'
 import { dateTag } from '@/lib/season-plan'
 import { shownObjective } from '@/lib/objective-words'
+import { TextButton } from '@/components/trak/standard'
 
 /* TRAK-354 (Season plan 6/18): a player's objectives on their own page, with one edit for both, under the same rules
    as step 3. Each says since when (TRAK-567: not which season objective it supports). No position, no
@@ -51,16 +52,16 @@ export function PlayerObjectivesSection({ coachId, id, name, position, squad }: 
       <h4 id={`objectives-${id}`} className={SECTION_TITLE}>{held.length > 1 ? t('seasonPlan:objectivesTitle') : t('seasonPlan:objectiveTitle')}</h4>
       {/* TRAK-455: once there are objectives, editing them is a pencil; giving the first one keeps its words. */}
       {action && (held.length ? <EditIcon ref={opener} label={action} haspopup onClick={() => setEditing(true)} />
-        : <button ref={opener} type="button" onClick={() => setEditing(true)} aria-haspopup="dialog"
-          className="min-h-11 rounded-md text-body font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{action}</button>)}
+        : <TextButton ref={opener} onClick={() => setEditing(true)} aria-haspopup="dialog"
+          className="min-h-11 text-body">{action}</TextButton>)}
     </div>
     {objectives.isError || seasonObjectives.isError ? <LoadError what={t('seasonPlan:playersObjectivesWhat', { name: first })} onRetry={() => { void objectives.refetch(); void seasonObjectives.refetch() }} />
       : objectives.isPending ? <LoadingSkeleton label={t('seasonPlan:loadingPlayersObjectives', { name: first })} lines={2} />
       : !placed ? shared ? <p className="text-caption text-ink-2">{t('seasonPlan:positionAboveFirst', { name: first })}</p>
       : <div className="grid justify-items-start gap-1">
         <p className="text-caption text-ink-2">{t('seasonPlan:positionFirst', { name: first })}</p>
-        <button type="button" onClick={() => navigate('/coach/season-plan/positions')}
-          className="min-h-11 rounded-md text-body font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t('seasonPlan:goToPositions')}</button>
+        <TextButton onClick={() => navigate('/coach/season-plan/positions')}
+          className="min-h-11 text-body">{t('seasonPlan:goToPositions')}</TextButton>
       </div>
       : held.length === 0 && gone.length === 0 ? <p className="text-caption text-ink-2">{t('seasonPlan:noObjectiveYetDot')}</p>
       : <>{held.length === 0 ? <p className="text-caption text-ink-2">{t('seasonPlan:noObjectiveYetDot')}</p> : <ul className="m-0 grid list-none gap-3 p-0">

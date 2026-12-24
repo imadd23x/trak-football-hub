@@ -13,6 +13,7 @@ import { currentLanguage, i18n, SOURCE_LANGUAGE, useTranslation } from '@/lib/i1
 import { LanguageSwitch } from '@/components/trak/LanguageSwitch';
 import { Button } from '@/components/arc/button/button';
 import { linkWithLanguage } from '@/lib/email-language';
+import { IconButton, RowButton, TextButton } from '@/components/trak/standard';
 
 const IS_DEV = import.meta.env.DEV;
 
@@ -179,24 +180,20 @@ function SignInForm({ onCreateAccount }: { onCreateAccount: () => void }) {
           onChange={setPassword}
           autoComplete="current-password"
         />
-        <button
-          type="button"
+        <IconButton
           onClick={() => setShowPw(v => !v)}
-          className="absolute right-4 top-1/2 -translate-y-1/2 text-ink-3 hover:text-ink-2 transition-colors"
-          tabIndex={-1}
-        >
+          tabIndex={-1} className="absolute right-1 top-1/2 -translate-y-1/2 text-ink-3" label={t(showPw ? 'signIn:hidePassword' : 'signIn:showPassword')}>
           {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
-        </button>
+        </IconButton>
       </div>
 
       {/* Forgot */}
-      <button
-        type="button"
+      <TextButton
         onClick={handleForgot}
-        className="min-h-11 -my-2 self-end text-caption font-medium text-ink-3 hover:text-brand transition-colors"
+        className="min-h-11 -my-2 self-end text-caption text-ink-3 hover:text-brand"
       >
         {t('signIn:forgotPassword')}
-      </button>
+      </TextButton>
 
       {/* CTA */}
       <Button type="submit" disabled={loading} className="arc mt-1 w-full">
@@ -301,7 +298,7 @@ function RegisterView({
 
       <div className="flex flex-col gap-2.5">
         {roles.map(r => (
-          <button
+          <RowButton
             key={r.role}
             onClick={() => onRoleSelect(r.role)}
             // TRAK-857: two equal choices, so the same plain card (white, line edge).
@@ -325,7 +322,7 @@ function RegisterView({
               </p>
             </div>
             <span className="text-ink-3 text-heading group-hover:text-ink-2 transition-colors">→</span>
-          </button>
+          </RowButton>
         ))}
       </div>
       {/* TRAK-12: staff are set up by Trak; the database refuses a self-made
@@ -337,13 +334,13 @@ function RegisterView({
         {t('signIn:staffNote')}
       </p>
 
-      <button
+      <TextButton
         onClick={onBack}
-        className="w-full mt-6 text-meta text-ink-3 hover:text-ink-2 transition-colors text-center"
+        className="w-full mt-6 text-meta text-ink-3 hover:text-ink-2 text-center"
         style={{ fontFamily: 'var(--t-font)' }}
       >
         {t('signIn:backToSignIn')}
-      </button>
+      </TextButton>
     </div>
   );
 }
@@ -424,7 +421,7 @@ function DevLoginPanel() {
         <>
           <div className="grid grid-cols-4 gap-2">
             {DEV_ACCOUNTS.map(account => (
-              <button
+              <RowButton
                 key={account.role}
                 onClick={() => loginAs(account)}
                 disabled={busyRole !== null}
@@ -436,16 +433,16 @@ function DevLoginPanel() {
                 }}
               >
                 {busyRole === account.role ? '…' : account.label}
-              </button>
+              </RowButton>
             ))}
           </div>
-          <button
+          <TextButton
             onClick={() => navigate('/dev-setup')}
-            className="w-full text-note text-ink-3 hover:text-ink-2 text-center mt-2 transition-colors"
+            className="w-full text-note text-ink-3 hover:text-ink-2 text-center mt-2"
             style={{ fontFamily: 'var(--t-font-mono)' }}
           >
             First time? Run setup → /dev-setup
-          </button>
+          </TextButton>
         </>
       )}
     </div>

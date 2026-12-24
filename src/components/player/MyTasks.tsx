@@ -8,6 +8,7 @@ import { answerWord, taskGroup, tasksToShow, useAnswerTask, useMyTasks, type MyT
 import { offlineLine, useOnline } from '@/lib/online'
 import { useSaysOffline } from '@/components/player/OfflineBanner'
 import { useTranslation } from '@/lib/i18n'
+import { RowButton } from '@/components/trak/standard'
 
 /* TRAK-579 (coach–player P02, Makis's PR list of 23 Nov): what the coach asked the player to confirm, on Home under
    the week. One card per task with the one answer it asks for; Undo until it's due, then the card goes. A Got it the
@@ -78,12 +79,12 @@ export function MyTasks() {
           <TaskCard key={row.task.task_id} task={row.task} offline={!online} onAnswer={undo => send(row.task, undo)} />)}
         {running.map(h => <HomeworkRow key={h.id} homework={h} today={today} />)}
         {answeredRows.length > 0 && <div role="group" aria-labelledby="my-tasks-answered">
-          <button type="button" id="my-tasks-answered" aria-expanded={answeredOpen} onClick={() => setAnsweredOpen(open => !open)}
-            className="flex min-h-11 w-full items-center justify-between gap-2 px-5 py-2.5 text-left text-meta font-medium text-ink-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+          <RowButton id="my-tasks-answered" aria-expanded={answeredOpen} onClick={() => setAnsweredOpen(open => !open)}
+            className="flex min-h-11 w-full items-center justify-between gap-2 px-5 py-2.5 text-left text-meta font-medium text-ink-3 focus-visible:ring-inset"
             style={{ borderTop: '1px solid var(--border-subtle)' }}>
             {t('common:taskGroupAnswered', { count: answeredRows.length })}
             <ChevronDown size={18} aria-hidden="true" className={answeredOpen ? 'rotate-180' : undefined} />
-          </button>
+          </RowButton>
           {answeredOpen && answeredRows.map(task =>
             <TaskCard key={task.task_id} task={task} offline={!online} onAnswer={undo => send(task, undo)} />)}
         </div>}

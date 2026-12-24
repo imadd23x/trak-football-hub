@@ -9,6 +9,7 @@ import { RESULT_PILL, matchResult } from '@/lib/games/results'
 import { wasOpened } from '@/lib/games/news'
 import type { ParentMatch } from '@/lib/parent-data'
 import { useSeenMarks } from '@/lib/seen-marks'
+import { TextButton } from '@/components/trak/standard'
 
 /* TRAK-441 slice 4 (mockup, Imad 12 Nov): a child's played matches in one list card, newest first: who, the day and
    the competition, "Review in" while the coach's review hasn't been opened on this device (as the match page's New),
@@ -34,9 +35,9 @@ export function PreviousMatches({ matches, reviewed, readerId, childId, open }: 
   return <section aria-labelledby="previous-matches">
     <div className="mb-2 flex items-baseline justify-between gap-3">
       <h2 id="previous-matches" className="text-heading font-medium text-ink">{t('coachMatches:previousMatches')}</h2>
-      {!all && matches.length > SHOWN && <button type="button" onClick={() => setAll(true)}
-        className="rounded text-caption font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-        {t('common:allMatches', { count: matches.length })}</button>}
+      {!all && matches.length > SHOWN && <TextButton onClick={() => setAll(true)}
+        className="text-caption">
+        {t('common:allMatches', { count: matches.length })}</TextButton>}
     </div>
     <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
       {(all ? matches : matches.slice(0, SHOWN)).map(match => {

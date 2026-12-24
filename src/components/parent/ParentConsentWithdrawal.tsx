@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useParentChildren } from '@/contexts/ParentChildrenContext'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/arc/button/button'
 import { Switch } from '@/components/arc/switch/switch'
 import { consentRequest, guardianConsentApplies, ownConsent, withdrawOwnConsent, type OwnConsent } from '@/lib/parent-consent-withdrawal'
 import { recordParentApproval } from '@/lib/parent-consent'
@@ -19,15 +19,12 @@ export const consentSkin = (look: boolean) => look
   : { box: 'rounded-xl border border-border bg-card p-4 space-y-3', title: 'text-body font-medium text-foreground', quiet: 'text-caption text-muted-foreground', text: 'text-caption text-foreground', actions: 'flex flex-col gap-2',
       one: (button: ReactNode) => button }
 
-/** Today's outline button, or in the look Arc's secondary drawn the same way (danger: red words on a white button). Both
- *  wrap: Arc's own button never does, so "Ανάκληση συγκατάθεσης για το παιδί Marc-Andre ter Stegen" pushed Profile's
- *  card 116 px off a phone (TRAK-855, P14). */
-export function ConsentButton({ look, className, danger = false, disabled, onClick, children }: {
-  look: boolean; className: string; danger?: boolean; disabled?: boolean; onClick: () => void; children: ReactNode
+/** Arc's outlined button (danger: red words) whose words wrap: "Ανάκληση συγκατάθεσης για το παιδί Marc-Andre ter Stegen"
+ *  pushed Profile's card 116 px off a phone (TRAK-855, P14). */
+export function ConsentButton({ danger = false, disabled, onClick, children }: {
+  danger?: boolean; disabled?: boolean; onClick: () => void; children: ReactNode
 }) {
-  return <Button variant="outline" disabled={disabled} onClick={onClick} className={look
-    ? `min-h-11 h-auto whitespace-normal rounded-xl border-line bg-surface px-4 py-2 font-semibold hover:bg-raised ${danger ? 'text-danger' : 'text-ink'}`
-    : className}>{children}</Button>
+  return <Button wrap variant={danger ? 'danger' : 'secondary'} className="arc" disabled={disabled} onClick={onClick}>{children}</Button>
 }
 
 function ChildConsent({ parentId, childId, childName, look }: { parentId: string; childId: string; childName: string; look: boolean }) {
@@ -123,22 +120,22 @@ function ChildConsent({ parentId, childId, childName, look }: { parentId: string
         <p className={c.quiet}>{purposeDetail('recognition', childName.split(' ')[0])}</p>
         {awards === 'error' && <p role="alert" className={c.text}>{t('consent:awardsError')}</p>}
       </div>}
-      {c.one(<ConsentButton look={look} className="min-h-11 h-auto whitespace-normal" onClick={() => setState('confirm')}>{t('consent:withdrawFor', { name: childName })}</ConsentButton>)}
+      {c.one(<ConsentButton onClick={() => setState('confirm')}>{t('consent:withdrawFor', { name: childName })}</ConsentButton>)}
     </>}
     {(state === 'confirm' || state === 'writing') && <>
       <p className={c.text}>{t('consent:withdrawAsk', { name: childName })}</p>
       <div className={c.actions}>
-        <ConsentButton look={look} danger className="min-h-11 h-auto whitespace-normal border-destructive hover:bg-destructive/10" disabled={state === 'writing'} onClick={() => { void withdraw() }}>
+        <ConsentButton danger disabled={state === 'writing'} onClick={() => { void withdraw() }}>
           {state === 'writing' ? t('consent:withdrawing') : t('consent:confirmWithdrawal', { name: childName })}
         </ConsentButton>
-        <ConsentButton look={look} className="min-h-11" disabled={state === 'writing'} onClick={() => setState('active')}>{t('consent:keep')}</ConsentButton>
+        <ConsentButton disabled={state === 'writing'} onClick={() => setState('active')}>{t('consent:keep')}</ConsentButton>
       </div>
     </>}
     {state === 'none' && <p role="status" className={c.quiet}>{t('consent:noneRecorded', { name: childName })}</p>}
     {state === 'done' && <p role="status" className={c.text}>{t('consent:withdrawn', { name: childName })}</p>}
     {(state === 'read-error' || state === 'write-error') && <>
       <p role="alert" className={c.text}>{t(state === 'write-error' ? 'consent:withdrawUnconfirmed' : 'consent:readError')}</p>
-      {c.one(<ConsentButton look={look} className="min-h-11" onClick={() => { void read() }}>{t('consent:checkStatus')}</ConsentButton>)}
+      {c.one(<ConsentButton onClick={() => { void read() }}>{t('consent:checkStatus')}</ConsentButton>)}
     </>}
   </section>
 }

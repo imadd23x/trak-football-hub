@@ -447,11 +447,10 @@
    (pop-ups, sheets, menus, pickers) take --surface-raised, which is the chip colour here: a grey pop-up with white
    boxes in it. Chips and tracks (--surface-muted) keep the chip colour. */
 :root:not([data-theme="dark"]):not(.trak-nextgen) .arc { --surface-raised: rgb(var(--t-surface)); }
-/* TRAK-862 (Pen, Imad 16 Dec): on a coach's screens every button is a pill, and a solid one is the orange of the one
-   thing to do next, with pine words on it (5.2:1). A coach's: data-layout="coach" without the data-frame the player's
-   and parent's frames add, so their buttons stay as they are. Next steps in a list, Next between steps and a picked
-   choice stay pine: pine-buttons on them or around them. */
-:root[data-layout="coach"]:not([data-frame]) { --radius-button: 9999px; --button-main: rgb(var(--t-you)); --button-main-ink: rgb(var(--t-on-you)); }
+/* TRAK-862, TRAK-985 (Imad, 22 Dec): every role's buttons are pills, and a solid one is the orange of the one thing to
+   do next, with pine words on it (5.2:1). A player's (data-person, set in CoachLayout) follow the player's look instead.
+   Next steps in a list, Next between steps and a picked choice stay pine: pine-buttons on them or around them. */
+:root:not([data-person="player"]) { --radius-button: 9999px; --button-main: rgb(var(--t-you)); --button-main-ink: rgb(var(--t-on-you)); }
 .pine-buttons { --button-main: initial; --button-main-ink: initial; }
 /* TRAK-864 (Pen): on a coach's photo card (the next match, the next training) its next step is the card's one orange
    button, as Pen draws it; the same step in a list stays pine. */

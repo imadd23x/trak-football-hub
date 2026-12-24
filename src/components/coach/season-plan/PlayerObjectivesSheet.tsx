@@ -12,6 +12,7 @@ import {
   MAX_PLAYER_OBJECTIVES, PLAYER_OBJECTIVE_MAX, addOwnObjective, libraryFor, togglePlayerObjective, type ObjectivePick,
 } from '@/lib/player-objectives'
 import { usePlayerObjectives, useSavePlayerObjectives } from './usePlayerObjectives'
+import { RowButton } from '@/components/trak/standard'
 
 /* TRAK-354 (Season plan 6/18, spec TRAK-348): a player's objectives, picked in one bottom sheet (as TRAK-353's
    panel, Tarek 5 Nov), opened from a name in step 3 and from the player's page. Up to two: the six for their position,
@@ -111,17 +112,17 @@ function Picker({ coachId, player, first, seasonObjectives, choice, saved, saveL
     <div role="group" aria-label={t('seasonPlan:objectivesFor', { name: first })} className="grid gap-2 laptop:grid-cols-2">
       {library.map(o => {
         const on = pickedTitle(o.title)
-        return <button key={o.title} type="button" aria-pressed={on} className={card(on)}
+        return <RowButton key={o.title} aria-pressed={on} className={card(on)}
           onClick={() => toggle({ title: o.title, source: six.includes(o) ? 'library' : 'own', seasonObjectiveId: o.seasonObjectiveId })}>
           <span className="text-caption font-medium text-ink">{shownObjective(o.title)}</span>
           {(o === theirs || o.supports) && <span className="text-note text-ink-3">
             {[o === theirs && t('seasonPlan:playersChoice', { name: first }), o.supports && t('seasonPlan:supports', { what: o.supports })].filter(Boolean).join(', ')}
           </span>}
-        </button>
+        </RowButton>
       })}
-      {yours.map(o => <button key={o.title} type="button" aria-pressed="true" className={card(true)} onClick={() => toggle(o)}>
+      {yours.map(o => <RowButton key={o.title} aria-pressed="true" className={card(true)} onClick={() => toggle(o)}>
         <span className="text-caption font-medium text-ink">{shownObjective(o.title)}</span>
-      </button>)}
+      </RowButton>)}
     </div>
     <p role="status" className="min-h-5 text-caption text-ink-2">{refused ? t('seasonPlan:upToTwo') : ''}</p>
 

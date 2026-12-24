@@ -10,6 +10,7 @@ import { AlertTriangle } from 'lucide-react'
 import { withAlpha } from '@/lib/with-alpha'
 import { i18n, useTranslation } from '@/lib/i18n'
 import { lineWord } from '@/lib/position-words'
+import { Chip } from '@/components/trak/standard'
 
 type PlayerRow = {
   id: string
@@ -243,12 +244,9 @@ export default function ClubSquads() {
         {(ready ? ageGroups : []).map(g => {
           const active = filter === g
           return (
-            <button key={g} onClick={() => setFilter(g)} className="px-3 py-1.5 rounded-full text-note"
-              style={active
-                ? { color: 'rgb(var(--t-on-brand))', background: 'rgb(var(--t-brand))', border: '1px solid rgb(var(--t-brand))' }
-                : { color: 'rgb(var(--t-ink-3))', background: 'transparent', border: '1px solid rgb(var(--t-line))' }}>
+            <Chip key={g} onClick={() => setFilter(g)} on={active}>
               {g === 'All' ? t('parked:allAgeGroups') : g}
-            </button>
+            </Chip>
           )
         })}
       </div>

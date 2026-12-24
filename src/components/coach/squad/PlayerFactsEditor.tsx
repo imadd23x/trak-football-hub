@@ -8,12 +8,11 @@ import { useSavePlayerFacts, type PlayerFacts } from './usePlayerFacts'
 import { useTranslation } from '@/lib/i18n'
 import { TRAIT_GROUP_WORD, TRAIT_WORD, shown } from '@/lib/squad/trait-words'
 import { OnlyYou } from '@/components/coach/games/OnlyYou'
+import { Chip } from '@/components/trak/standard'
 
 const FEET = [
   { value: null, label: 'coachSchedule:notSet' }, { value: 'left', label: 'coachSquad:footLeft' }, { value: 'right', label: 'coachSquad:footRight' }, { value: 'both', label: 'coachSquad:footBoth' },
 ] as const satisfies readonly { value: PreferredFoot | null; label: string }[]
-const pill = (on: boolean) =>
-  `min-h-10 rounded-full border px-3.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${on ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface text-ink'}`
 
 /** TRAK-263 (Imad, 22 Oct): the coach sets a player's foot, nationality and traits, from fixed lists only, so nothing
  *  free-text is written about a player. Picking one of an opposite pair unpicks the other. Only the coach sees it.
@@ -49,8 +48,8 @@ function FactsForm({ playerId, coachId, facts, first, onSaved }: { playerId: str
       <fieldset className="grid gap-2">
         <legend className="mb-2 text-caption font-medium text-ink">{t('coachSquad:preferredFoot')}</legend>
         <div className="flex flex-wrap gap-2">
-          {FEET.map(foot => <button key={foot.label} type="button" aria-pressed={draft.foot === foot.value} className={pill(draft.foot === foot.value)}
-            onClick={() => setDraft(d => ({ ...d, foot: foot.value }))}>{t(foot.label)}</button>)}
+          {FEET.map(foot => <Chip key={foot.label} on={draft.foot === foot.value}
+            onClick={() => setDraft(d => ({ ...d, foot: foot.value }))}>{t(foot.label)}</Chip>)}
         </div>
       </fieldset>
 
@@ -68,8 +67,8 @@ function FactsForm({ playerId, coachId, facts, first, onSaved }: { playerId: str
         {PLAYER_TRAIT_GROUPS.map(({ group, traits }) => <div key={group} role="group" aria-label={shown(TRAIT_GROUP_WORD, group)} className="grid gap-2">
           <p className="text-caption text-ink-3">{shown(TRAIT_GROUP_WORD, group)}</p>
           <div className="flex flex-wrap gap-2">
-            {traits.map(trait => <button key={trait} type="button" aria-pressed={draft.traits.includes(trait)} className={pill(draft.traits.includes(trait))}
-              onClick={() => setDraft(d => ({ ...d, traits: toggleTrait(d.traits, trait) }))}>{shown(TRAIT_WORD, trait)}</button>)}
+            {traits.map(trait => <Chip key={trait} on={draft.traits.includes(trait)}
+              onClick={() => setDraft(d => ({ ...d, traits: toggleTrait(d.traits, trait) }))}>{shown(TRAIT_WORD, trait)}</Chip>)}
           </div>
         </div>)}
       </fieldset>

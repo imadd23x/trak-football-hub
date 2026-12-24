@@ -34,6 +34,10 @@
 .sm { min-height: var(--control-height-sm); padding-inline: var(--space-3); font-size: var(--text-sm); }
 .md { min-height: var(--control-height-md); }
 .lg { min-height: var(--control-height-lg); padding-inline: var(--space-5); font-size: var(--text-sm); }
+/* Trak (TRAK-985): a label that may take a second line. */
+.wrap { height: auto; padding-block: var(--space-2); }
+.wrap .labelSlot, .wrap .labelContent { min-width: 0; flex: 0 1 auto; }
+.wrap .labelPhase { white-space: normal; }
 .loader { position: absolute; left: 50%; top: 50%; display: grid; width: var(--space-4); height: var(--space-4); margin: calc(var(--space-4) / -2); }
 .spinner { border: 1.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
 .loadingLabel { opacity: 0; }

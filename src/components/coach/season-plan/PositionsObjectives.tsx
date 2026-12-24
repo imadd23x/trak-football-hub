@@ -17,6 +17,7 @@ import { useTranslation } from '@/lib/i18n'
 import type { Tables } from '@/integrations/supabase/types'
 import { useObjectiveProgress } from './useObjectiveProgress'
 import { LineSheet, UnplacedPlayers } from './PositionsPitch'
+import { IconButton, RowButton } from '@/components/trak/standard'
 
 /* TRAK-925 (Coach reimagined 4/6, mockup #season-plan-u18): "Player positions and objectives", in place of the plan's
    Positions and Player objectives. The dark pitch with one stack per line: its name, its count and its faces. A tap on
@@ -37,7 +38,6 @@ const DOT: Record<Progress | 'unrated', string> = {
   not_yet: 'bg-danger', some_progress: 'bg-attention', on_track: 'bg-success', met: 'bg-success', unrated: 'bg-ink-3',
 }
 const MARK = 'pointer-events-none absolute border-surface/20'
-const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surface'
 
 export function PositionsObjectives({ coachId, lines, unplaced, rolesOf, objectivesOf, initialPlayer, onEditObjectives, onMore }: {
   coachId: string
@@ -89,10 +89,9 @@ export function PositionsObjectives({ coachId, lines, unplaced, rolesOf, objecti
   return <section ref={section} aria-labelledby="plan-positions" className="grid gap-3" onKeyDown={onKey}>
     <div className="flex items-center justify-between gap-3">
       <h2 id="plan-positions" className="text-heading font-medium text-ink">{t('seasonPlan:positionsAndObjectives')}</h2>
-      <button ref={pencil} type="button" aria-haspopup="dialog" aria-label={t('seasonPlan:editPositions')} onClick={() => setEditing(line ?? 'Goalkeeper')}
-        className="grid size-[42px] place-items-center rounded-full border border-line bg-surface text-ink-2 transition-colors hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <IconButton ref={pencil} aria-haspopup="dialog" label={t('seasonPlan:editPositions')} onClick={() => setEditing(line ?? 'Goalkeeper')} kind="outlined">
         <Pencil size={18} aria-hidden="true" />
-      </button>
+      </IconButton>
     </div>
 
     <div className="relative grid gap-3 laptop:block">
@@ -107,15 +106,15 @@ export function PositionsObjectives({ coachId, lines, unplaced, rolesOf, objecti
 
         {lines.map(l => {
           const word = lineGroupWord(l.short), lit = line === l.value
-          return <button key={l.value} type="button" data-stack={l.value} aria-expanded={lit} aria-label={`${word} (${l.players.length})`}
+          return <RowButton key={l.value} data-stack={l.value} aria-expanded={lit} label={`${word} (${l.players.length})`}
             onClick={() => (lit ? fold() : pickLine(l.value))} style={{ '--x': `${ALONG[l.value]}%` } as CSSProperties}
-            className={`absolute left-1/2 top-[calc(100%-var(--x))] grid -translate-x-1/2 -translate-y-1/2 justify-items-start gap-2 whitespace-nowrap rounded-[14px] border px-4 py-3 text-surface transition-colors laptop:left-[var(--x)] laptop:top-1/2 ${FOCUS} ${
+            className={`absolute left-1/2 top-[calc(100%-var(--x))] grid -translate-x-1/2 -translate-y-1/2 justify-items-start gap-2 whitespace-nowrap rounded-[14px] border px-4 py-3 text-surface laptop:left-[var(--x)] laptop:top-1/2 ${
               lit ? `border-surface bg-surface/20 ${l.players.length ? 'laptop:hidden' : ''}` : `border-surface/15 bg-surface/[.07] hover:bg-surface/[.13] ${line ? 'opacity-60 laptop:opacity-100' : ''}`}`}>
             <span aria-hidden="true" className="text-caption font-semibold">{word} <b className="ml-1 font-kit kit-row font-normal">{l.players.length}</b></span>
             {l.players.length
               ? <AvatarGroup size="fit" max={6} label={word} members={l.players.map(p => ({ name: p.player_name, src: pictures.get(p.id), fallback: <FaceDrawing name={p.player_name} playerId={p.id} /> }))} />
               : <span aria-hidden="true" className="grid size-9 place-items-center rounded-full border-2 border-dashed border-surface/60"><Plus size={16} /></span>}
-          </button>
+          </RowButton>
         })}
       </div>
 
@@ -124,15 +123,15 @@ export function PositionsObjectives({ coachId, lines, unplaced, rolesOf, objecti
         className="-mx-1 flex gap-2 overflow-x-auto p-1 laptop:absolute laptop:left-[var(--x)] laptop:top-1/2 laptop:mx-0 laptop:grid laptop:max-h-[calc(100%-24px)] laptop:w-[190px] laptop:-translate-x-1/2 laptop:-translate-y-1/2 laptop:gap-2.5 laptop:overflow-y-auto laptop:overflow-x-visible">
         {open.players.map(p => {
           const on = p.id === picked
-          return <button key={p.id} type="button" data-chip={p.id} aria-pressed={on} aria-label={p.player_name} onClick={() => setPicked(p.id)}
-            className={`flex flex-none items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary laptop:focus-visible:ring-surface ${
+          return <RowButton key={p.id} data-chip={p.id} aria-pressed={on} label={p.player_name} onClick={() => setPicked(p.id)}
+            className={`flex flex-none items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-4 text-left laptop:focus-visible:ring-surface ${
               on ? 'bg-brand text-on-brand laptop:bg-surface laptop:text-ink' : 'border border-line bg-surface text-ink hover:bg-raised laptop:border-0 laptop:bg-surface/10 laptop:text-surface laptop:hover:bg-surface/20'}`}>
             <Avatar name={p.player_name} src={pictures.get(p.id)} fallback={<FaceDrawing name={p.player_name} playerId={p.id} />} size="sm" aria-hidden="true" />
             <span className="grid min-w-0 leading-tight">
               <b className="truncate text-caption font-semibold">{lastName(p.player_name)}</b>
               <span className="whitespace-nowrap text-note opacity-75">{roleOf(p)}</span>
             </span>
-          </button>
+          </RowButton>
         })}
       </div>}
 
@@ -145,10 +144,9 @@ export function PositionsObjectives({ coachId, lines, unplaced, rolesOf, objecti
             <b className="truncate text-body font-semibold text-ink">{player.player_name}</b>
             <span className="truncate text-caption text-ink-3">{roleOf(player)}</span>
           </span>
-          <button type="button" aria-haspopup="dialog" aria-label={t('seasonPlan:editPlayersObjectives', { name: player.player_name })} onClick={() => onEditObjectives(player.id)}
-            className="grid size-10 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <IconButton aria-haspopup="dialog" label={t('seasonPlan:editPlayersObjectives', { name: player.player_name })} onClick={() => onEditObjectives(player.id)} className="size-10">
             <Pencil size={17} aria-hidden="true" />
-          </button>
+          </IconButton>
         </div>
         {objectivesOf(player.id).length
           ? <ul className="grid gap-3">{objectivesOf(player.id).map(o => {

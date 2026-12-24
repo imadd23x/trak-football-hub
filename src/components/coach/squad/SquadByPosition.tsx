@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { FaceDrawing } from '@/components/trak/PlayerFace'
-import { CARD, FOCUS, PILL, SectionHeading } from '@/components/coach/pitch-ready'
+import { CARD, SectionHeading } from '@/components/coach/pitch-ready'
 import { squadByPosition, type ClusterKey } from '@/lib/squad/by-position'
 import { useTranslation } from '@/lib/i18n'
+import { Chip, RowButton } from '@/components/trak/standard'
 
 type Player = { id: string; player_name: string; position: string | null; shirt_number: number | null }
 
@@ -41,13 +42,13 @@ export function SquadByPosition({ players, waiting, flags, onOpen }: {
 
   return <div className="grid gap-6 pt-2 sm:gap-7">
     <div role="group" aria-label={t('coachSquad:filterByPosition')} className="flex flex-wrap items-center gap-2">
-      <button type="button" aria-pressed={unit === 'ALL'} className={PILL(unit === 'ALL')} onClick={() => setUnit('ALL')}>
+      <Chip on={unit === 'ALL'} onClick={() => setUnit('ALL')} className="px-2.5">
         {t('coachSquad:filterAll').toUpperCase()}: {players.length}
-      </button>
-      {FILTERS.map(({ key, short }) => <button key={key} type="button" aria-pressed={unit === key} className={PILL(unit === key)} onClick={() => setUnit(key)}
-        aria-label={`${t(CLUSTER[key].word)}: ${countOf(key)}`}>
+      </Chip>
+      {FILTERS.map(({ key, short }) => <Chip key={key} on={unit === key} onClick={() => setUnit(key)} className="px-2.5"
+        label={`${t(CLUSTER[key].word)}: ${countOf(key)}`}>
         {t(short)}: {countOf(key)}
-      </button>)}
+      </Chip>)}
     </div>
 
     {/* As the season plan's Squad readiness: two cards side by side on a wide screen. */}
@@ -61,10 +62,10 @@ export function SquadByPosition({ players, waiting, flags, onOpen }: {
           <ul aria-label={t(CLUSTER[group.key].word)}
             className={`${CARD} m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-x-3 gap-y-5 p-4 sm:p-6`}>
             {group.players.map(p => <li key={p.id} className="flex justify-center">
-              <button type="button" title={p.player_name} onClick={() => onOpen(p.id)}
-                aria-label={p.shirt_number != null ? t('coachSquad:playerTile', { name: p.player_name, shirt: p.shirt_number })
+              <RowButton title={p.player_name} onClick={() => onOpen(p.id)}
+                label={p.shirt_number != null ? t('coachSquad:playerTile', { name: p.player_name, shirt: p.shirt_number })
                   : t('coachSquad:playerTileNoShirt', { name: p.player_name })}
-                className={`group grid justify-items-center gap-2 rounded-xl p-1 transition-transform hover:scale-105 ${FOCUS} ${group.key === 'WAITING' ? 'opacity-60' : ''}`}>
+                className={`group grid justify-items-center gap-2 rounded-xl p-1 transition-transform hover:scale-105 ${group.key === 'WAITING' ? 'opacity-60' : ''}`}>
                 <span className="relative block size-16 rounded-full border-2 border-line bg-surface shadow-sm transition-colors group-hover:border-ink sm:size-[72px]">
                   <FaceDrawing name={p.player_name} playerId={p.id} />
                   {flags?.get(p.id) && <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap [&>*]:shadow-sm">{flags.get(p.id)}</span>}
@@ -73,7 +74,7 @@ export function SquadByPosition({ players, waiting, flags, onOpen }: {
                   className="min-w-9 rounded-lg border-2 border-ink bg-brand px-2 py-0.5 text-center text-caption font-extrabold tabular-nums text-on-brand">
                   {p.shirt_number ?? '–'}
                 </span>
-              </button>
+              </RowButton>
             </li>)}
           </ul>
         </section>

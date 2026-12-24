@@ -20,6 +20,7 @@ import { useTranslation } from '@/lib/i18n'
 import { refusalText } from '@/lib/refusal-words'
 import { venueName } from '@/lib/venue-link'
 import { shownTitle } from '@/lib/event-title'
+import { IconButton, RowButton } from '@/components/trak/standard'
 
 /* TRAK-250: Squad > Availability. Families confirm in the squad's WhatsApp group; the coach reads it
    and ticks each child Confirmed here. Everyone else is Not confirmed, and a guardian's "Can't make it"
@@ -60,9 +61,9 @@ function ChildRow({ child, pressed, busy, onToggle }: {
   return (
     <li>
       {/* aria-disabled, not disabled, while a toggle is pending: a disabled button would drop keyboard focus. */}
-      <button type="button" id={childButtonId(child.id)} aria-pressed={pressed} aria-disabled={busy || undefined}
+      <RowButton id={childButtonId(child.id)} aria-pressed={pressed} aria-disabled={busy || undefined}
         onClick={() => { if (!busy) onToggle() }}
-        className="flex min-h-11 w-full items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-raised aria-disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
+        className="flex min-h-11 w-full items-center gap-3 px-4 py-2 text-left hover:bg-raised aria-disabled:opacity-60 focus-visible:ring-inset">
         <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-raised text-note font-medium text-ink">
           {child.shirt ?? <Missing what={t('coachSquad:noShirt')} />}
         </span>
@@ -77,7 +78,7 @@ function ChildRow({ child, pressed, busy, onToggle }: {
         {pressed
           ? <Check aria-hidden size={18} strokeWidth={2.25} className="shrink-0 text-brand" />
           : <Circle aria-hidden size={18} strokeWidth={1.5} className="shrink-0 text-ink-3" />}
-      </button>
+      </RowButton>
     </li>
   )
 }
@@ -212,7 +213,6 @@ export function AvailabilityTab({ roster }: { roster: SquadRoster }) {
     if (toggle.isPending) return
     toggle.mutate({ eventId: event.id, childId: child.id, name: child.name, confirm: !confirmedIds.has(child.id) })
   }
-  const stepButton = 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-line-strong text-ink disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
   return (
     <div className="pt-2">
@@ -223,12 +223,12 @@ export function AvailabilityTab({ roster }: { roster: SquadRoster }) {
         </div>
         <div className="flex items-center gap-2">
           <span className="text-note text-ink-3">{t('coachSquad:ofCount', { at: at + 1, total: upcoming.length })}</span>
-          <button type="button" aria-label={t('coachSquad:previousEvent')} disabled={at === 0} onClick={() => step(-1)} className={stepButton}>
+          <IconButton label={t('coachSquad:previousEvent')} disabled={at === 0} onClick={() => step(-1)} kind="outlined">
             <ChevronLeft aria-hidden size={18} />
-          </button>
-          <button type="button" aria-label={t('coachSquad:nextEvent')} disabled={at >= upcoming.length - 1} onClick={() => step(1)} className={stepButton}>
+          </IconButton>
+          <IconButton label={t('coachSquad:nextEvent')} disabled={at >= upcoming.length - 1} onClick={() => step(1)} kind="outlined">
             <ChevronRight aria-hidden size={18} />
-          </button>
+          </IconButton>
         </div>
       </div>
       {details && <p className="mt-1.5 font-mono text-note text-ink-3">{details}</p>}

@@ -6,6 +6,7 @@ import { BANDS, PINE_BANDS } from '@/lib/types'
 import { bandWord } from '@/lib/band-words'
 import { bandOfScore, inStages, overallOf, ratingsOn, reportDate, type PlayerReport, type ReportAssessment } from '@/lib/player-report'
 import { useTranslation } from '@/lib/i18n'
+import { RowButton } from '@/components/trak/standard'
 
 /* TRAK-843 (Coach fixes 4/6, Imad 15 Dec): the report's ratings the way Arc's Metrics dashboard shows its KPIs. A tile
    per rating band (four, or six on an older report) and the overall: the band's word in its colour, and up, down or
@@ -90,7 +91,7 @@ export function ReportBands({ report, overall = true, pine = false, title, head 
         const v = valueIn(now, k)!
         const change = wayOf(k)
         const span = i === 0 && keys.length % 2 ? `col-span-2 tablet:col-span-1 ${seven ? 'tablet:row-span-2' : ''}` : ''
-        return <button key={k} type="button" role="tab" id={`${id}-${k}`} data-key={k} aria-selected={k === key} aria-controls={`${id}-chart`}
+        return <RowButton key={k} role="tab" id={`${id}-${k}`} data-key={k} aria-selected={k === key} aria-controls={`${id}-chart`}
           tabIndex={k === key ? 0 : -1} onClick={() => pick(k)}
           className={`grid min-w-0 content-start gap-1 bg-surface px-4 py-3 text-left hover:bg-raised aria-selected:shadow-[inset_0_-2px_0_rgb(var(--t-ink))] ${span}`}>
           <span className="flex items-center justify-between gap-2">
@@ -98,7 +99,7 @@ export function ReportBands({ report, overall = true, pine = false, title, head 
             {change && <WayMark {...change} />}
           </span>
           <span className="truncate text-heading font-semibold text-ink">{word(v)}</span>
-        </button>
+        </RowButton>
       })}
     </div>
     <div role="tabpanel" id={`${id}-chart`} aria-labelledby={`${id}-${key}`} className="grid gap-3 p-5 laptop:p-6">

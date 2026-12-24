@@ -40,7 +40,7 @@ import { WeekPicker, type WeekDay, type WeekEvent } from '@/components/arc/block
 import { weekDays } from '@/components/trak/WeekStrip'
 import { weekdayDayMonth } from '@/lib/squad/format'
 import { addDays, format, parseISO } from 'date-fns'
-import { BTN, BTN_DARK, CARD, LIST, LIST_ROW, ROW_BAR, RowWhen, SectionHeading, SquadBadge } from '@/components/coach/pitch-ready'
+import { CARD, LIST, LIST_ROW, ROW_BAR, RowWhen, SectionHeading, SquadBadge } from '@/components/coach/pitch-ready'
 import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { TimePicker } from '@/components/arc/time-picker/time-picker'
 import { Stepper } from '@/components/arc/stepper/stepper'
@@ -69,6 +69,7 @@ import { PageTitle } from '@/components/coach/PageTop'
 import { shownTitle } from '@/lib/event-title'
 import { OnlyYou } from '@/components/coach/games/OnlyYou'
 import { Alert } from '@/components/arc/alert/alert'
+import { IconButton, RowButton } from '@/components/trak/standard'
 
 /* TRAK-127 (J8.4): the coach creates, edits and cancels events. A save is a
    draft only the coach sees; Publish sends it to families (Imad, 9 Oct). Once
@@ -547,10 +548,10 @@ export default function CoachSchedule() {
             </div>
             {/* TRAK-162: the CSV import is parked; no coach is offered it. */}
             {FIXTURE_IMPORT_ENABLED && <div className="flex flex-wrap items-center gap-2.5">
-              <button type="button" className={BTN} onClick={() => (parked ? comingSoon() : setSheet({ kind: 'import' }))}
-                aria-label={t('coachSchedule:importFixtures')}>
+              <Button type="button" onClick={() => (parked ? comingSoon() : setSheet({ kind: 'import' }))}
+                aria-label={t('coachSchedule:importFixtures')} variant="secondary" className="arc">
                 <FileUp aria-hidden size={16} strokeWidth={2.25} />{wide && t('coachSchedule:importFixtures')}
-              </button>
+              </Button>
             </div>}
             {/* TRAK-424: no "+" of its own; the frame's "+" adds an event, on the day picked here (create-day.ts). */}
           </div>
@@ -573,10 +574,10 @@ export default function CoachSchedule() {
             <AlertTriangle aria-hidden size={20} strokeWidth={2.25} className="shrink-0 text-warning" />
             <span className="text-body font-medium text-ink">{t('coachSchedule:draftsWaiting', { count: drafts.length })}</span>
           </span>
-          <button type="button" className={`${BTN_DARK} shrink-0`}
-            onClick={() => (parked ? comingSoon() : setSheet({ kind: 'drafts', ticked: null, problem: null }))}>
+          <Button type="button"
+            onClick={() => (parked ? comingSoon() : setSheet({ kind: 'drafts', ticked: null, problem: null }))} className="arc pine-buttons shrink-0">
             <Send aria-hidden size={16} strokeWidth={2.25} />{t('coachSchedule:reviewDrafts')}
-          </button>
+          </Button>
         </div>}
         </div>
 
@@ -677,10 +678,10 @@ export default function CoachSchedule() {
                     <span className="grid min-w-0 flex-1">
                       {sheetEvent ? (
                         <EventSheet key={eventSheetsKey} event={sheetEvent} role="coach" trigger={
-                          <button type="button" ref={node => { if (node) cardTriggers.current.set(ev.id, node); else cardTriggers.current.delete(ev.id) }}
-                            className="block max-w-full text-left rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                          <RowButton ref={node => { if (node) cardTriggers.current.set(ev.id, node); else cardTriggers.current.delete(ev.id) }}
+                            className="block max-w-full text-left rounded-md">
                             {titleText}
-                          </button>}>
+                          </RowButton>}>
                           {/* A logged session's sheet says so, shows who came and opens its record, as on coach Home. */}
                           {sheetEvent.sessionId
                             ? <>
@@ -783,15 +784,12 @@ export default function CoachSchedule() {
                 placeholder={t('coachSchedule:reasonExample')} className={inputClass} style={font} />
             </Field>
             {sheet.error && <p role="alert" className="text-note text-danger" style={font}>{sheet.error}</p>}
-            <button onClick={confirmCancel} disabled={saving}
-              className="w-full py-3.5 rounded-xl text-caption font-medium"
-              style={{ background: 'rgb(var(--t-danger))', color: 'rgb(var(--t-on-brand))', opacity: saving ? 0.6 : 1 }}>
+            <Button type="button" onClick={confirmCancel} disabled={saving} variant="danger" className="arc w-full">
               {saving ? t('coachSchedule:cancelling') : t('coachSchedule:cancelEvent')}
-            </button>
-            <button onClick={() => setSheet({ kind: 'closed' })}
-              className="w-full py-2 text-meta text-ink-2" style={font}>
+            </Button>
+            <Button type="button" onClick={() => setSheet({ kind: 'closed' })} variant="ghost" className="arc w-full">
               {t('coachSchedule:keepEvent')}
-            </button>
+            </Button>
         </Popup>
       )}
 
@@ -803,14 +801,12 @@ export default function CoachSchedule() {
               {t('coachSchedule:letGroupKnow', { note: sheet.note })}
             </p>
             {/* Nothing is sent until the coach picks a chat (the phone's share sheet, or WhatsApp's link). */}
-            <ShareEventButton text={whatsAppShareText(shareableFromRow(sheet.row, sheet.row.squad ?? squad.label), { childNames: squad.childNames })}
-              className="w-full py-3.5 rounded-xl text-caption font-medium flex items-center justify-center gap-2 bg-brand text-on-brand">
+            <ShareEventButton text={whatsAppShareText(shareableFromRow(sheet.row, sheet.row.squad ?? squad.label), { childNames: squad.childNames })} as="main">
               <ShareIcon size={18} />{t('coachSchedule:share')}
             </ShareEventButton>
-            <button onClick={() => setSheet({ kind: 'closed' })}
-              className="w-full py-2 text-meta text-ink-2" style={font}>
+            <Button type="button" onClick={() => setSheet({ kind: 'closed' })} variant="ghost" className="arc w-full">
               {t('coachSchedule:done')}
-            </button>
+            </Button>
         </Popup>
       )}
 
@@ -819,9 +815,9 @@ export default function CoachSchedule() {
         <Popup label={t('coachSchedule:importFixtures')} onClose={() => setSheet({ kind: 'closed' })} scroll>
             <div className="flex items-center justify-between">
               <span className="text-body font-medium text-ink" style={font}>{t('coachSchedule:importFixtures')}</span>
-              <button onClick={() => setSheet({ kind: 'closed' })} aria-label={t('coachSchedule:close')}>
+              <IconButton onClick={() => setSheet({ kind: 'closed' })} label={t('coachSchedule:close')} className="-my-3 -mr-3">
                 <X size={18} className="text-ink-2" />
-              </button>
+              </IconButton>
             </div>
             <FixtureImport existingKeys={fixtureKeys} onConfirm={importFixtures} />
         </Popup>
@@ -850,20 +846,15 @@ export default function CoachSchedule() {
             {/* TRAK-494 (Kostas, 20 Nov): publishing says nothing more; deleting says what goes. */}
             {sheet.action !== 'publish' && <p className="text-note text-ink-2" style={font}>{t('coachSchedule:seriesDeleteHelp')}</p>}
             {sheet.error && <p role="alert" className="text-note text-danger" style={font}>{sheet.error}</p>}
-            <button onClick={() => seriesAction('one')}
-              className="w-full py-3 rounded-xl text-caption font-medium"
-              style={{ background: sheet.action === 'publish' ? 'rgb(var(--t-brand))' : 'rgb(var(--t-raised))', color: sheet.action === 'publish' ? 'rgb(var(--t-on-brand))' : 'rgb(var(--t-ink))' }}>
+            <Button type="button" onClick={() => seriesAction('one')} variant="secondary" className="arc w-full">
               {t('coachSchedule:onlyThisWeek')}
-            </button>
-            <button onClick={() => seriesAction('following')}
-              className="w-full py-3 rounded-xl text-caption font-medium"
-              style={{ background: sheet.action === 'publish' ? 'rgb(var(--t-brand))' : 'rgb(var(--t-raised))', color: sheet.action === 'publish' ? 'rgb(var(--t-on-brand))' : 'rgb(var(--t-ink))' }}>
+            </Button>
+            <Button type="button" onClick={() => seriesAction('following')} variant="secondary" className="arc w-full">
               {t('coachSchedule:thisAndFollowing')}
-            </button>
-            <button onClick={() => setSheet({ kind: 'closed' })}
-              className="w-full py-2 text-meta text-ink-2" style={font}>
+            </Button>
+            <Button type="button" onClick={() => setSheet({ kind: 'closed' })} variant="ghost" className="arc w-full">
               {t('coachSchedule:notNow')}
-            </button>
+            </Button>
         </Popup>
       )}
 
@@ -883,19 +874,16 @@ export default function CoachSchedule() {
               </p>
             </> : <p role="alert" className="text-note text-danger" style={font}>{sheet.refusal}</p>}
             {sheet.weeks[0] && (
-              <button onClick={() => {
+              <Button type="button" onClick={() => {
                 setSelected(sheet.weeks[0].date)
                 setSheet({ kind: 'closed' })
-              }}
-                className="w-full py-3 rounded-xl text-caption font-medium"
-                style={{ background: 'rgb(var(--t-brand))', color: 'rgb(var(--t-on-brand))' }}>
+              }} className="arc w-full">
                 {t('coachSchedule:showDay', { day: formatEventDay(sheet.weeks[0].date) })}
-              </button>
+              </Button>
             )}
-            <button onClick={() => setSheet({ kind: 'closed' })}
-              className="w-full py-2 text-meta text-ink-2" style={font}>
+            <Button type="button" onClick={() => setSheet({ kind: 'closed' })} variant="ghost" className="arc w-full">
               {t('coachSchedule:close')}
-            </button>
+            </Button>
         </Popup>
       )}
 

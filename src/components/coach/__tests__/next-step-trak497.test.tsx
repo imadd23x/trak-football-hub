@@ -25,12 +25,12 @@ describe('TRAK-497: one next-step button', () => {
 
   it("Share as a next step is that green button, not a pill of its own", () => {
     const look = stepLook()
-    render(<ShareEventButton arc="next-step" text="Training on Saturday">Share</ShareEventButton>)
+    render(<ShareEventButton as="next-step" text="Training on Saturday">Share</ShareEventButton>)
     expect(screen.getByRole('button', { name: 'Share' }).className).toBe(look)
   })
 
   it("Share elsewhere stays the pop-up's secondary button", () => {
-    render(<ShareEventButton arc text="Training on Saturday">Share</ShareEventButton>)
+    render(<ShareEventButton text="Training on Saturday">Share</ShareEventButton>)
     expect(screen.getByRole('button', { name: 'Share' }).className).not.toBe(stepLook())
   })
 

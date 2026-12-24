@@ -55,15 +55,15 @@ export function SeasonCard({ matches }: { matches: PlayerMatch[] }) {
   return <div className={`${card} grid gap-4 p-5 laptop:p-6`}>
     <dl className="m-0 grid grid-cols-3 gap-3">
       {counts.map(([word, count]) => <div key={word} className="flex flex-col-reverse items-center text-center">
-        <dt className="text-sm text-ink-3">{word}</dt>
-        <dd className="m-0 font-kit text-[44px] leading-none text-ink">{count}</dd>
+        <dt className="text-caption text-ink-3">{word}</dt>
+        <dd className="m-0 font-kit kit-card leading-none text-ink">{count}</dd>
       </div>)}
     </dl>
     {record.lastFive.length > 0 && <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
-      <span className="text-sm text-ink-3">{t('common:lastFive')}</span>
+      <span className="text-caption text-ink-3">{t('common:lastFive')}</span>
       <ol aria-label={t('common:lastFive')} className="m-0 flex list-none gap-1.5 p-0">
         {record.lastFive.map(({ id, letter }) => <li key={id} aria-label={t(LETTER_WORD[letter])}
-          className="grid size-7 place-items-center rounded-md text-[13px] font-semibold" style={RESULT_COLOURS[letter]}>
+          className="grid size-7 place-items-center rounded-md text-meta font-semibold" style={RESULT_COLOURS[letter]}>
           <span aria-hidden="true">{t(`common:letter_${letter}`)}</span>
         </li>)}
       </ol>
@@ -107,17 +107,17 @@ export function PlayedRows({ matches, me, list }: { matches: PlayerMatch[]; me: 
           className="grid w-full gap-2 px-4 py-3.5 text-left hover:bg-raised focus-visible:bg-raised laptop:px-5">
           <span className="flex items-center gap-3">
             {/* Kit lettering's digits differ in width: a fixed box keeps the titles in line. */}
-            <span className="w-[4.75rem] flex-none font-kit text-[30px] leading-none text-ink">{m.our_score}–{m.their_score}</span>
+            <span className="w-[4.75rem] flex-none font-kit kit-row leading-none text-ink">{m.our_score}–{m.their_score}</span>
             <span className="grid min-w-0 flex-1 gap-0.5">
               <span className="flex flex-wrap items-center gap-2">
-                <span className="break-words text-[15px] font-medium text-ink">{matchTitle(m)}</span>
+                <span className="break-words text-body font-medium text-ink">{matchTitle(m)}</span>
                 {m.played && !wasOpened(me, me, 'review', m.event_id, new Date(0).toISOString()) && <StatusPill tone="needs" size="sm">{t('common:new')}</StatusPill>}
               </span>
-              <span className="text-sm text-ink-3"><ResultWord letter={letter}>, {matchDay(m, 'EEE d MMM')}</ResultWord></span>
+              <span className="text-caption text-ink-3"><ResultWord letter={letter}>, {matchDay(m, 'EEE d MMM')}</ResultWord></span>
             </span>
             <ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
           </span>
-          <span className="flex items-start gap-2 text-sm text-ink-2">
+          <span className="flex items-start gap-2 text-caption text-ink-2">
             <Shirt size={14} aria-hidden="true" className="mt-0.5 flex-none text-you" />
             {matchLine(m, roles.data?.get(m.event_id), didJobWords())}
           </span>
@@ -130,9 +130,9 @@ export function PlayedRows({ matches, me, list }: { matches: PlayerMatch[]; me: 
 /** One answered line of the evaluation: the question's text, then how it went (TRAK-960: no dot). */
 function Verdict({ label, text, value, words }: { label: string; text: string; value: string | null; words: string | null }) {
   return <div className="grid gap-1.5 px-5 py-4">
-    <p className="m-0 text-[13px] text-ink-3">{label}</p>
-    {text && <p className="m-0 whitespace-pre-line break-words text-[15px] text-ink">{text}</p>}
-    {value && words && <p className="m-0 text-[15px] font-medium text-ink">{words}</p>}
+    <p className="m-0 text-meta text-ink-3">{label}</p>
+    {text && <p className="m-0 whitespace-pre-line break-words text-body text-ink">{text}</p>}
+    {value && words && <p className="m-0 text-body font-medium text-ink">{words}</p>}
   </div>
 }
 
@@ -148,11 +148,11 @@ export function ScoreTop({ match }: { match: PlayerMatch }) {
   return <section aria-label={t('common:matchScore')} className={`${card} grid justify-items-center gap-3 p-5 text-center laptop:p-6`}>
     <StatusPill tone={LETTER_TONE[letterOf(match)]}><ResultWord letter={letterOf(match)} /></StatusPill>
     <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3">
-      <span className="break-words text-[15px] font-medium text-ink">{ours}</span>
-      <span className="font-kit text-[88px] leading-[0.85] text-ink">{match.our_score}–{match.their_score}</span>
-      <span className="break-words text-[15px] font-medium text-ink">{theirs}</span>
+      <span className="break-words text-body font-medium text-ink">{ours}</span>
+      <span className="font-kit kit-hero leading-[0.85] text-ink">{match.our_score}–{match.their_score}</span>
+      <span className="break-words text-body font-medium text-ink">{theirs}</span>
     </div>
-    <p className="m-0 text-sm text-ink-3">{[matchDay(match, 'EEE d MMM'), side].filter(Boolean).join(', ')}</p>
+    <p className="m-0 text-caption text-ink-3">{[matchDay(match, 'EEE d MMM'), side].filter(Boolean).join(', ')}</p>
   </section>
 }
 
@@ -160,13 +160,13 @@ export function ScoreTop({ match }: { match: PlayerMatch }) {
 export function YouCard({ match }: { match: PlayerMatch }) {
   const { t } = useTranslation()
   return <section aria-label={t(match.started ? 'common:youStarted' : 'common:youCameOn')} className="grid gap-4 rounded-2xl bg-you p-5 text-on-you laptop:p-6">
-    <p className="m-0 flex items-center justify-between gap-2 text-[15px] font-medium">
+    <p className="m-0 flex items-center justify-between gap-2 text-body font-medium">
       {t(match.started ? 'common:youStarted' : 'common:youCameOn')}<Shirt size={18} aria-hidden="true" />
     </p>
     <dl className="m-0 grid grid-cols-2 gap-3">
       {([['goalsLabel', match.goals], ['assistsLabel', match.assists]] as const).map(([key, count]) => <div key={key} className="flex flex-col-reverse items-center text-center">
-        <dt className="text-sm">{t(`common:${key}`, { count })}</dt>
-        <dd className="m-0 font-kit text-[52px] leading-none">{count}</dd>
+        <dt className="text-caption">{t(`common:${key}`, { count })}</dt>
+        <dd className="m-0 font-kit kit-card leading-none">{count}</dd>
       </div>)}
     </dl>
   </section>
@@ -196,12 +196,12 @@ export function MatchDetailLook({ match, me }: { match: PlayerMatch; me: string 
   return <div className="grid gap-6 pb-6">
     <ScoreTop match={match} />
 
-    {match.played ? <YouCard match={match} /> : <p className="m-0 text-[15px] text-ink-2">
+    {match.played ? <YouCard match={match} /> : <p className="m-0 text-body text-ink-2">
       {t(roles.data?.get(match.event_id) === 'not_selected' ? 'common:notInSquad' : 'common:didntPlay')}
     </p>}
 
     {match.played && (job || against || note) && <section aria-labelledby="coach-evaluation" className="grid gap-3">
-      <h2 id="coach-evaluation" className="m-0 flex items-center gap-2 text-[17px] font-medium text-ink">
+      <h2 id="coach-evaluation" className="m-0 flex items-center gap-2 text-heading font-medium text-ink">
         {t('common:coachsEvaluation')}
         <Lock size={14} role="img" aria-label={t('coachMatches:onlyYouSee')} className="text-ink-3" />
       </h2>
@@ -209,22 +209,22 @@ export function MatchDetailLook({ match, me }: { match: PlayerMatch; me: string 
         {job && <Verdict label={t('common:yourJob')} text={job} value={did} words={did ? didJobWords()[did] : null} />}
         {against && <Verdict label={t('common:whatWeAsked')} text={asked} value={against} words={againstWords()[against]} />}
         {note && <div className="flex items-start gap-3 px-5 py-4">
-          {coach && <span aria-hidden="true" className="grid size-8 flex-none place-items-center rounded-full bg-raised text-[12px] font-medium text-ink-2">{initials(coach)}</span>}
+          {coach && <span aria-hidden="true" className="grid size-8 flex-none place-items-center rounded-full bg-raised text-note font-medium text-ink-2">{initials(coach)}</span>}
           <blockquote className="m-0 grid gap-1">
-            <footer className="text-[13px] text-ink-3">{coach ? t('common:coachNamed', { name: coach }) : t('common:yourCoach')}</footer>
-            <p className="m-0 whitespace-pre-line break-words text-[15px] text-ink">{note}</p>
+            <footer className="text-meta text-ink-3">{coach ? t('common:coachNamed', { name: coach }) : t('common:yourCoach')}</footer>
+            <p className="m-0 whitespace-pre-line break-words text-body text-ink">{note}</p>
           </blockquote>
         </div>}
       </div>
     </section>}
 
     {objectives.length > 0 && <section aria-labelledby="match-objectives" className="grid gap-3">
-      <h2 id="match-objectives" className="m-0 text-[17px] font-medium text-ink">{t('common:yourObjectives')}</h2>
+      <h2 id="match-objectives" className="m-0 text-heading font-medium text-ink">{t('common:yourObjectives')}</h2>
       <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${card}`}>
         {objectives.map(o => <li key={o.id}>
           <Link to={`/player/development/objectives/${encodeURIComponent(o.id)}`}
             className="grid gap-2 px-5 py-4 hover:bg-raised focus-visible:bg-raised">
-            <span className="flex items-center justify-between gap-3 text-[15px] font-medium text-ink">
+            <span className="flex items-center justify-between gap-3 text-body font-medium text-ink">
               {shownObjective(o.title)}<ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
             </span>
             <ObjectivePath label={shownObjective(o.title)} now={o.now} before={o.before} />

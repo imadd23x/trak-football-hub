@@ -120,7 +120,7 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
   // TRAK-795: Not yet watches only the players still without a position.
   const unplacedIds = board.unplaced.map(p => p.id)
   const waitingLine = board.waiting > 0 && (
-    <p className="text-sm text-ink-3">{t('seasonPlan:waitingConsent', { count: board.waiting })}</p>
+    <p className="text-caption text-ink-3">{t('seasonPlan:waitingConsent', { count: board.waiting })}</p>
   )
 
   if (!answer || asking) {
@@ -128,8 +128,8 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
       <div className="arc grid gap-6 laptop:gap-8">
         <section aria-labelledby="positions-question" className="grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
           <div className="grid gap-2">
-            <h2 id="positions-question" className="text-lg font-medium text-ink">{t('seasonPlan:knowWhereTheyPlay')}</h2>
-            <p className="text-sm text-ink-2">{t('seasonPlan:playersInSquad', { count: board.total, squad })}</p>
+            <h2 id="positions-question" className="text-heading font-medium text-ink">{t('seasonPlan:knowWhereTheyPlay')}</h2>
+            <p className="text-caption text-ink-2">{t('seasonPlan:playersInSquad', { count: board.total, squad })}</p>
           </div>
           <RadioCards aria-labelledby="positions-question" options={ANSWERS.map(a => ({ value: a.value, label: t(a.label) }))} value={choice} onValueChange={value => setChoice(value as PositionsKnown)}
             layout="grid" minColumnWidth={200} />
@@ -154,9 +154,9 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
     return (
       <div className="arc grid gap-6 laptop:gap-8">
         <section aria-labelledby="positions-later" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-          <h2 id="positions-later" className="text-lg font-medium text-ink">{t('seasonPlan:placeLater')}</h2>
-          <p className="text-sm text-ink-2">{t('seasonPlan:nobodyPlaced')}</p>
-          {watching.list.length > 0 && <p className="text-sm text-ink-2">{t('seasonPlan:watchingFirst', { count: watching.list.length })}</p>}
+          <h2 id="positions-later" className="text-heading font-medium text-ink">{t('seasonPlan:placeLater')}</h2>
+          <p className="text-caption text-ink-2">{t('seasonPlan:nobodyPlaced')}</p>
+          {watching.list.length > 0 && <p className="text-caption text-ink-2">{t('seasonPlan:watchingFirst', { count: watching.list.length })}</p>}
           <WatchRulePicker coachId={coachId} squad={squad} plan={plan} label={t('seasonPlan:remindToSetUp')} />
           <span className="flex flex-wrap gap-3">
             <Button variant="secondary" loading={saveAnswer.isPending} onClick={() => saveAnswer.mutate('some')}>{t('seasonPlan:placeSomeNow')}</Button>
@@ -183,10 +183,10 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
         <PlayerFace name={player.player_name} playerId={player.id} size="sm" />
         <span className="grid min-w-[9rem] flex-1">
           <span className="flex min-w-0 items-center gap-2">
-            <span className="truncate text-sm font-medium text-ink">{player.player_name}</span>
+            <span className="truncate text-caption font-medium text-ink">{player.player_name}</span>
             <WatchBadge watch={watchOf.get(player.id)} />
           </span>
-          <span className="truncate text-xs text-ink-3">{detail(player)}</span>
+          <span className="truncate text-note text-ink-3">{detail(player)}</span>
         </span>
       </button>
       <span role="group" aria-label={t('seasonPlan:playersPosition', { name: player.player_name })} className="flex gap-2">
@@ -218,10 +218,10 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
         watch={{ label: openedWatch ? 'Keep watching' : 'Watch first', pending: watch.isPending, onWatch: () => watch.mutate([opened.id], {
           onSuccess: () => setOpenId(next?.id ?? null), onError: () => setProblem(t('seasonPlan:watchFailed')),
         }) }} />}
-      {watching.list.some(w => !w.ready) && <p className="text-sm text-ink-3">{t('seasonPlan:watchingReminds', { count: watching.list.filter(w => !w.ready).length, rule: ruleText(watching.list[0].rule) })}</p>}
+      {watching.list.some(w => !w.ready) && <p className="text-caption text-ink-3">{t('seasonPlan:watchingReminds', { count: watching.list.filter(w => !w.ready).length, rule: ruleText(watching.list[0].rule) })}</p>}
       <section aria-labelledby="positions-progress" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="positions-progress" className="text-lg font-medium text-ink">{t('seasonPlan:placedOf', { placed: board.placed, count: board.total })}</h2>
+          <h2 id="positions-progress" className="text-heading font-medium text-ink">{t('seasonPlan:placedOf', { placed: board.placed, count: board.total })}</h2>
           {change}
         </div>
         {/* Named by the heading above it; a visible label would say the count twice. */}
@@ -232,9 +232,9 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
 
       {pitch ? <PositionsPitch coachId={coachId} unplaced={board.unplaced} lines={board.lines} rolesOf={roles.of} onMore={setOpenId} /> : <>
       <section aria-labelledby="positions-unplaced" className="grid gap-2 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-        <h3 id="positions-unplaced" className="text-base font-medium text-ink">{t('seasonPlan:noPositionYet')} <span className="font-normal text-ink-3">({board.unplaced.length})</span></h3>
+        <h3 id="positions-unplaced" className="text-body font-medium text-ink">{t('seasonPlan:noPositionYet')} <span className="font-normal text-ink-3">({board.unplaced.length})</span></h3>
         {board.unplaced.length === 0
-          ? <p className="text-sm text-ink-2">{t('seasonPlan:everyonePlaced')}</p>
+          ? <p className="text-caption text-ink-2">{t('seasonPlan:everyonePlaced')}</p>
           : <>
             <ul className="divide-y divide-line">{board.unplaced.map(row)}</ul>
           </>}
@@ -243,8 +243,8 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
       <div className="grid items-start gap-4 laptop:grid-cols-2">
         {board.lines.map(line => (
           <section key={line.value} aria-labelledby={`positions-${line.short}`} className="grid gap-2 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-            <h3 id={`positions-${line.short}`} className="text-base font-medium text-ink">{lineGroupWord(line.short)} <span className="font-normal text-ink-3">({line.players.length})</span></h3>
-            {line.players.length === 0 ? <p className="text-sm text-ink-3">{t('seasonPlan:noneYet')}</p> : <ul className="divide-y divide-line">{line.players.map(row)}</ul>}
+            <h3 id={`positions-${line.short}`} className="text-body font-medium text-ink">{lineGroupWord(line.short)} <span className="font-normal text-ink-3">({line.players.length})</span></h3>
+            {line.players.length === 0 ? <p className="text-caption text-ink-3">{t('seasonPlan:noneYet')}</p> : <ul className="divide-y divide-line">{line.players.map(row)}</ul>}
           </section>
         ))}
       </div>

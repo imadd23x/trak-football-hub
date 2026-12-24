@@ -18,7 +18,7 @@ export function GoalCard({ title, category, targetNumber, currentNumber, progres
   return (
     <TrakCard>
       <button onClick={onTap} className="w-full text-left space-y-2">
-        <p className="text-sm text-ink">{title}</p>
+        <p className="text-caption text-ink">{title}</p>
         <MetadataLabel text={category} />
         {progress !== null && (
           <div className="h-1.5 rounded-full bg-raised overflow-hidden">
@@ -29,7 +29,7 @@ export function GoalCard({ title, category, targetNumber, currentNumber, progres
           </div>
         )}
         {progressLevel && !isAutoTracked && (
-          <span className="text-xs text-ink-3">
+          <span className="text-note text-ink-3">
             {progressLevel.replace(/_/g, ' ')}
           </span>
         )}

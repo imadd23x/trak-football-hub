@@ -27,7 +27,7 @@ function QuietChoice({ label, name, options, value, onChange }: {
   label: string; name: string; options: { value: string; label: string }[]; value: string | null; onChange: (value: string) => void
 }) {
   return <fieldset>
-    <legend className="pb-2.5 text-[15px] font-semibold text-ink">{label}</legend>
+    <legend className="pb-2.5 text-body font-semibold text-ink">{label}</legend>
     <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-ground p-1">
       {options.map(option => <label key={option.value} className="grid h-10 cursor-pointer place-items-center rounded-[9px] px-2 text-center font-medium text-ink-2 motion-safe:transition-colors hover:bg-surface/70 hover:text-ink has-[:checked]:bg-brand has-[:checked]:font-semibold has-[:checked]:text-on-brand has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary">
         <input type="radio" className="sr-only" name={name} value={option.value} checked={value === option.value} onChange={() => onChange(option.value)} />
@@ -93,7 +93,7 @@ export function PlayersStep({ form, onFormChange, starters, bench, plans, shape,
       {board && <EvaluationPitch label={t('coachMatches:evPitchLabel', { shape })} shape={shape} starters={onPitch} open={open?.id ?? null} onOpen={opener} />}
       {off.length > 0 && <EvaluationBench label={board ? t('coachSquad:fmBench') : t('coachMatches:whoPlayed')} faces={off} open={open?.id ?? null} onOpen={opener} />}
       {played.length > 0 && <p className="flex items-center gap-4">
-        <span className="shrink-0 text-sm text-ink-3"><b className="font-kit text-[30px] leading-none text-ink">{t('coachMatches:evDoneOf', { done, count: played.length })}</b> {t('coachMatches:evDoneWord')}</span>
+        <span className="shrink-0 text-caption text-ink-3"><b className="font-kit kit-row leading-none text-ink">{t('coachMatches:evDoneOf', { done, count: played.length })}</b> {t('coachMatches:evDoneWord')}</span>
         <span aria-hidden="true" className="grid flex-1 auto-cols-fr grid-flow-col gap-1">
           {played.map((player, i) => <i key={player.id} className={`h-[5px] rounded-[3px] motion-safe:transition-colors ${i < done ? 'bg-brand' : 'bg-line'}`} />)}
         </span>
@@ -111,7 +111,7 @@ export function PlayersStep({ form, onFormChange, starters, bench, plans, shape,
             }}
             onDone={onDone} />
         </div>
-      : <p className="text-sm text-ink-3">{t('coachMatches:nobodyTicked')}</p>}
+      : <p className="text-caption text-ink-3">{t('coachMatches:nobodyTicked')}</p>}
   </section>
 }
 
@@ -128,17 +128,17 @@ function PlayerAnswers({ player, picture, where, form, onFormChange, plans, next
     <div className="flex items-center gap-3.5">
       <Avatar name={player.name} src={picture} size="lg" aria-hidden="true" className="!size-14" />
       <div className="min-w-0">
-        <h3 className="flex items-baseline gap-2.5 text-xl font-semibold text-ink">
-          {player.shirt != null && <span className="font-kit text-[28px] leading-none">{player.shirt}</span>}
+        <h3 className="flex items-baseline gap-2.5 text-card font-semibold text-ink">
+          {player.shirt != null && <span className="font-kit kit-row leading-none">{player.shirt}</span>}
           <span className="truncate">{player.name}</span>
         </h3>
-        <p className="text-sm text-ink-3">{where}</p>
+        <p className="text-caption text-ink-3">{where}</p>
       </div>
     </div>
     <div className="grid gap-1 rounded-xl bg-ground px-4 py-3.5">
-      <span className="text-sm text-ink-2">{t('coachMatches:job')}</span>
-      <p className="text-[15px] text-ink">{shownJob(plan.job.trim()) || t('coachMatches:noJob')}</p>
-      <span className="text-sm text-ink-3">{t('coachMatches:expectedLevel', { level })}</span>
+      <span className="text-caption text-ink-2">{t('coachMatches:job')}</span>
+      <p className="text-body text-ink">{shownJob(plan.job.trim()) || t('coachMatches:noJob')}</p>
+      <span className="text-caption text-ink-3">{t('coachMatches:expectedLevel', { level })}</span>
     </div>
     {plan.job.trim()
       ? <QuietChoice label={t('coachMatches:didTheJob')} name={`did-job-${player.id}`} options={optionWords('didJob', DID_JOB)} value={answer.didJob}

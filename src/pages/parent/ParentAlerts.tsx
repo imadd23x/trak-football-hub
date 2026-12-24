@@ -27,19 +27,19 @@ export default function ParentAlerts() {
   return (
     <MobileShell>
       <div className="pt-3 pb-4">
-        <h1 className="text-xl text-foreground mb-5">{t('parked:alerts')}</h1>
+        <h1 className="text-card text-foreground mb-5">{t('parked:alerts')}</h1>
         <ParentChildSelector />
         <ParentFamilyContent>
           {hasError ? <ParentLoadError message={t('parked:alertsFailed')} onRetry={() => { void matches.refetch(); void development.refetch() }} />
             : loading ? <ParentLoading />
               : alerts.length === 0 ? <div className="text-center py-12">
-                <p className="text-sm text-foreground">{t('parked:noAlerts')}</p>
-                <p className="text-xs text-muted-foreground mt-1">{t('parked:noAlertsHint')}</p>
+                <p className="text-caption text-foreground">{t('parked:noAlerts')}</p>
+                <p className="text-note text-muted-foreground mt-1">{t('parked:noAlertsHint')}</p>
               </div> : <div className="divide-y divide-border">
                 {alerts.map(alert => <div key={alert.id} className="py-4">
-                  <p className="text-sm text-foreground">{alert.title}</p>
-                  <p className="text-xs text-muted-foreground mt-1">{alert.description}</p>
-                  <p className="text-xs text-muted-foreground mt-1">{formatParentDate(alert.date)}</p>
+                  <p className="text-caption text-foreground">{alert.title}</p>
+                  <p className="text-note text-muted-foreground mt-1">{alert.description}</p>
+                  <p className="text-note text-muted-foreground mt-1">{formatParentDate(alert.date)}</p>
                 </div>)}
               </div>}
         </ParentFamilyContent>

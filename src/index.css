@@ -349,6 +349,8 @@
    (Home, Schedule, Squad, Games, Training, Settings, Library), Squad's and Games':
    the page fills the screen beside the menu, 32 px from each side (WIDE_COLUMN in
    MobileShell.tsx), up to 1,280 px, on a tablet and a laptop alike. */
+/* TRAK-980: a page title is 32 px from a tablet up, on every role. */
+@media (min-width: 768px) and (min-height: 500px) { :root { --size-title: 32px; } }
 @media (min-width: 768px) and (min-height: 500px) {
   :root[data-layout="coach"] { --page-w: 720px; --read-w: 640px; --wide-w: 1280px; --sheet-w: 36rem; }
 }
@@ -382,24 +384,11 @@
   :root[data-layout="coach"] .trak-bar-room { margin-bottom: 0; }
   :root[data-layout="coach"] .trak-trainings-frame { height: calc(100dvh - 169px); }
 
-  /* TRAK-254: easier to read on a laptop. Each fixed text size a coach screen uses
-     is two pixels larger (titles a little more), and Arc's text sizes follow. A
-     phone keeps today's sizes. (Its darker slate grey went with TRAK-858: light
-     Pine's own grey was already the one coaches saw.) */
+  /* TRAK-254: easier to read on a laptop. The reading sizes (12 to 15 px on a phone) are two pixels larger and a kit
+     row is 26 px, through the named sizes in tailwind.config.ts (TRAK-980); Arc's text sizes follow. Headings, page
+     titles and big figures keep theirs. A phone keeps its sizes. */
   :root[data-layout="coach"] .arc { --text-xs: .875rem; --text-sm: 1rem; --text-base: 1.0625rem; }
-  :root[data-layout="coach"] .text-xs { font-size: .875rem; }
-  :root[data-layout="coach"] .text-sm { font-size: 1rem; }
-  :root[data-layout="coach"] .text-\[8px\] { font-size: 10px; }
-  :root[data-layout="coach"] .text-\[9px\] { font-size: 11px; }
-  :root[data-layout="coach"] .text-\[10px\] { font-size: 12px; }
-  :root[data-layout="coach"] .text-\[11px\] { font-size: 13px; }
-  :root[data-layout="coach"] .text-\[12px\] { font-size: 14px; }
-  :root[data-layout="coach"] .text-\[13px\] { font-size: 15px; }
-  :root[data-layout="coach"] .text-\[14px\] { font-size: 16px; }
-  :root[data-layout="coach"] .text-\[15px\] { font-size: 17px; }
-  :root[data-layout="coach"] .text-\[16px\] { font-size: 18px; }
-  :root[data-layout="coach"] .text-\[17px\] { font-size: 19px; }
-  :root[data-layout="coach"] .text-\[22px\] { font-size: 26px; }
+  :root[data-layout="coach"] { --size-note: 14px; --size-meta: 15px; --size-caption: 16px; --size-body: 17px; --size-kit-row: 26px; }
 }
 
 /* TRAK-724 (Player look 1/15, index TRAK-723): the player frame in dark Pine; since TRAK-856 always (the
@@ -796,34 +785,20 @@
   .trak-one { --col-w: var(--wide-w); max-width: var(--col-w); }
   /* A bar fixed to the bottom of a page: centred on the page, right of the rail. */
   .trak-page-bar { left: calc(50% + var(--rail-w) / 2); max-width: var(--col-w, var(--page-w)); }
-
-  /* The bottom bar's tab names (players and parents; a coach has the frame's, TRAK-259). */
-  .trak-nav-label { font-family: var(--t-font-mono); font-weight: 500; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
-
-  /* Section labels: DM Mono, 9px, 500, uppercase, spaced */
-  .section-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 9px;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--t3);
-  }
 }
 
 /* TRAK-178: iPhone Safari zooms the whole page in when a text box under 16px
-   gets focus, and it stays zoomed. On a touch screen a box sized smaller by a
-   class is lifted to 16px. Bigger boxes (the match score) keep their size, and
-   a desktop keeps the design's smaller boxes. A box's size goes in a class,
-   not an inline style, which this can't override. */
+   gets focus, and it stays zoomed. On a touch screen every reading size is 16px
+   on the box itself: Trak's named sizes, and Arc's, whose boxes have no size
+   class (Imad, 26 Nov: the line-up sheet's boxes, at 14px, zoomed the page in).
+   Bigger boxes (the match score) keep their size, and a desktop keeps the
+   design's smaller boxes. A box's size goes in a class, not an inline style,
+   which this can't override. */
 @media (pointer: coarse) {
-  :is(input, textarea, select):is(.text-xs, .text-sm, [class~="md:text-sm"], [class~="text-[10px]"], [class~="text-[11px]"],
-    [class~="text-[12px]"], [class~="text-[13px]"], [class~="text-[14px]"], [class~="text-[15px]"]) {
-    font-size: 16px;
+  :is(input, textarea, select) {
+    --size-note: 16px; --size-meta: 16px; --size-caption: 16px; --size-body: 16px;
+    --text-xs: 1rem; --text-sm: 1rem;
   }
-  /* Arc's boxes are sized by Arc's text sizes, not a class (Imad, 26 Nov: the line-up sheet's
-     boxes, at 14px, zoomed the page in). On the box itself those sizes are 16px. */
-  :is(input, textarea, select) { --text-xs: 1rem; --text-sm: 1rem; }
 }
 
 /* TRAK-884 (coach mockup 13/13): a loading page is drawn as its own outline, in blocks that a light runs across (the

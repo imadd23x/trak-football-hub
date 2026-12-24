@@ -47,7 +47,7 @@ import { SeasonObjectivesPart } from './SeasonObjectivesPart'
 
 type Player = Tables<'squad_players'>
 const PAGE = 'grid gap-6 pb-4 laptop:gap-8'
-const HEADING = 'text-lg font-medium text-ink'
+const HEADING = 'text-heading font-medium text-ink'
 const LIST = 'overflow-hidden rounded-2xl border border-line bg-surface'
 const ROW = 'border-t border-line/60 first:border-t-0'
 
@@ -166,7 +166,7 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
           <h2 id="plan-watching" className={HEADING}>{t('seasonPlan:watching')} <span className="font-normal text-ink-3">({watched.length})</span></h2>
           <Button size="sm" variant="secondary" onClick={() => navigate('/coach/season-plan/edit/reminder')}>{t('seasonPlan:editReminder')}</Button>
         </div>
-        <p className="text-sm text-ink-2">{t('seasonPlan:reminderLine', { rule: ruleText(rule) })}</p>
+        <p className="text-caption text-ink-2">{t('seasonPlan:reminderLine', { rule: ruleText(rule) })}</p>
         <ul className={LIST}>
           {watched.map(player => {
             const w = watchOf.get(player.id)!
@@ -174,7 +174,7 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
               <PlayerFace name={player.player_name} playerId={player.id} size="sm" />
               <span className="grid min-w-0 flex-1">
                 <span className="truncate font-medium text-ink">{player.player_name}</span>
-                <span className="text-sm text-ink-2">{w.ready ? t('seasonPlan:timeToSetUp', { why: w.why }) : t('seasonPlan:sinceProgress', { day: shortDate(w.since), progress: w.progress })}</span>
+                <span className="text-caption text-ink-2">{w.ready ? t('seasonPlan:timeToSetUp', { why: w.why }) : t('seasonPlan:sinceProgress', { day: shortDate(w.since), progress: w.progress })}</span>
               </span>
               <Button size="sm" variant="secondary" aria-haspopup="dialog" onClick={() => setOpenId(player.id)}>
                 {isPosition(player.position) ? t('seasonPlan:giveObjectives') : t('seasonPlan:giveAPosition')}

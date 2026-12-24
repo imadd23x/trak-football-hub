@@ -38,7 +38,7 @@ export function SpotRound({ round, topic, tacticalNote, onFinish, onNext }: Roun
               <circle cx={x} cy={y} r={RING} fill={answered && i === 0 ? PITCH.edge : PITCH.zone} stroke={PITCH.main} strokeWidth={.7}
                 strokeDasharray={shown.includes(i) ? undefined : '2 1.4'} />
               <circle cx={nx} cy={ny} r={NUMBER} fill={PITCH.main} />
-              <text x={nx} y={ny} dy="1.45" textAnchor="middle" fontSize={4.2} fontWeight={700} fill={PITCH.edge} style={{ fontFamily: 'inherit' }}>{place(i)}</text>
+              <text x={nx} y={ny} dy="1.45" textAnchor="middle" fontSize={4.2} fontWeight={600} fill={PITCH.edge} style={{ fontFamily: 'inherit' }}>{place(i)}</text>
             </g>
           })}
         </PitchPicture>

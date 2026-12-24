@@ -22,9 +22,9 @@ export function ParentChildCredentials({ only }: { only?: (child: ChildCredentia
   })
   if (!parentId) return null
   // With `only` nothing holds the place while the logins load: most children have none to show.
-  if (query.isPending) return only ? null : <p role="status" className="text-sm text-muted-foreground">{t('family:clLoading')}</p>
+  if (query.isPending) return only ? null : <p role="status" className="text-caption text-muted-foreground">{t('family:clLoading')}</p>
   if (query.isError) return <div className={only ? 'flex flex-col items-start gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6' : 'p-4 border border-border rounded-xl'}>
-    <p role="alert" className="text-sm text-destructive">{t('family:clLoadFailed')}</p>
+    <p role="alert" className="text-caption text-destructive">{t('family:clLoadFailed')}</p>
     <Button variant="outline" onClick={() => { void query.refetch() }}>{t('family:clRetry')}</Button>
   </div>
   const logins = only ? query.data?.filter(only) : query.data
@@ -74,16 +74,16 @@ function ChildPasswordCard({ parentId, child, look }: { parentId: string; child:
   }
   // The look's card is the consent card's (consentSkin), which it sits under on a child's page.
   return <section aria-label={t('family:clLogin', { name: child.first_name })} className={look ? 'grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6' : 'rounded-xl border border-border p-4 space-y-3'}>
-    <h2 className={look ? 'text-lg font-medium text-ink' : 'text-base text-foreground'}>{t('family:clLogin', { name: child.first_name })}</h2>
-    <p className="text-sm text-muted-foreground">{t('family:clUsername')} <strong className="text-foreground">{child.username}</strong></p>
-    {saved && <p role="status" className="text-sm text-foreground">{t('family:clSaved', { name: child.first_name })}</p>}
-    {signOutFailed && <p role="alert" className="text-sm text-destructive">{t('family:clSignOutFailed', { name: child.first_name })}</p>}
+    <h2 className={look ? 'text-heading font-medium text-ink' : 'text-body text-foreground'}>{t('family:clLogin', { name: child.first_name })}</h2>
+    <p className="text-caption text-muted-foreground">{t('family:clUsername')} <strong className="text-foreground">{child.username}</strong></p>
+    {saved && <p role="status" className="text-caption text-foreground">{t('family:clSaved', { name: child.first_name })}</p>}
+    {signOutFailed && <p role="alert" className="text-caption text-destructive">{t('family:clSignOutFailed', { name: child.first_name })}</p>}
     {open ? <form onSubmit={e => { e.preventDefault(); void save() }} className="space-y-3">
       <PasswordInput label={t('family:clNewPassword', { name: child.first_name })} autoComplete="new-password" placeholder={passwordHint()}
         value={password} disabled={busy} onChange={e => setPassword(e.target.value)} />
       <PasswordInput label={t('family:clConfirm', { name: child.first_name })} autoComplete="new-password"
         value={confirm} disabled={busy} onChange={e => setConfirm(e.target.value)} />
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="text-caption text-destructive">{error}</p>}
       <Button type="submit" disabled={busy}>{busy ? t('family:clSaving') : t('family:clSave')}</Button>
       {/* type="button": inside the form, a plain button would submit it. */}
       <Button type="button" variant="ghost" disabled={busy} onClick={clearForm}>{t('common:cancel')}</Button>

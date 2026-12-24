@@ -35,8 +35,8 @@ export function WeekRuler({ startsOn, endsOn, every, lastSent, sharedOn, today, 
     <h2 id="plan-season" className="sr-only">{t('seasonPlan:season')}</h2>
     <div className="flex items-center gap-3.5">
       <p className="grid min-w-0 flex-1 gap-0.5">
-        <span className="text-[19px] font-semibold">{longDate(startsOn)} – {longDate(endsOn)}</span>
-        <span className="text-sm text-on-brand/70">{t('seasonPlan:reportRhythm', { rhythm: rhythmText(every, endsOn) })}</span>
+        <span className="text-heading font-semibold">{longDate(startsOn)} – {longDate(endsOn)}</span>
+        <span className="text-caption text-on-brand/70">{t('seasonPlan:reportRhythm', { rhythm: rhythmText(every, endsOn) })}</span>
       </p>
       <button type="button" onClick={onEditSchedule} aria-label={t('seasonPlan:editSchedule')}
         className="grid size-[42px] shrink-0 place-items-center rounded-full border border-on-brand/30 bg-on-brand/[.08] transition-colors hover:bg-on-brand/[.15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-brand">
@@ -51,12 +51,12 @@ export function WeekRuler({ startsOn, endsOn, every, lastSent, sharedOn, today, 
           {w.report && <span className="sr-only">{`${tip}, ${t(`seasonPlan:rulerKind_${w.kind}` as 'seasonPlan:rulerKind_sent')}`}</span>}
           {w === firstDue
             // At either end of the season it keeps inside the card, drawn over the number beside it.
-            ? <span aria-hidden="true" className={`absolute bottom-[52px] z-[1] ${i < 2 ? 'left-0' : i >= weeks.length - 2 ? 'right-0' : ''} whitespace-nowrap rounded-full bg-attention px-[5px] py-px text-[11px] font-semibold text-on-attention laptop:bottom-[66px] laptop:px-2 laptop:py-0.5 laptop:text-xs`}>
+            ? <span aria-hidden="true" className={`absolute bottom-[52px] z-[1] ${i < 2 ? 'left-0' : i >= weeks.length - 2 ? 'right-0' : ''} whitespace-nowrap rounded-full bg-attention px-[5px] py-px text-note font-semibold text-on-attention laptop:bottom-[66px] laptop:px-2 laptop:py-0.5`}>
               <span className="laptop:hidden">{t('seasonPlan:rulerDueShort')}</span><span className="hidden laptop:inline">{t('seasonPlan:rulerDue')}</span>
             </span>
-            : w.report && w.kind !== 'past' && <span aria-hidden="true" className="absolute bottom-[50px] text-[11px] font-semibold laptop:bottom-16 laptop:text-xs">{w.report.n}</span>}
+            : w.report && w.kind !== 'past' && <span aria-hidden="true" className="absolute bottom-[50px] text-note font-semibold laptop:bottom-16">{w.report.n}</span>}
           <i className={`block w-full max-w-[14px] origin-bottom rounded-[3px] transition-transform motion-safe:group-hover:scale-y-[1.06] laptop:rounded ${PILLAR[w.kind]}`} />
-          {w.month && <span aria-hidden="true" className="absolute -bottom-6 left-0 whitespace-nowrap text-[11px] text-on-brand/[.62] laptop:text-[12.5px]">{monthName(w.month)}</span>}
+          {w.month && <span aria-hidden="true" className="absolute -bottom-6 left-0 whitespace-nowrap text-note text-on-brand/[.62]">{monthName(w.month)}</span>}
         </li>
       })}
     </ol>

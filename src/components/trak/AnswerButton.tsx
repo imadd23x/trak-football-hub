@@ -35,7 +35,7 @@ export function AnswerButton({ label, answered, outdated = false, onAnswer, onUn
     return <span><Button size="sm" variant={primary ? 'primary' : 'secondary'} disabled={waits} aria-label={name ? `${label}${of}` : undefined}
       onClick={onAnswer}>{label}</Button></span>
   }
-  const said = <span className="flex items-center gap-1.5 text-sm font-medium text-ink">
+  const said = <span className="flex items-center gap-1.5 text-caption font-medium text-ink">
     <Check size={16} aria-hidden="true" />{t('common:taskYouSaid', { answer: label })}
   </span>
   const undoOpen = !!onUndo && !(undoUntil && Date.parse(undoUntil) <= Date.now())

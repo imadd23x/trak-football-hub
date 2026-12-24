@@ -66,7 +66,7 @@ export function EventTodoSlot({ row, coachId, variant, size }: {
 
 const ACTION_WORD = { invite: 'coachHome:eventTodoInvite', there: 'coachHome:eventTodoThere', bring: 'coachHome:eventTodoBring', else: 'coachHome:eventTodoElse' } as const
 const WHEN_WORD = { today: 'coachHome:eventTodoToday', before: 'coachHome:eventTodoBefore', onday: 'coachHome:eventTodoOnDay' } as const
-const chip = (pressed: boolean) => `rounded-full border px-3.5 py-1.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${pressed ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface text-ink hover:border-line-strong'}`
+const chip = (pressed: boolean) => `rounded-full border px-3.5 py-1.5 text-caption font-medium disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${pressed ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface text-ink hover:border-line-strong'}`
 
 function AddEventTodoSheet({ event, today, open, onOpenChange }: {
   event: TodoEvent
@@ -104,26 +104,26 @@ function AddEventTodoSheet({ event, today, open, onOpenChange }: {
   return <BottomSheet className="arc" detents={[0.85]} open={open} onOpenChange={next => (next ? onOpenChange(true) : close())} title={t('coachHome:eventTodoAdd')} description={place}>
     <form onSubmit={submit} aria-label={t('coachHome:eventTodoAdd')} className="grid gap-5 pb-4">
       <fieldset className="grid gap-2.5">
-        <legend className="mb-2.5 text-[15px] font-semibold text-ink">{t('coachHome:eventTodoWhat')}</legend>
+        <legend className="mb-2.5 text-body font-semibold text-ink">{t('coachHome:eventTodoWhat')}</legend>
         <div className="flex flex-wrap gap-2">
           {EVENT_TODO_ACTIONS.map(option => <button key={option} type="button" aria-pressed={action === option} className={chip(action === option)}
             onClick={() => pick(option)}>{t(ACTION_WORD[option])}</button>)}
         </div>
         {action === 'else' && <input autoFocus value={words} maxLength={wordsMax(event.title)} onChange={change => setWords(change.target.value)}
           aria-label={t('coachHome:eventTodoElse')} placeholder={t('coachHome:eventTodoElsePh')}
-          className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-[16px] text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary" />}
+          className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-body text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary" />}
       </fieldset>
       <fieldset className="grid gap-2.5">
-        <legend className="mb-2.5 text-[15px] font-semibold text-ink">{t('coachHome:eventTodoWhen')}</legend>
+        <legend className="mb-2.5 text-body font-semibold text-ink">{t('coachHome:eventTodoWhen')}</legend>
         <div className="flex flex-wrap gap-2">
           {EVENT_TODO_WHENS.map(option => <button key={option} type="button" aria-pressed={when === option} disabled={!whenOffered(option, event.day, today)}
             className={chip(when === option)} onClick={() => setWhen(option)}>{t(WHEN_WORD[option])}</button>)}
         </div>
-        {isToday && <p className="text-[13px] text-ink-2">{t('coachHome:eventTodoIsToday', { event: event.title })}</p>}
+        {isToday && <p className="text-meta text-ink-2">{t('coachHome:eventTodoIsToday', { event: event.title })}</p>}
       </fieldset>
-      <div role="status" className="grid gap-0.5 rounded-xl bg-raised px-3.5 py-3 text-[13px] text-ink-2">
+      <div role="status" className="grid gap-0.5 rounded-xl bg-raised px-3.5 py-3 text-meta text-ink-2">
         <span>{t('coachHome:eventTodoWillSay')}</span>
-        <strong className="text-[15px] font-semibold text-ink">{line}</strong>
+        <strong className="text-body font-semibold text-ink">{line}</strong>
         <span>{due === today ? t('coachHome:eventTodoShowsToday') : t('coachHome:eventTodoShowsFrom', { day: evalDay(due) })}</span>
       </div>
       <div className="flex flex-wrap justify-end gap-2">

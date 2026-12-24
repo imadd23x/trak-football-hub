@@ -269,9 +269,9 @@ for (const as of ['coach', 'player', 'parent'] as const) for (const [width, heig
     }).map(h => h.textContent))).toEqual([])
     // Each card's title is bold, its icon before it; the bands' card too.
     await expect(page.getByRole('heading', { name: w.bands, exact: true })).toBeVisible()
-    const heads = page.locator('h3.text-lg')
+    const heads = page.locator('h3.text-heading')
     expect(await heads.count()).toBeGreaterThanOrEqual(as === 'parent' ? 5 : 6)
-    expect(await heads.evaluateAll(hs => hs.every(h => Number(getComputedStyle(h).fontWeight) >= 700 && !!h.previousElementSibling?.querySelector('svg')))).toBe(true)
+    expect(await heads.evaluateAll(hs => hs.every(h => Number(getComputedStyle(h).fontWeight) >= 600 && !!h.previousElementSibling?.querySelector('svg')))).toBe(true)
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await page.screenshot({ path: `test-results/trak883-${as}-${width}-${language}.png`, fullPage: true })
     expect(unexpected).toEqual([])

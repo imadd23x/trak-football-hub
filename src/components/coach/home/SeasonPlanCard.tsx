@@ -51,7 +51,7 @@ export function SeasonPlanCard({ coachId, squads, squadsReady, squadsFailed, onR
   // TRAK-922 (Imad, 19 Dec): under a "Season plans" heading, one row per squad, with the gaps live has between them.
   if (everySquad && squads.length >= 2) {
     return <section aria-labelledby="season-plans-title" className={`grid gap-3 ${className ?? ''}`}>
-      <h2 id="season-plans-title" className="text-lg font-medium text-ink">{t('seasonPlan:seasonPlans')}</h2>
+      <h2 id="season-plans-title" className="text-heading font-medium text-ink">{t('seasonPlan:seasonPlans')}</h2>
       {squads.map(s => <SquadPlanCard key={s} coachId={coachId} squad={s} onOpen={() => onPick(s)} />)}
     </section>
   }
@@ -62,7 +62,7 @@ export function SeasonPlanCard({ coachId, squads, squadsReady, squadsFailed, onR
     return squadsReady ? null : <PlanCardOutline label={t('seasonPlan:loadingPlan')} className={className} />
   }
   return <section aria-labelledby="season-plans-title" className={`grid gap-3 ${className ?? ''}`}>
-    <h2 id="season-plans-title" className="text-lg font-medium text-ink">{t('seasonPlan:seasonPlan')}</h2>
+    <h2 id="season-plans-title" className="text-heading font-medium text-ink">{t('seasonPlan:seasonPlan')}</h2>
     <SquadPlanCard coachId={coachId} squad={only} onOpen={() => undefined} />
   </section>
 }
@@ -123,8 +123,8 @@ function SquadPlanCard({ coachId, squad, onOpen, className }: { coachId: string;
             Where the words are long (Greek on a phone) the weeks-left words wrap; View plan and the arrow never shrink. */}
         <div className={`relative flex flex-none items-center gap-3 laptop:ml-auto laptop:w-auto laptop:gap-4 ${open ? 'w-full' : 'ml-auto'}`}>
           {weeks != null
-            ? <span className="flex min-w-0 items-baseline gap-1.5 text-sm text-ink-2 laptop:whitespace-nowrap"><b className="shrink-0 font-kit text-[26px] font-normal leading-none text-ink">{weeks}</b>{' '}<span className="min-w-0">{t('seasonPlan:weeksLeftWord', { count: weeks })}</span></span>
-            : left && <span className="text-sm text-ink-2">{left}</span>}
+            ? <span className="flex min-w-0 items-baseline gap-1.5 text-caption text-ink-2 laptop:whitespace-nowrap"><b className="shrink-0 font-kit kit-row font-normal leading-none text-ink">{weeks}</b>{' '}<span className="min-w-0">{t('seasonPlan:weeksLeftWord', { count: weeks })}</span></span>
+            : left && <span className="text-caption text-ink-2">{left}</span>}
           {open && <Button variant="secondary" size="sm" className="ml-auto shrink-0 laptop:ml-0" onClick={() => toPlan()}>{t('seasonPlan:viewPlan')}</Button>}
           <button type="button" aria-expanded={open} aria-controls={`season-plan-body-${squad}`} onClick={toggle}
             aria-label={t(open ? 'seasonPlan:foldPlan' : 'seasonPlan:openPlan', { squad })}
@@ -146,7 +146,7 @@ const ROW = 'relative flex flex-wrap items-center gap-x-3.5 gap-y-3 p-4 laptop:f
 
 /** TRAK-922: the squad's number in a pine square ("18" for U18); a squad with no number, its first letters. */
 function SquadMark({ squad }: { squad: string }) {
-  return <span aria-hidden="true" className="grid size-[38px] flex-none place-items-center rounded-[10px] bg-brand font-kit text-[21px] leading-none text-on-brand">
+  return <span aria-hidden="true" className="grid size-[38px] flex-none place-items-center rounded-[10px] bg-brand font-kit kit-row leading-none text-on-brand">
     {squad.match(/\d+/)?.[0] ?? squad.trim().slice(0, 2).toUpperCase()}
   </span>
 }
@@ -154,8 +154,8 @@ function SquadMark({ squad }: { squad: string }) {
 function Title({ squad, years }: { squad: string; years: string | null }) {
   const { t } = useTranslation()
   return <span className="flex flex-wrap items-baseline gap-x-2">
-    <span className="text-lg font-medium text-ink">{t('seasonPlan:squadPlan', { squad })}</span>
-    {years && <span className="text-[15px] text-ink-3">{years}</span>}
+    <span className="text-heading font-medium text-ink">{t('seasonPlan:squadPlan', { squad })}</span>
+    {years && <span className="text-body text-ink-3">{years}</span>}
   </span>
 }
 
@@ -173,7 +173,7 @@ function SeasonBar({ plan, left }: { plan: SeasonPlan; left: string | null }) {
       <span className="absolute inset-y-0 left-0 rounded-full bg-brand" style={{ width: at }} />
       <span className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[2.5px] border-brand bg-surface" style={{ left: at }} />
     </div>
-    <div aria-hidden="true" className="flex justify-between text-xs tabular-nums text-ink-3"><span>{from}</span><span>{to}</span></div>
+    <div aria-hidden="true" className="flex justify-between text-note tabular-nums text-ink-3"><span>{from}</span><span>{to}</span></div>
   </div>
 }
 

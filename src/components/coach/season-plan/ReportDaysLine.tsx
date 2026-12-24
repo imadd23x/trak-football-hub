@@ -37,12 +37,12 @@ export function ReportDaysLine({ startsOn, endsOn, days, current, today }: {
               : state === 'next' ? 'bg-attention ring-4 ring-attention/25' : 'border-2 border-line-strong bg-surface'}`} />
         })}
         {showToday && <span aria-hidden="true" className="absolute top-0 h-7 w-0.5 -translate-x-1/2 rounded-full bg-ink" style={{ left: `${at(today)}%` }}>
-          <span className="absolute -top-[18px] left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-bold text-ink">{t('seasonPlan:rdToday')}</span>
+          <span className="absolute -top-[18px] left-1/2 -translate-x-1/2 whitespace-nowrap text-note font-semibold text-ink">{t('seasonPlan:rdToday')}</span>
         </span>}
       </div>
-      <div aria-hidden="true" className="relative mt-1.5 h-4 text-[11px] text-ink-3">
-        {labelled && <span className={`absolute whitespace-nowrap font-bold text-ink ${at(labelled) < 8 ? '' : '-translate-x-1/2'}`} style={{ left: `${at(labelled)}%` }}>{short(labelled)}</span>}
-        <span className={`absolute right-0 whitespace-nowrap ${current === last ? 'font-bold text-ink' : ''}`}>{short(last)}</span>
+      <div aria-hidden="true" className="relative mt-1.5 h-4 text-note text-ink-3">
+        {labelled && <span className={`absolute whitespace-nowrap font-semibold text-ink ${at(labelled) < 8 ? '' : '-translate-x-1/2'}`} style={{ left: `${at(labelled)}%` }}>{short(labelled)}</span>}
+        <span className={`absolute right-0 whitespace-nowrap ${current === last ? 'font-semibold text-ink' : ''}`}>{short(last)}</span>
       </div>
     </div>
   )

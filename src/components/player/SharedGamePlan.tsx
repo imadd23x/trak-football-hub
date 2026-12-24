@@ -13,7 +13,7 @@ export function SharedGamePlan({ event, childId, childName, as, jobFirst }: {
   useMarkOpened(childId, 'plan', event.id, !!query.data)
   useScrollTo('game-plan', !!query.data)
   if (query.isError) {
-    return <p className="text-[13px] text-ink-2">Couldn’t load the game plan.{' '}
+    return <p className="text-meta text-ink-2">Couldn’t load the game plan.{' '}
       <button type="button" onClick={() => void query.refetch()}
         className="rounded font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-primary">Try again</button>
     </p>

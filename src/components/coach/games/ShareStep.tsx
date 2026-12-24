@@ -33,7 +33,7 @@ import { OnlyYou } from './OnlyYou'
 
 const list = (names: string[]) => names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')}${i18n.t('coachSquad:fmAnd')}${names.at(-1)}`
 const dates = () => (currentLanguage() === 'en' ? 'en-GB' : currentLanguage())
-const sub = 'text-sm font-medium text-ink'
+const sub = 'text-caption font-medium text-ink'
 
 export function ShareStep({ game, form, who, sharedAt, changes, onShare, onSchedule, sharing, problem, locked = false, onStep, onEditLogistics, picking, onPicking }: {
   game: EventRow; form: PlanForm; who: ReturnType<typeof useWhoCanCome>; locked?: boolean
@@ -95,20 +95,20 @@ export function ShareStep({ game, form, who, sharedAt, changes, onShare, onSched
           {/* shortcut: share_game_plan and schedule_game_plan still refuse a first share without p_talked, so the app sends
               yes for the coach (TRAK-943); drop the check in a migration when those functions next change. */}
           <div className="flex flex-wrap items-center gap-3">
-            {!game.published && <span className="text-sm text-ink-3">{t('coachMatches:publishFirst')}</span>}
+            {!game.published && <span className="text-caption text-ink-3">{t('coachMatches:publishFirst')}</span>}
             <span className="ml-auto"><SplitButton label={sharing ? t('coachMatches:sharing') : t('coachMatches:actSharePlan')} onClick={() => onShare(true)}
               disabled={holdsBack || sharing} actions={[{ label: t('coachMatches:schedule'), onSelect: () => onPicking(true), disabled: holdsBack }]} /></span>
           </div>
           {picking && <ShareAt game={game} initial={{ day: localTodayISO(), time: '' }} cta={when => when ? t('coachMatches:scheduleFor', { when }) : t('coachMatches:schedule')}
             busy={sharing} ready={!holdsBack} onSchedule={at => onSchedule(at, true)} onCancel={() => onPicking(false)} />}
-          {problem && <p role="alert" className="text-sm text-danger">{problem}</p>}
+          {problem && <p role="alert" className="text-caption text-danger">{problem}</p>}
         </> : waiting ? (
           <section aria-labelledby="plan-scheduled" className="grid gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 id="plan-scheduled" className={sub}>{t('coachMatches:scheduled')}</h4>
               <StatusPill tone="fact">{t('coachMatches:sharesAt', { when: format(new Date(sharedAt), 'EEE HH:mm', { locale: dateLocale() }) })}</StatusPill>
             </div>
-            <p className="text-sm text-ink-2">{t('coachMatches:scheduledBody', { count: reading.length, when: format(new Date(sharedAt), 'EEE d MMM, HH:mm', { locale: dateLocale() }) })}</p>
+            <p className="text-caption text-ink-2">{t('coachMatches:scheduledBody', { count: reading.length, when: format(new Date(sharedAt), 'EEE d MMM, HH:mm', { locale: dateLocale() }) })}</p>
             {picking
               ? <ShareAt game={game} initial={shareWall(game, sharedAt)} cta={when => when ? t('coachMatches:moveTo', { when }) : t('coachMatches:move')} busy={sharing} ready
                   onSchedule={at => onSchedule(at, false)} onCancel={() => onPicking(false)} />
@@ -116,7 +116,7 @@ export function ShareStep({ game, form, who, sharedAt, changes, onShare, onSched
                   <Button size="sm" loading={sharing} onClick={() => onShare(false)}>{t('coachMatches:shareNow')}</Button>
                   <Button size="sm" variant="secondary" onClick={() => onPicking(true)}>{t('coachMatches:changeTime')}</Button>
                 </div>}
-            {problem && <p role="alert" className="text-sm text-danger">{problem}</p>}
+            {problem && <p role="alert" className="text-caption text-danger">{problem}</p>}
           </section>
         ) : (
           <section aria-labelledby="plan-shared" className="grid gap-3">
@@ -125,7 +125,7 @@ export function ShareStep({ game, form, who, sharedAt, changes, onShare, onSched
               {changed.length ? t('coachMatches:changedNames', { names: list(changed) }) : ''}{t('coachMatches:onlyTheyGet')}
               <span className="mt-3 block"><Button size="sm" loading={sharing} onClick={() => onShare(false)}>{t('coachMatches:shareChangesWith', { count: changes.length })}</Button></span>
             </Alert>
-            {problem && <p role="alert" className="text-sm text-danger">{problem}</p>}
+            {problem && <p role="alert" className="text-caption text-danger">{problem}</p>}
           </section>
         )}
       </PlanReview>
@@ -157,7 +157,7 @@ export function ShareAt({ game, initial, cta, busy, ready, onSchedule, onCancel 
         <TimePicker label={t('coachMatches:time')} className="arc-trak-field min-w-0" value={time} onChange={setTime} minuteStep={5} format="24h"
           placeholder={t('coachSchedule:pickTime')} emptyAt="19:00" />
       </div>
-      <p className="flex items-center gap-2 text-sm text-ink-3">{t('coachMatches:anyTimeBefore')}<OnlyYou small /></p>
+      <p className="flex items-center gap-2 text-caption text-ink-3">{t('coachMatches:anyTimeBefore')}<OnlyYou small /></p>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" disabled={!ready || !day || !time} loading={busy} onClick={() => onSchedule(`${day}T${time}`)}>{cta(when)}</Button>
         <Button size="sm" variant="ghost" onClick={onCancel}>{t('coachSchedule:cancel')}</Button>

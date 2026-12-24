@@ -70,9 +70,9 @@ export function TrainingHistory({
     // TRAK-855: a sentence-case heading over one panel with thin lines, as Previous matches (it was 10 px capitals over a card a row).
     <section aria-labelledby={heading} className="mt-6">
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <h2 id={heading} className="text-lg font-medium text-ink">{t('family:thTraining')}</h2>
+        <h2 id={heading} className="text-heading font-medium text-ink">{t('family:thTraining')}</h2>
         {!all && state.kind === 'ready' && state.rows.length > SHOWN && <button type="button" onClick={() => setAll(true)}
-          className="rounded text-sm font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          className="rounded text-caption font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           {t('coachTraining:showAll', { count: state.rows.length })}</button>}
       </div>
       {state.kind === 'loading' && (
@@ -82,10 +82,10 @@ export function TrainingHistory({
         <LoadError what={t('family:thWhat')} retrying={retrying} onRetry={() => { setRetrying(true); void load() }} />
       )}
       {state.kind === 'awaiting_consent' && (
-        <p className="text-[13px] text-ink-2">{waitingText ?? t('consent:ownTrainingWaiting')}</p>
+        <p className="text-meta text-ink-2">{waitingText ?? t('consent:ownTrainingWaiting')}</p>
       )}
       {state.kind === 'ready' && state.rows.length === 0 && (
-        <p className="text-[13px] text-ink-2">{t('family:thNone')}</p>
+        <p className="text-meta text-ink-2">{t('family:thNone')}</p>
       )}
       {state.kind === 'ready' && state.rows.length > 0 && (
         <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
@@ -107,9 +107,9 @@ function TrainingRow({ row }: { row: Row }) {
   const attendance = ATTENDANCE[row.attendance as keyof typeof ATTENDANCE]
   return <>
     <span className="grid min-w-0 gap-0.5">
-      <span className="text-[15px] font-medium text-ink">{row.focus?.length ? row.focus.join(', ') : t('family:thTraining')}</span>
-      <span className="text-sm text-ink-3">{formatParentDate(row.session_date)}</span>
+      <span className="text-body font-medium text-ink">{row.focus?.length ? row.focus.join(', ') : t('family:thTraining')}</span>
+      <span className="text-caption text-ink-3">{formatParentDate(row.session_date)}</span>
     </span>
-    <span className="shrink-0 text-sm text-ink-2">{attendance ? t(attendance) : row.attendance}</span>
+    <span className="shrink-0 text-caption text-ink-2">{attendance ? t(attendance) : row.attendance}</span>
   </>
 }

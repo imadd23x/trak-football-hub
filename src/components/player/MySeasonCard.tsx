@@ -23,23 +23,23 @@ export function MySeasonCard() {
       style={{ background: 'rgb(var(--t-surface))', border: `1px solid rgb(var(${plan.is_new ? '--t-brand' : '--t-line'}))`,
         boxShadow: plan.is_new ? '0 0 0 2px rgb(var(--t-brand) / 0.14)' : undefined }}>
       <div className="flex items-center justify-between gap-2.5">
-        <h2 className="text-[18px] font-medium text-ink" style={font}>{t('common:mySeason')}</h2>
+        <h2 className="text-heading font-medium text-ink" style={font}>{t('common:mySeason')}</h2>
         {plan.is_new && <StatusPill tone="needs" size="sm">{t('common:new')}</StatusPill>}
       </div>
       <div className="grid gap-2.5">
-        <h3 className="text-[15px] font-medium text-ink-2" style={font}>{t('common:squadObjectives')}</h3>
+        <h3 className="text-body font-medium text-ink-2" style={font}>{t('common:squadObjectives')}</h3>
         <ul className="m-0 grid list-none gap-2.5 p-0">
-          {plan.season_objectives.map(o => <li key={o.id} className="text-[16px] font-medium text-ink" style={font}>{shownObjective(o.title)}</li>)}
+          {plan.season_objectives.map(o => <li key={o.id} className="text-body font-medium text-ink" style={font}>{shownObjective(o.title)}</li>)}
         </ul>
       </div>
       <hr className="m-0 border-0 border-t border-line" />
       <div className="grid gap-2.5">
-        <h3 className="text-[15px] font-medium text-ink-2" style={font}>{t('common:yourObjectives')}</h3>
+        <h3 className="text-body font-medium text-ink-2" style={font}>{t('common:yourObjectives')}</h3>
         <ul className="m-0 grid list-none gap-2.5 p-0">
           {plan.objectives.map(o => {
             const word = objectiveWord(o)
             return <li key={o.id} className="flex items-start justify-between gap-2.5">
-              <span className="text-[16px] font-medium text-ink" style={font}>{shownObjective(o.title)}</span>
+              <span className="text-body font-medium text-ink" style={font}>{shownObjective(o.title)}</span>
               {word && <ObjectiveStatusChip status={word} />}
             </li>
           })}
@@ -49,7 +49,7 @@ export function MySeasonCard() {
         {plan.is_new ? <Button size="lg" loading={seen.isPending} onClick={() => seen.mutate()}>{t('coachTasks:gotIt')}</Button> : <span />}
         <Button variant="ghost" size="lg" onClick={() => navigate('/player/season')}>{t('family:msOpen')}</Button>
       </div>
-      {seen.isError && <p role="alert" className="m-0 text-[12px] text-ink-2" style={font}>{t('family:msSaveFailed')}</p>}
+      {seen.isError && <p role="alert" className="m-0 text-note text-ink-2" style={font}>{t('family:msSaveFailed')}</p>}
     </section>
   )
 }

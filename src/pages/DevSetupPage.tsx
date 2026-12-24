@@ -269,11 +269,11 @@ export default function DevSetupPage() {
   return (
     <div className="min-h-screen bg-ground flex flex-col items-center justify-start px-5 py-10 max-w-md mx-auto">
       <div className="w-full mb-8">
-        <p className="text-[9px] font-medium tracking-[0.12em] text-ink-3 uppercase mb-1" style={{ fontFamily: 'var(--t-font-mono)' }}>Dev only</p>
-        <h1 className="text-[26px] font-light text-ink leading-tight" style={{ fontFamily: 'var(--t-font)', letterSpacing: '-0.02em' }}>
+        <p className="text-note font-medium tracking-[0.12em] text-ink-3 uppercase mb-1" style={{ fontFamily: 'var(--t-font-mono)' }}>Dev only</p>
+        <h1 className="text-title font-normal text-ink leading-tight" style={{ fontFamily: 'var(--t-font)', letterSpacing: '-0.02em' }}>
           Seed test accounts
         </h1>
-        <p className="text-[12px] text-ink-3 mt-1">
+        <p className="text-note text-ink-3 mt-1">
           Creates coach / player / parent accounts with realistic sample data. Safe to run multiple times.
         </p>
       </div>
@@ -286,7 +286,7 @@ export default function DevSetupPage() {
           { role: 'Parent', email: 'parent@trak.dev' },
           { role: 'Admin',  email: 'club@trak.dev'   },
         ].map(a => (
-          <div key={a.role} className="flex justify-between text-[12px]">
+          <div key={a.role} className="flex justify-between text-note">
             <span className="text-ink-2">{a.role}</span>
             <span className="text-brand/70" style={{ fontFamily: 'var(--t-font-mono)' }}>{a.email}</span>
           </div>
@@ -297,11 +297,11 @@ export default function DevSetupPage() {
         <div className="w-full rounded-2xl p-4 mb-5 space-y-2"
           style={{ background: 'rgb(var(--t-surface))', border: '1px solid rgb(var(--t-line))' }}>
           {steps.map(s => (
-            <div key={s.label} className="flex items-start gap-2 text-[12px]">
+            <div key={s.label} className="flex items-start gap-2 text-note">
               <span className="flex-shrink-0 w-4">{iconFor(s.status)}</span>
               <div>
                 <span className="text-ink-2">{s.label}</span>
-                {s.detail && <p className="text-[10px] text-ink-3 mt-1">{s.detail}</p>}
+                {s.detail && <p className="text-note text-ink-3 mt-1">{s.detail}</p>}
               </div>
             </div>
           ))}
@@ -310,24 +310,24 @@ export default function DevSetupPage() {
 
       {done ? (
         <div className="w-full space-y-2">
-          <div className="text-center py-3 text-[14px] font-semibold text-success">All done!</div>
+          <div className="text-center py-3 text-caption font-semibold text-success">All done!</div>
           <button onClick={() => navigate('/')}
-            className="w-full py-4 rounded-xl bg-brand text-on-brand font-bold text-sm">
+            className="w-full py-4 rounded-xl bg-brand text-on-brand font-semibold text-caption">
             Go to app →
           </button>
         </div>
       ) : (
         <button onClick={run} disabled={running}
-          className="w-full py-4 rounded-xl bg-brand text-on-brand font-bold text-sm disabled:opacity-50 transition-opacity">
+          className="w-full py-4 rounded-xl bg-brand text-on-brand font-semibold text-caption disabled:opacity-50 transition-opacity">
           {running ? 'Setting up...' : 'Run Setup →'}
         </button>
       )}
 
-      <p className="text-[10px] text-ink-3 mt-4 text-center" style={{ fontFamily: 'var(--t-font-mono)' }}>
+      <p className="text-note text-ink-3 mt-4 text-center" style={{ fontFamily: 'var(--t-font-mono)' }}>
         Note: Disable "Confirm email" in Supabase Auth settings if sign-up fails
       </p>
 
-      <button onClick={() => navigate('/')} className="mt-3 text-[11px] text-ink-3 hover:text-ink-2">
+      <button onClick={() => navigate('/')} className="mt-3 text-note text-ink-3 hover:text-ink-2">
         ← Back to landing
       </button>
     </div>

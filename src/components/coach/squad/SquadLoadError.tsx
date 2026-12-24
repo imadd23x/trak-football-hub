@@ -12,8 +12,8 @@ export function SquadLoadError({ onRetry, title }: { onRetry: () => void; title?
       >
         <WifiOff size={22} className="text-ink-2" strokeWidth={1.5} />
       </div>
-      <p className="text-[15px] text-ink-2 font-medium mb-1">{title ?? t('coachSquad:couldntLoadSquad')}</p>
-      <p className="text-[12px] text-ink-3 leading-relaxed mb-5">
+      <p className="text-body text-ink-2 font-medium mb-1">{title ?? t('coachSquad:couldntLoadSquad')}</p>
+      <p className="text-note text-ink-3 leading-relaxed mb-5">
         {navigator.onLine
           ? t('coachSquad:reachFailed')
           : t('coachSquad:offlineSafe')}
@@ -21,7 +21,7 @@ export function SquadLoadError({ onRetry, title }: { onRetry: () => void; title?
       <button
         type="button"
         onClick={onRetry}
-        className="px-5 py-2.5 rounded-xl text-[13px] font-medium text-on-brand"
+        className="px-5 py-2.5 rounded-xl text-meta font-medium text-on-brand"
         style={{ background: 'rgb(var(--t-brand))' }}
       >
         {t('coachSquad:tryAgain')}

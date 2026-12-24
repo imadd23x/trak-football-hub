@@ -52,8 +52,8 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   return <div className="grid grid-cols-[112px_minmax(0,1fr)] items-baseline gap-3 border-b-2 border-line-soft py-2.5 last:border-b-0">
     {/* TRAK-511 (Imad, 21 Nov): the label reads apart from its value, also when the value is a grey "No position yet". Bold, not
         medium: on Apple devices Trak's font is Futura, whose lightest face is Medium, so medium looks like regular. */}
-    <dt className="text-sm font-bold text-ink-2">{label}</dt>
-    <dd className="m-0 min-w-0 text-[15px] font-extrabold text-ink">{children}</dd>
+    <dt className="text-caption font-semibold text-ink-2">{label}</dt>
+    <dd className="m-0 min-w-0 text-body font-extrabold text-ink">{children}</dd>
   </div>
 }
 
@@ -128,7 +128,7 @@ export function PlayerProfile({ player, squad, coachId, picture, facts, factsFai
   // TRAK-617: the coach selects the face's avatar from it, except for a player still waiting for consent.
   const face = <span className="relative block size-20 shrink-0 rounded-full border-2 border-ink bg-surface shadow-sm sm:size-24">
     {picture ? <img src={picture} alt="" className="absolute inset-0 size-full rounded-full object-cover" /> : <FaceDrawing name={player.name} playerId={player.id} />}
-    {player.shirt != null && <span className="absolute -bottom-1 -right-1 min-w-8 rounded-lg border-2 border-surface bg-brand px-1.5 py-0.5 text-center text-sm font-black tabular-nums text-on-brand">
+    {player.shirt != null && <span className="absolute -bottom-1 -right-1 min-w-8 rounded-lg border-2 border-surface bg-brand px-1.5 py-0.5 text-center text-caption font-extrabold tabular-nums text-on-brand">
       <span className="sr-only">{t('coachSquad:shirtNumber')} </span>{player.shirt}
     </span>}
   </span>
@@ -137,7 +137,7 @@ export function PlayerProfile({ player, squad, coachId, picture, facts, factsFai
     {player.waiting ? face : <PlayerAvatarEditor playerId={player.id} name={player.name} coachId={coachId} picture={picture}>{face}</PlayerAvatarEditor>}
     <div className="grid min-w-0 gap-2">
       {/* TRAK-428: a long name wraps beside the band, never cut ("Giourkas Sei…" on a phone). */}
-      <h3 className="break-words text-2xl font-black tracking-tight text-ink sm:text-3xl">{player.name}</h3>
+      <h3 className="break-words text-title font-extrabold tracking-tight text-ink">{player.name}</h3>
       <p className="m-0 flex flex-wrap gap-2">
         {player.position && <span className={BADGE}>{player.position}</span>}
         {squad && <span className={BADGE}>{squad}</span>}
@@ -147,7 +147,7 @@ export function PlayerProfile({ player, squad, coachId, picture, facts, factsFai
   </div>
 
   // As everywhere in the coach's app: nothing is recorded about a player still waiting for consent.
-  if (player.waiting) return <>{header}<p className="text-sm font-semibold text-ink-2">{t('coachSquad:waitingConsentBody', { name: first })}</p></>
+  if (player.waiting) return <>{header}<p className="text-caption font-semibold text-ink-2">{t('coachSquad:waitingConsentBody', { name: first })}</p></>
 
   return <>
     {header}
@@ -189,7 +189,7 @@ export function PlayerProfile({ player, squad, coachId, picture, facts, factsFai
         <div className="flex items-baseline justify-between gap-3">
           <h4 id={`assessments-${player.id}`} className={TITLE}>{t('coachSquad:assessments')}</h4>
           {/* TRAK-568 (phone review, 23 Nov): no "Swipe for earlier" line; the slider bar under the cards already says so. */}
-          {list.length > SHOWN && <button type="button" onClick={() => showAll(!all)} className="text-sm font-extrabold text-ink underline">{all ? t('coachSquad:showLatest', { count: SHOWN }) : t('coachSquad:allCount', { count: list.length })}</button>}
+          {list.length > SHOWN && <button type="button" onClick={() => showAll(!all)} className="text-caption font-extrabold text-ink underline">{all ? t('coachSquad:showLatest', { count: SHOWN }) : t('coachSquad:allCount', { count: list.length })}</button>}
         </div>
         {/* TRAK-501 (Imad, 19 Nov): before the first assessment, the six bands empty, where the first card will be. */}
         {list.length === 0 ? <div role="group" aria-label={t('coachSquad:noAssessmentYet')} className={`${INNER} grid gap-2.5 laptop:w-[calc(50%-6px)]`}>

@@ -77,7 +77,7 @@ function SubPage({ title, intro, children }: { title: string; intro?: ReactNode;
     <div className="min-h-screen bg-ground pb-28">
       <div className={WIDE_COLUMN}>
         <PageTop className="arc" title={title} trail={<CoachTrail current={title} />}
-          below={intro ? <p className="max-w-[60ch] text-[15px] text-ink-2">{intro}</p> : undefined} />
+          below={intro ? <p className="max-w-[60ch] text-body text-ink-2">{intro}</p> : undefined} />
         {children}
       </div>
     </div>
@@ -88,7 +88,7 @@ function SubPage({ title, intro, children }: { title: string; intro?: ReactNode;
  *  16 Nov, in place of 6 Nov's plain box). The page's heading says what it searches, so its label is for screen readers. */
 function FindBox({ value, onChange, big = false }: { value: string; onChange: (q: string) => void; big?: boolean }) {
   const { t } = useTranslation()
-  return <div className={`arc [&_label]:sr-only ${big ? '[&_input]:text-[17px] [&>div>div]:min-h-14' : ''}`}>
+  return <div className={`arc [&_label]:sr-only ${big ? '[&_input]:text-heading [&>div>div]:min-h-14' : ''}`}>
     {/* TRAK-520 (Imad, 20 Nov): the example in the box, in place of "Search". */}
     <SearchField label={t('coachTraining:searchDrills')} autoComplete="off" value={value} onValueChange={onChange} placeholder={t('coachTraining:searchDrillsEx')} />
   </div>
@@ -107,7 +107,7 @@ function useQueryParam(key: string): [string, (value: string) => void] {
 }
 
 const Empty = ({ children }: { children: ReactNode }) =>
-  <p className="rounded-2xl border border-line bg-surface p-5 laptop:p-6 text-[15px] text-ink-2">{children}</p>
+  <p className="rounded-2xl border border-line bg-surface p-5 laptop:p-6 text-body text-ink-2">{children}</p>
 
 const GroupLabel = ({ id, children }: { id: string; children: ReactNode }) =>
   <h2 id={id} className={`mb-2.5 ${HEADING}`}>{children}</h2>
@@ -196,9 +196,9 @@ function ShowAll({ count, name, onShow }: { count: number; name: string; onShow:
   const { t } = useTranslation()
   return <button type="button" onClick={onShow} aria-label={t('coachTraining:rowShowAllAria', { count, row: name })}
     className="flex h-full min-h-[120px] w-full flex-col items-start justify-center rounded-2xl border border-line bg-raised p-4 text-left text-ink hover:bg-ground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary tablet:p-5">
-    <span className="mb-1.5 font-kit text-[30px] leading-none text-brand">{count}</span>
-    <span className="text-base font-semibold">{t('coachTraining:rowShowAll')}</span>
-    <span className="text-[13px] text-ink-3">{name}</span>
+    <span className="mb-1.5 font-kit kit-row leading-none text-brand">{count}</span>
+    <span className="text-body font-semibold">{t('coachTraining:rowShowAll')}</span>
+    <span className="text-meta text-ink-3">{name}</span>
     <ChevronRight aria-hidden size={20} className="mt-2.5 text-brand" />
   </button>
 }
@@ -280,8 +280,8 @@ function DrillList({ adding }: { adding?: Builder }) {
 
   return <section aria-labelledby="drills-heading" className="grid gap-4">
     <div className="flex flex-wrap items-center gap-3">
-      <h2 id="drills-heading" className="mr-auto flex basis-full items-baseline gap-2 text-[21px] font-semibold text-ink tablet:basis-auto">
-        {title}<span className="font-kit text-[23px] text-ink-3">{count}</span></h2>
+      <h2 id="drills-heading" className="mr-auto flex basis-full items-baseline gap-2 text-card font-semibold text-ink tablet:basis-auto">
+        {title}<span className="font-kit kit-row text-ink-3">{count}</span></h2>
       {/* The search's lane: an icon until it opens; open on a phone, it takes the line under the heading. */}
       <div className={`arc tablet:w-auto tablet:max-w-[360px] tablet:flex-1 tablet:basis-auto ${searching ? 'basis-full' : 'w-11 flex-none'}`}>
         <ExpandingSearch label={t('coachTraining:searchDrills')} placeholder={t('coachTraining:searchDrillsEx')} items={[...clubAll.map(clubItem), ...libraryAll.map(libItem)]}
@@ -291,15 +291,15 @@ function DrillList({ adding }: { adding?: Builder }) {
       </div>
       {!kind && <div className="arc"><DropdownMenu label={row ? rowName(row.key) : clubRow ? rowName(CLUB) : mine ? t('coachTraining:forObjectives') : t('coachTraining:libAllDrills')} items={filter} /></div>}
       <button type="button" aria-pressed={saved} onClick={() => setShow(saved ? '' : SAVED)}
-        className={`inline-flex h-11 items-center gap-2 rounded-xl border px-3.5 text-[15px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${saved ? 'border-brand/30 bg-brand/10 text-brand' : 'border-line bg-surface text-ink hover:bg-raised'}`}>
+        className={`inline-flex h-11 items-center gap-2 rounded-xl border px-3.5 text-body font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${saved ? 'border-brand/30 bg-brand/10 text-brand' : 'border-line bg-surface text-ink hover:bg-raised'}`}>
         <Bookmark aria-hidden size={16} strokeWidth={2} fill={saved ? 'currentColor' : 'none'} />{t('coachTraining:savedDrills')}
-        <span className={`font-kit text-[17px] ${saved ? 'text-brand' : 'text-ink-3'}`}>{savedCount}</span>
+        <span className={`font-kit kit-row ${saved ? 'text-brand' : 'text-ink-3'}`}>{savedCount}</span>
       </button>
     </div>
     {/* TRAK-884: the cards as an outline until the squad's drills are known. */}
     {!squad || (mine && objectives.isLoading) ? <LoadingSkeleton label={t('coachTraining:libLoadingDrills')} rows={3} />
       : mine && objectives.isError ? <LoadError onRetry={() => void objectives.refetch()} retrying={objectives.isFetching} />
-      : !count ? <p className="rounded-2xl border border-line bg-surface p-5 text-[15px] text-ink-2 laptop:p-6">{saved ? t('coachTraining:noSaved') : mine ? t('coachTraining:noForObjectives') : t('coachTraining:libNoneYet')}</p>
+      : !count ? <p className="rounded-2xl border border-line bg-surface p-5 text-body text-ink-2 laptop:p-6">{saved ? t('coachTraining:noSaved') : mine ? t('coachTraining:noForObjectives') : t('coachTraining:libNoneYet')}</p>
       : saved || row || clubRow || mine || kind ? <div className="grid gap-3">
         {clubShown.length > 0 && <ClubDrillCards drills={clubShown} action={clubAction} label={rowName(CLUB)} />}
         {lib.length > 0 && <DrillCards drills={lib} players={squad.players} level={squad.level} notes={notes} action={libAction} label={title} />}
@@ -309,9 +309,9 @@ function DrillList({ adding }: { adding?: Builder }) {
           const name = rowName(g.key), all = g.lib.length + g.club.length, colour = PRACTICE_KIND_COLOURS[g.key as Kind] as string | undefined
           const more = all > SHELF ? <ShowAll count={all} name={name} onShow={() => showRow(g.key)} /> : undefined
           return <section key={g.key} aria-labelledby={`drills-${g.key}`} className="grid gap-3">
-            <h3 id={`drills-${g.key}`} className="flex items-center gap-2 text-lg font-semibold text-ink">
+            <h3 id={`drills-${g.key}`} className="flex items-center gap-2 text-heading font-semibold text-ink">
               <span aria-hidden className={`h-2.5 w-2.5 flex-none rounded-full ${colour ? '' : 'bg-ink-3'}`} style={colour ? { background: colour } : undefined} />{name}
-              <span className="font-kit text-xl text-ink-3">{all}</span></h3>
+              <span className="font-kit kit-row text-ink-3">{all}</span></h3>
             {g.club.length > 0 ? <ClubDrillCards drills={g.club.slice(0, SHELF)} className={SHELF_GRID} more={more} />
               : <DrillCards drills={g.lib.slice(0, SHELF)} players={squad.players} level={squad.level} notes={notes} className={SHELF_GRID} more={more} />}
           </section>
@@ -411,22 +411,22 @@ function ClubDrillBody({ drill }: { drill: ClubDrill }) {
       <dl className="grid overflow-hidden rounded-xl border border-line tablet:grid-cols-4">
         {facts.map(f => <div key={f.key}
           className="flex justify-between gap-3 border-b border-line px-3 py-2.5 last:border-b-0 tablet:grid tablet:content-start tablet:gap-1 tablet:border-b-0 tablet:border-r tablet:last:border-r-0">
-          <dt className="flex-none text-xs text-ink-3">{f.name}</dt>
-          <dd className="text-right text-sm font-medium text-ink [overflow-wrap:anywhere] tablet:text-left">{f.value || '—'}</dd>
+          <dt className="flex-none text-note text-ink-3">{f.name}</dt>
+          <dd className="text-right text-caption font-medium text-ink [overflow-wrap:anywhere] tablet:text-left">{f.value || '—'}</dd>
         </div>)}
       </dl>
-      {drill.theirName && <p className="text-[13px] text-ink-3">{t('coachTraining:clubTheirName', { name: drill.theirName })}</p>}
+      {drill.theirName && <p className="text-meta text-ink-3">{t('coachTraining:clubTheirName', { name: drill.theirName })}</p>}
     </div>
     <div className="grid gap-5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
       <AboutDrill drill={about} />
       <section aria-labelledby="club-used-in" className="grid gap-1.5">
         <h2 id="club-used-in" className={HEADING}>{t('coachTraining:clubUsedInHeading')}</h2>
         {!uses.isSuccess ? null : usedIn.length
-          ? <ul className="grid gap-1 text-[15px]">{usedIn.map(u => <li key={u.id}>
+          ? <ul className="grid gap-1 text-body">{usedIn.map(u => <li key={u.id}>
             <Link to={viewPath(u.id)} className="font-medium text-brand underline-offset-4 hover:underline">{gameWhen(u).day}</Link>
             <span className="text-ink-3">, {u.title}</span>
           </li>)}</ul>
-          : <p className="text-[15px] text-ink-3">{t('coachTraining:clubNotUsed')}</p>}
+          : <p className="text-body text-ink-3">{t('coachTraining:clubNotUsed')}</p>}
       </section>
       <div className="grid gap-2.5">
         <AddClubToTraining drill={drill} />
@@ -587,9 +587,9 @@ function DrillBody({ drill, start, squadName }: { drill: LibraryDrill; start: Sq
   return <div className="grid items-start gap-4 laptop:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)]">
     <div className="grid gap-3.5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
       <div className="flex flex-wrap items-center justify-end gap-2.5" role="group" aria-label={t('coachTraining:libPlayersToday')}>
-        <span className="text-sm text-ink-2">{t('coachTraining:libPlayersToday')}</span>
+        <span className="text-caption text-ink-2">{t('coachTraining:libPlayersToday')}</span>
         <button type="button" className={STEPPER_BUTTON} aria-label={t('coachTraining:libOneFewer')} disabled={players <= PLAYERS_TODAY.min} onClick={() => count(-1)}><Minus aria-hidden size={18} /></button>
-        <span className="min-w-[30px] text-center text-[22px] font-medium tabular-nums text-ink" aria-live="polite">{players}</span>
+        <span className="min-w-[30px] text-center text-card font-medium tabular-nums text-ink" aria-live="polite">{players}</span>
         <button type="button" className={STEPPER_BUTTON} aria-label={t('coachTraining:libOneMore')} disabled={players >= PLAYERS_TODAY.max} onClick={() => count(1)}><Plus aria-hidden size={18} /></button>
       </div>
       <DrillPitch drill={drill} players={players} level={level} />

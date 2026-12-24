@@ -85,12 +85,12 @@ export function PlayerAvatarEditor({ playerId, name, coachId, picture, children 
       </span>
 
       <button type="button" aria-pressed={draft === null} onClick={() => setDraft(null)}
-        className={`min-h-10 justify-self-center rounded-full border px-3.5 text-sm ${RING} ${draft === null ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface text-ink'}`}>
+        className={`min-h-10 justify-self-center rounded-full border px-3.5 text-caption ${RING} ${draft === null ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface text-ink'}`}>
         {t('coachSquad:avatarAutomatic')}
       </button>
 
       <fieldset className="grid gap-2">
-        <legend className="mb-2 text-sm font-medium text-ink">{t('coachSquad:hairStyle')}</legend>
+        <legend className="mb-2 text-caption font-medium text-ink">{t('coachSquad:hairStyle')}</legend>
         <div className="flex flex-wrap gap-3">
           {Array.from({ length: HAIR_STYLE_COUNT }, (_, style) => {
             const on = draft !== null && draft.style === style
@@ -103,7 +103,7 @@ export function PlayerAvatarEditor({ playerId, name, coachId, picture, children 
       </fieldset>
 
       <fieldset className="grid gap-2">
-        <legend className="mb-2 text-sm font-medium text-ink">{t('coachSquad:hairColour')}</legend>
+        <legend className="mb-2 text-caption font-medium text-ink">{t('coachSquad:hairColour')}</legend>
         <div className="flex flex-wrap gap-3">
           {HAIR_COLOURS.map((colour, index) => {
             const on = draft !== null && draft.colour === index

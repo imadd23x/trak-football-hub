@@ -145,28 +145,28 @@ export default function ClubCoaches() {
       <SectionLabel>{t('parked:connectedCoaches')}</SectionLabel>
       <div className="mt-3 mb-6 space-y-3">
         {loading ? (
-          <div style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13, paddingTop: 8 }}>{t('common:loading')}</div>
+          <div className="text-meta" style={{ color: 'rgb(var(--t-ink-3))', paddingTop: 8 }}>{t('common:loading')}</div>
         ) : coaches.length === 0 ? (
-          <div style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13, paddingTop: 8 }}>{t('parked:noCoaches')}</div>
+          <div className="text-meta" style={{ color: 'rgb(var(--t-ink-3))', paddingTop: 8 }}>{t('parked:noCoaches')}</div>
         ) : (
           coaches.map(c => (
             <ClubCard key={c.userId} className="p-4">
               <div className="flex items-center gap-3">
-                <div className="flex items-center justify-center shrink-0"
-                  style={{ width: 44, height: 44, borderRadius: 999, background: 'rgb(var(--t-brand) / 0.1)', color: 'rgb(var(--t-brand))', fontSize: 14 }}>
+                <div className="flex items-center justify-center shrink-0 text-caption"
+                  style={{ width: 44, height: 44, borderRadius: 999, background: 'rgb(var(--t-brand) / 0.1)', color: 'rgb(var(--t-brand))' }}>
                   {initials(c.name)}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div style={{ fontSize: 15, color: 'rgb(var(--t-ink))' }}>{c.name}</div>
-                  <div style={{ fontSize: 12, color: 'rgb(var(--t-ink-3))' }}>
+                  <div className="text-body" style={{ color: 'rgb(var(--t-ink))' }}>{c.name}</div>
+                  <div className="text-note" style={{ color: 'rgb(var(--t-ink-3))' }}>
                     {c.coachRole}, {c.team}
                   </div>
                 </div>
                 {c.inviteCode && (
                   <button
                     onClick={() => copyCode(c.inviteCode!)}
-                    className="px-2 py-1 rounded-sm transition-colors"
-                    style={{ fontFamily: 'var(--t-font-mono)', fontSize: 10, color: 'rgb(var(--t-brand))', background: 'rgb(var(--t-brand) / 0.08)', border: '1px solid rgb(var(--t-brand) / 0.2)' }}>
+                    className="px-2 py-1 rounded-sm transition-colors text-note"
+                    style={{ fontFamily: 'var(--t-font-mono)', color: 'rgb(var(--t-brand))', background: 'rgb(var(--t-brand) / 0.08)', border: '1px solid rgb(var(--t-brand) / 0.2)' }}>
                     TRK-{c.inviteCode}
                   </button>
                 )}
@@ -182,8 +182,8 @@ export default function ClubCoaches() {
               <button
                 onClick={() => handleRemoveCoach(c.userId, c.name)}
                 disabled={removing === c.userId}
-                className="mt-3 w-full flex items-center justify-center gap-2 py-2 rounded-xl transition-colors"
-                style={{ background: 'rgb(var(--t-raised))', border: '1px solid rgb(var(--t-line))', color: 'rgb(var(--t-ink-3))', fontSize: 12 }}
+                className="mt-3 w-full flex items-center justify-center gap-2 py-2 rounded-xl transition-colors text-note"
+                style={{ background: 'rgb(var(--t-raised))', border: '1px solid rgb(var(--t-line))', color: 'rgb(var(--t-ink-3))' }}
               >
                 <UserMinus size={13} />
                 {removing === c.userId ? t('parked:removing') : t('parked:removeFromAcademy')}
@@ -193,7 +193,7 @@ export default function ClubCoaches() {
         )}
       </div>
 
-      <div className="px-4 py-3" style={{ background: 'rgb(var(--t-raised))', border: '1px solid rgb(var(--t-line))', borderRadius: 12, color: 'rgb(var(--t-ink-3))', fontSize: 12, lineHeight: 1.5 }}>
+      <div className="px-4 py-3 text-note" style={{ background: 'rgb(var(--t-raised))', border: '1px solid rgb(var(--t-line))', borderRadius: 12, color: 'rgb(var(--t-ink-3))', lineHeight: 1.5 }}>
         {t('parked:playersJoin')}
       </div>
     </ClubShell>
@@ -203,10 +203,10 @@ export default function ClubCoaches() {
 function Stat({ label, value }: { label: string; value: number | string }) {
   return (
     <div className="px-3 py-2" style={{ background: 'rgb(var(--t-ground))', border: '1px solid rgb(var(--t-line))', borderRadius: 12 }}>
-      <div style={{ fontFamily: 'var(--t-font-mono)', fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgb(var(--t-ink-3))' }}>
+      <div className="text-note" style={{ fontFamily: 'var(--t-font-mono)', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgb(var(--t-ink-3))' }}>
         {label}
       </div>
-      <div style={{ fontSize: 16, color: 'rgb(var(--t-ink))', marginTop: 2 }}>{value}</div>
+      <div className="text-body" style={{ color: 'rgb(var(--t-ink))', marginTop: 2 }}>{value}</div>
     </div>
   )
 }

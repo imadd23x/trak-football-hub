@@ -1,3 +1,4 @@
+import { Wordmark } from '@/components/trak/Wordmark'
 import { useState, useEffect, useRef } from 'react';
 import { takeReturnTo } from '@/lib/return-to';
 import { useNavigate } from 'react-router-dom';
@@ -86,23 +87,14 @@ export default function LandingPage() {
 
         {/* ── Wordmark ── */}
         <div className="text-center mb-12">
-          <h1
-            className="text-[72px] leading-none text-ink select-none"
-            style={{
-              fontFamily: 'var(--t-font)',
-              fontWeight: 300,
-              letterSpacing: '-0.04em',
-            }}
-          >
-            TRAK
-          </h1>
+          <Wordmark size={72} />
           <p
-            className="text-ink-3 mt-1 tracking-[0.14em]"
-            style={{ fontFamily: 'var(--t-font)', fontSize: 16, fontWeight: 400 }}
+            className="text-ink-3 mt-1 tracking-[0.14em] text-body"
+            style={{ fontFamily: 'var(--t-font)', fontWeight: 400 }}
           >
             football
           </p>
-          <p className="mt-3 text-[14px] font-medium text-ink-3">
+          <p className="mt-3 text-caption font-medium text-ink-3">
             {t('signIn:tagline')}
           </p>
         </div>
@@ -201,7 +193,7 @@ function SignInForm({ onCreateAccount }: { onCreateAccount: () => void }) {
       <button
         type="button"
         onClick={handleForgot}
-        className="min-h-11 -my-2 self-end text-[14px] font-medium text-ink-3 hover:text-brand transition-colors"
+        className="min-h-11 -my-2 self-end text-caption font-medium text-ink-3 hover:text-brand transition-colors"
       >
         {t('signIn:forgotPassword')}
       </button>
@@ -214,7 +206,7 @@ function SignInForm({ onCreateAccount }: { onCreateAccount: () => void }) {
       {/* Divider */}
       <div className="flex items-center gap-3 my-1">
         <div className="flex-1 h-px bg-raised" />
-        <span className="text-[14px] font-medium text-ink-3">
+        <span className="text-caption font-medium text-ink-3">
           {t('signIn:newToTrak')}
         </span>
         <div className="flex-1 h-px bg-raised" />
@@ -248,10 +240,9 @@ function PremiumInput({
     <div className="relative">
       <label
         htmlFor={id}
-        className="absolute left-4 transition-all pointer-events-none"
+        className={`absolute left-4 transition-all pointer-events-none ${focused || value ? 'text-note' : 'text-caption'}`}
         style={{
           fontFamily: 'var(--t-font)',
-          fontSize: focused || value ? 12 : 14,
           top: focused || value ? 8 : '50%',
           transform: focused || value ? 'none' : 'translateY(-50%)',
           color: focused ? 'rgb(var(--t-brand))' : 'rgb(var(--t-ink-3))',
@@ -270,7 +261,7 @@ function PremiumInput({
         autoComplete={autoComplete}
         required
         // TRAK-857: the standard's text box, a 3:1 edge (line-strong) on the ground, as the code and invitation pages.
-        className="w-full rounded-xl border border-line-strong bg-ground text-[15px] text-ink outline-none transition-colors focus:border-brand"
+        className="w-full rounded-xl border border-line-strong bg-ground text-body text-ink outline-none transition-colors focus:border-brand"
         style={{ padding: value || focused ? '24px 16px 10px' : '16px', caretColor: 'rgb(var(--t-brand))' }}
       />
     </div>
@@ -304,7 +295,7 @@ function RegisterView({
 
   return (
     <div className="w-full">
-      <p className="mb-5 text-center text-[14px] font-medium text-ink-3">
+      <p className="mb-5 text-center text-caption font-medium text-ink-3">
         {t('signIn:iAmA')}
       </p>
 
@@ -321,26 +312,26 @@ function RegisterView({
             </div>
             <div className="flex-1 min-w-0">
               <p
-                className="text-ink text-[16px] leading-tight"
+                className="text-ink text-body leading-tight"
                 style={{ fontFamily: 'var(--t-font)', fontWeight: 400 }}
               >
                 {r.name}
               </p>
               <p
-                className="text-ink-3 text-[14px] mt-1 leading-snug"
+                className="text-ink-3 text-caption mt-1 leading-snug"
                 style={{ fontFamily: 'var(--t-font)' }}
               >
                 {r.desc}
               </p>
             </div>
-            <span className="text-ink-3 text-lg group-hover:text-ink-2 transition-colors">→</span>
+            <span className="text-ink-3 text-heading group-hover:text-ink-2 transition-colors">→</span>
           </button>
         ))}
       </div>
       {/* TRAK-12: staff are set up by Trak; the database refuses a self-made
           coach or academy admin (#151), so the screen does not offer one. */}
       <p
-        className="text-ink-3 text-[12px] mt-4 text-center leading-snug"
+        className="text-ink-3 text-note mt-4 text-center leading-snug"
         style={{ fontFamily: 'var(--t-font)' }}
       >
         {t('signIn:staffNote')}
@@ -348,7 +339,7 @@ function RegisterView({
 
       <button
         onClick={onBack}
-        className="w-full mt-6 text-[13px] text-ink-3 hover:text-ink-2 transition-colors text-center"
+        className="w-full mt-6 text-meta text-ink-3 hover:text-ink-2 transition-colors text-center"
         style={{ fontFamily: 'var(--t-font)' }}
       >
         {t('signIn:backToSignIn')}
@@ -399,7 +390,7 @@ function DevLoginPanel() {
       <div className="flex items-center gap-2 mb-3">
         <div className="flex-1 h-px bg-raised" />
         <span
-          className="text-[9px] font-medium tracking-[0.12em] text-ink-3 uppercase"
+          className="text-note font-medium tracking-[0.12em] text-ink-3 uppercase"
           style={{ fontFamily: 'var(--t-font-mono)' }}
         >
           Dev quick-login
@@ -416,7 +407,7 @@ function DevLoginPanel() {
             onChange={e => handlePinChange(e.target.value)}
             placeholder="PIN"
             maxLength={3}
-            className={`w-20 text-center py-2 rounded-xl text-[18px] tracking-[0.3em] outline-none transition-all ${shake ? 'animate-shake' : ''}`}
+            className={`w-20 text-center py-2 rounded-xl text-heading tracking-[0.3em] outline-none transition-all ${shake ? 'animate-shake' : ''}`}
             style={{
               background: shake ? 'rgb(var(--t-danger) / 0.08)' : 'rgb(var(--t-raised))',
               border: `1.5px solid ${shake ? 'rgb(var(--t-danger) / 0.35)' : 'rgb(var(--t-line))'}`,
@@ -425,7 +416,7 @@ function DevLoginPanel() {
             }}
             autoComplete="off"
           />
-          <span style={{ fontFamily: 'var(--t-font-mono)', fontSize: 9, color: 'rgb(var(--t-ink-3))', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+          <span className="text-note" style={{ fontFamily: 'var(--t-font-mono)', color: 'rgb(var(--t-ink-3))', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
             Enter PIN to access
           </span>
         </div>
@@ -437,7 +428,7 @@ function DevLoginPanel() {
                 key={account.role}
                 onClick={() => loginAs(account)}
                 disabled={busyRole !== null}
-                className="rounded-xl py-3 text-center text-[11px] font-semibold transition-opacity disabled:opacity-50"
+                className="rounded-xl py-3 text-center text-note font-semibold transition-opacity disabled:opacity-50"
                 style={{
                   background: 'rgb(var(--t-raised))',
                   border: '1.5px solid rgb(var(--t-line))',
@@ -450,7 +441,7 @@ function DevLoginPanel() {
           </div>
           <button
             onClick={() => navigate('/dev-setup')}
-            className="w-full text-[9px] text-ink-3 hover:text-ink-2 text-center mt-2 transition-colors"
+            className="w-full text-note text-ink-3 hover:text-ink-2 text-center mt-2 transition-colors"
             style={{ fontFamily: 'var(--t-font-mono)' }}
           >
             First time? Run setup → /dev-setup

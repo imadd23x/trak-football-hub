@@ -39,7 +39,7 @@ export default function TrainingsPage({ role }: { role: 'coach' | 'player' }) {
     <div className="min-h-screen bg-ground pb-24">
       <div className="mx-auto w-full max-w-[760px] px-5 pt-3 pb-3 border-b border-line grid gap-3">
         <h1
-          className="text-[16px] font-medium text-ink tracking-tight text-center"
+          className="text-body font-medium text-ink tracking-tight text-center"
           style={{ fontFamily: 'var(--t-font)' }}
         >
           {t('nav:trainings')}
@@ -55,7 +55,7 @@ export default function TrainingsPage({ role }: { role: 'coach' | 'player' }) {
                 aria-selected={selected}
                 // In the family look the bare address is the Trainings page, so the catalogue keeps its own.
                 onClick={() => setParams(p.id === PAGES[0].id && !look ? {} : { page: p.id }, { replace: true })}
-                className="min-h-11 rounded-xl border text-[13px] font-medium transition-colors"
+                className="min-h-11 rounded-xl border text-meta font-medium transition-colors"
                 style={{
                   fontFamily: 'var(--t-font)',
                   background: selected ? 'rgb(var(--t-brand) / 0.06)' : 'rgb(var(--t-raised))',
@@ -111,11 +111,11 @@ function FamilyTrainings() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 laptop:gap-8">
         {user && <TeamTraining childId={user.id} />}
         <section aria-labelledby="catalogue">
-          <h2 id="catalogue" className="mb-2 text-lg font-medium text-ink">{t('common:catalogue')}</h2>
+          <h2 id="catalogue" className="mb-2 text-heading font-medium text-ink">{t('common:catalogue')}</h2>
           <ul className="grid grid-cols-2 gap-4">{cards.map(([word, search, count]) => <li key={search}>
             <Link to={{ search }} className="flex h-full items-baseline justify-between gap-2 rounded-2xl border border-line bg-surface p-5 transition-colors hover:bg-raised focus-visible:ring-2 focus-visible:ring-brand laptop:p-6">
-              <span className="text-[15px] font-medium text-ink">{word}</span>
-              <span className="text-sm text-ink-3 tabular-nums">{count}</span>
+              <span className="text-body font-medium text-ink">{word}</span>
+              <span className="text-caption text-ink-3 tabular-nums">{count}</span>
             </Link>
           </li>)}</ul>
         </section>

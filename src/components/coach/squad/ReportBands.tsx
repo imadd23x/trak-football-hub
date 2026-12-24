@@ -94,19 +94,19 @@ export function ReportBands({ report, overall = true, pine = false, title, head 
           tabIndex={k === key ? 0 : -1} onClick={() => pick(k)}
           className={`grid min-w-0 content-start gap-1 bg-surface px-4 py-3 text-left hover:bg-raised aria-selected:shadow-[inset_0_-2px_0_rgb(var(--t-ink))] ${span}`}>
           <span className="flex items-center justify-between gap-2">
-            <span className="truncate text-[13px] font-semibold text-ink-3">{label(k)}</span>
+            <span className="truncate text-meta font-semibold text-ink-3">{label(k)}</span>
             {change && <WayMark {...change} />}
           </span>
-          <span className="truncate text-lg font-semibold text-ink">{word(v)}</span>
+          <span className="truncate text-heading font-semibold text-ink">{word(v)}</span>
         </button>
       })}
     </div>
     <div role="tabpanel" id={`${id}-chart`} aria-labelledby={`${id}-${key}`} className="grid gap-3 p-5 laptop:p-6">
-      <h3 className="text-base font-semibold text-ink">{title ?? t('coachSquad:seasonSoFar')}</h3>
+      <h3 className="text-body font-semibold text-ink">{title ?? t('coachSquad:seasonSoFar')}</h3>
       <div role="img" aria-label={t('coachSquad:reportChart', { area: label(key), points: points.map(p => `${reportDate(p.d)} ${word(p.v)}`).join(', ') })}
         className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
         <div aria-hidden="true">
-          {lanes.map(w => <span key={w} className="block whitespace-nowrap text-right text-[13px] leading-8 text-ink-3" style={{ height: '2rem' }}>{w}</span>)}
+          {lanes.map(w => <span key={w} className="block whitespace-nowrap text-right text-meta leading-8 text-ink-3" style={{ height: '2rem' }}>{w}</span>)}
         </div>
         <div aria-hidden="true" className="relative">
           {lanes.map((w, i) => <span key={w} className="absolute inset-x-0 border-t border-line" style={{ top: `${(i + 0.5) / lanes.length * 100}%` }} />)}
@@ -122,7 +122,7 @@ export function ReportBands({ report, overall = true, pine = false, title, head 
         {/* Every day's date from a tablet up; a phone keeps the first and the last. */}
         <div aria-hidden="true" className="relative h-6">
           {days.map((d, i) => <span key={d} style={{ left: `${x(i)}%` }}
-            className={`absolute top-1.5 -translate-x-1/2 whitespace-nowrap text-xs ${d === report.report_day ? 'font-semibold text-ink' : 'text-ink-3'} ${i === 0 || i === days.length - 1 ? '' : 'hidden tablet:block'}`}>
+            className={`absolute top-1.5 -translate-x-1/2 whitespace-nowrap text-note ${d === report.report_day ? 'font-semibold text-ink' : 'text-ink-3'} ${i === 0 || i === days.length - 1 ? '' : 'hidden tablet:block'}`}>
             {reportDate(d)}
           </span>)}
         </div>

@@ -24,13 +24,13 @@ export function AssessmentBands({ scores }: { scores: AssessmentScores }) {
         const band = bandForScore(cat.score)
         return (
         <li key={cat.label} className="flex items-center gap-2">
-          <span className="w-[90px] flex-shrink-0 text-[9px] font-medium tracking-[0.12em] uppercase text-ink-3"
+          <span className="w-[90px] flex-shrink-0 text-note font-medium tracking-[0.12em] uppercase text-ink-3"
             style={{ fontFamily: 'var(--t-font-mono)' }}>{cat.label}</span>
           <div className="flex-1 h-1.5 rounded-full bg-raised overflow-hidden">
             <div className="h-full rounded-full transition-all duration-500"
               style={{ width: `${(cat.score / 10) * 100}%`, backgroundColor: scoreColor(cat.score) }} />
           </div>
-          <span className="text-[11px] flex-shrink-0 w-[72px] text-right text-ink">
+          <span className="text-note flex-shrink-0 w-[72px] text-right text-ink">
             {bandWord(band.word)}
           </span>
         </li>

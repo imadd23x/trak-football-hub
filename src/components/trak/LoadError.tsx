@@ -30,10 +30,10 @@ export function LoadError({
       role="alert"
     >
       <WifiOff size={20} className="mx-auto text-ink-3" />
-      <p className="mt-3 text-[13px] text-ink-2">
+      <p className="mt-3 text-meta text-ink-2">
         {offline ? t('common:offline') : t('common:couldntConnect')}
       </p>
-      <p className="mt-1 text-[11px] text-ink-3 leading-relaxed">
+      <p className="mt-1 text-note text-ink-3 leading-relaxed">
         {offline
           ? t('common:loadOffline', { what: named })
           : t('common:loadFailed', { what: named })}
@@ -42,7 +42,7 @@ export function LoadError({
         <button
           onClick={onRetry}
           disabled={retrying}
-          className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-[12px] text-ink-2 border border-line active:bg-raised disabled:opacity-40"
+          className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-note text-ink-2 border border-line active:bg-raised disabled:opacity-40"
           style={{ fontFamily: 'var(--t-font-mono)' }}
         >
           <RefreshCw size={13} className={retrying ? 'animate-spin' : undefined} />

@@ -240,10 +240,10 @@ export default function CoachAssistant() {
             <ArrowLeft size={16} color="rgb(var(--t-ink-2))" />
           </button>
           <div>
-            <p className="text-[9px] tracking-[0.12em] uppercase" style={{ fontFamily: 'var(--t-font-mono)', color: 'rgb(var(--t-ink-3))' }}>
+            <p className="text-note tracking-[0.12em] uppercase" style={{ fontFamily: 'var(--t-font-mono)', color: 'rgb(var(--t-ink-3))' }}>
               {t('parked:assistantEyebrow')}
             </p>
-            <h1 className="text-[22px] leading-tight" style={{ fontFamily: 'var(--t-font)', fontWeight: 300, color: 'rgb(var(--t-ink))' }}>
+            <h1 className="text-card leading-tight" style={{ fontFamily: 'var(--t-font)', fontWeight: 400, color: 'rgb(var(--t-ink))' }}>
               {t('parked:assistantTitle')}
             </h1>
           </div>
@@ -263,7 +263,7 @@ export default function CoachAssistant() {
                     className="w-full text-left rounded-xl p-3 transition"
                     style={{ background: 'rgb(var(--t-raised))', border: '1px solid rgb(var(--t-line))' }}
                   >
-                    <span className="text-[12px]" style={{ color: 'rgb(var(--t-ink))' }}>{p}</span>
+                    <span className="text-note" style={{ color: 'rgb(var(--t-ink))' }}>{p}</span>
                   </button>
                 ))}
               </div>
@@ -278,15 +278,15 @@ export default function CoachAssistant() {
               : (m.role === 'assistant' ? buildSegments(m.content) : [{ type: 'text', content: m.content }])
 
             const mdComponents = {
-              h1: ({ node, ...props }: any) => <h3 style={{ fontSize: 15, fontWeight: 600, marginTop: 12, marginBottom: 6, color: 'rgb(var(--t-ink))' }} {...props} />,
-              h2: ({ node, ...props }: any) => <h3 style={{ fontSize: 14, fontWeight: 600, marginTop: 12, marginBottom: 6, color: 'rgb(var(--t-ink))' }} {...props} />,
-              h3: ({ node, ...props }: any) => <h4 style={{ fontSize: 13, fontWeight: 600, marginTop: 10, marginBottom: 4, color: 'rgb(var(--t-ink))' }} {...props} />,
+              h1: ({ node, ...props }: any) => <h3 className="text-body" style={{ fontWeight: 600, marginTop: 12, marginBottom: 6, color: 'rgb(var(--t-ink))' }} {...props} />,
+              h2: ({ node, ...props }: any) => <h3 className="text-caption" style={{ fontWeight: 600, marginTop: 12, marginBottom: 6, color: 'rgb(var(--t-ink))' }} {...props} />,
+              h3: ({ node, ...props }: any) => <h4 className="text-meta" style={{ fontWeight: 600, marginTop: 10, marginBottom: 4, color: 'rgb(var(--t-ink))' }} {...props} />,
               p: ({ node, ...props }: any) => <p style={{ margin: '6px 0' }} {...props} />,
               ul: ({ node, ...props }: any) => <ul style={{ margin: '6px 0', paddingLeft: 18 }} {...props} />,
               ol: ({ node, ...props }: any) => <ol style={{ margin: '6px 0', paddingLeft: 18 }} {...props} />,
               li: ({ node, ...props }: any) => <li style={{ margin: '2px 0' }} {...props} />,
               strong: ({ node, ...props }: any) => <strong style={{ color: 'rgb(var(--t-ink))' }} {...props} />,
-              code: ({ node, ...props }: any) => <code style={{ background: 'rgb(var(--t-raised))', padding: '1px 5px', borderRadius: 4, fontSize: 12 }} {...props} />,
+              code: ({ node, ...props }: any) => <code className="text-note" style={{ background: 'rgb(var(--t-raised))', padding: '1px 5px', borderRadius: 4 }} {...props} />,
             }
 
             return (
@@ -298,7 +298,7 @@ export default function CoachAssistant() {
                   border: m.role === 'user' ? '1px solid rgb(var(--t-brand) / 0.18)' : '1px solid rgb(var(--t-line))',
                 }}
               >
-                <p className="text-[8px] tracking-[0.12em] uppercase mb-2" style={{ fontFamily: 'var(--t-font-mono)', color: 'rgb(var(--t-ink-3))' }}>
+                <p className="text-note tracking-[0.12em] uppercase mb-2" style={{ fontFamily: 'var(--t-font-mono)', color: 'rgb(var(--t-ink-3))' }}>
                   {m.role === 'user' ? 'You' : 'Trak AI'}
                 </p>
 
@@ -309,8 +309,8 @@ export default function CoachAssistant() {
                   ) : (
                     <div
                       key={si}
-                      className="prose prose-sm max-w-none"
-                      style={{ color: 'rgb(var(--t-ink))', fontSize: 13, lineHeight: 1.55, fontFamily: 'var(--t-font)' }}
+                      className="prose prose-sm max-w-none text-meta"
+                      style={{ color: 'rgb(var(--t-ink))', lineHeight: 1.55, fontFamily: 'var(--t-font)' }}
                     >
                       <ReactMarkdown components={mdComponents}>{seg.content}</ReactMarkdown>
                       {isStreaming && si === segments.length - 1 && <span style={{ opacity: 0.4 }}>▍</span>}
@@ -328,7 +328,7 @@ export default function CoachAssistant() {
                     className="flex items-center gap-2 mt-3 px-3 py-2 rounded-xl w-full transition-colors active:scale-[0.98]"
                     style={{ background: 'rgb(var(--t-brand) / 0.08)', border: '1px solid rgb(var(--t-brand) / 0.2)' }}>
                     <ClipboardList size={13} color="rgb(var(--t-brand))" />
-                    <span className="text-[11px] font-medium" style={{ color: 'rgb(var(--t-brand))', fontFamily: 'var(--t-font)' }}>
+                    <span className="text-note font-medium" style={{ color: 'rgb(var(--t-brand))', fontFamily: 'var(--t-font)' }}>
                       Log this as a session
                     </span>
                   </button>
@@ -338,7 +338,7 @@ export default function CoachAssistant() {
           })}
           {isLoading && messages[messages.length - 1]?.role === 'user' && (
             <div className="rounded-2xl border border-line p-4" style={{ background: 'rgb(var(--t-surface))' }}>
-              <p className="text-[11px]" style={{ color: 'rgb(var(--t-ink-3))' }}>Thinking…</p>
+              <p className="text-note" style={{ color: 'rgb(var(--t-ink-3))' }}>Thinking…</p>
             </div>
           )}
         </div>
@@ -352,14 +352,14 @@ export default function CoachAssistant() {
             onClick={() => setShowDisclosure(v => !v)}
             className="w-full text-left mb-1.5 px-1"
           >
-            <span className="text-[9px] tracking-[0.08em] text-ink-3 flex items-center gap-1.5"
+            <span className="text-note tracking-[0.08em] text-ink-3 flex items-center gap-1.5"
               style={{ fontFamily: 'var(--t-font-mono)' }}>
               <span>ⓘ</span>
               <span>{t('parked:aboutRecommendations')}</span>
               <span className="ml-auto">{showDisclosure ? '▲' : '▼'}</span>
             </span>
             {showDisclosure && (
-              <p className="text-[11px] leading-[1.6] text-ink-3 mt-1.5 pr-2"
+              <p className="text-note leading-[1.6] text-ink-3 mt-1.5 pr-2"
                 style={{ fontFamily: 'var(--t-font)' }}>
                 {t('parked:aboutRecommendationsText')}
               </p>
@@ -373,7 +373,7 @@ export default function CoachAssistant() {
               onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }}
               placeholder={t('parked:askPlaceholder')}
               rows={1}
-              className="flex-1 outline-none resize-none p-2 text-[13px]"
+              className="flex-1 outline-none resize-none p-2 text-meta"
               style={{ background: 'transparent', color: 'rgb(var(--t-ink))', maxHeight: 120 }}
             />
             <button

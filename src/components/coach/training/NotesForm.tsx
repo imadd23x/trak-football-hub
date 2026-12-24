@@ -28,14 +28,14 @@ export function NotesForm({ training, planned, onReview, onClosed }: { training:
     <div className="grid gap-3 rounded-xl bg-raised p-4">
     <div className="grid justify-items-start gap-2">
       {/* The loop above already says Notes are optional. */}
-      <p aria-hidden="true" className="text-[15px] font-medium text-ink">{t('coachTraining:runAgain')}</p>
+      <p aria-hidden="true" className="text-body font-medium text-ink">{t('coachTraining:runAgain')}</p>
       <SegmentedControl label={t('coachTraining:runAgain')} value={again ?? ''}
         options={AGAIN.map(a => ({ value: a.value, label: shownWord(TRAINING_WORD, a.label) }))} onValueChange={value => setAgain(value as Again)} />
     </div>
     <Textarea label={t('coachTraining:noteNextTime')} rows={2} maxLength={NOTE_MAX} value={note} onChange={e => setNote(e.target.value)}
       placeholder={t('coachTraining:noteExample')} />
     </div>
-    {problem && <p role="alert" className="text-[15px] text-danger">{problem}</p>}
+    {problem && <p role="alert" className="text-body text-danger">{problem}</p>}
     <div className="flex flex-wrap items-center gap-3">
       <Button size="lg" loading={save.isPending} onClick={() => close({ again, note })}>{t('coachTraining:saveClose')}</Button>
       {planned && <Button size="lg" variant="secondary" onClick={onReview}>{t('coachTraining:reviewToday')}</Button>}

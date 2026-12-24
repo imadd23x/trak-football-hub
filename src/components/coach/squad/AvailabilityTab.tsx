@@ -63,14 +63,14 @@ function ChildRow({ child, pressed, busy, onToggle }: {
       <button type="button" id={childButtonId(child.id)} aria-pressed={pressed} aria-disabled={busy || undefined}
         onClick={() => { if (!busy) onToggle() }}
         className="flex min-h-11 w-full items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-raised aria-disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
-        <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-raised text-[12px] font-medium text-ink">
+        <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-raised text-note font-medium text-ink">
           {child.shirt ?? <Missing what={t('coachSquad:noShirt')} />}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[14px] font-medium text-ink">{child.name}</span>
-          <span className="block truncate text-[11px] text-ink-3">{isPosition(child.position) ? t(POSITION_WORD[child.position]) : child.position ?? t('coachSquad:positionNotSet')}</span>
+          <span className="block truncate text-caption font-medium text-ink">{child.name}</span>
+          <span className="block truncate text-note text-ink-3">{isPosition(child.position) ? t(POSITION_WORD[child.position]) : child.position ?? t('coachSquad:positionNotSet')}</span>
           {child.absent && (
-            <span className="mt-1 inline-block rounded-sm px-2 py-0.5 text-[11px] font-medium text-ink"
+            <span className="mt-1 inline-block rounded-sm px-2 py-0.5 text-note font-medium text-ink"
               style={{ background: 'rgb(var(--t-warning) / 0.18)' }}>{t('coachSquad:reportedCantMakeIt')}</span>
           )}
         </span>
@@ -97,11 +97,11 @@ function Column({ slug, title, note, rows, pressed, busy, onToggle }: {
   return (
     <section aria-labelledby={id} className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="flex items-center justify-between gap-2 px-4 pt-4">
-        <h3 id={id} className="text-[15px] font-medium text-ink">{title}</h3>
+        <h3 id={id} className="text-body font-medium text-ink">{title}</h3>
         <StatusPill tone="fact" size="sm">{rows.length}</StatusPill>
       </div>
-      <p className="px-4 pt-1 text-[12px] text-ink-3">{note}</p>
-      {rows.length === 0 ? <p className="px-4 py-5 text-[13px] text-ink-3">{t('coachSquad:noOneHere')}</p> : (
+      <p className="px-4 pt-1 text-note text-ink-3">{note}</p>
+      {rows.length === 0 ? <p className="px-4 py-5 text-meta text-ink-3">{t('coachSquad:noOneHere')}</p> : (
         <ul className="py-2">
           {rows.map(row => (
             <ChildRow key={row.id} child={row} pressed={pressed} busy={busy} onToggle={() => onToggle(row)} />
@@ -183,12 +183,12 @@ export function AvailabilityTab({ roster }: { roster: SquadRoster }) {
   if (!event) {
     return (
       <div className="pt-2">
-        <h2 className="text-[20px] font-medium tracking-[-0.01em] text-ink">{t('coachSquad:tabAvailability')}</h2>
+        <h2 className="text-card font-medium tracking-[-0.01em] text-ink">{t('coachSquad:tabAvailability')}</h2>
         <div className="mt-5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-          <p className="text-[15px] font-medium text-ink-2">{t('coachSquad:noUpcoming')}</p>
-          <p className="mt-1 text-[12px] text-ink-3">{t('coachSquad:publishToSee')}</p>
+          <p className="text-body font-medium text-ink-2">{t('coachSquad:noUpcoming')}</p>
+          <p className="mt-1 text-note text-ink-3">{t('coachSquad:publishToSee')}</p>
           <Link to="/coach/schedule"
-            className="mt-4 inline-flex min-h-11 items-center rounded-xl border border-line-strong px-4 text-[13px] font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            className="mt-4 inline-flex min-h-11 items-center rounded-xl border border-line-strong px-4 text-meta font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             {t('coachSquad:openSchedule')}
           </Link>
         </div>
@@ -219,10 +219,10 @@ export function AvailabilityTab({ roster }: { roster: SquadRoster }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           <StatusPill tone="fact" size="sm" on="page">{isMatch ? t('coachSchedule:kindMatch') : event.event_type === 'training' ? t('coachSchedule:kindTraining') : t('coachSquad:chipEvent')}</StatusPill>
-          <h2 className="text-[20px] font-medium tracking-[-0.01em] text-ink">{heading}</h2>
+          <h2 className="text-card font-medium tracking-[-0.01em] text-ink">{heading}</h2>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[12px] text-ink-3">{t('coachSquad:ofCount', { at: at + 1, total: upcoming.length })}</span>
+          <span className="text-note text-ink-3">{t('coachSquad:ofCount', { at: at + 1, total: upcoming.length })}</span>
           <button type="button" aria-label={t('coachSquad:previousEvent')} disabled={at === 0} onClick={() => step(-1)} className={stepButton}>
             <ChevronLeft aria-hidden size={18} />
           </button>
@@ -231,11 +231,11 @@ export function AvailabilityTab({ roster }: { roster: SquadRoster }) {
           </button>
         </div>
       </div>
-      {details && <p className="mt-1.5 font-mono text-[12px] text-ink-3">{details}</p>}
+      {details && <p className="mt-1.5 font-mono text-note text-ink-3">{details}</p>}
       <p role="status" aria-live="polite" className="sr-only">{moved?.text ?? ''}</p>
 
       {toggle.error && (
-        <p role="alert" className="mt-3.5 rounded-xl px-4 py-3 text-[13px] text-ink"
+        <p role="alert" className="mt-3.5 rounded-xl px-4 py-3 text-meta text-ink"
           style={{ background: 'rgb(var(--t-danger) / 0.1)', border: '1px solid rgb(var(--t-danger) / 0.35)' }}>
           {refusalText(toggle.error.message) || t('coachSquad:couldntUpdateConfirmation')}
         </p>
@@ -254,7 +254,7 @@ export function AvailabilityTab({ roster }: { roster: SquadRoster }) {
                     rows={split.notConfirmed} pressed={false} busy={toggle.isPending} onToggle={toggleChild} />
                 </div>
                 {split.notEligible.length > 0 && (
-                  <div className="mt-3.5 rounded-xl px-4 py-3 text-[13px] text-ink"
+                  <div className="mt-3.5 rounded-xl px-4 py-3 text-meta text-ink"
                     style={{ background: 'rgb(var(--t-warning) / 0.12)', border: '1px solid rgb(var(--t-warning) / 0.35)' }}>
                     <b className="font-medium">{t('coachSquad:notEligibleLabel')}</b>{' '}
                     {split.notEligible.map(p => p.name).join(', ')}{t('coachSquad:notEligibleWhy', { count: split.notEligible.length })}
@@ -264,16 +264,16 @@ export function AvailabilityTab({ roster }: { roster: SquadRoster }) {
 
               <aside className="flex w-full flex-col gap-3.5 laptop:w-[300px] laptop:shrink-0">
                 <Card title={t('coachSquad:squadForEvent')} muted>
-                  <p className="text-[18px] font-medium text-ink">{t('coachSquad:confirmedSummary', { confirmed: split.confirmed.length, notConfirmed: split.notConfirmed.length })}</p>
+                  <p className="text-heading font-medium text-ink">{t('coachSquad:confirmedSummary', { confirmed: split.confirmed.length, notConfirmed: split.notConfirmed.length })}</p>
                   {split.goalkeepers.length > 0 ? (
-                    <p className="mt-2 text-[13px] text-ink">{t('coachSquad:goalkeepersLine', { names: split.goalkeepers.map(g => g.name).join(', ') })}</p>
+                    <p className="mt-2 text-meta text-ink">{t('coachSquad:goalkeepersLine', { names: split.goalkeepers.map(g => g.name).join(', ') })}</p>
                   ) : (
-                    <p className="mt-2 flex items-center gap-1.5 text-[13px] font-medium text-ink">
+                    <p className="mt-2 flex items-center gap-1.5 text-meta font-medium text-ink">
                       <TriangleAlert aria-hidden size={15} className="shrink-0 text-warning" />{t('coachSquad:noGoalkeeper')}
                     </p>
                   )}
                 </Card>
-                <p className="rounded-xl border border-line bg-raised px-4 py-3 text-[13px] text-ink-2">
+                <p className="rounded-xl border border-line bg-raised px-4 py-3 text-meta text-ink-2">
                   {t('coachSquad:whatsappNote')}
                 </p>
               </aside>

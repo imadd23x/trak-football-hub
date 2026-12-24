@@ -85,32 +85,36 @@ stands alone or starts a row, such as the time at the start of a schedule row. F
 Eight named text sizes and three kit-lettering sizes (Imad, 23 Dec). No `text-[Npx]`. Nothing under 12 px. Picture:
 [text sizes](pictures/text-sizes.png).
 
-| Name | Size | Style | For | Until TRAK-980 |
-|---|---|---|---|---|
-| `text-note` | 12 px | regular or semibold | small pills, footnotes | `text-xs` |
-| `text-meta` | 13 px | regular, `ink-2` or `ink-3` | meta lines in a dense list | `text-[13px]` |
-| `text-caption` | 14 px | regular; semibold on buttons and pills | captions, buttons, pills | `text-sm` |
-| `text-body` | 15 px | regular or medium, `ink` | body text, a row's name | `text-[15px]` |
-| `text-heading` | 18 px | medium, sentence case, `ink` | section headings, a pop-up's title | `text-lg` |
-| `text-card` | 20 px | semibold (bold today), tracking −0.01em | card titles (`SectionCard`'s `title`) | `text-xl` |
-| `text-title` | 28 px; 32 px from a tablet | extra-bold, tracking −0.02em | page titles (`PAGE_TITLE` in `src/components/coach/PageTop.tsx`) | `PAGE_TITLE` |
-| `text-figure` | 36 px | extra-bold, tabular | big figures (`NumberBlock`) | `text-4xl` |
-| `kit-row` | 22 px | kit lettering | a time or a score in a list | `font-kit text-[22px]` |
-| `kit-card` | 44 px | kit lettering | a figure on a card or a tile | `font-kit text-[44px]` |
-| `kit-hero` | 88 px | kit lettering | a figure on a photo, a player's level | `font-kit text-[88px]` |
+| Name | Size | Style | For |
+|---|---|---|---|
+| `text-note` | 12 px | regular or semibold | small pills, footnotes, uppercase labels |
+| `text-meta` | 13 px | regular, `ink-2` or `ink-3` | meta lines in a dense list |
+| `text-caption` | 14 px | regular; semibold on buttons and pills | captions, buttons, pills |
+| `text-body` | 15 px | regular or medium, `ink` | body text, a row's name; medium `ink-3` for the line under a page title |
+| `text-heading` | 18 px | medium, sentence case, `ink` | section headings, a pop-up's title |
+| `text-card` | 20 px | semibold, tracking −0.01em | card titles (`SectionCard`'s `title`), the name of a match or a training |
+| `text-title` | 28 px; 32 px from a tablet | extra-bold, tracking −0.02em | page titles, inner pages too (`PAGE_TITLE` and `INNER_TITLE` in `src/components/coach/PageTop.tsx`) |
+| `text-figure` | 36 px | extra-bold, tabular | big figures (`NumberBlock`) |
+| `font-kit kit-row` | 22 px | kit lettering | a time or a score in a list |
+| `font-kit kit-card` | 44 px | kit lettering | a figure on a card or a tile |
+| `font-kit kit-hero` | 88 px | kit lettering | a figure on a photo, a player's level |
 
-The names are set once in `tailwind.config.ts` by TRAK-980. Until then they don't exist: use the class in the last
-column and no other size. That pull request also settles the two sizes outside the list today: the inner page title
-(28 px, 36 px from 560 px wide, `INNER_TITLE`) and the page subtitle (16 px medium `ink-3`).
+The names are set once, in `tailwind.config.ts` (TRAK-980). `font-kit` gives the letters and a `kit-` name gives their
+size, so kit lettering always has both. `text-sizes-trak980.test.ts` fails on any other size, in a class or in a
+`style`.
 
-These are phone sizes. On a coach's tablet or laptop, text from 12 to 17 px is 2 px larger and 22 px becomes 26 px
-(TRAK-254, `src/index.css`); section headings, page titles and big figures keep their size. The text colours are the
-same on every screen size.
+These are phone sizes. On a coach's, a player's or a parent's laptop the reading sizes (`text-note` to `text-body`) are
+2 px larger and `kit-row` is 26 px (TRAK-254, `--size-*` in `src/index.css`); every other size stays. On a touch screen
+a text box shows the reading sizes at 16 px, so an iPhone doesn't zoom in (TRAK-178).
+
+Three things are drawings, not text, and keep sizes of their own: the lettering inside a drawing (a pitch, a radar
+chart, a round badge's initials, a shirt number fitted to the player's card), the TRAK wordmark on the signed-out
+screens (`Wordmark`), and the printed Player Passport. Arc's files and the team-kit designer keep theirs too.
 
 ### Weights
 
-Four: regular, medium, semibold, and extra-bold for page titles, big figures and kit lettering. Light, bold and black
-fold into the nearest of the four (TRAK-980).
+Four: regular, medium, semibold, and extra-bold for page titles, big figures and kit lettering. No light, bold or
+black: the same test fails on one.
 
 ## Rating bands
 

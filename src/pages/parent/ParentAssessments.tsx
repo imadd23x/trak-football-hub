@@ -47,25 +47,25 @@ function AssessmentHistory() {
   const assessments = [...new Map(pages.flatMap(page => page.assessments).map(row => [row.id, row])).values()]
   return <MobileShell>
     <div className="pt-3 pb-4">
-      <Link to="/parent/home" className="inline-flex min-h-11 items-center text-sm text-muted-foreground">Back to home</Link>
-      <h1 className="text-xl text-foreground mb-5">Assessments</h1>
+      <Link to="/parent/home" className="inline-flex min-h-11 items-center text-caption text-muted-foreground">Back to home</Link>
+      <h1 className="text-card text-foreground mb-5">Assessments</h1>
       <ParentChildSelector />
       <ParentFamilyContent>
         {query.isError && !query.isFetchNextPageError ? <ParentLoadError message="Couldn't load assessments." onRetry={() => { void query.refetch() }} />
           : query.isPending ? <ParentLoading />
-            : assessments.length === 0 ? <p className="py-6 text-sm text-muted-foreground">No assessments are available for this child.</p>
+            : assessments.length === 0 ? <p className="py-6 text-caption text-muted-foreground">No assessments are available for this child.</p>
               : <ul aria-label="Assessment history" className="divide-y divide-border">
                 {assessments.map(row => <li key={row.id}>
                   <Link to={`/parent/assessment/${encodeURIComponent(row.id)}`} className="flex items-center justify-between gap-3 min-h-11 py-4 focus-visible:ring-2 focus-visible:ring-primary">
                     {/* TRAK-194: the date leads; the coach isn't named. */}
-                    <p className="min-w-0 text-sm text-foreground">{formatParentDate(row.created_at)}</p>
+                    <p className="min-w-0 text-caption text-foreground">{formatParentDate(row.created_at)}</p>
                     {row.scale !== 'stages' && <ParentRating rating={row.coach_rating} missing="Not assessed" />}
                   </Link>
                 </li>)}
               </ul>}
         {query.isFetchNextPageError ? <ParentLoadError message="Couldn't load older assessments." onRetry={() => { void loadMore() }} />
           : !query.isError && query.hasNextPage && <button type="button" disabled={paging || query.isFetchingNextPage} onClick={() => { void loadMore() }}
-            className="w-full min-h-11 rounded-xl border border-border px-4 mt-4 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-primary">
+            className="w-full min-h-11 rounded-xl border border-border px-4 mt-4 text-caption text-foreground focus-visible:ring-2 focus-visible:ring-primary">
             {paging || query.isFetchingNextPage ? 'Loading…' : 'Load more'}
           </button>}
       </ParentFamilyContent>

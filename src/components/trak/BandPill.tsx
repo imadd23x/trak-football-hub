@@ -10,7 +10,7 @@ export const BandPill = memo(
     return (
       <span
         ref={ref}
-        className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-full"
+        className="inline-flex items-center gap-1.5 px-3 py-1 text-note font-medium rounded-full"
         style={{
           // TRAK-458 (Kostas, 13 Nov): the band's colour and its darker edge; TRAK-556: the word in the band's ink,
           // black, or white on the dark violet and crimson (4.5:1 or more).

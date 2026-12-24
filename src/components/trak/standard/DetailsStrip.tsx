@@ -10,7 +10,7 @@ export function DetailsStrip({ items, callout, action }: {
   action?: ReactNode
 }) {
   return <div className="flex flex-col justify-between gap-4 border-y border-line py-4 laptop:flex-row laptop:items-center">
-    <div className="flex flex-wrap items-center gap-x-8 gap-y-3 text-[15px]">
+    <div className="flex flex-wrap items-center gap-x-8 gap-y-3 text-body">
       {items.map(({ icon: Icon, label, value }) => <div key={label} className="flex items-center gap-2.5">
         <Icon aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
         <span className="font-medium text-ink-3">{label}</span>

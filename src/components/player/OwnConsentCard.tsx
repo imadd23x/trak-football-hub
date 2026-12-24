@@ -36,7 +36,7 @@ export function OwnConsentCard({ turned, onChange }: { turned: boolean; onChange
 
   const font = { fontFamily: 'var(--t-font)' }
   if (done) return (
-    <div role="status" className="rounded-xl border border-primary/30 bg-primary/10 p-4 my-4 text-[13px] text-ink" style={font}>
+    <div role="status" className="rounded-xl border border-primary/30 bg-primary/10 p-4 my-4 text-meta text-ink" style={font}>
       {t(done === 'agreed' ? 'consent:ownAgreed' : 'consent:ownDeclined')}
     </div>
   )
@@ -44,18 +44,18 @@ export function OwnConsentCard({ turned, onChange }: { turned: boolean; onChange
   return (
     <ConsentSurface face={face} labelledBy={`${checkId}-h`} aboveNav>
       {face === 'bar' ? <>
-        <p id={`${checkId}-h`} className="text-[16px] font-medium text-ink" style={font}>{t('consent:ownBarTitle')}</p>
-        <p className="text-[13px] text-ink-2 mt-1" style={font}>{whose}</p>
+        <p id={`${checkId}-h`} className="text-body font-medium text-ink" style={font}>{t('consent:ownBarTitle')}</p>
+        <p className="text-meta text-ink-2 mt-1" style={font}>{whose}</p>
         <div className="flex gap-2 mt-4">
           <Button size="lg" className="flex-1" onClick={() => setFace('details')}>{t('consent:approve')}</Button>
           <Button size="lg" variant="secondary" className="flex-1" loading={busy} onClick={() => { void choose(false) }}>{t('consent:reject')}</Button>
           <Button size="lg" variant="ghost" onClick={() => setFace('details')}>{t('consent:details')}</Button>
         </div>
       </> : <div style={font} onKeyDown={event => { if (event.key === 'Escape') setFace('bar') }}>
-        <h2 id={`${checkId}-h`} ref={heading} tabIndex={-1} className="text-[17px] font-medium text-ink outline-none">{t('consent:ownTitle')}</h2>
-        <p className="text-[13px] text-ink-2 mt-2">{whose}</p>
-        <p className="text-[13px] text-ink mt-3 leading-relaxed">{ownConsentText()}</p>
-        <label htmlFor={checkId} className="flex items-start gap-2 mt-3 text-[13px] text-ink">
+        <h2 id={`${checkId}-h`} ref={heading} tabIndex={-1} className="text-heading font-medium text-ink outline-none">{t('consent:ownTitle')}</h2>
+        <p className="text-meta text-ink-2 mt-2">{whose}</p>
+        <p className="text-meta text-ink mt-3 leading-relaxed">{ownConsentText()}</p>
+        <label htmlFor={checkId} className="flex items-start gap-2 mt-3 text-meta text-ink">
           <input id={checkId} type="checkbox" checked={understood} onChange={e => setUnderstood(e.target.checked)} className="mt-0.5 h-4 w-4" />
           {t('consent:ownUnderstand')}
         </label>
@@ -64,7 +64,7 @@ export function OwnConsentCard({ turned, onChange }: { turned: boolean; onChange
           <Button size="lg" variant="secondary" className="flex-1" disabled={busy} onClick={() => { void choose(false) }}>{t('consent:reject')}</Button>
         </div>
       </div>}
-      {error && <p role="alert" className="text-[12px] text-destructive mt-2">{error}</p>}
+      {error && <p role="alert" className="text-note text-destructive mt-2">{error}</p>}
     </ConsentSurface>
   )
 }
@@ -75,10 +75,10 @@ export function WaitingForParent() {
   const font = { fontFamily: 'var(--t-font)' }
   return (
     <div className="rounded-xl border border-primary/30 bg-primary/10 p-4 my-4">
-      <p className="text-[13px] text-ink" style={font}>
+      <p className="text-meta text-ink" style={font}>
         {t('consent:waitingParent')}
       </p>
-      <p className="text-[12px] text-ink-2 mt-1 leading-relaxed" style={font}>
+      <p className="text-note text-ink-2 mt-1 leading-relaxed" style={font}>
         {t('consent:waitingParentText')}
       </p>
     </div>
@@ -107,18 +107,18 @@ export function OwnConsentSettings({ Section }: { Section: (props: { label: stri
     if (error) { setError(refusalText(error.message)); return }
     setWithdrawn(true)
   }
-  const text = 'text-[12px] text-ink-2 leading-relaxed'
+  const text = 'text-note text-ink-2 leading-relaxed'
   return (
     <Section label={t('consent:ownTitle')}>
       {withdrawn ? <p role="status" className={text}>{t('consent:ownWithdrawnNote')}</p>
         : <>
           <p className={text}>{t('consent:ownAgreedNote')}</p>
           {confirming ? <div className="flex gap-2 mt-3">
-            <button type="button" onClick={() => { void withdraw() }} className="min-h-11 px-4 rounded-lg border border-destructive text-sm text-destructive">{t('consent:ownYesWithdraw')}</button>
-            <button type="button" onClick={() => setConfirming(false)} className="min-h-11 px-4 rounded-lg border border-border text-sm text-ink">{t('common:cancel')}</button>
-          </div> : <button type="button" onClick={() => setConfirming(true)} className="min-h-11 px-4 mt-3 rounded-lg border border-border text-sm text-ink">{t('consent:ownWithdraw')}</button>}
+            <button type="button" onClick={() => { void withdraw() }} className="min-h-11 px-4 rounded-lg border border-destructive text-caption text-destructive">{t('consent:ownYesWithdraw')}</button>
+            <button type="button" onClick={() => setConfirming(false)} className="min-h-11 px-4 rounded-lg border border-border text-caption text-ink">{t('common:cancel')}</button>
+          </div> : <button type="button" onClick={() => setConfirming(true)} className="min-h-11 px-4 mt-3 rounded-lg border border-border text-caption text-ink">{t('consent:ownWithdraw')}</button>}
         </>}
-      {error && <p role="alert" className="text-[12px] text-destructive mt-2">{error}</p>}
+      {error && <p role="alert" className="text-note text-destructive mt-2">{error}</p>}
     </Section>
   )
 }

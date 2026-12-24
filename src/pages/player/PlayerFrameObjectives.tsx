@@ -44,7 +44,7 @@ function LatestCheckIn({ id, childId }: { id: string; childId: string }) {
   // Read, and no report has answered it yet: nothing to say.
   if (checkIn === null) return null
   return <Section label={t('common:latestCheckIn')} read={reports} empty="" isEmpty={() => false} lines={1}>
-    {() => checkIn && <p className="m-0 flex items-center justify-between gap-3 text-[15px] text-ink">
+    {() => checkIn && <p className="m-0 flex items-center justify-between gap-3 text-body text-ink">
       {t('common:reportDay', { date: reportDate(checkIn.day) })}<ObjectiveStatusChip status={checkIn.now} />
     </p>}
   </Section>
@@ -66,7 +66,7 @@ function ObjectiveDetail({ objective, childId, zone }: { objective: MyObjective;
       </div>
       {(met ?? set) && <div className="grid gap-3">
         <dt className={term}>{t(met ? 'common:metOn' : 'common:setOn')}</dt>
-        <dd className="m-0 text-[15px] text-ink">{evalDay((met ?? set)!, true)}</dd>
+        <dd className="m-0 text-body text-ink">{evalDay((met ?? set)!, true)}</dd>
       </div>}
     </dl>
     <LatestCheckIn id={objective.id} childId={childId} />
@@ -106,7 +106,7 @@ export default function PlayerFrameObjectives() {
       {shown ? <ObjectiveDetail objective={shown} childId={user.id} zone={plan!.time_zone} />
         : season.isError ? <LoadError what={t('common:yourSeason')} onRetry={() => { void season.refetch() }} retrying={season.isFetching} />
           : plan === undefined ? <Skeleton loading lines={3} label={t('common:loading')}>{null}</Skeleton>
-            : <p className="m-0 pb-6 text-[15px] text-ink-2">{t('common:objectiveGone')}</p>}
+            : <p className="m-0 pb-6 text-body text-ink-2">{t('common:objectiveGone')}</p>}
     </DetailOverList>
   </MobileShell>
 }

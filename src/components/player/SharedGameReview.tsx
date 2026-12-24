@@ -12,7 +12,7 @@ export function SharedGameReview({ event, childId, childName, as }: {
   useMarkOpened(childId, 'review', event.id, !!query.data)
   useScrollTo('review', !!query.data)
   if (query.isError) {
-    return <p className="text-[13px] text-ink-2">Couldn’t load the coach’s evaluation.{' '}
+    return <p className="text-meta text-ink-2">Couldn’t load the coach’s evaluation.{' '}
       <button type="button" onClick={() => void query.refetch()}
         className="rounded font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-primary">Try again</button>
     </p>

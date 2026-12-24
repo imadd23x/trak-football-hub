@@ -37,14 +37,14 @@ export function ReportWaitingCard({ one }: { one: FamilyReport }) {
   return <DetailLink to={reportPath(one.evaluation_id)}
     className="arc grid gap-3 rounded-2xl border border-line bg-surface p-5 text-left hover:bg-raised focus-visible:ring-2 focus-visible:ring-primary laptop:p-6">
     <span className="flex items-center gap-2">
-      <span className="flex-1 text-sm text-ink-3">{reportPeriod(one.report.period_from, one.report.report_day)}</span>
+      <span className="flex-1 text-caption text-ink-3">{reportPeriod(one.report.period_from, one.report.report_day)}</span>
       <StatusPill tone="needs" size="sm">{t('common:new')}</StatusPill>
     </span>
     <span className="flex items-center gap-2">
-      <span className="flex-1 text-[22px] font-medium leading-tight text-ink">{coach ? t('reflection:reportHere', { name: coach }) : t('reflection:reportHereUnnamed')}</span>
+      <span className="flex-1 text-card font-medium leading-tight text-ink">{coach ? t('reflection:reportHere', { name: coach }) : t('reflection:reportHereUnnamed')}</span>
       <ChevronRight size={18} aria-hidden="true" className="flex-none text-ink-3" />
     </span>
-    <span className="flex items-center gap-2 rounded-xl bg-raised px-3 py-2.5 text-sm font-medium text-ink-2">
+    <span className="flex items-center gap-2 rounded-xl bg-raised px-3 py-2.5 text-caption font-medium text-ink-2">
       <Lock size={16} aria-hidden="true" className="flex-none" />{t('reflection:firstReflection')}
     </span>
   </DetailLink>
@@ -59,8 +59,8 @@ export function ReportGate({ one }: { one: FamilyReport }) {
   return <div className="arc grid content-start gap-6 pb-6">
     <div className="grid justify-items-center gap-4 py-6 text-center">
       <span aria-hidden="true" className="grid size-24 place-items-center rounded-full border border-line bg-surface text-ink-2"><Lock size={40} /></span>
-      <h2 className="m-0 font-kit text-[34px] leading-none text-ink">{t('reflection:firstReflection')}</h2>
-      <p className="m-0 max-w-sm text-[17px] text-ink-2">
+      <h2 className="m-0 font-kit kit-card leading-none text-ink">{t('reflection:firstReflection')}</h2>
+      <p className="m-0 max-w-sm text-heading text-ink-2">
         {coach ? t('reflection:thenRead', { ...period, name: coach }) : t('reflection:thenReadUnnamed', period)}
       </p>
     </div>
@@ -85,14 +85,14 @@ export function SelfReflectionCard() {
   if (sent.data.some(r => r.report_day === day)) return <div className="arc flex items-center gap-3.5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
     <CheckCircle2 size={24} aria-hidden="true" className="flex-none text-success" />
     <div className="grid gap-0.5">
-      <p className="m-0 text-[15px] font-medium text-ink">{t('reflection:sent')}</p>
-      <p className="m-0 text-sm text-ink-3">{coach ? t('reflection:coachReads', { name: coach }) : t('reflection:coachReadsUnnamed')}</p>
+      <p className="m-0 text-body font-medium text-ink">{t('reflection:sent')}</p>
+      <p className="m-0 text-caption text-ink-3">{coach ? t('reflection:coachReads', { name: coach }) : t('reflection:coachReadsUnnamed')}</p>
     </div>
   </div>
   return <section aria-labelledby="home-reflection" className="arc grid gap-3.5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-    <p className="m-0 text-sm text-ink-3">{t('reflection:reportDay', { date: format(parseISO(day), 'EEE d MMM', { locale: dateLocale() }) })}</p>
-    <h2 id="home-reflection" className="m-0 text-[22px] font-medium leading-tight text-ink">{t('reflection:yourReflection')}</h2>
-    {youngSquad(plan.squad) && <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-line px-3 py-1 text-sm text-ink-2">
+    <p className="m-0 text-caption text-ink-3">{t('reflection:reportDay', { date: format(parseISO(day), 'EEE d MMM', { locale: dateLocale() }) })}</p>
+    <h2 id="home-reflection" className="m-0 text-card font-medium leading-tight text-ink">{t('reflection:yourReflection')}</h2>
+    {youngSquad(plan.squad) && <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-line px-3 py-1 text-caption text-ink-2">
       <Users size={16} aria-hidden="true" />{t('reflection:withParent')}
     </span>}
     <Button onClick={() => navigate(SELF_REFLECTION)}>{t('reflection:start')}</Button>
@@ -106,8 +106,8 @@ export function JoiningCard() {
   const joining = useJoining(useFamilyFeature('idp'))
   if (!joining) return null
   return <section aria-labelledby="home-joining" className="arc grid gap-3.5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-    <p className="m-0 text-sm text-ink-3">{t('reflection:threeQuestions')}</p>
-    <h2 id="home-joining" className="m-0 text-[22px] font-medium leading-tight text-ink">
+    <p className="m-0 text-caption text-ink-3">{t('reflection:threeQuestions')}</p>
+    <h2 id="home-joining" className="m-0 text-card font-medium leading-tight text-ink">
       {joining.coach ? t('reflection:tellCoach', { name: joining.coach }) : t('reflection:tellCoachUnnamed')}
     </h2>
     <Button onClick={() => navigate(JOINING)}>{t('reflection:start')}</Button>

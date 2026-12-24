@@ -143,11 +143,11 @@ export function PlayerAlertsBell({ userId, events, news = [], assessment, assess
     const asks = !!task && (!task.answered || task.outdated)
     alerts.push({
       id: `announcement-${item.id}`, title: fromCoach(item.coach_name), description: item.body, date: item.published_at, readOnClose: true,
-      details: (task && (frame || !asks)) || item.link ? <span className="flex flex-wrap items-center gap-3 text-sm">
+      details: (task && (frame || !asks)) || item.link ? <span className="flex flex-wrap items-center gap-3 text-caption">
         {task && frame && answerOf(task)}
         {/* TRAK-678 (Kostas, 1 Dec): answered, it says so in words with no tick, so it doesn't read as the Mark read
             under it; the ask is this alert's own action below. Kostas, 1 Dec: smaller, the bell's own detail size. */}
-        {task && !frame && !asks && <span className="text-xs text-ink-3">{t('common:taskYouSaid', { answer: answerWord('got_it') })}</span>}
+        {task && !frame && !asks && <span className="text-note text-ink-3">{t('common:taskYouSaid', { answer: answerWord('got_it') })}</span>}
         {item.link && <a href={item.link} target="_blank" rel="noopener noreferrer" className="font-medium text-brand underline underline-offset-4">{t('common:openLink')}</a>}
       </span> : undefined,
       // TRAK-676: named after its task, as on My tasks, so a screen reader says what the Got it answers.
@@ -165,7 +165,7 @@ export function PlayerAlertsBell({ userId, events, news = [], assessment, assess
     alerts.push({
       id: `task-${task.task_id}`, title: fromCoach(task.coach_name), readOnClose: true, date: task.sent_at,
       description: listLine([task.title, task.due_at && dueLabel(task.due_at, task.time_zone)]),
-      details: plan ? undefined : frame ? answerOf(task) : !asks ? <span className="text-xs text-ink-3">{t('common:taskYouSaid', { answer })}</span> : undefined,
+      details: plan ? undefined : frame ? answerOf(task) : !asks ? <span className="text-note text-ink-3">{t('common:taskYouSaid', { answer })}</span> : undefined,
       // In the frame, a task from "+" names no event, so it opens Home, where My tasks is.
       action: plan ? { label: t('common:openPlan'), onSelect: () => navigate(eventAt(plan), { state: { from: pathname } }) }
         : frame ? { label: t('common:myTasks'), onSelect: () => navigate('/player/home') }

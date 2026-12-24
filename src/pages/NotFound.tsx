@@ -9,9 +9,9 @@ const NotFound = () => {
   return (
     <div className="flex min-h-screen items-center justify-center bg-ground px-5">
       <div className="grid max-w-sm gap-2 text-center">
-        <h1 className="text-xl font-medium text-ink">{t('common:notFoundTitle')}</h1>
-        <p className="text-sm text-ink-3">{t('common:notFoundBody')}</p>
-        <Link to="/" className="mt-2 text-sm text-primary underline">{t('common:notFoundHome')}</Link>
+        <h1 className="text-card font-medium text-ink">{t('common:notFoundTitle')}</h1>
+        <p className="text-caption text-ink-3">{t('common:notFoundBody')}</p>
+        <Link to="/" className="mt-2 text-caption text-primary underline">{t('common:notFoundHome')}</Link>
       </div>
     </div>
   );

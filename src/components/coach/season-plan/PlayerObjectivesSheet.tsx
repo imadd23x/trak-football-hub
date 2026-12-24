@@ -76,7 +76,7 @@ function Picker({ coachId, player, first, seasonObjectives, choice, saved, saveL
 
   // No position, no objectives: there is no library to pick from (spec TRAK-348).
   if (!isPosition(player.position)) return <div className="grid gap-4 pb-4">
-    <p className="text-sm text-ink-2">{t('seasonPlan:positionFirst', { name: first })}</p>
+    <p className="text-caption text-ink-2">{t('seasonPlan:positionFirst', { name: first })}</p>
     <span className="justify-self-start"><Button variant="secondary" onClick={onCancel}>{t('seasonPlan:close')}</Button></span>
   </div>
 
@@ -105,32 +105,32 @@ function Picker({ coachId, player, first, seasonObjectives, choice, saved, saveL
 
   return <form onSubmit={submit} className="grid gap-5 pb-4">
     <div className="grid gap-2">
-      <h3 className="text-base font-medium text-ink">{t('seasonPlan:selectForPlayer', { name: first })}</h3>
-      <p className="text-sm text-ink-3">{t('seasonPlan:selectedOf', { count: picked.length, max: MAX_PLAYER_OBJECTIVES })}</p>
+      <h3 className="text-body font-medium text-ink">{t('seasonPlan:selectForPlayer', { name: first })}</h3>
+      <p className="text-caption text-ink-3">{t('seasonPlan:selectedOf', { count: picked.length, max: MAX_PLAYER_OBJECTIVES })}</p>
     </div>
     <div role="group" aria-label={t('seasonPlan:objectivesFor', { name: first })} className="grid gap-2 laptop:grid-cols-2">
       {library.map(o => {
         const on = pickedTitle(o.title)
         return <button key={o.title} type="button" aria-pressed={on} className={card(on)}
           onClick={() => toggle({ title: o.title, source: six.includes(o) ? 'library' : 'own', seasonObjectiveId: o.seasonObjectiveId })}>
-          <span className="text-sm font-medium text-ink">{shownObjective(o.title)}</span>
-          {(o === theirs || o.supports) && <span className="text-xs text-ink-3">
+          <span className="text-caption font-medium text-ink">{shownObjective(o.title)}</span>
+          {(o === theirs || o.supports) && <span className="text-note text-ink-3">
             {[o === theirs && t('seasonPlan:playersChoice', { name: first }), o.supports && t('seasonPlan:supports', { what: o.supports })].filter(Boolean).join(', ')}
           </span>}
         </button>
       })}
       {yours.map(o => <button key={o.title} type="button" aria-pressed="true" className={card(true)} onClick={() => toggle(o)}>
-        <span className="text-sm font-medium text-ink">{shownObjective(o.title)}</span>
+        <span className="text-caption font-medium text-ink">{shownObjective(o.title)}</span>
       </button>)}
     </div>
-    <p role="status" className="min-h-5 text-sm text-ink-2">{refused ? t('seasonPlan:upToTwo') : ''}</p>
+    <p role="status" className="min-h-5 text-caption text-ink-2">{refused ? t('seasonPlan:upToTwo') : ''}</p>
 
     <div className="grid gap-2">
-      <label htmlFor={`own-objective-${player.id}`} className="text-sm font-medium text-ink">{t('seasonPlan:createYourOwn')}</label>
+      <label htmlFor={`own-objective-${player.id}`} className="text-caption font-medium text-ink">{t('seasonPlan:createYourOwn')}</label>
       <div className="flex flex-wrap gap-2">
         <input id={`own-objective-${player.id}`} value={own} maxLength={PLAYER_OBJECTIVE_MAX} onChange={e => setOwn(e.target.value)} onKeyDown={onOwnKey}
           placeholder={t('seasonPlan:ownPlaceholder')}
-          className="min-h-11 min-w-0 flex-1 basis-60 rounded-xl border border-line bg-surface px-3 text-[15px] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+          className="min-h-11 min-w-0 flex-1 basis-60 rounded-xl border border-line bg-surface px-3 text-body text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
         <Button type="button" variant="secondary" onClick={addOwn} disabled={!own.trim()}>{t('seasonPlan:create')}</Button>
       </div>
       <div role="group" aria-label={t('seasonPlan:quickPresets')} className="flex flex-wrap gap-2">

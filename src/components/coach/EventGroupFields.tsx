@@ -32,7 +32,7 @@ function Choice({ label, options, value, onChange, clearable = false }: {
 
 /** A control with its name above it, said the way Arc's own fields say theirs. */
 function Labelled({ label, children }: { label: string; children: ReactNode }) {
-  return <div className="grid gap-2"><span aria-hidden="true" className="text-sm font-medium text-ink">{label}</span>{children}</div>
+  return <div className="grid gap-2"><span aria-hidden="true" className="text-caption font-medium text-ink">{label}</span>{children}</div>
 }
 
 export function ScopeChoice({ scope, onChange }: { scope: Scope; onChange: (scope: Scope) => void }) {
@@ -94,7 +94,7 @@ export function EventGroupFields({ group, row, draft, onChange, venues, childNam
     <div className="grid gap-1">
       <TimePicker label={t('coachSchedule:meet')} value={form.meetTime} onChange={meetTime => setForm({ meetTime })}
         minuteStep={5} format="24h" placeholder={t('coachSchedule:sameAsStart')} emptyAt={halfHourBefore(form.time)} disabled={!form.time} />
-      {form.meetTime && <button type="button" onClick={() => setForm({ meetTime: '' })} className="justify-self-start text-[13px] text-ink-2 underline">{t('coachSchedule:noSeparateMeet')}</button>}
+      {form.meetTime && <button type="button" onClick={() => setForm({ meetTime: '' })} className="justify-self-start text-meta text-ink-2 underline">{t('coachSchedule:noSeparateMeet')}</button>}
     </div>
     <Labelled label={t('coachSchedule:length')}>
       <SegmentedControl label={t('coachSchedule:length')} value={String(form.duration)} onValueChange={next => setForm({ duration: Number(next) })}

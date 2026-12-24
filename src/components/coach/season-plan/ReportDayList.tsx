@@ -87,7 +87,7 @@ export function DayCard({ states, ready, toSend, next, onStart, onSend, reflecti
     <div className="flex flex-col gap-4 tablet:flex-row tablet:items-center tablet:gap-9">
       <div>
         <p aria-hidden="true" className="flex items-baseline font-kit leading-[.9] text-ink">
-          <span className="text-[64px] laptop:text-[76px]">{ready}</span><span className="ml-0.5 text-[40px] text-ink-3">/{toSend}</span>
+          <span className="kit-hero">{ready}</span><span className="ml-0.5 kit-card text-ink-3">/{toSend}</span>
         </p>
         <p className="mt-1.5 font-semibold text-ink-2"><span aria-hidden="true">{t('seasonPlan:rdReadyLabel')}</span>
           <span className="sr-only">{t('seasonPlan:rdReadyCount', { ready, total: toSend })}</span></p>
@@ -102,7 +102,7 @@ export function DayCard({ states, ready, toSend, next, onStart, onSend, reflecti
           {allReady ? t('seasonPlan:rdSendAll', { count: ready }) : t('seasonPlan:rdSendReady', { count: ready })}</Button>}
       </div>
     </div>
-    {reflections && <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4 text-sm text-ink-2">
+    {reflections && <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4 text-caption text-ink-2">
       {t('seasonPlan:rdReflectionsInCount', { count: reflections.done, total: reflections.total })}
       {left > 0 && (remind.isSuccess ? <StatusPill tone="done" size="sm">{t('seasonPlan:rdReminded')}</StatusPill>
         : <Button size="sm" variant="secondary" loading={remind.isPending}
@@ -120,7 +120,7 @@ export function AllSent({ count, next, onHome, busy = false }: { count: number; 
       <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-full" style={{ background: READY.background, color: READY.color }}>
         <Check size={30} strokeWidth={2.6} /></span>
       <div className="grid gap-1">
-        <h2 className="text-2xl font-semibold tracking-[-0.01em] text-ink">{t('seasonPlan:rdAllSentCount', { count })}</h2>
+        <h2 className="text-card font-semibold tracking-[-0.01em] text-ink">{t('seasonPlan:rdAllSentCount', { count })}</h2>
         <p className="text-ink-2">{next ? t('seasonPlan:rdNextDay', { date: next }) : t('seasonPlan:rdNoMore')}</p>
       </div>
     </div>
@@ -160,7 +160,7 @@ export function SendConfirm({ open, onOpenChange, players, busy, onSend }: {
 /** The day's players, one row each, two columns on a laptop; a row still to send opens that player. */
 export function DayList({ rows, scheme, onOpen }: { rows: DayRow[]; scheme: Scheme; onOpen: (id: string) => void }) {
   const { t } = useTranslation()
-  if (!rows.length) return <p className={`${CARD} text-sm text-ink-3`}>{t('seasonPlan:rdNobody')}</p>
+  if (!rows.length) return <p className={`${CARD} text-caption text-ink-3`}>{t('seasonPlan:rdNobody')}</p>
   return <ul aria-label={t('seasonPlan:rdStepPlayers')} className="m-0 grid list-none overflow-hidden rounded-2xl border border-line bg-surface p-0
     [&>li+li]:border-t [&>li]:border-line laptop:grid-cols-2 laptop:[&>li:nth-child(2)]:border-t-0 laptop:[&>li:nth-child(odd)]:border-r">
     {rows.map(row => {
@@ -172,8 +172,8 @@ export function DayList({ rows, scheme, onOpen }: { rows: DayRow[]; scheme: Sche
       const inner = <>
         <RingFace id={row.id} name={row.name} state={row.state} />
         <span className="grid min-w-0 flex-1">
-          <span className="truncate text-[15px] font-medium text-ink">{row.name}</span>
-          {row.detail && <span className="truncate text-sm text-ink-3">{row.detail}</span>}
+          <span className="truncate text-body font-medium text-ink">{row.name}</span>
+          {row.detail && <span className="truncate text-caption text-ink-3">{row.detail}</span>}
         </span>
         {row.state !== 'sent' && <span className="sr-only">{t(STATE_WORD[row.state])}</span>}
         {end}

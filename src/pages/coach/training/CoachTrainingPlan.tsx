@@ -46,7 +46,7 @@ import { dayAtTime } from '@/lib/day-at-time'
    pages' width. */
 
 const TRAINING_PATH = '/coach/training'
-const linkClass = 'rounded text-sm font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
+const linkClass = 'rounded text-caption font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 /* Each label is a word key, read in the language showing. */
 const TABS = [
   { id: 'logistics', label: 'coachMatches:actLogistics' }, { id: 'plan', label: 'coachHome:trainingPlan' }, { id: 'after', label: 'coachTraining:afterTraining' },
@@ -73,7 +73,7 @@ function WithTraining({ children }: { children: (training: Row, plan: Plan | nul
               retrying={training.isFetching || plan.isFetching} /></div>
           : training.isPending || plan.isPending ? <EventPageOutline label={t('coachTraining:loadingTraining')} training />
           : !training.data ? <div className="grid gap-3 pt-10">
-              <p className="text-[15px] text-ink-2">{t('coachTraining:notOnSchedule')}</p>
+              <p className="text-body text-ink-2">{t('coachTraining:notOnSchedule')}</p>
               <Link to={TRAINING_PATH} className={linkClass}>{t('coachTraining:backToTraining')}</Link>
             </div>
           // Keyed by training: a route that only changes :eventId must never carry one plan's typing into another's.
@@ -184,7 +184,7 @@ function TrainingPage({ training, plan }: { training: Row; plan: Plan | null }) 
         </PageHeaderPanel>
         <PageHeaderPanel value="after">
           <div className="grid gap-6 laptop:gap-8 pt-4">
-            {registers.error && <p role="alert" className="text-sm text-danger">{t('coachTraining:couldntCheckRegister')} <button type="button"
+            {registers.error && <p role="alert" className="text-caption text-danger">{t('coachTraining:couldntCheckRegister')} <button type="button"
               className={`min-h-11 ${linkClass}`} onClick={() => void registers.refetch()}>{t('coachTraining:tryAgain')}</button></p>}
             <WhosHere training={training} plan={plan} onPlan={part => openPlan(part ?? null)} onSaved={() => setFresh(n => n + 1)} />
             {over && <AfterNotes training={training} planned={!!plan} onReview={() => openPlan()} />}
@@ -203,7 +203,7 @@ function PlanGotIt({ training, plan }: { training: Row; plan: Plan }) {
   const { t } = useTranslation()
   const day = shortDay(plan.updatedAt)
   return <section aria-label={t('coachTasks:whoSaidGotIt')} className="mt-4 mb-5 grid gap-1 rounded-2xl border border-line bg-surface px-5 pt-4 pb-2 laptop:px-6">
-    <p className="text-sm text-ink-3">{training.squad ? t('coachTasks:sharedWith', { squad: training.squad, day }) : t('coachTasks:sharedWithSquad', { day })}</p>
+    <p className="text-caption text-ink-3">{training.squad ? t('coachTasks:sharedWith', { squad: training.squad, day }) : t('coachTasks:sharedWithSquad', { day })}</p>
     <WhoAnswered about={training.id} label={t('coachTasks:whoSaidGotIt')} name={shownTitle(training)} />
   </section>
 }
@@ -216,8 +216,8 @@ function AfterNotes({ training, planned, onReview }: { training: Row; planned: b
   const answer = againLabel(saved?.again)
   if (notes.isPending || (saved && !answer && !saved.note)) return null
   return <section aria-labelledby="notes" className="arc grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-    <h2 id="notes" className="text-lg font-medium text-ink">{t('coachTraining:loopNotes')}</h2>
-    {saved ? <p className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
+    <h2 id="notes" className="text-heading font-medium text-ink">{t('coachTraining:loopNotes')}</h2>
+    {saved ? <p className="flex flex-wrap items-center gap-2 text-caption text-ink-2">
       {answer && <StatusPill tone="fact" size="sm">{t('coachTraining:runItAgain', { answer: shown(TRAINING_WORD, answer) })}</StatusPill>}
       {saved.note && <span className="break-words">“{saved.note}”</span>}
     </p>
@@ -230,9 +230,9 @@ function Cancelled({ plan }: { plan: Plan | null }) {
   const { t } = useTranslation()
   const practices = fromSaved(plan?.practices ?? [])
   return <div className="grid gap-4 pt-4">
-    <p className="text-[15px] text-ink-2">{t('coachTraining:cancelledCantChange')}</p>
+    <p className="text-body text-ink-2">{t('coachTraining:cancelledCantChange')}</p>
     {practices.length > 0 && <ol aria-label={t('coachMatches:thePlan')} className="arc grid divide-y divide-line rounded-2xl border border-line bg-surface px-5 laptop:px-6">
-      {practices.map((practice, i) => <li key={i} className="py-3 text-[15px] text-ink">{t('coachHome:minutes', { count: practice.minutes })}: {practice.name}</li>)}
+      {practices.map((practice, i) => <li key={i} className="py-3 text-body text-ink">{t('coachHome:minutes', { count: practice.minutes })}: {practice.name}</li>)}
     </ol>}
   </div>
 }
@@ -269,12 +269,12 @@ function PitchView({ training, plan }: { training: Training; plan: Plan | null }
         which is also where it sits when opened from a link. TRAK-572: no coach avatar beside it, as on the training's page. */}
     <CoachTrail current={t('coachTraining:view')} parents={[{ label: day, href: `${TRAINING_PATH}/${training.id}` }]} />
     <header className="grid gap-1">
-      <p className="text-sm font-medium text-ink-2">{t('coachTraining:view')}</p>
+      <p className="text-caption font-medium text-ink-2">{t('coachTraining:view')}</p>
       <h1 className={INNER_TITLE}>{dayAtTime(day, time)}</h1>
-      <p className="text-base text-ink-2 break-words">{[shownTitle(training), venueName(training.venue)].filter(Boolean).join(', ')}</p>
-      {note && <p className="text-[15px] text-ink-2 break-words">{t('coachTraining:viewNote', { text: note })}</p>}
+      <p className="text-body text-ink-2 break-words">{[shownTitle(training), venueName(training.venue)].filter(Boolean).join(', ')}</p>
+      {note && <p className="text-body text-ink-2 break-words">{t('coachTraining:viewNote', { text: note })}</p>}
     </header>
-    {practices.length === 0 ? <p className="text-[17px] text-ink-2">{t('coachTraining:nothingPlannedYet')} <Link to={planPath(training.id)} className={linkClass}>{t('coachTraining:planIt')}</Link></p>
+    {practices.length === 0 ? <p className="text-heading text-ink-2">{t('coachTraining:nothingPlannedYet')} <Link to={planPath(training.id)} className={linkClass}>{t('coachTraining:planIt')}</Link></p>
       : <ol aria-label={t('coachTraining:ariaPracticesToRun')} className="grid gap-3">
         {practices.map((practice, i) => {
           const own = clubOf(practice)
@@ -287,17 +287,17 @@ function PitchView({ training, plan }: { training: Training; plan: Plan | null }
             : lib && size.isSuccess ? <DrillPitch drill={lib} players={players} level={practice.trak_level ?? 3} variant="card" /> : null
           return <li key={i} className="flex flex-wrap gap-4 rounded-2xl border border-line bg-surface p-4 tablet:flex-nowrap tablet:p-5">
             <div className="w-16 flex-none text-center">
-              {starts[i] && <p className="text-[15px] font-medium text-brand">{starts[i]}</p>}
-              <p className="text-[28px] font-medium leading-none text-ink">{practice.minutes}</p>
-              <p className="text-[13px] text-ink-3">{t('coachTraining:minShort')}</p>
+              {starts[i] && <p className="text-body font-medium text-brand">{starts[i]}</p>}
+              <p className="text-title font-medium leading-none text-ink">{practice.minutes}</p>
+              <p className="text-meta text-ink-3">{t('coachTraining:minShort')}</p>
             </div>
             <div className="grid min-w-0 flex-1 content-start gap-1.5">
               {/* TRAK-341: the part it fills, when it isn't named after the drill. */}
-              {practice.part && practice.part !== practice.name && <p className="text-[15px] font-medium text-brand break-words">{partName(practice.part)}</p>}
-              {href ? <Link to={href} className="text-[22px] font-medium leading-snug text-ink break-words hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{practice.name}</Link>
-                : <p className="text-[22px] font-medium leading-snug text-ink break-words">{practice.name}</p>}
-              {practice.tell.trim() && <p className="text-[19px] leading-snug text-ink break-words">“{practice.tell.trim()}”</p>}
-              {details && <p className="text-[17px] text-ink-2 break-words">{details}</p>}
+              {practice.part && practice.part !== practice.name && <p className="text-body font-medium text-brand break-words">{partName(practice.part)}</p>}
+              {href ? <Link to={href} className="text-card font-medium leading-snug text-ink break-words hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{practice.name}</Link>
+                : <p className="text-card font-medium leading-snug text-ink break-words">{practice.name}</p>}
+              {practice.tell.trim() && <p className="text-heading leading-snug text-ink break-words">“{practice.tell.trim()}”</p>}
+              {details && <p className="text-heading text-ink-2 break-words">{details}</p>}
               {isClub && <StatusPill tone="fact" size="sm">{t('coachTraining:clubChip')}</StatusPill>}
             </div>
             {picture && href && <Link to={href} aria-hidden tabIndex={-1}

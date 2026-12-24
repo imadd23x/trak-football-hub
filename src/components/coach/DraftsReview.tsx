@@ -17,7 +17,7 @@ export function DraftsStrip({ count, onReview }: { count: number; onReview: () =
   const { t } = useTranslation()
   if (count === 0) return null
   return <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-    <p className="text-[14px] text-ink">{t('coachSchedule:draftsWaiting', { count })}</p>
+    <p className="text-caption text-ink">{t('coachSchedule:draftsWaiting', { count })}</p>
     <Button type="button" size="sm" variant="secondary" onClick={onReview}>{t('coachSchedule:reviewDrafts')}</Button>
   </div>
 }
@@ -44,10 +44,10 @@ export function DraftsReviewSheet({ drafts, ticked, problem, publishing, onClose
   return <BottomSheet className="arc" detents={[0.92]} open onOpenChange={open => { if (!open) onClose() }}
     title={t('coachSchedule:reviewDraftsTitle')}>
     <div className="grid gap-4 pb-4">
-      {drafts.length === 0 ? <p className="text-sm text-ink-2">{t('coachSchedule:noDraftsLeft')}</p>
+      {drafts.length === 0 ? <p className="text-caption text-ink-2">{t('coachSchedule:noDraftsLeft')}</p>
         : draftsByMonth(drafts).map(([month, rows]) =>
           <div key={month} role="group" aria-label={monthName(month)} className="grid gap-3">
-            <p className="text-[13px] font-medium text-ink-2">{monthName(month)}</p>
+            <p className="text-meta font-medium text-ink-2">{monthName(month)}</p>
             {rows.map(row => {
               const { date, time } = displayEventTime(row)
               return <Checkbox key={row.id} label={shownTitle(row)} checked={picked.has(row.id)} onCheckedChange={on => toggle(row.id, on === true)}

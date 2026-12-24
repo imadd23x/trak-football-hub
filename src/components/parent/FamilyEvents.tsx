@@ -88,26 +88,26 @@ export function FamilyEvents() {
             : events.isPending || matches.isPending ? <LoadingSkeleton label={t('coachSquad:loadingUpcoming')} lines={4} rows={2} />
             : <div className="arc grid grid-cols-[minmax(0,1fr)] gap-6 laptop:grid-cols-2 laptop:items-start laptop:gap-8 [&>section]:mt-0">
               {weeks.map(week => <section key={week.monday} aria-labelledby={`week-${week.monday}`}>
-                <h2 id={`week-${week.monday}`} className="mb-2 text-lg font-medium text-ink">
+                <h2 id={`week-${week.monday}`} className="mb-2 text-heading font-medium text-ink">
                   {weekTitle(differenceInCalendarWeeks(parseISO(week.monday), new Date(), { weekStartsOn: 1 }), week.monday)}</h2>
                 <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">{week.events.map(event => <li key={event.id}>
                   <Link to={`/parent/event/${event.id}`}
                     className="flex items-center gap-3.5 rounded-2xl-inset px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                     <span className="grid w-11 flex-none justify-items-center rounded-xl border border-line py-1.5">
-                      <span className="text-[12px] text-ink-3">{format(parseISO(event.date), 'EEE', { locale: dateLocale() })}</span>
-                      <span className="text-[17px] font-medium leading-tight text-ink tabular-nums">{format(parseISO(event.date), 'd')}</span>
+                      <span className="text-note text-ink-3">{format(parseISO(event.date), 'EEE', { locale: dateLocale() })}</span>
+                      <span className="text-heading font-medium leading-tight text-ink tabular-nums">{format(parseISO(event.date), 'd')}</span>
                     </span>
                     <span className="grid min-w-0 flex-1 gap-0.5">
-                      <span className="truncate text-[15px] font-medium text-ink">
+                      <span className="truncate text-body font-medium text-ink">
                         {event.kind === 'match' && event.opponent ? t('events:vs', { opponent: event.opponent }) : shownTitle(event) || t(KIND_WORD[event.kind])}</span>
-                      <span className="truncate text-sm text-ink-3">{line(event)}</span>
+                      <span className="truncate text-caption text-ink-3">{line(event)}</span>
                     </span>
                     {badge(event)}
                   </Link>
                 </li>)}</ul>
               </section>)}
               {!weeks.length && <section className="rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-                <p className="text-[15px] text-ink-2">{t('coachSquad:noUpcoming')}</p>
+                <p className="text-body text-ink-2">{t('coachSquad:noUpcoming')}</p>
               </section>}
               {selectedChild && parentId && <PreviousMatches matches={matches.data} reviewed={reviews.data?.bySession} readerId={parentId} childId={selectedChild.id}
                 open={(match, eventId) => ({ to: eventId ? `/parent/event/${eventId}` : parentMatchHref(match), state: { matchId: match.id, childId: selectedChild.id } })} />}

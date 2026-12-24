@@ -51,7 +51,7 @@ export function SquadByPosition({ players, waiting, flags, onOpen }: {
     </div>
 
     {/* As the season plan's Squad readiness: two cards side by side on a wide screen. */}
-    {shown.length === 0 ? <p className={`${CARD} p-5 text-base font-semibold text-ink-2`}>{t('coachSquad:noOneMatches')}</p>
+    {shown.length === 0 ? <p className={`${CARD} p-5 text-body font-semibold text-ink-2`}>{t('coachSquad:noOneMatches')}</p>
       : <div className="grid grid-cols-1 items-start gap-6 sm:gap-7 xl:grid-cols-2">{shown.map(group => {
         const id = `squad-cluster-${group.key}`
         return <section key={group.key} aria-labelledby={id} className="grid gap-3.5">
@@ -70,7 +70,7 @@ export function SquadByPosition({ players, waiting, flags, onOpen }: {
                   {flags?.get(p.id) && <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap [&>*]:shadow-sm">{flags.get(p.id)}</span>}
                 </span>
                 <span aria-hidden="true"
-                  className="min-w-9 rounded-lg border-2 border-ink bg-brand px-2 py-0.5 text-center text-sm font-black tabular-nums text-on-brand">
+                  className="min-w-9 rounded-lg border-2 border-ink bg-brand px-2 py-0.5 text-center text-caption font-extrabold tabular-nums text-on-brand">
                   {p.shirt_number ?? '–'}
                 </span>
               </button>

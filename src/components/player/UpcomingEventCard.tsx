@@ -39,11 +39,11 @@ export function UpcomingEventCard({ event, changed, nextUp = false, linkBase = '
           {plan && !cancelled && <StatusPill size="sm" tone={plan === 'updated' ? 'watch' : plan === 'review' ? 'needs' : 'done'}>
             {plan === 'review' ? 'Coach’s evaluation' : plan === 'updated' ? 'Updated' : 'Plan shared'}</StatusPill>}
         </div>
-        <p className={`text-[13px] font-medium truncate ${cancelled ? 'line-through text-ink-2' : 'text-ink'}`}>{heading}</p>
-        <p className="text-[11px] mt-1 text-ink-2">{event.time ? dayAtTime(eventDay(event), event.time) : `${eventDay(event)}, ${eventTime(event)}`}</p>
-        {where && <p className="text-[11px] text-ink-3 truncate">{where}</p>}
-        {event.kind === 'match' && event.kit && <p className="text-[11px] text-ink-3">Kit: {event.kit}</p>}
-        {cancelled && event.cancelReason && <p className="text-[11px] text-danger">{event.cancelReason}</p>}
+        <p className={`text-meta font-medium truncate ${cancelled ? 'line-through text-ink-2' : 'text-ink'}`}>{heading}</p>
+        <p className="text-note mt-1 text-ink-2">{event.time ? dayAtTime(eventDay(event), event.time) : `${eventDay(event)}, ${eventTime(event)}`}</p>
+        {where && <p className="text-note text-ink-3 truncate">{where}</p>}
+        {event.kind === 'match' && event.kit && <p className="text-note text-ink-3">Kit: {event.kit}</p>}
+        {cancelled && event.cancelReason && <p className="text-note text-danger">{event.cancelReason}</p>}
       </div>
     </Link>
   )

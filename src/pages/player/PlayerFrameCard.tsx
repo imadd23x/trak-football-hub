@@ -54,9 +54,9 @@ function AwardRow({ award }: { award: PlayerAward }) {
   return <li className="flex items-start gap-3">
     <span aria-hidden="true" className="grid size-10 flex-none place-items-center rounded-xl bg-raised text-brand"><Icon size={20} /></span>
     <div className="grid min-w-0 gap-0.5">
-      <p className="m-0 text-[15px] font-medium text-ink">{awardName(award.type)}</p>
-      {award.match && <p className="m-0 text-sm text-ink-2">{award.match}</p>}
-      {award.why && <p className="m-0 text-sm text-ink-2">{award.why}</p>}
+      <p className="m-0 text-body font-medium text-ink">{awardName(award.type)}</p>
+      {award.match && <p className="m-0 text-caption text-ink-2">{award.match}</p>}
+      {award.why && <p className="m-0 text-caption text-ink-2">{award.why}</p>}
     </div>
   </li>
 }
@@ -97,7 +97,7 @@ function LookCard({ who, latest, matches, awards }: { who: Who; latest?: FamilyR
       {latest && now && <section aria-labelledby="your-game" className="grid gap-3">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="your-game" className={`${familyH2} m-0`}>{t('common:yourGame')}</h2>
-          <Link to={`/player/development/reports/${encodeURIComponent(latest.evaluation_id)}`} className={`${link} inline-flex min-h-11 items-center text-sm text-ink-2 hover:underline`}>
+          <Link to={`/player/development/reports/${encodeURIComponent(latest.evaluation_id)}`} className={`${link} inline-flex min-h-11 items-center text-caption text-ink-2 hover:underline`}>
             {t('coachSquad:sentReportName', { month: reportMonth(latest.report.report_day) })}
           </Link>
         </div>
@@ -107,7 +107,7 @@ function LookCard({ who, latest, matches, awards }: { who: Who; latest?: FamilyR
       <CardBadges />
       {best && <section aria-labelledby="best-match" className="grid gap-3">
         <h2 id="best-match" className={`${familyH2} m-0`}>{t('common:bestMatch')}</h2>
-        <Link to={`/player/matches/${encodeURIComponent(best.event_id)}`} className={`${card} ${link} flex items-center justify-between gap-3 text-[15px] text-ink`}>
+        <Link to={`/player/matches/${encodeURIComponent(best.event_id)}`} className={`${card} ${link} flex items-center justify-between gap-3 text-body text-ink`}>
           {matchTitle(best)}, {matchDay(best, 'd MMM')} <ChevronRight size={18} aria-hidden="true" className="flex-none text-ink-3" />
         </Link>
       </section>}
@@ -125,8 +125,8 @@ function MyCard({ who, latest, matches, readerId, awards }: { who: Who; latest: 
   const change = bandChange(latest.report)
 
   if (reveal && change) return <div className={`${card} grid justify-items-start gap-4`}>
-    <h2 className="m-0 text-[20px] font-medium tracking-[-0.01em] text-ink">{t('common:yourCardUpdated')}</h2>
-    <p className="m-0 text-[15px] text-ink-2">{t(change.way === 'up' ? 'common:levelUp' : 'common:levelDown', { band: bandWord(change.before.word), month: change.month })}</p>
+    <h2 className="m-0 text-card font-medium tracking-[-0.01em] text-ink">{t('common:yourCardUpdated')}</h2>
+    <p className="m-0 text-body text-ink-2">{t(change.way === 'up' ? 'common:levelUp' : 'common:levelDown', { band: bandWord(change.before.word), month: change.month })}</p>
     <Button onClick={() => setReveal(false)}>{t('common:seeMyCard')}</Button>
   </div>
 

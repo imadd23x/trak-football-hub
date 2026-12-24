@@ -27,7 +27,7 @@ import { useSeenMarks } from '@/lib/seen-marks'
 const ROLES = new Set(['starter', 'bench', 'not_selected'])
 const EVER = new Date(0).toISOString()
 const card = 'rounded-2xl border border-line bg-surface p-5 laptop:p-6'
-const h2 = 'text-lg font-medium text-ink'
+const h2 = 'text-heading font-medium text-ink'
 const column = 'grid grid-cols-[minmax(0,1fr)] gap-6 laptop:gap-8'
 
 export function FamilyMatches() {
@@ -73,7 +73,7 @@ export function FamilyMatches() {
                 unopened={!wasOpened(me, me, 'plan', next.id, EVER)} />
                 : <section aria-labelledby="next-match" className={card}>
                   <h2 id="next-match" className={h2}>{t('coachMatches:nextMatch')}</h2>
-                  <p className="mt-2 text-[15px] text-ink-2">{t('coachMatches:noMatchComing')}</p>
+                  <p className="mt-2 text-body text-ink-2">{t('coachMatches:noMatchComing')}</p>
                 </section>}
               {coming.length > 0 && <section aria-labelledby="coming-up">
                 <h2 id="coming-up" className={`${h2} mb-2`}>{t('common:comingUp')}</h2>
@@ -81,8 +81,8 @@ export function FamilyMatches() {
                   <Link to={`/player/event/${event.id}`}
                     className="flex items-center gap-3 rounded-2xl-inset px-5 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                     <span className="grid min-w-0 flex-1 gap-0.5">
-                      <span className="truncate text-[15px] font-medium text-ink">{title(event)}</span>
-                      <span className="truncate text-sm text-ink-3">{[dayAtTime(day(event), event.time), side(event)].filter(Boolean).join(', ')}</span>
+                      <span className="truncate text-body font-medium text-ink">{title(event)}</span>
+                      <span className="truncate text-caption text-ink-3">{[dayAtTime(day(event), event.time), side(event)].filter(Boolean).join(', ')}</span>
                     </span>
                     {event.status === 'cancelled' && <StatusPill tone="risk" size="sm">{t('coachHome:noteCancelled')}</StatusPill>}
                   </Link>
@@ -113,8 +113,8 @@ function NextMatch({ event, title, line, role, unopened }: {
       <h2 id="next-match" className={h2}>{t('coachMatches:nextMatch')}</h2>
       {shared && <StatusPill tone={role === 'starter' ? 'good' : 'fact'}>{t(`common:you_${role as 'starter'}`)}</StatusPill>}
     </div>
-    <p className="mt-3 break-words text-[22px] font-medium leading-tight tracking-[-0.01em] text-ink">{title}</p>
-    <p className="mt-2 text-[15px] text-ink-2">{line}</p>
+    <p className="mt-3 break-words text-card font-medium leading-tight tracking-[-0.01em] text-ink">{title}</p>
+    <p className="mt-2 text-body text-ink-2">{line}</p>
     <div className="mt-4 flex items-center gap-3">
       <Button onClick={() => navigate(`/player/event/${event.id}${shared ? '#game-plan' : ''}`)}>{t(shared ? 'common:openGamePlan' : 'common:openMatch')}</Button>
       {shared && unopened && <StatusPill tone="needs" size="sm">{t('common:new')}</StatusPill>}

@@ -52,16 +52,16 @@ function EditScreen({ part, problem, saving, canSave, onSave, children, after }:
     // TRAK-852: a small form on the page itself, as Pen draws it: no card round its fields, no wider than a form.
     <div className="arc grid max-w-[42rem] gap-5">
       <button type="button" onClick={back}
-        className="inline-flex min-h-11 items-center gap-1 justify-self-start rounded-md text-[15px] font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        className="inline-flex min-h-11 items-center gap-1 justify-self-start rounded-md text-body font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
         <ChevronLeft size={16} aria-hidden="true" />{t('nav:seasonPlan')}
       </button>
       {/* TRAK-423: no grey "Edit" over the title; the page already says what it is. */}
       <header className="grid gap-1">
         <div className="flex items-center gap-2">
-          <h1 className="text-[22px] font-medium tracking-[-0.01em] text-ink">{t(PLAN_PARTS[part])}</h1>
+          <h1 className="text-card font-medium tracking-[-0.01em] text-ink">{t(PLAN_PARTS[part])}</h1>
           {part === 'reminder' && <OnlyYou />}
         </div>
-        {part !== 'reminder' && <p className="text-sm text-ink-3">{t('seasonPlan:changesWait')}</p>}
+        {part !== 'reminder' && <p className="text-caption text-ink-3">{t('seasonPlan:changesWait')}</p>}
       </header>
       {children}
       {problem && <Alert tone={problem === saveFailed() ? 'danger' : 'warning'} title={problem} />}
@@ -125,7 +125,7 @@ function ScheduleEdit({ coachId, squad, plan }: { coachId: string; squad: string
           <DatePicker label={t('seasonPlan:starts')} value={isoToDate(startsOn)} onChange={edit(setStartsOn)} />
           <DatePicker label={t('seasonPlan:ends')} value={isoToDate(endsOn)} onChange={edit(setEndsOn)} minDate={isoToDate(startsOn)} />
         </div>
-        {datesChanged && bad && <p role="alert" className="text-sm text-danger">{bad}</p>}
+        {datesChanged && bad && <p role="alert" className="text-caption text-danger">{bad}</p>}
       </section>
       <section aria-label={t('seasonPlan:reports')} className="grid gap-4">
         <EvaluationRhythm bare every={every} line={line} startsOn={startsOn || null} endsOn={endsOn || null}
@@ -136,7 +136,7 @@ function ScheduleEdit({ coachId, squad, plan }: { coachId: string; squad: string
 }
 
 const chip = (on: boolean) =>
-  `min-h-10 rounded-full border px-3.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${on ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface text-ink'}`
+  `min-h-10 rounded-full border px-3.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${on ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface text-ink'}`
 
 function ReminderEdit({ coachId, squad, plan }: { coachId: string; squad: string; plan: SeasonPlan }) {
   const { t } = useTranslation()
@@ -158,13 +158,13 @@ function ReminderEdit({ coachId, squad, plan }: { coachId: string; squad: string
     <EditScreen part="reminder" problem={problem} saving={set.isPending} canSave={!training.isPending && current !== saved} onSave={save}>
       <section aria-label={t('seasonPlan:part_reminder')} className="grid gap-3">
         <div role="group" aria-labelledby="reminder-edit" className="grid gap-2">
-          <span id="reminder-edit" className="text-sm font-medium text-ink">{t('seasonPlan:remindMeAfter')}</span>
+          <span id="reminder-edit" className="text-caption font-medium text-ink">{t('seasonPlan:remindMeAfter')}</span>
           <div className="flex flex-wrap gap-2">
             {rulesFor(hasTrainings).map(option => <button key={option.value} type="button" aria-pressed={current === option.value} className={chip(current === option.value)}
               onClick={() => { setRule(option.value); setProblem(null) }}>{option.label}</button>)}
           </div>
         </div>
-        <p className="text-sm text-ink-3">{hasTrainings ? t('seasonPlan:trainingsCountOwn') : ''}{t('seasonPlan:fourWeeksAtLatest')}</p>
+        <p className="text-caption text-ink-3">{hasTrainings ? t('seasonPlan:trainingsCountOwn') : ''}{t('seasonPlan:fourWeeksAtLatest')}</p>
       </section>
     </EditScreen>
   )

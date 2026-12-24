@@ -33,9 +33,9 @@ export function PreviousMatches({ matches, reviewed, readerId, childId, open }: 
   if (!matches.length) return null
   return <section aria-labelledby="previous-matches">
     <div className="mb-2 flex items-baseline justify-between gap-3">
-      <h2 id="previous-matches" className="text-lg font-medium text-ink">{t('coachMatches:previousMatches')}</h2>
+      <h2 id="previous-matches" className="text-heading font-medium text-ink">{t('coachMatches:previousMatches')}</h2>
       {!all && matches.length > SHOWN && <button type="button" onClick={() => setAll(true)}
-        className="rounded text-sm font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        className="rounded text-caption font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
         {t('common:allMatches', { count: matches.length })}</button>}
     </div>
     <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
@@ -49,8 +49,8 @@ export function PreviousMatches({ matches, reviewed, readerId, childId, open }: 
           <Link to={link.to} state={link.state}
             className="flex items-center gap-3 rounded-2xl-inset px-5 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <span className="grid min-w-0 flex-1 gap-0.5">
-              <span className="truncate text-[15px] font-medium text-ink">{match.opponent ? t('events:vs', { opponent: match.opponent }) : competition || t('coachSchedule:kindMatch')}</span>
-              <span className="truncate text-sm text-ink-3">
+              <span className="truncate text-body font-medium text-ink">{match.opponent ? t('events:vs', { opponent: match.opponent }) : competition || t('coachSchedule:kindMatch')}</span>
+              <span className="truncate text-caption text-ink-3">
                 {[day && format(parseISO(day), 'EEE d MMM', { locale: dateLocale() }), word ? t(word) : competition].filter(Boolean).join(', ')}
               </span>
             </span>

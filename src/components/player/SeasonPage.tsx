@@ -23,6 +23,6 @@ export function SeasonPage({ query, home, child }: { query: UseQueryResult<MySea
     details={next ? <span>{t('common:nextEvaluation')} <strong>{evalDay(next)}</strong></span> : undefined}>
     {query.isError ? <LoadError what={child ? title : t('common:yourSeason')} onRetry={() => { void query.refetch() }} retrying={query.isFetching} />
       : plan ? <SeasonCards plan={plan} child={child} />
-        : <p className="text-[15px] text-ink-2">{child ? t('common:childSeasonNotShared', { name: child }) : t('common:seasonNotShared')}</p>}
+        : <p className="text-body text-ink-2">{child ? t('common:childSeasonNotShared', { name: child }) : t('common:seasonNotShared')}</p>}
   </FamilyPage>
 }

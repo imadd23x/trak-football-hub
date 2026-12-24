@@ -34,8 +34,8 @@ type Tab = 'logistics' | 'plan' | 'evaluation'
 type Who = { id: string; name: string }
 
 const card = 'rounded-2xl border border-line bg-surface p-5 laptop:p-6'
-const h2 = 'text-lg font-medium text-ink'
-const label = 'text-[14px] text-ink-3'
+const h2 = 'text-heading font-medium text-ink'
+const label = 'text-caption text-ink-3'
 const split = 'grid grid-cols-[minmax(0,1fr)] gap-4 pt-4 laptop:gap-6'
 const col = 'grid grid-cols-[minmax(0,1fr)] gap-4 laptop:gap-6'
 const meta = { size: 14, strokeWidth: 1.75, 'aria-hidden': true } as const
@@ -132,13 +132,13 @@ export function FamilyMatch({ event, changes, updated, child, as, back, under, c
 
 function OnlyYou() {
   const { t } = useTranslation()
-  return <span className="inline-flex flex-none items-center gap-1.5 text-[13px] text-ink-3"><LockIcon size={15} />{t('common:onlyYou')}</span>
+  return <span className="inline-flex flex-none items-center gap-1.5 text-meta text-ink-3"><LockIcon size={15} />{t('common:onlyYou')}</span>
 }
 
 /** A tab with nothing in it yet, or one that didn't load. */
 function Quiet({ query, loadFailed, empty }: { query: UseQueryResult<unknown>; loadFailed: string; empty: string }) {
   const { t } = useTranslation()
-  return <p className="pt-4 text-[15px] text-ink-2">{query.isError ? <>{loadFailed}{' '}
+  return <p className="pt-4 text-body text-ink-2">{query.isError ? <>{loadFailed}{' '}
     <button type="button" onClick={() => void query.refetch()} className="rounded font-medium text-brand underline-offset-4 hover:underline">{t('coachTraining:tryAgain')}</button>
   </> : empty}</p>
 }
@@ -147,7 +147,7 @@ function FromCoach({ name, note }: { name: string | null; note: string }) {
   const { t } = useTranslation()
   return <section className={card}>
     <div className="flex items-center justify-between gap-3"><h2 className={h2}>{name ? t('common:fromCoach', { name }) : t('common:fromYourCoach')}</h2><OnlyYou /></div>
-    <p className="mt-2 whitespace-pre-line text-[15px] text-ink-2">{note}</p>
+    <p className="mt-2 whitespace-pre-line text-body text-ink-2">{note}</p>
   </section>
 }
 
@@ -164,15 +164,15 @@ function Plan({ query, eventId, childId }: { query: ReturnType<typeof useSharedP
       {plan.role === 'not_selected' ? <section className={card}><h2 className={h2}>{t('common:notInSquadThisWeek')}</h2></section>
         : job && <section className="rounded-2xl border border-brand/25 bg-brand/[.06] p-5 laptop:p-6">
           <div className="flex items-center justify-between gap-3"><h2 className={h2}>{t('common:yourJob')}</h2><OnlyYou /></div>
-          <p className="mt-2 whitespace-pre-line text-[20px] font-medium leading-snug tracking-[-0.01em] text-ink">{job}</p>
+          <p className="mt-2 whitespace-pre-line text-card font-medium leading-snug tracking-[-0.01em] text-ink">{job}</p>
         </section>}
       {plan.player?.note && <FromCoach name={coachName} note={plan.player.note} />}
       {goals.length > 0 && <section className={card}>
         <h2 className={h2}>{t('common:teamInstructions')}</h2>
         <ol className="mt-3 grid gap-4">{goals.map((goal, i) => <li key={i} className="flex gap-3">
-          <span aria-hidden="true" className="grid size-7 flex-none place-items-center rounded-full bg-ink text-[13px] font-medium text-surface">{i + 1}</span>
-          <span className="grid"><span className="text-[15px] font-medium text-ink">{shownObjective(goal.title || goal.looksLike)}</span>
-            {goal.title && goal.looksLike && <span className="text-[14px] text-ink-2">{shownObjective(goal.looksLike)}</span>}</span>
+          <span aria-hidden="true" className="grid size-7 flex-none place-items-center rounded-full bg-ink text-meta font-medium text-surface">{i + 1}</span>
+          <span className="grid"><span className="text-body font-medium text-ink">{shownObjective(goal.title || goal.looksLike)}</span>
+            {goal.title && goal.looksLike && <span className="text-caption text-ink-2">{shownObjective(goal.looksLike)}</span>}</span>
         </li>)}</ol>
       </section>}
     </div>
@@ -192,21 +192,21 @@ function Evaluation({ query, eventId, child, asPlayer }: { query: UseQueryResult
   if (!asPlayer) return <div className={split}><section className={card}>
     <h2 className={h2}>{t('common:howItWentFor', { name: child.name })}</h2>
     <p className={`mt-3 ${label}`}>{t('common:whatWeAsked')}</p>
-    <div className="mt-0.5 flex items-start justify-between gap-3"><p className="text-[15px] text-ink">{asked}</p>{against}</div>
+    <div className="mt-0.5 flex items-start justify-between gap-3"><p className="text-body text-ink">{asked}</p>{against}</div>
   </section></div>
   return <div className={split}>
     <div className={col}>
       {review.job && <section className={card}>
         <p className={label}>{t('common:yourJob')}</p>
-        <p className="mt-0.5 whitespace-pre-line text-[17px] font-medium text-ink">{shownJob(review.job)}</p>
-        {review.didJob && <p className="mt-3 flex items-center gap-2.5 text-[16px] text-ink">
+        <p className="mt-0.5 whitespace-pre-line text-heading font-medium text-ink">{shownJob(review.job)}</p>
+        {review.didJob && <p className="mt-3 flex items-center gap-2.5 text-body text-ink">
           {review.didJob === 'yes' && <span className="grid size-6 flex-none place-items-center rounded-full bg-success text-on-brand"><Check size={14} strokeWidth={2.4} aria-hidden="true" /></span>}
           {t(`common:didJob_${review.didJob}`)}
         </p>}
       </section>}
       <section className={card}>
         <p className={label}>{t('common:againstExpected')}</p>
-        <div className="mt-0.5 flex items-start justify-between gap-3"><p className="text-[17px] font-medium text-ink">{asked}</p>{against}</div>
+        <div className="mt-0.5 flex items-start justify-between gap-3"><p className="text-heading font-medium text-ink">{asked}</p>{against}</div>
       </section>
     </div>
     {review.note && <FromCoach name={review.coachName} note={review.note} />}

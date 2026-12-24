@@ -32,8 +32,8 @@ export function PersonCard({ mark, name, lines }: { mark: ReactNode; name: strin
   return <section className={`${CARD} flex items-center gap-4 p-5 laptop:p-6`}>
     {mark}
     <div className="grid min-w-0 gap-0.5">
-      <p className="truncate text-xl font-medium tracking-[-0.01em] text-ink">{name}</p>
-      {lines.filter(Boolean).map((line, at) => <p key={at} className={`text-ink-2 ${at ? 'text-[13px]' : 'text-[15px]'}`}>{line}</p>)}
+      <p className="truncate text-card font-medium tracking-[-0.01em] text-ink">{name}</p>
+      {lines.filter(Boolean).map((line, at) => <p key={at} className={`text-ink-2 ${at ? 'text-meta' : 'text-body'}`}>{line}</p>)}
     </div>
   </section>
 }
@@ -60,7 +60,7 @@ export function SettingsList({ items, open, to, label }: {
           ({ key: id, label: name, value, icon: <Icon />, to: href ?? (content ? to(id) : undefined) }))} /></nav>
   }
   const shown = opened ?? items.find(item => item.content)
-  const line = 'flex min-h-11 items-center gap-3 rounded-[10px] px-3 py-1.5 text-[15px] text-ink'
+  const line = 'flex min-h-11 items-center gap-3 rounded-[10px] px-3 py-1.5 text-body text-ink'
   return <div className={`${CARD} grid grid-cols-[280px_minmax(0,1fr)] overflow-hidden`}>
     <nav aria-label={label} className="grid content-start gap-0.5 border-r border-line p-3">
       {items.map(({ id, label: name, value, icon: Icon, content, href }) => {
@@ -70,7 +70,7 @@ export function SettingsList({ items, open, to, label }: {
           <Icon size={18} aria-hidden="true" className="flex-none text-ink-2" />
           <span className={`flex min-w-0 flex-1 items-center gap-x-3 gap-y-1 ${status ? 'flex-wrap' : ''}`}>
             <span className={status ? 'flex-auto' : 'min-w-0 flex-1'}>{name}</span>
-            {value != null && <span className={`text-[13px] font-normal text-ink-2 ${status ? 'flex-none' : 'min-w-0 truncate'}`}>{value}</span>}
+            {value != null && <span className={`text-meta font-normal text-ink-2 ${status ? 'flex-none' : 'min-w-0 truncate'}`}>{value}</span>}
           </span>
         </>
         if (!content && !href) return <div key={id} className={line}>{body}</div>
@@ -81,7 +81,7 @@ export function SettingsList({ items, open, to, label }: {
       })}
     </nav>
     {shown && <section aria-labelledby={headingId} className="grid min-h-[420px] grid-cols-[minmax(0,1fr)] content-start gap-5 px-7 pb-7 pt-6">
-      <h2 id={headingId} className="text-lg font-medium text-ink">{shown.label}</h2>
+      <h2 id={headingId} className="text-heading font-medium text-ink">{shown.label}</h2>
       <div className="grid max-w-[520px] grid-cols-[minmax(0,1fr)] gap-5">{shown.content}</div>
     </section>}
   </div>

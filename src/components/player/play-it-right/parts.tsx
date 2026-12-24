@@ -16,20 +16,20 @@ export const Title = ({ children }: { children: ReactNode }) =>
 /** What's happening: sentences, and what someone says as a chat message. */
 export function Scene({ lines }: { lines: SceneLine[] }) {
   return <div className="grid justify-items-start gap-2">{lines.map((line, i) => typeof line === 'string'
-    ? <p key={i} className="m-0 text-[15px] leading-snug text-ink">{line}</p>
-    : <p key={i} className="m-0 max-w-[88%] rounded-2xl rounded-bl border border-line bg-surface px-4 py-2.5 text-[15px] leading-snug text-ink">
-      <b className="block text-[13px] font-medium text-ink-3">{line.who}</b>{line.say}
+    ? <p key={i} className="m-0 text-body leading-snug text-ink">{line}</p>
+    : <p key={i} className="m-0 max-w-[88%] rounded-2xl rounded-bl border border-line bg-surface px-4 py-2.5 text-body leading-snug text-ink">
+      <b className="block text-meta font-medium text-ink-3">{line.who}</b>{line.say}
     </p>)}</div>
 }
 
-export const Ask = ({ children }: { children: ReactNode }) => <h3 className="m-0 text-lg font-medium leading-snug text-ink">{children}</h3>
+export const Ask = ({ children }: { children: ReactNode }) => <h3 className="m-0 text-heading font-medium leading-snug text-ink">{children}</h3>
 
 /** What to be careful of. On a safety topic it carries the warning mark. */
 export function Care({ topic }: { topic: Topic }) {
   if (!topic.care) return null
   return <div className={`flex gap-3 rounded-2xl border bg-surface px-4 py-3 ${topic.alwaysOpen ? 'border-danger' : 'border-line'}`}>
     {topic.alwaysOpen && <TriangleAlert size={18} aria-hidden="true" className="mt-0.5 flex-none text-danger" />}
-    <p className="m-0 text-[15px] leading-snug text-ink">{topic.care}</p>
+    <p className="m-0 text-body leading-snug text-ink">{topic.care}</p>
   </div>
 }
 
@@ -44,7 +44,7 @@ export function Onward({ children, onClick }: { children: ReactNode; onClick: ()
 /** An answer once one is selected: whose call it is, in words, and what happens. `place` is its number on a pitch. */
 export function Answered({ tag, best, place, text, why, chat = false }: { tag: string; best: boolean; place?: number; text: string; why: string; chat?: boolean }) {
   return <div className={`${answerShape(chat)} ring-1 ring-inset ${best ? 'border-success ring-success' : 'border-ink-3 ring-ink-3'}`}>
-    <span className={`text-[13px] font-medium ${best ? 'text-success' : 'text-ink-3'}`}>{tag}</span>
+    <span className={`text-meta font-medium ${best ? 'text-success' : 'text-ink-3'}`}>{tag}</span>
     <span className="font-medium">{place && `${place}. `}{text}</span>
     <span className="text-ink-2">{why}</span>
   </div>
@@ -54,7 +54,7 @@ export function Answered({ tag, best, place, text, why, chat = false }: { tag: s
 export function End({ topic, tacticalNote, onNext }: { topic: Topic; tacticalNote: string; onNext: () => void }) {
   const { t } = useTranslation()
   return <Reveal className="grid gap-5">
-    {topic.area === 'tac' && <p className="m-0 text-[13px] text-ink-3">{tacticalNote}</p>}
+    {topic.area === 'tac' && <p className="m-0 text-meta text-ink-3">{tacticalNote}</p>}
     <Onward onClick={onNext}>{t('playItRight:nextRound')}</Onward>
   </Reveal>
 }

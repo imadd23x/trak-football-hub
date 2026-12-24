@@ -72,12 +72,12 @@ export default function CoachEvaluation() {
     .map(h => [h.area, { drill: h.drill, title: h.title, done: h.weeks.length, total: homeworkTotal(h) }])) : undefined)
 
   let body
-  if (!squad) body = <p className="text-sm text-ink-2">{t('seasonPlan:rdPickSquad')}</p>
+  if (!squad) body = <p className="text-caption text-ink-2">{t('seasonPlan:rdPickSquad')}</p>
   else if (season.error) body = <LoadError what={t('seasonPlan:yourPlanWhat')} onRetry={season.retry} />
   else if (season.isPending) body = <ReportsOutline label={t('seasonPlan:rdLoading')} player={!!playerId} />
   else if (!plan?.shared_at) {
     body = <div className="arc grid justify-items-start gap-3">
-      <p className="text-sm text-ink-2">{t('seasonPlan:rdOpenAfterShare')}</p>
+      <p className="text-caption text-ink-2">{t('seasonPlan:rdOpenAfterShare')}</p>
       <Button variant="secondary" onClick={() => navigate('/coach/season-plan')}>{t('nav:seasonPlan')}</Button>
     </div>
   } else if (evaluations.failed || roster.error || held.isError || sent.isError || answers.isError) {
@@ -88,7 +88,7 @@ export default function CoachEvaluation() {
     // TRAK-906: just sent, the day's card says so; otherwise when the next opens.
     body = published !== null ? <div className="arc"><AllSent count={published} next={due?.next ? evalDay(due.next, true) : null} onHome={() => navigate('/coach/home')} /></div>
       : <div className="arc grid gap-4">
-      <p className="rounded-2xl border border-line bg-surface p-5 laptop:p-6 text-sm text-ink-2">{due?.next
+      <p className="rounded-2xl border border-line bg-surface p-5 laptop:p-6 text-caption text-ink-2">{due?.next
         ? t('seasonPlan:rdNextOpen', { date: evalDay(due.next, true) })
         : t('seasonPlan:rdNoMore')}</p>
       <div><Button variant="secondary" onClick={() => navigate('/coach/home')}>{t('seasonPlan:rdBackHome')}</Button></div>
@@ -107,7 +107,7 @@ export default function CoachEvaluation() {
     </div>
   }
 
-  const period = squad && due?.dueOn && plan?.starts_on ? <p className="-mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-3">
+  const period = squad && due?.dueOn && plan?.starts_on ? <p className="-mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-ink-3">
       {t('seasonPlan:rdBelow', { squad, period: reportPeriod(periodFrom(lastReportDay, plan.starts_on), due.dueOn) })}
       {/* TRAK-842: a missed date as a small mark beside the period, not a box of its own. */}
       {/* TRAK-969: a Mist needs pill (Mist everywhere, Imad 22 Dec). */}

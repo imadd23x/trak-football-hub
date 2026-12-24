@@ -46,7 +46,7 @@ export default function PlayerEvent() {
   const changes = current?.changes ?? []
   const back = (
     <button type="button" onClick={backTo.go}
-      className="flex items-center gap-1 text-[13px] text-ink-2">
+      className="flex items-center gap-1 text-meta text-ink-2">
       <ChevronLeft size={16} /> {backTo.label}
     </button>
   )
@@ -61,7 +61,7 @@ export default function PlayerEvent() {
   } else if (current.failed) {
     body = <LoadError what={t('family:evThisWhat')} onRetry={retry} />
   } else if (!current.event) {
-    body = <p className="text-[13px] text-ink-2">{t('family:evGone')}</p>
+    body = <p className="text-meta text-ink-2">{t('family:evGone')}</p>
   } else {
     body = <>
       <EventDetails event={current.event} changes={changes} updated={updated} />

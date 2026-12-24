@@ -18,7 +18,7 @@ describe("a player's page in the season plan's look", () => {
   it("the player's name is a black title, with the shirt number on the face and position and squad as badges", () => {
     renderWaiting()
     const name = screen.getByRole('heading', { level: 3, name: 'Ada Synthetic' })
-    expect(name).toHaveClass('font-black', 'text-2xl')
+    expect(name).toHaveClass('font-extrabold', 'text-title')
     expect(screen.getByText('8')).toHaveTextContent('Shirt number 8')
     expect(screen.getByText('Midfielder')).toBeInTheDocument()
     expect(screen.getByText('U16')).toBeInTheDocument()

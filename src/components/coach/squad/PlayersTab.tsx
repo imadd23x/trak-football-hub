@@ -133,7 +133,7 @@ export function PlayersTab({ roster, openId = null, report = false, sent = null,
       {open && !report && <h1 className="sr-only">{open.name}</h1>}
       {/* TRAK-451: the page's card puts the standard room between its parts (TRAK-464). */}
       {/* TRAK-527: the report has a page of its own, where the player's page was. The report's title is its heading. */}
-      {open && user && report ? (open.waiting ? <p className="text-sm text-ink-2">{t('coachSquad:waitingConsentBody', { name: open.name.split(' ')[0] })}</p>
+      {open && user && report ? (open.waiting ? <p className="text-caption text-ink-2">{t('coachSquad:waitingConsentBody', { name: open.name.split(' ')[0] })}</p>
         : sent ? <SentReport playerId={open.id} evaluationId={sent} name={open.name} coachId={user.id} />
         : <PlayerReport playerId={open.id} name={open.name} squad={squadOf.get(open.id) ?? squadLabel} coachId={user.id} />)
       : open && user ? <article aria-label={`${open.name}, ${open.position || t('coachSquad:noPositionYetLower')}`} className="grid gap-6 sm:gap-7">
@@ -144,7 +144,7 @@ export function PlayersTab({ roster, openId = null, report = false, sent = null,
           onViewReport={evaluated.has(squadOf.get(open.id) ?? squadLabel ?? '') ? () => onReport(open.id) : undefined}
           // TRAK-528: the reports he was sent; only a squad whose plan is shared sends any.
           onOpenReport={evaluated.has(squadOf.get(open.id) ?? squadLabel ?? '') ? evaluationId => onSentReport(open.id, evaluationId) : undefined} />
-      </article> : !open && <p className="text-sm text-ink-2">{roster.squad == null || roster.squads.length <= 1
+      </article> : !open && <p className="text-caption text-ink-2">{roster.squad == null || roster.squads.length <= 1
         // Every squad is in view, so the player isn't the coach's at all (TRAK-368: the older page's answer).
         ? t('coachSquad:playerNotFound')
         : t('coachSquad:playerOtherSquad')}</p>}

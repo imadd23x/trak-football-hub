@@ -571,7 +571,7 @@ export default function CoachSchedule() {
         {eventsOn && drafts.length > 0 && <div className="flex flex-col justify-between gap-3 rounded-2xl border border-line bg-surface p-4 sm:flex-row sm:items-center">
           <span className="flex items-center gap-3">
             <AlertTriangle aria-hidden size={20} strokeWidth={2.25} className="shrink-0 text-warning" />
-            <span className="text-base font-medium text-ink">{t('coachSchedule:draftsWaiting', { count: drafts.length })}</span>
+            <span className="text-body font-medium text-ink">{t('coachSchedule:draftsWaiting', { count: drafts.length })}</span>
           </span>
           <button type="button" className={`${BTN_DARK} shrink-0`}
             onClick={() => (parked ? comingSoon() : setSheet({ kind: 'drafts', ticked: null, problem: null }))}>
@@ -584,7 +584,7 @@ export default function CoachSchedule() {
         <section aria-labelledby="schedule-day" className="grid gap-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <SectionHeading id="schedule-day">{formatEventDay(selected)}</SectionHeading>
-            {loaded && <span className="text-sm text-ink-3">{t('coachSchedule:eventCount', { count: selectedEvents.length })}</span>}
+            {loaded && <span className="text-caption text-ink-3">{t('coachSchedule:eventCount', { count: selectedEvents.length })}</span>}
           </div>
 
           {/* TRAK-461: while the events load, two placeholders the size of an event's card grow into the day's cards. */}
@@ -658,7 +658,7 @@ export default function CoachSchedule() {
                 const base = toPlayerEvent(sheetSource as unknown as Record<string, unknown>)
                 const sheetEvent: StripEvent | null = base && { ...base, draft: !!row && !row.published, sessionId: row ? undefined : ev.id }
                 const titleText = (
-                  <p className={`break-words text-base font-medium ${cancelled ? 'text-ink-3 line-through' : 'text-ink'}`}>
+                  <p className={`break-words text-body font-medium ${cancelled ? 'text-ink-3 line-through' : 'text-ink'}`}>
                     {evTitle}
                   </p>
                 )
@@ -688,7 +688,7 @@ export default function CoachSchedule() {
                                     no longer opens the old editor (gone since TRAK-783). */}
                                 {row?.event_type === 'training' && <Link
                                   to={`/coach/training/${row.id}`}
-                                  className="flex min-h-11 w-full items-center justify-center rounded-xl bg-raised text-[14px] font-medium text-ink focus-visible:ring-2 focus-visible:ring-primary">
+                                  className="flex min-h-11 w-full items-center justify-center rounded-xl bg-raised text-caption font-medium text-ink focus-visible:ring-2 focus-visible:ring-primary">
                                   {t('coachSchedule:openTraining')}
                                 </Link>}
                                 {user && <LoggedAttendance sessionId={sheetEvent.sessionId} coachId={user.id} />}
@@ -700,7 +700,7 @@ export default function CoachSchedule() {
                       <span className="sr-only">{t(TYPE_WORD[ev.type])}</span>
                       {/* TRAK-913: squad, place, as Coming up; the place itself opens Maps (TRAK-255). Meet time, kit and
                           home or away are in the event's pop-up. */}
-                      {(place || everySquad) && <span className="flex min-w-0 items-center gap-1 text-[13px] text-ink-2">
+                      {(place || everySquad) && <span className="flex min-w-0 items-center gap-1 text-meta text-ink-2">
                         {everySquad && <span className="flex-none">{squadName(ev.squad)}{place ? ',' : ''}</span>}
                         {place && <a href={place.mapsUrl} target="_blank" rel="noopener noreferrer" aria-label={`${place.text}, ${t('coachSchedule:openInMaps')}`}
                           className="flex min-h-6 min-w-0 items-center gap-1 underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
@@ -720,7 +720,7 @@ export default function CoachSchedule() {
                         {row && row.event_type === 'match' && sessionId && <StatusPill tone="fact" size="sm">{t('coachSchedule:matchLogged')}</StatusPill>}
                       </span>}
                       {row?.published && !cancelled && user && <EventAbsences coachId={user.id} eventId={row.id} />}
-                      {cancelled && row?.cancel_reason && <span className="text-[13px] text-ink-3">{row.cancel_reason}</span>}
+                      {cancelled && row?.cancel_reason && <span className="text-meta text-ink-3">{row.cancel_reason}</span>}
                     </span>
                     {/* Imad, 22 Dec: a clash is Arc's warning notice across the row, above its buttons; it was a line under
                         the pills. */}
@@ -758,8 +758,8 @@ export default function CoachSchedule() {
                 <span aria-hidden="true" className={ROW_BAR} style={{ background: TYPE_COLOR[ev.type] }} />
                 <RowWhen day={weekdayDayMonth(ev.date)} time={ev.time ?? null} />
                 <span className="grid min-w-0 flex-1">
-                  <span className="break-words text-base font-medium text-ink">{shownTitle({ title: ev.title, opponent: ev.row!.opponent })}</span>
-                  {(ev.venue || everySquad) && <span className="truncate text-[13px] text-ink-2">
+                  <span className="break-words text-body font-medium text-ink">{shownTitle({ title: ev.title, opponent: ev.row!.opponent })}</span>
+                  {(ev.venue || everySquad) && <span className="truncate text-meta text-ink-2">
                     {[everySquad ? squadName(ev.squad) : null, ev.venue ? venueParts(ev.venue)?.text : null].filter(Boolean).join(', ')}</span>}
                 </span>
                 {!ev.row!.published && <StatusPill tone="fact" size="sm">{t('coachHome:stateDraft')}</StatusPill>}
@@ -772,7 +772,7 @@ export default function CoachSchedule() {
       {/* ── Cancel sheet ──────────────────────────────────────────────────── */}
       {sheet.kind === 'cancel' && (
         <Popup label={t('coachSchedule:cancelEvent')} onClose={() => setSheet({ kind: 'closed' })}>
-            <span className="text-[16px] font-medium text-ink block" style={font}>{t('coachSchedule:cancelTitle', { title: shownTitle(sheet.row) })}</span>
+            <span className="text-body font-medium text-ink block" style={font}>{t('coachSchedule:cancelTitle', { title: shownTitle(sheet.row) })}</span>
             {inSeries(sheet.row) && (
               <ScopeChoice scope={sheet.scope}
                 onChange={scope => setSheet(s => s.kind === 'cancel' ? { ...s, scope, error: null } : s)} />
@@ -782,14 +782,14 @@ export default function CoachSchedule() {
                 onChange={e => setSheet(s => s.kind === 'cancel' ? { ...s, reason: e.target.value, error: null } : s)}
                 placeholder={t('coachSchedule:reasonExample')} className={inputClass} style={font} />
             </Field>
-            {sheet.error && <p role="alert" className="text-[12px] text-danger" style={font}>{sheet.error}</p>}
+            {sheet.error && <p role="alert" className="text-note text-danger" style={font}>{sheet.error}</p>}
             <button onClick={confirmCancel} disabled={saving}
-              className="w-full py-3.5 rounded-xl text-[14px] font-medium"
+              className="w-full py-3.5 rounded-xl text-caption font-medium"
               style={{ background: 'rgb(var(--t-danger))', color: 'rgb(var(--t-on-brand))', opacity: saving ? 0.6 : 1 }}>
               {saving ? t('coachSchedule:cancelling') : t('coachSchedule:cancelEvent')}
             </button>
             <button onClick={() => setSheet({ kind: 'closed' })}
-              className="w-full py-2 text-[13px] text-ink-2" style={font}>
+              className="w-full py-2 text-meta text-ink-2" style={font}>
               {t('coachSchedule:keepEvent')}
             </button>
         </Popup>
@@ -798,17 +798,17 @@ export default function CoachSchedule() {
       {/* ── Cancelled: tell the team group (TRAK-168) ─────────────────────── */}
       {sheet.kind === 'cancelled' && (
         <Popup label={t('coachSchedule:eventCancelled')} onClose={() => setSheet({ kind: 'closed' })}>
-            <span className="text-[16px] font-medium text-ink block" style={font}>{t('coachSchedule:eventCancelled')}</span>
-            <p className="text-[12px] text-ink-2" style={font}>
+            <span className="text-body font-medium text-ink block" style={font}>{t('coachSchedule:eventCancelled')}</span>
+            <p className="text-note text-ink-2" style={font}>
               {t('coachSchedule:letGroupKnow', { note: sheet.note })}
             </p>
             {/* Nothing is sent until the coach picks a chat (the phone's share sheet, or WhatsApp's link). */}
             <ShareEventButton text={whatsAppShareText(shareableFromRow(sheet.row, sheet.row.squad ?? squad.label), { childNames: squad.childNames })}
-              className="w-full py-3.5 rounded-xl text-[14px] font-medium flex items-center justify-center gap-2 bg-brand text-on-brand">
+              className="w-full py-3.5 rounded-xl text-caption font-medium flex items-center justify-center gap-2 bg-brand text-on-brand">
               <ShareIcon size={18} />{t('coachSchedule:share')}
             </ShareEventButton>
             <button onClick={() => setSheet({ kind: 'closed' })}
-              className="w-full py-2 text-[13px] text-ink-2" style={font}>
+              className="w-full py-2 text-meta text-ink-2" style={font}>
               {t('coachSchedule:done')}
             </button>
         </Popup>
@@ -818,7 +818,7 @@ export default function CoachSchedule() {
       {sheet.kind === 'import' && (
         <Popup label={t('coachSchedule:importFixtures')} onClose={() => setSheet({ kind: 'closed' })} scroll>
             <div className="flex items-center justify-between">
-              <span className="text-[16px] font-medium text-ink" style={font}>{t('coachSchedule:importFixtures')}</span>
+              <span className="text-body font-medium text-ink" style={font}>{t('coachSchedule:importFixtures')}</span>
               <button onClick={() => setSheet({ kind: 'closed' })} aria-label={t('coachSchedule:close')}>
                 <X size={18} className="text-ink-2" />
               </button>
@@ -844,24 +844,24 @@ export default function CoachSchedule() {
       {/* ── Series sheet: publish or delete which weeks ───────────────────── */}
       {sheet.kind === 'series' && (
         <Popup label={sheet.action === 'publish' ? t('coachSchedule:publishEvent') : t('coachSchedule:deleteDraft')} onClose={() => setSheet({ kind: 'closed' })}>
-            <span className="text-[16px] font-medium text-ink block" style={font}>
+            <span className="text-body font-medium text-ink block" style={font}>
               {t(sheet.action === 'publish' ? 'coachSchedule:publishTitle' : 'coachSchedule:deleteTitle', { title: shownTitle(sheet.row), day: formatEventDay(sheet.row.event_date!) })}
             </span>
             {/* TRAK-494 (Kostas, 20 Nov): publishing says nothing more; deleting says what goes. */}
-            {sheet.action !== 'publish' && <p className="text-[12px] text-ink-2" style={font}>{t('coachSchedule:seriesDeleteHelp')}</p>}
-            {sheet.error && <p role="alert" className="text-[12px] text-danger" style={font}>{sheet.error}</p>}
+            {sheet.action !== 'publish' && <p className="text-note text-ink-2" style={font}>{t('coachSchedule:seriesDeleteHelp')}</p>}
+            {sheet.error && <p role="alert" className="text-note text-danger" style={font}>{sheet.error}</p>}
             <button onClick={() => seriesAction('one')}
-              className="w-full py-3 rounded-xl text-[14px] font-medium"
+              className="w-full py-3 rounded-xl text-caption font-medium"
               style={{ background: sheet.action === 'publish' ? 'rgb(var(--t-brand))' : 'rgb(var(--t-raised))', color: sheet.action === 'publish' ? 'rgb(var(--t-on-brand))' : 'rgb(var(--t-ink))' }}>
               {t('coachSchedule:onlyThisWeek')}
             </button>
             <button onClick={() => seriesAction('following')}
-              className="w-full py-3 rounded-xl text-[14px] font-medium"
+              className="w-full py-3 rounded-xl text-caption font-medium"
               style={{ background: sheet.action === 'publish' ? 'rgb(var(--t-brand))' : 'rgb(var(--t-raised))', color: sheet.action === 'publish' ? 'rgb(var(--t-on-brand))' : 'rgb(var(--t-ink))' }}>
               {t('coachSchedule:thisAndFollowing')}
             </button>
             <button onClick={() => setSheet({ kind: 'closed' })}
-              className="w-full py-2 text-[13px] text-ink-2" style={font}>
+              className="w-full py-2 text-meta text-ink-2" style={font}>
               {t('coachSchedule:notNow')}
             </button>
         </Popup>
@@ -870,30 +870,30 @@ export default function CoachSchedule() {
       {/* ── Not published: a refused series, until the coach closes it (TRAK-218) ── */}
       {sheet.kind === 'notPublished' && (
         <Popup label={t('coachSchedule:notPublished')} onClose={() => setSheet({ kind: 'closed' })} keepOnTapOutside>
-            <span className="text-[16px] font-medium text-ink block" style={font}>{t('coachSchedule:notPublished')}</span>
-            <p className="text-[12px] text-ink-2" style={font}>
+            <span className="text-body font-medium text-ink block" style={font}>{t('coachSchedule:notPublished')}</span>
+            <p className="text-note text-ink-2" style={font}>
               {t('coachSchedule:noneEventsWentOut', { count: sheet.count })}
             </p>
             {sheet.weeks.length ? <>
               <ul role="alert" className="space-y-1">
-                {sheet.weeks.map(w => <li key={w.date} className="text-[12px] text-danger" style={font}>{overlapLine(w)}</li>)}
+                {sheet.weeks.map(w => <li key={w.date} className="text-note text-danger" style={font}>{overlapLine(w)}</li>)}
               </ul>
-              <p className="text-[12px] text-ink-2" style={font}>
+              <p className="text-note text-ink-2" style={font}>
                 {fixLine(sheet.weeks)}{t('coachSchedule:thenTapPublish')}
               </p>
-            </> : <p role="alert" className="text-[12px] text-danger" style={font}>{sheet.refusal}</p>}
+            </> : <p role="alert" className="text-note text-danger" style={font}>{sheet.refusal}</p>}
             {sheet.weeks[0] && (
               <button onClick={() => {
                 setSelected(sheet.weeks[0].date)
                 setSheet({ kind: 'closed' })
               }}
-                className="w-full py-3 rounded-xl text-[14px] font-medium"
+                className="w-full py-3 rounded-xl text-caption font-medium"
                 style={{ background: 'rgb(var(--t-brand))', color: 'rgb(var(--t-on-brand))' }}>
                 {t('coachSchedule:showDay', { day: formatEventDay(sheet.weeks[0].date) })}
               </button>
             )}
             <button onClick={() => setSheet({ kind: 'closed' })}
-              className="w-full py-2 text-[13px] text-ink-2" style={font}>
+              className="w-full py-2 text-meta text-ink-2" style={font}>
               {t('coachSchedule:close')}
             </button>
         </Popup>
@@ -909,7 +909,7 @@ export default function CoachSchedule() {
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block space-y-1">
-      <span className="block text-sm font-medium text-ink-2">{label}</span>
+      <span className="block text-caption font-medium text-ink-2">{label}</span>
       {children}
     </label>
   )

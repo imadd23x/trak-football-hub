@@ -45,7 +45,7 @@ import { shownObjective } from '@/lib/objective-words'
 
 export const eventPath = (event: { id: string }) => `/player/events/${encodeURIComponent(event.id)}`
 const card = 'rounded-2xl border border-line bg-surface'
-export const headLink = 'rounded-md text-sm font-medium text-ink-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary'
+export const headLink = 'rounded-md text-caption font-medium text-ink-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary'
 const match = (event: PlayerEvent) => event.kind === 'match' || event.kind === 'tournament'
 /** TRAK-827: moved to my-season, for Home's homework. */
 export { useAcademyZone } from '@/lib/my-season'
@@ -95,11 +95,11 @@ export function HomeLead({ event, childId, zone, matchday }: { event: PlayerEven
   const label = matchday ? 'common:matchday' : match(event) ? 'common:nextMatch' : 'common:nextUp'
   return <EventHero event={event} childId={childId} label={t(label)} when={when} start={start}>
     {match(event) && plan.data && <Link to={eventPath(event)}
-      className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-6 text-[15px] font-medium text-surface hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary">
+      className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-6 text-body font-medium text-surface hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary">
       {t('coachHome:gamePlan')}
     </Link>}
     {matchday ? place && <a href={place.mapsUrl} target="_blank" rel="noopener noreferrer"
-      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink/15 px-5 text-[15px] font-medium text-ink hover:bg-ink/25 focus-visible:ring-2 focus-visible:ring-primary">
+      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink/15 px-5 text-body font-medium text-ink hover:bg-ink/25 focus-visible:ring-2 focus-visible:ring-primary">
       <MapPin size={16} aria-hidden="true" />{t('common:directions')}
     </a>
       : self && absence.data && <CantMakeItButton event={{ ...event, absent: absence.data.has(event.id) }} child={{ id: childId, name: 'you' }} self />}
@@ -118,7 +118,7 @@ export function MatchdayDetails({ event, childId }: { event: PlayerEvent; childI
   ] as const).filter(([, , value]) => value)
   return <>
     {facts.length > 0 && <ul aria-label={t('common:eventFacts')} className={`m-0 list-none divide-y divide-line p-0 ${card}`}>
-      {facts.map(([icon, label, value]) => <li key={label} className="flex items-start gap-3 px-4 py-3 text-[15px]">
+      {facts.map(([icon, label, value]) => <li key={label} className="flex items-start gap-3 px-4 py-3 text-body">
         <span aria-hidden="true" className="mt-0.5 flex-none text-ink-3">{icon}</span>
         <span className="w-16 flex-none text-ink-3">{label}</span>
         <span className="min-w-0 flex-1 whitespace-pre-line text-ink">{value}</span>
@@ -165,7 +165,7 @@ export function WeekDayRows({ childId, events, changed }: { childId: string; eve
   const { t } = useTranslation()
   const row = useEventRows(childId, events, 'week-day', changed)
   return events.length ? <div className="grid gap-2 px-4 pb-4 laptop:px-5 laptop:pb-5">{events.map(row)}</div>
-    : <p className="m-0 px-5 pb-5 text-sm text-ink-3">{t('coachHome:nothingPlanned')}</p>
+    : <p className="m-0 px-5 pb-5 text-caption text-ink-3">{t('coachHome:nothingPlanned')}</p>
 }
 
 type Waiting = { at: string; key: string; node: ReactNode }
@@ -176,11 +176,11 @@ function OpenRow({ icon, title, line, to, label, action }: { icon: ReactNode; ti
   return <div className="flex items-center gap-3 px-5 py-4">
     <span aria-hidden="true" className="grid size-10 flex-none place-items-center rounded-xl bg-raised text-ink-2">{icon}</span>
     <span className="grid min-w-0 flex-1">
-      <span className="text-[15px] font-medium text-ink">{title}</span>
-      <span className="text-sm text-ink-3">{line}</span>
+      <span className="text-body font-medium text-ink">{title}</span>
+      <span className="text-caption text-ink-3">{line}</span>
     </span>
     <Link to={to} aria-label={`${action ?? t('coachHome:open')}: ${label}`}
-      className="inline-flex min-h-9 items-center rounded-full bg-ink px-4 text-sm font-medium text-surface hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary">
+      className="inline-flex min-h-9 items-center rounded-full bg-ink px-4 text-caption font-medium text-surface hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary">
       {action ?? t('coachHome:open')}
     </Link>
   </div>
@@ -245,7 +245,7 @@ export function FromCoach({ childId }: { childId: string }) {
   return <section aria-labelledby="home-from-coach" className="arc grid gap-3">
     <SectionLabel id="home-from-coach"><span className="inline-flex items-center gap-2">
       {heading}
-      <span aria-label={t('common:waitingCount', { count: items.length })} className="grid min-w-5 place-items-center rounded-full bg-ink px-1.5 text-[11px] font-semibold tracking-normal text-surface">
+      <span aria-label={t('common:waitingCount', { count: items.length })} className="grid min-w-5 place-items-center rounded-full bg-ink px-1.5 text-note font-semibold tracking-normal text-surface">
         {items.length}
       </span>
     </span></SectionLabel>
@@ -268,7 +268,7 @@ export function WorkingOn() {
         return <li key={objective.id}>
           <Link to={`/player/development/objectives/${encodeURIComponent(objective.id)}`}
             className="grid gap-3 px-5 py-4 hover:bg-raised focus-visible:bg-raised">
-            <span className="flex items-center justify-between gap-3 text-[15px] font-medium text-ink">
+            <span className="flex items-center justify-between gap-3 text-body font-medium text-ink">
               {shownObjective(objective.title)}<ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
             </span>
             <ObjectivePath label={shownObjective(objective.title)} now={now} before={before} />
@@ -300,8 +300,8 @@ export function YourSeason({ childId }: { childId: string }) {
         [t('nav:trainings'), training?.attended ?? 0]]
       return <dl className={`m-0 grid grid-cols-2 gap-[5px] p-[5px] tablet:grid-cols-4 ${card}`}>{counts.map(([label, value]) =>
         <div key={label} className="flex flex-col-reverse items-center gap-1 rounded-[var(--radius-menu-item)] bg-raised px-3 py-4 text-center">
-        <dt className="text-sm text-ink-3">{label}</dt>
-        <dd data-figure="" className="m-0 font-kit text-[40px] leading-none text-ink">{value}</dd>
+        <dt className="text-caption text-ink-3">{label}</dt>
+        <dd data-figure="" className="m-0 font-kit kit-card leading-none text-ink">{value}</dd>
       </div>)}</dl>
     }}
   </Section>

@@ -23,26 +23,26 @@ export function LineUpCard({ lineUp, look = false }: { lineUp: LineUp; look?: bo
   return (
     <section aria-labelledby="line-up" className="arc rounded-2xl border border-line bg-surface p-5 laptop:p-6">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="line-up" className="text-[17px] font-medium text-ink">{t('common:lineUp')}</h2>
-        {formation && <span className="text-sm text-ink-3">{formation}</span>}
+        <h2 id="line-up" className="text-heading font-medium text-ink">{t('common:lineUp')}</h2>
+        {formation && <span className="text-caption text-ink-3">{formation}</span>}
       </div>
       {formation ? <BoardPitch className="mt-3" label={t('common:startingLineUp', { formation })} shape={formation} format={format} place={(slot, at) => {
         const player = starters.get(slot)
         return player && <div key={slot} style={at}
           className={`absolute grid w-[56px] -translate-x-1/2 -translate-y-1/2 justify-items-center gap-1 rounded-xl p-1 tablet:w-[76px] ${player.you ? look ? 'bg-you/20 ring-2 ring-you' : 'bg-brand/15 ring-2 ring-brand' : ''}`}>
           <BoardFace name={player.name} size={wide ? 'md' : 'sm'} />
-          <span className="max-w-full truncate rounded bg-surface/90 px-0.5 text-[11px] font-medium leading-4 text-ink tablet:text-[12px]">{shown(player)}</span>
+          <span className="max-w-full truncate rounded bg-surface/90 px-0.5 text-note font-medium leading-4 text-ink">{shown(player)}</span>
         </div>
       }} />
         // A plan saved with no formation has no pitch to draw: the starters as a list.
         : starters.size > 0 && <>
-          <h3 className="mt-4 text-sm font-medium text-ink">{t('common:starting')}</h3>
+          <h3 className="mt-4 text-caption font-medium text-ink">{t('common:starting')}</h3>
           <ul aria-label={t('common:starting')} className={chips}>
             {[...starters].sort(([a], [b]) => a - b).map(([slot, player]) => <li key={slot}><Badge tone={player.you ? 'success' : 'neutral'}>{shown(player)}</Badge></li>)}
           </ul>
         </>}
       {bench.length > 0 && <>
-        <h3 className="mt-4 text-sm font-medium text-ink">{t('common:bench')}</h3>
+        <h3 className="mt-4 text-caption font-medium text-ink">{t('common:bench')}</h3>
         <ul aria-label={t('common:bench')} className={chips}>
           {bench.map((player, i) => <li key={i}><Badge tone={player.you ? 'success' : 'neutral'}>{shown(player)}</Badge></li>)}
         </ul>

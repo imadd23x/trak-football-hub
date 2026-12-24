@@ -18,7 +18,7 @@ export function SectionCard({ title, label, titleAs: Title = 'h3', pill, action,
   return <Tag aria-labelledby={title ? titleId : undefined} aria-label={label} className="grid gap-6 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
     {(title || pill || action) && <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 flex-wrap items-center gap-3">
-        {title && <Title id={titleId} className="text-xl font-bold tracking-[-0.01em] text-ink">{title}</Title>}
+        {title && <Title id={titleId} className="text-card font-semibold tracking-[-0.01em] text-ink">{title}</Title>}
         {pill}
       </div>
       {action}

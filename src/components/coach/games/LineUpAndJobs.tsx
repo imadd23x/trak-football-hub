@@ -169,23 +169,23 @@ export function LineUpAndJobs({ form, onFormChange, who, locked = false, copy = 
           is inside each panel: a display class on the panel itself would override `hidden` and show both. */}
       <TabsContent value="bench" forceMount hidden={list !== 'bench'} {...dropOn('list:bench')} className={`rounded-xl ${lit('list:bench')}`}>
         {bench.length === 0
-          ? <p className="text-sm text-ink-2">{starters.size + leftOut.length + notComing.length > 0 ? t('coachMatches:nobodyBench')
+          ? <p className="text-caption text-ink-2">{starters.size + leftOut.length + notComing.length > 0 ? t('coachMatches:nobodyBench')
             : seasonPlan.on ? t('coachMatches:nobodySquad') : t('coachMatches:nobodyCanCome')}</p>
           : faces(bench, 'bench')}
       </TabsContent>
       <TabsContent value="not_selected" forceMount hidden={list !== 'not_selected'} {...dropOn('list:not_selected')} className={`rounded-xl ${lit('list:not_selected')}`}>
         <div className="grid gap-3">
-        <p className="text-sm text-ink-3">{t('coachMatches:notSelectedNote')}</p>
+        <p className="text-caption text-ink-3">{t('coachMatches:notSelectedNote')}</p>
         {leftOut.length === 0
-          ? <p className="text-sm text-ink-2">{locked ? t('coachMatches:nobodyLeftOutLocked') : t('coachMatches:nobodyLeftOut')}</p>
+          ? <p className="text-caption text-ink-2">{locked ? t('coachMatches:nobodyLeftOutLocked') : t('coachMatches:nobodyLeftOut')}</p>
           : faces(leftOut, 'not selected')}
         </div>
       </TabsContent>
       <TabsContent value="not_attending" forceMount hidden={list !== 'not_attending'} {...dropOn('list:not_attending')} className={`rounded-xl ${lit('list:not_attending')}`}>
         <div className="grid gap-3">
-        <p className="text-sm text-ink-3">{t('coachMatches:notAttendingNote')}</p>
+        <p className="text-caption text-ink-3">{t('coachMatches:notAttendingNote')}</p>
         {notComing.length === 0
-          ? <p className="text-sm text-ink-2">{locked ? t('coachMatches:nobodyMarked') : t('coachMatches:everyoneComing')}</p>
+          ? <p className="text-caption text-ink-2">{locked ? t('coachMatches:nobodyMarked') : t('coachMatches:everyoneComing')}</p>
           : faces(notComing, 'not attending')}
         </div>
       </TabsContent>
@@ -203,10 +203,10 @@ export function LineUpAndJobs({ form, onFormChange, who, locked = false, copy = 
       <div className="grid gap-5 tablet:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] tablet:items-start">
         <section aria-labelledby="plan-pitch" className="grid min-w-0 content-start gap-4 rounded-2xl bg-surface p-5 laptop:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="plan-pitch" className="text-lg font-medium text-ink">{t('coachMatches:lineUp')}</h2>
-            {locked ? <span className="text-sm text-ink-2">{shape}</span>
+            <h2 id="plan-pitch" className="text-heading font-medium text-ink">{t('coachMatches:lineUp')}</h2>
+            {locked ? <span className="text-caption text-ink-2">{shape}</span>
               // 4b: the shape is a small select in the card's title row.
-              : <div className="flex items-center gap-2"><span aria-hidden="true" className="text-sm text-ink-2">{t('coachMatches:shape')}</span>
+              : <div className="flex items-center gap-2"><span aria-hidden="true" className="text-caption text-ink-2">{t('coachMatches:shape')}</span>
                 <span className="arc"><MorphSelect label={t('coachSquad:fmFormatAndShape')} hideLabel items={shapeItems()} value={shape} onValueChange={setShape}
                   searchable={false} panelWidth={200} /></span></div>}
           </div>
@@ -215,11 +215,11 @@ export function LineUpAndJobs({ form, onFormChange, who, locked = false, copy = 
             onSelect={slot => setTarget(starters.has(slot) ? { kind: 'player', id: starters.get(slot)!.id } : { kind: 'slot', slot })} />
           <DragGhost drag={drag?.drag ?? null} />
           <MarkersKey />
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-2">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-caption text-ink-2">
             <span>{filled === total ? t('coachSquad:fmStartersBench', { starters: filled, bench: bench.length })
               : t('coachSquad:fmStartersPartial', { filled, total, count: total - filled, bench: bench.length })}</span>
             {!locked && <button type="button" onClick={undo} disabled={!history.length}
-              className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-brand disabled:text-ink-3 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-md px-2 text-caption font-medium text-brand disabled:text-ink-3 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               <Undo2 size={16} aria-hidden="true" />{t('coachSquad:fmUndo')}</button>}
           </div>
         </section>
@@ -230,8 +230,8 @@ export function LineUpAndJobs({ form, onFormChange, who, locked = false, copy = 
             <div className="flex items-center gap-3">
               {picked && <BoardFace name={picked.name} picture={pictures.get(picked.id)} size="lg" />}
               <div className="grid min-w-0 flex-1 gap-0.5">
-                <h2 className="truncate text-lg font-medium text-ink">{title}</h2>
-                {picked && <p className="text-sm text-ink-2">{detail(picked)}</p>}
+                <h2 className="truncate text-heading font-medium text-ink">{title}</h2>
+                {picked && <p className="text-caption text-ink-2">{detail(picked)}</p>}
               </div>
               {order.length > 1 && <div className="flex shrink-0 gap-2">
                 <button type="button" onClick={() => step(-1)} aria-label={t('coachMatches:previousPlayer')} className={arrow}><ChevronLeft size={18} aria-hidden="true" /></button>

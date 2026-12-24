@@ -77,10 +77,10 @@ export default function ParentHome() {
   const recognition = award && <section id="recognition" className="mt-5 grid gap-2" aria-labelledby="recognition-heading">
     <h2 id="recognition-heading" className={familyH2}>{t('family:recognition')}</h2>
     <div className={familyCard}>
-      <p className="text-sm text-foreground">{awardName(award.award_type)}</p>
-      {award.awarded_for && <p className="text-xs text-muted-foreground mt-2">{award.awarded_for}</p>}
-      {award.note && <p className="text-sm text-foreground mt-2 italic">&ldquo;{award.note}&rdquo;</p>}
-      <p className="text-xs text-muted-foreground mt-2">{formatParentDate(award.created_at)}</p>
+      <p className="text-caption text-foreground">{awardName(award.award_type)}</p>
+      {award.awarded_for && <p className="text-note text-muted-foreground mt-2">{award.awarded_for}</p>}
+      {award.note && <p className="text-caption text-foreground mt-2 italic">&ldquo;{award.note}&rdquo;</p>}
+      <p className="text-note text-muted-foreground mt-2">{formatParentDate(award.created_at)}</p>
     </div>
   </section>
 
@@ -102,7 +102,7 @@ export default function ParentHome() {
         {loginQuery.isError ? <ParentLoadError message={t('family:loginsFailed')} onRetry={() => {void loginQuery.refetch()}} />
           : loginQuery.data?.some(login => !login.ready) && <button onClick={()=>navigate('/parent/consent')}
             className="w-full text-left rounded-xl border border-primary/30 bg-primary/10 p-4 mb-4">
-            <p className="text-sm text-foreground">{t('family:finishLogin')}</p>
+            <p className="text-caption text-foreground">{t('family:finishLogin')}</p>
           </button>}
         <ParentFamilyContent>
           {hasError ? <ParentLoadError onRetry={() => { void matchQuery.refetch(); void developmentQuery.refetch() }} />
@@ -124,7 +124,7 @@ export default function ParentHome() {
               </div>
             ) : (
               <>
-                {details && <p className="text-xs text-muted-foreground text-center -mt-1 pb-4">
+                {details && <p className="text-note text-muted-foreground text-center -mt-1 pb-4">
                   {[position, details.current_club, details.age_group].filter(Boolean).join(', ')}
                 </p>}
                 {/* TRAK-163: the selected child's week, Monday to Sunday, under the header. */}
@@ -136,9 +136,9 @@ export default function ParentHome() {
                 {matches.length > 0 && (
                   // TRAK-435: no rating average; a match from Matches has none, so it read "Not rated" for good.
                   <section className="rounded-xl p-5 mb-4 bg-card border border-border" aria-label="Recorded matches summary">
-                    <MetadataLabel text="MATCHES" /><p className="text-3xl font-light mt-2 text-foreground">{matches.length}</p>
+                    <MetadataLabel text="MATCHES" /><p className="text-title font-normal mt-2 text-foreground">{matches.length}</p>
                     <div className="flex gap-5 pt-4 mt-4 border-t border-border">
-                      {(['W', 'D', 'L'] as const).map(result => <div key={result} className="text-sm text-foreground">
+                      {(['W', 'D', 'L'] as const).map(result => <div key={result} className="text-caption text-foreground">
                         {matches.filter(match => matchResult(match) === result).length} <span className="text-muted-foreground">{result}</span>
                       </div>)}
                     </div>

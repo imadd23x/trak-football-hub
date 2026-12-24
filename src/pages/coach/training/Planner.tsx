@@ -252,21 +252,21 @@ function PlannerBody({ training, saved, draft, past, players, open, logistics, c
 
   // The page's header holds the training's name, when and where (TRAK-456), so the tab starts at its steps.
   return <div className="grid gap-6 pt-2">
-    {start.added && <p role="status" className={`rounded-xl px-4 py-3 text-sm ${start.added.how === 'full' ? 'bg-warning/15 text-ink' : 'bg-raised text-ink-2'}`}>
+    {start.added && <p role="status" className={`rounded-xl px-4 py-3 text-caption ${start.added.how === 'full' ? 'bg-warning/15 text-ink' : 'bg-raised text-ink-2'}`}>
       {start.added.how === 'added' ? t('coachTraining:addedAtEnd', { name: start.added.name })
         : start.added.how === 'there' ? t('coachTraining:alreadyIn', { name: start.added.name, part: start.added.part ? partName(start.added.part) : '' })
         : t('coachTraining:notAddedFull', { name: start.added.name, max: PARTS_MAX })}</p>}
-    {start.copiedFrom && <p role="status" className="rounded-xl bg-raised px-4 py-3 text-sm text-ink-2">
+    {start.copiedFrom && <p role="status" className="rounded-xl bg-raised px-4 py-3 text-caption text-ink-2">
       {t('coachTraining:copiedFrom', { from: start.copiedFrom })}</p>}
     <div className="arc"><Stepper label={t('coachTraining:planningSteps')} steps={steps} current={step} onStepSelect={go} jumpAhead /></div>
-    {problem && <p role="alert" className="text-[15px] text-danger">{problem}</p>}
+    {problem && <p role="alert" className="text-body text-danger">{problem}</p>}
 
     {/* Plan session one column (25 Nov mockup): the part being planned across the page, Your session under it. */}
     {part ? <>
       <section aria-label={partName(part.name)} className="arc grid min-w-0 gap-5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="grid min-w-0 gap-1">
-            <p className="text-sm font-medium text-ink-2">{[t('coachTraining:partOf', { n: step + 1, total: parts.length }), partNote(part.type)].filter(Boolean).join(', ')}</p>
+            <p className="text-caption font-medium text-ink-2">{[t('coachTraining:partOf', { n: step + 1, total: parts.length }), partNote(part.type)].filter(Boolean).join(', ')}</p>
             {/* TRAK-877 (Imad, 17 Dec): "for the rename of the drill or exercise, use ui arc's inline edit component". */}
             <InlineEdit key={part.key} as="h2" label={t('coachTraining:rename')} value={partName(part.name)} words={inlineEditWords()}
               validate={next => next.trim() ? null : t('coachTraining:partNameEmpty')}
@@ -287,16 +287,16 @@ function PlannerBody({ training, saved, draft, past, players, open, logistics, c
               return <li key={`${d.source}:${d.trak_drill ?? d.club_drill ?? d.drill_id ?? d.name}`} className="grid grid-rows-[1fr_auto] gap-1">
                 <DrillTile drill={d} picked={isSameDrill(d, part.drill)} tag={tagFor(d, part.type, all, usage, bookmarks)} onPick={() => pick(d)} />
                 {lib && <button type="button" aria-label={t('coachTraining:viewDrillNamed', { name: lib.name })} onClick={() => setViewing(lib)}
-                  className="justify-self-start rounded px-1 py-1 text-sm font-medium text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t('coachTraining:viewDrill')}</button>}
+                  className="justify-self-start rounded px-1 py-1 text-caption font-medium text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t('coachTraining:viewDrill')}</button>}
                 {/* TRAK-641: a club drill's View drill opens its own page; the draft keeps the plan meanwhile. */}
                 {d.source === 'club' && d.club_drill && <Link to={clubDrillPath(d.club_drill)} aria-label={t('coachTraining:viewDrillNamed', { name: d.name })}
-                  className="justify-self-start rounded px-1 py-1 text-sm font-medium text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t('coachTraining:viewDrill')}</Link>}
+                  className="justify-self-start rounded px-1 py-1 text-caption font-medium text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t('coachTraining:viewDrill')}</Link>}
               </li>
             })}
             {/* TRAK-404 (Kostas, 10 Nov): a fourth choice, any drill from the Drill Library. */}
             <li className="grid grid-rows-[1fr_auto] gap-1"><ActionTile icon="search" label={t('coachTraining:findAnother')} onClick={() => setSheet('more')} />
               {/* As tall as a View drill link, so this tile ends level with the others. */}
-              <span aria-hidden className="invisible px-1 py-1 text-sm">{t('coachTraining:viewDrill')}</span></li>
+              <span aria-hidden className="invisible px-1 py-1 text-caption">{t('coachTraining:viewDrill')}</span></li>
           </ul>
         </div>
         {/* Rename is the pencil above; move and remove sit here, by the part they change. The last part has no Next:
@@ -387,7 +387,7 @@ function TrainingShare({ training, publish }: { training: Training & EventRow; p
 /** TRAK-404: says quietly that the draft saved itself. */
 function DraftNote({ saving, saved }: { saving: boolean; saved: boolean }) {
   const { t } = useTranslation()
-  return <span role="status" className="text-sm text-ink-3">{saving ? t('coachTraining:savingDraft') : saved ? t('coachSchedule:draftSaved') : ''}</span>
+  return <span role="status" className="text-caption text-ink-3">{saving ? t('coachTraining:savingDraft') : saved ? t('coachSchedule:draftSaved') : ''}</span>
 }
 
 /** TRAK-404 (Kostas, 10 Nov): an icon alone removes a part; its name is still read out. TRAK-455: a bin, not an ×. */

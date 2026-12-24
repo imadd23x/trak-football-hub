@@ -56,7 +56,7 @@ export default function CoachAnnouncement() {
   let list
   if (posted.isError) list = <LoadError what={t('coachTasks:yourAnnouncements')} onRetry={() => void posted.refetch()} retrying={posted.isFetching} />
   else if (!posted.data) list = <PostsOutline label={t('coachTasks:loading')} rows={2} />
-  else if (!posted.data.length) list = <p className="text-sm text-ink-2">{t('coachTasks:nonePosted')}</p>
+  else if (!posted.data.length) list = <p className="text-caption text-ink-2">{t('coachTasks:nonePosted')}</p>
   else list = posted.data.map(item => <PostedCard key={item.id} item={item} showSquad={coachSquad.squads.length >= 2} onWithdrawn={() => void posted.refetch()} />)
 
   return (
@@ -67,7 +67,7 @@ export default function CoachAnnouncement() {
         <div className="grid gap-6">
           <AnnouncementForm squads={coachSquad.squads} picked={coachSquad.squad} known={coachSquad.ready} onPosted={() => void posted.refetch()} />
           <section aria-labelledby="posted-announcements" className="grid scroll-mt-5 gap-3 laptop:scroll-mt-[84px]">
-            <h2 id="posted-announcements" className="text-lg font-medium text-ink">{t('coachTasks:posted')}</h2>
+            <h2 id="posted-announcements" className="text-heading font-medium text-ink">{t('coachTasks:posted')}</h2>
             {list}
           </section>
         </div>
@@ -96,13 +96,13 @@ function PostedCard({ item, showSquad, onWithdrawn }: { item: Posted; showSquad:
     item.got_it_by && t('coachTasks:gotItBy', { day: shortDay(dayAsDate(item.got_it_by)!) }), item.withdrawn_at && t('coachTasks:withdrawn')]
   return (
     <article className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-      <p className="text-sm text-ink-3">{facts.filter(Boolean).join(', ')}</p>
-      <p className="whitespace-pre-wrap break-words text-base text-ink">{item.body}</p>
-      {item.link && <a href={item.link} target="_blank" rel="noopener noreferrer" className="w-fit text-sm font-medium text-brand underline">{t('coachTasks:openLink')}</a>}
+      <p className="text-caption text-ink-3">{facts.filter(Boolean).join(', ')}</p>
+      <p className="whitespace-pre-wrap break-words text-body text-ink">{item.body}</p>
+      {item.link && <a href={item.link} target="_blank" rel="noopener noreferrer" className="w-fit text-caption font-medium text-brand underline">{t('coachTasks:openLink')}</a>}
       {item.got_it_by && <WhoAnswered about={item.id} name={about} />}
       {!item.withdrawn_at && (asking
         ? <div className="grid gap-2">
-            <p className="text-sm text-ink-2">{t('coachTasks:withdrawAsk')}</p>
+            <p className="text-caption text-ink-2">{t('coachTasks:withdrawAsk')}</p>
             <div className="flex gap-2">
               <Button size="sm" variant="danger" loading={busy} aria-label={`${t('coachTasks:withdraw')}: ${about}`} onClick={() => void withdraw()}>{t('coachTasks:withdraw')}</Button>
               <Button size="sm" variant="ghost" onClick={() => setAsking(false)}>{t('coachTasks:keep')}</Button>

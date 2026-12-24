@@ -22,7 +22,7 @@ import { useMatchPlans, useSquadMatches } from './useSquadMatches'
    face opening the season plan with that player. TRAK-551's Needs your attention stays, under the season objectives.
    Status words have no box (TRAK-915). TRAK-971: no Results here any more; a season plan is about objectives, and
    past matches live in Matches. */
-const H = 'text-[17px] font-semibold text-ink'
+const H = 'text-heading font-semibold text-ink'
 const KIT = 'font-kit font-normal leading-none'
 
 export function PlanDropdown({ coachId, squad, plan, onOpenPlayer }: {
@@ -58,9 +58,9 @@ export function PlanDropdown({ coachId, squad, plan, onOpenPlayer }: {
       <h3 id={`plan-players-${squad}`} className={H}>{t('seasonPlan:playerObjectivesTitle')}</h3>
       <ul className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-5 p-0 laptop:grid-cols-4">
         {groups.map(group => <li key={group.key} data-group={group.key} className="grid content-start gap-2.5">
-          <span className="flex items-center gap-2 text-[15px] text-ink-2">
+          <span className="flex items-center gap-2 text-body text-ink-2">
             <i aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: DOT[group.key] }} />
-            {progressLabel(group.key)}<b className={`${KIT} text-2xl text-ink`}>{group.players.length}</b>
+            {progressLabel(group.key)}<b className={`${KIT} kit-row text-ink`}>{group.players.length}</b>
           </span>
           {group.players.length > 0 && <span className="flex flex-wrap gap-1.5">{group.players.map(p => (
             <button key={p.id} type="button" title={p.player_name} aria-label={t('seasonPlan:openPlayerObjectives', { name: p.player_name })}
@@ -100,9 +100,9 @@ function ReportLine({ startsOn, endsOn, every, today, lastSent, sharedOn }: {
   const months = weeks.flatMap(w => (w.month ? [w.month] : []))
   return <section aria-labelledby={id} className="arc grid gap-5 rounded-2xl bg-brand px-4 pb-4 pt-5 text-on-brand laptop:px-7 laptop:pb-6 laptop:pt-6">
     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-      <h3 id={id} className="text-[17px] font-semibold">{t('seasonPlan:reportRhythm', { rhythm: rhythmText(every, endsOn) })}</h3>
-      <p className="flex items-baseline gap-1.5 text-sm text-on-brand/70">
-        <b className={`${KIT} text-[34px] text-on-brand`}>{t('seasonPlan:objWorked', { worked: sent, count: reports.length })}</b>{t('seasonPlan:reportsSentWord')}
+      <h3 id={id} className="text-heading font-semibold">{t('seasonPlan:reportRhythm', { rhythm: rhythmText(every, endsOn) })}</h3>
+      <p className="flex items-baseline gap-1.5 text-caption text-on-brand/70">
+        <b className={`${KIT} kit-row text-on-brand`}>{t('seasonPlan:objWorked', { worked: sent, count: reports.length })}</b>{t('seasonPlan:reportsSentWord')}
       </p>
     </div>
     <div className="relative mx-3 h-[72px]">
@@ -117,17 +117,17 @@ function ReportLine({ startsOn, endsOn, every, today, lastSent, sharedOn }: {
             <i aria-hidden="true" className={`block size-4 rounded-full ${POINT[w === firstDue ? 'due' : w.kind]}`} />
             {/* As TRAK-924's ruler: near either end of the season the label keeps inside the card, drawn over the number beside it. */}
             {w === firstDue
-              ? <span aria-hidden="true" className={`absolute top-6 z-[1] whitespace-nowrap rounded-full bg-attention px-1 text-[11px] font-semibold leading-5 text-on-attention laptop:px-2 laptop:text-xs ${
+              ? <span aria-hidden="true" className={`absolute top-6 z-[1] whitespace-nowrap rounded-full bg-attention px-1 text-note font-semibold leading-5 text-on-attention laptop:px-2 ${
                 place(w.report.day) < 12 ? 'left-0' : place(w.report.day) > 88 ? 'right-0' : 'left-1/2 -translate-x-1/2'}`}>
                 <span className="laptop:hidden">{t('seasonPlan:rulerDueShort')}</span><span className="hidden laptop:inline">{t('seasonPlan:rulerDue')}</span>
               </span>
-              : <span aria-hidden="true" className="text-xs tabular-nums leading-5 text-on-brand/80">{w.report.n}</span>}
+              : <span aria-hidden="true" className="text-note tabular-nums leading-5 text-on-brand/80">{w.report.n}</span>}
           </li>
         })}
       </ol>
       <span aria-hidden="true" title={evalDay(today)} className="absolute top-[4px] size-2 -translate-x-1/2 rounded-full bg-on-brand" style={{ left: at(today) }} />
       {months.map((m, i) => <span key={m} aria-hidden="true" style={{ left: at(m) }}
-        className={`absolute bottom-0 whitespace-nowrap text-xs text-on-brand/60 ${i % 2 ? '' : 'hidden laptop:block'}`}>{monthName(m)}</span>)}
+        className={`absolute bottom-0 whitespace-nowrap text-note text-on-brand/60 ${i % 2 ? '' : 'hidden laptop:block'}`}>{monthName(m)}</span>)}
     </div>
   </section>
 }
@@ -146,26 +146,26 @@ function Objectives({ objectives, matches, plans }: {
   const stuck = objectives.filter(o => measures?.get(o.id)?.stuck)
   return <section aria-labelledby={id} className="grid gap-3 rounded-2xl bg-raised p-5 laptop:px-6">
     <h3 id={id} className={H}>{t('seasonPlan:seasonObjectives')}</h3>
-    {objectives.length === 0 ? <p className="text-sm text-ink-3">{t('seasonPlan:noneSelected')}</p>
+    {objectives.length === 0 ? <p className="text-caption text-ink-3">{t('seasonPlan:noneSelected')}</p>
       : <ul className="m-0 grid list-none divide-y divide-line p-0">{objectives.map(o => {
         const m = measures?.get(o.id)
         return <li key={o.id} className="grid gap-2 py-3.5 first:pt-0 last:pb-0">
-          <span className="text-base font-medium text-ink">{shownObjective(o.title)}</span>
+          <span className="text-body font-medium text-ink">{shownObjective(o.title)}</span>
           {measures && (m?.matches ? <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <span aria-hidden="true" className="flex flex-wrap gap-1">{Array.from({ length: m.matches }, (_, i) =>
               <i key={i} className={`size-3 rounded-[3px] ${i < m.worked ? 'bg-brand' : 'bg-line'}`} />)}</span>
-            <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap text-[13.5px] text-ink-2">
-              <b className={`${KIT} text-[21px] text-ink`}>{t('seasonPlan:objWorked', { worked: m.worked, count: m.matches })}</b>{t('seasonPlan:objWorkedWord')}
+            <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap text-meta text-ink-2">
+              <b className={`${KIT} kit-row text-ink`}>{t('seasonPlan:objWorked', { worked: m.worked, count: m.matches })}</b>{t('seasonPlan:objWorkedWord')}
             </span>
-          </span> : <span className="text-sm text-ink-3">{t('seasonPlan:noMatchYet')}</span>)}
+          </span> : <span className="text-caption text-ink-3">{t('seasonPlan:noMatchYet')}</span>)}
         </li>
       })}</ul>}
     {/* TRAK-551: kept. A white tile with the yellow of everything waiting on the coach down its left edge. */}
     {stuck.length > 0 && <div role="status" className="grid grid-cols-[4px_minmax(0,1fr)] gap-3 rounded-[10px] bg-surface p-3">
       <span aria-hidden="true" className="rounded" style={{ background: 'rgb(var(--t-attention))' }} />
       <div className="grid gap-0.5">
-        <h4 className="text-sm font-medium text-ink">{t('seasonPlan:needsAttention')}</h4>
-        {stuck.map(o => <p key={o.id} className="text-sm text-ink-2">{t('seasonPlan:didntWorkLastTwo', { title: shownObjective(o.title) })}</p>)}
+        <h4 className="text-caption font-medium text-ink">{t('seasonPlan:needsAttention')}</h4>
+        {stuck.map(o => <p key={o.id} className="text-caption text-ink-2">{t('seasonPlan:didntWorkLastTwo', { title: shownObjective(o.title) })}</p>)}
       </div>
     </div>}
   </section>

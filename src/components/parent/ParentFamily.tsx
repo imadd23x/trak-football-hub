@@ -20,9 +20,9 @@ export function ParentLoadError({ onRetry, message }: {
   const { t } = useTranslation()
   return (
     <div role="alert" className="rounded-xl border border-border bg-card p-4 my-4">
-      <p className="text-sm text-foreground">{message ?? t('family:childLoadFailed')}</p>
-      <p className="text-sm text-muted-foreground mt-1">{t('family:checkConnection')}</p>
-      <button onClick={onRetry} className="mt-3 min-h-11 px-4 rounded-lg border border-border text-sm text-foreground focus-visible:ring-2 focus-visible:ring-primary">
+      <p className="text-caption text-foreground">{message ?? t('family:childLoadFailed')}</p>
+      <p className="text-caption text-muted-foreground mt-1">{t('family:checkConnection')}</p>
+      <button onClick={onRetry} className="mt-3 min-h-11 px-4 rounded-lg border border-border text-caption text-foreground focus-visible:ring-2 focus-visible:ring-primary">
         {t('common:retry')}
       </button>
     </div>
@@ -31,7 +31,7 @@ export function ParentLoadError({ onRetry, message }: {
 
 export function ParentLoading() {
   const { t } = useTranslation()
-  return <p role="status" className="py-6 text-sm text-muted-foreground">{t('common:loading')}</p>
+  return <p role="status" className="py-6 text-caption text-muted-foreground">{t('common:loading')}</p>
 }
 
 /* TRAK-181: a family's child picker. A native select (on iPhone a tap opens
@@ -48,7 +48,7 @@ export function FamilySelect({ id, value, onChange, disabled, children }: {
   return (
     <div className="relative">
       <select id={id} value={value} onChange={onChange} disabled={disabled}
-        className="w-full min-h-11 appearance-none rounded-xl border border-border bg-card pl-3 pr-10 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-primary">
+        className="w-full min-h-11 appearance-none rounded-xl border border-border bg-card pl-3 pr-10 text-caption text-foreground focus-visible:ring-2 focus-visible:ring-primary">
         {children}
       </select>
       <ChevronDown size={16} aria-hidden data-testid="family-select-chevron"
@@ -64,7 +64,7 @@ export function ParentChildSelector() {
   if (!selectedChild) return null
   return (
     <div className="mb-4">
-      <label htmlFor={id} className="block text-xs text-muted-foreground mb-2">{t('family:following')}</label>
+      <label htmlFor={id} className="block text-note text-muted-foreground mb-2">{t('family:following')}</label>
       <FamilySelect id={id} value={selectedChild.id} onChange={event => selectChild(event.target.value)}>
         {children.map(child => <option key={child.id} value={child.id}>{child.name}</option>)}
       </FamilySelect>
@@ -109,7 +109,7 @@ export function ParentFamilyContent({ children }: { children: ReactNode }) {
       {/* TRAK-98: roster guardians approve before the child has an account, so
           "open the parent invite" was the wrong instruction. */}
       <p className="text-foreground">{t('family:noChildYet')}</p>
-      <p className="text-sm text-muted-foreground mt-2">{t('family:noChildText')}</p>
+      <p className="text-caption text-muted-foreground mt-2">{t('family:noChildText')}</p>
     </div>
   )
   return <>{children}</>
@@ -118,7 +118,7 @@ export function ParentFamilyContent({ children }: { children: ReactNode }) {
 export function ParentRating({ rating, missing }: { rating: number | null | undefined; missing?: string }) {
   const { t } = useTranslation()
   return rating == null || !Number.isFinite(rating)
-    ? <span className="text-xs text-muted-foreground">{missing ?? t('family:notRated')}</span>
+    ? <span className="text-note text-muted-foreground">{missing ?? t('family:notRated')}</span>
     : <BandPill band={scoreToBand(rating)} />
 }
 
@@ -145,11 +145,11 @@ export function ParentAssessmentBands({ assessment }: { assessment: ParentAssess
         const rated = score != null && Number.isFinite(score)
         const band = rated ? BANDS.find(item => item.word.toLowerCase() === scoreToBand(score)) : null
         return <div key={category.label} className="flex items-center gap-3">
-          <span className="w-24 text-xs text-muted-foreground">{category.label}</span>
+          <span className="w-24 text-note text-muted-foreground">{category.label}</span>
           <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden" aria-hidden="true">
             {rated && <div className="h-full rounded-full" style={{ width: `${Math.max(0, Math.min(10, score)) * 10}%`, backgroundColor: scoreColor(score) }} />}
           </div>
-          <span className={`text-xs w-20 text-right ${band ? 'text-ink' : 'text-muted-foreground'}`}>{band ? bandWord(band.word) : t('coachSquad:notAssessed')}</span>
+          <span className={`text-note w-20 text-right ${band ? 'text-ink' : 'text-muted-foreground'}`}>{band ? bandWord(band.word) : t('coachSquad:notAssessed')}</span>
         </div>
       })}
     </div>

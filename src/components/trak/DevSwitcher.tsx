@@ -43,13 +43,13 @@ export function DevSwitcher() {
               key={acc.role}
               onClick={() => switchTo(acc)}
               disabled={busy !== null}
-              className="w-full px-4 py-3 text-left text-[13px] font-medium flex items-center gap-2.5 hover:bg-raised transition-colors disabled:opacity-50 border-b border-line last:border-0"
+              className="w-full px-4 py-3 text-left text-meta font-medium flex items-center gap-2.5 hover:bg-raised transition-colors disabled:opacity-50 border-b border-line last:border-0"
             >
               <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: acc.color }} />
               <span style={{ color: acc.color }}>
                 {busy === acc.role ? 'Switching...' : acc.label}
               </span>
-              <span className="text-[10px] text-ink-3 ml-auto" style={{ fontFamily: 'var(--t-font-mono)' }}>
+              <span className="text-note text-ink-3 ml-auto" style={{ fontFamily: 'var(--t-font-mono)' }}>
                 {acc.email.replace('@trak.dev', '')}
               </span>
             </button>
@@ -59,7 +59,7 @@ export function DevSwitcher() {
       <div className="flex justify-end">
         <button
           onClick={() => setOpen(o => !o)}
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-[10px] font-bold tracking-wider transition-all"
+          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-note font-semibold tracking-wider transition-all"
           style={{
             background: open ? 'rgb(var(--t-brand) / 0.18)' : 'rgb(var(--t-ground) / 0.85)',
             border: `1px solid ${open ? 'rgb(var(--t-brand) / 0.45)' : 'rgb(var(--t-line-strong))'}`,

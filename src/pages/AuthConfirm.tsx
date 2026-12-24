@@ -71,14 +71,14 @@ const AuthConfirm = () => {
     <div className="app-container flex flex-col items-center justify-center px-6 py-12 min-h-screen text-center">
       {error ? (
         <>
-          <h1 className="text-2xl text-foreground mb-3">{error === USED_LINK ? t('signIn:linkAlreadyUsed') : t('signIn:couldntConfirm')}</h1>
-          <p className="text-sm text-muted-foreground mb-8 max-w-[320px]">{error === USED_LINK ? t('signIn:confirmUsedLink') : error === INCOMPLETE ? t('signIn:confirmIncomplete') : error}</p>
-          <a href="/" className="text-primary text-sm font-semibold">{t('signIn:goToSignIn')}</a>
+          <h1 className="text-title text-foreground mb-3">{error === USED_LINK ? t('signIn:linkAlreadyUsed') : t('signIn:couldntConfirm')}</h1>
+          <p className="text-caption text-muted-foreground mb-8 max-w-[320px]">{error === USED_LINK ? t('signIn:confirmUsedLink') : error === INCOMPLETE ? t('signIn:confirmIncomplete') : error}</p>
+          <a href="/" className="text-primary text-caption font-semibold">{t('signIn:goToSignIn')}</a>
         </>
       ) : (
         <>
-          <h1 className="text-2xl text-foreground mb-3">{t('signIn:confirming')}</h1>
-          <p className="text-sm text-muted-foreground">{t('signIn:oneMoment')}</p>
+          <h1 className="text-title text-foreground mb-3">{t('signIn:confirming')}</h1>
+          <p className="text-caption text-muted-foreground">{t('signIn:oneMoment')}</p>
         </>
       )}
     </div>

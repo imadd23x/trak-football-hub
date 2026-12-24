@@ -112,12 +112,12 @@ function Sessions() {
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <div>
-            <p className="text-[9px] tracking-[0.12em] uppercase text-ink-3 mb-0.5"
+            <p className="text-note tracking-[0.12em] uppercase text-ink-3 mb-0.5"
               style={{ fontFamily: 'var(--t-font-mono)' }}>Player</p>
-            <h1 className="text-[22px] font-light text-ink leading-tight"
+            <h1 className="text-card font-normal text-ink leading-tight"
               style={{ fontFamily: 'var(--t-font)' }}>Sessions</h1>
           </div>
-          {showMatches && <span className="text-[10px] text-ink-3" style={{ fontFamily: 'var(--t-font-mono)' }}>
+          {showMatches && <span className="text-note text-ink-3" style={{ fontFamily: 'var(--t-font-mono)' }}>
             {/* TRAK-170: matches played, not the upcoming ones listed below it. */}
             {failed ? '—' : `${filtered.length} ${filtered.length === 1 ? 'match' : 'matches'} played`}
           </span>}
@@ -132,7 +132,7 @@ function Sessions() {
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className="px-3 py-1.5 rounded-full text-[11px] whitespace-nowrap transition-colors flex-shrink-0"
+              className="px-3 py-1.5 rounded-full text-note whitespace-nowrap transition-colors flex-shrink-0"
               style={{
                 background: filter === f ? 'rgb(var(--t-brand) / 0.12)' : 'rgb(var(--t-raised))',
                 border: filter === f ? '1px solid rgb(var(--t-brand) / 0.3)' : '1px solid rgb(var(--t-line))',
@@ -149,10 +149,10 @@ function Sessions() {
         {!showMatches ? null : failed ? (
           <LoadError what="your matches" onRetry={retry} retrying={loading} />
         ) : loading ? (
-          <p className="text-ink-3 text-sm mt-4">Loading…</p>
+          <p className="text-ink-3 text-caption mt-4">Loading…</p>
         ) : filtered.length === 0 ? (
           // TRAK-170 (live run 3): this list is matches already played; upcoming ones sit above it.
-          <p className="text-ink-3 text-sm mt-4">{filter === 'All' ? 'No past matches yet.' : `No past ${filter.toLowerCase()} matches yet.`}</p>
+          <p className="text-ink-3 text-caption mt-4">{filter === 'All' ? 'No past matches yet.' : `No past ${filter.toLowerCase()} matches yet.`}</p>
         ) : (
           <div className="space-y-2">
             {filtered.map(m => (
@@ -175,7 +175,7 @@ function Sessions() {
         {hasMore && filter === 'All' && !failed && (
           <>
             {pageFailed && (
-              <p className="mt-4 text-[11px] text-ink-3 text-center leading-relaxed" role="alert">
+              <p className="mt-4 text-note text-ink-3 text-center leading-relaxed" role="alert">
                 Couldn't load the next matches. Nothing is missing from your record —
                 tap again to retry.
               </p>
@@ -183,7 +183,7 @@ function Sessions() {
             <button
               onClick={loadMore}
               disabled={loadingMore}
-              className="w-full mt-2 py-3 rounded-xl text-[11px] tracking-[0.08em] uppercase text-ink-3 border border-line bg-transparent active:bg-raised transition-colors disabled:opacity-40"
+              className="w-full mt-2 py-3 rounded-xl text-note tracking-[0.08em] uppercase text-ink-3 border border-line bg-transparent active:bg-raised transition-colors disabled:opacity-40"
               style={{ fontFamily: 'var(--t-font-mono)' }}
             >
               {loadingMore ? 'Loading…' : pageFailed ? 'Retry' : 'Load more'}

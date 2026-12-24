@@ -241,10 +241,10 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
     const { name, state } = invitation
     if (embedded) return (
       <ConsentSurface face="invitation" labelledBy="consent-title" aboveNav>
-        <p id="consent-title" role="status" className="text-[15px] text-ink">
+        <p id="consent-title" role="status" className="text-body text-ink">
           {t(state === 'sent' ? 'consent:inviteSent' : state === 'sending' ? 'consent:inviteSending' : 'consent:inviteFailed', { name })}
         </p>
-        <p className="text-[13px] text-ink-2 mt-1">{t('consent:inviteSavedShort', { name })}</p>
+        <p className="text-meta text-ink-2 mt-1">{t('consent:inviteSavedShort', { name })}</p>
         <div className="flex gap-2 mt-4">
           <ArcButton size="lg" variant="secondary" className="flex-1" disabled={state === 'sending'}
             onClick={() => { void inviteChild(invitation.rosterChildId, name) }}>{t('consent:sendAgain')}</ArcButton>
@@ -255,10 +255,10 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
     return (
       <MobileShell>
         <div className="p-6 flex flex-col gap-3">
-          <p role="status" className="text-sm text-foreground">
+          <p role="status" className="text-caption text-foreground">
             {t(state === 'sent' ? 'consent:inviteSent' : state === 'sending' ? 'consent:inviteSending' : 'consent:inviteFailed', { name })}
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-note text-muted-foreground">
             {t('consent:inviteSavedLong', { name })}
           </p>
           <Button variant="outline" disabled={state === 'sending'}
@@ -276,8 +276,8 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
 
   if (loadError && embedded) return (
     <ConsentSurface face="error" labelledBy="consent-title" aboveNav>
-      {savedFor && <p role="status" className="text-[13px] text-ink-2 mb-1">{t('consent:savedFor', { name: savedFor })}</p>}
-      <p id="consent-title" role="alert" className="text-[15px] text-ink">{loadError}</p>
+      {savedFor && <p role="status" className="text-meta text-ink-2 mb-1">{t('consent:savedFor', { name: savedFor })}</p>}
+      <p id="consent-title" role="alert" className="text-body text-ink">{loadError}</p>
       <ArcButton size="lg" variant="secondary" className="w-full mt-4" onClick={() => { void load() }}>{t('common:retry')}</ArcButton>
     </ConsentSurface>
   )
@@ -285,7 +285,7 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
   if (loading) {
     return (
       <MobileShell>
-        <div className="p-6 text-muted-foreground text-sm">{t('common:loading')}</div>
+        <div className="p-6 text-muted-foreground text-caption">{t('common:loading')}</div>
       </MobileShell>
     )
   }
@@ -294,8 +294,8 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
     return (
       <MobileShell>
         <div className="p-6">
-          {savedFor && <p role="status" className="text-sm text-foreground mb-2">{t('consent:savedFor', { name: savedFor })}</p>}
-          <p role="alert" className="text-sm text-foreground mb-4">{loadError}</p>
+          {savedFor && <p role="status" className="text-caption text-foreground mb-2">{t('consent:savedFor', { name: savedFor })}</p>}
+          <p role="alert" className="text-caption text-foreground mb-4">{loadError}</p>
           <Button onClick={() => { void load() }} variant="outline">{t('common:retry')}</Button>
         </div>
       </MobileShell>
@@ -303,7 +303,7 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
   }
 
   if (logins.length > 0 && !child) return <MobileShell><div className="p-6 flex flex-col gap-4">
-    <h1 className="text-xl text-foreground">{t('consent:loginsTitle')}</h1>
+    <h1 className="text-card text-foreground">{t('consent:loginsTitle')}</h1>
     {logins.map(item => <Button key={item.roster_child_id} onClick={() => setLoginChild(item)}>
       {t(item.ready ? 'consent:viewLogin' : 'consent:createLogin', { name: item.first_name })}
     </Button>)}
@@ -315,8 +315,8 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
       <MobileShell width="wide">
         <div className="pb-28">
           <FamilyPage title={t('consent:approvalsTitle')} from={{ label: t('nav:home'), href: '/parent/home' }}>
-            <p className="text-[15px] font-medium text-ink">{t('consent:nothingTitle')}</p>
-            <p className="mt-1 text-[15px] text-ink-2">{t('consent:nothingText')}</p>
+            <p className="text-body font-medium text-ink">{t('consent:nothingTitle')}</p>
+            <p className="mt-1 text-body text-ink-2">{t('consent:nothingText')}</p>
             <ArcButton size="lg" variant="secondary" className="mt-5" onClick={() => navigate('/parent/home')}>{t('consent:goHome')}</ArcButton>
           </FamilyPage>
         </div>
@@ -342,7 +342,7 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
      waiting and the coach sees "waiting for a parent". */
   const picker = children.length > 1 && (
     <div>
-      <label htmlFor="approval-child" className="block text-sm text-muted-foreground mb-2">{t('consent:childToApprove')}</label>
+      <label htmlFor="approval-child" className="block text-caption text-muted-foreground mb-2">{t('consent:childToApprove')}</label>
       <FamilySelect id="approval-child" value={child.key} disabled={submitting}
         onChange={event => {
           if (submittingNow.current) return
@@ -361,9 +361,9 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
   const surface = (
       <ConsentSurface face={face} labelledBy="consent-title" aboveNav={embedded}>
         {face === 'bar' ? <>
-          {embedded && children.length > 1 && <p className="text-[13px] text-ink-2 mb-1">{t('consent:waitingCount', { index: children.indexOf(child) + 1, count: children.length })}</p>}
-          <p id="consent-title" className="text-[16px] font-medium text-ink">{t('consent:barTitle', { name: firstName })}</p>
-          <p className="text-[14px] text-ink-2 mt-1">{t('consent:barText')}</p>
+          {embedded && children.length > 1 && <p className="text-meta text-ink-2 mb-1">{t('consent:waitingCount', { index: children.indexOf(child) + 1, count: children.length })}</p>}
+          <p id="consent-title" className="text-body font-medium text-ink">{t('consent:barTitle', { name: firstName })}</p>
+          <p className="text-caption text-ink-2 mt-1">{t('consent:barText')}</p>
           <div className="flex gap-2 mt-4">
             <ArcButton size="lg" className="flex-1" onClick={() => setFace('details')}>{t('consent:approve')}</ArcButton>
             <ArcButton size="lg" variant="secondary" className="flex-1" onClick={reject}>{t('consent:reject')}</ArcButton>
@@ -374,7 +374,7 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
           {/* Imad, 16 Oct: a way back, as Arc's panel has. */}
           <div className="flex items-start justify-between gap-3">
             <h2 id="consent-title" tabIndex={-1} ref={panelHeading}
-              className="text-[17px] font-medium text-ink outline-none">{t('consent:panelTitle', { name: firstName })}</h2>
+              className="text-heading font-medium text-ink outline-none">{t('consent:panelTitle', { name: firstName })}</h2>
             <button type="button" aria-label={t('consent:closeDetails')} disabled={submitting} onClick={() => setFace('bar')}
               className="-mr-2 -mt-1 grid size-8 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-raised focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50">
               <X size={16} aria-hidden="true" />
@@ -383,7 +383,7 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
           {/* Locked while the approval saves, so the stored choices are the ones on screen. */}
           <fieldset disabled={submitting} className="contents">
           <div className="mt-4">
-            <p className="text-[13px] text-ink-2 mb-2">{t('consent:youAre', { name: firstName })}</p>
+            <p className="text-meta text-ink-2 mb-2">{t('consent:youAre', { name: firstName })}</p>
             <SegmentedControl label={t('consent:relationship', { name: firstName })} value={relationship}
               onValueChange={value => updateDraft({ relationship: value as ApprovalDraft['relationship'] })}
               options={[{ value: 'parent', label: t('consent:parent') }, { value: 'legal_guardian', label: t('consent:legalGuardian') }]} />
@@ -392,24 +392,24 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
             {CONSENT_PURPOSES.map(purpose => (
               <li key={purpose.key} className="py-3">
                 <div className="flex items-center justify-between gap-3">
-                  <p id={`purpose-${purpose.key}`} className="text-[15px] text-ink">{purposeLabel(purpose.key)}</p>
+                  <p id={`purpose-${purpose.key}`} className="text-body text-ink">{purposeLabel(purpose.key)}</p>
                   {purpose.required
-                    ? <span className="text-[12px] text-ink-2">{t('consent:alwaysOn')}</span>
+                    ? <span className="text-note text-ink-2">{t('consent:alwaysOn')}</span>
                     : <Switch aria-labelledby={`purpose-${purpose.key}`} checked={Boolean(optional[purpose.key])} disabled={submitting}
                         onCheckedChange={checked => updateDraft({ optional: { ...optional, [purpose.key]: checked } })} />}
                 </div>
-                <p className="text-[13px] text-ink-2 mt-1">{purposeDetail(purpose.key, firstName)}</p>
+                <p className="text-meta text-ink-2 mt-1">{purposeDetail(purpose.key, firstName)}</p>
               </li>
             ))}
           </ul>
           </fieldset>
-          <p className="text-[12px] text-ink-2 mt-3 leading-relaxed">{consentStatement(firstName)}</p>
+          <p className="text-note text-ink-2 mt-3 leading-relaxed">{consentStatement(firstName)}</p>
           <div className="flex gap-2 mt-4">
             <ArcButton size="lg" className="flex-1" loading={submitting} onClick={() => { void handleSubmit() }}>{t('consent:approve')}</ArcButton>
             <ArcButton size="lg" variant="secondary" className="flex-1" disabled={submitting} onClick={reject}>{t('consent:reject')}</ArcButton>
           </div>
         </div> : <>
-          <p id="consent-title" role="status" className="text-[15px] text-ink">
+          <p id="consent-title" role="status" className="text-body text-ink">
             {t('consent:rejected', { name: firstName })}
           </p>
           <div className="flex gap-2 mt-4">
@@ -424,11 +424,11 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
   return (
     <MobileShell>
       <div className="px-6 py-8 flex flex-col gap-5">
-        {savedFor && <p role="status" className="text-sm text-muted-foreground">{t('consent:savedFor', { name: savedFor })}</p>}
+        {savedFor && <p role="status" className="text-caption text-muted-foreground">{t('consent:savedFor', { name: savedFor })}</p>}
         {picker}
         <div>
-          <h1 className="text-2xl text-foreground mb-2 break-words">{t('consent:pageTitle', { name: child.full_name })}</h1>
-          <p className="text-sm text-muted-foreground">{t('consent:pageText', { name: firstName })}</p>
+          <h1 className="text-title text-foreground mb-2 break-words">{t('consent:pageTitle', { name: child.full_name })}</h1>
+          <p className="text-caption text-muted-foreground">{t('consent:pageText', { name: firstName })}</p>
         </div>
       </div>
 
@@ -448,5 +448,5 @@ export default function ParentConsent() {
   // the current parent's choices. Old promises retain an unmounted instance.
   return user
     ? <ParentConsentAccount key={user.id} parentId={user.id} />
-    : <MobileShell><div className="p-6 text-muted-foreground text-sm">{i18n.t('common:loading')}</div></MobileShell>
+    : <MobileShell><div className="p-6 text-muted-foreground text-caption">{i18n.t('common:loading')}</div></MobileShell>
 }

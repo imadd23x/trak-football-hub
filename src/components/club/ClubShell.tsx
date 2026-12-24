@@ -13,14 +13,13 @@ export function ClubShell({ children }: { children: ReactNode }) {
 
 export function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <div
+    <div className="text-note"
       style={{
         fontFamily: 'var(--t-font-mono)',
-        fontSize: 9,
         fontWeight: 500,
         textTransform: 'uppercase',
         letterSpacing: '0.12em',
-        color: 'rgb(var(--t-ink-3))',
+        color: 'rgb(var(--t-ink-3))'
       }}
     >
       {children}
@@ -48,7 +47,7 @@ export function ClubHeader({ club, coaches = 0 }: { club?: string; coaches?: num
   const { t } = useTranslation()
   return (
     <div className="mb-6">
-      <h1 style={{ fontFamily: 'var(--t-font)', fontWeight: 300, fontSize: 28, color: 'rgb(var(--t-ink))' }}>
+      <h1 className="text-title" style={{ fontFamily: 'var(--t-font)', fontWeight: 400, color: 'rgb(var(--t-ink))' }}>
         {club || t('parked:academy')}
       </h1>
       <div className="mt-3 flex gap-2">
@@ -62,7 +61,7 @@ export function ClubHeader({ club, coaches = 0 }: { club?: string; coaches?: num
 export function Pill({ label, accent = false }: { label: string; accent?: boolean }) {
   return (
     <span
-      className="inline-flex items-center px-3 py-1 rounded-full text-xs"
+      className="inline-flex items-center px-3 py-1 rounded-full text-note"
       style={
         accent
           ? { color: 'rgb(var(--t-brand))', background: 'rgb(var(--t-brand) / 0.12)', border: '1px solid rgb(var(--t-brand) / 0.25)' }

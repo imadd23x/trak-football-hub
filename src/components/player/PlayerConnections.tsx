@@ -55,8 +55,8 @@ export function PlayerConnections() {
   return (
     <section aria-label="Connections" className="rounded-2xl px-4 pt-4 pb-1 border border-line bg-surface">
       <MetadataLabel text="CONNECTIONS" />
-      {state === 'loading' && <p role="status" className="py-3 text-sm text-ink-2">Loading connections…</p>}
-      {state === 'error' && <div role="alert" className="py-3 text-sm text-ink-2">
+      {state === 'loading' && <p role="status" className="py-3 text-caption text-ink-2">Loading connections…</p>}
+      {state === 'error' && <div role="alert" className="py-3 text-caption text-ink-2">
         Connections could not be loaded. <button onClick={() => setAttempt(value => value + 1)} className="underline">Retry connections</button>
       </div>}
       {state === 'ready' && <>
@@ -73,8 +73,8 @@ function ConnectionRow({ label, names }: { label: string; names: string[] }) {
     <div className="py-3 flex items-center gap-2 border-b border-line last:border-b-0">
       {/* TRAK-960: no green/red dot; the words say whether it's connected. */}
       <div className="min-w-0">
-        <div className="text-[9px] font-medium uppercase tracking-[0.12em] text-ink-3" style={{ fontFamily: 'var(--t-font-mono)' }}>{label}</div>
-        <div className={`truncate text-[13px] ${connected ? 'text-ink' : 'text-ink-3'}`}>{connected ? names.join(', ') : 'Not connected'}</div>
+        <div className="text-note font-medium uppercase tracking-[0.12em] text-ink-3" style={{ fontFamily: 'var(--t-font-mono)' }}>{label}</div>
+        <div className={`truncate text-meta ${connected ? 'text-ink' : 'text-ink-3'}`}>{connected ? names.join(', ') : 'Not connected'}</div>
       </div>
     </div>
   )

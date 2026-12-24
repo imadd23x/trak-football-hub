@@ -21,11 +21,11 @@ export function MatchClock({ game }: { game: EventRow }) {
   }, [over])
 
   if (clock === 'before') return null
-  if (clock === 'over') return <p className="flex items-center gap-2 text-base font-medium text-ink"><LockIcon size={18} />{t('coachMatches:locked')}</p>
+  if (clock === 'over') return <p className="flex items-center gap-2 text-body font-medium text-ink"><LockIcon size={18} />{t('coachMatches:locked')}</p>
   const ht = clock.minute === 'HT'
   return (
     <div className="grid w-full max-w-[224px] justify-items-center gap-2">
-      <p aria-hidden="true" className="text-[28px] font-normal leading-7 tracking-[-0.02em] text-ink tabular-nums">{ht ? t('coachMatches:clockHT') : `${clock.minute}'`}</p>
+      <p aria-hidden="true" className="text-title font-normal leading-7 tracking-[-0.02em] text-ink tabular-nums">{ht ? t('coachMatches:clockHT') : `${clock.minute}'`}</p>
       <div role="progressbar" aria-label={t('coachMatches:matchClock')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clock.share * 100)}
         aria-valuetext={ht ? t('coachMatches:halfTime') : t('coachMatches:minuteN', { minute: clock.minute })}
         className="h-[7px] w-full overflow-hidden rounded-full border border-line bg-raised">

@@ -14,13 +14,13 @@ export function ParentAssessmentCard({ assessment, active = true, showOpenLink =
   // TRAK-229: a light card like the rest; the bands carry their own colours.
   return <div className="rounded-xl bg-card border border-border p-5">
     <div className="flex items-center justify-between gap-2 mb-4">
-      <p className="min-w-0 text-sm text-foreground">{formatParentDate(assessment.created_at)}</p>
+      <p className="min-w-0 text-caption text-foreground">{formatParentDate(assessment.created_at)}</p>
       {/* TRAK-815: stages have no overall band. */}
       {assessment.scale !== 'stages' && <ParentRating rating={assessment.coach_rating} missing="Not assessed" />}
     </div>
     <ParentAssessmentBands assessment={assessment} />
-    {progressLine && <p className="mt-3 text-sm text-muted-foreground">{progressLine}</p>}
+    {progressLine && <p className="mt-3 text-caption text-muted-foreground">{progressLine}</p>}
     {showOpenLink && <Link to={openHref ?? `/parent/assessment/${encodeURIComponent(assessment.id)}`} tabIndex={active ? 0 : -1}
-      className="inline-flex min-h-11 items-center mt-3 text-sm text-primary focus-visible:ring-2 focus-visible:ring-primary">Open assessment</Link>}
+      className="inline-flex min-h-11 items-center mt-3 text-caption text-primary focus-visible:ring-2 focus-visible:ring-primary">Open assessment</Link>}
   </div>
 }

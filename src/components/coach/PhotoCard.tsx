@@ -40,16 +40,16 @@ export function PhotoCard({ id, kind, href, heading, day, time, title, details, 
         className={`absolute inset-0 -z-10 size-full object-cover ${BAND[kind]}`} />
       <h2 id={id} className="sr-only">{heading}</h2>
       <div className="z-10 grid min-w-0 justify-items-start gap-1">
-        <p className="text-sm text-ink">{day}</p>
-        <p className="font-kit text-[62px] leading-[0.9] text-ink">{time ?? '–'}</p>
-        <Link to={href} className="mt-1 break-words text-[22px] font-medium leading-tight text-ink after:absolute after:inset-0 after:content-['']">{title}</Link>
-        {details && <p className="text-sm text-ink">{details}</p>}
-        {academy && <p className="text-xs text-ink">{academy}</p>}
+        <p className="text-caption text-ink">{day}</p>
+        <p className="font-kit kit-hero leading-[0.9] text-ink">{time ?? '–'}</p>
+        <Link to={href} className="mt-1 break-words text-card font-medium leading-tight text-ink after:absolute after:inset-0 after:content-['']">{title}</Link>
+        {details && <p className="text-caption text-ink">{details}</p>}
+        {academy && <p className="text-note text-ink">{academy}</p>}
       </div>
       <div className="pointer-events-none z-10 mt-auto flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="pointer-events-auto flex flex-wrap items-center gap-3">{children}<span className="pointer-events-none">{status}</span></div>
         {Date.parse(startsAt) > Date.now() && <div className="ml-auto grid w-[min(100%,360px)] justify-items-end gap-2">
-          <p aria-hidden="true" className="text-[13px] font-medium text-ink-2">{countdownLabel}</p>
+          <p aria-hidden="true" className="text-meta font-medium text-ink-2">{countdownLabel}</p>
           <Countdown className="w-full !justify-end" target={startsAt} label={countdownLabel} completeLabel={null}
             locale={i18n.language} onComplete={onStart} />
         </div>}

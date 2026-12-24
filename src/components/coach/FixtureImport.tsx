@@ -150,7 +150,7 @@ export function FixtureImport({ onConfirm, existingKeys }: FixtureImportProps) {
         className="rounded-2xl border border-dashed border-line-strong px-4 py-6 text-center"
       >
         <FileUp size={22} className="mx-auto text-ink-3" />
-        <label className="mt-3 inline-block cursor-pointer rounded-xl bg-brand px-4 py-2 text-[13px] font-semibold text-on-brand">
+        <label className="mt-3 inline-block cursor-pointer rounded-xl bg-brand px-4 py-2 text-meta font-semibold text-on-brand">
           {t('coachSchedule:fxChoose')}
           <input
             type="file"
@@ -159,8 +159,8 @@ export function FixtureImport({ onConfirm, existingKeys }: FixtureImportProps) {
             onChange={e => { void takeFile(e.target.files?.[0]); e.target.value = '' }}
           />
         </label>
-        <p className="mt-2 text-[12px] text-ink-3">{t('coachSchedule:fxOrDrop')}</p>
-        <p className="mt-3 text-[12px] text-ink-3">
+        <p className="mt-2 text-note text-ink-3">{t('coachSchedule:fxOrDrop')}</p>
+        <p className="mt-3 text-note text-ink-3">
           {t('coachSchedule:fxCsvOnly')}{' '}
           <a href={TEMPLATE_HREF} download="trak-fixtures-template.csv" className="text-brand underline">
             {t('coachSchedule:fxDownloadTemplate')}
@@ -169,17 +169,17 @@ export function FixtureImport({ onConfirm, existingKeys }: FixtureImportProps) {
       </div>
 
       {fileProblem && (
-        <div role="alert" className="rounded-2xl border border-destructive/40 px-4 py-3 text-[13px] text-destructive">
+        <div role="alert" className="rounded-2xl border border-destructive/40 px-4 py-3 text-meta text-destructive">
           {fileProblem.map(p => <p key={p}>{p}</p>)}
         </div>
       )}
 
-      {added !== null && <p className="text-[13px] text-success">{t('coachSchedule:fxAdded', { count: added })}</p>}
+      {added !== null && <p className="text-meta text-success">{t('coachSchedule:fxAdded', { count: added })}</p>}
 
       {loaded && (
         <>
-          {loaded.warnings.map(w => <p key={w} className="text-[12px] text-ink-3">{w}</p>)}
-          <p className="text-[12px] text-ink-2">
+          {loaded.warnings.map(w => <p key={w} className="text-note text-ink-3">{w}</p>)}
+          <p className="text-note text-ink-2">
             {[
               t('coachSchedule:fxToAdd', { count: toAdd.length }),
               needFixing > 0 ? t('coachSchedule:fxNeedFixing', { count: needFixing }) : null,
@@ -198,13 +198,13 @@ export function FixtureImport({ onConfirm, existingKeys }: FixtureImportProps) {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-[11px] text-ink-3">{t('coachSchedule:fxLine', { line: row.line })}</p>
-                      <p className="text-[13px] text-ink">
+                      <p className="text-note text-ink-3">{t('coachSchedule:fxLine', { line: row.line })}</p>
+                      <p className="text-meta text-ink">
                         {row.fixture ? summary(row.fixture) : (row.values.date || t('coachSchedule:fxNoDate'))}
                       </p>
-                      {row.fixture?.venue && <p className="text-[12px] text-ink-3">{row.fixture.venue}</p>}
-                      {knownRow && <p className="text-[12px] text-ink-3">{t('coachSchedule:fxAlreadyOn')}</p>}
-                      {row.problems.map(p => <p key={p} className="text-[12px] text-destructive">{p}</p>)}
+                      {row.fixture?.venue && <p className="text-note text-ink-3">{row.fixture.venue}</p>}
+                      {knownRow && <p className="text-note text-ink-3">{t('coachSchedule:fxAlreadyOn')}</p>}
+                      {row.problems.map(p => <p key={p} className="text-note text-destructive">{p}</p>)}
                     </div>
                     <div className="flex shrink-0 gap-1">
                       <button
@@ -229,13 +229,13 @@ export function FixtureImport({ onConfirm, existingKeys }: FixtureImportProps) {
                   {editing === row.line && (
                     <div className="mt-3 grid grid-cols-2 gap-2">
                       {EDIT_FIELDS.map(({ field, label, placeholder }) => (
-                        <label key={field} className="text-[11px] text-ink-3">
+                        <label key={field} className="text-note text-ink-3">
                           {t(label)}
                           <input
                             value={row.values[field]}
                             placeholder={placeholder.startsWith('coachSchedule:') ? t(placeholder as 'coachSchedule:fxEmptyForTraining') : placeholder}
                             onChange={e => update(row.line, field, e.target.value)}
-                            className="mt-1 w-full rounded-xl bg-raised px-3 py-1.5 text-[13px] text-ink outline-none"
+                            className="mt-1 w-full rounded-xl bg-raised px-3 py-1.5 text-meta text-ink outline-none"
                           />
                         </label>
                       ))}
@@ -247,19 +247,19 @@ export function FixtureImport({ onConfirm, existingKeys }: FixtureImportProps) {
           </ul>
 
           {saveFailed && (
-            <p role="alert" className="text-[13px] text-destructive">
+            <p role="alert" className="text-meta text-destructive">
               {t('coachSchedule:fxSaveFailed')}
             </p>
           )}
 
           {toAdd.length === 0 && needFixing === 0 ? (
-            <p className="text-[13px] text-ink-2">{t('coachSchedule:fxNothingNew')}</p>
+            <p className="text-meta text-ink-2">{t('coachSchedule:fxNothingNew')}</p>
           ) : (
             <button
               type="button"
               onClick={() => void confirm()}
               disabled={saving || needFixing > 0 || toAdd.length === 0}
-              className="w-full rounded-2xl bg-brand py-3 text-[14px] font-semibold text-on-brand disabled:opacity-40"
+              className="w-full rounded-2xl bg-brand py-3 text-caption font-semibold text-on-brand disabled:opacity-40"
             >
               {t('coachSchedule:fxAdd', { count: toAdd.length })}
             </button>

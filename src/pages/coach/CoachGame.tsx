@@ -70,7 +70,7 @@ export default function CoachGame() {
           retrying={game.isFetching || shares.isFetching} /></div></div>
         : game.isPending || plan.isPending || players.isPending || shares.isPending || evaluation.isPending
           ? <div className={ONE_COLUMN}>{trail}<EventPageOutline label={t('coachMatches:loadingMatch')} /></div>
-        : !game.data ? <div className={ONE_COLUMN}>{trail}<p className="pt-10 text-[15px] text-ink-2">{t('coachMatches:notInMatches')}</p></div>
+        : !game.data ? <div className={ONE_COLUMN}>{trail}<p className="pt-10 text-body text-ink-2">{t('coachMatches:notInMatches')}</p></div>
         // Keyed by match: a route that only changes :eventId must never carry one match's typing into another's.
         : <Game key={game.data.id} row={game.data} plan={plan} players={players} sharedAt={shares.data.get(game.data.id) ?? null} evaluation={evaluation} />}
     </div>
@@ -204,7 +204,7 @@ function Game({ row, plan, players, sharedAt, evaluation }: { row: EventRow; pla
       notice={tab === 'plan' ? planDraft.problem : tab === 'evaluation' ? evaluationDraft.problem : null}
       tabsLabel={t('coachMatches:thisMatch')} value={tab} onValueChange={next => setParams({ tab: next }, { replace: true })}
       tabs={cancelled ? [] : TABS.map(entry => ({ value: entry.id, label: t(entry.label), extra: extras[entry.id] || undefined }))}>
-      {cancelled ? <p className="pt-4 text-[15px] text-ink-2">{t('coachMatches:matchCancelled')}</p> : <>
+      {cancelled ? <p className="pt-4 text-body text-ink-2">{t('coachMatches:matchCancelled')}</p> : <>
         <PageHeaderPanel value="logistics">
           <div className="pt-4"><StatusPill tone={row.published ? 'done' : 'fact'} on="page">{row.published ? t('coachMatches:sharedBadge') : t('coachHome:stateDraft')}</StatusPill></div>
           <EventLogistics row={row} />

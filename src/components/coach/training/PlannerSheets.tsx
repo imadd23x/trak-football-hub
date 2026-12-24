@@ -43,20 +43,20 @@ export function AddPartSheet({ open, onClose, onAdd }: { open: boolean; onClose:
   return <BottomSheet className="arc" open={open} onOpenChange={next => { if (!next) onClose() }} detents={[0.92]} title={t('coachTraining:addAPart')}>
     <div className="grid gap-5 pb-4">
       <fieldset className="grid gap-2">
-        <legend className="mb-2 text-sm font-medium text-ink">{t('coachTraining:pickAPart')}</legend>
+        <legend className="mb-2 text-caption font-medium text-ink">{t('coachTraining:pickAPart')}</legend>
         <div className="grid grid-cols-1 gap-2 tablet:grid-cols-2">
           {PART_TYPES.map(type => <button key={type.key} type="button" aria-pressed={picked === type.key}
             onClick={() => { setPicked(type.key); setName(''); setProblem(null) }}
             className={`grid gap-1 rounded-xl border p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${picked === type.key ? 'border-brand bg-brand/10' : 'border-line bg-surface'}`}>
-            <span className="text-[15px] font-medium text-ink">{partName(type.name)}</span>
-            {partNote(type.key) && <span className="text-sm text-ink-3">{partNote(type.key)}</span>}
+            <span className="text-body font-medium text-ink">{partName(type.name)}</span>
+            {partNote(type.key) && <span className="text-caption text-ink-3">{partNote(type.key)}</span>}
           </button>)}
         </div>
       </fieldset>
       {/* TRAK-520: the example sits in the box, not under it. */}
       <Input label={t('coachTraining:orNameOwn')} placeholder={t('coachTraining:orNameOwnEx')} value={name}
         maxLength={PART_NAME_MAX} autoComplete="off" onChange={e => { setName(e.target.value); if (e.target.value.trim()) setPicked(null); setProblem(null) }} />
-      {problem && <p role="alert" className="text-[15px] text-danger">{problem}</p>}
+      {problem && <p role="alert" className="text-body text-danger">{problem}</p>}
       <div className="flex flex-wrap justify-end gap-2">
         <Button variant="secondary" onClick={onClose}>{t('coachSchedule:cancel')}</Button>
         <Button onClick={add}>{t('coachTraining:addPart')}</Button>
@@ -115,7 +115,7 @@ export function MoreDrillsSheet({ part, players, usage, bookmarks, club = [], on
       {/* TRAK-457: nothing used yet is an empty state (an icon, "No drills yet"), not a sentence. */}
       {groups.length === 0 ? filter === 'used' && !query.trim()
         ? <EmptyState icon={<ClipboardList size={24} strokeWidth={1.5} />} title={t('coachTraining:noneUsed')} />
-        : <p className="text-[15px] text-ink-2">{t('coachTraining:noDrillsMatch')}</p>
+        : <p className="text-body text-ink-2">{t('coachTraining:noDrillsMatch')}</p>
         : groups.map((group, i) => <section key={group.name} aria-label={group.name} className="grid gap-2">
           {/* TRAK-520 (Imad, 20 Nov): a rule where the rest of the Library starts, without "The rest of the Drill Library". */}
           {i === firstRest && i > 0 && <hr aria-hidden className="border-line" />}
@@ -127,9 +127,9 @@ export function MoreDrillsSheet({ part, players, usage, bookmarks, club = [], on
               const tag = tagFor(d, part.type, all, usage, bookmarks)
               return <li key={lib.id} className="flex items-center justify-between gap-3 py-3">
                 <div className="grid min-w-0 flex-1 gap-1">
-                  <p className="text-[15px] font-medium text-ink break-words">{lib.name}</p>
-                  <p className="text-[13px] text-ink-3">{[d.numbers, d.area].filter(Boolean).join(', ')}</p>
-                  {tag && <p className="text-[13px] text-brand">{tag}</p>}
+                  <p className="text-body font-medium text-ink break-words">{lib.name}</p>
+                  <p className="text-meta text-ink-3">{[d.numbers, d.area].filter(Boolean).join(', ')}</p>
+                  {tag && <p className="text-meta text-brand">{tag}</p>}
                 </div>
                 {picked ? <StatusPill tone="done">{t('coachTraining:picked')}</StatusPill>
                   : <Button size="sm" variant="secondary" aria-label={t('coachTraining:pickNamed', { name: lib.name })} onClick={() => onPick(d)}>{t('coachTraining:pick')}</Button>}
@@ -156,7 +156,7 @@ function ClubChoices({ part, club, query, onPick }: { part: Part; club: readonly
     { name: t('coachTraining:clubFor', { part: partName(part.name) }), drills: fits },
     { name: t('coachTraining:clubOthers'), drills: others },
   ].filter(g => g.drills.length)
-  if (!groups.length) return <p className="text-[15px] text-ink-2">{t('coachTraining:noDrillsMatch')}</p>
+  if (!groups.length) return <p className="text-body text-ink-2">{t('coachTraining:noDrillsMatch')}</p>
   return <>{groups.map((group, i) => <section key={group.name} aria-label={group.name} className="grid gap-2">
     {i > 0 && <hr aria-hidden className="border-line" />}
     <h3 className={HEADING}>{group.name}</h3>
@@ -167,9 +167,9 @@ function ClubChoices({ part, club, query, onPick }: { part: Part; club: readonly
         return <li key={drill.id} className="flex items-center justify-between gap-3 py-3">
           <ClubPicture src={drill.pictures[0] ? pictures.data?.[drill.pictures[0]] : undefined} className="w-[88px] flex-none rounded-lg border border-line" />
           <div className="grid min-w-0 flex-1 gap-1">
-            <p className="text-[15px] font-medium text-ink break-words">{drill.name}</p>
-            <p className="text-[13px] text-ink-3">{playersAndTime(drill)}</p>
-            {uses.isSuccess && <p className="text-[13px] text-brand">{t('coachTraining:clubUsedIn', { count: used })}</p>}
+            <p className="text-body font-medium text-ink break-words">{drill.name}</p>
+            <p className="text-meta text-ink-3">{playersAndTime(drill)}</p>
+            {uses.isSuccess && <p className="text-meta text-brand">{t('coachTraining:clubUsedIn', { count: used })}</p>}
           </div>
           {picked ? <StatusPill tone="done">{t('coachTraining:picked')}</StatusPill>
             : <Button size="sm" variant="secondary" aria-label={t('coachTraining:pickNamed', { name: drill.name })} onClick={() => onPick(fromClub(drill))}>{t('coachTraining:pick')}</Button>}

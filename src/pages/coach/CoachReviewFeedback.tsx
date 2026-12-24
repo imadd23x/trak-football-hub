@@ -186,7 +186,7 @@ export default function CoachReviewFeedback() {
           className="flex items-center justify-center w-[34px] h-[34px] rounded-xl bg-raised border border-line">
           <ChevronLeft size={16} className="text-ink-2" />
         </button>
-        <h1 className="flex-1 text-center text-[17px] font-semibold text-ink -ml-[34px] pointer-events-none">
+        <h1 className="flex-1 text-center text-heading font-semibold text-ink -ml-[34px] pointer-events-none">
           Review feedback
         </h1>
       </div>
@@ -196,11 +196,11 @@ export default function CoachReviewFeedback() {
           <LoadingSkeleton label="Loading…" rows={2} />
         ) : error ? (
           <div role="alert" className="rounded-2xl p-5 laptop:p-6 border border-line bg-surface">
-            <p className="text-[13px] text-ink-2">{error}</p>
+            <p className="text-meta text-ink-2">{error}</p>
           </div>
         ) : (
           <>
-            <p className="text-[12px] text-ink-3 leading-relaxed">
+            <p className="text-note text-ink-3 leading-relaxed">
               Nothing here reaches {playerName.split(' ')[0] || 'the player'} until you send it.
               Edit anything you don't agree with — the words that get published are yours.
             </p>
@@ -209,7 +209,7 @@ export default function CoachReviewFeedback() {
               <button
                 onClick={generate}
                 disabled={generating}
-                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-[14px] font-medium text-on-brand disabled:opacity-40"
+                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-caption font-medium text-on-brand disabled:opacity-40"
                 style={{ background: 'rgb(var(--t-brand))' }}
               >
                 {/* TRAK-959: no sparkle; the words say what the button does. */}
@@ -223,7 +223,7 @@ export default function CoachReviewFeedback() {
                 {published && (
                   <div className="rounded-xl px-3 py-2.5"
                     style={{ background: 'rgb(var(--t-brand) / 0.06)', border: '1px solid rgb(var(--t-brand) / 0.18)' }}>
-                    <p className="text-[11px] text-brand">
+                    <p className="text-note text-brand">
                       Sent — {playerName.split(' ')[0]} can read this now. Editing and sending
                       again replaces it.
                     </p>
@@ -237,7 +237,7 @@ export default function CoachReviewFeedback() {
                       value={point.title}
                       onChange={e => updatePoint(i, 'title', e.target.value)}
                       aria-label={`Point ${i + 1} title`}
-                      className="w-full bg-transparent text-[14px] text-ink outline-none border-b border-line pb-1.5"
+                      className="w-full bg-transparent text-caption text-ink outline-none border-b border-line pb-1.5"
                     />
                     {(['what', 'why', 'drill'] as const).map(field => (
                       <textarea
@@ -246,7 +246,7 @@ export default function CoachReviewFeedback() {
                         onChange={e => updatePoint(i, field, e.target.value)}
                         aria-label={`Point ${i + 1} ${field}`}
                         rows={2}
-                        className="w-full bg-transparent text-[12px] text-ink-2 outline-none resize-none leading-relaxed"
+                        className="w-full bg-transparent text-note text-ink-2 outline-none resize-none leading-relaxed"
                       />
                     ))}
                   </div>
@@ -259,14 +259,14 @@ export default function CoachReviewFeedback() {
                     onChange={e => setDraft({ ...draft, encouragement: e.target.value })}
                     aria-label="Closing encouragement"
                     rows={2}
-                    className="w-full bg-transparent text-[12px] text-ink-2 outline-none resize-none leading-relaxed"
+                    className="w-full bg-transparent text-note text-ink-2 outline-none resize-none leading-relaxed"
                   />
                 </div>
 
                 <button
                   onClick={publish}
                   disabled={publishing}
-                  className="w-full py-3.5 rounded-xl text-[14px] font-medium text-on-brand disabled:opacity-40"
+                  className="w-full py-3.5 rounded-xl text-caption font-medium text-on-brand disabled:opacity-40"
                   style={{ background: 'rgb(var(--t-brand))' }}
                 >
                   {publishing ? 'Sending…' : published ? 'Send update' : `Send to ${playerName.split(' ')[0] || 'player'}`}
@@ -275,7 +275,7 @@ export default function CoachReviewFeedback() {
                 <button
                   onClick={generate}
                   disabled={generating}
-                  className="w-full py-3 rounded-xl text-[12px] text-ink-3 border border-line disabled:opacity-40"
+                  className="w-full py-3 rounded-xl text-note text-ink-3 border border-line disabled:opacity-40"
                 >
                   {generating ? 'Drafting…' : 'Draft again'}
                 </button>

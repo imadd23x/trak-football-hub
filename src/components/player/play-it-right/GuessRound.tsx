@@ -24,8 +24,8 @@ export function GuessRound({ round, topic, tacticalNote, onFinish, onNext }: Rou
     <Title>{round.title}</Title>
     <Scene lines={round.scene} />
     <Ask>{round.ask}</Ask>
-    <p aria-hidden="true" className="m-0 grid justify-items-center gap-1 text-[15px] text-ink-2">
-      <span className="font-kit text-[88px] leading-none tabular-nums text-ink">{guess}</span>{unit}</p>
+    <p aria-hidden="true" className="m-0 grid justify-items-center gap-1 text-body text-ink-2">
+      <span className="font-kit kit-hero leading-none tabular-nums text-ink">{guess}</span>{unit}</p>
     {!locked ? <>
       <ElasticSlider label={t('playItRight:yourGuess')} showValue={false} showBubble={false} value={guess} onValueChange={setGuess} min={min} max={max} format={n => `${n} ${unit}`} />
       <div><Button onClick={() => { setLocked(true); onFinish() }}>{t('playItRight:lockIn')}</Button></div>
@@ -36,12 +36,12 @@ export function GuessRound({ round, topic, tacticalNote, onFinish, onNext }: Rou
           <span className="absolute inset-y-0 min-w-3.5 rounded-full bg-success" style={from === to ? { left: at(from), translate: '-50%' } : { left: at(from), right: `calc(100% - ${at(to)})` }} />
           <span className="absolute -top-1 size-[22px] -translate-x-1/2 rounded-full border-4 border-ink bg-surface" style={{ left: at(guess) }} />
         </div>
-        <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-[13px] text-ink-2">
+        <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-meta text-ink-2">
           <li className="flex items-center gap-1.5"><span aria-hidden="true" className="size-3.5 rounded-full border-[3px] border-ink bg-surface" />{t('playItRight:guessWas', { n: guess })}</li>
           <li className="flex items-center gap-1.5"><span aria-hidden="true" className="h-2.5 w-4 rounded-full bg-success" />{t('playItRight:answerIs', { answer })}</li>
         </ul>
       </div>
-      <p ref={said} tabIndex={-1} className="m-0 text-[15px] leading-snug text-ink focus:outline-none">
+      <p ref={said} tabIndex={-1} className="m-0 text-body leading-snug text-ink focus:outline-none">
         <b className="font-medium">{guess >= from && guess <= to ? t('playItRight:spotOn') : t('playItRight:itIs', { answer })}</b> {round.why}</p>
       <End topic={topic} tacticalNote={tacticalNote} onNext={onNext} />
     </Reveal>}

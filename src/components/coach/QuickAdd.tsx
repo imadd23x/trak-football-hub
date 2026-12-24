@@ -61,7 +61,7 @@ const TALL_FACES: ReadonlySet<string> = new Set<View>(['assess'])
 // The assessment's code loads when it's first opened, as its page does.
 const AssessmentForm = lazy(() => import('@/pages/coach/CoachAssessPage').then(page => ({ default: page.AssessmentForm })))
 
-const field = 'w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-[16px] text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary'
+const field = 'w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-body text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 /** Home or away as two pressed buttons: it starts unanswered, as on Schedule,
  *  so a fixture is never saved as Home because nobody chose (Tarek, #319). */
@@ -267,7 +267,7 @@ export function CoachCreate({ placement, quiet, onSaved }: { placement: 'bar' | 
       </>}
     </div>}
     {/* TRAK-127: New event is for what's coming, except a match already played or a training already held (`held`). */}
-    {(held ? error : datePassed ?? error) && <p role="alert" className="text-[12px] text-danger">{held ? error : datePassed ?? error}</p>}
+    {(held ? error : datePassed ?? error) && <p role="alert" className="text-note text-danger">{held ? error : datePassed ?? error}</p>}
     {held ? <Button size="md" className="w-full" loading={saving} onClick={() => void save('page')}>{kind === 'match' ? t('coachSchedule:saveAndEvaluate') : t('coachSchedule:saveAndTakeRegister')}</Button>
       : <div className="flex gap-2">
         <Button size="md" variant="ghost" className="flex-1" disabled={!!datePassed || saving} onClick={() => void save('page')}>{t('coachSchedule:moreDetails')}</Button>

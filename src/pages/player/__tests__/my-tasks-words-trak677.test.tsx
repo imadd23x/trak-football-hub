@@ -115,7 +115,7 @@ describe('TRAK-677: My tasks says what each task is about, in the language showi
     const said = within(panel).getByText('Απαντήσατε «Εντάξει»')
     expect(said.querySelector('svg')).toBeNull()
     // Kostas, 1 Dec: the bell's own detail size, smaller than the link beside it.
-    expect(said).toHaveClass('text-xs')
+    expect(said).toHaveClass('text-note')
     expect(said.parentElement?.querySelector('svg')).toBeNull()
     expect(within(panel).queryByRole('button', { name: /Εντάξει/ })).toBeNull()
   })

@@ -41,8 +41,8 @@ type Icon = ComponentType<LucideProps>
 function CardHead({ id, icon: Icon, title, end }: { id: string; icon: Icon; title: string; end?: ReactNode }) {
   return <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
     <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-[10px] bg-raised text-ink"><Icon size={18} strokeWidth={1.75} /></span>
-    <h3 id={id} className="min-w-0 break-words text-lg font-bold text-ink">{title}</h3>
-    {end && <span className="ml-auto text-sm text-ink-2">{end}</span>}
+    <h3 id={id} className="min-w-0 break-words text-heading font-semibold text-ink">{title}</h3>
+    {end && <span className="ml-auto text-caption text-ink-2">{end}</span>}
   </div>
 }
 
@@ -64,7 +64,7 @@ export function PlayerReport({ playerId, name, squad, coachId }: { playerId: str
     onRetry={() => { evaluations.retry(); void report.refetch() }} />
   if (!evaluations.ready || (days && !report.data)) return <ReportOutline label={t('coachSquad:loadingReport', { name: first })} />
   // Reports follow the evaluation: a squad whose plan isn't shared, or has no dates, has no report.
-  if (!days || !report.data) return <p className="text-sm text-ink-2">{t('coachSquad:noReportYet')}</p>
+  if (!days || !report.data) return <p className="text-caption text-ink-2">{t('coachSquad:noReportYet')}</p>
   return <ReportBody report={report.data} name={name} idp={idp} coach={coach} />
 }
 
@@ -97,7 +97,7 @@ export function ReportPopup({ open, onClose, playerId, name, coachId, reportDay,
     {query.isError ? <LoadError what={t('coachSquad:reportWhat', { name: first })} onRetry={() => { void query.refetch() }} />
       : !query.data ? <ReportOutline label={t('coachSquad:loadingReport', { name: first })} />
       : report ? <ReportBody report={report} name={name} sentAt={one?.sent_at} note={entry ? entry.note : one?.note} idp={idp} coach={coach} bare />
-      : <p className="text-sm text-ink-2">{t('coachSquad:reportNotFound')}</p>}
+      : <p className="text-caption text-ink-2">{t('coachSquad:reportNotFound')}</p>}
   </BottomSheet>
 }
 
@@ -142,7 +142,7 @@ export function ReportBody({ report, name, sentAt, note, reader = 'coach', idp =
     homework && part('homework', House, t('common:homework'), null, <Homework report={report} />),
     dates && words && part('next', Flag, t('common:nextObjectives'), dates, <NextObjectives report={report} reader={words} />),
     said && part('note', FileText, reader === 'player' ? t('common:fromYourCoach') : t('coachSquad:reportNote'), null,
-      <p className="whitespace-pre-line break-words text-[15px] leading-relaxed text-ink">{said}</p>),
+      <p className="whitespace-pre-line break-words text-body leading-relaxed text-ink">{said}</p>),
   ].filter(Boolean)
 
   return <div className={`grid gap-4 ${ARRIVE}`}>
@@ -150,8 +150,8 @@ export function ReportBody({ report, name, sentAt, note, reader = 'coach', idp =
       <div className="flex flex-wrap items-center gap-4">
         <PlayerFace name={name} size="lg" />
         <div className="grid min-w-0 flex-1 gap-1">
-          <h2 className="break-words text-xl font-medium text-ink">{t('coachSquad:reportOf', { name: first, month })}</h2>
-          <p className="text-sm text-ink-2">{reportPeriod(report.period_from, report.report_day)}</p>
+          <h2 className="break-words text-card font-medium text-ink">{t('coachSquad:reportOf', { name: first, month })}</h2>
+          <p className="text-caption text-ink-2">{reportPeriod(report.period_from, report.report_day)}</p>
         </div>
         {/* On a phone the state sits on its own line under the title; on a laptop, at the card's right. */}
         <div className="w-full laptop:w-auto">{sentAt
@@ -163,7 +163,7 @@ export function ReportBody({ report, name, sentAt, note, reader = 'coach', idp =
     <ReportBands report={report} overall={false}
       head={<CardHead id={`bands-${report.squad_player_id}`} icon={ChartColumn} title={t('coachSquad:reportBands')} />} />
     {parts.length > 0 && <div className="grid gap-4 laptop:grid-cols-2 laptop:[&>*:last-child:nth-child(odd)]:col-span-2">{parts}</div>}
-    {!s.now && !parts.length && <p className="text-sm text-ink-2">{t('coachSquad:reportNothingYet')}</p>}
+    {!s.now && !parts.length && <p className="text-caption text-ink-2">{t('coachSquad:reportNothingYet')}</p>}
   </div>
 }
 
@@ -183,8 +183,8 @@ export function SentReports({ playerId, name, coachId, onOpen }: { playerId: str
         const month = reportMonth(r.report.report_day)
         return <li key={r.evaluation_id} className="flex items-center justify-between gap-3 border-t border-line py-2.5 first:border-t-0">
           <span className="grid min-w-0 gap-0.5">
-            <span className="text-sm font-medium text-ink">{t('coachSquad:sentReportName', { month })}</span>
-            <span className="text-xs text-ink-3">{t('coachSquad:reportSent', { date: reportDate(r.sent_at) })}</span>
+            <span className="text-caption font-medium text-ink">{t('coachSquad:sentReportName', { month })}</span>
+            <span className="text-note text-ink-3">{t('coachSquad:reportSent', { date: reportDate(r.sent_at) })}</span>
           </span>
           <Button variant="secondary" size="sm" aria-label={t('coachSquad:openReportName', { name: first, month })}
             onClick={() => onOpen(r.evaluation_id)}>{t('coachSquad:openReport')}</Button>
@@ -205,7 +205,7 @@ export function SentReport({ playerId, evaluationId, name, coachId }: { playerId
   if (!sent.data) return <ReportOutline label={t('coachSquad:loadingReport', { name: first })} />
   const one = sent.data.find(r => r.evaluation_id === evaluationId)
   return one ? <ReportBody report={one.report} name={name} sentAt={one.sent_at} note={one.note} idp={idp} coach={coach} />
-    : <p className="text-sm text-ink-2">{t('coachSquad:reportNotFound')}</p>
+    : <p className="text-caption text-ink-2">{t('coachSquad:reportNotFound')}</p>
 }
 
 /** TRAK-883 (coach mockup 12/13): the report at a glance, four tiles at the top: the overall band against the last
@@ -223,8 +223,8 @@ function Tiles({ report, jobs }: { report: Report; jobs: boolean }) {
   const Way = change && { up: ArrowUp, down: ArrowDown, same: Minus }[change.way]
   const tiles = [
     s.overall && <Tile key="overall" id={`overall-tile-${report.squad_player_id}`} icon={Star} title={t('coachSquad:reportOverall')}>
-      <p className="min-w-0 text-2xl font-bold leading-tight text-ink xl:text-[2rem]">{bandWord(s.overall.word)}</p>
-      {change && Way && <p className="flex items-start gap-1 text-sm text-ink-2">
+      <p className="min-w-0 text-title font-semibold leading-tight text-ink">{bandWord(s.overall.word)}</p>
+      {change && Way && <p className="flex items-start gap-1 text-caption text-ink-2">
         {/* 3b: up is green; down and level stay grey. */}
         <Way size={15} strokeWidth={2} aria-hidden="true" className={`mt-0.5 flex-none ${change.way === 'up' ? 'text-success' : 'text-ink-3'}`} />
         {change.way === 'same' ? t('coachSquad:reportSame') : t(change.way === 'up' ? 'coachSquad:reportUp' : 'coachSquad:reportDown', { band: bandWord(change.before.word) })}
@@ -238,7 +238,7 @@ function Tiles({ report, jobs }: { report: Report; jobs: boolean }) {
       <Figure n={played} total={report.matches.length} label={t('coachSquad:reportTilePlayed')}>
         {/* The results as the squares the player's Matches has; the scores are in Match by match. */}
         {results.length > 0 && <span aria-hidden="true" className="flex flex-wrap gap-1">
-          {results.map(r => <span key={r.id} className="grid size-6 place-items-center rounded-[6px] text-xs font-semibold" style={RESULT_COLOURS[r.letter]}>{t(`common:letter_${r.letter}`)}</span>)}
+          {results.map(r => <span key={r.id} className="grid size-6 place-items-center rounded-[6px] text-note font-semibold" style={RESULT_COLOURS[r.letter]}>{t(`common:letter_${r.letter}`)}</span>)}
         </span>}
       </Figure>
     </Tile>,
@@ -285,7 +285,7 @@ function Tile({ id, icon: Icon, title, children }: { id: string; icon: Icon; tit
     {/* On a phone the icon sits above the title, so a long word ("Προπονήσεις") is never split. */}
     <div className="grid min-w-0 justify-items-start gap-2 tablet:flex tablet:items-center tablet:gap-2.5">
       <span aria-hidden="true" className="grid size-8 flex-none place-items-center rounded-[10px] bg-raised text-ink"><Icon size={17} strokeWidth={1.75} /></span>
-      <h3 id={id} className="min-w-0 text-[15px] font-semibold text-ink">{title}</h3>
+      <h3 id={id} className="min-w-0 text-body font-semibold text-ink">{title}</h3>
     </div>
     {children}
   </div>
@@ -296,12 +296,12 @@ function Figure({ n, total, bar = false, label, children }: { n: number; total: 
   const { t } = useTranslation()
   return <>
     <p className="text-ink">
-      <span aria-hidden="true" className="text-[2rem] font-bold leading-none tracking-[-0.02em] tabular-nums xl:text-[2.5rem]">{n}<span className="text-lg font-semibold tracking-normal text-ink-2"> / {total}</span></span>
+      <span aria-hidden="true" className="text-title font-semibold leading-none tracking-[-0.02em] tabular-nums xl:text-figure">{n}<span className="text-heading font-semibold tracking-normal text-ink-2"> / {total}</span></span>
       <span className="sr-only">{t('coachSquad:reportOutOf', { n, total })}</span>
     </p>
     {bar && <Bar done={n} total={total} />}
     {children}
-    <p className="text-sm text-ink-2">{label}</p>
+    <p className="text-caption text-ink-2">{label}</p>
   </>
 }
 
@@ -317,17 +317,17 @@ function Matches({ report, jobs }: { report: Report; jobs: boolean }) {
   const { t } = useTranslation()
   return <ul className="m-0 grid list-none p-0">
     {report.matches.map(m => <li key={m.event_id} className="grid grid-cols-[3.75rem_minmax(0,1fr)_auto] items-baseline gap-3 border-t border-line py-2.5 first:border-t-0 first:pt-0">
-      <span className="whitespace-nowrap text-sm text-ink-3">{reportDate(m.day)}</span>
+      <span className="whitespace-nowrap text-caption text-ink-3">{reportDate(m.day)}</span>
       <span className="grid min-w-0 gap-0.5">
-        <span className="break-words text-sm text-ink">{t(m.home_away === 'away' ? 'coachSquad:reportAt' : 'coachSquad:reportVs', { opponent: m.opponent ?? t('coachSquad:reportOpponent') })}
+        <span className="break-words text-caption text-ink">{t(m.home_away === 'away' ? 'coachSquad:reportAt' : 'coachSquad:reportVs', { opponent: m.opponent ?? t('coachSquad:reportOpponent') })}
           {m.our_score != null && m.their_score != null && <span className="text-ink-3">, {m.our_score}–{m.their_score}</span>}</span>
-        {jobs && m.job && <span className="break-words text-xs text-ink-3">{t('coachSquad:reportJob', { job: shownJob(m.job) })}</span>}
+        {jobs && m.job && <span className="break-words text-note text-ink-3">{t('coachSquad:reportJob', { job: shownJob(m.job) })}</span>}
       </span>
-      {m.played ? <span className="grid justify-items-end text-sm">
+      {m.played ? <span className="grid justify-items-end text-caption">
           {jobs && m.did_job && <span className="font-medium text-ink">{t(`coachMatches:didJob_${m.did_job}`)}</span>}
-          {m.against_expectation && <span className={jobs && m.did_job ? 'text-xs text-ink-3' : 'font-medium text-ink'}>{t(`coachMatches:against_${m.against_expectation}`)}</span>}
+          {m.against_expectation && <span className={jobs && m.did_job ? 'text-note text-ink-3' : 'font-medium text-ink'}>{t(`coachMatches:against_${m.against_expectation}`)}</span>}
         </span>
-        : <span className="text-sm text-ink-3">{t('coachSquad:reportDidntPlay')}</span>}
+        : <span className="text-caption text-ink-3">{t('coachSquad:reportDidntPlay')}</span>}
     </li>)}
   </ul>
 }
@@ -337,8 +337,8 @@ function Objectives({ report, words }: { report: Report; words: Reader | null })
   return <ul className="m-0 grid list-none p-0">
     {report.objectives.map(o => words ? <li key={o.id} className="border-t border-line py-3 first:border-t-0 first:pt-0"><ObjectiveItem o={o} reader={words} /></li>
       : <li key={o.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 border-t border-line py-2.5 first:border-t-0 first:pt-0">
-      <span className="break-words text-sm font-medium text-ink">{shownObjective(o.title)}</span>
-      <span className="text-right text-sm">
+      <span className="break-words text-caption font-medium text-ink">{shownObjective(o.title)}</span>
+      <span className="text-right text-caption">
         {report.last_report_day && o.at_last_report !== o.now && <span className="text-ink-3">{progressLabel(o.at_last_report ?? 'unrated')} → </span>}
         <span className="font-medium text-ink">{progressLabel(o.now ?? 'unrated')}</span>
       </span>
@@ -350,7 +350,7 @@ function Objectives({ report, words }: { report: Report; words: Reader | null })
 function Counted({ done, total }: { done: number; total: number }) {
   const { t } = useTranslation()
   return <div className="grid gap-2">
-    <span className="text-sm text-ink-2">{t('coachSquad:reportOutOf', { n: done, total })}</span>
+    <span className="text-caption text-ink-2">{t('coachSquad:reportOutOf', { n: done, total })}</span>
     <Bar done={done} total={total} />
   </div>
 }
@@ -359,7 +359,7 @@ function Counted({ done, total }: { done: number; total: number }) {
 function Homework({ report }: { report: Report }) {
   const { t } = useTranslation()
   const given = report.homework ?? [], last = report.last_homework ?? []
-  const SUB = 'text-sm font-semibold text-ink-3'
+  const SUB = 'text-caption font-semibold text-ink-3'
   return <div className="grid gap-4">
     {given.length > 0 && <div className="grid gap-2">
       <h4 className={SUB}>{t('coachSquad:reportHomeworkGiven')}</h4>
@@ -369,7 +369,7 @@ function Homework({ report }: { report: Report }) {
       <h4 className={SUB}>{t('coachSquad:reportHomeworkLast')}</h4>
       <ul className="m-0 grid list-none divide-y divide-line p-0">
         {last.filter(h => h.total > 0).map((h, i) => <li key={i} className="grid gap-1 py-3 first:pt-0 last:pb-0">
-          <span className="break-words text-[15px] font-medium text-ink">{homeworkName(h)}</span>
+          <span className="break-words text-body font-medium text-ink">{homeworkName(h)}</span>
           <Counted done={h.done} total={h.total} />
         </li>)}
       </ul>

@@ -84,7 +84,7 @@ function PitchSvg({ shapes, card, label, className, variant }: { shapes: Shape[]
 export function PitchKey({ legend, className = '' }: { legend: readonly (readonly [Role, string])[]; className?: string }) {
   const { t } = useTranslation()
   return (
-    <ul className={`flex flex-wrap gap-x-3.5 gap-y-1 text-[13px] text-ink-2 ${className}`} aria-label={t('coachTraining:libKey')}>
+    <ul className={`flex flex-wrap gap-x-3.5 gap-y-1 text-meta text-ink-2 ${className}`} aria-label={t('coachTraining:libKey')}>
       {legend.map(([role, label]) => (
         <li key={`${role}-${label}`} className="inline-flex items-center gap-1.5">
           <i aria-hidden className="inline-block h-3 w-3 rounded-full" style={{ background: FILL[role], border: `1.5px solid ${PITCH.edge}` }} />

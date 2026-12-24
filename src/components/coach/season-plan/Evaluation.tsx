@@ -264,17 +264,17 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
       <header className="flex flex-wrap items-center gap-4">
         <PlayerFace name={open.name} playerId={open.id} size="lg" aria-hidden />
         <div className="grid min-w-0 flex-1 gap-1">
-          <h1 id="report-player" className="break-words text-[22px] font-medium tracking-[-0.01em] text-ink laptop:text-[28px]">{open.name}</h1>
-          {open.detail && <p className="text-sm text-ink-3">{open.detail}</p>}
+          <h1 id="report-player" className="break-words text-card font-medium tracking-[-0.01em] text-ink laptop:text-title">{open.name}</h1>
+          {open.detail && <p className="text-caption text-ink-3">{open.detail}</p>}
         </div>
         {!stages && <p className="flex basis-full items-center gap-2.5 tablet:grid tablet:basis-auto tablet:justify-items-end tablet:gap-1.5">
-          <span className="text-sm font-semibold text-ink-2">{t('seasonPlan:rdOverall')}</span>
+          <span className="text-caption font-semibold text-ink-2">{t('seasonPlan:rdOverall')}</span>
           <BandChip ratings={entry.ratings} scheme={scheme} move={before ? bandMove(entry.ratings, before, scheme) : null} />
         </p>}
       </header>
       {reflection && <ReflectionCard flat name={name} squad={squad} reflection={reflection} added={added} onAdd={addChoice} />}
       <section aria-labelledby="evaluation-ratings" className="grid gap-1">
-        <h2 id="evaluation-ratings" className="text-lg font-medium text-ink">{t(scheme === SIX_AREAS ? 'seasonPlan:rdRatings' : 'coachSquad:reportBands')}</h2>
+        <h2 id="evaluation-ratings" className="text-heading font-medium text-ink">{t(scheme === SIX_AREAS ? 'seasonPlan:rdRatings' : 'coachSquad:reportBands')}</h2>
         {/* A row per band: its slider (or stages) with the number and band word, then last time beside it where there's
             room; homework under it while the band is rated low. */}
         <div className="grid divide-y divide-line">
@@ -285,7 +285,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
             return <div key={key} className="grid items-center gap-x-8 gap-y-2 py-4 tablet:grid-cols-[minmax(0,1fr)_200px]">
               {stages ? <StageButtons label={t(AREA_WORD[key])} value={entry.ratings[key]} onChange={set} />
                 : <SliderInput label={t(AREA_WORD[key])} value={entry.ratings[key]} onChange={set} />}
-              {(was || last) && <p className="grid gap-0.5 text-sm text-ink-3">
+              {(was || last) && <p className="grid gap-0.5 text-caption text-ink-3">
                 {was && <span>{t('seasonPlan:rdLastTime', { value: was })}</span>}
                 {last && <span>{t('seasonPlan:hwLast', { drill: homeworkName(last), done: last.done, total: last.total })}</span>}
               </p>}
@@ -330,8 +330,8 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
   const sendReady = () => { setProblem(null); setSentNow(null); send.mutate({ ids: ready.map(p => p.id), close: ready.length === toSend.length }) }
 
   if (players.length === 0) return <div className="arc grid gap-4">
-    <p className="rounded-2xl border border-line bg-surface p-5 laptop:p-6 text-sm text-ink-2">{t('seasonPlan:rdNobodyCan', { squad })}</p>
-    {waiting.length > 0 && <p className="text-sm text-ink-3">{t('seasonPlan:rdWaiting', { names: waiting.join(', ') })}</p>}
+    <p className="rounded-2xl border border-line bg-surface p-5 laptop:p-6 text-caption text-ink-2">{t('seasonPlan:rdNobodyCan', { squad })}</p>
+    {waiting.length > 0 && <p className="text-caption text-ink-3">{t('seasonPlan:rdWaiting', { names: waiting.join(', ') })}</p>}
   </div>
 
   return (
@@ -347,7 +347,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
       <div className="grid gap-4">
         <DayFilters filter={filter} counts={counts} onFilter={setFilter} />
         <DayList rows={filter === 'all' ? rows : rows.filter(row => row.state === filter)} scheme={scheme} onOpen={id => openRow(id, 'list')} />
-        {waiting.length > 0 && <p className="text-sm text-ink-3">{t('seasonPlan:rdWaiting', { names: waiting.join(', ') })}</p>}
+        {waiting.length > 0 && <p className="text-caption text-ink-3">{t('seasonPlan:rdWaiting', { names: waiting.join(', ') })}</p>}
       </div>
       <SendConfirm open={confirm} onOpenChange={setConfirm} players={ready} busy={send.isPending} onSend={sendReady} />
       {popup}
@@ -372,13 +372,13 @@ export function ObjectivesSection({ name, open, entry, onChange, theirs, flat = 
   return (
     <section aria-labelledby="evaluation-objectives" className={flat ? 'grid gap-5' : 'grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6'}>
       <div className="grid gap-2">
-        {flat ? <h2 id="evaluation-objectives" className="text-lg font-medium text-ink">{t('seasonPlan:rdObjectives')}</h2>
-          : <h3 id="evaluation-objectives" className="text-lg font-medium text-ink">{t('seasonPlan:rdObjectives')}</h3>}
-        {!open.length && <p className="text-sm text-ink-3">{t('seasonPlan:rdNoObjectives', { name })}</p>}
+        {flat ? <h2 id="evaluation-objectives" className="text-heading font-medium text-ink">{t('seasonPlan:rdObjectives')}</h2>
+          : <h3 id="evaluation-objectives" className="text-heading font-medium text-ink">{t('seasonPlan:rdObjectives')}</h3>}
+        {!open.length && <p className="text-caption text-ink-3">{t('seasonPlan:rdNoObjectives', { name })}</p>}
       </div>
       {open.map(o => (
         <div key={o.id} className="grid gap-2">
-          <p className="text-sm font-medium text-ink">{shownObjective(o.title)}</p>
+          <p className="text-caption font-medium text-ink">{shownObjective(o.title)}</p>
           {/* TRAK-534: four answers don't fit a phone's card in one row, so there they sit two by two instead of scrolling out of view.
               TRAK-852 (fault F2): from a tablet up they spread across the track, where they sat bunched at its left. */}
           <SegmentedControl label={t('seasonPlan:rdProgressOn', { title: shownObjective(o.title) })} options={PROGRESS_OPTIONS.map(p => ({ value: p.value, label: progressLabel(p.value) }))} value={entry.progress[o.id] ?? ''}
@@ -388,7 +388,7 @@ export function ObjectivesSection({ name, open, entry, onChange, theirs, flat = 
         </div>
       ))}
       {entry.add.length > 0 && <ul className="m-0 grid list-none gap-2 p-0">{entry.add.map(title => (
-        <li key={title} className="flex items-center justify-between gap-3 text-sm text-ink">
+        <li key={title} className="flex items-center justify-between gap-3 text-caption text-ink">
           <span className="min-w-0 truncate">{t('seasonPlan:rdNew', { title })}</span>
           <Button variant="ghost" size="sm" aria-label={t('seasonPlan:remove')} onClick={() => onChange({ ...entry, add: entry.add.filter(a => a !== title) })}><Trash2 size={16} aria-hidden="true" /></Button>
         </li>))}

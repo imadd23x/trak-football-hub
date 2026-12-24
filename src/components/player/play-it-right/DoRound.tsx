@@ -16,8 +16,8 @@ function Steps({ round, topic }: Pick<Practice, 'round' | 'topic'>) {
   const { t } = useTranslation()
   return <>
     <ol className="m-0 grid list-none gap-3 p-0">{round.steps.map((step, i) => <li key={i} className="grid grid-cols-[32px_1fr] items-start gap-3">
-      <span className="grid size-8 place-items-center rounded-full bg-raised text-[15px] font-medium tabular-nums text-ink">{i + 1}</span>
-      <span className="pt-1 text-[15px] leading-snug text-ink">{step}</span>
+      <span className="grid size-8 place-items-center rounded-full bg-raised text-body font-medium tabular-nums text-ink">{i + 1}</span>
+      <span className="pt-1 text-body leading-snug text-ink">{step}</span>
     </li>)}</ol>
     {round.harder && <p className={BODY}><b className="font-medium text-ink">{t('playItRight:harder')}</b> {round.harder}</p>}
     <Care topic={topic} />
@@ -50,7 +50,7 @@ function Minute({ startedAt, seconds, onOver }: { startedAt: number; seconds: nu
     document.addEventListener('visibilitychange', look)
     return () => { clearInterval(timer); document.removeEventListener('visibilitychange', look) }
   }, [])
-  return <div role="timer" aria-label={t('playItRight:secondsLeft')} className={`${NUMBER} py-6 text-center text-[144px]`}>{left}</div>
+  return <div role="timer" aria-label={t('playItRight:secondsLeft')} className={`${NUMBER} py-6 text-center kit-hero`}>{left}</div>
 }
 
 /** Beat your best: a minute, the number they counted, and their own best and nothing else. Less is never a loss. */
@@ -94,7 +94,7 @@ function BestRound({ round, topic, onFinish, onNext, count, seconds }: Practice 
       : before === undefined ? t('playItRight:yourBest', { best: number })
         : before === null ? t('playItRight:yourMark') : t(number > before ? 'playItRight:newBest' : 'playItRight:levelBest')
     return <>
-      <p className="m-0 grid justify-items-start gap-1 text-[15px] text-ink-2"><span className={`${NUMBER} text-[120px]`}>{number}</span>{count}</p>
+      <p className="m-0 grid justify-items-start gap-1 text-body text-ink-2"><span className={`${NUMBER} kit-hero`}>{number}</span>{count}</p>
       <Title>{words}</Title>
       <div role="status">{failed && <div className="flex flex-wrap items-center gap-3">
         <p className={BODY}>{t('playItRight:notSaved')}</p>
@@ -109,7 +109,7 @@ function BestRound({ round, topic, onFinish, onNext, count, seconds }: Practice 
   return <>
     <Title>{t('playItRight:nowTry')}</Title>
     <Steps round={round} topic={topic} />
-    {best != null && <p className="m-0 text-lg font-medium text-ink">{t('playItRight:yourBest', { best })}</p>}
+    {best != null && <p className="m-0 text-heading font-medium text-ink">{t('playItRight:yourBest', { best })}</p>}
     <div className="flex flex-wrap gap-2">
       <Button onClick={() => { setStartedAt(startMinute(round.id)); setStep('minute') }}>{t('playItRight:startMinute')}</Button>
       <Button variant="secondary" onClick={toCount}>{t('playItRight:counted')}</Button>

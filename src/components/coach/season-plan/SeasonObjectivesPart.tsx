@@ -56,35 +56,35 @@ export function SeasonObjectivesPart({ coachId, squad, plan, saved, removed, mea
 
   return <section aria-labelledby="plan-objectives" className="grid gap-3">
     <div className="flex items-center justify-between gap-3">
-      <h2 id="plan-objectives" className="text-lg font-medium text-ink">{t('seasonPlan:seasonObjectives')}</h2>
+      <h2 id="plan-objectives" className="text-heading font-medium text-ink">{t('seasonPlan:seasonObjectives')}</h2>
       <button ref={editAll} type="button" aria-haspopup="dialog" aria-label={t('seasonPlan:editObjectives')} onClick={() => setAll(true)}
         className="grid size-[42px] shrink-0 place-items-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
         <Pencil size={18} aria-hidden="true" />
       </button>
     </div>
     {saved.length === 0
-      ? <p className="rounded-2xl border border-line bg-surface p-5 text-sm text-ink-2 laptop:p-6">{t('seasonPlan:noSeasonObjectivesYet')}</p>
+      ? <p className="rounded-2xl border border-line bg-surface p-5 text-caption text-ink-2 laptop:p-6">{t('seasonPlan:noSeasonObjectivesYet')}</p>
       : <ol className="grid gap-4 laptop:grid-cols-3">{saved.map(o => {
         const m = measures?.get(o.id)
         return <li key={o.id} className="flex flex-col gap-2.5 rounded-2xl border border-line bg-surface p-5">
           {o.phase && phaseLabel(o.phase) && <StatusPill tone="fact">{phaseLabel(o.phase)}</StatusPill>}
-          <h3 className="text-lg font-semibold leading-snug text-ink">{shownObjective(o.title)}</h3>
-          {o.looks_like && <p className="text-sm text-ink-2">{shownObjective(o.looks_like)}</p>}
+          <h3 className="text-heading font-semibold leading-snug text-ink">{shownObjective(o.title)}</h3>
+          {o.looks_like && <p className="text-caption text-ink-2">{shownObjective(o.looks_like)}</p>}
           {measures && <div className="mt-auto flex items-center gap-3 border-t border-line/60 pt-3.5">
             {m?.matches ? <>
               <span aria-hidden="true" className="flex min-w-0 flex-wrap gap-1">{Array.from({ length: m.matches }, (_, i) =>
                 <i key={i} className={`size-3 rounded-[3px] ${i < m.worked ? 'bg-brand' : 'bg-line'}`} />)}</span>
-              <span className="inline-flex shrink-0 items-baseline gap-1.5 whitespace-nowrap text-[13.5px] text-ink-2">
-                <b className="font-kit text-[21px] font-normal leading-none text-ink">{t('seasonPlan:objWorked', { worked: m.worked, count: m.matches })}</b>{t('seasonPlan:objWorkedWord')}
+              <span className="inline-flex shrink-0 items-baseline gap-1.5 whitespace-nowrap text-meta text-ink-2">
+                <b className="font-kit kit-row font-normal leading-none text-ink">{t('seasonPlan:objWorked', { worked: m.worked, count: m.matches })}</b>{t('seasonPlan:objWorkedWord')}
               </span>
-            </> : <span className="text-sm text-ink-3">{t('seasonPlan:noMatchYet')}</span>}
+            </> : <span className="text-caption text-ink-3">{t('seasonPlan:noMatchYet')}</span>}
           </div>}
         </li>
       })}</ol>}
     {removed.length > 0 && <div className="grid gap-1">
-      <h3 className="text-sm font-medium text-ink-2">{t('seasonPlan:removed')}</h3>
+      <h3 className="text-caption font-medium text-ink-2">{t('seasonPlan:removed')}</h3>
       <ul className="grid gap-1">{removed.map(o => (
-        <li key={o.id} className="text-sm text-ink-2"><span className="text-ink">{shownObjective(o.title)}</span>{t('seasonPlan:addedRemoved', { added: shortDate(o.created_at), removed: shortDate(o.retired_at) })}</li>))}
+        <li key={o.id} className="text-caption text-ink-2"><span className="text-ink">{shownObjective(o.title)}</span>{t('seasonPlan:addedRemoved', { added: shortDate(o.created_at), removed: shortDate(o.retired_at) })}</li>))}
       </ul>
     </div>}
     {all && <AllObjectives coachId={coachId} squad={squad} plan={plan} saved={saved} returnFocusTo={editAll} onClose={() => setAll(false)} />}

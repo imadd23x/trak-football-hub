@@ -41,10 +41,10 @@ function Report({ as, childId, readerId, childName }: { as: As; childId: string;
       <span><strong>{reportPeriod(one.report.period_from, one.report.report_day)}</strong></span>
       {childName && <span><UserRound size={14} strokeWidth={1.75} aria-hidden="true" />{childName}</span>}
     </>}>
-    {reports.isError ? <p role="alert" className="text-[15px] text-ink-2">{t('common:couldntLoadReport')}{' '}
+    {reports.isError ? <p role="alert" className="text-body text-ink-2">{t('common:couldntLoadReport')}{' '}
       <button type="button" onClick={() => { void reports.refetch() }} className="font-medium text-brand">{t('coachTraining:tryAgain')}</button></p>
       : one ? <ReportBody report={one.report} name={one.report.player_name} note={one.note} reader={as} idp={idp} coach={one.coachName} />
-      : <p className="text-[15px] text-ink-2">{t('coachSquad:reportNotFound')}</p>}
+      : <p className="text-body text-ink-2">{t('coachSquad:reportNotFound')}</p>}
   </FamilyPage>
 }
 

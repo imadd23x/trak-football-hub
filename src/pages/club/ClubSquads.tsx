@@ -213,22 +213,22 @@ export default function ClubSquads() {
             </span>
           </SectionLabel>
           <div className="mt-3 mb-6 space-y-2">
-            <div className="px-4 py-3 mb-3" style={{ background: 'rgb(var(--t-warning) / 0.06)', border: '1px solid rgb(var(--t-warning) / 0.2)', borderRadius: 12, color: 'rgb(var(--t-ink-2))', fontSize: 12, lineHeight: 1.5 }}>
+            <div className="px-4 py-3 mb-3 text-note" style={{ background: 'rgb(var(--t-warning) / 0.06)', border: '1px solid rgb(var(--t-warning) / 0.2)', borderRadius: 12, color: 'rgb(var(--t-ink-2))', lineHeight: 1.5 }}>
               {t('parked:orphanNote')}
             </div>
             {orphanedPlayers.map(p => (
               <ClubCard key={p.id} className="p-3 flex items-center gap-3" style={{ borderColor: 'rgb(var(--t-warning) / 0.15)' }}>
-                <div className="flex items-center justify-center shrink-0"
-                  style={{ width: 40, height: 40, borderRadius: 999, background: 'rgb(var(--t-warning) / 0.1)', color: 'rgb(var(--t-ink))', fontSize: 13 }}>
+                <div className="flex items-center justify-center shrink-0 text-meta"
+                  style={{ width: 40, height: 40, borderRadius: 999, background: 'rgb(var(--t-warning) / 0.1)', color: 'rgb(var(--t-ink))' }}>
                   {initials(p.name)}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div style={{ fontSize: 14, color: 'rgb(var(--t-ink))' }}>{p.name}</div>
-                  <div style={{ fontSize: 12, color: 'rgb(var(--t-ink-3))' }}>
+                  <div className="text-caption" style={{ color: 'rgb(var(--t-ink))' }}>{p.name}</div>
+                  <div className="text-note" style={{ color: 'rgb(var(--t-ink-3))' }}>
                     {lineWord(p.position)}, {p.ageGroup}
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-full text-[11px]"
+                <span className="px-2.5 py-1 rounded-full text-note"
                   style={{ color: 'rgb(var(--t-ink))', background: 'rgb(var(--t-warning) / 0.1)', border: '1px solid rgb(var(--t-warning) / 0.3)' }}>
                   {t('parked:unassigned')}
                 </span>
@@ -243,7 +243,7 @@ export default function ClubSquads() {
         {(ready ? ageGroups : []).map(g => {
           const active = filter === g
           return (
-            <button key={g} onClick={() => setFilter(g)} className="px-3 py-1.5 rounded-full text-xs"
+            <button key={g} onClick={() => setFilter(g)} className="px-3 py-1.5 rounded-full text-note"
               style={active
                 ? { color: 'rgb(var(--t-on-brand))', background: 'rgb(var(--t-brand))', border: '1px solid rgb(var(--t-brand))' }
                 : { color: 'rgb(var(--t-ink-3))', background: 'transparent', border: '1px solid rgb(var(--t-line))' }}>
@@ -260,24 +260,24 @@ export default function ClubSquads() {
             <LoadError what={t('parked:squadsWhat')} onRetry={() => setRetry(value => value + 1)} />
           </div>
         ) : pending ? (
-          <div style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13, paddingTop: 8 }}>{t('common:loading')}</div>
+          <div className="text-meta" style={{ color: 'rgb(var(--t-ink-3))', paddingTop: 8 }}>{t('common:loading')}</div>
         ) : filtered.length === 0 ? (
-          <div style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13, paddingTop: 8 }}>{t('parked:noPlayers')}</div>
+          <div className="text-meta" style={{ color: 'rgb(var(--t-ink-3))', paddingTop: 8 }}>{t('parked:noPlayers')}</div>
         ) : (
           filtered.map(p => (
             <ClubCard key={p.id} className="p-3 flex items-center gap-3">
-              <div className="flex items-center justify-center shrink-0"
-                style={{ width: 40, height: 40, borderRadius: 999, background: 'rgb(var(--t-brand) / 0.1)', color: 'rgb(var(--t-brand))', fontSize: 13 }}>
+              <div className="flex items-center justify-center shrink-0 text-meta"
+                style={{ width: 40, height: 40, borderRadius: 999, background: 'rgb(var(--t-brand) / 0.1)', color: 'rgb(var(--t-brand))' }}>
                 {initials(p.name)}
               </div>
               <div className="flex-1 min-w-0">
-                <div style={{ fontSize: 14, color: 'rgb(var(--t-ink))' }}>{p.name}</div>
-                <div style={{ fontSize: 12, color: 'rgb(var(--t-ink-3))' }}>
+                <div className="text-caption" style={{ color: 'rgb(var(--t-ink))' }}>{p.name}</div>
+                <div className="text-note" style={{ color: 'rgb(var(--t-ink-3))' }}>
                   {lineWord(p.position)}, {p.ageGroup}, {t('parked:matchCount', { count: p.matchCount })}
                 </div>
-                <div style={{ fontSize: 11, color: 'rgb(var(--t-ink-3))' }}>{p.coachName}</div>
+                <div className="text-note" style={{ color: 'rgb(var(--t-ink-3))' }}>{p.coachName}</div>
               </div>
-              <span className="px-2.5 py-1 rounded-full text-[11px] text-muted-foreground border border-border"
+              <span className="px-2.5 py-1 rounded-full text-note text-muted-foreground border border-border"
                 style={p.latestBandColor ? { color: p.latestBandColor, background: `${withAlpha(p.latestBandColor, 0.12)}`, border: `1px solid ${withAlpha(p.latestBandColor, 0.25)}` } : undefined}>
                 {p.latestBand}
               </span>

@@ -17,7 +17,7 @@ export function TeamKitEditor({ value, onChange, disabled }: { value: TeamKitSet
 
   return <fieldset disabled={disabled} className="trak-team-kit-editor space-y-4 min-w-0">
     <legend className="sr-only">{t('events:customize')}</legend>
-    <label className="block text-sm">{t('events:startWithSet')}
+    <label className="block text-caption">{t('events:startWithSet')}
       <select className="trak-kit-select mt-1" value="" onChange={e => {
         const collection = KIT_COLLECTIONS.find(item => item.id === e.target.value)
         if (collection) onChange(copyKitSet(collection.kits))
@@ -27,7 +27,7 @@ export function TeamKitEditor({ value, onChange, disabled }: { value: TeamKitSet
       </select>
     </label>
     <KitPicker kits={value} value={slot} onChange={setSlot} />
-    <label className="block text-sm">{t('events:shirtStyle', { slot: slotWord(slot) })}
+    <label className="block text-caption">{t('events:shirtStyle', { slot: slotWord(slot) })}
       <select className="trak-kit-select mt-1" value={kit.pattern} onChange={e => update({ pattern: e.target.value as KitDesign['pattern'] })}>
         {KIT_PATTERNS.map(pattern => <option key={pattern} value={pattern}>{patternWord(pattern)}</option>)}
       </select>
@@ -41,7 +41,7 @@ export function TeamKitEditor({ value, onChange, disabled }: { value: TeamKitSet
         aria-pressed={kit[activePart].toLowerCase() === color.hex.toLowerCase()} className="trak-kit-swatch"
         onClick={() => update({ [activePart]: color.hex })}><span style={{ background: color.hex }} /></button>)}
     </div>
-    <label className="flex items-center justify-between gap-3 text-sm">{t('events:customColor', { part: partName })}
+    <label className="flex items-center justify-between gap-3 text-caption">{t('events:customColor', { part: partName })}
       <span className="flex items-center gap-2"><span>{colorWord(kit[activePart])}</span><input type="color" value={kit[activePart]}
         className="h-11 w-12 bg-transparent" onChange={e => update({ [activePart]: e.target.value.toUpperCase() })} /></span>
     </label>

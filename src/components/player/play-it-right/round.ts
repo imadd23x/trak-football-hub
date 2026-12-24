@@ -3,12 +3,12 @@ import type { RoundOf, Topic } from '@/lib/library/curriculum'
 
 /* What every kind of round shares, beside its parts (parts.tsx). */
 
-export const ROUND_TITLE = 'm-0 font-kit text-[44px] leading-none text-balance text-ink focus:outline-none'
+export const ROUND_TITLE = 'm-0 font-kit kit-card leading-none text-balance text-ink focus:outline-none'
 export const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
-export const BODY = 'm-0 text-[15px] leading-snug text-ink-2'
+export const BODY = 'm-0 text-body leading-snug text-ink-2'
 
 /** An answer's box; in Answer back it is a chat message. */
-export const answerShape = (chat = false) => `grid min-h-12 gap-1 border bg-surface px-4 py-3 text-left text-[15px] leading-snug text-ink
+export const answerShape = (chat = false) => `grid min-h-12 gap-1 border bg-surface px-4 py-3 text-left text-body leading-snug text-ink
   ${chat ? 'max-w-[90%] rounded-2xl rounded-br' : 'w-full rounded-2xl'}`
 
 export interface RoundProps<R> { round: R; topic: Topic; tacticalNote: string; onFinish: () => void; onNext: () => void }

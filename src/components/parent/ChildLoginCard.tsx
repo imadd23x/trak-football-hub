@@ -40,20 +40,20 @@ export function ChildLoginCard({parentId,child,onContinue}:{parentId:string;chil
     finally {if(!controller.signal.aborted){request.current=null;setBusy(false)}}
   }
   return <div className="p-6 flex flex-col gap-4">
-    <h1 className="text-xl text-foreground">{ready ? t('consent:loginReady', { name: child.first_name }) : t('consent:createLogin', { name: child.first_name })}</h1>
+    <h1 className="text-card text-foreground">{ready ? t('consent:loginReady', { name: child.first_name }) : t('consent:createLogin', { name: child.first_name })}</h1>
     {ready ? <>
-      <p className="text-sm text-foreground">{t('consent:loginUsername')} <strong>{username}</strong></p>
-      <p className="text-sm text-muted-foreground">{t('consent:loginShare', { name: child.first_name })}</p>
+      <p className="text-caption text-foreground">{t('consent:loginUsername')} <strong>{username}</strong></p>
+      <p className="text-caption text-muted-foreground">{t('consent:loginShare', { name: child.first_name })}</p>
       <Button onClick={onContinue}>{t('consent:continue')}</Button>
     </> : <form onSubmit={e=>{e.preventDefault();void save()}} className="flex flex-col gap-4">
-      <p className="text-sm text-muted-foreground">{t('consent:loginIntro')}</p>
-      <label htmlFor="child-username" className="text-sm text-muted-foreground">{t('consent:loginUsernameLabel')}</label>
+      <p className="text-caption text-muted-foreground">{t('consent:loginIntro')}</p>
+      <label htmlFor="child-username" className="text-caption text-muted-foreground">{t('consent:loginUsernameLabel')}</label>
       <Input id="child-username" autoComplete="off" value={username} disabled={!!child.username||busy}
         onChange={e=>setUsername(e.target.value.toLowerCase())} maxLength={30}/>
-      <p className="text-xs text-muted-foreground">{t('consent:loginUsernameHint')}</p>
+      <p className="text-note text-muted-foreground">{t('consent:loginUsernameHint')}</p>
       <PasswordInput label={t('consent:loginPassword')} autoComplete="new-password" placeholder={passwordHint()} value={password} disabled={busy} onChange={e=>setPassword(e.target.value)} />
       <PasswordInput label={t('consent:loginConfirm')} autoComplete="new-password" value={confirm} disabled={busy} onChange={e=>setConfirm(e.target.value)} />
-      {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error&&<p role="alert" className="text-caption text-destructive">{error}</p>}
       <Button type="submit" disabled={busy}>{busy?t('consent:creating'):t('consent:createLoginButton')}</Button>
     </form>}
   </div>

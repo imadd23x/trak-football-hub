@@ -76,31 +76,31 @@ export default function PlayerProfilePage() {
   return (
     <MobileShell>
       <div className="flex items-center justify-between pt-3 pb-2 border-b border-line">
-        <span className="text-[16px] font-medium text-ink" style={{ fontFamily: 'var(--t-font)' }}>Profile</span>
+        <span className="text-body font-medium text-ink" style={{ fontFamily: 'var(--t-font)' }}>Profile</span>
       </div>
 
       <div className="pt-3.5 pb-4 space-y-4">
         {/* Avatar + Identity */}
         <div className="text-center mb-6">
           <div className="w-[72px] h-[72px] rounded-2xl overflow-hidden bg-raised border border-brand/[0.18] mx-auto mb-3 flex items-center justify-center">
-            <span className="text-2xl font-semibold text-primary" aria-hidden="true">
+            <span className="text-card font-semibold text-primary" aria-hidden="true">
               {(profile?.full_name || '?').charAt(0).toUpperCase()}
             </span>
           </div>
-          <p className="text-[20px] font-semibold text-ink tracking-tight" style={{ fontFamily: 'var(--t-font)', letterSpacing: '-0.02em' }}>
+          <p className="text-card font-semibold text-ink tracking-tight" style={{ fontFamily: 'var(--t-font)', letterSpacing: '-0.02em' }}>
             {profile?.full_name}
           </p>
           <div className="flex justify-center gap-1.5 mt-2 flex-wrap">
             {position && (
-              <span className="h-5 px-2.5 rounded-full bg-raised border border-line text-[8px] font-medium tracking-[0.06em] uppercase text-ink-3 inline-flex items-center"
+              <span className="h-5 px-2.5 rounded-full bg-raised border border-line text-note font-medium tracking-[0.06em] uppercase text-ink-3 inline-flex items-center"
                 style={{ fontFamily: 'var(--t-font-mono)' }}>{position}</span>
             )}
             {details?.current_club && (
-              <span className="h-5 px-2.5 rounded-full bg-raised border border-line text-[8px] font-medium tracking-[0.06em] uppercase text-ink-3 inline-flex items-center"
+              <span className="h-5 px-2.5 rounded-full bg-raised border border-line text-note font-medium tracking-[0.06em] uppercase text-ink-3 inline-flex items-center"
                 style={{ fontFamily: 'var(--t-font-mono)' }}>{details.current_club} {ageGroup}</span>
             )}
             {details?.shirt_number && (
-              <span className="h-5 px-2.5 rounded-full bg-raised border border-line text-[8px] font-medium tracking-[0.06em] uppercase text-ink-3 inline-flex items-center"
+              <span className="h-5 px-2.5 rounded-full bg-raised border border-line text-note font-medium tracking-[0.06em] uppercase text-ink-3 inline-flex items-center"
                 style={{ fontFamily: 'var(--t-font-mono)' }}>#{details.shirt_number}</span>
             )}
           </div>
@@ -117,11 +117,11 @@ export default function PlayerProfilePage() {
                 const pct = (cat.score / 10) * 100
                 return (
                   <div key={cat.name} className="flex items-center gap-2.5">
-                    <span className="text-[11px] text-ink w-[110px] flex-shrink-0">{cat.name}</span>
+                    <span className="text-note text-ink w-[110px] flex-shrink-0">{cat.name}</span>
                     <div className="flex-1 h-[5px] rounded-full bg-raised overflow-hidden">
                       <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: scoreColor(cat.score) }} />
                     </div>
-                    <span className="text-[11px] font-semibold w-[68px] text-right flex-shrink-0 text-ink">
+                    <span className="text-note font-semibold w-[68px] text-right flex-shrink-0 text-ink">
                       {bandWord(bandInfo.word)}
                     </span>
                   </div>
@@ -136,10 +136,10 @@ export default function PlayerProfilePage() {
                       <li key={a.id}>
                         <button onClick={() => navigate(`/player/feedback/${a.id}`)}
                           className="w-full flex items-center justify-between py-2 text-left">
-                          <span className="text-[12px] text-ink-2">
+                          <span className="text-note text-ink-2">
                             {new Date(a.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                           </span>
-                          <span className="flex items-center gap-2 text-[11px] font-semibold" style={{ color: band.text }}>
+                          <span className="flex items-center gap-2 text-note font-semibold" style={{ color: band.text }}>
                             {bandWord(band.word)}<ChevronRight size={14} className="text-ink-3" />
                           </span>
                         </button>
@@ -163,7 +163,7 @@ export default function PlayerProfilePage() {
             </div>
             <div>
               <MetadataLabel text="MY PASSPORT" />
-              <p className="text-[12px] text-ink-2 mt-1" style={{ fontFamily: 'var(--t-font)' }}>
+              <p className="text-note text-ink-2 mt-1" style={{ fontFamily: 'var(--t-font)' }}>
                 Coming soon
               </p>
             </div>
@@ -189,7 +189,7 @@ export default function PlayerProfilePage() {
             </div>
             <div>
               <MetadataLabel text="HOW TRAK WORKS" />
-              <p className="text-[12px] text-ink-2 mt-1" style={{ fontFamily: 'var(--t-font)' }}>
+              <p className="text-note text-ink-2 mt-1" style={{ fontFamily: 'var(--t-font)' }}>
                 Performance bands & rating engine
               </p>
             </div>
@@ -208,7 +208,7 @@ export default function PlayerProfilePage() {
             </div>
             <div>
               <MetadataLabel text="SETTINGS" />
-              <p className="text-[12px] text-ink-2 mt-1" style={{ fontFamily: 'var(--t-font)' }}>
+              <p className="text-note text-ink-2 mt-1" style={{ fontFamily: 'var(--t-font)' }}>
                 Account, notifications, privacy
               </p>
             </div>
@@ -257,9 +257,9 @@ function ProfileLook({ position, ageGroup }: { position?: string | null; ageGrou
             <section className={`${familyCard} flex items-center gap-4`}>
               <Avatar name={name || '?'} size="xl" />
               <div className="grid min-w-0 gap-0.5">
-                <p className="truncate text-[20px] font-medium tracking-[-0.01em] text-ink">{name}</p>
-                {who && <p className="text-[15px] text-ink-2">{who}</p>}
-                {where && <p className="text-sm text-ink-3">{where}</p>}
+                <p className="truncate text-card font-medium tracking-[-0.01em] text-ink">{name}</p>
+                {who && <p className="text-body text-ink-2">{who}</p>}
+                {where && <p className="text-caption text-ink-3">{where}</p>}
               </div>
             </section>
             {/* TRAK-530: his reports, each opening its report, where My card listed his evaluations. */}

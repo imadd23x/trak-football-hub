@@ -64,11 +64,11 @@ export default function AuthCode() {
   if (!valid || !next) {
     return (
       <div className="app-container flex flex-col items-center justify-center px-6 py-12 min-h-screen text-center">
-        <h1 className="text-2xl text-foreground mb-3">{t('signIn:codeBadLinkTitle')}</h1>
-        <p role="alert" className="text-sm text-muted-foreground mb-8 max-w-[320px]">
+        <h1 className="text-title text-foreground mb-3">{t('signIn:codeBadLinkTitle')}</h1>
+        <p role="alert" className="text-caption text-muted-foreground mb-8 max-w-[320px]">
           {t('signIn:codeBadLink')}
         </p>
-        <a href="/" className="text-primary text-sm font-semibold">{t('signIn:goToSignIn')}</a>
+        <a href="/" className="text-primary text-caption font-semibold">{t('signIn:goToSignIn')}</a>
       </div>
     )
   }
@@ -114,8 +114,8 @@ export default function AuthCode() {
     <div className="app-container flex flex-col items-center justify-center px-6 py-12 min-h-screen">
       <form onSubmit={submit} noValidate className="w-full max-w-[320px] space-y-4">
         <div className="text-center">
-          <h1 className="text-2xl text-foreground mb-3">{t(copy.title)}</h1>
-          <p className="text-sm text-muted-foreground">{t(copy.hint)}</p>
+          <h1 className="text-title text-foreground mb-3">{t(copy.title)}</h1>
+          <p className="text-caption text-muted-foreground">{t(copy.hint)}</p>
         </div>
         <div className="space-y-2">
           <Label htmlFor="auth-code-email">{t('signIn:email')}</Label>
@@ -129,12 +129,12 @@ export default function AuthCode() {
             autoComplete="one-time-code"
             value={code}
             onChange={e => setCode(e.target.value)}
-            className="text-lg tracking-widest"
+            className="text-heading tracking-widest"
           />
         </div>
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        {error && <p role="alert" className="text-caption text-destructive">{error}</p>}
         <Button type="submit" className="arc w-full" disabled={checking}>{checking ? t('signIn:checking') : t('signIn:continue')}</Button>
-        <p className="text-xs text-muted-foreground text-center">{t('signIn:codeOnce')}</p>
+        <p className="text-note text-muted-foreground text-center">{t('signIn:codeOnce')}</p>
       </form>
     </div>
   )

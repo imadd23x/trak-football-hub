@@ -81,8 +81,8 @@ export function ObjectivesStep({ coachId, seasonObjectives, onBack, onPositions,
         className="flex w-full items-center gap-3 rounded-lg py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
         <PlayerFace name={player.player_name} playerId={player.id} size="sm" />
         <span className="grid min-w-0 flex-1">
-          <span className="truncate text-sm font-medium text-ink">{player.player_name}</span>
-          <span className={`text-xs ${held.length ? 'text-ink-3' : 'font-medium text-ink'}`}>{held.length ? held.map(o => shownObjective(o.title)).join(', ') : t('seasonPlan:noObjectiveYet')}</span>
+          <span className="truncate text-caption font-medium text-ink">{player.player_name}</span>
+          <span className={`text-note ${held.length ? 'text-ink-3' : 'font-medium text-ink'}`}>{held.length ? held.map(o => shownObjective(o.title)).join(', ') : t('seasonPlan:noObjectiveYet')}</span>
         </span>
       </button>
     </li>
@@ -95,10 +95,10 @@ export function ObjectivesStep({ coachId, seasonObjectives, onBack, onPositions,
         saveLabel={next ? t('seasonPlan:saveNext', { name: next.player_name }) : t('seasonPlan:saveBackList')} onSaved={() => setOpenId(next?.id ?? null)} />}
 
       <section aria-labelledby="objectives-progress" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-        <h2 id="objectives-progress" className="text-lg font-medium text-ink">{t('seasonPlan:everyonesObjectives')}</h2>
-        <p id="objectives-count" className="text-sm text-ink-2">{t('seasonPlan:haveOneOrTwo', { count: withSome, players: t('seasonPlan:playersCount', { count: placed.length }) })}</p>
+        <h2 id="objectives-progress" className="text-heading font-medium text-ink">{t('seasonPlan:everyonesObjectives')}</h2>
+        <p id="objectives-count" className="text-caption text-ink-2">{t('seasonPlan:haveOneOrTwo', { count: withSome, players: t('seasonPlan:playersCount', { count: placed.length }) })}</p>
         <Progress value={withSome} max={Math.max(placed.length, 1)} aria-labelledby="objectives-count" />
-        {board.waiting > 0 && <p className="text-sm text-ink-3">{t('seasonPlan:waitingConsent', { count: board.waiting })}</p>}
+        {board.waiting > 0 && <p className="text-caption text-ink-3">{t('seasonPlan:waitingConsent', { count: board.waiting })}</p>}
       </section>
 
       {choices.length > 0 && <Button variant="ghost" className="w-full" loading={addChoices.isPending} onClick={() => addChoices.mutate(choices)}>
@@ -107,15 +107,15 @@ export function ObjectivesStep({ coachId, seasonObjectives, onBack, onPositions,
       {addChoices.isError && <Alert tone="danger" title={t('seasonPlan:couldntSaveShort')} />}
 
       {board.unplaced.length > 0 && <section aria-labelledby="objectives-unplaced" className="grid gap-2 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-        <h3 id="objectives-unplaced" className="text-base font-medium text-ink">{t('seasonPlan:noPositionYet')} <span className="font-normal text-ink-3">({board.unplaced.length})</span></h3>
-        <p className="text-sm text-ink-2">{board.unplaced.map(p => p.player_name).join(', ')}</p>
+        <h3 id="objectives-unplaced" className="text-body font-medium text-ink">{t('seasonPlan:noPositionYet')} <span className="font-normal text-ink-3">({board.unplaced.length})</span></h3>
+        <p className="text-caption text-ink-2">{board.unplaced.map(p => p.player_name).join(', ')}</p>
         <span className="justify-self-start"><Button variant="secondary" size="sm" onClick={onPositions}>{t('seasonPlan:goToPositions')}</Button></span>
       </section>}
 
       <div className="grid items-start gap-4 laptop:grid-cols-2">
         {board.lines.filter(line => line.players.length > 0).map(line => (
           <section key={line.value} aria-labelledby={`objectives-${line.short}`} className="grid gap-1 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-            <h3 id={`objectives-${line.short}`} className="text-base font-medium text-ink">{lineGroupWord(line.short)} <span className="font-normal text-ink-3">({line.players.length})</span></h3>
+            <h3 id={`objectives-${line.short}`} className="text-body font-medium text-ink">{lineGroupWord(line.short)} <span className="font-normal text-ink-3">({line.players.length})</span></h3>
             <ul className="m-0 list-none divide-y divide-line p-0">{line.players.map(row)}</ul>
           </section>
         ))}

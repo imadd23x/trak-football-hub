@@ -31,9 +31,9 @@ export function YourLevel({ reports }: { reports: FamilyReport[] }) {
   const Arrow = level.way === 'up' ? ArrowUp : level.way === 'down' ? ArrowDown : ArrowRight
   const step = bandStep(level.band)
   return <section aria-labelledby="your-level" className={`${card} grid gap-3 p-5 laptop:p-6`}>
-    <h2 id="your-level" className="m-0 text-sm font-normal text-ink-3">{t('common:yourLevel')}</h2>
-    <p ref={wordRef} className="m-0 min-w-0 whitespace-nowrap font-kit text-[88px] leading-[0.85] [&:lang(el)]:leading-[1.1] text-ink laptop:text-[112px]">{shown}</p>
-    {level.line && <p className="m-0 flex items-center gap-1.5 text-[15px] text-ink">
+    <h2 id="your-level" className="m-0 text-caption font-normal text-ink-3">{t('common:yourLevel')}</h2>
+    <p ref={wordRef} className="m-0 min-w-0 whitespace-nowrap font-kit kit-hero leading-[0.85] [&:lang(el)]:leading-[1.1] text-ink">{shown}</p>
+    {level.line && <p className="m-0 flex items-center gap-1.5 text-body text-ink">
       <Arrow size={16} aria-hidden="true" className="flex-none text-ink-2" />{level.line}
     </p>}
     <div aria-hidden="true" className="grid grid-cols-5 gap-1.5">
@@ -57,23 +57,23 @@ export function SeasonColumns({ reports, next }: { reports: FamilyReport[]; next
           <span data-step={c.step} className="w-full rounded-sm laptop:rounded-xl" style={{ height: `${c.step * 20}%`, background: colour(c.band.word) }} />
         </span>
         <span aria-hidden="true" className="grid">
-          <span className="hidden text-[13px] font-medium text-ink xl:block">{bandWord(c.band.word)}</span>
-          <span className="whitespace-nowrap text-xs text-ink-3 laptop:text-[13px]">{c.month}</span>
+          <span className="hidden text-meta font-medium text-ink xl:block">{bandWord(c.band.word)}</span>
+          <span className="whitespace-nowrap text-note text-ink-3">{c.month}</span>
         </span>
       </li>)}
       {nextMonth && <li aria-label={`${t('common:nextReport')}: ${nextMonth}`} className="grid grid-cols-[minmax(0,1fr)] gap-2 text-center">
         <span aria-hidden="true" className="h-24 rounded-sm border-2 border-dashed border-line-strong laptop:h-32 laptop:rounded-xl" />
         <span aria-hidden="true" className="grid">
-          <span className="hidden text-[13px] font-medium text-ink-2 xl:block">{t('common:nextReport')}</span>
-          <span className="whitespace-nowrap text-xs text-ink-3 laptop:text-[13px]">{nextMonth}</span>
+          <span className="hidden text-meta font-medium text-ink-2 xl:block">{t('common:nextReport')}</span>
+          <span className="whitespace-nowrap text-note text-ink-3">{nextMonth}</span>
         </span>
       </li>}
     </ol>
     <ul aria-label={t('common:bands')} className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 border-t border-line p-0 pt-3">
-      {BANDS.map(b => <li key={b.word} className="flex items-center gap-1.5 text-[13px] text-ink-3">
+      {BANDS.map(b => <li key={b.word} className="flex items-center gap-1.5 text-meta text-ink-3">
         <span aria-hidden="true" className="size-2 flex-none rounded-full" style={{ background: colour(b.word) }} />{bandWord(b.word)}
       </li>)}
-      {nextMonth && <li aria-hidden="true" className="flex items-center gap-1.5 text-[13px] text-ink-3 xl:hidden">
+      {nextMonth && <li aria-hidden="true" className="flex items-center gap-1.5 text-meta text-ink-3 xl:hidden">
         <span className="size-2.5 flex-none rounded-[3px] border border-dashed border-line-strong" />{t('common:nextReport')}
       </li>}
     </ul>
@@ -94,8 +94,8 @@ export function ReportRowsLook({ reports, list, tagOf }: { reports: FamilyReport
           className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-raised focus-visible:bg-raised laptop:px-5">
           <span aria-hidden="true" className="grid size-10 flex-none place-items-center rounded-xl bg-raised text-ink-2"><FileText size={18} /></span>
           <span className="grid min-w-0 flex-1">
-            <span className="text-[15px] font-medium text-ink">{name}</span>
-            <span className="text-sm text-ink-3">{format(parseISO(r.report.report_day), 'EEE d MMM', { locale: dateLocale() })}</span>
+            <span className="text-body font-medium text-ink">{name}</span>
+            <span className="text-caption text-ink-3">{format(parseISO(r.report.report_day), 'EEE d MMM', { locale: dateLocale() })}</span>
           </span>
           {tag && <StatusPill tone={tag === 'new' ? 'needs' : 'watch'} size="sm">{t(`common:${tag}`)}</StatusPill>}
           <ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />

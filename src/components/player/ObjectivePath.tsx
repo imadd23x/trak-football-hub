@@ -17,7 +17,7 @@ export function ObjectivePath({ label, now, before = null, aside }: { label: str
       <div aria-hidden="true" className="grid grid-cols-4 gap-1">
         {PROGRESS_OPTIONS.map((o, i) => <div key={o.value} data-filled={i < step ? '' : undefined} className={`h-1.5 rounded-full ${now && i < step ? PROGRESS_TONE[now] : 'bg-line'}`} />)}
       </div>
-      <p aria-hidden="true" className="mt-1.5 flex items-baseline justify-between gap-3 text-sm">
+      <p aria-hidden="true" className="mt-1.5 flex items-baseline justify-between gap-3 text-caption">
         <span>
           <span className={now ? 'font-medium text-ink' : 'text-ink-2'}>{word}</span>
           {now && before && before !== now && <span className="text-ink-2"> {t('common:fromStep', { step: progressLabel(before) })}</span>}

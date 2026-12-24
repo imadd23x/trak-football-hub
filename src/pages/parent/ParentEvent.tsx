@@ -54,7 +54,7 @@ export default function ParentEvent() {
     <MobileShell width={inLook ? 'wide' : 'page'}>
       <div className={inLook ? 'pb-4' : 'pt-3 pb-4 space-y-5'}>
         {!inLook && <button type="button" onClick={backTo.go}
-          className="flex items-center gap-1 min-h-11 text-sm text-muted-foreground">
+          className="flex items-center gap-1 min-h-11 text-caption text-muted-foreground">
           <ChevronLeft size={16} /> {backTo.label}
         </button>}
         <ParentFamilyContent>
@@ -74,7 +74,7 @@ export default function ParentEvent() {
                   childName={selectedChild.name.split(/\s+/)[0] || selectedChild.name} as="parent" />}
                 {selectedChild && <CantMakeIt key={selectedChild.id} event={query.data} child={selectedChild} />}
               </>
-                : <p className="text-sm text-muted-foreground">{t('family:evNotForChild', { name: selectedChild?.name })}</p>}
+                : <p className="text-caption text-muted-foreground">{t('family:evNotForChild', { name: selectedChild?.name })}</p>}
         </ParentFamilyContent>
       </div>
       <NavBar role="parent" activeTab="/parent/matches" onNavigate={navigate} />

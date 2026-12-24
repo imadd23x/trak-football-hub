@@ -80,10 +80,10 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
         {currentResult.failed ? (
           <LoadError what={t('family:mdThisWhat')} onRetry={() => setReloadKey(k => k + 1)} />
         ) : (
-          <p className="text-center text-[13px] text-ink-2" role="status">{t('family:mdUnavailable')}</p>
+          <p className="text-center text-meta text-ink-2" role="status">{t('family:mdUnavailable')}</p>
         )}
         <button onClick={() => navigate(matchesPath)}
-          className="flex items-center gap-2 mx-auto px-4 py-2 rounded-xl text-[12px] text-ink-2 border border-line">
+          className="flex items-center gap-2 mx-auto px-4 py-2 rounded-xl text-note text-ink-2 border border-line">
           <ChevronLeft size={14} />
           {t('family:mdBack')}
         </button>
@@ -118,15 +118,15 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
 
         <div className="rounded-2xl border border-line bg-surface p-5 laptop:p-6">
           <div>
-            <p className="text-sm text-ink-3">{formattedDate}</p>
+            <p className="text-caption text-ink-3">{formattedDate}</p>
             <div className="flex items-start justify-between mt-2">
               <div>
                 <div className="flex items-baseline gap-3">
-                  <span className="text-[48px] font-light text-ink leading-none"
+                  <span className="text-figure font-normal text-ink leading-none"
                     style={{ fontFamily: 'var(--t-font)', letterSpacing: '-0.04em' }}>
                     {match.team_score}–{match.opponent_score}
                   </span>
-                  <span className="text-[20px] font-semibold" style={{ color: resultColor }}>{resultLabel}</span>
+                  <span className="text-card font-semibold" style={{ color: resultColor }}>{resultLabel}</span>
                 </div>
               </div>
               {band && <BandPill band={band} />}
@@ -135,12 +135,12 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
         </div>
 
         {reviewEvent && <Link to={`/${role}/event/${reviewEvent}`}
-          className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-primary">
+          className="inline-flex min-h-11 items-center text-caption font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-primary">
           {t(role === 'parent' ? 'family:mdSeeEvaluation_parent' : 'family:mdSeeEvaluation_you')}</Link>}
 
         {/* Match info */}
         <section aria-labelledby="match-info" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-          <h2 id="match-info" className="text-lg font-medium text-ink">{t('family:mdMatchInfo')}</h2>
+          <h2 id="match-info" className="text-heading font-medium text-ink">{t('family:mdMatchInfo')}</h2>
           {[
             { label: t('family:mdCompetition'), value: match.competition },
             { label: t('family:mdVenue'), value: match.venue },
@@ -152,8 +152,8 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
             ]),
           ].map(row => (
             <div key={row.label} className="flex items-center justify-between gap-3">
-              <span className="text-sm text-ink-3">{row.label}</span>
-              <span className="text-sm text-ink">{row.value || '—'}</span>
+              <span className="text-caption text-ink-3">{row.label}</span>
+              <span className="text-caption text-ink">{row.value || '—'}</span>
             </div>
           ))}
         </section>
@@ -165,16 +165,16 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
             { label: t('common:assists'), value: match.assists ?? 0 },
           ].map(stat => (
             <div key={stat.label} className="rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-              <dt className="text-sm text-ink-3">{stat.label}</dt>
-              <dd className="mt-1 text-[22px] font-medium leading-tight tracking-[-0.01em] text-ink tabular-nums">{stat.value}</dd>
+              <dt className="text-caption text-ink-3">{stat.label}</dt>
+              <dd className="mt-1 text-card font-medium leading-tight tracking-[-0.01em] text-ink tabular-nums">{stat.value}</dd>
             </div>
           ))}
         </dl>}
 
         {role === 'parent' && !reviewEvent && (match.session_id
           ? <Link to={parentMatchHref(match)} state={{ matchId: match.id, childId: ownerId }}
-              className="inline-flex min-h-11 items-center text-sm text-primary focus-visible:ring-2 focus-visible:ring-primary">{t('family:mdCoachAssessment')}</Link>
-          : <p className="text-sm text-muted-foreground">{t('family:mdNoAssessment')}</p>)}
+              className="inline-flex min-h-11 items-center text-caption text-primary focus-visible:ring-2 focus-visible:ring-primary">{t('family:mdCoachAssessment')}</Link>
+          : <p className="text-caption text-muted-foreground">{t('family:mdNoAssessment')}</p>)}
 
       </div>
       <NavBar role={role} activeTab={matchesPath} onNavigate={navigate} />

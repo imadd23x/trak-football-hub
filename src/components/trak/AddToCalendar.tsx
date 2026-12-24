@@ -101,7 +101,7 @@ function AddToCalendarButtons({ onAdded, compact = false }: { onAdded?: () => vo
   const quiet = { background: 'rgb(var(--t-surface))', border: '1px solid rgb(var(--t-line))', color: 'rgb(var(--t-ink))' }
   const button = (app: CalendarApp, primary = false) => (
     <button key={app} type="button" disabled={busy} onClick={() => void add(l => l[app], CALENDAR_APP_LABEL[app], app !== 'apple')}
-      className="w-full py-3 rounded-xl text-[14px] font-medium disabled:opacity-60"
+      className="w-full py-3 rounded-xl text-caption font-medium disabled:opacity-60"
       style={{ ...font, ...(primary ? { background: 'rgb(var(--t-brand))', color: 'rgb(var(--t-on-brand))' } : quiet) }}>
       {t('family:calAddTo', { app: CALENDAR_APP_LABEL[app] })}
     </button>
@@ -112,26 +112,26 @@ function AddToCalendarButtons({ onAdded, compact = false }: { onAdded?: () => vo
       {button(first, true)}
       {!showOthers ? (
         <button type="button" onClick={() => setShowOthers(true)}
-          className="w-full py-2 text-[13px] text-ink-2" style={font}>{t('family:calOther')}</button>
+          className="w-full py-2 text-meta text-ink-2" style={font}>{t('family:calOther')}</button>
       ) : <>
-      <p className="pt-1 text-[11px] text-ink-3" style={font}>{t('family:calOther')}</p>
+      <p className="pt-1 text-note text-ink-3" style={font}>{t('family:calOther')}</p>
       {others.map(app => button(app))}
       <button type="button" disabled={busy} onClick={() => void add(l => l.outlookWork, 'Outlook', true)}
-        className="w-full py-2.5 rounded-xl text-[13px] disabled:opacity-60"
+        className="w-full py-2.5 rounded-xl text-meta disabled:opacity-60"
         style={{ ...font, ...quiet }}>
         {t('family:calOutlookWork')}
       </button>
       <button type="button" disabled={busy} onClick={() => void copy()}
-        className="w-full py-2.5 text-[13px] text-ink-2 disabled:opacity-60" style={font}>
+        className="w-full py-2.5 text-meta text-ink-2 disabled:opacity-60" style={font}>
         {copied ? t('family:calCopied') : t('family:calCopy')}
       </button>
       </>}
-      {blocked && <p className="text-[12px] text-ink-2" style={font}>
+      {blocked && <p className="text-note text-ink-2" style={font}>
         {t(`family:calBlocked_${who}`)}{' '}
         <a href={blocked.url} target="_blank" rel="noopener noreferrer" onClick={() => onAdded?.()}
           className="font-medium text-brand underline">{t('family:calOpen', { app: blocked.label })}</a>
       </p>}
-      {error && <p role="alert" className="text-[12px] text-danger" style={font}>{error}</p>}
+      {error && <p role="alert" className="text-note text-danger" style={font}>{error}</p>}
     </div>
   )
 }
@@ -177,50 +177,50 @@ export function CalendarSettings({ look = false }: { look?: boolean }) {
   }
 
   if (look) return <div className="grid gap-4">
-    <p role="status" className="m-0 text-[15px] text-ink">
+    <p role="status" className="m-0 text-body text-ink">
       {status.isPending ? t('family:calChecking')
         : status.isError ? t('family:calCheckFailed')
           : `${status.data ? syncedText(status.data.lastFetchedAt, true) : t('family:calNotAdded')}.`}
     </p>
-    {revoked && <p role="status" className="m-0 text-sm text-ink-2">{t(`family:calOldGone_${who}`)}</p>}
+    {revoked && <p role="status" className="m-0 text-caption text-ink-2">{t(`family:calOldGone_${who}`)}</p>}
     <AddToCalendarButtons key={visit} />
     {status.data && <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-5 py-4">
       <span className="grid flex-1 gap-0.5">
-        <span className="text-[15px] text-ink">{t('family:calGetNew')}</span>
-        <span className="text-sm text-ink-3">{t('family:calGetNewHint')}</span>
+        <span className="text-body text-ink">{t('family:calGetNew')}</span>
+        <span className="text-caption text-ink-3">{t('family:calGetNewHint')}</span>
       </span>
       <button type="button" disabled={revoking} onClick={() => void newLink()}
-        className="min-h-9 flex-none rounded-full border border-line px-4 text-sm font-medium text-ink hover:bg-raised disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-primary">
+        className="min-h-9 flex-none rounded-full border border-line px-4 text-caption font-medium text-ink hover:bg-raised disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-primary">
         {t('family:calNewLink')}
       </button>
     </div>}
-    {error && <p role="alert" className="m-0 text-sm text-danger">{error}</p>}
+    {error && <p role="alert" className="m-0 text-caption text-danger">{error}</p>}
   </div>
 
   return (
     <div className="py-3.5 space-y-3">
-      <p className="text-[13px] text-ink" style={font}>
+      <p className="text-meta text-ink" style={font}>
         {status.isPending ? t('family:calChecking')
           : status.isError ? t('family:calCheckFailed')
             : status.data ? syncedText(status.data.lastFetchedAt) : t('family:calNotAdded')}
       </p>
-      <p className="text-[12px] text-ink-2 leading-relaxed" style={font}>{howItWorks(isGuardianCreatedChild(user))}</p>
+      <p className="text-note text-ink-2 leading-relaxed" style={font}>{howItWorks(isGuardianCreatedChild(user))}</p>
       {status.data && !revoked && (
-        <p className="text-[12px] text-ink-2 leading-relaxed" style={font}>
+        <p className="text-note text-ink-2 leading-relaxed" style={font}>
           {t(`family:calAgainWarn_${who}`)}
         </p>
       )}
-      {revoked && <p role="status" className="text-[12px] text-ink-2" style={font}>
+      {revoked && <p role="status" className="text-note text-ink-2" style={font}>
         {t(`family:calOldGone_${who}`)}
       </p>}
       <AddToCalendarButtons key={visit} />
       {status.data && (
         <button type="button" disabled={revoking} onClick={() => void newLink()}
-          className="w-full py-2.5 text-[13px] disabled:opacity-60" style={{ ...font, color: 'rgb(var(--t-danger))' }}>
+          className="w-full py-2.5 text-meta disabled:opacity-60" style={{ ...font, color: 'rgb(var(--t-danger))' }}>
           {t('family:calGetNew')}
         </button>
       )}
-      {error && <p role="alert" className="text-[12px] text-danger" style={font}>{error}</p>}
+      {error && <p role="alert" className="text-note text-danger" style={font}>{error}</p>}
     </div>
   )
 }
@@ -250,11 +250,11 @@ export function CalendarHomePrompt({ hasEvents }: { hasEvents: boolean }) {
     <section aria-label={t(`family:calPrompt_${who}`)} className="rounded-2xl border border-line bg-surface p-4 my-4 space-y-3">
       <div className="flex items-center gap-2">
         <CalendarPlus size={16} color="rgb(var(--t-brand))" aria-hidden="true" />
-        <p className="text-[14px] font-medium text-ink" style={font}>{t(`family:calPrompt_${who}`)}</p>
+        <p className="text-caption font-medium text-ink" style={font}>{t(`family:calPrompt_${who}`)}</p>
       </div>
-      <p className="text-[12px] text-ink-2 leading-relaxed" style={font}>{howItWorks(isGuardianCreatedChild(user))}</p>
+      <p className="text-note text-ink-2 leading-relaxed" style={font}>{howItWorks(isGuardianCreatedChild(user))}</p>
       <AddToCalendarButtons onAdded={hide} compact />
-      <button type="button" onClick={hide} className="w-full py-2 text-[13px] text-ink-2" style={font}>{t('coachSchedule:notNow')}</button>
+      <button type="button" onClick={hide} className="w-full py-2 text-meta text-ink-2" style={font}>{t('coachSchedule:notNow')}</button>
     </section>
   )
 }

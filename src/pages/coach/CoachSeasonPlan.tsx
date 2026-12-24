@@ -99,13 +99,13 @@ export default function CoachSeasonPlan() {
           : <PageTop title={t('nav:seasonPlan')} trail={<CoachTrail current={t('nav:seasonPlan')} />}
             // TRAK-884: the plan's squad and shared pills hold their place while it loads (on a phone they wrap under the title).
             pill={!loaded && <><Bone className="h-8 w-36 rounded-[10px]" /><Bone className="h-6 w-28 rounded-md" /></>}
-            below={squad && !season.isPending && <p className="-mt-1 flex items-center gap-2 text-sm text-ink-3">
+            below={squad && !season.isPending && <p className="-mt-1 flex items-center gap-2 text-caption text-ink-3">
               <span>{sideMenu ? '' : `${squad}, `}{sharedOn ? t('seasonPlan:sharedOn', { day: shortDate(sharedOn) }) : season.plan ? t('seasonPlan:draft') : t('seasonPlan:notStarted')}</span>
               {!sharedOn && season.plan && <OnlyYou small />}</p>} />}
-        {!squad ? <p className="text-sm text-ink-2">{t('seasonPlan:pickOneSquad')}</p>
+        {!squad ? <p className="text-caption text-ink-2">{t('seasonPlan:pickOneSquad')}</p>
           : season.error || objectives.error ? (
             <div className="arc grid justify-items-start gap-3">
-              <p className="text-sm text-ink-2">{t('seasonPlan:couldntLoadPlan')}</p>
+              <p className="text-caption text-ink-2">{t('seasonPlan:couldntLoadPlan')}</p>
               <Button variant="secondary" onClick={() => { season.retry(); void objectives.refetch() }}>{t('seasonPlan:tryAgain')}</Button>
             </div>)
           : !loaded ? <SeasonPlanOutline label={t('seasonPlan:loadingPlan')} className="pt-6 laptop:pt-8" />
@@ -203,7 +203,7 @@ function SetUp({ squad, plan, saved, onNext }: { squad: string; plan: SeasonPlan
     <div className="arc grid gap-5">
       <div className="grid items-start gap-5 laptop:grid-cols-2">
         <section aria-labelledby="season-dates" className="grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-          <h2 id="season-dates" className="text-lg font-medium text-ink">{t('seasonPlan:yourSeason')}</h2>
+          <h2 id="season-dates" className="text-heading font-medium text-ink">{t('seasonPlan:yourSeason')}</h2>
           {/* TRAK-503: side by side only while each gets 13rem, the room a whole date and its arrow need. The card is
               half the step on a laptop, so the card's width decides, not the screen's. */}
           <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
@@ -211,7 +211,7 @@ function SetUp({ squad, plan, saved, onNext }: { squad: string; plan: SeasonPlan
             <DatePicker label={t('seasonPlan:ends')} value={isoToDate(form.endsOn)} onChange={date => change({ ...form, endsOn: dateToIso(date) })}
               minDate={isoToDate(form.startsOn)} />
           </div>
-          {datesProblem && <p role="alert" className="text-sm text-danger">{t(datesProblem)}</p>}
+          {datesProblem && <p role="alert" className="text-caption text-danger">{t(datesProblem)}</p>}
           <EvaluationRhythm every={form.evalEvery} startsOn={form.startsOn || null} endsOn={form.endsOn || null}
             onChange={every => change({ ...form, evalEvery: every })}
             line={firstDateLine({ startsOn: form.startsOn || null, endsOn: form.endsOn || null, every: form.evalEvery, today: localTodayISO() })} />

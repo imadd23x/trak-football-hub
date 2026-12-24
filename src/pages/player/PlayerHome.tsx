@@ -321,7 +321,7 @@ export default function PlayerHome() {
         {/* TRAK-163: calendar, the player's name, the bell; then the next seven days. */}
         {header}
         {/* TRAK-194 (Kostas, 16 Oct): one quiet line, as parent Home has it, not a greeting and chips that look like buttons. */}
-        {!look && details && <p className="text-xs text-muted-foreground text-center -mt-1 pb-4">
+        {!look && details && <p className="text-note text-muted-foreground text-center -mt-1 pb-4">
           {[position, details.current_club, rosterSquad(rosterRows, details.age_group)].filter(Boolean).join(', ')}
         </p>}
         <div className={look ? 'grid grid-cols-[minmax(0,1fr)] gap-5 laptop:gap-6' : ''}>
@@ -343,10 +343,10 @@ export default function PlayerHome() {
         {mayHaveMissedHistory && (
           <div className="rounded-xl border p-4 my-4" role="status"
             style={{ borderColor: 'rgb(var(--t-line))', background: 'rgb(var(--t-raised))' }}>
-            <p className="text-[13px] text-ink" style={{ fontFamily: 'var(--t-font)' }}>
+            <p className="text-meta text-ink" style={{ fontFamily: 'var(--t-font)' }}>
               {t('family:missingTitle')}
             </p>
-            <p className="text-[12px] text-ink-2 mt-1 leading-relaxed" style={{ fontFamily: 'var(--t-font)' }}>
+            <p className="text-note text-ink-2 mt-1 leading-relaxed" style={{ fontFamily: 'var(--t-font)' }}>
               {t('family:missingBody')}
             </p>
           </div>
@@ -379,15 +379,15 @@ export default function PlayerHome() {
             <ParentAssessmentCarousel key={recentAssessments.map(a => a.id).join(',')} assessments={recentAssessments}
               allHref={null} openHref={id => `/player/feedback/${encodeURIComponent(id)}`} progressLines={progressLines} />
             {feedbackLoadFailed ? (
-              <p role="alert" className="mt-4 text-[12px] text-ink-2">
+              <p role="alert" className="mt-4 text-note text-ink-2">
                 Couldn't load your coach's message.{' '}
                 <button type="button" onClick={() => setReloadKey(k => k + 1)} className="underline text-brand">Retry</button>
               </p>
             ) : coachAssessmentNote ? (
               <div className="mt-4 rounded-xl border border-border bg-card p-5">
                 <MetadataLabel text="MESSAGE FROM YOUR COACH" />
-                {coachName && <p className="mt-1.5 text-[13px] font-medium text-foreground">{coachName}</p>}
-                <p className="mt-1.5 text-[13px] leading-relaxed text-foreground whitespace-pre-line">{coachAssessmentNote}</p>
+                {coachName && <p className="mt-1.5 text-meta font-medium text-foreground">{coachName}</p>}
+                <p className="mt-1.5 text-meta leading-relaxed text-foreground whitespace-pre-line">{coachAssessmentNote}</p>
               </div>
             ) : null}
           </div>

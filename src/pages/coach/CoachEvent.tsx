@@ -56,7 +56,7 @@ export default function CoachEvent() {
       <div className={ONE_COLUMN}>
         {event.error ? <>{trail}<div className="pt-6"><LoadError what={t('coachSchedule:thisEventWhat')} onRetry={() => void event.refetch()} retrying={event.isFetching} /></div></>
           : event.isPending || (own && !own.known) ? <EventPageOutline label={t('coachSchedule:loadingEvent')} />
-          : !event.data ? <>{trail}<p className="pt-10 text-[15px] text-ink-2">{t('coachSchedule:notInEvents')}</p></>
+          : !event.data ? <>{trail}<p className="pt-10 text-body text-ink-2">{t('coachSchedule:notInEvents')}</p></>
           : own?.on ? <Navigate replace to={`${own.path}/${event.data.id}${search}`} />
           : <EventPage key={event.data.id} row={event.data} />}
       </div>

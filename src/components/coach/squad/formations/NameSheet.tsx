@@ -37,12 +37,12 @@ export function NameSheet({ mode, problem, saving, onClose, onDone }: {
   return <BottomSheet className="arc" roomForPickers initialDetent={1} open onOpenChange={open => { if (!open) onClose() }} title={t('coachSquad:fmNew')}>
     <form onSubmit={submit} className="grid gap-4 pb-4">
       <label className="grid gap-2">
-        <span className="text-sm font-medium text-ink">{t('coachSquad:fmName')}</span>
+        <span className="text-caption font-medium text-ink">{t('coachSquad:fmName')}</span>
         <input value={name} maxLength={NAME_MAX} placeholder={t('coachSquad:fmNameExample')} onChange={e => { setName(e.target.value); setEmpty(false) }}
           aria-invalid={error ? true : undefined} aria-describedby={error ? 'formation-name-error' : undefined}
-          className="min-h-11 rounded-xl border border-line bg-surface px-3 text-[15px] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+          className="min-h-11 rounded-xl border border-line bg-surface px-3 text-body text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
       </label>
-      {error && <p id="formation-name-error" role="alert" className="text-sm text-danger">{error}</p>}
+      {error && <p id="formation-name-error" role="alert" className="text-caption text-danger">{error}</p>}
       {/* TRAK-453: one control for format and shape, as a match's line-up has; a shape in another format switches the format. */}
       <MorphSelect label={t('coachSquad:fmFormatAndShape')} items={shapeItems()} value={shape} searchable={false} panelWidth={200}
         onValueChange={next => { setShape(next); setFormat(FORMATS.find(size => FORMATIONS[size].includes(next)) ?? format) }} />

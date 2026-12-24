@@ -8,14 +8,14 @@ const ParentInfoPage = () => {
       <div className="w-16 h-16 rounded-full border border-line bg-surface flex items-center justify-center mb-6">
         <IconRoleParent size={32} />
       </div>
-      <h1 className="text-2xl text-foreground mb-4 text-center">{t('signIn:parentAccessTitle')}</h1>
-      <p className="text-muted-foreground text-center text-sm max-w-[300px] mb-6">
+      <h1 className="text-title text-foreground mb-4 text-center">{t('signIn:parentAccessTitle')}</h1>
+      <p className="text-muted-foreground text-center text-caption max-w-[300px] mb-6">
         {t('signIn:parentAccessOnlyInvite')}
       </p>
-      <p className="text-muted-foreground text-center text-sm max-w-[300px] mb-8">
+      <p className="text-muted-foreground text-center text-caption max-w-[300px] mb-8">
         {t('signIn:parentAccessAsk')}
       </p>
-      <a href="/" className="text-primary text-sm font-medium hover:underline">
+      <a href="/" className="text-primary text-caption font-medium hover:underline">
         {t('signIn:backToHome')}
       </a>
     </div>

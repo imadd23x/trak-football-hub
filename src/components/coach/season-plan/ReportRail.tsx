@@ -47,7 +47,7 @@ export function ReportRail({ players, stateOf, openId, onOpen }: {
         const label = t('seasonPlan:rdFaceState', { name: p.name, state: t(STATE_WORD[state]) })
         const inner = <>
           <RingFace id={p.id} name={p.name} state={state} open={open} />
-          <span aria-hidden="true" className={`max-w-[66px] truncate text-xs ${open ? 'font-semibold text-ink' : 'text-ink-2'} ${state === 'sent' ? 'opacity-60' : ''}`}>{surname(p.name)}</span>
+          <span aria-hidden="true" className={`max-w-[66px] truncate text-note ${open ? 'font-semibold text-ink' : 'text-ink-2'} ${state === 'sent' ? 'opacity-60' : ''}`}>{surname(p.name)}</span>
         </>
         const item = 'grid w-[66px] justify-items-center gap-2 rounded-xl pt-1'
         return <li key={p.id} className="flex-none">

@@ -40,8 +40,8 @@ export function UseForMatchesSheet({ formation, squad, using, problem, onClose, 
   return <BottomSheet className="arc" detents={[0.92]} open onOpenChange={open => { if (!open) onClose() }} title={t('coachSquad:fmUseTitle', { name: formation.name })}>
     <div className="grid gap-4 pb-4">
       {failed ? <Alert tone="danger" title={t('coachSquad:fmMatchesFailed')} />
-        : games.isPending || (matches.length > 0 && saved.isPending) ? <p role="status" className="text-sm text-ink-2">{t('coachSquad:fmMatchesLoading')}</p>
-        : matches.length === 0 ? <p className="text-sm text-ink-2">{t('coachSquad:fmNoMatches', { squad })}</p>
+        : games.isPending || (matches.length > 0 && saved.isPending) ? <p role="status" className="text-caption text-ink-2">{t('coachSquad:fmMatchesLoading')}</p>
+        : matches.length === 0 ? <p className="text-caption text-ink-2">{t('coachSquad:fmNoMatches', { squad })}</p>
         : <div role="group" aria-label={t('coachSquad:fmUpcoming')} className="grid gap-3">
           {matches.map(game => {
             const { day, time } = gameWhen(game)

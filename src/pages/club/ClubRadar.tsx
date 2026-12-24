@@ -130,30 +130,27 @@ export default function ClubRadar() {
       <div className="pb-5">
         <div className="flex items-center gap-1.5 mb-1">
           <TrendingUp size={13} color="rgb(var(--t-brand))" />
-          <span style={{
+          <span className="text-note" style={{
             fontFamily: 'var(--t-font-mono)',
-            fontSize: 9,
             letterSpacing: '0.14em',
             textTransform: 'uppercase',
-            color: 'rgb(var(--t-ink-3))',
+            color: 'rgb(var(--t-ink-3))'
           }}>
             {t('parked:movementRadar')}
           </span>
         </div>
-        <h1 style={{
+        <h1 className="text-title" style={{
           fontFamily: 'var(--t-font)',
-          fontSize: 28,
-          fontWeight: 300,
+          fontWeight: 400,
           color: 'rgb(var(--t-ink))',
-          lineHeight: 1.15,
+          lineHeight: 1.15
         }}>
           {t('parked:playersToWatch')}
         </h1>
-        <p style={{
+        <p className="text-note" style={{
           fontFamily: 'var(--t-font-mono)',
-          fontSize: 10,
           color: 'rgb(var(--t-ink-3))',
-          marginTop: 5,
+          marginTop: 5
         }}>
           {t('parked:radarRule')}
         </p>
@@ -161,7 +158,7 @@ export default function ClubRadar() {
 
       {/* Content */}
       {loading ? (
-        <div style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13, paddingTop: 8 }}>{t('common:loading')}</div>
+        <div className="text-meta" style={{ color: 'rgb(var(--t-ink-3))', paddingTop: 8 }}>{t('common:loading')}</div>
       ) : players.length === 0 ? (
         <ClubCard className="p-6">
           <div className="flex flex-col items-center text-center gap-3">
@@ -176,10 +173,10 @@ export default function ClubRadar() {
             }}>
               <TrendingUp size={20} color="rgb(var(--t-ink-3))" />
             </div>
-            <p style={{ fontFamily: 'var(--t-font)', fontSize: 14, color: 'rgb(var(--t-ink-2))' }}>
+            <p className="text-caption" style={{ fontFamily: 'var(--t-font)', color: 'rgb(var(--t-ink-2))' }}>
               {t('parked:radarNone')}
             </p>
-            <p style={{ fontFamily: 'var(--t-font)', fontSize: 12, color: 'rgb(var(--t-ink-3))', lineHeight: 1.6 }}>
+            <p className="text-note" style={{ fontFamily: 'var(--t-font)', color: 'rgb(var(--t-ink-3))', lineHeight: 1.6 }}>
               {t('parked:radarNoneHint')}
             </p>
           </div>
@@ -194,16 +191,15 @@ export default function ClubRadar() {
               <ClubCard key={p.id} className="p-3 flex items-center gap-3">
                 {/* Avatar */}
                 <div
-                  className="flex items-center justify-center shrink-0"
+                  className="flex items-center justify-center shrink-0 text-meta"
                   style={{
                     width: 40,
                     height: 40,
                     borderRadius: 999,
                     background: 'rgb(var(--t-brand) / 0.1)',
                     color: 'rgb(var(--t-brand))',
-                    fontSize: 13,
                     fontFamily: 'var(--t-font)',
-                    fontWeight: 500,
+                    fontWeight: 500
                   }}
                 >
                   {initials(p.name)}
@@ -211,26 +207,25 @@ export default function ClubRadar() {
 
                 {/* Info */}
                 <div className="flex-1 min-w-0">
-                  <div style={{ fontFamily: 'var(--t-font)', fontSize: 14, color: 'rgb(var(--t-ink))' }}>
+                  <div className="text-caption" style={{ fontFamily: 'var(--t-font)', color: 'rgb(var(--t-ink))' }}>
                     {p.name}
                   </div>
-                  <div style={{ fontFamily: 'var(--t-font)', fontSize: 12, color: 'rgb(var(--t-ink-3))', marginTop: 1 }}>
+                  <div className="text-note" style={{ fontFamily: 'var(--t-font)', color: 'rgb(var(--t-ink-3))', marginTop: 1 }}>
                     {lineWord(p.position)}, {p.team}
                   </div>
-                  <div style={{ fontFamily: 'var(--t-font-mono)', fontSize: 10, color: 'rgb(var(--t-ink-3))', marginTop: 3 }}>
+                  <div className="text-note" style={{ fontFamily: 'var(--t-font-mono)', color: 'rgb(var(--t-ink-3))', marginTop: 3 }}>
                     {t('parked:radarAssessments', { count: p.assessmentCount, coach: p.coachName })}
                   </div>
                 </div>
 
                 {/* Band badge */}
                 <span
-                  className="shrink-0 px-2.5 py-1 rounded-full"
+                  className="shrink-0 px-2.5 py-1 rounded-full text-note"
                   style={{
                     fontFamily: 'var(--t-font)',
-                    fontSize: 11,
                     color: p.bandColor,
                     background: `${withAlpha(p.bandColor, 0.12)}`,
-                    border: `1px solid ${withAlpha(p.bandColor, 0.25)}`,
+                    border: `1px solid ${withAlpha(p.bandColor, 0.25)}`
                   }}
                 >
                   {p.band}

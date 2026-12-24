@@ -180,8 +180,8 @@ describe('TRAK-527 a player\'s report', () => {
     const bands = screen.getByRole('region', { name: 'Ratings' })
     for (const tile of tiles) expect(tile.compareDocumentPosition(bands) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     // Each card says what it is: a bold title with an icon.
-    expect(within(screen.getByRole('region', { name: 'Objectives' })).getByRole('heading', { name: 'Objectives' })).toHaveClass('font-bold')
-    expect(within(bands).getByRole('heading', { name: 'Rating bands' })).toHaveClass('font-bold')
+    expect(within(screen.getByRole('region', { name: 'Objectives' })).getByRole('heading', { name: 'Objectives' })).toHaveClass('font-semibold')
+    expect(within(bands).getByRole('heading', { name: 'Rating bands' })).toHaveClass('font-semibold')
   })
 
   it('a squad with no shared plan keeps Assess as it is: no View report', async () => {

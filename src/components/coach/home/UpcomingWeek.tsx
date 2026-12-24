@@ -78,11 +78,11 @@ export function UpcomingWeek({ coachId, today, week, others = null, inTodo, show
   }
   return <section aria-labelledby="upcoming-title" className="grid gap-3">
     <div className="flex items-center justify-between gap-3">
-      <h2 id="upcoming-title" className="text-lg font-medium text-ink">{t('coachHome:weekTitle')}</h2>
+      <h2 id="upcoming-title" className="text-heading font-medium text-ink">{t('coachHome:weekTitle')}</h2>
       <Link to="/coach/schedule" className={`${MORE} inline-flex min-h-9 items-center gap-1`}>{t('coachHome:weekAll')}<ChevronRight aria-hidden="true" size={16} /></Link>
     </div>
     {!rows ? <Outline label={t('coachHome:upcomingLoading')}><BoneList rows={4} lead="date" /></Outline>
-      : !rows.length ? <p className="rounded-2xl border border-line bg-surface p-5 text-sm text-ink-2">{t('coachHome:weekNone')}</p>
+      : !rows.length ? <p className="rounded-2xl border border-line bg-surface p-5 text-caption text-ink-2">{t('coachHome:weekNone')}</p>
       : <ul className={LIST}>
         {rows.map(item => {
           const { row, status } = item
@@ -95,8 +95,8 @@ export function UpcomingWeek({ coachId, today, week, others = null, inTodo, show
               <span aria-hidden="true" className="w-[3px] self-stretch rounded-sm" style={{ background: EVENT_COLOR[kind] }} />
               <span className="grid min-w-0 flex-1 gap-0.5 laptop:flex laptop:items-center laptop:gap-4">
                 <span className="grid min-w-0 laptop:flex-1">
-                  <span className="break-words text-base font-medium text-ink">{row.event_type === 'match' ? gameTitle(row) : shownTitle(row)}</span>
-                  <span className="truncate text-sm text-ink-2">{showSquad && row.squad ? `${squadName(row.squad)} ${word.toLocaleLowerCase()}` : word}</span>
+                  <span className="break-words text-body font-medium text-ink">{row.event_type === 'match' ? gameTitle(row) : shownTitle(row)}</span>
+                  <span className="truncate text-caption text-ink-2">{showSquad && row.squad ? `${squadName(row.squad)} ${word.toLocaleLowerCase()}` : word}</span>
                 </span>
                 {status && <StatusPill tone={TONE[status]} mark={status !== 'noPlan'}>
                   {item.from ? t('coachHome:eventTodoInFrom', { day: evalDay(item.from) }) : t(WORD[status])}

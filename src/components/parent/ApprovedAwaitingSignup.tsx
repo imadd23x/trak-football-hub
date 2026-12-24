@@ -24,9 +24,9 @@ export function ApprovedAwaitingList() {
   return (
     <section aria-label={t('consent:approvedWaitingAria')} className="rounded-xl border border-border bg-card p-4 mb-4 space-y-1">
       {children.map(child => (
-        <p key={child.roster_child_id} className="text-sm text-foreground">{t('consent:approvedWaiting', { name: child.first_name })}</p>
+        <p key={child.roster_child_id} className="text-caption text-foreground">{t('consent:approvedWaiting', { name: child.first_name })}</p>
       ))}
-      <p className="text-xs text-muted-foreground pt-1">{t('consent:approvedWithdrawHint')}</p>
+      <p className="text-note text-muted-foreground pt-1">{t('consent:approvedWithdrawHint')}</p>
     </section>
   )
 }

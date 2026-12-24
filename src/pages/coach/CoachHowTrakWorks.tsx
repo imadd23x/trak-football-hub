@@ -53,7 +53,7 @@ const Stage = ({ id, title, children }: { id: string; title: Word; children: Rea
   const { t } = useTranslation()
   return (
     <section aria-labelledby={id} className="grid gap-4">
-      <h2 id={id} className="text-lg font-medium text-ink">{t(`coachHowTrakWorks:${title}`)}</h2>
+      <h2 id={id} className="text-heading font-medium text-ink">{t(`coachHowTrakWorks:${title}`)}</h2>
       {children}
     </section>
   )
@@ -64,8 +64,8 @@ const First = ({ title, line }: { title: Word; line: Word }) => {
   const { t } = useTranslation()
   return (
     <li className="grid min-w-0 content-start gap-1 border-t-2 border-ink pt-3">
-      <p className="text-[15px] font-medium text-ink">{t(`coachHowTrakWorks:${title}`)}</p>
-      <p className="text-[14px] leading-snug text-ink-2">{t(`coachHowTrakWorks:${line}`)}</p>
+      <p className="text-body font-medium text-ink">{t(`coachHowTrakWorks:${title}`)}</p>
+      <p className="text-caption leading-snug text-ink-2">{t(`coachHowTrakWorks:${line}`)}</p>
     </li>
   )
 }
@@ -92,14 +92,14 @@ const Job = ({ id, icon, tone: colour, title, line, steps, notes }: {
       <div className="flex items-center gap-3">
         <Badge icon={icon} tone={colour} size="lg" />
         <div className="grid min-w-0 gap-1">
-          <h3 id={id} className="text-[15px] font-medium text-ink">{t(`coachHowTrakWorks:${title}`)}</h3>
-          <p className="text-[14px] leading-snug text-ink-2">{t(`coachHowTrakWorks:${line}`)}</p>
+          <h3 id={id} className="text-body font-medium text-ink">{t(`coachHowTrakWorks:${title}`)}</h3>
+          <p className="text-caption leading-snug text-ink-2">{t(`coachHowTrakWorks:${line}`)}</p>
         </div>
       </div>
       <Steps steps={steps} />
       {shown.length > 0 && <ul className="grid gap-2">
         {shown.map(note =>
-          <li key={note} className="text-[14px] leading-snug text-ink-2">{t(`coachHowTrakWorks:${note}`)}</li>)}
+          <li key={note} className="text-caption leading-snug text-ink-2">{t(`coachHowTrakWorks:${note}`)}</li>)}
       </ul>}
     </section>
   )
@@ -111,7 +111,7 @@ const Good = ({ icon: Icon, line }: { icon: Icon; line: Word }) => {
   return (
     <li className="flex items-center gap-3">
       <span aria-hidden="true" className="grid h-9 w-9 flex-none place-items-center rounded-full bg-raised text-ink-2"><Icon size={18} strokeWidth={1.75} /></span>
-      <span className="text-[15px] leading-snug text-ink">{t(`coachHowTrakWorks:${line}`)}</span>
+      <span className="text-body leading-snug text-ink">{t(`coachHowTrakWorks:${line}`)}</span>
     </li>
   )
 }
@@ -127,7 +127,7 @@ export default function CoachHowTrakWorks() {
     <div className="min-h-screen bg-ground pb-28">
       <div className={WIDE_COLUMN}>
         <PageTop className="arc" menu={false} title={t('coachHowTrakWorks:title')} trail={<CoachTrail current={t('coachHowTrakWorks:title')} />}
-          below={<p className="mb-4 max-w-[60ch] text-[15px] text-ink-2 laptop:mb-6">{t('coachHowTrakWorks:intro')}</p>} />
+          below={<p className="mb-4 max-w-[60ch] text-body text-ink-2 laptop:mb-6">{t('coachHowTrakWorks:intro')}</p>} />
         <div className="grid gap-8 laptop:gap-10">
           <Stage id="how-before" title="beforeTitle">
             <ul className={`grid gap-5 tablet:gap-x-6 ${on.season ? 'tablet:grid-cols-3' : 'tablet:grid-cols-2'}`}>

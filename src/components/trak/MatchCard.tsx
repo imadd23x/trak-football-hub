@@ -33,15 +33,15 @@ export function MatchCard({ opponent, date, scoreUs, scoreThem, band, review = f
       style={{ background: 'rgb(var(--t-surface))', border: '1px solid rgb(var(--t-line))' }}
     >
       <div className="flex-1 min-w-0 mr-3">
-        <p className="text-[13px] font-medium text-ink truncate">{opponent}</p>
-        <p className="text-[9px] text-ink-3 mt-[3px] tracking-[0.05em]"
+        <p className="text-meta font-medium text-ink truncate">{opponent}</p>
+        <p className="text-note text-ink-3 mt-[3px] tracking-[0.05em]"
           style={{ fontFamily: 'var(--t-font-mono)' }}>
           {formattedDate}{competition ? `, ${competition}` : ''}
         </p>
       </div>
       <div className="flex items-center gap-2 flex-shrink-0">
         {result && (
-          <span className="text-[10px] font-semibold" style={{ color: resultColor, fontFamily: 'var(--t-font-mono)' }}>
+          <span className="text-note font-semibold" style={{ color: resultColor, fontFamily: 'var(--t-font-mono)' }}>
             {result} {scoreUs}–{scoreThem}
           </span>
         )}

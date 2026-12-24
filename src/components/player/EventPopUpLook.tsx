@@ -72,9 +72,9 @@ export function EventHero({ event, childId, updated, label, when: whenWords, sta
       </span>
     </div>
     <div className="relative z-10 grid justify-items-start gap-1">
-      <p className="m-0 text-sm text-ink-2">{whenWords ?? when}</p>
-      <p className="m-0 font-kit text-[72px] leading-[0.9] text-ink laptop:text-[88px]">{start ?? event.time ?? '–'}</p>
-      <p className="m-0 text-[22px] font-medium text-ink">{line}</p>
+      <p className="m-0 text-caption text-ink-2">{whenWords ?? when}</p>
+      <p className="m-0 font-kit kit-hero leading-[0.9] text-ink">{start ?? event.time ?? '–'}</p>
+      <p className="m-0 text-card font-medium text-ink">{line}</p>
       {place && <p className="m-0 mt-2"><YouPill role={plan.data?.plan.role}>{place}</YouPill></p>}
       {children && <div className="arc mt-3 flex flex-wrap items-center gap-2">{children}</div>}
     </div>
@@ -95,18 +95,18 @@ export function EventFacts({ event, changes }: { event: PlayerEvent; changes: st
   ]
   return <div className="grid gap-3">
     {changes.length > 0 && <div role="status" aria-label={t('family:evWhatChanged')} className="rounded-2xl border border-primary/40 px-4 py-3">
-      <p className="text-[13px] font-semibold text-primary">{t('family:evChangedSince')}</p>
-      <ul className="mt-1 space-y-1">{changes.map(line => <li key={line} className="text-[13px] text-ink">{line}</li>)}</ul>
+      <p className="text-meta font-semibold text-primary">{t('family:evChangedSince')}</p>
+      <ul className="mt-1 space-y-1">{changes.map(line => <li key={line} className="text-meta text-ink">{line}</li>)}</ul>
     </div>}
     {rows.length > 0 && <ul aria-label={t('common:eventFacts')} className={`m-0 list-none divide-y divide-line p-0 ${card}`}>
-      {rows.map(([icon, label, value]) => <li key={label} className="flex items-start gap-3 px-4 py-3 text-[15px]">
+      {rows.map(([icon, label, value]) => <li key={label} className="flex items-start gap-3 px-4 py-3 text-body">
         <span aria-hidden="true" className="mt-0.5 flex-none text-ink-3">{icon}</span>
         <span className="w-16 flex-none text-ink-3">{label}</span>
         <span className="min-w-0 flex-1 whitespace-pre-line text-ink">{value}</span>
       </li>)}
     </ul>}
     {place && <a href={place.mapsUrl} target="_blank" rel="noopener noreferrer"
-      className="inline-flex min-h-11 items-center gap-1.5 justify-self-start rounded-md px-1 text-[13px] text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-primary">
+      className="inline-flex min-h-11 items-center gap-1.5 justify-self-start rounded-md px-1 text-meta text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-primary">
       <MapPin size={14} aria-hidden="true" />{t('coachSchedule:openInMaps')}
     </a>}
     {event.kitSnapshot && <KitAnnouncement kit={event.kitSnapshot.design} slot={event.kitSnapshot.slot} />}
@@ -123,15 +123,15 @@ export function YourJob({ plan, coachName }: Pick<SharedPlan, 'plan' | 'coachNam
   const note = plan.player?.note.trim() ?? ''
   if (!job && !note) return null
   return <section aria-labelledby="your-job" className="grid gap-3">
-    <h2 id="your-job" className="m-0 flex items-center gap-2 text-[17px] font-medium text-ink">
+    <h2 id="your-job" className="m-0 flex items-center gap-2 text-heading font-medium text-ink">
       {t('common:yourJob')}
       <Lock size={14} role="img" aria-label={t('coachMatches:onlyYouSee')} className="text-ink-3" />
     </h2>
     <div className={`${card} grid gap-4 p-5`}>
-      {job && <p className="m-0 whitespace-pre-line text-[15px] text-ink">{job}</p>}
+      {job && <p className="m-0 whitespace-pre-line text-body text-ink">{job}</p>}
       {note && <div className={`grid gap-1 ${job ? 'border-t border-line pt-4' : ''}`}>
-        <p className="m-0 text-[13px] text-ink-3">{coachName ? t('common:coachNamed', { name: coachName }) : t('common:yourCoach')}</p>
-        <p className="m-0 whitespace-pre-line text-[15px] text-ink">{note}</p>
+        <p className="m-0 text-meta text-ink-3">{coachName ? t('common:coachNamed', { name: coachName }) : t('common:yourCoach')}</p>
+        <p className="m-0 whitespace-pre-line text-body text-ink">{note}</p>
       </div>}
     </div>
   </section>
@@ -143,7 +143,7 @@ export function MatchPlanLook({ event, childId }: { event: PlayerEvent; childId:
   const query = useSharedPlan(event, childId, true)
   useMarkOpened(childId, 'plan', event.id, !!query.data)
   useScrollTo('game-plan', !!query.data)
-  if (query.isError) return <p className="text-[13px] text-ink-2">{t('common:couldntLoadPlan')}{' '}
+  if (query.isError) return <p className="text-meta text-ink-2">{t('common:couldntLoadPlan')}{' '}
     <button type="button" onClick={() => void query.refetch()}
       className="rounded font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-primary">{t('coachTraining:tryAgain')}</button>
   </p>
@@ -158,11 +158,11 @@ export function MatchPlanLook({ event, childId }: { event: PlayerEvent; childId:
     <YourJob plan={plan} coachName={coachName} />
     {lineUp && <LineUpCard lineUp={lineUp} look />}
     {goals.length > 0 && <section aria-labelledby="team-instructions" className="grid gap-3">
-      <h2 id="team-instructions" className="m-0 text-[17px] font-medium text-ink">{t('common:teamInstructions')}</h2>
+      <h2 id="team-instructions" className="m-0 text-heading font-medium text-ink">{t('common:teamInstructions')}</h2>
       <ul className={`m-0 list-none divide-y divide-line p-0 ${card}`}>
         {goals.map((goal, i) => <li key={i} className="grid gap-1 px-5 py-4">
-          <span className="text-[15px] font-medium text-ink">{shownObjective(goal.title || goal.looksLike)}</span>
-          {goal.title && goal.looksLike && <span className="text-sm text-ink-2">{shownObjective(goal.looksLike)}</span>}
+          <span className="text-body font-medium text-ink">{shownObjective(goal.title || goal.looksLike)}</span>
+          {goal.title && goal.looksLike && <span className="text-caption text-ink-2">{shownObjective(goal.looksLike)}</span>}
         </li>)}
       </ul>
     </section>}

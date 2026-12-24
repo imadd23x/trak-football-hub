@@ -14,7 +14,7 @@ export function Card({ title, muted = false, children }: { title: string; muted?
   const id = useId()
   return (
     <section aria-labelledby={id} className="rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-      <h3 id={id} className={muted ? 'mb-2 text-[12px] font-medium text-ink-3' : 'mb-3 text-[13px] font-medium text-ink'}>{title}</h3>
+      <h3 id={id} className={muted ? 'mb-2 text-note font-medium text-ink-3' : 'mb-3 text-meta font-medium text-ink'}>{title}</h3>
       {children}
     </section>
   )

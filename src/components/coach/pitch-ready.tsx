@@ -8,8 +8,8 @@ import { useSideMenuScreen } from '@/lib/side-menu-screen'
    the look follows the coach's theme. */
 export const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 export const CARD = 'rounded-2xl border-2 border-line bg-surface shadow-sm'
-export const BTN = `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-line bg-surface px-4 py-2 text-sm font-bold text-ink transition-colors hover:border-ink disabled:opacity-50 print:hidden ${FOCUS}`
-export const BTN_DARK = `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-brand bg-brand px-4 py-2 text-sm font-bold text-on-brand shadow-sm transition-colors hover:bg-brand/90 disabled:opacity-50 print:hidden ${FOCUS}`
+export const BTN = `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-line bg-surface px-4 py-2 text-caption font-semibold text-ink transition-colors hover:border-ink disabled:opacity-50 print:hidden ${FOCUS}`
+export const BTN_DARK = `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-brand bg-brand px-4 py-2 text-caption font-semibold text-on-brand shadow-sm transition-colors hover:bg-brand/90 disabled:opacity-50 print:hidden ${FOCUS}`
 /** TRAK-968 (Mist, TRAK-964): a match or training state's Arc tone as its Mist pill's. Shared, ready and published
  *  are done; what waits on the coach needs; anything else is a plain fact. The status pill is StatusPill. */
 export const mistTone = (tone: string): 'done' | 'needs' | 'fact' =>
@@ -24,18 +24,18 @@ export const ROW_BAR = 'absolute inset-y-4 left-3.5 w-[3px] rounded-sm'
  *  laptop's 15 px, so the column is 76 px, and 88 px on a laptop. */
 export function RowWhen({ day, time }: { day: string; time: string | null }) {
   return <span className="grid w-[4.75rem] flex-none gap-1 laptop:w-[5.5rem]">
-    <span className="truncate text-[13px] text-ink-2">{day}</span>
-    <span className="font-kit text-[22px] leading-none text-ink">{time ?? '–'}</span>
+    <span className="truncate text-meta text-ink-2">{day}</span>
+    <span className="font-kit kit-row leading-none text-ink">{time ?? '–'}</span>
   </span>
 }
 /** "Show all 7" at a list heading's right, and the row under a list that opens its past ("Past matches 12 ›"). */
-export const MORE = `rounded text-sm font-medium text-ink hover:underline ${FOCUS}`
-export const PAST_ROW = `flex min-h-14 w-full items-center gap-2 rounded-2xl border border-line bg-surface px-4 text-left text-base font-medium text-ink transition-colors hover:bg-raised/60 ${FOCUS}`
+export const MORE = `rounded text-caption font-medium text-ink hover:underline ${FOCUS}`
+export const PAST_ROW = `flex min-h-14 w-full items-center gap-2 rounded-2xl border border-line bg-surface px-4 text-left text-body font-medium text-ink transition-colors hover:bg-raised/60 ${FOCUS}`
 /** A section's heading, and the same for a block's title inside a page (an h3 or h4 in place). */
-export const HEADING = 'text-lg font-medium text-ink'
-export const PILL = (on: boolean) => `min-h-[38px] rounded-lg border-2 px-3 py-1.5 text-xs font-extrabold transition-colors ${FOCUS} ${on ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface text-ink hover:border-ink'}`
+export const HEADING = 'text-heading font-medium text-ink'
+export const PILL = (on: boolean) => `min-h-[38px] rounded-lg border-2 px-3 py-1.5 text-note font-extrabold transition-colors ${FOCUS} ${on ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface text-ink hover:border-ink'}`
 /** The squad badge beside a page's title ("U16 · 15 Players"). */
-export const BADGE = 'inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-surface px-3 py-1.5 text-xs font-extrabold tracking-tight text-ink sm:text-sm'
+export const BADGE = 'inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-surface px-3 py-1.5 text-note font-extrabold tracking-tight text-ink'
 
 /** TRAK-594–598 (Kostas, 25 Nov): the squad beside a coach page's title ("U18", "All squads", "U18 · 26 players") shows
  *  only where the side menu, and its squad picker, is off screen: a phone, a tablet held upright. On a laptop the

@@ -98,13 +98,13 @@ function FillRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps<
     if (i === 0) onFinish()
   }
   return <>
-    <p className="m-0 text-[13px] text-ink-3">{t('playItRight:finishLine')}</p>
+    <p className="m-0 text-meta text-ink-3">{t('playItRight:finishLine')}</p>
     <Title>{before}{solved ? <span className="text-success">{round.words[0]}</span>
       : <span className="inline-block w-[3em] border-b-4 border-ink-3"><span className="sr-only">{t('playItRight:missingWord')}</span>&nbsp;</span>}{after}</Title>
     <div ref={words} tabIndex={-1} role="group" aria-label={t('playItRight:finishLine')} className="flex flex-wrap gap-2 focus:outline-none">
       {order.map(i => <Button key={i} variant="secondary" disabled={solved || tried.includes(i)} onClick={() => select(i)}>{round.words[i]}</Button>)}
     </div>
-    <p role="status" className="m-0 min-h-6 text-[15px] leading-snug text-ink">
+    <p role="status" className="m-0 min-h-6 text-body leading-snug text-ink">
       {solved ? round.why : tried.length > 0 ? t('playItRight:tryAnother') : ''}</p>
     {solved && <End topic={topic} tacticalNote={tacticalNote} onNext={onNext} />}
   </>
@@ -139,8 +139,8 @@ function SwipeRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps
   }
   const result = t('playItRight:ofTotal', { n: firstTime, total: round.cards.length })
   const said = <div ref={note} tabIndex={-1} role="status" className="grid min-h-[42px] w-full max-w-96 content-center focus:outline-none">
-    {!last ? <p className="m-0 text-[13px] text-ink-3">{t('playItRight:swipeHint')}</p>
-      : <p className="m-0 flex gap-2 text-[15px] leading-snug text-ink">
+    {!last ? <p className="m-0 text-meta text-ink-3">{t('playItRight:swipeHint')}</p>
+      : <p className="m-0 flex gap-2 text-body leading-snug text-ink">
         {last.correct ? <Check size={18} aria-hidden="true" className="mt-0.5 flex-none text-success" />
           : <X size={18} aria-hidden="true" className="mt-0.5 flex-none text-ink-3" />}
         <span><b className="font-medium">{last.correct ? t('playItRight:right') : `${round.labels[round.cards[last.card].right ? 1 : 0]}.`}</b> {round.cards[last.card].why}</span></p>}
@@ -151,10 +151,10 @@ function SwipeRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps
     <Title>{t('playItRight:swipeTitle', { right, left: left.toLocaleLowerCase() })}</Title>
     <div ref={deck} className="scroll-mb-24"><CardStack items={pile} getKey={item => String(pile.indexOf(item))} getLabel={({ card }) => round.cards[card].text}
       labels={{ left, right }} label={t('playItRight:swipeHow', { right, left })} onDecide={decide}
-      renderCard={({ card }, up) => <div className="grid h-full content-center bg-brand p-5 font-kit text-[30px] leading-[1.05] text-balance text-on-brand">
+      renderCard={({ card }, up) => <div className="grid h-full content-center bg-brand p-5 font-kit kit-row leading-[1.05] text-balance text-on-brand">
         {up && round.cards[card].text}</div>}
       empty={<Reveal className="grid h-full content-center justify-items-center gap-1 text-center">
-        <span className="font-kit text-[64px] leading-none tabular-nums text-ink">{result}</span>
+        <span className="font-kit kit-card leading-none tabular-nums text-ink">{result}</span>
         <span className={BODY}>{t('playItRight:firstTime')}</span>
       </Reveal>} note={said} /></div>
     {done && <End topic={topic} tacticalNote={tacticalNote} onNext={onNext} />}
@@ -187,7 +187,7 @@ function OrderRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps
       marked={state === 'checked' ? new Set(kept.map(String)) : undefined} markLabel={t('playItRight:rightPlace')}
       placeLabel={n => t('playItRight:placeOf', { n, total })}
       handleLabel={(row, n) => t('playItRight:moveStep', { step: row.title, n, total })} />
-    <p role="status" className="m-0 min-h-6 text-[15px] leading-snug text-ink">
+    <p role="status" className="m-0 min-h-6 text-body leading-snug text-ink">
       {state === 'checked' && (kept.length ? t('playItRight:inPlace', { count: kept.length }) : t('playItRight:noneInPlace'))}
       {over && <><b className="font-medium">{t(state === 'right' ? 'playItRight:right' : 'playItRight:rightOrder')}</b> {round.why}</>}</p>
     {over ? <End topic={topic} tacticalNote={tacticalNote} onNext={onNext} /> : <div><Button onClick={check}>{t('playItRight:check')}</Button></div>}
@@ -202,8 +202,8 @@ function KnowRound({ round, topic, onFinish, onNext }: RoundProps<RoundOf<'know'
     <Scene lines={round.scene} />
     <Ask>{round.ask}</Ask>
     <div className="grid gap-2 rounded-2xl bg-brand p-5 text-on-brand laptop:p-6">
-      <p className="m-0 text-lg font-medium leading-snug">{round.action}</p>
-      <p className="m-0 text-[15px] leading-snug">{round.why}</p>
+      <p className="m-0 text-heading font-medium leading-snug">{round.action}</p>
+      <p className="m-0 text-body leading-snug">{round.why}</p>
     </div>
     <Care topic={topic} />
     <div><Button onClick={() => { onFinish(); onNext() }}>{t('playItRight:iKnow')}</Button></div>

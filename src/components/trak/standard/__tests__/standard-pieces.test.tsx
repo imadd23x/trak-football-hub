@@ -54,8 +54,8 @@ describe('the standard pieces', () => {
   })
 
   it('StatusPill sizes: 26 px standard with 14 px words, 22 px compact with 13 px', () => {
-    expect(pill(<StatusPill tone="done">A</StatusPill>).className).toMatch(/min-h-\[26px\].*text-sm/)
-    expect(pill(<StatusPill tone="done" size="sm">A</StatusPill>).className).toMatch(/min-h-\[22px\].*text-\[13px\]/)
+    expect(pill(<StatusPill tone="done">A</StatusPill>).className).toMatch(/min-h-\[26px\].*text-caption/)
+    expect(pill(<StatusPill tone="done" size="sm">A</StatusPill>).className).toMatch(/min-h-\[22px\].*text-meta/)
   })
 
   it('StatusPill surfaces: mist on a card, white on the page, glass over a photo', () => {

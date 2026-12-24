@@ -492,12 +492,10 @@
   --t-event-training: 127 212 33; --t-event-match: 180 140 255; --t-event-other: 45 212 209;
   --t-success: 60 203 108; --t-danger: 252 165 165; /* TRAK-965: a status mark on the photo takes the dark look's green and red */
 }
-/* Can't make it (Arc's danger button, marked data-cant-make-it in CantMakeIt.tsx) is a pale red pill with red words,
-   so it shows on a white card; on the photo it stays white with red words. */
-:root:not([data-theme="dark"]):not(.trak-nextgen) [data-cant-make-it]:not(:disabled) { color: rgb(185 28 28); background: rgb(251 228 228); border-color: rgb(251 228 228); }
-[data-cant-make-it]:active:not(:disabled) { opacity: .75; } /* TRAK-991: its own red keeps Arc's pressed colours from showing */
-:root:not([data-theme="dark"]):not(.trak-nextgen) [data-cant-make-it]:hover:not(:disabled) { border-color: rgb(185 28 28); }
-:root:not([data-theme="dark"]):not(.trak-nextgen) [data-event-photo] [data-cant-make-it]:not(:disabled) { background: rgb(255 255 255); border-color: rgb(255 255 255); }
+/* Can't make it is Arc's danger button: red words in a thin line (Kostas, 24 Dec; the agreed event row, TRAK-989). On the
+   photo it stays white with red words (data-cant-make-it in CantMakeIt.tsx). */
+:root:not([data-theme="dark"]):not(.trak-nextgen) [data-event-photo] [data-cant-make-it]:not(:disabled) { color: rgb(185 28 28); background: rgb(255 255 255); border-color: rgb(255 255 255); }
+:root:not([data-theme="dark"]):not(.trak-nextgen) [data-event-photo] [data-cant-make-it]:hover:not(:disabled) { border-color: rgb(185 28 28); }
 /* The player look (index TRAK-723): the player frame in the next-gen obsidian and mint-teal, when the
    Application theme is Next-gen, Hellenic Olympic or Gold
    (docs/superpowers/specs/2026-12-04-player-nextgen-look-design.md). Trak, the default, is .trak-pine above.
@@ -605,10 +603,9 @@
   --t-event-training: 127 212 33; --t-event-match: 180 140 255; --t-event-other: 45 212 209;
   --t-success: 52 211 153; --t-danger: 248 113 113; /* TRAK-965: a status mark on the photo takes the dark look's green and red */
 }
-/* Can't make it is a pale red pill with red words on a white card; on the photo it stays white with red words. */
-:root.trak-nextgen[data-theme="light"] [data-cant-make-it]:not(:disabled) { color: rgb(185 28 28); background: rgb(251 228 228); border-color: rgb(251 228 228); }
-:root.trak-nextgen[data-theme="light"] [data-cant-make-it]:hover:not(:disabled) { border-color: rgb(185 28 28); }
-:root.trak-nextgen[data-theme="light"] [data-event-photo] [data-cant-make-it]:not(:disabled) { background: rgb(255 255 255); border-color: rgb(255 255 255); }
+/* On the photo, Can't make it stays white with red words. */
+:root.trak-nextgen[data-theme="light"] [data-event-photo] [data-cant-make-it]:not(:disabled) { color: rgb(185 28 28); background: rgb(255 255 255); border-color: rgb(255 255 255); }
+:root.trak-nextgen[data-theme="light"] [data-event-photo] [data-cant-make-it]:hover:not(:disabled) { border-color: rgb(185 28 28); }
 /* TRAK-801: Hellenic Olympic's day colours: pale Aegean blue, white cards, navy words, deep Olympic gold and gold lines; the sky-blue "you" stays bright. More specific than Next-gen's day block, so it wins. */
 :root.trak-nextgen[data-palette="hellenic"][data-theme="light"] {
   color-scheme: light;

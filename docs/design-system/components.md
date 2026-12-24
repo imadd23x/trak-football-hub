@@ -171,7 +171,8 @@ A training, a match or another event in a list is one shared piece (Imad, 23 Dec
 kit-lettered time, the name, then the place or the squad. A role adds only its last part: the coach's status and
 steps, the player's reply buttons. Picture: [event rows](pictures/event-rows.png).
 
-- Parent and player Events look the same.
+- Parent and player Events look the same. "Can't make it" is Arc's `danger` button: red words in a thin line, no pale red
+  fill. On a match photo it stays white.
 - The coach's Events tab takes the same row.
 - The coach's Training tab keeps its own layout.
 

@@ -16,6 +16,7 @@ import { weekStatus, type WeekStatus } from '@/lib/home-todos'
 import { useTranslation } from '@/lib/i18n'
 import { weekdayDayMonth } from '@/lib/squad/format'
 import type { UpcomingEvent, UpcomingOther } from './useHomeTodos'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-611 (New Home 5/8): what's coming, in the week strip's place on Home (Events keeps the strip). Today's trainings
    and matches are in To-do. TRAK-625: the coach's Other events from today.
@@ -78,7 +79,7 @@ export function UpcomingWeek({ coachId, today, week, others = null, inTodo, show
   }
   return <section aria-labelledby="upcoming-title" className="grid gap-3">
     <div className="flex items-center justify-between gap-3">
-      <h2 id="upcoming-title" className="text-heading font-medium text-ink">{t('coachHome:weekTitle')}</h2>
+      <h2 id="upcoming-title" className={SECTION_LABEL}>{t('coachHome:weekTitle')}</h2>
       <Link to="/coach/schedule" className={`${MORE} inline-flex min-h-9 items-center gap-1`}>{t('coachHome:weekAll')}<ChevronRight aria-hidden="true" size={16} /></Link>
     </div>
     {!rows ? <Outline label={t('coachHome:upcomingLoading')}><BoneList rows={4} lead="date" /></Outline>

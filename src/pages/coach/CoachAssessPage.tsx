@@ -39,6 +39,7 @@ import { OnlyYou } from '@/components/coach/games/OnlyYou'
 import { ReflectionCard } from '@/components/coach/season-plan/ReflectionParts'
 import { useJoiningAnswers } from '@/lib/self-reflection'
 import { TextButton } from '@/components/trak/standard'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /** TRAK-559 (phone review, 23 Nov): 3 steps, not 5. The player and the bands; then the objectives (TRAK-526, only where
     the player's squad has a shared season plan) with the message and the private note, still two boxes (Imad, 16 Oct):
@@ -730,7 +731,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
         </>}
         {stepId === 'notes' && asksObjectives && <div className="arc">
           {finalCheckIn ? <section aria-labelledby="assess-objectives" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-              <h3 id="assess-objectives" className="text-heading font-medium text-ink">{t('coachAssess:stepObjectives')}</h3>
+              <h3 id="assess-objectives" className={SECTION_LABEL}>{t('coachAssess:stepObjectives')}</h3>
               <ul className="m-0 grid list-none gap-2 p-0">{finalCheckIn.map(row => <li key={row.player_objective_id ?? row.added_title} className="flex justify-between gap-3 text-caption text-ink">
                 <span className="min-w-0">{shownObjective(row.added_title ?? row.player_objectives?.title)}</span>
                 <span className="shrink-0 text-ink-3">{row.added_title ? t('coachAssess:objectiveAdded') : isProgress(row.status) ? progressLabel(row.status) : ''}</span>
@@ -752,7 +753,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
           <div className="flex justify-between items-center">
             {/* Imad, 22 Dec: the lock says who sees it, as the private note's below. */}
             <div className="flex items-center gap-2">
-              <label htmlFor="assess-message" className="text-heading font-medium text-ink">
+              <label htmlFor="assess-message" className={SECTION_LABEL}>
                 {t('coachAssess:messageTo', { name: firstName })}
               </label>
               <OnlyYou name={firstName} />
@@ -790,7 +791,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
         <div className="space-y-1.5 pt-4">
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-2">
-              <label htmlFor="assess-note" className="text-heading font-medium text-ink">{t('coachAssess:privateNote')}</label>
+              <label htmlFor="assess-note" className={SECTION_LABEL}>{t('coachAssess:privateNote')}</label>
               <OnlyYou what={t('coachAssess:privateNoteWhat')} />
             </div>
             <span className="text-note text-ink-3">{note.length}/300</span>

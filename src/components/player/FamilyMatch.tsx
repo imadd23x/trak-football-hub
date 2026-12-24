@@ -24,6 +24,7 @@ import { useSeenMarks } from '@/lib/seen-marks'
 import { shownObjective } from '@/lib/objective-words'
 import { shownJob } from '@/lib/games/job-words'
 import { TextButton } from '@/components/trak/standard'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-441 slice 3.3 (Imad, 12 Nov): a match as a player and a parent read it, in the coach's look: his match header
    (the match said once: who, day, kick-off, venue, and a badge) over tabs. A player: Logistics, Game plan, Evaluation.
@@ -35,7 +36,7 @@ type Tab = 'logistics' | 'plan' | 'evaluation'
 type Who = { id: string; name: string }
 
 const card = 'rounded-2xl border border-line bg-surface p-5 laptop:p-6'
-const h2 = 'text-heading font-medium text-ink'
+const h2 = SECTION_LABEL
 const label = 'text-caption text-ink-3'
 const split = 'grid grid-cols-[minmax(0,1fr)] gap-4 pt-4 laptop:gap-6'
 const col = 'grid grid-cols-[minmax(0,1fr)] gap-4 laptop:gap-6'

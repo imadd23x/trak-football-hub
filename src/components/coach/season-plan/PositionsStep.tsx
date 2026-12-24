@@ -26,6 +26,7 @@ import { useWatchList, useWatchPlayers } from './useWatching'
 import { PositionsPitch } from './PositionsPitch'
 import { useFeature } from '@/components/trak/parked'
 import { RowButton } from '@/components/trak/standard'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-352 (Season plan 4/18, spec TRAK-348): step 2, Positions. One question first, then every consented player
    with four big buttons. A tap saves at once through set_player_position(), so nothing waits to be saved. Players
@@ -129,7 +130,7 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
       <div className="arc grid gap-6 laptop:gap-8">
         <section aria-labelledby="positions-question" className="grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
           <div className="grid gap-2">
-            <h2 id="positions-question" className="text-heading font-medium text-ink">{t('seasonPlan:knowWhereTheyPlay')}</h2>
+            <h2 id="positions-question" className={SECTION_LABEL}>{t('seasonPlan:knowWhereTheyPlay')}</h2>
             <p className="text-caption text-ink-2">{t('seasonPlan:playersInSquad', { count: board.total, squad })}</p>
           </div>
           <RadioCards aria-labelledby="positions-question" options={ANSWERS.map(a => ({ value: a.value, label: t(a.label) }))} value={choice} onValueChange={value => setChoice(value as PositionsKnown)}
@@ -155,7 +156,7 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
     return (
       <div className="arc grid gap-6 laptop:gap-8">
         <section aria-labelledby="positions-later" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-          <h2 id="positions-later" className="text-heading font-medium text-ink">{t('seasonPlan:placeLater')}</h2>
+          <h2 id="positions-later" className={SECTION_LABEL}>{t('seasonPlan:placeLater')}</h2>
           <p className="text-caption text-ink-2">{t('seasonPlan:nobodyPlaced')}</p>
           {watching.list.length > 0 && <p className="text-caption text-ink-2">{t('seasonPlan:watchingFirst', { count: watching.list.length })}</p>}
           <WatchRulePicker coachId={coachId} squad={squad} plan={plan} label={t('seasonPlan:remindToSetUp')} />
@@ -222,7 +223,7 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
       {watching.list.some(w => !w.ready) && <p className="text-caption text-ink-3">{t('seasonPlan:watchingReminds', { count: watching.list.filter(w => !w.ready).length, rule: ruleText(watching.list[0].rule) })}</p>}
       <section aria-labelledby="positions-progress" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="positions-progress" className="text-heading font-medium text-ink">{t('seasonPlan:placedOf', { placed: board.placed, count: board.total })}</h2>
+          <h2 id="positions-progress" className={SECTION_LABEL}>{t('seasonPlan:placedOf', { placed: board.placed, count: board.total })}</h2>
           {change}
         </div>
         {/* Named by the heading above it; a visible label would say the count twice. */}

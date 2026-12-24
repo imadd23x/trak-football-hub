@@ -18,6 +18,7 @@ import type { Tables } from '@/integrations/supabase/types'
 import { useObjectiveProgress } from './useObjectiveProgress'
 import { LineSheet, UnplacedPlayers } from './PositionsPitch'
 import { IconButton, RowButton } from '@/components/trak/standard'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-925 (Coach reimagined 4/6, mockup #season-plan-u18): "Player positions and objectives", in place of the plan's
    Positions and Player objectives. The dark pitch with one stack per line: its name, its count and its faces. A tap on
@@ -88,7 +89,7 @@ export function PositionsObjectives({ coachId, lines, unplaced, rolesOf, objecti
 
   return <section ref={section} aria-labelledby="plan-positions" className="grid gap-3" onKeyDown={onKey}>
     <div className="flex items-center justify-between gap-3">
-      <h2 id="plan-positions" className="text-heading font-medium text-ink">{t('seasonPlan:positionsAndObjectives')}</h2>
+      <h2 id="plan-positions" className={SECTION_LABEL}>{t('seasonPlan:positionsAndObjectives')}</h2>
       <IconButton ref={pencil} aria-haspopup="dialog" label={t('seasonPlan:editPositions')} onClick={() => setEditing(line ?? 'Goalkeeper')} kind="outlined">
         <Pencil size={18} aria-hidden="true" />
       </IconButton>

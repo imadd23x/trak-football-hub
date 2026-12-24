@@ -21,6 +21,7 @@ import {
 import { useTranslation } from '@/lib/i18n'
 import { shownObjective } from '@/lib/objective-words'
 import { shownJob } from '@/lib/games/job-words'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-730 (Player look 7/15, index TRAK-723): Matches in the player look, score first. On top the squad's season (Won,
    Drew, Lost in kit lettering and the last five as W/D/L squares), then the next match as Events' row (TRAK-728) with
@@ -201,7 +202,7 @@ export function MatchDetailLook({ match, me }: { match: PlayerMatch; me: string 
     </p>}
 
     {match.played && (job || against || note) && <section aria-labelledby="coach-evaluation" className="grid gap-3">
-      <h2 id="coach-evaluation" className="m-0 flex items-center gap-2 text-heading font-medium text-ink">
+      <h2 id="coach-evaluation" className={`m-0 flex items-center gap-2 ${SECTION_LABEL}`}>
         {t('common:coachsEvaluation')}
         <Lock size={14} role="img" aria-label={t('coachMatches:onlyYouSee')} className="text-ink-3" />
       </h2>
@@ -219,7 +220,7 @@ export function MatchDetailLook({ match, me }: { match: PlayerMatch; me: string 
     </section>}
 
     {objectives.length > 0 && <section aria-labelledby="match-objectives" className="grid gap-3">
-      <h2 id="match-objectives" className="m-0 text-heading font-medium text-ink">{t('common:yourObjectives')}</h2>
+      <h2 id="match-objectives" className={`m-0 ${SECTION_LABEL}`}>{t('common:yourObjectives')}</h2>
       <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${card}`}>
         {objectives.map(o => <li key={o.id}>
           <Link to={`/player/development/objectives/${encodeURIComponent(o.id)}`}

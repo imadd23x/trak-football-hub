@@ -20,6 +20,7 @@ import { MAX_PLAYER_OBJECTIVES, type ObjectivePick } from '@/lib/player-objectiv
 import { useJoiningAnswers } from '@/lib/self-reflection'
 import { useFeature } from '@/components/trak/parked'
 import { RowButton } from '@/components/trak/standard'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-354 (Season plan 6/18, spec TRAK-348): step 3, Player objectives. Every placed, consented player, by line;
    a name opens their objectives, and Save and go to … goes on to the next player with none. The step saves with none.
@@ -96,7 +97,7 @@ export function ObjectivesStep({ coachId, seasonObjectives, onBack, onPositions,
         saveLabel={next ? t('seasonPlan:saveNext', { name: next.player_name }) : t('seasonPlan:saveBackList')} onSaved={() => setOpenId(next?.id ?? null)} />}
 
       <section aria-labelledby="objectives-progress" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-        <h2 id="objectives-progress" className="text-heading font-medium text-ink">{t('seasonPlan:everyonesObjectives')}</h2>
+        <h2 id="objectives-progress" className={SECTION_LABEL}>{t('seasonPlan:everyonesObjectives')}</h2>
         <p id="objectives-count" className="text-caption text-ink-2">{t('seasonPlan:haveOneOrTwo', { count: withSome, players: t('seasonPlan:playersCount', { count: placed.length }) })}</p>
         <Progress value={withSome} max={Math.max(placed.length, 1)} aria-labelledby="objectives-count" />
         {board.waiting > 0 && <p className="text-caption text-ink-3">{t('seasonPlan:waitingConsent', { count: board.waiting })}</p>}

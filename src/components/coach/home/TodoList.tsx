@@ -34,6 +34,7 @@ import { openThenDone } from '@/lib/home-todos'
 import { shownTitle } from '@/lib/event-title'
 import { dayAtTime } from '@/lib/day-at-time'
 import { Chip, IconButton, RowButton, TextButton } from '@/components/trak/standard'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-608 (New Home 2/8, spec TRAK-606): Home's To-do, in homeTodos()'s order (TRAK-607). Each keeps the app's own next
    step: the week's (Take register, Share), the match's split button (TRAK-333), or the training's planner; a button
@@ -106,7 +107,7 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
   const faces = first?.todo.kind === 'reports' ? facesOf?.(first.todo.squad) ?? [] : []
   return <section aria-labelledby="todo-title" className="grid gap-3">
     <div className="flex items-center justify-between gap-3">
-      <h2 id="todo-title" className="text-heading font-medium text-ink">{t('coachHome:todoTitle')}</h2>
+      <h2 id="todo-title" className={SECTION_LABEL}>{t('coachHome:todoTitle')}</h2>
       {(canOrder || ordering) && (ordering
         ? <Button size="sm" onClick={() => setOrdering(false)}>{t('coachHome:orderDone')}</Button>
         : <Button size="sm" variant="ghost" onClick={() => setOrdering(true)}><ArrowUpDown aria-hidden="true" size={16} />{t('coachHome:orderChange')}</Button>)}

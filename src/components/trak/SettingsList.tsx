@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { FamilyRows } from './FamilyPage'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-992 (design rules, 23 Dec; docs/design-system/navigation-and-basics.md, Settings): one Settings design on
    every role. On a phone, a card of rows and each row opens its own page; on a laptop, the same rows as a list beside
@@ -81,7 +82,7 @@ export function SettingsList({ items, open, to, label }: {
       })}
     </nav>
     {shown && <section aria-labelledby={headingId} className="grid min-h-[420px] grid-cols-[minmax(0,1fr)] content-start gap-5 px-7 pb-7 pt-6">
-      <h2 id={headingId} className="text-heading font-medium text-ink">{shown.label}</h2>
+      <h2 id={headingId} className={SECTION_LABEL}>{shown.label}</h2>
       <div className="grid max-w-[520px] grid-cols-[minmax(0,1fr)] gap-5">{shown.content}</div>
     </section>}
   </div>

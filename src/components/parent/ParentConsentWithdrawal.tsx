@@ -7,13 +7,14 @@ import { consentRequest, guardianConsentApplies, ownConsent, withdrawOwnConsent,
 import { recordParentApproval } from '@/lib/parent-consent'
 import { purposeDetail, purposeLabel, type ConsentPurposeKey } from '@/lib/consent'
 import { useTranslation } from '@/lib/i18n'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 type State = 'hidden' | 'loading' | 'active' | 'confirm' | 'writing' | 'none' | 'done' | 'read-error' | 'write-error'
 
 /** TRAK-441 slice 6: a consent card's classes, today's or, with the family_look switch, the coach's (Arc tokens). The
  *  words are in consent.json, Greek too (Kostas, 8 Dec: no longer waiting on counsel, TRAK-22). */
 export const consentSkin = (look: boolean) => look
-  ? { box: 'grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6', title: 'text-heading font-medium text-ink', quiet: 'text-body text-ink-2', text: 'text-body text-ink', actions: 'flex flex-wrap gap-2',
+  ? { box: 'grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6', title: SECTION_LABEL, quiet: 'text-body text-ink-2', text: 'text-body text-ink', actions: 'flex flex-wrap gap-2',
       /** A lone button keeps its own width in the card's grid. */
       one: (button: ReactNode) => <div className="flex">{button}</div> }
   : { box: 'rounded-xl border border-border bg-card p-4 space-y-3', title: 'text-body font-medium text-foreground', quiet: 'text-caption text-muted-foreground', text: 'text-caption text-foreground', actions: 'flex flex-col gap-2',

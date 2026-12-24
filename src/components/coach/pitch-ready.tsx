@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* The season plan's pitch-ready look (Tarek, 24 Nov, season_plan_pitch_ready_mockup.html), kept in one place so the
    Squad page and a player's page read the same as /coach/season-plan: white cards with a firm
@@ -30,7 +31,7 @@ export function RowWhen({ day, time }: { day: string; time: string | null }) {
 export const MORE = `rounded text-caption font-medium text-ink hover:underline ${FOCUS}`
 export const PAST_ROW = `flex min-h-14 w-full items-center gap-2 rounded-2xl border border-line bg-surface px-4 text-left text-body font-medium text-ink transition-colors hover:bg-raised/60 ${FOCUS}`
 /** A section's heading, and the same for a block's title inside a page (an h3 or h4 in place). */
-export const HEADING = 'text-heading font-medium text-ink'
+export const HEADING = SECTION_LABEL
 /** The squad badge beside a page's title ("U16 · 15 Players"). */
 export const BADGE = 'inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-surface px-3 py-1.5 text-note font-extrabold tracking-tight text-ink'
 

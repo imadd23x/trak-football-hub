@@ -21,6 +21,7 @@ import { ChildSwitcher, ParentFamilyContent } from '@/components/parent/ParentFa
 import { PreviousMatches } from '@/components/player/PreviousMatches'
 import { TrainingHistory } from '@/components/player/TrainingHistory'
 import { StatusPill } from '@/components/trak/standard/StatusPill'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-441 slice 4 (spec "Events", Imad 12 Nov), behind family_look: the parent's Events in the coach's look. The
    chosen child's events as day tiles, grouped by week, each saying what changed (Cancelled, Time changed, Can't make
@@ -88,7 +89,7 @@ export function FamilyEvents() {
             : events.isPending || matches.isPending ? <LoadingSkeleton label={t('coachSquad:loadingUpcoming')} lines={4} rows={2} />
             : <div className="arc grid grid-cols-[minmax(0,1fr)] gap-6 laptop:grid-cols-2 laptop:items-start laptop:gap-8 [&>section]:mt-0">
               {weeks.map(week => <section key={week.monday} aria-labelledby={`week-${week.monday}`}>
-                <h2 id={`week-${week.monday}`} className="mb-2 text-heading font-medium text-ink">
+                <h2 id={`week-${week.monday}`} className={`mb-2 ${SECTION_LABEL}`}>
                   {weekTitle(differenceInCalendarWeeks(parseISO(week.monday), new Date(), { weekStartsOn: 1 }), week.monday)}</h2>
                 <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">{week.events.map(event => <li key={event.id}>
                   <Link to={`/parent/event/${event.id}`}

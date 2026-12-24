@@ -17,6 +17,7 @@ import { SentHomework } from '@/components/coach/season-plan/HomeworkParts'
 import { useFeature } from '@/components/trak/parked'
 import { usePlayItRightWords } from '@/lib/library/play-it-right-words'
 import { homeworkTitle } from '@/lib/play-it-right-homework'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-670 board 3 (Tarek's mockup, 1 Dec; Kostas, 2 Dec): Sent tasks, its own row in the coach's menu. Every task
    the coach sent from "+", newest first, past ones included, each with who answered (WhoAnswered). It shows the squad
@@ -62,12 +63,12 @@ export default function CoachSentTasks() {
         <PageTop title={title} pill={<SquadBadge>{coachSquad.everySquad ? t('coachHome:allSquads') : squadName(coachSquad.squad)}</SquadBadge>} />
         <div className="grid gap-6">
           <section aria-labelledby="new-task" className="grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-            <h2 id="new-task" className="text-heading font-medium text-ink">{t('coachTasks:newTask')}</h2>
+            <h2 id="new-task" className={SECTION_LABEL}>{t('coachTasks:newTask')}</h2>
             <CoachTaskCompose className="grid gap-4" onSent={() => void sent.refetch()} start={state?.playItRight ? { squad: state.playItRight } : undefined} />
           </section>
           {idp && <SentHomework coachId={user?.id} inSquad={coachSquad.inSquad} />}
           <section aria-labelledby="sent-tasks" className="grid gap-3">
-            <h2 id="sent-tasks" className="text-heading font-medium text-ink">{t('coachTasks:sent')}</h2>
+            <h2 id="sent-tasks" className={SECTION_LABEL}>{t('coachTasks:sent')}</h2>
             {list}
           </section>
         </div>

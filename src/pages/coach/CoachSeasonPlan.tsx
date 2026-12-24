@@ -30,6 +30,7 @@ import { PageTop } from '@/components/coach/PageTop'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { useTranslation } from '@/lib/i18n'
 import { OnlyYou } from '@/components/coach/games/OnlyYou'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-350 (Season plan 2/18, spec TRAK-348): the season plan's set-up, step 1. The season's dates and up to three
    season objectives (the mockup's six, or the coach's own), each editable and deletable. It saves as a draft only the
@@ -203,7 +204,7 @@ function SetUp({ squad, plan, saved, onNext }: { squad: string; plan: SeasonPlan
     <div className="arc grid gap-5">
       <div className="grid items-start gap-5 laptop:grid-cols-2">
         <section aria-labelledby="season-dates" className="grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-          <h2 id="season-dates" className="text-heading font-medium text-ink">{t('seasonPlan:yourSeason')}</h2>
+          <h2 id="season-dates" className={SECTION_LABEL}>{t('seasonPlan:yourSeason')}</h2>
           {/* TRAK-503: side by side only while each gets 13rem, the room a whole date and its arrow need. The card is
               half the step on a laptop, so the card's width decides, not the screen's. */}
           <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">

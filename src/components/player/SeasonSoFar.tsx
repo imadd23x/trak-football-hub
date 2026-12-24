@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
 import { rosterRows } from '@/lib/games/shared-plans'
 import { useTranslation } from '@/lib/i18n'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /** Matches = the coach's records of the child playing (old log or Matches); Starts = the published matches they started
  *  (TRAK-844: the line-up's starters, who started in their place, and with no line-up who the coach marked);
@@ -69,7 +70,7 @@ export function SeasonSoFar({ childId }: { childId: string }) {
   const { data } = useSeasonSoFar(childId)
   if (!data) return null
   return <section aria-labelledby="season-so-far">
-    <h2 id="season-so-far" className="mb-2 text-heading font-medium text-ink">{t('common:seasonSoFar')}</h2>
+    <h2 id="season-so-far" className={`mb-2 ${SECTION_LABEL}`}>{t('common:seasonSoFar')}</h2>
     <SeasonSoFarTiles data={data} />
   </section>
 }

@@ -25,6 +25,7 @@ import { PLAYER_PALETTES, setPlayerPalette, setPlayerTheme, usePlayerPalette, us
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { useLanguage } from '@/lib/i18n'
 import { RowButton } from '@/components/trak/standard'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* The player's Settings inside the player frame, at /player/profile (TRAK-703, TRAK-735, TRAK-765). Since TRAK-992 it
    is the one Settings design (SettingsList): the player's card, then the rows, each on its own page on a phone
@@ -115,7 +116,7 @@ function PlayerSettings({ userId }: { userId: string }) {
   </MobileShell>
 }
 
-const subHeading = 'text-heading font-medium text-ink'
+const subHeading = SECTION_LABEL
 
 /** The shirt number: the coach's from the roster (read only), else the player's own, which he can change (1 to 99). */
 function ShirtRow({ userId, read }: { userId: string; read?: Squad }) {

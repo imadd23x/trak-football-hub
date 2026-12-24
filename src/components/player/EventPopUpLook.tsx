@@ -15,6 +15,7 @@ import { dateLocale, useTranslation } from '@/lib/i18n'
 import { shownObjective } from '@/lib/objective-words'
 import { shownJob } from '@/lib/games/job-words'
 import { TextButton } from '@/components/trak/standard'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-729 (Player look 6/15, index TRAK-723): an event's pop-up in the player look, in a player's order: when, am I
    playing, what's my job, who's with me. The top is the event's photo (one per kind, L12), darkened from the look's
@@ -124,7 +125,7 @@ export function YourJob({ plan, coachName }: Pick<SharedPlan, 'plan' | 'coachNam
   const note = plan.player?.note.trim() ?? ''
   if (!job && !note) return null
   return <section aria-labelledby="your-job" className="grid gap-3">
-    <h2 id="your-job" className="m-0 flex items-center gap-2 text-heading font-medium text-ink">
+    <h2 id="your-job" className={`m-0 flex items-center gap-2 ${SECTION_LABEL}`}>
       {t('common:yourJob')}
       <Lock size={14} role="img" aria-label={t('coachMatches:onlyYouSee')} className="text-ink-3" />
     </h2>
@@ -158,7 +159,7 @@ export function MatchPlanLook({ event, childId }: { event: PlayerEvent; childId:
     <YourJob plan={plan} coachName={coachName} />
     {lineUp && <LineUpCard lineUp={lineUp} look />}
     {goals.length > 0 && <section aria-labelledby="team-instructions" className="grid gap-3">
-      <h2 id="team-instructions" className="m-0 text-heading font-medium text-ink">{t('common:teamInstructions')}</h2>
+      <h2 id="team-instructions" className={`m-0 ${SECTION_LABEL}`}>{t('common:teamInstructions')}</h2>
       <ul className={`m-0 list-none divide-y divide-line p-0 ${card}`}>
         {goals.map((goal, i) => <li key={i} className="grid gap-1 px-5 py-4">
           <span className="text-body font-medium text-ink">{shownObjective(goal.title || goal.looksLike)}</span>

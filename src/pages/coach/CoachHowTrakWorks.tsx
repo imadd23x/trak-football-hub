@@ -10,6 +10,7 @@ import { TILE_TONES, type TileTone } from '@/lib/types'
 import type words from '@/locales/en/coachHowTrakWorks.json'
 import { PageTop } from '@/components/coach/PageTop'
 import { StatusPill } from '@/components/trak/standard/StatusPill'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-418 (11 Nov review; Kostas, 12 Nov: option A, a coach's own page). Settings › How Trak works opened a page
    written for players; a coach now reads this one. It reads in the order a coach meets Trak: first, before the season,
@@ -53,7 +54,7 @@ const Stage = ({ id, title, children }: { id: string; title: Word; children: Rea
   const { t } = useTranslation()
   return (
     <section aria-labelledby={id} className="grid gap-4">
-      <h2 id={id} className="text-heading font-medium text-ink">{t(`coachHowTrakWorks:${title}`)}</h2>
+      <h2 id={id} className={SECTION_LABEL}>{t(`coachHowTrakWorks:${title}`)}</h2>
       {children}
     </section>
   )

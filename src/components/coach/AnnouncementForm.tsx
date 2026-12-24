@@ -10,6 +10,7 @@ import { reelWords } from '@/lib/date-reel-words'
 import { localTodayISO } from '@/lib/event-time'
 import { dateAsDay, dayAsDate } from '@/lib/coach-events'
 import { currentLanguage, useTranslation } from '@/lib/i18n'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-602: a short announcement to one of the coach's squads; the rules are on CoachAnnouncement.tsx, and the database
    checks them all again (publish_announcement). TRAK-714 (Imad, 3 Dec): moved here so Announcements and, on a laptop,
@@ -56,7 +57,7 @@ export function AnnouncementForm({ squads, picked, known, onPosted, inPopup = fa
 
   return (
     <section aria-labelledby={inPopup ? undefined : 'new-announcement'} className={inPopup ? 'grid gap-4' : 'grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6'}>
-      {!inPopup && <h2 id="new-announcement" className="text-heading font-medium text-ink">{t('coachTasks:newAnnouncement')}</h2>}
+      {!inPopup && <h2 id="new-announcement" className={SECTION_LABEL}>{t('coachTasks:newAnnouncement')}</h2>}
       {squads.length >= 2 && <div className="arc-trak-field grid gap-1.5">
         <span aria-hidden="true">{t('nav:squad')}</span>
         <SegmentedControl label={t('nav:squad')} className={FILL} value={squad} onValueChange={change(setSquadPick)} options={squads.map(s => ({ value: s, label: s }))} />

@@ -4,6 +4,7 @@ import { progressLabel } from '@/lib/objective-progress'
 import type { EvaluationObjective } from '@/lib/evaluation-progress'
 import { useTranslation } from '@/lib/i18n'
 import { shownObjective } from '@/lib/objective-words'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-401, TRAK-402 (Season plan 18/18 builds 6 and 7, spec TRAK-366): the Progress on one published evaluation, shared by
    the player's evaluation page and the family's assessment. Each objective with its word at this evaluation and, once
@@ -17,7 +18,7 @@ export function EvaluationProgressCard({ objectives, look = false }: { objective
   if (objectives.length === 0) return null
   return (
     <section aria-label={t('common:progress')} className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-      <h2 className={look ? 'text-heading font-medium text-ink' : 'text-body font-medium text-ink-2'} style={look ? undefined : font}>{t('common:progress')}</h2>
+      <h2 className={look ? SECTION_LABEL : 'text-body font-medium text-ink-2'} style={look ? undefined : font}>{t('common:progress')}</h2>
       <ul className="m-0 grid list-none gap-3.5 p-0">
         {objectives.map(o => (
           <li key={o.id} className="grid gap-1">

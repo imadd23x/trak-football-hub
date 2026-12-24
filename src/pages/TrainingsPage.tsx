@@ -8,6 +8,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { SOURCE_LANGUAGE, useLanguage, useTranslation } from '@/lib/i18n'
 import { TRAINING_THEMES, type TrainingTheme } from '@/lib/training-theme'
 import { RowButton } from '@/components/trak/standard'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* The two training pages are static HTML in public/trainings, kept exactly as
    designed (white, their own fonts and scripts). vercel.json lets only
@@ -111,7 +112,7 @@ function FamilyTrainings() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 laptop:gap-8">
         {user && <TeamTraining childId={user.id} />}
         <section aria-labelledby="catalogue">
-          <h2 id="catalogue" className="mb-2 text-heading font-medium text-ink">{t('common:catalogue')}</h2>
+          <h2 id="catalogue" className={`mb-2 ${SECTION_LABEL}`}>{t('common:catalogue')}</h2>
           <ul className="grid grid-cols-2 gap-4">{cards.map(([word, search, count]) => <li key={search}>
             <Link to={{ search }} className="flex h-full items-baseline justify-between gap-2 rounded-2xl border border-line bg-surface p-5 transition-colors hover:bg-raised focus-visible:ring-2 focus-visible:ring-brand laptop:p-6">
               <span className="text-body font-medium text-ink">{word}</span>

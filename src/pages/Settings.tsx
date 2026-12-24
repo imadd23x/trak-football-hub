@@ -32,6 +32,7 @@ import { COACH_HOW_PATH } from '@/lib/coach-places'
 import { PageTop } from '@/components/coach/PageTop'
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { IconButton, RowButton, TextButton } from '@/components/trak/standard'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 // TRAK-406: the messages are words in settings.json, read when shown, so they are in the language showing.
 const nameSchema = z
@@ -356,7 +357,7 @@ export function useSettingsItems(userId: string): { items: SettingsItem[]; perso
  *  (TRAK-765). OwnConsentSettings shows nothing for anyone else. TRAK-406: in the language showing since 8 Dec (Kostas). */
 function ConsentPart({ label, children }: { label: string; children: ReactNode }) {
   return <section className="grid gap-3">
-    <h3 className="text-heading font-medium text-ink">{label}</h3>
+    <h3 className={SECTION_LABEL}>{label}</h3>
     <SettingsCard className="py-5 laptop:py-0">{children}</SettingsCard>
   </section>
 }

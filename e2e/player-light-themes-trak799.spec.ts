@@ -1,7 +1,7 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
 // TRAK-799 (Kostas, 12 Dec): Light gives Next-gen, Hellenic Olympic and Gold their own day colours, in a real browser on
-// a phone (390×844) and a laptop (1440×900). Events: the theme's day ground, Can't make it a pale red pill. The event's
+// a phone (390×844) and a laptop (1440×900). Events: the theme's day ground, Can't make it outlined, in red words. The event's
 // pop-up: its photo keeps the theme's dark ground, so the white time reads. Production build, synthetic intercepted
 // backend, the same as player-look-light-pine-trak762.spec.ts. Footballers' names.
 const PLAYER = '97799000-0000-4000-8000-000000000001'
@@ -94,7 +94,7 @@ for (const [palette, name, want] of THEMES) {
       expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(rgb(want.ground))
       const cant = training.getByRole('button', { name: "Can't make it" })
       expect(await cant.evaluate(el => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor]))
-        .toEqual([rgb('#B91C1C'), rgb('#FBE4E4')])
+        .toEqual([rgb('#B91C1C'), rgb('#FFFFFF')])
       await page.screenshot({ path: info.outputPath(`events-${palette}-light-${label}.png`), fullPage: true })
 
       // The pop-up's photo keeps the theme's dark ground and the night ink.

@@ -1,7 +1,7 @@
 /**
  * TRAK-799 (Kostas, 12 Dec): Light gives every Application theme its own day colours, as Light Pine does for Trak
  * (TRAK-762). Each theme's light block sets the tokens its dark block sets; every word reads; the bands and event kinds
- * take Light Pine's day shades; the match photo keeps the theme's dark colours; Can't make it is a pale red pill.
+ * take Light Pine's day shades; the match photo keeps the theme's dark colours; Can't make it is outlined, in red words.
  * TRAK-800: Light turns on for every theme, with Next-gen's day colours. TRAK-801: Hellenic Olympic's. TRAK-802: Gold's.
  */
 import { readFileSync } from 'node:fs'
@@ -80,9 +80,9 @@ describe.each(THEMES)('%s Light', (_name, light, darkSelector, colours) => {
   })
 })
 
-it("Can't make it is a pale red pill with red words in every theme's Light; on the photo it stays white", () => {
-  expect(css).toMatch(/^:root\.trak-nextgen\[data-theme="light"\] \[data-cant-make-it\]:not\(:disabled\) \{ color: rgb\(185 28 28\); background: rgb\(251 228 228\);/m)
-  expect(css).toMatch(/^:root\.trak-nextgen\[data-theme="light"\] \[data-event-photo\] \[data-cant-make-it\]:not\(:disabled\) \{ background: rgb\(255 255 255\);/m)
+it("Can't make it is Arc's outlined button in every theme's Light; on the photo it stays white with red words", () => {
+  expect(css).toMatch(/^:root\.trak-nextgen\[data-theme="light"\] \[data-event-photo\] \[data-cant-make-it\]:not\(:disabled\) \{ color: rgb\(185 28 28\); background: rgb\(255 255 255\);/m)
+  expect(css).not.toMatch(/^:root\.trak-nextgen\[data-theme="light"\] \[data-cant-make-it\]/m)
 })
 
 let n = 0

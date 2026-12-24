@@ -6,17 +6,17 @@ import { test, expect, type Page } from '@playwright/test'
 // in the player's Light Trak, and give way to the player's Dark and to the Next-gen themes, which bring their own.
 // Production build; every request off this machine is refused, as signed-out pages need none.
 
-/** The page's own look, and what the light-only rules give a pop-up, an event photo, Can't make it and kit lettering. */
+/** The page's own look, and what the light-only rules give a pop-up, an event photo, Can't make it on it and kit lettering. */
 const read = (page: Page, look?: { theme: string, mode: string }) => page.evaluate(look => {
   const root = document.documentElement
   root.classList.remove('trak-pine', 'trak-nextgen'); delete root.dataset.theme
   if (look) { root.classList.add(look.theme); root.dataset.theme = look.mode }
   document.getElementById('e858')?.remove()
   const box = document.createElement('div'); box.id = 'e858'
-  box.innerHTML = '<div class="arc" style="background: var(--surface-raised)"></div><section data-event-photo></section>'
-    + '<button data-cant-make-it>x</button><span class="font-kit">7</span>'
+  box.innerHTML = '<div class="arc" style="background: var(--surface-raised)"></div><section data-event-photo><button data-cant-make-it>x</button></section>'
+    + '<span class="font-kit">7</span>'
   document.body.append(box)
-  const [arc, photo, cant, kit] = [...box.children].map(el => getComputedStyle(el))
+  const [arc, photo, kit] = [...box.children].map(el => getComputedStyle(el)), cant = getComputedStyle(box.querySelector('[data-cant-make-it]')!)
   return {
     ground: getComputedStyle(root).getPropertyValue('--t-ground').trim(),
     popUp: arc.backgroundColor,

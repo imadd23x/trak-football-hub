@@ -11,6 +11,7 @@ import { venueParts } from '@/lib/venue-link'
 import { planBadge, useSharedPlan } from '@/lib/games/shared-plans'
 import { useReview, whatWeAsked, type Review } from '@/lib/games/reviews'
 import { useMarkOpened, wasOpened } from '@/lib/games/news'
+import { RESULT_PILL, matchOutcome } from '@/lib/games/results'
 import { useFrameTrail } from '@/components/trak/FamilyFrame'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { TOP_BAR } from '@/components/arc/blocks/sidebar-rail/sidebar-rail'
@@ -89,7 +90,8 @@ export function FamilyMatch({ event, changes, updated, child, as, back, under, c
   const [ours, theirs] = review.data ? [review.data.ourScore, review.data.theirScore] : [0, 0]
   // TRAK-967 (Mist): Cancelled is risk; Won good, Lost risk, Drew a fact; a starter good, any other place a fact.
   const status = cancelled ? <StatusPill tone="risk" on="page">{t('coachHome:noteCancelled')}</StatusPill>
-    : review.data ? <StatusPill on="page" tone={ours > theirs ? 'good' : ours < theirs ? 'risk' : 'fact'}>{t(ours > theirs ? 'common:matchWon' : ours < theirs ? 'common:matchLost' : 'common:matchDrew', { ours, theirs })}</StatusPill>
+    : review.data ? <span className="inline-flex items-center gap-2.5"><span className="font-kit kit-row leading-none text-ink">{ours}–{theirs}</span>
+      <StatusPill on="page" tone={RESULT_PILL[matchOutcome(ours, theirs).tone]}>{matchOutcome(ours, theirs).word}</StatusPill></span>
     : role ? <StatusPill on="page" tone={role === 'starter' ? 'good' : 'fact'}>{asPlayer ? t(`common:you_${role}`) : t(`common:child_${role}`, { name: child.name })}</StatusPill>
     : undefined
 

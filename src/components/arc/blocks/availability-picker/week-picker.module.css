@@ -47,7 +47,9 @@
 .slot[data-selected] { border-color: var(--accent); background: var(--accent-subtle); }
 .slotBar { display: block; flex: none; align-self: stretch; width: 4px; border-radius: 2px; background: var(--dot); }
 .slot[data-state="cancelled"] .slotBar { background: transparent; box-shadow: inset 0 0 0 1.5px var(--dot); }
-.slotTime { flex: none; min-width: 42px; font-size: var(--text-sm); font-weight: 500; font-variant-numeric: tabular-nums; }
+/* Trak (TRAK-989): a time is in kit lettering (its classes); "TBC" and "Done" stay text. */
+.slotTime { flex: none; min-width: 52px; }
+.slotTime:not([class~="font-kit"]) { font-size: var(--text-sm); font-weight: 500; }
 .slotText { display: grid; flex: 1; min-width: 0; gap: 4px; }
 .slotTitle { overflow: hidden; font-size: var(--text-sm); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 .slot[data-state="cancelled"] .slotTitle { text-decoration: line-through; color: var(--text-muted); }

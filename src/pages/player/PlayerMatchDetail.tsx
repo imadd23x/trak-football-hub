@@ -9,6 +9,7 @@ import { scoreToBand } from '@/lib/rating-engine'
 import { parentMatchHref } from '@/lib/parent-data'
 import { useReviews } from '@/lib/games/reviews'
 import { ChevronLeft } from 'lucide-react'
+import { ResultMark } from '@/components/trak/standard/ResultMark'
 import { useTranslation } from '@/lib/i18n'
 import { dateTag } from '@/lib/season-plan'
 import { Button } from '@/components/arc/button/button'
@@ -97,9 +98,6 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
   const reviewEvent = match.session_id ? reviews.data?.bySession.get(match.session_id) : undefined
   const outcome: 'W' | 'L' | 'D' = match.team_score > match.opponent_score ? 'W'
     : match.team_score < match.opponent_score ? 'L' : 'D'
-  const resultColor = outcome === 'W' ? 'rgb(var(--t-success))' : outcome === 'L' ? 'rgb(var(--t-danger))' : 'rgb(var(--t-info))'
-  // TRAK-785: the result's letter and the date in the language showing.
-  const resultLabel = t(`common:letter_${outcome}`)
   const title = match.opponent ? t('events:vs', { opponent: match.opponent }) : t('coachSchedule:kindMatch')
   const formattedDate = new Date(match.created_at).toLocaleDateString(dateTag(), {
     weekday: 'short', day: 'numeric', month: 'long', year: 'numeric',
@@ -121,12 +119,11 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
             <p className="text-caption text-ink-3">{formattedDate}</p>
             <div className="flex items-start justify-between mt-2">
               <div>
-                <div className="flex items-baseline gap-3">
-                  <span className="text-figure font-normal text-ink leading-none"
-                    style={{ fontFamily: 'var(--t-font)', letterSpacing: '-0.04em' }}>
+                <div className="flex items-center gap-3">
+                  <span className="font-kit kit-card leading-none text-ink">
                     {match.team_score}–{match.opponent_score}
                   </span>
-                  <span className="text-card font-semibold" style={{ color: resultColor }}>{resultLabel}</span>
+                  <ResultMark letter={outcome} />
                 </div>
               </div>
               {band && <BandPill band={band} />}

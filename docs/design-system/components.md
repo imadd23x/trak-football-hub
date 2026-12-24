@@ -175,7 +175,15 @@ steps, the player's reply buttons. Picture: [event rows](pictures/event-rows.png
 - The coach's Events tab takes the same row.
 - The coach's Training tab keeps its own layout.
 
-Not a shared piece yet (TRAK-989). Until then reuse that role's existing row. Don't draw a fourth.
+`EventRow` in `src/components/trak/standard` (TRAK-989), in an `EVENT_LIST`. `open` draws the link or button that opens
+the event and covers the whole row; `status` holds the role's pills and `action` its buttons; a coach's steps go under
+the row as children. A parent's and a player's lists use `FamilyEventRow` (`src/components/player/EventRow.tsx`), which
+fills in the rest from the event. The name comes from `eventName`, so a match is "vs" its opponent for everyone. Where
+the row is narrower than 480 px the last part goes under the name. Home or away, and the meeting time, are in the
+event's pop-up.
+
+A win, a draw or a loss is `ResultMark`: a small square with its letter. A score in a list leads its row in
+`font-kit kit-row`, with the result as a word in the line under the name.
 
 ## Loading, empty and failed
 

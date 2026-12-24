@@ -10,6 +10,7 @@ import { CantMakeItButton } from '@/components/parent/CantMakeIt'
 import { EventHero, YourJob } from '@/components/player/EventPopUpLook'
 import { ScoreTop, YouCard } from '@/components/player/MatchesLook'
 import { EventRow } from '@/components/player/EventRow'
+import { EVENT_LIST } from '@/components/trak/standard/EventRow'
 import { ObjectivePath } from '@/components/player/ObjectivePath'
 import { useTrainingAttendance } from '@/components/player/SeasonSoFar'
 import { Section } from '@/components/player/Section'
@@ -142,7 +143,7 @@ export function NextMatchRow({ childId, event, changed }: { childId: string; eve
   const row = useEventRows(childId, [event], 'next', changed)
   return <section aria-labelledby="home-next-match" className="arc grid gap-3">
     <SectionLabel id="home-next-match">{t('common:nextMatch')}</SectionLabel>
-    {row(event)}
+    <ul className={EVENT_LIST}><li>{row(event)}</li></ul>
   </section>
 }
 
@@ -156,7 +157,7 @@ export function TodayEvents({ childId, events, leave, changed }: { childId: stri
   const tonight = shown.every(event => event.time && event.time >= '17:00')
   return <section aria-labelledby="home-today" className="arc grid gap-3">
     <SectionLabel id="home-today">{t(tonight ? 'common:tonight' : 'coachHome:today')}</SectionLabel>
-    <div className="grid gap-2">{shown.map(row)}</div>
+    <ul className={EVENT_LIST}>{shown.map(event => <li key={event.id}>{row(event)}</li>)}</ul>
   </section>
 }
 
@@ -164,7 +165,7 @@ export function TodayEvents({ childId, events, leave, changed }: { childId: stri
 export function WeekDayRows({ childId, events, changed }: { childId: string; events: PlayerEvent[]; changed?: ReadonlyMap<string, string> }) {
   const { t } = useTranslation()
   const row = useEventRows(childId, events, 'week-day', changed)
-  return events.length ? <div className="grid gap-2 px-4 pb-4 laptop:px-5 laptop:pb-5">{events.map(row)}</div>
+  return events.length ? <div className="px-4 pb-4 laptop:px-5 laptop:pb-5"><ul className={EVENT_LIST}>{events.map(event => <li key={event.id}>{row(event)}</li>)}</ul></div>
     : <p className="m-0 px-5 pb-5 text-caption text-ink-3">{t('coachHome:nothingPlanned')}</p>
 }
 

@@ -56,7 +56,7 @@ function TimeRow({ event }: { event: StripEvent }) {
     <div>
       <p className="text-meta text-ink-2">{event.kind === 'match' ? t('events:kickoff') : t('events:starts')}</p>
       {event.time
-        ? <p className="text-figure leading-[1.1] font-medium tracking-[-0.02em] text-ink">{event.time}</p>
+        ? <p className="mt-1 font-kit kit-card leading-none text-ink">{event.time}</p>
         : <p className="text-heading text-ink mt-1">{t('events:timeTbc')}</p>}
       {event.time && academy && <p className="text-meta text-ink-2">{academy}</p>}
     </div>

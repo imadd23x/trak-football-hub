@@ -32,7 +32,7 @@ const row = (over: Record<string, unknown>) => ({
 /** A kit picked from Trak's kits: the event saves its English line and the kit itself. */
 const PICKED = row({ id: 'picked-1', title: 'Cup tie', kit: describeEventKit(redWhite), kit_snapshot: redWhite })
 /** A kit the coach typed: only the words. */
-const TYPED = row({ id: 'typed-1', title: 'Friendly', start_time: '20:00:00', starts_at: toInstant(today, '20:00'), kit: 'Black and gold' })
+const TYPED = row({ id: 'typed-1', title: 'Friendly', opponent: null, start_time: '20:00:00', starts_at: toInstant(today, '20:00'), kit: 'Black and gold' })
 
 beforeEach(() => {
   signInAs(COACH)

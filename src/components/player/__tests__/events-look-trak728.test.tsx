@@ -1,8 +1,8 @@
 /**
  * TRAK-728 (Player look 5/15, index TRAK-723): with player_frame on, Events reads like a fixture list.
- * Coming up day by day, each event's row with the start in kit lettering, the title and place (a match: "vs" or "at"
- * the opponent, then home or away and the meeting time), the player's place in a match, and their answer: "You're going"
- * with Can't make it, or "You can't make it" with the reason and Undo. Below the consent age the answer has no buttons.
+ * Coming up as one list, each event in the shared row (TRAK-989): the day, the start in kit lettering, the name (a match:
+ * "vs" the opponent) and the place, then the player's place in a match and their answer: Can't make it while they are
+ * going, or "You can't make it" with the reason and Undo. Below the consent age the answer has no buttons.
  * A cancelled event is struck through, says Cancelled, and has no answer. The month has its key; "In your calendar" is
  * the foot row. Test people are footballers.
  */
@@ -17,6 +17,7 @@ import { table, rpc, rpcRows } from '../../../../tests/msw/supabase'
 import { localTodayISO } from '@/lib/event-time'
 import { EventRow } from '../EventRow'
 import type { PlayerEvent } from '@/lib/player-events'
+import { weekdayDayMonth } from '@/lib/squad/format'
 
 const today = localTodayISO()
 const inDays = (d: number) => { const day = new Date(`${today}T12:00:00`); day.setDate(day.getDate() + d); return day.toISOString().slice(0, 10) }
@@ -63,33 +64,33 @@ const coming = async () => { await screen.findAllByRole('article', {}, { timeout
 const row = (name: string | RegExp) => screen.findByRole('article', { name }, { timeout: 8000 })
 
 describe('TRAK-728: Events in the player look', () => {
-  it('Coming up day by day: one heading per day, the rows under it, each opening its pop-up', async () => {
+  it('Coming up: one list, the day in each row, each opening its pop-up', async () => {
     renderApp('/player/events')
     const list = await coming()
-    const days = await within(list).findAllByRole('heading', { level: 3 })
-    expect(days).toHaveLength(3)
-    const matchDay = within(list).getByRole('region', { name: days[1].textContent! })
-    expect(within(matchDay).getAllByRole('article').map(a => a.getAttribute('aria-label'))).toEqual(['at Harbour Athletic', 'Recovery'])
+    // TRAK-989: one list, soonest first, the day in each row (it had a heading per day).
+    const rows = within(list).getAllByRole('article')
+    expect(rows.map(a => within(a).getByRole('link').getAttribute('href'))).toEqual(['ev-1', 'ev-2', 'ev-3', 'ev-4'].map(id => `/player/events/${id}`))
+    for (const [i, days] of [1, 2, 2, 4].entries()) expect(rows[i]).toHaveTextContent(weekdayDayMonth(inDays(days)))
     const training = await row('Crossing and finishing')
     expect(within(training).getByText('17:30')).toHaveClass('font-kit')
     expect(within(training).getByText('Pitch 2')).toBeInTheDocument()
     expect(within(training).getByRole('link').getAttribute('href')).toBe('/player/events/ev-1')
   }, 20_000)
 
-  it('a match: "at" the opponent, away and the meeting time, and where you start in orange', async () => {
+  it('a match: "vs" the opponent, the place, and where you start', async () => {
     renderApp('/player/events')
-    const match = await row('at Harbour Athletic')
-    expect(within(match).getByText('Away, meet 15:00')).toBeInTheDocument()
+    const match = await row('vs Harbour Athletic')
+    expect(within(match).getByText('Pitch 2')).toBeInTheDocument()
     const place = await within(match).findByText("You're starting, defender")
     // TRAK-967 (Mist): a starter's place is a good pill.
     expect(place.closest('[data-status]')).toHaveAttribute('data-status', 'good')
   }, 20_000)
 
-  it("the answer: You're going with Can't make it; You can't make it, school, with Undo, which takes it back", async () => {
+  it("the answer: Can't make it while you're going; You can't make it, school, with Undo, which takes it back", async () => {
     renderApp('/player/events')
     const going = await row('Crossing and finishing')
-    expect(await within(going).findByText("You're going")).toBeInTheDocument()
-    expect(within(going).getByRole('button', { name: "Can't make it" })).toBeInTheDocument()
+    expect(await within(going).findByRole('button', { name: "Can't make it" })).toBeInTheDocument()
+    expect(within(going).queryByText("You're going")).toBeNull()
     const away = await row('Small-sided games')
     expect(await within(away).findByText("You can't make it, school")).toBeInTheDocument()
     fireEvent.click(within(away).getByRole('button', { name: 'Undo' }))

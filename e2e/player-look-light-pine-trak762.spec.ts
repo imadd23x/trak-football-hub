@@ -93,7 +93,7 @@ for (const theme of ['light', 'dark'] as const) {
 
       expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(rgb(want.ground))
       // The row's bar in its kind's colour.
-      const bar = training.locator('span[aria-hidden="true"].w-1')
+      const bar = training.locator('[data-kind="training"]')
       expect(await bar.evaluate(el => getComputedStyle(el).backgroundColor)).toBe(rgb(want.training))
       const cant = training.getByRole('button', { name: "Can't make it" })
       expect(await cant.evaluate(el => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor]))

@@ -277,7 +277,6 @@
   "youreStarting": "You're starting",
   "youreStartingAs": "You're starting, {{line}}",
   "atOpponent": "at {{opponent}}",
-  "sideMeet": "{{side}}, meet {{time}}",
   "eventKey": "Key",
   "undoAnswer": "Undo",
   "tomorrow": "Tomorrow",

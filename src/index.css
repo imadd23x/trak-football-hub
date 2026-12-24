@@ -400,6 +400,7 @@
    Lines are white at 12% (on a card), written as solid colours so Tailwind's /alpha still works.
    design-standard-tokens.test.ts checks every text's contrast here. */
 :root.trak-pine:not([data-theme="light"]) {
+  --t-event-training: 127 212 33; --t-event-match: 180 140 255; --t-event-other: 45 212 209; /* TRAK-989: an event row's bar */
   color-scheme: dark;
   --t-ground: 20 61 48; --t-surface: 28 74 59; --t-raised: 40 89 74; --t-rail: 28 74 59;
   --t-ink: 243 246 241; --t-ink-2: 168 194 182; --t-ink-3: 184 207 196;
@@ -504,6 +505,7 @@
    it wins over their grey. Lines are white at 11% and 6% on a card, written as solid colours so Tailwind's /alpha still
    works. design-standard-tokens.test.ts and player-look-trak724.test.tsx check every text's contrast here. */
 :root.trak-nextgen {
+  --t-event-training: 127 212 33; --t-event-match: 180 140 255; --t-event-other: 45 212 209; /* TRAK-989: an event row's bar */
   color-scheme: dark;
   --t-ground: 14 17 22; --t-surface: 22 26 34; --t-raised: 29 34 44; --t-rail: 16 19 26;
   --t-ink: 243 246 250; --t-ink-2: 197 206 219; --t-ink-3: 139 149 165;

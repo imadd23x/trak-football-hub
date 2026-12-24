@@ -76,7 +76,7 @@ afterEach(() => { vi.useRealTimers(); cleanup(); forgetScreens(); localStorage.c
 
 // TRAK-922: Next 7 days, one list; each row is a link to its event, its status in words.
 const week = async () => screen.findByRole('region', { name: 'Next 7 days' }, { timeout: 5000 })
-const rowOf = async (text: string | RegExp) => (await within(await week()).findByText(text, {}, { timeout: 5000 })).closest('a')!
+const rowOf = async (text: string | RegExp) => (await within(await week()).findByText(text, {}, { timeout: 5000 })).closest('li')!
 
 describe('TRAK-611: Next 7 days on coach Home', { timeout: 20_000 }, () => {
   it('tomorrow to 7 days ahead in time order, each saying No plan, Ready or Draft; not today, not further', async () => {
@@ -100,8 +100,8 @@ describe('TRAK-611: Next 7 days on coach Home', { timeout: 20_000 }, () => {
     expect(rows.map(li => li.textContent)).toEqual([expect.stringContaining('Finishing'), expect.stringContaining('Pressing'), expect.stringContaining('Parkview Athletic')])
     // No button in a row: the whole row opens the event.
     expect(within(await week()).queryByRole('button')).toBeNull()
-    expect(await rowOf('Finishing')).toHaveAttribute('href', '/coach/training/thu')
-    expect(await rowOf('vs Parkview Athletic')).toHaveAttribute('href', '/coach/matches/sat')
+    expect(within(await rowOf('Finishing')).getByRole('link')).toHaveAttribute('href', '/coach/training/thu')
+    expect(within(await rowOf('vs Parkview Athletic')).getByRole('link')).toHaveAttribute('href', '/coach/matches/sat')
     expect(within(await week()).getByRole('link', { name: /^All events/ })).toHaveAttribute('href', '/coach/schedule')
   })
 
@@ -132,7 +132,7 @@ describe('TRAK-611: Next 7 days on coach Home', { timeout: 20_000 }, () => {
     renderApp('/coach/home')
     const row = await rowOf('Pressing')
     for (const word of ['Ready', 'No plan', 'Draft']) expect(within(row).queryByText(word)).toBeNull()
-    expect(row.getAttribute('href')).not.toContain('/coach/training/')
+    expect(within(row).getByRole('link').getAttribute('href')).not.toContain('/coach/training/')
   })
 
   it('with Matches off, a match is not listed', async () => {

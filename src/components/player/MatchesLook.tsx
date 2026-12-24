@@ -1,5 +1,4 @@
 import { StatusPill } from '@/components/trak/standard/StatusPill'
-import { RESULT_COLOURS } from '@/lib/fixed-colours'
 import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
@@ -9,6 +8,7 @@ import { SectionLabel } from '@/components/trak/standard/SectionLabel'
 import { fetchOwnAbsences } from '@/components/trak/WeekStrip'
 import { DetailLink } from '@/components/player/DetailOverList'
 import { EventRow } from '@/components/player/EventRow'
+import { EVENT_LIST, ResultMark } from '@/components/trak/standard'
 import { ObjectivePath } from '@/components/player/ObjectivePath'
 import { useMarkOpened, wasOpened } from '@/lib/games/news'
 import { againstWords, didJobWords, fetchReview, whatWeAsked } from '@/lib/games/reviews'
@@ -62,10 +62,7 @@ export function SeasonCard({ matches }: { matches: PlayerMatch[] }) {
     {record.lastFive.length > 0 && <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
       <span className="text-caption text-ink-3">{t('common:lastFive')}</span>
       <ol aria-label={t('common:lastFive')} className="m-0 flex list-none gap-1.5 p-0">
-        {record.lastFive.map(({ id, letter }) => <li key={id} aria-label={t(LETTER_WORD[letter])}
-          className="grid size-7 place-items-center rounded-md text-meta font-semibold" style={RESULT_COLOURS[letter]}>
-          <span aria-hidden="true">{t(`common:letter_${letter}`)}</span>
-        </li>)}
+        {record.lastFive.map(({ id, letter }) => <li key={id}><ResultMark letter={letter} /></li>)}
       </ol>
     </div>}
   </div>
@@ -89,9 +86,9 @@ export function NextMatch({ me }: { me: string }) {
   if (!next) return null
   return <section aria-labelledby="next-match" className="grid gap-3">
     <SectionLabel id="next-match">{t('common:nextUp')}</SectionLabel>
-    <EventRow event={next} to={`/player/events/${encodeURIComponent(next.id)}`} childId={me} self={self}
+    <ul className={EVENT_LIST}><li><EventRow event={next} to={`/player/events/${encodeURIComponent(next.id)}`} childId={me} self={self}
       role={roles.data?.get(next.id)} slot={slots.data?.get(next.id)}
-      absence={absences.data ? (absences.data.has(next.id) ? absences.data.get(next.id) ?? '' : null) : undefined} />
+      absence={absences.data ? (absences.data.has(next.id) ? absences.data.get(next.id) ?? '' : null) : undefined} /></li></ul>
   </section>
 }
 

@@ -1,7 +1,7 @@
 import { cloneElement } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { format, parseISO } from 'date-fns'
+import { format } from 'date-fns'
 import { CalendarDays, ChevronRight } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
@@ -17,8 +17,9 @@ import { CantMakeIt } from '@/components/parent/CantMakeIt'
 import { changedEventZones, eventTimeZone, useMyTasks, useSeenOnOpen } from '@/lib/tasks'
 import { usePlansReady, usePlayerPlan } from '@/lib/player-plans'
 import { eventHeading, useOpenedEvent, useReportsOwnAbsence, useUpcomingEvents, type PlayerEvent } from '@/lib/player-events'
-import { dateLocale, useTranslation } from '@/lib/i18n'
+import { useTranslation } from '@/lib/i18n'
 import { EventRow } from '@/components/player/EventRow'
+import { EVENT_LIST } from '@/components/trak/standard/EventRow'
 import { EventFacts, EventHero, MatchPlanLook } from '@/components/player/EventPopUpLook'
 import { WeekDayRows } from '@/components/player/HomeLook'
 import { useOwnSlots, useSharedRoles } from '@/lib/games/shared-plans'
@@ -50,7 +51,8 @@ const comingUp = (events: PlayerEvent[]) => events.filter(event => event.status 
 /** TRAK-763: in the look, today's events are in the week picker above, so Coming up starts tomorrow. */
 const comingUpLook = (events: PlayerEvent[], today: string) => comingUp(events.filter(event => event.date > today))
 
-/** TRAK-728: Coming up in the look. The same five events, under a heading per day, each with the player's answer. */
+/** TRAK-728: Coming up in the look. The same five events, each with the player's answer. TRAK-989: one list, the day in
+ *  each row, as a parent's and a coach's lists; it had a heading and a card per day. */
 function ComingUpLook({ childId, changed }: { childId: string; changed: ReadonlyMap<string, string> }) {
   const { t } = useTranslation()
   const self = useReportsOwnAbsence(childId)
@@ -67,22 +69,15 @@ function ComingUpLook({ childId, changed }: { childId: string; changed: Readonly
   // A failed read of these only leaves the place off a match's row.
   const roles = useSharedRoles(childId)
   const slots = useOwnSlots(childId)
-  const dayWords = (date: string) => date === today ? t('coachHome:today') : format(parseISO(date), 'EEE d MMM', { locale: dateLocale() })
   return <Section label={t('common:comingUp')} read={read} what={t('common:yourEvents')}
     empty={t('common:nothingPlannedYet')} isEmpty={events => !comingUpLook(events, today).length}>
-    {() => {
-      const days = [...new Set(shown.map(event => event.date))]
-      return <div className="grid gap-5">
-        {days.map(date => <section key={date} aria-label={dayWords(date)} className="grid gap-2">
-          <h3 className="m-0 text-caption font-medium text-ink-2">{dayWords(date)}</h3>
-          {shown.filter(event => event.date === date).map(event => <EventRow key={event.id} event={event} to={eventPath(event)}
-            childId={childId} self={self} role={roles.data?.get(event.id)} slot={slots.data?.get(event.id)}
-            // Not known until the read answers; a failed read shows no answer rather than a wrong one.
-            absence={absences.data ? (absences.data.has(event.id) ? absences.data.get(event.id) ?? '' : null) : undefined}
-            updated={changed.has(event.id) ? updatedWords(event.updatedAt, changed.get(event.id)) : undefined} />)}
-        </section>)}
-      </div>
-    }}
+    {() => <ul className={EVENT_LIST}>
+      {shown.map(event => <li key={event.id}><EventRow event={event} to={eventPath(event)}
+        childId={childId} self={self} role={roles.data?.get(event.id)} slot={slots.data?.get(event.id)}
+        // Not known until the read answers; a failed read shows no answer rather than a wrong one.
+        absence={absences.data ? (absences.data.has(event.id) ? absences.data.get(event.id) ?? '' : null) : undefined}
+        updated={changed.has(event.id) ? updatedWords(event.updatedAt, changed.get(event.id)) : undefined} /></li>)}
+    </ul>}
   </Section>
 }
 

@@ -23,9 +23,9 @@ One style on every role (Imad, 22 Dec): 18 px medium, sentence case, `ink`. No s
 `as` (`'h2'` default, or `'h3'`), `id`, `action`. Its class is exported as `SECTION_LABEL` for a heading that isn't a
 heading element.
 
-Until TRAK-981 lands, `SectionLabel` still draws 12 px small capitals. Coach and parent screens write
-`text-heading font-medium text-ink` on the section's `h2`; player and academy screens use `SectionLabel`, which changes in
-one place.
+Player and academy screens use `SectionLabel` (TRAK-981). Coach and parent screens still write the same class on
+their `h2` (`HEADING` in `coach/pitch-ready.tsx`, `familyH2` in `trak/FamilyPage.tsx`, or the class itself): a new
+heading uses `SectionLabel`.
 
 ## StatusPill
 
@@ -46,7 +46,7 @@ bar in `color`, a band's colour from `BANDS`). `mark={false}` drops the mark (No
 14 px words, `'sm'` 22 px with 13 px. `on`: `'card'` (default: mist fill on a white card) or `'page'` (white fill on
 the mist page); inside `[data-event-photo]` it turns to glass by itself. Flat, fully rounded, 1 px hairline.
 
-Live on coach and player screens. Parent screens take it in TRAK-988, the signed-out pages in TRAK-976.
+Live on coach, player and parent screens (TRAK-988). The signed-out pages take it in TRAK-976.
 
 ## NumberBlock
 
@@ -92,7 +92,7 @@ labels the card from above); `footer` sits under a `line-soft` hairline; `as` is
 - The club and the age group share the top line with no comma: "Trak Test Academy U18".
 
 Until TRAK-986 lands, pages still hold hand-built shells and `coach/pitch-ready.tsx` has its own 2 px card. Don't
-copy either: a new card is a `SectionCard`. The tile and the player's card are centred in TRAK-987.
+copy either: a new card is a `SectionCard`. The tile and the player's card are centred (TRAK-987).
 
 ## Page header
 

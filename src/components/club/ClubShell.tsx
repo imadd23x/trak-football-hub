@@ -11,21 +11,8 @@ export function ClubShell({ children }: { children: ReactNode }) {
   )
 }
 
-export function SectionLabel({ children }: { children: ReactNode }) {
-  return (
-    <div className="text-note"
-      style={{
-        fontFamily: 'var(--t-font-mono)',
-        fontWeight: 500,
-        textTransform: 'uppercase',
-        letterSpacing: '0.12em',
-        color: 'rgb(var(--t-ink-3))'
-      }}
-    >
-      {children}
-    </div>
-  )
-}
+// TRAK-981: the academy's section headings are the shared piece, as on every role.
+export { SectionLabel } from '@/components/trak/standard/SectionLabel'
 
 export function ClubCard({ children, className = '', style }: { children: ReactNode; className?: string; style?: React.CSSProperties }) {
   return (

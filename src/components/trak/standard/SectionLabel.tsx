@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 
-/** Design standard (docs/design-system/components.md): the small uppercase label above each section of a page. */
-export const SECTION_LABEL = 'text-note font-semibold uppercase tracking-[0.12em] text-ink-3'
+/** Design standard (docs/design-system/components.md): the heading above each section of a page, on every role.
+ *  TRAK-981 (Imad, 22 Dec): 18 px medium, sentence case, ink; no small capitals. */
+export const SECTION_LABEL = 'text-heading font-medium text-ink'
 
 export function SectionLabel({ as: Heading = 'h2', id, action, children }: {
   as?: 'h2' | 'h3'

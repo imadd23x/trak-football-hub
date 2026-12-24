@@ -55,18 +55,17 @@
 .meta > * > svg { flex: none; }
 .meta strong { color: var(--text-secondary); font-weight: 500; }
 
-/* The tab row bleeds to the column's edges so it covers what scrolls under it; the pill lines up with the title.
-   Trak (TRAK-431): the tabs are a pill, as Squad's glass segmented control, not underlined words over a rule. */
+/* The tab row bleeds to the column's edges so it covers what scrolls under it; the words line up with the title.
+   Trak (TRAK-918 for coaches, TRAK-983 for every role): underlined words over a thin line, as SectionTabs (arc/tabs). */
 .tabs { position: sticky; top: calc(var(--ph-top) + var(--ph-bar)); z-index: 15; display: flex; align-items: center; height: var(--ph-tabs); margin-inline: calc(var(--ph-bleed, 0px) * -1); padding: 0 var(--ph-bleed, 0px); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: var(--background); }
-/* Trak (TRAK-852): the pill fills the column and its tabs share it; tabs too wide for it keep their width and scroll. */
-.track { display: flex; flex: 1 0 auto; gap: 2px; padding: 4px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), var(--shadow-resting); }
+/* Trak (TRAK-852): the line fills the column and the tabs share it; tabs too wide for it keep their width and scroll. */
+.track { display: flex; flex: 1 0 auto; height: 100%; border-bottom: 1px solid rgb(var(--t-line)); }
 .tabs::-webkit-scrollbar { display: none; }
-.tab { position: relative; display: inline-flex; height: 32px; flex: 1 0 0; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: var(--radius-pill); padding: 0 16px; background: none; color: var(--text-secondary); font: inherit; font-weight: 500; letter-spacing: inherit; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard); }
-.tab::before { position: absolute; inset: 0; border-radius: var(--radius-pill); background: color-mix(in oklab, var(--foreground) 4.5%, transparent); content: ""; opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
-.tab[data-state="active"] { color: var(--accent-strong); }
+.tab { position: relative; display: inline-flex; height: 100%; flex: 1 0 0; align-items: center; justify-content: center; gap: 6px; border: 0; padding: 0 16px; background: none; color: var(--text-secondary); font: inherit; font-weight: 500; letter-spacing: inherit; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard); }
+.tab[data-state="active"] { color: rgb(var(--t-ink)); font-weight: 600; }
 .tabLabel, .extra { position: relative; z-index: 1; }
 .extra { display: inline-flex; align-items: center; color: var(--text-muted); font-size: var(--text-xs); font-weight: 400; }
-.indicator { position: absolute; inset: 0; z-index: 0; border-radius: var(--radius-pill); background: color-mix(in oklab, var(--accent) 14%, var(--surface)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .9), var(--shadow-resting); }
+.indicator { position: absolute; inset: auto 0 0; z-index: 0; height: 2px; background: rgb(var(--t-ink)); }
 
 .notice { position: sticky; top: var(--ph-pinned); z-index: 15; margin: 0 calc(var(--ph-bleed, 0px) * -1); padding: 8px var(--ph-bleed, 0px); background: var(--background); color: var(--danger); font-size: var(--text-sm); text-align: right; }
 /* As Arc's panels: each fills the screen under the pinned rows, so a short tab opened while compact keeps the compact
@@ -88,7 +87,6 @@
 @media (hover: hover) and (pointer: fine) {
   .compact:hover { background: color-mix(in oklab, var(--foreground) 4.5%, transparent); }
   .tab:hover { color: var(--foreground); }
-  .tab:hover::before { opacity: 1; }
 }
 
 /* Before the first measurement, narrow screens already hide the actions that will fold, so nothing flashes on load. */
@@ -96,27 +94,14 @@
 @media (max-width: 559px) {
   .compactBadge { display: none; }
   /* A tab row too wide for the screen scrolls sideways; past the column's edge it fades, so the next tab reads as more to
-     come. Trak (TRAK-852): the fade is the column's padding only, so a pill that fits is whole to its edge. */
+     come. Trak (TRAK-852): the fade is the column's padding only, so tabs that fit are whole to their edge. */
   .tabs { mask-image: linear-gradient(to right, #000 calc(100% - var(--ph-bleed, 0px)), transparent); }
   /* Trak (TRAK-852): at 16 px a side "Logistics, Game plan !, Evaluation" was 4 px wider than a 390 px phone's column. */
   .tab { padding: 0 12px; }
   .title { font-size: var(--text-2xl); }
 }
 
-/* Trak (TRAK-918, Kostas, 19 Dec: "B · Underline"): for a coach, the page tabs are words over a thin line, no rounded
-   box; the chosen tab is dark and heavier, and its marker is a thicker line under it. Players' and parents' screens (the
-   family's match page included) keep the rounded tabs (data-frame), as TRAK-862's coach-only buttons. */
-:global(:root[data-layout="coach"]:not([data-frame])) .track {
-  gap: 0; padding: 0; border: 0; border-bottom: 1px solid rgb(var(--t-line)); border-radius: 0; background: none; box-shadow: none;
-}
-:global(:root[data-layout="coach"]:not([data-frame])) .tab,
-:global(:root[data-layout="coach"]:not([data-frame])) .tab::before { border-radius: 0; }
-:global(:root[data-layout="coach"]:not([data-frame])) .tab[data-state="active"] { color: rgb(var(--t-ink)); font-weight: 600; }
-:global(:root[data-layout="coach"]:not([data-frame])) .indicator {
-  inset: auto 0 0 0; height: 2px; border-radius: 0; background: rgb(var(--t-ink)); box-shadow: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .compact, .tab, .tab::before { transition: none; }
+  .compact, .tab { transition: none; }
   .menu, .menu[data-state="closed"] { transform: none; transition: opacity var(--duration-instant) linear; }
 }

@@ -41,6 +41,7 @@ import { IconButton, TextButton } from '@/components/trak/standard'
 /** A tab's name and count on one line, as Pen writes it ("Bench 6"), and read the same way (TRAK-962: no hidden dot). */
 /** The player card's previous and next buttons. */
 const TabLabel = ({ name, count }: { name: string; count: number }) => <span>{name} {count}</span>
+const DROP_TAB = '!min-w-0 !whitespace-normal !px-2'
 type List = 'bench' | 'not_selected' | 'not_attending'
 const LISTS = { 'list:bench': 'bench', 'list:not_selected': 'not_selected', 'list:not_attending': 'not_attending' } as const
 
@@ -158,12 +159,12 @@ export function LineUpAndJobs({ form, onFormChange, who, locked = false, copy = 
 
   const filled = starters.size, total = slotsOf(shape).slice(0, form.format).length
   const offPitch = <section aria-label={t('coachMatches:offThePitch')} className="arc grid min-w-0 content-start gap-3">
-    {/* min-w-0: three tabs are wider than a phone's card, and the tab list scrolls within it rather than the page. */}
+    {/* min-w-0: three tabs are wider than a phone's card. Their words wrap, so every list stays in view to drop on. */}
     <Tabs className="min-w-0" value={list} onValueChange={value => setList(value as List)}>
       <TabsList fill aria-label={t('coachMatches:offThePitch')}>
-        <TabsTrigger value="bench" {...dropOn('list:bench')} className={`!min-w-0 !px-2 ${lit('list:bench')}`}><TabLabel name={t('coachSquad:fmBench')} count={bench.length} /></TabsTrigger>
-        <TabsTrigger value="not_selected" {...dropOn('list:not_selected')} className={`!min-w-0 !px-2 ${lit('list:not_selected')}`}><TabLabel name={t('coachMatches:notSelected')} count={leftOut.length} /></TabsTrigger>
-        <TabsTrigger value="not_attending" {...dropOn('list:not_attending')} className={`!min-w-0 !px-2 ${lit('list:not_attending')}`}><TabLabel name={t('coachMatches:notAttending')} count={notComing.length} /></TabsTrigger>
+        <TabsTrigger value="bench" {...dropOn('list:bench')} className={`${DROP_TAB} ${lit('list:bench')}`}><TabLabel name={t('coachSquad:fmBench')} count={bench.length} /></TabsTrigger>
+        <TabsTrigger value="not_selected" {...dropOn('list:not_selected')} className={`${DROP_TAB} ${lit('list:not_selected')}`}><TabLabel name={t('coachMatches:notSelected')} count={leftOut.length} /></TabsTrigger>
+        <TabsTrigger value="not_attending" {...dropOn('list:not_attending')} className={`${DROP_TAB} ${lit('list:not_attending')}`}><TabLabel name={t('coachMatches:notAttending')} count={notComing.length} /></TabsTrigger>
       </TabsList>
       {/* Both panels stay mounted, so a tab is never mid-animation when a drag lands; the other is hidden. The grid
           is inside each panel: a display class on the panel itself would override `hidden` and show both. */}

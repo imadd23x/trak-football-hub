@@ -7,7 +7,7 @@ import { TeamTraining } from '@/components/player/TeamTraining'
 import { useAuth } from '@/contexts/AuthContext'
 import { SOURCE_LANGUAGE, useLanguage, useTranslation } from '@/lib/i18n'
 import { TRAINING_THEMES, type TrainingTheme } from '@/lib/training-theme'
-import { RowButton } from '@/components/trak/standard'
+import { SectionTabs } from '@/components/trak/standard'
 
 /* The two training pages are static HTML in public/trainings, kept exactly as
    designed (white, their own fonts and scripts). vercel.json lets only
@@ -33,41 +33,23 @@ export default function TrainingsPage({ role }: { role: 'coach' | 'player' }) {
   const lang = page.id === 'play-it-right' && language !== SOURCE_LANGUAGE ? language : null
   const query = new URLSearchParams({ ...(lib ? { lib } : {}), ...(lang ? { lang } : {}) }).toString()
 
+  // In the family look the bare address is the Trainings page, so the catalogue keeps its own. Selected again, a tab drops its library.
+  const open = (id: string) => setParams(id === PAGES[0].id && !look ? {} : { page: id }, { replace: true })
+
   // TRAK-441 slice 7, behind family_look: the tab opens on Team training and the libraries; a library opens the catalogue.
   if (look && role === 'player' && !params.has('page') && !params.has('lib')) return <FamilyTrainings />
 
   return (
     <div className="min-h-screen bg-ground pb-24">
-      <div className="mx-auto w-full max-w-[760px] px-5 pt-3 pb-3 border-b border-line grid gap-3">
+      <div className="mx-auto w-full max-w-[760px] px-5 pt-3 pb-3 grid gap-3">
         <h1
           className="text-body font-medium text-ink tracking-tight text-center"
           style={{ fontFamily: 'var(--t-font)' }}
         >
           {t('nav:trainings')}
         </h1>
-        <div role="tablist" aria-label={t('common:trainingPages')} className="grid grid-cols-2 gap-2">
-          {PAGES.map(p => {
-            const selected = p.id === page.id
-            return (
-              <RowButton
-                key={p.id}
-                role="tab"
-                aria-selected={selected}
-                // In the family look the bare address is the Trainings page, so the catalogue keeps its own.
-                onClick={() => setParams(p.id === PAGES[0].id && !look ? {} : { page: p.id }, { replace: true })}
-                className="min-h-11 rounded-xl border text-meta font-medium"
-                style={{
-                  fontFamily: 'var(--t-font)',
-                  background: selected ? 'rgb(var(--t-brand) / 0.06)' : 'rgb(var(--t-raised))',
-                  borderColor: selected ? 'rgb(var(--t-brand))' : 'rgb(var(--t-line))',
-                  color: selected ? 'rgb(var(--t-brand))' : 'rgb(var(--t-ink-2))',
-                }}
-              >
-                {t(p.tab)}
-              </RowButton>
-            )
-          })}
-        </div>
+        <SectionTabs label={t('common:trainingPages')} value={page.id} options={PAGES.map(p => ({ value: p.id, label: t(p.tab) }))}
+          onValueChange={open} onAgain={() => open(page.id)} />
       </div>
 
       <iframe

@@ -1,13 +1,12 @@
 import { useTranslation } from '@/lib/i18n'
 import { useEffect, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { LayoutGroup } from 'motion/react'
 import { supabase } from '@/integrations/supabase/client'
 import { consentRequired } from '@/lib/consent-pending'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell, NavBar } from '@/components/trak'
 import { PlayerFace } from '@/components/trak/PlayerFace'
-import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
+import { ChipGroup } from '@/components/arc/chip-group/chip-group'
 import { Button } from '@/components/arc/button/button'
 import { QuickAdd } from '@/components/coach/QuickAdd'
 import { useCoachSquad } from '@/lib/coach-squad'
@@ -201,11 +200,10 @@ function FeedbackTable({ rows, show, onShow, onOpen, onAssess }: {
   const shown = show === 'all' ? rows : rows.filter(row => row.level === show)
   return (
     <div className="space-y-3">
-      <LayoutGroup id="feedback-level">
-        <div className="arc flex">
-          <SegmentedControl label={t('coachAssess:show')} value={show} onValueChange={value => onShow(value as 'all' | AttentionLevel)} options={options} />
-        </div>
-      </LayoutGroup>
+      <div className="arc">
+        <ChipGroup label={t('coachAssess:show')} multiple={false} value={[show]} options={options}
+          onValueChange={next => onShow((next[0] as AttentionLevel | undefined) ?? 'all')} />
+      </div>
       <table className="w-full text-left" style={{ fontFamily: 'var(--t-font)' }}>
         <thead>
           <tr className="text-caption text-ink-2">

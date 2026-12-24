@@ -72,7 +72,7 @@ describe('TRAK-776: Development › Play It Right', () => {
     ])
     expect(screen.getByText(/^Need to talk to someone\?/)).toBeInTheDocument()
 
-    expect((await screen.findAllByRole('radio')).map(r => [r.textContent, r.getAttribute('aria-checked')]))
+    expect(within(await screen.findByRole('tablist', { name: 'Development' })).getAllByRole('tab').map(r => [r.textContent, r.getAttribute('aria-selected')]))
       .toEqual([['Objectives', 'false'], ['Play It Right', 'true'], ['Reports', 'false']])
   }, 20_000)
 })

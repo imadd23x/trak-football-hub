@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { toast } from 'sonner';
 import { LANGUAGES, showLanguage, useLanguage } from '@/lib/i18n';
-import { Chip } from '@/components/trak/standard';
+import SegmentedControl from '@/components/arc/segmented-control/segmented-control';
+
+type Code = typeof LANGUAGES[number]['code'];
 
 // TRAK-410: English / Ελληνικά before signing in, top right of the sign-in screen.
 // TRAK-412 (Kostas, 8 Dec): also on the pages an email's button opens (a parent's invitation, setting up an invited
@@ -10,32 +12,14 @@ import { Chip } from '@/components/trak/standard';
 /** Each language by its own name, so someone who reads only that language finds it. The pick is kept on this device. */
 export function LanguageSwitch() {
   const { t, language } = useLanguage();
-  const choose = async (code: typeof LANGUAGES[number]['code']) => {
+  const choose = async (code: Code) => {
     if (code === language) return;
     try { await showLanguage(code); } catch { toast.error(t('settings:languageLoadError')); }
   };
   return (
-    <div role="group" aria-label={t('signIn:languages')} className="relative z-10 flex justify-end gap-1 px-4 pt-4">
-      {LANGUAGES.map(option => {
-        const on = option.code === language;
-        return (
-          <Chip
-            key={option.code}
-            lang={option.code}
-            on={on}
-            onClick={() => { void choose(option.code); }}
-            className="min-h-11 px-3 rounded-full text-note"
-            style={{
-              fontFamily: 'var(--t-font)',
-              color: on ? 'rgb(var(--t-brand))' : 'rgb(var(--t-ink-3))',
-              background: on ? 'rgb(var(--t-brand) / 0.08)' : 'transparent',
-              fontWeight: on ? 600 : 400,
-            }}
-          >
-            {option.name}
-          </Chip>
-        );
-      })}
+    <div className="arc relative z-10 flex justify-end px-4 pt-4">
+      <SegmentedControl label={t('signIn:languages')} value={language} onValueChange={code => { void choose(code as Code); }}
+        options={LANGUAGES.map(option => ({ value: option.code, label: option.name, lang: option.code }))} />
     </div>
   );
 }

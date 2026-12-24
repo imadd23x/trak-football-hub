@@ -3,7 +3,7 @@
  * tabs are Objectives, then Reports (the look is always on since TRAK-856). Test people are footballers.
  */
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, screen, waitFor } from '@testing-library/react'
+import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
@@ -38,7 +38,7 @@ function backend() {
 
 afterEach(() => { cleanup(); localStorage.clear() })
 
-const tabs = async () => (await screen.findAllByRole('radio', {}, { timeout: 8000 })).map(r => [r.textContent, r.getAttribute('aria-checked')])
+const tabs = async () => within(await screen.findByRole('tablist', { name: 'Development' }, { timeout: 8000 })).getAllByRole('tab').map(r => [r.textContent, r.getAttribute('aria-selected')])
 
 describe('TRAK-775: Development', () => {
   it('opens on Objectives, with Objectives first and Reports second', async () => {

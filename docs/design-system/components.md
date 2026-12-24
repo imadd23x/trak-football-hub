@@ -158,11 +158,12 @@ Each has one job (Imad, 23 Dec). Picture: [tabs](pictures/tabs.png).
 
 | Piece | Job | Arc piece |
 |---|---|---|
-| Underline tabs | switch between a page's sections, on every role | `tabs` |
+| Underline tabs | switch between a page's sections, on every role | `tabs`, through `SectionTabs`. An inner page has them in Arc's page header |
 | Segmented control | switch the view of the same content (Pitch or List) | `segmented-control` |
 | Chips | filter a list | `chip-group` |
 
-Until TRAK-983 lands, the player's Development and the parent's Settings still switch sections with pills.
+Tabs too wide for a phone scroll sideways within their row. In a form, a segmented control or chips may also hold an
+answer; they never switch a section. The parent's Settings pills change with Settings.
 
 ## Event row
 

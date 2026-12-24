@@ -18,8 +18,8 @@ interface Choice extends Scene { ask: string; options: Option[] }
 export type Round =
   | (Choice & { type: 'call' | 'reply' })
   | (Choice & { type: 'clock'; seconds: number })
-  /** Each option is the spot in the same place in `spots`. */
-  | (Choice & { type: 'pitch'; pitch: { view: string; me: Spot; ball: Spot; mates: Spot[]; opponents: Spot[]; spots: Spot[] } })
+  /** Each option is the spot in the same place in `spots`. `moves`: the ball goes there, not the player. */
+  | (Choice & { type: 'pitch'; pitch: { view: string; me: Spot; ball: Spot; mates: Spot[]; opponents: Spot[]; spots: Spot[]; moves?: 'ball' } })
   /** `labels` are the left and right sides; `right` says which one a card belongs on. */
   | { id: string; type: 'swipe'; labels: [string, string]; cards: { text: string; right: boolean; why: string }[] }
   /** `steps` are in the right order. */

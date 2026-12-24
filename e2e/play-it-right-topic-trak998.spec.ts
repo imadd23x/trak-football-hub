@@ -7,11 +7,12 @@ import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 // saved once, by its id; Ask for help never; no answer leaves the page. Nothing scrolls sideways. Production build,
 // synthetic intercepted backend. The test player is a footballer.
 const PLAYER = '97998000-0000-4000-8000-000000000001'
-interface Round { id: string; type: string; title?: string; ask?: string; line?: string; words?: string[]; options?: { text: string; why: string }[] }
+interface Round { id: string; type: string; title?: string; ask?: string; line?: string; words?: string[]; options?: { text: string; why: string }[]
+  labels?: [string, string]; cards?: { right: boolean }[]; count?: string }
 interface Topic { id: string; name: string; idea: string; rounds: Round[] }
 const TOPICS = (JSON.parse(readFileSync('src/lib/library/curriculum.json', 'utf8')) as { topics: Topic[] }).topics
 const topic = (id: string) => TOPICS.find(t => t.id === id)!
-const playable = (t: Topic) => t.rounds.filter(r => ['call', 'reply', 'clock', 'fill', 'know', 'do'].includes(r.type))
+const playable = (t: Topic) => t.rounds.filter(r => ['call', 'reply', 'clock', 'fill', 'swipe', 'order', 'pitch', 'guess', 'know', 'do'].includes(r.type))
 
 async function backend(context: BrowserContext, unexpected: string[]) {
   const user = { id: PLAYER, email: 'player@pir998.test', email_confirmed_at: '2026-10-01T00:00:00Z',
@@ -48,6 +49,7 @@ async function backend(context: BrowserContext, unexpected: string[]) {
       sent.played.push(req.postDataJSON().moment_id)
       return route.fulfill({ status: 201, body: '' })
     }
+    if (path === '/rest/v1/rpc/save_play_it_right_best') return json(req.postDataJSON().p_best)
     if (path in rows) return json(rows[path])
     if (path === '/rest/v1/user_seen_marks') return route.fulfill(req.method() === 'GET' ? { contentType: 'application/json', body: '[]' } : { status: 201, body: '' })
     // Every other read is empty.
@@ -73,13 +75,21 @@ async function play(page: Page, id: string, press: (name: string) => Promise<voi
   await press('Start')
   for (const [i, round] of playable(t).entries()) {
     const title = page.locator('#round-title')
-    await expect(title).toContainText(round.type === 'do' ? 'Now try it' : round.title ?? round.line!.split('___')[0])
+    await expect(title).toContainText(round.type === 'do' ? 'Now try it' : round.type === 'swipe' ? `${round.labels![1]} or` : round.title ?? round.line!.split('___')[0])
     // The round's name has the focus, so a screen reader reads it and Tab goes on from there.
     await expect(title).toBeFocused()
     await shot(`${i + 1}-${round.type}`)
     if (round.type === 'know') { await press('I know this'); continue }
-    if (round.type === 'do') { await press('Done'); continue }
-    if (round.type === 'fill') {
+    if (round.type === 'do') {
+      // Something to count: TRAK-1000 has its own check; here a number is saved and the round is done.
+      if (round.count) { await press('I counted already'); await press('One more'); await press('Save') }
+      await press('Done')
+      continue
+    }
+    if (round.type === 'swipe') {
+      // TRAK-999 has its own check (play-it-right-cards-trak999); here they are only played through.
+      for (const card of round.cards!) await press(round.labels![card.right ? 1 : 0])
+    } else if (round.type === 'fill') {
       await press(round.words![1])
       await expect(page.getByText('Not that one. Try another.')).toBeVisible()
       await press(round.words![0])

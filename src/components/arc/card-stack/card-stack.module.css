@@ -1,0 +1,41 @@
+/* Short enough that the deck, its note and its buttons fit above a phone's floating menu; a taller screen gets a taller card. */
+.root { --card-height: 11rem; --stack-peek: 16px; display: grid; justify-items: start; gap: var(--space-2); font-family: var(--font-body); letter-spacing: var(--tracking-body); }
+
+/* A thrown card leaves through the page's own side space (20 px) and is cut there: it never makes the page scroll sideways. */
+.root { margin-inline: -20px; padding-inline: 20px; overflow-x: clip; }
+
+/* The stage reserves the top card plus the edges peeking out below it, so nothing reflows as cards come and go. */
+.stage { position: relative; isolation: isolate; width: min(100%, 24rem); height: calc(var(--card-height) + var(--stack-peek)); outline: none; }
+/* Each slot scales from its bottom edge, so the cards behind show a thin, even edge below the one in front. */
+.slot { position: absolute; top: 0; right: 0; left: 0; height: var(--card-height); pointer-events: none; transform-origin: 50% 100%; }
+.card { position: absolute; inset: 0; border-radius: var(--radius-surface); pointer-events: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.card[data-top] { cursor: grab; }
+.card[data-dragging] { cursor: grabbing; }
+.card:not([data-top]) { pointer-events: none; }
+/* Resting cards sit flat on their borders; a card in the hand or in flight floats and casts a shadow. */
+.card::before { position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--shadow-floating); content: ""; opacity: 0; pointer-events: none; transition: opacity var(--duration-fast) var(--ease-standard); }
+.card[data-dragging]::before, .card[data-flying]::before { opacity: 1; }
+.face { position: relative; height: 100%; overflow: hidden; border: 1px solid var(--border); border-radius: inherit; background: var(--surface); color: var(--foreground); }
+.shade { position: absolute; inset: 0; background: oklch(0% 0 0 / .035); pointer-events: none; }
+:global(:root[data-theme="dark"]) .shade { background: oklch(0% 0 0 / .22); }
+
+.stamp { position: absolute; top: var(--space-4); display: inline-flex; height: 2rem; align-items: center; gap: 6px; padding: 0 var(--space-3) 0 10px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--foreground); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; pointer-events: none; }
+.stamp[data-side="right"] { left: var(--space-4); border-color: color-mix(in oklab, var(--success) 32%, var(--border)); background: color-mix(in oklab, var(--success) 9%, var(--surface-raised)); }
+.stamp[data-side="right"] svg { color: var(--success); }
+.stamp[data-side="left"] { right: var(--space-4); }
+.stamp[data-side="left"] svg { color: var(--text-secondary); }
+/* Cards returning to the back of the stack carry no verdict. */
+.card:not([data-top]):not([data-flying]) .stamp { visibility: hidden; }
+
+/* Keyboard focus on the stage outlines the top card instead of the whole stage. */
+.stage:focus-visible { --focus-outline-width: 0px; }
+.stage:focus-visible .card[data-top] { outline: 2px solid var(--focus-outline, color-mix(in oklab, var(--accent-strong) 72%, transparent)); outline-offset: 3px; }
+
+.controls { display: grid; width: min(100%, 24rem); grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+
+@media (min-height: 760px) {
+  .root { --card-height: 15.5rem; gap: var(--space-3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card::before { transition: none; }
+}

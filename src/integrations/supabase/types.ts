@@ -3163,6 +3163,17 @@ export type Database = {
         }
         Returns: string
       }
+      my_help_contacts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          ambulance_phone: string | null
+          contact_name: string | null
+          contact_phone: string | null
+          emergency_phone: string | null
+          helpline_name: string | null
+          helpline_phone: string | null
+        }[]
+      }
       save_play_it_right_best: {
         Args: { p_best: number; p_round_id: string }
         Returns: number

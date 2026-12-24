@@ -14,6 +14,7 @@ import { venueParts } from '@/lib/venue-link'
 import { dateLocale, useTranslation } from '@/lib/i18n'
 import { shownObjective } from '@/lib/objective-words'
 import { shownJob } from '@/lib/games/job-words'
+import { TextButton } from '@/components/trak/standard'
 
 /* TRAK-729 (Player look 6/15, index TRAK-723): an event's pop-up in the player look, in a player's order: when, am I
    playing, what's my job, who's with me. The top is the event's photo (one per kind, L12), darkened from the look's
@@ -144,8 +145,7 @@ export function MatchPlanLook({ event, childId }: { event: PlayerEvent; childId:
   useMarkOpened(childId, 'plan', event.id, !!query.data)
   useScrollTo('game-plan', !!query.data)
   if (query.isError) return <p className="text-meta text-ink-2">{t('common:couldntLoadPlan')}{' '}
-    <button type="button" onClick={() => void query.refetch()}
-      className="rounded font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-primary">{t('coachTraining:tryAgain')}</button>
+    <TextButton onClick={() => void query.refetch()}>{t('coachTraining:tryAgain')}</TextButton>
   </p>
   if (!query.data) return null
   const { plan, coachName, lineUp } = query.data

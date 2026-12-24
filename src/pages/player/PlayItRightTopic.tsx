@@ -16,6 +16,7 @@ import { topicById, type Topic } from '@/lib/library/curriculum'
 import { minuteStarted } from '@/lib/play-it-right-best'
 import { PLAY_IT_RIGHT, useCurriculum, usePlayed } from '@/lib/play-it-right-player'
 import { useTranslation } from '@/lib/i18n'
+import { TextButton } from '@/components/trak/standard'
 
 /* TRAK-998 (Play It Right, new content 3/12, index TRAK-995; look: play-it-right-rounds.html there): one topic, from
    start to end. Start says what it's about; the rounds come one at a time under a bar of how far they are; the end says
@@ -68,7 +69,7 @@ function PlayTopic({ topic, tacticalNote, contacts, played, markPlayed }: TopicP
     {round ? <>
       <div className="grid gap-2">
         <div className="flex items-center justify-between gap-4">
-          <button type="button" onClick={() => setAt(at - 1)} className={NAV}><ChevronLeft size={18} aria-hidden="true" />{t('common:back')}</button>
+          <TextButton onClick={() => setAt(at - 1)} className="inline-flex min-h-11 items-center gap-1 text-body"><ChevronLeft size={18} aria-hidden="true" />{t('common:back')}</TextButton>
           <span className="text-meta text-ink-3">{topic.name}</span>
         </div>
         <HowFar at={at} total={rounds.length} name={topic.name} />

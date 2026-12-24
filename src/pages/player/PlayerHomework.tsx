@@ -7,6 +7,7 @@ import { evalDay } from '@/lib/evaluation'
 import { AREA_WORD } from '@/lib/rating-areas'
 import { doneThisWeek, homeworkById, homeworkName, homeworkRuns } from '@/lib/training/library/homework'
 import { useTranslation } from '@/lib/i18n'
+import { TextButton } from '@/components/trak/standard'
 
 const HOME = '/player/home'
 const card = 'rounded-2xl border border-line bg-surface'
@@ -27,10 +28,10 @@ export default function PlayerHomework() {
   const done = doneThisWeek(homework, today)
   return <MobileShell>
     <div className="arc grid gap-6 pb-4 laptop:pt-6">
-      <button type="button" onClick={() => navigate(HOME)}
-        className="inline-flex min-h-11 w-fit items-center gap-1 rounded-md text-body font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <TextButton onClick={() => navigate(HOME)}
+        className="inline-flex min-h-11 w-fit items-center gap-1 text-body">
         <ChevronLeft size={18} aria-hidden="true" />{t('nav:home')}
-      </button>
+      </TextButton>
       <div className="grid gap-1">
         <p className="m-0 text-caption text-ink-3">{t('common:homeworkBand', { band: t(AREA_WORD[homework.area]) })}</p>
         <h1 className="m-0 break-words text-card font-medium leading-tight text-ink">{homeworkName(homework)}</h1>

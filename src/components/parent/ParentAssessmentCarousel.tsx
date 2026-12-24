@@ -6,6 +6,7 @@ import { MetadataLabel } from '@/components/trak'
 import { ParentAssessmentCard } from './ParentAssessmentCard'
 import type { ParentAssessment } from '@/lib/parent-assessments'
 import { trackEvent } from '@/lib/telemetry'
+import { IconButton } from '@/components/trak/standard'
 
 /** Native swipe/snap: a complete band card at rest, followed by All assessments.
     TRAK-172 (Imad, 19 Oct): the player's Home uses it too, with its own links and
@@ -61,11 +62,9 @@ export function ParentAssessmentCarousel({ assessments, allHref = '/parent/asses
         </div>}
       </ScrollArea>
       <div className="flex items-center justify-between gap-3 mt-2">
-        <button type="button" aria-label="Previous assessment" disabled={active === 0} onClick={() => move(active - 1)}
-          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border border-border disabled:opacity-30 focus-visible:ring-2 focus-visible:ring-primary"><ChevronLeft size={18} aria-hidden="true" /></button>
+        <IconButton label="Previous assessment" disabled={active === 0} onClick={() => move(active - 1)} kind="outlined"><ChevronLeft size={18} aria-hidden="true" /></IconButton>
         <p className="text-note text-muted-foreground" aria-live="polite">{allHref && active === cards.length ? 'All assessments' : `${active + 1} of ${cards.length}`}</p>
-        <button type="button" aria-label="Next assessment" disabled={active === last} onClick={() => move(active + 1)}
-          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border border-border disabled:opacity-30 focus-visible:ring-2 focus-visible:ring-primary"><ChevronRight size={18} aria-hidden="true" /></button>
+        <IconButton label="Next assessment" disabled={active === last} onClick={() => move(active + 1)} kind="outlined"><ChevronRight size={18} aria-hidden="true" /></IconButton>
       </div>
     </div>}
   </section>

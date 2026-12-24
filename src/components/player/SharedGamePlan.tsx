@@ -3,6 +3,7 @@ import { useMarkOpened, useScrollTo } from '@/lib/games/news'
 import type { PlayerEvent } from '@/lib/player-events'
 import { GamePlanSection } from './GamePlanSection'
 import { LineUpCard } from './LineUpCard'
+import { TextButton } from '@/components/trak/standard'
 
 /** TRAK-286: the Game plan on an event page, read as the child or a guardian. Nothing until it's shared with them. */
 export function SharedGamePlan({ event, childId, childName, as, jobFirst }: {
@@ -14,8 +15,7 @@ export function SharedGamePlan({ event, childId, childName, as, jobFirst }: {
   useScrollTo('game-plan', !!query.data)
   if (query.isError) {
     return <p className="text-meta text-ink-2">Couldn’t load the game plan.{' '}
-      <button type="button" onClick={() => void query.refetch()}
-        className="rounded font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-primary">Try again</button>
+      <TextButton onClick={() => void query.refetch()}>Try again</TextButton>
     </p>
   }
   if (!query.data) return null

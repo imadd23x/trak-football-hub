@@ -29,6 +29,7 @@ import { LoadError } from '@/components/trak'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { Input } from '@/components/arc/input/input'
 import { shownTitle } from '@/lib/event-title'
+import { IconButton, RowButton } from '@/components/trak/standard'
 
 /* TRAK-929 (Coach reimagined Drills 1/3, 19 Dec mockup): the Drills tab's "Build a session". Closed, a pine panel with
    the next training: its day, time and plan word. Open, the builder for it: four parts (lib/training/build.ts), each
@@ -89,7 +90,7 @@ export function BuildStart({ plan, onOpen, onLater }: { plan: ReturnType<typeof 
     <div className="grid gap-3 laptop:grid-cols-2">
       {plan.error ? <div className="rounded-2xl bg-surface p-4 text-ink"><LoadError what={t('coachTraining:yourTrainingsWhat')} onRetry={plan.retry} retrying={plan.retrying} /></div>
         : plan.pending ? <Bone className="h-[82px] rounded-2xl opacity-20" />
-        : next ? <button type="button" onClick={onOpen} className={START}>
+        : next ? <RowButton onClick={onOpen} className={START}>
           <span className={START_ICON}><CalendarDays aria-hidden size={22} /></span>
           <span className="grid min-w-0 flex-1 gap-0.5">
             <span className={`flex flex-wrap items-center gap-2 text-meta ${ON_PINE_SOFT}`}>{t('coachTraining:nextTraining')}
@@ -99,12 +100,12 @@ export function BuildStart({ plan, onOpen, onLater }: { plan: ReturnType<typeof 
               minutes ? length ? t('coachTraining:minutesOf', { total: minutes, length }) : t('coachHome:minutes', { count: minutes }) : null].filter(Boolean).join(', ')}</span>
           </span>
           <ChevronRight aria-hidden size={20} className="flex-none" />
-        </button>
+        </RowButton>
         : <div className={`grid gap-0.5 rounded-2xl border border-on-brand/15 bg-on-brand/[.07] px-4 py-4 ${ON_PINE_SOFT}`}>
           <span className="text-meta">{t('coachTraining:nextTraining')}</span>
           <span className="text-heading font-semibold">{t('coachTraining:noneComingUp')}</span>
         </div>}
-      <button type="button" onClick={onLater} className={START}>
+      <RowButton onClick={onLater} className={START}>
         <span className={START_ICON}><Save aria-hidden size={22} /></span>
         <span className="grid min-w-0 flex-1 gap-0.5">
           <span className={`text-meta ${ON_PINE_SOFT}`}>{t('coachTraining:reuseLater')}</span>
@@ -113,7 +114,7 @@ export function BuildStart({ plan, onOpen, onLater }: { plan: ReturnType<typeof 
             : t('coachTraining:anyTraining')}</span>
         </span>
         <ChevronRight aria-hidden size={20} className="flex-none" />
-      </button>
+      </RowButton>
     </div>
   </section>
 }
@@ -279,9 +280,9 @@ export function BuilderPanel({ next, b, everySquad, onPick, onClose }: { next: N
         {over > 0 && <span className={`self-center ${OVER}`} style={OVER_FILL}>{t('coachTraining:overBy', { count: over })}</span>}
       </p>
       {next.fits && <span className="order-4 flex w-full flex-wrap gap-2 laptop:order-3 laptop:w-auto">
-        <button type="button" disabled={none} onClick={() => setNaming(true)} className={`${QUIET} flex-1 laptop:flex-none`}>{t('coachTraining:saveForLater')}</button>
-        {b.saved ? <button type="button" disabled className={`${QUIET} flex-1 gap-2 laptop:flex-none`}>
-          <Check aria-hidden size={17} strokeWidth={2.4} />{t('coachTraining:savedWord')}</button>
+        <Button type="button" disabled={none} onClick={() => setNaming(true)} variant="secondary" className="flex-1 laptop:flex-none">{t('coachTraining:saveForLater')}</Button>
+        {b.saved ? <Button type="button" disabled variant="secondary" className="flex-1 laptop:flex-none">
+          <Check aria-hidden size={17} strokeWidth={2.4} />{t('coachTraining:savedWord')}</Button>
           : <Button className="flex-1 laptop:flex-none" loading={b.saving} disabled={none} onClick={b.save}>{t('coachTraining:saveTo', { day: weekday(training) })}</Button>}
       </span>}
       <CloseButton onClose={onClose} />
@@ -326,8 +327,8 @@ export function LaterPanel({ b, onPick }: { b: LaterBuilder; onPick: (i: number)
         <span className="font-kit kit-card leading-none text-on-brand">{total}</span>{t('coachTraining:minPlannedWord')}
       </p>
       <span className="order-4 w-full laptop:order-3 laptop:w-auto">
-        {b.saved ? <button type="button" disabled className={`${QUIET} w-full gap-2 laptop:w-auto`}>
-          <Check aria-hidden size={17} strokeWidth={2.4} />{t('coachTraining:savedWord')}</button>
+        {b.saved ? <Button type="button" disabled variant="secondary" className="w-full laptop:w-auto">
+          <Check aria-hidden size={17} strokeWidth={2.4} />{t('coachTraining:savedWord')}</Button>
           : <Button className="w-full laptop:w-auto" loading={b.saving} disabled={!total} onClick={b.save}>{t('coachTraining:saveForLater')}</Button>}
       </span>
       <CloseButton onClose={b.close} />
@@ -336,13 +337,11 @@ export function LaterPanel({ b, onPick }: { b: LaterBuilder; onPick: (i: number)
   </section>
 }
 
-const QUIET = 'inline-flex h-11 items-center justify-center rounded-full bg-on-brand/15 px-5 text-body font-medium hover:bg-on-brand/25 disabled:hover:bg-on-brand/15 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-brand'
 
 function CloseButton({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
-  return <button type="button" aria-label={t('coachTraining:closeBuilder')} onClick={onClose}
-    className="order-2 grid h-11 w-11 flex-none place-items-center rounded-full hover:bg-on-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-brand laptop:order-4">
-    <X aria-hidden size={20} /></button>
+  return <IconButton label={t('coachTraining:closeBuilder')} onClick={onClose} kind="onBrand" className="order-2 laptop:order-4">
+    <X aria-hidden size={20} /></IconButton>
 }
 
 /** The four parts, and the tools for the one chosen: its minutes and the bin. */
@@ -357,12 +356,11 @@ function PartsEditor({ b, onPick }: { b: Builder; onPick: (i: number) => void })
     {b.current?.drill && <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[14px] bg-on-brand/[.08] py-2 pl-[18px] pr-2">
       <b className="min-w-0 basis-full font-semibold laptop:mr-auto laptop:basis-auto">{shownPlanDrill(b.current.drill).name}</b>
       <span className="flex items-center gap-1" role="group" aria-label={t('coachTraining:howLong')}>
-        <button type="button" aria-label={t('coachTraining:fiveLess')} disabled={b.current.minutes <= 5} onClick={() => b.minutes(-5)} className={ROUND}><Minus aria-hidden size={18} /></button>
+        <IconButton label={t('coachTraining:fiveLess')} disabled={b.current.minutes <= 5} onClick={() => b.minutes(-5)} kind="onBrandFilled"><Minus aria-hidden size={18} /></IconButton>
         <span className="min-w-16 text-center font-semibold tabular-nums">{t('coachHome:minutes', { count: b.current.minutes })}</span>
-        <button type="button" aria-label={t('coachTraining:fiveMore')} disabled={b.current.minutes >= 60} onClick={() => b.minutes(5)} className={ROUND}><Plus aria-hidden size={18} /></button>
+        <IconButton label={t('coachTraining:fiveMore')} disabled={b.current.minutes >= 60} onClick={() => b.minutes(5)} kind="onBrandFilled"><Plus aria-hidden size={18} /></IconButton>
       </span>
-      <button type="button" aria-label={t('coachTraining:removeNamed', { name: shownPlanDrill(b.current.drill).name })} onClick={b.remove}
-        className="ml-auto grid h-11 w-11 laptop:ml-0 place-items-center rounded-full hover:bg-on-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-brand"><Trash2 aria-hidden size={18} /></button>
+      <IconButton label={t('coachTraining:removeNamed', { name: shownPlanDrill(b.current.drill).name })} onClick={b.remove} kind="onBrand" className="ml-auto laptop:ml-0"><Trash2 aria-hidden size={18} /></IconButton>
     </div>}
   </>
 }
@@ -387,25 +385,24 @@ export function NameSheet({ open, onOpenChange, start, saving, onSave }: { open:
 /** On All squads, the training's squad (the page's own squad badge hides beside the sidebar; this one is the training's). */
 const TrainingSquad = ({ squad }: { squad: string }) => <span className={BADGE}>{squadName(squad)}</span>
 
-const ROUND = 'grid h-[42px] w-[42px] place-items-center rounded-full bg-on-brand/[.12] hover:bg-on-brand/20 disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-brand'
 
 /** One of the four parts: filled, its picture, kind, drill and minutes; empty, "+" and Empty (Choosing while picked). On a
  *  phone a row, on a laptop a column of four. */
 function SlotButton({ kind, minutes, part, on, players, onPick }: { kind: (typeof SLOTS)[number]['kind']; minutes: number; part: Part | null; on: boolean; players: number; onPick: () => void }) {
   const { t } = useTranslation()
   const ring = on ? 'ring-[3px] ring-on-brand ring-offset-2 ring-offset-brand' : ''
-  if (!part?.drill) return <button type="button" aria-pressed={on} onClick={onPick}
-    className={`flex h-full w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-brand laptop:min-h-[222px] laptop:flex-col laptop:justify-center laptop:gap-1 laptop:text-center ${on ? 'border-transparent bg-on-brand/15' : 'border-on-brand/15 bg-on-brand/5'} ${ring}`}>
+  if (!part?.drill) return <RowButton aria-pressed={on} onClick={onPick}
+    className={`flex h-full w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left focus-visible:ring-on-brand laptop:min-h-[222px] laptop:flex-col laptop:justify-center laptop:gap-1 laptop:text-center ${on ? 'border-transparent bg-on-brand/15' : 'border-on-brand/15 bg-on-brand/5'} ${ring}`}>
     <span className={`grid h-12 w-12 flex-none place-items-center rounded-full laptop:mb-2 ${on ? 'bg-surface text-ink' : 'bg-on-brand/10'}`}><Plus aria-hidden size={20} /></span>
     <span className="grid min-w-0 flex-1 laptop:flex-none">
       <span className="text-body font-semibold">{kindName(kind)}</span>
       <span className="text-meta text-on-brand/70">{on ? t('coachTraining:choosing') : t('coachTraining:emptyPart')}</span>
     </span>
     <span className="flex-none text-meta text-on-brand/70">{t('coachHome:minutes', { count: minutes })}</span>
-  </button>
+  </RowButton>
   const lib = libraryOf(part.drill)
-  return <button type="button" aria-pressed={on} onClick={onPick}
-    className={`flex h-full w-full items-center gap-3 rounded-2xl bg-surface p-2.5 text-left text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-brand laptop:min-h-[222px] laptop:flex-col laptop:items-stretch laptop:p-3 ${ring}`}>
+  return <RowButton aria-pressed={on} onClick={onPick}
+    className={`flex h-full w-full items-center gap-3 rounded-2xl bg-surface p-2.5 text-left text-ink focus-visible:ring-on-brand laptop:min-h-[222px] laptop:flex-col laptop:items-stretch laptop:p-3 ${ring}`}>
     <span className="block w-24 flex-none overflow-hidden rounded-[10px] laptop:w-full">
       {lib ? <DrillPitch drill={shownDrill(lib)} players={players} level={part.drill.trak_level ?? START_LEVEL} variant="card" />
         : part.drill.source === 'club' ? <SlotClubPicture id={part.drill.club_drill} /> : <span className="block aspect-video bg-raised" />}
@@ -415,7 +412,7 @@ function SlotButton({ kind, minutes, part, on, players, onPick }: { kind: (typeo
       <span className="text-body font-semibold leading-snug">{shownPlanDrill(part.drill).name}</span>
     </span>
     <span className="flex-none text-caption text-ink-2 laptop:mt-auto laptop:pt-1.5">{t('coachHome:minutes', { count: part.minutes })}</span>
-  </button>
+  </RowButton>
 }
 
 function SlotClubPicture({ id }: { id: string | null | undefined }) {
@@ -430,8 +427,7 @@ export function DrillAdd({ b, drillKey: key, name, choice }: { b: Builder; drill
   const { t } = useTranslation()
   const there = b.has(key)
   const label = there ? t('coachTraining:inSession') : b.current ? t('coachTraining:swapIn') : t('coachTraining:libAdd')
-  return <button type="button" disabled={there} aria-label={`${label}: ${name}`} onClick={() => b.add(choice(), name)}
-    className={`mx-3 mb-3 inline-flex h-[42px] items-center justify-center gap-2 rounded-full border text-body font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary tablet:mx-3.5 tablet:mb-3.5 ${there ? 'border-transparent bg-raised text-ink-2' : 'border-line text-ink hover:bg-ground'}`}>
+  return <Button type="button" disabled={there} aria-label={`${label}: ${name}`} onClick={() => b.add(choice(), name)} variant="secondary" className="arc mx-3 mb-3 tablet:mx-3.5 tablet:mb-3.5">
     {there ? <Check aria-hidden size={18} /> : b.current ? <Repeat aria-hidden size={18} /> : <Plus aria-hidden size={18} />}{label}
-  </button>
+  </Button>
 }

@@ -20,6 +20,7 @@ import { Input } from '@/components/arc/input/input'
 import { SearchField } from '@/components/arc/search-field/search-field'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
+import { RowButton } from '@/components/trak/standard'
 
 /* TRAK-340 (Training redo 2/5, spec TRAK-338, 2 Nov prototype): the planner's pop-ups. Add a part (Trak's eight, or
    the coach's own name). TRAK-404 took Leave out: drafts save themselves. TRAK-392 (Drill Library 7/11): See more drills lists the part's Library drills by
@@ -45,12 +46,12 @@ export function AddPartSheet({ open, onClose, onAdd }: { open: boolean; onClose:
       <fieldset className="grid gap-2">
         <legend className="mb-2 text-caption font-medium text-ink">{t('coachTraining:pickAPart')}</legend>
         <div className="grid grid-cols-1 gap-2 tablet:grid-cols-2">
-          {PART_TYPES.map(type => <button key={type.key} type="button" aria-pressed={picked === type.key}
+          {PART_TYPES.map(type => <RowButton key={type.key} aria-pressed={picked === type.key}
             onClick={() => { setPicked(type.key); setName(''); setProblem(null) }}
-            className={`grid gap-1 rounded-xl border p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${picked === type.key ? 'border-brand bg-brand/10' : 'border-line bg-surface'}`}>
+            className={`grid gap-1 rounded-xl border p-3 text-left ${picked === type.key ? 'border-brand bg-brand/10' : 'border-line bg-surface'}`}>
             <span className="text-body font-medium text-ink">{partName(type.name)}</span>
             {partNote(type.key) && <span className="text-caption text-ink-3">{partNote(type.key)}</span>}
-          </button>)}
+          </RowButton>)}
         </div>
       </fieldset>
       {/* TRAK-520: the example sits in the box, not under it. */}

@@ -24,6 +24,7 @@ import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { useTranslation } from '@/lib/i18n'
 import { firstName, type ParentChild } from '@/lib/parent-data'
 import { ReportsList } from '@/components/player/LatestEvaluation'
+import { RowButton } from '@/components/trak/standard'
 
 export default function ParentProfilePage() {
   const { user, profile } = useAuth()
@@ -74,9 +75,9 @@ export default function ParentProfilePage() {
         {/* TRAK-194 (Kostas, 16 Oct): no Account block here; Settings shows the name and email, editable. */}
 
         {/* How TRAK works link */}
-        <button
+        <RowButton
           onClick={() => navigate('/how-it-works')}
-          className="w-full flex items-center justify-between rounded-2xl p-5 laptop:p-6 border border-line bg-surface text-left hover:bg-surface transition-colors"
+          className="w-full flex items-center justify-between rounded-2xl p-5 laptop:p-6 border border-line bg-surface text-left hover:bg-surface"
         >
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl flex items-center justify-center"
@@ -91,12 +92,12 @@ export default function ParentProfilePage() {
             </div>
           </div>
           <ChevronRight size={18} className="text-ink-3" />
-        </button>
+        </RowButton>
 
         {/* Settings entry */}
-        <button
+        <RowButton
           onClick={() => navigate('/settings')}
-          className="w-full flex items-center justify-between rounded-2xl p-5 laptop:p-6 border border-line bg-surface text-left hover:bg-surface transition-colors"
+          className="w-full flex items-center justify-between rounded-2xl p-5 laptop:p-6 border border-line bg-surface text-left hover:bg-surface"
         >
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-raised flex items-center justify-center">
@@ -110,7 +111,7 @@ export default function ParentProfilePage() {
             </div>
           </div>
           <ChevronRight size={18} className="text-ink-3" />
-        </button>
+        </RowButton>
       </div>
       <NavBar role="parent" activeTab={location.pathname} onNavigate={navigate} />
     </MobileShell>

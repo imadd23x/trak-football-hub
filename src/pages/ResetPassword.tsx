@@ -8,6 +8,7 @@ import { Eye, EyeOff } from 'lucide-react'
 import { validatePassword } from '@/lib/password'
 import { useTranslation } from '@/lib/i18n'
 import { Button } from '@/components/arc/button/button'
+import { IconButton, TextButton } from '@/components/trak/standard'
 
 export default function ResetPassword() {
   const navigate = useNavigate()
@@ -74,9 +75,9 @@ export default function ResetPassword() {
               {message || t('signIn:resetVerifying')}
             </p>
             {recovery.status !== 'verifying' && (
-              <button type="button" onClick={() => navigate('/')} className="min-h-11 mt-5 px-5 text-brand text-caption underline underline-offset-4">
+              <TextButton onClick={() => navigate('/')} className="min-h-11 mt-5 px-5 text-caption underline">
                 {recovery.status === 'complete' ? t('signIn:continueToTrak') : t('signIn:returnToTrak')}
-              </button>
+              </TextButton>
             )}
           </div>
         ) : (
@@ -93,14 +94,11 @@ export default function ResetPassword() {
                 value={password}
                 onChange={setPassword}
               />
-              <button
-                type="button"
+              <IconButton
                 onClick={() => setShowPw(v => !v)}
-                className="absolute right-1 min-w-11 min-h-11 flex items-center justify-center top-1/2 -translate-y-1/2 text-ink-3 hover:text-ink-2 transition-colors"
-                aria-label={showPw ? t('signIn:hidePassword') : t('signIn:showPassword')}
-              >
+                label={showPw ? t('signIn:hidePassword') : t('signIn:showPassword')} className="absolute right-1 top-1/2 -translate-y-1/2 text-ink-3">
                 {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
+              </IconButton>
             </div>
 
             {/* Confirm password */}

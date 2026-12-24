@@ -21,6 +21,7 @@ import { PHOTO_TYPES, photoProblem } from '@/lib/profile-photo'
 import { OWN_AVATAR_KEY, useOwnAvatarUrl } from '@/hooks/use-own-avatar-url'
 import { PlayerFace } from '@/components/trak/PlayerFace'
 import { Button } from '@/components/arc/button/button'
+import { Switch } from '@/components/arc/switch/switch'
 import { Input } from '@/components/arc/input/input'
 import { SettingsRow, SettingsRows } from '@/components/arc/blocks/settings-page/settings-page'
 import { PersonCard, SettingsCard, SettingsList, openedItem, type SettingsItem } from '@/components/trak/SettingsList'
@@ -30,6 +31,7 @@ import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { COACH_HOW_PATH } from '@/lib/coach-places'
 import { PageTop } from '@/components/coach/PageTop'
 import { CoachTrail } from '@/components/coach/CoachTrail'
+import { IconButton, RowButton, TextButton } from '@/components/trak/standard'
 
 // TRAK-406: the messages are words in settings.json, read when shown, so they are in the language showing.
 const nameSchema = z
@@ -94,10 +96,9 @@ function AccountSettings({ userId }: { userId: string }) {
         {role === 'coach' && <PageTop title={title} menu={!opened} trail={opened && <CoachTrail current={opened.label} />} />}
         {/* A player's or parent's phone: their way back (TRAK-259). */}
         {role !== 'coach' && <div className="relative flex items-center justify-center mb-4 h-10">
-          <button onClick={() => navigate(-1)} aria-label={t('common:back')}
-            className="absolute left-0 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink">
+          <IconButton onClick={() => navigate(-1)} label={t('common:back')} kind="outlined" className="absolute left-0 size-9">
             <ArrowLeft size={16} />
-          </button>
+          </IconButton>
           <h1 className="text-heading font-normal text-ink">{title}</h1>
         </div>}
         <div className="grid max-w-[1000px] grid-cols-[minmax(0,1fr)] gap-6">
@@ -286,7 +287,7 @@ export function useSettingsItems(userId: string): { items: SettingsItem[]; perso
         {roleData === 'loading' ? <p role="status" className="py-4 text-caption text-ink-3">{t('settings:loadingProfile')}</p>
           : roleData === 'error' ? <div role="alert" className="py-4 text-caption text-ink-3">
               <p>{t('settings:profileLoadError')}</p>
-              <button onClick={() => setLoadAttempt(value => value + 1)} className="mt-2 text-brand underline underline-offset-2">{t('common:retry')}</button>
+              <TextButton onClick={() => setLoadAttempt(value => value + 1)} className="mt-2 underline underline-offset-2">{t('common:retry')}</TextButton>
             </div>
           : <SettingsRows>
               <SettingsRow label={t('settings:club')}>{coachClub || '—'}</SettingsRow>
@@ -373,11 +374,11 @@ export function LanguageChoice({ userId }: { userId: string }) {
     {LANGUAGES.map(option => {
       const chosen = option.code === language
       return <li key={option.code}>
-        <button type="button" role="radio" aria-checked={chosen} onClick={() => { void choose(option.code) }}
+        <RowButton role="radio" aria-checked={chosen} onClick={() => { void choose(option.code) }}
           className="flex min-h-[56px] w-full items-center gap-3 px-5 py-3 text-left text-body text-ink hover:bg-raised focus-visible:bg-raised laptop:min-h-[52px] laptop:px-0 laptop:hover:bg-transparent">
           <span className="flex-1">{option.name}</span>
           {chosen && <Check size={18} aria-hidden="true" className="flex-none text-brand" />}
-        </button>
+        </RowButton>
       </li>
     })}
   </ul>
@@ -454,7 +455,7 @@ function NotificationSwitch({ userId, column, words, hint: ownHint }: { userId: 
     return (
       <div role="alert" className="py-3.5 text-caption text-muted-foreground">
         <p>{t('settings:switchLoadError', { noun, label })}</p>
-        <button onClick={() => setAttempt(value => value + 1)} className="mt-2 text-primary">{t('common:retry')}</button>
+        <TextButton onClick={() => setAttempt(value => value + 1)} className="mt-2">{t('common:retry')}</TextButton>
       </div>
     )
   }
@@ -464,20 +465,7 @@ function NotificationSwitch({ userId, column, words, hint: ownHint }: { userId: 
         <span className="text-caption text-ink">{label}</span>
         <span className="text-note text-ink-3">{hint}</span>
       </div>
-      <button
-        role="switch"
-        aria-checked={!!on}
-        aria-label={label}
-        disabled={saving}
-        onClick={toggle}
-        className="relative flex-none rounded-full transition-colors"
-        style={{ width: 40, height: 24, background: on ? 'rgb(var(--t-brand))' : 'rgb(var(--t-raised))' }}
-      >
-        <span
-          className="absolute top-[3px] rounded-full transition-all"
-          style={{ width: 18, height: 18, left: on ? 19 : 3, background: on ? 'rgb(var(--t-ground))' : 'rgb(var(--t-ink) / 0.7)' }}
-        />
-      </button>
+      <Switch aria-label={label} checked={!!on} disabled={saving} onCheckedChange={() => { void toggle() }} />
     </div>
   )
 }

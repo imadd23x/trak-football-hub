@@ -10,6 +10,7 @@ import { useSavePlayerAvatar } from './usePlayerAvatars'
 import { RemoveIcon } from '@/components/trak/IconAction'
 import { useSavePlayerPicture } from './usePlayerPictures'
 import { OnlyYou } from '@/components/coach/games/OnlyYou'
+import { Chip, RowButton } from '@/components/trak/standard'
 
 /** In HAIR_STYLE_COUNT's order (the drawing's crop, short and curls). */
 const STYLE_WORD = ['coachSquad:hairCrop', 'coachSquad:hairShort', 'coachSquad:hairCurls'] as const
@@ -65,13 +66,13 @@ export function PlayerAvatarEditor({ playerId, name, coachId, picture, children 
 
   // TRAK-566: opens at 92%, as the page's other sheets do.
   return <BottomSheet className="arc" open={open} onOpenChange={onOpenChange} title={t('coachSquad:avatarTitle', { name: first })} description={pictures ? undefined : t('coachSquad:avatarDrawing')} aside={<OnlyYou />} initialDetent={1}
-    trigger={<button type="button" aria-label={t('coachSquad:editAvatarOf', { name: first })} title={t('coachSquad:editAvatarOf', { name: first })}
-      className={`group relative block rounded-full ${RING}`}>
+    trigger={<RowButton label={t('coachSquad:editAvatarOf', { name: first })} title={t('coachSquad:editAvatarOf', { name: first })}
+      className={`group relative block rounded-full`}>
       {children}
       <span aria-hidden className="absolute -left-1 -top-1 inline-flex size-8 items-center justify-center rounded-full border-2 border-surface bg-ink text-surface shadow-sm group-hover:bg-brand group-hover:text-on-brand">
         <Pencil size={14} strokeWidth={2.25} />
       </span>
-    </button>}>
+    </RowButton>}>
     <form onSubmit={submit} className="grid gap-6 pb-4">
       {pictures && <div className="flex items-center justify-center gap-2">
         <input ref={fileInput} type="file" accept="image/*" hidden onChange={choose} />
@@ -84,20 +85,19 @@ export function PlayerAvatarEditor({ playerId, name, coachId, picture, children 
         <FaceDrawing name={name} hair={shown} />
       </span>
 
-      <button type="button" aria-pressed={draft === null} onClick={() => setDraft(null)}
-        className={`min-h-10 justify-self-center rounded-full border px-3.5 text-caption ${RING} ${draft === null ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface text-ink'}`}>
+      <Chip on={draft === null} onClick={() => setDraft(null)} className="justify-self-center">
         {t('coachSquad:avatarAutomatic')}
-      </button>
+      </Chip>
 
       <fieldset className="grid gap-2">
         <legend className="mb-2 text-caption font-medium text-ink">{t('coachSquad:hairStyle')}</legend>
         <div className="flex flex-wrap gap-3">
           {Array.from({ length: HAIR_STYLE_COUNT }, (_, style) => {
             const on = draft !== null && draft.style === style
-            return <button key={style} type="button" aria-pressed={on} aria-label={t(STYLE_WORD[style])} title={t(STYLE_WORD[style])}
+            return <RowButton key={style} aria-pressed={on} label={t(STYLE_WORD[style])} title={t(STYLE_WORD[style])}
               onClick={() => setDraft({ style, colour: shown.colour })} className={`relative size-14 bg-surface ${option(on)}`}>
               <FaceDrawing name={name} hair={{ style, colour: shown.colour }} />
-            </button>
+            </RowButton>
           })}
         </div>
       </fieldset>
@@ -107,10 +107,10 @@ export function PlayerAvatarEditor({ playerId, name, coachId, picture, children 
         <div className="flex flex-wrap gap-3">
           {HAIR_COLOURS.map((colour, index) => {
             const on = draft !== null && draft.colour === index
-            return <button key={colour} type="button" aria-pressed={on} aria-label={t(COLOUR_WORD[index])} title={t(COLOUR_WORD[index])}
+            return <RowButton key={colour} aria-pressed={on} label={t(COLOUR_WORD[index])} title={t(COLOUR_WORD[index])}
               onClick={() => setDraft({ style: shown.style, colour: index })} className={`size-11 p-1 ${option(on)}`}>
               <span className="block size-full rounded-full" style={{ background: colour }} />
-            </button>
+            </RowButton>
           })}
         </div>
       </fieldset>

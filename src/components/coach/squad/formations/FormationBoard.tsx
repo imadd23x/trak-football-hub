@@ -10,6 +10,7 @@ import { usePointerSwap } from './usePointerSwap'
 import { i18n, useTranslation } from '@/lib/i18n'
 import { isPosition } from '@/lib/positions'
 import { POSITION_WORD } from '@/lib/position-words'
+import { RowButton, TextButton } from '@/components/trak/standard'
 
 /* TRAK-357 (Season plan 9/18, spec TRAK-348): one pitch beside one bench, for Formations and, next, the match line-up
    (TRAK-358). The pitch is portrait and attacks upwards, with Matches' places (slotsOf) turned so our goal is at the
@@ -102,8 +103,8 @@ type PlaceProps = ButtonHTMLAttributes<HTMLButtonElement> & {
  *  selected, or while a drag is over it. */
 export function BoardPlace({ at, on, over, face, line, size, style, ...button }: PlaceProps) {
   const { t } = useTranslation()
-  return <button type="button" {...button} aria-pressed={on}
-    className={`absolute grid w-[56px] -translate-x-1/2 -translate-y-1/2 select-none justify-items-center gap-1 rounded-xl p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors tablet:w-[76px] ${
+  return <RowButton {...button} aria-pressed={on}
+    className={`absolute grid w-[56px] -translate-x-1/2 -translate-y-1/2 select-none justify-items-center gap-1 rounded-xl p-1 motion-safe:transition-colors tablet:w-[76px] ${
       over ? 'bg-surface/25 ring-2 ring-surface' : on ? 'bg-surface/15 ring-2 ring-surface' : ''}`}
     style={{ ...style, ...at }}>
     {face ? <>
@@ -113,20 +114,20 @@ export function BoardPlace({ at, on, over, face, line, size, style, ...button }:
       <span aria-hidden="true" className="grid size-7 place-items-center rounded-full border border-dashed border-surface/60 text-surface tablet:size-9">+</span>
       <span aria-hidden="true" className="hidden text-note leading-3 text-surface/80 tablet:block">{t(SHORT_WORD[line])}</span>
     </>}
-  </button>
+  </RowButton>
 }
 
 /** A face off the pitch, as the bench shows it: the face, the first name, and a line under it. */
 export function BoardBenchFace({ on, over, face, detail, ...button }: ButtonHTMLAttributes<HTMLButtonElement> & {
   on: boolean; over: boolean; face: FaceMarks; detail: string
 }) {
-  return <button type="button" {...button} aria-pressed={on}
-    className={`grid w-full select-none justify-items-center gap-1 rounded-xl border p-2 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors ${
+  return <RowButton {...button} aria-pressed={on}
+    className={`grid w-full select-none justify-items-center gap-1 rounded-xl border p-2 text-center motion-safe:transition-colors ${
       over ? 'border-brand bg-brand/20' : on ? 'border-brand bg-brand/15' : 'border-line bg-surface'}`}>
     <BoardFace {...face} size="md" />
     <span className="max-w-full truncate text-caption font-medium text-ink">{first(face.name)}</span>
     <span className="max-w-full truncate text-note text-ink-3">{detail}</span>
-  </button>
+  </RowButton>
 }
 
 /** The face that follows a finger or the mouse while dragging. */
@@ -210,9 +211,9 @@ export function FormationBoard({ title, shape, format, starters, players, bench,
           {t('coachSquad:fmUnknownCount', { count: count('unknown') })}</span>}
         {gone > 0 && <span className="flex items-center gap-2 text-danger"><span aria-hidden="true" className="size-3.5 rounded-full shadow-[0_0_0_3px_rgb(var(--t-danger))]" />
           {t('coachSquad:fmGoneCount', { count: gone })}</span>}
-        <button type="button" onClick={onUndo} disabled={!canUndo}
-          className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-md px-2 text-caption font-medium text-brand disabled:text-ink-3 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          <Undo2 size={16} aria-hidden="true" />{t('coachSquad:fmUndo')}</button>
+        <TextButton onClick={onUndo} disabled={!canUndo}
+          className="ml-auto inline-flex min-h-10 items-center gap-1.5 px-2 text-caption disabled:text-ink-3 disabled:opacity-60">
+          <Undo2 size={16} aria-hidden="true" />{t('coachSquad:fmUndo')}</TextButton>
       </div>
       {/* TRAK-452: the "selected" line is for screen readers only; on screen the selected place is marked. */}
       <p role="status" className="sr-only">{selected ? (selectedName

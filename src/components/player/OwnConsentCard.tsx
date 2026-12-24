@@ -114,9 +114,9 @@ export function OwnConsentSettings({ Section }: { Section: (props: { label: stri
         : <>
           <p className={text}>{t('consent:ownAgreedNote')}</p>
           {confirming ? <div className="flex gap-2 mt-3">
-            <button type="button" onClick={() => { void withdraw() }} className="min-h-11 px-4 rounded-lg border border-destructive text-caption text-destructive">{t('consent:ownYesWithdraw')}</button>
-            <button type="button" onClick={() => setConfirming(false)} className="min-h-11 px-4 rounded-lg border border-border text-caption text-ink">{t('common:cancel')}</button>
-          </div> : <button type="button" onClick={() => setConfirming(true)} className="min-h-11 px-4 mt-3 rounded-lg border border-border text-caption text-ink">{t('consent:ownWithdraw')}</button>}
+            <Button type="button" onClick={() => { void withdraw() }} variant="danger" className="arc">{t('consent:ownYesWithdraw')}</Button>
+            <Button type="button" onClick={() => setConfirming(false)} variant="secondary" className="arc">{t('common:cancel')}</Button>
+          </div> : <Button type="button" onClick={() => setConfirming(true)} variant="secondary" className="arc mt-3">{t('consent:ownWithdraw')}</Button>}
         </>}
       {error && <p role="alert" className="text-note text-destructive mt-2">{error}</p>}
     </Section>

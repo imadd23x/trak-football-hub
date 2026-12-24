@@ -6,7 +6,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { Button } from '@/components/arc/button/button'
-import { BTN_DARK } from '@/components/coach/pitch-ready'
 import { PlanReview } from '@/components/arc/blocks/plan-review/plan-review'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
@@ -32,13 +31,12 @@ describe("TRAK-423: a player's page and Squad", () => {
     )
   }
 
-  it("a player's page: Assess is the season plan's main button, named for the player", async () => {
+  it("a player's page: Assess is the page's main button, named for the player", async () => {
     coach()
-    // Dimos, 25 Nov: the player's page follows the season plan's look, so Assess is its dark button.
     renderApp('/coach/squad/player/sp-1')
     const assess = await screen.findByRole('button', { name: 'Assess Kostas' })
     expect(assess).toHaveTextContent(/^Assess$/)
-    expect(assess.className).toBe(BTN_DARK)
+    expect(assess.className).toMatch(/primary/)
   })
   // Squad's row tag ("Due", not "Assess") is checked in squad-views-trak250, which has a player owed an assessment.
 })

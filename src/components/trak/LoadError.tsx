@@ -1,5 +1,6 @@
 import { WifiOff, RefreshCw } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
+import { Button } from '@/components/arc/button/button'
 
 /**
  * Shown when a query failed — never when it succeeded and returned nothing.
@@ -39,15 +40,12 @@ export function LoadError({
           : t('common:loadFailed', { what: named })}
       </p>
       {onRetry && (
-        <button
+        <Button type="button"
           onClick={onRetry}
-          disabled={retrying}
-          className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-note text-ink-2 border border-line active:bg-raised disabled:opacity-40"
-          style={{ fontFamily: 'var(--t-font-mono)' }}
-        >
+          disabled={retrying} size="sm" variant="secondary" className="arc mt-4">
           <RefreshCw size={13} className={retrying ? 'animate-spin' : undefined} />
           {retrying ? t('common:retrying') : t('common:retry')}
-        </button>
+        </Button>
       )}
     </div>
   )

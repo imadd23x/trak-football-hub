@@ -53,7 +53,7 @@ describe('the palette change leaves nothing unreadable or lost (whole-branch rev
   it.each([
     ['pages/parent/ParentAssessment.tsx', 'void progress.refetch() }} className='],
     ['pages/parent/ParentAssessment.tsx', 'void query.refetch() }} className='],
-    ['pages/player/PlayerFeedback.tsx', 'type="button" onClick={() => void progress.refetch()} className='],
+    ['pages/player/PlayerFeedback.tsx', '<TextButton onClick={() => void progress.refetch()} className='],
     ['pages/player/PlayerFeedback.tsx', 'onClick={onRetry} className='],
     ['pages/Settings.tsx', 'setLoadAttempt(value => value + 1)} className='],
   ])('%s: the Try again link inside a sentence is underlined', (file, marker) => {

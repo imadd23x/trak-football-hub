@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { useTranslation } from '@/lib/i18n'
+import { Button } from '@/components/arc/button/button'
 
 const DEV_MODE = import.meta.env.DEV
 
@@ -27,19 +28,15 @@ function ProfileMissingScreen() {
       <p className="text-meta text-ink-3 mb-8 max-w-[300px]" style={{ fontFamily: 'var(--t-font)' }}>
         {t('signIn:setupBody')}
       </p>
-      <button
+      <Button type="button"
         onClick={retry}
-        disabled={retrying}
-        className="w-full max-w-[280px] py-4 rounded-xl bg-brand text-on-brand font-semibold text-caption disabled:opacity-50"
-      >
+        disabled={retrying} size="lg" className="arc w-full max-w-[280px]">
         {retrying ? t('signIn:setupRetrying') : t('signIn:setupRetry')}
-      </button>
-      <button
-        onClick={() => signOut()}
-        className="mt-4 text-note text-ink-3 hover:text-ink-2"
-      >
+      </Button>
+      <Button type="button"
+        onClick={() => signOut()} variant="ghost" className="arc mt-2">
         {t('settings:signOut')}
-      </button>
+      </Button>
     </div>
   )
 }

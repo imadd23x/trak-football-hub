@@ -10,6 +10,7 @@ import {
   CALENDAR_APP_LABEL, calendarApps, createCalendarLink, feedLinks, fetchCalendarLink, startCalendarHandoff,
   revokeCalendarLink, type CalendarApp, type FeedLinks,
 } from '@/lib/calendar-link'
+import { Button } from '@/components/arc/button/button'
 
 /* TRAK-133 (J8.10): "Add Trak to my calendar" in one tap: a card on Home
    after setup, and Settings → Calendar. A person's link is shown only once
@@ -97,34 +98,27 @@ function AddToCalendarButtons({ onAdded, compact = false }: { onAdded?: () => vo
     }
   }
 
-  // TRAK-855 (P13b): the other calendars are white buttons with a thin line, as Settings' other secondary buttons, not grey fills.
-  const quiet = { background: 'rgb(var(--t-surface))', border: '1px solid rgb(var(--t-line))', color: 'rgb(var(--t-ink))' }
-  const button = (app: CalendarApp, primary = false) => (
-    <button key={app} type="button" disabled={busy} onClick={() => void add(l => l[app], CALENDAR_APP_LABEL[app], app !== 'apple')}
-      className="w-full py-3 rounded-xl text-caption font-medium disabled:opacity-60"
-      style={{ ...font, ...(primary ? { background: 'rgb(var(--t-brand))', color: 'rgb(var(--t-on-brand))' } : quiet) }}>
+  // TRAK-985: on a parent's Home the orange button is the coach's news, so the calendar card's are outlined.
+  const button = (app: CalendarApp, main = false) => (
+    <Button type="button" key={app} disabled={busy} onClick={() => void add(l => l[app], CALENDAR_APP_LABEL[app], app !== 'apple')} variant={main ? 'primary' : 'secondary'} className="arc w-full">
       {t('family:calAddTo', { app: CALENDAR_APP_LABEL[app] })}
-    </button>
+    </Button>
   )
 
   return (
     <div className="space-y-2">
-      {button(first, true)}
+      {button(first, !compact || who === 'you')}
       {!showOthers ? (
-        <button type="button" onClick={() => setShowOthers(true)}
-          className="w-full py-2 text-meta text-ink-2" style={font}>{t('family:calOther')}</button>
+        <Button type="button" onClick={() => setShowOthers(true)} variant="ghost" className="arc w-full">{t('family:calOther')}</Button>
       ) : <>
       <p className="pt-1 text-note text-ink-3" style={font}>{t('family:calOther')}</p>
       {others.map(app => button(app))}
-      <button type="button" disabled={busy} onClick={() => void add(l => l.outlookWork, 'Outlook', true)}
-        className="w-full py-2.5 rounded-xl text-meta disabled:opacity-60"
-        style={{ ...font, ...quiet }}>
+      <Button type="button" disabled={busy} onClick={() => void add(l => l.outlookWork, 'Outlook', true)} variant="secondary" className="arc w-full">
         {t('family:calOutlookWork')}
-      </button>
-      <button type="button" disabled={busy} onClick={() => void copy()}
-        className="w-full py-2.5 text-meta text-ink-2 disabled:opacity-60" style={font}>
+      </Button>
+      <Button type="button" disabled={busy} onClick={() => void copy()} variant="ghost" className="arc w-full">
         {copied ? t('family:calCopied') : t('family:calCopy')}
-      </button>
+      </Button>
       </>}
       {blocked && <p className="text-note text-ink-2" style={font}>
         {t(`family:calBlocked_${who}`)}{' '}
@@ -189,10 +183,9 @@ export function CalendarSettings({ look = false }: { look?: boolean }) {
         <span className="text-body text-ink">{t('family:calGetNew')}</span>
         <span className="text-caption text-ink-3">{t('family:calGetNewHint')}</span>
       </span>
-      <button type="button" disabled={revoking} onClick={() => void newLink()}
-        className="min-h-9 flex-none rounded-full border border-line px-4 text-caption font-medium text-ink hover:bg-raised disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-primary">
+      <Button type="button" disabled={revoking} onClick={() => void newLink()} variant="secondary" size="sm" className="arc flex-none">
         {t('family:calNewLink')}
-      </button>
+      </Button>
     </div>}
     {error && <p role="alert" className="m-0 text-caption text-danger">{error}</p>}
   </div>
@@ -215,10 +208,9 @@ export function CalendarSettings({ look = false }: { look?: boolean }) {
       </p>}
       <AddToCalendarButtons key={visit} />
       {status.data && (
-        <button type="button" disabled={revoking} onClick={() => void newLink()}
-          className="w-full py-2.5 text-meta disabled:opacity-60" style={{ ...font, color: 'rgb(var(--t-danger))' }}>
+        <Button type="button" disabled={revoking} onClick={() => void newLink()} variant="danger" className="arc w-full">
           {t('family:calGetNew')}
-        </button>
+        </Button>
       )}
       {error && <p role="alert" className="text-note text-danger" style={font}>{error}</p>}
     </div>
@@ -254,7 +246,7 @@ export function CalendarHomePrompt({ hasEvents }: { hasEvents: boolean }) {
       </div>
       <p className="text-note text-ink-2 leading-relaxed" style={font}>{howItWorks(isGuardianCreatedChild(user))}</p>
       <AddToCalendarButtons onAdded={hide} compact />
-      <button type="button" onClick={hide} className="w-full py-2 text-meta text-ink-2" style={font}>{t('coachSchedule:notNow')}</button>
+      <Button type="button" onClick={hide} variant="ghost" className="arc w-full">{t('coachSchedule:notNow')}</Button>
     </section>
   )
 }

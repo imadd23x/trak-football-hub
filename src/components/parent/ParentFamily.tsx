@@ -12,6 +12,7 @@ import { BANDS } from '@/lib/types'
 import type { ParentAssessment } from '@/lib/parent-data'
 import { useTranslation } from '@/lib/i18n'
 import { bandWord } from '@/lib/band-words'
+import { Button } from '@/components/arc/button/button'
 
 export function ParentLoadError({ onRetry, message }: {
   onRetry: () => void
@@ -22,9 +23,9 @@ export function ParentLoadError({ onRetry, message }: {
     <div role="alert" className="rounded-xl border border-border bg-card p-4 my-4">
       <p className="text-caption text-foreground">{message ?? t('family:childLoadFailed')}</p>
       <p className="text-caption text-muted-foreground mt-1">{t('family:checkConnection')}</p>
-      <button onClick={onRetry} className="mt-3 min-h-11 px-4 rounded-lg border border-border text-caption text-foreground focus-visible:ring-2 focus-visible:ring-primary">
+      <Button type="button" onClick={onRetry} variant="secondary" className="arc mt-3">
         {t('common:retry')}
-      </button>
+      </Button>
     </div>
   )
 }

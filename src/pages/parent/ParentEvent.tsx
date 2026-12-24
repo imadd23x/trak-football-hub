@@ -16,6 +16,7 @@ import { changesSinceSeen, markEventOpened } from '@/lib/player-events'
 import { useEventBack } from '@/lib/event-back'
 import { useFamilyLook } from '@/components/trak/FamilyFrame'
 import { FamilyMatch } from '@/components/player/FamilyMatch'
+import { TextButton } from '@/components/trak/standard'
 
 /**
  * One of the selected child's events (TRAK-131, J8.8): the player's event
@@ -53,10 +54,10 @@ export default function ParentEvent() {
   return (
     <MobileShell width={inLook ? 'wide' : 'page'}>
       <div className={inLook ? 'pb-4' : 'pt-3 pb-4 space-y-5'}>
-        {!inLook && <button type="button" onClick={backTo.go}
+        {!inLook && <TextButton onClick={backTo.go}
           className="flex items-center gap-1 min-h-11 text-caption text-muted-foreground">
           <ChevronLeft size={16} /> {backTo.label}
-        </button>}
+        </TextButton>}
         <ParentFamilyContent>
           {query.isError ? <ParentLoadError message={t('family:evLoadFailed')} onRetry={() => { void query.refetch() }} />
             // TRAK-855: the shape of the page while it loads, as Events (it was a plain "Loading…").

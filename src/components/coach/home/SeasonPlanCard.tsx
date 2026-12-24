@@ -9,6 +9,7 @@ import { useFeatureState } from '@/components/trak/parked'
 import { planLabel, seasonLeft, seasonProgress, shortDate, useSeasonPlan, weeksLeft, type SeasonPlan } from '@/lib/season-plan'
 import { useTranslation } from '@/lib/i18n'
 import { PlanDropdown } from './PlanDropdown'
+import { IconButton, RowButton } from '@/components/trak/standard'
 
 /* TRAK-361 (Season plan 13/18, spec TRAK-348): the season plan's card under Needs you, where the academy's switch is
    on. Folded, one line: the state and what comes next ("Shared 3 Nov, 34 weeks left"). Open: the season objectives,
@@ -112,12 +113,12 @@ function SquadPlanCard({ coachId, squad, onOpen, className }: { coachId: string;
       <div className={`${ROW} cursor-pointer`}
         onClick={event => { if (!(event.target as HTMLElement).closest('button, a')) toggle() }}>
         <SquadMark squad={squad} />
-        <button type="button" aria-expanded={open} aria-controls={`season-plan-body-${squad}`} onClick={toggle}
-          className="grid min-h-11 min-w-min flex-1 justify-items-start gap-1 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary laptop:w-[240px] laptop:flex-none">
+        <RowButton aria-expanded={open} aria-controls={`season-plan-body-${squad}`} onClick={toggle}
+          className="grid min-h-11 min-w-min flex-1 justify-items-start gap-1 rounded-lg text-left  laptop:w-[240px] laptop:flex-none">
           <Title squad={squad} years={years} />
           {/* TRAK-969: the pill never wraps; on a phone where it can't sit beside the weeks left, they drop to their own line. */}
           <StatusPill tone={label.tone === 'success' ? 'done' : 'needs'} className="whitespace-nowrap">{label.text}</StatusPill>
-        </button>
+        </RowButton>
         {!open && <SeasonBar plan={plan} left={left} />}
         {/* TRAK-923: open, the weeks left, View plan and the arrow; on a phone on their own line, View plan at its right.
             Where the words are long (Greek on a phone) the weeks-left words wrap; View plan and the arrow never shrink. */}
@@ -126,11 +127,10 @@ function SquadPlanCard({ coachId, squad, onOpen, className }: { coachId: string;
             ? <span className="flex min-w-0 items-baseline gap-1.5 text-caption text-ink-2 laptop:whitespace-nowrap"><b className="shrink-0 font-kit kit-row font-normal leading-none text-ink">{weeks}</b>{' '}<span className="min-w-0">{t('seasonPlan:weeksLeftWord', { count: weeks })}</span></span>
             : left && <span className="text-caption text-ink-2">{left}</span>}
           {open && <Button variant="secondary" size="sm" className="ml-auto shrink-0 laptop:ml-0" onClick={() => toPlan()}>{t('seasonPlan:viewPlan')}</Button>}
-          <button type="button" aria-expanded={open} aria-controls={`season-plan-body-${squad}`} onClick={toggle}
-            aria-label={t(open ? 'seasonPlan:foldPlan' : 'seasonPlan:openPlan', { squad })}
-            className="grid size-10 shrink-0 place-items-center rounded-xl text-ink-2 hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <IconButton aria-expanded={open} aria-controls={`season-plan-body-${squad}`} onClick={toggle}
+            label={t(open ? 'seasonPlan:foldPlan' : 'seasonPlan:openPlan', { squad })} className="size-10">
             {open ? <ChevronUp size={20} aria-hidden="true" /> : <ChevronDown size={20} aria-hidden="true" />}
-          </button>
+          </IconButton>
         </div>
       </div>
       {open && <div id={`season-plan-body-${squad}`} className="px-4 pb-4 laptop:px-5 laptop:pb-5">

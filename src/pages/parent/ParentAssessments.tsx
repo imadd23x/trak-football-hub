@@ -9,6 +9,7 @@ import { FamilyPage } from '@/components/trak/FamilyPage'
 import { ReportsList } from '@/components/player/LatestEvaluation'
 import { useParentChildren } from '@/contexts/ParentChildrenContext'
 import { useTranslation } from '@/lib/i18n'
+import { Button } from '@/components/arc/button/button'
 
 /** TRAK-530 (Reports 7/10), the new look: All assessments is All reports, the chosen child's, under Profile. */
 function AllReports() {
@@ -64,10 +65,9 @@ function AssessmentHistory() {
                 </li>)}
               </ul>}
         {query.isFetchNextPageError ? <ParentLoadError message="Couldn't load older assessments." onRetry={() => { void loadMore() }} />
-          : !query.isError && query.hasNextPage && <button type="button" disabled={paging || query.isFetchingNextPage} onClick={() => { void loadMore() }}
-            className="w-full min-h-11 rounded-xl border border-border px-4 mt-4 text-caption text-foreground focus-visible:ring-2 focus-visible:ring-primary">
+          : !query.isError && query.hasNextPage && <Button type="button" disabled={paging || query.isFetchingNextPage} onClick={() => { void loadMore() }} variant="secondary" className="arc mt-4 w-full">
             {paging || query.isFetchingNextPage ? 'Loading…' : 'Load more'}
-          </button>}
+          </Button>}
       </ParentFamilyContent>
     </div>
     <NavBar role="parent" activeTab={location.pathname} onNavigate={navigate} />

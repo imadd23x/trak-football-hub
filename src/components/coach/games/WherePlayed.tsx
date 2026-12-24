@@ -6,6 +6,7 @@ import { RadioGroup } from '@/components/arc/radio-group/radio-group'
 import { POSITIONS, type Position } from '@/lib/positions'
 import { POSITION_WORD, shortWord } from '@/lib/position-words'
 import { useTranslation } from '@/lib/i18n'
+import { Chip } from '@/components/trak/standard'
 
 /* TRAK-829 (IDP 19/27, index TRAK-810, v7 "Where they played"): in Who played, where each player played. A starter's
    line is the line-up's, locked, as is the no-show's for who started in their place; the coach says where the bench
@@ -17,11 +18,10 @@ const first = (name: string) => name.split(/\s+/)[0] || name
 /** "MID → ATT", with the pencil; "Where?" until a bench player has a line. */
 export function LineButton({ name, line, moves, onOpen }: { name: string; line: Position | null; moves: Position[]; onOpen: () => void }) {
   const { t } = useTranslation()
-  return <button type="button" onClick={onOpen} aria-label={t('coachMatches:wherePlayed', { name: first(name) })}
-    className={`inline-flex min-h-9 flex-none items-center gap-1.5 rounded-full border border-line px-3 text-caption font-medium hover:bg-raised focus-visible:ring-2 focus-visible:ring-primary text-ink`}>
+  return <Chip onClick={onOpen} label={t('coachMatches:wherePlayed', { name: first(name) })} className="inline-flex flex-none items-center gap-1.5 font-medium">
     {line ? [line, ...moves].map(shortWord).join(' → ') : t('coachMatches:lineMissing')}
     <Pencil size={14} aria-hidden="true" />
-  </button>
+  </Chip>
 }
 
 export function WherePlayedSheet({ name, line, locked, moves, start, onStart, onCameOn, onMoves, onClose }: {

@@ -24,6 +24,7 @@ import { playerShirtKey } from '@/lib/player-shirt'
 import { PLAYER_PALETTES, setPlayerPalette, setPlayerTheme, usePlayerPalette, usePlayerTheme, type PlayerPalette } from '@/lib/player-theme'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { useLanguage } from '@/lib/i18n'
+import { RowButton } from '@/components/trak/standard'
 
 /* The player's Settings inside the player frame, at /player/profile (TRAK-703, TRAK-735, TRAK-765). Since TRAK-992 it
    is the one Settings design (SettingsList): the player's card, then the rows, each on its own page on a phone
@@ -197,7 +198,7 @@ function ThemeChoice() {
       className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface laptop:rounded-none laptop:border-0 laptop:bg-transparent">
         {PLAYER_PALETTES.map(option => {
           const chosen = option === palette
-          return <button key={option} type="button" role="radio" aria-checked={chosen} onClick={() => setPlayerPalette(option)}
+          return <RowButton key={option} role="radio" aria-checked={chosen} onClick={() => setPlayerPalette(option)}
             className="flex min-h-[64px] w-full items-center gap-3 px-5 py-3 text-left hover:bg-raised focus-visible:bg-raised laptop:px-0 laptop:hover:bg-transparent">
             <span data-swatch={option} aria-hidden="true" className="relative h-9 w-9 flex-none overflow-hidden rounded-lg border border-line"
               style={{ background: 'rgb(var(--sw-ground))' }}>
@@ -209,7 +210,7 @@ function ThemeChoice() {
               <span className="text-meta text-ink-2">{t(`common:${PALETTE_WORDS[option].hint}`)}</span>
             </span>
             {chosen && <Check size={18} aria-hidden="true" className="flex-none text-brand" />}
-          </button>
+          </RowButton>
       })}
     </div>
   </section>

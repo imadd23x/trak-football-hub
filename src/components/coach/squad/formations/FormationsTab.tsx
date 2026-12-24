@@ -9,7 +9,7 @@ import { EmptyState } from '@/components/arc/empty-state/empty-state'
 import { MorphSelect } from '@/components/arc/morph-select/morph-select'
 import { Select } from '@/components/arc/select/select'
 import { useCoachSquad } from '@/lib/coach-squad'
-import { NumberBlock, SectionCard, StatusPill } from '@/components/trak/standard'
+import { NumberBlock, RowButton, SectionCard, StatusPill } from '@/components/trak/standard'
 import { HEADING } from '@/components/coach/pitch-ready'
 import { LoadError } from '@/components/trak/LoadError'
 import { ARRIVE, Bone, BONE_CARD, Outline } from '@/components/coach/Outline'
@@ -224,14 +224,14 @@ function Playbook({ coachId, squad, roster }: { coachId: string; squad: string; 
     <div role="group" aria-labelledby="formations-saved" className="-mt-2 grid gap-2 tablet:grid-cols-2 laptop:grid-cols-3 laptop:-mt-4">
       {list.map(f => {
         const shown = edits[f.id]?.draft ?? draftOf(f), changed = !!edits[f.id] && !same(edits[f.id].draft, draftOf(f))
-        return <button key={f.id} type="button" aria-pressed={f.id === saved.id} onClick={() => choose(f.id)}
-          className={`flex min-h-16 items-center gap-3 rounded-xl border p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${f.id === saved.id ? 'border-brand bg-brand/10' : 'border-line bg-surface'}`}>
+        return <RowButton key={f.id} aria-pressed={f.id === saved.id} onClick={() => choose(f.id)}
+          className={`flex min-h-16 items-center gap-3 rounded-xl border p-3 text-left ${f.id === saved.id ? 'border-brand bg-brand/10' : 'border-line bg-surface'}`}>
           <span className="grid min-w-0 flex-1">
             <span className="truncate text-body font-semibold text-ink">{shown.name}</span>
             <span className="text-caption text-ink-3">{shown.shape}, {changed ? t('coachSquad:fmUnsaved') : t('coachSquad:fmStartersSaved', { count: Object.keys(shown.starters).length })}</span>
           </span>
           {f.id === saved.id && <Check size={18} aria-hidden="true" className="shrink-0 text-brand" />}
-        </button>
+        </RowButton>
       })}
     </div>
 

@@ -64,23 +64,18 @@ export function CantMakeIt({ event, child, self = false, onDone, full = false }:
 
   if (closed(event)) return null
   const refusal = change.error && <p role="alert" className="text-caption text-destructive mt-2">{problemText(change.error, who, t)}</p>
-  // TRAK-808 (Kostas, 13 Dec): the actions are plain buttons, not pills like the reasons: the event's boxes' corners
-  // and border, and Tell the coach filled.
-  const action = 'min-h-11 shrink-0 px-5 rounded-2xl border text-caption font-semibold focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50'
-  const button = `${action} border-line bg-surface text-ink`
-  const send = `${action} border-[var(--accent)] bg-[var(--accent)] [color:var(--accent-foreground)]`
 
   return (
     // No box: one line and its button (Imad, 16 Oct: the box took space for nothing).
     <section aria-label={t('family:attendance')} className="arc">
       {absence.isError ? <>
         <p className="text-caption text-foreground">{t(`family:checkFailed_${who}`, { name: child.name })}</p>
-        <button type="button" onClick={() => { void absence.refetch() }} className={`${button} mt-3`}>{t('common:retry')}</button>
+        <ArcButton type="button" onClick={() => { void absence.refetch() }} variant="secondary" className="mt-3">{t('common:retry')}</ArcButton>
       </> : absence.isPending ? <p role="status" className="text-caption text-muted-foreground">{t('common:loading')}</p>
         : absence.data ? <>
           <p className="text-caption text-foreground">{t(`family:told_${who}`, { name: child.name })}</p>
           {absenceReasonWord(absence.data.reason) && <p className="text-caption text-muted-foreground mt-1">{absenceReasonWord(absence.data.reason)}</p>}
-          <button type="button" disabled={change.isPending} onClick={() => change.mutate(false)} className={`${button} mt-3`}>{t('common:undoAnswer')}</button>
+          <ArcButton type="button" disabled={change.isPending} onClick={() => change.mutate(false)} variant="secondary" className="mt-3">{t('common:undoAnswer')}</ArcButton>
           {refusal}
         </> : writing ? <>
           {/* TRAK-249 (Imad, 21 Oct; list 13 Nov): a fixed choice, no text box, so no health details can be typed. */}
@@ -92,8 +87,8 @@ export function CantMakeIt({ event, child, self = false, onDone, full = false }:
             </label>)}
           </div>
           <div className="flex gap-2 mt-3">
-            <button type="button" disabled={change.isPending} onClick={() => change.mutate(true)} className={send}>{t(`family:tellCoach_${who}`)}</button>
-            <button type="button" onClick={() => { change.reset(); if (onDone) onDone(); else setWriting(false) }} className={button}>{t('common:cancel')}</button>
+            <ArcButton type="button" disabled={change.isPending} onClick={() => change.mutate(true)} >{t(`family:tellCoach_${who}`)}</ArcButton>
+            <ArcButton type="button" onClick={() => { change.reset(); if (onDone) onDone(); else setWriting(false) }} variant="secondary">{t('common:cancel')}</ArcButton>
           </div>
           {refusal}
         </> : full ? <ArcButton variant="danger" data-cant-make-it="" className="w-full" onClick={() => setWriting(true)}>{t(`family:cantMakeIt_${who}`)}</ArcButton> : <>

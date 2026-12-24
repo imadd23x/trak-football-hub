@@ -38,31 +38,14 @@ describe('TRAK-168: Share opens the phone share sheet', () => {
     error.mockRestore()
   })
 
-  it("without a share sheet: WhatsApp's link with the same message, in a new tab", () => {
-    render(<ShareEventButton text={TEXT}>Share</ShareEventButton>)
-    const link = screen.getByRole('link', { name: 'Share' })
-    expect(link).toHaveAttribute('href', `https://wa.me/?text=${encodeURIComponent(TEXT)}`)
-    expect(link).toHaveAttribute('target', '_blank')
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
-  })
-
   it('an icon-only share is named for screen readers', () => {
     render(<ShareEventButton text={TEXT} aria-label="Share Finishing" />)
-    expect(screen.getByRole('link', { name: 'Share Finishing' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Share Finishing' })).toBeInTheDocument()
   })
 
-  // TRAK-427: the event pop-up's Share is Arc's button (`arc`), a button either way.
-  it('arc: hands the message to the share sheet when there is one', async () => {
-    const share = vi.fn().mockResolvedValue(undefined)
-    Object.defineProperty(navigator, 'share', { value: share, configurable: true })
-    render(<ShareEventButton arc text={TEXT}>Share</ShareEventButton>)
-    await userEvent.click(screen.getByRole('button', { name: 'Share' }))
-    expect(share).toHaveBeenCalledWith({ text: TEXT })
-  })
-
-  it("arc: without a share sheet, opens WhatsApp's link in a new tab", async () => {
+  it("without a share sheet, opens WhatsApp's link in a new tab", async () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null)
-    render(<ShareEventButton arc text={TEXT}>Share</ShareEventButton>)
+    render(<ShareEventButton text={TEXT}>Share</ShareEventButton>)
     await userEvent.click(screen.getByRole('button', { name: 'Share' }))
     expect(open).toHaveBeenCalledWith(`https://wa.me/?text=${encodeURIComponent(TEXT)}`, '_blank', 'noopener,noreferrer')
     expect(screen.queryByRole('link')).toBeNull()

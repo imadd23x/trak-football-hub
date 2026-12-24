@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
 import { RingFace, type DayState } from './ReportDayList'
 import { STATE_WORD, stepFrom } from './report-steps'
+import { IconButton, RowButton } from '@/components/trak/standard'
 
 /* TRAK-905 (Reports, rethought 1/4; Imad 18 Dec, mockup signed off): a player's report opens on its own, with every
    player of the day along the top. The ring says where each is: grey to do, a green tick once ready, faded once sent.
@@ -12,7 +13,6 @@ type Player = { id: string; name: string }
 
 const surname = (name: string) => name.trim().split(/\s+/).at(-1) ?? name
 // As the line-up's arrows (LineUpAndJobs).
-const ARROW = 'grid size-10 place-items-center rounded-full border border-line bg-surface text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 // Arrow keys belong to whatever has the focus when it uses them itself.
 const KEEPS_ARROWS = 'input, textarea, select, [role="slider"], [role="radio"], [role="radiogroup"], [role="tab"], [role="listbox"], [contenteditable="true"]'
 
@@ -52,14 +52,14 @@ export function ReportRail({ players, stateOf, openId, onOpen }: {
         const item = 'grid w-[66px] justify-items-center gap-2 rounded-xl pt-1'
         return <li key={p.id} className="flex-none">
           {/* TRAK-908: a sent face opens their sent report. */}
-          <button type="button" aria-label={label} aria-current={open || undefined} onClick={() => { if (!open) onOpen(p.id) }}
-            className={`${item} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}>{inner}</button>
+          <RowButton label={label} aria-current={open || undefined} onClick={() => { if (!open) onOpen(p.id) }}
+            className={`${item}`}>{inner}</RowButton>
         </li>
       })}
     </ul>
     <div className="flex flex-none gap-2">
-      <button type="button" onClick={() => step(-1)} aria-label={t('coachMatches:previousPlayer')} className={ARROW}><ChevronLeft size={18} aria-hidden="true" /></button>
-      <button type="button" onClick={() => step(1)} aria-label={t('coachMatches:nextPlayer')} className={ARROW}><ChevronRight size={18} aria-hidden="true" /></button>
+      <IconButton onClick={() => step(-1)} label={t('coachMatches:previousPlayer')} kind="outlined" className="size-10"><ChevronLeft size={18} aria-hidden="true" /></IconButton>
+      <IconButton onClick={() => step(1)} label={t('coachMatches:nextPlayer')} kind="outlined" className="size-10"><ChevronRight size={18} aria-hidden="true" /></IconButton>
     </div>
   </div>
 }

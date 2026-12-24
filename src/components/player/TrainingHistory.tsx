@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client'
 import { LoadError } from '@/components/trak'
 import { formatParentDate } from '@/lib/parent-data'
 import { useTranslation } from '@/lib/i18n'
+import { TextButton } from '@/components/trak/standard'
 
 /* TRAK-76 (J6): the trainings a child was recorded at, from
    family_training_history(): date, focus labels and their own attendance.
@@ -71,9 +72,9 @@ export function TrainingHistory({
     <section aria-labelledby={heading} className="mt-6">
       <div className="mb-2 flex items-baseline justify-between gap-3">
         <h2 id={heading} className="text-heading font-medium text-ink">{t('family:thTraining')}</h2>
-        {!all && state.kind === 'ready' && state.rows.length > SHOWN && <button type="button" onClick={() => setAll(true)}
-          className="rounded text-caption font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          {t('coachTraining:showAll', { count: state.rows.length })}</button>}
+        {!all && state.kind === 'ready' && state.rows.length > SHOWN && <TextButton onClick={() => setAll(true)}
+          className="text-caption">
+          {t('coachTraining:showAll', { count: state.rows.length })}</TextButton>}
       </div>
       {state.kind === 'loading' && (
         <div role="status" aria-label={t('family:thLoading')} className="h-12 rounded-xl bg-raised animate-pulse" />

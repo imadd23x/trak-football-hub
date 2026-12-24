@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useParentChildren } from '@/contexts/ParentChildrenContext'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/arc/button/button'
 import { PasswordInput } from '@/components/ui/password-input'
 import { MetadataLabel } from '@/components/trak'
 import { fetchChildCredentials, resetChildPassword, type ChildCredential } from '@/lib/child-recovery'
@@ -25,7 +25,7 @@ export function ParentChildCredentials({ only }: { only?: (child: ChildCredentia
   if (query.isPending) return only ? null : <p role="status" className="text-caption text-muted-foreground">{t('family:clLoading')}</p>
   if (query.isError) return <div className={only ? 'flex flex-col items-start gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6' : 'p-4 border border-border rounded-xl'}>
     <p role="alert" className="text-caption text-destructive">{t('family:clLoadFailed')}</p>
-    <Button variant="outline" onClick={() => { void query.refetch() }}>{t('family:clRetry')}</Button>
+    <Button className="arc" variant="secondary" onClick={() => { void query.refetch() }}>{t('family:clRetry')}</Button>
   </div>
   const logins = only ? query.data?.filter(only) : query.data
   if (!logins?.length) return null
@@ -84,9 +84,9 @@ function ChildPasswordCard({ parentId, child, look }: { parentId: string; child:
       <PasswordInput label={t('family:clConfirm', { name: child.first_name })} autoComplete="new-password"
         value={confirm} disabled={busy} onChange={e => setConfirm(e.target.value)} />
       {error && <p role="alert" className="text-caption text-destructive">{error}</p>}
-      <Button type="submit" disabled={busy}>{busy ? t('family:clSaving') : t('family:clSave')}</Button>
+      <Button className="arc" type="submit" disabled={busy}>{busy ? t('family:clSaving') : t('family:clSave')}</Button>
       {/* type="button": inside the form, a plain button would submit it. */}
-      <Button type="button" variant="ghost" disabled={busy} onClick={clearForm}>{t('common:cancel')}</Button>
-    </form> : <div className="flex"><ConsentButton look={look} className="" onClick={() => { setOpen(true); setError(null); setSaved(false); setSignOutFailed(false) }}>{t('family:clSetNew')}</ConsentButton></div>}
+      <Button className="arc" type="button" variant="ghost" disabled={busy} onClick={clearForm}>{t('common:cancel')}</Button>
+    </form> : <div className="flex"><ConsentButton onClick={() => { setOpen(true); setError(null); setSaved(false); setSignOutFailed(false) }}>{t('family:clSetNew')}</ConsentButton></div>}
   </section>
 }

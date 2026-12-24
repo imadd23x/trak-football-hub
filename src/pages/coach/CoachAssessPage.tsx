@@ -38,6 +38,7 @@ import { shownObjective } from '@/lib/objective-words'
 import { OnlyYou } from '@/components/coach/games/OnlyYou'
 import { ReflectionCard } from '@/components/coach/season-plan/ReflectionParts'
 import { useJoiningAnswers } from '@/lib/self-reflection'
+import { TextButton } from '@/components/trak/standard'
 
 /** TRAK-559 (phone review, 23 Nov): 3 steps, not 5. The player and the bands; then the objectives (TRAK-526, only where
     the player's squad has a shared season plan) with the message and the private note, still two boxes (Imad, 16 Oct):
@@ -690,7 +691,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
           (choicesError || (loadState.scope === scope && loadState.status === 'error')) ? (
             <div role="alert" className="text-caption font-medium text-ink">
               {t('coachAssess:couldNotLoad')}
-              <button type="button" onClick={() => setLoadAttempt(value => value + 1)} className="ml-2 underline">{t('common:retry')}</button>
+              <TextButton onClick={() => setLoadAttempt(value => value + 1)} className="ml-2 underline">{t('common:retry')}</TextButton>
             </div>
           ) : <LoadingSkeleton label={t('coachAssess:loadingAssessment')} rows={2} />
         )}
@@ -858,14 +859,11 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
             sits with the message, and on the first step when consent locks the
             rest of the steps away (TRAK-182). */}
         {(stepId === 'notes' || (stepId === 'player' && consentWait)) && sharedPublished && existingId ? (
-          <button
-            type="button"
+          <Button type="button"
             onClick={() => void handleUnpublish()}
-            disabled={saving || !formReady}
-            className="w-full py-2.5 rounded-xl text-note font-semibold text-ink-2 border border-line disabled:opacity-30"
-          >
+            disabled={saving || !formReady} variant="secondary" className="arc w-full">
             {t('coachAssess:unpublishMessage')}
-          </button>
+          </Button>
         ) : null}
       </div>
 

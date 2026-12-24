@@ -8,7 +8,8 @@ import { i18n, useTranslation } from '@/lib/i18n'
 /* TRAK-441 slice 2 (spec "For you", Imad 12 Nov) and TRAK-436: the family's "Needs you". One card per new thing from
    the coach (a game plan shared or changed, a match review), each with one button to the match page at it. A card goes
    once that page has shown it (useFamilyNews). Nothing when there's nothing new. It reads the news itself, so its
-   arrival redraws these cards, not the Home under them. */
+   arrival redraws these cards, not the Home under them. TRAK-985: on a parent's Home only the first card's button is
+   orange, as the coach's to-dos. */
 
 const title = (item: NewsItem) => item.event.kind === 'match' && item.event.opponent ? i18n.t('events:vs', { opponent: item.event.opponent }) : eventHeading(item.event)
 
@@ -22,7 +23,7 @@ export function ForYou({ childId, as, childFirst = '' }: { childId: string; as: 
     <div className="-mx-1">
       <ScrollArea orientation="horizontal" snap="x mandatory" fade={24} label={t('family:newFromCoach')}>
         <ul className="flex gap-3 px-1 pb-1">
-          {news.map(item => {
+          {news.map((item, index) => {
             const alert = newsAlert(item, as, childFirst)
             const when = item.kind === 'review' ? newsLine(item) ?? eventHeading(item.event) : `${eventDay(item.event)}, ${item.event.time ?? t('family:timeTbcLower')}`
             return <li key={alert.id} className="w-[248px] flex-none" style={{ scrollSnapAlign: 'start' }}>
@@ -32,7 +33,7 @@ export function ForYou({ childId, as, childFirst = '' }: { childId: string; as: 
                   <span className="truncate text-caption text-ink-3">{when}</span>
                 </span>
                 <span className="text-caption text-ink-2">{alert.title}</span>
-                <span className="mt-auto"><Button size="sm" onClick={() => navigate(alert.path)}>{alert.action}</Button></span>
+                <span className="mt-auto"><Button size="sm" variant={as === 'parent' && index ? 'secondary' : 'primary'} onClick={() => navigate(alert.path)}>{alert.action}</Button></span>
               </div>
             </li>
           })}

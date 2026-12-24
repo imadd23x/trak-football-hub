@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { ChevronDown, Search } from 'lucide-react'
 import { FaceDrawing } from '@/components/trak/PlayerFace'
 import type { PositionGroup, SquadPlayer } from '@/components/arc/blocks/team-directory/squad-directory'
-import { FOCUS, PILL } from '@/components/coach/pitch-ready'
 import { teamSheet } from '@/lib/squad/by-position'
 import { Avatar } from '@/components/arc/avatar/avatar'
 import { useTranslation } from '@/lib/i18n'
 import { CLUSTER } from './SquadByPosition'
 import { Bone, BONE_CARD, Outline } from '@/components/coach/Outline'
+import { FOCUS } from '@/components/coach/pitch-ready'
+import { Chip, RowButton } from '@/components/trak/standard'
 
 const GROUPS = [['GK', 'coachSquad:groupGK'], ['DEF', 'coachSquad:groupDEF'], ['MID', 'coachSquad:groupMID'], ['ATT', 'coachSquad:groupATT']] as const
 type Sort = 'number' | 'name'
@@ -49,10 +50,10 @@ export function SquadGrid({ players, title, pictures, detail, squadOf, onOpen }:
           placeholder={t('coachSquad:searchPlaceholder')} className="min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-3" />
       </label>
       <div role="group" aria-label={t('coachSquad:filterByPosition')} className="order-last flex w-full flex-wrap gap-2 laptop:order-none laptop:w-auto laptop:flex-1">
-        <button type="button" aria-pressed={group === 'ALL'} className={PILL(group === 'ALL')} onClick={() => setGroup('ALL')}>{t('coachSquad:filterAll')}</button>
-        {GROUPS.map(([key, word]) => <button key={key} type="button" aria-pressed={group === key} className={PILL(group === key)} onClick={() => setGroup(key)}>
+        <Chip on={group === 'ALL'} onClick={() => setGroup('ALL')}>{t('coachSquad:filterAll')}</Chip>
+        {GROUPS.map(([key, word]) => <Chip key={key} on={group === key} onClick={() => setGroup(key)}>
           {t(word)}
-        </button>)}
+        </Chip>)}
       </div>
       {/* TRAK-846: Safari drew its own small menu (27 px, up/down arrows) and ignored min-h-11; with appearance-none and
           our own arrow it is the same 44 px pill with one arrow as in Chrome, like FamilySelect (TRAK-181). */}
@@ -76,9 +77,9 @@ export function SquadGrid({ players, title, pictures, detail, squadOf, onOpen }:
             {line.map(p => {
               const squad = squadOf?.(p.id), under = detail ? detail(p.id) : p.position
               return <li key={p.id} className="min-w-0">
-                <button type="button" onClick={() => onOpen(p.id)}
-                  aria-label={p.shirt != null ? t('coachSquad:playerTile', { name: p.name, shirt: p.shirt }) : t('coachSquad:playerTileNoShirt', { name: p.name })}
-                  className={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-raised motion-reduce:transition-none ${FOCUS} ${key === 'WAITING' ? 'opacity-60' : ''}`}>
+                <RowButton onClick={() => onOpen(p.id)}
+                  label={p.shirt != null ? t('coachSquad:playerTile', { name: p.name, shirt: p.shirt }) : t('coachSquad:playerTileNoShirt', { name: p.name })}
+                  className={`flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-raised motion-reduce:transition-none ${key === 'WAITING' ? 'opacity-60' : ''}`}>
                   <Avatar name={p.name} src={pictures.get(p.id)} size="md" aria-hidden="true" fallback={<FaceDrawing name={p.name} playerId={p.id} />} />
                   <span className="grid min-w-0 flex-1 justify-items-start leading-tight">
                     <b className="max-w-full truncate text-caption font-semibold text-ink">{p.name}</b>
@@ -86,7 +87,7 @@ export function SquadGrid({ players, title, pictures, detail, squadOf, onOpen }:
                     {under && <span className="mt-0.5 max-w-full truncate text-note text-ink-3">{under}</span>}
                   </span>
                   {p.shirt != null && <b aria-hidden="true" className="font-kit shrink-0 kit-row text-ink">{p.shirt}</b>}
-                </button>
+                </RowButton>
               </li>
             })}
           </ul>

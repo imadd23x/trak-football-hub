@@ -128,8 +128,10 @@ describe('J8.5: a weekly training series', { timeout: 20_000 }, () => {
     const done = await screen.findByRole('dialog', { name: 'Event cancelled' })
     // What the toast used to say stays: the cancel, and the drafts removed after it.
     expect(done).toHaveTextContent('1 unpublished draft removed.')
-    const shared = within(done).getByRole('link', { name: /Share/ })
-    const text = decodeURIComponent(new URL(shared.getAttribute('href')!).searchParams.get('text')!)
+    const whatsapp = vi.spyOn(window, 'open').mockReturnValue(null)
+    await userEvent.click(within(done).getByRole('button', { name: /Share/ }))
+    const text = new URL(String(whatsapp.mock.calls[0][0])).searchParams.get('text')!
+    whatsapp.mockRestore()
     expect(text).toContain('/event/w1')
     expect(text.match(/trakfootball\.com\/event\//g)).toHaveLength(1)
   })

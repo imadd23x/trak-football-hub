@@ -14,7 +14,7 @@ describe('TRAK-855 Settings and How Trak works in light Pine', () => {
   it('P13b: the other calendars are not grey fills', () => {
     const calendar = source('src/components/trak/AddToCalendar.tsx')
     expect(calendar).not.toContain('--t-raised')
-    expect(calendar).toMatch(/border: '1px solid rgb\(var\(--t-line\)\)'/)
+    expect(calendar).toContain("variant={main ? 'primary' : 'secondary'}") // TRAK-985: Arc's outlined button
   })
 
   it('P2c: How Trak works heads its cards in sentence case, in English and Greek', () => {

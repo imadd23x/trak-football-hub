@@ -11,6 +11,7 @@ import { useReviews } from '@/lib/games/reviews'
 import { ChevronLeft } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
 import { dateTag } from '@/lib/season-plan'
+import { Button } from '@/components/arc/button/button'
 
 /** TRAK-855: on a laptop the frame's top bar is the match's trail ("Events / vs …"), as an event page's; drawn once the
  *  match is known, so the bar never shows an empty title. */
@@ -82,11 +83,10 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
         ) : (
           <p className="text-center text-meta text-ink-2" role="status">{t('family:mdUnavailable')}</p>
         )}
-        <button onClick={() => navigate(matchesPath)}
-          className="flex items-center gap-2 mx-auto px-4 py-2 rounded-xl text-note text-ink-2 border border-line">
+        <Button type="button" onClick={() => navigate(matchesPath)} variant="ghost" className="arc mx-auto">
           <ChevronLeft size={14} />
           {t('family:mdBack')}
-        </button>
+        </Button>
       </div>
       <NavBar role={role} activeTab={matchesPath} onNavigate={navigate} />
     </MobileShell>

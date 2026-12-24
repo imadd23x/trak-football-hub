@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { KIT_COLORS, KIT_COLLECTIONS, KIT_PATTERNS, collectionWord, colorWord, copyKitSet, partWord, patternWord, slotWord, type KitColorPart, type KitDesign, type KitSlot, type TeamKitSet } from '@/lib/kit-templates'
 import { useTranslation } from '@/lib/i18n'
 import { KitPicker } from './KitPicker'
+import { RowButton } from '@/components/trak/standard'
 
 const parts: KitColorPart[] = ['shirt', 'secondary', 'trim', 'shorts', 'socks']
 
@@ -33,13 +34,13 @@ export function TeamKitEditor({ value, onChange, disabled }: { value: TeamKitSet
       </select>
     </label>
     <div role="group" aria-label={t('events:partToColor')} className="flex flex-wrap gap-2">
-      {parts.filter(p => p !== 'secondary' || kit.pattern !== 'solid').map(p => <button type="button" key={p}
-        aria-pressed={activePart === p} className="trak-kit-part" onClick={() => setPart(p)}>{partWord(p)}</button>)}
+      {parts.filter(p => p !== 'secondary' || kit.pattern !== 'solid').map(p => <RowButton key={p}
+        aria-pressed={activePart === p} className="trak-kit-part" onClick={() => setPart(p)}>{partWord(p)}</RowButton>)}
     </div>
     <div role="group" aria-label={t('events:partColor', { slot: slotWord(slot), part: partName })} className="trak-kit-swatches">
-      {KIT_COLORS.map(color => <button key={color.hex} type="button" aria-label={colorWord(color.hex)} title={colorWord(color.hex)}
+      {KIT_COLORS.map(color => <RowButton key={color.hex} label={colorWord(color.hex)} title={colorWord(color.hex)}
         aria-pressed={kit[activePart].toLowerCase() === color.hex.toLowerCase()} className="trak-kit-swatch"
-        onClick={() => update({ [activePart]: color.hex })}><span style={{ background: color.hex }} /></button>)}
+        onClick={() => update({ [activePart]: color.hex })}><span style={{ background: color.hex }} /></RowButton>)}
     </div>
     <label className="flex items-center justify-between gap-3 text-caption">{t('events:customColor', { part: partName })}
       <span className="flex items-center gap-2"><span>{colorWord(kit[activePart])}</span><input type="color" value={kit[activePart]}

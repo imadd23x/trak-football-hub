@@ -13,6 +13,7 @@ import { eventHeading, toPlayerEvent, type PlayerEvent } from '@/lib/player-even
 import { venueName } from '@/lib/venue-link'
 // The coach calendar's colours (TRAK-159, founders 12 Oct): one constant everywhere.
 import { CANCELLED_COLOR, EVENT_COLOR } from '@/lib/coach-events'
+import { RowButton } from '@/components/trak/standard'
 
 export interface StripEvent extends PlayerEvent {
   /** Coach only: a draft families can't see yet. */
@@ -113,7 +114,7 @@ export function DayEvents({ day, today = false, events, renderSheet, refresh = (
             <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-ink-3" />
           </>
           const row = 'w-full flex items-center gap-3 min-h-12 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md'
-          return <li key={event.id}>{renderSheet(event, <button type="button" className={row}>{label}</button>, refresh)}</li>
+          return <li key={event.id}>{renderSheet(event, <RowButton className={row}>{label}</RowButton>, refresh)}</li>
         })}
       </ul>
     )}

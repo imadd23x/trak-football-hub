@@ -18,6 +18,7 @@ import { remember, remembered } from '@/lib/screen-memory'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { PageTop } from '@/components/coach/PageTop'
+import { RowButton, TextButton } from '@/components/trak/standard'
 
 /* TRAK-211: who needs attention moved off coach Home into its own coach tab,
    "Feedback and assessment". It lists every player, most urgent first, on the
@@ -138,7 +139,7 @@ export default function CoachFeedbackPage() {
           {failed ? (
             <p role="alert" className="text-note text-ink-2" style={{ fontFamily: 'var(--t-font)' }}>
               {t('coachAssess:couldntLoadPlayers')}{' '}
-              <button type="button" onClick={retry} className="underline text-brand">{t('common:retry')}</button>
+              <TextButton onClick={retry} className="underline">{t('common:retry')}</TextButton>
             </p>
           ) : !overview ? (
             <LoadingSkeleton label={t('coachAssess:loadingPlayers')} lines={2} avatar rows={4} />
@@ -218,11 +219,11 @@ function FeedbackTable({ rows, show, onShow, onOpen, onAssess }: {
           {shown.map(row => (
             <tr key={row.playerId} className="border-t border-line hover:bg-raised">
               <td className="py-2.5 pr-3">
-                <button type="button" onClick={() => onOpen(row.playerId)} aria-label={t('coachAssess:openProfile', { name: row.name })}
-                  className="flex items-center gap-3 text-left text-meta font-medium text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+                <RowButton onClick={() => onOpen(row.playerId)} label={t('coachAssess:openProfile', { name: row.name })}
+                  className="flex items-center gap-3 text-left text-meta font-medium text-ink hover:underline  rounded-md">
                   <PlayerFace name={row.name} playerId={row.playerId} size="sm" className="arc flex-shrink-0" aria-hidden />
                   {row.name}
-                </button>
+                </RowButton>
               </td>
               <td className="py-2.5 pr-3">
                 <span className="text-caption font-medium" style={{ color: LEVEL[row.level].text }}>

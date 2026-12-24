@@ -14,6 +14,7 @@ import { EVENT_TODO_ACTIONS, EVENT_TODO_WHENS, dueOn, eventTodoStates, firstWhen
 import { useAddTodo, useLinkedTodos } from './home/useOwnTodos'
 import { dayAtTime } from '@/lib/day-at-time'
 import { StatusPill } from '@/components/trak/standard/StatusPill'
+import { Chip } from '@/components/trak/standard'
 
 /* TRAK-622 (Other events → To-do 2/6, spec TRAK-620; Kostas's 28 Nov mockup): Add to To-do on an "Other" event. One
    pop-up asks what to do (Invite the team, Be there, Bring or buy something, or the coach's own words) and when it shows
@@ -66,7 +67,6 @@ export function EventTodoSlot({ row, coachId, variant, size }: {
 
 const ACTION_WORD = { invite: 'coachHome:eventTodoInvite', there: 'coachHome:eventTodoThere', bring: 'coachHome:eventTodoBring', else: 'coachHome:eventTodoElse' } as const
 const WHEN_WORD = { today: 'coachHome:eventTodoToday', before: 'coachHome:eventTodoBefore', onday: 'coachHome:eventTodoOnDay' } as const
-const chip = (pressed: boolean) => `rounded-full border px-3.5 py-1.5 text-caption font-medium disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${pressed ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface text-ink hover:border-line-strong'}`
 
 function AddEventTodoSheet({ event, today, open, onOpenChange }: {
   event: TodoEvent
@@ -106,8 +106,8 @@ function AddEventTodoSheet({ event, today, open, onOpenChange }: {
       <fieldset className="grid gap-2.5">
         <legend className="mb-2.5 text-body font-semibold text-ink">{t('coachHome:eventTodoWhat')}</legend>
         <div className="flex flex-wrap gap-2">
-          {EVENT_TODO_ACTIONS.map(option => <button key={option} type="button" aria-pressed={action === option} className={chip(action === option)}
-            onClick={() => pick(option)}>{t(ACTION_WORD[option])}</button>)}
+          {EVENT_TODO_ACTIONS.map(option => <Chip key={option} on={action === option}
+            onClick={() => pick(option)}>{t(ACTION_WORD[option])}</Chip>)}
         </div>
         {action === 'else' && <input autoFocus value={words} maxLength={wordsMax(event.title)} onChange={change => setWords(change.target.value)}
           aria-label={t('coachHome:eventTodoElse')} placeholder={t('coachHome:eventTodoElsePh')}
@@ -116,8 +116,7 @@ function AddEventTodoSheet({ event, today, open, onOpenChange }: {
       <fieldset className="grid gap-2.5">
         <legend className="mb-2.5 text-body font-semibold text-ink">{t('coachHome:eventTodoWhen')}</legend>
         <div className="flex flex-wrap gap-2">
-          {EVENT_TODO_WHENS.map(option => <button key={option} type="button" aria-pressed={when === option} disabled={!whenOffered(option, event.day, today)}
-            className={chip(when === option)} onClick={() => setWhen(option)}>{t(WHEN_WORD[option])}</button>)}
+          {EVENT_TODO_WHENS.map(option => <Chip key={option} on={when === option} disabled={!whenOffered(option, event.day, today)} onClick={() => setWhen(option)}>{t(WHEN_WORD[option])}</Chip>)}
         </div>
         {isToday && <p className="text-meta text-ink-2">{t('coachHome:eventTodoIsToday', { event: event.title })}</p>}
       </fieldset>

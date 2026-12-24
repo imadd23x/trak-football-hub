@@ -2,6 +2,7 @@ import { useReview } from '@/lib/games/reviews'
 import { useMarkOpened, useScrollTo } from '@/lib/games/news'
 import type { PlayerEvent } from '@/lib/player-events'
 import { GameReviewSection } from './GameReviewSection'
+import { TextButton } from '@/components/trak/standard'
 
 /** TRAK-289: After the game on an event page, read as the child or a guardian. Nothing until the coach publishes. */
 export function SharedGameReview({ event, childId, childName, as }: {
@@ -13,8 +14,7 @@ export function SharedGameReview({ event, childId, childName, as }: {
   useScrollTo('review', !!query.data)
   if (query.isError) {
     return <p className="text-meta text-ink-2">Couldn’t load the coach’s evaluation.{' '}
-      <button type="button" onClick={() => void query.refetch()}
-        className="rounded font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-primary">Try again</button>
+      <TextButton onClick={() => void query.refetch()}>Try again</TextButton>
     </p>
   }
   if (!query.data) return null

@@ -14,6 +14,7 @@ import { lineGroupWord } from '@/lib/position-words'
 import { ROLE_WORD, shown } from '@/lib/squad/trait-words'
 import { useTranslation } from '@/lib/i18n'
 import type { Tables } from '@/integrations/supabase/types'
+import { Chip, IconButton, RowButton } from '@/components/trak/standard'
 
 /* TRAK-831 (IDP 21/27, index TRAK-810, v7 "a new squad, set up once"): the four lines on a pitch, for the set-up's step 2
    and View plan (TRAK-845). Each change saves at once through save_player_position_and_roles; on a move, roles follow
@@ -55,14 +56,14 @@ export function PositionsPitch({ coachId, unplaced, lines, rolesOf, onMore }: {
         <Markings />
         {[...lines].reverse().map(l => {
           const word = lineGroupWord(l.short)
-          return <button key={l.value} type="button" data-line={l.value} aria-haspopup="dialog" aria-label={`${word} (${l.players.length})`}
+          return <RowButton key={l.value} data-line={l.value} aria-haspopup="dialog" label={`${word} (${l.players.length})`}
             onClick={event => { opener.current = event.currentTarget; setOpen(l.value) }} style={{ top: `${TOP[l.value]}%` }}
-            className="absolute inset-x-3 grid -translate-y-1/2 justify-items-center gap-2 rounded-xl py-2 transition-colors hover:bg-surface/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surface">
+            className="absolute inset-x-3 grid -translate-y-1/2 justify-items-center gap-2 rounded-xl py-2 hover:bg-surface/10 focus-visible:ring-surface">
             <span aria-hidden="true" className="text-caption font-semibold text-surface/90">{word} ({l.players.length})</span>
             {l.players.length
               ? <AvatarGroup size="fit" max={5} label={word} members={l.players.map(p => ({ name: p.player_name, src: pictures.get(p.id), fallback: <FaceDrawing name={p.player_name} playerId={p.id} /> }))} />
               : <span aria-hidden="true" className="grid size-[var(--face-size)] place-items-center rounded-full border-2 border-dashed border-surface/60 text-surface"><Plus size={18} /></span>}
-          </button>
+          </RowButton>
         })}
       </div>
     </div>
@@ -80,10 +81,9 @@ export function UnplacedPlayers({ unplaced, onMore }: { unplaced: Player[]; onMo
   if (!unplaced.length) return null
   return <section aria-labelledby="pitch-unplaced" className="grid gap-2">
     <h3 id="pitch-unplaced" className="text-caption font-medium text-ink-2">{t('seasonPlan:noPositionYet')} <span className="font-normal text-ink-3">({unplaced.length})</span></h3>
-    <span className="flex flex-wrap gap-2">{unplaced.map(p => <button key={p.id} type="button" aria-haspopup="dialog" aria-label={p.player_name} onClick={() => onMore(p.id)}
-      className="inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-caption text-ink transition-colors hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+    <span className="flex flex-wrap gap-2">{unplaced.map(p => <Chip key={p.id} aria-haspopup="dialog" label={p.player_name} onClick={() => onMore(p.id)} className="inline-flex max-w-full items-center gap-1.5">
       {p.shirt_number != null && <b className="font-semibold">{p.shirt_number}</b>}<span className="truncate">{p.player_name}</span>
-    </button>)}</span>
+    </Chip>)}</span>
   </section>
 }
 
@@ -136,10 +136,9 @@ export function LineSheet({ coachId, line, lines, unplaced, rolesOf, pictures, r
               <span className="truncate font-medium text-ink">{p.player_name}</span>
               {roles && <span className="truncate text-caption text-ink-3">{roles}</span>}
             </span>
-            <button type="button" onClick={() => onMore(p.id)} aria-haspopup="dialog" aria-label={t('coachSquad:editPositionRoles', { name: p.player_name })}
-              className="grid size-10 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <IconButton onClick={() => onMore(p.id)} aria-haspopup="dialog" label={t('coachSquad:editPositionRoles', { name: p.player_name })} className="size-10">
               <Pencil size={16} aria-hidden="true" />
-            </button>
+            </IconButton>
           </li>
         })}</ul>
       </div>}

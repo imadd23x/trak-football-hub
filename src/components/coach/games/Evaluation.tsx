@@ -23,6 +23,7 @@ import { useFeature } from '@/components/trak/parked'
 import { useFormations } from '@/components/coach/squad/formations/useFormations'
 import type { Format } from '@/lib/games/formations'
 import { defaultFormation } from '@/lib/season-plan-page'
+import { RowButton } from '@/components/trak/standard'
 
 /* TRAK-288 (Games 6/8): the Evaluation tab. It opens at full time; before that it says when. Its steps,
    read against the plan as it locked at kick-off, as one draft only the coach sees: Save draft saves
@@ -177,9 +178,9 @@ export function Evaluation({ game, opensAt, who, plans, shape = null, planFormat
       {/* TRAK-926 (mockup): the steps as three thin lines with their labels, pine up to the open one; any of them opens. */}
       <ol aria-label={t('nav:evaluation')} className="grid grid-cols-3 gap-1.5 tablet:gap-3">
         {steps().map((entry, i) => <li key={entry.id}>
-          <button type="button" aria-current={i === step ? 'step' : undefined} onClick={() => onStep(i)}
-            className={`w-full border-t-2 pt-3 text-left text-meta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors ${
-              i <= step ? 'border-brand' : 'border-line'} ${i === step ? 'font-semibold text-ink' : 'text-ink-2 hover:text-ink'}`}>{entry.label}</button>
+          <RowButton aria-current={i === step ? 'step' : undefined} onClick={() => onStep(i)}
+            className={`w-full border-t-2 pt-3 text-left text-meta motion-safe:transition-colors ${
+              i <= step ? 'border-brand' : 'border-line'} ${i === step ? 'font-semibold text-ink' : 'text-ink-2 hover:text-ink'}`}>{entry.label}</RowButton>
         </li>)}
       </ol>
       {step === 0 ? <ResultStep form={form} onFormChange={change} starters={named(starters)} bench={named(bench)} goals={planGoals}

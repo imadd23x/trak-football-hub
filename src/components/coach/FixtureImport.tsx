@@ -13,6 +13,8 @@ import {
   type FixtureRow,
   type FixtureValues,
 } from '@/lib/fixtures-csv'
+import { IconButton } from '@/components/trak/standard'
+import { Button } from '@/components/arc/button/button'
 
 /**
  * League fixtures from a CSV file (J8.6, TRAK-129): the coach drops the file,
@@ -207,22 +209,16 @@ export function FixtureImport({ onConfirm, existingKeys }: FixtureImportProps) {
                       {row.problems.map(p => <p key={p} className="text-note text-destructive">{p}</p>)}
                     </div>
                     <div className="flex shrink-0 gap-1">
-                      <button
-                        type="button"
-                        aria-label={t('coachSchedule:fxEditLine', { line: row.line })}
-                        onClick={() => setEditing(editing === row.line ? null : row.line)}
-                        className="rounded-full p-2 text-ink-2"
-                      >
+                      <IconButton
+                        label={t('coachSchedule:fxEditLine', { line: row.line })}
+                        onClick={() => setEditing(editing === row.line ? null : row.line)} className="size-9">
                         <Pencil size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={t('coachSchedule:fxRemoveLine', { line: row.line })}
-                        onClick={() => remove(row.line)}
-                        className="rounded-full p-2 text-ink-2"
-                      >
+                      </IconButton>
+                      <IconButton
+                        label={t('coachSchedule:fxRemoveLine', { line: row.line })}
+                        onClick={() => remove(row.line)} className="size-9">
                         <Trash2 size={14} />
-                      </button>
+                      </IconButton>
                     </div>
                   </div>
 
@@ -255,14 +251,11 @@ export function FixtureImport({ onConfirm, existingKeys }: FixtureImportProps) {
           {toAdd.length === 0 && needFixing === 0 ? (
             <p className="text-meta text-ink-2">{t('coachSchedule:fxNothingNew')}</p>
           ) : (
-            <button
-              type="button"
+            <Button type="button"
               onClick={() => void confirm()}
-              disabled={saving || needFixing > 0 || toAdd.length === 0}
-              className="w-full rounded-2xl bg-brand py-3 text-caption font-semibold text-on-brand disabled:opacity-40"
-            >
+              disabled={saving || needFixing > 0 || toAdd.length === 0} className="arc w-full">
               {t('coachSchedule:fxAdd', { count: toAdd.length })}
-            </button>
+            </Button>
           )}
         </>
       )}

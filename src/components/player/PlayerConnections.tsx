@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { getSettingsAccount } from '@/lib/settings-account'
 import { MetadataLabel } from '@/components/trak'
+import { TextButton } from '@/components/trak/standard'
 
 /* Who the player is linked to. Moved from Settings to the Profile tab
    (TRAK-71, use-case test 25 Sep). Only active coaches count: a coach who left
@@ -57,7 +58,7 @@ export function PlayerConnections() {
       <MetadataLabel text="CONNECTIONS" />
       {state === 'loading' && <p role="status" className="py-3 text-caption text-ink-2">Loading connections…</p>}
       {state === 'error' && <div role="alert" className="py-3 text-caption text-ink-2">
-        Connections could not be loaded. <button onClick={() => setAttempt(value => value + 1)} className="underline">Retry connections</button>
+        Connections could not be loaded. <TextButton onClick={() => setAttempt(value => value + 1)} className="underline">Retry connections</TextButton>
       </div>}
       {state === 'ready' && <>
         <ConnectionRow label={coaches.length > 1 ? 'Linked coaches' : 'Linked coach'} names={coaches} />

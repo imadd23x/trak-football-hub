@@ -4,6 +4,7 @@ import { evalDay, evaluationDates, rhythmText, type EvalEvery } from '@/lib/eval
 import { dateTag, longDate } from '@/lib/season-plan'
 import { rulerWeeks, type RulerKind } from '@/lib/season-plan-page'
 import { useTranslation } from '@/lib/i18n'
+import { IconButton } from '@/components/trak/standard'
 
 /* TRAK-924 (Coach reimagined 3/6, Imad 19 Dec): the season plan's season, as a pine card. Its dates and rhythm, a pencil
    for the schedule and Open reports (the page's one orange button: under the ruler, full width, on a phone). Below,
@@ -38,10 +39,9 @@ export function WeekRuler({ startsOn, endsOn, every, lastSent, sharedOn, today, 
         <span className="text-heading font-semibold">{longDate(startsOn)} – {longDate(endsOn)}</span>
         <span className="text-caption text-on-brand/70">{t('seasonPlan:reportRhythm', { rhythm: rhythmText(every, endsOn) })}</span>
       </p>
-      <button type="button" onClick={onEditSchedule} aria-label={t('seasonPlan:editSchedule')}
-        className="grid size-[42px] shrink-0 place-items-center rounded-full border border-on-brand/30 bg-on-brand/[.08] transition-colors hover:bg-on-brand/[.15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-brand">
+      <IconButton onClick={onEditSchedule} label={t('seasonPlan:editSchedule')} kind="onBrandFilled" className="border border-on-brand/30">
         <Pencil size={18} aria-hidden="true" />
-      </button>
+      </IconButton>
       {openReports('hidden laptop:block')}
     </div>
     <ol aria-label={t('seasonPlan:rulerAria')} className="mt-2.5 flex h-32 items-end gap-0.5 pb-7 pt-[34px] laptop:h-[150px] laptop:gap-1.5 laptop:pt-10">

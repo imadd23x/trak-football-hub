@@ -7,6 +7,7 @@ import { Reveal } from './Reveal'
 import { Answered, Ask, End, Scene, Title } from './parts'
 import { HIGH, NUMBER, RING, WIDE, numberPlaces, runTo } from './pitch'
 import { useShuffled, type RoundProps } from './round'
+import { RowButton } from '@/components/trak/standard'
 
 /** TRAK-1000: find the spot. Three numbered places on the pitch; the one selected draws the run or the pass, then theirs
  *  and the best one say why. The places are real buttons over the drawing, each at least 44 px, named by their words. */
@@ -42,9 +43,9 @@ export function SpotRound({ round, topic, tacticalNote, onFinish, onNext }: Roun
             </g>
           })}
         </PitchPicture>
-        {!answered && order.map(i => <button key={i} type="button" aria-label={`${place(i)}. ${options[i].text}`} onClick={() => { setMine(i); onFinish() }}
+        {!answered && order.map(i => <RowButton key={i} label={`${place(i)}. ${options[i].text}`} onClick={() => { setMine(i); onFinish() }}
           style={{ left: `${pitch.spots[i][0] / WIDE * 100}%`, top: `${pitch.spots[i][1] / HIGH * 100}%`, '--spot-focus': PITCH.main } as CSSProperties}
-          className="absolute aspect-square w-[13.8%] min-w-11 -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--spot-focus)]" />)}
+          className="absolute aspect-square w-[13.8%] min-w-11 -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:ring-4 focus-visible:ring-[var(--spot-focus)]" />)}
       </div>
       <PitchKey />
     </div>

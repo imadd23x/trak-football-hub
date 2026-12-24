@@ -25,6 +25,7 @@ import { WatchRulePicker } from './WatchRulePicker'
 import { useWatchList, useWatchPlayers } from './useWatching'
 import { PositionsPitch } from './PositionsPitch'
 import { useFeature } from '@/components/trak/parked'
+import { RowButton } from '@/components/trak/standard'
 
 /* TRAK-352 (Season plan 4/18, spec TRAK-348): step 2, Positions. One question first, then every consented player
    with four big buttons. A tap saves at once through set_player_position(), so nothing waits to be saved. Players
@@ -178,8 +179,8 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
   const row = (player: Player) => (
     <li key={player.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
       {/* A floor for the name, so on a phone the buttons drop to their own line rather than hide who it is. */}
-      <button type="button" onClick={() => setOpenId(player.id)} aria-haspopup="dialog"
-        className="flex flex-1 items-center gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <RowButton onClick={() => setOpenId(player.id)} aria-haspopup="dialog"
+        className="flex flex-1 items-center gap-3 rounded-lg text-left">
         <PlayerFace name={player.player_name} playerId={player.id} size="sm" />
         <span className="grid min-w-[9rem] flex-1">
           <span className="flex min-w-0 items-center gap-2">
@@ -188,7 +189,7 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
           </span>
           <span className="truncate text-note text-ink-3">{detail(player)}</span>
         </span>
-      </button>
+      </RowButton>
       <span role="group" aria-label={t('seasonPlan:playersPosition', { name: player.player_name })} className="flex gap-2">
         {POSITIONS.map(position => (
           <Button key={position.value} size="sm" variant={player.position === position.value ? 'primary' : 'secondary'}

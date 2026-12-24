@@ -19,6 +19,7 @@ import { sameObjective, shownObjective } from '@/lib/objective-words'
 import { MAX_PLAYER_OBJECTIVES, type ObjectivePick } from '@/lib/player-objectives'
 import { useJoiningAnswers } from '@/lib/self-reflection'
 import { useFeature } from '@/components/trak/parked'
+import { RowButton } from '@/components/trak/standard'
 
 /* TRAK-354 (Season plan 6/18, spec TRAK-348): step 3, Player objectives. Every placed, consented player, by line;
    a name opens their objectives, and Save and go to … goes on to the next player with none. The step saves with none.
@@ -77,14 +78,14 @@ export function ObjectivesStep({ coachId, seasonObjectives, onBack, onPositions,
   const row = (player: Player) => {
     const held = objectives.of(player.id)
     return <li key={player.id}>
-      <button type="button" onClick={() => setOpenId(player.id)} aria-haspopup="dialog"
-        className="flex w-full items-center gap-3 rounded-lg py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <RowButton onClick={() => setOpenId(player.id)} aria-haspopup="dialog"
+        className="flex w-full items-center gap-3 rounded-lg py-2 text-left">
         <PlayerFace name={player.player_name} playerId={player.id} size="sm" />
         <span className="grid min-w-0 flex-1">
           <span className="truncate text-caption font-medium text-ink">{player.player_name}</span>
           <span className={`text-note ${held.length ? 'text-ink-3' : 'font-medium text-ink'}`}>{held.length ? held.map(o => shownObjective(o.title)).join(', ') : t('seasonPlan:noObjectiveYet')}</span>
         </span>
-      </button>
+      </RowButton>
     </li>
   }
 

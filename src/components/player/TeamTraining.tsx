@@ -7,6 +7,7 @@ import { dateLocale, useTranslation } from '@/lib/i18n'
 import { Progress } from '@/components/arc/progress/progress'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { usePlansReady } from '@/lib/player-plans'
+import { TextButton } from '@/components/trak/standard'
 
 type Row = { session_id: string; session_date: string; attendance: string }
 
@@ -39,7 +40,7 @@ export function TeamTraining({ childId }: { childId: string }) {
     {count && <Progress className="mt-3" value={count.attended} max={count.total} aria-labelledby="team-training" />}
     {query.isPending ? <LoadingSkeleton className="mt-3" label={t('common:teamTraining')} lines={2} />
       : query.isError ? <p className="mt-2 text-body text-ink-2">{t('common:couldntLoadTraining')}{' '}
-        <button type="button" onClick={() => void query.refetch()} className="rounded font-medium text-brand underline-offset-4 hover:underline">{t('coachTraining:tryAgain')}</button>
+        <TextButton onClick={() => void query.refetch()}>{t('coachTraining:tryAgain')}</TextButton>
       </p>
       : rows.length > 0 ? <ul className="mt-2 divide-y divide-line">{rows.map(row => <li key={row.session_id} className="flex items-center justify-between gap-3 py-2.5 text-body">
         <span className="text-ink">{format(parseISO(row.session_date), 'EEE d MMM', { locale: dateLocale() })}</span>

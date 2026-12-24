@@ -11,7 +11,8 @@ import { Reveal } from './Reveal'
 import { RoundClock } from './RoundClock'
 import { SpotRound } from './SpotRound'
 import { Answered, Ask, Care, End, Scene, Title } from './parts'
-import { BODY, FOCUS, answerShape, useShuffled, type PlayableRound, type RoundProps } from './round'
+import { BODY, answerShape, useShuffled, type PlayableRound, type RoundProps } from './round'
+import { RowButton } from '@/components/trak/standard'
 
 /* TRAK-998 (Play It Right, new content 3/12, index TRAK-995): the first six kinds of round. Each says when it is
    finished (`onFinish`) and then moves on (`onNext`). No answer or time leaves the screen, and nothing is scored: a pile
@@ -40,7 +41,7 @@ function Answers({ round, topic, tacticalNote, onAnswer, onNext, chat = false }:
     <ul ref={list} tabIndex={-1} aria-label={round.ask} data-chat={chat ? '' : undefined}
       className={`m-0 grid list-none gap-2 p-0 focus:outline-none ${chat ? 'justify-items-end' : ''}`}>
       {order.map(i => <li key={i} className={chat ? 'grid w-full justify-items-end' : undefined}>{!answered
-        ? <button type="button" onClick={() => { setMine(i); onAnswer() }} className={`${shape} border-line hover:bg-raised active:bg-raised ${FOCUS}`}>{round.options[i].text}</button>
+        ? <RowButton onClick={() => { setMine(i); onAnswer() }} className={`${shape} border-line hover:bg-raised active:bg-raised`}>{round.options[i].text}</RowButton>
         : i === 0 || i === mine
           ? <Answered tag={tag(i)} best={i === 0} text={round.options[i].text} why={round.options[i].why} chat={chat} />
           : <div className={`${shape} border-line !text-ink-3`}>{round.options[i].text}</div>}

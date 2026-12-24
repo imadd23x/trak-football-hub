@@ -14,6 +14,7 @@ import { shownObjective } from '@/lib/objective-words'
 import type { ObjectiveMeasure } from '@/lib/season-objective-measure'
 import { useTranslation } from '@/lib/i18n'
 import { SeasonObjectivesEditor, type EditableObjective } from './SeasonObjectivesEditor'
+import { IconButton } from '@/components/trak/standard'
 
 /* TRAK-845 (Coach fixes 6/6, Imad 15 Dec): the season objectives on View plan. Pressing one edits it in place, its
    words becoming fields with Cancel and Save; Edit objectives opens all of them in one pop-up (a sheet on a phone, a
@@ -57,10 +58,9 @@ export function SeasonObjectivesPart({ coachId, squad, plan, saved, removed, mea
   return <section aria-labelledby="plan-objectives" className="grid gap-3">
     <div className="flex items-center justify-between gap-3">
       <h2 id="plan-objectives" className="text-heading font-medium text-ink">{t('seasonPlan:seasonObjectives')}</h2>
-      <button ref={editAll} type="button" aria-haspopup="dialog" aria-label={t('seasonPlan:editObjectives')} onClick={() => setAll(true)}
-        className="grid size-[42px] shrink-0 place-items-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <IconButton ref={editAll} aria-haspopup="dialog" label={t('seasonPlan:editObjectives')} onClick={() => setAll(true)} kind="outlined">
         <Pencil size={18} aria-hidden="true" />
-      </button>
+      </IconButton>
     </div>
     {saved.length === 0
       ? <p className="rounded-2xl border border-line bg-surface p-5 text-caption text-ink-2 laptop:p-6">{t('seasonPlan:noSeasonObjectivesYet')}</p>

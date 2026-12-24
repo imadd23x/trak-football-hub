@@ -2,6 +2,7 @@ import { Component, type ReactNode } from 'react'
 import * as Sentry from '@sentry/react'
 import { isStaleBuildError, page, reloadForNewBuild } from '@/lib/stale-build'
 import { i18n } from '@/lib/i18n'
+import { Button } from '@/components/arc/button/button'
 
 interface Props {
   children: ReactNode
@@ -42,12 +43,10 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="mx-auto max-w-[430px] min-h-screen bg-ground px-5 flex flex-col items-center justify-center gap-4">
           <p className="text-heading text-ink font-normal text-center max-w-[280px]">{i18n.t('common:offlineTryAgain')}</p>
-          <button
-            onClick={() => { if (navigator.onLine) page.reload() }}
-            className="px-6 py-2.5 rounded-xl bg-brand text-on-brand text-caption font-semibold active:scale-[0.97] transition-transform"
-          >
+          <Button type="button"
+            onClick={() => { if (navigator.onLine) page.reload() }} className="arc">
             {i18n.t('common:retry')}
-          </button>
+          </Button>
         </div>
       )
     }
@@ -56,12 +55,10 @@ export class ErrorBoundary extends Component<Props, State> {
         <div className="mx-auto max-w-[430px] min-h-screen bg-ground px-5 flex flex-col items-center justify-center gap-4">
           <p className="text-heading text-ink font-normal">{i18n.t('events:updatedTitle')}</p>
           <p className="text-note text-ink-3 text-center max-w-[280px]">{i18n.t('events:updatedText')}</p>
-          <button
-            onClick={() => window.location.reload()}
-            className="px-6 py-2.5 rounded-xl bg-brand text-on-brand text-caption font-semibold active:scale-[0.97] transition-transform"
-          >
+          <Button type="button"
+            onClick={() => window.location.reload()} className="arc">
             {i18n.t('events:reload')}
-          </button>
+          </Button>
         </div>
       )
     }
@@ -75,12 +72,10 @@ export class ErrorBoundary extends Component<Props, State> {
           <p className="text-note text-ink-3 text-center max-w-[280px]">
             {this.state.error?.message || i18n.t('events:unexpected')}
           </p>
-          <button
-            onClick={() => { this.setState({ hasError: false }); window.location.reload() }}
-            className="px-6 py-2.5 rounded-xl bg-brand text-on-brand text-caption font-semibold active:scale-[0.97] transition-transform"
-          >
+          <Button type="button"
+            onClick={() => { this.setState({ hasError: false }); window.location.reload() }} className="arc">
             {i18n.t('events:reload')}
-          </button>
+          </Button>
         </div>
       )
     }

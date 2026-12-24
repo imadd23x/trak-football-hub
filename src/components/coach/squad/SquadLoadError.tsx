@@ -1,5 +1,6 @@
 import { WifiOff } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
+import { Button } from '@/components/arc/button/button'
 
 /** A failed squad read: said as a failure with a way to retry, never shown as an empty squad. */
 export function SquadLoadError({ onRetry, title }: { onRetry: () => void; title?: string }) {
@@ -18,14 +19,10 @@ export function SquadLoadError({ onRetry, title }: { onRetry: () => void; title?
           ? t('coachSquad:reachFailed')
           : t('coachSquad:offlineSafe')}
       </p>
-      <button
-        type="button"
-        onClick={onRetry}
-        className="px-5 py-2.5 rounded-xl text-meta font-medium text-on-brand"
-        style={{ background: 'rgb(var(--t-brand))' }}
-      >
+      <Button type="button"
+        onClick={onRetry} variant="secondary" className="arc">
         {t('coachSquad:tryAgain')}
-      </button>
+      </Button>
     </div>
   )
 }

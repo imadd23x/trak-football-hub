@@ -7,6 +7,8 @@ import { scoreToBand } from '@/lib/rating-engine'
 import { toast } from 'sonner'
 import { captureElementToPng, shareOrSaveImage } from '@/lib/card-export'
 import { useParked } from '@/components/trak/parked'
+import { IconButton } from '@/components/trak/standard'
+import { Button } from '@/components/arc/button/button'
 
 type BandKey = 'exceptional' | 'standout' | 'good' | 'steady' | 'mixed' | 'developing' | 'difficult'
 
@@ -203,10 +205,10 @@ export default function PlayerPassport() {
 
         {/* Nav */}
         <div className="relative flex items-center justify-center mb-6 h-10">
-          <button onClick={() => navigate(-1)} className="absolute left-0 flex items-center justify-center"
-            style={{ width: 36, height: 36, borderRadius: 999, background: '#101012', border: '1px solid rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.88)' }}>
+          <IconButton onClick={() => navigate(-1)}
+            style={{ width: 36, height: 36, borderRadius: 999, background: '#101012', border: '1px solid rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.88)' }} className="absolute left-0" label="Back">
             <ArrowLeft size={16} />
-          </button>
+          </IconButton>
           <span style={{ fontSize: 17, fontWeight: 400, color: 'rgba(255,255,255,0.88)' }}>Player Passport</span>
         </div>
 
@@ -462,30 +464,16 @@ export default function PlayerPassport() {
 
         {/* Buttons */}
         <div style={{ marginTop: 20, display: 'flex' }}>
-          <button
-            onClick={handleShare} disabled={exporting || loading}
-            style={{
-              flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
-              padding: '14px 0', borderRadius: 16, marginRight: 12, border: 'none', cursor: 'pointer',
-              background: exporting ? 'rgba(200,242,90,0.5)' : '#C8F25A',
-              color: '#000', fontSize: 14, fontWeight: 500, opacity: loading ? 0.4 : 1, ...SANS,
-            }}
-          >
+          <Button type="button"
+            onClick={handleShare} disabled={exporting || loading} className="arc flex-1">
             <Share2 size={14} style={{ marginRight: 6 }} />
             {exporting ? 'Exporting…' : 'Share'}
-          </button>
-          <button
-            onClick={handleDownload} disabled={exporting || loading}
-            style={{
-              flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
-              padding: '14px 0', borderRadius: 16, cursor: 'pointer',
-              background: 'transparent', border: '1px solid rgba(255,255,255,0.12)',
-              color: 'rgba(255,255,255,0.7)', fontSize: 14, opacity: loading ? 0.4 : 1, ...SANS,
-            }}
-          >
+          </Button>
+          <Button type="button"
+            onClick={handleDownload} disabled={exporting || loading} variant="secondary" className="arc flex-1">
             <Download size={14} style={{ marginRight: 6 }} />
             Save Image
-          </button>
+          </Button>
         </div>
 
         <p style={{ textAlign: 'center', fontSize: 11, color: 'rgba(255,255,255,0.2)', marginTop: 14, lineHeight: 1.6 }}>

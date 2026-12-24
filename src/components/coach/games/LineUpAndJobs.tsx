@@ -23,6 +23,7 @@ import { MorphSelect } from '@/components/arc/morph-select/morph-select'
 import { shapeItems } from '@/lib/games/shape-items'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/arc/tabs/tabs'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { IconButton, TextButton } from '@/components/trak/standard'
 
 /* TRAK-285 (Games 3/8): plan step 2, line-up and jobs (TRAK-282; the mockup's Squad step merged in, Imad 27 Oct).    coach picks a format and a formation, places players who can come, and gives each a job and a note. Off the pitch,
    a player is on the bench unless the coach leaves them out (Imad, 28 Oct). The sheet is a bottom sheet on a phone,
@@ -39,7 +40,6 @@ import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 
 /** A tab's name and count on one line, as Pen writes it ("Bench 6"), and read the same way (TRAK-962: no hidden dot). */
 /** The player card's previous and next buttons. */
-const arrow = 'grid size-10 place-items-center rounded-full border border-line text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 const TabLabel = ({ name, count }: { name: string; count: number }) => <span>{name} {count}</span>
 type List = 'bench' | 'not_selected' | 'not_attending'
 const LISTS = { 'list:bench': 'bench', 'list:not_selected': 'not_selected', 'list:not_attending': 'not_attending' } as const
@@ -218,9 +218,9 @@ export function LineUpAndJobs({ form, onFormChange, who, locked = false, copy = 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-caption text-ink-2">
             <span>{filled === total ? t('coachSquad:fmStartersBench', { starters: filled, bench: bench.length })
               : t('coachSquad:fmStartersPartial', { filled, total, count: total - filled, bench: bench.length })}</span>
-            {!locked && <button type="button" onClick={undo} disabled={!history.length}
-              className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-md px-2 text-caption font-medium text-brand disabled:text-ink-3 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-              <Undo2 size={16} aria-hidden="true" />{t('coachSquad:fmUndo')}</button>}
+            {!locked && <TextButton onClick={undo} disabled={!history.length}
+              className="ml-auto inline-flex min-h-10 items-center gap-1.5 px-2 text-caption disabled:text-ink-3 disabled:opacity-60">
+              <Undo2 size={16} aria-hidden="true" />{t('coachSquad:fmUndo')}</TextButton>}
           </div>
         </section>
         <div className="grid min-w-0 content-start gap-4">
@@ -234,8 +234,8 @@ export function LineUpAndJobs({ form, onFormChange, who, locked = false, copy = 
                 {picked && <p className="text-caption text-ink-2">{detail(picked)}</p>}
               </div>
               {order.length > 1 && <div className="flex shrink-0 gap-2">
-                <button type="button" onClick={() => step(-1)} aria-label={t('coachMatches:previousPlayer')} className={arrow}><ChevronLeft size={18} aria-hidden="true" /></button>
-                <button type="button" onClick={() => step(1)} aria-label={t('coachMatches:nextPlayer')} className={arrow}><ChevronRight size={18} aria-hidden="true" /></button>
+                <IconButton onClick={() => step(-1)} label={t('coachMatches:previousPlayer')} kind="outlined" className="size-10"><ChevronLeft size={18} aria-hidden="true" /></IconButton>
+                <IconButton onClick={() => step(1)} label={t('coachMatches:nextPlayer')} kind="outlined" className="size-10"><ChevronRight size={18} aria-hidden="true" /></IconButton>
               </div>}
             </div>
             {panel}

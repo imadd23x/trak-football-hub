@@ -136,12 +136,20 @@ Every size is at least 44 px tall, with 14 px semibold text.
   awards.
 - The menu is called Create on every screen size.
 
-**No hand-styled `<button>`.** An icon button, a row that opens a page and a chip are shared pieces. Until TRAK-985
-adds them, use Arc's `Button` (`ghost` with an icon for an icon button) and Arc's `chip-group`.
+**No hand-styled `<button>`** (TRAK-985; `buttons-trak985.test.tsx` fails on one). Beside Arc's `Button` there are four
+shared pieces in `src/components/trak/standard`. Each shows a press and keyboard focus and never submits a form:
 
-Built for the coach (`--button-main` and `--radius-button` in `src/index.css`). Parent, academy and signed-out
-screens become orange pills in TRAK-985; the player's buttons follow the player's look in TRAK-984. Until then
-their main buttons are pine or the look's colour with 12 px corners: use `primary` and they change in one place.
+| Piece | Job |
+|---|---|
+| `IconButton` | only an icon, round, 44 px; `label` names it. `outlined` has a line; `onBrand` sits on pine. Edit and Remove are `EditIcon` and `RemoveIcon` |
+| `RowButton` | a whole row, tile, face or swatch that opens a page or is chosen; it draws nothing itself |
+| `Chip` | a small pill that filters, switches on (`on`) or adds something |
+| `TextButton` | words that act: "Show all", "Try again" in a sentence |
+
+A label that may not fit one line on a phone, such as a child's full name in Greek, takes `Button`'s `wrap`.
+
+The orange and the pill are set once, in `src/index.css` (`--button-main` and `--radius-button`), for every role but the
+player: the player's buttons keep the look's colour and 12 px corners until TRAK-984.
 
 ## Tabs, segmented controls and chips
 

@@ -23,6 +23,7 @@ import { i18n, useTranslation } from '@/lib/i18n'
 import { EditIcon } from '@/components/trak/IconAction'
 import { absenceReasonWord } from '@/lib/absence-reasons'
 import { EventTodoSlot } from './EventTodo'
+import { RowButton, TextButton } from '@/components/trak/standard'
 
 /* TRAK-182: the coach's part of the event sheet. Publish (a draft) or
    Published; after the event, Take register (J8.15). Share (the
@@ -98,10 +99,10 @@ export function People({ heading, people }: { heading: string; people: Person[] 
   const { t } = useTranslation()
   return <>
     {people.length > 0 && <>
-      <button type="button" aria-expanded={open} aria-label={t(open ? 'coachSchedule:hideNames' : 'coachSchedule:showNames', { heading })}
-        onClick={() => setOpen(o => !o)} className="arc rounded-full focus-visible:ring-2 focus-visible:ring-primary">
+      <RowButton aria-expanded={open} label={t(open ? 'coachSchedule:hideNames' : 'coachSchedule:showNames', { heading })}
+        onClick={() => setOpen(o => !o)} className="arc rounded-full">
         <AvatarGroup members={people.map(p => ({ name: p.name, fallback: <FaceDrawing name={p.name} playerId={p.id} /> }))} max={6} size="sm" label={heading} />
-      </button>
+      </RowButton>
       {open && (
         <ul aria-label={heading} className="mt-3 space-y-2">
           {people.map(p => <li key={p.id} className="text-caption text-ink">{p.name}</li>)}
@@ -165,7 +166,7 @@ export function EventSheetCoach({ event, coachId, onChanged }: { event: StripEve
               Once it has started there's nothing to tell the group (TRAK-182, 16 Oct). */}
           {row?.published && !hasStarted(row) && squad.data && (
             // TRAK-168 (Imad, 18 Oct): the phone's share sheet, so the coach picks Viber or WhatsApp.
-            <ShareEventButton text={whatsAppShareText(shareableFromRow(row, squad.data.label), { childNames: squad.data.childNames })} arc>
+            <ShareEventButton text={whatsAppShareText(shareableFromRow(row, squad.data.label), { childNames: squad.data.childNames })}>
               <ShareIcon size={18} />{t('coachSchedule:share')}
             </ShareEventButton>
           )}
@@ -203,7 +204,7 @@ export function EventSheetCoach({ event, coachId, onChanged }: { event: StripEve
           </h3>
           {!row.published ? null : squad.isError ? (
             <p role="alert" className="text-meta text-ink-2">{t('coachSchedule:couldntLoadComing')}{' '}
-              <button type="button" className="underline" onClick={() => { void squad.refetch() }}>{t('common:retry')}</button></p>
+              <TextButton className="underline" onClick={() => { void squad.refetch() }}>{t('common:retry')}</TextButton></p>
           ) : !squad.data ? <LoadingSkeleton label={t('common:loading')} lines={1} avatar rows={3} />
           : squad.data.coming.length + squad.data.away.length + squad.data.waiting.length === 0 ? (
             <p className="text-meta text-ink-2">{t('coachSchedule:noPlayersYet')}</p>

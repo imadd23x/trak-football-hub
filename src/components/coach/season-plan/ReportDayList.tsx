@@ -13,6 +13,7 @@ import { PINE_BANDS } from '@/lib/types'
 import type { Scheme } from '@/lib/rating-areas'
 import { useTranslation } from '@/lib/i18n'
 import { STATE_WORD } from './report-steps'
+import { RowButton } from '@/components/trak/standard'
 
 /* TRAK-842 (coach fixes 3/6, Imad 15 Dec): the report day's list, one row a player. Ready = Done pressed on this report
    day, with every objective answered.
@@ -180,8 +181,8 @@ export function DayList({ rows, scheme, onOpen }: { rows: DayRow[]; scheme: Sche
       </>
       const line = 'flex min-h-[72px] w-full items-center gap-3 px-4 py-3 text-left laptop:px-5'
       return <li key={row.id}>
-        <button type="button" onClick={() => onOpen(row.id)}
-          className={`${line} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary`}>{inner}</button>
+        <RowButton onClick={() => onOpen(row.id)}
+          className={`${line} focus-visible:ring-inset`}>{inner}</RowButton>
       </li>
     })}
   </ul>

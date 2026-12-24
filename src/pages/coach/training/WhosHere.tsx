@@ -13,6 +13,7 @@ import { TakeRegister } from '@/components/coach/TakeRegister'
 import { Button } from '@/components/arc/button/button'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { EditIcon } from '@/components/trak/IconAction'
+import { TextButton } from '@/components/trak/standard'
 
 /* TRAK-342 (Training redo 4/5, spec TRAK-338, 2 Nov prototype): Who's here. The coach takes the register first (the
    existing one, TRAK-138; several names a row so a squad fits a laptop screen, Kostas 2 Nov). Once it's saved, and only
@@ -151,9 +152,9 @@ function PartColumn({ part, index, squad, adaptation, choice, onChoose, onChange
     <div className="mt-auto grid justify-items-start gap-1.5 pt-1">
       {offer && <SegmentedControl label={t('coachTraining:whatToDo', { part: part.name })} value={choice}
         options={[{ value: 'use', label: t('coachTraining:useIt') }, { value: 'keep', label: t('coachTraining:keep') }]} onValueChange={value => onChoose(value as Choice)} />}
-      {adaptation && <button type="button" onClick={onChange}
-        className="min-h-9 rounded text-caption font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-        {t('coachTraining:changeMyself')}</button>}
+      {adaptation && <TextButton onClick={onChange}
+        className="min-h-9 text-caption">
+        {t('coachTraining:changeMyself')}</TextButton>}
     </div>
   </article>
 }

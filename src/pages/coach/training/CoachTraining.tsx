@@ -40,10 +40,11 @@ import { GlassSegmented } from '@/components/arc/glass-segmented/glass-segmented
 import { HeroListOutline, SearchListOutline } from '@/components/coach/Outline'
 import { EditIcon } from '@/components/trak/IconAction'
 import { PageTop } from '@/components/coach/PageTop'
-import { BTN, CARD, LIST, LIST_ROW, MORE, PAST_ROW, ROW_BAR, RowWhen, SectionHeading, SquadBadge } from '@/components/coach/pitch-ready'
+import { CARD, LIST, LIST_ROW, MORE, PAST_ROW, ROW_BAR, RowWhen, SectionHeading, SquadBadge } from '@/components/coach/pitch-ready'
 import { PhotoCard } from '@/components/coach/PhotoCard'
 import { shownTitle } from '@/lib/event-title'
 import { dayAtTime } from '@/lib/day-at-time'
+import { IconButton, RowButton, TextButton } from '@/components/trak/standard'
 
 /* TRAK-294 (Training 1/5, spec TRAK-293): Training home, behind the academy's training switch. Sessions lists the
    coach's trainings from Schedule (Coming up, then Last week); Drills holds My drills, then the Library's tiles.
@@ -170,9 +171,8 @@ function SessionsView() {
             <Check aria-hidden size={18} className="text-success" />
             <p className="min-w-0 flex-1 text-body text-ink"><span className="font-medium">{t('coachTraining:closedMsg', { title: closed })}</span>
               <span className="text-ink-2">{t('coachTraining:nowInPast')}</span></p>
-            <button type="button" className={BTN} onClick={() => navigate(PAST_PATH)}>{t('coachTraining:pastTrainings')}</button>
-            <button type="button" aria-label={t('coachTraining:closeMessage')} onClick={() => setClosed(null)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-3 hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><X aria-hidden size={16} /></button>
+            <Button type="button" onClick={() => navigate(PAST_PATH)} size="sm" variant="secondary">{t('coachTraining:pastTrainings')}</Button>
+            <IconButton label={t('coachTraining:closeMessage')} onClick={() => setClosed(null)} className="size-9 text-ink-3"><X aria-hidden size={16} /></IconButton>
           </div>}
 
           {justSaved && <div role="status" className={`${CARD} arc flex flex-wrap items-center gap-3 px-5 py-3.5`}>
@@ -181,8 +181,7 @@ function SessionsView() {
               {nextToPlan && <span className="text-ink-2">{t('coachTraining:nextToPlan', { title: shownTitle(nextToPlan), day: gameWhen(nextToPlan).day })}</span>}</p>
             {nextToPlan && <Button size="sm" onClick={() => navigate(planPath(nextToPlan.id))}>
               {t(drafts.data?.has(nextToPlan.id) ? 'coachTraining:continueNamed' : 'coachTraining:planNamed', { title: shownTitle(nextToPlan) })}</Button>}
-            <button type="button" aria-label={t('coachTraining:closeMessage')} onClick={() => setSavedPlan(null)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-3 hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><X aria-hidden size={16} /></button>
+            <IconButton label={t('coachTraining:closeMessage')} onClick={() => setSavedPlan(null)} className="size-9 text-ink-3"><X aria-hidden size={16} /></IconButton>
           </div>}
 
           {/* TRAK-577: one column. TRAK-589 (Kostas, 25 Nov): no Open drafts box; a draft is the amber Draft badge on its card and row. */}
@@ -198,8 +197,8 @@ function SessionsView() {
           {upcoming.length > 0 && <section aria-labelledby="upcoming" className="grid min-w-0 gap-3">
             <div className="flex items-baseline justify-between gap-3">
               <SectionHeading id="upcoming">{t('coachTraining:upcomingTrainings')}</SectionHeading>
-              {upcoming.length > UPCOMING_SHOWN && <button type="button" className={MORE} onClick={() => setAllUpcoming(!allUpcoming)}>
-                {allUpcoming ? t('coachTraining:showFewer') : t('coachTraining:showAll', { count: upcoming.length })}</button>}
+              {upcoming.length > UPCOMING_SHOWN && <TextButton className={MORE} onClick={() => setAllUpcoming(!allUpcoming)}>
+                {allUpcoming ? t('coachTraining:showFewer') : t('coachTraining:showAll', { count: upcoming.length })}</TextButton>}
             </div>
             <ul className={LIST}>
               {(allUpcoming ? upcoming : upcoming.slice(0, UPCOMING_SHOWN)).map(training => {
@@ -212,9 +211,9 @@ function SessionsView() {
             </ul>
           </section>}
 
-          <button type="button" className={PAST_ROW} onClick={() => navigate(PAST_PATH)}>{t('coachTraining:pastTrainings')}
+          <RowButton className={PAST_ROW} onClick={() => navigate(PAST_PATH)}>{t('coachTraining:pastTrainings')}
             {past.data && <span className="ml-auto text-caption tabular-nums text-ink-3">{pastInView.length}</span>}
-            <ChevronRight aria-hidden size={18} className={past.data ? 'text-ink-3' : 'ml-auto text-ink-3'} /></button>
+            <ChevronRight aria-hidden size={18} className={past.data ? 'text-ink-3' : 'ml-auto text-ink-3'} /></RowButton>
         </div>}
     </Page>
   )

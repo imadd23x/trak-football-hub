@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { TextButton } from '@/components/trak/standard'
 
 /**
  * TRAK-170 (J8.7, live run 2): an upcoming list shows the next few, then
@@ -18,15 +19,15 @@ export function SeeMoreList<T>({ items, first = 3, step = 5, render }: {
     <>
       {visible.map(render)}
       {hidden > 0 ? (
-        <button type="button" aria-expanded={false} onClick={() => setShown(n => n + step)} className={button}
+        <TextButton aria-expanded={false} onClick={() => setShown(n => n + step)} className={button}
           style={{ fontFamily: 'var(--t-font)' }}>
           See more ({hidden})
-        </button>
+        </TextButton>
       ) : items.length > first && (
-        <button type="button" aria-expanded onClick={() => setShown(first)} className={button}
+        <TextButton aria-expanded onClick={() => setShown(first)} className={button}
           style={{ fontFamily: 'var(--t-font)' }}>
           Show fewer
-        </button>
+        </TextButton>
       )}
     </>
   )

@@ -1,3 +1,5 @@
+import { Chip } from '@/components/trak/standard'
+
 interface PillSelectorProps {
   options: { label: string; value: string }[]
   value: string
@@ -18,18 +20,11 @@ export function PillSelector({ options, value, onChange, label }: PillSelectorPr
       )}
       <div className="flex flex-wrap gap-2">
         {options.map(opt => (
-          <button
+          <Chip
             key={opt.value}
-            type="button"
-            onClick={() => onChange(opt.value)}
-            className={`px-4 py-2 rounded-xl text-caption transition-colors ${
-              value === opt.value
-                ? 'border-brand bg-brand/[0.08] text-ink'
-                : 'border-line bg-raised text-ink-3'
-            } border`}
-          >
+            onClick={() => onChange(opt.value)} on={value === opt.value}>
             {opt.label}
-          </button>
+          </Chip>
         ))}
       </div>
     </div>

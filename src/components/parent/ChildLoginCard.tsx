@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/ui/password-input'
 import { createChildLogin } from '@/lib/parent-consent'
@@ -44,7 +44,7 @@ export function ChildLoginCard({parentId,child,onContinue}:{parentId:string;chil
     {ready ? <>
       <p className="text-caption text-foreground">{t('consent:loginUsername')} <strong>{username}</strong></p>
       <p className="text-caption text-muted-foreground">{t('consent:loginShare', { name: child.first_name })}</p>
-      <Button onClick={onContinue}>{t('consent:continue')}</Button>
+      <Button className="arc" onClick={onContinue}>{t('consent:continue')}</Button>
     </> : <form onSubmit={e=>{e.preventDefault();void save()}} className="flex flex-col gap-4">
       <p className="text-caption text-muted-foreground">{t('consent:loginIntro')}</p>
       <label htmlFor="child-username" className="text-caption text-muted-foreground">{t('consent:loginUsernameLabel')}</label>
@@ -54,7 +54,7 @@ export function ChildLoginCard({parentId,child,onContinue}:{parentId:string;chil
       <PasswordInput label={t('consent:loginPassword')} autoComplete="new-password" placeholder={passwordHint()} value={password} disabled={busy} onChange={e=>setPassword(e.target.value)} />
       <PasswordInput label={t('consent:loginConfirm')} autoComplete="new-password" value={confirm} disabled={busy} onChange={e=>setConfirm(e.target.value)} />
       {error&&<p role="alert" className="text-caption text-destructive">{error}</p>}
-      <Button type="submit" disabled={busy}>{busy?t('consent:creating'):t('consent:createLoginButton')}</Button>
+      <Button className="arc" type="submit" disabled={busy}>{busy?t('consent:creating'):t('consent:createLoginButton')}</Button>
     </form>}
   </div>
 }

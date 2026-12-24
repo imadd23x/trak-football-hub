@@ -26,6 +26,7 @@ import { ANSWERS, YOUNG_ANSWERS, nextChoices, nextPeriod, reflectionDay, useJoin
   type ReflectionAnswers, OWN, answerWord } from '@/lib/self-reflection'
 import { useTranslation } from '@/lib/i18n'
 import { listLine } from '@/lib/list-line'
+import { TextButton } from '@/components/trak/standard'
 
 /* TRAK-819 (IDP 9/27, index TRAK-810): the self-reflection, one question a screen (IDP v7 mockup): a word for each open
    objective, what went best, what was hard (and why, from U13), what to work on next (U12 and under: where to play
@@ -199,10 +200,10 @@ function Flow({ plan, day, after, done }: { plan: Asker; day: string | null; aft
   return <div className="grid gap-6">
     <div className="grid gap-2">
       <div className="flex items-center justify-between gap-3">
-        <button type="button" onClick={() => (at ? setAt(at - 1) : navigate(HOME))}
-          className="inline-flex min-h-11 items-center gap-1 rounded-md text-body font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <TextButton onClick={() => (at ? setAt(at - 1) : navigate(HOME))}
+          className="inline-flex min-h-11 items-center gap-1 text-body">
           <ChevronLeft size={18} aria-hidden="true" />{t(at ? 'reflection:back' : 'reflection:home')}
-        </button>
+        </TextButton>
         <span className="text-caption text-ink-3">{t('reflection:stepOf', { n: at + 1, total: steps.length })}</span>
       </div>
       <div aria-hidden="true" className="grid gap-1" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>

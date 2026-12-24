@@ -21,6 +21,7 @@ import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { useComingUp } from './library/AddToTraining'
 import { putPlanBack, putSessionBack, useDeleteSession, useSavedSessions, useUseSession, type SavedSession } from './useTraining'
 import { weekday } from './SessionBuilder'
+import { IconButton } from '@/components/trak/standard'
 
 /* TRAK-930 (Coach reimagined Drills 2/3, 19 Dec mockup): the coach's saved sessions on the Drills tab, like saved
    workouts. Each card: its name with a pencil (build it again) and a bin (Undo brings it back), a strip of its parts in
@@ -68,8 +69,8 @@ function SessionCard({ session, onEdit, onDelete, onUse }: { session: SavedSessi
   return <article aria-labelledby={`session-${session.id}`} className="flex h-full flex-col gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
     <div className="-my-2 -mr-2 flex items-center gap-1">
       <h3 id={`session-${session.id}`} className="mr-auto min-w-0 break-words text-heading font-semibold text-ink">{session.name}</h3>
-      <button type="button" onClick={onEdit} aria-label={t('coachTraining:editSession', { name: session.name })} className={ICON}><Pencil aria-hidden size={17} /></button>
-      <button type="button" onClick={onDelete} aria-label={t('coachTraining:deleteSession', { name: session.name })} className={ICON}><Trash2 aria-hidden size={17} /></button>
+      <IconButton onClick={onEdit} label={t('coachTraining:editSession', { name: session.name })} className="size-10"><Pencil aria-hidden size={17} /></IconButton>
+      <IconButton onClick={onDelete} label={t('coachTraining:deleteSession', { name: session.name })} className="size-10"><Trash2 aria-hidden size={17} /></IconButton>
     </div>
     <span aria-hidden className="flex h-1.5 gap-1">
       {parts.map(p => { const { style, className = '' } = dot(p) as { style?: { background: string }; className?: string }
@@ -89,7 +90,6 @@ function SessionCard({ session, onEdit, onDelete, onUse }: { session: SavedSessi
   </article>
 }
 
-const ICON = 'grid h-10 w-10 flex-none place-items-center rounded-full text-ink-2 hover:bg-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 /** Use "<name>": for which training coming up (of the squad picked at the top, or all). */
 function UseSheet({ session, onClose, onUsed, onUndone }: { session: SavedSession | null; onClose: () => void; onUsed: (eventId: string) => void; onUndone: (eventId: string) => void }) {

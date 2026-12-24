@@ -16,6 +16,7 @@ import { useOnline } from '@/lib/online'
 import { toast } from 'sonner'
 import { useTranslation } from '@/lib/i18n'
 import { usePlayItRightWords } from '@/lib/library/play-it-right-words'
+import { RowButton } from '@/components/trak/standard'
 
 /* TRAK-776 (Stats and Development 3/6, index TRAK-773; mockup Dsj7R9UmG1NQJPHjk77jdN): Development › Play It Right, the
    player's own practice, any time. This week's part of the code in kit lettering with the code's line for it; a bar per
@@ -106,12 +107,12 @@ function Call({ moment, i, picked, onPick }: { moment: Moment; i: number; picked
   const tag = !shown ? null : best ? t(picked === 0 ? 'playItRight:yourBestCall' : 'playItRight:bestCall') : t('playItRight:yourCall')
   const ring = picked === null ? 'border-line' : best ? 'border-success ring-1 ring-inset ring-success' : i === picked ? 'border-ink-3 ring-1 ring-inset ring-ink-3' : 'border-line'
   return <li>
-    <button type="button" disabled={picked !== null} onClick={() => onPick(i)} data-best={picked !== null && best ? '' : undefined}
-      className={`grid min-h-12 w-full gap-1 rounded-2xl border bg-surface px-4 py-3 text-left text-body leading-snug text-ink enabled:hover:bg-raised ${ring} ${focus}`}>
+    <RowButton disabled={picked !== null} onClick={() => onPick(i)} data-best={picked !== null && best ? '' : undefined}
+      className={`grid min-h-12 w-full gap-1 rounded-2xl border bg-surface px-4 py-3 text-left text-body leading-snug text-ink enabled:hover:bg-raised ${ring}`}>
       {tag && <span className={`text-note font-semibold ${best ? 'text-success' : 'text-ink-3'}`}>{tag}</span>}
       <span>{moment.opts[i]}</span>
       {shown && <span className="text-caption text-ink-2">{moment.fb[i]}</span>}
-    </button>
+    </RowButton>
   </li>
 }
 

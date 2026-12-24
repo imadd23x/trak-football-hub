@@ -8,11 +8,6 @@ const SRC = join(__dirname, '..', '..', '..')
 const read = (path: string) => readFileSync(join(SRC, path), 'utf8')
 
 describe('TRAK-761: one-off places follow the corner around them', () => {
-  it('drill card bookmark: 10 px on a phone, 8 px on a tablet', () => {
-    const bookmark = read('components/coach/training/library/BookmarkButton.tsx')
-    expect(bookmark).toMatch(/absolute right-1\.5 top-1\.5 [^"]*rounded-\[10px\] tablet:rounded-sm [^"]*tablet:right-2 tablet:top-2/)
-  })
-
   it.each([
     'components/player/FamilyMatches.tsx',
     'components/parent/FamilyEvents.tsx',

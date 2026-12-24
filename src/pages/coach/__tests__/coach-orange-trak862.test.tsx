@@ -28,7 +28,7 @@ const luminance = (rgb: string) => {
 }
 const token = (block: string, name: string) => block.match(new RegExp(`${name}:\\s*([\\d ]+);`))![1]
 
-describe('TRAK-862: orange main buttons and pills, on coach screens only', () => {
+describe("TRAK-862: orange main buttons and pills, on every screen but the player's (TRAK-985)", () => {
   const css = read('index.css')
 
   it('pine words on the orange pass 4.5:1, whatever the language', () => {
@@ -37,10 +37,9 @@ describe('TRAK-862: orange main buttons and pills, on coach screens only', () =>
     expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThanOrEqual(4.5)
   })
 
-  it("the coach's screens alone get the pill and the orange: the family frames set data-frame", () => {
-    expect(css).toMatch(/:root\[data-layout="coach"\]:not\(\[data-frame\]\) \{ --radius-button: 9999px; --button-main: rgb\(var\(--t-you\)\); --button-main-ink: rgb\(var\(--t-on-you\)\); \}/)
+  it("one rule gives every person but the player the pill and the orange", () => {
+    expect(css).toMatch(/:root:not\(\[data-person="player"\]\) \{ --radius-button: 9999px; --button-main: rgb\(var\(--t-you\)\); --button-main-ink: rgb\(var\(--t-on-you\)\); \}/)
     expect(css).toContain('.pine-buttons { --button-main: initial; --button-main-ink: initial; }')
-    expect(read('components/trak/FamilyFrame.tsx')).toContain('root.dataset.frame = who')
   })
 
   it("Arc's buttons, split buttons, Create, the bell and the calendar read the coach's tokens, and fall back to what they were", () => {

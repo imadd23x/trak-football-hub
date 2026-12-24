@@ -7,6 +7,7 @@ import { TeamTraining } from '@/components/player/TeamTraining'
 import { useAuth } from '@/contexts/AuthContext'
 import { SOURCE_LANGUAGE, useLanguage, useTranslation } from '@/lib/i18n'
 import { TRAINING_THEMES, type TrainingTheme } from '@/lib/training-theme'
+import { RowButton } from '@/components/trak/standard'
 
 /* The two training pages are static HTML in public/trainings, kept exactly as
    designed (white, their own fonts and scripts). vercel.json lets only
@@ -48,14 +49,13 @@ export default function TrainingsPage({ role }: { role: 'coach' | 'player' }) {
           {PAGES.map(p => {
             const selected = p.id === page.id
             return (
-              <button
+              <RowButton
                 key={p.id}
                 role="tab"
-                type="button"
                 aria-selected={selected}
                 // In the family look the bare address is the Trainings page, so the catalogue keeps its own.
                 onClick={() => setParams(p.id === PAGES[0].id && !look ? {} : { page: p.id }, { replace: true })}
-                className="min-h-11 rounded-xl border text-meta font-medium transition-colors"
+                className="min-h-11 rounded-xl border text-meta font-medium"
                 style={{
                   fontFamily: 'var(--t-font)',
                   background: selected ? 'rgb(var(--t-brand) / 0.06)' : 'rgb(var(--t-raised))',
@@ -64,7 +64,7 @@ export default function TrainingsPage({ role }: { role: 'coach' | 'player' }) {
                 }}
               >
                 {t(p.tab)}
-              </button>
+              </RowButton>
             )
           })}
         </div>

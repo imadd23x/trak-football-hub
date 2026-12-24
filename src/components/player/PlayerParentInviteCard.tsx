@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
 import { currentLanguage, SOURCE_LANGUAGE, useTranslation } from '@/lib/i18n'
+import { Button } from '@/components/arc/button/button'
 
 interface PlayerParentInvite {
   id: string
@@ -186,8 +187,7 @@ function PlayerInvitations({ playerUserId, showWhenEmpty, hideWhenLinked }: { pl
         {Object.keys(blockedTokens).length > 0 && <p className="text-caption text-muted-foreground mt-2">
           {t('family:invRetryHint')}
         </p>}
-        <button disabled={!!busyId || query.isFetching} onClick={() => { void refresh() }}
-          className="mt-2 min-h-11 rounded-lg border border-border px-3 text-caption text-foreground disabled:opacity-50">{t('family:invRetry')}</button>
+        <Button type="button" disabled={!!busyId || query.isFetching} onClick={() => { void refresh() }} variant="secondary" className="arc mt-2">{t('family:invRetry')}</Button>
       </div>}
       {invites.map(invite => {
         const valid = Number.isFinite(Date.parse(invite.expires_at)) && Date.parse(invite.expires_at) > now
@@ -203,12 +203,10 @@ function PlayerInvitations({ playerUserId, showWhenEmpty, hideWhenLinked }: { pl
                 : t('family:invWaitingJoin', { date: new Date(invite.expires_at).toLocaleDateString(currentLanguage() === SOURCE_LANGUAGE ? 'en-GB' : currentLanguage(), { day: 'numeric', month: 'short' }) })}
           </p>
           {pending && <div className="flex flex-wrap gap-2 mt-3">
-            {valid && <button onClick={() => { void share(invite) }} disabled={!canShare}
-              className="min-h-11 rounded-lg bg-primary/20 border border-primary/40 px-3 text-caption text-foreground disabled:opacity-50">{t('family:invShare')}</button>}
-            <button onClick={() => { void resend(invite) }} disabled={!!busyId || query.isFetching || query.isError || !!blockedTokens[invite.id]}
-              className="min-h-11 rounded-lg border border-border px-3 text-caption text-foreground disabled:opacity-50">
+            {valid && <Button type="button" onClick={() => { void share(invite) }} disabled={!canShare} variant="secondary" className="arc">{t('family:invShare')}</Button>}
+            <Button type="button" onClick={() => { void resend(invite) }} disabled={!!busyId || query.isFetching || query.isError || !!blockedTokens[invite.id]} variant="secondary" className="arc">
               {busyId === invite.id ? t('family:invResending') : t('family:invResend')}
-            </button>
+            </Button>
           </div>}
           {notice?.id === invite.id && <p role="status" className="mt-2 text-caption text-muted-foreground">{notice.text}</p>}
           {revealed === invite.id && canShare && <label className="block mt-3 text-note text-muted-foreground">

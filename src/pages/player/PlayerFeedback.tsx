@@ -17,6 +17,8 @@ import { useTranslation } from '@/lib/i18n'
 import { AssessmentBands, type AssessmentScores } from '@/components/player/AssessmentBands'
 import { EvaluationProgressCard } from '@/components/player/EvaluationProgressCard'
 import { useEvaluationProgress } from '@/lib/evaluation-progress'
+import { TextButton } from '@/components/trak/standard'
+import { Button } from '@/components/arc/button/button'
 
 // TRAK-401: evaluation is set when this assessment closed a season evaluation (published with no session).
 // TRAK-441 slice 5: the day and the coach, for the coach's page header and "From Coach …".
@@ -32,10 +34,10 @@ function EvaluationProgress({ assessmentId, look = false }: { assessmentId: stri
   const progress = useEvaluationProgress([assessmentId])
   if (progress.isError) return look
     ? <p role="alert" className="text-body text-ink-2">{t('common:couldntLoadProgress')}{' '}
-      <button type="button" onClick={() => void progress.refetch()} className="font-medium text-brand underline underline-offset-2">{t('coachTraining:tryAgain')}</button></p>
+      <TextButton onClick={() => void progress.refetch()} className="underline underline-offset-2">{t('coachTraining:tryAgain')}</TextButton></p>
     : <div role="alert" className="space-y-3">
       <p className="text-muted-foreground">Couldn't load your progress. Please try again.</p>
-      <button onClick={() => void progress.refetch()} className="min-h-11 rounded-xl bg-primary px-5 text-primary-foreground">Retry</button>
+      <Button type="button" onClick={() => void progress.refetch()} variant="secondary" className="arc">Retry</Button>
     </div>
   return <EvaluationProgressCard objectives={progress.data?.get(assessmentId)?.objectives ?? []} look={look} />
 }
@@ -107,7 +109,7 @@ function FeedbackMessage({ account, assessmentId }: { account: { id: string } | 
         {state.status === 'loading' && <p role="status" className="text-muted-foreground">Loading feedback…</p>}
         {state.status === 'error' && <div role="alert" className="space-y-3">
           <p className="text-muted-foreground">Couldn't load feedback. Please try again.</p>
-          <button onClick={() => setAttempt(value => value + 1)} className="min-h-11 rounded-xl bg-primary px-5 text-primary-foreground">Retry</button>
+          <Button type="button" onClick={() => setAttempt(value => value + 1)} variant="secondary" className="arc">Retry</Button>
         </div>}
         {/* An evaluation's note is optional, so no note is not "still writing". */}
         {state.status === 'empty' && !state.evaluation && <p className="text-muted-foreground">Your coach is still writing your feedback.</p>}
@@ -154,7 +156,7 @@ function FeedbackPage({ state, assessmentId, readerId, onRetry }: { state: Feedb
     status={fresh.current ? <StatusPill tone="needs" on="page">{t('common:new')}</StatusPill> : undefined}
     details={loaded?.created ? <span><strong>{evalDay(loaded.created)}</strong></span> : undefined}>
     {!loaded ? <p role="alert" className="text-body text-ink-2">{t('common:couldntLoadFeedback')}{' '}
-      <button type="button" onClick={onRetry} className="font-medium text-brand underline underline-offset-2">{t('coachTraining:tryAgain')}</button></p>
+      <TextButton onClick={onRetry} className="underline underline-offset-2">{t('coachTraining:tryAgain')}</TextButton></p>
       : <div className={familyColumns}>
         {loaded.scores && <section aria-label={t('common:bands')} className={familyCard}>
           <h2 className={`${familyH2} mb-3`}>{t('common:bands')}</h2><BandBars assessment={loaded.scores} />

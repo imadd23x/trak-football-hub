@@ -14,6 +14,7 @@ import { reportMonth, reportPeriod, useFamilyReports, useReportShown } from '@/l
 import { wasOpened } from '@/lib/games/news'
 import { firstName } from '@/lib/parent-data'
 import { useTranslation } from '@/lib/i18n'
+import { TextButton } from '@/components/trak/standard'
 
 /* TRAK-529 (Reports 6/10, Imad 21 Nov): one sent report as the player and his parents read it, opened from Home's
    Latest report. The coach's report (ReportBody) under the family's page header: the player's own copy, with his job
@@ -42,7 +43,7 @@ function Report({ as, childId, readerId, childName }: { as: As; childId: string;
       {childName && <span><UserRound size={14} strokeWidth={1.75} aria-hidden="true" />{childName}</span>}
     </>}>
     {reports.isError ? <p role="alert" className="text-body text-ink-2">{t('common:couldntLoadReport')}{' '}
-      <button type="button" onClick={() => { void reports.refetch() }} className="font-medium text-brand">{t('coachTraining:tryAgain')}</button></p>
+      <TextButton onClick={() => { void reports.refetch() }}>{t('coachTraining:tryAgain')}</TextButton></p>
       : one ? <ReportBody report={one.report} name={one.report.player_name} note={one.note} reader={as} idp={idp} coach={one.coachName} />
       : <p className="text-body text-ink-2">{t('coachSquad:reportNotFound')}</p>}
   </FamilyPage>

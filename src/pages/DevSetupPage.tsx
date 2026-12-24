@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { requireDevPassword } from '@/lib/dev-credentials'
 import { supabase } from '@/integrations/supabase/client'
+import { TextButton } from '@/components/trak/standard'
+import { Button } from '@/components/arc/button/button'
 
 const COACH_ID  = '11111111-1111-1111-1111-111111111111'
 const PLAYER_ID = '22222222-2222-2222-2222-222222222222'
@@ -311,25 +313,23 @@ export default function DevSetupPage() {
       {done ? (
         <div className="w-full space-y-2">
           <div className="text-center py-3 text-caption font-semibold text-success">All done!</div>
-          <button onClick={() => navigate('/')}
-            className="w-full py-4 rounded-xl bg-brand text-on-brand font-semibold text-caption">
+          <Button type="button" onClick={() => navigate('/')} size="lg" className="arc w-full">
             Go to app →
-          </button>
+          </Button>
         </div>
       ) : (
-        <button onClick={run} disabled={running}
-          className="w-full py-4 rounded-xl bg-brand text-on-brand font-semibold text-caption disabled:opacity-50 transition-opacity">
+        <Button type="button" onClick={run} disabled={running} size="lg" className="arc w-full">
           {running ? 'Setting up...' : 'Run Setup →'}
-        </button>
+        </Button>
       )}
 
       <p className="text-note text-ink-3 mt-4 text-center" style={{ fontFamily: 'var(--t-font-mono)' }}>
         Note: Disable "Confirm email" in Supabase Auth settings if sign-up fails
       </p>
 
-      <button onClick={() => navigate('/')} className="mt-3 text-note text-ink-3 hover:text-ink-2">
+      <TextButton onClick={() => navigate('/')} className="mt-3 text-note text-ink-3 hover:text-ink-2">
         ← Back to landing
-      </button>
+      </TextButton>
     </div>
   )
 }

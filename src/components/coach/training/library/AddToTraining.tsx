@@ -16,6 +16,7 @@ import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { Button } from '@/components/arc/button/button'
 import { shownTitle } from '@/lib/event-title'
+import { TextButton } from '@/components/trak/standard'
 
 /* TRAK-391 (Drill Library 6/11, parent TRAK-384): Add to training, on a drill's page. A pop-up lists the trainings
    coming up (of the squad picked at the top, or all); picking one opens Plan session with the drill added as a new
@@ -78,9 +79,9 @@ function AddToPlan({ name, state, isIt }: { name: string; state: PlannerState; i
       className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-brand/30 bg-brand/10 px-4 text-body font-medium text-brand hover:bg-brand/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
       <Check aria-hidden size={18} />{t('coachTraining:libAddedTo', { day: gameWhen(added).day })}</Link>
       : <Button size="lg" className="w-full" disabled={coming.pending} onClick={() => setOpen(true)}><Plus aria-hidden size={18} />{t('coachTraining:libAddToTraining')}</Button>}
-    {added && <button type="button" onClick={() => setOpen(true)}
-      className="justify-self-center rounded px-1 text-caption font-medium text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-      {t('coachTraining:libAddToAnother')}</button>}
+    {added && <TextButton onClick={() => setOpen(true)}
+      className="justify-self-center px-1 text-caption">
+      {t('coachTraining:libAddToAnother')}</TextButton>}
 
     <BottomSheet className="arc" open={open} onOpenChange={setOpen} detents={[0.92]} title={t('coachTraining:libWhichTraining', { name })}
       description={t('coachTraining:libJoinsPlan')}>

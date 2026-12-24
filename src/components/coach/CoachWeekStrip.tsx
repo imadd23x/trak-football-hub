@@ -172,7 +172,7 @@ export function NextStep({ item, coachId, roster, onChanged, small = false }: {
     const rows = roster?.filter(p => row.squad == null || p.age_group?.trim() === row.squad)
     if (!rows) return go(t('coachHome:share'), () => {}, true)
     // TRAK-497: Arc's green button like every next step (it was a 36 px pill of its own).
-    return <span className="arc"><ShareEventButton arc="next-step" small={small} text={whatsAppShareText(shareableFromRow(row, squadLabelFrom(rows)), { childNames: rows.map(p => p.player_name ?? '').filter(Boolean) })}>
+    return <span className="arc"><ShareEventButton as="next-step" small={small} text={whatsAppShareText(shareableFromRow(row, squadLabelFrom(rows)), { childNames: rows.map(p => p.player_name ?? '').filter(Boolean) })}>
       <ShareIcon size={16} tight />{t('coachHome:share')}
     </ShareEventButton></span>
   }

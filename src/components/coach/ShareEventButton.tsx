@@ -22,45 +22,27 @@ export function ShareIcon({ size = 16, tight = false }: { size?: number; tight?:
  * before. Either way nothing is sent until the coach picks a chat. The message carries its
  * own event link, so only `text` is shared.
  */
-export function ShareEventButton({ text, className, children, arc, small = false, 'aria-label': label }: {
+export function ShareEventButton({ text, children, as = 'secondary', small = false, 'aria-label': label }: {
   text: string
-  className?: string
   children?: ReactNode
-  /** TRAK-427: Arc's secondary button, as the pop-up's other actions. Without a share sheet it opens WhatsApp's link in
-   *  a new tab on click, so it is a button, not a link. */
-  arc?: boolean | 'next-step'
+  /** 'main': the pop-up's one main button (a cancelled event's). 'next-step' (TRAK-497): Home's week, sized as every next
+   *  step. Otherwise one of the pop-up's other actions (TRAK-427). Without a share sheet it opens WhatsApp's link in a
+   *  new tab on click, so it is a button, not a link. */
+  as?: 'main' | 'secondary' | 'next-step'
   /** TRAK-561: a next step at Details' size (Home's week). */
   small?: boolean
   'aria-label'?: string
 }) {
-  if (arc) {
-    // TRAK-497: as a next step (Home's week), the green primary every next step is; elsewhere the secondary.
-    const step = arc === 'next-step'
-    return (
-      <Button variant={step ? 'primary' : 'secondary'} size={step ? (small ? NEXT_STEP_SMALL : NEXT_STEP_SIZE) : undefined} className={step && !small ? NEXT_STEP_WIDTH : undefined} aria-label={label}
-        onClick={() => {
-          if (canShareSheet()) navigator.share({ text }).catch(() => {})
-          else window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer')
-        }}>
-        {children}
-      </Button>
-    )
-  }
-  if (canShareSheet()) {
-    return (
-      <button type="button" aria-label={label} className={className}
-        onClick={() => {
-          // Closing the sheet without a chat rejects with AbortError; that's the coach's choice.
-          navigator.share({ text }).catch(() => {})
-        }}>
-        {children}
-      </button>
-    )
-  }
+  const step = as === 'next-step'
   return (
-    <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer"
-      aria-label={label} className={className}>
+    <Button variant={as === 'secondary' ? 'secondary' : 'primary'} size={step ? (small ? NEXT_STEP_SMALL : NEXT_STEP_SIZE) : undefined}
+      className={step ? (small ? undefined : NEXT_STEP_WIDTH) : as === 'main' ? 'arc w-full' : undefined} aria-label={label}
+      onClick={() => {
+        // Closing the sheet without a chat rejects with AbortError; that's the coach's choice.
+        if (canShareSheet()) navigator.share({ text }).catch(() => {})
+        else window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer')
+      }}>
       {children}
-    </a>
+    </Button>
   )
 }

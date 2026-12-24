@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { useTranslation } from '@/lib/i18n'
 import { LockIcon } from '@/components/icons/LockIcon'
 import { Tooltip } from '@/components/arc/tooltip/tooltip'
+import { IconButton } from '@/components/trak/standard'
 
 /** Imad's lock at a card's top right (TRAK-328): "Only you can see this" on hover, focus or a tap. `what` names it for
  *  screen readers. On Tactics & analysis, and the evaluation's How they scored (TRAK-374).
@@ -15,10 +16,9 @@ export function OnlyYou({ what, name, small = false }: { what?: string; name?: s
   const said = useId()
   const words = name ? t('coachMatches:onlyNameSees', { name }) : t('coachMatches:onlyYouSee')
   return <Tooltip content={words} openOnTap>
-    <button type="button" aria-label={what ? t('coachMatches:whoSees', { what }) : words} aria-describedby={what ? said : undefined}
-      className={`${small ? '-m-2 size-8' : '-m-1.5 size-9'} grid shrink-0 place-items-center rounded-full text-ink-2 transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}>
+    <IconButton label={what ? t('coachMatches:whoSees', { what }) : words} aria-describedby={what ? said : undefined} className={small ? '-m-2 size-8' : '-m-1.5 size-9'}>
       <LockIcon size={small ? 17 : 20} />
       {what && <span id={said} hidden>{words}</span>}
-    </button>
+    </IconButton>
   </Tooltip>
 }

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { toast } from 'sonner';
 import { LANGUAGES, showLanguage, useLanguage } from '@/lib/i18n';
+import { Chip } from '@/components/trak/standard';
 
 // TRAK-410: English / Ελληνικά before signing in, top right of the sign-in screen.
 // TRAK-412 (Kostas, 8 Dec): also on the pages an email's button opens (a parent's invitation, setting up an invited
@@ -18,13 +19,12 @@ export function LanguageSwitch() {
       {LANGUAGES.map(option => {
         const on = option.code === language;
         return (
-          <button
+          <Chip
             key={option.code}
-            type="button"
             lang={option.code}
-            aria-pressed={on}
+            on={on}
             onClick={() => { void choose(option.code); }}
-            className="min-h-11 px-3 rounded-full text-note transition-colors"
+            className="min-h-11 px-3 rounded-full text-note"
             style={{
               fontFamily: 'var(--t-font)',
               color: on ? 'rgb(var(--t-brand))' : 'rgb(var(--t-ink-3))',
@@ -33,7 +33,7 @@ export function LanguageSwitch() {
             }}
           >
             {option.name}
-          </button>
+          </Chip>
         );
       })}
     </div>

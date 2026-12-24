@@ -41,6 +41,7 @@ import { Textarea } from '@/components/arc/textarea/textarea'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { MoveIcon, RemoveIcon } from '@/components/trak/IconAction'
 import { PlanReview, type ReviewRow } from '@/components/arc/blocks/plan-review/plan-review'
+import { TextButton } from '@/components/trak/standard'
 
 /* TRAK-340 (Training redo 2/5, spec TRAK-338, 2 Nov prototype): Plan session. A plan is a list of parts; the coach goes
    through them one step each, then Review, and saves the plan whole. A new plan starts from the parts the coach saved
@@ -286,8 +287,8 @@ function PlannerBody({ training, saved, draft, past, players, open, logistics, c
               // The tiles in a row share one height, so their View drill links line up.
               return <li key={`${d.source}:${d.trak_drill ?? d.club_drill ?? d.drill_id ?? d.name}`} className="grid grid-rows-[1fr_auto] gap-1">
                 <DrillTile drill={d} picked={isSameDrill(d, part.drill)} tag={tagFor(d, part.type, all, usage, bookmarks)} onPick={() => pick(d)} />
-                {lib && <button type="button" aria-label={t('coachTraining:viewDrillNamed', { name: lib.name })} onClick={() => setViewing(lib)}
-                  className="justify-self-start rounded px-1 py-1 text-caption font-medium text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t('coachTraining:viewDrill')}</button>}
+                {lib && <TextButton label={t('coachTraining:viewDrillNamed', { name: lib.name })} onClick={() => setViewing(lib)}
+                  className="justify-self-start px-1 py-1 text-caption">{t('coachTraining:viewDrill')}</TextButton>}
                 {/* TRAK-641: a club drill's View drill opens its own page; the draft keeps the plan meanwhile. */}
                 {d.source === 'club' && d.club_drill && <Link to={clubDrillPath(d.club_drill)} aria-label={t('coachTraining:viewDrillNamed', { name: d.name })}
                   className="justify-self-start rounded px-1 py-1 text-caption font-medium text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t('coachTraining:viewDrill')}</Link>}

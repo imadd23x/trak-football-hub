@@ -36,6 +36,7 @@ import { ChipGroup } from '@/components/arc/chip-group/chip-group'
 import { Button } from '@/components/arc/button/button'
 import { PageTop } from '@/components/coach/PageTop'
 import { useLanguage, useTranslation } from '@/lib/i18n'
+import { Chip, IconButton, RowButton } from '@/components/trak/standard'
 
 /* TRAK-387 (Drill Library 3/11, parent TRAK-384): Training › Drills is the new Library, from the 8 Nov mockup. Find a
    drill (results take the place of everything else while the coach types), My drills and All drills, then "What kind
@@ -194,13 +195,13 @@ const SHELF_GRID = 'grid grid-cols-2 gap-2.5 tablet:-m-1 tablet:gap-4 tablet:ove
 
 function ShowAll({ count, name, onShow }: { count: number; name: string; onShow: () => void }) {
   const { t } = useTranslation()
-  return <button type="button" onClick={onShow} aria-label={t('coachTraining:rowShowAllAria', { count, row: name })}
-    className="flex h-full min-h-[120px] w-full flex-col items-start justify-center rounded-2xl border border-line bg-raised p-4 text-left text-ink hover:bg-ground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary tablet:p-5">
+  return <RowButton onClick={onShow} label={t('coachTraining:rowShowAllAria', { count, row: name })}
+    className="flex h-full min-h-[120px] w-full flex-col items-start justify-center rounded-2xl border border-line bg-raised p-4 text-left text-ink hover:bg-ground  tablet:p-5">
     <span className="mb-1.5 font-kit kit-row leading-none text-brand">{count}</span>
     <span className="text-body font-semibold">{t('coachTraining:rowShowAll')}</span>
     <span className="text-meta text-ink-3">{name}</span>
     <ChevronRight aria-hidden size={20} className="mt-2.5 text-brand" />
-  </button>
+  </RowButton>
 }
 
 /** Every drill in rows of five, each with Show all. Above them: Arc's Expanding search (it opens a drill; it doesn't
@@ -290,11 +291,10 @@ function DrillList({ adding }: { adding?: Builder }) {
             count: n => t('coachTraining:searchCount', { count: n }), clear: t('coachTraining:searchClear') }} />
       </div>
       {!kind && <div className="arc"><DropdownMenu label={row ? rowName(row.key) : clubRow ? rowName(CLUB) : mine ? t('coachTraining:forObjectives') : t('coachTraining:libAllDrills')} items={filter} /></div>}
-      <button type="button" aria-pressed={saved} onClick={() => setShow(saved ? '' : SAVED)}
-        className={`inline-flex h-11 items-center gap-2 rounded-xl border px-3.5 text-body font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${saved ? 'border-brand/30 bg-brand/10 text-brand' : 'border-line bg-surface text-ink hover:bg-raised'}`}>
+      <Chip on={saved} onClick={() => setShow(saved ? '' : SAVED)} className="inline-flex items-center gap-2">
         <Bookmark aria-hidden size={16} strokeWidth={2} fill={saved ? 'currentColor' : 'none'} />{t('coachTraining:savedDrills')}
         <span className={`font-kit kit-row ${saved ? 'text-brand' : 'text-ink-3'}`}>{savedCount}</span>
-      </button>
+      </Chip>
     </div>
     {/* TRAK-884: the cards as an outline until the squad's drills are known. */}
     {!squad || (mine && objectives.isLoading) ? <LoadingSkeleton label={t('coachTraining:libLoadingDrills')} rows={3} />
@@ -520,7 +520,6 @@ export function AllDrills() {
 
 /* ── A drill ──────────────────────────────────────────────────────────── */
 
-const STEPPER_BUTTON = 'inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-strong bg-surface text-ink hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 /** The drill page as the coach left it, kept in its history entry: a page laid out again (phone ↔ laptop) or opened
  *  again with Back comes back the same. */
@@ -588,9 +587,9 @@ function DrillBody({ drill, start, squadName }: { drill: LibraryDrill; start: Sq
     <div className="grid gap-3.5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
       <div className="flex flex-wrap items-center justify-end gap-2.5" role="group" aria-label={t('coachTraining:libPlayersToday')}>
         <span className="text-caption text-ink-2">{t('coachTraining:libPlayersToday')}</span>
-        <button type="button" className={STEPPER_BUTTON} aria-label={t('coachTraining:libOneFewer')} disabled={players <= PLAYERS_TODAY.min} onClick={() => count(-1)}><Minus aria-hidden size={18} /></button>
+        <IconButton label={t('coachTraining:libOneFewer')} disabled={players <= PLAYERS_TODAY.min} onClick={() => count(-1)} kind="outlined" className="size-10 text-ink"><Minus aria-hidden size={18} /></IconButton>
         <span className="min-w-[30px] text-center text-card font-medium tabular-nums text-ink" aria-live="polite">{players}</span>
-        <button type="button" className={STEPPER_BUTTON} aria-label={t('coachTraining:libOneMore')} disabled={players >= PLAYERS_TODAY.max} onClick={() => count(1)}><Plus aria-hidden size={18} /></button>
+        <IconButton label={t('coachTraining:libOneMore')} disabled={players >= PLAYERS_TODAY.max} onClick={() => count(1)} kind="outlined" className="size-10 text-ink"><Plus aria-hidden size={18} /></IconButton>
       </div>
       <DrillPitch drill={drill} players={players} level={level} />
       <PitchKey legend={fitted.legend} />

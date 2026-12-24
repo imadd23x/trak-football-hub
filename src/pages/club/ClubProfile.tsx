@@ -8,6 +8,7 @@ import { IconHowItWorks } from '@/components/icons/TrakIcons'
 import { toast } from 'sonner'
 import { useParked } from '@/components/trak/parked'
 import { useTranslation } from '@/lib/i18n'
+import { RowButton } from '@/components/trak/standard'
 
 export default function ClubProfile() {
   const { t } = useTranslation()
@@ -133,9 +134,9 @@ export default function ClubProfile() {
           <p className="mt-1 text-note" style={{ color: 'rgb(var(--t-ink-3))', lineHeight: 1.5 }}>
             {t('parked:joinCodeHint')}
           </p>
-          <button
+          <RowButton
             onClick={copyCode}
-            className="mt-3 w-full flex items-center justify-between px-4 py-3 rounded-xl transition-colors"
+            className="mt-3 w-full flex items-center justify-between px-4 py-3 rounded-xl"
             style={{ background: 'rgb(var(--t-brand) / 0.06)', border: '1px solid rgb(var(--t-brand) / 0.2)' }}
           >
             <span className="text-heading" style={{ fontFamily: 'var(--t-font-mono)', fontWeight: 500, color: 'rgb(var(--t-brand))', letterSpacing: '0.08em' }}>
@@ -145,15 +146,15 @@ export default function ClubProfile() {
               ? <Check size={18} style={{ color: 'rgb(var(--t-success))' }} />
               : <Copy size={18} style={{ color: 'rgb(var(--t-brand) / 0.5)' }} />
             }
-          </button>
+          </RowButton>
         </ClubCard>
       )}
 
       {/* Nav rows */}
       <div className="space-y-2.5 mb-8">
-        <button
+        <RowButton
           onClick={() => navigate('/how-it-works')}
-          className="w-full flex items-center justify-between rounded-2xl p-4 text-left transition-colors"
+          className="w-full flex items-center justify-between rounded-2xl p-4 text-left"
           style={{ background: 'rgb(var(--t-surface))', border: '1px solid rgb(var(--t-line))' }}
         >
           <div className="flex items-center gap-3">
@@ -171,11 +172,11 @@ export default function ClubProfile() {
             </div>
           </div>
           <ChevronRight size={18} className="text-ink-3" />
-        </button>
+        </RowButton>
 
-        <button
+        <RowButton
           onClick={() => navigate('/settings')}
-          className="w-full flex items-center justify-between rounded-2xl p-4 text-left transition-colors"
+          className="w-full flex items-center justify-between rounded-2xl p-4 text-left"
           style={{ background: 'rgb(var(--t-surface))', border: '1px solid rgb(var(--t-line))' }}
         >
           <div className="flex items-center gap-3">
@@ -193,7 +194,7 @@ export default function ClubProfile() {
             </div>
           </div>
           <ChevronRight size={18} className="text-ink-3" />
-        </button>
+        </RowButton>
       </div>
 
     </ClubShell>

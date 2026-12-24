@@ -6,6 +6,7 @@ import { slotsOf } from '@/lib/games/formations'
 import { lastName } from '@/lib/games/evaluation'
 import { Markings } from '@/components/coach/squad/formations/FormationBoard'
 import { topOf } from '@/lib/squad/formation-board'
+import { RowButton } from '@/components/trak/standard'
 
 /* TRAK-926 (mockup #evaluation-u18): Player evaluation's pitch and bench. The line-up as it locked at kick-off,
    portrait and attacking up on a phone, attacking right from a laptop. A tap on anyone who played opens them; the open
@@ -47,8 +48,8 @@ export function EvaluationPitch({ label, shape, starters, open, onOpen }: {
       if (!face) return []
       const on = face.id === open
       const spot = { '--pl': at(x), '--pt': at(topOf(y)), '--ll': at(100 - topOf(y)), '--lt': at(x) } as CSSProperties
-      return [<button key={slot} type="button" style={spot} disabled={!face.played} aria-pressed={on} aria-label={said(face)} onClick={() => onOpen(face.id)}
-        className="absolute left-[var(--pl)] top-[var(--pt)] grid -translate-x-1/2 -translate-y-1/2 justify-items-center gap-1.5 rounded-xl text-note font-semibold text-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surface disabled:opacity-40 laptop:left-[var(--ll)] laptop:top-[var(--lt)]">
+      return [<RowButton key={slot} style={spot} disabled={!face.played} aria-pressed={on} label={said(face)} onClick={() => onOpen(face.id)}
+        className="absolute left-[var(--pl)] top-[var(--pt)] grid -translate-x-1/2 -translate-y-1/2 justify-items-center gap-1.5 rounded-xl text-note font-semibold text-surface focus-visible:ring-surface disabled:opacity-40 laptop:left-[var(--ll)] laptop:top-[var(--lt)]">
         <span className="relative grid">
           <Avatar name={face.name} src={face.picture} size="lg" aria-hidden="true" className={`${ON_PITCH} ${on
             ? '!size-[52px] shadow-[0_0_0_3px_rgb(var(--t-surface)),0_4px_14px_rgb(0_0_0/.3)] laptop:!size-[62px]'
@@ -56,7 +57,7 @@ export function EvaluationPitch({ label, shape, starters, open, onOpen }: {
           {face.done && <span aria-hidden="true" data-mark="done" className={`${TICK} -right-1.5 -top-1 size-5`}><Check size={12} strokeWidth={3} /></span>}
         </span>
         <span aria-hidden="true" className={`max-w-[88px] truncate ${on ? 'rounded-full bg-surface px-2.5 py-0.5 text-ink' : ''}`}>{lastName(face.name)}</span>
-      </button>]
+      </RowButton>]
     })}
   </div>
 }
@@ -71,8 +72,8 @@ export function EvaluationBench({ label, faces, open, onOpen }: {
       {faces.map(face => {
         const on = face.id === open
         return <li key={face.id} className="flex-none laptop:min-w-0">
-          <button type="button" disabled={!face.played} aria-pressed={on} aria-label={`${said(face)}, ${face.detail}`} onClick={() => onOpen(face.id)}
-            className={`flex w-full items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surface disabled:opacity-[.42] motion-safe:transition-colors ${
+          <RowButton disabled={!face.played} aria-pressed={on} label={`${said(face)}, ${face.detail}`} onClick={() => onOpen(face.id)}
+            className={`flex w-full items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-3 text-left focus-visible:ring-surface disabled:opacity-[.42] motion-safe:transition-colors ${
               on ? 'bg-surface text-ink' : 'bg-surface/[.08] enabled:hover:bg-surface/[.16]'}`}>
             <span className="relative grid">
               <Avatar name={face.name} src={face.picture} size="md" aria-hidden="true" className={`${ON_PITCH} !size-[34px] ${face.done && !on ? 'shadow-[0_0_0_2px_rgb(var(--t-surface))]' : ''}`} />
@@ -82,7 +83,7 @@ export function EvaluationBench({ label, faces, open, onOpen }: {
               <b className="truncate text-caption font-semibold">{lastName(face.name)}</b>
               <span className="truncate text-note opacity-70">{face.detail}</span>
             </span>
-          </button>
+          </RowButton>
         </li>
       })}
     </ul>

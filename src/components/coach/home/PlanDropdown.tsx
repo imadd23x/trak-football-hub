@@ -15,6 +15,7 @@ import { rulerWeeks, type RulerWeek } from '@/lib/season-plan-page'
 import { shownObjective } from '@/lib/objective-words'
 import { useTranslation } from '@/lib/i18n'
 import { useMatchPlans, useSquadMatches } from './useSquadMatches'
+import { RowButton } from '@/components/trak/standard'
 
 /* TRAK-923 (Coach reimagined 2/6, mockup 19 Dec): what a shared season plan's row on Home opens to. The report line in
    pine (one point per report day: sent white, the due one yellow, coming ones outlined, today a small white dot); the
@@ -63,10 +64,10 @@ export function PlanDropdown({ coachId, squad, plan, onOpenPlayer }: {
             {progressLabel(group.key)}<b className={`${KIT} kit-row text-ink`}>{group.players.length}</b>
           </span>
           {group.players.length > 0 && <span className="flex flex-wrap gap-1.5">{group.players.map(p => (
-            <button key={p.id} type="button" title={p.player_name} aria-label={t('seasonPlan:openPlayerObjectives', { name: p.player_name })}
-              onClick={() => onOpenPlayer(p.id)} className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <RowButton key={p.id} title={p.player_name} label={t('seasonPlan:openPlayerObjectives', { name: p.player_name })}
+              onClick={() => onOpenPlayer(p.id)} className="rounded-full">
               <PlayerFace name={p.player_name} playerId={p.id} size="md" aria-hidden="true" />
-            </button>))}
+            </RowButton>))}
           </span>}
         </li>)}
       </ul>

@@ -42,8 +42,7 @@ Rules:
 
 - **The next step is orange, on every role** (Imad, 22 Dec). The button Trak wants pressed next is a solid `you`
   pill with `on-you` words (5.2:1). The rules for how many are in [Components](components.md) ("Buttons"). Built
-  for the coach (TRAK-862, TRAK-977). Parent, academy and signed-out screens still have pine main buttons until
-  TRAK-985, and the player's follow the look until TRAK-984.
+  for every role (TRAK-862, TRAK-977, TRAK-985) but the player, whose buttons follow the look until TRAK-984.
 - **Brand means "selected".** A picked choice, the current tab and Next between steps are pine. So is a next step
   on a list row (`pine-buttons`), which is never orange. A tick, a completed state or a "saved" message is
   `success`, not `brand`. The pitch is `pitch`.

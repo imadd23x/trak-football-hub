@@ -20,6 +20,7 @@ import { CoachTrailProvider, TrailLink, type Trail } from '@/components/coach/Co
 import { useTranslation } from '@/lib/i18n'
 import { useOwnAvatarUrl } from '@/hooks/use-own-avatar-url'
 import { FamilyFrame } from '@/components/trak/FamilyFrame'
+import { RowButton } from '@/components/trak/standard'
 
 /* TRAK-259 (Imad, 22 Oct): the coach's frame, around every coach page.
    Laptop: Arc's sidebar rail (the club, Home, Calendar, Squads, Library, then
@@ -156,8 +157,8 @@ export function CoachMenuButton({ name }: { name: string }) {
   const { t } = useTranslation()
   const photo = useOwnAvatarUrl() // TRAK-460
   if (wide || !frame) return null
-  return <button type="button" onClick={frame.openMenu} aria-label={t('nav:openMenu')} aria-haspopup="dialog"
-    className="arc flex-none rounded-full transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+  return <RowButton onClick={frame.openMenu} label={t('nav:openMenu')} aria-haspopup="dialog"
+    className="arc flex-none rounded-full transition-transform active:scale-95">
     <Avatar name={name} src={photo ?? undefined} size="md" />
-  </button>
+  </RowButton>
 }

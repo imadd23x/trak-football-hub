@@ -2,14 +2,12 @@ import type { ReactNode } from 'react'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 
 /* The season plan's pitch-ready look (Tarek, 24 Nov, season_plan_pitch_ready_mockup.html), kept in one place so the
-   Squad page and a player's page read the same as /coach/season-plan: white cards with a firm border and chunky
-   buttons (its headings, lists and statuses follow Pen since TRAK-852, below). TRAK-189: every colour is a role token
+   Squad page and a player's page read the same as /coach/season-plan: white cards with a firm
+   border (its headings, lists and statuses follow Pen since TRAK-852, below). TRAK-189: every colour is a role token
    (in the light theme `line` is the mockup's slate-300, `ink` and `brand` its slate-900, `raised` its slate-100), so
    the look follows the coach's theme. */
 export const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 export const CARD = 'rounded-2xl border-2 border-line bg-surface shadow-sm'
-export const BTN = `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-line bg-surface px-4 py-2 text-caption font-semibold text-ink transition-colors hover:border-ink disabled:opacity-50 print:hidden ${FOCUS}`
-export const BTN_DARK = `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-brand bg-brand px-4 py-2 text-caption font-semibold text-on-brand shadow-sm transition-colors hover:bg-brand/90 disabled:opacity-50 print:hidden ${FOCUS}`
 /** TRAK-968 (Mist, TRAK-964): a match or training state's Arc tone as its Mist pill's. Shared, ready and published
  *  are done; what waits on the coach needs; anything else is a plain fact. The status pill is StatusPill. */
 export const mistTone = (tone: string): 'done' | 'needs' | 'fact' =>
@@ -33,7 +31,6 @@ export const MORE = `rounded text-caption font-medium text-ink hover:underline $
 export const PAST_ROW = `flex min-h-14 w-full items-center gap-2 rounded-2xl border border-line bg-surface px-4 text-left text-body font-medium text-ink transition-colors hover:bg-raised/60 ${FOCUS}`
 /** A section's heading, and the same for a block's title inside a page (an h3 or h4 in place). */
 export const HEADING = 'text-heading font-medium text-ink'
-export const PILL = (on: boolean) => `min-h-[38px] rounded-lg border-2 px-3 py-1.5 text-note font-extrabold transition-colors ${FOCUS} ${on ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface text-ink hover:border-ink'}`
 /** The squad badge beside a page's title ("U16 · 15 Players"). */
 export const BADGE = 'inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-surface px-3 py-1.5 text-note font-extrabold tracking-tight text-ink'
 

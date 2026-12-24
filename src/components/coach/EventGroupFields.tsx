@@ -18,6 +18,7 @@ import { Textarea } from '@/components/arc/textarea/textarea'
 import { Switch } from '@/components/arc/switch/switch'
 import { Button } from '@/components/arc/button/button'
 import { currentLanguage, useTranslation } from '@/lib/i18n'
+import { TextButton } from '@/components/trak/standard'
 
 /* TRAK-689 (Imad, 2 Dec): an event's details in groups, each edited on its own from the event's page. These are one
    group's fields; EventLogistics lists the groups, opens one and saves it. No theme is asked (his word, 2 Dec). */
@@ -94,7 +95,7 @@ export function EventGroupFields({ group, row, draft, onChange, venues, childNam
     <div className="grid gap-1">
       <TimePicker label={t('coachSchedule:meet')} value={form.meetTime} onChange={meetTime => setForm({ meetTime })}
         minuteStep={5} format="24h" placeholder={t('coachSchedule:sameAsStart')} emptyAt={halfHourBefore(form.time)} disabled={!form.time} />
-      {form.meetTime && <button type="button" onClick={() => setForm({ meetTime: '' })} className="justify-self-start text-meta text-ink-2 underline">{t('coachSchedule:noSeparateMeet')}</button>}
+      {form.meetTime && <TextButton onClick={() => setForm({ meetTime: '' })} className="justify-self-start text-meta text-ink-2 underline">{t('coachSchedule:noSeparateMeet')}</TextButton>}
     </div>
     <Labelled label={t('coachSchedule:length')}>
       <SegmentedControl label={t('coachSchedule:length')} value={String(form.duration)} onValueChange={next => setForm({ duration: Number(next) })}

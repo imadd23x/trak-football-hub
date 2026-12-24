@@ -9,6 +9,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { BANDS, BAND_TEXT } from '@/lib/types'
 import { useTranslation } from '@/lib/i18n'
 import { bandWord } from '@/lib/band-words'
+import { IconButton } from '@/components/trak/standard'
 
 // TRAK-410: the page's words are in howTrakWorks.json; each band's line is band_<band>.
 type BandKey = 'exceptional' | 'good' | 'steady' | 'developing' | 'difficult'
@@ -37,18 +38,11 @@ export default function HowTrakWorks() {
     <MobileShell>
       {/* Top bar; a frame has its own. */}
       {!inFrame && <div className="pt-3 pb-3 flex items-center gap-3">
-        <button
+        <IconButton
           onClick={() => navigate(-1)}
-          className="flex items-center justify-center"
-          style={{
-            width: 32, height: 32, borderRadius: 999,
-            background: 'rgb(var(--t-surface))', border: '1px solid rgb(var(--t-line))',
-            color: 'rgb(var(--t-ink))',
-          }}
-          aria-label={t('common:back')}
-        >
+          label={t('common:back')} kind="outlined" className="size-9">
           <ArrowLeft size={14} />
-        </button>
+        </IconButton>
         <span className="text-body font-medium text-ink" style={{ fontFamily: 'var(--t-font)' }}>
           {t('howTrakWorks:title')}
         </span>

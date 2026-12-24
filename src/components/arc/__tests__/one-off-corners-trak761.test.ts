@@ -18,11 +18,10 @@ describe('TRAK-761: one-off places follow the corner around them', () => {
     expect(list).toMatch(/className="flex items-center gap-3(\.5)? rounded-2xl-inset /)
   })
 
-  it('rounded-2xl-inset is the list corner − 1 in every theme: 15, Next-gen 7, Hellenic and Gold 9', () => {
+  it('rounded-2xl-inset is the list corner − 1 in every look: 15 (TRAK-984)', () => {
     const css = read('index.css')
     expect(css).toMatch(/^\.rounded-2xl-inset \{ border-radius: 15px; \}/m)
-    expect(css).toMatch(/^:root\.trak-nextgen \.rounded-2xl-inset \{ border-radius: 7px; \}/m)
-    expect(css).toMatch(/^:root\.trak-nextgen\[data-palette\] \.rounded-2xl-inset \{ border-radius: 9px; \}/m)
+    expect(css.match(/\.rounded-2xl-inset \{/g)).toHaveLength(1)
   })
 
   it('Squad search: the clear button sits 8 px from the box\'s side (1 border + 7)', () => {

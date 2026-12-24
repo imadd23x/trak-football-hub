@@ -98,7 +98,7 @@ function AddToCalendarButtons({ onAdded, compact = false }: { onAdded?: () => vo
     }
   }
 
-  // TRAK-985: on a parent's Home the orange button is the coach's news, so the calendar card's are outlined.
+  // TRAK-985: on Home the main button is the coach's news, so the calendar card's are outlined.
   const button = (app: CalendarApp, main = false) => (
     <Button type="button" key={app} disabled={busy} onClick={() => void add(l => l[app], CALENDAR_APP_LABEL[app], app !== 'apple')} variant={main ? 'primary' : 'secondary'} className="arc w-full">
       {t('family:calAddTo', { app: CALENDAR_APP_LABEL[app] })}
@@ -107,7 +107,7 @@ function AddToCalendarButtons({ onAdded, compact = false }: { onAdded?: () => vo
 
   return (
     <div className="space-y-2">
-      {button(first, !compact || who === 'you')}
+      {button(first, !compact)}
       {!showOthers ? (
         <Button type="button" onClick={() => setShowOthers(true)} variant="ghost" className="arc w-full">{t('family:calOther')}</Button>
       ) : <>

@@ -42,7 +42,8 @@ Rules:
 
 - **The next step is orange, on every role** (Imad, 22 Dec). The button Trak wants pressed next is a solid `you`
   pill with `on-you` words (5.2:1). The rules for how many are in [Components](components.md) ("Buttons"). Built
-  for every role (TRAK-862, TRAK-977, TRAK-985) but the player, whose buttons follow the look until TRAK-984.
+  for every role (TRAK-862, TRAK-977, TRAK-985). In a player's Next-gen, Hellenic Olympic and Gold the button takes
+  the look's own colour instead, `brand` with `on-brand` words (TRAK-984).
 - **Brand means "selected".** A picked choice, the current tab and Next between steps are pine. So is a next step
   on a list row (`pine-buttons`), which is never orange. A tick, a completed state or a "saved" message is
   `success`, not `brand`. The pitch is `pitch`.
@@ -147,5 +148,5 @@ The choice is saved on the device (`src/lib/player-theme.ts`). `PlayerFrame` put
 the player's own day shades for bands and events. Dark Trak, and the other three themes in Dark and Light, set their
 own colours in `src/index.css`.
 
-Until TRAK-984 lands, Next-gen, Hellenic Olympic and Gold also write in Inter and have their own corners, and the
-player's main buttons are not yet pills in the look's colour. Don't build on either.
+A look changes colours only (TRAK-984): the font, the sizes, the corners and the pieces are Trak's in all eight. The
+main button is a pill in the look's colour. `e2e/player-look-colours-trak984.spec.ts` compares every player page.

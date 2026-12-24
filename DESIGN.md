@@ -199,7 +199,6 @@ do what its row says.
 |---|---|---|
 | One page header | TRAK-982 | Coach: `PageTop`. Other roles: reuse that role's nearest header. Don't draw a ninth |
 | Tabs, segmented controls, chips | TRAK-983 | New screens follow the rule now |
-| A player's look changes colours only | TRAK-984 | Don't add a font, a corner or a piece per look |
 | One card shell, three named kinds | TRAK-986 | New cards use `SectionCard`. Don't hand-build a shell |
 | One event row | TRAK-989 | Reuse that role's existing row. Don't draw a fourth |
 | Skeletons on every page | TRAK-990 | A new page loads with a skeleton now |

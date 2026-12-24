@@ -75,7 +75,7 @@ function HomeLook({ userId }: { userId: string }) {
   const joining = useJoining(useFamilyFeature('idp'))
   if (joining && openedAt(userId, userId, 'welcome', joining.squadPlayerId) == null) return <Navigate to={JOINING_WELCOME} replace />
   return <MobileShell width="page">
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 pb-4 laptop:pt-6">
+    <div data-home="" className="grid grid-cols-[minmax(0,1fr)] gap-6 pb-4 laptop:pt-6">
       <SelfReflectionCard />
       <JoiningCard />
       {upcoming.isError && !upcoming.data ? <LoadError what={t('common:yourEvents')} onRetry={() => { void upcoming.refetch() }} retrying={upcoming.isFetching} />

@@ -168,7 +168,7 @@ export function WeekDayRows({ childId, events, changed }: { childId: string; eve
     : <p className="m-0 px-5 pb-5 text-caption text-ink-3">{t('coachHome:nothingPlanned')}</p>
 }
 
-type Waiting = { at: string; key: string; node: ReactNode }
+type Waiting = { at: string; key: string; node: ReactNode; /** Still waits for an answer here (Done, Got it). */ asks?: boolean }
 
 /** One thing waiting that opens elsewhere: its icon, what it is, a line under it, and Open. */
 function OpenRow({ icon, title, line, to, label, action }: { icon: ReactNode; title: string; line: string; to: string; label: string; action?: string }) {
@@ -233,16 +233,19 @@ export function FromCoach({ childId }: { childId: string }) {
       line={evaluation.opponent ? t('common:howYouDidAgainst', { opponent: evaluation.opponent }) : matchDay(evaluation, 'EEE d MMM')}
       to={`/player/matches/${encodeURIComponent(evaluation.event_id)}`} label={t('common:coachsEvaluation')} /> }] : []),
     ...waiting.map(task => ({ at: task.sent_at, key: `task-${task.task_id}`,
+      asks: !task.answered || task.outdated,
       node: <TaskCard task={task} offline={!online} line={false} onAnswer={undo => send(task, undo)} /> })),
-    ...homework.map(h => ({ at: h.starts_on, key: `homework-${h.id}`, node: <HomeworkRow homework={h} today={today} line={false} /> })),
+    ...homework.map(h => ({ at: h.starts_on, key: `homework-${h.id}`, asks: doneThisWeek(h, today) < h.per_week, node: <HomeworkRow homework={h} today={today} line={false} /> })),
     ...(joining ? [{ at: joining.joinedAt, key: `joining-${joining.squadPlayerId}`, node: <OpenRow icon={<MessageCircleQuestion size={18} />}
       title={t('reflection:aboutYourGame')} line={t('reflection:threeQuestions')} to={JOINING} label={t('reflection:aboutYourGame')}
       action={t('reflection:start')} /> }] : []),
   ].sort((a, b) => b.at.localeCompare(a.at))
   if (!items.length) return null
+  // TRAK-984: the first row still to answer has Home's main button; the rows under it are pine.
+  const next = items.findIndex(item => item.asks)
   const names = [...new Set([fresh?.coachName, evaluation?.coach_name, ...waiting.map(task => task.coach_name), homework.length ? coach : undefined, joining?.coach].map(name => name?.trim()).filter(Boolean))]
   const heading = names.length > 1 ? t('common:fromYourCoaches') : fromCoach(names[0])
-  return <section aria-labelledby="home-from-coach" className="arc grid gap-3">
+  return <section data-from-coach="" aria-labelledby="home-from-coach" className="arc grid gap-3">
     <SectionLabel id="home-from-coach"><span className="inline-flex items-center gap-2">
       {heading}
       <span aria-label={t('common:waitingCount', { count: items.length })} className="grid min-w-5 place-items-center rounded-full bg-ink px-1.5 text-note font-semibold tracking-normal text-surface">
@@ -250,7 +253,7 @@ export function FromCoach({ childId }: { childId: string }) {
       </span>
     </span></SectionLabel>
     <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${card}`}>
-      {items.map(item => <li key={item.key}>{item.node}</li>)}
+      {items.map((item, index) => <li key={item.key} className={index === next ? undefined : 'pine-buttons'}>{item.node}</li>)}
     </ul>
   </section>
 }

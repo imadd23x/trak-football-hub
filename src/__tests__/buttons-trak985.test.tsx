@@ -1,19 +1,13 @@
 /**
- * TRAK-985 (Imad, 22 Dec): every role's buttons are pills and the next step is orange, but a player's follow the
- * player's look (TRAK-984). Screens are built with Arc's Button and four shared pieces, never a <button> of their own.
+ * TRAK-985: screens are built with Arc's Button and four shared pieces, never a <button> of their own. The orange pill
+ * itself is checked in player-look-colours-trak984 (every look) and coach-orange-trak862.
  */
 import { createRef } from 'react'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import postcss from 'postcss'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
-import { CoachLayout } from '@/components/coach/CoachLayout'
 import { Chip, IconButton, RowButton, TextButton } from '@/components/trak/standard'
-
-const auth = vi.hoisted(() => ({ role: null as string | null }))
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ profile: auth.role ? { role: auth.role } : null }) }))
 
 const ROOT = join(process.cwd(), 'src')
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
@@ -22,35 +16,7 @@ const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true 
   return /(?<!\.test)\.tsx$/.test(entry.name) ? [path.slice(ROOT.length + 1)] : []
 })
 
-/** Whether the page's root takes the orange pill, by the rule that sets it in index.css. */
-const orangePill = () => {
-  const rules: string[] = []
-  postcss.parse(readFileSync(join(ROOT, 'index.css'), 'utf8')).walkDecls('--radius-button', decl => {
-    if (decl.value === '9999px') rules.push((decl.parent as postcss.Rule).selector)
-  })
-  expect(rules).toHaveLength(1)
-  return document.documentElement.matches(rules[0])
-}
-const openAs = (role: string | null, path: string) => {
-  auth.role = role
-  render(<MemoryRouter initialEntries={[path]}><CoachLayout /></MemoryRouter>)
-}
-afterEach(() => { cleanup(); delete document.documentElement.dataset.layout; delete document.documentElement.dataset.person })
-
-describe('orange pills (TRAK-985)', () => {
-  it.each([
-    ['a coach', 'coach', '/coach/home'], ['a parent', 'parent', '/parent/home'], ['an academy', 'club', '/club/home'],
-    ['nobody signed in', null, '/'], ['a player setting up their login', 'player', '/onboarding/player'],
-  ])('%s has them', (_who, role, path) => {
-    openAs(role, path)
-    expect(orangePill()).toBe(true)
-  })
-
-  it.each(['/player/home', '/settings', '/dashboard'])("a player on %s keeps the player's look", path => {
-    openAs('player', path)
-    expect(orangePill()).toBe(false)
-  })
-})
+afterEach(cleanup)
 
 describe('the shared button pieces', () => {
   it('no screen draws a <button> of its own', () => {

@@ -33,7 +33,7 @@ export function ForYou({ childId, as, childFirst = '' }: { childId: string; as: 
                   <span className="truncate text-caption text-ink-3">{when}</span>
                 </span>
                 <span className="text-caption text-ink-2">{alert.title}</span>
-                <span className="mt-auto"><Button size="sm" variant={as === 'parent' && index ? 'secondary' : 'primary'} onClick={() => navigate(alert.path)}>{alert.action}</Button></span>
+                <span className="mt-auto"><Button size="sm" variant={index ? 'secondary' : 'primary'} onClick={() => navigate(alert.path)}>{alert.action}</Button></span>
               </div>
             </li>
           })}

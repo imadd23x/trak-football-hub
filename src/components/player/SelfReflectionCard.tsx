@@ -89,7 +89,7 @@ export function SelfReflectionCard() {
       <p className="m-0 text-caption text-ink-3">{coach ? t('reflection:coachReads', { name: coach }) : t('reflection:coachReadsUnnamed')}</p>
     </div>
   </div>
-  return <section aria-labelledby="home-reflection" className="arc grid gap-3.5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+  return <section data-lead="" aria-labelledby="home-reflection" className="arc grid gap-3.5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
     <p className="m-0 text-caption text-ink-3">{t('reflection:reportDay', { date: format(parseISO(day), 'EEE d MMM', { locale: dateLocale() }) })}</p>
     <h2 id="home-reflection" className="m-0 text-card font-medium leading-tight text-ink">{t('reflection:yourReflection')}</h2>
     {youngSquad(plan.squad) && <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-line px-3 py-1 text-caption text-ink-2">
@@ -105,7 +105,7 @@ export function JoiningCard() {
   const navigate = useNavigate()
   const joining = useJoining(useFamilyFeature('idp'))
   if (!joining) return null
-  return <section aria-labelledby="home-joining" className="arc grid gap-3.5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+  return <section data-lead="" aria-labelledby="home-joining" className="arc grid gap-3.5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
     <p className="m-0 text-caption text-ink-3">{t('reflection:threeQuestions')}</p>
     <h2 id="home-joining" className="m-0 text-card font-medium leading-tight text-ink">
       {joining.coach ? t('reflection:tellCoach', { name: joining.coach }) : t('reflection:tellCoachUnnamed')}

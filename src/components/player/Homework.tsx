@@ -6,7 +6,7 @@ import { useFamilyFeature } from '@/components/trak/parked'
 import { useMarkHomeworkDone, useMyHomework, type MyHomework } from '@/lib/my-homework'
 import { useAcademyZone } from '@/lib/my-season'
 import { refusalText } from '@/lib/refusal-words'
-import { doneThisWeek, homeworkName, homeworkRuns } from '@/lib/training/library/homework'
+import { doneThisWeek, homeworkName, homeworkRuns, homeworkWeek } from '@/lib/training/library/homework'
 import { useOnline } from '@/lib/online'
 import { dayIn } from '@/lib/watch-first'
 import { useTranslation } from '@/lib/i18n'
@@ -35,7 +35,7 @@ export function HomeworkDone({ homework, today, wide = false }: { homework: MyHo
       <Check size={16} aria-hidden="true" />{t('common:homeworkWeekDone')}
     </span>
   }
-  const done = () => mark.mutate(homework.id, {
+  const done = () => mark.mutate({ id: homework.id, week: homeworkWeek(homework, today) }, {
     onError: (error: { code?: string; message?: string }) =>
       toast(error.code === 'P0001' || error.code === '42501' ? refusalText(error.message ?? '') : t('common:taskDidntSave')),
   })

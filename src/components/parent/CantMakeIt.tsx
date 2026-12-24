@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, type Query, type QueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
 import { supabase } from '@/integrations/supabase/client'
 import { format, parseISO } from 'date-fns'
 import { Button as ArcButton } from '@/components/arc/button/button'
@@ -8,6 +9,7 @@ import { eventHeading, type PlayerEvent } from '@/lib/player-events'
 import { ABSENCE_REASONS, absenceReasonWord, type AbsenceReason } from '@/lib/absence-reasons'
 import { dateLocale, useTranslation } from '@/lib/i18n'
 import { refusalText } from '@/lib/refusal-words'
+import { useShowFirst } from '@/lib/show-first'
 
 /** TRAK-949 (J4): the database's refusals say why (absence_target's 42501, a reason not on the list's 22023); anything
  *  else, such as no connection, is one clear line, not the browser's "TypeError: Failed to fetch". */
@@ -36,6 +38,37 @@ async function fetchAbsence(childId: string, eventId: string, signal: AbortSigna
 export const closed = (event: PlayerEvent) => event.status === 'cancelled' || event.date < new Date().toLocaleDateString('en-CA')
   || (event.time !== null && !!event.startsAt && Date.parse(event.startsAt) <= Date.now())
 
+type Answer = { reason: string | null } | null
+/** TRAK-991: the answer shows first, on the event's own page and on every list of the child's events (each reads its
+ *  answers as a map, by event), and goes back to what it was when the save fails. */
+function useAbsenceAnswer(child: string, eventId: string, onFailed: (error: Error & { code?: string }) => void) {
+  const reads = ['parent', 'absence', child], own = [...reads, eventId]
+  const lists = { queryKey: reads, predicate: (query: Query) => query.state.data instanceof Map }
+  const put = (client: QueryClient, answer: Answer) => {
+    client.setQueryData<Answer>(own, now => now === undefined ? undefined : answer)
+    client.setQueriesData<Map<string, string | null>>(lists, now => {
+      const next = new Map(now)
+      if (answer) next.set(eventId, answer.reason); else next.delete(eventId)
+      return next
+    })
+  }
+  return useShowFirst<Answer>({
+    reads, thing: () => eventId, onFailed,
+    save: async answer => {
+      const { error } = answer
+        ? await supabase.rpc('report_cant_make_it', { p_event_id: eventId, p_child: child, p_reason: answer.reason || undefined })
+        : await supabase.rpc('undo_cant_make_it', { p_event_id: eventId, p_child: child })
+      if (error) throw error
+    },
+    show: (answer, client) => {
+      const listed = client.getQueriesData<Map<string, string | null>>(lists).map(([, list]) => list).find(list => list?.has(eventId))
+      const before: Answer = client.getQueryData<Answer>(own) ?? (listed ? { reason: listed.get(eventId) ?? null } : null)
+      put(client, answer)
+      return () => put(client, before)
+    },
+  })
+}
+
 /** `self`: the player reporting for themselves, at or above their academy's
  *  consent age (TRAK-183). The words say "you"; the database decides.
  *  `onDone`: inside CantMakeItButton's sheet, it opens on the reasons and closes the sheet when sent or cancelled. */
@@ -46,21 +79,13 @@ export function CantMakeIt({ event, child, self = false, onDone, full = false }:
   // TRAK-411: a player reporting for themselves reads "you" (σου in Greek); a guardian reads the child's name (σας).
   const who = self ? 'you' : 'parent'
   const reasonId = useId()
-  const client = useQueryClient()
   const [writing, setWriting] = useState(!!onDone)
   const [reason, setReason] = useState<AbsenceReason | ''>('')
   const key = ['parent', 'absence', child.id, event.id]
   const absence = useQuery({ queryKey: key, queryFn: ({ signal }) => fetchAbsence(child.id, event.id, signal) })
-  const change = useMutation({
-    mutationFn: async (report: boolean) => {
-      const { error } = report
-        ? await supabase.rpc('report_cant_make_it', { p_event_id: event.id, p_child: child.id, p_reason: reason || undefined })
-        : await supabase.rpc('undo_cant_make_it', { p_event_id: event.id, p_child: child.id })
-      if (error) throw error
-    },
-    // TRAK-231: the whole child's absences, so the week strip's marks follow too.
-    onSuccess: () => { setWriting(false); setReason(''); onDone?.(); return client.invalidateQueries({ queryKey: ['parent', 'absence', child.id] }) },
-  })
+  // In the sheet the reasons are gone by the time a save fails, so a toast says it; on the page the line sits by its button.
+  const change = useAbsenceAnswer(child.id, event.id, error => { if (onDone) toast.error(problemText(error, who, t)) })
+  const tell = () => { setWriting(false); change.mutate({ reason: reason || null }, { onSuccess: () => setReason(''), onError: () => setWriting(true) }); onDone?.() }
 
   if (closed(event)) return null
   const refusal = change.error && <p role="alert" className="text-caption text-destructive mt-2">{problemText(change.error, who, t)}</p>
@@ -75,7 +100,7 @@ export function CantMakeIt({ event, child, self = false, onDone, full = false }:
         : absence.data ? <>
           <p className="text-caption text-foreground">{t(`family:told_${who}`, { name: child.name })}</p>
           {absenceReasonWord(absence.data.reason) && <p className="text-caption text-muted-foreground mt-1">{absenceReasonWord(absence.data.reason)}</p>}
-          <ArcButton type="button" disabled={change.isPending} onClick={() => change.mutate(false)} variant="secondary" className="mt-3">{t('common:undoAnswer')}</ArcButton>
+          <ArcButton type="button" disabled={change.isPending} onClick={() => change.mutate(null)} variant="secondary" className="mt-3">{t('common:undoAnswer')}</ArcButton>
           {refusal}
         </> : writing ? <>
           {/* TRAK-249 (Imad, 21 Oct; list 13 Nov): a fixed choice, no text box, so no health details can be typed. */}
@@ -87,7 +112,7 @@ export function CantMakeIt({ event, child, self = false, onDone, full = false }:
             </label>)}
           </div>
           <div className="flex gap-2 mt-3">
-            <ArcButton type="button" disabled={change.isPending} onClick={() => change.mutate(true)} >{t(`family:tellCoach_${who}`)}</ArcButton>
+            <ArcButton type="button" disabled={change.isPending} onClick={tell}>{t(`family:tellCoach_${who}`)}</ArcButton>
             <ArcButton type="button" onClick={() => { change.reset(); if (onDone) onDone(); else setWriting(false) }} variant="secondary">{t('common:cancel')}</ArcButton>
           </div>
           {refusal}
@@ -120,17 +145,8 @@ export function CantMakeItButton({ event, child, self = false }: { event: Player
  *  database refuses it after kick-off. Only the player's own rows show it, so its words say "you". */
 export function UndoCantMakeIt({ event, child, label }: { event: PlayerEvent; child: { id: string }; label: string }) {
   const { t } = useTranslation()
-  const client = useQueryClient()
-  const undo = useMutation({
-    mutationFn: async () => {
-      const { error } = await supabase.rpc('undo_cant_make_it', { p_event_id: event.id, p_child: child.id })
-      if (error) throw error
-    },
-    onSuccess: () => client.invalidateQueries({ queryKey: ['parent', 'absence', child.id] }),
-  })
+  // The row says "Can't make it" again before the save is done, so this button is gone if it fails: a toast.
+  const undo = useAbsenceAnswer(child.id, event.id, error => toast.error(problemText(error, 'you', t)))
   if (closed(event)) return null
-  return <span className="grid justify-items-end gap-1">
-    <ArcButton variant="secondary" size="sm" loading={undo.isPending} onClick={() => undo.mutate()}>{label}</ArcButton>
-    {undo.error && <span role="alert" className="text-caption text-danger">{problemText(undo.error, 'you', t)}</span>}
-  </span>
+  return <ArcButton variant="secondary" size="sm" loading={undo.isPending} onClick={() => undo.mutate(null)}>{label}</ArcButton>
 }

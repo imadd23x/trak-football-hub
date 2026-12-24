@@ -47,15 +47,20 @@ describe('the shared button pieces', () => {
   })
 
   it.each([['icon', IconButton], ['row', RowButton], ['chip', Chip], ['text', TextButton]] as const)(
-    'the %s piece shows a press and keyboard focus, takes a ref and stays off when disabled', (_name, Piece) => {
+    'the %s piece shows keyboard focus, takes a ref and stays off when disabled', (_name, Piece) => {
       const ref = createRef<HTMLButtonElement>()
       const click = vi.fn()
       render(<Piece ref={ref} label="Open" disabled onClick={click}>Open</Piece>)
       const button = screen.getByRole('button', { name: 'Open' })
       expect(ref.current).toBe(button)
-      expect(button.className).toMatch(/enabled:active:/)
       expect(button.className).toMatch(/focus-visible:ring-2/)
       fireEvent.click(button)
       expect(click).not.toHaveBeenCalled()
     })
+
+  // TRAK-991: the press is one rule for every link, button and choice; press-and-saves-trak991.spec.ts sees it on the pages.
+  it('the press is the one shared rule, and no piece draws its own', () => {
+    expect(readFileSync(join(ROOT, 'index.css'), 'utf8')).toMatch(/:where\(a\[href\], button:enabled,[^{]*:where\(:active\)[^{]*\{ opacity: \.75; \}/)
+    expect(readFileSync(join(ROOT, 'components/trak/standard/pressable.tsx'), 'utf8')).not.toMatch(/active:/)
+  })
 })

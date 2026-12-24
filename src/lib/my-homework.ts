@@ -1,7 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import type { Band } from '@/lib/self-reflection'
+import { useShowFirst } from '@/lib/show-first'
 
 /* TRAK-827 (IDP 17/27, index TRAK-810): the player's homework (row security shows the player their own, never a parent),
    with the week of each Done, and Done itself. mark_homework_done() counts no more than the weekly number in a week and
@@ -27,15 +28,22 @@ export function useMyHomework(enabled = true) {
   })
 }
 
-/** Done, once; the list is read again either way, so a refusal ("Done for this week") shows what is true. */
+/** Done, once. TRAK-991: the week's count changes at once, and goes back when the save fails. The list is read again
+ *  either way, so a refusal ("Done for this week") shows what is true. */
 export function useMarkHomeworkDone() {
   const { user } = useAuth()
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: async (homeworkId: string) => {
-      const { error } = await supabase.rpc('mark_homework_done', { p_homework_id: homeworkId })
+  const reads = myHomeworkKey(user?.id)
+  return useShowFirst<{ id: string; week: number }>({
+    reads, thing: change => change.id,
+    save: async ({ id }) => {
+      const { error } = await supabase.rpc('mark_homework_done', { p_homework_id: id })
       if (error) throw error
     },
-    onSettled: () => client.invalidateQueries({ queryKey: myHomeworkKey(user?.id) }),
+    show: ({ id, week }, client) => {
+      const weeks = (change: (weeks: number[]) => number[]) => client.setQueryData<MyHomework[]>(reads,
+        now => now?.map(homework => homework.id === id ? { ...homework, weeks: change(homework.weeks) } : homework))
+      weeks(now => [...now, week])
+      return () => weeks(now => now.filter((_, i) => i !== now.lastIndexOf(week)))
+    },
   })
 }

@@ -34,7 +34,7 @@ export function RowWhen({ id, day, time, off = false }: { id?: string; day: stri
 }
 
 /** What `open` gets: spread it on the link or button that opens the event. It covers the whole row. */
-export type OpenProps = { className: string; children: ReactNode; 'aria-labelledby': string }
+export type OpenProps = { className: string; children: ReactNode; 'aria-labelledby': string; 'data-cover': '' }
 
 /* The name's link covers the row (its ::after); the row's own buttons and links sit above it. */
 const COVER = "block max-w-full text-left focus-visible:outline-none focus-visible:ring-0 after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-primary"
@@ -60,13 +60,13 @@ export function EventRow({ kind, day, time, name, sub, cancelled = false, open, 
   const id = useId()
   const [when, title, where, state] = ['when', 'name', 'where', 'state'].map(part => `${id}-${part}`)
   const words = <p id={title} className={cn('m-0 break-words text-body font-medium', cancelled ? 'text-ink-3 line-through' : 'text-ink')}>{name}</p>
-  return <article aria-labelledby={title} className="relative [container-type:inline-size] transition-colors hover:bg-raised/60">
+  return <article aria-labelledby={title} data-press="" className="relative [container-type:inline-size] transition-colors hover:bg-raised/60">
     <div className="flex flex-wrap items-center gap-3 p-4 pl-7">
       <span aria-hidden="true" data-kind={kind} className="absolute inset-y-4 left-3.5 w-[3px] rounded-sm"
         style={{ background: cancelled ? CANCELLED_COLOR : BAR[kind] }} />
       <RowWhen id={when} day={day} time={time} off={cancelled} />
       <div className="grid min-w-0 flex-1">
-        {open ? open({ className: COVER, children: words, 'aria-labelledby': [when, title, sub && where, status && state].filter(Boolean).join(' ') }) : words}
+        {open ? open({ className: COVER, children: words, 'data-cover': '', 'aria-labelledby': [when, title, sub && where, status && state].filter(Boolean).join(' ') }) : words}
         {/* TRAK-508: no kind word on screen; the bar says it. A screen reader still hears it. */}
         <span className="sr-only">{t(WORD[kind])}</span>
         {sub && <span id={where} className={cn('min-w-0 break-words text-meta text-ink-2', ABOVE)}>{sub}</span>}

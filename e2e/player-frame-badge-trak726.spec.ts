@@ -73,7 +73,7 @@ test('phone: the badge on Home opens My card, which has no badge of its own', as
   expect(unexpected).toEqual([])
 })
 
-test('phone: More leads with My card, his position under it, then Stats, then Profile', async ({ page, context }) => {
+test('phone: More leads with My card, his position under it, then Stats, then Settings', async ({ page, context }) => {
   const { unexpected, errors } = await open(page, context, 390, 844, FRAME)
   await page.getByRole('tablist', { name: 'Player' }).getByRole('tab', { name: 'More' }).click()
   const rows = page.getByRole('dialog', { name: 'More' }).getByRole('link')

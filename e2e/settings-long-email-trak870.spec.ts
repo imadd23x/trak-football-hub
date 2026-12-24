@@ -43,13 +43,10 @@ async function backend(context: BrowserContext, email: string, unexpected: strin
   })
 }
 
-/** On a laptop the frame widens the page after its first paint: wait for Settings' side menu before measuring. */
+/** On a laptop the frame widens the page after its first paint: wait for the Settings list before measuring. */
 async function settled(page: Page, width: number) {
   if (width < 1024) return
-  await expect.poll(() => page.getByRole('navigation', { name: 'Settings sections' }).evaluate(nav => {
-    const tops = [...nav.querySelectorAll('button')].map(button => Math.round(button.getBoundingClientRect().top))
-    return tops.length > 5 && new Set(tops).size === tops.length
-  }), { message: 'the Settings menu never moved beside the sections' }).toBe(true)
+  await expect(page.getByRole('navigation', { name: 'Settings', exact: true }).getByRole('link', { name: 'Account' })).toHaveAttribute('aria-current', 'page')
 }
 
 /** The Email row: its value's box, the label's box, the right edge of the rows' line, and where the domain starts. */
@@ -75,7 +72,7 @@ for (const [label, width, height] of [['laptop 1440', 1440, 900], ['phone 390', 
     page.on('pageerror', error => errors.push(error.message))
     await page.setViewportSize({ width, height })
     await backend(context, LONG, unexpected)
-    await page.goto('/settings')
+    await page.goto('/parent/profile/account') // TRAK-992: the email is in Account, a row on the parent's Profile
     await settled(page, width)
 
     const row = await emailRow(page, LONG)
@@ -93,7 +90,7 @@ test('laptop 1440: an email that fits stays on one line', async ({ page, context
   const unexpected: string[] = []
   await page.setViewportSize({ width: 1440, height: 900 })
   await backend(context, SHORT, unexpected)
-  await page.goto('/settings')
+  await page.goto('/parent/profile/account') // TRAK-992: the email is in Account, a row on the parent's Profile
   await settled(page, 1440)
 
   const row = await emailRow(page, SHORT)

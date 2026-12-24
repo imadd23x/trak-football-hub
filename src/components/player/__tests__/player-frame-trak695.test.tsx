@@ -13,7 +13,7 @@ import { table, rpc, rpcRows } from '../../../../tests/msw/supabase'
 import { SIDE_MENU_QUERY } from '@/lib/side-menu-screen'
 import { sectionOf } from '@/components/player/PlayerFrame'
 
-const SECTIONS = ['Home', 'Events', 'Development', 'Matches', 'Stats', 'My card', 'Profile']
+const SECTIONS = ['Home', 'Events', 'Development', 'Matches', 'Stats', 'My card', 'Settings']
 const realMatchMedia = window.matchMedia
 /** 'laptop' 1440, 'sideways' a tablet held sideways (1024), 'phone' 390. */
 function screenIs(kind: 'laptop' | 'sideways' | 'phone') {
@@ -100,7 +100,7 @@ describe('TRAK-695: the player frame', () => {
     expect(screen.getByRole('button', { name: 'Expand sidebar' })).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('a phone: four tabs and More; More lists My card, Stats and Profile, and stays marked on them', async () => {
+  it('a phone: four tabs and More; More lists My card, Stats and Settings (TRAK-992), and stays marked on them', async () => {
     screenIs('phone')
     renderApp('/player/development')
     // TRAK-856: the look is always on, so Development opens on Objectives; that move would close a More opened before it
@@ -111,7 +111,7 @@ describe('TRAK-695: the player frame', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Development' })).toBeInTheDocument()
     await userEvent.click(within(bar).getByRole('tab', { name: 'More' }))
     const sheet = await screen.findByRole('dialog', { name: 'More' })
-    expect(within(sheet).getAllByRole('link').map(link => link.textContent?.trim())).toEqual(['My card', 'Stats', 'Profile'])
+    expect(within(sheet).getAllByRole('link').map(link => link.textContent?.trim())).toEqual(['My card', 'Stats', 'Settings'])
     // TRAK-726: My card's row also carries the shirt badge, which has its own name
     await userEvent.click(within(sheet).getByRole('link', { name: /My card/ }))
     await waitFor(() => expect(window.location.pathname).toBe('/player/card'))

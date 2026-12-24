@@ -13,8 +13,12 @@ export const COACH_SCREEN_PATH: Record<CoachScreen, string> = {
 }
 
 /** Design rules A7b (Imad, 23 Dec): a page opened from a nav row's page (a match, a player, Drills) is an opened page.
- *  Its own next step is the one orange button there, so Create is white on it; on the nav rows' pages Create is orange. */
-export const openedPage = (path: string) => !Object.values(COACH_SCREEN_PATH).includes(path.replace(/\/+$/, '') || '/')
+ *  Its own next step is the one orange button there, so Create is white on it; on the nav rows' pages Create is orange.
+ *  TRAK-992: Settings is an opened page too (its Save is the orange button). */
+export const openedPage = (path: string) => {
+  const page = path.replace(/\/+$/, '') || '/'
+  return page === COACH_SCREEN_PATH.settings || !Object.values(COACH_SCREEN_PATH).includes(page)
+}
 
 /** Training › Past trainings: where the old log's Sessions history and session pages send old links (TRAK-426, TRAK-783). */
 export const PAST_TRAININGS_PATH = `${COACH_SCREEN_PATH.training}/past`
@@ -71,6 +75,7 @@ export function tabOf(path: string): { label: string; href: string } {
 }
 
 /** Pages with no bottom bar on a phone before (TRAK-254's `sideMenuOnly`) keep none: their own actions sit at the bottom,
- *  and Back leaves them. Settings, the manual and a player's page. (The old log's Add and Edit session went in TRAK-783.)
- *  TRAK-907: a player's report, whose Preview and Done sit at the bottom. */
-export const BARLESS = /^\/(settings|coach\/(how-trak-works|assess|squad\/player\/.+|evaluation\/.+))$/
+ *  and Back leaves them. The manual and a player's page. (The old log's Add and Edit session went in TRAK-783.)
+ *  TRAK-907: a player's report, whose Preview and Done sit at the bottom. TRAK-992: Settings has the bar, as in its
+ *  mockup: its save bar sits under the field now, not at the bottom. */
+export const BARLESS = /^\/coach\/(how-trak-works|assess|squad\/player\/.+|evaluation\/.+)$/

@@ -75,8 +75,8 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
       await page.screenshot({ path: info.outputPath(`parent-home-${label}.png`), fullPage: true })
     }
 
-    // Settings, which a parent reaches through the coach frame, has the look; so does the page after signing out.
-    await page.goto('/settings')
+    // Account, a row on the parent's Profile (TRAK-992), has the look; so does the page after signing out.
+    await page.goto('/parent/profile/account')
     await expect.poll(() => look(page)).toEqual(DAY)
     await page.getByRole('button', { name: 'Sign out' }).click()
     await expect(page).not.toHaveURL(/\/(parent|settings)/)

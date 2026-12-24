@@ -55,18 +55,19 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
-function mount() {
+// TRAK-992: Language is a Settings row with its own page, two rows and a tick on the chosen one.
+function mount(row = 'language') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  return render(<QueryClientProvider client={client}><MemoryRouter><ParentChildrenProvider><Settings /></ParentChildrenProvider></MemoryRouter></QueryClientProvider>)
+  return render(<QueryClientProvider client={client}><MemoryRouter initialEntries={[`/settings/${row}`]}><ParentChildrenProvider><Settings /></ParentChildrenProvider></MemoryRouter></QueryClientProvider>)
 }
 
 describe('TRAK-406: Settings → Language', () => {
   it('shows English and Ελληνικά, each in its own language, with English picked', async () => {
     mount()
-    const choice = await screen.findByRole('group', { name: 'Language' })
+    const choice = await screen.findByRole('radiogroup', { name: 'Language' })
     expect(choice).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: 'Ελληνικά' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('radio', { name: 'English' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Ελληνικά' })).not.toBeChecked()
   })
 
   it('switches to Greek at once and saves it on the account', async () => {
@@ -78,28 +79,27 @@ describe('TRAK-406: Settings → Language', () => {
       return HttpResponse.json({ language: body.language })
     }))
     mount()
-    fireEvent.click(await screen.findByRole('button', { name: 'Ελληνικά' }))
+    fireEvent.click(await screen.findByRole('radio', { name: 'Ελληνικά' }))
     await waitFor(() => expect(state.success).toHaveBeenCalledWith('Το Trak είναι πλέον στα Ελληνικά.'))
     expect(saved).toEqual([{ language: 'el' }])
     expect(state.refreshProfile).toHaveBeenCalled()
     expect(currentLanguage()).toBe('el')
     expect(document.documentElement.lang).toBe('el')
     // The page itself is now Greek.
-    expect(screen.getByRole('button', { name: 'Ελληνικά' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('group', { name: 'Γλώσσα' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Αποσύνδεση/ })).toBeInTheDocument()
-    expect(screen.getByText('Ηλικιακή κατηγορία')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Ελληνικά' })).toBeChecked()
+    expect(screen.getByRole('radiogroup', { name: 'Γλώσσα' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Γλώσσα' })).toBeInTheDocument()
     // And back to English the same way.
-    fireEvent.click(screen.getByRole('button', { name: 'English' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'English' }))
     await waitFor(() => expect(state.success).toHaveBeenLastCalledWith('Trak is in English now.'))
-    expect(screen.getByRole('button', { name: /Sign out/ })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Language' })).toBeInTheDocument()
     expect(saved).toEqual([{ language: 'el' }, { language: 'en' }])
   })
 
   it('keeps Greek on this device and says so when the account save fails', async () => {
     server.use(http.patch(`${SUPABASE_URL}/rest/v1/profiles`, () => HttpResponse.json({ message: 'Unavailable' }, { status: 503 })))
     mount()
-    fireEvent.click(await screen.findByRole('button', { name: 'Ελληνικά' }))
+    fireEvent.click(await screen.findByRole('radio', { name: 'Ελληνικά' }))
     await waitFor(() => expect(state.error).toHaveBeenCalledWith(
       'Άλλαξε μόνο σε αυτή τη συσκευή. Δεν αποθηκεύτηκε στον λογαριασμό σας· δοκιμάστε ξανά.'))
     expect(state.success).not.toHaveBeenCalled()
@@ -111,7 +111,7 @@ describe('TRAK-406: Settings → Language', () => {
     for (const role of ['parent', 'player'] as const) {
       state.role = role
       mount()
-      expect(await screen.findByRole('group', { name: 'Language' })).toBeInTheDocument()
+      expect(await screen.findByRole('radiogroup', { name: 'Language' })).toBeInTheDocument()
       cleanup()
     }
   })

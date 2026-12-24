@@ -211,14 +211,19 @@ describe('TRAK-259: the coach\'s frame', { timeout: 20_000 }, () => {
 
   // TRAK-425 (Imad, 11 Nov): Assess joined them. Its own Back and Next bar is the one bar at the bottom of a phone.
   it('keeps the phone bar off pages that had none: their own actions sit at the bottom', async () => {
-    for (const path of ['/settings', '/coach/how-trak-works', '/coach/squad/player/sp-1', '/coach/assess'])
+    for (const path of ['/coach/how-trak-works', '/coach/squad/player/sp-1', '/coach/assess'])
       expect(BARLESS.test(path)).toBe(true)
-    for (const path of ['/coach/home', '/coach/squad', '/coach/training'])
+    // TRAK-992: Settings and its rows' pages have the bar: the save bar sits under its field now.
+    for (const path of ['/coach/home', '/coach/squad', '/coach/training', '/settings', '/settings/account'])
       expect(BARLESS.test(path)).toBe(false)
     screenIs(false)
+    renderApp('/coach/how-trak-works')
+    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
+    expect(screen.queryByRole('tablist', { name: 'Coach' })).toBeNull()
+    cleanup()
     renderApp('/settings')
     expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument()
-    expect(screen.queryByRole('tablist', { name: 'Coach' })).toBeNull()
+    expect(screen.getByRole('tablist', { name: 'Coach' })).toBeInTheDocument()
   })
 
   it("TRAK-283: Games joins the nav only where the academy's switch is on", async () => {

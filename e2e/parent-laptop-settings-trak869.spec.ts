@@ -1,8 +1,9 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
-// TRAK-869, found in TRAK-855's live check (17 Dec). On a laptop a parent's Settings was 640 px wide, under the 720 px
-// the Arc settings block needs for its side menu, so it showed a phone's row of tabs: "Calendar" cut at the card's
-// edge, How Trak works and Account hidden beyond it with no scrollbar. And the side menu cut a long name mid-word.
+// TRAK-869, found in TRAK-855's live check (17 Dec). On a laptop a parent's Settings showed a phone's row of tabs:
+// "Calendar" cut at the card's edge, How Trak works and Account hidden beyond it with no scrollbar. And the side menu
+// cut a long name mid-word. TRAK-992: a parent's Settings rows are on their Profile, a list beside the opened row on a
+// laptop and a column of rows on a phone, so no row can sit beyond the card's edge.
 // Production build, synthetic intercepted backend. Footballers' names.
 const PARENT = '98690000-0000-4000-8000-000000000001'
 const CHILD = '98690000-0000-4000-8000-000000000002'
@@ -42,33 +43,30 @@ async function backend(context: BrowserContext, unexpected: string[]) {
   })
 }
 
-/** Each section button's top and right edge, and the right edge of the menu that holds them. */
-async function sectionMenu(page: Page) {
-  const nav = page.getByRole('navigation', { name: 'Settings sections' })
-  await expect(nav.getByRole('button', { name: 'Account' })).toBeAttached()
+/** Each Settings row's top and right edge, and the right edge of the list that holds them. */
+async function settingsRows(page: Page) {
+  const nav = page.getByRole('navigation', { name: 'Settings', exact: true })
+  await expect(nav.getByRole('link', { name: 'Account' })).toBeVisible()
   return nav.evaluate(el => ({
     right: el.getBoundingClientRect().right,
-    items: [...el.querySelectorAll('button')].map(b => ({ label: b.textContent?.trim(), top: Math.round(b.getBoundingClientRect().top), right: b.getBoundingClientRect().right })),
+    items: [...el.querySelectorAll('a')].map(a => ({ label: a.textContent?.trim(), top: Math.round(a.getBoundingClientRect().top), right: a.getBoundingClientRect().right })),
   }))
 }
 
 for (const [width, height] of [[1440, 900], [2560, 1440]] as const) {
-  test(`laptop ${width}: Settings has its menu beside the sections, and the side menu ends a long name in "…"`, async ({ page, context }, info) => {
+  test(`laptop ${width}: the Settings rows are a list beside the opened row, and the side menu ends a long name in "…"`, async ({ page, context }, info) => {
     const unexpected: string[] = [], errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     await page.setViewportSize({ width, height })
     await backend(context, unexpected)
     await page.goto('/settings')
+    await expect(page).toHaveURL(/\/parent\/profile$/)
 
-    // Every section is in the menu's view, one under another (before: a row wider than the card).
-    // The frame widens the page after its first paint, so wait for the column rather than read once.
-    await expect.poll(async () => {
-      const { items } = await sectionMenu(page)
-      return new Set(items.map(item => item.top)).size === items.length
-    }, { message: 'the section menu never became a column' }).toBe(true)
-    const menu = await sectionMenu(page)
-    expect(menu.items.length).toBeGreaterThan(5)
-    for (const item of menu.items) expect(item.right, `${item.label} is cut or hidden`).toBeLessThanOrEqual(menu.right + 0.5)
+    // Every row is in the list's view, one under another (before: a row wider than the card).
+    const list = await settingsRows(page)
+    expect(list.items.length).toBeGreaterThan(5)
+    expect(new Set(list.items.map(item => item.top)).size).toBe(list.items.length)
+    for (const item of list.items) expect(item.right, `${item.label} is cut or hidden`).toBeLessThanOrEqual(list.right + 0.5)
 
     // The side menu's foot: the name is too long for it, so it ends in "…" and says itself in full on hover.
     const name = page.locator('[id$="-sidebar"] strong', { hasText: NAME })
@@ -82,12 +80,13 @@ for (const [width, height] of [[1440, 900], [2560, 1440]] as const) {
   })
 }
 
-test('phone: Settings keeps its row of section tabs', async ({ page, context }) => {
+test('phone: the Settings rows are a column, each inside the window', async ({ page, context }) => {
   const unexpected: string[] = []
   await page.setViewportSize({ width: 390, height: 844 })
   await backend(context, unexpected)
   await page.goto('/settings')
-  const menu = await sectionMenu(page)
-  expect(new Set(menu.items.map(item => item.top)).size).toBe(1)
+  const list = await settingsRows(page)
+  expect(new Set(list.items.map(item => item.top)).size).toBe(list.items.length)
+  for (const item of list.items) expect(item.right, `${item.label} is cut or hidden`).toBeLessThanOrEqual(390)
   expect(unexpected).toEqual([])
 })

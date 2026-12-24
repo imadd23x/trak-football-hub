@@ -12,16 +12,12 @@ type State = 'hidden' | 'loading' | 'active' | 'confirm' | 'writing' | 'none' | 
 
 /** TRAK-441 slice 6: a consent card's classes, today's or, with the family_look switch, the coach's (Arc tokens). The
  *  words are in consent.json, Greek too (Kostas, 8 Dec: no longer waiting on counsel, TRAK-22). */
-export const consentSkin = (look: boolean, bare = false) => {
-  const skin = look
+export const consentSkin = (look: boolean) => look
   ? { box: 'grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6', title: 'text-lg font-medium text-ink', quiet: 'text-[15px] text-ink-2', text: 'text-[15px] text-ink', actions: 'flex flex-wrap gap-2',
       /** A lone button keeps its own width in the card's grid. */
       one: (button: ReactNode) => <div className="flex">{button}</div> }
   : { box: 'rounded-xl border border-border bg-card p-4 space-y-3', title: 'text-base font-medium text-foreground', quiet: 'text-sm text-muted-foreground', text: 'text-sm text-foreground', actions: 'flex flex-col gap-2',
       one: (button: ReactNode) => button }
-  // TRAK-855 (P13a): in Settings the section's panel is the card, so each child is a row between hairlines, not a card in it.
-  return bare ? { ...skin, box: 'space-y-3 py-4' } : skin
-}
 
 /** Today's outline button, or in the look Arc's secondary drawn the same way (danger: red words on a white button). Both
  *  wrap: Arc's own button never does, so "Ανάκληση συγκατάθεσης για το παιδί Marc-Andre ter Stegen" pushed Profile's
@@ -34,10 +30,10 @@ export function ConsentButton({ look, className, danger = false, disabled, onCli
     : className}>{children}</Button>
 }
 
-function ChildConsent({ parentId, childId, childName, look, bare }: { parentId: string; childId: string; childName: string; look: boolean; bare: boolean }) {
+function ChildConsent({ parentId, childId, childName, look }: { parentId: string; childId: string; childName: string; look: boolean }) {
   const { t } = useTranslation()
   const cache = useQueryClient()
-  const c = consentSkin(look, bare)
+  const c = consentSkin(look)
   const [state, setState] = useState<State>('loading')
   const [own, setOwn] = useState<OwnConsent | null>(null)
   const [awards, setAwards] = useState<'idle' | 'saving' | 'error'>('idle')
@@ -149,9 +145,11 @@ function ChildConsent({ parentId, childId, childName, look, bare }: { parentId: 
 
 /** TRAK-181 (16 Oct): one line per child, each with its own Withdraw, so Profile
  *  needs no "Following" picker. Hiding a child who consents for themselves is TRAK-177. */
-export function ParentConsentWithdrawal({ look = false, bare = false }: { look?: boolean; bare?: boolean }) {
-  const { parentId, children } = useParentChildren()
+/** `only` (TRAK-992): one child's line, on that child's page. */
+export function ParentConsentWithdrawal({ look = false, only }: { look?: boolean; only?: string }) {
+  const { parentId, children: all } = useParentChildren()
+  const children = only ? all.filter(child => child.id === only) : all
   if (!parentId || !children.length) return null
   return <>{children.map(child =>
-    <ChildConsent key={`${parentId}:${child.id}`} parentId={parentId} childId={child.id} childName={child.name} look={look} bare={bare} />)}</>
+    <ChildConsent key={`${parentId}:${child.id}`} parentId={parentId} childId={child.id} childName={child.name} look={look} />)}</>
 }

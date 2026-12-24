@@ -166,13 +166,14 @@ test('coach Home on a laptop: the sidebar on the left, "+ Create" at the top rig
   expect(errors).toEqual([])
 })
 
-test("a coach's Settings sits in the frame on a laptop; on a phone it keeps no bottom bar", async ({ page, context }, testInfo) => {
+// TRAK-992: Settings has the phone's tab bar, as in its mockup (its save bar sits under its field now).
+test("a coach's Settings sits in the frame on a laptop; on a phone it has the tab bar", async ({ page, context }, testInfo) => {
   await open(page, context, 'coach', '/settings', 1440, 900)
   await expect(page.getByText('Synthetic Coach').first()).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Your academy' }).getByRole('button', { name: 'Settings' })).toHaveAttribute('aria-current', 'page')
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(page.getByRole('navigation', { name: 'Your academy' })).toHaveCount(0)
-  await expect(page.getByRole('tablist', { name: 'Coach' })).toHaveCount(0)
+  await expect(page.getByRole('tablist', { name: 'Coach' })).toBeVisible()
   await page.screenshot({ path: testInfo.outputPath('coach-settings-390.png'), fullPage: true })
 })
 
@@ -189,77 +190,21 @@ test('TRAK-430: the side menu does not jump between Home and Settings on a lapto
   expect(errors).toEqual([])
 })
 
-// TRAK-261: a coach's Settings is Arc's settings page, its section menu beside the sections, in the wide column.
-test("a coach's Settings is Arc's settings page in the wide column on a laptop", async ({ page, context }, testInfo) => {
+// TRAK-261, TRAK-992: a coach's Settings is in the wide column, its rows a list beside the opened row (the list and
+// the rows' pages are checked in settings-one-design-trak992.spec.ts).
+test("a coach's Settings is in the wide column on a laptop, its rows beside the opened row", async ({ page, context }, testInfo) => {
   const { unexpected } = await open(page, context, 'coach', '/settings', 1440, 900)
   await expect(page.getByRole('textbox', { name: 'Full name' })).toHaveValue('Synthetic Coach')
   const column = await box(page, '.trak-wide')
   expect(Math.round(column.x + column.width / 2)).toBe(ROOM + (1440 - ROOM) / 2)
-  expect(Math.round(column.width)).toBe(col(1440)) // TRAK-873: the one coach width, the section menu still beside
-  const menu = (await page.getByRole('navigation', { name: 'Settings sections' }).boundingBox())!
-  const profile = (await page.getByRole('heading', { name: 'Profile', exact: true }).boundingBox())!
-  expect(profile.x).toBeGreaterThan(menu.x + menu.width)
-  await expect(page.getByRole('navigation', { name: 'Settings sections' }).getByRole('button')).toHaveText(['Profile', 'Club', 'Language', 'Notifications', 'How Trak works', 'Account'])  // TRAK-406: Language
+  expect(Math.round(column.width)).toBe(col(1440)) // TRAK-873: the one coach width
+  const rows = page.getByRole('navigation', { name: 'Settings', exact: true })
+  const list = (await rows.boundingBox())!
+  const details = (await page.getByRole('heading', { name: 'Your details', exact: true }).boundingBox())!
+  expect(details.x).toBeGreaterThan(list.x + list.width)
+  await expect(rows.getByRole('link')).toHaveText([/^Your details/, /^Club/, /^Language/, /^Notifications/, /^How Trak works/, /^Account/])  // TRAK-406: Language
   await page.screenshot({ path: testInfo.outputPath('coach-settings-1440.png') })
   expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
-  expect(unexpected).toEqual([])
-})
-
-// TRAK-459: on a laptop the section menu stays in view when a section further down opens.
-test("TRAK-459: Settings' section menu stays in view when a section opens on a laptop", async ({ page, context }, testInfo) => {
-  await open(page, context, 'coach', '/settings', 1440, 900)
-  const menu = page.getByRole('navigation', { name: 'Settings sections' })
-  await menu.getByRole('button', { name: 'Account' }).click()
-  await expect(page.getByRole('heading', { name: 'Account', exact: true })).toBeInViewport()
-  await expect(menu.getByRole('button', { name: 'Profile' })).toBeInViewport({ ratio: 1 })
-  await expect(menu.getByRole('button', { name: 'Account' })).toBeInViewport({ ratio: 1 })
-  await page.screenshot({ path: testInfo.outputPath('coach-settings-account-1440.png') })
-  // A phone keeps its row of sections at the top, as before.
-  await page.setViewportSize({ width: 390, height: 844 })
-  await menu.getByRole('button', { name: 'Profile' }).click()
-  await menu.getByRole('button', { name: 'Account' }).click()
-  await expect(page.getByRole('heading', { name: 'Account', exact: true })).toBeInViewport()
-  await expect(menu.getByRole('button', { name: 'Account' })).toBeInViewport({ ratio: 1 })
-})
-
-// TRAK-477: Settings' section menu looks like every other page's tabs (TRAK-431's glass pill): the section in view is the
-// tinted pill with the green word. TRAK-920 (Kostas, 19 Dec): on a coach's laptop its corners are the main side menu's
-// 12 px, not round ends. TRAK-919 (Kostas, 19 Dec: "B · Underline"): on a coach's phone the sections are words over a
-// thin line, the one in view dark and heavier with a 2 px line under it, and the row reaches its last section.
-test("TRAK-477 + TRAK-919/920: Settings' section menu is tinted with 12 px corners on a laptop, an underline on a coach's phone", async ({ page, context }, testInfo) => {
-  const { unexpected } = await open(page, context, 'coach', '/settings', 1440, 900)
-  const menu = page.getByRole('navigation', { name: 'Settings sections' })
-  await expect(menu.getByRole('button', { name: 'Profile' })).toHaveAttribute('aria-current', 'true')
-  const look = () => menu.evaluate(nav => {
-    const current = nav.querySelector('[aria-current]')!, mark = current.querySelector('span[aria-hidden="true"]')!, list = nav.querySelector('ul')!
-    // The page header's tab look (#679), read through the same tokens.
-    const probe = nav.appendChild(document.createElement('span'))
-    probe.style.cssText = 'background: color-mix(in oklab, var(--accent) 14%, var(--surface)); color: var(--accent-strong); border-radius: var(--radius-pill)'
-    const want = getComputedStyle(probe), got = getComputedStyle(mark), track = getComputedStyle(list)
-    const result = { tint: got.backgroundColor === want.backgroundColor, word: getComputedStyle(current).color === want.color,
-      pill: got.borderRadius === want.borderRadius, track: track.borderRadius === want.borderRadius && track.borderTopWidth === '1px',
-      corner: got.borderRadius }
-    probe.remove()
-    return result
-  })
-  // The word's colour fades in (Arc's fast transition), so it waits, as the phone's check does.
-  await expect.poll(look).toMatchObject({ tint: true, word: true, pill: false, corner: '12px' })
-  await page.screenshot({ path: testInfo.outputPath('settings-menu-1440.png') })
-  await page.setViewportSize({ width: 390, height: 844 })
-  const underline = () => menu.evaluate(nav => {
-    const current = nav.querySelector('[aria-current]')!, mark = current.querySelector('span[aria-hidden="true"]')!, list = nav.querySelector('ul')!
-    const got = getComputedStyle(mark), track = getComputedStyle(list), word = getComputedStyle(current)
-    const ink = nav.appendChild(document.createElement('span'))
-    ink.style.color = 'rgb(var(--t-ink))'
-    const result = { mark: got.height === '2px' && got.borderRadius === '0px', word: word.color === getComputedStyle(ink).color && word.fontWeight === '600',
-      track: track.borderTopWidth === '0px' && track.borderBottomWidth === '1px' && track.borderRadius === '0px',
-      // The Android fix: the row is as wide as all its sections, so its line reaches the last one.
-      reaches: list.lastElementChild!.getBoundingClientRect().right <= list.getBoundingClientRect().right + 0.5 }
-    ink.remove()
-    return result
-  })
-  await expect.poll(underline).toEqual({ mark: true, word: true, track: true, reaches: true })
-  await page.screenshot({ path: testInfo.outputPath('settings-menu-underline-390.png') })
   expect(unexpected).toEqual([])
 })
 

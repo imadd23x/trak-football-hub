@@ -114,7 +114,7 @@ describe('TRAK-47 parked feature boundary', () => {
 
   it('CONTROL leaves club account settings accessible', async () => {
     role = 'club'
-    renderApp('/settings')
+    renderApp('/settings/account') // TRAK-992: Account is a Settings row with its own page
     expect(await screen.findByRole('button', { name: 'Sign out' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Delete my account' })).toBeInTheDocument()
   })

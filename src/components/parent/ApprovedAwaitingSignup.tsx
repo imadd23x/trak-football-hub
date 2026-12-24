@@ -33,12 +33,12 @@ export function ApprovedAwaitingList() {
 
 type State = 'active' | 'confirm' | 'writing' | 'done' | 'write-error'
 
-function RosterChildConsent({ parentId, rosterChildId, name, onWithdrawn, look, bare }: {
-  parentId: string; rosterChildId: string; name: string; onWithdrawn: (id: string, name: string) => void; look: boolean; bare: boolean
+function RosterChildConsent({ parentId, rosterChildId, name, onWithdrawn, look }: {
+  parentId: string; rosterChildId: string; name: string; onWithdrawn: (id: string, name: string) => void; look: boolean
 }) {
   const { t } = useTranslation()
   const cache = useQueryClient()
-  const c = consentSkin(look, bare)
+  const c = consentSkin(look)
   const [state, setState] = useState<State>('active')
   const current = useRef<AbortController | null>(null)
   const mounted = useRef(true)
@@ -87,8 +87,7 @@ function RosterChildConsent({ parentId, rosterChildId, name, onWithdrawn, look, 
 }
 
 /** Profile: one withdrawal per approved child who has no account yet. */
-/** `bare`: Settings' rows (TRAK-855, P13a), see consentSkin. */
-export function RosterConsentWithdrawals({ look = false, bare = false }: { look?: boolean; bare?: boolean }) {
+export function RosterConsentWithdrawals({ look = false }: { look?: boolean }) {
   const { parentId } = useParentChildren()
   const query = useApprovedAwaitingSignup()
   // Keep a withdrawn child on screen with its confirmation after the list re-reads.
@@ -98,8 +97,8 @@ export function RosterConsentWithdrawals({ look = false, bare = false }: { look?
   const rows = (query.data ?? []).map(child => ({ id: child.roster_child_id, name: child.first_name }))
   for (const [id, name] of Object.entries(withdrawn)) if (!rows.some(row => row.id === id)) rows.push({ id, name })
   if (!rows.length) return null
-  return <div className={bare ? 'divide-y divide-line' : look ? 'grid gap-4' : 'space-y-2.5'}>
-    {rows.map(row => <RosterChildConsent key={`${parentId}:${row.id}`} parentId={parentId} rosterChildId={row.id} name={row.name} look={look} bare={bare}
+  return <div className={look ? 'grid gap-4' : 'space-y-2.5'}>
+    {rows.map(row => <RosterChildConsent key={`${parentId}:${row.id}`} parentId={parentId} rosterChildId={row.id} name={row.name} look={look}
       onWithdrawn={(id, name) => setWithdrawn(previous => ({ ...previous, [id]: name }))} />)}
   </div>
 }

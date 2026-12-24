@@ -221,6 +221,8 @@ const App = () => (
                 Settings and How Trak works are shared; the frame shows only for a coach. */}
             <Route element={<CoachFrame />}>
             <Route path="/settings" element={<Settings />} />
+            {/* TRAK-992: a Settings row's own page (/settings/language). */}
+            <Route path="/settings/:page" element={<Settings />} />
             <Route path="/how-it-works" element={<HowTrakWorks />} />
             <Route path="/coach/home" element={<RouteGuard allowedRole="coach"><CoachHomePage /></RouteGuard>} />
             {/* TRAK-351: /coach/squad/player/:id is a player's own page, inside Squad so the list keeps its place. */}
@@ -290,6 +292,9 @@ const App = () => (
             <Route path="/parent/event/:id" element={<RouteGuard allowedRole="parent"><ParentEvent /></RouteGuard>} />
             <Route path="/parent/alerts" element={<RouteGuard allowedRole="parent"><ParkedScreen><ParentAlerts /></ParkedScreen></RouteGuard>} />
             <Route path="/parent/profile" element={<RouteGuard allowedRole="parent"><ParentProfilePage /></RouteGuard>} />
+            {/* TRAK-992: a Settings row's own page, and a child's page. */}
+            <Route path="/parent/profile/:page" element={<RouteGuard allowedRole="parent"><ParentProfilePage /></RouteGuard>} />
+            <Route path="/parent/profile/child/:childId" element={<RouteGuard allowedRole="parent"><ParentProfilePage /></RouteGuard>} />
             <Route path="/parent/consent" element={<RouteGuard allowedRole="parent"><ParentConsent /></RouteGuard>} />
             </Route>
 

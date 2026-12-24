@@ -209,7 +209,6 @@ do what its row says.
 | One event row | TRAK-989 | Reuse that role's existing row. Don't draw a fourth |
 | Skeletons on every page | TRAK-990 | A new page loads with a skeleton now |
 | Pressed style, show-first saves | TRAK-991 | A new row or tile uses an Arc piece that shows a press |
-| One Settings design | TRAK-992 | Don't add a row or a page to today's Settings outside the mockup's order |
 | Signed-out pages | TRAK-976 | Reuse the pieces above; don't add to the pages' own styles |
 | `check-design` | TRAK-993 | Go through §12 by hand |
 

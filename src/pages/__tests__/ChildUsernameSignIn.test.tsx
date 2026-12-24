@@ -66,7 +66,7 @@ it('cannot skip password setup by forging the user-editable metadata marker',asy
  expect(screen.queryByLabelText('Your name')).toBeNull()
 })
 it('Settings exposes the username and directs recovery to the guardian without sending email',async()=>{
- provisioned=true;renderApp('/settings')
+ provisioned=true;renderApp('/settings/account') // TRAK-992: the login is on Account, a Settings row with its own page
  expect(await screen.findByText('striker7')).toBeInTheDocument()
  expect(screen.getByText('Username')).toBeInTheDocument()
  expect(document.body.textContent).not.toContain('child.trakfootball.com')

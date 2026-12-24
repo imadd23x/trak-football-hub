@@ -1,11 +1,11 @@
 /**
- * TRAK-441 slice 6 (mockup 12 Nov), behind the academy's family_look switch: the parent's Profile in the coach's look.
- * Who they are, Your children with consent, and Account, keeping consent withdrawal. Nothing on it names a job or a
- * note. With the switch off, today's Profile. Test people are named after footballers.
+ * TRAK-441 slice 6, TRAK-992 (one Settings design), behind the academy's family_look switch: the parent's Profile. Who
+ * they are, Your children (each opening that child's page, with the consent withdrawal and the child's login), then
+ * the Settings rows every role has. Nothing on it names a job or a note. With the switch off, today's Profile. Test
+ * people are named after footballers.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
@@ -63,6 +63,9 @@ beforeEach(() => {
     table('notification_settings', [{ event_reminders: true }]),
     rpcRows('child_events', []), rpcRows('family_training_history', []), rpcRows('get_children_awaiting_consent', []),
     rpcRows('get_roster_children_awaiting_consent', []), rpcRows('get_my_child_logins', []), rpcRows('get_my_approved_children_awaiting_signup', []),
+    // The guardian made two logins: Giourkas's, and one for a child who hasn't signed in yet.
+    rpcRows('get_my_child_credentials', [{ roster_child_id: '7b0e3c3a-4a3c-4a6b-9d2a-3d1f0c2b1a21', first_name: 'Giourkas', username: 'giourkas2' },
+      { roster_child_id: '7b0e3c3a-4a3c-4a6b-9d2a-3d1f0c2b1a22', first_name: 'Vasilis', username: 'vasilis19' }]),
     rpcRows('season_plan_for_player', [PLAN]), rpc('mark_season_plan_seen', () => null),
     rpc('evaluation_progress', () => [{ assessment_id: 'eval-sp', due_on: '2026-11-08', objectives: PLAN.objectives.map(o => ({ id: o.id, title: o.title, status: 'on_track', history: o.history })) }]),
     rpcRows('family_academy', [{ name: 'Rehearsal FC', logo_url: null }]),
@@ -81,32 +84,84 @@ function expectNothingHeldBack() {
   expect(shown).not.toMatch(/\b(jobs?|notes?)\b/i)
 }
 
-describe("TRAK-441 slice 6: the parent's Profile in the coach's look", () => {
-  it('who they are, Your children with consent, and Account; consent withdrawal is still there', async () => {
+const at = () => window.location.pathname
+
+describe("TRAK-441 slice 6, TRAK-992: the parent's Profile", () => {
+  it('who they are, Your children, then the Settings rows; no Consent, Settings or Sign out row', async () => {
     screenIs(false)
     renderApp('/parent/profile')
     expect(await screen.findByRole('heading', { level: 1, name: 'Profile' }, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.getAllByText('Eleni Seitaridi').length).toBeGreaterThan(0)
+    expect(await screen.findByText('Rehearsal FC')).toBeInTheDocument()
     const children = await screen.findByRole('region', { name: 'Your children' })
-    expect(within(children).getByText('Giourkas Seitaridis')).toBeInTheDocument()
-    expect(await within(children).findByText('U16, Right back')).toBeInTheDocument()
-    expect(await within(children).findByText('Consent given')).toBeInTheDocument()
+    // A child's row opens that child's page.
+    const child = await within(children).findByRole('link', { name: /Giourkas Seitaridis/ })
+    expect(child).toHaveAttribute('href', `/parent/profile/child/${CHILD}`)
+    expect(await within(child).findByText('U16, Right back')).toBeInTheDocument()
+    expect(await within(child).findByText('Consent given')).toBeInTheDocument()
+    // A login whose child hasn't signed in yet has no page to sit on, so it stays here; Giourkas's is on his page.
+    expect(await within(children).findByRole('region', { name: "Vasilis's login" })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: "Giourkas's login" })).toBeNull()
 
-    const account = screen.getByRole('region', { name: 'Account' })
-    expect(await within(account).findByRole('link', { name: /Calendar.*In your calendar/ })).toHaveAttribute('href', '/settings#calendar')
-    expect(await within(account).findByRole('link', { name: /Emails.*On/ })).toHaveAttribute('href', '/settings#notifications')
-    expect(within(account).getByRole('link', { name: /Language.*English/ })).toHaveAttribute('href', '/settings#language')
-    expect(within(account).getByRole('link', { name: 'How Trak works' })).toHaveAttribute('href', '/how-it-works')
-    expect(within(account).getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings')
-    expect(within(account).getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
-    const consent = within(account).getByRole('button', { name: 'Consent' })
-    expect(consent).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.queryByRole('button', { name: 'Withdraw consent for Giourkas Seitaridis' })).toBeNull()
-    await userEvent.click(consent)
-    expect(consent).toHaveAttribute('aria-expanded', 'true')
-    expect(await screen.findByRole('button', { name: 'Withdraw consent for Giourkas Seitaridis' })).toBeInTheDocument()
+    const rows = within(screen.getByRole('region', { name: 'Settings' })).getByRole('navigation', { name: 'Settings' })
+    await within(rows).findByText('In your calendar')
+    await within(rows).findByText('On')
+    expect(within(rows).getAllByRole('listitem').map(row => row.textContent)).toEqual([
+      'Your details', 'LanguageEnglish', 'NotificationsOn', 'CalendarIn your calendar', 'How Trak works', 'Account',
+    ])
+    for (const [name, row] of [['Your details', 'details'], ['Language', 'language'], ['Notifications', 'notifications'], ['Calendar', 'calendar'], ['Account', 'account']]) {
+      expect(within(rows).getByRole('link', { name: new RegExp(name) })).toHaveAttribute('href', `/parent/profile/${row}`)
+    }
+    expect(within(rows).getByRole('link', { name: 'How Trak works' })).toHaveAttribute('href', '/how-it-works')
+    expect(screen.queryByRole('button', { name: 'Consent' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Withdraw consent/ })).toBeNull()
     expect(screen.queryByText('CONNECTIONS')).toBeNull()
     expectNothingHeldBack()
+  })
+
+  it("a child's page: squad, position and coach, this guardian's consent with its withdrawal, and the child's login", async () => {
+    screenIs(false)
+    renderApp(`/parent/profile/child/${CHILD}`)
+    expect(await screen.findByRole('heading', { level: 1, name: 'Giourkas Seitaridis' }, { timeout: 5000 })).toBeInTheDocument()
+    for (const value of ['U16', 'Right back', 'Otto Rehhagel']) expect(await screen.findByText(value)).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Withdraw consent for Giourkas Seitaridis' })).toBeInTheDocument()
+    const login = await screen.findByRole('region', { name: "Giourkas's login" })
+    expect(within(login).getByText('giourkas2')).toBeInTheDocument()
+    expect(within(login).getByRole('button', { name: 'Set a new password' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: "Vasilis's login" })).toBeNull()
+    // The way back to Profile.
+    expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/parent/profile')
+    expectNothingHeldBack()
+  })
+
+  it('a row is its own page on a phone, with Sign out in Account; a child who is not theirs leads back to Profile', async () => {
+    screenIs(false)
+    renderApp('/parent/profile/account')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Account' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Delete my account' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Your children' })).toBeNull()
+    cleanup()
+    renderApp('/parent/profile/child/someone-else')
+    await screen.findByRole('region', { name: 'Your children' }, { timeout: 5000 })
+    expect(at()).toBe('/parent/profile')
+  })
+
+  it("a laptop: the rows beside the opened row; a parent's /settings links open the row on Profile", async () => {
+    screenIs(true)
+    renderApp('/settings#language')
+    const rows = await screen.findByRole('navigation', { name: 'Settings' }, { timeout: 5000 })
+    expect(at()).toBe('/parent/profile/language')
+    expect(within(rows).getByRole('link', { name: /Language/ })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('radio', { name: 'English' })).toHaveAttribute('aria-checked', 'true')
+    // The page around it is still Profile.
+    expect(await screen.findByRole('region', { name: 'Your children' })).toBeInTheDocument()
+    cleanup()
+    // An old link to a row that moved (Family, Consent) opens Profile.
+    renderApp('/settings#consent')
+    await screen.findByRole('region', { name: 'Your children' }, { timeout: 5000 })
+    expect(at()).toBe('/parent/profile')
   })
 
   it("with the switch off: today's Profile", async () => {

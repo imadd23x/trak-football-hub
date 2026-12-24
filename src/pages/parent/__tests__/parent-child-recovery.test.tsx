@@ -104,7 +104,7 @@ it('account switching removes the previous parent password form and data without
   expect(resets).toEqual([])
 })
 it('the parent keeps normal email recovery for their own account', async () => {
-  await open('/settings')
+  await open('/settings/account') // TRAK-992: Account is a Settings row with its own page
   await userEvent.click(await screen.findByRole('button', { name: 'Send reset email' }))
   await waitFor(() => expect(recoveries).toHaveLength(1))
   expect(recoveries[0]).toMatchObject({ email: 'parent@child-login.test' })

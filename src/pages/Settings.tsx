@@ -1,27 +1,20 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
-import { ArrowLeft, Bell, BookOpen, Building2, CalendarDays, KeyRound, Languages, LogOut, ShieldCheck, UserRound, Users } from 'lucide-react'
+import { ArrowLeft, Bell, BookOpen, Building2, CalendarDays, Check, KeyRound, Languages, LogOut, ShieldCheck, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/contexts/AuthContext'
-import { useParentChildren } from '@/contexts/ParentChildrenContext'
 import { RouteGuard } from '@/components/layout/RouteGuard'
 import { useFeatureState } from '@/components/trak/parked'
-import { isProfilePage, remindersKey } from '@/lib/profile-pages'
+import { remindersKey, useRemindersOn, type SwitchColumn } from '@/lib/profile-pages'
 import { assertSettingsAccount, getSettingsAccount } from '@/lib/settings-account'
 import { useAccountActions } from '@/hooks/use-account-actions'
 import { useChooseLanguage } from '@/hooks/use-choose-language'
-import { supabase } from '@/integrations/supabase/client'
-import { isTechnicalChildAddress, childUsername } from '@/lib/child-login'
+import { childUsername } from '@/lib/child-login'
 import { ONE_COLUMN } from '@/components/trak/MobileShell'
-import { CalendarSettings } from '@/components/trak/AddToCalendar'
+import { CalendarSettings, useCalendarLinkStatus } from '@/components/trak/AddToCalendar'
 import { OwnConsentSettings } from '@/components/player/OwnConsentCard'
-import { ParentFamilyContent } from '@/components/parent/ParentFamily'
-import { ParentConnections } from '@/components/parent/ParentConnections'
-import { ParentChildCredentials } from '@/components/parent/ParentChildCredentials'
-import { ParentConsentWithdrawal } from '@/components/parent/ParentConsentWithdrawal'
-import { RosterConsentWithdrawals } from '@/components/parent/ApprovedAwaitingSignup'
 import { Avatar } from '@/components/arc/avatar/avatar'
 import { AVATAR_BUCKET } from '@/lib/avatar-url'
 import { PHOTO_TYPES, photoProblem } from '@/lib/profile-photo'
@@ -29,11 +22,14 @@ import { OWN_AVATAR_KEY, useOwnAvatarUrl } from '@/hooks/use-own-avatar-url'
 import { PlayerFace } from '@/components/trak/PlayerFace'
 import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/arc/input/input'
-import { SettingsPage, SettingsRow, SettingsRows, type SettingsSection } from '@/components/arc/blocks/settings-page/settings-page'
-import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
-import { i18n, isLanguage, LANGUAGES, showLanguage, useLanguage, useTranslation } from '@/lib/i18n'
+import { SettingsRow, SettingsRows } from '@/components/arc/blocks/settings-page/settings-page'
+import { PersonCard, SettingsCard, SettingsList, openedItem, type SettingsItem } from '@/components/trak/SettingsList'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
+import { LANGUAGES, languageOf, useLanguage, useTranslation } from '@/lib/i18n'
+import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { COACH_HOW_PATH } from '@/lib/coach-places'
 import { PageTop } from '@/components/coach/PageTop'
+import { CoachTrail } from '@/components/coach/CoachTrail'
 
 // TRAK-406: the messages are words in settings.json, read when shown, so they are in the language showing.
 const nameSchema = z
@@ -45,20 +41,20 @@ const nameSchema = z
 export default function Settings() {
   const { user, profile } = useAuth()
   return <RouteGuard allowedRole={profile?.role ?? ''}>
-    {user && (profile?.role === 'player' ? <PlayerSettings userId={user.id} /> : <AccountSettings key={user.id} userId={user.id} />)}
+    {user && (profile?.role === 'player' || profile?.role === 'parent' ? <FamilySettings userId={user.id} role={profile.role} /> : <AccountSettings key={user.id} userId={user.id} />)}
   </RouteGuard>
 }
 
-/** TRAK-765 (Imad, 5 Dec): in the player look, Settings is part of Profile, so a player's /settings goes there, to the
-    page its section names (/settings#calendar → /player/profile/calendar); any other section, Profile itself. Coaches
-    and parents keep this page, and so does a player whose academy has the new player screens off. */
-function PlayerSettings({ userId }: { userId: string }) {
-  const { hash } = useLocation()
-  const frame = useFeatureState('player_frame')
-  if (!frame.known) return null
-  if (frame.on) {
-    const section = hash.slice(1)
-    return <Navigate to={isProfilePage(section) ? `/player/profile/${section}` : '/player/profile'} replace />
+/** TRAK-765 (Imad, 5 Dec), TRAK-992: a player's Settings is their own page in the player frame (/player/profile), and
+    a parent's is the Settings rows on their Profile (/parent/profile). So their /settings goes there, to the row it
+    names (/settings/calendar, or an old /settings#calendar). With the academy's new screens off they keep this page. */
+function FamilySettings({ userId, role }: { userId: string; role: 'player' | 'parent' }) {
+  const { pathname, hash } = useLocation()
+  const look = useFeatureState(role === 'player' ? 'player_frame' : 'family_look')
+  if (!look.known) return null
+  if (look.on) {
+    const row = pathname.split('/')[2] ?? hash.slice(1)
+    return <Navigate to={`/${role}/profile${row ? `/${OLD_SECTION[row] ?? row}` : ''}`} replace />
   }
   return <AccountSettings key={userId} userId={userId} />
 }
@@ -69,10 +65,56 @@ function EmailText({ value }: { value: string }) {
   return at < 0 ? <>{value}</> : <>{value.slice(0, at + 1)}<wbr />{value.slice(at + 1)}</>
 }
 
+/** An old address's section (/settings#profile), as the row that holds it now. */
+const OLD_SECTION: Record<string, string> = { profile: 'details' }
+
+/** TRAK-992: Settings for a coach and an academy (and a parent or player whose academy has the old screens): the
+ *  person's card, then the rows (SettingsList). /settings/<row> is a row's own page. */
 function AccountSettings({ userId }: { userId: string }) {
   const navigate = useNavigate()
-  const { user, profile, refreshProfile } = useAuth()
+  const { profile } = useAuth()
   const { t } = useTranslation()
+  const role = profile?.role
+  const wide = useSideMenuScreen()
+  const { pathname, hash } = useLocation()
+  const { items, person } = useSettingsItems(userId)
+  const page = pathname.split('/')[2]
+  const opened = openedItem(items, page)
+  // A phone shows the opened row as its own page, under the row's name; a laptop shows it beside the list.
+  const title = opened && !wide ? opened.label : t('settings:title')
+  // An old link to a section (/settings#calendar) opens that row.
+  if (!page && hash.length > 1) return <Navigate to={`/settings/${OLD_SECTION[hash.slice(1)] ?? hash.slice(1)}`} replace />
+  return (
+    <div className="min-h-screen" style={{ background: 'rgb(var(--t-ground))', fontFamily: 'var(--t-font)' }}>
+      {/* TRAK-307: a coach's Settings is a page in their menu, so it takes the menu pages' one column. TRAK-869: a
+          parent's laptop Settings is the frame's one column. pb-24 clears a coach's phone tab bar. */}
+      <div className={`${role === 'coach' ? ONE_COLUMN : 'mx-auto w-full trak-one px-5 laptop:px-8 pt-5'} pb-24`}>
+        {/* TRAK-422 (Kostas, 13 Nov): the one coach page title, with the avatar that opens the menu on a phone. An
+            opened row has the trail instead: on a phone its way back, on a laptop the top bar's "Settings / Language". */}
+        {role === 'coach' && <PageTop title={title} menu={!opened} trail={opened && <CoachTrail current={opened.label} />} />}
+        {/* A player's or parent's phone: their way back (TRAK-259). */}
+        {role !== 'coach' && <div className="relative flex items-center justify-center mb-4 h-10">
+          <button onClick={() => navigate(-1)} aria-label={t('common:back')}
+            className="absolute left-0 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink">
+            <ArrowLeft size={16} />
+          </button>
+          <h1 className="text-[17px] font-normal text-ink">{title}</h1>
+        </div>}
+        <div className="grid max-w-[1000px] grid-cols-[minmax(0,1fr)] gap-6">
+          {(!opened || wide) && <PersonCard name={person.name || '—'} lines={person.lines}
+            mark={role === 'player' ? <PlayerFace name={person.name || '?'} size="lg" /> : <Avatar name={person.name || '?'} src={person.photo ?? undefined} size="lg" />} />}
+          <SettingsList items={items} open={opened?.id} to={id => `/settings/${id}`} label={t('settings:title')} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** Every role's Settings rows, in the one order (design rules): Your details, the role's own rows, Language,
+ *  Notifications, Calendar, How Trak works, Account. And what the person's card says. */
+export function useSettingsItems(userId: string): { items: SettingsItem[]; person: { name: string; photo: string | null; lines: (string | false)[] } } {
+  const { user, profile, refreshProfile } = useAuth()
+  const { t, language } = useLanguage()
   const role = profile?.role
   const queryClient = useQueryClient()
   const photo = useOwnAvatarUrl() // TRAK-460: a coach's own photo, or null
@@ -84,8 +126,6 @@ function AccountSettings({ userId }: { userId: string }) {
     try { await removeStoredPhoto(client); return true } catch { if (isCurrent()) toast.error(t('settings:photoRemoveBeforeDelete')); return false }
   })
   const [displayName, setDisplayName] = useState(profile?.full_name ?? '')
-  // TRAK-261: the save bar says "Changes saved" for a moment after a confirmed save.
-  const [justSaved, setJustSaved] = useState(false)
   const [nameDraft, setNameDraft] = useState(profile?.full_name ?? '')
   // TRAK-72 item 11: a coach's club, age group and role come from the academy
   // (Trak sets up staff, TRAK-12), so Settings shows them and edits none.
@@ -106,11 +146,6 @@ function AccountSettings({ userId }: { userId: string }) {
     setDisplayName(next)
   }
   useEffect(() => { showName(profile?.full_name ?? '') }, [profile?.full_name])
-  useEffect(() => {
-    if (!justSaved) return
-    const timer = window.setTimeout(() => setJustSaved(false), 1800)
-    return () => window.clearTimeout(timer)
-  }, [justSaved])
   // Stable identity/role dependencies preserve unfinished drafts on token refresh.
   useEffect(() => {
     if (role !== 'coach') return
@@ -155,7 +190,6 @@ function AccountSettings({ userId }: { userId: string }) {
       setNameDraft(data.full_name)
       shownName.current = data.full_name
       setDisplayName(data.full_name)
-      setJustSaved(true)
       await refreshProfile()
       if (isCurrent()) toast.success(t('settings:nameUpdated'))
     } catch { if (isCurrent()) toast.error(t('settings:nameSaveError')) }
@@ -207,124 +241,95 @@ function AccountSettings({ userId }: { userId: string }) {
     finally { finish() }
   }
 
-  const titleId = useId()
-  // TRAK-441 slice 6: a family Profile row opens its own section here (/settings#calendar).
-  const { hash } = useLocation()
-  useEffect(() => {
-    const section = hash.slice(1)
-    if (section) [...document.querySelectorAll('[data-section]')].find(node => node.getAttribute('data-section') === section)?.scrollIntoView?.({ block: 'start' })
-  }, [hash])
-  const consent = useQuery({
-    queryKey: ['settings', userId, 'own-consent'],
-    enabled: role === 'player',
-    queryFn: async () => (await supabase.rpc('my_consent_status' as never)).data as OwnConsentStatus | null,
-  })
   const named = role !== 'player'
   const nameChanged = named && nameDraft !== displayName
-  const subtitle = role === 'coach' ? [coachRoleVal, coachClub].filter(Boolean).join(', ') || t('settings:subtitleCoach')
-    : role === 'parent' ? t('settings:subtitleParent') : role === 'player' ? t('settings:subtitlePlayer') : t('settings:subtitleAcademy')
+  const saving = pending === 'name'
+  // What each row is set to now, beside its name.
+  const hasSwitch = role === 'coach' || role === 'parent' || (role === 'player' && !childLogin)
+  const switchColumn = role === 'coach' ? 'cant_make_it_alerts' : 'event_reminders'
+  const switchOn = useRemindersOn(userId, hasSwitch, switchColumn)
+  const family = role === 'player' || role === 'parent'
+  const calendar = useCalendarLinkStatus(family)
 
-  const sections: SettingsSection[] = [
+  const items: SettingsItem[] = [
     {
-      id: 'profile', label: t('settings:profile'), icon: UserRound, pending: nameChanged ? 1 : 0,
-      content: <>
-        <div className="mb-4 flex items-center gap-4">
-          {role === 'player' ? <PlayerFace name={displayName || '?'} size="xl" /> : <Avatar name={displayName || '?'} src={photo ?? undefined} size="xl" />}
-          <div className="grid min-w-0 gap-1">
-            <strong className="truncate text-sm font-medium text-ink">{displayName || '—'}</strong>
-            <span className="truncate text-sm text-ink-3">{subtitle}</span>
-            {role === 'coach'
-              ? <div className="arc mt-1 flex flex-wrap gap-2">
-                  <input ref={photoInput} type="file" accept={PHOTO_TYPES.join(',')} className="sr-only" tabIndex={-1} aria-hidden="true"
-                    onChange={event => void choosePhoto(event.target.files?.[0])} />
-                  <Button size="sm" variant="secondary" loading={pending === 'photo'} disabled={!!pending}
-                    onClick={() => photoInput.current?.click()}>{t(profile?.avatar_url ? 'settings:photoChange' : 'settings:photoAdd')}</Button>
-                  {profile?.avatar_url ? <Button size="sm" variant="secondary" disabled={!!pending} onClick={() => void removePhoto()}>{t('settings:photoRemove')}</Button> : null}
-                </div>
-              : <small className="text-xs text-ink-3">{t('settings:photosSoon')}</small>}
+      id: 'details', label: t('settings:yourDetails'), icon: UserRound,
+      content: <SettingsCard className="grid gap-4 py-5 laptop:py-0">
+        {role === 'coach' && <div className="flex items-center gap-4">
+          <Avatar name={displayName || '?'} src={photo ?? undefined} size="lg" />
+          <div className="arc flex flex-wrap gap-2">
+            <input ref={photoInput} type="file" accept={PHOTO_TYPES.join(',')} className="sr-only" tabIndex={-1} aria-hidden="true"
+              onChange={event => void choosePhoto(event.target.files?.[0])} />
+            <Button size="sm" variant="secondary" loading={pending === 'photo'} disabled={!!pending}
+              onClick={() => photoInput.current?.click()}>{t(profile?.avatar_url ? 'settings:photoChange' : 'settings:photoAdd')}</Button>
+            {profile?.avatar_url ? <Button size="sm" variant="secondary" disabled={!!pending} onClick={() => void removePhoto()}>{t('settings:photoRemove')}</Button> : null}
           </div>
-        </div>
-        <SettingsRows>
-          {named
-            ? <div className="pb-3">
-                <Input label={t('settings:fullName')} value={nameDraft} autoComplete="name" disabled={pending === 'name'}
-                  onChange={e => setNameDraft(e.target.value)}
-                  onKeyDown={e => { if (e.key === 'Enter') void saveName(); if (e.key === 'Escape') setNameDraft(displayName) }} />
-              </div>
-            // TRAK-103: a player's name is the academy's roster name; the database refuses a rename.
-            : <SettingsRow label={t('settings:name')}>
-                <span className="grid"><span className="text-ink">{displayName || '—'}</span></span>
-              </SettingsRow>}
-          <SettingsRow label={childLogin ? t('settings:username') : t('settings:email')}>{childLogin ? childUsername(user?.email) : user?.email ? <EmailText value={user.email} /> : '—'}</SettingsRow>
-        </SettingsRows>
-      </>,
+        </div>}
+        {named
+          ? <Input label={t('settings:fullName')} value={nameDraft} autoComplete="name" disabled={saving}
+              onChange={e => setNameDraft(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter') void saveName(); if (e.key === 'Escape') setNameDraft(displayName) }} />
+          // TRAK-103: a player's name is the academy's roster name; the database refuses a rename.
+          : <SettingsRows><SettingsRow label={t('settings:name')}>{displayName || '—'}</SettingsRow></SettingsRows>}
+        {/* The save bar sits under the field it saves, and only while there is something to save. */}
+        {(nameChanged || saving) && <div role="group" aria-label={t('common:unsavedChanges')} className="arc flex flex-wrap items-center gap-2 border-t border-line pt-4">
+          <span className="flex-1 text-sm text-ink-2">{`1${t('common:unsaved', { count: 1 })} ${t('common:change', { count: 1 })}`}</span>
+          <Button type="button" variant="secondary" size="sm" disabled={saving} onClick={() => setNameDraft(displayName)}>{t('common:discard')}</Button>
+          <Button type="button" size="sm" loading={saving} onClick={() => { void saveName() }}>{t('common:save')}</Button>
+        </div>}
+      </SettingsCard>,
     },
     // TRAK-72 item 11: a coach's club, age group and role come from the academy (Trak sets up staff, TRAK-12).
     ...(role === 'coach' ? [{
-      id: 'club', label: t('settings:club'), icon: Building2,
-      content: roleData === 'loading' ? <p role="status" className="text-sm text-ink-3">{t('settings:loadingProfile')}</p>
-        : roleData === 'error' ? <div role="alert" className="text-sm text-ink-3">
-            <p>{t('settings:profileLoadError')}</p>
-            <button onClick={() => setLoadAttempt(value => value + 1)} className="mt-2 text-brand underline underline-offset-2">{t('common:retry')}</button>
-          </div>
-        : <SettingsRows>
-            <SettingsRow label={t('settings:club')}>{coachClub || '—'}</SettingsRow>
-            <SettingsRow label={t('settings:ageGroup')}>{coachTeam || '—'}</SettingsRow>
-            <SettingsRow label={t('settings:role')}>{coachRoleVal || '—'}</SettingsRow>
-          </SettingsRows>,
+      id: 'club', label: t('settings:club'), icon: Building2, value: coachClub || undefined,
+      content: <SettingsCard>
+        {roleData === 'loading' ? <p role="status" className="py-4 text-sm text-ink-3">{t('settings:loadingProfile')}</p>
+          : roleData === 'error' ? <div role="alert" className="py-4 text-sm text-ink-3">
+              <p>{t('settings:profileLoadError')}</p>
+              <button onClick={() => setLoadAttempt(value => value + 1)} className="mt-2 text-brand underline underline-offset-2">{t('common:retry')}</button>
+            </div>
+          : <SettingsRows>
+              <SettingsRow label={t('settings:club')}>{coachClub || '—'}</SettingsRow>
+              <SettingsRow label={t('settings:ageGroup')}>{coachTeam || '—'}</SettingsRow>
+              <SettingsRow label={t('settings:role')}>{coachRoleVal || '—'}</SettingsRow>
+            </SettingsRows>}
+      </SettingsCard>,
     }] : []),
     // TRAK-406: everyone picks the language Trak shows them; it is saved on their account.
     {
-      id: 'language', label: t('settings:language'), icon: Languages,
+      id: 'language', label: t('settings:language'), icon: Languages, value: languageOf(language).name,
       content: <LanguageChoice userId={userId} />,
     },
-    // TRAK-261 (Imad, 22 Oct): a parent's linked children and consent are here too, as on their Profile tab.
-    ...(role === 'parent' ? [{
-      id: 'family', label: t('settings:family'), icon: Users,
-      content: <div className="grid gap-3">
-        <ParentFamilyContent><ParentConnections bare /></ParentFamilyContent>
-        <ParentChildCredentials key={userId} />
-      </div>,
-    }, {
-      id: 'consent', label: t('common:consent'), icon: ShieldCheck,
-      content: <ParentConsent />,
-    }] : []),
-    // TRAK-406: the consent sections were English until counsel (TRAK-22); since 8 Dec (Kostas) they are in the language
-    // showing, like the consent screen, and counsel can change the words later.
-    // TRAK-177: a 15–17 player at a consent-age-15 academy, who agreed for themselves, withdraws here.
-    ...(role === 'player' && decidesOwnConsent(consent.data) ? [{
-      id: 'consent', label: t('common:consent'), icon: ShieldCheck,
-      content: <OwnConsentSettings Section={Bare} />,
-    }] : []),
     // TRAK-136 (J8.13): the reminder 2 days before each event goes to guardians and to players with their own
-    // email; a child's username login never gets email. TRAK-261: a coach's two in-app switches.
-    ...(role === 'coach' ? [{
+    // email; a child's username login never gets email. TRAK-261: a coach's in-app switch.
+    ...(hasSwitch ? [{
       id: 'notifications', label: t('settings:notifications'), icon: Bell,
-      content: <SettingsRows>
-        <NotificationSwitch userId={userId} column="cant_make_it_alerts" words="cantMakeIt" />
-      </SettingsRows>,
-    }] : (role === 'parent' || (role === 'player' && !childLogin)) ? [{
-      id: 'notifications', label: t('settings:notifications'), icon: Bell,
-      content: <EventReminders userId={userId} />,
+      value: switchOn.isSuccess ? t(switchOn.data ? 'common:on' : 'common:off') : undefined,
+      content: <SettingsCard className="py-1 laptop:py-0">
+        {role === 'coach' ? <NotificationSwitch userId={userId} column="cant_make_it_alerts" words="cantMakeIt" />
+          // TRAK-765: a player's line is the short one.
+          : <EventReminders userId={userId} hint={role === 'player' ? t('settings:eventRemindersShort') : undefined} />}
+      </SettingsCard>,
     }] : []),
     // TRAK-133 (J8.10): add Trak to a phone calendar, see when it last synced, get a new link.
-    ...((role === 'player' || role === 'parent') ? [{
+    ...(family ? [{
       id: 'calendar', label: t('settings:calendar'), icon: CalendarDays,
-      content: <CalendarSettings />,
+      value: calendar.data ? <StatusPill tone="done" size="sm">{t('common:inYourCalendar')}</StatusPill> : undefined,
+      content: <CalendarSettings look />,
     }] : []),
     ...(role === 'club' ? [{
       id: 'access', label: t('settings:access'), icon: ShieldCheck,
-      content: <p className="text-sm text-ink-2">{t('settings:accessText')}</p>,
+      content: <SettingsCard className="py-5 laptop:py-0"><p className="text-sm text-ink-2">{t('settings:accessText')}</p></SettingsCard>,
     }] : []),
-    // TRAK-261 (Imad, 22 Oct): Arc's Billing becomes How Trak works, for everyone.
-    {
-      id: 'how', label: t('settings:howTrakWorks'), icon: BookOpen,
-      // TRAK-418: a coach reads a page written for a coach; players and parents keep theirs.
-      content: <Link to={role === 'coach' ? COACH_HOW_PATH : '/how-it-works'} className="text-sm font-medium text-brand">{t('settings:howLink')}</Link>,
-    },
+    // TRAK-261 (Imad, 22 Oct): How Trak works, for everyone. TRAK-418: a coach reads a page written for a coach;
+    // players and parents keep theirs. The row opens that page.
+    { id: 'how', label: t('settings:howTrakWorks'), icon: BookOpen, href: role === 'coach' ? COACH_HOW_PATH : '/how-it-works' },
+    // The same on every role: email, password, sign out, delete.
     {
       id: 'account', label: t('settings:account'), icon: KeyRound,
-      content: <SettingsRows>
+      content: <>
+        <SettingsCard><SettingsRows>
+        <SettingsRow label={childLogin ? t('settings:username') : t('settings:email')}>{childLogin ? childUsername(user?.email) : user?.email ? <EmailText value={user.email} /> : '—'}</SettingsRow>
         <SettingsRow label={t('settings:password')}>
           <Button type="button" variant="secondary" size="sm" onClick={changePassword} disabled={!!pending}>{childLogin ? t('settings:askGuardian') : t('settings:sendResetEmail')}</Button>
         </SettingsRow>
@@ -334,46 +339,25 @@ function AccountSettings({ userId }: { userId: string }) {
         <SettingsRow label={t('settings:leaveTrak')}>
           <Button type="button" variant="danger" size="sm" onClick={deleteAccount} disabled={!!pending}>{t('settings:deleteAccount')}</Button>
         </SettingsRow>
-      </SettingsRows>,
+        </SettingsRows></SettingsCard>
+        {role === 'player' && <OwnConsentSettings Section={ConsentPart} />}
+      </>,
     },
   ]
 
-  return (
-    <div className="min-h-screen" style={{ background: 'rgb(var(--t-ground))', fontFamily: 'var(--t-font)' }}>
-      {/* TRAK-307: a coach's Settings is a page in their menu, so it takes the menu pages' one column (a phone's is the
-          phone column, as for everyone). TRAK-869: a parent's laptop Settings is the frame's one column, so its menu
-          sits beside the sections. */}
-      <div className={`${role === 'coach' ? ONE_COLUMN : 'mx-auto w-full trak-one px-5 laptop:px-8 pt-5'} pb-12`}>
-        {/* TRAK-422 (Kostas, 13 Nov): a coach's Settings has the one coach page title, with the avatar that opens the
-            menu on a phone, like every page in the menu. */}
-        {role === 'coach' && <PageTop title={t('settings:title')} titleId={titleId} />}
-        {/* A player's or parent's phone: their way back (TRAK-259). */}
-        {role !== 'coach' && <div className="relative flex items-center justify-center mb-4 h-10">
-          <button onClick={() => navigate(-1)} aria-label={t('common:back')}
-            className="absolute left-0 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink">
-            <ArrowLeft size={16} />
-          </button>
-          <span aria-hidden="true" className="text-[17px] text-ink">{t('settings:title')}</span>
-        </div>}
-        <SettingsPage title={t('settings:title')} titleId={role === 'coach' ? titleId : undefined} sections={sections} bar={named ? {
-          state: pending === 'name' ? 'saving' : nameChanged ? 'edit' : justSaved ? 'saved' : null,
-          count: nameChanged ? 1 : 0,
-          onSave: () => { void saveName() },
-          onDiscard: () => setNameDraft(displayName),
-        } : undefined} />
-      </div>
-    </div>
-  )
+  // The person's card: a coach's role then their club; everyone else, what they are in Trak.
+  const lines = role === 'coach' ? [coachRoleVal || t('settings:subtitleCoach'), coachClub]
+    : [role === 'parent' ? t('settings:subtitleParent') : role === 'player' ? t('settings:subtitlePlayer') : t('settings:subtitleAcademy')]
+  return { items, person: { name: displayName, photo, lines } }
 }
 
-type OwnConsentStatus = { age?: number | null; consent_age?: number; threshold?: number; own_choice?: boolean | null }
-/** As OwnConsentSettings: the player is of the academy's consent age, under 18, and agreed for themselves. */
-const decidesOwnConsent = (s: OwnConsentStatus | null | undefined) =>
-  s?.age != null && s.consent_age != null && s.age >= s.consent_age && s.age < (s.threshold ?? 18) && s.own_choice === true
-
-/** OwnConsentSettings brings its own section; here the Arc section is already around it. */
-function Bare({ children }: { label: string; children: ReactNode }) {
-  return <>{children}</>
+/** TRAK-177: a 15–17 player who agreed for themselves withdraws on Account, under its rows, as in the player look
+ *  (TRAK-765). OwnConsentSettings shows nothing for anyone else. TRAK-406: in the language showing since 8 Dec (Kostas). */
+function ConsentPart({ label, children }: { label: string; children: ReactNode }) {
+  return <section className="grid gap-3">
+    <h3 className="text-lg font-medium text-ink">{label}</h3>
+    <SettingsCard className="py-5 laptop:py-0">{children}</SettingsCard>
+  </section>
 }
 
 /**
@@ -384,24 +368,24 @@ function Bare({ children }: { label: string; children: ReactNode }) {
 export function LanguageChoice({ userId }: { userId: string }) {
   const { t, language } = useLanguage()
   const choose = useChooseLanguage(userId)
-  return <SegmentedControl label={t('settings:language')} value={language} onValueChange={value => { void choose(value) }}
-    options={LANGUAGES.map(option => ({ value: option.code, label: option.name }))} />
-}
-
-/** A parent's consent: each signed-up child's withdrawal, and approved children who have no account yet (TRAK-98).
- *  TRAK-855 (P13a): rows between hairlines in the section's panel, not cards in it. */
-function ParentConsent() {
-  const family = useParentChildren()
-  return <div className="divide-y divide-line">
-    {family.selectedChild && <ParentConsentWithdrawal bare />}
-    <RosterConsentWithdrawals bare />
-  </div>
+  return <ul role="radiogroup" aria-label={t('settings:language')}
+    className="m-0 list-none divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface p-0 laptop:rounded-none laptop:border-0 laptop:bg-transparent">
+    {LANGUAGES.map(option => {
+      const chosen = option.code === language
+      return <li key={option.code}>
+        <button type="button" role="radio" aria-checked={chosen} onClick={() => { void choose(option.code) }}
+          className="flex min-h-[56px] w-full items-center gap-3 px-5 py-3 text-left text-[15px] text-ink hover:bg-raised focus-visible:bg-raised laptop:min-h-[52px] laptop:px-0 laptop:hover:bg-transparent">
+          <span className="flex-1">{option.name}</span>
+          {chosen && <Check size={18} aria-hidden="true" className="flex-none text-brand" />}
+        </button>
+      </li>
+    })}
+  </ul>
 }
 
 /* ------- notifications ------- */
 
 // TRAK-614: Needs you left Home (TRAK-610), so its switch left too; notification_settings.needs_you stays, unread.
-type SwitchColumn = 'event_reminders' | 'cant_make_it_alerts'
 
 /**
  * TRAK-136 (J8.13): the one place reminders are turned off. There is no
@@ -456,7 +440,7 @@ function NotificationSwitch({ userId, column, words, hint: ownHint }: { userId: 
       // Home's Needs you and the bell read the same row (TRAK-262).
       void client.invalidateQueries({ queryKey: ['coach', userId] })
       // TRAK-765: the player's Profile shows On or Off beside Notifications.
-      void client.invalidateQueries({ queryKey: remindersKey(userId) })
+      void client.invalidateQueries({ queryKey: remindersKey(userId, column) })
       toast.success(next ? t('settings:switchOn', { label }) : t('settings:switchOff', { label }))
     } catch {
       toast.error(t('settings:switchSaveError', { noun, label }))

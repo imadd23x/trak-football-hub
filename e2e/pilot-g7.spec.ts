@@ -65,22 +65,23 @@ for (const role of ['player', 'coach', 'club'] as const) {
       await expect(page.getByRole('heading', { name: 'Coming soon' })).toHaveCount(0)
     }
     await page.screenshot({ path: testInfo.outputPath('coming-soon-mobile.png'), fullPage: true })
-    await page.goto('/settings')
+    // TRAK-992: a Settings row has its own page on a phone.
+    await page.goto('/settings/details')
     // TRAK-103: a player's name is the academy's, shown with no field to edit (TRAK-261: others have a name field).
     if (role === 'player') {
       await expect(page.getByText('Your academy sets your name.')).toHaveCount(0)
       await expect(page.getByRole('textbox', { name: 'Full name' })).toHaveCount(0)
     } else await expect(page.getByRole('textbox', { name: 'Full name' })).toHaveValue('Synthetic Pilot')
-    await expect(page.getByRole('button', { name: 'Delete my account' })).toBeVisible()
     // TRAK-460 (Imad, 11 Nov): a coach may add their own picture; a player, guardian or club admin still may not (G7).
     if (role === 'coach') {
       await expect(page.locator('input[type=file]')).toHaveCount(1)
       await expect(page.getByRole('button', { name: /^(Add|Change) photo$/ })).toBeVisible()
-      await expect(page.getByText('Profile photos are coming soon.')).toHaveCount(0)
     } else {
       await expect(page.locator('input[type=file], img')).toHaveCount(0)
-      await expect(page.getByText('Profile photos are coming soon.')).toBeVisible()
+      await expect(page.getByRole('button', { name: /photo/i })).toHaveCount(0)
     }
+    await page.goto('/settings/account')
+    await expect(page.getByRole('button', { name: 'Delete my account' })).toBeVisible()
 
     if (role === 'coach') {
       await page.goto('/coach/squad/add')

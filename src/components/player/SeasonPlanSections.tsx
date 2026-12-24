@@ -1,6 +1,7 @@
 import { Badge } from '@/components/arc/badge/badge'
 import { ObjectiveStatusChip } from '@/components/player/ObjectiveStatusChip'
 import { familyCard, familyColumns, familyH2, familyStack } from '@/components/trak/FamilyPage'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 import { useTranslation } from '@/lib/i18n'
 import { evalDay } from '@/lib/evaluation'
 import { nextEvaluation, objectiveWord, type MySeason } from '@/lib/my-season'
@@ -12,7 +13,6 @@ import { shownObjective } from '@/lib/objective-words'
 
 const font = { fontFamily: 'var(--t-font)' }
 const card = 'rounded-2xl border border-line bg-surface p-4 grid gap-3'
-const heading = 'text-body font-medium text-ink-2'
 
 /** "Set by Coach Rami. Next evaluation Sun 29 Nov 2026." The date is left out once none is left or the next is waiting on the coach. */
 export function seasonSubtitle(plan: MySeason): string {
@@ -25,7 +25,7 @@ export function SeasonPlanSections({ plan, child }: { plan: MySeason; child?: st
   const own = child ? `${child}'s` : 'Your'
   return <>
     <section aria-label={`${own} position`} className={card}>
-      <h2 className={heading} style={font}>{own} position</h2>
+      <h2 className={SECTION_LABEL} style={font}>{own} position</h2>
       <div className="flex flex-wrap gap-2">
         {[plan.position, ...plan.also_plays.map(p => `Can also play ${p}`), ...plan.roles].filter(Boolean).map((text, i) => (
           <span key={`${text}-${i}`} className={`rounded-full border border-line bg-surface px-3 py-1 text-caption text-ink ${i === 0 ? 'font-medium' : ''}`} style={font}>{text}</span>
@@ -33,7 +33,7 @@ export function SeasonPlanSections({ plan, child }: { plan: MySeason; child?: st
       </div>
     </section>
     <section aria-label="Squad objectives" className={card}>
-      <h2 className={heading} style={font}>Squad objectives</h2>
+      <h2 className={SECTION_LABEL} style={font}>Squad objectives</h2>
       <ul className="m-0 grid list-none gap-2.5 p-0">
         {plan.season_objectives.map(o => (
           <li key={o.id} className="grid gap-1">
@@ -45,7 +45,7 @@ export function SeasonPlanSections({ plan, child }: { plan: MySeason; child?: st
     </section>
     {plan.objectives.length > 0 && (
       <section aria-label={`${own} objectives`} className={card}>
-        <h2 className={heading} style={font}>{own} objectives</h2>
+        <h2 className={SECTION_LABEL} style={font}>{own} objectives</h2>
         <ul className="m-0 grid list-none gap-3.5 p-0">
           {plan.objectives.map(o => {
             const word = objectiveWord(o)

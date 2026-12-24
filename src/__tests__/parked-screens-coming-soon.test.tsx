@@ -152,7 +152,7 @@ const screens: [string, string, RegExp, RegExp[], ReturnType<typeof http.get>[]?
   ['coach', '/coach/feedback/a-1', /Review feedback/i, [/Send update|Send to/, /Draft again/], [savedDraft]],
   ['coach', '/coach/assistant', /TRY ASKING/i, [/./]],
   ['coach', '/coach/schedule', /Events/, [/Publish/, /Delete/]], // TRAK-424: the "+" is the frame's, not this page's
-  ['club', '/club/coaches', /Connected Coaches/, [/Remove|Synthetic Coach|TRK-SYN1/]],
+  ['club', '/club/coaches', /Connected coaches/, [/Remove|Synthetic Coach|TRK-SYN1/]],
   ['club', '/club/profile', /Synthetic Academy|Administrator/, [/SYNC01|Copy/i]],
 ]
 

@@ -197,12 +197,9 @@ do what its row says.
 
 | Rule | Issue | Until it lands |
 |---|---|---|
-| One section heading | TRAK-981 | Coach and parent: `text-heading font-medium text-ink` on the `h2`. Player and academy: `SectionLabel`, which changes in one place |
 | One page header | TRAK-982 | Coach: `PageTop`. Other roles: reuse that role's nearest header. Don't draw a ninth |
 | Tabs, segmented controls, chips | TRAK-983 | New screens follow the rule now |
 | One card shell, three named kinds | TRAK-986 | New cards use `SectionCard`. Don't hand-build a shell |
-| The tile and the player's card on the centre line | TRAK-987 | A new tile centres its figure and label |
-| Mist on parent screens | TRAK-988 | New status uses `StatusPill` |
 | One event row | TRAK-989 | Reuse that role's existing row. Don't draw a fourth |
 | Skeletons on every page | TRAK-990 | A new page loads with a skeleton now |
 | Pressed style, show-first saves | TRAK-991 | A new row or tile uses an Arc piece that shows a press |

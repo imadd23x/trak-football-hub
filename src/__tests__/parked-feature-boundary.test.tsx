@@ -20,7 +20,7 @@ const parked: [string, string, RegExp][] = [
   ['coach', '/coach/assistant', /TRY ASKING/i], ['coach', '/coach/feedback/audit-assessment', /Review feedback/i],
   ['coach', '/coach/schedule', /Events/],
   ['parent', '/parent/alerts', /^Alerts$/], ['club', '/club/home', /Pilot Active/], ['club', '/club/squads', /Filter by age group/],
-  ['club', '/club/coaches', /Connected Coaches/], ['club', '/club/profile', /Administrator/], ['club', '/club/radar', /Movement Radar/],
+  ['club', '/club/coaches', /Connected coaches/], ['club', '/club/profile', /Administrator/], ['club', '/club/radar', /Movement Radar/],
 ]
 // Reads that travel as POST, and the app's own page-view telemetry.
 const READ_POSTS = ['/rest/v1/telemetry_events', ...['get_children_awaiting_consent', 'get_roster_children_awaiting_consent', 'get_player_invites_for_current_user',

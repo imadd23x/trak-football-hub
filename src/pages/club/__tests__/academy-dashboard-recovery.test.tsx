@@ -93,7 +93,7 @@ describe('academy dashboard correctness and recovery', () => {
     expect.soft(screen.queryByRole('alert'), observed()).toBeInTheDocument()
     expect.soft(screen.queryByRole('button', { name: /retry|try again/i }), observed()).toBeInTheDocument()
     expect.soft(screen.queryByText(/no coaches connected yet/i), observed()).not.toBeInTheDocument()
-    const total = screen.getByText('Total Players').nextElementSibling?.textContent
+    const total = screen.getByText('Total players').nextElementSibling?.textContent
     expect(total, observed()).not.toBe('0')
   })
 
@@ -204,7 +204,7 @@ describe('academy dashboard correctness and recovery', () => {
     expect(screen.queryByText(/No players found|No coaches connected yet/)).not.toBeInTheDocument()
     expect(screen.queryByText(PLAYER.player_name)).not.toBeInTheDocument()
     if (route === '/club/home') {
-      expect(screen.getByText('Total Players').nextElementSibling).toHaveTextContent('—')
+      expect(screen.getByText('Total players').nextElementSibling).toHaveTextContent('—')
       expect(screen.getByText('Assessments this week').nextElementSibling).toHaveTextContent('—')
     }
 
@@ -349,7 +349,7 @@ it('routed home ignores a late assessment response after switching academy even 
     await waitFor(() => { expect(completed).toBe(true); expect(consumed).toBe(true); expect(intercepted).toBe(1) })
     // Let the real SDK consume the completed HTTP body and React commit updates.
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 20)) })
-    expect(screen.getByText('Total Players').nextElementSibling).toHaveTextContent('0')
+    expect(screen.getByText('Total players').nextElementSibling).toHaveTextContent('0')
     expect(screen.getByText('Assessments this week').nextElementSibling).toHaveTextContent('0')
     expect(screen.queryByText('Old Academy Coach, Head Coach')).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Next Academy' })).toBeInTheDocument()

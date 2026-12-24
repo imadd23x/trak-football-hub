@@ -2,8 +2,8 @@
  * TRAK-855 (Light Pine 5/9), parent Events and the pages it opens: what the TRAK-854 check found. P3 the training
  * history is one panel with "Show all", not a card a training; P2 its heading and the old match page's labels are
  * sentence case. P9 an event's details and Can't make it sit on a card, and the page loads as a skeleton, not
- * "Loading…". P11 the old match page has a breadcrumb, no glow, and Season so far's tiles. P12 a past match's two
- * badges stack, so the name and the date keep their room in Greek.
+ * "Loading…". P11 the old match page has a breadcrumb, no glow, and Season so far's tiles. P12
+ * (two badges at a past match's end) went with TRAK-989: the score leads the row and "Evaluation in" is under the words.
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -53,10 +53,5 @@ describe('TRAK-855 parent Events in light Pine', () => {
       const info = JSON.parse(source(`src/locales/${lang}/family.json`)).mdMatchInfo as string
       expect(info).not.toBe(info.toUpperCase())
     }
-  })
-
-  it('P12: a past match\'s badges stack at the row\'s end', () => {
-    const list = source('src/components/player/PreviousMatches.tsx')
-    expect(list).toMatch(/flex-col items-end[^\n]*\n[^\n]*reviewIn[\s\S]{0,200}matchResult/)
   })
 })

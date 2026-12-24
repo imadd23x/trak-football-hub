@@ -70,7 +70,7 @@ function fixtures(start: Record<string, unknown>[]) {
 
 async function open(text: string, selector = 'p') {
   renderApp('/coach/schedule')
-  await screen.findByText(text, { selector })
+  await screen.findAllByText(text, { selector })
   await waitFor(() => expect(screen.queryByRole('note', { name: 'This screen is coming soon' })).toBeNull())
 }
 

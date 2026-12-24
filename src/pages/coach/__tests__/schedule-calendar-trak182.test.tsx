@@ -86,7 +86,7 @@ describe('TRAK-182, TRAK-876: the week on Events', () => {
     const coming = await screen.findByRole('region', { name: 'Coming up' })
     const link = within(coming).getByRole('link', { name: /Set pieces/ })
     expect(link).toHaveAttribute('href', '/coach/training/d')
-    expect(link).toHaveTextContent('Main pitch')
+    expect(link.closest('li')).toHaveTextContent('Main pitch')
     expect(within(coming).queryByText('Recovery')).toBeNull()
   })
 })

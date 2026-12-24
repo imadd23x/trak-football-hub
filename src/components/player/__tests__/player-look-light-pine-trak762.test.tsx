@@ -113,8 +113,10 @@ describe('TRAK-762: the day Pine colours', () => {
       match: `rgb(var(--t-event-match, ${hex('#B48CFF')}))`,
       other: `rgb(var(--t-event-other, ${hex('#2DD4D1')}))`,
     })
-    // Dark sets no band or event tokens, so it keeps today's shades; nor does the base, so the coach's bands keep theirs.
-    expect(Object.keys(dark).filter(token => /^(band|event)-/.test(token))).toEqual([])
+    // Dark sets no band tokens, so it keeps today's shades; nor does the base, so the coach's bands keep theirs.
+    // TRAK-989: dark says its event shades itself, the same three, for the shared event row (its own are for a light page).
+    expect(Object.keys(dark).filter(token => /^band-/.test(token))).toEqual([])
+    expect([dark['event-training'], dark['event-match'], dark['event-other']]).toEqual(['#7FD421', '#B48CFF', '#2DD4D1'].map(hex))
     expect(Object.keys(tokensOf(':root')).filter(token => /^(band|event)-/.test(token))).toEqual([])
   })
 

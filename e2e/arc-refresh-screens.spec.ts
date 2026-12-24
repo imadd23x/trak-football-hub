@@ -176,7 +176,7 @@ test.describe('TRAK-182 coach screens', () => {
     await page.clock.setFixedTime(new Date(Math.min(Date.now(), Date.parse(`${day}T13:00:00Z`))))
     // TRAK-653: Home's week is gone (TRAK-611); the same sheet opens from the match's card on Events.
     await page.goto('/coach/schedule')
-    await page.getByRole('button', { name: 'League', exact: true }).click()
+    await page.getByRole('article', { name: 'vs Rivals FC' }).click({ position: { x: 60, y: 30 } })
     const sheet = page.getByRole('dialog', { name: 'vs Rivals FC' })
     await expect(sheet.getByRole('heading', { name: '3 attending' })).toBeVisible()
     await expect(sheet.getByText(/not counted yet: waiting for consent/)).toBeVisible()
@@ -203,7 +203,7 @@ test.describe('TRAK-182 coach screens', () => {
     const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(new Date())
     await page.clock.setFixedTime(new Date(Math.min(Date.now(), Date.parse(`${day}T13:00:00Z`))))
     await page.goto('/coach/schedule')
-    await page.getByRole('button', { name: 'League', exact: true }).click()
+    await page.getByRole('article', { name: 'vs Rivals FC' }).click({ position: { x: 60, y: 30 } })
     const card = page.getByRole('dialog', { name: 'vs Rivals FC' })
     await expect(card.getByRole('heading', { name: '3 attending' })).toBeVisible()
     await expect(card.getByRole('button', { name: 'Expand sheet' })).toHaveCount(0)
@@ -556,7 +556,7 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
       await page.clock.setFixedTime(new Date(Math.min(Date.now(), Date.parse(`${day}T13:00:00Z`))))
       // TRAK-653: from the match's card on Events (Home's week is gone, TRAK-611).
       await page.goto('/coach/schedule')
-      await page.getByRole('button', { name: 'League', exact: true }).click()
+      await page.getByRole('article', { name: 'vs Rivals FC' }).click({ position: { x: 60, y: 30 } })
       const sheet = page.getByRole('dialog', { name: 'vs Rivals FC' })
       const published = sheet.getByText('Published', { exact: true })
       await expect(published).toBeVisible()
@@ -679,11 +679,11 @@ test.describe('TRAK-189 calendar on Dubai time', () => {
     await expect(needsYou).toHaveCSS('clip-path', 'polygon(0px 0px, 100% 0px, 100% 100%)')
     // TRAK-272, TRAK-275: a card's actions are big enough to tap, and tapping the card opens its sheet. TRAK-508 (20 Nov):
     // Share is a green next-step button at the card's bottom right, out of the outline group of icons.
-    await expect(page.getByRole('group', { name: 'Actions for League' }).getByRole('button', { name: 'Share League' })).toHaveCount(0)
-    const share = page.getByRole('button', { name: 'Share League' })
+    await expect(page.getByRole('group', { name: 'Actions for vs Rivals FC' }).getByRole('button', { name: 'Share vs Rivals FC' })).toHaveCount(0)
+    const share = page.getByRole('button', { name: 'Share vs Rivals FC' })
     expect((await share.boundingBox())!.height).toBeGreaterThanOrEqual(36)
     // TRAK-913: the kit is in the sheet now, not on the row; the row is tapped on its time.
-    await page.locator('li', { has: share }).getByText(/^\d{2}:\d{2}$/).first().click()
+    await page.locator('li', { has: share }).click({ position: { x: 60, y: 30 } })
     // A match's sheet is titled by its opponent, as on coach Home.
     await expect(page.getByRole('dialog', { name: 'vs Rivals FC' })).toBeVisible()
     expect(unexpected).toEqual([])
@@ -739,7 +739,7 @@ test.describe("Event times on the phone's clock", () => {
       await page.clock.setFixedTime(new Date(`${day}T13:00:00Z`))
       // TRAK-653: from the match's card on Events (Home's week is gone, TRAK-611).
       await page.goto('/coach/schedule')
-      await page.getByRole('button', { name: 'League', exact: true }).click()
+      await page.getByRole('article', { name: 'vs Rivals FC' }).click({ position: { x: 60, y: 30 } })
       const sheet = page.getByRole('dialog', { name: 'vs Rivals FC' })
       await expect(sheet.getByText(kickOff(timeZone, day), { exact: true })).toBeVisible()
       if (academyLine) await expect(sheet.getByText('20:00 Dubai time', { exact: true })).toBeVisible()

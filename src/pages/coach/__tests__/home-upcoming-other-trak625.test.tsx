@@ -112,7 +112,7 @@ function ownTodos() {
 const other = (id: string, title: string, starts: string, over: Record<string, unknown> = {}) => event(id, 'other', starts, { title, venue: 'Café Nikos', ...over })
 // TRAK-922: Next 7 days is one list; an Other event is a row in it, its Add to To-do on its own page (TRAK-709).
 const week = async () => screen.findByRole('region', { name: 'Next 7 days' }, { timeout: 5000 })
-const rowOf = async (text: string) => (await within(await week()).findByText(text, {}, { timeout: 5000 })).closest('a')!
+const rowOf = async (text: string) => (await within(await week()).findByText(text, {}, { timeout: 5000 })).closest('li')!
 
 describe('TRAK-625: Other events in Next 7 days', { timeout: 20_000 }, () => {
   it('lists the Other events from today among the rest; not a cancelled one, nor a draft (TRAK-749)', async () => {
@@ -131,7 +131,7 @@ describe('TRAK-625: Other events in Next 7 days', { timeout: 20_000 }, () => {
     expect(within(list).getAllByRole('listitem').map(r => r.textContent)).toEqual([expect.stringContaining('Drinks'),
       expect.stringContaining('Training t1'), expect.stringContaining('Team photo')])
     expect(within(await rowOf('Drinks')).getByText('Today')).toBeInTheDocument()
-    expect(await rowOf('Drinks')).toHaveAttribute('href', '/coach/events/ev-drinks')
+    expect(within(await rowOf('Drinks')).getByRole('link')).toHaveAttribute('href', '/coach/events/ev-drinks')
     expect(within(list).queryByText('Kit handout')).toBeNull()
     expect(within(list).queryByText('Quiz night')).toBeNull()
     // Nothing to press on Home: the row opens the event, where Add to To-do is.

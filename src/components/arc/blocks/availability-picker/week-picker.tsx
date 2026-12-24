@@ -165,7 +165,7 @@ export function WeekPicker({ title, subtitle, days, onPrevWeek, onNextWeek, rend
                 <button type="button" className={styles.slot} data-selected={selected || undefined} data-state={entry.state} aria-pressed={selected}
                   aria-label={[entry.title, entry.time ?? t("coachHome:noTimeSet"), family ? entry.note : t(STATE_WORD[entry.state])].filter(Boolean).join(", ")} onClick={() => setEventId(entry.id)} style={{ ["--dot" as string]: color(entry) }}>
                   <span className={styles.slotBar} aria-hidden="true" />
-                  <span className={styles.slotTime}>{entry.time ?? (entry.state === "logged" ? t("coachHome:timeDone") : t("coachHome:timeTbc"))}</span>
+                  <span className={`${styles.slotTime}${entry.time ? " font-kit kit-row leading-none" : ""}`}>{entry.time ?? (entry.state === "logged" ? t("coachHome:timeDone") : t("coachHome:timeTbc"))}</span>
                   <span className={styles.slotText}>
                     <span className={styles.slotTitle}>{entry.title}</span>
                     <span className={styles.slotMeta}>{entry.note}</span>

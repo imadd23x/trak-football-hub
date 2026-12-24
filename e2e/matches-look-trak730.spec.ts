@@ -101,7 +101,7 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
     expect(await season.locator('dd').first().evaluate(el => getComputedStyle(el).fontFamily)).toContain('Big Shoulders')
     await expect(season.getByRole('list', { name: 'Last five' }).getByRole('listitem')).toHaveCount(4)
 
-    const next = page.getByRole('article', { name: 'at Palm City' })
+    const next = page.getByRole('article', { name: 'vs Palm City' })
     await expect(next.getByText(/^You're starting/)).toBeVisible()
 
     const played = page.getByRole('list', { name: 'Played' })

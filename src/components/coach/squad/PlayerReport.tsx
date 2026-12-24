@@ -1,4 +1,4 @@
-import { RESULT_COLOURS } from '@/lib/fixed-colours'
+import { ResultMark } from '@/components/trak/standard/ResultMark'
 import type { ComponentType, ReactNode } from 'react'
 import { ArrowDown, ArrowUp, ChartColumn, FileText, Flag, House, Minus, Star, Target, TrafficCone, type LucideProps } from 'lucide-react'
 import { PitchIcon } from '@/components/icons/PitchIcon'
@@ -238,7 +238,7 @@ function Tiles({ report, jobs }: { report: Report; jobs: boolean }) {
       <Figure n={played} total={report.matches.length} label={t('coachSquad:reportTilePlayed')}>
         {/* The results as the squares the player's Matches has; the scores are in Match by match. */}
         {results.length > 0 && <span aria-hidden="true" className="flex flex-wrap gap-1">
-          {results.map(r => <span key={r.id} className="grid size-6 place-items-center rounded-[6px] text-note font-semibold" style={RESULT_COLOURS[r.letter]}>{t(`common:letter_${r.letter}`)}</span>)}
+          {results.map(r => <ResultMark key={r.id} letter={r.letter} />)}
         </span>}
       </Figure>
     </Tile>,
@@ -296,7 +296,7 @@ function Figure({ n, total, bar = false, label, children }: { n: number; total: 
   const { t } = useTranslation()
   return <>
     <p className="text-ink">
-      <span aria-hidden="true" className="text-title font-semibold leading-none tracking-[-0.02em] tabular-nums xl:text-figure">{n}<span className="text-heading font-semibold tracking-normal text-ink-2"> / {total}</span></span>
+      <span aria-hidden="true" className="font-kit kit-card leading-none">{n}<span className="kit-row text-ink-2"> / {total}</span></span>
       <span className="sr-only">{t('coachSquad:reportOutOf', { n, total })}</span>
     </p>
     {bar && <Bar done={n} total={total} />}

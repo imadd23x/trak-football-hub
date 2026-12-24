@@ -5,7 +5,7 @@ import { format, parseISO } from 'date-fns'
 import { dateLocale, useTranslation } from '@/lib/i18n'
 import { competitionLabel } from '@/lib/coach-events'
 import { COMPETITION_WORD } from '@/lib/games/match-words'
-import { RESULT_PILL, matchResult } from '@/lib/games/results'
+import { matchOutcome } from '@/lib/games/results'
 import { wasOpened } from '@/lib/games/news'
 import type { ParentMatch } from '@/lib/parent-data'
 import { useSeenMarks } from '@/lib/seen-marks'
@@ -46,19 +46,19 @@ export function PreviousMatches({ matches, reviewed, readerId, childId, open }: 
         const day = match.match_date ?? match.created_at
         const competition = competitionLabel(match.competition)
         const word = COMPETITION_WORD[competition.toLowerCase() as keyof typeof COMPETITION_WORD]
+        const { score, word: said } = matchOutcome(match.team_score, match.opponent_score)
         return <li key={match.id}>
           <Link to={link.to} state={link.state}
             className="flex items-center gap-3 rounded-2xl-inset px-5 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            {/* TRAK-989: the score first, in kit lettering, as the player's Played; its digits differ in width, so a fixed box. */}
+            <span className="w-[4.75rem] flex-none font-kit kit-row leading-none text-ink">{score ?? '–'}</span>
             <span className="grid min-w-0 flex-1 gap-0.5">
-              <span className="truncate text-body font-medium text-ink">{match.opponent ? t('events:vs', { opponent: match.opponent }) : competition || t('coachSchedule:kindMatch')}</span>
-              <span className="truncate text-caption text-ink-3">
-                {[day && format(parseISO(day), 'EEE d MMM', { locale: dateLocale() }), word ? t(word) : competition].filter(Boolean).join(', ')}
+              <span className="break-words text-body font-medium text-ink">{match.opponent ? t('events:vs', { opponent: match.opponent }) : competition || t('coachSchedule:kindMatch')}</span>
+              <span className="break-words text-caption text-ink-3">
+                {[score && said, day && format(parseISO(day), 'EEE d MMM', { locale: dateLocale() }), word ? t(word) : competition].filter(Boolean).join(', ')}
               </span>
-            </span>
-            {/* TRAK-855: the two badges stack, so in Greek the name and the date keep their room (side by side they cut both). */}
-            <span className="flex shrink-0 flex-col items-end gap-1">
-              {eventId && !wasOpened(readerId, childId, 'review', eventId, EVER) && <StatusPill tone="needs" size="sm">{t('common:reviewIn')}</StatusPill>}
-              {match.team_score != null && match.opponent_score != null && <StatusPill size="sm" tone={RESULT_PILL[matchResult(match.team_score, match.opponent_score).tone]}>{matchResult(match.team_score, match.opponent_score).label}</StatusPill>}
+              {/* Under the words, so in Greek the name and the date keep their room. */}
+              {eventId && !wasOpened(readerId, childId, 'review', eventId, EVER) && <StatusPill tone="needs" size="sm" className="mt-1">{t('common:reviewIn')}</StatusPill>}
             </span>
           </Link>
         </li>

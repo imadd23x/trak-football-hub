@@ -58,7 +58,7 @@ describe('TRAK-763: Events in the look', () => {
     const week = await screen.findByRole('heading', { name: 'This week' }, { timeout: 8000 })
     const weekPart = week.closest('section')!
     const tonight = await within(weekPart as HTMLElement).findByRole('article', { name: 'Transition games' }, { timeout: 8000 })
-    expect(await within(tonight).findByText("You're going")).toBeInTheDocument()
+    expect(await within(tonight).findByRole('button', { name: "Can't make it" })).toBeInTheDocument()
     expect(within(tonight).getByRole('link').getAttribute('href')).toBe('/player/events/ev-today')
     const coming = await screen.findByRole('region', { name: 'Coming up' })
     await within(coming).findByRole('article', { name: 'Crossing and finishing' }, { timeout: 8000 })

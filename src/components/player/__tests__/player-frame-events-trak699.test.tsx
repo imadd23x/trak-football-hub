@@ -68,8 +68,8 @@ describe('TRAK-699: Events in the player frame', () => {
     expect(within(coming).queryByText('Team photo')).toBeNull()
     expect(within(coming).queryByText('Recovery session')).toBeNull()
     expect(within(rows[1]).getByText(/Harbour Athletic/)).toBeInTheDocument()
-    expect(within(rows[1]).getByText('Updated 3 Dec')).toBeInTheDocument()
-    expect(within(rows[0]).queryByText(/Updated/)).toBeNull()
+    expect(within(rows[1].closest('li')!).getByText('Updated 3 Dec')).toBeInTheDocument()
+    expect(within(rows[0].closest('li')!).queryByText(/Updated/)).toBeNull()
   }, 20_000)
 
   it("switch off: the route opens today's Home", async () => {

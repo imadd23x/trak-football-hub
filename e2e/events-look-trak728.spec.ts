@@ -1,8 +1,8 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
 // TRAK-728 (Player look 5/15, index TRAK-723): with player_frame on, Events is a fixture list, in a real
-// browser on a phone (390×844) and a laptop (1440×900): Coming up day by day, each row's start in kit lettering with
-// the times lined up, a match "at" the opponent with where you start, your answer on each row (Can't make it, or the
+// browser on a phone (390×844) and a laptop (1440×900): Coming up as one list (TRAK-989), each row's start in kit lettering with
+// the times lined up, a match "vs" the opponent with where you start, your answer on each row (Can't make it, or the
 // reason and Undo); "In your calendar" at the foot. One column at both sizes (TRAK-752). TRAK-763: the week picker on top
 // (This week, the key, today chosen), Coming up from tomorrow under it, and no month.
 // Production build, synthetic intercepted backend. Footballers' names.
@@ -76,7 +76,7 @@ async function open(page: Page, context: BrowserContext, width: number, height: 
 }
 
 for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']] as const) {
-  test(`${label}: the week picker, then a fixture list day by day with your answer on each row, In your calendar`, async ({ page, context }, info) => {
+  test(`${label}: the week picker, then a fixture list with your answer on each row, In your calendar`, async ({ page, context }, info) => {
     const { unexpected, errors } = await open(page, context, width, height)
     const coming = page.getByRole('region', { name: 'Coming up', exact: true })
     const training = coming.getByRole('article', { name: 'Transition games' })
@@ -90,13 +90,12 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
       Math.round(row.querySelector('.font-medium')!.getBoundingClientRect().left)))
     expect(new Set(titles).size).toBe(1)
 
-    // A match: at the opponent, away and the meeting time, and where you start.
-    const match = coming.getByRole('article', { name: 'at Palm City' })
-    await expect(match).toContainText('Away, meet 15:00')
+    // A match: the opponent, the place, and where you start.
+    const match = coming.getByRole('article', { name: 'vs Palm City' })
+    await expect(match).toContainText('Palm City Sports Ground')
     await expect(match.getByText("You're starting, forward")).toBeVisible()
 
     // The answers.
-    await expect(training.getByText("You're going")).toBeVisible()
     await expect(training.getByRole('button', { name: "Can't make it" })).toBeVisible()
     const away = coming.getByRole('article', { name: 'Small-sided games' })
     await expect(away.getByText("You can't make it, school")).toBeVisible()
@@ -119,7 +118,7 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
     await page.screenshot({ path: info.outputPath(`events-look-on-${label}.png`), fullPage: true })
 
     // A row opens its event's pop-up at its own link.
-    await training.getByRole('link').click()
+    await training.click({ position: { x: 40, y: 20 } })
     await expect(page).toHaveURL(/\/player\/events\/ev-1$/)
     await expect(page.getByRole('dialog')).toBeVisible()
     expect(errors).toEqual([])

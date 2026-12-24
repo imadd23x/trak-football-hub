@@ -121,7 +121,8 @@ describe('TRAK-441: the player\'s match page in the coach\'s look', { timeout: 3
   it('after the match: the result is the badge, and the Evaluation tab opens, marked New, with his job, how it went and the note', async () => {
     setup({ reviews: [REVIEW] })
     renderApp('/player/event/g1')
-    expect(await screen.findByText('Won 2–1')).toBeInTheDocument()
+    expect(await screen.findByText('2–1')).toHaveClass('font-kit')
+    expect(screen.getByText('Won').closest('[data-status]')).toHaveAttribute('data-status', 'good')
     expect(screen.queryByText('You start')).toBeNull()
     expect(matchTabs()).toEqual(['Logistics', 'Game plan', 'EvaluationNew'])
     expect(screen.getByRole('tab', { name: /Evaluation/ })).toHaveAttribute('aria-selected', 'true')

@@ -578,7 +578,8 @@ describe('TRAK-250: Availability tab', { timeout: 20_000 }, () => {
     expect(within(panel).getByText('Leo M. confirmed')).toBeInTheDocument()
   })
 
-  it('while a toggle is pending the buttons stay focusable and ignore taps', async () => {
+  // TRAK-991: a tick shows first. The child moves while the save is still on its way, and the next one can be ticked too.
+  it('a child moves before the server answers, and another can be ticked meanwhile', async () => {
     const user = userEvent.setup()
     availabilityReads({ confirmed: { 'ev-1': ['c1'] } })
     let release!: () => void
@@ -592,11 +593,11 @@ describe('TRAK-250: Availability tab', { timeout: 20_000 }, () => {
     renderApp('/coach/squad?tab=availability')
     const panel = await screen.findByRole('region', { name: 'Availability' })
     await user.click(await within(await columnLater(panel, 'Not confirmed')).findByRole('button', { name: /Leo M\./ }))
-    const rayan = child(panel, 'Not confirmed', /Rayan S\./)!
-    await waitFor(() => expect(rayan).toHaveAttribute('aria-disabled', 'true'))
-    expect(rayan).not.toBeDisabled()
-    await user.click(rayan)
-    expect(calls).toHaveLength(1)
+    await waitFor(() => expect(child(panel, 'Confirmed', /Leo M\./)).not.toBeNull())
+    await user.click(child(panel, 'Not confirmed', /Rayan S\./)!)
+    await waitFor(() => expect(child(panel, 'Confirmed', /Rayan S\./)).not.toBeNull())
+    expect(calls).toHaveLength(2)
+    expect(panel).toHaveTextContent('3 confirmed, 1 not confirmed')
     release()
   })
 
@@ -617,16 +618,16 @@ describe('TRAK-250: Availability tab', { timeout: 20_000 }, () => {
     await waitFor(() => expect(child(panel, 'Not confirmed', /Leo M\./)).not.toBeNull())
   })
 
-  it('a refused confirm stays put', async () => {
+  it('a refused confirm goes back, and a toast says why', async () => {
     const user = userEvent.setup()
     availabilityReads({ confirmed: { 'ev-1': ['c1'] } })
-    server.use(rpc('confirm_event_attendance', () => ({ status: 403, body: { message: 'This event has ended' } })))
+    server.use(rpc('confirm_event_attendance', () => ({ status: 403, body: { code: '42501', message: 'This event has ended' } })))
     renderApp('/coach/squad?tab=availability')
     const panel = await screen.findByRole('region', { name: 'Availability' })
     await user.click(await within(await columnLater(panel, 'Not confirmed')).findByRole('button', { name: /Leo M\./ }))
 
-    expect(await within(panel).findByRole('alert')).toHaveTextContent('This event has ended')
-    expect(child(panel, 'Not confirmed', /Leo M\./)).not.toBeNull()
+    expect(await screen.findByText('This event has ended')).toBeInTheDocument()
+    await waitFor(() => expect(child(panel, 'Not confirmed', /Leo M\./)).not.toBeNull())
     expect(child(panel, 'Confirmed', /Leo M\./)).toBeNull()
   })
 

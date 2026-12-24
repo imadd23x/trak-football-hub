@@ -7,6 +7,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { http, HttpResponse } from 'msw'
+import { Toaster } from 'sonner'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { i18n, showLanguage, SOURCE_LANGUAGE } from '@/lib/i18n'
 import en from '@/locales/en/family.json'
@@ -89,15 +90,14 @@ describe('TRAK-949: Can\'t make it with no connection', () => {
     absent = true; offline = true
     const user = userEvent.setup()
     await showLanguage('el')
-    show(<UndoCantMakeIt event={EVENT} child={CHILD} label="Undo" />)
+    // TRAK-991: the row has already changed back, so a toast says it.
+    show(<><UndoCantMakeIt event={EVENT} child={CHILD} label="Undo" /><Toaster /></>)
     await user.click(screen.getByRole('button', { name: 'Undo' }))
-    const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent(el.couldntSendAnswer_you)
-    expect(alert).not.toHaveTextContent(/TypeError|fetch/i)
+    expect(await screen.findByText(el.couldntSendAnswer_you)).toBeInTheDocument()
+    expect(document.body).not.toHaveTextContent(/TypeError|fetch/i)
 
     offline = false
     await user.click(screen.getByRole('button', { name: 'Undo' }))
     await waitFor(() => expect(calls).toEqual(['undo']))
-    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
   })
 })

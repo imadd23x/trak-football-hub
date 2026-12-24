@@ -495,6 +495,7 @@
 /* Can't make it (Arc's danger button, marked data-cant-make-it in CantMakeIt.tsx) is a pale red pill with red words,
    so it shows on a white card; on the photo it stays white with red words. */
 :root:not([data-theme="dark"]):not(.trak-nextgen) [data-cant-make-it]:not(:disabled) { color: rgb(185 28 28); background: rgb(251 228 228); border-color: rgb(251 228 228); }
+[data-cant-make-it]:active:not(:disabled) { opacity: .75; } /* TRAK-991: its own red keeps Arc's pressed colours from showing */
 :root:not([data-theme="dark"]):not(.trak-nextgen) [data-cant-make-it]:hover:not(:disabled) { border-color: rgb(185 28 28); }
 :root:not([data-theme="dark"]):not(.trak-nextgen) [data-event-photo] [data-cant-make-it]:not(:disabled) { background: rgb(255 255 255); border-color: rgb(255 255 255); }
 /* The player look (index TRAK-723): the player frame in the next-gen obsidian and mint-teal, when the
@@ -724,6 +725,13 @@
     @apply bg-background text-foreground;
     color: var(--t1);
   }
+
+  /* TRAK-991: the one pressed style. Whatever a finger can tap fades a little while it is down: a link, a button, a
+     choice. A row whose name covers it (data-press) fades whole. :where() weighs nothing, so a piece with a press of its
+     own keeps it (Arc's Button). press-and-saves-trak991.spec.ts presses everything on each role's pages. */
+  :where(a[href], button:enabled, summary, [role="menuitem"], [role="option"],
+    label:has(input:is([type="radio"], [type="checkbox"], [type="file"]):enabled)):where(:not([aria-disabled="true"], [data-cover])):where(:active),
+  :where([data-press]:has([data-cover]:active)) { opacity: .75; }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--t-font);

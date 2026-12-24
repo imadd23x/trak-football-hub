@@ -8,8 +8,11 @@ A coach at the pitch on a weak signal must not wait on a tick.
 
 ## A tap answers at once
 
-Arc's `Button` shows the press and has a `loading` state. Rows, tiles and icon buttons take one shared pressed style
-(TRAK-991). On 21 Dec, 9 of 275 hand-styled buttons showed a press.
+Arc's `Button` shows the press and has a `loading` state. Every other link, button and choice fades a little while the
+finger is down. That is one rule in `src/index.css` (TRAK-991), so a new row or tile needs no pressed style of its own.
+
+A row or card whose name covers it (`after:inset-0`) fades whole: `data-press` goes on the row and `data-cover` on the
+link, as in `EventRow`. `press-and-saves-trak991.spec.ts` presses everything on each role's main pages.
 
 ## Loading is a skeleton
 
@@ -27,7 +30,20 @@ TRAK-990 gives each of those its own.
 | Safe: shows first | ticking the register, "going" or "can't make it", marking a thing done or seen, reordering, bookmarking | Changes at once and saves behind it. If the save fails, the screen goes back and a toast says so |
 | Reaches a family: waits | sharing a plan, publishing a report or an evaluation, sending a task or an announcement, consent, account changes | Waits for the server. Progress shows inside the button. The rest of the screen stays usable |
 
-TRAK-991 lists each save on the coach's pitch-side screens and sorts it into one of the two.
+`useShowFirst` (`src/lib/show-first.ts`) makes a save show first: it takes back only that change when the save fails,
+and two taps on the same thing save in order.
+
+The coach's pitch-side screens, sorted (TRAK-991):
+
+| Screen | Shows first | Waits |
+|---|---|---|
+| Register | a player's tick, All here | Save register |
+| Availability | confirming a player, or taking it back | |
+| Line-up | moving a player, changing the formation | Share plan |
+| Evaluation | every answer and note; Save draft and "Next" save behind it | Publish, Player of the match |
+| Home | done, urgent and remove on the coach's own to-dos; their order | |
+
+What a coach types or ticks stays on the screen when a waiting save fails.
 
 ## Nothing jumps
 

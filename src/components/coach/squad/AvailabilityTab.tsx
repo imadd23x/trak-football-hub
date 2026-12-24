@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
 import { Check, ChevronLeft, ChevronRight, Circle, TriangleAlert } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
@@ -18,6 +19,7 @@ import { isPosition } from '@/lib/positions'
 import { POSITION_WORD } from '@/lib/position-words'
 import { useTranslation } from '@/lib/i18n'
 import { refusalText } from '@/lib/refusal-words'
+import { useShowFirst } from '@/lib/show-first'
 import { venueName } from '@/lib/venue-link'
 import { shownTitle } from '@/lib/event-title'
 import { IconButton, RowButton } from '@/components/trak/standard'
@@ -51,19 +53,16 @@ type Row = AvailPlayer & { absent: boolean }
 /** Stable per child, so focus can follow the child into the other column. */
 const childButtonId = (childId: string) => `availability-child-${childId}`
 
-function ChildRow({ child, pressed, busy, onToggle }: {
+function ChildRow({ child, pressed, onToggle }: {
   child: Row
   pressed: boolean
-  busy: boolean
   onToggle: () => void
 }) {
   const { t } = useTranslation()
   return (
     <li>
-      {/* aria-disabled, not disabled, while a toggle is pending: a disabled button would drop keyboard focus. */}
-      <RowButton id={childButtonId(child.id)} aria-pressed={pressed} aria-disabled={busy || undefined}
-        onClick={() => { if (!busy) onToggle() }}
-        className="flex min-h-11 w-full items-center gap-3 px-4 py-2 text-left hover:bg-raised aria-disabled:opacity-60 focus-visible:ring-inset">
+      <RowButton id={childButtonId(child.id)} aria-pressed={pressed} onClick={onToggle}
+        className="flex min-h-11 w-full items-center gap-3 px-4 py-2 text-left hover:bg-raised focus-visible:ring-inset">
         <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-raised text-note font-medium text-ink">
           {child.shirt ?? <Missing what={t('coachSquad:noShirt')} />}
         </span>
@@ -83,14 +82,13 @@ function ChildRow({ child, pressed, busy, onToggle }: {
   )
 }
 
-function Column({ slug, title, note, rows, pressed, busy, onToggle }: {
+function Column({ slug, title, note, rows, pressed, onToggle }: {
   /** The column's id, the same in every language. */
   slug: string
   title: string
   note: string
   rows: Row[]
   pressed: boolean
-  busy: boolean
   onToggle: (child: Row) => void
 }) {
   const { t } = useTranslation()
@@ -105,7 +103,7 @@ function Column({ slug, title, note, rows, pressed, busy, onToggle }: {
       {rows.length === 0 ? <p className="px-4 py-5 text-meta text-ink-3">{t('coachSquad:noOneHere')}</p> : (
         <ul className="py-2">
           {rows.map(row => (
-            <ChildRow key={row.id} child={row} pressed={pressed} busy={busy} onToggle={() => onToggle(row)} />
+            <ChildRow key={row.id} child={row} pressed={pressed} onToggle={() => onToggle(row)} />
           ))}
         </ul>
       )}
@@ -120,8 +118,9 @@ export function AvailabilityTab({ roster }: { roster: SquadRoster }) {
   const client = useQueryClient()
   const { players, consentPending, squad } = roster
   const [pick, setPick] = useState<string | null>(null)
-  // The last toggle that landed: announced politely, and focus follows the child to its new column.
-  const [moved, setMoved] = useState<{ childId: string; text: string } | null>(null)
+  // The last toggle, announced politely; focus follows the child to its new column.
+  const [moved, setMoved] = useState('')
+  const focusNext = useRef<string | null>(null)
 
   const since = toInstant(localTodayISO()) ?? new Date().toISOString()
   const events = useQuery({
@@ -145,23 +144,35 @@ export function AvailabilityTab({ roster }: { roster: SquadRoster }) {
     enabled: !!userId && !!eventId,
   })
 
-  const toggle = useMutation({
-    mutationFn: async ({ eventId: ev, childId, confirm }: { eventId: string; childId: string; name: string; confirm: boolean }) => {
+  // TRAK-991: the child moves at once and the save runs behind it, so the next one can be ticked too; a refusal moves
+  // that child back and a toast says why.
+  const toggle = useShowFirst<{ event: string; childId: string; name: string; confirm: boolean }>({
+    reads: confirmedKey, thing: change => change.childId,
+    save: async ({ event: ev, childId, confirm }) => {
       const args = { p_event_id: ev, p_squad_player_id: childId }
       const { error } = confirm
         ? await supabase.rpc('confirm_event_attendance', args)
         : await supabase.rpc('unconfirm_event_attendance', args)
       if (error) throw error
     },
-    // The row only moves once the confirmations have been read again; a refusal leaves it where it was.
-    onSuccess: async (_data, vars) => {
-      await client.invalidateQueries({ queryKey: confirmedKeyFor(userId, vars.eventId) })
-      setMoved({ childId: vars.childId, text: t(vars.confirm ? 'coachSquad:movedConfirmed' : 'coachSquad:movedNotConfirmed', { name: vars.name }) })
+    show: ({ childId, name, confirm }) => {
+      const put = (on: boolean) => client.setQueryData<string[]>(confirmedKey, now => now && [...now.filter(id => id !== childId), ...(on ? [childId] : [])])
+      put(confirm)
+      setMoved(t(confirm ? 'coachSquad:movedConfirmed' : 'coachSquad:movedNotConfirmed', { name }))
+      return () => put(!confirm)
+    },
+    onFailed: (error, { childId }) => {
+      if (document.activeElement?.id === childButtonId(childId)) focusNext.current = childId
+      setMoved('')
+      // A rule's refusal is a sentence for the coach (as TakeRegister); anything else is the connection.
+      const { code } = error as { code?: string }
+      toast.error(code === 'P0001' || code === '42501' ? refusalText(error.message) : t('coachSquad:couldntUpdateConfirmation'))
     },
   })
   useEffect(() => {
-    if (moved) document.getElementById(childButtonId(moved.childId))?.focus()
-  }, [moved])
+    if (focusNext.current) document.getElementById(childButtonId(focusNext.current))?.focus()
+    focusNext.current = null
+  }, [confirmedQuery.data])
 
   // TRAK-266: with every squad in view, an event for one squad lists that squad's players only.
   const eventSquad = event?.squad ?? null
@@ -206,12 +217,12 @@ export function AvailabilityTab({ roster }: { roster: SquadRoster }) {
     venueName(event.venue),
   ].filter(Boolean).join(', ')
 
-  const step = (by: number) => { toggle.reset(); setMoved(null); setPick(upcoming[at + by].id) }
+  const step = (by: number) => { setMoved(''); setPick(upcoming[at + by].id) }
   const readError = confirmedQuery.error ?? absentQuery.error
   const retry = () => { void confirmedQuery.refetch(); void absentQuery.refetch() }
   const toggleChild = (child: Row) => {
-    if (toggle.isPending) return
-    toggle.mutate({ eventId: event.id, childId: child.id, name: child.name, confirm: !confirmedIds.has(child.id) })
+    focusNext.current = child.id
+    toggle.mutate({ event: event.id, childId: child.id, name: child.name, confirm: !confirmedIds.has(child.id) })
   }
 
   return (
@@ -232,14 +243,7 @@ export function AvailabilityTab({ roster }: { roster: SquadRoster }) {
         </div>
       </div>
       {details && <p className="mt-1.5 font-mono text-note text-ink-3">{details}</p>}
-      <p role="status" aria-live="polite" className="sr-only">{moved?.text ?? ''}</p>
-
-      {toggle.error && (
-        <p role="alert" className="mt-3.5 rounded-xl px-4 py-3 text-meta text-ink"
-          style={{ background: 'rgb(var(--t-danger) / 0.1)', border: '1px solid rgb(var(--t-danger) / 0.35)' }}>
-          {refusalText(toggle.error.message) || t('coachSquad:couldntUpdateConfirmation')}
-        </p>
-      )}
+      <p role="status" aria-live="polite" className="sr-only">{moved}</p>
 
       {readError ? <SquadLoadError onRetry={retry} title={t('coachSquad:couldntLoadConfirmations')} />
         : confirmedQuery.isPending || absentQuery.isPending
@@ -249,9 +253,9 @@ export function AvailabilityTab({ roster }: { roster: SquadRoster }) {
               <div className="min-w-0 flex-1">
                 <div className="grid gap-3.5 tablet:grid-cols-2">
                   <Column slug="confirmed" title={t('coachSquad:confirmed')} note={t('coachSquad:confirmedNote')}
-                    rows={split.confirmed} pressed busy={toggle.isPending} onToggle={toggleChild} />
+                    rows={split.confirmed} pressed onToggle={toggleChild} />
                   <Column slug="not-confirmed" title={t('coachSquad:notConfirmed')} note={t('coachSquad:notConfirmedNote')}
-                    rows={split.notConfirmed} pressed={false} busy={toggle.isPending} onToggle={toggleChild} />
+                    rows={split.notConfirmed} pressed={false} onToggle={toggleChild} />
                 </div>
                 {split.notEligible.length > 0 && (
                   <div className="mt-3.5 rounded-xl px-4 py-3 text-meta text-ink"

@@ -120,6 +120,8 @@ for (const { name, path, ready, main } of PAGES) {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await backend(context, unexpected)
     await page.goto(path)
+    // A first visit takes the "new" mark off what it opens (a report): the looks are read after it.
+    await expect(page.getByText(ready).filter({ visible: true }).first()).toBeVisible({ timeout: 15_000 })
     let trak: string[] | undefined
     for (const { look, mode, colour } of EIGHT) {
       await page.evaluate(([l, m]) => { localStorage.setItem('trak.player-palette', l); localStorage.setItem('trak.player-theme', m) }, [look, mode])
@@ -129,6 +131,7 @@ for (const { name, path, ready, main } of PAGES) {
       // Parts load on their own: wait until two readings agree.
       let now: string[] = []
       await expect.poll(async () => { const before = now; now = await shape(page); return now.length > 0 && now.join() === before.join() }, { intervals: [300] }).toBe(true)
+      if (main) await page.getByRole('button', { name: main, exact: true }).evaluate(el => el.scrollIntoView({ block: 'center' }))
       await page.screenshot({ path: info.outputPath(`984-${name}-${look}-${mode}.png`) })
       trak ??= now
       expect.soft(now.filter((line, i) => line !== trak![i]).slice(0, 8), `${look} ${mode}`).toEqual([])

@@ -70,7 +70,9 @@ function coachReads(players: Record<string, unknown>[] = PLAYERS) {
 beforeEach(() => { localStorage.clear(); COACH = { id: `coach-250-shell-${++n}` }; signInAs(COACH) })
 afterEach(() => { cleanup(); forgetScreens(); localStorage.clear() })
 
-const tab = (name: string) => screen.findByRole('tab', { name })
+// Within the page's own tabs: the bottom bar's are tabs too, and naming each of them is slow.
+const views = () => screen.findByRole('tablist', { name: 'Squad view' }, { timeout: 5000 })
+const tab = async (name: string) => within(await views()).findByRole('tab', { name })
 // The view's own region, named after it.
 const view = (name: string) => screen.findByRole('region', { name })
 
@@ -84,15 +86,15 @@ describe('TRAK-250: the Squad shell', { timeout: 20_000 }, () => {
 
     // TRAK-283 (Imad, 27 Oct): Squad no longer offers Games; matches have their own Games tab.
     expect(within(screen.getByRole('tablist', { name: 'Squad view' })).getAllByRole('tab').map(t => t.textContent)).toEqual(['Players', 'Attributes', 'Availability'])
-    await user.click(screen.getByRole('tab', { name: 'Availability' }))
-    expect(screen.getByRole('tab', { name: 'Availability' })).toHaveAttribute('aria-selected', 'true')
+    await user.click(await tab('Availability'))
+    expect(await tab('Availability')).toHaveAttribute('aria-selected', 'true')
     expect(window.location.search).toContain('tab=availability')
     expect(await view('Availability')).toBeInTheDocument()
 
     cleanup()
     renderApp('/coach/squad?tab=attributes')
     expect(await tab('Attributes')).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByRole('tab', { name: 'Players' })).toHaveAttribute('aria-selected', 'false')
+    expect(await tab('Players')).toHaveAttribute('aria-selected', 'false')
 
     // Snapshot left (TRAK-263) and Games (TRAK-283); an old link to either, or nonsense, opens Players.
     for (const old of ['snapshot', 'nonsense', 'season', 'games']) {
@@ -202,7 +204,7 @@ describe('TRAK-250: the Squad shell', { timeout: 20_000 }, () => {
       }),
     )
     renderApp('/coach/squad')
-    await screen.findByRole('tab', { name: 'Players' })
+    await tab('Players')
     await screen.findByRole('status')
     expect(screen.queryByRole('button', { name: /^Nia Rehearsal/ })).toBeNull()
     release()

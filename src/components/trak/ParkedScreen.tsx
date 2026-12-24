@@ -6,7 +6,7 @@ import { ParkedContext, useFeatureState, type Feature } from './parked'
 export function ComingSoonPill() {
   const { t } = useTranslation()
   return (
-    <span className="inline-flex h-6 items-center rounded-full border border-primary/40 bg-ground/90 px-2.5 text-[11px] font-medium text-ink shadow-sm backdrop-blur"
+    <span className="inline-flex h-6 items-center rounded-full border border-primary/40 bg-ground/90 px-2.5 text-note font-medium text-ink shadow-sm backdrop-blur"
       style={{ fontFamily: 'var(--t-font-mono)' }}>
       {t('parked:comingSoon')}
     </span>

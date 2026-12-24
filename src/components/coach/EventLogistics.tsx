@@ -123,7 +123,7 @@ function GroupForm({ row, group, inline = false, onClose }: { row: EventRow; gro
       {inSeries(row) && <ScopeChoice scope={draft.scope} onChange={scope => { setDraft(current => ({ ...current, scope })); setProblem(null) }} />}
       <EventGroupFields group={group} row={row} draft={draft} venues={venues.data ?? []} childNames={children.data ?? null}
         onChange={patch => { setDraft(current => ({ ...current, ...patch })); setProblem(null) }} />
-      {problem && <p role="alert" className="text-[13px] text-danger">{problem}</p>}
+      {problem && <p role="alert" className="text-meta text-danger">{problem}</p>}
       <div className="flex justify-end gap-2">
         {inline && <Button variant="secondary" onClick={onClose}>{t('coachSchedule:cancel')}</Button>}
         <Button size={inline ? 'md' : 'lg'} className={inline ? undefined : 'flex-1'} loading={saving} onClick={() => void save()}>
@@ -181,15 +181,15 @@ export function EventLogistics({ row }: { row: EventRow }) {
     return (
       <div key={name} className="flex items-start gap-3 p-4">
         {/* TRAK-865: "Προπόνηση" is 82 px at a laptop's 15 px. */}
-        <dt className={`w-20 shrink-0 pt-0.5 text-[13px] laptop:w-[5.5rem] ${open ? 'font-semibold text-ink' : 'text-ink-3'}`}>{label[name]}</dt>
+        <dt className={`w-20 shrink-0 pt-0.5 text-meta laptop:w-[5.5rem] ${open ? 'font-semibold text-ink' : 'text-ink-3'}`}>{label[name]}</dt>
         <dd className="flex min-w-0 flex-1 items-start gap-2">
           {open ? <div className="min-w-0 flex-1"><GroupForm row={row} group={name} inline onClose={close} /></div> : <>
             <div className="min-w-0 flex-1">
-              {said[name].main ? <p className="break-words text-[15px] font-semibold text-ink">{said[name].main}</p>
-                : <p className="text-[15px] text-ink-3">{t('coachSchedule:notSet')}</p>}
-              {said[name].more && <p className="mt-1 text-[13px] text-ink-2">{said[name].more}</p>}
-              {name === 'what' && form.kind === 'match' && games && !form.competition && <p className="mt-1 text-[13px] text-ink-3">{t('coachSchedule:competitionNotSet')}</p>}
-              {name === 'where' && venue?.text && <a href={venue.mapsUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-[13px] text-brand underline">{t('coachSchedule:openInMaps')}</a>}
+              {said[name].main ? <p className="break-words text-body font-semibold text-ink">{said[name].main}</p>
+                : <p className="text-body text-ink-3">{t('coachSchedule:notSet')}</p>}
+              {said[name].more && <p className="mt-1 text-meta text-ink-2">{said[name].more}</p>}
+              {name === 'what' && form.kind === 'match' && games && !form.competition && <p className="mt-1 text-meta text-ink-3">{t('coachSchedule:competitionNotSet')}</p>}
+              {name === 'where' && venue?.text && <a href={venue.mapsUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-meta text-brand underline">{t('coachSchedule:openInMaps')}</a>}
               {name === 'kit' && form.kitSnapshot && <div className="mt-2"><KitAnnouncement kit={form.kitSnapshot.design} slot={form.kitSnapshot.slot} animated={false} /></div>}
             </div>
             {/* On a laptop one group is open at a time: another pencil would throw away what's typed. */}

@@ -61,7 +61,7 @@ const PAST_PATH = `${TRAINING_PATH}/past`
 /** Kostas, 3 Nov: the mockup's row of four; the rest one tap away. */
 const UPCOMING_SHOWN = 4
 /** Schedule's quick hand-over (TRAK-182 part 8): New event, on its first step, with Training picked. */
-const linkClass = 'rounded text-sm font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
+const linkClass = 'rounded text-caption font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 export default function CoachTraining() {
   const { pathname } = useLocation()
@@ -168,7 +168,7 @@ function SessionsView() {
         : <div className="grid gap-6 sm:gap-7">
           {closed && <div role="status" className={`${CARD} arc flex flex-wrap items-center gap-3 px-5 py-3.5`}>
             <Check aria-hidden size={18} className="text-success" />
-            <p className="min-w-0 flex-1 text-[15px] text-ink"><span className="font-medium">{t('coachTraining:closedMsg', { title: closed })}</span>
+            <p className="min-w-0 flex-1 text-body text-ink"><span className="font-medium">{t('coachTraining:closedMsg', { title: closed })}</span>
               <span className="text-ink-2">{t('coachTraining:nowInPast')}</span></p>
             <button type="button" className={BTN} onClick={() => navigate(PAST_PATH)}>{t('coachTraining:pastTrainings')}</button>
             <button type="button" aria-label={t('coachTraining:closeMessage')} onClick={() => setClosed(null)}
@@ -177,7 +177,7 @@ function SessionsView() {
 
           {justSaved && <div role="status" className={`${CARD} arc flex flex-wrap items-center gap-3 px-5 py-3.5`}>
             <Check aria-hidden size={18} className="text-success" />
-            <p className="min-w-0 flex-1 text-[15px] text-ink"><span className="font-medium">{t('coachTraining:planSavedFor', { title: shownTitle(justSaved), day: gameWhen(justSaved).day })}</span>
+            <p className="min-w-0 flex-1 text-body text-ink"><span className="font-medium">{t('coachTraining:planSavedFor', { title: shownTitle(justSaved), day: gameWhen(justSaved).day })}</span>
               {nextToPlan && <span className="text-ink-2">{t('coachTraining:nextToPlan', { title: shownTitle(nextToPlan), day: gameWhen(nextToPlan).day })}</span>}</p>
             {nextToPlan && <Button size="sm" onClick={() => navigate(planPath(nextToPlan.id))}>
               {t(drafts.data?.has(nextToPlan.id) ? 'coachTraining:continueNamed' : 'coachTraining:planNamed', { title: shownTitle(nextToPlan) })}</Button>}
@@ -213,7 +213,7 @@ function SessionsView() {
           </section>}
 
           <button type="button" className={PAST_ROW} onClick={() => navigate(PAST_PATH)}>{t('coachTraining:pastTrainings')}
-            {past.data && <span className="ml-auto text-sm tabular-nums text-ink-3">{pastInView.length}</span>}
+            {past.data && <span className="ml-auto text-caption tabular-nums text-ink-3">{pastInView.length}</span>}
             <ChevronRight aria-hidden size={18} className={past.data ? 'text-ink-3' : 'ml-auto text-ink-3'} /></button>
         </div>}
     </Page>
@@ -309,8 +309,8 @@ function TrainingRow({ training, when, line, badge, action }: { training: Traini
       <span aria-hidden="true" className={ROW_BAR} style={{ background: EVENT_COLOR.training }} />
       {when && <RowWhen {...when} />}
       <span className="grid min-w-0 flex-1">
-        <span className="break-words text-base font-medium text-ink">{shownTitle(training)}</span>
-        {shownLine && <span className="truncate text-[13px] tabular-nums text-ink-2">{shownLine}</span>}
+        <span className="break-words text-body font-medium text-ink">{shownTitle(training)}</span>
+        {shownLine && <span className="truncate text-meta tabular-nums text-ink-2">{shownLine}</span>}
       </span>
       {badge && <StatusPill tone={trainingTone(badge.label)} mark={badge.label !== 'No plan'} className="max-w-[40%]">{shownWord(TRAINING_WORD, badge.label)}</StatusPill>}
     </Link>
@@ -350,7 +350,7 @@ function PastTrainings() {
             <div className="arc max-w-[560px]">
               <SearchField label={t('coachTraining:searchPast')} placeholder={t('coachTraining:searchPastPh')} value={query} onValueChange={setQuery} />
             </div>
-            {shown.length === 0 ? <p className="text-[15px] text-ink-2">{t('coachTraining:noPastMatch', { query: query.trim() })}</p>
+            {shown.length === 0 ? <p className="text-body text-ink-2">{t('coachTraining:noPastMatch', { query: query.trim() })}</p>
               : <ul aria-label={t('coachTraining:pastTrainings')} className={LIST}>
                 {shown.map(training => {
                   const { day, time } = gameWhen(training)

@@ -28,12 +28,11 @@ export function ClubNavBar() {
             {({ isActive }) => (
               <>
                 <Icon size={20} color={isActive ? 'rgb(var(--t-brand))' : 'rgb(var(--t-ink-3))'} />
-                <span
+                <span className="text-note"
                   style={{
                     fontFamily: 'var(--t-font)',
-                    fontSize: 11,
                     fontWeight: 400,
-                    color: isActive ? 'rgb(var(--t-brand))' : 'rgb(var(--t-ink-3))',
+                    color: isActive ? 'rgb(var(--t-brand))' : 'rgb(var(--t-ink-3))'
                   }}
                 >
                   {t(label)}

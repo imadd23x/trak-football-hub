@@ -32,13 +32,13 @@ export function TrainingPlan({ event }: { event: PlayerEvent }) {
   if (!plan.data?.length) return null
   return <section aria-labelledby="training-plan" className="arc grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h2 id="training-plan" className="text-lg font-medium text-ink">{t('common:trainingPlan')}</h2>
+      <h2 id="training-plan" className="text-heading font-medium text-ink">{t('common:trainingPlan')}</h2>
       {task && <GotIt task={task} offline={!online} onSaid={setSaid} />}
     </div>
-    {task && !online && saysOffline && <p className="text-sm text-ink-2">{offlineLine()}</p>}
+    {task && !online && saysOffline && <p className="text-caption text-ink-2">{offlineLine()}</p>}
     <div className="grid gap-1">
-      <h3 className="text-sm text-ink-3">{t('common:workingOn')}</h3>
-      <p className="text-[15px] font-medium text-ink">{workingOn(plan.data)}</p>
+      <h3 className="text-caption text-ink-3">{t('common:workingOn')}</h3>
+      <p className="text-body font-medium text-ink">{workingOn(plan.data)}</p>
     </div>
     {/* TRAK-672: each drill is DrillCard (src/components/trak/, Makis's contract). */}
     <ol className="grid gap-4">{plan.data.map(practice => <DrillCard key={practice.position} practice={practice} />)}</ol>
@@ -51,7 +51,7 @@ export function PlanInSheet({ event }: { event: PlayerEvent }) {
   const { t } = useTranslation()
   const plan = usePlayerPlan(event.kind === 'training' ? event.id : null)
   if (event.kind !== 'training' || !plan.data?.length) return null
-  return <div className="grid gap-1 text-[14px]">
+  return <div className="grid gap-1 text-caption">
     <p className="text-ink-3">{t('common:workingOn')}</p>
     <p className="font-medium text-ink">{workingOn(plan.data)}</p>
   </div>

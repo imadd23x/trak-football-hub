@@ -32,8 +32,8 @@ export function LoggedAttendance({ sessionId, coachId }: { sessionId: string; co
     return () => { stale = true }
   }, [sessionId, coachId])
 
-  const heading = 'text-[15px] font-medium text-ink mb-2'
-  if (failed) return <p role="alert" className="text-[13px] text-ink-2">{t('coachSchedule:couldntLoadCame')}</p>
+  const heading = 'text-body font-medium text-ink mb-2'
+  if (failed) return <p role="alert" className="text-meta text-ink-2">{t('coachSchedule:couldntLoadCame')}</p>
   if (!register) return <LoadingSkeleton label={t('common:loading')} lines={1} avatar rows={3} />
   return (
     <div className="space-y-5">

@@ -51,7 +51,7 @@ export function MyTasks() {
   // Kostas, 1 Dec: one box for all the tasks, like the week above it (its title inside, the same border and corners),
   // each task a row under a thin line, rather than a box per task.
   const box = { border: '1px solid var(--border)', borderRadius: 'var(--radius-surface)', background: 'var(--surface)' }
-  const heading = <h2 id="my-tasks" className="text-lg font-medium text-ink">{t('common:myTasks')}</h2>
+  const heading = <h2 id="my-tasks" className="text-heading font-medium text-ink">{t('common:myTasks')}</h2>
   if (!data) {
     return isError
       ? <section aria-labelledby="my-tasks" className="arc"><div className="grid gap-3 p-5" style={box}>{heading}
@@ -72,14 +72,14 @@ export function MyTasks() {
       <div className="overflow-hidden" style={box}>
         <div className="grid gap-1 px-5 pb-4 pt-5">
           {heading}
-          {!online && saysOffline && <p className="text-sm text-ink-2">{offlineLine()}</p>}
+          {!online && saysOffline && <p className="text-caption text-ink-2">{offlineLine()}</p>}
         </div>
         {placed.filter(row => row.group !== 'answered').map(row =>
           <TaskCard key={row.task.task_id} task={row.task} offline={!online} onAnswer={undo => send(row.task, undo)} />)}
         {running.map(h => <HomeworkRow key={h.id} homework={h} today={today} />)}
         {answeredRows.length > 0 && <div role="group" aria-labelledby="my-tasks-answered">
           <button type="button" id="my-tasks-answered" aria-expanded={answeredOpen} onClick={() => setAnsweredOpen(open => !open)}
-            className="flex min-h-11 w-full items-center justify-between gap-2 px-5 py-2.5 text-left text-[13px] font-medium text-ink-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+            className="flex min-h-11 w-full items-center justify-between gap-2 px-5 py-2.5 text-left text-meta font-medium text-ink-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
             style={{ borderTop: '1px solid var(--border-subtle)' }}>
             {t('common:taskGroupAnswered', { count: answeredRows.length })}
             <ChevronDown size={18} aria-hidden="true" className={answeredOpen ? 'rotate-180' : undefined} />

@@ -48,7 +48,7 @@ const PIR = 'play_it_right'
 /** TRAK-879 (Imad, 17 Dec): Squad and They answer fill the row in equal parts, as the line-up's switches do. On a phone
  *  "Ready for review" is wider than a third of the row, so it goes on two lines rather than being cut. */
 const FILL = '[&>div]:w-full [&_button]:flex-1 [&_button]:px-2 [&_button]:whitespace-normal [&_button]:leading-tight'
-const field = 'w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-[16px] text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary'
+const field = 'w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-body text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 /** 4b: the five after the last ones sent on the part, to the squad, or for one player to them or their squad. */
 async function sendHomework(squad: string, player: string | null, part: string, day: string) {
@@ -148,7 +148,7 @@ export function CoachTaskCompose({ className, onSent, start }: { className?: str
             : previewOf(what.trim(), kind, day, profile?.full_name ?? null)} offline={false} onAnswer={() => {}} line={false} />
         </div>
       </div>}
-      {error && <p role="alert" className="text-[12px] text-danger">{error}</p>}
+      {error && <p role="alert" className="text-note text-danger">{error}</p>}
       <Button size="md" className="w-full" loading={sending} onClick={() => void send()}>{t('coachTasks:send')}</Button>
     </div>
   )

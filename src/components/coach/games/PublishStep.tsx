@@ -91,11 +91,11 @@ export function PublishStep({ eventId, form, listed, plans, goals, askCompetitio
           options={[{ value: 'home', label: t('coachSchedule:home') }, { value: 'away', label: t('coachSchedule:away') }]}
           value={choices.homeAway} onValueChange={value => setChoices({ ...choices, homeAway: value as 'home' | 'away' })} />}
         <div className="flex flex-wrap items-center gap-3">
-          {blocked && <span className="text-sm text-ink-3">{blocked}</span>}
+          {blocked && <span className="text-caption text-ink-3">{blocked}</span>}
           <span className="ml-auto"><Button disabled={!!blocked} loading={publishing} onClick={() => onPublish(choices)}>
             {t('coachHome:publish')}</Button></span>
         </div>
-        {problem && <p role="alert" className="text-sm text-danger">{problem}</p>}
+        {problem && <p role="alert" className="text-caption text-danger">{problem}</p>}
       </PlanReview>
     </div>
   )
@@ -112,8 +112,8 @@ export function ReviewPreview({ eventId, form, listed, plans, coachName }: {
   const shown = played.find(p => p.id === pick) ?? played[0]
   return (
     <section aria-labelledby={`evaluation-preview-${eventId}`} className={card}>
-      <h2 id={`evaluation-preview-${eventId}`} className="text-lg font-medium text-ink">{t('coachMatches:preview')}</h2>
-      {!shown ? <p className="text-sm text-ink-2">{t('coachMatches:nobodyWouldRead')}</p> : <>
+      <h2 id={`evaluation-preview-${eventId}`} className="text-heading font-medium text-ink">{t('coachMatches:preview')}</h2>
+      {!shown ? <p className="text-caption text-ink-2">{t('coachMatches:nobodyWouldRead')}</p> : <>
         <SegmentedControl label={t('coachMatches:previewAs')} value={as} onValueChange={value => setAs(value as 'player' | 'parent')}
           options={[{ value: 'player', label: t('coachMatches:asPlayer') }, { value: 'parent', label: t('coachMatches:asParent') }]} />
         <div className="max-w-[320px]">

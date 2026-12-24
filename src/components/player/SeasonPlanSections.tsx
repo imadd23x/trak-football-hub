@@ -12,7 +12,7 @@ import { shownObjective } from '@/lib/objective-words'
 
 const font = { fontFamily: 'var(--t-font)' }
 const card = 'rounded-2xl border border-line bg-surface p-4 grid gap-3'
-const heading = 'text-[15px] font-medium text-ink-2'
+const heading = 'text-body font-medium text-ink-2'
 
 /** "Set by Coach Rami. Next evaluation Sun 29 Nov 2026." The date is left out once none is left or the next is waiting on the coach. */
 export function seasonSubtitle(plan: MySeason): string {
@@ -28,7 +28,7 @@ export function SeasonPlanSections({ plan, child }: { plan: MySeason; child?: st
       <h2 className={heading} style={font}>{own} position</h2>
       <div className="flex flex-wrap gap-2">
         {[plan.position, ...plan.also_plays.map(p => `Can also play ${p}`), ...plan.roles].filter(Boolean).map((text, i) => (
-          <span key={`${text}-${i}`} className={`rounded-full border border-line bg-surface px-3 py-1 text-[14px] text-ink ${i === 0 ? 'font-medium' : ''}`} style={font}>{text}</span>
+          <span key={`${text}-${i}`} className={`rounded-full border border-line bg-surface px-3 py-1 text-caption text-ink ${i === 0 ? 'font-medium' : ''}`} style={font}>{text}</span>
         ))}
       </div>
     </section>
@@ -37,8 +37,8 @@ export function SeasonPlanSections({ plan, child }: { plan: MySeason; child?: st
       <ul className="m-0 grid list-none gap-2.5 p-0">
         {plan.season_objectives.map(o => (
           <li key={o.id} className="grid gap-1">
-            <span className="text-[16px] font-medium text-ink" style={font}>{shownObjective(o.title)}</span>
-            {o.looks_like && <span className="text-[14px] text-ink-2" style={font}>{shownObjective(o.looks_like)}</span>}
+            <span className="text-body font-medium text-ink" style={font}>{shownObjective(o.title)}</span>
+            {o.looks_like && <span className="text-caption text-ink-2" style={font}>{shownObjective(o.looks_like)}</span>}
           </li>
         ))}
       </ul>
@@ -52,13 +52,13 @@ export function SeasonPlanSections({ plan, child }: { plan: MySeason; child?: st
             return (
               <li key={o.id} className="grid gap-1.5">
                 <div className="flex items-start justify-between gap-2.5">
-                  <span className="text-[16px] font-medium text-ink" style={font}>{shownObjective(o.title)}</span>
+                  <span className="text-body font-medium text-ink" style={font}>{shownObjective(o.title)}</span>
                   {word && <ObjectiveStatusChip status={word} />}
                 </div>
                 {o.history.length > 0 && (
                   <ul aria-label={`History of ${shownObjective(o.title)}`} className="m-0 grid list-none gap-1 p-0">
                     {o.history.map(h => (
-                      <li key={h.due_on} className="flex items-center justify-between gap-2 text-[14px] text-ink-2" style={font}>
+                      <li key={h.due_on} className="flex items-center justify-between gap-2 text-caption text-ink-2" style={font}>
                         <span>{evalDay(h.due_on)}</span>
                         <ObjectiveStatusChip status={h.status} />
                       </li>
@@ -91,15 +91,15 @@ export function SeasonCards({ plan, child }: { plan: MySeason; child?: string })
         {plan.objectives.map(o => {
           const word = objectiveWord(o)
           return <li key={o.id} className="flex items-center justify-between gap-3 py-3">
-            <span className="text-[15px] text-ink">{shownObjective(o.title)}</span>{word && <ObjectiveStatusChip status={word} />}
+            <span className="text-body text-ink">{shownObjective(o.title)}</span>{word && <ObjectiveStatusChip status={word} />}
           </li>
         })}
       </ul>)}
     </div>
     {card(t('common:squadObjectives'), <ul className="mt-3 grid gap-4">
       {plan.season_objectives.map(o => <li key={o.id} className="grid gap-1">
-        <span className="text-[15px] font-medium text-ink">{shownObjective(o.title)}</span>
-        {o.looks_like && <span className="text-[14px] text-ink-2">{shownObjective(o.looks_like)}</span>}
+        <span className="text-body font-medium text-ink">{shownObjective(o.title)}</span>
+        {o.looks_like && <span className="text-caption text-ink-2">{shownObjective(o.looks_like)}</span>}
       </li>)}
     </ul>)}
   </div>

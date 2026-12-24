@@ -18,7 +18,7 @@ const first = (name: string) => name.split(/\s+/)[0] || name
 export function LineButton({ name, line, moves, onOpen }: { name: string; line: Position | null; moves: Position[]; onOpen: () => void }) {
   const { t } = useTranslation()
   return <button type="button" onClick={onOpen} aria-label={t('coachMatches:wherePlayed', { name: first(name) })}
-    className={`inline-flex min-h-9 flex-none items-center gap-1.5 rounded-full border border-line px-3 text-sm font-medium hover:bg-raised focus-visible:ring-2 focus-visible:ring-primary text-ink`}>
+    className={`inline-flex min-h-9 flex-none items-center gap-1.5 rounded-full border border-line px-3 text-caption font-medium hover:bg-raised focus-visible:ring-2 focus-visible:ring-primary text-ink`}>
     {line ? [line, ...moves].map(shortWord).join(' → ') : t('coachMatches:lineMissing')}
     <Pencil size={14} aria-hidden="true" />
   </button>
@@ -36,8 +36,8 @@ export function WherePlayedSheet({ name, line, locked, moves, start, onStart, on
     <div className="grid gap-5 pb-4">
       {locked
         ? <div className="grid gap-2">
-          <p className="text-sm text-ink-3">{t('coachMatches:started')}</p>
-          <p className="flex items-center justify-between gap-3 rounded-xl border border-line px-4 py-3 text-[15px] text-ink">
+          <p className="text-caption text-ink-3">{t('coachMatches:started')}</p>
+          <p className="flex items-center justify-between gap-3 rounded-xl border border-line px-4 py-3 text-body text-ink">
             <span>{t('coachMatches:lineUpLine')}</span>
             <span className="inline-flex items-center gap-2 font-medium">{line ? t(POSITION_WORD[line]) : '–'}<Lock size={14} aria-hidden="true" className="text-ink-3" /></span>
           </p>
@@ -51,7 +51,7 @@ export function WherePlayedSheet({ name, line, locked, moves, start, onStart, on
             onValueChange={value => onCameOn(value as Position)} options={POSITIONS.map(p => ({ value: p.value, label: t(POSITION_WORD[p.value]) }))} />
         </>}
       {line && <div className="grid gap-2">
-        <p aria-hidden="true" className="text-sm text-ink-3">{t('coachMatches:movedTo')}</p>
+        <p aria-hidden="true" className="text-caption text-ink-3">{t('coachMatches:movedTo')}</p>
         <ChipGroup label={t('coachMatches:movedTo')} value={moves} onValueChange={value => onMoves(value as Position[])}
           options={POSITIONS.filter(p => p.value !== line).map(p => ({ value: p.value, label: t(POSITION_WORD[p.value]) }))} />
       </div>}

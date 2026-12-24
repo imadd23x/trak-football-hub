@@ -32,11 +32,11 @@ function ChildSeason({ child, look }: { child: ParentChild; look: boolean }) {
     <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
   </div>
   if (isError) return <LoadError what={`${name}'s season`} onRetry={() => { void refetch() }} retrying={isFetching} />
-  if (!plan) return <p className="text-[13px] text-ink-2" style={font}>{name}'s coach hasn't shared a season plan yet.</p>
+  if (!plan) return <p className="text-meta text-ink-2" style={font}>{name}'s coach hasn't shared a season plan yet.</p>
   return <>
     <div className="grid gap-2">
-      <h1 className="m-0 text-[26px] font-medium text-ink" style={{ ...font, letterSpacing: '-0.01em' }}>{name}'s season</h1>
-      <p className="m-0 text-[15px] text-ink-2" style={font}>{seasonSubtitle(plan)}</p>
+      <h1 className="m-0 text-title font-medium text-ink" style={{ ...font, letterSpacing: '-0.01em' }}>{name}'s season</h1>
+      <p className="m-0 text-body text-ink-2" style={font}>{seasonSubtitle(plan)}</p>
     </div>
     <SeasonPlanSections plan={plan} child={name} />
   </>
@@ -49,7 +49,7 @@ export default function ParentSeason() {
   return (
     <MobileShell width={look ? 'wide' : 'page'}>
       <div className={look ? 'pb-28' : 'pt-12 pb-28 space-y-5'}>
-        {!look && <Link to="/parent/home" className="flex min-h-11 items-center gap-1 text-[13px] text-ink-2"><ChevronLeft size={16} /> Back</Link>}
+        {!look && <Link to="/parent/home" className="flex min-h-11 items-center gap-1 text-meta text-ink-2"><ChevronLeft size={16} /> Back</Link>}
         <ParentFamilyContent>
           {selectedChild && <ChildSeason key={selectedChild.id} child={selectedChild} look={look} />}
         </ParentFamilyContent>

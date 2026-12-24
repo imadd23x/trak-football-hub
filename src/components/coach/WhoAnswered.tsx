@@ -21,14 +21,14 @@ export function WhoAnswered({ about, label, name, note }: { about: string; label
   let body: ReactNode = null
   if (!open) body = null
   else if (answers.isError) body = <LoadError what={t('coachTasks:whoAnsweredWhat')} onRetry={() => void answers.refetch()} retrying={answers.isFetching} />
-  else if (!answers.data) body = <p role="status" className="text-sm text-ink-3">{t('coachTasks:loadingAnswers')}</p>
-  else if (!answers.data.length) body = <p className="text-sm text-ink-2">{t('coachTasks:noAnswersYet')}</p>
+  else if (!answers.data) body = <p role="status" className="text-caption text-ink-3">{t('coachTasks:loadingAnswers')}</p>
+  else if (!answers.data.length) body = <p className="text-caption text-ink-2">{t('coachTasks:noAnswersYet')}</p>
   else body = <ul className="grid gap-3">
     {answers.data.map(answer => <li key={answer.squad_player_id} className="flex min-w-0 items-center gap-3">
       <PlayerFace name={answer.player_name} playerId={answer.squad_player_id} size="sm" aria-hidden="true" />
       <span className="grid min-w-0">
-        <span className="break-words text-[15px] font-medium text-ink">{answer.player_name}</span>
-        <span className="text-[13px] text-ink-3">{answeredLine(answer)}</span>
+        <span className="break-words text-body font-medium text-ink">{answer.player_name}</span>
+        <span className="text-meta text-ink-3">{answeredLine(answer)}</span>
       </span>
     </li>)}
   </ul>
@@ -36,13 +36,13 @@ export function WhoAnswered({ about, label, name, note }: { about: string; label
   return <div className="grid gap-2">
     <button type="button" aria-expanded={open} aria-controls={listId} aria-label={name ? `${heading}: ${name}` : undefined}
       onClick={() => setOpen(was => !was)}
-      className="flex min-h-11 w-fit items-center gap-1.5 rounded text-sm font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      className="flex min-h-11 w-fit items-center gap-1.5 rounded text-caption font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
       {heading}
       <ChevronDown size={16} aria-hidden="true" className={`transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
     </button>
     <div id={listId} hidden={!open} className="grid gap-3 pb-1">
       {body}
-      {open && note && <p className="text-[13px] text-ink-3">{note}</p>}
+      {open && note && <p className="text-meta text-ink-3">{note}</p>}
     </div>
   </div>
 }

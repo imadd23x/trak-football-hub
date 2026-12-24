@@ -39,12 +39,12 @@ export default function PlayerSeason() {
   } else if (isError) {
     body = <LoadError what="your season" onRetry={() => { void refetch() }} retrying={isFetching} />
   } else if (!plan) {
-    body = <p className="text-[13px] text-ink-2" style={font}>Your coach hasn't shared a season plan with you yet.</p>
+    body = <p className="text-meta text-ink-2" style={font}>Your coach hasn't shared a season plan with you yet.</p>
   } else {
     body = <>
       <div className="grid gap-2">
-        <h1 className="m-0 text-[26px] font-medium text-ink" style={{ ...font, letterSpacing: '-0.01em' }}>My season</h1>
-        <p className="m-0 text-[15px] text-ink-2" style={font}>{seasonSubtitle(plan)}</p>
+        <h1 className="m-0 text-title font-medium text-ink" style={{ ...font, letterSpacing: '-0.01em' }}>My season</h1>
+        <p className="m-0 text-body text-ink-2" style={font}>{seasonSubtitle(plan)}</p>
       </div>
       <SeasonPlanSections plan={plan} />
     </>
@@ -53,7 +53,7 @@ export default function PlayerSeason() {
   return (
     <MobileShell>
       <div className="pt-12 pb-28 space-y-5">
-        <Link to="/player/home" className="flex min-h-11 items-center gap-1 text-[13px] text-ink-2"><ChevronLeft size={16} /> Back</Link>
+        <Link to="/player/home" className="flex min-h-11 items-center gap-1 text-meta text-ink-2"><ChevronLeft size={16} /> Back</Link>
         {body}
       </div>
       <NavBar role="player" activeTab="/player/home" onNavigate={navigate} />

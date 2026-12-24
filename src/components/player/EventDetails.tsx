@@ -44,28 +44,28 @@ export function EventDetails({ event: e, changes = [], bare = false, heading = t
   return (
     <div className="space-y-4">
       {!bare && (heading || updated) && <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        {heading && <h1 className={`text-[22px] font-medium ${cancelled ? 'line-through text-ink-2' : 'text-ink'}`}>{eventHeading(e)}</h1>}
+        {heading && <h1 className={`text-card font-medium ${cancelled ? 'line-through text-ink-2' : 'text-ink'}`}>{eventHeading(e)}</h1>}
         {updated}
       </div>}
       {changes.length > 0 && (
         <div role="status" aria-label={t('family:evWhatChanged')} className="rounded-2xl px-4 py-3 border border-primary/40">
-          <p className="text-[13px] font-semibold text-primary">{t('family:evChangedSince')}</p>
+          <p className="text-meta font-semibold text-primary">{t('family:evChangedSince')}</p>
           <ul className="mt-1 space-y-1">
-            {changes.map(line => <li key={line} className="text-[13px] text-ink">{line}</li>)}
+            {changes.map(line => <li key={line} className="text-meta text-ink">{line}</li>)}
           </ul>
         </div>
       )}
       {cancelled && (
         <div className="rounded-2xl px-4 py-3" style={{ border: `1px solid ${withAlpha(CANCELLED_COLOR, 0.5)}` }}>
-          <p className="text-[13px] font-semibold text-danger">{t('family:evCancelled')}</p>
-          {e.cancelReason && <p className="text-[13px] text-ink-2 mt-1">{e.cancelReason}</p>}
+          <p className="text-meta font-semibold text-danger">{t('family:evCancelled')}</p>
+          {e.cancelReason && <p className="text-meta text-ink-2 mt-1">{e.cancelReason}</p>}
         </div>
       )}
       {rows.length > 0 &&
       <ul aria-label={t('family:evDetails')} className="rounded-2xl divide-y divide-line"
         style={{ background: 'rgb(var(--t-surface))', border: '1px solid rgb(var(--t-line))' }}>
         {rows.map(([label, value]) => (
-          <li key={label} className="flex justify-between gap-4 px-4 py-3 text-[13px]">
+          <li key={label} className="flex justify-between gap-4 px-4 py-3 text-meta">
             <span className="text-ink-3">{label}</span>
             <span className="text-ink text-right">{value}</span>
           </li>
@@ -73,7 +73,7 @@ export function EventDetails({ event: e, changes = [], bare = false, heading = t
       </ul>}
       {place && !cancelled && (
         <a href={place.mapsUrl} target="_blank" rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center gap-1.5 px-1 text-[13px] text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+          className="inline-flex min-h-11 items-center gap-1.5 px-1 text-meta text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-primary rounded-md">
           <MapPin size={14} aria-hidden="true" />{t('events:openInMaps')}
         </a>
       )}

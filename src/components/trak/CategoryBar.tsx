@@ -30,12 +30,12 @@ export function CategoryBar({ label, score, steps, move = 0, stage, tag }: Categ
     <div className="space-y-1">
       <div className="flex justify-between items-center min-h-4">
         {/* The design standard's caption role (14 px medium ink-3): the 9 px tracked capitals were below readable size. */}
-        <span className="inline-flex items-center gap-2 text-sm font-medium text-ink-3">
+        <span className="inline-flex items-center gap-2 text-caption font-medium text-ink-3">
           {label}{tag && <StatusPill tone="watch" size="sm" className="-my-1">{tag}</StatusPill>}
         </span>
         {/* TRAK-557: the word in Trak's ink; the bar carries the colour. */}
         {/* TRAK-814: in the language showing (a Greek screen said "Τεχνική Good"). */}
-        {config && <span className="text-sm text-ink">
+        {config && <span className="text-caption text-ink">
           {bandWord(config.word)}
         </span>}
       </div>
@@ -59,8 +59,8 @@ function StageSteps({ label, stage, tag }: { label: string; stage: number | null
   return (
     <div role="img" aria-label={[tag ? `${label}, ${tag}` : label, word].filter(Boolean).join(': ')} className="space-y-1.5">
       <div aria-hidden="true" className="flex justify-between items-center min-h-4 gap-3">
-        <span className="inline-flex items-center gap-2 text-sm font-medium text-ink-3">{label}{tag && <StatusPill tone="watch" size="sm" className="-my-1">{tag}</StatusPill>}</span>
-        {word && <span className="text-sm text-ink">{word}</span>}
+        <span className="inline-flex items-center gap-2 text-caption font-medium text-ink-3">{label}{tag && <StatusPill tone="watch" size="sm" className="-my-1">{tag}</StatusPill>}</span>
+        {word && <span className="text-caption text-ink">{word}</span>}
       </div>
       <div aria-hidden="true" className="grid grid-cols-3 gap-1">
         {Array.from({ length: STAGE_COUNT }, (_, i) => set && i <= stage
@@ -83,8 +83,8 @@ function BandSteps({ label, band, move }: { label: string; band: (typeof BANDS)[
   return (
     <div role="img" aria-label={band ? [`${label}: ${bandWord(band.word)}`, moved].filter(Boolean).join(', ') : label} className="space-y-1.5">
       <div aria-hidden="true" className="flex justify-between items-center min-h-4 gap-3">
-        <span className="text-sm font-medium text-ink-3">{label}</span>
-        {band && <span className="inline-flex items-center gap-1 text-sm text-ink">
+        <span className="text-caption font-medium text-ink-3">{label}</span>
+        {band && <span className="inline-flex items-center gap-1 text-caption text-ink">
           {moved && <Arrow size={14} strokeWidth={2.2} />}{bandWord(band.word)}
         </span>}
       </div>

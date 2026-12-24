@@ -32,7 +32,7 @@ function Events() {
     <MobileShell>
       <div className="pt-3 pb-4">
         {/* TRAK-171 (live run 3): the tab is Events (players keep Sessions); the calendar icon opens this page too. */}
-        <h1 className="text-xl text-foreground mb-5">Events</h1>
+        <h1 className="text-card text-foreground mb-5">Events</h1>
         <ParentChildSelector />
         <ParentFamilyContent>
           {/* J8.8 (TRAK-131): the selected child's upcoming events. */}
@@ -44,22 +44,22 @@ function Events() {
             <div className="mt-2 space-y-2">
               {query.isError ? <ParentLoadError message="Couldn't load matches." onRetry={() => { void query.refetch() }} />
                 : query.isPending ? <ParentLoading />
-                  : matches.length === 0 ? <p className="text-sm text-muted-foreground">No matches yet.</p>
+                  : matches.length === 0 ? <p className="text-caption text-muted-foreground">No matches yet.</p>
                     : <SeeMoreList items={matches} render={match => <Link key={match.id} to={reviewOf(match) ? `/parent/event/${reviewOf(match)}` : parentMatchHref(match)}
                       state={{ matchId: match.id, childId: selectedChild?.id }}
                       className="flex items-stretch gap-3 rounded-2xl p-3.5"
                       style={{ background: 'rgb(var(--t-surface))', border: '1px solid rgb(var(--t-line))' }}>
                       <div aria-hidden="true" className="w-1 rounded-full flex-shrink-0" style={{ background: EVENT_COLOR.match }} />
                       <div className="flex-1 min-w-0">
-                        <p className="text-[13px] font-medium text-ink truncate">{match.opponent || match.competition || 'Match'}</p>
-                        <p className="text-[11px] mt-1 text-ink-2">
+                        <p className="text-meta font-medium text-ink truncate">{match.opponent || match.competition || 'Match'}</p>
+                        <p className="text-note mt-1 text-ink-2">
                           {[formatParentDate(match.match_date ?? match.created_at), match.competition, match.venue].filter(Boolean).join(', ')}
                         </p>
                       </div>
                       <div className="text-right shrink-0 self-center">
                         {reviewOf(match) ? <StatusPill tone="needs" size="sm">Coach’s evaluation</StatusPill>
                           : <ParentRating rating={match.computed_rating} />}
-                        <p className="text-[11px] text-ink-2 mt-1">{matchResult(match)
+                        <p className="text-note text-ink-2 mt-1">{matchResult(match)
                           ? `${matchResult(match)} ${match.team_score}–${match.opponent_score}` : 'Score not recorded'}</p>
                       </div>
                     </Link>} />}

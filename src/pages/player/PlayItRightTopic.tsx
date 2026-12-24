@@ -26,7 +26,7 @@ import { useTranslation } from '@/lib/i18n'
 const NEVER_SAVED = 'att17'
 const NOTHING: ReadonlySet<string> = new Set()
 
-const NAV = `inline-flex min-h-11 items-center gap-1 rounded-md text-[15px] font-medium text-brand
+const NAV = `inline-flex min-h-11 items-center gap-1 rounded-md text-body font-medium text-brand
   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`
 
 /** How far they are: a piece per round, with "Round 2 of 5" for a screen reader. */
@@ -69,7 +69,7 @@ function PlayTopic({ topic, tacticalNote, contacts, played, markPlayed }: TopicP
       <div className="grid gap-2">
         <div className="flex items-center justify-between gap-4">
           <button type="button" onClick={() => setAt(at - 1)} className={NAV}><ChevronLeft size={18} aria-hidden="true" />{t('common:back')}</button>
-          <span className="text-[13px] text-ink-3">{topic.name}</span>
+          <span className="text-meta text-ink-3">{topic.name}</span>
         </div>
         <HowFar at={at} total={rounds.length} name={topic.name} />
       </div>
@@ -81,13 +81,13 @@ function PlayTopic({ topic, tacticalNote, contacts, played, markPlayed }: TopicP
       <Link to={PLAY_IT_RIGHT} className={`${NAV} justify-self-start`}><ChevronLeft size={18} aria-hidden="true" />{t('playItRight:tab')}</Link>
       {at < 0 ? <Reveal key="start" className="grid gap-5">
         <h2 id="round-title" tabIndex={-1} className={ROUND_TITLE}>{topic.name}</h2>
-        <p className="m-0 text-lg font-medium leading-snug text-ink">{topic.idea}</p>
-        <p className="m-0 text-[15px] leading-snug text-ink-2">{topic.why}</p>
+        <p className="m-0 text-heading font-medium leading-snug text-ink">{topic.idea}</p>
+        <p className="m-0 text-body leading-snug text-ink-2">{topic.why}</p>
         <div><Button onClick={() => setAt(0)}>{t('playItRight:start')}</Button></div>
       </Reveal> : <Reveal key="end" className="grid gap-5">
         <span aria-hidden="true" className="grid size-12 place-items-center rounded-full bg-success text-on-brand"><Check size={24} /></span>
         <h2 id="round-title" tabIndex={-1} className={ROUND_TITLE}>{t('playItRight:done')}</h2>
-        <p className="m-0 text-lg font-medium leading-snug text-ink">{topic.idea}</p>
+        <p className="m-0 text-heading font-medium leading-snug text-ink">{topic.idea}</p>
         <div><Button onClick={() => navigate(PLAY_IT_RIGHT)}>{t('playItRight:done')}</Button></div>
       </Reveal>}
     </>}
@@ -118,7 +118,7 @@ export default function PlayItRightTopic() {
   let body
   if (curriculum.isError) body = <LoadError what={t('playItRight:topic')} onRetry={() => void curriculum.refetch()} retrying={curriculum.isFetching} />
   else if (!curriculum.data) body = <Loading />
-  else if (!topic) body = <p className="m-0 text-[15px] text-ink-2">{t('playItRight:notFound')}</p>
+  else if (!topic) body = <p className="m-0 text-body text-ink-2">{t('playItRight:notFound')}</p>
   else {
     const props = { topic, tacticalNote: curriculum.data.tacticalNote, contacts }
     body = topic.id === NEVER_SAVED ? <PlayTopic key={topic.id} {...props} played={NOTHING} /> : <SavedTopic key={topic.id} {...props} userId={user.id} />

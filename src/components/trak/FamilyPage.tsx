@@ -11,7 +11,7 @@ import { useFrameTrail } from './FamilyFrame'
 /* TRAK-441 slices 5 and 6 (mockup, 12 Nov): the family pages' shared parts, the coach's. */
 
 export const familyCard = 'rounded-2xl border border-line bg-surface p-5 laptop:p-6'
-export const familyH2 = 'text-lg font-medium text-ink'
+export const familyH2 = 'text-heading font-medium text-ink'
 /** One column on a phone, two on a laptop; the page's sections are 24 px apart, 32 px on a laptop. */
 export const familyColumns = 'grid grid-cols-[minmax(0,1fr)] gap-6 laptop:grid-cols-2 laptop:items-start laptop:gap-8'
 export const familyStack = 'grid grid-cols-[minmax(0,1fr)] content-start gap-6 laptop:gap-8'
@@ -52,14 +52,14 @@ export function FamilyRows({ rows }: { rows: FamilyRow[] }) {
     return <>
     {row.icon && <span aria-hidden="true" className="flex-none text-ink-2 [&>svg]:size-[18px]">{row.icon}</span>}
     <span className={`flex min-w-0 flex-1 items-center gap-x-3 gap-y-1.5 ${status ? 'flex-wrap' : ''}`}>
-      {row.line ? <span className="grid flex-1 gap-0.5"><span className="font-medium text-ink">{row.label}</span><span className="text-sm text-ink-3">{row.line}</span></span>
+      {row.line ? <span className="grid flex-1 gap-0.5"><span className="font-medium text-ink">{row.label}</span><span className="text-caption text-ink-3">{row.line}</span></span>
         : <span className={`text-ink ${status ? 'flex-auto' : 'flex-1'}`}>{row.label}</span>}
       {row.value != null && <span className={`text-ink-3 ${status ? 'max-w-full flex-none' : ''}`}>{row.value}</span>}
     </span>
     {open && <ChevronRight size={16} aria-hidden="true" className={`flex-none text-ink-3 transition-transform ${row.expanded ? 'rotate-90' : ''}`} />}
     </>
   }
-  const line = 'flex min-h-[52px] w-full items-center gap-3 px-5 py-3 text-left text-[15px]'
+  const line = 'flex min-h-[52px] w-full items-center gap-3 px-5 py-3 text-left text-body'
   const press = `${line} hover:bg-raised focus-visible:bg-raised`
   return <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
     {rows.map(row => <li key={row.key ?? row.label}>

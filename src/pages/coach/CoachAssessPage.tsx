@@ -51,7 +51,7 @@ const STEPS = [
 /* ---------- helpers ---------- */
 
 /** The message and the private note: one plain box (TRAK-852). */
-const noteBox = 'w-full px-4 py-3 rounded-xl bg-surface border border-line text-sm text-ink outline-none resize-none placeholder:text-ink-3 disabled:opacity-40'
+const noteBox = 'w-full px-4 py-3 rounded-xl bg-surface border border-line text-caption text-ink outline-none resize-none placeholder:text-ink-3 disabled:opacity-40'
 
 function bandConfig(band: BandType) {
   return BANDS.find(b => b.word.toLowerCase() === band) ?? BANDS[BANDS.length - 1]
@@ -628,8 +628,8 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
         {/* Shown on every step: a refused save (consent withdrawn mid-edit) says why where the coach is. */}
         {selectedPlayer && consentWait ? (
           <div role="status" className="p-3 rounded-xl border border-warning/[0.25] bg-warning/[0.06]">
-            <p className="text-[13px] font-medium text-ink">{t(`coachAssess:waitTitle_${waitReason ?? 'unknown'}` as 'coachAssess:waitTitle_unknown')}</p>
-            <p className="text-[12px] text-ink-2 leading-relaxed mt-1">
+            <p className="text-meta font-medium text-ink">{t(`coachAssess:waitTitle_${waitReason ?? 'unknown'}` as 'coachAssess:waitTitle_unknown')}</p>
+            <p className="text-note text-ink-2 leading-relaxed mt-1">
               {waitText(waitReason, selectedPlayer.player_name)}{' '}
               {t('coachAssess:formLocked')}
             </p>
@@ -641,10 +641,10 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
           <div className="flex items-center gap-3 p-3 rounded-xl bg-surface border border-line">
             <PlayerFace name={selectedPlayer.player_name} playerId={selectedPlayer.id} size="md" className="arc" aria-hidden />
             <div className="min-w-0 flex-1">
-              <p className="text-[15px] font-medium text-ink truncate">
+              <p className="text-body font-medium text-ink truncate">
                 {selectedPlayer.player_name}
               </p>
-              <p className="text-[11px] text-ink-3 truncate">
+              <p className="text-note text-ink-3 truncate">
                 {selectedPlayer.position?.toUpperCase() ?? t('nav:player')}
                 {selectedPlayer.club ? ` \u00B7 ${selectedPlayer.club}` : ''}
                 {selectedPlayer.age_group ? ` ${selectedPlayer.age_group}` : ''}
@@ -669,18 +669,18 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
         {/* ---- 3. no session to select (TRAK-500); an opened row says which one it is ---- */}
         <div className="space-y-1.5">
           {openState === 'missing' || openState === 'error' ? (
-            <p role="alert" className="text-[12px] font-medium text-ink">
+            <p role="alert" className="text-note font-medium text-ink">
               {openState === 'missing'
                 ? t('coachAssess:cantOpenMissing')
                 : t('coachAssess:cantOpenError')}
             </p>
           ) : null}
           {existingId && formReady && openedSession ? (
-            <p role="status" className="text-[11px] text-ink-2">
+            <p role="status" className="text-note text-ink-2">
               {t('coachAssess:editingFor', { session: sessionLabel(openedSession) })}
             </p>
           ) : existingId && formReady && opened ? (
-            <p role="status" className="text-[11px] text-ink-2">
+            <p role="status" className="text-note text-ink-2">
               {t('coachAssess:editingFrom', { day: new Date(opened.createdAt).toLocaleDateString(currentLanguage() === 'en' ? 'en-GB' : currentLanguage(), { day: 'numeric', month: 'short' }) })}
             </p>
           ) : null}
@@ -688,7 +688,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
 
         {((playerId && !formReady) || choicesError) && (
           (choicesError || (loadState.scope === scope && loadState.status === 'error')) ? (
-            <div role="alert" className="text-sm font-medium text-ink">
+            <div role="alert" className="text-caption font-medium text-ink">
               {t('coachAssess:couldNotLoad')}
               <button type="button" onClick={() => setLoadAttempt(value => value + 1)} className="ml-2 underline">{t('common:retry')}</button>
             </div>
@@ -717,20 +717,20 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
         {/* ---- 6. overall band: a plain row on a card, the bar in the band's colour as the sliders above (TRAK-852,
             Imad 16 Dec; it was a box in the band's tint, TRAK-229). Stages have none (TRAK-813). ---- */}
         {!stages && <div role="group" aria-labelledby="assess-overall" className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-          <span id="assess-overall" className="text-[15px] font-medium text-ink">{t('coachAssess:overallBand')}</span>
+          <span id="assess-overall" className="text-body font-medium text-ink">{t('coachAssess:overallBand')}</span>
           <span className="flex min-w-0 items-center gap-3">
             <span aria-hidden="true" className="h-1.5 w-24 overflow-hidden rounded-full bg-raised">
               <span className="block h-full rounded-full" style={{ width: `${avg * 10}%`, backgroundColor: scoreColor(avg) }} />
             </span>
-            <span className="text-sm text-ink-2">{bandWord(overallCfg.word)} ({(Math.round(avg * 10) / 10).toFixed(1)})</span>
+            <span className="text-caption text-ink-2">{bandWord(overallCfg.word)} ({(Math.round(avg * 10) / 10).toFixed(1)})</span>
           </span>
         </div>}
 
         </>}
         {stepId === 'notes' && asksObjectives && <div className="arc">
           {finalCheckIn ? <section aria-labelledby="assess-objectives" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-              <h3 id="assess-objectives" className="text-lg font-medium text-ink">{t('coachAssess:stepObjectives')}</h3>
-              <ul className="m-0 grid list-none gap-2 p-0">{finalCheckIn.map(row => <li key={row.player_objective_id ?? row.added_title} className="flex justify-between gap-3 text-sm text-ink">
+              <h3 id="assess-objectives" className="text-heading font-medium text-ink">{t('coachAssess:stepObjectives')}</h3>
+              <ul className="m-0 grid list-none gap-2 p-0">{finalCheckIn.map(row => <li key={row.player_objective_id ?? row.added_title} className="flex justify-between gap-3 text-caption text-ink">
                 <span className="min-w-0">{shownObjective(row.added_title ?? row.player_objectives?.title)}</span>
                 <span className="shrink-0 text-ink-3">{row.added_title ? t('coachAssess:objectiveAdded') : isProgress(row.status) ? progressLabel(row.status) : ''}</span>
               </li>)}</ul>
@@ -751,12 +751,12 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
           <div className="flex justify-between items-center">
             {/* Imad, 22 Dec: the lock says who sees it, as the private note's below. */}
             <div className="flex items-center gap-2">
-              <label htmlFor="assess-message" className="text-lg font-medium text-ink">
+              <label htmlFor="assess-message" className="text-heading font-medium text-ink">
                 {t('coachAssess:messageTo', { name: firstName })}
               </label>
               <OnlyYou name={firstName} />
             </div>
-            <span className="text-[10px] text-ink-3">{shared.length}/300</span>
+            <span className="text-note text-ink-3">{shared.length}/300</span>
           </div>
           <textarea
             id="assess-message"
@@ -771,7 +771,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
             data-tone="message"
             className={noteBox}
           />
-          <p role="status" className="text-sm text-ink-3">
+          <p role="status" className="text-caption text-ink-3">
             {liveUnchanged
               ? t('coachAssess:statusPublished', { name: firstName })
               : sharedPublished
@@ -789,10 +789,10 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
         <div className="space-y-1.5 pt-4">
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-2">
-              <label htmlFor="assess-note" className="text-lg font-medium text-ink">{t('coachAssess:privateNote')}</label>
+              <label htmlFor="assess-note" className="text-heading font-medium text-ink">{t('coachAssess:privateNote')}</label>
               <OnlyYou what={t('coachAssess:privateNoteWhat')} />
             </div>
-            <span className="text-[10px] text-ink-3">{note.length}/300</span>
+            <span className="text-note text-ink-3">{note.length}/300</span>
           </div>
           <textarea
             id="assess-note"
@@ -806,13 +806,13 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
             data-tone="private"
             className={noteBox}
           />
-          <p className="text-sm text-ink-3">{t('coachAssess:optional')}</p>
+          <p className="text-caption text-ink-3">{t('coachAssess:optional')}</p>
         </div>
 
         </>}
         {/* ---- 9. review and save (TRAK-182) ---- */}
         {stepId === 'review' && <>
-          <dl className="rounded-2xl border border-line divide-y divide-line text-[13px]">
+          <dl className="rounded-2xl border border-line divide-y divide-line text-meta">
             {([
               [t('nav:player'), selectedPlayer?.player_name ?? ''],
               // TRAK-500: only an opened row saved with a session or Started/Sub shows them.
@@ -850,7 +850,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
               </div>
             ))}
           </dl>
-          {objectivesMissing && <p className="mt-3 text-sm font-medium text-ink">{t('coachAssess:answerEachObjective')}</p>}
+          {objectivesMissing && <p className="mt-3 text-caption font-medium text-ink">{t('coachAssess:answerEachObjective')}</p>}
         </>}
         </fieldset>
         {/* Outside the consent-locked fieldset: retracting what the family can
@@ -862,7 +862,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
             type="button"
             onClick={() => void handleUnpublish()}
             disabled={saving || !formReady}
-            className="w-full py-2.5 rounded-xl text-[11px] font-semibold text-ink-2 border border-line disabled:opacity-30"
+            className="w-full py-2.5 rounded-xl text-note font-semibold text-ink-2 border border-line disabled:opacity-30"
           >
             {t('coachAssess:unpublishMessage')}
           </button>
@@ -873,7 +873,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
           session: one bar at the bottom, not two stacked. It clears the home indicator's inset. */}
       {/* TRAK-715: in the pop-up the buttons stay in view at its bottom edge while a long step scrolls above them. */}
       <div className={inPopup ? 'sticky -bottom-6 z-10 -mx-6 -mb-6 bg-raised px-6 pb-6' : 'contents'}>
-      {nextWaits && <p id="assess-next-waits" className={inPopup ? 'pt-2 text-sm font-medium text-ink' : 'shrink-0 px-5 pt-2 text-sm font-medium text-ink'}>{t('coachAssess:answerEachObjective')}</p>}
+      {nextWaits && <p id="assess-next-waits" className={inPopup ? 'pt-2 text-caption font-medium text-ink' : 'shrink-0 px-5 pt-2 text-caption font-medium text-ink'}>{t('coachAssess:answerEachObjective')}</p>}
       <div className={inPopup ? 'arc flex gap-2 pt-3 border-t border-line' : 'arc flex gap-2 px-5 pb-3 pt-2 mb-[env(safe-area-inset-bottom)] shrink-0 border-t border-line'}>
         {step === steps.length - 1 ? <>
           {/* Review: the decision sits where the thumb is; Back shrinks to an icon. */}

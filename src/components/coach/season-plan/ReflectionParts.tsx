@@ -25,14 +25,14 @@ export function ReflectionsCount({ squad, reportDay, done, total }: { squad: str
   const left = total - done
   return <section aria-labelledby="rd-reflections" className={card}>
     <div className="flex min-h-9 items-center justify-between gap-3">
-      <h3 id="rd-reflections" className="text-[15px] font-medium text-ink">{t(reportDay ? 'seasonPlan:rdReflectionsCount' : 'seasonPlan:joiningCount', { count: done, total })}</h3>
+      <h3 id="rd-reflections" className="text-body font-medium text-ink">{t(reportDay ? 'seasonPlan:rdReflectionsCount' : 'seasonPlan:joiningCount', { count: done, total })}</h3>
       {left > 0 && (remind.isSuccess ? <StatusPill tone="done" size="sm">{t('seasonPlan:rdReminded')}</StatusPill>
         : <Button size="sm" variant="secondary" loading={remind.isPending} onClick={() => remind.mutate({ squad, reportDay })}>{t('seasonPlan:rdRemind', { count: left })}</Button>)}
     </div>
     <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-line">
       <div className="h-full rounded-full bg-brand" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
     </div>
-    {remind.isError && <p role="alert" className="text-sm text-danger">{t('seasonPlan:rdRemindFailed')}</p>}
+    {remind.isError && <p role="alert" className="text-caption text-danger">{t('seasonPlan:rdRemindFailed')}</p>}
   </section>
 }
 
@@ -56,36 +56,36 @@ export function ReflectionCard({ name, squad, reflection, added = false, onAdd, 
   const { t } = useTranslation()
   const [full, setFull] = useState(false)
   const young = youngSquad(squad)
-  const label = (text: string) => <p className="text-sm text-ink-3">{text}</p>
+  const label = (text: string) => <p className="text-caption text-ink-3">{text}</p>
   const chips = (words: string[]) => <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-    {words.map(word => <li key={word} className={`rounded-full border border-line px-3 py-1 text-sm text-ink ${flat ? 'bg-surface' : 'bg-raised'}`}>{answerWord(word)}</li>)}
+    {words.map(word => <li key={word} className={`rounded-full border border-line px-3 py-1 text-caption text-ink ${flat ? 'bg-surface' : 'bg-raised'}`}>{answerWord(word)}</li>)}
   </ul>
   const sent = reflection && format(parseISO(reflection.sent_at), 'EEE d MMM', { locale: dateLocale() })
   return <section aria-labelledby="rd-reflection" className={flat ? 'grid gap-4 rounded-2xl bg-raised p-4 laptop:p-5' : card}>
     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <h3 id="rd-reflection" className="text-lg font-medium text-ink">{t('seasonPlan:rdReflectionOf', { name })}</h3>
-      {sent && <span className="text-sm text-ink-3">{young ? t('seasonPlan:rdWithParentOn', { date: sent }) : sent}</span>}
+      <h3 id="rd-reflection" className="text-heading font-medium text-ink">{t('seasonPlan:rdReflectionOf', { name })}</h3>
+      {sent && <span className="text-caption text-ink-3">{young ? t('seasonPlan:rdWithParentOn', { date: sent }) : sent}</span>}
     </div>
-    {!reflection ? <p className="text-sm text-ink-2">{t('seasonPlan:rdNotInYet')}</p> : <>
+    {!reflection ? <p className="text-caption text-ink-2">{t('seasonPlan:rdNotInYet')}</p> : <>
       <div className={`grid gap-4 ${flat ? 'tablet:grid-cols-2' : ''}`}>
         <div className="grid content-start gap-2">{label(t(joining ? 'reflection:summaryBestAt' : young ? 'seasonPlan:rdEnjoyedMost' : 'seasonPlan:rdWentBest'))}{chips(reflection.best)}</div>
         <div className="grid content-start gap-2">
           {label(t(young && !joining ? 'seasonPlan:rdFeltTricky' : 'seasonPlan:rdFoundHard'))}{chips(reflection.hard)}
-          {reflection.hard_why && <p className="whitespace-pre-line break-words border-l-2 border-line pl-3 text-sm text-ink-2">{reflection.hard_why}</p>}
+          {reflection.hard_why && <p className="whitespace-pre-line break-words border-l-2 border-line pl-3 text-caption text-ink-2">{reflection.hard_why}</p>}
         </div>
       </div>
       {reflection.next_position && <div className="grid gap-1">
-        {label(t('seasonPlan:rdWantsToPlay'))}<p className="text-[15px] font-medium text-ink">{lineWord(reflection.next_position)}</p>
+        {label(t('seasonPlan:rdWantsToPlay'))}<p className="text-body font-medium text-ink">{lineWord(reflection.next_position)}</p>
       </div>}
       {reflection.next_title && reflection.next_band && <div className={`flex items-center justify-between gap-3 ${flat ? 'border-t border-line pt-3.5' : ''}`}>
         <div className="grid min-w-0 gap-1">
           {label(t('seasonPlan:rdWantsToWork', { band: t(AREA_WORD[reflection.next_band]) }))}
-          <p className="break-words text-[15px] font-medium text-ink">{reflection.next_title}</p>
+          <p className="break-words text-body font-medium text-ink">{reflection.next_title}</p>
         </div>
         {!onAdd ? null : added ? <StatusPill tone="done" size="sm">{t('seasonPlan:rdAdded')}</StatusPill>
           : <Button size="sm" variant="secondary" onClick={() => setFull(!onAdd())}>{t('seasonPlan:rdAdd')}</Button>}
       </div>}
-      {full && !added && <p role="status" className="text-sm text-ink-2">{t('seasonPlan:rdTwoAtATime')}</p>}
+      {full && !added && <p role="status" className="text-caption text-ink-2">{t('seasonPlan:rdTwoAtATime')}</p>}
     </>}
   </section>
 }
@@ -94,10 +94,10 @@ export function ReflectionCard({ name, squad, reflection, added = false, onAdd, 
  *  talk about first (TRAK-907). */
 export function TheirWord({ name, mine, theirs }: { name: string; mine: Progress | undefined; theirs: Progress }) {
   const { t } = useTranslation()
-  if (!mine) return <p className="flex items-center gap-2 text-sm text-ink-2">
+  if (!mine) return <p className="flex items-center gap-2 text-caption text-ink-2">
     <Lock size={15} aria-hidden="true" className="flex-none" />{t('seasonPlan:rdWordHidden', { name })}
   </p>
-  return <p className="flex flex-wrap items-center gap-3 text-sm text-ink-2">
+  return <p className="flex flex-wrap items-center gap-3 text-caption text-ink-2">
     <span>{name}: <span className="font-semibold text-ink">{progressLabel(theirs)}</span></span>
     <StatusPill tone={mine === theirs ? 'done' : 'watch'} size="sm">{t(mine === theirs ? 'seasonPlan:rdSameWord' : 'seasonPlan:rdTalkFirst')}</StatusPill>
   </p>

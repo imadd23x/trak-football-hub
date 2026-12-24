@@ -74,7 +74,7 @@ function ComingUpLook({ childId, changed }: { childId: string; changed: Readonly
       const days = [...new Set(shown.map(event => event.date))]
       return <div className="grid gap-5">
         {days.map(date => <section key={date} aria-label={dayWords(date)} className="grid gap-2">
-          <h3 className="m-0 text-sm font-medium text-ink-2">{dayWords(date)}</h3>
+          <h3 className="m-0 text-caption font-medium text-ink-2">{dayWords(date)}</h3>
           {shown.filter(event => event.date === date).map(event => <EventRow key={event.id} event={event} to={eventPath(event)}
             childId={childId} self={self} role={roles.data?.get(event.id)} slot={slots.data?.get(event.id)}
             // Not known until the read answers; a failed read shows no answer rather than a wrong one.
@@ -100,7 +100,7 @@ function ThisWeekLook({ childId, changed, open }: { childId: string; changed: Re
 /** TRAK-728: one row at the foot, opening the calendar setting. */
 function InYourCalendar() {
   const { t } = useTranslation()
-  return <Link to="/player/profile/calendar" className={`${card} flex min-h-[52px] items-center gap-3 px-5 py-3 text-[15px] text-ink hover:bg-raised focus-visible:bg-raised`}>
+  return <Link to="/player/profile/calendar" className={`${card} flex min-h-[52px] items-center gap-3 px-5 py-3 text-body text-ink hover:bg-raised focus-visible:bg-raised`}>
     <CalendarDays size={18} aria-hidden="true" className="flex-none text-ink-3" />
     <span className="flex-1">{t('common:inYourCalendar')}</span>
     <ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
@@ -128,7 +128,7 @@ function EventPopUp({ opened, userId }: { opened: ReturnType<typeof useOpenedEve
   const zone = eventTimeZone(useMyTasks().data, event?.id)
   if (!current) return <Skeleton loading lines={4} label={t('common:loading')}>{null}</Skeleton>
   if (current.failed) return <LoadError what={t('common:thisEvent')} onRetry={retry} />
-  if (!event) return <p className="m-0 pb-6 text-[15px] text-ink-2">{t('common:eventGone')}</p>
+  if (!event) return <p className="m-0 pb-6 text-body text-ink-2">{t('common:eventGone')}</p>
   const on = event.status !== 'cancelled'
   const updated = sawChange && on && event.updatedAt ? <UpdatedBadge at={event.updatedAt} timeZone={zone} /> : null
   // TRAK-729: the look's pop-up, for an event that's on. A cancelled one keeps TRAK-704's.

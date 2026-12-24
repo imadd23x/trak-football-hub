@@ -26,6 +26,6 @@ export function RoundClock({ seconds, onOver }: { seconds: number; onOver: () =>
       <circle cx="24" cy="24" r={R} strokeLinecap="round" strokeDasharray={AROUND} strokeDashoffset={AROUND * (1 - left / seconds)}
         className="stroke-brand motion-safe:transition-[stroke-dashoffset] motion-safe:duration-1000 motion-safe:ease-linear" />
     </svg>
-    <span className="font-kit text-[22px] leading-none tabular-nums text-ink">{left}</span>
+    <span className="font-kit kit-row leading-none tabular-nums text-ink">{left}</span>
   </div>
 }

@@ -49,7 +49,7 @@ export default function HowTrakWorks() {
         >
           <ArrowLeft size={14} />
         </button>
-        <span className="text-[16px] font-medium text-ink" style={{ fontFamily: 'var(--t-font)' }}>
+        <span className="text-body font-medium text-ink" style={{ fontFamily: 'var(--t-font)' }}>
           {t('howTrakWorks:title')}
         </span>
       </div>}
@@ -60,7 +60,7 @@ export default function HowTrakWorks() {
         {/* Intro. TRAK-855 (P2c): each card's heading is a sentence-case h2, as the family pages' (familyH2). */}
         <div className="rounded-2xl p-5 laptop:p-6 border border-line bg-surface">
           <h2 className={familyH2}>{t('howTrakWorks:ideaLabel')}</h2>
-          <p className="text-[13px] text-ink-2 mt-2.5 leading-relaxed" style={{ fontFamily: 'var(--t-font)' }}>
+          <p className="text-meta text-ink-2 mt-2.5 leading-relaxed" style={{ fontFamily: 'var(--t-font)' }}>
             {t('howTrakWorks:ideaBefore')}<span className="text-ink font-medium">{t('howTrakWorks:ideaBand')}</span>{t('howTrakWorks:ideaAfter')}
           </p>
         </div>
@@ -74,17 +74,17 @@ export default function HowTrakWorks() {
               return (
                 <div key={key} className="flex items-start gap-3">
                   <span
-                    className="inline-flex items-center justify-center h-6 px-2.5 rounded-lg text-[11px] font-semibold flex-shrink-0"
+                    className="inline-flex items-center justify-center h-6 px-2.5 rounded-lg text-note font-semibold flex-shrink-0"
                     style={{ background: b.bg, color: b.text, border: `1px solid ${b.border}`, minWidth: 92 }}
                   >
                     {bandWord(b.word)}
                   </span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[12px] text-ink" style={{ fontFamily: 'var(--t-font)' }}>
+                    <p className="text-note text-ink" style={{ fontFamily: 'var(--t-font)' }}>
                       {t(`howTrakWorks:band_${key}`)}
                     </p>
                     {/* TRAK-855 (P2c): sentence case at a readable size, not 9 px mono capitals. */}
-                    <p className="text-xs text-ink-3 mt-0.5" style={{ fontFamily: 'var(--t-font)' }}>
+                    <p className="text-note text-ink-3 mt-0.5" style={{ fontFamily: 'var(--t-font)' }}>
                       {t('howTrakWorks:rating', { range: RANGES[key] })}
                     </p>
                   </div>
@@ -97,7 +97,7 @@ export default function HowTrakWorks() {
         {/* Rating Engine */}
         <div className="rounded-2xl p-5 laptop:p-6 border border-line bg-surface">
           <h2 className={familyH2}>{t('howTrakWorks:engineLabel')}</h2>
-          <div className="mt-2.5 space-y-2.5 text-[12px] text-ink-2 leading-relaxed"
+          <div className="mt-2.5 space-y-2.5 text-note text-ink-2 leading-relaxed"
             style={{ fontFamily: 'var(--t-font)' }}>
             <p>
               {t('howTrakWorks:engineStartBefore')}<span className="text-ink font-medium">{(6.5).toLocaleString(i18n.language)}</span>{t('howTrakWorks:engineStartAfter')}
@@ -110,7 +110,7 @@ export default function HowTrakWorks() {
         {/* Why bands not numbers: it names three bands in their readable shades (TRAK-229). */}
         <div className="rounded-2xl p-5 laptop:p-6 border border-line bg-surface">
           <h2 className={familyH2}>{t('howTrakWorks:whyLabel')}</h2>
-          <p className="text-[12px] text-ink-2 mt-2.5 leading-relaxed"
+          <p className="text-note text-ink-2 mt-2.5 leading-relaxed"
             style={{ fontFamily: 'var(--t-font)' }}>
             {t('howTrakWorks:why1')}<span style={{ color: BAND_TEXT.Good }}>{bandWord('Good')}</span>{t('howTrakWorks:why2')}<span
               style={{ color: BAND_TEXT.Difficult }}>{bandWord('Difficult')}</span>{t('howTrakWorks:why3')}<span

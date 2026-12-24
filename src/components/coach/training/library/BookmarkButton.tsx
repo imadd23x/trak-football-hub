@@ -44,7 +44,7 @@ export function PageBookmark({ drill }: { drill: Marked }) {
   const { on, flip, ready } = useBookmark(drill)
   return (
     <button type="button" aria-pressed={on} disabled={!ready} onClick={flip}
-      className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border px-4 text-[15px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 ${on ? 'border-brand/30 bg-brand/10 text-brand' : 'border-line-strong bg-surface text-ink hover:bg-raised'}`}>
+      className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border px-4 text-body font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 ${on ? 'border-brand/30 bg-brand/10 text-brand' : 'border-line-strong bg-surface text-ink hover:bg-raised'}`}>
       <Bookmark aria-hidden size={18} strokeWidth={2} fill={on ? 'currentColor' : 'none'} />
       {on ? t('coachTraining:tagInMyDrills') : t('coachTraining:libAddMine')}
     </button>

@@ -104,7 +104,7 @@ export function People({ heading, people }: { heading: string; people: Person[] 
       </button>
       {open && (
         <ul aria-label={heading} className="mt-3 space-y-2">
-          {people.map(p => <li key={p.id} className="text-[14px] text-ink">{p.name}</li>)}
+          {people.map(p => <li key={p.id} className="text-caption text-ink">{p.name}</li>)}
         </ul>
       )}
     </>}
@@ -139,7 +139,7 @@ export function EventSheetCoach({ event, coachId, onChanged }: { event: StripEve
   // the date, not in this row of buttons; from here, so it's there the moment Publish succeeds.
   useSheetState(row?.published && !cancelled ? 'published' : null)
   const canRegister = row && registerProblem(row) === null
-  const heading = 'text-[15px] font-medium text-ink mb-2'
+  const heading = 'text-body font-medium text-ink mb-2'
   const updated = updatedNote(event)
   // TRAK-182 (Imad, 16 Oct): once it has started, it's who attended, register or not.
   const past = !!squad.data?.came || (!!row && hasStarted(row))
@@ -147,7 +147,7 @@ export function EventSheetCoach({ event, coachId, onChanged }: { event: StripEve
   return (
     <div className="space-y-5">
       {details.isError ? (
-        <p role="alert" className="text-[13px] text-ink-2">{details.error.message}</p>
+        <p role="alert" className="text-meta text-ink-2">{details.error.message}</p>
       ) : (
         <div className="arc flex flex-wrap gap-2">
           {cancelled ? null : canRegister ? (
@@ -186,7 +186,7 @@ export function EventSheetCoach({ event, coachId, onChanged }: { event: StripEve
         </div>
       )}
 
-      {updated && <p className="text-[13px] text-ink-2">{updated}</p>}
+      {updated && <p className="text-meta text-ink-2">{updated}</p>}
 
       {registering && row && (
         <TakeRegister eventId={row.id} coachId={coachId} sessionId={sessionId} squad={row.squad ?? null}
@@ -202,11 +202,11 @@ export function EventSheetCoach({ event, coachId, onChanged }: { event: StripEve
               : past ? t('coachSchedule:attended') : t('coachSchedule:attending')}
           </h3>
           {!row.published ? null : squad.isError ? (
-            <p role="alert" className="text-[13px] text-ink-2">{t('coachSchedule:couldntLoadComing')}{' '}
+            <p role="alert" className="text-meta text-ink-2">{t('coachSchedule:couldntLoadComing')}{' '}
               <button type="button" className="underline" onClick={() => { void squad.refetch() }}>{t('common:retry')}</button></p>
           ) : !squad.data ? <LoadingSkeleton label={t('common:loading')} lines={1} avatar rows={3} />
           : squad.data.coming.length + squad.data.away.length + squad.data.waiting.length === 0 ? (
-            <p className="text-[13px] text-ink-2">{t('coachSchedule:noPlayersYet')}</p>
+            <p className="text-meta text-ink-2">{t('coachSchedule:noPlayersYet')}</p>
           ) : squad.data.came ? (
             <People heading={t('coachSchedule:attended')} people={squad.data.came} />
           ) : <>
@@ -217,8 +217,8 @@ export function EventSheetCoach({ event, coachId, onChanged }: { event: StripEve
                 {squad.data.away.map(p => (
                   <li key={p.id} className="flex items-center gap-3">
                     <PlayerFace name={p.name} playerId={p.id} size="sm" className="arc" aria-hidden />
-                    <span className="text-[14px] text-ink">{p.name}</span>
-                    {p.reason && <span className="text-[12px] text-ink-2 truncate">{p.reason}</span>}
+                    <span className="text-caption text-ink">{p.name}</span>
+                    {p.reason && <span className="text-note text-ink-2 truncate">{p.reason}</span>}
                   </li>
                 ))}
               </ul>
@@ -226,7 +226,7 @@ export function EventSheetCoach({ event, coachId, onChanged }: { event: StripEve
           </>}
           {squad.data && squad.data.waiting.length > 0 && (
             // Kostas, 16 Oct: they are on Trak, waiting for consent (a parent's, or their own from the academy's consent age). A count, never names.
-            <p className="text-[12px] text-ink-3 mt-4">{t('coachSchedule:waitingConsent', { count: squad.data.waiting.length })}</p>
+            <p className="text-note text-ink-3 mt-4">{t('coachSchedule:waitingConsent', { count: squad.data.waiting.length })}</p>
           )}
         </section>
       )}

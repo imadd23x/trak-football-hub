@@ -43,32 +43,32 @@ export function EventKitField({ coachId, squad, value, onChange }: {
   }
 
   return <section aria-label={t('events:eventKit')} className="space-y-3 arc">
-    <div><h3 className="text-sm font-medium">{t('events:teamKits', { squad: squad || t('events:wholeRoster') })}</h3>
+    <div><h3 className="text-caption font-medium">{t('events:teamKits', { squad: squad || t('events:wholeRoster') })}</h3>
       </div>
     {value && <>
       <KitAnnouncement kit={value.design} slot={value.slot} animated={false} />
       <Button type="button" variant="secondary" size="sm" onClick={() => onChange(null)}>{t('events:useText')}</Button>
     </>}
-    {loading ? <p role="status" className="text-sm">{t('events:loadingKits')}</p> : loadError ? <div role="alert" className="space-y-2 text-sm">
+    {loading ? <p role="status" className="text-caption">{t('events:loadingKits')}</p> : loadError ? <div role="alert" className="space-y-2 text-caption">
       <p>{t('events:kitsLoadFailed')}</p>
       <Button type="button" variant="secondary" size="sm" onClick={() => setAttempt(n => n + 1)}>{t('events:retryKits')}</Button>
     </div> : draft ? <div className="space-y-3">
       <TeamKitEditor value={draft} onChange={setDraft} disabled={saving} />
-      {saveError && <p role="alert" className="text-sm text-destructive">{t('events:kitsSaveFailed')}</p>}
+      {saveError && <p role="alert" className="text-caption text-destructive">{t('events:kitsSaveFailed')}</p>}
       <div className="flex gap-2">
         <Button type="button" size="md" onClick={save} disabled={saving}>{saving ? t('events:savingKits') : t('events:saveKits')}</Button>
         <Button type="button" size="md" variant="secondary" disabled={saving} onClick={() => { setDraft(null); setSaveError(false) }}>{t('events:cancelKits')}</Button>
       </div>
     </div> : <>
       {kits ? <KitPicker kits={kits} value={value && JSON.stringify(value.design) === JSON.stringify(kits[value.slot]) ? value.slot : null}
-        onChange={slot => onChange(snapshotKit(kits, slot))} /> : <p className="text-sm text-muted-foreground">{t('events:setUpForSquad')}</p>}
+        onChange={slot => onChange(snapshotKit(kits, slot))} /> : <p className="text-caption text-muted-foreground">{t('events:setUpForSquad')}</p>}
       {/* TRAK-455: editing the kits is a pencil; setting them up the first time keeps its words. */}
       {kits ? <EditIcon label={t('events:editKits')} onClick={() => { setSaved(false); setDraft(copyKitSet(kits)) }} />
         : <Button type="button" variant="secondary" size="md" onClick={() => {
           setSaved(false)
           setDraft(copyKitSet({ version: 1, home: BLANK_KIT, away: BLANK_KIT, alternate: BLANK_KIT }))
         }}>{t('events:setUpKits')}</Button>}
-      {saved && <p role="status" className="text-xs text-muted-foreground">{t('events:kitsSaved')}</p>}
+      {saved && <p role="status" className="text-note text-muted-foreground">{t('events:kitsSaved')}</p>}
     </>}
   </section>
 }

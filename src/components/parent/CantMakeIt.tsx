@@ -63,30 +63,30 @@ export function CantMakeIt({ event, child, self = false, onDone, full = false }:
   })
 
   if (closed(event)) return null
-  const refusal = change.error && <p role="alert" className="text-sm text-destructive mt-2">{problemText(change.error, who, t)}</p>
+  const refusal = change.error && <p role="alert" className="text-caption text-destructive mt-2">{problemText(change.error, who, t)}</p>
   // TRAK-808 (Kostas, 13 Dec): the actions are plain buttons, not pills like the reasons: the event's boxes' corners
   // and border, and Tell the coach filled.
-  const action = 'min-h-11 shrink-0 px-5 rounded-2xl border text-sm font-semibold focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50'
+  const action = 'min-h-11 shrink-0 px-5 rounded-2xl border text-caption font-semibold focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50'
   const button = `${action} border-line bg-surface text-ink`
-  const send = `${action} border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-foreground)]`
+  const send = `${action} border-[var(--accent)] bg-[var(--accent)] [color:var(--accent-foreground)]`
 
   return (
     // No box: one line and its button (Imad, 16 Oct: the box took space for nothing).
     <section aria-label={t('family:attendance')} className="arc">
       {absence.isError ? <>
-        <p className="text-sm text-foreground">{t(`family:checkFailed_${who}`, { name: child.name })}</p>
+        <p className="text-caption text-foreground">{t(`family:checkFailed_${who}`, { name: child.name })}</p>
         <button type="button" onClick={() => { void absence.refetch() }} className={`${button} mt-3`}>{t('common:retry')}</button>
-      </> : absence.isPending ? <p role="status" className="text-sm text-muted-foreground">{t('common:loading')}</p>
+      </> : absence.isPending ? <p role="status" className="text-caption text-muted-foreground">{t('common:loading')}</p>
         : absence.data ? <>
-          <p className="text-sm text-foreground">{t(`family:told_${who}`, { name: child.name })}</p>
-          {absenceReasonWord(absence.data.reason) && <p className="text-sm text-muted-foreground mt-1">{absenceReasonWord(absence.data.reason)}</p>}
+          <p className="text-caption text-foreground">{t(`family:told_${who}`, { name: child.name })}</p>
+          {absenceReasonWord(absence.data.reason) && <p className="text-caption text-muted-foreground mt-1">{absenceReasonWord(absence.data.reason)}</p>}
           <button type="button" disabled={change.isPending} onClick={() => change.mutate(false)} className={`${button} mt-3`}>{t('common:undoAnswer')}</button>
           {refusal}
         </> : writing ? <>
           {/* TRAK-249 (Imad, 21 Oct; list 13 Nov): a fixed choice, no text box, so no health details can be typed. */}
-          <p id={reasonId} className="text-sm text-ink mb-2">{t('family:reasonLabel')}</p>
+          <p id={reasonId} className="text-caption text-ink mb-2">{t('family:reasonLabel')}</p>
           <div role="radiogroup" aria-labelledby={reasonId} className="flex flex-wrap gap-2">
-            {ABSENCE_REASONS.map(key => <label key={key} className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-sm text-ink focus-within:ring-2 focus-within:ring-primary ${reason === key ? 'border-brand bg-brand/10' : 'border-line'}`}>
+            {ABSENCE_REASONS.map(key => <label key={key} className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-caption text-ink focus-within:ring-2 focus-within:ring-primary ${reason === key ? 'border-brand bg-brand/10' : 'border-line'}`}>
               <input type="radio" name={reasonId} value={key} checked={reason === key} onChange={() => setReason(key)} className="sr-only" />
               {absenceReasonWord(key)}
             </label>)}
@@ -98,7 +98,7 @@ export function CantMakeIt({ event, child, self = false, onDone, full = false }:
           {refusal}
         </> : full ? <ArcButton variant="danger" data-cant-make-it="" className="w-full" onClick={() => setWriting(true)}>{t(`family:cantMakeIt_${who}`)}</ArcButton> : <>
           <div className="flex items-center justify-between gap-3">
-            <p className="text-sm text-muted-foreground">{t(`family:everyone_${who}`, { name: child.name })}</p>
+            <p className="text-caption text-muted-foreground">{t(`family:everyone_${who}`, { name: child.name })}</p>
             {/* Arc's danger button (Imad, 16 Oct): the one action here that changes the default. */}
             <ArcButton variant="danger" data-cant-make-it="" className="shrink-0" onClick={() => setWriting(true)}>{t(`family:cantMakeIt_${who}`)}</ArcButton>
           </div>
@@ -136,6 +136,6 @@ export function UndoCantMakeIt({ event, child, label }: { event: PlayerEvent; ch
   if (closed(event)) return null
   return <span className="grid justify-items-end gap-1">
     <ArcButton variant="secondary" size="sm" loading={undo.isPending} onClick={() => undo.mutate()}>{label}</ArcButton>
-    {undo.error && <span role="alert" className="text-sm text-danger">{problemText(undo.error, 'you', t)}</span>}
+    {undo.error && <span role="alert" className="text-caption text-danger">{problemText(undo.error, 'you', t)}</span>}
   </span>
 }

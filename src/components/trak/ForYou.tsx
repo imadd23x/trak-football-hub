@@ -18,7 +18,7 @@ export function ForYou({ childId, as, childFirst = '' }: { childId: string; as: 
   const { news } = useFamilyNews(childId, as === 'player')
   if (!news.length) return null
   return <section aria-labelledby="for-you" className="arc">
-    <h2 id="for-you" className="mb-2 text-lg font-medium text-ink">{t(as === 'parent' ? 'family:forYou_parent' : 'family:forYou')} <span className="font-normal text-ink-3">{news.length}</span></h2>
+    <h2 id="for-you" className="mb-2 text-heading font-medium text-ink">{t(as === 'parent' ? 'family:forYou_parent' : 'family:forYou')} <span className="font-normal text-ink-3">{news.length}</span></h2>
     <div className="-mx-1">
       <ScrollArea orientation="horizontal" snap="x mandatory" fade={24} label={t('family:newFromCoach')}>
         <ul className="flex gap-3 px-1 pb-1">
@@ -28,10 +28,10 @@ export function ForYou({ childId, as, childFirst = '' }: { childId: string; as: 
             return <li key={alert.id} className="w-[248px] flex-none" style={{ scrollSnapAlign: 'start' }}>
               <div className="flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
                 <span className="grid min-w-0">
-                  <span className="truncate text-base font-medium text-ink">{title(item)}</span>
-                  <span className="truncate text-sm text-ink-3">{when}</span>
+                  <span className="truncate text-body font-medium text-ink">{title(item)}</span>
+                  <span className="truncate text-caption text-ink-3">{when}</span>
                 </span>
-                <span className="text-sm text-ink-2">{alert.title}</span>
+                <span className="text-caption text-ink-2">{alert.title}</span>
                 <span className="mt-auto"><Button size="sm" onClick={() => navigate(alert.path)}>{alert.action}</Button></span>
               </div>
             </li>

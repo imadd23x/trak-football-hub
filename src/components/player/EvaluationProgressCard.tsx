@@ -17,16 +17,16 @@ export function EvaluationProgressCard({ objectives, look = false }: { objective
   if (objectives.length === 0) return null
   return (
     <section aria-label={t('common:progress')} className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-      <h2 className={look ? 'text-lg font-medium text-ink' : 'text-[15px] font-medium text-ink-2'} style={look ? undefined : font}>{t('common:progress')}</h2>
+      <h2 className={look ? 'text-heading font-medium text-ink' : 'text-body font-medium text-ink-2'} style={look ? undefined : font}>{t('common:progress')}</h2>
       <ul className="m-0 grid list-none gap-3.5 p-0">
         {objectives.map(o => (
           <li key={o.id} className="grid gap-1">
             <div className="flex items-start justify-between gap-2.5">
-              <span className="text-[16px] font-medium text-ink" style={font}>{shownObjective(o.title)}</span>
+              <span className="text-body font-medium text-ink" style={font}>{shownObjective(o.title)}</span>
               <ObjectiveStatusChip status={o.status} />
             </div>
             {o.history.length > 1 && (
-              <span className="text-[14px] text-ink-2" style={font}>
+              <span className="text-caption text-ink-2" style={font}>
                 {o.history.map(h => `${format(parseISO(h.due_on), 'd MMM')}: ${progressLabel(h.status)}`).join(', then ')}
               </span>
             )}

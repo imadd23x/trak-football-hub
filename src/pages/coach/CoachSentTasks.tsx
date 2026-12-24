@@ -52,7 +52,7 @@ export default function CoachSentTasks() {
   let list
   if (sent.isError) list = <LoadError what={t('coachTasks:yourSentTasks')} onRetry={() => void sent.refetch()} retrying={sent.isFetching} />
   else if (!shown) list = <PostsOutline label={t('coachTasks:loadingSent')} />
-  else if (!shown.length) list = <p className="text-sm text-ink-2">{t('coachTasks:noneSent')}</p>
+  else if (!shown.length) list = <p className="text-caption text-ink-2">{t('coachTasks:noneSent')}</p>
   else list = shown.map(task => <SentCard key={task.task_id} task={task} title={homeworkTitle(task.title, words.part)} showSquad={coachSquad.everySquad} now={now} />)
 
   return (
@@ -62,12 +62,12 @@ export default function CoachSentTasks() {
         <PageTop title={title} pill={<SquadBadge>{coachSquad.everySquad ? t('coachHome:allSquads') : squadName(coachSquad.squad)}</SquadBadge>} />
         <div className="grid gap-6">
           <section aria-labelledby="new-task" className="grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-            <h2 id="new-task" className="text-lg font-medium text-ink">{t('coachTasks:newTask')}</h2>
+            <h2 id="new-task" className="text-heading font-medium text-ink">{t('coachTasks:newTask')}</h2>
             <CoachTaskCompose className="grid gap-4" onSent={() => void sent.refetch()} start={state?.playItRight ? { squad: state.playItRight } : undefined} />
           </section>
           {idp && <SentHomework coachId={user?.id} inSquad={coachSquad.inSquad} />}
           <section aria-labelledby="sent-tasks" className="grid gap-3">
-            <h2 id="sent-tasks" className="text-lg font-medium text-ink">{t('coachTasks:sent')}</h2>
+            <h2 id="sent-tasks" className="text-heading font-medium text-ink">{t('coachTasks:sent')}</h2>
             {list}
           </section>
         </div>
@@ -80,8 +80,8 @@ export default function CoachSentTasks() {
 function SentCard({ task, title, showSquad, now }: { task: SentTask; title: string; showSquad: boolean; now: number }) {
   return (
     <article className="grid gap-3 rounded-2xl border border-line bg-surface px-5 pt-5 pb-3 laptop:px-6 laptop:pt-6 laptop:pb-4">
-      <p className="text-sm text-ink-3">{sentLine(task, showSquad, now)}</p>
-      <p className="whitespace-pre-wrap break-words text-base text-ink">{title}</p>
+      <p className="text-caption text-ink-3">{sentLine(task, showSquad, now)}</p>
+      <p className="whitespace-pre-wrap break-words text-body text-ink">{title}</p>
       <WhoAnswered about={task.task_id} name={title} />
     </article>
   )

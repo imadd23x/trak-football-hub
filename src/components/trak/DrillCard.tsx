@@ -13,11 +13,11 @@ export function DrillCard({ practice: p }: { practice: PlanPractice }) {
   const drill = libraryDrill(p.trak_drill)
   const details = [p.area, p.numbers, p.direction, p.targets, p.conditions].filter(Boolean).join(', ')
   return <li className="grid gap-2 border-t border-line pt-4">
-    <p className="text-sm text-ink-3">{[p.part, t('coachHome:minutes', { count: p.minutes })].filter(Boolean).join(', ')}</p>
-    <h3 className="text-base font-medium text-ink">{p.name}</h3>
+    <p className="text-caption text-ink-3">{[p.part, t('coachHome:minutes', { count: p.minutes })].filter(Boolean).join(', ')}</p>
+    <h3 className="text-body font-medium text-ink">{p.name}</h3>
     {/* ponytail: drawn for a squad of 15, as a drill whose squad size isn't known; the coach's own squad size if it differs much. */}
     {drill && <div className="max-w-sm overflow-hidden rounded-xl"><DrillPitch drill={drill} players={FALLBACK_PLAYERS} level={p.trak_level ?? START_LEVEL} variant="card" /></div>}
-    {p.how && <ul className="grid list-disc gap-1 pl-5 text-[15px] text-ink-2">{p.how.split('\n').filter(line => line.trim()).map((line, i) => <li key={i}>{line}</li>)}</ul>}
-    {details && <p className="text-sm text-ink-3">{details}</p>}
+    {p.how && <ul className="grid list-disc gap-1 pl-5 text-body text-ink-2">{p.how.split('\n').filter(line => line.trim()).map((line, i) => <li key={i}>{line}</li>)}</ul>}
+    {details && <p className="text-caption text-ink-3">{details}</p>}
   </li>
 }

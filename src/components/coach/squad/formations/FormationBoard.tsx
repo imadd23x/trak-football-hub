@@ -30,7 +30,7 @@ const lower = (position: string) => positionWord(position).toLocaleLowerCase()
 const lineWord = (line: string) => (line === 'Forward' ? i18n.t('coachSquad:fmForward') : line === 'Player' ? i18n.t('nav:player') : positionWord(line))
 const positionsShown = (position: string | null, also: readonly string[]) =>
   [position, ...also].filter(isPosition).map(p => i18n.t(SHORT_WORD[p])).join(' / ') || i18n.t('coachSquad:fmNoPosition')
-const MARK = 'absolute grid size-4 place-items-center rounded-full border border-surface text-[10px] font-bold leading-none'
+const MARK = 'absolute grid size-4 place-items-center rounded-full border border-surface text-note font-semibold leading-none'
 
 function fitWords(player: BoardPlayer, fit: Fit) {
   if (!player.canPlay) return i18n.t('coachSquad:fitGone')
@@ -87,7 +87,7 @@ export function BoardFace({ name, ring = '', done = false, context = false, abse
   // TRAK-798: a grid, so the box is exactly the face. As a line of text it was a pixel taller than wide on a phone,
   // and the ring drawn around it came out egg-shaped on an iPhone.
   return <span className={`relative grid rounded-full ${ring}`}>
-    <Avatar name={name} src={picture} size={size} aria-hidden="true" className={`text-[13px] font-semibold ${pitch ? '!bg-surface !text-ink' : ''}`} />
+    <Avatar name={name} src={picture} size={size} aria-hidden="true" className={`text-meta font-semibold ${pitch ? '!bg-surface !text-ink' : ''}`} />
     {absent && <TriangleAlert size={14} aria-hidden="true" data-mark="absent" className="absolute -left-1.5 -top-1.5 rounded-full bg-attention p-0.5 text-on-attention" />}
     {context && <span aria-hidden="true" data-mark="context" className={`${MARK} -right-1.5 -top-1.5 bg-ink font-serif italic text-surface`}>i</span>}
     {done && <span aria-hidden="true" data-mark="done" className={`${MARK} -bottom-1.5 -right-1.5 bg-success text-on-brand`}><Check size={10} strokeWidth={3} /></span>}
@@ -108,10 +108,10 @@ export function BoardPlace({ at, on, over, face, line, size, style, ...button }:
     style={{ ...style, ...at }}>
     {face ? <>
       <BoardFace {...face} size={size} pitch />
-      <span className="max-w-full truncate text-[11px] font-medium leading-4 text-surface tablet:text-[12px]">{first(face.name)}</span>
+      <span className="max-w-full truncate text-note font-medium leading-4 text-surface">{first(face.name)}</span>
     </> : <>
       <span aria-hidden="true" className="grid size-7 place-items-center rounded-full border border-dashed border-surface/60 text-surface tablet:size-9">+</span>
-      <span aria-hidden="true" className="hidden text-[11px] leading-3 text-surface/80 tablet:block">{t(SHORT_WORD[line])}</span>
+      <span aria-hidden="true" className="hidden text-note leading-3 text-surface/80 tablet:block">{t(SHORT_WORD[line])}</span>
     </>}
   </button>
 }
@@ -124,8 +124,8 @@ export function BoardBenchFace({ on, over, face, detail, ...button }: ButtonHTML
     className={`grid w-full select-none justify-items-center gap-1 rounded-xl border p-2 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors ${
       over ? 'border-brand bg-brand/20' : on ? 'border-brand bg-brand/15' : 'border-line bg-surface'}`}>
     <BoardFace {...face} size="md" />
-    <span className="max-w-full truncate text-sm font-medium text-ink">{first(face.name)}</span>
-    <span className="max-w-full truncate text-xs text-ink-3">{detail}</span>
+    <span className="max-w-full truncate text-caption font-medium text-ink">{first(face.name)}</span>
+    <span className="max-w-full truncate text-note text-ink-3">{detail}</span>
   </button>
 }
 
@@ -201,7 +201,7 @@ export function FormationBoard({ title, shape, format, starters, players, bench,
       }} />
       <DragGhost drag={drag} />
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-2">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-caption text-ink-2">
         <span>{filled === slots.length ? t('coachSquad:fmStartersBench', { starters: filled, bench: bench.length })
           : t('coachSquad:fmStartersPartial', { filled, total: slots.length, count: slots.length - filled, bench: bench.length })}</span>
         {count('out') > 0 && <span className="flex items-center gap-2"><span aria-hidden="true" className="size-3.5 rounded-full shadow-[0_0_0_3px_rgb(var(--t-attention))]" />
@@ -211,7 +211,7 @@ export function FormationBoard({ title, shape, format, starters, players, bench,
         {gone > 0 && <span className="flex items-center gap-2 text-danger"><span aria-hidden="true" className="size-3.5 rounded-full shadow-[0_0_0_3px_rgb(var(--t-danger))]" />
           {t('coachSquad:fmGoneCount', { count: gone })}</span>}
         <button type="button" onClick={onUndo} disabled={!canUndo}
-          className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-brand disabled:text-ink-3 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-md px-2 text-caption font-medium text-brand disabled:text-ink-3 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <Undo2 size={16} aria-hidden="true" />{t('coachSquad:fmUndo')}</button>
       </div>
       {/* TRAK-452: the "selected" line is for screen readers only; on screen the selected place is marked. */}
@@ -222,10 +222,10 @@ export function FormationBoard({ title, shape, format, starters, players, bench,
 
     <section aria-labelledby="formation-bench" className="grid content-start gap-3">
       <div className="grid gap-2">
-        <h3 id="formation-bench" className="text-base font-medium text-ink">{t('coachSquad:fmBench')} <span className="font-normal text-ink-3">({bench.length})</span></h3>
-        <p className="text-sm text-ink-3">{t('coachSquad:fmBenchHelp')}</p>
+        <h3 id="formation-bench" className="text-body font-medium text-ink">{t('coachSquad:fmBench')} <span className="font-normal text-ink-3">({bench.length})</span></h3>
+        <p className="text-caption text-ink-3">{t('coachSquad:fmBenchHelp')}</p>
       </div>
-      {bench.length === 0 ? <p className="text-sm text-ink-2">{t('coachSquad:fmEveryoneStarting')}</p>
+      {bench.length === 0 ? <p className="text-caption text-ink-2">{t('coachSquad:fmEveryoneStarting')}</p>
         : <ul role="group" aria-label={t('coachSquad:fmBench')} className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-2 p-0">
           {bench.map(player => {
             const spot: Spot = `bench:${player.id}`

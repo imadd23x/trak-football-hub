@@ -54,11 +54,11 @@ function TimeRow({ event }: { event: StripEvent }) {
   const academy = academyLine(event)
   return (
     <div>
-      <p className="text-[13px] text-ink-2">{event.kind === 'match' ? t('events:kickoff') : t('events:starts')}</p>
+      <p className="text-meta text-ink-2">{event.kind === 'match' ? t('events:kickoff') : t('events:starts')}</p>
       {event.time
-        ? <p className="text-[40px] leading-[1.1] font-medium tracking-[-0.02em] text-ink">{event.time}</p>
-        : <p className="text-[17px] text-ink mt-1">{t('events:timeTbc')}</p>}
-      {event.time && academy && <p className="text-[13px] text-ink-2">{academy}</p>}
+        ? <p className="text-figure leading-[1.1] font-medium tracking-[-0.02em] text-ink">{event.time}</p>
+        : <p className="text-heading text-ink mt-1">{t('events:timeTbc')}</p>}
+      {event.time && academy && <p className="text-meta text-ink-2">{academy}</p>}
     </div>
   )
 }
@@ -117,14 +117,14 @@ export function EventSheet({ event, role, trigger, squad, children }: {
       <div className="space-y-5 pb-4">
         <TimeRow event={event} />
         {status && (
-          <p className="flex items-center gap-2 text-[14px]">
+          <p className="flex items-center gap-2 text-caption">
             <Icon size={16} aria-hidden="true" style={{ color }} />
             <span className="font-medium text-ink">{status.text}</span>
             {status.tone === 'draft' && <OnlyYou small />}
           </p>
         )}
         {rows.length > 0 && (
-          <dl className="space-y-4 text-[14px]">
+          <dl className="space-y-4 text-caption">
             {rows.map(([term, value]) => (
               <div key={term} className="flex gap-4">
                 <dt className="w-14 shrink-0 text-ink-3">{term}</dt>
@@ -138,13 +138,13 @@ export function EventSheet({ event, role, trigger, squad, children }: {
         {role !== 'coach' && (
           // TRAK-182: the page's Back returns here in one step.
           <Link to={`/${role}/event/${event.id}`} state={{ from: pathname }}
-            className="inline-flex min-h-11 items-center gap-2 text-[14px] text-primary focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+            className="inline-flex min-h-11 items-center gap-2 text-caption text-primary focus-visible:ring-2 focus-visible:ring-primary rounded-md">
             <CalendarPlus size={16} aria-hidden="true" />{t('events:openEventPage')}
           </Link>
         )}
         {children}
         {/* The coach's sheet places this between its buttons and Attending. */}
-        {role !== 'coach' && updated && <p className="text-[13px] text-ink-2">{updated}</p>}
+        {role !== 'coach' && updated && <p className="text-meta text-ink-2">{updated}</p>}
       </div>
     </BottomSheet>
     </SheetStateContext.Provider>

@@ -72,32 +72,30 @@ export default function ClubProfile() {
           className="w-[72px] h-[72px] rounded-2xl mx-auto mb-4 overflow-hidden flex items-center justify-center"
           style={{ background: 'rgb(var(--t-brand) / 0.08)', border: '1px solid rgb(var(--t-brand) / 0.18)' }}
         >
-          <span className="text-2xl font-semibold text-primary" aria-hidden="true">
+          <span className="text-card font-semibold text-primary" aria-hidden="true">
               {(profile?.full_name || '?').charAt(0).toUpperCase()}
             </span>
         </div>
-        <p
+        <p className="text-card"
           style={{
             fontFamily: 'var(--t-font)',
-            fontSize: 20,
             fontWeight: 400,
             letterSpacing: '-0.02em',
-            color: 'rgb(var(--t-ink))',
+            color: 'rgb(var(--t-ink))'
           }}
         >
           {profile?.full_name || '—'}
         </p>
         <span
-          className="inline-flex items-center mt-2 h-5 px-2.5 rounded-full"
+          className="inline-flex items-center mt-2 h-5 px-2.5 rounded-full text-note"
           style={{
             fontFamily: 'var(--t-font-mono)',
-            fontSize: 8,
             fontWeight: 500,
             letterSpacing: '0.1em',
             textTransform: 'uppercase',
             color: 'rgb(var(--t-brand))',
             background: 'rgb(var(--t-brand) / 0.08)',
-            border: '1px solid rgb(var(--t-brand) / 0.2)',
+            border: '1px solid rgb(var(--t-brand) / 0.2)'
           }}
         >
           {t('parked:administrator')}
@@ -108,21 +106,21 @@ export default function ClubProfile() {
       {orgName && (
         <ClubCard className="p-5 mb-5">
           <SectionLabel>{t('parked:academy')}</SectionLabel>
-          <div className="mt-2" style={{ fontSize: 20, fontWeight: 400, color: 'rgb(var(--t-ink))' }}>
+          <div className="mt-2 text-card" style={{ fontWeight: 400, color: 'rgb(var(--t-ink))' }}>
             {orgName}
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3">
             <div className="px-3 py-2" style={{ background: 'rgb(var(--t-ground))', border: '1px solid rgb(var(--t-line))', borderRadius: 12 }}>
-              <div style={{ fontFamily: 'var(--t-font-mono)', fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgb(var(--t-ink-3))' }}>
+              <div className="text-note" style={{ fontFamily: 'var(--t-font-mono)', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgb(var(--t-ink-3))' }}>
                 {t('parked:coaches')}
               </div>
-              <div style={{ fontSize: 18, color: 'rgb(var(--t-ink))', marginTop: 2 }}>{coachCount}</div>
+              <div className="text-heading" style={{ color: 'rgb(var(--t-ink))', marginTop: 2 }}>{coachCount}</div>
             </div>
             <div className="px-3 py-2" style={{ background: 'rgb(var(--t-ground))', border: '1px solid rgb(var(--t-line))', borderRadius: 12 }}>
-              <div style={{ fontFamily: 'var(--t-font-mono)', fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgb(var(--t-ink-3))' }}>
+              <div className="text-note" style={{ fontFamily: 'var(--t-font-mono)', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgb(var(--t-ink-3))' }}>
                 {t('parked:players')}
               </div>
-              <div style={{ fontSize: 18, color: 'rgb(var(--t-ink))', marginTop: 2 }}>{playerCount}</div>
+              <div className="text-heading" style={{ color: 'rgb(var(--t-ink))', marginTop: 2 }}>{playerCount}</div>
             </div>
           </div>
         </ClubCard>
@@ -132,7 +130,7 @@ export default function ClubProfile() {
       {joinCode && (
         <ClubCard className="p-5 mb-5">
           <SectionLabel>{t('parked:joinCode')}</SectionLabel>
-          <p className="mt-1" style={{ fontSize: 12, color: 'rgb(var(--t-ink-3))', lineHeight: 1.5 }}>
+          <p className="mt-1 text-note" style={{ color: 'rgb(var(--t-ink-3))', lineHeight: 1.5 }}>
             {t('parked:joinCodeHint')}
           </p>
           <button
@@ -140,7 +138,7 @@ export default function ClubProfile() {
             className="mt-3 w-full flex items-center justify-between px-4 py-3 rounded-xl transition-colors"
             style={{ background: 'rgb(var(--t-brand) / 0.06)', border: '1px solid rgb(var(--t-brand) / 0.2)' }}
           >
-            <span style={{ fontFamily: 'var(--t-font-mono)', fontSize: 18, fontWeight: 500, color: 'rgb(var(--t-brand))', letterSpacing: '0.08em' }}>
+            <span className="text-heading" style={{ fontFamily: 'var(--t-font-mono)', fontWeight: 500, color: 'rgb(var(--t-brand))', letterSpacing: '0.08em' }}>
               TRK-{joinCode}
             </span>
             {copied
@@ -167,7 +165,7 @@ export default function ClubProfile() {
             </div>
             <div>
               <SectionLabel>{t('parked:howTrakWorks')}</SectionLabel>
-              <p className="text-[12px] text-ink-2 mt-1" style={{ fontFamily: 'var(--t-font)' }}>
+              <p className="text-note text-ink-2 mt-1" style={{ fontFamily: 'var(--t-font)' }}>
                 {t('parked:howTrakWorksHint')}
               </p>
             </div>
@@ -189,7 +187,7 @@ export default function ClubProfile() {
             </div>
             <div>
               <SectionLabel>{t('parked:settings')}</SectionLabel>
-              <p className="text-[12px] text-ink-2 mt-1" style={{ fontFamily: 'var(--t-font)' }}>
+              <p className="text-note text-ink-2 mt-1" style={{ fontFamily: 'var(--t-font)' }}>
                 {t('parked:settingsHint')}
               </p>
             </div>

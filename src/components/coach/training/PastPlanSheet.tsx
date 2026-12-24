@@ -50,16 +50,16 @@ export function PastPlanSheet({ open, onOpenChange, training }: { open: boolean;
     <div className="grid gap-4 pb-4">
       {past.error ? <LoadError what={t('coachTraining:pastPlansWhat')} onRetry={() => void past.refetch()} retrying={past.isFetching} />
         : past.isPending ? <LoadingSkeleton label={t('coachTraining:loadingPastPlans')} lines={2} rows={3} />
-        : others.length === 0 ? <p className="text-[15px] text-ink-2">{t('coachTraining:noPastPlans')}</p>
+        : others.length === 0 ? <p className="text-body text-ink-2">{t('coachTraining:noPastPlans')}</p>
         : <>
           <SearchField label={t('coachTraining:searchPastPlans')} placeholder={t('coachTraining:searchPlansPh')} value={query} onValueChange={setQuery} />
-          {shown.length === 0 ? <p className="text-[15px] text-ink-2">No past plan matches “{query.trim()}”.</p>
+          {shown.length === 0 ? <p className="text-body text-ink-2">No past plan matches “{query.trim()}”.</p>
             : <ul aria-label={t('coachTraining:ariaPastPlans')} className="divide-y divide-line rounded-2xl border border-line bg-surface px-4">
               {shown.map(session => <li key={session.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[15px] text-ink break-words"><span className="font-medium">{shownTitle(session)}</span>
-                    <span className="text-sm text-ink-3">, {gameWhen(session).day}</span></p>
-                  <p className="text-[13px] text-ink-3 break-words">{sessionSummary(session.practices)}</p>
+                  <p className="text-body text-ink break-words"><span className="font-medium">{shownTitle(session)}</span>
+                    <span className="text-caption text-ink-3">, {gameWhen(session).day}</span></p>
+                  <p className="text-meta text-ink-3 break-words">{sessionSummary(session.practices)}</p>
                   {again(session.id) && <span className="mt-1 inline-block"><StatusPill tone="fact" size="sm">{t('coachTraining:runAgainBadge')}</StatusPill></span>}
                 </div>
                 <Button size="sm" variant="secondary" aria-label={t('coachTraining:useThisPlanNamed', { title: shownTitle(session), day: gameWhen(session).day })}

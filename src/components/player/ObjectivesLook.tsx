@@ -27,19 +27,19 @@ export function ObjectiveCard({ objective, squad, to }: { objective: MyObjective
   const met = objective.status === 'met' ? history.find(h => h.status === 'met')?.due_on ?? null : null
   return <article aria-label={title} className={`${card} overflow-hidden`}>
     <DetailLink to={to} className="grid gap-4 p-5 text-left hover:bg-raised focus-visible:bg-raised laptop:p-6">
-      <h3 className="m-0 text-[17px] font-medium text-ink">{title}</h3>
+      <h3 className="m-0 text-heading font-medium text-ink">{title}</h3>
       <ObjectivePath label={title} now={now} before={met ? null : before}
         aside={next ? t('common:nextStep', { step: progressLabel(next) }) : met ? t('common:metOnDay', { day: day(met) }) : undefined} />
       {!met && history.length > 0 && <ol aria-label={t('common:objectiveAnswers', { title })}
         className="m-0 grid list-none gap-2 border-t border-line p-0 pt-4">
-        {history.map(h => <li key={h.due_on} className="grid grid-cols-[6.5rem_1fr] items-center gap-3 text-sm">
+        {history.map(h => <li key={h.due_on} className="grid grid-cols-[6.5rem_1fr] items-center gap-3 text-caption">
           <span className="text-ink-3">{day(h.due_on)}</span>
           <span className="flex items-center gap-2 text-ink">
             <span aria-hidden="true" className={`size-2 flex-none rounded-full ${PROGRESS_TONE[h.status]}`} />{progressLabel(h.status)}
           </span>
         </li>)}
       </ol>}
-      {!met && partOf && <p className="m-0 flex items-center gap-2 border-t border-line pt-4 text-sm text-ink-3">
+      {!met && partOf && <p className="m-0 flex items-center gap-2 border-t border-line pt-4 text-caption text-ink-3">
         <Users size={14} aria-hidden="true" className="flex-none" />{t('common:partOf', { objective: shownObjective(partOf) })}
       </p>}
     </DetailLink>
@@ -50,8 +50,8 @@ export function ObjectiveCard({ objective, squad, to }: { objective: MyObjective
 export function SquadObjectives({ objectives }: { objectives: MySeasonObjective[] }) {
   return <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${card}`}>
     {objectives.map(o => <li key={o.id} className="grid gap-1 px-5 py-4">
-      <span className="text-[15px] font-medium text-ink">{shownObjective(o.title)}</span>
-      {o.looks_like && <span className="text-sm text-ink-2">{shownObjective(o.looks_like)}</span>}
+      <span className="text-body font-medium text-ink">{shownObjective(o.title)}</span>
+      {o.looks_like && <span className="text-caption text-ink-2">{shownObjective(o.looks_like)}</span>}
     </li>)}
   </ul>
 }

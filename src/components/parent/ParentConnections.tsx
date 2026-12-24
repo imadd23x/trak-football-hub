@@ -18,8 +18,8 @@ export function ParentConnections() {
         {children.map(child => <li key={child.id} className="py-3 flex items-center gap-3 border-b border-line last:border-b-0">
           <PlayerFace name={child.name} size="md" status="online" className="arc flex-shrink-0" aria-hidden />
           <div className="min-w-0">
-            <div className="text-[9px] font-medium uppercase tracking-[0.12em] text-ink-3" style={{ fontFamily: 'var(--t-font-mono)' }}>{t('common:linked')}</div>
-            <div className="truncate text-[13px] text-ink">{child.name}</div>
+            <div className="text-note font-medium uppercase tracking-[0.12em] text-ink-3" style={{ fontFamily: 'var(--t-font-mono)' }}>{t('common:linked')}</div>
+            <div className="truncate text-meta text-ink">{child.name}</div>
           </div>
         </li>)}
       </ul>

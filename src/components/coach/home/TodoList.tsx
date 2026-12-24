@@ -88,7 +88,7 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
     ? <OwnEventLine row={row} coachId={coachId} onChanged={onChanged} onPine={onPine} />
     // TRAK-653: two lines at most. A training's name can be a pasted session plan (Kostas, 29 Oct), and Home
     // showed all 1,000+ characters of it; the rest is still read out.
-    : <span className={`text-sm ${onPine ? 'text-on-brand/75' : 'text-ink-2'} ${LINE}`}>{[showSquad && todo.kind !== 'own' && !onPine ? squadName(todo.squad) : null, line(todo, row, t)].filter(Boolean).join(', ')}</span>
+    : <span className={`text-caption ${onPine ? 'text-on-brand/75' : 'text-ink-2'} ${LINE}`}>{[showSquad && todo.kind !== 'own' && !onPine ? squadName(todo.squad) : null, line(todo, row, t)].filter(Boolean).join(', ')}</span>
   const preview = ({ todo, row }: HomeTodoEvent, onPine = false) => row && previewOf(todo) && <>
     <PreviewToggle kind={previewOf(todo)!} open={open.has(todo.key)} onPine={onPine} onToggle={() => toggle(todo.key)} />
     {/* TRAK-947: a match plan in a row opens under the whole row (below), not squeezed beside its step or its tick. */}
@@ -104,7 +104,7 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
   const faces = first?.todo.kind === 'reports' ? facesOf?.(first.todo.squad) ?? [] : []
   return <section aria-labelledby="todo-title" className="grid gap-3">
     <div className="flex items-center justify-between gap-3">
-      <h2 id="todo-title" className="text-lg font-medium text-ink">{t('coachHome:todoTitle')}</h2>
+      <h2 id="todo-title" className="text-heading font-medium text-ink">{t('coachHome:todoTitle')}</h2>
       {(canOrder || ordering) && (ordering
         ? <Button size="sm" onClick={() => setOrdering(false)}>{t('coachHome:orderDone')}</Button>
         : <Button size="sm" variant="ghost" onClick={() => setOrdering(true)}><ArrowUpDown aria-hidden="true" size={16} />{t('coachHome:orderChange')}</Button>)}
@@ -127,11 +127,11 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
         {/* TRAK-922: the most important to-do, in pine. */}
         {first && <div data-todo-first="" className="arc pine-buttons grid gap-4 rounded-2xl bg-brand p-5 text-on-brand laptop:flex laptop:items-center laptop:gap-6 laptop:px-7 laptop:py-6">
           <div className="grid min-w-0 flex-1 gap-1.5">
-            <h3 className="text-[22px] font-semibold leading-tight tracking-tight laptop:text-[25px]">
+            <h3 className="text-card font-semibold leading-tight tracking-tight">
               {first.todo.urgent && <span className="sr-only">{t('coachHome:urgent')}</span>}{title(first.todo, first.row, t)}
             </h3>
             <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-              {showSquad && first.todo.kind !== 'own' && first.todo.squad && <span className="rounded-md bg-on-brand/15 px-2 py-0.5 font-kit text-[15px] leading-tight text-on-brand">{squadName(first.todo.squad)}</span>}
+              {showSquad && first.todo.kind !== 'own' && first.todo.squad && <span className="rounded-md bg-on-brand/15 px-2 py-0.5 font-kit kit-row leading-tight text-on-brand">{squadName(first.todo.squad)}</span>}
               {sub(first, true)}
             </span>
             {preview(first, true)}
@@ -140,17 +140,17 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
             <span aria-hidden="true" className="flex -space-x-2">
               {faces.slice(0, FACES_SHOWN).map(face => <PlayerFace key={face.id} name={face.name} playerId={face.id} size="sm" className="ring-2 ring-brand" />)}
             </span>
-            <span className="text-sm text-on-brand/75">{t('coachHome:playersCount', { count: faces.length })}</span>
+            <span className="text-caption text-on-brand/75">{t('coachHome:playersCount', { count: faces.length })}</span>
           </div>}
           {/* On a phone its button fills the block's width. */}
           <div className="flex-none [&_[data-split]>button:first-child]:flex-1 [&_[data-split]]:flex [&_[data-variant]]:w-full laptop:[&_[data-split]]:inline-flex laptop:[&_[data-variant]]:w-auto">{step(first, 0)}</div>
         </div>}
         <ul data-todo-rest="" className="arc overflow-hidden has-[[aria-expanded=true]]:overflow-visible rounded-2xl border border-line bg-surface [&_[data-split]]:border-line [&_[data-variant=primary]:not(:disabled)]:border-line">
-          {!items.length && <li className="p-5 text-sm text-ink-2">{t('coachHome:todoNone')}</li>}
+          {!items.length && <li className="p-5 text-caption text-ink-2">{t('coachHome:todoNone')}</li>}
           {rest.map((item, index) => <li key={item.todo.key} className="border-t border-line/60 px-4 py-3.5 first:border-t-0 laptop:px-5 laptop:py-4">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span className="grid min-w-0 flex-1">
-              <span className="text-base font-medium text-ink">
+              <span className="text-body font-medium text-ink">
                 {item.todo.urgent && <span className="sr-only">{t('coachHome:urgent')}</span>}{title(item.todo, item.row, t)}
               </span>
               {sub(item)}
@@ -168,7 +168,7 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
               ? <UntickButton id={item.todo.key.slice('own:'.length)} name={title(item.todo, item.row, t)} />
               : <span aria-hidden="true" className={TICK}><Check size={16} strokeWidth={3} /></span>}
             <span className="grid min-w-0 flex-1">
-              <span className="text-base font-medium text-ink-2">{title(item.todo, item.row, t)}</span>
+              <span className="text-body font-medium text-ink-2">{title(item.todo, item.row, t)}</span>
               {sub(item)}
               {preview(item)}
             </span>
@@ -183,7 +183,7 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
       {items.length > 0 && <p className="flex items-center gap-3 py-1 font-medium text-ink">
         <span aria-hidden className={TICK}><Check size={16} strokeWidth={3} /></span>{t('coachHome:todoAllDone')}
       </p>}
-      <h3 className="pt-1 text-sm font-medium text-ink-2">{t('coachHome:todoIfTime')}</h3>
+      <h3 className="pt-1 text-caption font-medium text-ink-2">{t('coachHome:todoIfTime')}</h3>
       <ul aria-label={t('coachHome:todoIfTime')} className="grid">
         {nextStep && <SuggestionRow title={title(nextStep.todo, nextStep.row, t)} line={line(nextStep.todo, nextStep.row, t)}
           action={action(nextStep.todo, nextStep.row, { t, coachId, onChanged, onOpenReports })} />}
@@ -217,7 +217,7 @@ function OrderButtons({ name, first, last, onMove, own }: {
     <button type="button" className={square} disabled={first} aria-label={t('coachHome:orderUp', { name })} onClick={() => onMove(-1)}>↑</button>
     <button type="button" className={square} disabled={last} aria-label={t('coachHome:orderDown', { name })} onClick={() => onMove(1)}>↓</button>
     {own && <button type="button" aria-pressed={own.urgent} onClick={own.onUrgent}
-      className={`rounded-lg border px-3 text-[13px] font-medium ${own.urgent ? 'border-attention bg-attention/20 text-ink' : 'border-line bg-surface text-ink-2'}`}>
+      className={`rounded-lg border px-3 text-meta font-medium ${own.urgent ? 'border-attention bg-attention/20 text-ink' : 'border-line bg-surface text-ink-2'}`}>
       {t('coachHome:todoAddUrgent')}</button>}
     {own && <button type="button" className={square} aria-label={t('coachHome:orderRemove', { name })} onClick={own.onRemove}><Trash2 aria-hidden="true" size={16} /></button>}
   </span>
@@ -282,18 +282,18 @@ function AddTodo({ today }: { today: string }) {
       onError: () => toast.error(t('coachHome:todoAddFailed')),
     })
   }
-  const chip = (pressed: boolean) => `rounded-full border px-3 py-1 text-[13px] font-medium ${pressed ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface text-ink-2'}`
+  const chip = (pressed: boolean) => `rounded-full border px-3 py-1 text-meta font-medium ${pressed ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface text-ink-2'}`
   if (!open) return <li className="border-t border-line/60 first:border-t-0">
     <button type="button" onClick={() => { setOpen(true); setNote(null) }}
-      className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left text-[15px] font-medium text-ink-2 hover:bg-raised/60 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary laptop:px-5">
+      className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left text-body font-medium text-ink-2 hover:bg-raised/60 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary laptop:px-5">
       <span aria-hidden className="grid size-8 flex-none place-items-center rounded-full border-[1.5px] border-dashed border-line-strong"><Plus size={16} /></span>{t('coachHome:todoAdd')}
     </button>
-    {note && <p role="status" className="px-4 pb-3 text-sm font-medium text-success laptop:px-5">{note}</p>}
+    {note && <p role="status" className="px-4 pb-3 text-caption font-medium text-success laptop:px-5">{note}</p>}
   </li>
   return <li className="border-t border-line/60 p-3 first:border-t-0 laptop:px-4">
     <form onSubmit={submit} aria-label={t('coachHome:todoAdd')} className="grid gap-3 rounded-xl border-[1.5px] border-dashed border-line-strong p-3">
       <input autoFocus value={text} maxLength={120} onChange={event => setText(event.target.value)} aria-label={t('coachHome:todoAddWhat')}
-        placeholder={t('coachHome:todoAddWhat')} className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-[16px] text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+        placeholder={t('coachHome:todoAddWhat')} className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-body text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary" />
       <div role="group" aria-label={t('coachHome:todoAddWhen')} className="flex flex-wrap gap-2">
         {(['today', 'tomorrow', 'date'] as const).map(option => <button key={option} type="button" aria-pressed={when === option} className={chip(when === option)}
           onClick={() => { setWhen(option); if (option === 'date') requestAnimationFrame(() => document.getElementById(dateId)?.click()) }}>{t(option === 'today' ? 'coachHome:todoAddToday' : option === 'tomorrow' ? 'coachHome:todoAddTomorrow' : 'coachHome:todoAddPick')}</button>)}
@@ -302,7 +302,7 @@ function AddTodo({ today }: { today: string }) {
         onChange={day => day && setDate(dateAsDay(day))} clearable={false} format={{ weekday: 'short', day: 'numeric', month: 'short' }}
         locale={currentLanguage() === 'en' ? 'en-GB' : currentLanguage()} reel={reelWords()} />}
       <button type="button" aria-pressed={urgent} onClick={() => setUrgent(value => !value)}
-        className={`flex items-center gap-2 justify-self-start rounded-full border px-3 py-1 text-[13px] font-medium ${urgent ? 'border-attention bg-attention/20 text-ink' : 'border-line bg-surface text-ink-2'}`}>
+        className={`flex items-center gap-2 justify-self-start rounded-full border px-3 py-1 text-meta font-medium ${urgent ? 'border-attention bg-attention/20 text-ink' : 'border-line bg-surface text-ink-2'}`}>
         <span aria-hidden className={`size-2.5 rounded-full border-[1.5px] border-attention ${urgent ? 'bg-attention' : ''}`} />{t('coachHome:todoAddUrgent')}
       </button>
       <div className="flex flex-wrap justify-end gap-2">
@@ -323,9 +323,9 @@ function OwnEventLine({ row, coachId, onChanged, onPine = false }: { row: EventR
   const cancelled = isCancelled(row)
   const text = [shownTitle(row), dayAtTime(time?.date ? evalDay(time.date) : null, time?.time), row.venue ? venueParts(row.venue).text || null : null].filter(Boolean).join(', ')
   const label = <>{cancelled && <span className={`font-medium ${onPine ? 'text-on-brand' : 'text-danger'}`}>{t('coachHome:noteCancelled')}: </span>}{text}</>
-  if (!event) return <span className={`text-sm ${onPine ? 'text-on-brand/75' : 'text-ink-2'} ${LINE}`}>{label}</span>
+  if (!event) return <span className={`text-caption ${onPine ? 'text-on-brand/75' : 'text-ink-2'} ${LINE}`}>{label}</span>
   return <EventSheet event={event} role="coach" trigger={
-    <button type="button" className={`justify-self-start rounded text-left text-sm underline underline-offset-[3px] ${ink} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${LINE}`}>
+    <button type="button" className={`justify-self-start rounded text-left text-caption underline underline-offset-[3px] ${ink} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${LINE}`}>
       {label}
     </button>}>
     <EventSheetCoach event={event} coachId={coachId} onChanged={onChanged} />
@@ -334,7 +334,7 @@ function OwnEventLine({ row, coachId, onChanged, onPine = false }: { row: EventR
 
 function SuggestionRow({ title, line, action }: { title: string; line: string; action: ReactNode }) {
   return <li className="flex flex-wrap items-center justify-between gap-3 border-t border-line/60 py-3 first:border-t-0">
-    <span className="grid min-w-0"><span className="text-[15px] font-medium text-ink">{title}</span>{line && <span className={`text-sm text-ink-3 ${LINE}`}>{line}</span>}</span>
+    <span className="grid min-w-0"><span className="text-body font-medium text-ink">{title}</span>{line && <span className={`text-caption text-ink-3 ${LINE}`}>{line}</span>}</span>
     <span>{action}</span>
   </li>
 }
@@ -376,7 +376,7 @@ function PreviewPanel({ open, kind, eventId, themes }: { open: boolean; kind: Pr
 function PreviewToggle({ kind, open, onToggle, onPine = false }: { kind: PreviewKind; open: boolean; onToggle: () => void; onPine?: boolean }) {
   const { t } = useTranslation()
   return <button type="button" aria-expanded={open} onClick={onToggle}
-    className={`mt-1 justify-self-start rounded text-sm font-medium ${onPine ? 'text-on-brand/75 hover:text-on-brand' : 'text-ink-2 hover:text-ink'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}>
+    className={`mt-1 justify-self-start rounded text-caption font-medium ${onPine ? 'text-on-brand/75 hover:text-on-brand' : 'text-ink-2 hover:text-ink'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}>
     {t(TOGGLE[kind][open ? 1 : 0])} <span aria-hidden className={`inline-block transition-transform duration-200 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}>▾</span>
   </button>
 }

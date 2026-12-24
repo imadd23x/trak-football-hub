@@ -117,19 +117,19 @@ export default function ParentOnboarding() {
   };
 
   return <div className="app-container px-6 py-8 min-h-screen">
-    <h1 className="text-2xl text-foreground mb-4">{t('signIn:inviteTitle')}</h1>
+    <h1 className="text-title text-foreground mb-4">{t('signIn:inviteTitle')}</h1>
     {authLoading ? <p role="status">{t('signIn:inviteLoading')}</p> : !user ? <>
-      <p className="text-muted-foreground text-sm mb-6">{t('signIn:inviteVerifyEmail')}</p>
+      <p className="text-muted-foreground text-caption mb-6">{t('signIn:inviteVerifyEmail')}</p>
       {emailSent ? <div role="status" className="space-y-4">
         <p>{t('signIn:inviteCheckInbox')}</p>
         <Button variant="secondary" className="arc" onClick={() => setEmailSent(false)}>{t('signIn:inviteTryAnotherEmail')}</Button>
       </div> : <form onSubmit={requestSignIn} className="space-y-4">
-        <label className="block text-sm">{t('signIn:inviteYourEmail')}
+        <label className="block text-caption">{t('signIn:inviteYourEmail')}
           <Input type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} required className="mt-2" />
         </label>
-        {signInMethod === 'password' ? <div className="block text-sm"><label htmlFor="parent-sign-in-password">{t('signIn:password')}</label>
+        {signInMethod === 'password' ? <div className="block text-caption"><label htmlFor="parent-sign-in-password">{t('signIn:password')}</label>
           <PasswordInput id="parent-sign-in-password" label={t('signIn:password')} autoComplete="current-password" value={signInPassword} onChange={event => setSignInPassword(event.target.value)} required className="mt-2" />
-        </div> : <div className="arc text-sm">
+        </div> : <div className="arc text-caption">
           <Checkbox label={t('signIn:inviteCreateAccount')} checked={newAccount} onCheckedChange={value => setNewAccount(value === true)} />
         </div>}
         {/* TRAK-857: buttons side by side keep a gap, and wrap on a narrow phone. */}
@@ -148,31 +148,31 @@ export default function ParentOnboarding() {
     </div> : !state ? <p role="status">{t('signIn:inviteLoading')}</p>
       : state.kind === 'wrong-role' ? <div role="alert" className="space-y-4">
         <p>{t('signIn:inviteNotParent')}</p>
-        <p className="text-sm text-muted-foreground">{t('signIn:inviteSignedInAs', { who: isTechnicalChildAddress(state.email) ? t('signIn:inviteChildAccount') : state.email })}</p>{switchAccount}
+        <p className="text-caption text-muted-foreground">{t('signIn:inviteSignedInAs', { who: isTechnicalChildAddress(state.email) ? t('signIn:inviteChildAccount') : state.email })}</p>{switchAccount}
       </div> : state.kind === 'verify-email' ? <div className="space-y-4">
         <p>{t('signIn:inviteVerifyFirst')}</p>
         <div className="flex flex-wrap gap-3">{retryButton}{switchAccount}</div>
       </div> : <>
-        <p className="text-sm text-muted-foreground mb-4">{t('signIn:inviteSignedInAs', { who: isTechnicalChildAddress(state.account.user.email) ? t('signIn:inviteChildAccount') : state.account.user.email })}</p>
+        <p className="text-caption text-muted-foreground mb-4">{t('signIn:inviteSignedInAs', { who: isTechnicalChildAddress(state.account.user.email) ? t('signIn:inviteChildAccount') : state.account.user.email })}</p>
         {state.tokenUnavailable && <div className="mb-4 space-y-3">
-          <p role="status" className="text-sm text-muted-foreground">{t('signIn:inviteLinkInactive')}</p>
+          <p role="status" className="text-caption text-muted-foreground">{t('signIn:inviteLinkInactive')}</p>
           {state.invites.length > 0 && switchAccount}
         </div>}
         {!state.invites.length ? <div className="space-y-4">
-          <h2 className="text-lg">{t('signIn:inviteNone')}</h2>
-          <p className="text-sm text-muted-foreground">{t('signIn:inviteNoneText')}</p>
+          <h2 className="text-heading">{t('signIn:inviteNone')}</h2>
+          <p className="text-caption text-muted-foreground">{t('signIn:inviteNoneText')}</p>
           <div className="flex flex-wrap gap-3">
             {state.account.profile?.role === 'parent' && <Button className="arc" onClick={() => navigate('/parent/home', { replace: true })}>{t('signIn:inviteParentHome')}</Button>}
             {retryButton}{switchAccount}
           </div>
         </div> : state.account.profile ? <div className="space-y-4">
-          <p className="text-sm text-muted-foreground">{t('signIn:inviteChooseChild')}</p>
+          <p className="text-caption text-muted-foreground">{t('signIn:inviteChooseChild')}</p>
           {state.invites.map(invite => <div key={invite.invite_id} className="rounded-lg border border-border p-4">
             <p className="text-foreground mb-3">{invite.player_name}</p>
             <Button className="arc" disabled={submitting || switchingAccount} onClick={() => { void accept(invite); }}>{t('signIn:inviteLink', { name: invite.player_name })}</Button>
           </div>)}
         </div> : <form onSubmit={event => { event.preventDefault(); void accept(state.invites[0], true); }} className="space-y-4">
-          <p className="text-sm text-muted-foreground">{t('signIn:inviteSetUpText', { names: state.invites.map(invite => invite.player_name).join(', ') })}</p>
+          <p className="text-caption text-muted-foreground">{t('signIn:inviteSetUpText', { names: state.invites.map(invite => invite.player_name).join(', ') })}</p>
           <Input aria-label={t('signIn:fullName')} placeholder={t('signIn:fullName')} autoComplete="name" value={name} onChange={event => setName(event.target.value)} required minLength={2} maxLength={80} />
           <PasswordInput label={t('signIn:newPassword')} placeholder={passwordHint()} autoComplete="new-password" value={password} onChange={event => setPassword(event.target.value)} required />
           <PasswordInput label={t('signIn:confirmPassword')} placeholder={t('signIn:confirmPassword')} autoComplete="new-password" value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} required />

@@ -13,8 +13,7 @@ describe('the standard page header', () => {
     render(<PageTop title="Squad" menu={false} />)
     const title = screen.getByRole('heading', { level: 1, name: 'Squad' })
     expect(title.className).toContain('font-extrabold')
-    expect(title.className).toContain('text-[28px]')
-    expect(title.className).toContain('tablet:text-[32px]')
+    expect(title.className).toContain('text-title')
   })
 
   it('PageTop shows subtitle and pill beside the title', () => {

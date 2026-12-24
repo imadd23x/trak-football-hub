@@ -44,12 +44,12 @@ export function BandHomework({ band, low, pick, until, last, onChange }: {
   const [open, setOpen] = useState(false)
   const word = t(AREA_WORD[band])
   return <>
-    {last && <p className="text-sm text-ink-3">{t('seasonPlan:hwLast', { drill: homeworkName(last), done: last.done, total: last.total })}</p>}
+    {last && <p className="text-caption text-ink-3">{t('seasonPlan:hwLast', { drill: homeworkName(last), done: last.done, total: last.total })}</p>}
     {low && (pick
       ? <div className="flex items-center gap-2 rounded-xl border border-line bg-raised py-2 pl-4 pr-1">
         <span className="grid min-w-0 flex-1">
-          <span className="break-words text-[15px] font-medium text-ink">{homeworkName(pick)}</span>
-          <span className="text-sm text-ink-3">{t('common:homeworkOften', { times: pick.per_week, date: evalDay(until) })}</span>
+          <span className="break-words text-body font-medium text-ink">{homeworkName(pick)}</span>
+          <span className="text-caption text-ink-3">{t('common:homeworkOften', { times: pick.per_week, date: evalDay(until) })}</span>
         </span>
         <Button size="sm" variant="ghost" aria-label={t('seasonPlan:hwChange', { band: word })} onClick={() => setOpen(true)}><Pencil size={16} aria-hidden="true" /></Button>
         <Button size="sm" variant="ghost" aria-label={t('seasonPlan:hwRemove', { band: word })} onClick={() => onChange(undefined)}><Trash2 size={16} aria-hidden="true" /></Button>
@@ -88,7 +88,7 @@ function HomeworkSheet({ band, pick, until, onClose, onSet }: {
           onChange={e => setSteps(e.target.value)} />
       </div>}
       <div className="grid gap-2">
-        <p aria-hidden="true" className="text-sm text-ink-3">{t('seasonPlan:hwHowOften')}</p>
+        <p aria-hidden="true" className="text-caption text-ink-3">{t('seasonPlan:hwHowOften')}</p>
         <SegmentedControl label={t('seasonPlan:hwHowOften')} value={String(times)}
           options={TIMES.map(n => ({ value: String(n), label: t('seasonPlan:hwTimes', { times: n }) }))}
           onValueChange={value => setTimes(Number(value) as HomeworkPick['per_week'])} />
@@ -117,18 +117,18 @@ export function SentHomework({ coachId, inSquad }: { coachId: string | undefined
   if (!homework.isError && !rows?.length) return null
   const running = (h: GivenHomework) => homeworkRuns(h, today)
   return <section aria-labelledby="sent-homework" className="grid gap-3">
-    <h2 id="sent-homework" className="text-lg font-medium text-ink">{t('common:homework')}</h2>
+    <h2 id="sent-homework" className="text-heading font-medium text-ink">{t('common:homework')}</h2>
     {homework.isError ? <LoadError what={t('seasonPlan:hwWhat')} onRetry={() => void homework.refetch()} retrying={homework.isFetching} />
       : <ul className="m-0 grid list-none divide-y divide-line rounded-2xl border border-line bg-surface px-4 py-1 laptop:px-5">
         {[...rows!.filter(running), ...rows!.filter(h => !running(h))].map(h => {
           const on = running(h)
           return <li key={h.id} className="flex items-center gap-3 py-3">
             <span className="grid min-w-0 flex-1">
-              <span className="break-words text-sm text-ink-3">{t('seasonPlan:hwWho', { player: h.player, band: t(AREA_WORD[h.area]) })}</span>
-              <span className="break-words text-[15px] font-medium text-ink">{homeworkName(h)}</span>
-              <span className="text-sm text-ink-3">{on ? t('common:homeworkOften', { times: h.per_week, date: evalDay(h.ends_on) }) : t('seasonPlan:hwUntil', { date: evalDay(h.ends_on) })}</span>
+              <span className="break-words text-caption text-ink-3">{t('seasonPlan:hwWho', { player: h.player, band: t(AREA_WORD[h.area]) })}</span>
+              <span className="break-words text-body font-medium text-ink">{homeworkName(h)}</span>
+              <span className="text-caption text-ink-3">{on ? t('common:homeworkOften', { times: h.per_week, date: evalDay(h.ends_on) }) : t('seasonPlan:hwUntil', { date: evalDay(h.ends_on) })}</span>
             </span>
-            <span className="shrink-0 text-right text-sm text-ink-2">{on
+            <span className="shrink-0 text-right text-caption text-ink-2">{on
               ? t('seasonPlan:hwThisWeek', { done: doneThisWeek(h, today), times: h.per_week })
               : t('seasonPlan:hwDoneOf', { done: h.weeks.length, total: homeworkTotal(h) })}</span>
           </li>

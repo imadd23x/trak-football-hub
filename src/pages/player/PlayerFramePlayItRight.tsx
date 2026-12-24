@@ -47,18 +47,18 @@ function ThisWeek({ week, played, words }: { week: number; played: ReadonlySet<s
   const total = calls.length
   const done = calls.filter(m => played.has(m.id)).length
   return <section aria-labelledby="pir-week" className={`${card} grid gap-4 p-5 laptop:p-6`}>
-    <p className="m-0 text-sm text-ink-3">{t('playItRight:thisWeekPart', { n: part.n })}</p>
-    <h2 id="pir-week" className="m-0 font-kit text-[44px] leading-none text-ink">{part.name}</h2>
-    <p className="m-0 text-[15px] text-ink-2">{part.line}</p>
+    <p className="m-0 text-caption text-ink-3">{t('playItRight:thisWeekPart', { n: part.n })}</p>
+    <h2 id="pir-week" className="m-0 font-kit kit-card leading-none text-ink">{part.name}</h2>
+    <p className="m-0 text-body text-ink-2">{part.line}</p>
     <div className="grid gap-2">
       <div aria-hidden="true" className="grid gap-1" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}>
         {Array.from({ length: total }, (_, i) => <span key={i} data-done={i < done ? '' : undefined}
           className={`h-1.5 rounded-full ${i < done ? 'bg-success' : 'bg-line'}`} />)}
       </div>
-      <p className="m-0 text-sm text-ink-3">{t('playItRight:weekCount', { done: Math.min(done, total), total })}</p>
+      <p className="m-0 text-caption text-ink-3">{t('playItRight:weekCount', { done: Math.min(done, total), total })}</p>
     </div>
     <div><Button onClick={() => navigate(playMomentPath(toPlay(calls, played)))}>{t('playItRight:play')}</Button></div>
-    <p className="m-0 text-sm text-ink-3">{t('playItRight:howLong')}</p>
+    <p className="m-0 text-caption text-ink-3">{t('playItRight:howLong')}</p>
   </section>
 }
 
@@ -74,10 +74,10 @@ function AllParts({ week, played, words }: { week: number; played: ReadonlySet<s
         const next = toPlay(p.id === now.id ? weekCalls(week) : partCalls(p), played)
         return <li key={p.id}>
           <Link to={playMomentPath(next)} className={`flex w-full items-center gap-3 px-5 py-3.5 text-left hover:bg-raised laptop:px-6 ${focus}`}>
-            <span aria-hidden="true" className="grid size-8 flex-none place-items-center rounded-full bg-raised text-sm font-medium text-ink-2">{p.n}</span>
+            <span aria-hidden="true" className="grid size-8 flex-none place-items-center rounded-full bg-raised text-caption font-medium text-ink-2">{p.n}</span>
             <span className="grid min-w-0 flex-1">
-              <span className="text-[15px] font-medium text-ink">{words.part(p).name}</span>
-              <span className="text-sm text-ink-3">{p.id === now.id ? t('playItRight:thisWeek') : t('playItRight:moments', { count: partCalls(p).length })}</span>
+              <span className="text-body font-medium text-ink">{words.part(p).name}</span>
+              <span className="text-caption text-ink-3">{p.id === now.id ? t('playItRight:thisWeek') : t('playItRight:moments', { count: partCalls(p).length })}</span>
             </span>
             <ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
           </Link>
@@ -90,10 +90,10 @@ function AllParts({ week, played, words }: { week: number; played: ReadonlySet<s
 /** One line of the strip: a caption, or someone saying or thinking something. */
 function StripLine({ panel }: { panel: Moment['panels'][number] }) {
   const { t } = useTranslation()
-  if ('cap' in panel) return <li className="rounded-2xl bg-raised px-4 py-3 text-[15px] leading-snug text-ink-2">{panel.cap}</li>
+  if ('cap' in panel) return <li className="rounded-2xl bg-raised px-4 py-3 text-body leading-snug text-ink-2">{panel.cap}</li>
   const thinks = 'think' in panel
-  return <li className={`rounded-2xl rounded-bl-md border border-line bg-surface px-4 py-2.5 text-[15px] leading-snug text-ink ${thinks ? 'border-dashed italic' : ''}`}>
-    <b className="block text-[13px] font-semibold not-italic text-ink-3">{thinks ? t('playItRight:thinks', { who: panel.who }) : panel.who}</b>
+  return <li className={`rounded-2xl rounded-bl-md border border-line bg-surface px-4 py-2.5 text-body leading-snug text-ink ${thinks ? 'border-dashed italic' : ''}`}>
+    <b className="block text-meta font-semibold not-italic text-ink-3">{thinks ? t('playItRight:thinks', { who: panel.who }) : panel.who}</b>
     {thinks ? panel.think : panel.say}
   </li>
 }
@@ -107,10 +107,10 @@ function Call({ moment, i, picked, onPick }: { moment: Moment; i: number; picked
   const ring = picked === null ? 'border-line' : best ? 'border-success ring-1 ring-inset ring-success' : i === picked ? 'border-ink-3 ring-1 ring-inset ring-ink-3' : 'border-line'
   return <li>
     <button type="button" disabled={picked !== null} onClick={() => onPick(i)} data-best={picked !== null && best ? '' : undefined}
-      className={`grid min-h-12 w-full gap-1 rounded-2xl border bg-surface px-4 py-3 text-left text-[15px] leading-snug text-ink enabled:hover:bg-raised ${ring} ${focus}`}>
-      {tag && <span className={`text-xs font-semibold ${best ? 'text-success' : 'text-ink-3'}`}>{tag}</span>}
+      className={`grid min-h-12 w-full gap-1 rounded-2xl border bg-surface px-4 py-3 text-left text-body leading-snug text-ink enabled:hover:bg-raised ${ring} ${focus}`}>
+      {tag && <span className={`text-note font-semibold ${best ? 'text-success' : 'text-ink-3'}`}>{tag}</span>}
       <span>{moment.opts[i]}</span>
-      {shown && <span className="text-sm text-ink-2">{moment.fb[i]}</span>}
+      {shown && <span className="text-caption text-ink-2">{moment.fb[i]}</span>}
     </button>
   </li>
 }
@@ -121,17 +121,17 @@ function AfterPick({ moment, next, done }: { moment: Moment; next: string | null
   const navigate = useNavigate()
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => { ref.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }) }, [])
-  const label = 'm-0 text-sm font-normal text-ink-3'
+  const label = 'm-0 text-caption font-normal text-ink-3'
   return <div ref={ref} className="grid gap-4">
     <div className={`${card} grid gap-5 p-5 laptop:p-6`}>
-      <div className="grid gap-1"><h3 className={label}>{t('playItRight:coachSaw')}</h3><p className="m-0 text-[15px] text-ink">{moment.coach}</p></div>
+      <div className="grid gap-1"><h3 className={label}>{t('playItRight:coachSaw')}</h3><p className="m-0 text-body text-ink">{moment.coach}</p></div>
       <div className="grid gap-2">
         <h3 className={label}>{t('playItRight:whyMatters')}</h3>
         <dl className="m-0 grid gap-2.5">{([['forYou', moment.why.you], ['forClub', moment.why.club], ['forGame', moment.why.game]] as const).map(([k, v]) =>
-          <div key={k} className="grid gap-0.5"><dt className="text-[13px] text-ink-3">{t(`playItRight:${k}`)}</dt><dd className="m-0 text-[15px] text-ink">{v}</dd></div>)}
+          <div key={k} className="grid gap-0.5"><dt className="text-meta text-ink-3">{t(`playItRight:${k}`)}</dt><dd className="m-0 text-body text-ink">{v}</dd></div>)}
         </dl>
       </div>
-      <div className="grid gap-1 border-t border-line pt-4"><h3 className={label}>{t('playItRight:tip')}</h3><p className="m-0 text-[15px] text-ink">{moment.tip}</p></div>
+      <div className="grid gap-1 border-t border-line pt-4"><h3 className={label}>{t('playItRight:tip')}</h3><p className="m-0 text-body text-ink">{moment.tip}</p></div>
     </div>
     <div>{next
       ? <Button onClick={() => navigate(next)}>{t('playItRight:next')}</Button>
@@ -160,15 +160,15 @@ function PlayMoment({ moment, week, played, markPlayed, words, homework }: {
     markPlayed(moment.id)
   }
   return <article aria-labelledby="pir-moment" className="grid gap-5">
-    <Link to={back} className={`inline-flex min-h-11 items-center gap-1 justify-self-start rounded-md text-[15px] font-medium text-brand ${focus}`}>
+    <Link to={back} className={`inline-flex min-h-11 items-center gap-1 justify-self-start rounded-md text-body font-medium text-brand ${focus}`}>
       <ChevronLeft size={18} aria-hidden="true" />{homework ? t('common:homework') : t('playItRight:tab')}
     </Link>
     <div className="grid gap-1">
-      <p className="m-0 text-sm text-ink-3">{t('playItRight:matchMoment', { part: part ? words.part(part).name : '' })}</p>
-      <h2 id="pir-moment" className="m-0 text-[22px] font-medium leading-tight text-ink">{shown.title}</h2>
+      <p className="m-0 text-caption text-ink-3">{t('playItRight:matchMoment', { part: part ? words.part(part).name : '' })}</p>
+      <h2 id="pir-moment" className="m-0 text-card font-medium leading-tight text-ink">{shown.title}</h2>
     </div>
     <ol className="m-0 grid list-none gap-2 p-0">{shown.panels.map((p, i) => <StripLine key={i} panel={p} />)}</ol>
-    <h3 className="m-0 text-[17px] font-medium text-ink">{shown.q}</h3>
+    <h3 className="m-0 text-heading font-medium text-ink">{shown.q}</h3>
     <ul aria-label={shown.q} className="m-0 grid list-none gap-2 p-0">
       {shownOrder(moment.id, moment.opts.length).map(i => <Call key={i} moment={shown} i={i} picked={picked} onPick={pick} />)}
     </ul>
@@ -192,11 +192,11 @@ export default function PlayerFramePlayItRight() {
       {momentId ? moment
         // A new moment starts fresh (no call made yet).
         ? <PlayMoment key={moment.id} moment={moment} week={week} played={played} markPlayed={markPlayed} words={words} />
-        : <p className="m-0 text-[15px] text-ink-2">{t('playItRight:notFound')}</p>
+        : <p className="m-0 text-body text-ink-2">{t('playItRight:notFound')}</p>
         : <>
           <ThisWeek week={week} played={played} words={words} />
           <AllParts week={week} played={played} words={words} />
-          <p className="m-0 text-sm text-ink-3">{t('playItRight:talk')}</p>
+          <p className="m-0 text-caption text-ink-3">{t('playItRight:talk')}</p>
         </>}
     </div>
   </MobileShell>
@@ -222,14 +222,14 @@ export function PlayItRightHomework() {
   let body
   if (homework.isError) body = <LoadError what={t('common:homework')} onRetry={() => void homework.refetch()} retrying={homework.isFetching} />
   else if (homework.isPending) body = null
-  else if (!data || (momentId && !moment)) body = <p className="m-0 text-[15px] text-ink-2">{t('playItRight:notFound')}</p>
+  else if (!data || (momentId && !moment)) body = <p className="m-0 text-body text-ink-2">{t('playItRight:notFound')}</p>
   else if (moment) body = <PlayMoment key={moment.id} moment={moment} week={week} played={played} markPlayed={markPlayed} words={words}
     homework={{ taskId: taskId!, run: data.run }} />
   else body = <>
     <section aria-labelledby="pir-homework" className={`${card} grid gap-3 p-5 laptop:p-6`}>
-      <p className="m-0 text-sm text-ink-3">{t('playItRight:homeworkPart', { n: data.part.n })}</p>
-      <h2 id="pir-homework" className="m-0 font-kit text-[44px] leading-none text-ink">{words.part(data.part).name}</h2>
-      <p className="m-0 text-[15px] text-ink-2">{words.part(data.part).line}</p>
+      <p className="m-0 text-caption text-ink-3">{t('playItRight:homeworkPart', { n: data.part.n })}</p>
+      <h2 id="pir-homework" className="m-0 font-kit kit-card leading-none text-ink">{words.part(data.part).name}</h2>
+      <p className="m-0 text-body text-ink-2">{words.part(data.part).line}</p>
     </section>
     {/* The task as Home shows it: Done is the player's to press, with Undo until it's due. */}
     {task && <div className={`${card} overflow-hidden`}>
@@ -241,9 +241,9 @@ export function PlayItRightHomework() {
       <ol className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${card}`}>
         {data.run.map((m, i) => <li key={m.id}>
           <Link to={homeworkPath(taskId!, m)} className={`flex w-full items-center gap-3 px-5 py-3.5 text-left hover:bg-raised laptop:px-6 ${focus}`}>
-            <span aria-hidden="true" className={`grid size-8 flex-none place-items-center rounded-full text-sm font-medium ${played.has(m.id) ? 'bg-success text-on-brand' : 'bg-raised text-ink-2'}`}>
+            <span aria-hidden="true" className={`grid size-8 flex-none place-items-center rounded-full text-caption font-medium ${played.has(m.id) ? 'bg-success text-on-brand' : 'bg-raised text-ink-2'}`}>
               {played.has(m.id) ? <Check size={15} /> : i + 1}</span>
-            <span className="min-w-0 flex-1 text-[15px] font-medium text-ink">{words.moment(m).title}
+            <span className="min-w-0 flex-1 text-body font-medium text-ink">{words.moment(m).title}
               {played.has(m.id) && <span className="sr-only">, {t('playItRight:played')}</span>}</span>
             <ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
           </Link>

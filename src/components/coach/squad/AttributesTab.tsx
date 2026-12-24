@@ -27,7 +27,7 @@ function shade(value: number, stages = false) {
   }
 }
 
-const CELL = 'flex min-h-11 min-w-[52px] flex-col items-center justify-center rounded-sm px-1 text-[14px] font-medium'
+const CELL = 'flex min-h-11 min-w-[52px] flex-col items-center justify-center rounded-sm px-1 text-caption font-medium'
 
 function Cell({ children, style }: { children: ReactNode; style?: React.CSSProperties }) {
   return <td className="p-[3px]"><div className={CELL} style={style}>{children}</div></td>
@@ -50,18 +50,18 @@ function Row({ row, focus }: { row: AttributeRow; focus: boolean }) {
   const ring = focus ? { outline: '2px solid rgb(var(--t-ink))', outlineOffset: '-2px' } : undefined
   return (
     <tr>
-      <th scope="row" className="whitespace-nowrap py-[3px] pr-3 text-left text-[14px] font-medium"
+      <th scope="row" className="whitespace-nowrap py-[3px] pr-3 text-left text-caption font-medium"
         style={{ color: focus ? 'rgb(var(--t-danger))' : 'rgb(var(--t-ink))' }}>
         {t(ATTRIBUTE_WORD[row.key])}
       </th>
       {row.weeks.map((v, i) => v === null
         ? <Cell key={i} style={{ background: 'rgb(var(--t-raised))', color: 'rgb(var(--t-ink-3))', ...ring }}><Missing /></Cell>
         : <Cell key={i} style={{ ...shade(v, row.stages), ...ring }}>{v.toFixed(1)}</Cell>)}
-      <Cell style={{ background: 'rgb(var(--t-raised))', color: 'rgb(var(--t-ink))', fontSize: 13 }}>
+      <Cell style={{ background: 'rgb(var(--t-raised))', color: 'rgb(var(--t-ink))' }}>
         {row.range === null ? <Missing /> : (
           <>
             <span>{row.range.min}–{row.range.max}</span>
-            <small className="text-[11px] font-normal text-ink-3">{row.range.wide ? t('coachSquad:wide') : t('coachSquad:narrow')}</small>
+            <small className="text-note font-normal text-ink-3">{row.range.wide ? t('coachSquad:wide') : t('coachSquad:narrow')}</small>
           </>
         )}
       </Cell>
@@ -81,13 +81,13 @@ export function AttributesTab({ roster }: { roster: SquadRoster }) {
 
   return (
     <div className="pt-2">
-      <h2 className="text-[20px] font-medium tracking-[-0.01em] text-ink">{t('coachSquad:tabAttributes')}</h2>
-      <p className="mt-2 text-[12px] text-ink-3">{t('coachSquad:attrSub', { count: WEEKS })}</p>
+      <h2 className="text-card font-medium tracking-[-0.01em] text-ink">{t('coachSquad:tabAttributes')}</h2>
+      <p className="mt-2 text-note text-ink-3">{t('coachSquad:attrSub', { count: WEEKS })}</p>
 
       {!recorded || !focus ? (
         <div className="mt-5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-          <p className="text-[15px] font-medium text-ink-2">{t('coachSquad:noAssessmentsWeeks', { count: WEEKS })}</p>
-          <p className="mt-1 text-[12px] text-ink-3">{t('coachSquad:onceAssess')}</p>
+          <p className="text-body font-medium text-ink-2">{t('coachSquad:noAssessmentsWeeks', { count: WEEKS })}</p>
+          <p className="mt-1 text-note text-ink-3">{t('coachSquad:onceAssess')}</p>
         </div>
       ) : (
         <div className="mt-5 grid gap-4 laptop:grid-cols-[minmax(0,1fr)_300px]">
@@ -101,10 +101,10 @@ export function AttributesTab({ roster }: { roster: SquadRoster }) {
                   <tr>
                     <td />
                     {weeks.map(w => (
-                      <th key={w} scope="col" className="py-1 text-center text-[12px] font-medium text-ink-3">{dayMonth(w)}</th>
+                      <th key={w} scope="col" className="py-1 text-center text-note font-medium text-ink-3">{dayMonth(w)}</th>
                     ))}
-                    <th scope="col" className="py-1 text-center text-[12px] font-medium text-ink-3">{t('coachSquad:range')}</th>
-                    <th scope="col" className="py-1 text-center text-[12px] font-medium text-ink-3">{t('coachSquad:trend')}</th>
+                    <th scope="col" className="py-1 text-center text-note font-medium text-ink-3">{t('coachSquad:range')}</th>
+                    <th scope="col" className="py-1 text-center text-note font-medium text-ink-3">{t('coachSquad:trend')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -117,15 +117,15 @@ export function AttributesTab({ roster }: { roster: SquadRoster }) {
           <aside className="flex min-w-0 flex-col gap-3.5">
             <section aria-label={t('coachSquad:focusThisWeek')} className="rounded-2xl border-2 border-ink bg-surface p-4">
               <div className="flex items-start justify-between gap-3">
-                <p className="text-[12px] font-medium text-ink-3">{t('coachSquad:focusThisWeek')}</p>
+                <p className="text-note font-medium text-ink-3">{t('coachSquad:focusThisWeek')}</p>
                 <OnlyYou small />
               </div>
-              <h3 className="mt-1 text-[24px] font-medium tracking-[-0.01em] text-ink">{t(ATTRIBUTE_WORD[focus.row.key])}</h3>
-              <p className="mt-1.5 text-[13px] text-ink-2">{focus.sentence}</p>
+              <h3 className="mt-1 text-card font-medium tracking-[-0.01em] text-ink">{t(ATTRIBUTE_WORD[focus.row.key])}</h3>
+              <p className="mt-1.5 text-meta text-ink-2">{focus.sentence}</p>
               {/* TRAK-419: where Training is on, Drills is the one library. TRAK-783: the old Library that opened where
                   Training is off is gone, so the button shows only with Training. */}
               {drills && <Link to={DRILLS_PATH}
-                className="mt-3.5 inline-flex min-h-11 w-full items-center justify-center rounded-xl px-3 text-[14px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="mt-3.5 inline-flex min-h-11 w-full items-center justify-center rounded-xl px-3 text-caption font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 style={{ background: 'rgb(var(--t-brand))', color: 'rgb(var(--t-on-brand))' }}>
                 {t('coachSquad:openDrills')}
               </Link>}

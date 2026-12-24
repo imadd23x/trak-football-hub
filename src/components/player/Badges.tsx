@@ -98,7 +98,7 @@ function Progress({ value, target, wide }: { value: number; target: number; wide
     <span aria-hidden="true" className="block h-1.5 w-full overflow-hidden rounded-full bg-raised">
       <span className="block h-full rounded-full bg-brand" style={{ width: `${(value / target) * 100}%` }} />
     </span>
-    <span className="text-xs text-ink-3">{t('badges:of', { n: value, total: target })}</span>
+    <span className="text-note text-ink-3">{t('badges:of', { n: value, total: target })}</span>
   </span>
 }
 
@@ -110,7 +110,7 @@ function Grid({ badges, counts, onOpen }: { badges: readonly Badge[]; counts: Ba
       return <button key={badge.id} type="button" onClick={() => onOpen(badge)} aria-label={on ? `${t(name(badge))}, ${t('badges:earned')}` : undefined}
         className="flex min-w-0 flex-col items-center gap-2 rounded-xl text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
         <BadgeMark badge={badge} on={on} lazy />
-        <span className="text-[13px] font-semibold leading-tight text-ink">{t(name(badge))}</span>
+        <span className="text-meta font-semibold leading-tight text-ink">{t(name(badge))}</span>
         {!on && badge.target > 1 && <Progress value={progressOf(badge, counts)} target={badge.target} />}
       </button>
     })}
@@ -123,8 +123,8 @@ function BadgeSheet({ badge, counts, onClose }: { badge: Badge | null; counts: B
   return <BottomSheet className="arc" detents={[0.62]} open={!!badge} onOpenChange={open => { if (!open) onClose() }} title={badge ? t(`badges:set_${badge.set}`) : ''}>
     {badge && <div className="grid justify-items-center gap-3.5 px-2 pb-2.5 pt-5 text-center [perspective:900px]">
       <BadgeMark key={badge.id} badge={badge} on={on} size={176} turn date={earnedOn(badge, counts)} />
-      <p className="m-0 font-kit text-[38px] uppercase leading-none text-ink">{t(name(badge))}</p>
-      <p className="m-0 text-[15px] font-medium text-ink">{t(`badges:${badge.id}_how` as 'badges:kickoff_how')}</p>
+      <p className="m-0 font-kit kit-card uppercase leading-none text-ink">{t(name(badge))}</p>
+      <p className="m-0 text-body font-medium text-ink">{t(`badges:${badge.id}_how` as 'badges:kickoff_how')}</p>
       {/* TRAK-960: no "● Earned" line; the badge lights up once earned. One not earned yet keeps its progress bar. */}
       {!on && badge.target > 1 && <Progress value={progressOf(badge, counts)} target={badge.target} wide />}
     </div>}
@@ -162,8 +162,8 @@ export function HomeBadges() {
             <button type="button" onClick={() => show(badge)} className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-raised focus-visible:bg-raised focus-visible:outline-none">
               <BadgeMark badge={badge} size={56} />
               <span className="grid min-w-0 flex-1 gap-0.5">
-                <span className="text-sm text-ink-3">{t('badges:newBadge')}</span>
-                <span className="text-[15px] font-medium text-ink">{t(name(badge))}</span>
+                <span className="text-caption text-ink-3">{t('badges:newBadge')}</span>
+                <span className="text-body font-medium text-ink">{t(name(badge))}</span>
               </span>
               <ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
             </button>
@@ -173,7 +173,7 @@ export function HomeBadges() {
             className={`${card} flex items-center gap-3 px-5 py-3 hover:bg-raised focus-visible:bg-raised focus-visible:outline-none`}>
             <span className="flex gap-1.5">{got.slice(-4).map(badge => <BadgeMark key={badge.id} badge={badge} size={40} />)}</span>
             <span className="flex-1" />
-            <span className="text-sm text-ink-3">{t('badges:of', { n: got.length, total: BADGES.length })}</span>
+            <span className="text-caption text-ink-3">{t('badges:of', { n: got.length, total: BADGES.length })}</span>
             <ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
           </Link>}
         <BadgeSheet badge={open} counts={counts} onClose={close} />
@@ -192,17 +192,17 @@ export function CardBadges() {
   return <section aria-labelledby="badges" className="grid gap-3">
     <div className="flex items-baseline justify-between gap-3">
       <h2 id="badges" className={`${familyH2} m-0`}>{t('badges:title')}</h2>
-      {counts && <span className="text-sm text-ink-3">{t('badges:of', { n: BADGES.filter(badge => earned(badge, counts)).length, total: BADGES.length })}</span>}
+      {counts && <span className="text-caption text-ink-3">{t('badges:of', { n: BADGES.filter(badge => earned(badge, counts)).length, total: BADGES.length })}</span>}
     </div>
     <Section read={{ ...read, data: counts }} what={t('badges:yours')} empty="" isEmpty={() => false} lines={6}>
       {counts => <div className="grid gap-3">
         {nextUp(counts).length > 0 && <div className={`${box} gap-3.5`}>
-          <h3 className="m-0 text-sm font-normal text-ink-3">{t('badges:nextUp')}</h3>
+          <h3 className="m-0 text-caption font-normal text-ink-3">{t('badges:nextUp')}</h3>
           <Grid badges={nextUp(counts)} counts={counts} onOpen={show} />
         </div>}
         <div className={`${box} gap-[22px]`}>
           {BADGE_SETS.map(set => <div key={set} className="grid gap-3">
-            <h3 className="m-0 text-sm font-normal text-ink-3">{t(`badges:set_${set}`)}</h3>
+            <h3 className="m-0 text-caption font-normal text-ink-3">{t(`badges:set_${set}`)}</h3>
             <Grid badges={BADGES.filter(badge => badge.set === set)} counts={counts} onOpen={show} />
           </div>)}
         </div>
@@ -220,7 +220,7 @@ export function FirstBadge() {
   if (!useFamilyFeature('badges')) return null
   return <div className="grid justify-items-center gap-3.5 pt-6 text-center [perspective:900px]">
     <BadgeMark badge={BADGES[0]} size={176} turn date={today} />
-    <p className="m-0 text-sm text-ink-3">{t('badges:firstBadge')}</p>
-    <p className="m-0 font-kit text-[46px] uppercase leading-none text-ink">{t('badges:kickoff_name')}</p>
+    <p className="m-0 text-caption text-ink-3">{t('badges:firstBadge')}</p>
+    <p className="m-0 font-kit kit-card uppercase leading-none text-ink">{t('badges:kickoff_name')}</p>
   </div>
 }

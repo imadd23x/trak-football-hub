@@ -33,21 +33,21 @@ export function TeamTraining({ childId }: { childId: string }) {
   const planFor = usePlansReady().data?.bySession
   return <section aria-labelledby="team-training" className="rounded-2xl border border-line bg-surface p-5 laptop:p-6">
     <div className="flex items-baseline justify-between gap-3">
-      <h2 id="team-training" className="text-lg font-medium text-ink">{t('common:teamTraining')}</h2>
-      {count && <span className="text-sm text-ink-3 tabular-nums">{t('common:attendedOf', { attended: count.attended, total: count.total })}</span>}
+      <h2 id="team-training" className="text-heading font-medium text-ink">{t('common:teamTraining')}</h2>
+      {count && <span className="text-caption text-ink-3 tabular-nums">{t('common:attendedOf', { attended: count.attended, total: count.total })}</span>}
     </div>
     {count && <Progress className="mt-3" value={count.attended} max={count.total} aria-labelledby="team-training" />}
     {query.isPending ? <LoadingSkeleton className="mt-3" label={t('common:teamTraining')} lines={2} />
-      : query.isError ? <p className="mt-2 text-[15px] text-ink-2">{t('common:couldntLoadTraining')}{' '}
+      : query.isError ? <p className="mt-2 text-body text-ink-2">{t('common:couldntLoadTraining')}{' '}
         <button type="button" onClick={() => void query.refetch()} className="rounded font-medium text-brand underline-offset-4 hover:underline">{t('coachTraining:tryAgain')}</button>
       </p>
-      : rows.length > 0 ? <ul className="mt-2 divide-y divide-line">{rows.map(row => <li key={row.session_id} className="flex items-center justify-between gap-3 py-2.5 text-[15px]">
+      : rows.length > 0 ? <ul className="mt-2 divide-y divide-line">{rows.map(row => <li key={row.session_id} className="flex items-center justify-between gap-3 py-2.5 text-body">
         <span className="text-ink">{format(parseISO(row.session_date), 'EEE d MMM', { locale: dateLocale() })}</span>
         {planFor?.has(row.session_id) && <Link to={`/player/event/${planFor.get(row.session_id)}`} state={{ from: '/player/trainings' }}
-          className="-my-2.5 ml-auto inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-brand underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-brand">{t('common:plan')}</Link>}
+          className="-my-2.5 ml-auto inline-flex min-h-11 items-center rounded-md px-2 text-caption font-medium text-brand underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-brand">{t('common:plan')}</Link>}
         {row.attendance === 'absent' ? <StatusPill tone="risk" size="sm">{t('common:trainingMissed')}</StatusPill>
           : <StatusPill tone="good" size="sm">{t('common:trainingThere')}</StatusPill>}
       </li>)}</ul>
-      : !count && <p className="mt-2 text-[15px] text-ink-2">{t('common:noTrainingYet')}</p>}
+      : !count && <p className="mt-2 text-body text-ink-2">{t('common:noTrainingYet')}</p>}
   </section>
 }

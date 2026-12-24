@@ -97,19 +97,19 @@ export function DayEvents({ day, today = false, events, renderSheet, refresh = (
   refresh?: () => void
 }) {
   return <>
-    <p className="text-[11px] tracking-[0.08em] uppercase text-ink-3 mt-3 mb-1" style={{ fontFamily: 'var(--t-font-mono)' }}>
+    <p className="text-note tracking-[0.08em] uppercase text-ink-3 mt-3 mb-1" style={{ fontFamily: 'var(--t-font-mono)' }}>
       {today && i18n.t('events:todayDot')}{format(parseISO(day), 'EEEE d MMMM', { locale: dateLocale() })}
     </p>
-    {events.length === 0 ? <p className="text-[13px] text-ink-3 py-2">{i18n.t('events:nothingPlanned')}</p> : (
+    {events.length === 0 ? <p className="text-meta text-ink-3 py-2">{i18n.t('events:nothingPlanned')}</p> : (
       <ul className="divide-y divide-line border-y border-line">
         {events.map(event => {
           const label = <>
             <span aria-hidden="true" className="w-[7px] h-[7px] rounded-full shrink-0" style={dotStyle(event)} />
-            <span className="w-12 shrink-0 text-[13px] text-ink-2">{event.sessionId ? i18n.t('events:logged') : event.time ?? i18n.t('events:tbc')}</span>
-            <span className="flex-1 min-w-0 truncate text-[14px] text-ink">{eventHeading(event)}</span>
-            {event.status === 'cancelled' && <span className="text-[12px] text-danger">{i18n.t('events:cancelled')}</span>}
-            {event.draft && <span className="text-[12px] text-ink-3">{i18n.t('events:draft')}</span>}
-            {event.absent && event.status !== 'cancelled' && <span className="text-[12px] text-ink-2">{i18n.t('events:cantMakeIt')}</span>}
+            <span className="w-12 shrink-0 text-meta text-ink-2">{event.sessionId ? i18n.t('events:logged') : event.time ?? i18n.t('events:tbc')}</span>
+            <span className="flex-1 min-w-0 truncate text-caption text-ink">{eventHeading(event)}</span>
+            {event.status === 'cancelled' && <span className="text-note text-danger">{i18n.t('events:cancelled')}</span>}
+            {event.draft && <span className="text-note text-ink-3">{i18n.t('events:draft')}</span>}
+            {event.absent && event.status !== 'cancelled' && <span className="text-note text-ink-2">{i18n.t('events:cantMakeIt')}</span>}
             <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-ink-3" />
           </>
           const row = 'w-full flex items-center gap-3 min-h-12 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md'

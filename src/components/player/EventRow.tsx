@@ -54,12 +54,12 @@ export function EventRow({ event, to, childId, self, absence, role, slot, update
     <DetailLink to={to} className="flex min-h-[64px] items-center gap-3 px-4 py-3 text-left hover:bg-raised focus-visible:bg-raised">
       <span aria-hidden="true" className="w-1 self-stretch rounded-full" style={{ background: colour }} />
       {/* Kit lettering's digits differ in width: a fixed box keeps the titles in line. */}
-      <span className={`font-kit w-[4.75rem] flex-none text-[30px] leading-none text-ink ${cancelled ? 'line-through text-ink-3' : ''}`}>
+      <span className={`font-kit w-[4.75rem] flex-none kit-row leading-none text-ink ${cancelled ? 'line-through text-ink-3' : ''}`}>
         {event.time ?? '–'}
       </span>
       <span className="grid min-w-0 flex-1">
-        <span className={`truncate text-[15px] font-medium ${cancelled ? 'text-ink-3 line-through' : 'text-ink'}`}>{title}</span>
-        {sub && <span className="truncate text-sm text-ink-3">{sub}</span>}
+        <span className={`truncate text-body font-medium ${cancelled ? 'text-ink-3 line-through' : 'text-ink'}`}>{title}</span>
+        {sub && <span className="truncate text-caption text-ink-3">{sub}</span>}
       </span>
       {cancelled ? <StatusPill tone="risk" size="sm">{t('coachHome:noteCancelled')}</StatusPill>
         : updated && <StatusPill tone="watch" size="sm">{updated}</StatusPill>}
@@ -68,10 +68,10 @@ export function EventRow({ event, to, childId, self, absence, role, slot, update
     {!cancelled && <Place role={role} slot={slot} />}
     {answer && <div className="flex min-h-[52px] items-center justify-between gap-3 border-t border-line px-4 py-2">
       {absence === null
-        ? <span className="flex items-center gap-2 text-sm text-ink">
+        ? <span className="flex items-center gap-2 text-caption text-ink">
           <CircleCheck size={16} aria-hidden="true" className="flex-none text-success" />{t('common:youreGoing')}
         </span>
-        : <span className="flex items-center gap-2 text-sm text-ink">
+        : <span className="flex items-center gap-2 text-caption text-ink">
           <CircleX size={16} aria-hidden="true" className="flex-none text-danger" />
           {reason ? t('common:youCantMakeItWhy', { reason: reason.toLocaleLowerCase() }) : t('common:youCantMakeIt')}
         </span>}
@@ -99,7 +99,7 @@ export function YouPill({ role, children }: { role?: string; children: string })
  *  coach shares the plan. */
 function Place({ role, slot }: { role?: string; slot?: { formation: string; slot: number } }) {
   const { t } = useTranslation()
-  if (role === 'not_selected') return <p className="m-0 px-4 pb-3 text-sm text-ink-3">{t('common:you_not_selected')}</p>
+  if (role === 'not_selected') return <p className="m-0 px-4 pb-3 text-caption text-ink-3">{t('common:you_not_selected')}</p>
   const words = placeWords(role, slot)
   return words ? <p className="m-0 px-4 pb-3"><YouPill role={role}>{words}</YouPill></p> : null
 }

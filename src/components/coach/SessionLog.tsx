@@ -48,7 +48,7 @@ export function SessionLog({ sessionId, coachId }: { sessionId: string; coachId:
     const first = played[0] ?? match[0]
     const stats = played.filter(r => (r.goals ?? 0) > 0 || (r.assists ?? 0) > 0 || (r.card_received && r.card_received !== 'None'))
     const absent = match.filter(r => r.played === false)
-    return <div className="space-y-5 text-[14px]">
+    return <div className="space-y-5 text-caption">
       <dl className="space-y-3">
         {first && <Row label={t('coachSchedule:score')}>{first.team_score}–{first.opponent_score}</Row>}
         {day && <Row label={t('coachSchedule:date')}>{day}</Row>}
@@ -56,7 +56,7 @@ export function SessionLog({ sessionId, coachId }: { sessionId: string; coachId:
         {first?.competition && <Row label={t('coachSchedule:summaryType')}>{first.competition}</Row>}
       </dl>
       <section aria-labelledby={`log-players-${sessionId}`}>
-        <h3 id={`log-players-${sessionId}`} className="mb-2 text-[15px] font-medium text-ink">{t('coachSchedule:playedCount', { count: played.length })}</h3>
+        <h3 id={`log-players-${sessionId}`} className="mb-2 text-body font-medium text-ink">{t('coachSchedule:playedCount', { count: played.length })}</h3>
         {stats.length === 0 ? <p className="text-ink-2">{t('coachSchedule:noStatsLogged')}</p>
           : <ul className="space-y-1.5">
             {stats.map(r => <li key={r.user_id} className="flex justify-between gap-3">
@@ -75,7 +75,7 @@ export function SessionLog({ sessionId, coachId }: { sessionId: string; coachId:
 
   const { focus, theme } = parseTrainingTitle(session.title, session.training_type)
   const { duration, intensity, notes } = parseTrainingNotes(session.notes)
-  return <div className="space-y-5 text-[14px]">
+  return <div className="space-y-5 text-caption">
     <dl className="space-y-3">
       {day && <Row label={t('coachSchedule:date')}>{day}</Row>}
       {session.session_type === 'training' && focus.length > 0 && <Row label={t('coachSchedule:focus')}>{focus.join(', ')}</Row>}

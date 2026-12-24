@@ -49,7 +49,7 @@ export function PlayerPanel({ target, players, onPlayers, candidates, shape, onT
   locked?: boolean
 }) {
   const { t } = useTranslation()
-  if (target.kind === 'slot' && locked) return <p className="text-sm text-ink-2">{t('coachMatches:nobodyPlaced')}</p>
+  if (target.kind === 'slot' && locked) return <p className="text-caption text-ink-2">{t('coachMatches:nobodyPlaced')}</p>
   if (target.kind === 'slot') {
     const options = [...candidates].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name)).map(player => {
       const plan = playerPlan(players, player.id)
@@ -60,12 +60,12 @@ export function PlayerPanel({ target, players, onPlayers, candidates, shape, onT
       <Combobox label={t('coachMatches:whoPlaysHere')} placeholder={t('coachMatches:searchSquad')} options={options} value=""
         emptyMessage={t('coachMatches:nobodyByName')}
         onValueChange={id => { if (!id) return; onPlayers(place(players, id, target.slot)); onTarget({ kind: 'player', id }) }} />
-      <p className="text-sm text-ink-3">{t('coachMatches:confirmedFirst')}</p>
+      <p className="text-caption text-ink-3">{t('coachMatches:confirmedFirst')}</p>
     </div>
   }
 
   const player = candidates.find(candidate => candidate.id === target.id)
-  if (!player) return <p className="text-sm text-ink-2">{t('coachMatches:noLongerInSquad')}</p>
+  if (!player) return <p className="text-caption text-ink-2">{t('coachMatches:noLongerInSquad')}</p>
   const plan = playerPlan(players, player.id)
   const first = firstName(player.name)
   const set = (next: Partial<PlayerPlan>) => onPlayers({ ...players, [player.id]: { ...plan, ...next } })
@@ -76,24 +76,24 @@ export function PlayerPanel({ target, players, onPlayers, candidates, shape, onT
   })
 
   return <div className="grid gap-4">
-    <p className="text-sm text-ink-2">{plan.role === 'starter' && plan.slot != null ? t('coachMatches:slotTitle', { line: lineWord(lineName(shape, plan.slot)), slot: plan.slot }) : plan.role === 'bench' ? t('coachSquad:fmBench') : plan.role === 'not_attending' ? t('coachMatches:notAttending') : t('coachMatches:notSelected')}</p>
-    {player.absent && <p className="rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-ink">{t('coachMatches:familySaysCant', { name: first })}</p>}
+    <p className="text-caption text-ink-2">{plan.role === 'starter' && plan.slot != null ? t('coachMatches:slotTitle', { line: lineWord(lineName(shape, plan.slot)), slot: plan.slot }) : plan.role === 'bench' ? t('coachSquad:fmBench') : plan.role === 'not_attending' ? t('coachMatches:notAttending') : t('coachMatches:notSelected')}</p>
+    {player.absent && <p className="rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-caption text-ink">{t('coachMatches:familySaysCant', { name: first })}</p>}
     {locked ? null : plan.role === 'starter'
       ? <span><Button variant="secondary" size="sm" onClick={() => onPlayers(takeOff(players, player.id))}>{t('coachMatches:moveToBench')}</Button></span>
       : plan.role === 'not_attending' && player.absent
-        ? <p className="text-sm text-ink-3">{t('coachMatches:staysNotAttending', { name: first })}</p>
+        ? <p className="text-caption text-ink-3">{t('coachMatches:staysNotAttending', { name: first })}</p>
         : <>
           {!player.absent && <Select label={t('coachMatches:moveToPitch')} description={t('coachMatches:moveToPitchNote')} placeholder={t('coachMatches:selectPlace')}
             value="" options={places} onValueChange={slot => onPlayers(place(players, player.id, Number(slot)))} />}
           <RadioGroup label={t('coachMatches:roleGroupLabel')} name={`role-${player.id}`} options={roleOptions()} value={plan.role}
             onValueChange={role => onPlayers(setRole(players, player.id, role as 'bench' | 'not_selected' | 'not_attending'))} />
         </>}
-    {plan.role === 'not_attending' ? <p className="text-sm text-ink-3">{t('coachMatches:familySeesNotInSquad', { name: first })}</p>
+    {plan.role === 'not_attending' ? <p className="text-caption text-ink-3">{t('coachMatches:familySeesNotInSquad', { name: first })}</p>
     : plan.role === 'not_selected' ? <>
       <Private name={first}>{locked ? <LockedValue label={t('coachMatches:noteToName', { name: first })} value={plan.note.trim() || t('coachMatches:noNote')} />
         : <Textarea label={t('coachMatches:noteToName', { name: first })} rows={3} value={plan.note} maxLength={PLAYER_LIMITS.note}
             onChange={event => set({ note: event.target.value })} />}</Private>
-      <p className="text-sm text-ink-3">{t('coachMatches:familySeesNotInSquad', { name: first })}</p>
+      <p className="text-caption text-ink-3">{t('coachMatches:familySeesNotInSquad', { name: first })}</p>
     </> : <>
       <Private name={first}>{locked ? <LockedValue label={t('coachMatches:jobLabel')} value={shownJob(plan.job.trim()) || t('coachMatches:noJob')} />
         : <JobPick key={player.id} label={t('coachMatches:jobLabel')} job={plan.job} onJob={job => set({ job })}
@@ -103,18 +103,18 @@ export function PlayerPanel({ target, players, onPlayers, candidates, shape, onT
         <Private><LockedValue label={t('coachMatches:expectation')} value={optionWords('expectation', EXPECTATIONS).find(level => level.value === plan.expectation)?.label ?? t('coachMatches:expectation_usual')} /></Private>
       </> : <>
         <Private><div className="grid gap-2">
-          <p className="text-sm font-medium text-ink">{t('coachMatches:context')}</p>
+          <p className="text-caption font-medium text-ink">{t('coachMatches:context')}</p>
           <ContextChips plan={plan} onPlan={next => onPlayers({ ...players, [player.id]: next })} />
         </div></Private>
         {/* TRAK-878 (4b, Pen): Stretch | Usual | Lead as one switch; it was three choices, one under the other. */}
         <Private><div className="grid gap-2">
-          <p className="text-sm font-medium text-ink">{t('coachMatches:expectation')}</p>
+          <p className="text-caption font-medium text-ink">{t('coachMatches:expectation')}</p>
           <SegmentedControl label={t('coachMatches:expectation')} className="[&>div]:w-full [&_button]:flex-1 [&_button]:px-2"
             options={optionWords('expectation', EXPECTATIONS).map(({ value, label }) => ({ value, label }))} value={plan.expectation}
             onValueChange={value => set({ expectation: value as Expectation })} />
         </div></Private>
       </>}
-      <p className="text-sm text-ink-3">{t('coachMatches:familySeesStarts', { name: first })}</p>
+      <p className="text-caption text-ink-3">{t('coachMatches:familySeesStarts', { name: first })}</p>
     </>}
   </div>
 }

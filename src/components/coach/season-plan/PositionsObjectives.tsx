@@ -88,7 +88,7 @@ export function PositionsObjectives({ coachId, lines, unplaced, rolesOf, objecti
 
   return <section ref={section} aria-labelledby="plan-positions" className="grid gap-3" onKeyDown={onKey}>
     <div className="flex items-center justify-between gap-3">
-      <h2 id="plan-positions" className="text-lg font-medium text-ink">{t('seasonPlan:positionsAndObjectives')}</h2>
+      <h2 id="plan-positions" className="text-heading font-medium text-ink">{t('seasonPlan:positionsAndObjectives')}</h2>
       <button ref={pencil} type="button" aria-haspopup="dialog" aria-label={t('seasonPlan:editPositions')} onClick={() => setEditing(line ?? 'Goalkeeper')}
         className="grid size-[42px] place-items-center rounded-full border border-line bg-surface text-ink-2 transition-colors hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
         <Pencil size={18} aria-hidden="true" />
@@ -111,7 +111,7 @@ export function PositionsObjectives({ coachId, lines, unplaced, rolesOf, objecti
             onClick={() => (lit ? fold() : pickLine(l.value))} style={{ '--x': `${ALONG[l.value]}%` } as CSSProperties}
             className={`absolute left-1/2 top-[calc(100%-var(--x))] grid -translate-x-1/2 -translate-y-1/2 justify-items-start gap-2 whitespace-nowrap rounded-[14px] border px-4 py-3 text-surface transition-colors laptop:left-[var(--x)] laptop:top-1/2 ${FOCUS} ${
               lit ? `border-surface bg-surface/20 ${l.players.length ? 'laptop:hidden' : ''}` : `border-surface/15 bg-surface/[.07] hover:bg-surface/[.13] ${line ? 'opacity-60 laptop:opacity-100' : ''}`}`}>
-            <span aria-hidden="true" className="text-sm font-semibold">{word} <b className="ml-1 font-kit text-[17px] font-normal">{l.players.length}</b></span>
+            <span aria-hidden="true" className="text-caption font-semibold">{word} <b className="ml-1 font-kit kit-row font-normal">{l.players.length}</b></span>
             {l.players.length
               ? <AvatarGroup size="fit" max={6} label={word} members={l.players.map(p => ({ name: p.player_name, src: pictures.get(p.id), fallback: <FaceDrawing name={p.player_name} playerId={p.id} /> }))} />
               : <span aria-hidden="true" className="grid size-9 place-items-center rounded-full border-2 border-dashed border-surface/60"><Plus size={16} /></span>}
@@ -129,8 +129,8 @@ export function PositionsObjectives({ coachId, lines, unplaced, rolesOf, objecti
               on ? 'bg-brand text-on-brand laptop:bg-surface laptop:text-ink' : 'border border-line bg-surface text-ink hover:bg-raised laptop:border-0 laptop:bg-surface/10 laptop:text-surface laptop:hover:bg-surface/20'}`}>
             <Avatar name={p.player_name} src={pictures.get(p.id)} fallback={<FaceDrawing name={p.player_name} playerId={p.id} />} size="sm" aria-hidden="true" />
             <span className="grid min-w-0 leading-tight">
-              <b className="truncate text-sm font-semibold">{lastName(p.player_name)}</b>
-              <span className="whitespace-nowrap text-xs opacity-75">{roleOf(p)}</span>
+              <b className="truncate text-caption font-semibold">{lastName(p.player_name)}</b>
+              <span className="whitespace-nowrap text-note opacity-75">{roleOf(p)}</span>
             </span>
           </button>
         })}
@@ -142,8 +142,8 @@ export function PositionsObjectives({ coachId, lines, unplaced, rolesOf, objecti
         <div className="flex items-center gap-3 border-b border-line pb-3">
           <Avatar name={player.player_name} src={pictures.get(player.id)} fallback={<FaceDrawing name={player.player_name} playerId={player.id} />} size="md" aria-hidden="true" />
           <span className="grid min-w-0 flex-1">
-            <b className="truncate text-base font-semibold text-ink">{player.player_name}</b>
-            <span className="truncate text-sm text-ink-3">{roleOf(player)}</span>
+            <b className="truncate text-body font-semibold text-ink">{player.player_name}</b>
+            <span className="truncate text-caption text-ink-3">{roleOf(player)}</span>
           </span>
           <button type="button" aria-haspopup="dialog" aria-label={t('seasonPlan:editPlayersObjectives', { name: player.player_name })} onClick={() => onEditObjectives(player.id)}
             className="grid size-10 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
@@ -155,10 +155,10 @@ export function PositionsObjectives({ coachId, lines, unplaced, rolesOf, objecti
             const status = latest.get(o.id)?.now ?? 'unrated'
             return <li key={o.id} className="grid gap-1">
               <span className="font-medium text-ink">{shownObjective(o.title)}</span>
-              {progress.data && <span className="flex items-center gap-2 text-sm text-ink-2"><i aria-hidden="true" className={`size-2 rounded-full ${DOT[status]}`} />{progressLabel(status)}</span>}
+              {progress.data && <span className="flex items-center gap-2 text-caption text-ink-2"><i aria-hidden="true" className={`size-2 rounded-full ${DOT[status]}`} />{progressLabel(status)}</span>}
             </li>
           })}</ul>
-          : <p className="text-sm text-ink-2">{t('seasonPlan:noObjectiveYet')}</p>}
+          : <p className="text-caption text-ink-2">{t('seasonPlan:noObjectiveYet')}</p>}
         <Button variant="secondary" className="w-full" onClick={() => navigate(`/coach/squad/player/${player.id}`)}>{t('seasonPlan:openPlayer')}</Button>
       </div>}
     </div>

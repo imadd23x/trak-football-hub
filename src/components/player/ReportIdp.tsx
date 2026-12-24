@@ -33,7 +33,7 @@ export function ObjectiveWords({ o, reader }: { o: ReportObjective; reader: Read
   return <div className="grid grid-cols-2 gap-2">
     {([[reader.coach, o.now], [reader.who, o.player_word]] as const).map(([name, word], i) => <div key={i}
       className="grid min-w-0 content-start gap-2 rounded-xl border border-line p-3">
-      <span className="break-words text-[13px] font-semibold text-ink-2">{name}</span>
+      <span className="break-words text-meta font-semibold text-ink-2">{name}</span>
       <ObjectivePath label={`${name}: ${title}`} now={word} />
     </div>)}
   </div>
@@ -43,7 +43,7 @@ export function ObjectiveWords({ o, reader }: { o: ReportObjective; reader: Read
 export function ObjectiveItem({ o, reader }: { o: ReportObjective; reader: Reader }) {
   return <div className="grid gap-2">
     <span className="flex flex-wrap items-center gap-2">
-      <span className="min-w-0 break-words text-[15px] font-medium text-ink">{shownObjective(o.title)}</span>
+      <span className="min-w-0 break-words text-body font-medium text-ink">{shownObjective(o.title)}</span>
       <ChoiceTag o={o} reader={reader} />
     </span>
     <ObjectiveWords o={o} reader={reader} />
@@ -61,7 +61,7 @@ export function NextObjectives({ report, reader }: { report: PlayerReport; reade
   const { t } = useTranslation()
   return <ul aria-label={t('common:nextObjectives')} className="m-0 grid list-none divide-y divide-line p-0">
     {(report.next_objectives ?? []).map(o => <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0">
-      <span className="min-w-0 break-words text-[15px] font-medium text-ink">{shownObjective(o.title)}</span>
+      <span className="min-w-0 break-words text-body font-medium text-ink">{shownObjective(o.title)}</span>
       <ChoiceTag o={o} reader={reader} />
     </li>)}
   </ul>
@@ -72,9 +72,9 @@ export function ReportHomework({ report }: { report: PlayerReport }) {
   const { t } = useTranslation()
   return <ul aria-label={t('common:homework')} className="m-0 grid list-none divide-y divide-line p-0">
     {(report.homework ?? []).map(h => <li key={h.id} className="grid gap-0.5 py-3 first:pt-0 last:pb-0">
-      <span className="text-sm text-ink-3">{t(AREA_WORD[h.area as AreaKey])}</span>
-      <span className="break-words text-[15px] font-medium text-ink">{homeworkName(h)}</span>
-      <span className="text-sm text-ink-3">{t('common:homeworkOften', { times: h.per_week, date: evalDay(h.ends_on) })}</span>
+      <span className="text-caption text-ink-3">{t(AREA_WORD[h.area as AreaKey])}</span>
+      <span className="break-words text-body font-medium text-ink">{homeworkName(h)}</span>
+      <span className="text-caption text-ink-3">{t('common:homeworkOften', { times: h.per_week, date: evalDay(h.ends_on) })}</span>
     </li>)}
   </ul>
 }

@@ -10,7 +10,7 @@ export function PillSelector({ options, value, onChange, label }: PillSelectorPr
     <div className="space-y-2">
       {label && (
         <span
-          className="text-[9px] font-medium tracking-[0.12em] uppercase text-ink-3"
+          className="text-note font-medium tracking-[0.12em] uppercase text-ink-3"
           style={{ fontFamily: 'var(--t-font-mono)' }}
         >
           {label}
@@ -22,7 +22,7 @@ export function PillSelector({ options, value, onChange, label }: PillSelectorPr
             key={opt.value}
             type="button"
             onClick={() => onChange(opt.value)}
-            className={`px-4 py-2 rounded-xl text-sm transition-colors ${
+            className={`px-4 py-2 rounded-xl text-caption transition-colors ${
               value === opt.value
                 ? 'border-brand bg-brand/[0.08] text-ink'
                 : 'border-line bg-raised text-ink-3'

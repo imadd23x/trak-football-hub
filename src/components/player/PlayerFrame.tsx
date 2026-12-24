@@ -195,14 +195,14 @@ export function PlayerFrame() {
         <div className="flex min-w-0 items-center gap-3">
           {toCard}
           <div className="min-w-0">
-            <p className="truncate text-[17px] font-semibold text-ink">{name.trim().split(/\s+/)[0]}</p>
-            {where && <p className="truncate text-sm text-ink-2">{where}</p>}
+            <p className="truncate text-heading font-semibold text-ink">{name.trim().split(/\s+/)[0]}</p>
+            {where && <p className="truncate text-caption text-ink-2">{where}</p>}
           </div>
         </div>
         <div className="flex flex-none items-center">{bell}</div>
       </header> : <header className="arc mx-auto flex trak-page items-end justify-between gap-3 px-5 pb-4 pt-3">
         <div className="min-w-0">
-          {page && <Link to={current.path} className="mb-1 inline-flex min-h-11 items-center gap-1 text-[15px] font-medium text-ink-2 hover:text-ink">
+          {page && <Link to={current.path} className="mb-1 inline-flex min-h-11 items-center gap-1 text-body font-medium text-ink-2 hover:text-ink">
             <ChevronLeft size={18} aria-hidden="true" />{label(current)}
           </Link>}
           <PageTitle>{title}</PageTitle>
@@ -227,10 +227,10 @@ export function PlayerFrame() {
       <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface mb-4">
         {rest.map(section => <li key={section.id}>
           <Link to={section.path} aria-current={section.id === active ? 'page' : undefined} onClick={() => setMore(false)}
-            className="flex min-h-[52px] w-full items-center gap-3 px-5 py-3 text-left text-[15px] text-ink hover:bg-raised focus-visible:bg-raised">
+            className="flex min-h-[52px] w-full items-center gap-3 px-5 py-3 text-left text-body text-ink hover:bg-raised focus-visible:bg-raised">
             {section.id === 'card' ? <>
               {badge()}
-              <span className="flex-1"><span className="block">{label(section)}</span>{cardLine && <span className="block text-sm text-ink-2">{cardLine}</span>}</span>
+              <span className="flex-1"><span className="block">{label(section)}</span>{cardLine && <span className="block text-caption text-ink-2">{cardLine}</span>}</span>
             </> : <>
               <section.Icon size={22} aria-hidden="true" className="flex-none" />
               <span className="flex-1">{label(section)}</span>

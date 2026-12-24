@@ -75,7 +75,7 @@ const planWord = (next: NextPlan) => shownWord(TRAINING_WORD, next.planned ? 'Pl
 
 const PANEL = 'grid gap-5 rounded-[20px] bg-brand p-5 text-on-brand laptop:gap-[22px] laptop:px-7 laptop:py-[26px]'
 const ON_PINE_SOFT = 'text-on-brand/70'
-const OVER = 'rounded-md px-2 py-0.5 text-sm font-medium'
+const OVER = 'rounded-md px-2 py-0.5 text-caption font-medium'
 
 /** The page closed: "Build a session", with the next training, and (TRAK-930) a session to reuse later. */
 export function BuildStart({ plan, onOpen, onLater }: { plan: ReturnType<typeof useNextPlan>; onOpen: () => void; onLater: () => void }) {
@@ -85,31 +85,31 @@ export function BuildStart({ plan, onOpen, onLater }: { plan: ReturnType<typeof 
   const minutes = next ? totalMinutes(next.parts) : 0
   const kept = laterSession()
   return <section aria-labelledby="build-session" className={PANEL}>
-    <h2 id="build-session" className="text-[21px] font-semibold leading-tight">{t('coachTraining:buildSession')}</h2>
+    <h2 id="build-session" className="text-card font-semibold leading-tight">{t('coachTraining:buildSession')}</h2>
     <div className="grid gap-3 laptop:grid-cols-2">
       {plan.error ? <div className="rounded-2xl bg-surface p-4 text-ink"><LoadError what={t('coachTraining:yourTrainingsWhat')} onRetry={plan.retry} retrying={plan.retrying} /></div>
         : plan.pending ? <Bone className="h-[82px] rounded-2xl opacity-20" />
         : next ? <button type="button" onClick={onOpen} className={START}>
           <span className={START_ICON}><CalendarDays aria-hidden size={22} /></span>
           <span className="grid min-w-0 flex-1 gap-0.5">
-            <span className={`flex flex-wrap items-center gap-2 text-[13.5px] ${ON_PINE_SOFT}`}>{t('coachTraining:nextTraining')}
+            <span className={`flex flex-wrap items-center gap-2 text-meta ${ON_PINE_SOFT}`}>{t('coachTraining:nextTraining')}
               {plan.everySquad && next.training.squad && <TrainingSquad squad={next.training.squad} />}</span>
-            <span className="text-lg font-semibold">{gameWhen(next.training).day}</span>
-            <span className={`text-sm ${ON_PINE_SOFT}`}>{[gameWhen(next.training).time, planWord(next),
+            <span className="text-heading font-semibold">{gameWhen(next.training).day}</span>
+            <span className={`text-caption ${ON_PINE_SOFT}`}>{[gameWhen(next.training).time, planWord(next),
               minutes ? length ? t('coachTraining:minutesOf', { total: minutes, length }) : t('coachHome:minutes', { count: minutes }) : null].filter(Boolean).join(', ')}</span>
           </span>
           <ChevronRight aria-hidden size={20} className="flex-none" />
         </button>
         : <div className={`grid gap-0.5 rounded-2xl border border-on-brand/15 bg-on-brand/[.07] px-4 py-4 ${ON_PINE_SOFT}`}>
-          <span className="text-[13.5px]">{t('coachTraining:nextTraining')}</span>
-          <span className="text-lg font-semibold">{t('coachTraining:noneComingUp')}</span>
+          <span className="text-meta">{t('coachTraining:nextTraining')}</span>
+          <span className="text-heading font-semibold">{t('coachTraining:noneComingUp')}</span>
         </div>}
       <button type="button" onClick={onLater} className={START}>
         <span className={START_ICON}><Save aria-hidden size={22} /></span>
         <span className="grid min-w-0 flex-1 gap-0.5">
-          <span className={`text-[13.5px] ${ON_PINE_SOFT}`}>{t('coachTraining:reuseLater')}</span>
-          <span className="truncate text-lg font-semibold">{kept ? kept.name.trim() || t('coachTraining:unnamedSession') : t('coachTraining:newSession')}</span>
-          <span className={`text-sm ${ON_PINE_SOFT}`}>{kept ? [t('coachTraining:notSaved'), t('coachHome:minutes', { count: plannedMinutes(kept.slots) })].join(', ')
+          <span className={`text-meta ${ON_PINE_SOFT}`}>{t('coachTraining:reuseLater')}</span>
+          <span className="truncate text-heading font-semibold">{kept ? kept.name.trim() || t('coachTraining:unnamedSession') : t('coachTraining:newSession')}</span>
+          <span className={`text-caption ${ON_PINE_SOFT}`}>{kept ? [t('coachTraining:notSaved'), t('coachHome:minutes', { count: plannedMinutes(kept.slots) })].join(', ')
             : t('coachTraining:anyTraining')}</span>
         </span>
         <ChevronRight aria-hidden size={20} className="flex-none" />
@@ -269,12 +269,12 @@ export function BuilderPanel({ next, b, everySquad, onPick, onClose }: { next: N
   return <section aria-label={t('coachTraining:nextTraining')} className={PANEL}>
     <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
       <div className="order-1 min-w-0 flex-1">
-        <h2 className="text-[21px] font-semibold leading-tight">{gameWhen(training).day}</h2>
-        <p className={`mt-0.5 flex flex-wrap items-center gap-2 text-sm ${ON_PINE_SOFT}`}>
+        <h2 className="text-card font-semibold leading-tight">{gameWhen(training).day}</h2>
+        <p className={`mt-0.5 flex flex-wrap items-center gap-2 text-caption ${ON_PINE_SOFT}`}>
           {everySquad && training.squad && <TrainingSquad squad={training.squad} />}{where}</p>
       </div>
-      <p aria-live="polite" className={`order-3 flex w-full flex-wrap items-baseline gap-2 text-sm laptop:order-2 laptop:w-auto ${ON_PINE_SOFT}`}>
-        <span className="font-kit text-[46px] leading-none text-on-brand">{total}</span>
+      <p aria-live="polite" className={`order-3 flex w-full flex-wrap items-baseline gap-2 text-caption laptop:order-2 laptop:w-auto ${ON_PINE_SOFT}`}>
+        <span className="font-kit kit-card leading-none text-on-brand">{total}</span>
         {length ? t('coachTraining:ofPlanned', { count: length }) : t('coachTraining:minPlanned', { count: total })}
         {over > 0 && <span className={`self-center ${OVER}`} style={OVER_FILL}>{t('coachTraining:overBy', { count: over })}</span>}
       </p>
@@ -293,12 +293,12 @@ export function BuilderPanel({ next, b, everySquad, onPick, onClose }: { next: N
         {next.parts.map(p => <li key={p.key} className="flex items-center gap-3 rounded-xl bg-on-brand/[.08] px-4 py-3">
           <span className="grid min-w-0 flex-1">
             <span className="font-semibold">{partName(p.name)}</span>
-            <span className={`text-sm ${ON_PINE_SOFT}`}>{p.drill ? shownPlanDrill(p.drill).name : t('coachTraining:noDrillYet')}</span>
+            <span className={`text-caption ${ON_PINE_SOFT}`}>{p.drill ? shownPlanDrill(p.drill).name : t('coachTraining:noDrillYet')}</span>
           </span>
-          <span className="flex-none text-sm tabular-nums">{t('coachHome:minutes', { count: p.minutes })}</span>
+          <span className="flex-none text-caption tabular-nums">{t('coachHome:minutes', { count: p.minutes })}</span>
         </li>)}
       </ol>
-      <div><Link to={planPath(training.id)} className="inline-flex h-11 items-center justify-center rounded-full bg-you px-5 text-[15px] font-medium text-on-you hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-brand">
+      <div><Link to={planPath(training.id)} className="inline-flex h-11 items-center justify-center rounded-full bg-you px-5 text-body font-medium text-on-you hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-brand">
         {t('coachTraining:openInPlanner')}</Link></div>
     </>}
 
@@ -319,11 +319,11 @@ export function LaterPanel({ b, onPick }: { b: LaterBuilder; onPick: (i: number)
       <div className="order-1 min-w-0 flex-1">
         <input ref={b.nameBox} value={b.name} onChange={e => b.rename(e.target.value)} maxLength={80} autoComplete="off"
           placeholder={t('coachTraining:nameSession')} aria-label={t('coachTraining:nameSession')}
-          className="w-full max-w-[26rem] border-0 border-b border-dashed border-on-brand/40 bg-transparent pb-1 text-[21px] font-semibold leading-tight text-on-brand placeholder:text-on-brand/50 focus:border-on-brand focus:outline-none" />
-        <p className={`mt-1 text-sm ${ON_PINE_SOFT}`}>{t('coachTraining:reuseLater')}</p>
+          className="w-full max-w-[26rem] border-0 border-b border-dashed border-on-brand/40 bg-transparent pb-1 text-card font-semibold leading-tight text-on-brand placeholder:text-on-brand/50 focus:border-on-brand focus:outline-none" />
+        <p className={`mt-1 text-caption ${ON_PINE_SOFT}`}>{t('coachTraining:reuseLater')}</p>
       </div>
-      <p aria-live="polite" className={`order-3 flex w-full flex-wrap items-baseline gap-2 text-sm laptop:order-2 laptop:w-auto ${ON_PINE_SOFT}`}>
-        <span className="font-kit text-[46px] leading-none text-on-brand">{total}</span>{t('coachTraining:minPlannedWord')}
+      <p aria-live="polite" className={`order-3 flex w-full flex-wrap items-baseline gap-2 text-caption laptop:order-2 laptop:w-auto ${ON_PINE_SOFT}`}>
+        <span className="font-kit kit-card leading-none text-on-brand">{total}</span>{t('coachTraining:minPlannedWord')}
       </p>
       <span className="order-4 w-full laptop:order-3 laptop:w-auto">
         {b.saved ? <button type="button" disabled className={`${QUIET} w-full gap-2 laptop:w-auto`}>
@@ -336,7 +336,7 @@ export function LaterPanel({ b, onPick }: { b: LaterBuilder; onPick: (i: number)
   </section>
 }
 
-const QUIET = 'inline-flex h-11 items-center justify-center rounded-full bg-on-brand/15 px-5 text-[15px] font-medium hover:bg-on-brand/25 disabled:hover:bg-on-brand/15 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-brand'
+const QUIET = 'inline-flex h-11 items-center justify-center rounded-full bg-on-brand/15 px-5 text-body font-medium hover:bg-on-brand/25 disabled:hover:bg-on-brand/15 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-brand'
 
 function CloseButton({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
@@ -398,10 +398,10 @@ function SlotButton({ kind, minutes, part, on, players, onPick }: { kind: (typeo
     className={`flex h-full w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-brand laptop:min-h-[222px] laptop:flex-col laptop:justify-center laptop:gap-1 laptop:text-center ${on ? 'border-transparent bg-on-brand/15' : 'border-on-brand/15 bg-on-brand/5'} ${ring}`}>
     <span className={`grid h-12 w-12 flex-none place-items-center rounded-full laptop:mb-2 ${on ? 'bg-surface text-ink' : 'bg-on-brand/10'}`}><Plus aria-hidden size={20} /></span>
     <span className="grid min-w-0 flex-1 laptop:flex-none">
-      <span className="text-base font-semibold">{kindName(kind)}</span>
-      <span className="text-[13.5px] text-on-brand/70">{on ? t('coachTraining:choosing') : t('coachTraining:emptyPart')}</span>
+      <span className="text-body font-semibold">{kindName(kind)}</span>
+      <span className="text-meta text-on-brand/70">{on ? t('coachTraining:choosing') : t('coachTraining:emptyPart')}</span>
     </span>
-    <span className="flex-none text-[13.5px] text-on-brand/70">{t('coachHome:minutes', { count: minutes })}</span>
+    <span className="flex-none text-meta text-on-brand/70">{t('coachHome:minutes', { count: minutes })}</span>
   </button>
   const lib = libraryOf(part.drill)
   return <button type="button" aria-pressed={on} onClick={onPick}
@@ -411,10 +411,10 @@ function SlotButton({ kind, minutes, part, on, players, onPick }: { kind: (typeo
         : part.drill.source === 'club' ? <SlotClubPicture id={part.drill.club_drill} /> : <span className="block aspect-video bg-raised" />}
     </span>
     <span className="grid min-w-0 flex-1 laptop:flex-none">
-      <span className="flex items-center gap-1.5 text-[13px] text-ink-2 laptop:mt-1"><span aria-hidden className="h-2 w-2 flex-none rounded-full" style={{ background: PRACTICE_KIND_COLOURS[kind] }} />{kindName(kind)}</span>
-      <span className="text-base font-semibold leading-snug">{shownPlanDrill(part.drill).name}</span>
+      <span className="flex items-center gap-1.5 text-meta text-ink-2 laptop:mt-1"><span aria-hidden className="h-2 w-2 flex-none rounded-full" style={{ background: PRACTICE_KIND_COLOURS[kind] }} />{kindName(kind)}</span>
+      <span className="text-body font-semibold leading-snug">{shownPlanDrill(part.drill).name}</span>
     </span>
-    <span className="flex-none text-sm text-ink-2 laptop:mt-auto laptop:pt-1.5">{t('coachHome:minutes', { count: part.minutes })}</span>
+    <span className="flex-none text-caption text-ink-2 laptop:mt-auto laptop:pt-1.5">{t('coachHome:minutes', { count: part.minutes })}</span>
   </button>
 }
 
@@ -431,7 +431,7 @@ export function DrillAdd({ b, drillKey: key, name, choice }: { b: Builder; drill
   const there = b.has(key)
   const label = there ? t('coachTraining:inSession') : b.current ? t('coachTraining:swapIn') : t('coachTraining:libAdd')
   return <button type="button" disabled={there} aria-label={`${label}: ${name}`} onClick={() => b.add(choice(), name)}
-    className={`mx-3 mb-3 inline-flex h-[42px] items-center justify-center gap-2 rounded-full border text-[15px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary tablet:mx-3.5 tablet:mb-3.5 ${there ? 'border-transparent bg-raised text-ink-2' : 'border-line text-ink hover:bg-ground'}`}>
+    className={`mx-3 mb-3 inline-flex h-[42px] items-center justify-center gap-2 rounded-full border text-body font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary tablet:mx-3.5 tablet:mb-3.5 ${there ? 'border-transparent bg-raised text-ink-2' : 'border-line text-ink hover:bg-ground'}`}>
     {there ? <Check aria-hidden size={18} /> : b.current ? <Repeat aria-hidden size={18} /> : <Plus aria-hidden size={18} />}{label}
   </button>
 }

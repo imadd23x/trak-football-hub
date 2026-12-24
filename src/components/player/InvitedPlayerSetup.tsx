@@ -115,8 +115,8 @@ export function InvitedPlayerSetup({ role = 'player' }: { role?: 'player' | 'par
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h2 className="text-xl text-foreground">{!guardian && firstName ? t('signIn:welcomeName', { name: firstName }) : t('signIn:welcome')}</h2>
-        <p className="text-sm text-muted-foreground mt-2">
+        <h2 className="text-card text-foreground">{!guardian && firstName ? t('signIn:welcomeName', { name: firstName }) : t('signIn:welcome')}</h2>
+        <p className="text-caption text-muted-foreground mt-2">
           {guardian
             ? academy
               ? firstName ? t('signIn:guardianAddedByNamed', { academy, name: firstName }) : t('signIn:guardianAddedBy', { academy })
@@ -134,28 +134,28 @@ export function InvitedPlayerSetup({ role = 'player' }: { role?: 'player' | 'par
             value={password} onChange={e => setPassword(e.target.value)} className="bg-card" />
           <PasswordInput label={t('signIn:confirmPassword')} autoComplete="new-password" placeholder={t('signIn:confirmPassword')}
             value={confirm} onChange={e => setConfirm(e.target.value)} className="bg-card" />
-          {problem && <p role="alert" className="text-sm text-destructive">{problem}</p>}
+          {problem && <p role="alert" className="text-caption text-destructive">{problem}</p>}
           <Button type="submit" disabled={busy} className="arc w-full">{busy ? t('signIn:saving') : t('signIn:setPassword')}</Button>
         </form>
       ) : (
         <form onSubmit={e => { e.preventDefault(); void finish() }} className="flex flex-col gap-4">
           {guardian && <>
-            <label className="text-xs text-muted-foreground" htmlFor="invited-name">{t('signIn:yourName')}</label>
+            <label className="text-note text-muted-foreground" htmlFor="invited-name">{t('signIn:yourName')}</label>
             <Input id="invited-name" value={name} onChange={e => setName(e.target.value)} autoComplete="name" className="bg-card" />
           </>}
           {!guardian && <>
-            <label className="text-xs text-muted-foreground" htmlFor="invited-position">{t('signIn:positionOptional')}</label>
+            <label className="text-note text-muted-foreground" htmlFor="invited-position">{t('signIn:positionOptional')}</label>
             <select id="invited-position" value={position} onChange={e => setPosition(e.target.value)}
-              className="w-full appearance-none bg-card border border-border rounded-xl px-4 py-3 text-sm text-foreground">
+              className="w-full appearance-none bg-card border border-border rounded-xl px-4 py-3 text-caption text-foreground">
               <option value="">{t('signIn:chooseLater')}</option>
               {POSITIONS.map(p => <option key={p} value={p}>{p}</option>)}
             </select>
             {rosterName ? <>
-              <p className="text-sm text-foreground">{t('signIn:addedAs', { name: rosterName })}</p>
-              <p className="text-xs text-muted-foreground">{t('signIn:academyHasDob')}</p>
-            </> : <p className="text-xs text-muted-foreground">{t('signIn:academyHasAll')}</p>}
+              <p className="text-caption text-foreground">{t('signIn:addedAs', { name: rosterName })}</p>
+              <p className="text-note text-muted-foreground">{t('signIn:academyHasDob')}</p>
+            </> : <p className="text-note text-muted-foreground">{t('signIn:academyHasAll')}</p>}
           </>}
-          {problem && <p role="alert" className="text-sm text-destructive">{problem}</p>}
+          {problem && <p role="alert" className="text-caption text-destructive">{problem}</p>}
           <Button type="submit" disabled={busy} className="arc w-full">{busy ? t('signIn:finishing') : t('signIn:finish')}</Button>
         </form>
       )}

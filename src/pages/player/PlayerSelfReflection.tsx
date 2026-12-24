@@ -58,8 +58,8 @@ function WordSteps({ word }: { word: Progress }) {
 function Question({ eyebrow, title, children }: { eyebrow?: string; title: string; children: ReactNode }) {
   return <section aria-labelledby="reflection-question" className="grid gap-5">
     <div className="grid gap-1">
-      {eyebrow && <p className="m-0 text-sm text-ink-3">{eyebrow}</p>}
-      <h1 id="reflection-question" className="m-0 text-[22px] font-medium leading-tight text-ink">{title}</h1>
+      {eyebrow && <p className="m-0 text-caption text-ink-3">{eyebrow}</p>}
+      <h1 id="reflection-question" className="m-0 text-card font-medium leading-tight text-ink">{title}</h1>
     </div>
     {children}
   </section>
@@ -172,24 +172,24 @@ function Flow({ plan, day, after, done }: { plan: Asker; day: string | null; aft
     </Question>
   } else {
     const row = 'grid gap-2 px-5 py-4'
-    const lab = 'm-0 text-sm text-ink-3'
+    const lab = 'm-0 text-caption text-ink-3'
     const chipList = (values: string[]) => <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-      {values.map(v => <li key={v} className="rounded-full border border-line px-3 py-1 text-sm text-ink">{label(v)}</li>)}
+      {values.map(v => <li key={v} className="rounded-full border border-line px-3 py-1 text-caption text-ink">{label(v)}</li>)}
     </ul>
     body = <Question eyebrow={eyebrow(joining ? undefined : named('readsBefore'))} title={named('sendTitle')}>
       <div className={`${card} divide-y divide-line`}>
         {open.map(o => <div key={o.id} className={row}>
-          <p className="m-0 text-[15px] font-medium text-ink">{shownObjective(o.title)}</p>
+          <p className="m-0 text-body font-medium text-ink">{shownObjective(o.title)}</p>
           <p className={lab}>{t('reflection:youSaid', { word: progressLabel(words[o.id]) })}</p>
         </div>)}
         <div className={row}><p className={lab}>{t(joining ? 'reflection:summaryBestAt' : young ? 'reflection:summaryEnjoyed' : 'reflection:summaryBest')}</p>{chipList(picked.best)}</div>
         <div className={row}>
           <p className={lab}>{t(young ? 'reflection:summaryTricky' : 'reflection:summaryHard')}</p>{chipList(picked.hard)}
-          {!young && why.trim() && <blockquote className="m-0 border-l-2 border-line pl-3 text-[15px] text-ink-2">{why.trim()}</blockquote>}
+          {!young && why.trim() && <blockquote className="m-0 border-l-2 border-line pl-3 text-body text-ink-2">{why.trim()}</blockquote>}
         </div>
         <div className={row}>
           <p className={lab}>{young ? t('reflection:nextTime') : t('reflection:summaryNext', { band: bandWord(choice!.band) })}</p>
-          <p className="m-0 text-[15px] font-medium text-ink">{young ? t(POSITION_WORD[where!]) : choice!.title}</p>
+          <p className="m-0 text-body font-medium text-ink">{young ? t(POSITION_WORD[where!]) : choice!.title}</p>
         </div>
       </div>
       <div><Button loading={send.isPending} onClick={submit}>{named('send')}</Button></div>
@@ -200,10 +200,10 @@ function Flow({ plan, day, after, done }: { plan: Asker; day: string | null; aft
     <div className="grid gap-2">
       <div className="flex items-center justify-between gap-3">
         <button type="button" onClick={() => (at ? setAt(at - 1) : navigate(HOME))}
-          className="inline-flex min-h-11 items-center gap-1 rounded-md text-[15px] font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          className="inline-flex min-h-11 items-center gap-1 rounded-md text-body font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <ChevronLeft size={18} aria-hidden="true" />{t(at ? 'reflection:back' : 'reflection:home')}
         </button>
-        <span className="text-sm text-ink-3">{t('reflection:stepOf', { n: at + 1, total: steps.length })}</span>
+        <span className="text-caption text-ink-3">{t('reflection:stepOf', { n: at + 1, total: steps.length })}</span>
       </div>
       <div aria-hidden="true" className="grid gap-1" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
         {steps.map((_, i) => <span key={i} className={`h-1.5 rounded-full ${i <= at ? 'bg-brand' : 'bg-line'}`} />)}
@@ -225,17 +225,17 @@ function Welcome({ joining, onStart }: { joining: Joining; onStart: () => void }
   useEffect(() => { if (user) markOpened(user.id, user.id, 'welcome', joining.squadPlayerId) }, [user, joining.squadPlayerId])
   return <div className="grid gap-6">
     <FirstBadge />
-    <h1 className="m-0 py-6 text-center font-kit text-[34px] leading-none text-ink">
+    <h1 className="m-0 py-6 text-center font-kit kit-card leading-none text-ink">
       {first ? t('reflection:welcome', { squad, name: first }) : t('reflection:welcomeSquad', { squad })}
     </h1>
     <section aria-labelledby="joining-questions" className={card}>
-      <h2 id="joining-questions" className="m-0 px-5 pb-2 pt-4 text-sm font-normal text-ink-3">
+      <h2 id="joining-questions" className="m-0 px-5 pb-2 pt-4 text-caption font-normal text-ink-3">
         {joining.coach ? t('reflection:wantsToKnow', { name: joining.coach }) : t('reflection:wantsToKnowUnnamed')}
       </h2>
       <ol className="m-0 list-none divide-y divide-line p-0">
         {questions.map((key, i) => <li key={key} className="flex items-center gap-3 px-5 py-4">
-          <span aria-hidden="true" className="grid size-7 flex-none place-items-center rounded-full bg-raised text-sm font-semibold text-ink-2">{i + 1}</span>
-          <span className="text-[15px] font-medium text-ink">{t(key)}</span>
+          <span aria-hidden="true" className="grid size-7 flex-none place-items-center rounded-full bg-raised text-caption font-semibold text-ink-2">{i + 1}</span>
+          <span className="text-body font-medium text-ink">{t(key)}</span>
         </li>)}
       </ol>
     </section>

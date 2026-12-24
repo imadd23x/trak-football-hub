@@ -14,7 +14,7 @@ export function HomeGreeting({ name, day }: { name: string; day: HomeDay | null 
   const first = name.trim().split(/\s+/)[0] ?? ''
   const greeting = t(greetingFor(hour), { name: first })
   return <section aria-labelledby="home-greeting" className="grid gap-1">
-    <p className="text-[13px] font-medium text-ink-3">{format(new Date(now), 'EEEE d MMMM', { locale: dateLocale() })}</p>
-    <h1 id="home-greeting" className="text-[26px] font-semibold leading-tight tracking-tight text-ink laptop:text-[30px]">{greeting}</h1>
+    <p className="text-meta font-medium text-ink-3">{format(new Date(now), 'EEEE d MMMM', { locale: dateLocale() })}</p>
+    <h1 id="home-greeting" className="text-title font-semibold leading-tight tracking-tight text-ink">{greeting}</h1>
   </section>
 }

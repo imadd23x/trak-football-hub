@@ -50,7 +50,7 @@ export function ParentUpcomingEvents({ nextUpOnly = false }: { nextUpOnly?: bool
       <div className="mt-2 space-y-2">
         {query.isError ? <ParentLoadError message="Couldn't load upcoming events." onRetry={() => { void query.refetch() }} />
           : query.isPending ? <ParentLoading />
-            : events.length === 0 ? <p className="text-sm text-muted-foreground">Nothing scheduled yet.</p>
+            : events.length === 0 ? <p className="text-caption text-muted-foreground">Nothing scheduled yet.</p>
               : <SeeMoreList items={events} render={e => <UpcomingEventCard key={e.id} event={e} changed={isChanged(e, seen)} linkBase="/parent/event" plan={plan(e)} />} />}
       </div>
     </section>

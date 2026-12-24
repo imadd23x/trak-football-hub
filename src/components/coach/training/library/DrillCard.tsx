@@ -23,9 +23,9 @@ export function DrillCard({ drill, players, level, note = '', footer }: { drill:
     className={`flex flex-col transition-transform active:scale-[.98] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${footer ? 'flex-1 focus-visible:ring-inset' : `h-full ${box}`}`}>
     <DrillPitch drill={drill} players={players} level={level} variant="card" />
     <span className="grid gap-2 px-3 pt-2 pb-2.5 tablet:px-3.5 tablet:pb-3">
-      <span className="text-[15px] font-medium leading-snug text-ink tablet:text-[17px]">{drill.name}</span>
-      {sub && <span className="text-[13px] leading-snug text-ink-3">{sub}</span>}
-      <span className="mt-1 hidden text-[13px] leading-snug text-brand tablet:block">{details.numbers}, {details.area}</span>
+      <span className="text-body font-medium leading-snug text-ink">{drill.name}</span>
+      {sub && <span className="text-meta leading-snug text-ink-3">{sub}</span>}
+      <span className="mt-1 hidden text-meta leading-snug text-brand tablet:block">{details.numbers}, {details.area}</span>
     </span>
   </Link>
   return footer ? <div className={`flex h-full flex-col ${box}`}>{link}{footer}</div> : link

@@ -41,10 +41,10 @@ export class ErrorBoundary extends Component<Props, State> {
       // Retry reloads only once the signal is back; offline it would land on the browser's no-connection page.
       return (
         <div className="mx-auto max-w-[430px] min-h-screen bg-ground px-5 flex flex-col items-center justify-center gap-4">
-          <p className="text-lg text-ink font-light text-center max-w-[280px]">{i18n.t('common:offlineTryAgain')}</p>
+          <p className="text-heading text-ink font-normal text-center max-w-[280px]">{i18n.t('common:offlineTryAgain')}</p>
           <button
             onClick={() => { if (navigator.onLine) page.reload() }}
-            className="px-6 py-2.5 rounded-xl bg-brand text-on-brand text-sm font-bold active:scale-[0.97] transition-transform"
+            className="px-6 py-2.5 rounded-xl bg-brand text-on-brand text-caption font-semibold active:scale-[0.97] transition-transform"
           >
             {i18n.t('common:retry')}
           </button>
@@ -54,11 +54,11 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError && this.state.staleBuild) {
       return (
         <div className="mx-auto max-w-[430px] min-h-screen bg-ground px-5 flex flex-col items-center justify-center gap-4">
-          <p className="text-lg text-ink font-light">{i18n.t('events:updatedTitle')}</p>
-          <p className="text-xs text-ink-3 text-center max-w-[280px]">{i18n.t('events:updatedText')}</p>
+          <p className="text-heading text-ink font-normal">{i18n.t('events:updatedTitle')}</p>
+          <p className="text-note text-ink-3 text-center max-w-[280px]">{i18n.t('events:updatedText')}</p>
           <button
             onClick={() => window.location.reload()}
-            className="px-6 py-2.5 rounded-xl bg-brand text-on-brand text-sm font-bold active:scale-[0.97] transition-transform"
+            className="px-6 py-2.5 rounded-xl bg-brand text-on-brand text-caption font-semibold active:scale-[0.97] transition-transform"
           >
             {i18n.t('events:reload')}
           </button>
@@ -69,15 +69,15 @@ export class ErrorBoundary extends Component<Props, State> {
       return this.props.fallback || (
         <div className="mx-auto max-w-[430px] min-h-screen bg-ground px-5 flex flex-col items-center justify-center gap-4">
           <div className="w-16 h-16 rounded-full bg-[hsl(0,65%,55%)]/10 flex items-center justify-center">
-            <span className="text-2xl">!</span>
+            <span className="text-card">!</span>
           </div>
-          <p className="text-lg text-ink font-light">{i18n.t('events:wentWrong')}</p>
-          <p className="text-xs text-ink-3 text-center max-w-[280px]">
+          <p className="text-heading text-ink font-normal">{i18n.t('events:wentWrong')}</p>
+          <p className="text-note text-ink-3 text-center max-w-[280px]">
             {this.state.error?.message || i18n.t('events:unexpected')}
           </p>
           <button
             onClick={() => { this.setState({ hasError: false }); window.location.reload() }}
-            className="px-6 py-2.5 rounded-xl bg-brand text-on-brand text-sm font-bold active:scale-[0.97] transition-transform"
+            className="px-6 py-2.5 rounded-xl bg-brand text-on-brand text-caption font-semibold active:scale-[0.97] transition-transform"
           >
             {i18n.t('events:reload')}
           </button>

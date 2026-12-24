@@ -23,7 +23,7 @@ const ROLE_LENGTH = 60
 const ROLE_COUNT = 30
 const PRESETS = Object.values(ROLES).flat()
 const pill = (on: boolean) =>
-  `min-h-10 rounded-full border px-3.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${on ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface text-ink'}`
+  `min-h-10 rounded-full border px-3.5 text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${on ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface text-ink'}`
 const same = (a: string[], b: string[]) => [...a].sort().join('|') === [...b].sort().join('|')
 const when = (at: string) => new Date(at).toLocaleDateString(currentLanguage() === 'en' ? 'en-GB' : currentLanguage(), { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -101,13 +101,13 @@ function Panel({ coachId, player, first, saved, own, saveLabel, saveNeedsChange,
     : <span className="flex items-center gap-2">
       {/* It opens on the coach's own tap, to be typed in. */}
       <input autoFocus aria-label={t('coachSquad:yourOwnRole')} maxLength={ROLE_LENGTH} value={writing} onChange={e => setWriting(e.target.value)} onKeyDown={onOwnKey}
-        placeholder={t('coachSquad:yourOwnRole')} className="min-h-10 w-48 rounded-full border border-line bg-surface px-3.5 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+        placeholder={t('coachSquad:yourOwnRole')} className="min-h-10 w-48 rounded-full border border-line bg-surface px-3.5 text-caption text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
       <button type="button" onClick={addOwn} className={pill(false)}>{t('coachSquad:add')}</button>
     </span>
 
   return <form onSubmit={submit} className="grid gap-6 pb-4">
     <fieldset className="grid gap-2">
-      <legend className="mb-2 text-sm font-medium text-ink">{t('coachSquad:mainPosition')}</legend>
+      <legend className="mb-2 text-caption font-medium text-ink">{t('coachSquad:mainPosition')}</legend>
       <div className="flex flex-wrap gap-2">
         {POSITIONS.map(p => <button key={p.value} type="button" aria-pressed={main === p.value} className={pill(main === p.value)}
           onClick={() => { setMain(p.value); setAlso(list => pickMain(p.value, list)); setRefused(false) }}>{t(POSITION_WORD[p.value])}</button>)}
@@ -116,20 +116,20 @@ function Panel({ coachId, player, first, saved, own, saveLabel, saveNeedsChange,
 
     {!main ? null : <>
       <fieldset className="grid gap-4">
-        <legend className="mb-1 text-sm font-medium text-ink">{t('coachSquad:playerRoles')} <span className="font-normal text-ink-3">{t('coachSquad:pickedCount', { count: chosen.length })}</span></legend>
+        <legend className="mb-1 text-caption font-medium text-ink">{t('coachSquad:playerRoles')} <span className="font-normal text-ink-3">{t('coachSquad:pickedCount', { count: chosen.length })}</span></legend>
         {groups.map((group, index) => <div key={group.heading} role="group" aria-label={shown(ROLE_HEADING_WORD, group.heading)} className="grid gap-2">
-          <p className="text-sm text-ink-3">{shown(ROLE_HEADING_WORD, group.heading)}</p>
+          <p className="text-caption text-ink-3">{shown(ROLE_HEADING_WORD, group.heading)}</p>
           <div className="flex flex-wrap gap-2">
             {group.roles.map(role => <button key={role} type="button" aria-pressed={chosen.includes(role)} className={pill(chosen.includes(role))}
               onClick={() => toggleRole(role)}>{shown(ROLE_WORD, role)}</button>)}
             {index === groups.length - 1 && createOwn}
           </div>
         </div>)}
-        {tooMany && <p className="text-sm text-danger">{t('coachSquad:upToRoles', { count: ROLE_COUNT })}</p>}
+        {tooMany && <p className="text-caption text-danger">{t('coachSquad:upToRoles', { count: ROLE_COUNT })}</p>}
       </fieldset>
 
       <fieldset className="grid gap-2">
-        <legend className="mb-2 text-sm font-medium text-ink">{t('coachSquad:canAlsoPlay')} <span className="font-normal text-ink-3">{t('coachSquad:upTo2')}</span></legend>
+        <legend className="mb-2 text-caption font-medium text-ink">{t('coachSquad:canAlsoPlay')} <span className="font-normal text-ink-3">{t('coachSquad:upTo2')}</span></legend>
         <div className="flex flex-wrap gap-2">
           {POSITIONS.filter(p => p.value !== main).map(p => {
             const on = also.includes(p.value), full = !on && also.length >= 2
@@ -137,19 +137,19 @@ function Panel({ coachId, player, first, saved, own, saveLabel, saveNeedsChange,
               onClick={() => { const next = toggleAlso(also, p.value, main); setAlso(next.also); setRefused(next.refused) }}>{t(POSITION_WORD[p.value])}</button>
           })}
         </div>
-        <p role="status" className="min-h-5 text-sm text-ink-2">{refused ? t('coachSquad:upToTwoRefused') : ''}</p>
+        <p role="status" className="min-h-5 text-caption text-ink-2">{refused ? t('coachSquad:upToTwoRefused') : ''}</p>
       </fieldset>
     </>}
 
     <section aria-labelledby={`history-${player.id}`} className="grid gap-2 rounded-xl bg-raised p-4">
-      <h3 id={`history-${player.id}`} className="text-sm font-medium text-ink">{t('coachSquad:positionOverTime')}</h3>
+      <h3 id={`history-${player.id}`} className="text-caption font-medium text-ink">{t('coachSquad:positionOverTime')}</h3>
       {history.isError ? <LoadError what={t('coachSquad:historyWhat', { name: first })} onRetry={() => { void history.refetch() }} />
         : !history.data ? <LoadingSkeleton label={t('coachSquad:loadingHistory', { name: first })} lines={1} />
-        : history.data.length === 0 ? <p className="text-sm text-ink-3">{t('coachSquad:noChangeYet')}</p>
+        : history.data.length === 0 ? <p className="text-caption text-ink-3">{t('coachSquad:noChangeYet')}</p>
         : <ol className="m-0 grid list-none gap-2 p-0">
           {history.data.map((change, index) => <li key={`${change.at}-${index}`} className="flex flex-wrap items-baseline justify-between gap-x-3">
-            <span className="text-sm font-medium text-ink">{isPosition(change.to) ? t(POSITION_WORD[change.to]) : change.to}</span>
-            <span className="text-sm text-ink-3">{change.from ? t('coachSquad:fromPosition', { position: isPosition(change.from) ? t(POSITION_WORD[change.from]) : change.from }) : t('coachSquad:firstPlaced')}, {when(change.at)}</span>
+            <span className="text-caption font-medium text-ink">{isPosition(change.to) ? t(POSITION_WORD[change.to]) : change.to}</span>
+            <span className="text-caption text-ink-3">{change.from ? t('coachSquad:fromPosition', { position: isPosition(change.from) ? t(POSITION_WORD[change.from]) : change.from }) : t('coachSquad:firstPlaced')}, {when(change.at)}</span>
           </li>)}
         </ol>}
     </section>

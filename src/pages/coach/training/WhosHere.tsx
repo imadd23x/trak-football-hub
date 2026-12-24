@@ -68,14 +68,14 @@ export function WhosHere({ training, plan, onPlan, onSaved }: {
 
   return <>
     {sessionId && !editing ? <section aria-label={t('coachTraining:register')} className="arc flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface px-5 py-3.5">
-      <p className="min-w-0 flex-1 text-[15px] text-ink"><span className="font-medium">{size ? t('coachTraining:hereOf', { count: count ?? '…', size }) : t('coachTraining:hereOnly', { count: count ?? '…' })}</span>
+      <p className="min-w-0 flex-1 text-body text-ink"><span className="font-medium">{size ? t('coachTraining:hereOf', { count: count ?? '…', size }) : t('coachTraining:hereOnly', { count: count ?? '…' })}</span>
         <span className="text-ink-3">{t('coachTraining:registerSaved')}</span></p>
       {/* TRAK-456: Edit is a pencil, never the word. */}
       <EditIcon label={t('coachTraining:change')} onClick={() => setEditing(true)} />
     </section>
       : <section aria-labelledby="register" className="arc grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-        <h2 id="register" className="text-lg font-medium text-ink">{t('coachTraining:untick')}</h2>
-        {registerWhy && !sessionId ? <p className="text-sm text-ink-2">{registerWhy === 'The register opens once the event has started'
+        <h2 id="register" className="text-heading font-medium text-ink">{t('coachTraining:untick')}</h2>
+        {registerWhy && !sessionId ? <p className="text-caption text-ink-2">{registerWhy === 'The register opens once the event has started'
           ? t('coachTraining:hereOpens') : t('coachTraining:hereWhy', { why: whyWord(registerWhy) })}</p>
           : user && <TakeRegister wide eventId={training.id} coachId={user.id} sessionId={sessionId} squad={training.squad ?? null}
             onSaved={() => {
@@ -87,15 +87,15 @@ export function WhosHere({ training, plan, onPlan, onSaved }: {
       </section>}
 
     {!parts.length ? <section aria-labelledby="today" className="arc grid justify-items-start gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-      <h2 id="today" className="text-lg font-medium text-ink">{t('coachTraining:noPlanToday')}</h2>
-      <p className="text-sm text-ink-2">{t('coachTraining:registerAnyway')}</p>
+      <h2 id="today" className="text-heading font-medium text-ink">{t('coachTraining:noPlanToday')}</h2>
+      <p className="text-caption text-ink-2">{t('coachTraining:registerAnyway')}</p>
       <Button variant="secondary" onClick={() => onPlan()}>{t('coachTraining:planSession')}</Button>
     </section>
       : <section aria-labelledby="today" className={`arc grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6 ${checked ? '' : 'opacity-60'}`}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="grid gap-2">
-            <h2 id="today" className="text-lg font-medium text-ink">{checked ? t('coachTraining:todaysPlanFor', { players: players(count) }) : size ? t('coachTraining:yourPlanForAll', { size }) : t('coachTraining:yourPlanForSquad')}</h2>
-            <p className="text-sm text-ink-3">{!checked ? t('coachTraining:checksOnceDone')
+            <h2 id="today" className="text-heading font-medium text-ink">{checked ? t('coachTraining:todaysPlanFor', { players: players(count) }) : size ? t('coachTraining:yourPlanForAll', { size }) : t('coachTraining:yourPlanForSquad')}</h2>
+            <p className="text-caption text-ink-3">{!checked ? t('coachTraining:checksOnceDone')
               : count === size ? t('coachTraining:everyoneWorks')
               : [changes ? t('coachTraining:partsNeed', { count: changes }) : '',
                 stuck ? t('coachTraining:partsStuck', { count: stuck, players: players(count) }) : '',
@@ -112,7 +112,7 @@ export function WhosHere({ training, plan, onPlan, onSaved }: {
         </ol>
       </section>}
 
-    {problem && <p role="alert" className="text-[15px] text-danger">{problem}</p>}
+    {problem && <p role="alert" className="text-body text-danger">{problem}</p>}
     {checked && parts.length > 0 && <div className="arc flex justify-end">
       <Button size="lg" loading={save.isPending} onClick={saveToday}>{t('coachTraining:saveTodaysPlan')}</Button>
     </div>}
@@ -137,22 +137,22 @@ function PartColumn({ part, index, squad, adaptation, choice, onChoose, onChange
     : adaptation.status === 'swap' ? { label: t('coachTraining:swap'), tone: 'needs' as const } : { label: t('coachTraining:checkIt'), tone: 'fact' as const }
   const offer = adaptation && (adaptation.status === 'adjust' || (adaptation.status === 'swap' && !!adaptation.alt))
   return <article aria-label={part.name} className="flex h-full flex-col gap-2 rounded-xl border border-line p-3.5">
-    <span className="text-[13px] text-ink-3">{partLine(part, index)}</span>
+    <span className="text-meta text-ink-3">{partLine(part, index)}</span>
     {badge && <StatusPill size="sm" tone={badge.tone}>{badge.label}</StatusPill>}
-    <p className="text-[15px] font-medium text-ink break-words">{shown?.name ?? t('coachTraining:noDrillYet')}</p>
-    <p className="text-[13px] text-ink-3">{t('coachHome:minutes', { count: part.minutes })}{lib && shown
+    <p className="text-body font-medium text-ink break-words">{shown?.name ?? t('coachTraining:noDrillYet')}</p>
+    <p className="text-meta text-ink-3">{t('coachHome:minutes', { count: part.minutes })}{lib && shown
       ? t('coachTraining:plannedDetail', { detail: [shown.numbers, shown.area].filter(Boolean).join(', ') })
       : planned?.ok && squad ? t('coachTraining:plannedFor', { squad, text: planned.text }) : ''}</p>
     {adaptation && (adaptation.status === 'same'
-      ? <p className="text-sm text-brand">{adaptation.message}</p>
+      ? <p className="text-caption text-brand">{adaptation.message}</p>
       // TRAK-959: no sparkle; the word says what it is ("Suggestion:").
-      : <p className="rounded-lg bg-raised p-3 text-sm text-ink">
+      : <p className="rounded-lg bg-raised p-3 text-caption text-ink">
         {adaptation.status === 'unknown' ? adaptation.message : <><span className="font-medium">{t('coachTraining:trakSuggests')}</span> {adaptation.message}</>}</p>)}
     <div className="mt-auto grid justify-items-start gap-1.5 pt-1">
       {offer && <SegmentedControl label={t('coachTraining:whatToDo', { part: part.name })} value={choice}
         options={[{ value: 'use', label: t('coachTraining:useIt') }, { value: 'keep', label: t('coachTraining:keep') }]} onValueChange={value => onChoose(value as Choice)} />}
       {adaptation && <button type="button" onClick={onChange}
-        className="min-h-9 rounded text-sm font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        className="min-h-9 rounded text-caption font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
         {t('coachTraining:changeMyself')}</button>}
     </div>
   </article>

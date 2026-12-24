@@ -136,7 +136,7 @@ export default function CoachFeedbackPage() {
 
         <section aria-label={t('coachAssess:fbTitle')} className="rounded-2xl border border-line p-4" style={{ background: 'rgb(var(--t-surface))' }}>
           {failed ? (
-            <p role="alert" className="text-[12px] text-ink-2" style={{ fontFamily: 'var(--t-font)' }}>
+            <p role="alert" className="text-note text-ink-2" style={{ fontFamily: 'var(--t-font)' }}>
               {t('coachAssess:couldntLoadPlayers')}{' '}
               <button type="button" onClick={retry} className="underline text-brand">{t('common:retry')}</button>
             </p>
@@ -144,12 +144,12 @@ export default function CoachFeedbackPage() {
             <LoadingSkeleton label={t('coachAssess:loadingPlayers')} lines={2} avatar rows={4} />
           ) : overview.players === 0 ? (
             <div>
-              <p className="text-[13px] font-medium text-ink-2" style={{ fontFamily: 'var(--t-font)' }}>{t('coachSquad:preparingTitle')}</p>
-              <p className="text-[10px] mt-1 text-ink-3" style={{ fontFamily: 'var(--t-font-mono)' }}>{t('coachSquad:preparingBody')}</p>
+              <p className="text-meta font-medium text-ink-2" style={{ fontFamily: 'var(--t-font)' }}>{t('coachSquad:preparingTitle')}</p>
+              <p className="text-note mt-1 text-ink-3" style={{ fontFamily: 'var(--t-font-mono)' }}>{t('coachSquad:preparingBody')}</p>
             </div>
           ) : overview.rows.length === 0 ? (
             // Everyone left is waiting for a parent: nothing can be said about them yet.
-            <p className="text-[12px] text-ink-2" style={{ fontFamily: 'var(--t-font)' }}>{t('coachAssess:waitingApproval')}</p>
+            <p className="text-note text-ink-2" style={{ fontFamily: 'var(--t-font)' }}>{t('coachAssess:waitingApproval')}</p>
           ) : (
             asTable ? <FeedbackTable rows={overview.rows} show={show} onShow={setShow}
               onOpen={id => navigate(`/coach/squad/player/${id}`)}
@@ -165,12 +165,12 @@ export default function CoachFeedbackPage() {
                   <PlayerFace name={row.name} playerId={row.playerId} size="sm" className="arc flex-shrink-0" aria-hidden />
                   <div className="min-w-0 flex-1">
                     <p className="flex items-baseline justify-between gap-2">
-                      <span className="truncate text-[13px] font-medium text-ink" style={{ fontFamily: 'var(--t-font)' }}>{row.name}</span>
+                      <span className="truncate text-meta font-medium text-ink" style={{ fontFamily: 'var(--t-font)' }}>{row.name}</span>
                       {/* The word, never colour alone. */}
-                      <span className="flex-shrink-0 text-[13px] font-medium" style={{ color: LEVEL[row.level].text }}>{t(LEVEL[row.level].word)}</span>
+                      <span className="flex-shrink-0 text-meta font-medium" style={{ color: LEVEL[row.level].text }}>{t(LEVEL[row.level].word)}</span>
                     </p>
                     {row.reasons.map(reason => (
-                      <p key={reason} className="text-[11px] text-ink-2 mt-1" style={{ fontFamily: 'var(--t-font)' }}>{reason}</p>
+                      <p key={reason} className="text-note text-ink-2 mt-1" style={{ fontFamily: 'var(--t-font)' }}>{reason}</p>
                     ))}
                   </div>
                 </li>
@@ -207,7 +207,7 @@ function FeedbackTable({ rows, show, onShow, onOpen, onAssess }: {
       </LayoutGroup>
       <table className="w-full text-left" style={{ fontFamily: 'var(--t-font)' }}>
         <thead>
-          <tr className="text-sm text-ink-2">
+          <tr className="text-caption text-ink-2">
             <th className="font-medium py-2 pr-3">{t('nav:player')}</th>
             <th className="font-medium py-2 pr-3">{t('coachAssess:status')}</th>
             <th className="font-medium py-2 pr-3">{t('coachAssess:why')}</th>
@@ -219,17 +219,17 @@ function FeedbackTable({ rows, show, onShow, onOpen, onAssess }: {
             <tr key={row.playerId} className="border-t border-line hover:bg-raised">
               <td className="py-2.5 pr-3">
                 <button type="button" onClick={() => onOpen(row.playerId)} aria-label={t('coachAssess:openProfile', { name: row.name })}
-                  className="flex items-center gap-3 text-left text-[13px] font-medium text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+                  className="flex items-center gap-3 text-left text-meta font-medium text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
                   <PlayerFace name={row.name} playerId={row.playerId} size="sm" className="arc flex-shrink-0" aria-hidden />
                   {row.name}
                 </button>
               </td>
               <td className="py-2.5 pr-3">
-                <span className="text-sm font-medium" style={{ color: LEVEL[row.level].text }}>
+                <span className="text-caption font-medium" style={{ color: LEVEL[row.level].text }}>
                   {t(LEVEL[row.level].word)}
                 </span>
               </td>
-              <td className="py-2.5 pr-3 text-[12px] text-ink-2">{row.reasons.join(', ')}</td>
+              <td className="py-2.5 pr-3 text-note text-ink-2">{row.reasons.join(', ')}</td>
               <td className="py-2.5 text-right">
                 {/* TRAK-423: the same small button as Home's Needs you. */}
                 <span className="arc"><Button size="sm" className="pine-buttons" aria-label={t('coachSquad:assessName', { name: row.name })} onClick={() => onAssess(row.playerId)}>

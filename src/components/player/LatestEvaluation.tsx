@@ -52,14 +52,14 @@ export function LatestReport({ childId, readerId, as }: { childId: string; reade
   const fresh = !wasOpened(readerId, childId, 'report', latest.evaluation_id, latest.sent_at)
   return <section aria-labelledby="latest-report" className="arc grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
     <div className="flex items-center justify-between gap-3">
-      <h2 id="latest-report" className="text-lg font-medium text-ink">{t('common:latestReport')}</h2>
-      <span className="flex items-center gap-2 text-sm text-ink-3">
+      <h2 id="latest-report" className="text-heading font-medium text-ink">{t('common:latestReport')}</h2>
+      <span className="flex items-center gap-2 text-caption text-ink-3">
         {reportMonth(latest.report.report_day)}{fresh && <StatusPill tone="needs" size="sm">{t('common:new')}</StatusPill>}
       </span>
     </div>
     {now && <BandBars assessment={now} />}
     <Link to={`/${as}/report/${encodeURIComponent(latest.evaluation_id)}`}
-      className="inline-flex min-h-11 items-center justify-self-start text-sm font-medium text-brand underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+      className="inline-flex min-h-11 items-center justify-self-start text-caption font-medium text-brand underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-primary rounded-md">
       {t('common:openReport')}
     </Link>
   </section>

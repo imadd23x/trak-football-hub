@@ -41,7 +41,7 @@ function CalendarLink({ to, label }: { to: string; label?: string }) {
 
 export function HomeTitle({ children }: { children: ReactNode }) {
   return (
-    <h1 className="truncate text-[19px] font-semibold text-ink/90"
+    <h1 className="truncate text-heading font-semibold text-ink/90"
       style={{ fontFamily: 'var(--t-font)', letterSpacing: '-0.02em' }}>
       {children}
     </h1>

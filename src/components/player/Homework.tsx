@@ -31,7 +31,7 @@ export function HomeworkDone({ homework, today, wide = false }: { homework: MyHo
   const mark = useMarkHomeworkDone()
   const online = useOnline()
   if (doneThisWeek(homework, today) >= homework.per_week) {
-    return <span className={`flex items-center gap-1.5 text-sm font-medium text-ink ${wide ? 'justify-center' : ''}`}>
+    return <span className={`flex items-center gap-1.5 text-caption font-medium text-ink ${wide ? 'justify-center' : ''}`}>
       <Check size={16} aria-hidden="true" />{t('common:homeworkWeekDone')}
     </span>
   }
@@ -48,12 +48,12 @@ export function HomeworkRow({ homework, today, line = true }: { homework: MyHome
   const { t } = useTranslation()
   return <article className="grid gap-3 px-5 py-4" style={line ? { borderTop: '1px solid var(--border-subtle)' } : undefined}>
     <div className="grid min-w-0 gap-1.5">
-      <h3 className="break-words text-base font-medium text-ink">
+      <h3 className="break-words text-body font-medium text-ink">
         <Link to={homeworkPath(homework.id)} className="rounded-md underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-brand">
           {homeworkName(homework)}
         </Link>
       </h3>
-      <p className="text-sm text-ink-3">{t('common:homeworkWeekLine', { done: doneThisWeek(homework, today), times: homework.per_week })}</p>
+      <p className="text-caption text-ink-3">{t('common:homeworkWeekLine', { done: doneThisWeek(homework, today), times: homework.per_week })}</p>
     </div>
     <div><HomeworkDone homework={homework} today={today} /></div>
   </article>

@@ -37,7 +37,7 @@ export default function ParentProfilePage() {
   return (
     <MobileShell>
       <div className="flex items-center justify-between pt-3 pb-2 border-b border-line">
-        <span className="text-[16px] font-medium text-ink" style={{ fontFamily: 'var(--t-font)' }}>Profile</span>
+        <span className="text-body font-medium text-ink" style={{ fontFamily: 'var(--t-font)' }}>Profile</span>
       </div>
 
       <div className="pt-3.5 pb-4 space-y-4">
@@ -47,11 +47,11 @@ export default function ParentProfilePage() {
           <div className="flex justify-center mb-3">
             <Avatar name={profile?.full_name || 'Parent'} size="xl" className="arc" aria-hidden />
           </div>
-          <p className="text-[20px] font-semibold text-ink tracking-tight" style={{ fontFamily: 'var(--t-font)', letterSpacing: '-0.02em' }}>
+          <p className="text-card font-semibold text-ink tracking-tight" style={{ fontFamily: 'var(--t-font)', letterSpacing: '-0.02em' }}>
             {profile?.full_name || 'Parent'}
           </p>
           {/* TRAK-73: the account, and how many children it follows. */}
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-caption text-muted-foreground mt-1">
             {loading || children.length === 0 ? 'Parent account'
               : `Parent account with ${children.length} ${children.length === 1 ? 'child' : 'children'} linked`}
           </p>
@@ -85,7 +85,7 @@ export default function ParentProfilePage() {
             </div>
             <div>
               <MetadataLabel text="HOW TRAK WORKS" />
-              <p className="text-[12px] text-ink-2 mt-1" style={{ fontFamily: 'var(--t-font)' }}>
+              <p className="text-note text-ink-2 mt-1" style={{ fontFamily: 'var(--t-font)' }}>
                 Performance bands & rating engine
               </p>
             </div>
@@ -104,7 +104,7 @@ export default function ParentProfilePage() {
             </div>
             <div>
               <MetadataLabel text="SETTINGS" />
-              <p className="text-[12px] text-ink-2 mt-1" style={{ fontFamily: 'var(--t-font)' }}>
+              <p className="text-note text-ink-2 mt-1" style={{ fontFamily: 'var(--t-font)' }}>
                 Account settings
               </p>
             </div>
@@ -133,8 +133,8 @@ function ChildRow({ parentId, child }: { parentId: string; child: ParentChild })
       <Avatar name={child.name} size="md" />
       <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5">
         <span className="grid flex-auto basis-full gap-0.5 laptop:basis-auto">
-          <span className="text-[15px] font-medium text-ink [overflow-wrap:anywhere]">{child.name}</span>
-          {line && <span className="text-sm text-ink-3">{line}</span>}
+          <span className="text-body font-medium text-ink [overflow-wrap:anywhere]">{child.name}</span>
+          {line && <span className="text-caption text-ink-3">{line}</span>}
         </span>
         {consent.data && <StatusPill tone="done" size="sm">{t('common:consentGiven')}</StatusPill>}
       </span>

@@ -48,7 +48,7 @@ export function EvaluationPitch({ label, shape, starters, open, onOpen }: {
       const on = face.id === open
       const spot = { '--pl': at(x), '--pt': at(topOf(y)), '--ll': at(100 - topOf(y)), '--lt': at(x) } as CSSProperties
       return [<button key={slot} type="button" style={spot} disabled={!face.played} aria-pressed={on} aria-label={said(face)} onClick={() => onOpen(face.id)}
-        className="absolute left-[var(--pl)] top-[var(--pt)] grid -translate-x-1/2 -translate-y-1/2 justify-items-center gap-1.5 rounded-xl text-[12px] font-semibold text-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surface disabled:opacity-40 laptop:left-[var(--ll)] laptop:top-[var(--lt)] laptop:text-[13.5px]">
+        className="absolute left-[var(--pl)] top-[var(--pt)] grid -translate-x-1/2 -translate-y-1/2 justify-items-center gap-1.5 rounded-xl text-note font-semibold text-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surface disabled:opacity-40 laptop:left-[var(--ll)] laptop:top-[var(--lt)]">
         <span className="relative grid">
           <Avatar name={face.name} src={face.picture} size="lg" aria-hidden="true" className={`${ON_PITCH} ${on
             ? '!size-[52px] shadow-[0_0_0_3px_rgb(var(--t-surface)),0_4px_14px_rgb(0_0_0/.3)] laptop:!size-[62px]'
@@ -66,7 +66,7 @@ export function EvaluationBench({ label, faces, open, onOpen }: {
   label: string; faces: Face[]; open: string | null; onOpen: (id: string) => void
 }) {
   return <div className="rounded-2xl bg-pitch px-[18px] pb-4 pt-3.5 text-surface">
-    <h3 className="text-[13.5px] font-semibold text-surface/[.85]">{label}</h3>
+    <h3 className="text-meta font-semibold text-surface/[.85]">{label}</h3>
     <ul className="-mx-1 mt-2.5 flex gap-2.5 overflow-x-auto px-1 pb-1 laptop:grid laptop:grid-cols-4 laptop:overflow-visible">
       {faces.map(face => {
         const on = face.id === open
@@ -79,8 +79,8 @@ export function EvaluationBench({ label, faces, open, onOpen }: {
               {face.done && <span aria-hidden="true" data-mark="done" className={`${TICK} -right-1 -top-1 size-3.5`}><Check size={9} strokeWidth={3.4} /></span>}
             </span>
             <span aria-hidden="true" className="grid min-w-0 leading-tight">
-              <b className="truncate text-sm font-semibold">{lastName(face.name)}</b>
-              <span className="truncate text-xs opacity-70">{face.detail}</span>
+              <b className="truncate text-caption font-semibold">{lastName(face.name)}</b>
+              <span className="truncate text-note opacity-70">{face.detail}</span>
             </span>
           </button>
         </li>

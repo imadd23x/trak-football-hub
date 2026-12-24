@@ -1,3 +1,4 @@
+import { Wordmark } from '@/components/trak/Wordmark'
 import { useState, useSyncExternalStore } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { passwordRecovery } from '@/integrations/supabase/client'
@@ -44,15 +45,10 @@ export default function ResetPassword() {
     >
       {/* Wordmark */}
       <div className="text-center mb-10">
-        <h1
-          className="text-[60px] leading-none text-ink"
-          style={{ fontFamily: 'var(--t-font)', fontWeight: 300, letterSpacing: '-0.04em' }}
-        >
-          TRAK
-        </h1>
+        <Wordmark size={60} />
         <p
-          className="text-ink-3 mt-1 tracking-[0.14em]"
-          style={{ fontFamily: 'var(--t-font)', fontSize: 15 }}
+          className="text-ink-3 mt-1 tracking-[0.14em] text-body"
+          style={{ fontFamily: 'var(--t-font)' }}
         >
           football
         </p>
@@ -60,13 +56,13 @@ export default function ResetPassword() {
 
       <div className="w-full">
         <h2
-          className="text-ink text-[22px] mb-1"
-          style={{ fontFamily: 'var(--t-font)', fontWeight: 300 }}
+          className="text-ink text-card mb-1"
+          style={{ fontFamily: 'var(--t-font)', fontWeight: 400 }}
         >
           {t('signIn:resetTitle')}
         </h2>
         <p
-          className="text-ink-3 text-[12px] mb-7"
+          className="text-ink-3 text-note mb-7"
           style={{ fontFamily: 'var(--t-font)' }}
         >
           {t('signIn:resetRule')}
@@ -74,11 +70,11 @@ export default function ResetPassword() {
 
         {!ready ? (
           <div className="text-center py-8">
-            <p role={recovery.status === 'invalid' ? 'alert' : recovery.status === 'verifying' ? undefined : 'status'} className="text-ink-2 text-sm" style={{ fontFamily: 'var(--t-font)' }}>
+            <p role={recovery.status === 'invalid' ? 'alert' : recovery.status === 'verifying' ? undefined : 'status'} className="text-ink-2 text-caption" style={{ fontFamily: 'var(--t-font)' }}>
               {message || t('signIn:resetVerifying')}
             </p>
             {recovery.status !== 'verifying' && (
-              <button type="button" onClick={() => navigate('/')} className="min-h-11 mt-5 px-5 text-brand text-sm underline underline-offset-4">
+              <button type="button" onClick={() => navigate('/')} className="min-h-11 mt-5 px-5 text-brand text-caption underline underline-offset-4">
                 {recovery.status === 'complete' ? t('signIn:continueToTrak') : t('signIn:returnToTrak')}
               </button>
             )}
@@ -86,7 +82,7 @@ export default function ResetPassword() {
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
 
-            {message && <p role="alert" className="text-ink-2 text-sm">{message}</p>}
+            {message && <p role="alert" className="text-ink-2 text-caption">{message}</p>}
 
             {/* New password */}
             <div className="relative">
@@ -143,10 +139,9 @@ function FloatingInput({
     <div className="relative">
       <label
         htmlFor={id}
-        className="absolute left-4 transition-all pointer-events-none"
+        className={`absolute left-4 transition-all pointer-events-none ${focused || value ? 'text-note' : 'text-caption'}`}
         style={{
           fontFamily: 'var(--t-font)',
-          fontSize: focused || value ? 12 : 14,
           top: focused || value ? 8 : '50%',
           transform: focused || value ? 'none' : 'translateY(-50%)',
           color: focused ? 'rgb(var(--t-brand))' : 'rgb(var(--t-ink-3))',
@@ -165,7 +160,7 @@ function FloatingInput({
         required
         autoComplete="new-password"
         // TRAK-857: the standard's text box, a 3:1 edge (line-strong), as on the sign-in page.
-        className="w-full rounded-xl border border-line-strong bg-ground text-[15px] text-ink outline-none transition-colors focus:border-brand"
+        className="w-full rounded-xl border border-line-strong bg-ground text-body text-ink outline-none transition-colors focus:border-brand"
         style={{ padding: value || focused ? '24px 16px 10px' : '16px', caretColor: 'rgb(var(--t-brand))' }}
       />
     </div>

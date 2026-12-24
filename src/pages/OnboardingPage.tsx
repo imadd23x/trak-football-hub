@@ -20,14 +20,14 @@ const InvitationHelp = ({ linkFailed }: { linkFailed: boolean }) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
   if (!linkFailed) {
-    return <p className="text-sm text-muted-foreground">{t('signIn:setupOpenInvitation')}</p>;
+    return <p className="text-caption text-muted-foreground">{t('signIn:setupOpenInvitation')}</p>;
   }
   return (
     <div className="space-y-3">
-      <h2 className="text-lg text-foreground">{t('signIn:setupLinkUsed')}</h2>
-      <p className="text-sm text-muted-foreground">{t('signIn:setupAlreadySetUp')}</p>
+      <h2 className="text-heading text-foreground">{t('signIn:setupLinkUsed')}</h2>
+      <p className="text-caption text-muted-foreground">{t('signIn:setupAlreadySetUp')}</p>
       <Button className="arc w-full" onClick={() => navigate('/', { replace: true })}>{t('signIn:signIn')}</Button>
-      <p className="text-sm text-muted-foreground">{t('signIn:setupAskNewLink')}</p>
+      <p className="text-caption text-muted-foreground">{t('signIn:setupAskNewLink')}</p>
     </div>
   );
 };
@@ -57,10 +57,10 @@ const OnboardingPage = () => {
   // TRAK-857: a mistyped address gets a page like its neighbours: a way back and a heading.
   if (role !== 'player') return (
     <div className="app-container px-6 py-8">
-      <a href="/" className="text-sm text-muted-foreground hover:text-primary mb-6 inline-block">
+      <a href="/" className="text-caption text-muted-foreground hover:text-primary mb-6 inline-block">
         {t('signIn:setupBack')}
       </a>
-      <h1 className="text-2xl text-foreground">{t('signIn:setupInvalidRole')}</h1>
+      <h1 className="text-title text-foreground">{t('signIn:setupInvalidRole')}</h1>
     </div>
   );
 
@@ -69,11 +69,11 @@ const OnboardingPage = () => {
   // with no session this page explains that instead of showing a form.
   return (
     <div className="app-container px-6 py-8">
-      <a href="/" className="text-sm text-muted-foreground hover:text-primary mb-6 inline-block">
+      <a href="/" className="text-caption text-muted-foreground hover:text-primary mb-6 inline-block">
         {t('signIn:setupBack')}
       </a>
-      <h1 className="text-2xl text-foreground mb-2">{t('signIn:rolePlayer')}</h1>
-      <p className="text-muted-foreground text-sm mb-6">{t('signIn:setupAddedYou')}</p>
+      <h1 className="text-title text-foreground mb-2">{t('signIn:rolePlayer')}</h1>
+      <p className="text-muted-foreground text-caption mb-6">{t('signIn:setupAddedYou')}</p>
       {loading
         ? <div role="status" aria-label={t('signIn:setupLoading')} className="h-40 rounded-xl bg-card/50 animate-pulse" />
         : invited ? <InvitedPlayerSetup key={user?.id} /> : <InvitationHelp linkFailed={linkFailed} />}
@@ -103,7 +103,7 @@ const ExistingGuardianArrival = () => {
   return (
     <div className="app-container px-6 py-8">
       {failed ? <>
-        <p role="alert" className="text-sm text-foreground mb-4">{t('signIn:setupChildAddFailed')}</p>
+        <p role="alert" className="text-caption text-foreground mb-4">{t('signIn:setupChildAddFailed')}</p>
         <Button className="arc" onClick={() => setAttempt(n => n + 1)}>{t('common:retry')}</Button>
       </> : <div role="status" aria-label={t('signIn:setupLoading')} className="h-40 rounded-xl bg-card/50 animate-pulse" />}
     </div>
@@ -114,11 +114,11 @@ const GuardianOnboarding = ({ loading, invited, accountId, linkFailed }: { loadi
   const { t } = useTranslation();
   return (
   <div className="app-container px-6 py-8">
-    <a href="/" className="text-sm text-muted-foreground hover:text-primary mb-6 inline-block">
+    <a href="/" className="text-caption text-muted-foreground hover:text-primary mb-6 inline-block">
       {t('signIn:setupBack')}
     </a>
-    <h1 className="text-2xl text-foreground mb-2">{t('signIn:setupGuardianTitle')}</h1>
-    <p className="text-muted-foreground text-sm mb-6">{t('signIn:setupAddedYou')}</p>
+    <h1 className="text-title text-foreground mb-2">{t('signIn:setupGuardianTitle')}</h1>
+    <p className="text-muted-foreground text-caption mb-6">{t('signIn:setupAddedYou')}</p>
     {loading
       ? <div role="status" aria-label={t('signIn:setupLoading')} className="h-40 rounded-xl bg-card/50 animate-pulse" />
       : invited
@@ -133,11 +133,11 @@ const StaffSetUpByTrak = () => {
   const { t } = useTranslation();
   return (
   <div className="app-container px-6 py-8">
-    <a href="/" className="text-sm text-muted-foreground hover:text-primary mb-6 inline-block">
+    <a href="/" className="text-caption text-muted-foreground hover:text-primary mb-6 inline-block">
       {t('signIn:setupBack')}
     </a>
-    <h1 className="text-2xl text-foreground mb-2">{t('signIn:staffTitle')}</h1>
-    <p className="text-muted-foreground text-sm leading-relaxed">
+    <h1 className="text-title text-foreground mb-2">{t('signIn:staffTitle')}</h1>
+    <p className="text-muted-foreground text-caption leading-relaxed">
       {t('signIn:staffText')}
     </p>
   </div>

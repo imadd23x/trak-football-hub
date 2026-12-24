@@ -197,8 +197,7 @@ do what its row says.
 
 | Rule | Issue | Until it lands |
 |---|---|---|
-| Named text sizes, four weights | TRAK-980 | Use the Tailwind class of the same size (`colour-and-type.md`). Add no size outside the list |
-| One section heading | TRAK-981 | Coach and parent: `text-lg font-medium text-ink` on the `h2`. Player and academy: `SectionLabel`, which changes in one place |
+| One section heading | TRAK-981 | Coach and parent: `text-heading font-medium text-ink` on the `h2`. Player and academy: `SectionLabel`, which changes in one place |
 | One page header | TRAK-982 | Coach: `PageTop`. Other roles: reuse that role's nearest header. Don't draw a ninth |
 | Tabs, segmented controls, chips | TRAK-983 | New screens follow the rule now |
 | A player's look changes colours only | TRAK-984 | Don't add a font, a corner or a piece per look |
@@ -232,8 +231,8 @@ about a second. Each line keeps the day's count as its ceiling. In its first wee
 | Rule | Check | Count on 21 Dec 2026 |
 |---|---|---|
 | Colour | no hard-coded colours in screens (`hard-coded-colours.test.ts`, live) | 0 |
-| Text sizes | no `text-[…]`, no size outside the named list | 51 sizes |
-| Weights | only the four weights | 7 weights |
+| Text sizes | no `text-[…]`, no size outside the named list (`text-sizes-trak980.test.ts`, live) | 0 |
+| Weights | only the four weights (the same test, live) | 0 |
 | Headings | headings come from the shared heading piece | 108 recipes |
 | Buttons | no `<button className=` outside the shared set | 275 |
 | Cards | no hand-built card shell | 191 |

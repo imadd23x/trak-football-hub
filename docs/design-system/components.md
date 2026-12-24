@@ -24,7 +24,7 @@ One style on every role (Imad, 22 Dec): 18 px medium, sentence case, `ink`. No s
 heading element.
 
 Until TRAK-981 lands, `SectionLabel` still draws 12 px small capitals. Coach and parent screens write
-`text-lg font-medium text-ink` on the section's `h2`; player and academy screens use `SectionLabel`, which changes in
+`text-heading font-medium text-ink` on the section's `h2`; player and academy screens use `SectionLabel`, which changes in
 one place.
 
 ## StatusPill

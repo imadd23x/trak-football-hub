@@ -121,7 +121,7 @@ function CoachWeek({ coachId, version, games, inView, squadLabel, squadOf, label
         {item.step === 'review' && item.row
           ? <div className="grid gap-3">
               <Link to={`/coach/matches/${item.row.id}?tab=evaluation`}
-                className="flex min-h-11 w-full items-center justify-center rounded-xl bg-raised text-[14px] font-medium text-ink focus-visible:ring-2 focus-visible:ring-primary">
+                className="flex min-h-11 w-full items-center justify-center rounded-xl bg-raised text-caption font-medium text-ink focus-visible:ring-2 focus-visible:ring-primary">
                 {t('coachHome:openReview')}</Link>
             </div>
           : event.sessionId

@@ -32,7 +32,7 @@ export function MatchesByPosition({ played, main }: { played: LinesPlayed; main:
   const { t } = useTranslation()
   const most = Math.max(1, ...Object.values(played))
   return <div className="grid gap-2">
-    <p className="text-sm font-bold text-ink-2" aria-hidden="true">{t('coachSquad:matchesByPosition')}</p>
+    <p className="text-caption font-semibold text-ink-2" aria-hidden="true">{t('coachSquad:matchesByPosition')}</p>
     <div role="img" aria-label={`${t('coachSquad:matchesByPosition')}: ${POSITIONS.map(p => `${t(POSITION_WORD[p.value])} ${played[p.value] ?? 0}`).join(', ')}`}
       className="relative grid h-[118px] grid-cols-[.75fr_1fr_1fr_1fr] overflow-hidden rounded-xl border-2 border-pitch/40 bg-pitch/10">
       <i aria-hidden="true" className="absolute inset-y-0 left-1/2 -ml-px w-0.5 bg-pitch/40" />
@@ -44,9 +44,9 @@ export function MatchesByPosition({ played, main }: { played: LinesPlayed; main:
         return <div key={value} aria-hidden="true" data-line={value}
           className={`relative z-[1] flex flex-col items-center justify-center gap-px p-1 text-center text-ink [&+&]:border-l [&+&]:border-dashed [&+&]:border-pitch/40 ${value === main ? 'rounded-lg ring-2 ring-inset ring-brand' : ''}`}
           style={{ background: count ? `rgb(var(--t-pitch) / ${(0.12 + (count / most) * 0.33).toFixed(2)})` : undefined }}>
-          <span className="whitespace-nowrap text-[11px] font-bold tracking-wide text-ink-2">{shortWord(value)}{value === main ? ` (${t('coachSquad:mainShort').toLocaleLowerCase()})` : ''}</span>
-          <b className="text-[26px] font-bold leading-none tracking-tight">{count || '–'}</b>
-          <span className="min-h-[13px] text-[11px] text-ink-2">{count ? t('coachSquad:matchWord', { count }) : ''}</span>
+          <span className="whitespace-nowrap text-note font-semibold tracking-wide text-ink-2">{shortWord(value)}{value === main ? ` (${t('coachSquad:mainShort').toLocaleLowerCase()})` : ''}</span>
+          <b className="text-title font-semibold leading-none tracking-tight">{count || '–'}</b>
+          <span className="min-h-[13px] text-note text-ink-2">{count ? t('coachSquad:matchWord', { count }) : ''}</span>
         </div>
       })}
     </div>

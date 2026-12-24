@@ -38,7 +38,7 @@ export function Section<T>({ label, action, read, empty, what, isEmpty = nothing
   const { data, isError, isFetching = false, refetch } = read
   const loading = data === undefined && !isError
   const body = data !== undefined
-    ? isEmpty(data) ? <p className="text-sm text-ink-3">{empty}</p> : children(data)
+    ? isEmpty(data) ? <p className="text-caption text-ink-3">{empty}</p> : children(data)
     : isError ? <LoadError what={what} onRetry={() => { refetch() }} retrying={isFetching} /> : null
   return <section aria-labelledby={label ? id : undefined} className="arc grid gap-3">
     {label && <SectionLabel id={id} action={action}>{label}</SectionLabel>}

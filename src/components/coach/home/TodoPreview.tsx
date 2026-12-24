@@ -26,13 +26,13 @@ export function TodoPreview({ kind, eventId, themes }: { kind: PreviewKind; even
 }
 
 function Box({ label, children }: { label: string; children: ReactNode }) {
-  return <dl aria-label={label} className="mt-2 grid max-w-[460px] gap-0 rounded-xl border border-line bg-raised px-3 text-[14px]">{children}</dl>
+  return <dl aria-label={label} className="mt-2 grid max-w-[460px] gap-0 rounded-xl border border-line bg-raised px-3 text-caption">{children}</dl>
 }
 function Row({ name, value, end }: { name: string; value: ReactNode; end?: ReactNode }) {
   return <div className="grid grid-cols-[84px_minmax(0,1fr)_auto] items-baseline gap-3 border-t border-line py-2 first:border-t-0">
-    <dt className="text-xs font-semibold text-ink-3">{name}</dt>
+    <dt className="text-note font-semibold text-ink-3">{name}</dt>
     <dd className="min-w-0 text-ink">{value}</dd>
-    {end ? <dd className="text-[13px] tabular-nums text-ink-3">{end}</dd> : <span />}
+    {end ? <dd className="text-meta tabular-nums text-ink-3">{end}</dd> : <span />}
   </div>
 }
 function Waiting({ query, what }: { query: { isError: boolean; refetch: () => unknown }; what: string }) {
@@ -79,8 +79,8 @@ function MatchPlan({ eventId }: { eventId: string }) {
     className={`mt-3 grid gap-4 rounded-xl border border-line bg-surface p-4 text-ink laptop:p-5 ${side ? 'tablet:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)] tablet:gap-6' : ''}`}>
     <div className="min-w-0">
       <div className={`flex items-center justify-between gap-3 ${ARRIVE}`} style={after(step++)}>
-        <h3 className="text-base font-semibold">{t((plan.data?.format ?? 11) === 11 ? 'coachHome:previewStartingXI' : 'coachHome:previewStarting')}</h3>
-        {formation && <span className="flex-none rounded-sm bg-brand px-2.5 py-1 font-kit text-[22px] leading-none text-on-brand">
+        <h3 className="text-body font-semibold">{t((plan.data?.format ?? 11) === 11 ? 'coachHome:previewStartingXI' : 'coachHome:previewStarting')}</h3>
+        {formation && <span className="flex-none rounded-sm bg-brand px-2.5 py-1 font-kit kit-row leading-none text-on-brand">
           <span className="sr-only">{t('coachHome:formation')} </span>{formation}
         </span>}
       </div>
@@ -88,21 +88,21 @@ function MatchPlan({ eventId }: { eventId: string }) {
       {lines.length ? <dl className="mt-2 tablet:grid tablet:grid-cols-[max-content_minmax(0,1fr)] tablet:gap-x-4">
         {lines.map((line, i) => <div key={i} style={after(step++)}
           className={`grid gap-1.5 border-t border-line-soft py-2.5 first:border-t-0 tablet:col-span-2 tablet:grid-cols-subgrid tablet:items-center tablet:gap-x-4 ${ARRIVE}`}>
-          {line.word && <dt className="text-sm text-ink-3">{t(LINE_WORD[line.word])}</dt>}
-          <dd className={line.word ? '' : 'tablet:col-span-2'}>{line.names.length ? <Names names={line.names} /> : <span className="text-sm text-ink-3">{t('coachHome:previewNone')}</span>}</dd>
+          {line.word && <dt className="text-caption text-ink-3">{t(LINE_WORD[line.word])}</dt>}
+          <dd className={line.word ? '' : 'tablet:col-span-2'}>{line.names.length ? <Names names={line.names} /> : <span className="text-caption text-ink-3">{t('coachHome:previewNone')}</span>}</dd>
         </div>)}
-      </dl> : <p className={`mt-2 text-sm text-ink-3 ${ARRIVE}`} style={after(step++)}>{t('coachHome:previewNone')}</p>}
+      </dl> : <p className={`mt-2 text-caption text-ink-3 ${ARRIVE}`} style={after(step++)}>{t('coachHome:previewNone')}</p>}
     </div>
     {side && <div className="grid min-w-0 content-start gap-4 border-t border-line-soft pt-4 tablet:border-l tablet:border-t-0 tablet:pl-6 tablet:pt-0">
       {bench.length > 0 && <section className={ARRIVE} style={after(step++)}>
-        <h3 className="flex flex-wrap items-baseline gap-x-2 text-base font-semibold">{t('common:bench')}
-          <span className="text-sm font-normal text-ink-3">{t('coachHome:playersCount', { count: bench.length })}</span></h3>
+        <h3 className="flex flex-wrap items-baseline gap-x-2 text-body font-semibold">{t('common:bench')}
+          <span className="text-caption font-normal text-ink-3">{t('coachHome:playersCount', { count: bench.length })}</span></h3>
         <Names names={bench} quiet className="mt-2" />
       </section>}
       {goals.length > 0 && <section className={`${bench.length ? 'border-t border-line-soft pt-4' : ''} ${ARRIVE}`} style={after(step++)}>
-        <h3 className="text-base font-semibold">{t('coachHome:previewGoals')}</h3>
+        <h3 className="text-body font-semibold">{t('coachHome:previewGoals')}</h3>
         <ol className="mt-2 grid gap-2">{goals.map((goal, i) => <li key={i} className="flex items-start gap-2.5">
-          <span aria-hidden="true" className="grid size-6 flex-none place-items-center rounded-full bg-raised text-xs font-semibold tabular-nums">{i + 1}</span>
+          <span aria-hidden="true" className="grid size-6 flex-none place-items-center rounded-full bg-raised text-note font-semibold tabular-nums">{i + 1}</span>
           <span className="min-w-0 pt-0.5 [overflow-wrap:anywhere]">{goal}</span>
         </li>)}</ol>
       </section>}
@@ -117,7 +117,7 @@ const LINE_WORD = { Goalkeeper: 'coachSquad:positionGoalkeeper', Defender: 'coac
 
 function Names({ names, quiet = false, className = '' }: { names: string[]; quiet?: boolean; className?: string }) {
   return <ul className={`flex flex-wrap gap-1.5 ${className}`}>
-    {names.map((name, i) => <li key={i} className={`max-w-full rounded-sm px-2 py-1 text-sm font-medium [overflow-wrap:anywhere] ${quiet ? 'bg-ground text-ink-2' : 'bg-raised text-ink'}`}>{name}</li>)}
+    {names.map((name, i) => <li key={i} className={`max-w-full rounded-sm px-2 py-1 text-caption font-medium [overflow-wrap:anywhere] ${quiet ? 'bg-ground text-ink-2' : 'bg-raised text-ink'}`}>{name}</li>)}
   </ul>
 }
 

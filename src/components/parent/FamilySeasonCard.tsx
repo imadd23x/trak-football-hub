@@ -24,23 +24,23 @@ export function FamilySeasonCard({ child }: { child: ParentChild }) {
     // pine edge and ring and grey capitals).
     <section aria-label={t('nav:seasonPlan')} className="arc mb-3.5 grid gap-3 rounded-2xl border border-line bg-surface p-4">
       <div className="flex items-center justify-between gap-2.5">
-        <h2 className="text-[18px] font-medium text-ink" style={font}>{t('nav:seasonPlan')}</h2>
+        <h2 className="text-heading font-medium text-ink" style={font}>{t('nav:seasonPlan')}</h2>
         {plan.is_new && <StatusPill tone="needs" size="sm">{t('common:new')}</StatusPill>}
       </div>
       <div className="grid gap-2.5">
-        <h3 className="text-[15px] font-medium text-ink-2" style={font}>{t('family:squadObjectives')}</h3>
+        <h3 className="text-body font-medium text-ink-2" style={font}>{t('family:squadObjectives')}</h3>
         <ul className="m-0 grid list-none gap-2.5 p-0">
-          {plan.season_objectives.map(o => <li key={o.id} className="text-[16px] font-medium text-ink" style={font}>{shownObjective(o.title)}</li>)}
+          {plan.season_objectives.map(o => <li key={o.id} className="text-body font-medium text-ink" style={font}>{shownObjective(o.title)}</li>)}
         </ul>
       </div>
       <hr className="m-0 border-0 border-t border-line" />
       <div className="grid gap-2.5">
-        <h3 className="text-[15px] font-medium text-ink-2" style={font}>{t('family:childObjectives', { name: firstName(child) })}</h3>
+        <h3 className="text-body font-medium text-ink-2" style={font}>{t('family:childObjectives', { name: firstName(child) })}</h3>
         <ul className="m-0 grid list-none gap-2.5 p-0">
           {plan.objectives.map(o => {
             const word = objectiveWord(o)
             return <li key={o.id} className="flex items-start justify-between gap-2.5">
-              <span className="text-[16px] font-medium text-ink" style={font}>{shownObjective(o.title)}</span>
+              <span className="text-body font-medium text-ink" style={font}>{shownObjective(o.title)}</span>
               {word && <ObjectiveStatusChip status={word} />}
             </li>
           })}

@@ -13,8 +13,8 @@ export function SquadAverage({ assessments, total, children }: { assessments: As
   const average = useMemo(() => squadAverage(assessments), [assessments])
   return <section aria-labelledby="squad-average" className="arc grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-      <h2 id="squad-average" className="text-lg font-medium text-ink">{t('coachSquad:squadAverage')}</h2>
-      <span className="text-sm text-ink-3">{t('coachSquad:assessedOf', { count: average.assessed, total })}</span>
+      <h2 id="squad-average" className="text-heading font-medium text-ink">{t('coachSquad:squadAverage')}</h2>
+      <span className="text-caption text-ink-3">{t('coachSquad:assessedOf', { count: average.assessed, total })}</span>
     </div>
     <div className="grid gap-4 laptop:grid-cols-2 laptop:gap-x-10">
       {average.bands.map(({ key, value }) => {

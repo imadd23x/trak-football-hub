@@ -28,7 +28,7 @@ function EvaluationProgress({ assessmentId, childId, name }: { assessmentId: str
     {progress.isError
       ? <ParentLoadError message="Couldn't load the progress." onRetry={() => { void progress.refetch() }} />
       : <EvaluationProgressCard objectives={progress.data?.get(assessmentId)?.objectives ?? []} />}
-    <p className="text-sm text-muted-foreground">{`Your coach's note is for ${name}. You see the band, the six ratings and the progress.`}</p>
+    <p className="text-caption text-muted-foreground">{`Your coach's note is for ${name}. You see the band, the six ratings and the progress.`}</p>
   </div>
 }
 
@@ -37,7 +37,7 @@ function EvaluationProgressLook({ assessmentId, childId }: { assessmentId: strin
   const { t } = useTranslation()
   const progress = useEvaluationProgress([assessmentId], childId)
   return progress.isError
-    ? <p role="alert" className="text-[15px] text-ink-2">{t('common:couldntLoadProgress')}{' '}
+    ? <p role="alert" className="text-body text-ink-2">{t('common:couldntLoadProgress')}{' '}
       <button type="button" onClick={() => { void progress.refetch() }} className="font-medium text-brand underline underline-offset-2">{t('coachTraining:tryAgain')}</button></p>
     : <EvaluationProgressCard objectives={progress.data?.get(assessmentId)?.objectives ?? []} look />
 }
@@ -78,23 +78,23 @@ export default function ParentAssessment() {
             from={sessionId ? { label: t('nav:events'), href: '/parent/matches' } : { label: t('nav:home'), href: '/parent/home' }}
             status={fresh.current ? <StatusPill tone="needs" on="page">{t('common:new')}</StatusPill> : undefined}
             details={<>{assessment?.created_at && <span><strong>{evalDay(assessment.created_at)}</strong></span>}<span><UserRound size={14} strokeWidth={1.75} aria-hidden="true" />{name}</span></>}>
-            {query.isError ? <p role="alert" className="text-[15px] text-ink-2">{t('common:couldntLoadFeedback')}{' '}
+            {query.isError ? <p role="alert" className="text-body text-ink-2">{t('common:couldntLoadFeedback')}{' '}
               <button type="button" onClick={() => { void query.refetch() }} className="font-medium text-brand underline underline-offset-2">{t('coachTraining:tryAgain')}</button></p>
               : <div className={familyColumns}>
                 <div className={familyStack}>
                   {assessment ? <section aria-label={t('common:bands')} className={familyCard}>
                     <h2 className={`${familyH2} mb-3`}>{t('common:bands')}</h2><BandBars assessment={assessment} />
-                  </section> : <p className="text-[15px] text-ink-2">{sessionId
+                  </section> : <p className="text-body text-ink-2">{sessionId
                     ? t(matchId ? 'common:notAssessedMatch' : 'common:notAssessedSession', { name: selectedChild?.name })
                     : t('common:assessmentUnavailable', { name: selectedChild?.name })}</p>}
                 </div>
                 <div className={familyStack}>
                   {progress}
                   <div className="flex flex-wrap gap-x-6">
-                    {matchId && <Link to={`/parent/match/${encodeURIComponent(matchId)}`} className="inline-flex min-h-11 items-center text-sm font-medium text-brand underline underline-offset-4">
+                    {matchId && <Link to={`/parent/match/${encodeURIComponent(matchId)}`} className="inline-flex min-h-11 items-center text-caption font-medium text-brand underline underline-offset-4">
                       {t('common:matchDetails')}</Link>}
                     {/* TRAK-530: the new look lists reports, not assessments. */}
-                    <Link to="/parent/assessments" className="inline-flex min-h-11 items-center text-sm font-medium text-brand underline underline-offset-4">
+                    <Link to="/parent/assessments" className="inline-flex min-h-11 items-center text-caption font-medium text-brand underline underline-offset-4">
                       {t('common:allReports')}</Link>
                   </div>
                 </div>
@@ -113,9 +113,9 @@ export default function ParentAssessment() {
           className="inline-flex min-h-11 min-w-11 -ml-2 items-center justify-center rounded-xl text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary">
           <ChevronLeft size={20} aria-hidden="true" />
         </button>
-        <Link to="/parent/assessments" className="inline-flex min-h-11 items-center text-sm text-muted-foreground">All assessments</Link>
+        <Link to="/parent/assessments" className="inline-flex min-h-11 items-center text-caption text-muted-foreground">All assessments</Link>
       </div>
-      <h1 className="text-xl text-foreground mb-5">{assessment?.evaluation_id ? 'Evaluation' : 'Coach assessment'}</h1>
+      <h1 className="text-card text-foreground mb-5">{assessment?.evaluation_id ? 'Evaluation' : 'Coach assessment'}</h1>
       <ParentChildSelector />
       <ParentFamilyContent>
         {query.isError ? <ParentLoadError message="Couldn't load this assessment." onRetry={() => { void query.refetch() }} />
@@ -124,10 +124,10 @@ export default function ParentAssessment() {
               <ParentAssessmentCard assessment={assessment} showOpenLink={false} />
               {assessment.evaluation_id && selectedChild && <EvaluationProgress assessmentId={assessment.id} childId={selectedChild.id} name={selectedChild.name} />}
             </>
-              : <p className="py-6 text-sm text-muted-foreground">{sessionId
+              : <p className="py-6 text-caption text-muted-foreground">{sessionId
                 ? `${selectedChild?.name} hasn't been assessed for this ${matchId ? 'match' : 'session'} yet.`
                 : `This assessment isn't available for ${selectedChild?.name}.`}</p>}
-        {matchId && <Link to={`/parent/match/${encodeURIComponent(matchId)}`} className="inline-flex min-h-11 items-center mt-3 text-sm text-primary focus-visible:ring-2 focus-visible:ring-primary">Match details</Link>}
+        {matchId && <Link to={`/parent/match/${encodeURIComponent(matchId)}`} className="inline-flex min-h-11 items-center mt-3 text-caption text-primary focus-visible:ring-2 focus-visible:ring-primary">Match details</Link>}
       </ParentFamilyContent>
     </div>
     <NavBar role="parent" activeTab="/parent/matches" onNavigate={navigate} />

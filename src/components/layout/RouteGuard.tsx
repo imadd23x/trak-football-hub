@@ -21,22 +21,22 @@ function ProfileMissingScreen() {
 
   return (
     <div className="min-h-screen bg-ground flex flex-col items-center justify-center px-8 text-center">
-      <h1 className="text-[20px] font-semibold text-ink mb-2" style={{ fontFamily: 'var(--t-font)' }}>
+      <h1 className="text-card font-semibold text-ink mb-2" style={{ fontFamily: 'var(--t-font)' }}>
         {t('signIn:setupTitle')}
       </h1>
-      <p className="text-[13px] text-ink-3 mb-8 max-w-[300px]" style={{ fontFamily: 'var(--t-font)' }}>
+      <p className="text-meta text-ink-3 mb-8 max-w-[300px]" style={{ fontFamily: 'var(--t-font)' }}>
         {t('signIn:setupBody')}
       </p>
       <button
         onClick={retry}
         disabled={retrying}
-        className="w-full max-w-[280px] py-4 rounded-xl bg-brand text-on-brand font-bold text-sm disabled:opacity-50"
+        className="w-full max-w-[280px] py-4 rounded-xl bg-brand text-on-brand font-semibold text-caption disabled:opacity-50"
       >
         {retrying ? t('signIn:setupRetrying') : t('signIn:setupRetry')}
       </button>
       <button
         onClick={() => signOut()}
-        className="mt-4 text-[12px] text-ink-3 hover:text-ink-2"
+        className="mt-4 text-note text-ink-3 hover:text-ink-2"
       >
         {t('settings:signOut')}
       </button>

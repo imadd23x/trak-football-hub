@@ -120,7 +120,7 @@ function Playbook({ coachId, squad, roster }: { coachId: string; squad: string; 
   const placed = consented.length - unplaced
   if (unplaced > 0) return <div className="arc"><SectionCard titleAs="h2" title={t('coachSquad:fmPlaceToOpen', { count: unplaced })}>
     <NumberBlock value={`${placed} / ${consented.length}`} caption={t('coachSquad:fmPlacedCaption')} progress={consented.length ? placed / consented.length : 0} tone="needs" />
-    <p className="max-w-prose text-[15px] text-ink-2">{t('coachSquad:fmNeedsPosition', { squad })}</p>
+    <p className="max-w-prose text-body text-ink-2">{t('coachSquad:fmNeedsPosition', { squad })}</p>
     <div><Button variant="secondary" onClick={() => navigate('/coach/season-plan/positions')}>{t('coachSquad:fmGoPositions')}</Button></div>
   </SectionCard></div>
   if (formations.isError || roles.isError) return <LoadError what={t('coachSquad:fmWhat')} onRetry={() => { void formations.refetch(); void roles.refetch() }} />
@@ -159,8 +159,8 @@ function Playbook({ coachId, squad, roster }: { coachId: string; squad: string; 
   if (!saved || !current) return <div className="arc grid gap-6 laptop:gap-8">
     {header}
     <div className="grid justify-items-center gap-2 rounded-2xl border border-line bg-surface p-8 text-center">
-      <p className="text-[15px] font-medium text-ink">{t('coachSquad:fmNone')}</p>
-      <p className="max-w-sm text-sm text-ink-3">{t('coachSquad:fmNoneBody')}</p>
+      <p className="text-body font-medium text-ink">{t('coachSquad:fmNone')}</p>
+      <p className="max-w-sm text-caption text-ink-3">{t('coachSquad:fmNoneBody')}</p>
     </div>
     {nameSheet}
   </div>
@@ -227,8 +227,8 @@ function Playbook({ coachId, squad, roster }: { coachId: string; squad: string; 
         return <button key={f.id} type="button" aria-pressed={f.id === saved.id} onClick={() => choose(f.id)}
           className={`flex min-h-16 items-center gap-3 rounded-xl border p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${f.id === saved.id ? 'border-brand bg-brand/10' : 'border-line bg-surface'}`}>
           <span className="grid min-w-0 flex-1">
-            <span className="truncate text-[15px] font-semibold text-ink">{shown.name}</span>
-            <span className="text-sm text-ink-3">{shown.shape}, {changed ? t('coachSquad:fmUnsaved') : t('coachSquad:fmStartersSaved', { count: Object.keys(shown.starters).length })}</span>
+            <span className="truncate text-body font-semibold text-ink">{shown.name}</span>
+            <span className="text-caption text-ink-3">{shown.shape}, {changed ? t('coachSquad:fmUnsaved') : t('coachSquad:fmStartersSaved', { count: Object.keys(shown.starters).length })}</span>
           </span>
           {f.id === saved.id && <Check size={18} aria-hidden="true" className="shrink-0 text-brand" />}
         </button>
@@ -252,8 +252,8 @@ function Playbook({ coachId, squad, roster }: { coachId: string; squad: string; 
       footer={<div className="grid gap-5">
         {/* TRAK-452 (11 Nov walk-through): Set for matchday shows only once the formation has been copied to a match. */}
         {saved.copies.length > 0 && <section aria-labelledby="formation-matchday" className="grid gap-2">
-          <h4 id="formation-matchday" className="text-sm font-medium text-ink-2">{t('coachSquad:fmSetMatchday')}</h4>
-          <ul className="m-0 grid list-none gap-1 p-0">{saved.copies.map(copy => <li key={copy.eventId} className="text-sm text-ink-2">
+          <h4 id="formation-matchday" className="text-caption font-medium text-ink-2">{t('coachSquad:fmSetMatchday')}</h4>
+          <ul className="m-0 grid list-none gap-1 p-0">{saved.copies.map(copy => <li key={copy.eventId} className="text-caption text-ink-2">
             {t('coachSquad:fmCopiedOn', { label: copy.label, day: weekdayDayMonth(copy.copiedAt.slice(0, 10)) })}
             {copy.notComing > 0 && t('coachSquad:fmNotComing', { count: copy.notComing })}
             {copy.skipped > 0 && t('coachSquad:fmSkipped', { count: copy.skipped })}</li>)}</ul>
@@ -261,7 +261,7 @@ function Playbook({ coachId, squad, roster }: { coachId: string; squad: string; 
         <div className="flex flex-wrap items-center gap-2">
           {confirming
             ? <>
-              <span className="text-sm text-ink-2">{t('coachSquad:fmDeleteAsk', { name: saved.name })}</span>
+              <span className="text-caption text-ink-2">{t('coachSquad:fmDeleteAsk', { name: saved.name })}</span>
               <Button variant="danger" size="sm" loading={writes.remove.isPending} onClick={remove}>{t('coachSchedule:delete')}</Button>
               <Button variant="ghost" size="sm" onClick={() => setConfirming(false)}>{t('coachSquad:fmKeep')}</Button>
             </>

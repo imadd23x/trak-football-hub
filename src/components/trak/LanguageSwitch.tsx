@@ -24,7 +24,7 @@ export function LanguageSwitch() {
             lang={option.code}
             aria-pressed={on}
             onClick={() => { void choose(option.code); }}
-            className="min-h-11 px-3 rounded-full text-[12px] transition-colors"
+            className="min-h-11 px-3 rounded-full text-note transition-colors"
             style={{
               fontFamily: 'var(--t-font)',
               color: on ? 'rgb(var(--t-brand))' : 'rgb(var(--t-ink-3))',

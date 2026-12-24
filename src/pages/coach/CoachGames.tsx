@@ -104,7 +104,7 @@ export default function CoachGames() {
                     {allUpcoming ? t('coachTraining:showFewer') : t('coachTraining:showAll', { count: upcoming.length })}</button>} />}</MorphBlock>
 
               {!loading && <button type="button" className={PAST_ROW} onClick={() => navigate(PAST_PATH)}>{t('coachMatches:pastMatches')}
-                <span className="ml-auto text-sm tabular-nums text-ink-3">{played.length}</span><ChevronRight aria-hidden size={18} className="text-ink-3" /></button>}
+                <span className="ml-auto text-caption tabular-nums text-ink-3">{played.length}</span><ChevronRight aria-hidden size={18} className="text-ink-3" /></button>}
             </div>
           </SkeletonMorph>}
       </div>
@@ -124,8 +124,8 @@ function MatchList({ id, title, rows, more }: { id?: string; title?: string; row
             <span aria-hidden="true" className={ROW_BAR} style={{ background: EVENT_COLOR.match }} />
             {when && <RowWhen {...when} />}
             <span className="grid min-w-0 flex-1">
-              <span className="break-words text-base font-medium text-ink">{gameTitle(game)}</span>
-              {line && <span className="truncate text-[13px] tabular-nums text-ink-2">{line}</span>}
+              <span className="break-words text-body font-medium text-ink">{gameTitle(game)}</span>
+              {line && <span className="truncate text-meta tabular-nums text-ink-2">{line}</span>}
             </span>
             {/* At most 40% of the row, so a long status (Logistics not shared) wraps in its pill and the name keeps its room. */}
             <StatusPill tone={tone} mark={label !== shown(MATCH_WORD, STATE.plan.label)} className="max-w-[40%]">{label}</StatusPill>
@@ -169,7 +169,7 @@ export function CoachPastMatches() {
             <div className="arc max-w-[560px]">
               <SearchField label={t('coachMatches:searchPast')} placeholder={t('coachMatches:searchPastPh')} value={query} onValueChange={setQuery} />
             </div>
-            {shownGames.length === 0 ? <p className="text-[15px] text-ink-2">{t('coachMatches:noPastMatch', { query: query.trim() })}</p>
+            {shownGames.length === 0 ? <p className="text-body text-ink-2">{t('coachMatches:noPastMatch', { query: query.trim() })}</p>
               : <MatchList title={t('coachMatches:pastMatches')} rows={shownGames.map(game => {
                 const evaluation = evaluations.data?.get(game.id)
                 const line = [gameWhen(game).day, competitionOf(game), everySquad ? game.squad : null].filter(Boolean).join(', ')

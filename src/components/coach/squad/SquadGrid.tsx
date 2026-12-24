@@ -46,7 +46,7 @@ export function SquadGrid({ players, title, pictures, detail, squadOf, onOpen }:
       <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full border-2 border-line bg-surface px-4 text-ink-2 focus-within:border-ink laptop:max-w-[300px]">
         <Search size={18} aria-hidden="true" />
         <input type="search" value={query} onChange={event => setQuery(event.target.value)} aria-label={t('coachSquad:searchPlayers')}
-          placeholder={t('coachSquad:searchPlaceholder')} className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-3" />
+          placeholder={t('coachSquad:searchPlaceholder')} className="min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-3" />
       </label>
       <div role="group" aria-label={t('coachSquad:filterByPosition')} className="order-last flex w-full flex-wrap gap-2 laptop:order-none laptop:w-auto laptop:flex-1">
         <button type="button" aria-pressed={group === 'ALL'} className={PILL(group === 'ALL')} onClick={() => setGroup('ALL')}>{t('coachSquad:filterAll')}</button>
@@ -58,19 +58,19 @@ export function SquadGrid({ players, title, pictures, detail, squadOf, onOpen }:
           our own arrow it is the same 44 px pill with one arrow as in Chrome, like FamilySelect (TRAK-181). */}
       <span className="relative shrink-0">
         <select aria-label={t('coachSquad:sortPlayers')} value={sort} onChange={event => setSort(event.target.value as Sort)}
-          className={`min-h-11 appearance-none rounded-full border-2 border-line bg-surface pl-3.5 pr-9 text-sm font-semibold text-ink ${FOCUS}`}>
+          className={`min-h-11 appearance-none rounded-full border-2 border-line bg-surface pl-3.5 pr-9 text-caption font-semibold text-ink ${FOCUS}`}>
           {(Object.keys(SORT_WORD) as Sort[]).map(key => <option key={key} value={key}>{t(SORT_WORD[key])}</option>)}
         </select>
         <ChevronDown size={16} aria-hidden className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink" />
       </span>
     </div>
 
-    {lanes.length === 0 ? <p className="py-6 text-base font-semibold text-ink-2">{q ? t('coachSquad:noOneMatchesQuery', { query: query.trim() }) : t('coachSquad:noOneMatches')}</p>
+    {lanes.length === 0 ? <p className="py-6 text-body font-semibold text-ink-2">{q ? t('coachSquad:noOneMatchesQuery', { query: query.trim() }) : t('coachSquad:noOneMatches')}</p>
       : <div className="grid grid-cols-1 items-start gap-3.5 laptop:grid-cols-4">{lanes.map(({ key, players: line }) => {
         const id = `squad-grid-${key}`
         return <section key={key} aria-labelledby={id} className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface">
-          <h2 id={id} className="flex items-baseline gap-1.5 border-b border-line-soft px-4 py-3.5 text-[15px] font-semibold text-ink">
-            {t(CLUSTER[key].word)} <span className="font-kit text-lg text-ink-3">{line.length}</span>
+          <h2 id={id} className="flex items-baseline gap-1.5 border-b border-line-soft px-4 py-3.5 text-body font-semibold text-ink">
+            {t(CLUSTER[key].word)} <span className="font-kit kit-row text-ink-3">{line.length}</span>
           </h2>
           <ul className="m-0 grid list-none divide-y divide-line-soft p-0">
             {line.map(p => {
@@ -81,11 +81,11 @@ export function SquadGrid({ players, title, pictures, detail, squadOf, onOpen }:
                   className={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-raised motion-reduce:transition-none ${FOCUS} ${key === 'WAITING' ? 'opacity-60' : ''}`}>
                   <Avatar name={p.name} src={pictures.get(p.id)} size="md" aria-hidden="true" fallback={<FaceDrawing name={p.name} playerId={p.id} />} />
                   <span className="grid min-w-0 flex-1 justify-items-start leading-tight">
-                    <b className="max-w-full truncate text-[14.5px] font-semibold text-ink">{p.name}</b>
-                    {squad && <span className="mt-0.5 rounded bg-raised px-1.5 text-[11px] font-semibold text-ink-2">{squad}</span>}
-                    {under && <span className="mt-0.5 max-w-full truncate text-xs text-ink-3">{under}</span>}
+                    <b className="max-w-full truncate text-caption font-semibold text-ink">{p.name}</b>
+                    {squad && <span className="mt-0.5 rounded bg-raised px-1.5 text-note font-semibold text-ink-2">{squad}</span>}
+                    {under && <span className="mt-0.5 max-w-full truncate text-note text-ink-3">{under}</span>}
                   </span>
-                  {p.shirt != null && <b aria-hidden="true" className="font-kit shrink-0 text-xl text-ink">{p.shirt}</b>}
+                  {p.shirt != null && <b aria-hidden="true" className="font-kit shrink-0 kit-row text-ink">{p.shirt}</b>}
                 </button>
               </li>
             })}

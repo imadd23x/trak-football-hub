@@ -37,13 +37,13 @@ function ObjectiveTag({ goal, names }: { goal: Goal; names: Map<string, string> 
 function Written({ goals, names }: { goals: Goal[]; names: Map<string, string> }) {
   const { t } = useTranslation()
   const written = goals.filter(goal => goal.title.trim() || goal.looksLike.trim())
-  if (!written.length) return <p className="text-[15px] text-ink-2">{t('coachMatches:noInstructions')}</p>
+  if (!written.length) return <p className="text-body text-ink-2">{t('coachMatches:noInstructions')}</p>
   return <ol className="grid gap-4">
     {written.map((goal, index) => <li key={index} className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-3 gap-y-1">
-      <span aria-hidden="true" className="row-span-2 grid size-7 place-items-center rounded-full bg-ink text-sm font-medium text-surface">{index + 1}</span>
-      {goal.title.trim() && <p className="self-center text-base font-medium text-ink">{shownObjective(goal.title)}</p>}
+      <span aria-hidden="true" className="row-span-2 grid size-7 place-items-center rounded-full bg-ink text-caption font-medium text-surface">{index + 1}</span>
+      {goal.title.trim() && <p className="self-center text-body font-medium text-ink">{shownObjective(goal.title)}</p>}
       {goal.seasonObjectiveId && <span className="col-start-2"><ObjectiveTag goal={goal} names={names} /></span>}
-      {goal.looksLike.trim() && <p className="col-start-2 whitespace-pre-line text-[15px] text-ink-2">{shownObjective(goal.looksLike)}</p>}
+      {goal.looksLike.trim() && <p className="col-start-2 whitespace-pre-line text-body text-ink-2">{shownObjective(goal.looksLike)}</p>}
     </li>)}
   </ol>
 }
@@ -71,12 +71,12 @@ export function TacticsAndAnalysis({ opponent, squad = null, form, onFormChange,
     // TRAK-878 (N1, Imad 17 Dec): one column, as Home: the instructions, how strong they are, then what you know about them.
     <div className="grid gap-4">
         <section aria-labelledby="plan-goals" className={card}>
-          <h2 id="plan-goals" className="text-lg font-medium text-ink">{t('coachMatches:instructions')}</h2>
+          <h2 id="plan-goals" className="text-heading font-medium text-ink">{t('coachMatches:instructions')}</h2>
           {locked ? <Written goals={form.goals} names={names} /> : form.goals.length > 0 && <ol className="grid gap-5">
             {form.goals.map((goal, index) => <li key={index}>
               <fieldset className="grid grid-cols-[28px_minmax(0,1fr)_auto] gap-3">
                 <legend className="sr-only">{t('coachMatches:instructionN', { n: index + 1 })}</legend>
-                <span aria-hidden="true" className="row-span-3 grid size-7 place-items-center rounded-full bg-ink text-sm font-medium text-surface">{index + 1}</span>
+                <span aria-hidden="true" className="row-span-3 grid size-7 place-items-center rounded-full bg-ink text-caption font-medium text-surface">{index + 1}</span>
                 <Input label={t('coachMatches:instruction')} value={goal.title} maxLength={LIMITS.title}
                   placeholder={t('coachMatches:instructionExample')} onChange={event => setGoal(index, { title: event.target.value })} />
                 {/* TRAK-852 (Imad, 16 Dec): the bin, at the instruction's top right; it was the word Remove under the boxes. */}
@@ -90,7 +90,7 @@ export function TacticsAndAnalysis({ opponent, squad = null, form, onFormChange,
             </li>)}
           </ol>}
           {form.goals.length < MAX_GOALS && !locked && picks.length > 0 && <div className="grid gap-2">
-            <h3 className="text-sm font-medium text-ink-2">{t('coachMatches:fromSeasonPlan')}</h3>
+            <h3 className="text-caption font-medium text-ink-2">{t('coachMatches:fromSeasonPlan')}</h3>
             <div className="flex flex-wrap gap-2">{picks.map(o => (
               <AddChip key={o.id} title={shownObjective(o.looks_like) || undefined}
                 onClick={() => change({ goals: [...form.goals, { title: shownObjective(o.title), looksLike: shownObjective(o.looks_like), seasonObjectiveId: o.id }] })}>
@@ -104,10 +104,10 @@ export function TacticsAndAnalysis({ opponent, squad = null, form, onFormChange,
 
         <section aria-labelledby="plan-strength" className={card}>
           <div className="flex items-start justify-between gap-3">
-            <h2 id="plan-strength" className="text-lg font-medium text-ink">{strong}</h2>
+            <h2 id="plan-strength" className="text-heading font-medium text-ink">{strong}</h2>
             <OnlyYou what={t('coachMatches:strengthWhat')} />
           </div>
-          {locked ? <p className="text-sm text-ink">{strengths.find(option => option.value === form.strength)?.label ?? t('coachSchedule:notSet')}</p>
+          {locked ? <p className="text-caption text-ink">{strengths.find(option => option.value === form.strength)?.label ?? t('coachSchedule:notSet')}</p>
             // TRAK-852 (Imad, 16 Dec): one switch across the card, with no line under each answer. They were three rows.
             : <SegmentedControl label={strong} className="[&>div]:w-full [&_button]:flex-1 [&_button]:px-2" options={strengths} value={form.strength ?? ''}
                 onValueChange={value => change({ strength: value as Strength })} />}
@@ -115,10 +115,10 @@ export function TacticsAndAnalysis({ opponent, squad = null, form, onFormChange,
 
         <section aria-labelledby="plan-scouting" className={card}>
           <div className="flex items-start justify-between gap-3">
-            <h2 id="plan-scouting" className="text-lg font-medium text-ink">{t('coachMatches:scouting')}</h2>
+            <h2 id="plan-scouting" className="text-heading font-medium text-ink">{t('coachMatches:scouting')}</h2>
             <OnlyYou what={t('coachMatches:scoutingWhat')} />
           </div>
-          {locked ? <p className="whitespace-pre-line text-[15px] text-ink">{form.scouting.trim() || t('coachMatches:noScouting')}</p>
+          {locked ? <p className="whitespace-pre-line text-body text-ink">{form.scouting.trim() || t('coachMatches:noScouting')}</p>
             : <Textarea label={t('coachMatches:knowAboutThem')} rows={4} value={form.scouting} maxLength={LIMITS.scouting}
                 placeholder={t('coachMatches:scoutingExample')}
                 onChange={event => change({ scouting: event.target.value })} />}

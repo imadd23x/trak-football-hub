@@ -583,7 +583,7 @@ export const PitchDiagram: FC<{ data: DiagramData }> = ({ data }) => {
               <circle cx={cx} cy={cy} r={R} fill={s.bg}
                 stroke="rgba(0,0,0,0.22)" strokeWidth="1" />
               <text x={cx} y={cy + 3.8} textAnchor="middle"
-                style={{ fontSize: lbl.length > 1 ? 7.5 : 9, fontWeight: 700,
+                style={{ fontSize: lbl.length > 1 ? 7.5 : 9, fontWeight: 600,
                   fontFamily: 'monospace', fill: s.text, userSelect: 'none' }}>
                 {lbl}
               </text>

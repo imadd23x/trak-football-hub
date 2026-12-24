@@ -98,7 +98,7 @@ function AccountSettings({ userId }: { userId: string }) {
             className="absolute left-0 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink">
             <ArrowLeft size={16} />
           </button>
-          <h1 className="text-[17px] font-normal text-ink">{title}</h1>
+          <h1 className="text-heading font-normal text-ink">{title}</h1>
         </div>}
         <div className="grid max-w-[1000px] grid-cols-[minmax(0,1fr)] gap-6">
           {(!opened || wide) && <PersonCard name={person.name || '—'} lines={person.lines}
@@ -273,7 +273,7 @@ export function useSettingsItems(userId: string): { items: SettingsItem[]; perso
           : <SettingsRows><SettingsRow label={t('settings:name')}>{displayName || '—'}</SettingsRow></SettingsRows>}
         {/* The save bar sits under the field it saves, and only while there is something to save. */}
         {(nameChanged || saving) && <div role="group" aria-label={t('common:unsavedChanges')} className="arc flex flex-wrap items-center gap-2 border-t border-line pt-4">
-          <span className="flex-1 text-sm text-ink-2">{`1${t('common:unsaved', { count: 1 })} ${t('common:change', { count: 1 })}`}</span>
+          <span className="flex-1 text-caption text-ink-2">{`1${t('common:unsaved', { count: 1 })} ${t('common:change', { count: 1 })}`}</span>
           <Button type="button" variant="secondary" size="sm" disabled={saving} onClick={() => setNameDraft(displayName)}>{t('common:discard')}</Button>
           <Button type="button" size="sm" loading={saving} onClick={() => { void saveName() }}>{t('common:save')}</Button>
         </div>}
@@ -283,8 +283,8 @@ export function useSettingsItems(userId: string): { items: SettingsItem[]; perso
     ...(role === 'coach' ? [{
       id: 'club', label: t('settings:club'), icon: Building2, value: coachClub || undefined,
       content: <SettingsCard>
-        {roleData === 'loading' ? <p role="status" className="py-4 text-sm text-ink-3">{t('settings:loadingProfile')}</p>
-          : roleData === 'error' ? <div role="alert" className="py-4 text-sm text-ink-3">
+        {roleData === 'loading' ? <p role="status" className="py-4 text-caption text-ink-3">{t('settings:loadingProfile')}</p>
+          : roleData === 'error' ? <div role="alert" className="py-4 text-caption text-ink-3">
               <p>{t('settings:profileLoadError')}</p>
               <button onClick={() => setLoadAttempt(value => value + 1)} className="mt-2 text-brand underline underline-offset-2">{t('common:retry')}</button>
             </div>
@@ -319,7 +319,7 @@ export function useSettingsItems(userId: string): { items: SettingsItem[]; perso
     }] : []),
     ...(role === 'club' ? [{
       id: 'access', label: t('settings:access'), icon: ShieldCheck,
-      content: <SettingsCard className="py-5 laptop:py-0"><p className="text-sm text-ink-2">{t('settings:accessText')}</p></SettingsCard>,
+      content: <SettingsCard className="py-5 laptop:py-0"><p className="text-caption text-ink-2">{t('settings:accessText')}</p></SettingsCard>,
     }] : []),
     // TRAK-261 (Imad, 22 Oct): How Trak works, for everyone. TRAK-418: a coach reads a page written for a coach;
     // players and parents keep theirs. The row opens that page.
@@ -355,7 +355,7 @@ export function useSettingsItems(userId: string): { items: SettingsItem[]; perso
  *  (TRAK-765). OwnConsentSettings shows nothing for anyone else. TRAK-406: in the language showing since 8 Dec (Kostas). */
 function ConsentPart({ label, children }: { label: string; children: ReactNode }) {
   return <section className="grid gap-3">
-    <h3 className="text-lg font-medium text-ink">{label}</h3>
+    <h3 className="text-heading font-medium text-ink">{label}</h3>
     <SettingsCard className="py-5 laptop:py-0">{children}</SettingsCard>
   </section>
 }
@@ -374,7 +374,7 @@ export function LanguageChoice({ userId }: { userId: string }) {
       const chosen = option.code === language
       return <li key={option.code}>
         <button type="button" role="radio" aria-checked={chosen} onClick={() => { void choose(option.code) }}
-          className="flex min-h-[56px] w-full items-center gap-3 px-5 py-3 text-left text-[15px] text-ink hover:bg-raised focus-visible:bg-raised laptop:min-h-[52px] laptop:px-0 laptop:hover:bg-transparent">
+          className="flex min-h-[56px] w-full items-center gap-3 px-5 py-3 text-left text-body text-ink hover:bg-raised focus-visible:bg-raised laptop:min-h-[52px] laptop:px-0 laptop:hover:bg-transparent">
           <span className="flex-1">{option.name}</span>
           {chosen && <Check size={18} aria-hidden="true" className="flex-none text-brand" />}
         </button>
@@ -449,10 +449,10 @@ function NotificationSwitch({ userId, column, words, hint: ownHint }: { userId: 
     }
   }
 
-  if (state === 'loading') return <p role="status" className="py-3.5 text-sm text-muted-foreground">{t('common:loading')}</p>
+  if (state === 'loading') return <p role="status" className="py-3.5 text-caption text-muted-foreground">{t('common:loading')}</p>
   if (state === 'error') {
     return (
-      <div role="alert" className="py-3.5 text-sm text-muted-foreground">
+      <div role="alert" className="py-3.5 text-caption text-muted-foreground">
         <p>{t('settings:switchLoadError', { noun, label })}</p>
         <button onClick={() => setAttempt(value => value + 1)} className="mt-2 text-primary">{t('common:retry')}</button>
       </div>
@@ -461,8 +461,8 @@ function NotificationSwitch({ userId, column, words, hint: ownHint }: { userId: 
   return (
     <div className="flex items-start justify-between gap-4 py-3">
       <div className="grid gap-1">
-        <span className="text-sm text-ink">{label}</span>
-        <span className="text-xs text-ink-3">{hint}</span>
+        <span className="text-caption text-ink">{label}</span>
+        <span className="text-note text-ink-3">{hint}</span>
       </div>
       <button
         role="switch"

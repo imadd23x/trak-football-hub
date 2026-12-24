@@ -28,30 +28,30 @@ export default function PlayerHomework() {
   return <MobileShell>
     <div className="arc grid gap-6 pb-4 laptop:pt-6">
       <button type="button" onClick={() => navigate(HOME)}
-        className="inline-flex min-h-11 w-fit items-center gap-1 rounded-md text-[15px] font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        className="inline-flex min-h-11 w-fit items-center gap-1 rounded-md text-body font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
         <ChevronLeft size={18} aria-hidden="true" />{t('nav:home')}
       </button>
       <div className="grid gap-1">
-        <p className="m-0 text-sm text-ink-3">{t('common:homeworkBand', { band: t(AREA_WORD[homework.area]) })}</p>
-        <h1 className="m-0 break-words text-[22px] font-medium leading-tight text-ink">{homeworkName(homework)}</h1>
-        <p className="m-0 mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-2">
+        <p className="m-0 text-caption text-ink-3">{t('common:homeworkBand', { band: t(AREA_WORD[homework.area]) })}</p>
+        <h1 className="m-0 break-words text-card font-medium leading-tight text-ink">{homeworkName(homework)}</h1>
+        <p className="m-0 mt-1 flex flex-wrap gap-x-4 gap-y-1 text-caption text-ink-2">
           {drill && <span className="inline-flex items-center gap-1.5"><Clock size={16} aria-hidden="true" />{t('common:homeworkMinutes', { minutes: drill.minutes })}</span>}
           <span className="inline-flex items-center gap-1.5"><Repeat size={16} aria-hidden="true" />
             {t('common:homeworkOften', { times: homework.per_week, date: evalDay(homework.ends_on) })}</span>
         </p>
       </div>
-      {homework.steps && <p className={`m-0 whitespace-pre-line break-words px-5 py-4 text-[15px] font-medium text-ink ${card}`}>{homework.steps}</p>}
+      {homework.steps && <p className={`m-0 whitespace-pre-line break-words px-5 py-4 text-body font-medium text-ink ${card}`}>{homework.steps}</p>}
       {steps.length > 0 && <ol className={`m-0 grid list-none divide-y divide-line p-0 ${card}`}>
         {steps.map((step, i) => <li key={step} className="flex items-start gap-3 px-5 py-4">
-          <span aria-hidden="true" className="grid size-7 flex-none place-items-center rounded-full bg-raised text-sm font-semibold text-ink">{i + 1}</span>
-          <span className="pt-0.5 text-[15px] font-medium text-ink">{step}</span>
+          <span aria-hidden="true" className="grid size-7 flex-none place-items-center rounded-full bg-raised text-caption font-semibold text-ink">{i + 1}</span>
+          <span className="pt-0.5 text-body font-medium text-ink">{step}</span>
         </li>)}
       </ol>}
       {homeworkRuns(homework, today) && <>
         <section aria-labelledby="homework-week" className={`grid gap-3 p-5 ${card}`}>
           <div className="flex items-center justify-between gap-3">
-            <h2 id="homework-week" className="m-0 text-[15px] font-medium text-ink">{t('common:homeworkThisWeek')}</h2>
-            <span className="text-sm text-ink-3">{t('common:homeworkOfTimes', { done, times: homework.per_week })}</span>
+            <h2 id="homework-week" className="m-0 text-body font-medium text-ink">{t('common:homeworkThisWeek')}</h2>
+            <span className="text-caption text-ink-3">{t('common:homeworkOfTimes', { done, times: homework.per_week })}</span>
           </div>
           <div aria-hidden="true" className="grid gap-1" style={{ gridTemplateColumns: `repeat(${homework.per_week}, minmax(0, 1fr))` }}>
             {Array.from({ length: homework.per_week }, (_, i) => <span key={i} className={`h-1.5 rounded-full ${i < done ? 'bg-success' : 'bg-line'}`} />)}

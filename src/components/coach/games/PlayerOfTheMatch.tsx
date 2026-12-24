@@ -58,11 +58,11 @@ export function PlayerOfTheMatch({ eventId, players }: { eventId: string; player
 
   return (
     <section aria-label={title} className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6 tablet:flex tablet:flex-wrap tablet:items-center">
-      <h2 className="text-lg font-medium text-ink tablet:mr-auto">{title}</h2>
+      <h2 className="text-heading font-medium text-ink tablet:mr-auto">{title}</h2>
       {shown
         ? <div className="flex min-w-0 items-center gap-3">
             <PlayerFace name={shown.squad_players?.player_name ?? ''} playerId={shown.squad_player_id} size="sm" aria-hidden="true" />
-            <span className="mr-auto min-w-0 truncate text-[15px] text-ink">{shown.squad_players?.player_name}</span>
+            <span className="mr-auto min-w-0 truncate text-body text-ink">{shown.squad_players?.player_name}</span>
             <Button variant="secondary" size="sm" onClick={() => { setPick(shown.squad_player_id); setProblem(null); setChanging(true) }}>{t('coachMatches:potmChange')}</Button>
           </div>
         : <div className="grid gap-3 tablet:flex tablet:items-center">
@@ -73,7 +73,7 @@ export function PlayerOfTheMatch({ eventId, players }: { eventId: string; player
             </div>
             <Button loading={give.isPending} onClick={submit}>{t('coachTasks:giveAward')}</Button>
           </div>}
-      {problem && <p role="alert" className="w-full text-[12px] text-danger">{problem}</p>}
+      {problem && <p role="alert" className="w-full text-note text-danger">{problem}</p>}
     </section>
   )
 }

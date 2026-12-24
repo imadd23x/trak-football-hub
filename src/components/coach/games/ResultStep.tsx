@@ -72,7 +72,7 @@ export function ResultStep({ form, onFormChange, starters, bench, goals, plans, 
     <div className="grid gap-4">
       <div className="grid min-w-0 gap-4">
         <section aria-labelledby="evaluation-result" className={card}>
-          <h2 id="evaluation-result" className="text-lg font-medium text-ink">{t('coachMatches:evStepResult')}</h2>
+          <h2 id="evaluation-result" className="text-heading font-medium text-ink">{t('coachMatches:evStepResult')}</h2>
           <div className="flex flex-wrap items-end gap-4">
             <NumberField label={t('coachSchedule:ourScore')} value={form.ourScore} min={0} max={EVALUATION_LIMITS.score}
               onValueChange={value => onFormChange(withScore(form, value))} />
@@ -84,7 +84,7 @@ export function ResultStep({ form, onFormChange, starters, bench, goals, plans, 
             {form.goals.map((goal, index) => <li key={index}>
               {/* One above the other: side by side, half a laptop's width cut the names short. */}
               <fieldset className="grid gap-3">
-                <legend className="mb-2 text-sm font-medium text-ink">{t('coachMatches:goalN', { n: index + 1 })}</legend>
+                <legend className="mb-2 text-caption font-medium text-ink">{t('coachMatches:goalN', { n: index + 1 })}</legend>
                 {/* TRAK-447: an own goal credits nobody, so it has no scorer and no assist to pick. */}
                 <Select label={t('coachMatches:scoredBy')} value={goal.own ? OWN : goal.scorer ?? NONE}
                   onValueChange={value => setGoal(index, value === OWN ? { scorer: null, assist: null, own: true }
@@ -99,7 +99,7 @@ export function ResultStep({ form, onFormChange, starters, bench, goals, plans, 
 
         {form.theirScore > 0 && <section aria-labelledby="evaluation-how" className={card}>
           <div className="flex items-start justify-between gap-3">
-            <h2 id="evaluation-how" className="text-lg font-medium text-ink">{t('coachMatches:howTheyScored')}</h2>
+            <h2 id="evaluation-how" className="text-heading font-medium text-ink">{t('coachMatches:howTheyScored')}</h2>
             <OnlyYou what={t('coachMatches:howTheyScoredWhat')} />
           </div>
           <Textarea label={t('coachMatches:howGoalsCame')} rows={3} value={form.howTheyScored} maxLength={EVALUATION_LIMITS.howTheyScored}
@@ -107,9 +107,9 @@ export function ResultStep({ form, onFormChange, starters, bench, goals, plans, 
         </section>}
 
         {goals.length > 0 && <section aria-labelledby="evaluation-team" className={card}>
-          <h2 id="evaluation-team" className="text-lg font-medium text-ink">{t('coachMatches:didPlanWork')}</h2>
+          <h2 id="evaluation-team" className="text-heading font-medium text-ink">{t('coachMatches:didPlanWork')}</h2>
           {goals.map((goal, index) => <div key={index} className="grid gap-2">
-            <p className="text-sm font-medium text-ink">{goal}</p>
+            <p className="text-caption font-medium text-ink">{goal}</p>
             {/* TRAK-852 (Imad, 16 Dec): one switch under each instruction. They were three rows. */}
             <SegmentedControl label={goal} className="[&>div]:w-full [&_button]:flex-1 [&_button]:px-2" options={optionWords('planWorked', PLAN_WORKED)}
               value={form.planWorked[index] ?? ''} onValueChange={value => answer(index, value as PlanWorked)} />
@@ -118,20 +118,20 @@ export function ResultStep({ form, onFormChange, starters, bench, goals, plans, 
       </div>
 
       <section aria-labelledby="evaluation-played" className={card}>
-        <h2 id="evaluation-played" className="text-lg font-medium text-ink">{t('coachMatches:whoPlayed')}</h2>
-        {starters.length + bench.length === 0 ? <p className="text-sm text-ink-2">{t('coachMatches:nobodyRecordable')}</p> : <>
+        <h2 id="evaluation-played" className="text-heading font-medium text-ink">{t('coachMatches:whoPlayed')}</h2>
+        {starters.length + bench.length === 0 ? <p className="text-caption text-ink-2">{t('coachMatches:nobodyRecordable')}</p> : <>
           {free && <div className="grid gap-2">
             {/* A size below who already started can't be picked: the coach unmarks first. */}
             <Select label={t('coachMatches:matchSize')} value={String(size)} onValueChange={value => onFormChange({ ...form, size: Number(value) as Format })}
               options={FORMATS.map(f => ({ value: String(f), label: t('coachMatches:aSide', { size: f }), disabled: f < marked.length }))} />
-            <p aria-live="polite" className="text-sm text-ink-2">{count}</p>
+            <p aria-live="polite" className="text-caption text-ink-2">{count}</p>
           </div>}
           {marked.length > 0 && <fieldset className="grid gap-2">
-            <legend className="mb-2 text-sm font-medium text-ink">{t('coachMatches:started')}</legend>
+            <legend className="mb-2 text-caption font-medium text-ink">{t('coachMatches:started')}</legend>
             {marked.map(player => tick(player, false))}
           </fieldset>}
           {starters.length > 0 && <fieldset className="grid gap-2">
-            <legend className="mb-2 text-sm font-medium text-ink">{t('coachMatches:started')}</legend>
+            <legend className="mb-2 text-caption font-medium text-ink">{t('coachMatches:started')}</legend>
             {starters.map(player => <div key={player.id} className="grid gap-2">
               {tick(player, true)}
               {/* TRAK-519 (Imad, 21 Nov): a starter who didn't show, and who started in their place. */}
@@ -145,7 +145,7 @@ export function ResultStep({ form, onFormChange, starters, bench, goals, plans, 
             </div>)}
           </fieldset>}
           {cameOn.length > 0 && <fieldset className="grid gap-2">
-            <legend className="mb-2 text-sm font-medium text-ink">{starters.length || marked.length ? t('coachMatches:cameOn') : t('coachMatches:played')}</legend>
+            <legend className="mb-2 text-caption font-medium text-ink">{starters.length || marked.length ? t('coachMatches:cameOn') : t('coachMatches:played')}</legend>
             {cameOn.map(player => tick(player, false))}
           </fieldset>}
         </>}

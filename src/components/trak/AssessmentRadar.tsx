@@ -137,7 +137,7 @@ export const AssessmentRadar: FC<{ scores: AssessmentScores; prevScores?: Assess
             textAnchor="middle"
             style={{
               fontSize: 8,
-              fontWeight: 700,
+              fontWeight: 600,
               fontFamily: 'monospace',
               fill: 'rgb(var(--t-brand))',
               userSelect: 'none',

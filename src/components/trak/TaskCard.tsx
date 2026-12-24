@@ -42,7 +42,7 @@ export function TaskCard({ task, offline, onAnswer, line = true, opens = true }:
         {/* TRAK-688: a training plan that changed after the Got it says Updated too, and its Got it stands. */}
         {(task.outdated || task.updated) && <StatusPill tone="watch" size="sm">{t('common:updated')}</StatusPill>}
         {/* TRAK-601: a training plan's Got it opens the plan to read first. */}
-        <h3 className="text-base font-medium text-ink">{task.source_type === 'training_plan' && task.source_id
+        <h3 className="text-body font-medium text-ink">{task.source_type === 'training_plan' && task.source_id
           ? <Link to={`/player/event/${task.source_id}`} state={{ from: '/player/home' }}
             className="rounded-md underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-brand">{task.title}</Link>
           : open ? <Link to={homeworkPath(task.task_id)}
@@ -50,9 +50,9 @@ export function TaskCard({ task, offline, onAnswer, line = true, opens = true }:
           : homework ? <HomeworkTitle title={task.title} /> : task.title}</h3>
         {/* TRAK-684: the coach's name. Kostas, 1 Dec: due today is the one hint of priority; TRAK-903, a yellow box with dark words. */}
         {dueToday
-          ? <p className="text-sm text-ink-3">{listLine([fromCoach(task.coach_name), aboutWord(task.source_type)])}, <span
+          ? <p className="text-caption text-ink-3">{listLine([fromCoach(task.coach_name), aboutWord(task.source_type)])}, <span
             className="rounded-md bg-attention px-1.5 py-0.5 font-medium text-on-attention">{dueLabel(task.due_at!, task.time_zone)}</span></p>
-          : <p className="text-sm text-ink-3">{listLine([fromCoach(task.coach_name), aboutWord(task.source_type), task.due_at && dueLabel(task.due_at, task.time_zone)])}</p>}
+          : <p className="text-caption text-ink-3">{listLine([fromCoach(task.coach_name), aboutWord(task.source_type), task.due_at && dueLabel(task.due_at, task.time_zone)])}</p>}
       </div>
       <div className={open ? 'flex flex-wrap items-center gap-2' : undefined}>
         {open && <Button size="sm" variant="secondary" onClick={() => navigate(homeworkPath(task.task_id))}>{t('playItRight:open')}</Button>}

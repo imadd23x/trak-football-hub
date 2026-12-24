@@ -58,10 +58,10 @@ export default function PlayerCalendar() {
   return (
     <MobileShell>
       <div className="pt-3 pb-24 space-y-4">
-        <Link to="/player/home" className="inline-flex min-h-11 items-center gap-1 text-[13px] text-ink-2 focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+        <Link to="/player/home" className="inline-flex min-h-11 items-center gap-1 text-meta text-ink-2 focus-visible:ring-2 focus-visible:ring-primary rounded-md">
           <ChevronLeft size={16} aria-hidden="true" /> {t('nav:home')}
         </Link>
-        <h1 className="text-[22px] font-medium tracking-[-0.01em] text-ink">{t('common:calendar')}</h1>
+        <h1 className="text-card font-medium tracking-[-0.01em] text-ink">{t('common:calendar')}</h1>
         {failed ? <LoadError what={t('family:calYourWhat')} onRetry={() => setAttempt(n => n + 1)} /> : <>
           <div className="arc rounded-2xl border border-line overflow-hidden flex justify-center px-3 pt-2" style={{ background: 'rgb(var(--t-surface))' }}>
             <Calendar locale={dateTag()} showToday value={new Date(`${selected}T12:00:00`)} onChange={date => setSelected(day(date))}
@@ -77,7 +77,7 @@ export default function PlayerCalendar() {
                     {forThemselves && user && <CantMakeIt event={event} child={{ id: user.id, name: 'you' }} self />}
                   </EventSheet>
                 )} />
-              : <p role="status" className="text-[13px] text-ink-3 py-2">{t('common:loading')}</p>}
+              : <p role="status" className="text-meta text-ink-3 py-2">{t('common:loading')}</p>}
           </section>
         </>}
       </div>

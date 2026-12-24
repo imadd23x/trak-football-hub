@@ -29,10 +29,10 @@ export function ClubDrillCard({ drill, picture, used, footer }: { drill: ClubDri
       className={`flex flex-col transition-transform active:scale-[.98] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${footer ? 'flex-1 focus-visible:ring-inset' : `h-full ${box}`}`}>
       <ClubPicture src={picture} />
       <span className="grid gap-2 px-3 pt-2 pb-2.5 tablet:px-3.5 tablet:pb-3">
-        <span className="text-[15px] font-medium leading-snug text-ink tablet:text-[17px]">{drill.name}</span>
-        <span className="text-[13px] leading-snug text-ink-3">{t(CLUB_KIND_WORD[drill.kind])}</span>
-        {details && <span className="mt-1 hidden text-[13px] leading-snug text-brand tablet:block">{details}</span>}
-        {used !== undefined && <span className="text-[13px] leading-snug text-ink-3">{t('coachTraining:clubUsedIn', { count: used })}</span>}
+        <span className="text-body font-medium leading-snug text-ink">{drill.name}</span>
+        <span className="text-meta leading-snug text-ink-3">{t(CLUB_KIND_WORD[drill.kind])}</span>
+        {details && <span className="mt-1 hidden text-meta leading-snug text-brand tablet:block">{details}</span>}
+        {used !== undefined && <span className="text-meta leading-snug text-ink-3">{t('coachTraining:clubUsedIn', { count: used })}</span>}
       </span>
     </Link>
   )

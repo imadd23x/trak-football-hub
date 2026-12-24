@@ -37,7 +37,7 @@ export function EvaluationRhythm({ every, onChange, line, startsOn, endsOn, curr
       </div>
       {!bare && startsOn && endsOn && <ReportDaysLine startsOn={startsOn} endsOn={endsOn} days={days} today={today}
         current={current !== undefined ? current : days.find(d => d >= today) ?? null} />}
-      {!bare && <p className="text-sm text-ink-3">{line}</p>}
+      {!bare && <p className="text-caption text-ink-3">{line}</p>}
     </div>
   )
 }
@@ -55,11 +55,11 @@ export function ReportDaysList({ days, current, dueNow }: {
   if (!days.length) return null
   const stateOf = (d: string) => d === current ? 'next' : (current ? d < current : d <= today) ? 'past' : 'later'
   return <section aria-labelledby="report-days" className="overflow-hidden rounded-2xl border border-line bg-surface">
-    <h2 id="report-days" className="px-5 pb-2 pt-5 text-base font-medium text-ink laptop:px-6">{t('seasonPlan:reportDays')}</h2>
+    <h2 id="report-days" className="px-5 pb-2 pt-5 text-body font-medium text-ink laptop:px-6">{t('seasonPlan:reportDays')}</h2>
     <ol>{days.map((d, index) => {
       const state = stateOf(d)
       return <li key={d} data-day={d} data-state={state} className="flex min-h-12 items-center gap-3 border-t border-line/60 px-5 py-2.5 laptop:px-6">
-        <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full border border-line text-[13px] text-ink-2">{index + 1}</span>
+        <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full border border-line text-meta text-ink-2">{index + 1}</span>
         <span className="min-w-0 flex-1 text-ink">{format(parseISO(d), 'EEEE d MMMM', { locale: dateLocale() })}</span>
         {state === 'past' && <><Check size={18} strokeWidth={2.4} aria-hidden="true" className="shrink-0 text-success" /><span className="sr-only">{t('seasonPlan:rdPassed')}</span></>}
         {state === 'next' && <StatusPill tone={dueNow ? 'needs' : 'fact'} size="sm">{t(dueNow ? 'seasonPlan:rdDueNowChip' : 'seasonPlan:rdNextChip')}</StatusPill>}

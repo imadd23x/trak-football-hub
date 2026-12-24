@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 export default {
   darkMode: ["class"],
@@ -18,6 +19,18 @@ export default {
         heading: ['var(--t-font)'],
         body: ['var(--t-font)'],
         mono: ['var(--t-font-mono)'],
+      },
+      // TRAK-980: the only text sizes (docs/design-system/colour-and-type.md). A size's variable is unset on a phone;
+      // src/index.css sets the larger sizes of a laptop, and a tablet's page title.
+      fontSize: {
+        note: "var(--size-note, 12px)",
+        meta: "var(--size-meta, 13px)",
+        caption: ["var(--size-caption, 14px)", { lineHeight: "20px" }],
+        body: "var(--size-body, 15px)",
+        heading: ["18px", { lineHeight: "28px" }],
+        card: ["20px", { lineHeight: "28px" }],
+        title: ["var(--size-title, 28px)", { lineHeight: "1.2" }],
+        figure: ["36px", { lineHeight: "40px" }],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -152,5 +165,13 @@ export default {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [
+    require("tailwindcss-animate"),
+    // TRAK-980: the three sizes of kit lettering, written beside `font-kit`.
+    plugin(({ addUtilities }) => addUtilities({
+      ".kit-row": { fontSize: "var(--size-kit-row, 22px)" },
+      ".kit-card": { fontSize: "44px" },
+      ".kit-hero": { fontSize: "88px" },
+    })),
+  ],
 } satisfies Config;

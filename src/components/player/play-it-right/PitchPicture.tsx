@@ -53,7 +53,7 @@ export function PitchPicture({ pitch, run, children }: { pitch: Pitch; run?: [Sp
 export function PitchKey() {
   const { t } = useTranslation()
   const who = [[t('playItRight:you'), <Me />], [t('playItRight:yourTeam'), <Mate />], [t('playItRight:otherTeam'), <Opponent />], [t('playItRight:ball'), <Ball />]] as const
-  return <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-[13px] text-ink-2">
+  return <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-meta text-ink-2">
     {who.map(([word, mark]) => <li key={word} className="flex items-center gap-1.5">
       <svg viewBox="-4.5 -4.5 9 9" aria-hidden="true" className="size-5 rounded-md" style={{ background: PITCH.grass }}>{mark}</svg>{word}</li>)}
   </ul>

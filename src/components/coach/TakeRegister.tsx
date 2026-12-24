@@ -116,7 +116,7 @@ export function TakeRegister({ eventId, coachId, sessionId, squad: eventSquad = 
 
   if (loadFailed) {
     return (
-      <p role="alert" className="text-[12px] text-ink-2" style={font}>
+      <p role="alert" className="text-note text-ink-2" style={font}>
         {t('coachSchedule:couldntLoadRegister')}{' '}
         <button type="button" onClick={() => setAttempt(n => n + 1)} className="underline text-brand">{t('common:retry')}</button>
       </p>
@@ -128,14 +128,14 @@ export function TakeRegister({ eventId, coachId, sessionId, squad: eventSquad = 
   return (
     <div className="space-y-3">
       {loaded.players.length === 0 ? (
-        <p className="text-[12px] text-ink-3" style={font}>{t('coachSchedule:noPlayersToRecord')}</p>
+        <p className="text-note text-ink-3" style={font}>{t('coachSchedule:noPlayersToRecord')}</p>
       ) : (
         <>
           {/* TRAK-875 (mockup): the count, and All here beside it to mark everyone present at once. */}
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[12px] text-ink-2" style={font}>{t('coachSchedule:presentAbsent', { present: present.size, absent })}</p>
+            <p className="text-note text-ink-2" style={font}>{t('coachSchedule:presentAbsent', { present: present.size, absent })}</p>
             <button type="button" disabled={absent === 0} onClick={() => { setError(null); setPresent(new Set(loaded.players.map(p => p.id))) }}
-              className="min-h-11 rounded-lg px-3 text-[14px] font-medium text-ink hover:bg-raised disabled:opacity-40" style={font}>{t('coachSchedule:allHere')}</button>
+              className="min-h-11 rounded-lg px-3 text-caption font-medium text-ink hover:bg-raised disabled:opacity-40" style={font}>{t('coachSchedule:allHere')}</button>
           </div>
           <ul className={wide ? 'grid gap-1.5 tablet:grid-cols-3 laptop:grid-cols-6' : 'space-y-1.5'}>
             {loaded.players.map(p => {
@@ -153,16 +153,16 @@ export function TakeRegister({ eventId, coachId, sessionId, squad: eventSquad = 
                       {on && <Check size={12} color="rgb(var(--t-on-brand))" />}
                     </span>
                     <span className="flex-1 min-w-0">
-                      <span className="block text-[13px] text-ink truncate" style={font}>{p.name}</span>
+                      <span className="block text-meta text-ink truncate" style={font}>{p.name}</span>
                       {family && (
-                        <span className="block text-[11px] text-ink-3" style={font}>
+                        <span className="block text-note text-ink-3" style={font}>
                           {reason ? t('coachSchedule:cantMakeItWhy', { reason }) : t('coachSchedule:cantMakeIt')}
                         </span>
                       )}
                     </span>
                     {/* TRAK-343 (Kostas, 3 Nov: as clean as the mockup): in the wide register the tick says it, so the
                         name keeps the width. The button's name still says present or absent. */}
-                    {!wide && <span className="text-[11px]" style={{ ...font, color: on ? 'rgb(var(--t-brand))' : 'rgb(var(--t-ink-3))' }}>
+                    {!wide && <span className="text-note" style={{ ...font, color: on ? 'rgb(var(--t-brand))' : 'rgb(var(--t-ink-3))' }}>
                       {on ? t('coachSchedule:present') : t('coachSchedule:absent')}
                     </span>}
                   </button>
@@ -173,14 +173,14 @@ export function TakeRegister({ eventId, coachId, sessionId, squad: eventSquad = 
         </>
       )}
       {loaded.notReady.length > 0 && (
-        <p className="text-[11px] text-ink-3" style={font}>
+        <p className="text-note text-ink-3" style={font}>
           {t('coachSchedule:notRecordedUntil', { names: loaded.notReady.map(p => p.waitReason === 'waiting for a parent' ? p.name : `${p.name} (${t('coachSchedule:consentUnchecked')})`).join(', ') })}
         </p>
       )}
-      {error && <p role="alert" className="text-[12px] text-danger" style={font}>{error}</p>}
+      {error && <p role="alert" className="text-note text-danger" style={font}>{error}</p>}
       {loaded.players.length > 0 && (
         <button type="button" onClick={save} disabled={saving}
-          className={`${wide ? 'w-full tablet:w-auto tablet:px-8' : 'w-full'} py-3 rounded-xl text-[14px] font-medium disabled:opacity-50`}
+          className={`${wide ? 'w-full tablet:w-auto tablet:px-8' : 'w-full'} py-3 rounded-xl text-caption font-medium disabled:opacity-50`}
           style={{ background: 'rgb(var(--t-brand))', color: 'rgb(var(--t-on-brand))' }}>
           {saving ? t('coachSchedule:savingDots') : wide ? t('coachSchedule:doneHere', { count: present.size }) : t('coachSchedule:saveRegister')}
         </button>

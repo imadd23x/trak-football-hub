@@ -52,30 +52,30 @@ export function PlayerObjectivesSection({ coachId, id, name, position, squad }: 
       {/* TRAK-455: once there are objectives, editing them is a pencil; giving the first one keeps its words. */}
       {action && (held.length ? <EditIcon ref={opener} label={action} haspopup onClick={() => setEditing(true)} />
         : <button ref={opener} type="button" onClick={() => setEditing(true)} aria-haspopup="dialog"
-          className="min-h-11 rounded-md text-[15px] font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{action}</button>)}
+          className="min-h-11 rounded-md text-body font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{action}</button>)}
     </div>
     {objectives.isError || seasonObjectives.isError ? <LoadError what={t('seasonPlan:playersObjectivesWhat', { name: first })} onRetry={() => { void objectives.refetch(); void seasonObjectives.refetch() }} />
       : objectives.isPending ? <LoadingSkeleton label={t('seasonPlan:loadingPlayersObjectives', { name: first })} lines={2} />
-      : !placed ? shared ? <p className="text-sm text-ink-2">{t('seasonPlan:positionAboveFirst', { name: first })}</p>
+      : !placed ? shared ? <p className="text-caption text-ink-2">{t('seasonPlan:positionAboveFirst', { name: first })}</p>
       : <div className="grid justify-items-start gap-1">
-        <p className="text-sm text-ink-2">{t('seasonPlan:positionFirst', { name: first })}</p>
+        <p className="text-caption text-ink-2">{t('seasonPlan:positionFirst', { name: first })}</p>
         <button type="button" onClick={() => navigate('/coach/season-plan/positions')}
-          className="min-h-11 rounded-md text-[15px] font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t('seasonPlan:goToPositions')}</button>
+          className="min-h-11 rounded-md text-body font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t('seasonPlan:goToPositions')}</button>
       </div>
-      : held.length === 0 && gone.length === 0 ? <p className="text-sm text-ink-2">{t('seasonPlan:noObjectiveYetDot')}</p>
-      : <>{held.length === 0 ? <p className="text-sm text-ink-2">{t('seasonPlan:noObjectiveYetDot')}</p> : <ul className="m-0 grid list-none gap-3 p-0">
+      : held.length === 0 && gone.length === 0 ? <p className="text-caption text-ink-2">{t('seasonPlan:noObjectiveYetDot')}</p>
+      : <>{held.length === 0 ? <p className="text-caption text-ink-2">{t('seasonPlan:noObjectiveYetDot')}</p> : <ul className="m-0 grid list-none gap-3 p-0">
         {held.map(o => (
           <li key={o.id} className="grid gap-1 border-t border-line pt-2.5">
-            <span className="text-[17px] font-extrabold text-ink">{shownObjective(o.title)}</span>
+            <span className="text-heading font-extrabold text-ink">{shownObjective(o.title)}</span>
             {/* TRAK-567 (phone review, 23 Nov): no "Supports: <season objective>" here any more, only since when. */}
-            <span className="text-sm text-ink-3">{t('seasonPlan:sinceDay', { day: since(o.since) })}</span>
+            <span className="text-caption text-ink-3">{t('seasonPlan:sinceDay', { day: since(o.since) })}</span>
           </li>
         ))}
       </ul>}
       {gone.length > 0 && <div className="grid gap-1 border-t border-line pt-2.5">
-        <h5 className="text-sm font-medium text-ink-2">{t('seasonPlan:removed')}</h5>
+        <h5 className="text-caption font-medium text-ink-2">{t('seasonPlan:removed')}</h5>
         <ul className="m-0 grid list-none gap-1 p-0">{gone.map(o => (
-          <li key={o.id} className="text-sm text-ink-3"><span className="text-ink-2">{shownObjective(o.title)}</span>{t('seasonPlan:givenRemoved', { given: since(o.since), removed: since(o.removed) })}</li>))}
+          <li key={o.id} className="text-caption text-ink-3"><span className="text-ink-2">{shownObjective(o.title)}</span>{t('seasonPlan:givenRemoved', { given: since(o.since), removed: since(o.removed) })}</li>))}
         </ul>
       </div>}</>}
     {placed && <PlayerObjectivesSheet coachId={coachId} player={{ id, name, position }} seasonObjectives={plan} open={editing} onOpenChange={setEditing}

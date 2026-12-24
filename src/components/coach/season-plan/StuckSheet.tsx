@@ -40,11 +40,11 @@ export function StuckSheet({ coachId, target, onClose, onSwapped }: {
         {easier === null ? (
           <div className="grid gap-3">
             <Button onClick={() => setEasier(shownObjective(target.objective))}>{t('seasonPlan:makeSimpler')}</Button>
-            <p className="-mt-1 text-sm text-ink-3">{t('seasonPlan:makeSimplerWhy')}</p>
+            <p className="-mt-1 text-caption text-ink-3">{t('seasonPlan:makeSimplerWhy')}</p>
             <Button variant="secondary" loading={resolve.isPending} onClick={() => choose({ choice: 'keep_going' }, t('seasonPlan:keepingGoing'))}>{t('seasonPlan:keepGoing')}</Button>
-            <p className="-mt-1 text-sm text-ink-3">{t('seasonPlan:keepGoingWhy')}</p>
+            <p className="-mt-1 text-caption text-ink-3">{t('seasonPlan:keepGoingWhy')}</p>
             <Button variant="secondary" loading={resolve.isPending} onClick={() => choose({ choice: 'swap' }, t('seasonPlan:objectiveSwapped'), () => onSwapped(target.playerId))}>{t('seasonPlan:swapIt')}</Button>
-            <p className="-mt-1 text-sm text-ink-3">{t('seasonPlan:swapWhy', { name: first })}</p>
+            <p className="-mt-1 text-caption text-ink-3">{t('seasonPlan:swapWhy', { name: first })}</p>
           </div>
         ) : (
           <form className="grid gap-4" onSubmit={event => { event.preventDefault(); if (title) choose({ choice: 'simpler', title }, t('seasonPlan:easierSaved')) }}>

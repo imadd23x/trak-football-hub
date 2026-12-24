@@ -12,7 +12,7 @@ export default function DetailOverListCheck() {
   return <main className="arc mx-auto trak-page px-5 pb-8">
     <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
       {ROWS.map(row => <li key={row}>
-        <DetailLink to={`/player/detail-check/${row}`} className="flex min-h-[52px] items-center px-5 text-[15px] text-ink hover:bg-raised">Row {row}</DetailLink>
+        <DetailLink to={`/player/detail-check/${row}`} className="flex min-h-[52px] items-center px-5 text-body text-ink hover:bg-raised">Row {row}</DetailLink>
       </li>)}
     </ul>
     <DetailOverList list="/player/detail-check" title={`Row ${id ?? ''}`}><p className="pb-6 text-ink-2">Detail {id}</p></DetailOverList>

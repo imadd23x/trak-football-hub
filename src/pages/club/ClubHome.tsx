@@ -188,14 +188,14 @@ export default function ClubHome() {
       <ClubCard className="p-5 mb-5">
         <SectionLabel>{t('parked:totalPlayers')}</SectionLabel>
         <div className="mt-3 flex items-end justify-between">
-          <div style={{ fontFamily: 'var(--t-font)', fontWeight: 300, fontSize: 64, lineHeight: 1, color: 'rgb(var(--t-brand))' }}>
+          <div className="text-figure" style={{ fontFamily: 'var(--t-font)', fontWeight: 400, lineHeight: 1, color: 'rgb(var(--t-brand))' }}>
             {ready ? totalPlayers : '—'}
           </div>
         </div>
         <div className="mt-4 flex items-center justify-between px-4 py-3"
           style={{ background: 'rgb(var(--t-ground))', border: '1px solid rgb(var(--t-line))', borderRadius: 12 }}>
-          <span style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13 }}>{t('parked:assessmentsThisWeek')}</span>
-          <span style={{ color: 'rgb(var(--t-ink))', fontSize: 16 }}>{ready ? assessmentsThisWeek : '—'}</span>
+          <span className="text-meta" style={{ color: 'rgb(var(--t-ink-3))' }}>{t('parked:assessmentsThisWeek')}</span>
+          <span className="text-body" style={{ color: 'rgb(var(--t-ink))' }}>{ready ? assessmentsThisWeek : '—'}</span>
         </div>
       </ClubCard>
 
@@ -206,20 +206,20 @@ export default function ClubHome() {
             <LoadError what={t('parked:overviewWhat')} onRetry={() => setRetry(value => value + 1)} />
           </div>
         ) : pending ? (
-          <div style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13, paddingTop: 8 }}>{t('common:loading')}</div>
+          <div className="text-meta" style={{ color: 'rgb(var(--t-ink-3))', paddingTop: 8 }}>{t('common:loading')}</div>
         ) : coaches.length === 0 ? (
-          <div style={{ color: 'rgb(var(--t-ink-3))', fontSize: 13, paddingTop: 8 }}>{t('parked:noCoaches')}</div>
+          <div className="text-meta" style={{ color: 'rgb(var(--t-ink-3))', paddingTop: 8 }}>{t('parked:noCoaches')}</div>
         ) : (
           coaches.map(c => (
             <ClubCard key={c.userId} className="p-4">
               <div className="flex items-start justify-between">
                 <div>
-                  <div style={{ fontSize: 18, color: 'rgb(var(--t-ink))' }}>{c.team || t('parked:squad')}</div>
-                  <div style={{ fontSize: 13, color: 'rgb(var(--t-ink-3))' }}>{c.name || t('parked:coach')}, {c.coachRole || t('parked:coach')}</div>
+                  <div className="text-heading" style={{ color: 'rgb(var(--t-ink))' }}>{c.team || t('parked:squad')}</div>
+                  <div className="text-meta" style={{ color: 'rgb(var(--t-ink-3))' }}>{c.name || t('parked:coach')}, {c.coachRole || t('parked:coach')}</div>
                 </div>
                 <div className="text-right">
-                  <div style={{ fontSize: 13, color: 'rgb(var(--t-ink))' }}>{t('parked:squadPlayers', { count: c.playerCount })}</div>
-                  <div style={{ fontSize: 12, color: 'rgb(var(--t-ink-3))' }}>{t('parked:assessedThisWeek', { count: c.assessmentsThisWeek })}</div>
+                  <div className="text-meta" style={{ color: 'rgb(var(--t-ink))' }}>{t('parked:squadPlayers', { count: c.playerCount })}</div>
+                  <div className="text-note" style={{ color: 'rgb(var(--t-ink-3))' }}>{t('parked:assessedThisWeek', { count: c.assessmentsThisWeek })}</div>
                 </div>
               </div>
               {Object.keys(c.bandDist).length > 0 && (
@@ -234,7 +234,7 @@ export default function ClubHome() {
         )}
       </div>
 
-      <div className="mt-6 px-4 py-3" style={{ background: 'rgb(var(--t-raised))', border: '1px solid rgb(var(--t-line))', borderRadius: 12, color: 'rgb(var(--t-ink-3))', fontSize: 12, lineHeight: 1.5 }}>
+      <div className="mt-6 px-4 py-3 text-note" style={{ background: 'rgb(var(--t-raised))', border: '1px solid rgb(var(--t-line))', borderRadius: 12, color: 'rgb(var(--t-ink-3))', lineHeight: 1.5 }}>
         {t('parked:readOnly')}
       </div>
     </ClubShell>
@@ -243,7 +243,7 @@ export default function ClubHome() {
 
 function BandTag({ color, letter, count }: { color: string; letter: string; count: number }) {
   return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full" style={{ color, background: `${withAlpha(color, 0.12)}`, border: `1px solid ${withAlpha(color, 0.25)}`, fontSize: 11 }}>
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-note" style={{ color, background: `${withAlpha(color, 0.12)}`, border: `1px solid ${withAlpha(color, 0.25)}` }}>
       <span style={{ fontWeight: 500 }}>{letter}</span>
       <span style={{ opacity: 0.85 }}>{count}</span>
     </span>

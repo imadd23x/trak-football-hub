@@ -163,7 +163,7 @@ export function Evaluation({ game, opensAt, who, plans, shape = null, planFormat
         <div className="grid gap-4">
           {/* A div, not a section: the timeline is the History region itself. */}
           <div className="grid min-w-0 content-start gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-            <h2 className="text-lg font-medium text-ink">{t('coachMatches:history')}</h2>
+            <h2 className="text-heading font-medium text-ink">{t('coachMatches:history')}</h2>
             <GameHistory game={game} planCreatedAt={planCreatedAt} savedAt={savedAt} publishedAt={publishedAt} />
           </div>
           <ReviewPreview eventId={game.id} form={form} listed={listed} plans={plans} coachName={coachName} />
@@ -178,7 +178,7 @@ export function Evaluation({ game, opensAt, who, plans, shape = null, planFormat
       <ol aria-label={t('nav:evaluation')} className="grid grid-cols-3 gap-1.5 tablet:gap-3">
         {steps().map((entry, i) => <li key={entry.id}>
           <button type="button" aria-current={i === step ? 'step' : undefined} onClick={() => onStep(i)}
-            className={`w-full border-t-2 pt-3 text-left text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors tablet:text-sm ${
+            className={`w-full border-t-2 pt-3 text-left text-meta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors ${
               i <= step ? 'border-brand' : 'border-line'} ${i === step ? 'font-semibold text-ink' : 'text-ink-2 hover:text-ink'}`}>{entry.label}</button>
         </li>)}
       </ol>

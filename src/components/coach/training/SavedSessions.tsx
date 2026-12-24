@@ -50,8 +50,8 @@ export function SavedSessions({ onEdit, onUsed, onUndone }: {
     () => toast.error(t('coachTraining:sessionDeleteFailed')))
 
   return <section aria-labelledby="saved-sessions" className="grid gap-4">
-    <h2 id="saved-sessions" className="flex items-baseline gap-2 text-[21px] font-semibold text-ink">
-      {t('coachTraining:savedSessions')}<span className="font-kit text-[23px] text-ink-3">{list.length}</span></h2>
+    <h2 id="saved-sessions" className="flex items-baseline gap-2 text-card font-semibold text-ink">
+      {t('coachTraining:savedSessions')}<span className="font-kit kit-row text-ink-3">{list.length}</span></h2>
     {sessions.error ? <LoadError what={t('coachTraining:savedSessions')} onRetry={() => void sessions.refetch()} retrying={sessions.isFetching} />
       : <ul className="grid gap-4 tablet:grid-cols-2 laptop:grid-cols-3">
         {list.map(session => <li key={session.id}><SessionCard session={session} onEdit={() => onEdit(session)} onDelete={() => void bin(session)} onUse={() => setUsing(session)} /></li>)}
@@ -67,7 +67,7 @@ function SessionCard({ session, onEdit, onDelete, onUse }: { session: SavedSessi
   const parts = session.parts.filter(p => p.drill)
   return <article aria-labelledby={`session-${session.id}`} className="flex h-full flex-col gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
     <div className="-my-2 -mr-2 flex items-center gap-1">
-      <h3 id={`session-${session.id}`} className="mr-auto min-w-0 break-words text-lg font-semibold text-ink">{session.name}</h3>
+      <h3 id={`session-${session.id}`} className="mr-auto min-w-0 break-words text-heading font-semibold text-ink">{session.name}</h3>
       <button type="button" onClick={onEdit} aria-label={t('coachTraining:editSession', { name: session.name })} className={ICON}><Pencil aria-hidden size={17} /></button>
       <button type="button" onClick={onDelete} aria-label={t('coachTraining:deleteSession', { name: session.name })} className={ICON}><Trash2 aria-hidden size={17} /></button>
     </div>
@@ -75,7 +75,7 @@ function SessionCard({ session, onEdit, onDelete, onUse }: { session: SavedSessi
       {parts.map(p => { const { style, className = '' } = dot(p) as { style?: { background: string }; className?: string }
         return <i key={p.key} className={`rounded-full ${className}`} style={{ flexGrow: p.minutes, ...style }} /> })}
     </span>
-    <ul className="grid gap-1.5 text-[15px]">
+    <ul className="grid gap-1.5 text-body">
       {parts.map(p => <li key={p.key} className="flex items-baseline gap-2">
         <span aria-hidden className={`h-2 w-2 flex-none self-center rounded-full ${dot(p).className ?? ''}`} style={dot(p).style} />
         <span className="min-w-0 flex-1 text-ink">{shownPlanDrill(p.drill!).name}</span>
@@ -83,7 +83,7 @@ function SessionCard({ session, onEdit, onDelete, onUse }: { session: SavedSessi
       </li>)}
     </ul>
     <div className="mt-auto flex items-center justify-between gap-3">
-      <span className="flex items-baseline gap-1.5 text-ink-3"><span className="font-kit text-[30px] leading-none text-ink">{totalMinutes(parts)}</span>{t('coachTraining:minWord')}</span>
+      <span className="flex items-baseline gap-1.5 text-ink-3"><span className="font-kit kit-row leading-none text-ink">{totalMinutes(parts)}</span>{t('coachTraining:minWord')}</span>
       <Button size="sm" variant="secondary" onClick={onUse} aria-label={t('coachTraining:useNamed', { name: session.name })}>{t('coachTraining:useSession')}</Button>
     </div>
   </article>
@@ -118,10 +118,10 @@ function UseSheet({ session, onClose, onUsed, onUndone }: { session: SavedSessio
   return <BottomSheet className="arc" open={!!session} onOpenChange={open => { if (!open) { onClose(); setPicked(null) } }} narrow detents={[0.92]}
     title={t('coachTraining:useNamed', { name })}>
     <div className="grid gap-4 pb-4">
-      <p className="text-[15px] font-medium text-ink">{t('coachTraining:whichTraining')}</p>
+      <p className="text-body font-medium text-ink">{t('coachTraining:whichTraining')}</p>
       {coming.error ? <LoadError what={t('coachTraining:libYourTrainingsWhat')} onRetry={coming.retry} retrying={coming.retrying} />
         : coming.pending ? <LoadingSkeleton label={t('coachTraining:loadingTrainings')} rows={2} />
-        : !coming.rows.length ? <p className="rounded-xl bg-raised px-4 py-3 text-[15px] text-ink-2">{t('coachTraining:noneComingUp')}</p>
+        : !coming.rows.length ? <p className="rounded-xl bg-raised px-4 py-3 text-body text-ink-2">{t('coachTraining:noneComingUp')}</p>
         : <RadioCards layout="list" aria-label={t('coachTraining:whichTraining')} value={row?.training.id ?? null} onValueChange={setPicked}
           options={coming.rows.map(({ training, status, planned }) => ({
             value: training.id,
@@ -129,7 +129,7 @@ function UseSheet({ session, onClose, onUsed, onUndone }: { session: SavedSessio
             description: [coming.everySquad && training.squad ? squadName(training.squad) : null, gameWhen(training).time, shownTitle(training)].filter(Boolean).join(', '),
             meta: shownWord(TRAINING_WORD, planned ? 'Plan ready' : status === 'draft' ? 'Draft' : 'No plan'),
           }))} />}
-      {has && <p className="rounded-xl bg-attention px-4 py-3 text-[15px] font-medium text-on-attention">{t('coachTraining:hasPlan', { day, name })}</p>}
+      {has && <p className="rounded-xl bg-attention px-4 py-3 text-body font-medium text-on-attention">{t('coachTraining:hasPlan', { day, name })}</p>}
       <div className="flex flex-wrap justify-end gap-2">
         <Button variant="secondary" onClick={() => { onClose(); setPicked(null) }}>{t('coachSchedule:cancel')}</Button>
         {row && <Button loading={use.isPending} onClick={go}>{t(has ? 'coachTraining:replacePlan' : 'coachTraining:useFor', { day })}</Button>}

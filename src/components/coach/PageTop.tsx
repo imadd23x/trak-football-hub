@@ -9,11 +9,11 @@ import { CoachMenuButton } from '@/components/coach/CoachFrame'
    40 px high, the avatar's height, so the title sits at the same height whether or not the avatar, a tab switch or a
    button shares its row; and every page's header starts 20 px below the top (below the laptop's top bar), so the gap
    above the title is the same everywhere. Inner pages (a match, a training, a player) keep their own header. */
-export const PAGE_TITLE = 'flex min-h-10 min-w-0 items-center text-[28px] tablet:text-[32px] font-extrabold leading-none tracking-[-0.02em] text-ink'
+export const PAGE_TITLE = 'flex min-h-10 min-w-0 items-center text-title font-extrabold leading-none tracking-[-0.02em] text-ink'
 
 /** TRAK-422: the second style, an inner page's title (a match, a training, Who's here, Plan session): the match page's
  *  (Arc's Page header .title), 28 px on a phone, 36 px from 560 px wide, extra-bold (design standard). */
-export const INNER_TITLE = 'text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink min-[560px]:text-[36px]'
+export const INNER_TITLE = 'text-title font-extrabold leading-[1.1] tracking-[-0.03em] text-ink'
 
 export function PageTitle({ className, children, ...rest }: HTMLAttributes<HTMLHeadingElement>) {
   return <h1 className={cn(PAGE_TITLE, className)} {...rest}>{children}</h1>
@@ -45,7 +45,7 @@ export function PageTop({ title, subtitle, pill, trail, menu = true, below, titl
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 self-start">
           {menu && <CoachMenuButton name={profile?.full_name || t('nav:coach')} />}
           <PageTitle id={titleId} tabIndex={titleId ? -1 : undefined} className={titleId ? 'outline-none' : undefined}>{title}</PageTitle>
-          {subtitle && <span className="text-base font-medium text-ink-3 tabular-nums">{subtitle}</span>}
+          {subtitle && <span className="text-body font-medium text-ink-3 tabular-nums">{subtitle}</span>}
           {pill}
         </div>
         {children}

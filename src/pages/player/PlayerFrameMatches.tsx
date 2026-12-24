@@ -42,7 +42,7 @@ export default function PlayerFrameMatches() {
       {shown ? <MatchDetailLook match={shown} me={user.id} />
         : matches.isError ? <LoadError what={t('common:yourMatchesWhat')} onRetry={() => { void matches.refetch() }} retrying={matches.isFetching} />
           : matches.data === undefined ? <Skeleton loading lines={4} label={t('coachSquad:fmMatchesLoading')}>{null}</Skeleton>
-            : <p className="m-0 pb-6 text-[15px] text-ink-2">{t('common:matchNotFound')}</p>}
+            : <p className="m-0 pb-6 text-body text-ink-2">{t('common:matchNotFound')}</p>}
     </DetailOverList>
   </MobileShell>
 }

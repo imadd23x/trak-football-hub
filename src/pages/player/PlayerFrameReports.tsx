@@ -77,7 +77,7 @@ export default function PlayerFrameReports() {
         : gated ? <ReportGate one={gated} />
         : reports.isError ? <LoadError what={t('common:yourReports')} onRetry={() => { void reports.refetch() }} retrying={reports.isFetching} />
           : reports.data === undefined ? <Skeleton loading lines={4} label={t('common:loadingReport')}>{null}</Skeleton>
-            : <p className="m-0 pb-6 text-[15px] text-ink-2">{t('coachSquad:reportNotFound')}</p>
+            : <p className="m-0 pb-6 text-body text-ink-2">{t('coachSquad:reportNotFound')}</p>
       // TRAK-764: a phone's story fills the screen. Until it's read (or if it can't be), the same screen says so.
       return !wide ? <StoryScreen open={!!id} title={title} onClose={close} withClose={!shown}>{body}</StoryScreen>
         : <DetailOverList list={LIST} title={title}>{body}</DetailOverList>

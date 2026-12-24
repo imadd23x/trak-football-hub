@@ -40,7 +40,7 @@ const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2)
 const dayOf = (iso: string) => format(parseISO(iso), 'EEE d MMM', { locale: dateLocale() })
 
 function StepHeading({ children }: { children: ReactNode }) {
-  return <h2 className="m-0 text-[26px] font-medium leading-tight text-ink">{children}</h2>
+  return <h2 className="m-0 text-title font-medium leading-tight text-ink">{children}</h2>
 }
 
 /** 1: the band on the "you" colour. */
@@ -54,14 +54,14 @@ function Level({ one }: { one: FamilyReport }) {
   const from = one.coachName ? t('common:fromCoachOn', { coach: t('common:coachNamed', { name: one.coachName }), day: dayOf(one.sent_at) }) : dayOf(one.sent_at)
   return <section aria-labelledby="story-level" data-story="level" className="grid min-h-full content-between gap-6 rounded-2xl bg-you p-5 text-on-you laptop:p-6">
     <div className="grid min-w-0 gap-3">
-      <h2 id="story-level" className="m-0 text-[15px] font-medium">{t('common:yourLevel')}</h2>
-      <p ref={wordRef} className="m-0 min-w-0 whitespace-nowrap font-kit text-[96px] leading-[0.85] [&:lang(el)]:leading-[1.1] laptop:text-[112px]">{shown}</p>
-      {level?.line && <p className="m-0 flex items-center gap-1.5 text-[17px] font-medium"><Arrow size={18} aria-hidden="true" />{level.line}</p>}
+      <h2 id="story-level" className="m-0 text-body font-medium">{t('common:yourLevel')}</h2>
+      <p ref={wordRef} className="m-0 min-w-0 whitespace-nowrap font-kit kit-hero leading-[0.85] [&:lang(el)]:leading-[1.1]">{shown}</p>
+      {level?.line && <p className="m-0 flex items-center gap-1.5 text-heading font-medium"><Arrow size={18} aria-hidden="true" />{level.line}</p>}
       <div aria-hidden="true" className="grid grid-cols-5 gap-1.5">
         {BANDS.map((b, i) => <div key={b.word} data-filled={i < step ? '' : undefined} className={`h-2 rounded-full ${i < step ? 'bg-on-you' : 'bg-on-you/25'}`} />)}
       </div>
     </div>
-    <p className="m-0 text-sm">{from}</p>
+    <p className="m-0 text-caption">{from}</p>
   </section>
 }
 
@@ -72,13 +72,13 @@ function Game({ one, heading = true }: { one: FamilyReport; heading?: boolean })
   const before = one.report.last_report_day ? ratingsOn(one.report, one.report.last_report_day) : null
   const up = now ? movedUp(now, before) : [], down = now ? movedDown(now, before) : []
   // TRAK-967 (Mist): a part that moved up is a good pill, one that moved down a watch pill.
-  const chips = (label: string, keys: typeof up, tone: 'good' | 'watch') => keys.length > 0 && <div className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
+  const chips = (label: string, keys: typeof up, tone: 'good' | 'watch') => keys.length > 0 && <div className="flex flex-wrap items-center gap-2 text-caption text-ink-2">
     <span>{label}</span>
     {CATEGORIES.filter(([, key]) => keys.includes(key)).map(([word, key]) => <StatusPill key={key} tone={tone} size="sm">{t(word)}</StatusPill>)}
   </div>
   return <section aria-labelledby="story-game" data-story="game" className="grid content-start gap-4">
     {heading ? <StepHeading><span id="story-game">{t('common:yourGame')}</span></StepHeading>
-      : <h2 id="story-game" className="m-0 text-[17px] font-medium text-ink">{t('common:yourGame')}</h2>}
+      : <h2 id="story-game" className="m-0 text-heading font-medium text-ink">{t('common:yourGame')}</h2>}
     {now && <div className="rounded-2xl border border-line bg-surface p-5"><BandBars assessment={now} before={before} steps /></div>}
     {chips(t('common:movedUpLabel'), up, 'good')}
     {chips(t('common:movedDownLabel'), down, 'watch')}
@@ -96,19 +96,19 @@ function Did({ one, heading = true }: { one: FamilyReport; heading?: boolean }) 
   ]
   return <section aria-labelledby="story-did" data-story="did" className="grid content-start gap-4">
     {heading ? <StepHeading><span id="story-did">{t('common:whatYouDid')}</span></StepHeading>
-      : <h2 id="story-did" className="m-0 text-[17px] font-medium text-ink">{t('common:whatYouDid')}</h2>}
+      : <h2 id="story-did" className="m-0 text-heading font-medium text-ink">{t('common:whatYouDid')}</h2>}
     {counts.length > 0 && <dl className="m-0 grid grid-cols-2 gap-3">
       {counts.map(([label, n, total]) => <div key={label} className={`${tile} flex flex-col-reverse items-center justify-items-center text-center`}>
-        <dt className="text-sm text-ink-3">{label}</dt>
+        <dt className="text-caption text-ink-3">{label}</dt>
         <dd className="m-0 flex items-baseline justify-center gap-1.5 text-ink">
-          <span className="font-kit text-[44px] leading-none">{n}</span>
-          <span className="text-sm text-ink-3">{t('common:ofTotal', { total })}</span>
+          <span className="font-kit kit-card leading-none">{n}</span>
+          <span className="text-caption text-ink-3">{t('common:ofTotal', { total })}</span>
         </dd>
       </div>)}
     </dl>}
     {one.report.objectives.length > 0 && <ul aria-label={t('common:objectivesInReport')} className="m-0 grid list-none gap-3 p-0">
       {one.report.objectives.map(o => <li key={o.id} className={`${tile} gap-2`}>
-        <span className="text-[15px] font-medium text-ink">{shownObjective(o.title)}</span>
+        <span className="text-body font-medium text-ink">{shownObjective(o.title)}</span>
         <ObjectivePath label={shownObjective(o.title)} now={o.now} before={o.at_last_report} />
       </li>)}
     </ul>}
@@ -116,7 +116,7 @@ function Did({ one, heading = true }: { one: FamilyReport; heading?: boolean }) 
 }
 
 function Heading({ id, big, children }: { id: string; big: boolean; children: ReactNode }) {
-  return big ? <StepHeading><span id={id}>{children}</span></StepHeading> : <h2 id={id} className="m-0 text-[17px] font-medium text-ink">{children}</h2>
+  return big ? <StepHeading><span id={id}>{children}</span></StepHeading> : <h2 id={id} className="m-0 text-heading font-medium text-ink">{children}</h2>
 }
 
 /** TRAK-823: the report period and the progress chart; TRAK-843: the coach's report's tiles and chart, without the
@@ -125,7 +125,7 @@ function Progress({ one, heading = true }: { one: FamilyReport; heading?: boolea
   const { t } = useTranslation()
   return <section aria-labelledby="story-progress" data-story="progress" className="grid content-start gap-4">
     <Heading id="story-progress" big={heading}>{t('common:yourProgress')}</Heading>
-    <p className="m-0 text-sm text-ink-3">{reportPeriod(one.report.period_from, one.report.report_day)}</p>
+    <p className="m-0 text-caption text-ink-3">{reportPeriod(one.report.period_from, one.report.report_day)}</p>
     <ReportBands report={one.report} overall={false} pine />
   </section>
 }
@@ -147,7 +147,7 @@ function Next({ one, heading = true }: { one: FamilyReport; heading?: boolean })
   const { t } = useTranslation()
   return <section aria-labelledby="story-next" data-story="next" className="grid content-start gap-4">
     <Heading id="story-next" big={heading}>{t('common:nextObjectives')}</Heading>
-    <p className="m-0 text-sm text-ink-3">{nextDates(one.report)}</p>
+    <p className="m-0 text-caption text-ink-3">{nextDates(one.report)}</p>
     <div className="rounded-2xl border border-line bg-surface p-4">
       <NextObjectives report={one.report} reader={readerOf('player', one.report.player_name, one.coachName)} />
     </div>
@@ -167,11 +167,11 @@ function CoachSaid({ one, big }: { one: FamilyReport; big: boolean }) {
   const { t } = useTranslation()
   const name = one.coachName?.trim()
   return <div className={big ? 'grid gap-4' : 'grid gap-3 rounded-2xl border border-line bg-surface p-5'}>
-    {name && <p className="m-0 flex items-center gap-3 text-[15px] font-medium text-ink">
-      <span aria-hidden="true" className="grid size-9 place-items-center rounded-full border border-line bg-raised text-[12px] text-ink-2">{initials(name)}</span>
+    {name && <p className="m-0 flex items-center gap-3 text-body font-medium text-ink">
+      <span aria-hidden="true" className="grid size-9 place-items-center rounded-full border border-line bg-raised text-note text-ink-2">{initials(name)}</span>
       {t('common:coachNamed', { name })}
     </p>}
-    <p className={`m-0 whitespace-pre-line break-words text-ink ${big ? 'text-[20px] leading-snug' : 'text-[15px]'}`}>{one.note.trim()}</p>
+    <p className={`m-0 whitespace-pre-line break-words text-ink ${big ? 'text-card leading-snug' : 'text-body'}`}>{one.note.trim()}</p>
   </div>
 }
 
@@ -180,7 +180,7 @@ function Coach({ one, heading = true }: { one: FamilyReport; heading?: boolean }
   const { t } = useTranslation()
   return <section aria-labelledby="story-coach" data-story="coach" className="grid content-start gap-4">
     {heading ? <StepHeading><span id="story-coach">{t('common:fromYourCoach')}</span></StepHeading>
-      : <h2 id="story-coach" className="m-0 text-[17px] font-medium text-ink">{t('common:fromYourCoach')}</h2>}
+      : <h2 id="story-coach" className="m-0 text-heading font-medium text-ink">{t('common:fromYourCoach')}</h2>}
     <CoachSaid one={one} big={heading} />
   </section>
 }
@@ -249,9 +249,9 @@ export function ReportStory({ one, onClose }: { one: FamilyReport; onClose: () =
       {last && <Finish one={one} />}
       <div className="flex justify-between">
         <button type="button" onClick={() => go(-1)} disabled={at === 0}
-          className="sr-only rounded-md px-3 py-2 text-sm font-medium text-ink focus:not-sr-only focus-visible:ring-2 focus-visible:ring-primary">{t('common:storyBack')}</button>
+          className="sr-only rounded-md px-3 py-2 text-caption font-medium text-ink focus:not-sr-only focus-visible:ring-2 focus-visible:ring-primary">{t('common:storyBack')}</button>
         <button type="button" onClick={() => go(1)} disabled={last}
-          className="sr-only rounded-md px-3 py-2 text-sm font-medium text-ink focus:not-sr-only focus-visible:ring-2 focus-visible:ring-primary">{t('common:storyNext')}</button>
+          className="sr-only rounded-md px-3 py-2 text-caption font-medium text-ink focus:not-sr-only focus-visible:ring-2 focus-visible:ring-primary">{t('common:storyNext')}</button>
       </div>
     </div>
   </div>

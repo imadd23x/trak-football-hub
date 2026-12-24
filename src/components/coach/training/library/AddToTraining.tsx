@@ -75,11 +75,11 @@ function AddToPlan({ name, state, isIt }: { name: string; state: PlannerState; i
 
   return <div className="grid gap-1.5">
     {added ? <Link to={planPath(added.id)}
-      className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-brand/30 bg-brand/10 px-4 text-[15px] font-medium text-brand hover:bg-brand/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-brand/30 bg-brand/10 px-4 text-body font-medium text-brand hover:bg-brand/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
       <Check aria-hidden size={18} />{t('coachTraining:libAddedTo', { day: gameWhen(added).day })}</Link>
       : <Button size="lg" className="w-full" disabled={coming.pending} onClick={() => setOpen(true)}><Plus aria-hidden size={18} />{t('coachTraining:libAddToTraining')}</Button>}
     {added && <button type="button" onClick={() => setOpen(true)}
-      className="justify-self-center rounded px-1 text-sm font-medium text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      className="justify-self-center rounded px-1 text-caption font-medium text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
       {t('coachTraining:libAddToAnother')}</button>}
 
     <BottomSheet className="arc" open={open} onOpenChange={setOpen} detents={[0.92]} title={t('coachTraining:libWhichTraining', { name })}
@@ -87,15 +87,15 @@ function AddToPlan({ name, state, isIt }: { name: string; state: PlannerState; i
       <div className="grid gap-4 pb-4">
         {coming.error ? <LoadError what={t('coachTraining:libYourTrainingsWhat')} onRetry={coming.retry} retrying={coming.retrying} />
           : coming.pending ? <LoadingSkeleton label={t('coachTraining:loadingTrainings')} rows={2} />
-          : !coming.rows.length ? <p className="rounded-xl bg-raised px-4 py-3 text-[15px] text-ink-2">
+          : !coming.rows.length ? <p className="rounded-xl bg-raised px-4 py-3 text-body text-ink-2">
             {t('coachTraining:libNoComing')}</p>
           : <ul aria-label={t('coachTraining:libComingUp')} className="grid divide-y divide-line rounded-xl border border-line">
             {coming.rows.map(({ training, status, holds }) => {
               const { day, time } = gameWhen(training)
               return <li key={training.id} className="flex items-center gap-3 px-4 py-3">
                 <span className="grid min-w-0 flex-1 gap-1">
-                  <span className="truncate text-[15px] font-medium text-ink">{shownTitle(training)}</span>
-                  <span className="text-sm text-ink-3">{[day, time, coming.everySquad ? training.squad : null,
+                  <span className="truncate text-body font-medium text-ink">{shownTitle(training)}</span>
+                  <span className="text-caption text-ink-3">{[day, time, coming.everySquad ? training.squad : null,
                     holds ? t('coachTraining:libHasDrill') : t(STATUS[status])].filter(Boolean).join(', ')}</span>
                 </span>
                 <Button size="sm" variant="secondary" aria-label={t('coachTraining:libAddToAria', { title: shownTitle(training), day })} onClick={() => add(training)}>{t('coachTraining:libAdd')}</Button>

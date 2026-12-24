@@ -37,7 +37,7 @@ describe('sign-in and reset password (TRAK-857)', () => {
     fireEvent.change(email, { target: { value: 'someone@example.test' } })
     const label = screen.getByText('Email or username')
     expect(label.style.textTransform).not.toBe('uppercase')
-    expect(parseFloat(label.style.fontSize)).toBeGreaterThanOrEqual(12)
+    expect(label).toHaveClass('text-note')
   })
 
   it('Create account shows Player and Parent as the same plain card', () => {

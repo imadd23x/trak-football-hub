@@ -6,5 +6,5 @@ import { cn } from '@/lib/utils'
 export function ShirtBadge({ shirt, name, small, large }: { shirt: number | null | undefined; name: string; small?: boolean; large?: boolean }) {
   if (shirt == null) return <PlayerFace name={name} size={small ? 'sm' : large ? 'xl' : 'lg'} />
   return <span aria-hidden="true" data-shirt={shirt} className={cn('grid flex-none place-items-center bg-you text-on-you font-kit leading-none',
-    small ? 'size-7 rounded-md text-[17px]' : large ? 'size-16 rounded-xl text-[40px]' : 'size-11 rounded-xl text-[26px]')}>{shirt}</span>
+    small ? 'size-7 rounded-md kit-row' : large ? 'size-16 rounded-xl kit-card' : 'size-11 rounded-xl kit-row')}>{shirt}</span>
 }

@@ -13,7 +13,7 @@ export function SeeMoreList<T>({ items, first = 3, step = 5, render }: {
   const [shown, setShown] = useState(first)
   const visible = items.slice(0, shown)
   const hidden = items.length - visible.length
-  const button = 'w-full py-2 text-[12px] text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg'
+  const button = 'w-full py-2 text-note text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg'
   return (
     <>
       {visible.map(render)}

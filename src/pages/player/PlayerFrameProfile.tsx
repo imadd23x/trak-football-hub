@@ -114,7 +114,7 @@ function PlayerSettings({ userId }: { userId: string }) {
   </MobileShell>
 }
 
-const subHeading = 'text-lg font-medium text-ink laptop:text-[15px]'
+const subHeading = 'text-heading font-medium text-ink'
 
 /** The shirt number: the coach's from the roster (read only), else the player's own, which he can change (1 to 99). */
 function ShirtRow({ userId, read }: { userId: string; read?: Squad }) {
@@ -205,8 +205,8 @@ function ThemeChoice() {
               <span className="absolute right-1 top-1 h-2 w-2 rounded-full" style={{ background: 'rgb(var(--sw-second))' }} />
             </span>
             <span className="grid flex-1 gap-0.5">
-              <span className="text-[15px] font-medium text-ink">{t(`common:${PALETTE_WORDS[option].name}`)}</span>
-              <span className="text-[13px] text-ink-2">{t(`common:${PALETTE_WORDS[option].hint}`)}</span>
+              <span className="text-body font-medium text-ink">{t(`common:${PALETTE_WORDS[option].name}`)}</span>
+              <span className="text-meta text-ink-2">{t(`common:${PALETTE_WORDS[option].hint}`)}</span>
             </span>
             {chosen && <Check size={18} aria-hidden="true" className="flex-none text-brand" />}
           </button>

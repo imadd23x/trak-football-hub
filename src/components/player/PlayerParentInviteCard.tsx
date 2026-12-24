@@ -176,18 +176,18 @@ function PlayerInvitations({ playerUserId, showWhenEmpty, hideWhenLinked }: { pl
     && invites.every(invite => invite.status === 'accepted')) return null
   return (
     <section aria-label={t('family:invTitle')} className="rounded-xl border border-border bg-card p-4 my-4">
-      <h2 className="text-sm font-medium text-foreground">{t('family:invTitle')}</h2>
-      <p className="text-sm text-muted-foreground mt-2">{t('family:invContact')}</p>
-      {query.isPending && <p role="status" className="text-sm text-muted-foreground mt-2">{t('family:invLoading')}</p>}
+      <h2 className="text-caption font-medium text-foreground">{t('family:invTitle')}</h2>
+      <p className="text-caption text-muted-foreground mt-2">{t('family:invContact')}</p>
+      {query.isPending && <p role="status" className="text-caption text-muted-foreground mt-2">{t('family:invLoading')}</p>}
       {(query.isError || (!busyId && Object.keys(blockedTokens).length > 0)) && <div role={query.isError ? 'alert' : 'status'} className="mt-2">
-        <p className="text-sm text-muted-foreground">{query.isError
+        <p className="text-caption text-muted-foreground">{query.isError
           ? t('family:invLoadFailed')
           : t('family:invWaiting')}</p>
-        {Object.keys(blockedTokens).length > 0 && <p className="text-sm text-muted-foreground mt-2">
+        {Object.keys(blockedTokens).length > 0 && <p className="text-caption text-muted-foreground mt-2">
           {t('family:invRetryHint')}
         </p>}
         <button disabled={!!busyId || query.isFetching} onClick={() => { void refresh() }}
-          className="mt-2 min-h-11 rounded-lg border border-border px-3 text-sm text-foreground disabled:opacity-50">{t('family:invRetry')}</button>
+          className="mt-2 min-h-11 rounded-lg border border-border px-3 text-caption text-foreground disabled:opacity-50">{t('family:invRetry')}</button>
       </div>}
       {invites.map(invite => {
         const valid = Number.isFinite(Date.parse(invite.expires_at)) && Date.parse(invite.expires_at) > now
@@ -195,8 +195,8 @@ function PlayerInvitations({ playerUserId, showWhenEmpty, hideWhenLinked }: { pl
         const pending = invite.status === 'pending'
         const canShare = pending && valid && !query.isError && !query.isFetching && busyId !== invite.id && !blockedTokens[invite.id]
         return <div key={invite.id} role="group" aria-label={invite.parent_email} className="mt-3 pt-3 border-t border-border">
-          <p className="text-sm text-foreground break-all">{invite.parent_email}</p>
-          <p className="text-xs text-muted-foreground mt-1">
+          <p className="text-caption text-foreground break-all">{invite.parent_email}</p>
+          <p className="text-note text-muted-foreground mt-1">
             {accepted ? t('family:invLinked') : !pending ? t('family:invUnavailable')
               : blockedTokens[invite.id] ? t('family:invResendUnconfirmed')
               : !valid ? t('family:invExpired')
@@ -204,17 +204,17 @@ function PlayerInvitations({ playerUserId, showWhenEmpty, hideWhenLinked }: { pl
           </p>
           {pending && <div className="flex flex-wrap gap-2 mt-3">
             {valid && <button onClick={() => { void share(invite) }} disabled={!canShare}
-              className="min-h-11 rounded-lg bg-primary/20 border border-primary/40 px-3 text-sm text-foreground disabled:opacity-50">{t('family:invShare')}</button>}
+              className="min-h-11 rounded-lg bg-primary/20 border border-primary/40 px-3 text-caption text-foreground disabled:opacity-50">{t('family:invShare')}</button>}
             <button onClick={() => { void resend(invite) }} disabled={!!busyId || query.isFetching || query.isError || !!blockedTokens[invite.id]}
-              className="min-h-11 rounded-lg border border-border px-3 text-sm text-foreground disabled:opacity-50">
+              className="min-h-11 rounded-lg border border-border px-3 text-caption text-foreground disabled:opacity-50">
               {busyId === invite.id ? t('family:invResending') : t('family:invResend')}
             </button>
           </div>}
-          {notice?.id === invite.id && <p role="status" className="mt-2 text-sm text-muted-foreground">{notice.text}</p>}
-          {revealed === invite.id && canShare && <label className="block mt-3 text-xs text-muted-foreground">
+          {notice?.id === invite.id && <p role="status" className="mt-2 text-caption text-muted-foreground">{notice.text}</p>}
+          {revealed === invite.id && canShare && <label className="block mt-3 text-note text-muted-foreground">
             {t('family:invCopyHere')}
             <input readOnly value={`${window.location.origin}/parent-invite?token=${encodeURIComponent(invite.invite_token)}`}
-              onFocus={event => event.target.select()} className="mt-1 w-full rounded-lg border border-border bg-background p-3 text-sm text-foreground" />
+              onFocus={event => event.target.select()} className="mt-1 w-full rounded-lg border border-border bg-background p-3 text-caption text-foreground" />
           </label>}
         </div>
       })}

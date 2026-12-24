@@ -18,7 +18,7 @@ import { currentLanguage, useTranslation } from '@/lib/i18n'
 const MAX = 500
 /** Squad fills the row in equal parts, as on the New task form (TRAK-879). */
 const FILL = '[&>div]:w-full [&_button]:flex-1 [&_button]:px-2 [&_button]:whitespace-normal [&_button]:leading-tight'
-const field = 'w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-[16px] text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary'
+const field = 'w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-body text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary'
 const locale = () => (currentLanguage() === 'en' ? 'en-GB' : currentLanguage())
 
 /** The coach's New announcement form (TRAK-602): on Announcements as a card with its heading, and on a laptop in
@@ -56,7 +56,7 @@ export function AnnouncementForm({ squads, picked, known, onPosted, inPopup = fa
 
   return (
     <section aria-labelledby={inPopup ? undefined : 'new-announcement'} className={inPopup ? 'grid gap-4' : 'grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6'}>
-      {!inPopup && <h2 id="new-announcement" className="text-lg font-medium text-ink">{t('coachTasks:newAnnouncement')}</h2>}
+      {!inPopup && <h2 id="new-announcement" className="text-heading font-medium text-ink">{t('coachTasks:newAnnouncement')}</h2>}
       {squads.length >= 2 && <div className="arc-trak-field grid gap-1.5">
         <span aria-hidden="true">{t('nav:squad')}</span>
         <SegmentedControl label={t('nav:squad')} className={FILL} value={squad} onValueChange={change(setSquadPick)} options={squads.map(s => ({ value: s, label: s }))} />
@@ -67,7 +67,7 @@ export function AnnouncementForm({ squads, picked, known, onPosted, inPopup = fa
           <textarea value={body} rows={4} aria-describedby="announcement-count" onChange={e => change(setBody)(e.target.value)}
             placeholder={t('coachTasks:messageExample')} className={field} />
         </label>
-        <p id="announcement-count" className={`text-[12px] ${tooLong ? 'text-danger' : 'text-ink-3'}`}>
+        <p id="announcement-count" className={`text-note ${tooLong ? 'text-danger' : 'text-ink-3'}`}>
           {t('coachTasks:characters', { n: length })}{tooLong && `. ${t('coachTasks:tooLong')}`}
         </p>
       </div>
@@ -79,8 +79,8 @@ export function AnnouncementForm({ squads, picked, known, onPosted, inPopup = fa
       {tasksOn && gotIt && <DatePicker label={t('coachTasks:answerBy')} className="arc-trak-field" value={(day && dayAsDate(day)) || undefined}
         minDate={dayAsDate(localTodayISO())} onChange={d => change(setDay)(d ? dateAsDay(d) : '')} placeholder={t('coachSchedule:pickDate')}
         format={{ weekday: 'short', day: 'numeric', month: 'short' }} locale={locale()} reel={reelWords()} />}
-      {known && !squads.length && <p className="text-sm text-ink-2">{t('coachTasks:noSquad')}</p>}
-      {error && <p role="alert" className="text-[12px] text-danger">{error}</p>}
+      {known && !squads.length && <p className="text-caption text-ink-2">{t('coachTasks:noSquad')}</p>}
+      {error && <p role="alert" className="text-note text-danger">{error}</p>}
       <Button size="md" className="w-full laptop:w-auto laptop:justify-self-start" loading={posting} disabled={tooLong || !squad}
         onClick={() => void post()}>{t('coachTasks:post')}</Button>
     </section>

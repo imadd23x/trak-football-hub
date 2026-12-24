@@ -68,41 +68,41 @@ export function ShareStep({ coachId, squad, plan, seasonObjectives, onBack, onSe
   return (
     <div className="arc grid gap-5">
       <section aria-labelledby="share-what" className="grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-        <h2 id="share-what" className="text-lg font-medium text-ink">{t('seasonPlan:whatGoesOut')}</h2>
+        <h2 id="share-what" className="text-heading font-medium text-ink">{t('seasonPlan:whatGoesOut')}</h2>
         <dl className="m-0 grid gap-3">
           <div className="grid gap-1 tablet:grid-cols-[12rem_1fr]">
-            <dt className="text-sm text-ink-3">{t('seasonPlan:season')}</dt>
-            <dd className="m-0 text-sm text-ink">{dated ? `${longDate(plan!.starts_on!)} – ${longDate(plan!.ends_on!)}` : <span className="font-medium">{t('seasonPlan:noDatesYet')}</span>}</dd>
+            <dt className="text-caption text-ink-3">{t('seasonPlan:season')}</dt>
+            <dd className="m-0 text-caption text-ink">{dated ? `${longDate(plan!.starts_on!)} – ${longDate(plan!.ends_on!)}` : <span className="font-medium">{t('seasonPlan:noDatesYet')}</span>}</dd>
           </div>
           {/* TRAK-364: the rhythm, and the first date from today: the plan counts from the day it's shared. */}
           <div className="grid gap-1 tablet:grid-cols-[12rem_1fr]">
-            <dt className="text-sm text-ink-3">{t('seasonPlan:reports')}</dt>
-            <dd className="m-0 text-sm text-ink">{(() => {
+            <dt className="text-caption text-ink-3">{t('seasonPlan:reports')}</dt>
+            <dd className="m-0 text-caption text-ink">{(() => {
               const { every } = rhythmOf(plan ?? {})
               const first = dated ? evaluationDates({ startsOn: plan!.starts_on, endsOn: plan!.ends_on, every }).find(d => d >= localTodayISO()) : undefined
               return `${upperFirst(rhythmText(every, plan?.ends_on))}${first ? t('seasonPlan:firstOn', { day: evalDay(first, true) }) : ''}`
             })()}</dd>
           </div>
           <div className="grid gap-1 tablet:grid-cols-[12rem_1fr]">
-            <dt className="text-sm text-ink-3">{t('seasonPlan:seasonObjectives')}</dt>
-            <dd className="m-0 text-sm text-ink">{seasonObjectives.length
+            <dt className="text-caption text-ink-3">{t('seasonPlan:seasonObjectives')}</dt>
+            <dd className="m-0 text-caption text-ink">{seasonObjectives.length
               ? <ul className="m-0 grid list-none gap-1 p-0">{seasonObjectives.map(o => <li key={o.id}>{shownObjective(o.title)}</li>)}</ul>
               : t('seasonPlan:none')}</dd>
           </div>
           <div className="grid gap-1 tablet:grid-cols-[12rem_1fr]">
-            <dt className="text-sm text-ink-3">{t('seasonPlan:positions')}</dt>
-            <dd className="m-0 text-sm text-ink">{t('seasonPlan:placedOfPlayers', { placed: board.placed, count: board.total })}</dd>
+            <dt className="text-caption text-ink-3">{t('seasonPlan:positions')}</dt>
+            <dd className="m-0 text-caption text-ink">{t('seasonPlan:placedOfPlayers', { placed: board.placed, count: board.total })}</dd>
           </div>
           <div className="grid gap-1 tablet:grid-cols-[12rem_1fr]">
-            <dt className="text-sm text-ink-3">{t('seasonPlan:playerObjectivesTitle')}</dt>
-            <dd className="m-0 text-sm text-ink">{t('seasonPlan:haveOneOrTwo', { count: withSome, players: t('seasonPlan:playersCount', { count: placed.length }) })}</dd>
+            <dt className="text-caption text-ink-3">{t('seasonPlan:playerObjectivesTitle')}</dt>
+            <dd className="m-0 text-caption text-ink">{t('seasonPlan:haveOneOrTwo', { count: withSome, players: t('seasonPlan:playersCount', { count: placed.length }) })}</dd>
           </div>
         </dl>
       </section>
 
       {watched.length > 0 && <section aria-labelledby="share-watching" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-        <h2 id="share-watching" className="text-lg font-medium text-ink">{t('seasonPlan:watchingFirstTitle')} <span className="font-normal text-ink-3">({watched.length})</span></h2>
-        <p className="text-sm text-ink-2">{watched.map(p => p.player_name).join(', ')}</p>
+        <h2 id="share-watching" className="text-heading font-medium text-ink">{t('seasonPlan:watchingFirstTitle')} <span className="font-normal text-ink-3">({watched.length})</span></h2>
+        <p className="text-caption text-ink-2">{watched.map(p => p.player_name).join(', ')}</p>
         <WatchRulePicker coachId={coachId} squad={squad} plan={plan} />
       </section>}
 
@@ -116,7 +116,7 @@ export function ShareStep({ coachId, squad, plan, seasonObjectives, onBack, onSe
         <Button variant="ghost" onClick={onBack}><ChevronLeft size={16} aria-hidden="true" />{t('seasonPlan:playerObjectivesTitle')}</Button>
         <span className="flex flex-wrap items-center justify-end gap-3">
           {holdBack === NO_DATES ? <Button variant="secondary" onClick={onSeason}>{t(NO_DATES)}</Button>
-            : holdBack && <span className="text-sm text-ink-3">{t(holdBack)}</span>}
+            : holdBack && <span className="text-caption text-ink-3">{t(holdBack)}</span>}
           <Button loading={share.isPending} disabled={!!holdBack || !plan} onClick={() => { setProblem(null); share.mutate() }}>{t('seasonPlan:shareNow')}</Button>
         </span>
       </div>

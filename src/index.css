@@ -448,10 +448,14 @@
    boxes in it. Chips and tracks (--surface-muted) keep the chip colour. */
 :root:not([data-theme="dark"]):not(.trak-nextgen) .arc { --surface-raised: rgb(var(--t-surface)); }
 /* TRAK-862, TRAK-985 (Imad, 22 Dec): every role's buttons are pills, and a solid one is the orange of the one thing to
-   do next, with pine words on it (5.2:1). A player's (data-person, set in CoachLayout) follow the player's look instead.
+   do next, with pine words on it (5.2:1). TRAK-984: in a player's Next-gen, Hellenic Olympic and Gold it is the look's
+   main colour, brighter on an event's photo, which stays dark in Light.
    Next steps in a list, Next between steps and a picked choice stay pine: pine-buttons on them or around them. */
-:root:not([data-person="player"]) { --radius-button: 9999px; --button-main: rgb(var(--t-you)); --button-main-ink: rgb(var(--t-on-you)); }
-.pine-buttons { --button-main: initial; --button-main-ink: initial; }
+:root { --radius-button: 9999px; --button-main: rgb(var(--t-you)); --button-main-ink: rgb(var(--t-on-you)); }
+:root.trak-nextgen, :root.trak-nextgen [data-event-photo] { --button-main: rgb(var(--t-brand)); --button-main-ink: rgb(var(--t-on-brand)); }
+/* A player's Home has one main button: a card that asks something (data-lead) comes before From Coach and before the
+   next such card, whose buttons are then pine. */
+.pine-buttons, [data-home]:has([data-lead]) [data-from-coach], [data-lead] ~ [data-lead] { --button-main: initial; --button-main-ink: initial; }
 /* TRAK-864 (Pen): on a coach's photo card (the next match, the next training) its next step is the card's one orange
    button, as Pen draws it; the same step in a list stays pine. */
 :root[data-layout="coach"]:not([data-frame]) [data-event-photo] .pine-buttons { --button-main: rgb(var(--t-you)); --button-main-ink: rgb(var(--t-on-you)); }
@@ -517,9 +521,6 @@
   --accent: 168.1 74.9% 56.3%; --accent-foreground: 167.1 50% 5.5%;
   --destructive: 0 90.7% 70.8%; --destructive-foreground: 217.5 22.2% 7.1%;
   --border: 0 0% 100% / 0.11; --input: 217.1 8.9% 46.1%; --ring: 168.1 74.9% 56.3%;
-  --radius: 6px;
-  --t-font: 'Inter', system-ui, sans-serif;
-  --t-font-mono: 'Inter', system-ui, sans-serif;
 }
 /* The Application theme (Profile, src/lib/player-theme.ts): the look's other two dark colour sets, from the Hellenic
    Olympic and Gold player app proposals. PlayerFrame sets data-palette on <html> beside .trak-nextgen; Next-gen has none.
@@ -542,7 +543,6 @@
   --accent: 43.9 77.3% 60.2%; --accent-foreground: 216.5 56.1% 8%;
   --destructive: 0 90.6% 70.8%; --destructive-foreground: 218.6 63.6% 8.6%;
   --border: 45 76% 60% / 0.22; --input: 45.6 36.4% 38.2%; --ring: 43.9 77.3% 60.2%;
-  --radius: 8px;
 }
 :root.trak-nextgen[data-palette="gold"] {
   --t-ground: 11 10 8; --t-surface: 21 19 15; --t-raised: 30 27 21; --t-rail: 7 6 5;
@@ -561,11 +561,10 @@
   --accent: 42.5 74.8% 59.6%; --accent-foreground: 44 60% 4.9%;
   --destructive: 0 90.6% 70.8%; --destructive-foreground: 40 15.8% 3.7%;
   --border: 43 75% 60% / 0.18; --input: 42.8 47.5% 35.9%; --ring: 42.5 74.8% 59.6%;
-  --radius: 8px;
 }
 /* TRAK-799 (Kostas, 12 Dec): Light gives every Application theme its own day colours, as Light Pine does for Trak
    (TRAK-762). PlayerFrame sets data-theme="light" beside .trak-nextgen (and data-palette for Hellenic Olympic and Gold);
-   fonts, kit lettering, corners, the section marks and the page's glow stay. The main colour is a deeper shade than at
+   the page's glow stays. The main colour is a deeper shade than at
    night, as bright mint and gold can't be read as words on white; "you" stays bright, as it is a filled badge with dark
    words. Bands and event kinds take Light Pine's day shades. player-light-themes-trak799.test.tsx checks every word.
    TRAK-800: Next-gen's day colours, a cool white ground, white cards, near-black words, deep mint-teal. */
@@ -687,52 +686,13 @@
 :root[data-theme="light"] [data-swatch="nextgen"] { --sw-ground: 243 246 250; --sw-brand: 8 112 94; --sw-second: 242 201 76; }
 :root[data-theme="light"] [data-swatch="hellenic"] { --sw-ground: 236 242 249; --sw-brand: 122 92 0; --sw-second: 56 189 248; }
 :root[data-theme="light"] [data-swatch="gold"] { --sw-ground: 250 246 237; --sw-brand: 128 94 8; --sw-second: 56 189 248; }
-/* Their corners are the proposals' 10 px cards and 8 px boxes, where Next-gen has 8 and 6. */
-:root.trak-nextgen[data-palette] .arc { --radius-control: 8px; --radius-panel: 10px; --radius-surface: 10px; }
-:root.trak-nextgen[data-palette] .rounded-2xl, :root.trak-nextgen[data-palette] .rounded-3xl { border-radius: 10px; }
-:root.trak-nextgen[data-palette] .rounded-xl { border-radius: 8px; }
-/* The next-gen look's finishes, from the proposal. Shared pieces carry a marker everywhere (data-section-label,
-   data-figure, data-variant); only the look styles it. Corners: 8 px for cards, 6 px for boxes and controls
-   (rounded-lg, rounded-md and shadcn pop-ups follow --radius, above). */
-:root.trak-nextgen .arc {
-  --radius-control: 6px; --radius-panel: 8px; --radius-surface: 8px;
-}
-:root.trak-nextgen .rounded-2xl {
-  border-radius: 8px;
-}
-:root.trak-nextgen .rounded-xl {
-  border-radius: 6px;
-}
-:root.trak-nextgen .rounded-3xl {
-  border-radius: 8px;
-}
-/* TRAK-761: a row link that fills a rounded-2xl list with a 1 px border takes the list's corner − 1, so its focus
-   ring follows the list: Trak 15, Next-gen 7, Hellenic and Gold 9 (docs/design-system/spacing-and-corners.md). */
+/* TRAK-761: a row link that fills a rounded-2xl list with a 1 px border takes the list's corner − 1, 15 px, so its focus
+   ring follows the list (docs/design-system/spacing-and-corners.md). */
 .rounded-2xl-inset { border-radius: 15px; }
-:root.trak-nextgen .rounded-2xl-inset { border-radius: 7px; }
-:root.trak-nextgen[data-palette] .rounded-2xl-inset { border-radius: 9px; }
-:root.trak-nextgen [data-section-label] {
-  display: inline-flex; align-items: center; gap: 8px;
-}
-:root.trak-nextgen [data-section-label]::before {
-  content: ""; flex: none; width: 6px; height: 6px; border-radius: 1px; background: rgb(var(--t-brand));
-}
+/* TRAK-984 (Imad, 23 Dec): a look changes colours only; the font, the corners and the pieces are Trak's. Big figures
+   take the look's main colour. */
 :root.trak-nextgen [data-figure] {
   color: rgb(var(--t-brand));
-}
-/* The frame's week (WeekPicker, data-day): the chosen day a soft mint fill with ink text and a mint ring drawn inside
-   (so its width never changes) with a soft glow; today keeps a full mint edge when another day is chosen. */
-:root.trak-nextgen [data-day] {
-  --accent: rgb(var(--t-brand) / 0.16); --accent-foreground: rgb(var(--t-ink));
-}
-:root.trak-nextgen [data-day][data-selected] {
-  box-shadow: inset 0 0 0 1.5px rgb(var(--t-brand)), 0 0 18px -8px rgb(var(--t-brand) / 0.30);
-}
-:root.trak-nextgen [data-day][data-today]:not([data-selected]) {
-  border-color: rgb(var(--t-brand));
-}
-:root.trak-nextgen [data-variant="primary"] {
-  box-shadow: 0 6px 20px -8px rgb(var(--t-brand) / 0.30);
 }
 /* The soft gradient canvas: one fixed layer behind the page (its own compositor layer, so scrolling doesn't repaint
    it), painted over the body's ground. Full-page canvases (min-h-screen bg-ground) let it through; text boxes and

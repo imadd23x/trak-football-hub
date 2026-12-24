@@ -21,8 +21,7 @@ Four sizes. Round things (buttons, pills, avatars, dots) are round.
 - No one-off sizes such as `rounded-[14px]`. Use the nearest size above (except a corner worked out by the rule below).
   Main had 23 one-off corners outside that rule on 21 Dec; TRAK-986 removes them.
 - A button joined to another (split button) keeps its outer ends round and squares the inner ones.
-- Buttons are pills on every role's screens (`--radius-button` in `src/index.css`) but the player's, which have 12 px
-  corners until TRAK-984.
+- Buttons are pills on every role's screens and in every player look (`--radius-button` in `src/index.css`).
 
 ### A shape close inside a card follows the card's corner
 
@@ -69,9 +68,7 @@ One-off places (TRAK-761):
 The tokens are worked out from `--radius-panel` on each `.arc` element. Use a token, never a number in a
 component's file.
 
-A player's look changes colours only (Imad, 23 Dec), so every look has these corners. Until TRAK-984 lands,
-Next-gen still has 8 px panels and Hellenic Olympic and Gold 10 px, and the tokens work out smaller inner corners
-for them. Don't build on that.
+A player's look changes colours only (Imad, 23 Dec), so every look has these corners.
 
 ## Spacing
 

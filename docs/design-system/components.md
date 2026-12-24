@@ -148,8 +148,9 @@ shared pieces in `src/components/trak/standard`. Each shows a press and keyboard
 
 A label that may not fit one line on a phone, such as a child's full name in Greek, takes `Button`'s `wrap`.
 
-The orange and the pill are set once, in `src/index.css` (`--button-main` and `--radius-button`), for every role but the
-player: the player's buttons keep the look's colour and 12 px corners until TRAK-984.
+The orange and the pill are set once, in `src/index.css` (`--button-main` and `--radius-button`), for every role. A
+player's button is a pill too, in the colour of their look: orange in Trak, mint in Next-gen, gold in Hellenic Olympic
+and in Gold.
 
 ## Tabs, segmented controls and chips
 

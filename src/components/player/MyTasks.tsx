@@ -55,7 +55,7 @@ export function MyTasks() {
   const heading = <h2 id="my-tasks" className="text-heading font-medium text-ink">{t('common:myTasks')}</h2>
   if (!data) {
     return isError
-      ? <section aria-labelledby="my-tasks" className="arc"><div className="grid gap-3 p-5" style={box}>{heading}
+      ? <section aria-labelledby="my-tasks" className="arc pine-buttons"><div className="grid gap-3 p-5" style={box}>{heading}
         <LoadError what={t('common:yourTasks')} onRetry={() => refetch()} retrying={isFetching} /></div></section>
       : null
   }
@@ -69,7 +69,7 @@ export function MyTasks() {
     })
   }
   return (
-    <section aria-labelledby="my-tasks" className="arc">
+    <section aria-labelledby="my-tasks" className="arc pine-buttons">
       <div className="overflow-hidden" style={box}>
         <div className="grid gap-1 px-5 pb-4 pt-5">
           {heading}

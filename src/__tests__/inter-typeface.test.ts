@@ -34,14 +34,14 @@ describe('Inter, self-hosted', () => {
     expect(greek).toMatch(/unicode-range:[^;]*U\+0370-0377/)
   })
 
-  // TRAK-858: Trak's text font is Instrument Sans (TRAK-725), with Inter for the Greek it lacks; Next-gen, Hellenic
-  // Olympic and Gold write in Inter.
-  it('is the Greek fallback of the base font, and the Next-gen themes\' font', () => {
+  // TRAK-858: Trak's text font is Instrument Sans (TRAK-725), with Inter for the Greek it lacks. TRAK-984: in every
+  // player look too.
+  it('is the Greek fallback of the one font', () => {
     const settings = rules.filter(r => /--t-font(-mono)?:/.test(r.body))
-    expect(settings.map(r => r.selector)).toEqual([':root', ':root.trak-nextgen'])
+    expect(settings.map(r => r.selector)).toEqual([':root'])
     for (const { selector, body } of settings)
       for (const [, value] of body.matchAll(/--t-font(?:-mono)?:\s*([^;]+);/g))
-        expect([selector, value]).toEqual([selector, selector === ':root' ? "'Instrument Sans', 'Inter', system-ui, sans-serif" : "'Inter', system-ui, sans-serif"])
+        expect([selector, value]).toEqual([selector, "'Instrument Sans', 'Inter', system-ui, sans-serif"])
   })
 
   it('loads nothing from Google', () => {

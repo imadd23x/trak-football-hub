@@ -32,6 +32,7 @@ import { useSquadEvaluations } from './useEvaluation'
 import { WeekRuler } from './WeekRuler'
 import { PositionsObjectives } from './PositionsObjectives'
 import { SeasonObjectivesPart } from './SeasonObjectivesPart'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-356 (Season plan 8/18, spec TRAK-348): View plan. Once shared, the set-up never comes back: the plan reads part
    by part, each with its Edit. Edits save straight away and wait under "Not shared yet" until the coach shares the
@@ -47,7 +48,7 @@ import { SeasonObjectivesPart } from './SeasonObjectivesPart'
 
 type Player = Tables<'squad_players'>
 const PAGE = 'grid gap-6 pb-4 laptop:gap-8'
-const HEADING = 'text-heading font-medium text-ink'
+const HEADING = SECTION_LABEL
 const LIST = 'overflow-hidden rounded-2xl border border-line bg-surface'
 const ROW = 'border-t border-line/60 first:border-t-0'
 

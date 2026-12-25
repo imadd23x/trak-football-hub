@@ -10,6 +10,7 @@ import { planLabel, seasonLeft, seasonProgress, shortDate, useSeasonPlan, weeksL
 import { useTranslation } from '@/lib/i18n'
 import { PlanDropdown } from './PlanDropdown'
 import { IconButton, RowButton } from '@/components/trak/standard'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-361 (Season plan 13/18, spec TRAK-348): the season plan's card under Needs you, where the academy's switch is
    on. Folded, one line: the state and what comes next ("Shared 3 Nov, 34 weeks left"). Open: the season objectives,
@@ -52,7 +53,7 @@ export function SeasonPlanCard({ coachId, squads, squadsReady, squadsFailed, onR
   // TRAK-922 (Imad, 19 Dec): under a "Season plans" heading, one row per squad, with the gaps live has between them.
   if (everySquad && squads.length >= 2) {
     return <section aria-labelledby="season-plans-title" className={`grid gap-3 ${className ?? ''}`}>
-      <h2 id="season-plans-title" className="text-heading font-medium text-ink">{t('seasonPlan:seasonPlans')}</h2>
+      <h2 id="season-plans-title" className={SECTION_LABEL}>{t('seasonPlan:seasonPlans')}</h2>
       {squads.map(s => <SquadPlanCard key={s} coachId={coachId} squad={s} onOpen={() => onPick(s)} />)}
     </section>
   }
@@ -63,7 +64,7 @@ export function SeasonPlanCard({ coachId, squads, squadsReady, squadsFailed, onR
     return squadsReady ? null : <PlanCardOutline label={t('seasonPlan:loadingPlan')} className={className} />
   }
   return <section aria-labelledby="season-plans-title" className={`grid gap-3 ${className ?? ''}`}>
-    <h2 id="season-plans-title" className="text-heading font-medium text-ink">{t('seasonPlan:seasonPlan')}</h2>
+    <h2 id="season-plans-title" className={SECTION_LABEL}>{t('seasonPlan:seasonPlan')}</h2>
     <SquadPlanCard coachId={coachId} squad={only} onOpen={() => undefined} />
   </section>
 }

@@ -11,6 +11,7 @@ import { Button } from '@/components/arc/button/button'
 import { RadioGroup } from '@/components/arc/radio-group/radio-group'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { Select } from '@/components/arc/select/select'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-289 (Games 7/8): the evaluation's Publish step (TRAK-282). Publish ("Publish to N players and families" until TRAK-446) waits for every
    "Did the plan work?" answer, and for the competition and home or away when the match has none (Imad, 29 Oct). In the
@@ -112,7 +113,7 @@ export function ReviewPreview({ eventId, form, listed, plans, coachName }: {
   const shown = played.find(p => p.id === pick) ?? played[0]
   return (
     <section aria-labelledby={`evaluation-preview-${eventId}`} className={card}>
-      <h2 id={`evaluation-preview-${eventId}`} className="text-heading font-medium text-ink">{t('coachMatches:preview')}</h2>
+      <h2 id={`evaluation-preview-${eventId}`} className={SECTION_LABEL}>{t('coachMatches:preview')}</h2>
       {!shown ? <p className="text-caption text-ink-2">{t('coachMatches:nobodyWouldRead')}</p> : <>
         <SegmentedControl label={t('coachMatches:previewAs')} value={as} onValueChange={value => setAs(value as 'player' | 'parent')}
           options={[{ value: 'player', label: t('coachMatches:asPlayer') }, { value: 'parent', label: t('coachMatches:asParent') }]} />

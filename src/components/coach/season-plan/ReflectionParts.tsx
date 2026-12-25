@@ -9,6 +9,7 @@ import { AREA_WORD, youngSquad } from '@/lib/rating-areas'
 import { lineWord } from '@/lib/position-words'
 import { progressLabel, type Progress } from '@/lib/objective-progress'
 import { dateLocale, useTranslation } from '@/lib/i18n'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-821 (IDP 11/27): report day with the players' self-reflections. The day shows how many are in, with Remind for
    the rest; a player's page shows theirs (went best, found hard and why, and what they want to work on next with Add,
@@ -63,7 +64,7 @@ export function ReflectionCard({ name, squad, reflection, added = false, onAdd, 
   const sent = reflection && format(parseISO(reflection.sent_at), 'EEE d MMM', { locale: dateLocale() })
   return <section aria-labelledby="rd-reflection" className={flat ? 'grid gap-4 rounded-2xl bg-raised p-4 laptop:p-5' : card}>
     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <h3 id="rd-reflection" className="text-heading font-medium text-ink">{t('seasonPlan:rdReflectionOf', { name })}</h3>
+      <h3 id="rd-reflection" className={SECTION_LABEL}>{t('seasonPlan:rdReflectionOf', { name })}</h3>
       {sent && <span className="text-caption text-ink-3">{young ? t('seasonPlan:rdWithParentOn', { date: sent }) : sent}</span>}
     </div>
     {!reflection ? <p className="text-caption text-ink-2">{t('seasonPlan:rdNotInYet')}</p> : <>

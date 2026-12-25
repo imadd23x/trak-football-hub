@@ -4,6 +4,7 @@ import { useTranslation } from '@/lib/i18n'
 import type { SharedPlan } from '@/lib/games/share'
 import { shownObjective } from '@/lib/objective-words'
 import { shownJob } from '@/lib/games/job-words'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-286 (Games 4/8): the Game plan on the player's and the parent's event page, once the coach shares it
    (TRAK-282). The player reads the goals and their job, or, left out, the coach's note to them. TRAK-319 (Imad, 30 Oct):
@@ -40,7 +41,7 @@ export function GamePlanSection({ plan, as, coachName, childName, updated = fals
   return (
     <section aria-labelledby={id} className="arc grid gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 id={id} className="text-heading font-medium text-ink">{t('coachHome:gamePlan')}</h2>
+        <h2 id={id} className={SECTION_LABEL}>{t('coachHome:gamePlan')}</h2>
         {updated && <StatusPill tone="watch" size="sm">{t('common:updated')}</StatusPill>}
       </div>
       {!jobFirst && instructions}

@@ -9,6 +9,7 @@ import { Button } from '@/components/arc/button/button'
 import { EditIcon, RemoveIcon } from '@/components/trak/IconAction'
 import { ShareIcon } from '@/components/coach/ShareEventButton'
 import { IconButton, RowButton, TextButton } from '@/components/trak/standard'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-340 (Training redo 2/5, spec TRAK-338, 2 Nov prototype): the planner's pieces. A drill tile (its name only since
    TRAK-404), the time bar, and Your session: the whole session at a glance, each part a card that opens it. */
@@ -69,7 +70,7 @@ export function SessionCard({ parts, length, current, onOpen, onAdd, onReview, o
   const at = parts.findIndex(p => p.key === current)
   return <section aria-labelledby="your-session" className="arc grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
     <div className="flex items-baseline justify-between gap-3">
-      <h2 id="your-session" className="text-heading font-medium text-ink">{t('coachTraining:yourSession')}</h2>
+      <h2 id="your-session" className={SECTION_LABEL}>{t('coachTraining:yourSession')}</h2>
       <TotalLine parts={parts} length={length} />
     </div>
     <TimeBar parts={parts} length={length} current={current} />

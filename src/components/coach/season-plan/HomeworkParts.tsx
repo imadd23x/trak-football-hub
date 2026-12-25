@@ -17,6 +17,7 @@ import type { Band } from '@/lib/self-reflection'
 import { useTranslation } from '@/lib/i18n'
 import { useCoachHomework, type GivenHomework } from './useHomework'
 import { useAcademyTimeZone } from './useWatching'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-826 (IDP 16/27, index TRAK-810; v7 mockup, review): under a rating band on report day. Last time's homework for
    that band and how much was done; on a band rated low (Developing or Difficult, Exploring in stages), Give homework:
@@ -117,7 +118,7 @@ export function SentHomework({ coachId, inSquad }: { coachId: string | undefined
   if (!homework.isError && !rows?.length) return null
   const running = (h: GivenHomework) => homeworkRuns(h, today)
   return <section aria-labelledby="sent-homework" className="grid gap-3">
-    <h2 id="sent-homework" className="text-heading font-medium text-ink">{t('common:homework')}</h2>
+    <h2 id="sent-homework" className={SECTION_LABEL}>{t('common:homework')}</h2>
     {homework.isError ? <LoadError what={t('seasonPlan:hwWhat')} onRetry={() => void homework.refetch()} retrying={homework.isFetching} />
       : <ul className="m-0 grid list-none divide-y divide-line rounded-2xl border border-line bg-surface px-4 py-1 laptop:px-5">
         {[...rows!.filter(running), ...rows!.filter(h => !running(h))].map(h => {

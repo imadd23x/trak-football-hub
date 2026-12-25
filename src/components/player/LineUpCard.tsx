@@ -3,6 +3,7 @@ import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import type { LineUp } from '@/lib/games/share'
 import { BoardFace, BoardPitch } from '@/components/coach/squad/formations/FormationBoard'
 import { Badge } from '@/components/arc/badge/badge'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-441 slice 3 (Imad, 12 Nov): the player sees the whole line-up of a shared plan, on the coach's own pitch, read
    only: the starters in their places, his own marked "You", and the bench. Names and places only (the database's
@@ -23,7 +24,7 @@ export function LineUpCard({ lineUp, look = false }: { lineUp: LineUp; look?: bo
   return (
     <section aria-labelledby="line-up" className="arc rounded-2xl border border-line bg-surface p-5 laptop:p-6">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="line-up" className="text-heading font-medium text-ink">{t('common:lineUp')}</h2>
+        <h2 id="line-up" className={SECTION_LABEL}>{t('common:lineUp')}</h2>
         {formation && <span className="text-caption text-ink-3">{formation}</span>}
       </div>
       {formation ? <BoardPitch className="mt-3" label={t('common:startingLineUp', { formation })} shape={formation} format={format} place={(slot, at) => {

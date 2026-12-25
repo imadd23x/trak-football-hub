@@ -15,6 +15,7 @@ import type { ObjectiveMeasure } from '@/lib/season-objective-measure'
 import { useTranslation } from '@/lib/i18n'
 import { SeasonObjectivesEditor, type EditableObjective } from './SeasonObjectivesEditor'
 import { IconButton } from '@/components/trak/standard'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-845 (Coach fixes 6/6, Imad 15 Dec): the season objectives on View plan. Pressing one edits it in place, its
    words becoming fields with Cancel and Save; Edit objectives opens all of them in one pop-up (a sheet on a phone, a
@@ -57,7 +58,7 @@ export function SeasonObjectivesPart({ coachId, squad, plan, saved, removed, mea
 
   return <section aria-labelledby="plan-objectives" className="grid gap-3">
     <div className="flex items-center justify-between gap-3">
-      <h2 id="plan-objectives" className="text-heading font-medium text-ink">{t('seasonPlan:seasonObjectives')}</h2>
+      <h2 id="plan-objectives" className={SECTION_LABEL}>{t('seasonPlan:seasonObjectives')}</h2>
       <IconButton ref={editAll} aria-haspopup="dialog" label={t('seasonPlan:editObjectives')} onClick={() => setAll(true)} kind="outlined">
         <Pencil size={18} aria-hidden="true" />
       </IconButton>

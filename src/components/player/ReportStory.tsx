@@ -19,6 +19,7 @@ import { useFit } from '@/components/player/use-fit'
 import { dateLocale, useTranslation } from '@/lib/i18n'
 import { shownObjective } from '@/lib/objective-words'
 import { IconButton, TextButton } from '@/components/trak/standard'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-733 (Player look 10/15, index TRAK-723): a report in the player look, told one thing at a time on a phone.
    1 Your level: the band in kit lettering on the "you" colour, the change from the report before, the band in five
@@ -79,7 +80,7 @@ function Game({ one, heading = true }: { one: FamilyReport; heading?: boolean })
   </div>
   return <section aria-labelledby="story-game" data-story="game" className="grid content-start gap-4">
     {heading ? <StepHeading><span id="story-game">{t('common:yourGame')}</span></StepHeading>
-      : <h2 id="story-game" className="m-0 text-heading font-medium text-ink">{t('common:yourGame')}</h2>}
+      : <h2 id="story-game" className={`m-0 ${SECTION_LABEL}`}>{t('common:yourGame')}</h2>}
     {now && <div className="rounded-2xl border border-line bg-surface p-5"><BandBars assessment={now} before={before} steps /></div>}
     {chips(t('common:movedUpLabel'), up, 'good')}
     {chips(t('common:movedDownLabel'), down, 'watch')}
@@ -97,7 +98,7 @@ function Did({ one, heading = true }: { one: FamilyReport; heading?: boolean }) 
   ]
   return <section aria-labelledby="story-did" data-story="did" className="grid content-start gap-4">
     {heading ? <StepHeading><span id="story-did">{t('common:whatYouDid')}</span></StepHeading>
-      : <h2 id="story-did" className="m-0 text-heading font-medium text-ink">{t('common:whatYouDid')}</h2>}
+      : <h2 id="story-did" className={`m-0 ${SECTION_LABEL}`}>{t('common:whatYouDid')}</h2>}
     {counts.length > 0 && <dl className="m-0 grid grid-cols-2 gap-3">
       {counts.map(([label, n, total]) => <div key={label} className={`${tile} flex flex-col-reverse items-center justify-items-center text-center`}>
         <dt className="text-caption text-ink-3">{label}</dt>
@@ -117,7 +118,7 @@ function Did({ one, heading = true }: { one: FamilyReport; heading?: boolean }) 
 }
 
 function Heading({ id, big, children }: { id: string; big: boolean; children: ReactNode }) {
-  return big ? <StepHeading><span id={id}>{children}</span></StepHeading> : <h2 id={id} className="m-0 text-heading font-medium text-ink">{children}</h2>
+  return big ? <StepHeading><span id={id}>{children}</span></StepHeading> : <h2 id={id} className={`m-0 ${SECTION_LABEL}`}>{children}</h2>
 }
 
 /** TRAK-823: the report period and the progress chart; TRAK-843: the coach's report's tiles and chart, without the
@@ -181,7 +182,7 @@ function Coach({ one, heading = true }: { one: FamilyReport; heading?: boolean }
   const { t } = useTranslation()
   return <section aria-labelledby="story-coach" data-story="coach" className="grid content-start gap-4">
     {heading ? <StepHeading><span id="story-coach">{t('common:fromYourCoach')}</span></StepHeading>
-      : <h2 id="story-coach" className="m-0 text-heading font-medium text-ink">{t('common:fromYourCoach')}</h2>}
+      : <h2 id="story-coach" className={`m-0 ${SECTION_LABEL}`}>{t('common:fromYourCoach')}</h2>}
     <CoachSaid one={one} big={heading} />
   </section>
 }

@@ -24,6 +24,7 @@ import { EVENT_LIST, StatusPill } from '@/components/trak/standard'
 import { FamilyEventRow } from '@/components/player/EventRow'
 import { CantMakeItButton } from '@/components/parent/CantMakeIt'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-441 slice 4 (spec "Events", Imad 12 Nov), behind family_look: the parent's Events in the coach's look. The
    chosen child's events, grouped by week, in the player's row (TRAK-989; they were day tiles), each saying what changed
@@ -83,7 +84,7 @@ export function FamilyEvents() {
             : events.isPending || matches.isPending ? <ParentEventsOutline />
             : <div className="arc grid grid-cols-[minmax(0,1fr)] gap-6 laptop:grid-cols-2 laptop:items-start laptop:gap-8 [&>section]:mt-0">
               {weeks.map(week => <section key={week.monday} aria-labelledby={`week-${week.monday}`}>
-                <h2 id={`week-${week.monday}`} className="mb-2 text-heading font-medium text-ink">
+                <h2 id={`week-${week.monday}`} className={`mb-2 ${SECTION_LABEL}`}>
                   {weekTitle(differenceInCalendarWeeks(parseISO(week.monday), new Date(), { weekStartsOn: 1 }), week.monday)}</h2>
                 <ul className={EVENT_LIST}>{week.events.map(event => <li key={event.id}>
                   <FamilyEventRow event={event} open={props => <Link to={`/parent/event/${event.id}`} {...props} />} status={badge(event)}

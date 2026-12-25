@@ -23,9 +23,10 @@ One style on every role (Imad, 22 Dec): 18 px medium, sentence case, `ink`. No s
 `as` (`'h2'` default, or `'h3'`), `id`, `action`. Its class is exported as `SECTION_LABEL` for a heading that isn't a
 heading element.
 
-Player and academy screens use `SectionLabel` (TRAK-981). Coach and parent screens still write the same class on
-their `h2` (`HEADING` in `coach/pitch-ready.tsx`, `familyH2` in `trak/FamilyPage.tsx`, or the class itself): a new
-heading uses `SectionLabel`.
+Every section heading on every role uses `SectionLabel`, or `SECTION_LABEL` on its own heading element when it needs
+a `ref`, a `style` or an extra class (TRAK-981). `HEADING` in `coach/pitch-ready.tsx` and `familyH2` in
+`trak/FamilyPage.tsx` are other names for it. A line of text that only borrows the size, such as a summary or a
+player's name on a card, is not a section heading and keeps its own class.
 
 ## StatusPill
 

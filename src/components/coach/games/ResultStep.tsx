@@ -13,6 +13,7 @@ import { Select } from '@/components/arc/select/select'
 import { Textarea } from '@/components/arc/textarea/textarea'
 import { OnlyYou } from './OnlyYou'
 import { LineButton, WherePlayedSheet } from './WherePlayed'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-288 (Games 6/8): the evaluation's Result step (TRAK-282). The score; for each of our goals, who scored and who
    assisted, from the players who played; how they scored, only the coach's; and who played: the starters ticked until
@@ -72,7 +73,7 @@ export function ResultStep({ form, onFormChange, starters, bench, goals, plans, 
     <div className="grid gap-4">
       <div className="grid min-w-0 gap-4">
         <section aria-labelledby="evaluation-result" className={card}>
-          <h2 id="evaluation-result" className="text-heading font-medium text-ink">{t('coachMatches:evStepResult')}</h2>
+          <h2 id="evaluation-result" className={SECTION_LABEL}>{t('coachMatches:evStepResult')}</h2>
           <div className="flex flex-wrap items-end gap-4">
             <NumberField label={t('coachSchedule:ourScore')} value={form.ourScore} min={0} max={EVALUATION_LIMITS.score}
               onValueChange={value => onFormChange(withScore(form, value))} />
@@ -99,7 +100,7 @@ export function ResultStep({ form, onFormChange, starters, bench, goals, plans, 
 
         {form.theirScore > 0 && <section aria-labelledby="evaluation-how" className={card}>
           <div className="flex items-start justify-between gap-3">
-            <h2 id="evaluation-how" className="text-heading font-medium text-ink">{t('coachMatches:howTheyScored')}</h2>
+            <h2 id="evaluation-how" className={SECTION_LABEL}>{t('coachMatches:howTheyScored')}</h2>
             <OnlyYou what={t('coachMatches:howTheyScoredWhat')} />
           </div>
           <Textarea label={t('coachMatches:howGoalsCame')} rows={3} value={form.howTheyScored} maxLength={EVALUATION_LIMITS.howTheyScored}
@@ -107,7 +108,7 @@ export function ResultStep({ form, onFormChange, starters, bench, goals, plans, 
         </section>}
 
         {goals.length > 0 && <section aria-labelledby="evaluation-team" className={card}>
-          <h2 id="evaluation-team" className="text-heading font-medium text-ink">{t('coachMatches:didPlanWork')}</h2>
+          <h2 id="evaluation-team" className={SECTION_LABEL}>{t('coachMatches:didPlanWork')}</h2>
           {goals.map((goal, index) => <div key={index} className="grid gap-2">
             <p className="text-caption font-medium text-ink">{goal}</p>
             {/* TRAK-852 (Imad, 16 Dec): one switch under each instruction. They were three rows. */}
@@ -118,7 +119,7 @@ export function ResultStep({ form, onFormChange, starters, bench, goals, plans, 
       </div>
 
       <section aria-labelledby="evaluation-played" className={card}>
-        <h2 id="evaluation-played" className="text-heading font-medium text-ink">{t('coachMatches:whoPlayed')}</h2>
+        <h2 id="evaluation-played" className={SECTION_LABEL}>{t('coachMatches:whoPlayed')}</h2>
         {starters.length + bench.length === 0 ? <p className="text-caption text-ink-2">{t('coachMatches:nobodyRecordable')}</p> : <>
           {free && <div className="grid gap-2">
             {/* A size below who already started can't be picked: the coach unmarks first. */}

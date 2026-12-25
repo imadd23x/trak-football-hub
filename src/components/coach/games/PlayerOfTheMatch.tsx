@@ -9,6 +9,7 @@ import { Button } from '@/components/arc/button/button'
 import { Select } from '@/components/arc/select/select'
 import { useTranslation } from '@/lib/i18n'
 import { useAwardsBlocked } from '@/lib/player-awards'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-746 (Awards 3/5, index TRAK-743): Player of the match, on a played match's Evaluation tab once the evaluation is
    published (Tarek, 5 Dec; not on a draft), where the academy's awards switch is on. The coach selects one of the players in the match; then the card says
@@ -58,7 +59,7 @@ export function PlayerOfTheMatch({ eventId, players }: { eventId: string; player
 
   return (
     <section aria-label={title} className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6 tablet:flex tablet:flex-wrap tablet:items-center">
-      <h2 className="text-heading font-medium text-ink tablet:mr-auto">{title}</h2>
+      <h2 className={`${SECTION_LABEL} tablet:mr-auto`}>{title}</h2>
       {shown
         ? <div className="flex min-w-0 items-center gap-3">
             <PlayerFace name={shown.squad_players?.player_name ?? ''} playerId={shown.squad_player_id} size="sm" aria-hidden="true" />

@@ -6,6 +6,7 @@ import { Select } from '@/components/arc/select/select'
 import { MAX_SEASON_OBJECTIVES, OBJECTIVE_LINE_MAX, OBJECTIVE_TITLE_MAX, PHASES, phaseLabel, SEASON_OBJECTIVE_PRESETS, shownPreset } from '@/lib/season-plan'
 import { useTranslation } from '@/lib/i18n'
 import { AddChip } from '../AddChip'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-350's season objectives card, which TRAK-356's Edit after sharing shares: up to three, each a title and what it
    looks like, from the mockup's six or the coach's own. Before the first share an objective is deleted; after it, it
@@ -36,7 +37,7 @@ export function SeasonObjectivesEditor({ objectives, focusKey, removeWord, onCha
   return (
     <section aria-labelledby="season-objectives" className={bare ? 'grid gap-4' : 'grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6'}>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="season-objectives" className={bare ? 'sr-only' : 'text-heading font-medium text-ink'}>{t('seasonPlan:seasonObjectives')}</h2>
+        <h2 id="season-objectives" className={bare ? 'sr-only' : SECTION_LABEL}>{t('seasonPlan:seasonObjectives')}</h2>
         <span className="text-caption text-ink-3">{t('seasonPlan:countOfMax', { count: objectives.length, max: MAX_SEASON_OBJECTIVES })}</span>
       </div>
       {/* TRAK-948: in the pop-up the count and the suggestions already say it; the heading stays for screen readers. */}

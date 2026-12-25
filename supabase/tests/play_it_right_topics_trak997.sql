@@ -3,6 +3,8 @@
 -- practice. Sending keeps every rule of the old homework and shares its two a week with it; topics that are never
 -- homework are refused, and whole-squad topics are refused for one player. A best is read and saved only by its player,
 -- and a lower number never replaces a better one. Synthetic fixtures; the suite rolls back.
+-- TRAK-1014 (DB20): a topic can carry one line of why it helps, read only by the player it was sent to, and a best
+-- keeps the academy's day of each time it was beaten.
 BEGIN;
 SET LOCAL TIME ZONE 'UTC';
 DO $$ BEGIN
@@ -43,6 +45,10 @@ CREATE FUNCTION pg_temp.p997send(player integer, topic text, due date, rounds te
    'U16', CASE WHEN player IS NULL THEN NULL ELSE pg_temp.p997id(player) END, topic, name, due,
    coalesce(rounds, format('{%1$s1,%1$s2,%1$s3,%1$s9}', topic)))
 $$;
+-- The same send with a line of why it helps, to the squad.
+CREATE FUNCTION pg_temp.p997why(topic text, due date, why text) RETURNS text LANGUAGE sql STABLE AS $$
+ SELECT regexp_replace(pg_temp.p997send(NULL, topic, due), '\)$', format(', p_why_line => %L)', why))
+$$;
 CREATE FUNCTION pg_temp.p997sent(player integer, topic text, due date) RETURNS boolean LANGUAGE plpgsql AS $$
 BEGIN EXECUTE pg_temp.p997send(player, topic, due); RETURN true; END $$;
 CREATE FUNCTION pg_temp.p997old(player integer, due date) RETURNS text LANGUAGE sql STABLE AS $$
@@ -69,6 +75,14 @@ BEGIN
  PERFORM pg_temp.p997actor(who);
  RETURN (CASE WHEN EXISTS (SELECT 1 FROM public.play_it_right_best) THEN 'some' ELSE 'none' END)
    || ', ' || pg_temp.p997says('SELECT public.save_play_it_right_best(''tec059'', 50)');
+END $$;
+
+-- True when this person reads no line: refused the task, and none in the table.
+CREATE FUNCTION pg_temp.p997line(who integer, name text) RETURNS boolean LANGUAGE plpgsql AS $$
+BEGIN
+ PERFORM pg_temp.p997actor(who);
+ RETURN pg_temp.p997refused(format('SELECT * FROM public.my_play_it_right_homework(%L)', pg_temp.p997k(name)))
+   AND NOT EXISTS (SELECT 1 FROM public.play_it_right_homework WHERE why_line IS NOT NULL);
 END $$;
 
 -- ── Fixtures ────────────────────────────────────────────────────────────────
@@ -146,6 +160,20 @@ SELECT pg_temp.p997check(pg_temp.p997sent(48, 'tec08', pg_temp.p997day(2,2))
     AND pg_temp.p997says(pg_temp.p997send(48, 'tec07', pg_temp.p997day(2,3))) = 'This player has two homework items that week',
   '1 a report-day home drill running that week counts as one of the two');
 
+-- TRAK-1014: the line of why it helps. Squad in week 3, Kai alone and the squad in week 4.
+INSERT INTO pg_temp.p997_kept SELECT 'squad-why', public.send_play_it_right_topic('U16', NULL, 'tec06', 'Turning', pg_temp.p997day(3,2),
+  ARRAY['tec061','tec062','tec063'], E'  You turn away from\npressure  sooner. ');
+INSERT INTO pg_temp.p997_kept SELECT 'kai-why', public.send_play_it_right_topic('U16', pg_temp.p997id(42), 'tec07', 'Passing', pg_temp.p997day(4,2),
+  ARRAY['tec071','tec072','tec073'], repeat('Ω', 90));
+INSERT INTO pg_temp.p997_kept SELECT 'squad-blank', public.send_play_it_right_topic('U16', NULL, 'tac02', 'Width', pg_temp.p997day(4,3),
+  ARRAY['tac021','tac022','tac023'], '   ');
+SELECT pg_temp.p997check((SELECT h.why_line = 'You turn away from pressure sooner.' FROM public.play_it_right_homework h WHERE h.part = 'tec06'),
+  '1 a topic sent with why it helps keeps it, as one trimmed line, and its coach reads it');
+SELECT pg_temp.p997check((SELECT h.why_line = repeat('Ω', 90) FROM public.play_it_right_homework h WHERE h.part = 'tec07'),
+  '1 90 characters are kept, in Greek too');
+SELECT pg_temp.p997check((SELECT count(*) = 2 AND bool_and(h.why_line IS NULL) FROM public.play_it_right_homework h WHERE h.part IN ('tac02', 'tec05')),
+  '1 a topic sent without one, or with a blank one, keeps none');
+
 -- ── 2. Old and new homework share the two a week ────────────────────────────
 SELECT pg_temp.p997check(pg_temp.p997says(pg_temp.p997old(NULL, pg_temp.p997day(5,2))) = 'sent'
     AND pg_temp.p997sent(NULL, 'tec05', pg_temp.p997day(5,3))
@@ -178,6 +206,8 @@ SELECT pg_temp.p997check((SELECT bool_and(pg_temp.p997says(pg_temp.p997send(NULL
       '{tec051,tec052,tec053,tec054,tec055,tec056,tec057,tec058,tec059,tec059}']) rounds)
     AND pg_temp.p997says(format('SELECT public.send_play_it_right_topic(''U16'', NULL, ''tec05'', ''First touch'', %L, NULL)', pg_temp.p997day(6,2))) = 'Send the rounds of that topic',
   '3 anything but 3 to 9 different rounds of that topic is refused');
+SELECT pg_temp.p997check(pg_temp.p997says(pg_temp.p997why('tec05', pg_temp.p997day(6,2), repeat('a', 91))) = 'Why it helps is up to 90 characters',
+  '3 why it helps over 90 characters is refused');
 SELECT pg_temp.p997check(pg_temp.p997says(pg_temp.p997send(44, 'tec05', pg_temp.p997day(6,2))) = 'This player isn''t on that squad, or is waiting for consent'
     AND pg_temp.p997says(pg_temp.p997send(46, 'tec05', pg_temp.p997day(6,2))) = 'This player isn''t on that squad, or is waiting for consent',
   '3 a player waiting for consent, or on another coach''s squad, is refused');
@@ -200,6 +230,9 @@ SELECT pg_temp.p997check((SELECT bool_and(pg_temp.p997refused(format(
     pg_temp.p997id(100), pg_temp.p997id(10), part, ids), '23514'))
     FROM (VALUES ('commit','{c1,c2,c3}'), ('tec05','{tec051,tec052}'), ('tec5','{a,b,c,d,e}')) bad(part, ids)),
   '3 the table itself still wants five for an old part and 3 to 9 for a topic');
+SELECT pg_temp.p997check((SELECT bool_and(pg_temp.p997refused(format(
+    'UPDATE public.play_it_right_homework SET why_line = %L WHERE part = ''tec06''', line), '23514'))
+    FROM unnest(ARRAY[repeat('a', 91), '', ' a']) line), '3 the table itself wants a trimmed line of 1 to 90 characters, or none');
 
 -- ── 4. The player opens it and answers Done ─────────────────────────────────
 SET LOCAL ROLE authenticated;
@@ -209,7 +242,21 @@ SELECT pg_temp.p997actor(22);
 SELECT pg_temp.p997check((SELECT part = 'tec05' AND moment_ids = ARRAY['tec051','tec052','tec053','tec059'] FROM public.my_play_it_right_homework(pg_temp.p997k('squad-touch')))
     AND (SELECT part = 'tec08' FROM public.my_play_it_right_homework(pg_temp.p997k('kai-shoot'))),
   '4 Kai reads the squad''s topic and his own, rounds in the order sent');
+SELECT pg_temp.p997check((SELECT why_line = 'You turn away from pressure sooner.' FROM public.my_play_it_right_homework(pg_temp.p997k('squad-why')))
+    AND (SELECT why_line = repeat('Ω', 90) FROM public.my_play_it_right_homework(pg_temp.p997k('kai-why')))
+    AND (SELECT count(*) = 2 AND bool_and(why_line IS NULL) FROM (SELECT * FROM public.my_play_it_right_homework(pg_temp.p997k('squad-touch'))
+      UNION ALL SELECT * FROM public.my_play_it_right_homework(pg_temp.p997k('squad-blank'))) x),
+  '4 Kai reads why it helps on the squad''s and his own, and none where none was sent');
+SELECT pg_temp.p997check((SELECT part = 'commit' AND cardinality(moment_ids) = 5 AND why_line IS NULL FROM public.my_play_it_right_homework(
+    (SELECT task_id FROM public.my_tasks() WHERE title = 'Play It Right: Commitment'))), '4 an old part still opens, with no line');
 SELECT public.respond_to_task(pg_temp.p997k('squad-touch'));
+SELECT pg_temp.p997check((SELECT count(*) FROM public.play_it_right_homework) = 0, '4 a player reads no line from the table');
+SELECT pg_temp.p997actor(20);
+SELECT pg_temp.p997check((SELECT why_line IS NOT NULL FROM public.my_play_it_right_homework(pg_temp.p997k('squad-why')))
+    AND pg_temp.p997refused(format('SELECT * FROM public.my_play_it_right_homework(%L)', pg_temp.p997k('kai-why'))),
+  '4 Ola reads the squad''s line and never Kai''s own');
+SELECT pg_temp.p997check((SELECT bool_and(pg_temp.p997line(who, 'squad-why') AND pg_temp.p997line(who, 'kai-why')) FROM unnest(ARRAY[1, 11, 12, 26, 30]) who),
+  '4 the academy, other coaches, another academy''s player and Kai''s parent read no line');
 SELECT pg_temp.p997actor(20);
 SELECT pg_temp.p997check(pg_temp.p997refused(format('SELECT * FROM public.my_play_it_right_homework(%L)', pg_temp.p997k('kai-shoot'))), '4 Ola can''t read Kai''s own');
 SELECT pg_temp.p997actor(10);
@@ -219,12 +266,30 @@ SELECT pg_temp.p997check(pg_temp.p997who(pg_temp.p997k('squad-touch')) = 'Kai=do
 -- ── 5. A player's own best ──────────────────────────────────────────────────
 SELECT pg_temp.p997actor(22);
 SELECT pg_temp.p997check(public.save_play_it_right_best('tec059', 24) = 24, '5 Kai saves his best');
+SELECT pg_temp.p997check((SELECT beaten_on = '{}' FROM public.play_it_right_best WHERE round_id = 'tec059'), '5 a first number beats nothing');
 SELECT pg_temp.p997check(public.save_play_it_right_best('tec059', 19) = 24, '5 a lower number answers the best');
+SELECT pg_temp.p997check(public.save_play_it_right_best('tec059', 24) = 24, '5 the same number answers the best');
+SELECT pg_temp.p997check((SELECT beaten_on = '{}' FROM public.play_it_right_best WHERE round_id = 'tec059'), '5 a lower or the same number beats nothing');
 SELECT pg_temp.p997check((SELECT best = 24 FROM public.play_it_right_best WHERE round_id = 'tec059'),
   '5 a lower number never replaces it');
+-- Two clocks that are never on the same day (UTC+14 and UTC-11): each beat is dated on the academy's.
+RESET ROLE;
+ALTER TABLE public.organizations DROP CONSTRAINT organizations_time_zone_supported;
+UPDATE public.organizations SET time_zone = 'Pacific/Kiritimati' WHERE id = pg_temp.p997id(100);
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.p997check(public.save_play_it_right_best('tec059', 30) = 30, '5 saving 30 answers 30');
+RESET ROLE;
+UPDATE public.organizations SET time_zone = 'Pacific/Pago_Pago' WHERE id = pg_temp.p997id(100);
+SET LOCAL ROLE authenticated;
 SELECT pg_temp.p997check(public.save_play_it_right_best('tec059', 31) = 31, '5 saving 31 answers 31');
+SELECT pg_temp.p997check((SELECT beaten_on = ARRAY[(now() AT TIME ZONE 'Pacific/Kiritimati')::date, (now() AT TIME ZONE 'Pacific/Pago_Pago')::date]
+    AND beaten_on[1] <> beaten_on[2] FROM public.play_it_right_best WHERE round_id = 'tec059'),
+  '5 each higher number adds one, with its day on the academy''s clock, oldest first');
 SELECT pg_temp.p997check((SELECT count(*) = 1 AND max(best) = 31 FROM public.play_it_right_best), '5 a higher one does, in the same row');
 SELECT pg_temp.p997check(public.save_play_it_right_best('tec019', 0) = 0 AND public.save_play_it_right_best('tec029', 999) = 999, '5 0 and 999 are numbers too');
+SELECT pg_temp.p997check(public.save_play_it_right_best('tec019', 1) = 1, '5 saving 1 answers 1');
+SELECT pg_temp.p997check((SELECT array_agg(cardinality(beaten_on) ORDER BY round_id) = ARRAY[1, 0, 2] FROM public.play_it_right_best),
+  '5 1 beats a best of 0, and each practice counts its own');
 SELECT pg_temp.p997check((SELECT bool_and(pg_temp.p997says(format('SELECT public.save_play_it_right_best(''tec059'', %L)', n)) = 'Enter a number from 0 to 999')
     FROM unnest(ARRAY[-1, 1000, NULL]) n), '5 other numbers are refused');
 SELECT pg_temp.p997check((SELECT bool_and(pg_temp.p997says(format('SELECT public.save_play_it_right_best(%L, 5)', id)) = 'This round keeps no best')
@@ -242,7 +307,7 @@ SELECT pg_temp.p997check((SELECT bool_and((pg_temp.p997seen(who)) = 'none, Only 
 RESET ROLE;
 SELECT pg_temp.p997check((SELECT best = 31 FROM public.play_it_right_best WHERE user_id = pg_temp.p997id(22) AND round_id = 'tec059'), '5 Kai''s stays 31');
 SELECT pg_temp.p997check((SELECT array_agg(column_name::text ORDER BY ordinal_position) FROM information_schema.columns
-    WHERE table_schema = 'public' AND table_name = 'play_it_right_best') = ARRAY['user_id','round_id','best','updated_at'], '5 no answer and no time is kept');
+    WHERE table_schema = 'public' AND table_name = 'play_it_right_best') = ARRAY['user_id','round_id','best','updated_at','beaten_on'], '5 no answer and no time is kept');
 DELETE FROM auth.users WHERE id = pg_temp.p997id(22);
 SELECT pg_temp.p997check(NOT EXISTS (SELECT 1 FROM public.play_it_right_best WHERE user_id = pg_temp.p997id(22)), '5 deleting the account removes them');
 
@@ -263,6 +328,6 @@ DECLARE failed text; ran integer;
 BEGIN
  SELECT string_agg(label || coalesce(' [' || detail || ']', ''), '; ') FILTER (WHERE NOT ok), count(*) INTO failed, ran FROM pg_temp.p997_results;
  IF failed IS NOT NULL THEN RAISE EXCEPTION 'Play It Right topics checks failed: %', failed; END IF;
- IF ran <> 45 THEN RAISE EXCEPTION 'Play It Right topics: % checks ran; expected 45', ran; END IF;
+ IF ran <> 62 THEN RAISE EXCEPTION 'Play It Right topics: % checks ran; expected 62', ran; END IF;
 END $$;
 ROLLBACK;

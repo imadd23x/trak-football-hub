@@ -9,8 +9,8 @@ import { useFamilyFeature } from '@/components/trak/parked'
 import { useAuth } from '@/contexts/AuthContext'
 import { useMedia } from '@/hooks/use-media'
 import {
-  BADGES, BADGE_SETS, earned, earnedOn, freshBadges, markBadgesSeen, nextUp, progressOf, seenBadges, useBadgeCounts,
-  type Badge, type BadgeCounts,
+  BADGES, BADGE_SETS, badgesIn, earned, earnedOn, freshBadges, markBadgesSeen, nextUp, seenBadges, stepsOf, useBadgeCounts,
+  type Badge, type BadgeCounts, type Step,
 } from '@/lib/badges'
 import { BADGE_EDGE, BADGE_METAL } from '@/lib/fixed-colours'
 import { frontNow, pinFront, pinsWork, turnPin } from '@/components/player/badge-pin'
@@ -22,9 +22,8 @@ import { RowButton } from '@/components/trak/standard'
    sheet. Home: each new badge (earned, not opened yet) until it's opened, else the last four and how many. The welcome to
    a squad shows Kick-off. */
 
-// The other nine monthly designs are ready for use once their earning rules are approved.
 const badgeArt = import.meta.glob<string>(
-  ['./badge-art/*.webp', './badge-art/monthly/{moct,mnov,mdec}.webp'],
+  ['./badge-art/*.webp', './badge-art/monthly/*.webp'],
   { eager: true, import: 'default', query: '?url&no-inline' },
 )
 
@@ -93,13 +92,14 @@ function BadgeMark({ badge, on = true, size = 72, turn, lazy, date }: {
   </span>
 }
 
-function Progress({ value, target, wide }: { value: number; target: number; wide?: boolean }) {
+/** `wide` on the sheet, where a badge with two ways to earn it names each. */
+function Progress({ step: { by, n: value, of: target }, wide }: { step: Step; wide?: boolean }) {
   const { t } = useTranslation()
   return <span className={`grid w-full justify-items-center gap-1.5 ${wide ? 'max-w-[200px]' : 'max-w-[72px]'}`}>
     <span aria-hidden="true" className="block h-1.5 w-full overflow-hidden rounded-full bg-raised">
       <span className="block h-full rounded-full bg-brand" style={{ width: `${(value / target) * 100}%` }} />
     </span>
-    <span className="text-note text-ink-3">{t('badges:of', { n: value, total: target })}</span>
+    <span className="text-note text-ink-3">{t(wide && by ? `badges:of_${by}` : 'badges:of', { n: value, total: target })}</span>
   </span>
 }
 
@@ -112,7 +112,7 @@ function Grid({ badges, counts, onOpen }: { badges: readonly Badge[]; counts: Ba
         className="flex min-w-0 flex-col items-center gap-2 rounded-xl text-center">
         <BadgeMark badge={badge} on={on} lazy />
         <span className="text-meta font-semibold leading-tight text-ink">{t(name(badge))}</span>
-        {!on && badge.target > 1 && <Progress value={progressOf(badge, counts)} target={badge.target} />}
+        {!on && stepsOf(badge, counts).slice(0, 1).map((step, i) => <Progress key={i} step={step} />)}
       </RowButton>
     })}
   </div>
@@ -121,13 +121,16 @@ function Grid({ badges, counts, onOpen }: { badges: readonly Badge[]; counts: Ba
 function BadgeSheet({ badge, counts, onClose }: { badge: Badge | null; counts: BadgeCounts; onClose: () => void }) {
   const { t } = useTranslation()
   const on = !!badge && earned(badge, counts)
+  const steps = badge ? stepsOf(badge, counts) : []
+  const need = (by: Step['by']) => steps.find(step => step.by === by)?.of
   return <BottomSheet className="arc" detents={[0.62]} open={!!badge} onOpenChange={open => { if (!open) onClose() }} title={badge ? t(`badges:set_${badge.set}`) : ''}>
     {badge && <div className="grid justify-items-center gap-3.5 px-2 pb-2.5 pt-5 text-center [perspective:900px]">
       <BadgeMark key={badge.id} badge={badge} on={on} size={176} turn date={earnedOn(badge, counts)} />
       <p className="m-0 font-kit kit-card uppercase leading-none text-ink">{t(name(badge))}</p>
-      <p className="m-0 text-body font-medium text-ink">{t(`badges:${badge.id}_how` as 'badges:kickoff_how')}</p>
+      <p className="m-0 text-body font-medium text-ink">
+        {t(`badges:${badge.id}_how` as 'badges:mjun_how', { matches: need('matches'), trainings: need('trainings'), weeks: need('weeks') })}</p>
       {/* TRAK-960: no "● Earned" line; the badge lights up once earned. One not earned yet keeps its progress bar. */}
-      {!on && badge.target > 1 && <Progress value={progressOf(badge, counts)} target={badge.target} wide />}
+      {!on && steps.map((step, i) => <Progress key={i} step={steps.length > 1 ? step : { ...step, by: undefined }} wide />)}
     </div>}
   </BottomSheet>
 }
@@ -156,7 +159,7 @@ export function HomeBadges() {
     read={{ ...read, data: read.data }} what={t('badges:yours')} empty="" isEmpty={() => false} lines={1}>
     {counts => {
       const fresh = freshBadges(seenBadges(userId), counts)
-      const got = BADGES.filter(badge => earned(badge, counts))
+      const got = BADGES.filter(badge => earned(badge, counts)), total = badgesIn(counts).length
       return <>
         {fresh.length ? <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${card}`}>
           {fresh.map(badge => <li key={badge.id}>
@@ -170,11 +173,11 @@ export function HomeBadges() {
             </RowButton>
           </li>)}
         </ul>
-          : <Link to="/player/card" aria-label={`${t('badges:title')}, ${t('badges:of', { n: got.length, total: BADGES.length })}`}
+          : <Link to="/player/card" aria-label={`${t('badges:title')}, ${t('badges:of', { n: got.length, total })}`}
             className={`${card} flex items-center gap-3 px-5 py-3 hover:bg-raised focus-visible:bg-raised focus-visible:outline-none`}>
             <span className="flex gap-1.5">{got.slice(-4).map(badge => <BadgeMark key={badge.id} badge={badge} size={40} />)}</span>
             <span className="flex-1" />
-            <span className="text-caption text-ink-3">{t('badges:of', { n: got.length, total: BADGES.length })}</span>
+            <span className="text-caption text-ink-3">{t('badges:of', { n: got.length, total })}</span>
             <ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
           </Link>}
         <BadgeSheet badge={open} counts={counts} onClose={close} />
@@ -193,7 +196,7 @@ export function CardBadges() {
   return <section aria-labelledby="badges" className="grid gap-3">
     <div className="flex items-baseline justify-between gap-3">
       <h2 id="badges" className={`${familyH2} m-0`}>{t('badges:title')}</h2>
-      {counts && <span className="text-caption text-ink-3">{t('badges:of', { n: BADGES.filter(badge => earned(badge, counts)).length, total: BADGES.length })}</span>}
+      {counts && <span className="text-caption text-ink-3">{t('badges:of', { n: BADGES.filter(badge => earned(badge, counts)).length, total: badgesIn(counts).length })}</span>}
     </div>
     <Section read={{ ...read, data: counts }} what={t('badges:yours')} empty="" isEmpty={() => false} lines={6}>
       {counts => <div className="grid gap-3">
@@ -204,7 +207,7 @@ export function CardBadges() {
         <div className={`${box} gap-[22px]`}>
           {BADGE_SETS.map(set => <div key={set} className="grid gap-3">
             <h3 className="m-0 text-caption font-normal text-ink-3">{t(`badges:set_${set}`)}</h3>
-            <Grid badges={BADGES.filter(badge => badge.set === set)} counts={counts} onOpen={show} />
+            <Grid badges={badgesIn(counts).filter(badge => badge.set === set)} counts={counts} onOpen={show} />
           </div>)}
         </div>
         <BadgeSheet badge={open} counts={counts} onClose={close} />

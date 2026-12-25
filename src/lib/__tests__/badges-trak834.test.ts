@@ -27,10 +27,10 @@ const server = (changes: Partial<ServerCounts> = {}): ServerCounts => ({
 afterEach(() => localStorage.clear())
 
 describe('TRAK-834: the badge list', () => {
-  it('43 badges in 8 sets, each once, every one with its words in English and Greek', () => {
-    expect(BADGES).toHaveLength(43)
-    expect(new Set(BADGES.map(b => b.id)).size).toBe(43)
-    expect(BADGE_SETS.map(set => BADGES.filter(b => b.set === set).length)).toEqual([4, 10, 6, 5, 5, 5, 5, 3])
+  it('43 badges in 8 sets and the nine months of TRAK-848, each once, every one with its words in English and Greek', () => {
+    expect(BADGES).toHaveLength(52)
+    expect(new Set(BADGES.map(b => b.id)).size).toBe(52)
+    expect(BADGE_SETS.map(set => BADGES.filter(b => b.set === set).length)).toEqual([4, 10, 6, 5, 5, 5, 5, 12])
     for (const words of [en, el] as Record<string, string>[]) {
       for (const set of BADGE_SETS) expect(words[`set_${set}`]).toBeTruthy()
       for (const badge of BADGES) expect([words[`${badge.id}_name`], words[`${badge.id}_how`]].every(Boolean)).toBe(true)

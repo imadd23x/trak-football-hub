@@ -11,7 +11,8 @@ import type { SectionRead } from '@/components/player/Section'
    two players. The database counts what it holds (my_badge_counts(), the player only, with the badges switch on and
    consent in place); the app adds Kick-off (Trak is open), a report read and a band up since the last report (from
    the reports it shows), and the rating bands of the objectives met. Private to the player: no new consent purpose.
-   Words in badges.json. */
+   Words in badges.json.
+   TRAK-848: nine more for January to September, each there once the database answers for it (my_month_challenges()). */
 
 export const BADGE_SETS = ['start', 'match', 'train', 'obj', 'hw', 'look', 'moment', 'month'] as const
 export type BadgeSet = typeof BADGE_SETS[number]
@@ -22,11 +23,16 @@ export type CountKey = 'kickoff' | 'about' | 'task1' | 'report1' | 'apps' | 'sta
 /** TRAK-887: for each count, the days it went up by one, oldest first (yyyy-mm-dd); a badge whose target is N was
  *  earned on the Nth. A count still at nought has none; a day not known is null. */
 export type BadgeDays = Partial<Record<CountKey, (string | null)[]>>
-export type BadgeCounts = Record<CountKey, number> & { days?: BadgeDays }
+/** A way to earn a badge and how far along it is ("3 of 5"); `by` where a badge has more than one. */
+export type Step = { by?: 'matches' | 'trainings' | 'weeks'; n: number; of: number }
+/** TRAK-848: a month from January to September. The day it was earned is kept, whatever its counts say later. */
+export type MonthChallenge = { month: string; open: boolean; earned_on: string | null; routes: Required<Step>[] }
+export type BadgeCounts = Record<CountKey, number> & { days?: BadgeDays; months?: Record<string, MonthChallenge> }
 
-export type Badge = { id: string; set: BadgeSet; count: CountKey; target: number }
+/** Earned at `target` of its count; a 'challenge' by its month's own rule (`months`). */
+export type Badge = { id: string; set: BadgeSet; count: CountKey | 'challenge'; target: number }
 
-const b = (id: string, set: BadgeSet, count: CountKey, target = 1): Badge => ({ id, set, count, target })
+const b = (id: string, set: BadgeSet, count: Badge['count'], target = 1): Badge => ({ id, set, count, target })
 
 export const BADGES: readonly Badge[] = [
   b('kickoff', 'start', 'kickoff'), b('about', 'start', 'about'), b('task1', 'start', 'task1'), b('report1', 'start', 'report1'),
@@ -43,17 +49,30 @@ export const BADGES: readonly Badge[] = [
   b('bday', 'moment', 'bday'), b('opener', 'moment', 'opener'), b('moved', 'moment', 'moved'), b('pos3', 'moment', 'pos', 3),
   b('pos4', 'moment', 'pos', 4),
   b('moct', 'month', 'moct', 3), b('mnov', 'month', 'mnov', 8), b('mdec', 'month', 'mdec', 8),
+  ...['mjan', 'mfeb', 'mmar', 'mapr', 'mmay', 'mjun', 'mjul', 'maug', 'msep'].map(id => b(id, 'month', 'challenge')),
 ]
 
-export const earned = (badge: Badge, counts: BadgeCounts) => counts[badge.count] >= badge.target
+/** The player's badges: every one but a month the database doesn't answer for. */
+export const badgesIn = (counts: BadgeCounts) => BADGES.filter(badge => badge.count !== 'challenge' || !!counts.months?.[badge.id])
+
+export const earned = (badge: Badge, counts: BadgeCounts) =>
+  badge.count === 'challenge' ? !!counts.months?.[badge.id]?.earned_on : counts[badge.count] >= badge.target
 /** The day an earned badge was earned, where it's known: [year, month, day], engraved on the pin's back. */
 export function earnedOn(badge: Badge, counts: BadgeCounts): [number, number, number] | undefined {
-  const day = earned(badge, counts) ? counts.days?.[badge.count]?.[badge.target - 1] : undefined
+  const day = !earned(badge, counts) ? undefined
+    : badge.count === 'challenge' ? counts.months?.[badge.id]?.earned_on : counts.days?.[badge.count]?.[badge.target - 1]
   const parts = day?.match(/^(\d{4})-(\d{2})-(\d{2})/)
   return parts ? [Number(parts[1]), Number(parts[2]), Number(parts[3])] : undefined
 }
 /** How far along, at most the target ("3 of 5"). */
-export const progressOf = (badge: Badge, counts: BadgeCounts) => Math.min(counts[badge.count], badge.target)
+export const progressOf = (badge: Badge, counts: BadgeCounts) =>
+  Math.min(badge.count === 'challenge' ? 0 : counts[badge.count], badge.target)
+/** How far along, at most the target, by each way to earn it, the closest first. None for a badge without a number. */
+export function stepsOf(badge: Badge, counts: BadgeCounts): Step[] {
+  if (badge.count !== 'challenge') return badge.target > 1 ? [{ n: progressOf(badge, counts), of: badge.target }] : []
+  return (counts.months?.[badge.id]?.routes ?? []).map(step => ({ ...step, n: Math.min(step.n, step.of) }))
+    .sort((a, b) => b.n / b.of - a.n / a.of)
+}
 
 /** What my_badge_counts() returns: every count but the app's own, and the objectives met with the band it knows. */
 export type ServerCounts = Omit<BadgeCounts, 'kickoff' | 'report1' | 'up' | 'pillars'>
@@ -68,7 +87,8 @@ const wentUp = (one: FamilyReport) => {
 
 /** The database's counts with the app's: Kick-off, reports read on this account, reports with a band up, and the rating
  *  bands of the objectives met (the database knows a player's own choice's; the ready-made ones have theirs here). */
-export function badgeCounts({ met_objectives, ...server }: ServerCounts, reports: FamilyReport[], userId: string): BadgeCounts {
+export function badgeCounts({ met_objectives, ...server }: ServerCounts, reports: FamilyReport[], userId: string,
+  months?: Record<string, MonthChallenge>): BadgeCounts {
   const bands = new Set(met_objectives.map(o => o.band ?? objectiveBand(o.title)).filter(Boolean))
   const opened = reports.map(one => openedAt(userId, userId, 'report', one.evaluation_id)).filter((at): at is number => at != null)
   const up = reports.filter(wentUp)
@@ -79,7 +99,7 @@ export function badgeCounts({ met_objectives, ...server }: ServerCounts, reports
     if (band && !firstMet.has(band)) firstMet.set(band, o.on!)
   }
   return {
-    ...server, kickoff: 1, pillars: bands.size, up: up.length, report1: opened.length,
+    ...server, kickoff: 1, pillars: bands.size, up: up.length, report1: opened.length, months,
     days: {
       ...server.days, pillars: [...firstMet.values()], up: up.map(one => one.report.report_day).sort(),
       report1: opened.sort((a, b) => a - b).map(at => new Date(at).toLocaleDateString('en-CA')),
@@ -96,14 +116,15 @@ export function useBadgeCounts(userId: string | undefined, enabled: boolean): Se
     queryKey: ['badge-counts', userId],
     enabled: on,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('my_badge_counts')
-      if (error) throw error
-      return data as unknown as ServerCounts | null
+      const [counts, months] = await Promise.all([supabase.rpc('my_badge_counts'), supabase.rpc('my_month_challenges')])
+      if (counts.error) throw counts.error
+      if (months.error) throw months.error
+      return counts.data && { counts: counts.data as unknown as ServerCounts, months: (months.data ?? {}) as unknown as Record<string, MonthChallenge> }
     },
   })
   const reports = useFamilyReports(on ? userId : undefined, true)
   const list = reports.data ?? (reports.isError ? [] : undefined)
-  const data = !on || server.data === null ? null : server.data && list ? badgeCounts(server.data, list, userId!) : undefined
+  const data = !on || server.data === null ? null : server.data && list ? badgeCounts(server.data.counts, list, userId!, server.data.months) : undefined
   return { data, isError: on && server.isError, isFetching: server.isFetching, refetch: () => server.refetch() }
 }
 
@@ -130,6 +151,9 @@ export function markBadgesSeen(userId: string, ids: string[], now = Date.now()) 
 export const freshBadges = (seen: Record<string, number>, counts: BadgeCounts) =>
   Object.keys(seen).length ? BADGES.filter(badge => earned(badge, counts) && seen[badge.id] === undefined) : []
 
-/** My card's Next up: the three badges with a number to reach that are closest to it. */
-export const nextUp = (counts: BadgeCounts) => BADGES.filter(badge => badge.target > 1 && !earned(badge, counts))
-  .sort((a, b) => progressOf(b, counts) / b.target - progressOf(a, counts) / a.target).slice(0, 3)
+/** My card's Next up: the three badges with a number to reach that are closest to it. Of the months from January to
+ *  September, only the one that's on: another can't be earned today. */
+export const nextUp = (counts: BadgeCounts) => BADGES
+  .filter(badge => !earned(badge, counts) && (badge.count !== 'challenge' || counts.months?.[badge.id]?.open))
+  .flatMap(badge => stepsOf(badge, counts).slice(0, 1).map(step => ({ badge, share: step.n / step.of })))
+  .sort((a, b) => b.share - a.share).slice(0, 3).map(({ badge }) => badge)

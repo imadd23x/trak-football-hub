@@ -460,7 +460,7 @@ describe('parent loading, empty and error states', () => {
     const pending = new Promise<void>(resolve => { release = resolve })
     server.use(http.get(endpoint('player_parent_links'), async () => { await pending; return HttpResponse.json([]) }))
     renderFamily('/parent/matches')
-    expect(screen.getByRole('status')).toHaveTextContent('Loading')
+    expect(screen.getByRole('status', { name: 'Loading…' })).toBeInTheDocument() // TRAK-990: its outline, no words
     expect(screen.queryByText('No child has signed up yet')).not.toBeInTheDocument()
     await act(async () => { release(); await pending })
     expect(await screen.findByText('No child has signed up yet')).toBeInTheDocument()

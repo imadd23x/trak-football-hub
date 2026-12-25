@@ -84,7 +84,7 @@ it('failed credential reads remain retryable errors and do not look like an empt
   expect(error).toHaveTextContent("Couldn't load child logins")
   expect(screen.queryByText('striker7')).toBeNull()
   failure = false
-  await userEvent.click(screen.getByRole('button', { name: 'Retry child logins' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
   expect(await screen.findByText('striker7')).toBeInTheDocument()
 })
 it('a refused reset exposes no technical address and never reports success', async () => {

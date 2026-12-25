@@ -96,11 +96,11 @@ for (const role of ['player', 'coach', 'club'] as const) {
     if (role === 'player') {
       await page.goto('/player/feedback/synthetic-assessment')
       // The SDK retries 503 responses with backoff before surfacing the error.
-      // TRAK-479: the family look's error (TRAK-441 slice 5): "Couldn’t load feedback." and Try again.
+      // TRAK-479: the family look's error (TRAK-441 slice 5): "Couldn’t load feedback." and Retry.
       await expect(page.getByRole('alert')).toContainText(/Couldn.t load feedback/, { timeout: 15000 })
       expect(JSON.stringify(opened)).not.toContain('feedback_opened')
       failFeedback = false
-      await page.getByRole('button', { name: 'Try again' }).click()
+      await page.getByRole('button', { name: 'Retry' }).click()
       await expect(page.getByText('Look up before receiving. Your coach wrote this.')).toBeVisible()
       await expect.poll(() => JSON.stringify(opened)).toContain('feedback_opened')
       await page.screenshot({ path: testInfo.outputPath('manual-feedback-mobile.png'), fullPage: true })

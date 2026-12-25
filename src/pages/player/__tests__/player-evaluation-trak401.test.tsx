@@ -85,7 +85,7 @@ describe("TRAK-401: the player's evaluation", () => {
   it('says so when the progress could not load, with a way to retry', async () => {
     progressReply = () => HttpResponse.json({ message: 'boom' }, { status: 500 })
     renderAt()
-    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't load your progress")
+    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn’t load the progress")
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'From your coach' })).toBeInTheDocument()
   })

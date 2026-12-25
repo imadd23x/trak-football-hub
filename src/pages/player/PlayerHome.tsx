@@ -3,7 +3,8 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell, NavBar, MetadataLabel, LoadError } from '@/components/trak'
-import { CardSkeleton, MatchCardSkeleton, Skeleton } from '@/components/trak'
+import { Arriving, Bone } from '@/components/trak/Outline'
+import { UnframedHomeOutline } from '@/components/player/UnframedOutlines'
 import { reportsOwnAbsence, toPlayerEvent, upcomingEventsFilter, type PlayerEvent } from '@/lib/player-events'
 import { PlayerHomeBell, type PublishedAssessmentAlert } from '@/components/player/PlayerAlertsBell'
 import { HomeHeader, HomeTitle } from '@/components/trak/HomeHeader'
@@ -29,7 +30,7 @@ import { progressSummary, useEvaluationProgress } from '@/lib/evaluation-progres
 import { useMySeason } from '@/lib/my-season'
 import { rosterSquad, type RosterRow } from '@/lib/roster-squad'
 import { useTranslation } from '@/lib/i18n'
-import { TextButton } from '@/components/trak/standard'
+import { LoadAlert } from '@/components/trak/LoadError'
 
 
 export default function PlayerHome() {
@@ -54,6 +55,8 @@ export default function PlayerHome() {
   type ConsentStatus = { required: boolean; invited_parent: string | null; age?: number | null
     consent_age?: number; threshold?: number; own_choice?: boolean | null }
   const [consent, setConsent] = useState<ConsentStatus | null>(null)
+  // TRAK-990: whether that has been answered, whatever the answer: Home's cards wait for it.
+  const [consentAsked, setConsentAsked] = useState(false)
   const [consentReload, setConsentReload] = useState(0)
   const [choseHere, setChoseHere] = useState(false)
   // TRAK-177: from the academy's consent age (15 in Greece) until 18 the player decides.
@@ -74,6 +77,7 @@ export default function PlayerHome() {
     ;(supabase.rpc as any)('my_consent_status').then(({ data }: { data: unknown }) => {
       if (cancelled) return
       setConsent(data as ConsentStatus | null)
+      setConsentAsked(true)
     })
     return () => { cancelled = true }
   }, [user, consentReload])
@@ -283,16 +287,6 @@ export default function PlayerHome() {
   }, [user, reloadKey])
 
 
-  if (loading) return (
-    <MobileShell>
-      <div className="pt-12 pb-4 space-y-6">
-        <CardSkeleton />
-        <div className="space-y-3"><Skeleton className="h-3 w-28" /><MatchCardSkeleton /><MatchCardSkeleton /></div>
-      </div>
-      <NavBar role="player" activeTab={location.pathname} onNavigate={navigate} />
-    </MobileShell>
-  )
-
   if (loadFailed) return (
     <MobileShell>
       <div className="pt-12 pb-4">
@@ -305,10 +299,11 @@ export default function PlayerHome() {
     </MobileShell>
   )
 
-  const bell = user && <PlayerHomeBell key={user.id} userId={user.id} look={look}
+  // The bell comes with its number, once Home's own reads are in; its place is held until then.
+  const bell = user && (loading ? <Bone className="size-11 flex-none rounded-[var(--radius-button,0.75rem)]" /> : <PlayerHomeBell key={user.id} userId={user.id} look={look}
     events={loadedFor.current?.userId === user.id ? upcomingEvents : []}
     assessment={loadFailed ? null : assessmentAlert} assessmentLoadFailed={feedbackLoadFailed || loadFailed}
-    onRetry={() => setReloadKey(k => k + 1)} />
+    onRetry={() => setReloadKey(k => k + 1)} />)
   const name = profile?.full_name || 'Player'
   // TRAK-441 slice 2 (Imad, 13 Nov), behind family_look: the coach's Home. A phone: avatar, name, calendar, bell. A
   // laptop: no header, the bell in the top bar. One column on every screen (TRAK-752).
@@ -325,7 +320,9 @@ export default function PlayerHome() {
         {!look && details && <p className="text-note text-muted-foreground text-center -mt-1 pb-4">
           {[position, details.current_club, rosterSquad(rosterRows, details.age_group)].filter(Boolean).join(', ')}
         </p>}
-        <div className={look ? 'grid grid-cols-[minmax(0,1fr)] gap-5 laptop:gap-6' : ''}>
+        {/* Its parts ask for what they need once Home's own reads are in, as they always have. */}
+        <Arriving key={user?.id} waiting={loading || !consentAsked} outline={<UnframedHomeOutline />}>
+        {!loading && <div className={look ? 'grid grid-cols-[minmax(0,1fr)] gap-5 laptop:gap-6' : ''}>
         <div className={look ? 'grid grid-cols-[minmax(0,1fr)] content-start gap-5' : ''}>
         {user && <LoadedWeekStrip key={user.id} loadKey={user.id} absentFor={user.id} picker={look} changed={changedEvents} planned={plansReady} renderSheet={(event, trigger) => <EventSheet event={event} role="player" trigger={trigger}>
           <SeenOnOpen eventId={event.id} />
@@ -379,12 +376,7 @@ export default function PlayerHome() {
           <div className="mt-5">
             <ParentAssessmentCarousel key={recentAssessments.map(a => a.id).join(',')} assessments={recentAssessments}
               allHref={null} openHref={id => `/player/feedback/${encodeURIComponent(id)}`} progressLines={progressLines} />
-            {feedbackLoadFailed ? (
-              <p role="alert" className="mt-4 text-note text-ink-2">
-                Couldn't load your coach's message.{' '}
-                <TextButton onClick={() => setReloadKey(k => k + 1)} className="underline">Retry</TextButton>
-              </p>
-            ) : coachAssessmentNote ? (
+            {feedbackLoadFailed ? <LoadAlert className="mt-4" title="Couldn't load your coach's message." onRetry={() => setReloadKey(k => k + 1)} /> : coachAssessmentNote ? (
               <div className="mt-4 rounded-xl border border-border bg-card p-5">
                 <MetadataLabel text="MESSAGE FROM YOUR COACH" />
                 {coachName && <p className="mt-1.5 text-meta font-medium text-foreground">{coachName}</p>}
@@ -395,7 +387,8 @@ export default function PlayerHome() {
         )}
 
         </div>
-        </div>
+        </div>}
+        </Arriving>
         {/* TRAK-194: no "Recent matches" here; the Sessions tab lists every match. */}
       </div>
       <NavBar role="player" activeTab={location.pathname} onNavigate={navigate} />

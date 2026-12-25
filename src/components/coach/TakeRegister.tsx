@@ -8,8 +8,9 @@ import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { i18n, useTranslation } from '@/lib/i18n'
 import { refusalText } from '@/lib/refusal-words'
 import { absenceReasonWord } from '@/lib/absence-reasons'
-import { RowButton, TextButton } from '@/components/trak/standard'
+import { RowButton } from '@/components/trak/standard'
 import { Button } from '@/components/arc/button/button'
+import { LoadAlert } from '@/components/trak/LoadError'
 
 /**
  * TRAK-138 (J8.15): the register of an event that went ahead. It opens
@@ -117,12 +118,7 @@ export function TakeRegister({ eventId, coachId, sessionId, squad: eventSquad = 
   }
 
   if (loadFailed) {
-    return (
-      <p role="alert" className="text-note text-ink-2" style={font}>
-        {t('coachSchedule:couldntLoadRegister')}{' '}
-        <TextButton onClick={() => setAttempt(n => n + 1)} className="underline">{t('common:retry')}</TextButton>
-      </p>
-    )
+    return <LoadAlert title={t('coachSchedule:couldntLoadRegister')} onRetry={() => setAttempt(n => n + 1)} />
   }
   if (!loaded) return <LoadingSkeleton label={t('coachSchedule:loadingSquad')} lines={1} avatar rows={4} />
 

@@ -16,6 +16,7 @@ export function usePlayerPictures(ids: string[]): ReadonlyMap<string, string> {
     queryKey: [...KEY, ids],
     enabled: on && ids.length > 0,
     staleTime: 30 * 60_000,
+    meta: { movesNothing: true },
     queryFn: async () => {
       const { data, error } = await supabase.storage.from(BUCKET).createSignedUrls(ids, 3600)
       if (error) throw error

@@ -4,6 +4,7 @@ import { useTranslation } from '@/lib/i18n'
 import { CLUB_KIND_WORD, clubBookmarkId, clubDrillPath, playersAndTime, type ClubDrill } from '@/lib/training/club'
 import { useClubDrillUses, useClubPictures } from '../useTraining'
 import { CardBookmark } from '../library/BookmarkButton'
+import { CARD_GRID } from '../drill-grid'
 
 /* TRAK-638 (Club drills 2/7, parent TRAK-636): a club drill's card, in the Library card's look (DrillCard), with the
    club's own picture in place of Trak's pitch (Kostas, 28 Nov: his pictures, not redrawn). Players and time are in the
@@ -41,7 +42,7 @@ export function ClubDrillCard({ drill, picture, used, footer }: { drill: ClubDri
 
 /** Club drill cards in the Library's grid: two across on a phone, as many as fit on a laptop. Each has its bookmark. */
 /** TRAK-935: `className` and `more` as DrillCards'. */
-export function ClubDrillCards({ drills, label, action, className = 'grid grid-cols-2 gap-2.5 tablet:gap-3 tablet:[grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]', more }: { drills: readonly ClubDrill[]; label?: string; action?: (d: ClubDrill) => ReactNode
+export function ClubDrillCards({ drills, label, action, className = CARD_GRID, more }: { drills: readonly ClubDrill[]; label?: string; action?: (d: ClubDrill) => ReactNode
   className?: string; more?: ReactNode }) {
   const pictures = useClubPictures(drills.map(d => d.pictures[0] ?? ''))
   const uses = useClubDrillUses()

@@ -4,7 +4,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react'
 import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { Button } from '@/components/arc/button/button'
 import { LoadError } from '@/components/trak/LoadError'
-import { Bone, Outline } from '@/components/coach/Outline'
+import { Bone, BoneText, Outline } from '@/components/trak/Outline'
 import { useFeatureState } from '@/components/trak/parked'
 import { planLabel, seasonLeft, seasonProgress, shortDate, useSeasonPlan, weeksLeft, type SeasonPlan } from '@/lib/season-plan'
 import { useTranslation } from '@/lib/i18n'
@@ -191,12 +191,16 @@ function PitchLines() {
 
 /** TRAK-884: Home's season plan row as an outline: the squad's square, its name and state, the season's line. */
 function PlanCardOutline({ label, className }: { label: string; className?: string }) {
-  return <Outline label={label} className={`${ROW_CARD} ${className ?? ''}`}>
-    <div className={ROW}>
-      <Bone className="size-[38px] rounded-[10px]" />
-      <span className="grid flex-1 gap-1.5 laptop:w-[240px] laptop:flex-none"><Bone className="h-6 w-48" /><Bone className="h-6 w-28 rounded-full" /></span>
-      <span className="order-last grid basis-full gap-1.5 laptop:order-none laptop:flex-1 laptop:basis-auto laptop:pr-24"><Bone className="h-[3px] w-full rounded-full" /><Bone className="h-4 w-full" /></span>
-      <Bone className="ml-auto h-7 w-28" />
-    </div>
-  </Outline>
+  return <Outline label={label} className={className}><PlanCardBones /></Outline>
 }
+
+/** Its blocks alone, for Home's outline. On a phone the weeks left are under the name, the season's line under them. */
+export const PlanCardBones = () => <div className={ROW_CARD}>
+  <div className={ROW}>
+    <Bone className="size-[38px] flex-none rounded-[10px]" />
+    <span className="grid min-w-[200px] flex-1 gap-1 laptop:w-[240px] laptop:flex-none"><BoneText className="w-48 text-heading" /><Bone className="h-[26px] w-32 rounded-full" /></span>
+    <span className="order-last grid basis-full gap-1.5 laptop:order-none laptop:flex-1 laptop:basis-auto laptop:pr-24"><Bone className="h-[3px] w-full rounded-full" />
+      <span className="flex justify-between"><BoneText className="w-9 text-note" /><BoneText className="w-7 text-note" /></span></span>
+    <span className="ml-auto flex h-10 flex-none items-center gap-3"><BoneText className="w-24 text-caption" /><Bone className="size-10 rounded-full" /></span>
+  </div>
+</div>

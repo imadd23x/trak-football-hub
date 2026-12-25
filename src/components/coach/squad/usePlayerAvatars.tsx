@@ -16,6 +16,7 @@ export function usePlayerAvatars(coachId: string | undefined) {
     queryKey: KEY(coachId),
     enabled: !!coachId,
     staleTime: 5 * 60_000,
+    meta: { movesNothing: true },
     queryFn: async () => {
       const { data, error } = await supabase.from('squad_player_profiles')
         .select('squad_player_id, face_hair_style, face_hair_colour')

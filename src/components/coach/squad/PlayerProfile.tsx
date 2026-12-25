@@ -2,7 +2,8 @@ import { useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { FaceDrawing } from '@/components/trak/PlayerFace'
-import { Bone, BONE_CARD, Outline } from '@/components/coach/Outline'
+import { Bone, BoneText, BONE_CARD, Outline } from '@/components/trak/Outline'
+import { cn } from '@/lib/utils'
 import { ScrollArea } from '@/components/arc/scroll-area/scroll-area'
 import { BandChip, type SquadPlayer } from '@/components/arc/blocks/team-directory/squad-directory'
 import { StatusPill } from '@/components/trak/standard/StatusPill'
@@ -260,33 +261,37 @@ function PositionAndRoles({ coachId, id, name, position, onEdit, pencil }: {
 
 /** TRAK-884: a player's page as an outline while the squad loads: the player's card, Position and roles beside About,
  *  Objectives, two assessments side by side, then the reports. */
-const SPLIT = `${BONE_CARD} laptop:rounded-none laptop:border-0 laptop:bg-transparent laptop:p-0`
+const PLAYER_CARD = 'rounded-2xl border-2 border-line bg-surface p-5 sm:p-6'
+const each = (count: number, draw: (i: number) => ReactNode) => Array.from({ length: count }, (_, i) => draw(i))
 
 export function PlayerOutline({ label }: { label: string }) {
-  const title = <Bone className="h-6 w-40" />
-  const facts = (n: number) => Array.from({ length: n }, (_, i) => <div key={i} className="flex gap-3 py-3.5"><Bone className="h-5 w-24" /><Bone className="h-5 w-32" /></div>)
+  // Position and About: two cards on a phone, one card of two columns beside the side menu.
+  const shared = useSideMenuScreen(), idp = useFeature('idp')
+  const title = <span className="flex h-11 items-center"><BoneText className="w-36 text-heading" /></span>
+  const facts = (n: number) => <div className="border-t-2 border-line-soft">{each(n, i => <div key={i} className="grid grid-cols-[112px_minmax(0,1fr)] gap-3 border-b-2 border-line-soft py-2.5 text-body last:border-b-0">
+    <BoneText className="w-24" /><BoneText className="w-32" /></div>)}</div>
+  const half = cn(!shared && PLAYER_CARD, 'grid content-start gap-2')
   return <Outline label={label} className="grid gap-6 sm:gap-7">
-    <div className={`${BONE_CARD} flex flex-wrap items-center gap-4 sm:gap-5`}>
+    <div className={`${PLAYER_CARD} flex flex-wrap items-center gap-4 sm:gap-5`}>
       <Bone className="size-20 flex-none rounded-full sm:size-24" />
-      <div className="grid min-w-0 gap-2"><Bone className="h-8 w-48 max-w-full" /><div className="flex gap-2"><Bone className="h-7 w-20 rounded-lg" /><Bone className="h-7 w-12 rounded-lg" /></div></div>
-      <Bone className="ml-auto h-7 w-16 rounded-full" />
+      <div className="grid min-w-0 gap-2"><BoneText className="w-40 text-title" /><div className="flex gap-2"><Bone className="h-[34px] w-20 rounded-lg" /><Bone className="h-[34px] w-12 rounded-lg" /></div></div>
+      <Bone className="ml-auto h-6 w-24 rounded-full" />
     </div>
-    {/* Position and About: two cards on a phone, one card of two columns beside the side menu. */}
-    <div className="grid gap-4 laptop:grid-cols-2 laptop:gap-10 laptop:rounded-2xl laptop:border laptop:border-line laptop:bg-surface laptop:p-6">
-      <div className={`${SPLIT} grid content-start gap-2`}>{title}{facts(3)}<Bone className="mt-2 h-5 w-36" /><Bone className="h-28 w-full rounded-xl" /></div>
-      <div className={`${SPLIT} grid content-start gap-2`}>{title}{facts(4)}<div className="flex gap-2 pt-1 laptop:hidden"><Bone className="h-7 w-36 rounded-lg" /><Bone className="h-7 w-28 rounded-lg" /></div></div>
+    <div className={cn('grid', shared ? `${PLAYER_CARD} grid-cols-2 gap-x-10 gap-y-4` : 'gap-4')}>
+      <div className={half}>{title}{facts(3)}{idp && <><BoneText className="mt-2 w-36 text-caption" /><Bone className="h-28 w-full rounded-xl" /></>}</div>
+      <div className={half}>{title}{facts(4)}</div>
     </div>
-    <div className={`${BONE_CARD} grid gap-4`}>{title}<div className="divide-y divide-line-soft">{[0, 1].map(i => <div key={i} className="grid gap-1.5 py-3"><Bone className="h-6 w-64 max-w-full" /><Bone className="h-5 w-24" /></div>)}</div></div>
-    <div className="grid gap-4">
-      {title}
-      <div className="grid gap-4 laptop:grid-cols-2">{[0, 1].map(i => <div key={i} className={`${BONE_CARD} grid gap-3`}>
+    <div className={`${PLAYER_CARD} grid gap-2`}>{title}{each(2, i => <BoneText key={i} className="w-64 text-body" />)}</div>
+    <div className="grid gap-2">
+      <BoneText className="w-28 text-heading" />
+      <div className="flex gap-3 overflow-hidden">{each(2, i => <div key={i} className={`${BONE_CARD} grid flex-none basis-[88%] gap-3 laptop:basis-[calc(50%-6px)]`}>
         <div className="grid gap-1.5"><div className="flex justify-between"><Bone className="h-5 w-24" /><Bone className="h-5 w-14" /></div><Bone className="h-4 w-28" /></div>
-        {[0, 1, 2, 3].map(j => <div key={j} className="grid gap-1.5"><div className="flex justify-between"><Bone className="h-4 w-20" /><Bone className="h-4 w-16" /></div><Bone className="h-1.5 w-full rounded-full" /></div>)}
+        {each(6, j => <div key={j} className="grid gap-1.5"><div className="flex justify-between"><Bone className="h-4 w-20" /><Bone className="h-4 w-16" /></div><Bone className="h-1.5 w-full rounded-full" /></div>)}
         <div className="flex justify-between pt-1"><Bone className="h-6 w-14 rounded-full" /><Bone className="h-10 w-32 rounded-full" /></div>
       </div>)}</div>
     </div>
-    <div className={`${BONE_CARD} grid gap-3`}>{title}{[0, 1, 2].map(i => <div key={i} className="flex items-center justify-between gap-3 py-1.5">
-      <div className="grid gap-1.5"><Bone className="h-5 w-36" /><Bone className="h-4 w-20" /></div><Bone className="h-9 w-16 rounded-full" />
-    </div>)}</div>
+    <div className={`${PLAYER_CARD} grid gap-2`}><BoneText className="w-24 text-heading" /><div>{each(3, i => <div key={i} className="flex items-center justify-between gap-3 border-t border-line py-2.5 first:border-t-0">
+      <div className="grid gap-0.5"><BoneText className="w-28 text-caption" /><BoneText className="w-20 text-note" /></div><Bone className="h-11 w-16 rounded-full" />
+    </div>)}</div></div>
   </Outline>
 }

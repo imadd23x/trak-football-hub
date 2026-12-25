@@ -4,6 +4,7 @@ import { useTranslation } from '@/lib/i18n'
 import { drillPath, fit, shownDrill, shownLanguage, type LibraryDrill } from '@/lib/training/library'
 import { DrillPitch } from './DrillPitch'
 import { CardBookmark } from './BookmarkButton'
+import { CARD_GRID } from '../drill-grid'
 
 /* TRAK-387 (Drill Library 3/11): a picture-first drill card (Kostas, 6 Nov, from Tarek's mockup). The same fit as the
    drill's page, so the card and the page always match. `note` says how a search found it ("Also called waves"). */
@@ -31,10 +32,7 @@ export function DrillCard({ drill, players, level, note = '', footer }: { drill:
   return footer ? <div className={`flex h-full flex-col ${box}`}>{link}{footer}</div> : link
 }
 
-/** Cards in a grid: two across on a phone, as many as fit on a laptop. Each has its bookmark (TRAK-390). */
-const CARD_GRID = 'grid grid-cols-2 gap-2.5 tablet:gap-3 tablet:[grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]'
-
-/** TRAK-935: `className` sets the grid in place of CARD_GRID; `more` is one more tile at the end (a row's Show all). */
+/** Cards in a grid, each with its bookmark (TRAK-390). TRAK-935: `className` sets the grid in place of CARD_GRID; `more` is one more tile at the end (a row's Show all). */
 export function DrillCards({ drills, players, level, notes, label, action, className = CARD_GRID, more }: {
   drills: LibraryDrill[]; players: number; level: number; notes?: (d: LibraryDrill) => string; label?: string
   action?: (d: LibraryDrill) => ReactNode; className?: string; more?: ReactNode

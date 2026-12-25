@@ -6,14 +6,12 @@ import { SectionTabs } from '@/components/trak/standard'
 import { NavBar, WIDE_COLUMN } from '@/components/trak'
 import { useSquadRoster } from '@/components/coach/squad/useSquadRoster'
 import { SquadLoadError } from '@/components/coach/squad/SquadLoadError'
-import { PlayersTab } from '@/components/coach/squad/PlayersTab'
+import { PlayerPageOutline, PlayersTab } from '@/components/coach/squad/PlayersTab'
 import { AttributesTab } from '@/components/coach/squad/AttributesTab'
 import { AvailabilityTab } from '@/components/coach/squad/AvailabilityTab'
 import { FormationsTab } from '@/components/coach/squad/formations/FormationsTab'
 import { useFeatureState } from '@/components/trak/parked'
-import { PlayerOutline } from '@/components/coach/squad/PlayerProfile'
-import { ReportOutline } from '@/components/coach/squad/PlayerReport'
-import { Bone } from '@/components/coach/Outline'
+import { Bone } from '@/components/trak/Outline'
 import { SquadOutline } from '@/components/coach/squad/SquadGrid'
 import { FormationsOutline } from '@/components/coach/squad/formations/FormationsTab'
 import { useTranslation } from '@/lib/i18n'
@@ -96,10 +94,7 @@ export default function CoachSquadPage() {
         <section aria-label={t([...TABS, ...SEASON_PLAN_TABS].find(tab => tab.id === active)!.label)} className="pb-8">
           {/* TRAK-368: a player's page stays up when only the assessments failed, and says so there. */}
           {(openId != null && active === 'players' ? roster.rosterError : roster.error) ? <SquadLoadError onRetry={roster.retry} />
-            : roster.isPending ? (openId == null ? (active === 'formations' ? <FormationsOutline label={t('coachSchedule:loadingSquad')} /> : <SquadOutline label={t('coachSchedule:loadingSquad')} />)
-              // A player's page or report: the way back where it will be, then the page's outline.
-              : <div className="grid gap-4 laptop:pt-4"><div className="flex h-11 items-center"><Bone className="h-5 w-20" /></div>{reportOf != null
-                ? <ReportOutline label={t('coachSchedule:loadingSquad')} /> : <PlayerOutline label={t('coachSchedule:loadingSquad')} />}</div>)
+            : roster.isPending ? (openId != null && active === 'players' ? <PlayerPageOutline report={reportOf != null} /> : active === 'formations' ? <FormationsOutline label={t('coachSchedule:loadingSquad')} /> : <SquadOutline label={t('coachSchedule:loadingSquad')} />)
             : roster.players.length === 0 ? <PreparingSquad />
             : active === 'players' ? <PlayersTab roster={roster} openId={openId} report={reportOf != null} sent={sentOf?.sent ?? null} onOpen={openPlayer}
                 onReport={id => navigate(`/coach/squad/player/${id}/report`)}

@@ -65,7 +65,7 @@ describe('TRAK-171: the assessment screen shows its bands', () => {
   it('says so when the bands could not load, with a way to retry', async () => {
     assessmentReply = { status: 500, body: { message: 'boom' } }
     renderAt()
-    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't load feedback")
+    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn’t load feedback")
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
   })
 })

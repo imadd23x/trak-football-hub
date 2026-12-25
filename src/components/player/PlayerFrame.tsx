@@ -129,7 +129,7 @@ export function PlayerFrame() {
   }, [mode, palette])
   // TRAK-726: in the look the frame carries the player: his shirt number (the badge), squad and academy, and in More his
   // latest level and position.
-  const shirt = usePlayerShirt(user?.id).data
+  const { data: shirt, isError: noShirt } = usePlayerShirt(user?.id)
   const latest = useFamilyReports(user?.id, true).data?.[0]
   const position = useMySeason(undefined, true).data?.position
   const setRail = useCallback((width: number) => document.documentElement.style.setProperty('--rail-w', `${width}px`), [])
@@ -140,7 +140,7 @@ export function PlayerFrame() {
 
   const name = profile?.full_name ?? ''
   const where = [shirt?.squad, academy?.name].filter(Boolean).join(', ')
-  const badge = (small?: boolean) => <ShirtBadge shirt={shirt?.shirt} name={name} small={small} />
+  const badge = (small?: boolean) => <ShirtBadge shirt={noShirt && !shirt ? null : shirt?.shirt} name={name} small={small} />
   const toCard = <Link to="/player/card" aria-label={t('nav:myCard')} className="grid min-h-11 min-w-11 flex-none place-items-center rounded-xl">{badge()}</Link>
   const rated = latest ? ratingsOn(latest.report, latest.report.report_day) : null
   const overall = rated ? overallOf(rated) : null

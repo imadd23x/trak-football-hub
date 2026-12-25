@@ -9,6 +9,8 @@ import { familyH2 } from '@/components/trak/FamilyPage'
 import { useFamilyFeature } from '@/components/trak/parked'
 import { ShirtCard } from '@/components/player/ShirtCard'
 import { CardBadges } from '@/components/player/Badges'
+import { Arriving, useArrived } from '@/components/trak/Outline'
+import { CardOutline } from '@/components/player/PlayerOutlines'
 import { Section, type SectionRead } from '@/components/player/Section'
 import { BandBars } from '@/components/player/LatestEvaluation'
 import { markOpened, openedAt } from '@/lib/games/news'
@@ -68,7 +70,8 @@ function Awards({ read }: { read: SectionRead<PlayerAward[]> }) {
   // TRAK-748: the bell's award opens My card here (/player/card#awards), once the awards are in. A frame later, so the
   // page's own scroll on arriving doesn't undo it.
   const { hash, key } = useLocation()
-  const ready = read.data !== undefined || read.isError
+  const arrived = useArrived()
+  const ready = arrived && (read.data !== undefined || read.isError)
   useEffect(() => {
     if (hash !== '#awards' || !ready) return
     const frame = requestAnimationFrame(() => document.getElementById('awards')?.scrollIntoView?.({ block: 'start' }))
@@ -161,7 +164,7 @@ export default function PlayerFrameCard() {
 
   // TRAK-727: a laptop's one column takes the frame's wide page, as Home's does.
   return <MobileShell width={wide ? 'wide' : 'page'}>
-    <div className="arc grid pb-4">
+    <Arriving outline={<CardOutline />}><div className="arc grid pb-4">
       {/* TRAK-727: the card shows before the first report too. */}
       <Section read={read} empty={t('common:noReportYet')} isEmpty={() => false} lines={6}>
         {/* Keyed by the report, so a newer one arriving while open is decided afresh. */}
@@ -169,6 +172,6 @@ export default function PlayerFrameCard() {
           ? <MyCard key={data.reports[0].evaluation_id} who={who} latest={data.reports[0]} matches={data.matches} readerId={user.id} awards={awards} />
           : <LookCard who={who} matches={data.matches} awards={awards} />}
       </Section>
-    </div>
+    </div></Arriving>
   </MobileShell>
 }

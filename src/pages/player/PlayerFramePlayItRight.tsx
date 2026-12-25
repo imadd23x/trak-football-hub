@@ -6,6 +6,8 @@ import { MobileShell } from '@/components/trak'
 import { Button } from '@/components/arc/button/button'
 import { SectionLabel } from '@/components/trak/standard/SectionLabel'
 import { DevelopmentTabs } from '@/components/player/DevelopmentTabs'
+import { Arriving } from '@/components/trak/Outline'
+import { MomentOutline, PlayItRightHomeworkOutline, PlayItRightOutline } from '@/components/player/PlayerOutlines'
 import { PARTS, partById, shownOrder, type Moment } from '@/lib/library/play-it-right'
 import { CALLS, PLAY_IT_RIGHT, homeworkPath, nextAfter, partCalls, partOfWeek, planWeek, playMomentPath, runOf, toPlay, useHomeworkMoments,
   usePlayed, weekCalls } from '@/lib/play-it-right-player'
@@ -183,22 +185,22 @@ export default function PlayerFramePlayItRight() {
   const { momentId } = useParams()
   const { played, markPlayed } = usePlayed(user?.id)
   const words = usePlayItRightWords()
-  if (!user || !words.ready) return null
+  if (!user) return null
   const week = planWeek(user.created_at ? new Date(user.created_at) : null)
   const moment = momentId ? CALLS.find(m => m.id === momentId) : undefined
-
   return <MobileShell>
     <div className="arc grid gap-6 pb-4 laptop:gap-8">
       <DevelopmentTabs active="play-it-right" />
-      {momentId ? moment
-        // A new moment starts fresh (no call made yet).
+      {/* TRAK-990: a moment comes with the app, so it waits for nothing but its words in Greek. A new one starts fresh
+          (no call made yet). */}
+      {momentId ? !words.ready ? <MomentOutline /> : moment
         ? <PlayMoment key={moment.id} moment={moment} week={week} played={played} markPlayed={markPlayed} words={words} />
         : <p className="m-0 text-body text-ink-2">{t('playItRight:notFound')}</p>
-        : <>
+        : <Arriving outline={<PlayItRightOutline />} waiting={!words.ready}>{!words.ready ? <PlayItRightOutline /> : <div className="grid gap-6 laptop:gap-8">
           <ThisWeek week={week} played={played} words={words} />
           <AllParts week={week} played={played} words={words} />
           <p className="m-0 text-caption text-ink-3">{t('playItRight:talk')}</p>
-        </>}
+        </div>}</Arriving>}
     </div>
   </MobileShell>
 }
@@ -214,7 +216,8 @@ export function PlayItRightHomework() {
   const tasks = useMyTasks()
   const answer = useAnswerTask()
   const online = useOnline()
-  if (!user || !words.ready) return null
+  if (!user) return null
+  const outline = momentId ? <MomentOutline /> : <PlayItRightHomeworkOutline />
   const week = planWeek(user.created_at ? new Date(user.created_at) : null)
   const task = tasks.data?.find(row => row.task_id === taskId)
   const data = homework.data
@@ -222,7 +225,7 @@ export function PlayItRightHomework() {
 
   let body
   if (homework.isError) body = <LoadError what={t('common:homework')} onRetry={() => void homework.refetch()} retrying={homework.isFetching} />
-  else if (homework.isPending) body = null
+  else if (homework.isPending || !words.ready) body = outline
   else if (!data || (momentId && !moment)) body = <p className="m-0 text-body text-ink-2">{t('playItRight:notFound')}</p>
   else if (moment) body = <PlayMoment key={moment.id} moment={moment} week={week} played={played} markPlayed={markPlayed} words={words}
     homework={{ taskId: taskId!, run: data.run }} />
@@ -256,7 +259,7 @@ export function PlayItRightHomework() {
   return <MobileShell>
     <div className="arc grid gap-6 pb-4 laptop:gap-8">
       <DevelopmentTabs active="play-it-right" />
-      {body}
+      <Arriving outline={outline} waiting={!words.ready}><div className="grid gap-6 laptop:gap-8">{body}</div></Arriving>
     </div>
   </MobileShell>
 }

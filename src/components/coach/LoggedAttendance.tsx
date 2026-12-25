@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client'
 import { People } from '@/components/coach/EventSheetCoach'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { i18n, useTranslation } from '@/lib/i18n'
+import { LoadAlert } from '@/components/trak/LoadError'
 
 type Person = { id: string; name: string }
 type Register = { came: Person[]; missed: Person[] }
@@ -15,6 +16,7 @@ type Register = { came: Person[]; missed: Person[] }
 export function LoggedAttendance({ sessionId, coachId }: { sessionId: string; coachId: string }) {
   const [register, setRegister] = useState<Register | null>(null)
   const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const { t } = useTranslation()
   useEffect(() => {
     let stale = false
@@ -30,10 +32,10 @@ export function LoggedAttendance({ sessionId, coachId }: { sessionId: string; co
       setRegister({ came: rows.filter(r => r.present), missed: rows.filter(r => !r.present) })
     })
     return () => { stale = true }
-  }, [sessionId, coachId])
+  }, [sessionId, coachId, attempt])
 
   const heading = 'text-body font-medium text-ink mb-2'
-  if (failed) return <p role="alert" className="text-meta text-ink-2">{t('coachSchedule:couldntLoadCame')}</p>
+  if (failed) return <LoadAlert title={t('coachSchedule:couldntLoadCame')} onRetry={() => setAttempt(n => n + 1)} />
   if (!register) return <LoadingSkeleton label={t('common:loading')} lines={1} avatar rows={3} />
   return (
     <div className="space-y-5">

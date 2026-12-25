@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Bone, BONE_CARD, Outline } from '@/components/coach/Outline'
+import { Bone, BoneText, BONE_CARD, Outline } from '@/components/trak/Outline'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Trash2 } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
@@ -429,22 +429,20 @@ export function ReportsOutline({ label, player = false }: { label: string; playe
     </div>
   </Outline>
   // TRAK-906: as the list: the day's card, the four chips, then the players, two columns on a laptop.
-  return <Outline label={label} className="grid gap-5 pt-2">
-    <div className={`${BONE_CARD} grid gap-5`}>
-      <div className="flex flex-col gap-4 tablet:flex-row tablet:items-center tablet:gap-9">
-        <span className="grid gap-2"><Bone className="h-14 w-28 laptop:h-[68px]" /><Bone className="h-5 w-28" /></span>
-        <Bone className="h-3.5 rounded tablet:flex-1" />
-        <Bone className="h-12 w-full rounded-full tablet:w-56" />
-      </div>
-      <div className="flex items-center gap-3 border-t border-line pt-4"><Bone className="h-5 w-48" /><Bone className="h-9 w-24 rounded-full" /></div>
+  return <Outline label={label} className="grid gap-5">
+    <div className={`${BONE_CARD} flex flex-col gap-4 tablet:flex-row tablet:items-center tablet:gap-9`}>
+      <span className="grid gap-1.5"><Bone className="h-[79px] w-24 rounded-xl" /><Bone className="h-6 w-28" /></span>
+      <Bone className="h-3.5 rounded tablet:flex-1" />
+      <Bone className="h-[50px] w-full rounded-full tablet:w-56" />
     </div>
-    <div className="flex gap-2">{['w-16', 'w-20', 'w-20', 'w-16'].map((w, i) => <Bone key={i} className={`h-9 ${w} rounded-full`} />)}</div>
-    <div className="grid overflow-hidden rounded-2xl border border-line bg-surface [&>div+div]:border-t [&>div]:border-line laptop:grid-cols-2 laptop:[&>div:nth-child(2)]:border-t-0 laptop:[&>div:nth-child(odd)]:border-r">
-      {Array.from({ length: 8 }, (_, i) => <div key={i} className="flex min-h-[72px] items-center gap-3 px-4 py-3 laptop:px-5">
-        <Bone className="size-9 flex-none rounded-full" />
-        <span className="grid min-w-0 flex-1 gap-1.5"><Bone className={`h-5 ${i % 2 ? 'w-2/5' : 'w-1/2'}`} /><Bone className="h-4 w-1/3" /></span>
-        <Bone className="h-6 w-16 flex-none rounded-full" />
-      </div>)}
+    <div className="grid gap-4">
+      <div className="flex gap-2">{['w-[74px]', 'w-[76px]', 'w-20', 'w-[70px]'].map(wide => <Bone key={wide} className={`h-11 ${wide} rounded-full`} />)}</div>
+      <div className="grid overflow-hidden rounded-2xl border border-line bg-surface [&>div+div]:border-t [&>div]:border-line laptop:grid-cols-2 laptop:[&>div:nth-child(2)]:border-t-0 laptop:[&>div:nth-child(odd)]:border-r">
+        {Array.from({ length: 8 }, (_, i) => <div key={i} className="flex min-h-[72px] items-center gap-3 px-4 py-3 laptop:px-5">
+          <Bone className="size-9 flex-none rounded-full" />
+          <span className="grid min-w-0 flex-1"><BoneText className={`${i % 2 ? 'w-28' : 'w-36'} text-body`} /><BoneText className="w-24 text-caption" /></span>
+        </div>)}
+      </div>
     </div>
   </Outline>
 }

@@ -1,28 +1,11 @@
 import { WifiOff } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
-import { Button } from '@/components/arc/button/button'
+import { LoadAlert } from '@/components/trak/LoadError'
 
 /** A failed squad read: said as a failure with a way to retry, never shown as an empty squad. */
 export function SquadLoadError({ onRetry, title }: { onRetry: () => void; title?: string }) {
   const { t } = useTranslation()
-  return (
-    <div role="alert" className="flex flex-col items-center text-center pt-14 px-6">
-      <div
-        className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4"
-        style={{ background: 'rgb(var(--t-warning) / 0.08)', border: '1px solid rgb(var(--t-warning) / 0.15)' }}
-      >
-        <WifiOff size={22} className="text-ink-2" strokeWidth={1.5} />
-      </div>
-      <p className="text-body text-ink-2 font-medium mb-1">{title ?? t('coachSquad:couldntLoadSquad')}</p>
-      <p className="text-note text-ink-3 leading-relaxed mb-5">
-        {navigator.onLine
-          ? t('coachSquad:reachFailed')
-          : t('coachSquad:offlineSafe')}
-      </p>
-      <Button type="button"
-        onClick={onRetry} variant="secondary" className="arc">
-        {t('coachSquad:tryAgain')}
-      </Button>
-    </div>
-  )
+  return <LoadAlert title={title ?? t('coachSquad:couldntLoadSquad')} icon={navigator.onLine ? undefined : WifiOff} onRetry={onRetry}>
+    {t(navigator.onLine ? 'coachSquad:reachFailed' : 'coachSquad:offlineSafe')}
+  </LoadAlert>
 }

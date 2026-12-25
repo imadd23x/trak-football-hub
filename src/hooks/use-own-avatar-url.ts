@@ -17,6 +17,7 @@ export function useOwnAvatarUrl(): string | null {
   const query = useQuery({
     queryKey: [OWN_AVATAR_KEY, user?.id, stored],
     enabled: !!user && !!stored,
+    meta: { movesNothing: true },
     staleTime: (AVATAR_URL_TTL_SECONDS - 600) * 1000,
     queryFn: () => resolveAvatarUrl(stored, (path, expiresIn) => supabase.storage.from(AVATAR_BUCKET).createSignedUrl(path, expiresIn),
       message => console.error('[avatar] could not sign the coach photo:', message)),

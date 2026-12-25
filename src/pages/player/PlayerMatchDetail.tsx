@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell, BandPill, NavBar, LoadError } from '@/components/trak'
 import { Breadcrumb } from '@/components/arc/breadcrumb/breadcrumb'
 import { FamilyLook, useFrameTrail } from '@/components/trak/FamilyFrame'
+import { MatchOutline } from '@/components/trak/FamilyOutlines'
 import { scoreToBand } from '@/lib/rating-engine'
 import { parentMatchHref } from '@/lib/parent-data'
 import { useReviews } from '@/lib/games/reviews'
@@ -19,6 +20,27 @@ import { Button } from '@/components/arc/button/button'
 function FrameTrail({ title }: { title: string }) {
   useFrameTrail(title)
   return null
+}
+
+/** TRAK-855: the trail other pages have, on a phone; on a laptop it's in the top bar. */
+function MatchTrail({ role, title }: { role: 'player' | 'parent'; title: string }) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const list = `/${role}/matches`
+  return <div className="arc mb-2">
+    <Breadcrumb items={[{ label: t(role === 'parent' ? 'nav:events' : 'nav:matches'), href: list,
+      onClick: click => { click.preventDefault(); navigate(list) } }, { label: title }]} />
+  </div>
+}
+
+/** TRAK-990: a match before it's in: its way back, then its cards. */
+export function MatchDetailLoading({ role }: { role: 'player' | 'parent' }) {
+  const navigate = useNavigate()
+  const inTopBar = !!useContext(FamilyLook).trail
+  return <MobileShell>
+    <div className="pt-6 pb-24 space-y-3">{!inTopBar && <MatchTrail role={role} title="…" />}<MatchOutline /></div>
+    <NavBar role={role} activeTab={`/${role}/matches`} onNavigate={navigate} />
+  </MobileShell>
 }
 
 /* Also the parent's match detail (TRAK-73): `role` picks the nav and the way
@@ -67,13 +89,8 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
   const currentResult = result && result.id === id && result.user === user && result.reloadKey === reloadKey && result.ownerId === ownerId
     ? result : null
 
-  if (!currentResult) return (
-    <MobileShell>
-      <div className="flex items-center justify-center h-[60vh]" role="status" aria-label={t('family:mdLoading')}>
-        <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-      </div>
-    </MobileShell>
-  )
+  // Its link to the coach's review sits among the cards, so the page waits for that too.
+  if (!currentResult || reviews.isLoading) return <MatchDetailLoading role={role} />
 
   const match = currentResult.match
   if (currentResult.failed || !match) return (
@@ -109,10 +126,7 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
         {/* TRAK-855: the trail other pages have, naming the match (it was a grey back square, the name under the score), then
             the result on a plain white card (it had a grey glow and the date in capitals), the details under a heading, and
             Season so far's tiles. */}
-        {inTopBar ? <FrameTrail title={title} /> : <div className="arc mb-2">
-          <Breadcrumb items={[{ label: t(role === 'parent' ? 'nav:events' : 'nav:matches'), href: matchesPath,
-            onClick: click => { click.preventDefault(); navigate(matchesPath) } }, { label: title }]} />
-        </div>}
+        {inTopBar ? <FrameTrail title={title} /> : <MatchTrail role={role} title={title} />}
 
         <div className="rounded-2xl border border-line bg-surface p-5 laptop:p-6">
           <div>

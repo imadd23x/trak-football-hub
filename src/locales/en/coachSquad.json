@@ -9,7 +9,6 @@
   "couldntLoadSquad": "Couldn't load your squad",
   "reachFailed": "We couldn't reach Trak just now. Nothing has been lost — your squad is safe.",
   "offlineSafe": "You appear to be offline. Nothing has been lost — your squad is safe.",
-  "tryAgain": "Try again",
   "noPositionYet": "No position yet",
   "noPositionYetLower": "no position yet",
   "squadPlayers": "{{squad}} players",

@@ -90,7 +90,6 @@
   "useText": "Use text instructions instead",
   "loadingKits": "Loading team kits…",
   "kitsLoadFailed": "Couldn't load team kits. Your event selection is still here.",
-  "retryKits": "Retry team kits",
   "kitsSaveFailed": "Couldn't save team kits. Your colors are still here. Try again.",
   "savingKits": "Saving kits…",
   "saveKits": "Save team kits",

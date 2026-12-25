@@ -15,7 +15,8 @@ import { NEXT_STEP_SMALL } from '@/components/coach/next-step'
 import { useDraftActions } from '@/components/coach/useDraftActions'
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { LoadError, ONE_COLUMN } from '@/components/trak'
-import { EventPageOutline } from '@/components/coach/Outline'
+import { Arriving } from '@/components/trak/Outline'
+import { EventPageOutline } from '@/components/coach/EventOutlines'
 import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { PageHeader } from '@/components/arc/blocks/page-header/page-header'
 import { useTranslation } from '@/lib/i18n'
@@ -49,16 +50,17 @@ export default function CoachEvent() {
   // Its own page, once the academy's switches have answered (never this page first, then a jump).
   const kind = event.data?.event_type
   const own = kind === 'match' ? { path: '/coach/matches', ...games } : kind === 'training' ? { path: '/coach/training', ...training } : null
+  const loading = event.isPending || (!!own && !own.known)
   const trail = !event.isPending && <CoachTrail className="mt-5" current={event.data?.title ?? t('coachSchedule:event')} />
   return (
     <div className="min-h-screen bg-ground pb-24">
       {/* TRAK-865: an event's page is the 720 px column on a laptop, as a match's and a training's. */}
       <div className={ONE_COLUMN}>
         {event.error ? <>{trail}<div className="pt-6"><LoadError what={t('coachSchedule:thisEventWhat')} onRetry={() => void event.refetch()} retrying={event.isFetching} /></div></>
-          : event.isPending || (own && !own.known) ? <EventPageOutline label={t('coachSchedule:loadingEvent')} />
-          : !event.data ? <>{trail}<p className="pt-10 text-body text-ink-2">{t('coachSchedule:notInEvents')}</p></>
-          : own?.on ? <Navigate replace to={`${own.path}/${event.data.id}${search}`} />
-          : <EventPage key={event.data.id} row={event.data} />}
+          : !loading && !event.data ? <>{trail}<p className="pt-10 text-body text-ink-2">{t('coachSchedule:notInEvents')}</p></>
+          : own?.on && event.data ? <Navigate replace to={`${own.path}/${event.data.id}${search}`} />
+          : <Arriving waiting={loading} outline={<EventPageOutline label={t('coachSchedule:loadingEvent')} kind="other" />}>
+            {!loading && event.data && <EventPage key={event.data.id} row={event.data} />}</Arriving>}
       </div>
     </div>
   )

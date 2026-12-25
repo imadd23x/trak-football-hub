@@ -12,6 +12,8 @@ import { useFamilyLook } from '@/components/trak/FamilyFrame'
 import { FamilyMatches } from '@/components/player/FamilyMatches'
 import { Chip } from '@/components/trak/standard'
 import { Button } from '@/components/arc/button/button'
+import { BoneRows, Outline } from '@/components/trak/Outline'
+import { useTranslation } from '@/lib/i18n'
 
 // TRAK-112: the tab holds matches and training, so Training is a chip too. TRAK-438: the competitions are the coach's
 // own three words (League, Tournament, Friendly), from the one shared list.
@@ -24,6 +26,7 @@ export default function PlayerMatches() {
 }
 
 function Sessions() {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -143,7 +146,7 @@ function Sessions() {
         {!showMatches ? null : failed ? (
           <LoadError what="your matches" onRetry={retry} retrying={loading} />
         ) : loading ? (
-          <p className="text-ink-3 text-caption mt-4">Loading…</p>
+          <Outline label={t('common:loading')} className="mt-4"><BoneRows rows={4} /></Outline>
         ) : filtered.length === 0 ? (
           // TRAK-170 (live run 3): this list is matches already played; upcoming ones sit above it.
           <p className="text-ink-3 text-caption mt-4">{filter === 'All' ? 'No past matches yet.' : `No past ${filter.toLowerCase()} matches yet.`}</p>
@@ -176,8 +179,8 @@ function Sessions() {
             )}
             <Button type="button"
               onClick={loadMore}
-              disabled={loadingMore} variant="secondary" className="arc mt-2 w-full">
-              {loadingMore ? 'Loading…' : pageFailed ? 'Retry' : 'Load more'}
+              loading={loadingMore} variant="secondary" className="arc mt-2 w-full">
+              {pageFailed ? 'Retry' : 'Load more'}
             </Button>
           </>
         )}

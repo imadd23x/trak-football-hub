@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { getSettingsAccount } from '@/lib/settings-account'
 import { MetadataLabel } from '@/components/trak'
-import { TextButton } from '@/components/trak/standard'
+import { LoadAlert } from '@/components/trak/LoadError'
+import { BoneText, Outline } from '@/components/trak/Outline'
+import { useTranslation } from '@/lib/i18n'
 
 /* Who the player is linked to. Moved from Settings to the Profile tab
    (TRAK-71, use-case test 25 Sep). Only active coaches count: a coach who left
@@ -31,6 +33,7 @@ export async function loadConnections(userId: string, signal: AbortSignal, curre
 }
 
 export function PlayerConnections() {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const userId = user?.id
   const [coaches, setCoaches] = useState<string[]>([])
@@ -56,10 +59,8 @@ export function PlayerConnections() {
   return (
     <section aria-label="Connections" className="rounded-2xl px-4 pt-4 pb-1 border border-line bg-surface">
       <MetadataLabel text="CONNECTIONS" />
-      {state === 'loading' && <p role="status" className="py-3 text-caption text-ink-2">Loading connections…</p>}
-      {state === 'error' && <div role="alert" className="py-3 text-caption text-ink-2">
-        Connections could not be loaded. <TextButton onClick={() => setAttempt(value => value + 1)} className="underline">Retry connections</TextButton>
-      </div>}
+      {state === 'loading' && <Outline label={t('common:loading')}>{[0, 1].map(i => <div key={i} className="py-3"><BoneText className="w-24 text-note" /><BoneText className="w-36 text-caption" /></div>)}</Outline>}
+      {state === 'error' && <LoadAlert className="my-3" title="Connections could not be loaded." onRetry={() => setAttempt(value => value + 1)} />}
       {state === 'ready' && <>
         <ConnectionRow label={coaches.length > 1 ? 'Linked coaches' : 'Linked coach'} names={coaches} />
         <ConnectionRow label={parents.length > 1 ? 'Linked parents' : 'Linked parent'} names={parents} />

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { X } from 'lucide-react'
+import { ClipboardCheck, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell, NavBar } from '@/components/trak'
@@ -19,6 +19,7 @@ import {
   fetchMyChildLogins,
 } from '@/lib/parent-consent'
 import { ChildLoginCard } from '@/components/parent/ChildLoginCard'
+import { ConsentOutline } from '@/components/parent/ParentOutlines'
 import { FamilySelect } from '@/components/parent/ParentFamily'
 import type { ChildLoginState } from '@/lib/child-login'
 import {
@@ -30,6 +31,8 @@ import {
 } from '@/lib/consent'
 import { i18n, useTranslation } from '@/lib/i18n'
 import { IconButton } from '@/components/trak/standard'
+import { LoadAlert } from '@/components/trak/LoadError'
+import { EmptyState } from '@/components/arc/empty-state/empty-state'
 
 /* One list for both kinds of waiting child. 'roster' is a child the academy
    rostered who has no account yet (TRAK-11 phase 1): the name is a first name,
@@ -282,21 +285,14 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
     </ConsentSurface>
   )
 
-  if (loading) {
-    return (
-      <MobileShell>
-        <div className="p-6 text-muted-foreground text-caption">{t('common:loading')}</div>
-      </MobileShell>
-    )
-  }
+  if (loading) return <ConsentLoading />
 
   if (loadError) {
     return (
       <MobileShell>
         <div className="p-6">
           {savedFor && <p role="status" className="text-caption text-foreground mb-2">{t('consent:savedFor', { name: savedFor })}</p>}
-          <p role="alert" className="text-caption text-foreground mb-4">{loadError}</p>
-          <ArcButton className="arc" onClick={() => { void load() }} variant="secondary">{t('common:retry')}</ArcButton>
+          <LoadAlert title={loadError} onRetry={() => { void load() }} />
         </div>
       </MobileShell>
     )
@@ -316,9 +312,8 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
       <MobileShell width="wide">
         <div className="pb-28">
           <FamilyPage title={t('consent:approvalsTitle')} from={{ label: t('nav:home'), href: '/parent/home' }}>
-            <p className="text-body font-medium text-ink">{t('consent:nothingTitle')}</p>
-            <p className="mt-1 text-body text-ink-2">{t('consent:nothingText')}</p>
-            <ArcButton size="lg" variant="secondary" className="mt-5" onClick={() => navigate('/parent/home')}>{t('consent:goHome')}</ArcButton>
+            <EmptyState className="arc" icon={<ClipboardCheck size={24} strokeWidth={1.5} />} title={t('consent:nothingTitle')} description={t('consent:nothingText')}
+              action={<ArcButton variant="secondary" onClick={() => navigate('/parent/home')}>{t('consent:goHome')}</ArcButton>} />
           </FamilyPage>
         </div>
         <NavBar role="parent" activeTab="/parent/home" onNavigate={navigate} />
@@ -436,6 +431,16 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
   )
 }
 
+/** TRAK-990: before it's known whether a child waits on this guardian. */
+function ConsentLoading() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  return <MobileShell width="wide">
+    <div className="pb-28"><ConsentOutline from={{ label: t('nav:home'), href: '/parent/home' }} /></div>
+    <NavBar role="parent" activeTab="/parent/home" onNavigate={navigate} />
+  </MobileShell>
+}
+
 /** Parent Home's approval bar (TRAK-182): only while a child waits on this guardian. */
 export function ParentConsentBar({ parentId }: { parentId: string }) {
   return <ParentConsentAccount key={parentId} parentId={parentId} embedded />
@@ -447,5 +452,5 @@ export default function ParentConsent() {
   // the current parent's choices. Old promises retain an unmounted instance.
   return user
     ? <ParentConsentAccount key={user.id} parentId={user.id} />
-    : <MobileShell><div className="p-6 text-muted-foreground text-caption">{i18n.t('common:loading')}</div></MobileShell>
+    : <ConsentLoading />
 }

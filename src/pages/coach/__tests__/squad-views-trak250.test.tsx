@@ -59,6 +59,8 @@ function coachReads(players: Record<string, unknown>[] = PLAYERS) {
     rpc('coach_squad_season', () => []),
     // TRAK-263: the Players view's profile facts (TRAK-260).
     table('squad_player_profiles', []),
+    // TRAK-990: a player's page waits for all of its parts, so each has its answer.
+    table('coach_shared_feedback', []), table('assessment_objectives', []), table('coach_assessment_notes', []), rpc('coach_player_lines', () => []),
     // TRAK-353: the player's Can also play and roles; none.
     table('squad_player_also_plays', []), table('squad_player_roles', []),
     // TRAK-354: the player's objectives; none.
@@ -125,7 +127,7 @@ describe('TRAK-250: the Squad shell', { timeout: 20_000 }, () => {
     expect(screen.queryByRole('button', { name: /^Nia Rehearsal/ })).toBeNull()
   })
 
-  it('a failed roster read shows Try again, never an empty squad', async () => {
+  it('a failed roster read shows Retry, never an empty squad', async () => {
     const user = userEvent.setup()
     coachReads()
     let failing = true
@@ -136,7 +138,7 @@ describe('TRAK-250: the Squad shell', { timeout: 20_000 }, () => {
     expect(screen.queryByText('Your squad is being prepared')).toBeNull()
 
     failing = false
-    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
     const panel = await screen.findByRole('region', { name: 'Players' })
     expect(await within(panel).findByRole('button', { name: /^Nia Rehearsal/ })).toBeInTheDocument()
     expect(screen.queryByText("Couldn't load your squad")).toBeNull()
@@ -180,7 +182,7 @@ describe('TRAK-250: the Squad shell', { timeout: 20_000 }, () => {
     await act(async () => { await new Promise(r => setTimeout(r, 100)) })
     expect(screen.getByText("Couldn't load your squad")).toBeInTheDocument()
     expect(screen.queryByText('Your squad is being prepared')).toBeNull()
-    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
     expect(await within(await screen.findByRole('region', { name: 'Players' })).findByRole('button', { name: /^Nia Rehearsal/ })).toBeInTheDocument()
   })
 
@@ -213,7 +215,7 @@ describe('TRAK-250: the Squad shell', { timeout: 20_000 }, () => {
   })
 
   // A failed consent check is a failed read: the squad is never listed as if every child could be assessed.
-  it('a failed consent check shows Try again, never the children as ready', async () => {
+  it('a failed consent check shows Retry, never the children as ready', async () => {
     coachReads()
     server.use(rpc('coach_squad_player_consent_required', () => ({ status: 500, body: { message: 'synthetic failure' } })))
     renderApp('/coach/squad')
@@ -715,7 +717,7 @@ describe('TRAK-250: Availability tab', { timeout: 20_000 }, () => {
     })
   }
 
-  it('a failed confirmations read shows Try again, never everyone as not confirmed', async () => {
+  it('a failed confirmations read shows Retry, never everyone as not confirmed', async () => {
     const user = userEvent.setup()
     const state = availabilityReads({ confirmed: { 'ev-1': ['c1'] } })
     let failing = true
@@ -728,11 +730,11 @@ describe('TRAK-250: Availability tab', { timeout: 20_000 }, () => {
     expect(within(panel).queryByRole('region', { name: 'Not confirmed' })).toBeNull()
 
     failing = false
-    await user.click(within(panel).getByRole('button', { name: 'Try again' }))
+    await user.click(within(panel).getByRole('button', { name: 'Retry' }))
     expect(await within(await columnLater(panel, 'Confirmed')).findByRole('button', { name: /Zayd B\./ })).toBeInTheDocument()
   })
 
-  it('a failed events read shows Try again, never "No upcoming events"', async () => {
+  it('a failed events read shows Retry, never "No upcoming events"', async () => {
     availabilityReads()
     server.use(http.get(`${SUPABASE_URL}/rest/v1/coach_calendar_events`, () => HttpResponse.json({ message: 'unavailable' }, { status: 500 })))
     renderApp('/coach/squad?tab=availability')

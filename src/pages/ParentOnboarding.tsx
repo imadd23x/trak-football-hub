@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Button } from '@/components/arc/button/button';
 import { Checkbox } from '@/components/arc/checkbox/checkbox';
+import { FormOutline } from '@/components/trak/Outline';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
@@ -118,7 +119,7 @@ export default function ParentOnboarding() {
 
   return <div className="app-container px-6 py-8 min-h-screen">
     <h1 className="text-title text-foreground mb-4">{t('signIn:inviteTitle')}</h1>
-    {authLoading ? <p role="status">{t('signIn:inviteLoading')}</p> : !user ? <>
+    {authLoading ? <FormOutline label={t('common:loading')} fields={1} /> : !user ? <>
       <p className="text-muted-foreground text-caption mb-6">{t('signIn:inviteVerifyEmail')}</p>
       {emailSent ? <div role="status" className="space-y-4">
         <p>{t('signIn:inviteCheckInbox')}</p>
@@ -145,7 +146,7 @@ export default function ParentOnboarding() {
       </form>}
     </> : loadError ? <div role="alert" className="space-y-4">
       <p>{t('signIn:inviteLoadFailed', { reason: loadError })}</p><div className="flex flex-wrap gap-3">{retryButton}{switchAccount}</div>
-    </div> : !state ? <p role="status">{t('signIn:inviteLoading')}</p>
+    </div> : !state ? <FormOutline label={t('common:loading')} />
       : state.kind === 'wrong-role' ? <div role="alert" className="space-y-4">
         <p>{t('signIn:inviteNotParent')}</p>
         <p className="text-caption text-muted-foreground">{t('signIn:inviteSignedInAs', { who: isTechnicalChildAddress(state.email) ? t('signIn:inviteChildAccount') : state.email })}</p>{switchAccount}

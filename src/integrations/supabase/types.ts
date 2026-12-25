@@ -1542,6 +1542,7 @@ export type Database = {
       }
       play_it_right_best: {
         Row: {
+          beaten_on: string[]
           best: number
           round_id: string
           updated_at: string
@@ -1562,6 +1563,7 @@ export type Database = {
           part: string
           squad: string
           squad_player_id: string | null
+          why_line: string | null
         }
         Insert: never
         Update: never
@@ -3161,6 +3163,7 @@ export type Database = {
           p_squad_player_id: string | null
           p_topic: string
           p_topic_name: string
+          p_why_line?: string
         }
         Returns: string
       }
@@ -3181,7 +3184,7 @@ export type Database = {
       }
       my_play_it_right_homework: {
         Args: { p_child?: string; p_task_id: string }
-        Returns: { moment_ids: string[]; part: string }[]
+        Returns: { moment_ids: string[]; part: string; why_line: string | null }[]
       }
       task_answers: {
         Args: { p_about: string }

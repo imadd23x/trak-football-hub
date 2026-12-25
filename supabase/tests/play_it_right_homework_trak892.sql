@@ -252,11 +252,11 @@ SELECT pg_temp.p892check((SELECT count(*) FROM public.play_it_right_played) = 0,
 RESET ROLE;
 SELECT pg_temp.p892check((SELECT array_agg(column_name::text ORDER BY ordinal_position) FROM information_schema.columns
       WHERE table_schema = 'public' AND table_name = 'play_it_right_homework')
-    = ARRAY['id','organization_id','coach_user_id','squad','squad_player_id','part','moment_ids','due_on','created_at']
+    = ARRAY['id','organization_id','coach_user_id','squad','squad_player_id','part','moment_ids','due_on','created_at','why_line']
     AND (SELECT array_agg(column_name::text ORDER BY ordinal_position) FROM information_schema.columns
       WHERE table_schema = 'public' AND table_name = 'play_it_right_played') = ARRAY['user_id','moment_id','played_at']
     AND (SELECT proargnames FROM pg_proc WHERE oid = 'public.my_play_it_right_homework(uuid,uuid)'::regprocedure)
-      = ARRAY['p_task_id','p_child','part','moment_ids'],
+      = ARRAY['p_task_id','p_child','part','moment_ids','why_line'],
   '5 no column anywhere holds a call: these are all of them');
 
 -- ── 6. The switch, and who may call ─────────────────────────────────────────

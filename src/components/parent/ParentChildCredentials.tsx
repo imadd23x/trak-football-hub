@@ -11,6 +11,7 @@ import { useTranslation } from '@/lib/i18n'
 import { LoadAlert } from '@/components/trak/LoadError'
 import { ConsentButton } from './ParentConsentWithdrawal'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /** `only` (TRAK-992) picks the logins to show, in the family look's card and with no title over them: a child's own on
  *  that child's page, and on Profile the ones no linked child claims (a first sign-in not finished). */
@@ -72,7 +73,7 @@ function ChildPasswordCard({ parentId, child, look }: { parentId: string; child:
     }
   }
   // The look's card is the consent card's (consentSkin), which it sits under on a child's page.
-  return <section aria-label={t('family:clLogin', { name: child.first_name })} className={look ? 'grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6' : 'rounded-xl border border-border p-4 space-y-3'}>
+  return <section aria-label={t('family:clLogin', { name: child.first_name })} className={look ? `grid gap-3 ${CARD}` : 'rounded-xl border border-border p-4 space-y-3'}>
     <h2 className={look ? SECTION_LABEL : 'text-body text-foreground'}>{t('family:clLogin', { name: child.first_name })}</h2>
     <p className="text-caption text-muted-foreground">{t('family:clUsername')} <strong className="text-foreground">{child.username}</strong></p>
     {saved && <p role="status" className="text-caption text-foreground">{t('family:clSaved', { name: child.first_name })}</p>}

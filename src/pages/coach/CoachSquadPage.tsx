@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { useNavigate, useLocation, useMatch, useSearchParams } from 'react-router-dom'
 import { Users } from 'lucide-react'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
-import { SectionTabs } from '@/components/trak/standard'
+import { SectionTabs, SquadBadge } from '@/components/trak/standard'
 import { NavBar, WIDE_COLUMN } from '@/components/trak'
 import { useSquadRoster } from '@/components/coach/squad/useSquadRoster'
 import { SquadLoadError } from '@/components/coach/squad/SquadLoadError'
@@ -17,7 +17,6 @@ import { FormationsOutline } from '@/components/coach/squad/formations/Formation
 import { useTranslation } from '@/lib/i18n'
 import { PageTop } from '@/components/coach/PageTop'
 import { squadSubtitle } from '@/lib/squad/subtitle'
-import { SquadBadge } from '@/components/coach/pitch-ready'
 
 /* TRAK-250: Squad is a full-width coach workspace with views of the same
    roster. The view lives in the URL (?tab=), so a view can be linked and a

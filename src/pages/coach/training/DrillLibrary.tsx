@@ -28,7 +28,6 @@ import { DrillPitch, PitchKey } from '@/components/coach/training/library/DrillP
 import { PageBookmark } from '@/components/coach/training/library/BookmarkButton'
 import { AddToTraining } from '@/components/coach/training/library/AddToTraining'
 import { AboutDrill, ChangeNote, DetailList } from '@/components/coach/training/library/DrillInfo'
-import { HEADING } from '@/components/coach/pitch-ready'
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { LoadError, WIDE_COLUMN } from '@/components/trak'
 import { Arriving, Bone } from '@/components/trak/Outline'
@@ -39,7 +38,7 @@ import SegmentedControl from '@/components/arc/segmented-control/segmented-contr
 import { Button } from '@/components/arc/button/button'
 import { PageTop } from '@/components/coach/PageTop'
 import { useLanguage, useTranslation } from '@/lib/i18n'
-import { Chip, IconButton, RowButton } from '@/components/trak/standard'
+import { CARD, Chip, IconButton, RowButton, SECTION_LABEL } from '@/components/trak/standard'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
 
 /* TRAK-387 (Drill Library 3/11, parent TRAK-384): Training › Drills is the new Library, from the 8 Nov mockup. Find a
@@ -112,7 +111,7 @@ function useQueryParam(key: string): [string, (value: string) => void] {
 }
 
 const Empty = ({ children }: { children: ReactNode }) =>
-  <p className="rounded-2xl border border-line bg-surface p-5 laptop:p-6 text-body text-ink-2">{children}</p>
+  <p className={`${CARD} text-body text-ink-2`}>{children}</p>
 
 const NoMatch = () => {
   const { t } = useTranslation()
@@ -120,7 +119,7 @@ const NoMatch = () => {
 }
 
 const GroupLabel = ({ id, children }: { id: string; children: ReactNode }) =>
-  <h2 id={id} className={`mb-2.5 ${HEADING}`}>{children}</h2>
+  <h2 id={id} className={`mb-2.5 ${SECTION_LABEL}`}>{children}</h2>
 
 /* ── Drills (the tab) ───────────────────────────────────────────────────── */
 
@@ -417,7 +416,7 @@ function ClubDrillBody({ drill }: { drill: ClubDrill }) {
   const about = { why: drill.why, how: drill.how, watch: drill.watch } as unknown as LibraryDrill
 
   return <div className="grid items-start gap-4 laptop:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)]">
-    <div className="grid gap-3.5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+    <div className={`grid gap-3.5 ${CARD}`}>
       <ClubPicture src={pictures.data?.[shown]} alt={t('coachTraining:clubPictureAlt', { name: drill.name })} className="rounded-xl border border-line" />
       {drill.pictures.length > 1 && <div className="arc">
         <SegmentedControl label={t('coachTraining:clubPictures')} value={shown} onValueChange={setShown}
@@ -432,10 +431,10 @@ function ClubDrillBody({ drill }: { drill: ClubDrill }) {
       </dl>
       {drill.theirName && <p className="text-meta text-ink-3">{t('coachTraining:clubTheirName', { name: drill.theirName })}</p>}
     </div>
-    <div className="grid gap-5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+    <div className={`grid gap-5 ${CARD}`}>
       <AboutDrill drill={about} />
       <section aria-labelledby="club-used-in" className="grid gap-1.5">
-        <h2 id="club-used-in" className={HEADING}>{t('coachTraining:clubUsedInHeading')}</h2>
+        <h2 id="club-used-in" className={SECTION_LABEL}>{t('coachTraining:clubUsedInHeading')}</h2>
         {!uses.isSuccess ? null : usedIn.length
           ? <ul className="grid gap-1 text-body">{usedIn.map(u => <li key={u.id}>
             <Link to={viewPath(u.id)} className="font-medium text-brand underline-offset-4 hover:underline">{gameWhen(u).day}</Link>
@@ -603,7 +602,7 @@ function DrillBody({ drill, start, squadName }: { drill: LibraryDrill; start: Sq
   }
 
   return <div className="grid items-start gap-4 laptop:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)]">
-    <div className="grid gap-3.5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+    <div className={`grid gap-3.5 ${CARD}`}>
       <div className="flex flex-wrap items-center justify-end gap-2.5" role="group" aria-label={t('coachTraining:libPlayersToday')}>
         <span className="text-caption text-ink-2">{t('coachTraining:libPlayersToday')}</span>
         <IconButton label={t('coachTraining:libOneFewer')} disabled={players <= PLAYERS_TODAY.min} onClick={() => count(-1)} kind="outlined" className="size-10 text-ink"><Minus aria-hidden size={18} /></IconButton>
@@ -620,7 +619,7 @@ function DrillBody({ drill, start, squadName }: { drill: LibraryDrill; start: Sq
       <ChangeNote changed={changed} />
       <DetailList details={fitted.details} changed={changed} />
     </div>
-    <div className="grid gap-5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+    <div className={`grid gap-5 ${CARD}`}>
       <AboutDrill drill={drill} />
       <div className="grid gap-2.5">
         <AddToTraining drill={drill} players={players} level={level} />

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Bone, BoneText, BONE_CARD, Outline } from '@/components/trak/Outline'
+import { Bone, BoneText, Outline } from '@/components/trak/Outline'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Trash2 } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
@@ -22,13 +22,11 @@ import { refusalText } from '@/lib/refusal-words'
 import { bandWord } from '@/lib/band-words'
 import {
   NOTE_MAX, allSet, asSaved, bandMove, bandOf, evalDay, startEntry, toPublish,
-  type EvaluationEntry, type Ratings,
-} from '@/lib/evaluation'
+  type EvaluationEntry, type Ratings } from '@/lib/evaluation'
 import { AREA_WORD, SIX_AREAS, STAGES, isStage, lowBands, type Scheme } from '@/lib/rating-areas'
 import {
   PROGRESS_OPTIONS, allRated, progressLabel, cleanAddition, emptyObjectives, homeworkToSend, isProgress, openAfter, toObjectivesPayload,
-  type HomeworkPick, type ObjectivesEntry, type Progress,
-} from '@/lib/objective-progress'
+  type HomeworkPick, type ObjectivesEntry, type Progress } from '@/lib/objective-progress'
 import { MAX_PLAYER_OBJECTIVES, PLAYER_OBJECTIVE_MAX } from '@/lib/player-objectives'
 import { seasonEvaluationsKey, sentOnDayKey } from './useEvaluation'
 import { objectiveProgressKey, stuckObjectivesKey } from './useObjectiveProgress'
@@ -43,6 +41,7 @@ import { coachHomeworkKey } from './useHomework'
 import { ReportRail } from './ReportRail'
 import { nextToDo } from './report-steps'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-364 (Season plan 16/18, spec TRAK-348; mockup: Evaluation, Players → Publish), TRAK-531 (Reports 8/10, Imad
    21 Nov): report day. Every consented player of the squad, each starting from his latest assessment: his six ratings,
@@ -261,7 +260,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
     }
     // TRAK-907: one sheet, no cards inside it: who, their self-reflection, a row per band, the objectives, the note, and
     // Preview and Done in a bar that stays in reach at the bottom.
-    player = <article aria-labelledby="report-player" className="grid gap-8 rounded-2xl border border-line bg-surface px-5 pt-5 laptop:px-8 laptop:pt-8">
+    player = <article aria-labelledby="report-player" className={`grid gap-8 ${CARD_EDGE} px-5 pt-5 laptop:px-6 laptop:pt-6`}>
       <header className="flex flex-wrap items-center gap-4">
         <PlayerFace name={open.name} playerId={open.id} size="lg" aria-hidden />
         <div className="grid min-w-0 flex-1 gap-1">
@@ -301,7 +300,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
       <Textarea label={t('seasonPlan:rdNoteLabel', { name })} rows={3}
         maxLength={NOTE_MAX} value={entry.note} placeholder={t('seasonPlan:rdNotePlaceholder')}
         onChange={event => change(open.id, { note: event.target.value.slice(0, NOTE_MAX) })} />
-      <div className="sticky bottom-0 z-10 -mx-5 flex justify-end gap-2.5 rounded-b-2xl border-t border-line bg-surface/95 px-5 pt-4 backdrop-blur [padding-bottom:max(1rem,env(safe-area-inset-bottom))] laptop:-mx-8 laptop:px-8 laptop:pb-5">
+      <div className="sticky bottom-0 z-10 -mx-5 flex justify-end gap-2.5 rounded-b-2xl border-t border-line bg-surface/95 px-5 pt-4 backdrop-blur [padding-bottom:max(1rem,env(safe-area-inset-bottom))] laptop:-mx-6 laptop:px-6 laptop:pb-5">
         <Button variant="ghost" size="lg" onClick={() => show(open, false)}>{t('seasonPlan:rdPreview')}</Button>
         {/* Done: ready to send, and the next still to do opens. Until every objective has an answer, how many are left. */}
         <Button size="lg" className="flex-1 tablet:min-w-[220px] tablet:flex-none" disabled={!allSet(entry.ratings, scheme) || left > 0} onClick={() => done(open.id)}>
@@ -331,7 +330,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
   const sendReady = () => { setProblem(null); setSentNow(null); send.mutate({ ids: ready.map(p => p.id), close: ready.length === toSend.length }) }
 
   if (players.length === 0) return <div className="arc grid gap-4">
-    <p className="rounded-2xl border border-line bg-surface p-5 laptop:p-6 text-caption text-ink-2">{t('seasonPlan:rdNobodyCan', { squad })}</p>
+    <p className={`${CARD} text-caption text-ink-2`}>{t('seasonPlan:rdNobodyCan', { squad })}</p>
     {waiting.length > 0 && <p className="text-caption text-ink-3">{t('seasonPlan:rdWaiting', { names: waiting.join(', ') })}</p>}
   </div>
 
@@ -371,7 +370,7 @@ export function ObjectivesSection({ name, open, entry, onChange, theirs, flat = 
   const addition = cleanAddition(text, [...open.flatMap(o => [o.title, shownObjective(o.title)]), ...entry.add], PLAYER_OBJECTIVE_MAX)
   if (open.length === 0 && !room) return null
   return (
-    <section aria-labelledby="evaluation-objectives" className={flat ? 'grid gap-5' : 'grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6'}>
+    <section aria-labelledby="evaluation-objectives" className={flat ? 'grid gap-5' : `grid gap-4 ${CARD}`}>
       <div className="grid gap-2">
         {flat ? <h2 id="evaluation-objectives" className={SECTION_LABEL}>{t('seasonPlan:rdObjectives')}</h2>
           : <h3 id="evaluation-objectives" className={SECTION_LABEL}>{t('seasonPlan:rdObjectives')}</h3>}
@@ -417,7 +416,7 @@ export function ReportsOutline({ label, player = false }: { label: string; playe
       <div className="flex flex-none gap-2"><Bone className="size-10 rounded-full" /><Bone className="size-10 rounded-full" /></div>
     </div>
     {/* TRAK-907: the one sheet: who, a row per band, the objectives. */}
-    <div className="grid gap-8 rounded-2xl border border-line bg-surface p-5 laptop:p-8">
+    <div className={`grid gap-8 ${CARD}`}>
       <div className="flex items-center gap-4"><Bone className="size-12 rounded-full" /><div className="grid flex-1 gap-1.5"><Bone className="h-7 w-56" /><Bone className="h-4 w-28" /></div>
         <Bone className="hidden h-7 w-24 rounded-full tablet:block" /></div>
       <div className="grid gap-1"><Bone className="h-6 w-32" />
@@ -431,14 +430,14 @@ export function ReportsOutline({ label, player = false }: { label: string; playe
   </Outline>
   // TRAK-906: as the list: the day's card, the four chips, then the players, two columns on a laptop.
   return <Outline label={label} className="grid gap-5">
-    <div className={`${BONE_CARD} flex flex-col gap-4 tablet:flex-row tablet:items-center tablet:gap-9`}>
+    <div className={`${CARD} flex flex-col gap-4 tablet:flex-row tablet:items-center tablet:gap-9`}>
       <span className="grid gap-1.5"><Bone className="h-[79px] w-24 rounded-xl" /><Bone className="h-6 w-28" /></span>
       <Bone className="h-3.5 rounded tablet:flex-1" />
       <Bone className="h-[50px] w-full rounded-full tablet:w-56" />
     </div>
     <div className="grid gap-4">
       <div className="flex gap-2">{['w-[74px]', 'w-[76px]', 'w-20', 'w-[70px]'].map(wide => <Bone key={wide} className={`h-11 ${wide} rounded-full`} />)}</div>
-      <div className="grid overflow-hidden rounded-2xl border border-line bg-surface [&>div+div]:border-t [&>div]:border-line laptop:grid-cols-2 laptop:[&>div:nth-child(2)]:border-t-0 laptop:[&>div:nth-child(odd)]:border-r">
+      <div className={`grid overflow-hidden ${CARD_EDGE} [&>div+div]:border-t [&>div]:border-line laptop:grid-cols-2 laptop:[&>div:nth-child(2)]:border-t-0 laptop:[&>div:nth-child(odd)]:border-r`}>
         {Array.from({ length: 8 }, (_, i) => <div key={i} className="flex min-h-[72px] items-center gap-3 px-4 py-3 laptop:px-5">
           <Bone className="size-9 flex-none rounded-full" />
           <span className="grid min-w-0 flex-1"><BoneText className={`${i % 2 ? 'w-28' : 'w-36'} text-body`} /><BoneText className="w-24 text-caption" /></span>

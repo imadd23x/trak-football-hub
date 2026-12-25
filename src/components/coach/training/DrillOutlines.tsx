@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
-import { Bone, BoneText, BONE_CARD, Outline } from '@/components/trak/Outline'
+import { Bone, BoneText, Outline } from '@/components/trak/Outline'
 import { cn } from '@/lib/utils'
 import { CARD_GRID, PANEL, SHELF_GRID, START } from './drill-grid'
+import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-990: the Drills pages while they're read (DrillLibrary): the session starter or the open builder over the drills,
    the cards of a list, and one drill's page. */
@@ -13,7 +14,7 @@ const PINE = 'opacity-20'
 /** A drill's card (DrillCard): its picture, its name, `note` under it, and on a wider screen its numbers. A club's own
  *  (`club`) says how often it was used too. A `name` Trak already knows keeps its own room, unseen: one line or two. */
 export interface CardShape { note: boolean; name?: string }
-const CardBones = ({ note, name, club = false }: CardShape & { club?: boolean }) => <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+const CardBones = ({ note, name, club = false }: CardShape & { club?: boolean }) => <div className={`overflow-hidden ${CARD_EDGE}`}>
   <Bone className={cn('w-full rounded-none', club ? 'aspect-video' : 'aspect-[640/420]')} />
   <span className="grid gap-2 px-3 pt-2 pb-2.5 tablet:px-3.5 tablet:pb-3">
     {name ? <span aria-hidden="true" className="relative block text-body font-medium leading-snug"><span className="invisible">{name}</span><Bone className="absolute inset-y-[0.25em] left-0 w-28" /></span>
@@ -37,7 +38,7 @@ const Shelves = () => <div className="grid gap-7">
 export function DrillCardsOutline({ label, groups, club = false }: { label: string; groups?: CardShape[][]; club?: boolean }) {
   const cards = (shapes: CardShape[]) => <div className={CARD_GRID}>{shapes.map((shape, i) => <CardBones key={i} {...shape} club={club} />)}</div>
   return <Outline label={label} className="grid gap-7">
-    {groups ? groups.map((shapes, i) => <div key={i}><BoneText className="mb-2.5 w-32 text-heading" />{shapes.length ? cards(shapes) : <div className={BONE_CARD}><BoneText className="w-48 text-body" /></div>}</div>)
+    {groups ? groups.map((shapes, i) => <div key={i}><BoneText className="mb-2.5 w-32 text-heading" />{shapes.length ? cards(shapes) : <div className={CARD}><BoneText className="w-48 text-body" /></div>}</div>)
       : cards(Array(12).fill({ note: true }))}
   </Outline>
 }
@@ -78,7 +79,7 @@ export function DrillsOutline({ label, building = false }: { label: string; buil
 export function DrillPageOutline({ label, club = false }: { label: string; club?: boolean }) {
   const facts = club ? 4 : 5
   return <Outline label={label} className="grid items-start gap-4 laptop:grid-cols-[minmax(0,1.5fr)_minmax(280px,1fr)]">
-    <div className={`${BONE_CARD} grid gap-3.5`}>
+    <div className={`${CARD} grid gap-3.5`}>
       {!club && <span className="flex items-center justify-end gap-2.5"><BoneText className="w-24 text-caption" /><Bone className="size-10 rounded-full" /><BoneText className="w-[30px] text-card" /><Bone className="size-10 rounded-full" /></span>}
       <Bone className={cn('w-full rounded-xl', club ? 'aspect-video' : 'aspect-[640/420]')} />
       {!club && <span className="flex flex-wrap gap-x-3.5 gap-y-1">{each(3, i => <BoneText key={i} className="w-20 text-meta" />)}</span>}
@@ -87,7 +88,7 @@ export function DrillPageOutline({ label, club = false }: { label: string; club?
         {each(facts, i => <span key={i} className="flex justify-between gap-3 px-3 py-2.5 tablet:grid tablet:content-start tablet:gap-1"><BoneText className="w-14 text-note" /><BoneText className="w-20 text-caption" /></span>)}
       </div>
     </div>
-    <div className={`${BONE_CARD} grid gap-5`}>
+    <div className={`${CARD} grid gap-5`}>
       {each(3, part => <div key={part} className="grid gap-1.5"><BoneText className="w-32 text-heading" />{each(part === 1 ? 4 : 2, i => <BoneText key={i} className={cn('text-body', i % 2 ? 'w-2/3' : 'w-full')} />)}</div>)}
       <div className="grid gap-2.5"><Bone className="h-11 w-full rounded-full" /><Bone className="h-11 w-full rounded-full" /></div>
     </div>

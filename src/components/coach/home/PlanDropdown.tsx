@@ -154,7 +154,7 @@ function Objectives({ objectives, matches, plans }: {
           <span className="text-body font-medium text-ink">{shownObjective(o.title)}</span>
           {measures && (m?.matches ? <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <span aria-hidden="true" className="flex flex-wrap gap-1">{Array.from({ length: m.matches }, (_, i) =>
-              <i key={i} className={`size-3 rounded-[3px] ${i < m.worked ? 'bg-brand' : 'bg-line'}`} />)}</span>
+              <i key={i} className={`size-3 rounded ${i < m.worked ? 'bg-brand' : 'bg-line'}`} />)}</span>
             <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap text-meta text-ink-2">
               <b className={`${KIT} kit-row text-ink`}>{t('seasonPlan:objWorked', { worked: m.worked, count: m.matches })}</b>{t('seasonPlan:objWorkedWord')}
             </span>
@@ -162,7 +162,7 @@ function Objectives({ objectives, matches, plans }: {
         </li>
       })}</ul>}
     {/* TRAK-551: kept. A white tile with the yellow of everything waiting on the coach down its left edge. */}
-    {stuck.length > 0 && <div role="status" className="grid grid-cols-[4px_minmax(0,1fr)] gap-3 rounded-[10px] bg-surface p-3">
+    {stuck.length > 0 && <div role="status" className="grid grid-cols-[4px_minmax(0,1fr)] gap-3 rounded-xl bg-surface p-3">
       <span aria-hidden="true" className="rounded" style={{ background: 'rgb(var(--t-attention))' }} />
       <div className="grid gap-0.5">
         <h4 className="text-caption font-medium text-ink">{t('seasonPlan:needsAttention')}</h4>

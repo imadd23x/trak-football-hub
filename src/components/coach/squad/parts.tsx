@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import { useTranslation } from '@/lib/i18n'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-250: small components the Squad tabs share. */
 
@@ -13,7 +14,7 @@ export function Missing({ what }: { what?: string }) {
 export function Card({ title, muted = false, children }: { title: string; muted?: boolean; children: ReactNode }) {
   const id = useId()
   return (
-    <section aria-labelledby={id} className="rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+    <section aria-labelledby={id} className={CARD}>
       <h3 id={id} className={muted ? 'mb-2 text-note font-medium text-ink-3' : 'mb-3 text-meta font-medium text-ink'}>{title}</h3>
       {children}
     </section>

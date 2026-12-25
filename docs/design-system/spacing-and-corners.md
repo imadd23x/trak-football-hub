@@ -19,7 +19,6 @@ Four sizes. Round things (buttons, pills, avatars, dots) are round.
 
 - Thin bars and chart keys (2 px tall or wide) may use 2 px.
 - No one-off sizes such as `rounded-[14px]`. Use the nearest size above (except a corner worked out by the rule below).
-  Main had 23 one-off corners outside that rule on 21 Dec; TRAK-986 removes them.
 - A button joined to another (split button) keeps its outer ends round and squares the inner ones.
 - Buttons are pills on every role's screens and in every player look (`--radius-button` in `src/index.css`).
 

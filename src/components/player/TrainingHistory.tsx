@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client'
 import { LoadError } from '@/components/trak'
 import { formatParentDate } from '@/lib/parent-data'
 import { useTranslation } from '@/lib/i18n'
-import { TextButton } from '@/components/trak/standard'
+import { CARD_EDGE, TextButton } from '@/components/trak/standard'
 import { BoneRows, Outline, useStillReading } from '@/components/trak/Outline'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
@@ -90,7 +90,7 @@ export function TrainingHistory({
         <p className="text-meta text-ink-2">{t('family:thNone')}</p>
       )}
       {state.kind === 'ready' && state.rows.length > 0 && (
-        <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
+        <ul className={`divide-y divide-line ${CARD_EDGE}`}>
           {(all ? state.rows : state.rows.slice(0, SHOWN)).map(row => (
             <li key={row.session_id}>
               {assessmentHref && (!assessedSessions || assessed.has(row.session_id)) ? <Link to={assessmentHref(row.session_id)} className="flex min-h-11 items-center justify-between gap-3 rounded-2xl-inset px-5 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">

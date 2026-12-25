@@ -7,6 +7,7 @@ import { firstName, type ParentChild } from '@/lib/parent-data'
 import { useTranslation } from '@/lib/i18n'
 import { shownObjective } from '@/lib/objective-words'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-399 (Season plan 18/18 build 4/8, spec TRAK-366): the Season plan card on the family Home, for the child chosen
    in the picker (the read is keyed by the child, so it follows the picker). The squad's objectives as words, then the
@@ -23,7 +24,7 @@ export function FamilySeasonCard({ child }: { child: ParentChild }) {
   return (
     // TRAK-855: a white card with a thin line, as Home's other cards; New is the Latest report's badge (it had a
     // pine edge and ring and grey capitals).
-    <section aria-label={t('nav:seasonPlan')} className="arc mb-3.5 grid gap-3 rounded-2xl border border-line bg-surface p-4">
+    <section aria-label={t('nav:seasonPlan')} className={`arc mb-3.5 grid gap-3 ${CARD}`}>
       <div className="flex items-center justify-between gap-2.5">
         <h2 className={SECTION_LABEL} style={font}>{t('nav:seasonPlan')}</h2>
         {plan.is_new && <StatusPill tone="needs" size="sm">{t('common:new')}</StatusPill>}

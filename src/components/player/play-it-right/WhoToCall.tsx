@@ -2,12 +2,13 @@ import { Phone } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
 import type { HelpContacts } from '@/lib/help-contacts'
 import { FOCUS } from './round'
+import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /** One number: the whole row is the call. */
 function Call({ name, about, phone }: { name: string; about?: string; phone: string }) {
   const { t } = useTranslation()
   return <li>
-    <a href={`tel:${phone.replace(/\s/g, '')}`} className={`flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-2.5 text-ink no-underline ${FOCUS}`}>
+    <a href={`tel:${phone.replace(/\s/g, '')}`} className={`flex min-h-14 items-center gap-3 ${CARD_EDGE} px-4 py-2.5 text-ink no-underline ${FOCUS}`}>
       <Phone size={18} aria-hidden="true" className="flex-none text-brand" />
       <span className="grid min-w-0 flex-1 leading-snug">
         <span className="text-body font-medium [overflow-wrap:anywhere]"><span className="sr-only">{t('playItRight:call')} </span>{name}</span>

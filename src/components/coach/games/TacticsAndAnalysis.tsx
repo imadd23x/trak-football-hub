@@ -14,6 +14,7 @@ import { OnlyYou } from './OnlyYou'
 import { AddChip } from '../AddChip'
 import { shownObjective } from '@/lib/objective-words'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-284 (Games 2/8): plan step 1 (TRAK-282). TRAK-287: locked at kick-off, the fields read only, the picker becomes
    words, and nothing can be added or removed. TRAK-328 (Imad, 2 Nov): the step is Tactics & analysis; the goals are
@@ -25,7 +26,7 @@ import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
    instruction. A pick fills in the words and carries the objective, which stays whatever the words become, so Home
    can measure it from "Did the plan work?". A typed instruction carries none and doesn't count. */
 
-const card = 'grid min-w-0 content-start gap-4 rounded-2xl border border-line bg-surface p-5'
+const card = `grid min-w-0 content-start gap-4 ${CARD}`
 
 /** TRAK-363: the tag an instruction picked from the season plan wears. A quiet chip (TRAK-852; it was blue). */
 function ObjectiveTag({ goal, names }: { goal: Goal; names: Map<string, string> }) {

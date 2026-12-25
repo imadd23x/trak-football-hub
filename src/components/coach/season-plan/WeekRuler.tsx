@@ -55,7 +55,7 @@ export function WeekRuler({ startsOn, endsOn, every, lastSent, sharedOn, today, 
               <span className="laptop:hidden">{t('seasonPlan:rulerDueShort')}</span><span className="hidden laptop:inline">{t('seasonPlan:rulerDue')}</span>
             </span>
             : w.report && w.kind !== 'past' && <span aria-hidden="true" className="absolute bottom-[50px] text-note font-semibold laptop:bottom-16">{w.report.n}</span>}
-          <i className={`block w-full max-w-[14px] origin-bottom rounded-[3px] transition-transform motion-safe:group-hover:scale-y-[1.06] laptop:rounded ${PILLAR[w.kind]}`} />
+          <i className={`block w-full max-w-[14px] origin-bottom rounded transition-transform motion-safe:group-hover:scale-y-[1.06] ${PILLAR[w.kind]}`} />
           {w.month && <span aria-hidden="true" className="absolute -bottom-6 left-0 whitespace-nowrap text-note text-on-brand/[.62]">{monthName(w.month)}</span>}
         </li>
       })}

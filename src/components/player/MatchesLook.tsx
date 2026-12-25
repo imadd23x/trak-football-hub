@@ -8,7 +8,7 @@ import { SectionLabel } from '@/components/trak/standard/SectionLabel'
 import { fetchOwnAbsences } from '@/components/trak/WeekStrip'
 import { DetailLink } from '@/components/player/DetailOverList'
 import { EventRow } from '@/components/player/EventRow'
-import { EVENT_LIST, ResultMark } from '@/components/trak/standard'
+import { CARD, CARD_EDGE, EVENT_LIST, ResultMark } from '@/components/trak/standard'
 import { ObjectivePath } from '@/components/player/ObjectivePath'
 import { useMarkOpened, wasOpened } from '@/lib/games/news'
 import { againstWords, didJobWords, fetchReview, whatWeAsked } from '@/lib/games/reviews'
@@ -35,7 +35,6 @@ import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
    the shared roles and slots, the coming-up events and the season plan, all read elsewhere already; the pop-up adds
    the match's own review for what was asked. */
 
-const card = 'rounded-2xl border border-line bg-surface'
 const LETTER_WORD = { W: 'coachMatches:outcomeWon', D: 'coachMatches:outcomeDrew', L: 'coachMatches:outcomeLost' } as const
 /** TRAK-967 (Mist): a result's pill. */
 const LETTER_TONE = { W: 'good', D: 'fact', L: 'risk' } as const
@@ -53,7 +52,7 @@ export function SeasonCard({ matches }: { matches: PlayerMatch[] }) {
   const { t } = useTranslation()
   const record = seasonRecord(matches)
   const counts: [string, number][] = [[t('coachMatches:outcomeWon'), record.won], [t('coachMatches:outcomeDrew'), record.drew], [t('coachMatches:outcomeLost'), record.lost]]
-  return <div className={`${card} grid gap-4 p-5 laptop:p-6`}>
+  return <div className={`${CARD} grid gap-4`}>
     <dl className="m-0 grid grid-cols-3 gap-3">
       {counts.map(([word, count]) => <div key={word} className="flex flex-col-reverse items-center text-center">
         <dt className="text-caption text-ink-3">{word}</dt>
@@ -97,7 +96,7 @@ export function NextMatch({ me }: { me: string }) {
 export function PlayedRows({ matches, me, list }: { matches: PlayerMatch[]; me: string; list: string }) {
   const { t } = useTranslation()
   const roles = useSharedRoles(me)
-  return <ul aria-label={t('common:playedMatches')} className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${card}`}>
+  return <ul aria-label={t('common:playedMatches')} className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${CARD_EDGE}`}>
     {matches.map(m => {
       const letter = letterOf(m)
       return <li key={m.event_id}>
@@ -143,7 +142,7 @@ export function ScoreTop({ match }: { match: PlayerMatch }) {
   const ours = academy?.name?.trim() || t('common:yourTeam')
   const theirs = match.opponent ?? match.title
   const side = match.home_away === 'home' || match.home_away === 'away' ? t(`coachSchedule:${match.home_away}`).toLocaleLowerCase() : null
-  return <section aria-label={t('common:matchScore')} className={`${card} grid justify-items-center gap-3 p-5 text-center laptop:p-6`}>
+  return <section aria-label={t('common:matchScore')} className={`${CARD} grid justify-items-center gap-3 text-center`}>
     <StatusPill tone={LETTER_TONE[letterOf(match)]}><ResultWord letter={letterOf(match)} /></StatusPill>
     <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3">
       <span className="break-words text-body font-medium text-ink">{ours}</span>
@@ -203,7 +202,7 @@ export function MatchDetailLook({ match, me }: { match: PlayerMatch; me: string 
         {t('common:coachsEvaluation')}
         <Lock size={14} role="img" aria-label={t('coachMatches:onlyYouSee')} className="text-ink-3" />
       </h2>
-      <div className={`${card} divide-y divide-line`}>
+      <div className={`${CARD_EDGE} divide-y divide-line`}>
         {job && <Verdict label={t('common:yourJob')} text={job} value={did} words={did ? didJobWords()[did] : null} />}
         {against && <Verdict label={t('common:whatWeAsked')} text={asked} value={against} words={againstWords()[against]} />}
         {note && <div className="flex items-start gap-3 px-5 py-4">
@@ -218,7 +217,7 @@ export function MatchDetailLook({ match, me }: { match: PlayerMatch; me: string 
 
     {objectives.length > 0 && <section aria-labelledby="match-objectives" className="grid gap-3">
       <h2 id="match-objectives" className={`m-0 ${SECTION_LABEL}`}>{t('common:yourObjectives')}</h2>
-      <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${card}`}>
+      <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${CARD_EDGE}`}>
         {objectives.map(o => <li key={o.id}>
           <Link to={`/player/development/objectives/${encodeURIComponent(o.id)}`}
             className="grid gap-2 px-5 py-4 hover:bg-raised focus-visible:bg-raised">

@@ -33,7 +33,7 @@ import { PlayerFace } from '@/components/trak/PlayerFace'
 import { openThenDone } from '@/lib/home-todos'
 import { shownTitle } from '@/lib/event-title'
 import { dayAtTime } from '@/lib/day-at-time'
-import { Chip, IconButton, RowButton, TextButton } from '@/components/trak/standard'
+import { CARD_EDGE, NextStepCard, Chip, IconButton, RowButton, TextButton } from '@/components/trak/standard'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-608 (New Home 2/8, spec TRAK-606): Home's To-do, in homeTodos()'s order (TRAK-607). Each keeps the app's own next
@@ -118,7 +118,7 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
       : !items ? <Outline label={t('coachHome:todoLoading')} className="grid gap-3">
         {/* TRAK-884: the to-dos' outline: the pine block, then rows with their button, then Add a to-do. */}
         <Bone className="h-[188px] w-full rounded-2xl laptop:h-[118px]" />
-        <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+        <div className={`overflow-hidden ${CARD_EDGE}`}>
           {[0, 1].map(i => <div key={i} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line/60 px-4 py-3.5 first:border-t-0 laptop:px-5 laptop:py-4">
             <span className="grid min-w-0 flex-1 gap-1.5"><Bone className={`h-5 ${i ? 'w-40' : 'w-48'} max-w-full`} /><Bone className="h-5 w-56 max-w-full" /></span>
             <Bone className="ml-auto h-10 w-28 rounded-full" />
@@ -128,7 +128,7 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
       </Outline>
       : <div className="grid gap-3">
         {/* TRAK-922: the most important to-do, in pine. */}
-        {first && <div data-todo-first="" className="arc pine-buttons grid gap-4 rounded-2xl bg-brand p-5 text-on-brand laptop:flex laptop:items-center laptop:gap-6 laptop:px-7 laptop:py-6">
+        {first && <NextStepCard>
           <div className="grid min-w-0 flex-1 gap-1.5">
             <h3 className="text-card font-semibold leading-tight tracking-tight">
               {first.todo.urgent && <span className="sr-only">{t('coachHome:urgent')}</span>}{title(first.todo, first.row, t)}
@@ -147,8 +147,8 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
           </div>}
           {/* On a phone its button fills the block's width. */}
           <div className="flex-none [&_[data-split]>button:first-child]:flex-1 [&_[data-split]]:flex [&_[data-variant]]:w-full laptop:[&_[data-split]]:inline-flex laptop:[&_[data-variant]]:w-auto">{step(first, 0)}</div>
-        </div>}
-        <ul data-todo-rest="" className="arc overflow-hidden has-[[aria-expanded=true]]:overflow-visible rounded-2xl border border-line bg-surface [&_[data-split]]:border-line [&_[data-variant=primary]:not(:disabled)]:border-line">
+        </NextStepCard>}
+        <ul data-todo-rest="" className={`arc overflow-hidden has-[[aria-expanded=true]]:overflow-visible ${CARD_EDGE} [&_[data-split]]:border-line [&_[data-variant=primary]:not(:disabled)]:border-line`}>
           {!items.length && <li className="p-5 text-caption text-ink-2">{t('coachHome:todoNone')}</li>}
           {rest.map((item, index) => <li key={item.todo.key} className="border-t border-line/60 px-4 py-3.5 first:border-t-0 laptop:px-5 laptop:py-4">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -182,7 +182,7 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
         </ul>
       </div>}
     {/* TRAK-610: once every to-do is done (a greyed one isn't), 2 suggestions at most. */}
-    {items && items.every(({ todo }) => todo.done) && (nextStep || playerJob) && <div className="arc grid gap-1 rounded-2xl border border-line bg-surface px-4 py-3 laptop:px-5">
+    {items && items.every(({ todo }) => todo.done) && (nextStep || playerJob) && <div className={`arc grid gap-1 ${CARD_EDGE} px-4 py-3 laptop:px-5`}>
       {items.length > 0 && <p className="flex items-center gap-3 py-1 font-medium text-ink">
         <span aria-hidden className={TICK}><Check size={16} strokeWidth={3} /></span>{t('coachHome:todoAllDone')}
       </p>}

@@ -19,7 +19,7 @@ import { sameObjective, shownObjective } from '@/lib/objective-words'
 import { MAX_PLAYER_OBJECTIVES, type ObjectivePick } from '@/lib/player-objectives'
 import { useJoiningAnswers } from '@/lib/self-reflection'
 import { useFeature } from '@/components/trak/parked'
-import { RowButton } from '@/components/trak/standard'
+import { CARD, RowButton } from '@/components/trak/standard'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-354 (Season plan 6/18, spec TRAK-348): step 3, Player objectives. Every placed, consented player, by line;
@@ -96,7 +96,7 @@ export function ObjectivesStep({ coachId, seasonObjectives, onBack, onPositions,
         seasonObjectives={seasonObjectives} choice={choiceOf(opened.id)} open onOpenChange={open => { if (!open) setOpenId(null) }} quiet
         saveLabel={next ? t('seasonPlan:saveNext', { name: next.player_name }) : t('seasonPlan:saveBackList')} onSaved={() => setOpenId(next?.id ?? null)} />}
 
-      <section aria-labelledby="objectives-progress" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+      <section aria-labelledby="objectives-progress" className={`grid gap-3 ${CARD}`}>
         <h2 id="objectives-progress" className={SECTION_LABEL}>{t('seasonPlan:everyonesObjectives')}</h2>
         <p id="objectives-count" className="text-caption text-ink-2">{t('seasonPlan:haveOneOrTwo', { count: withSome, players: t('seasonPlan:playersCount', { count: placed.length }) })}</p>
         <Progress value={withSome} max={Math.max(placed.length, 1)} aria-labelledby="objectives-count" />
@@ -108,7 +108,7 @@ export function ObjectivesStep({ coachId, seasonObjectives, onBack, onPositions,
       </Button>}
       {addChoices.isError && <Alert tone="danger" title={t('seasonPlan:couldntSaveShort')} />}
 
-      {board.unplaced.length > 0 && <section aria-labelledby="objectives-unplaced" className="grid gap-2 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+      {board.unplaced.length > 0 && <section aria-labelledby="objectives-unplaced" className={`grid gap-2 ${CARD}`}>
         <h3 id="objectives-unplaced" className="text-body font-medium text-ink">{t('seasonPlan:noPositionYet')} <span className="font-normal text-ink-3">({board.unplaced.length})</span></h3>
         <p className="text-caption text-ink-2">{board.unplaced.map(p => p.player_name).join(', ')}</p>
         <span className="justify-self-start"><Button variant="secondary" size="sm" onClick={onPositions}>{t('seasonPlan:goToPositions')}</Button></span>
@@ -116,7 +116,7 @@ export function ObjectivesStep({ coachId, seasonObjectives, onBack, onPositions,
 
       <div className="grid items-start gap-4 laptop:grid-cols-2">
         {board.lines.filter(line => line.players.length > 0).map(line => (
-          <section key={line.value} aria-labelledby={`objectives-${line.short}`} className="grid gap-1 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+          <section key={line.value} aria-labelledby={`objectives-${line.short}`} className={`grid gap-1 ${CARD}`}>
             <h3 id={`objectives-${line.short}`} className="text-body font-medium text-ink">{lineGroupWord(line.short)} <span className="font-normal text-ink-3">({line.players.length})</span></h3>
             <ul className="m-0 list-none divide-y divide-line p-0">{line.players.map(row)}</ul>
           </section>

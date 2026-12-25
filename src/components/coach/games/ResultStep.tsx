@@ -14,6 +14,7 @@ import { Textarea } from '@/components/arc/textarea/textarea'
 import { OnlyYou } from './OnlyYou'
 import { LineButton, WherePlayedSheet } from './WherePlayed'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-288 (Games 6/8): the evaluation's Result step (TRAK-282). The score; for each of our goals, who scored and who
    assisted, from the players who played; how they scored, only the coach's; and who played: the starters ticked until
@@ -24,7 +25,7 @@ import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 const NONE = 'none'
 const OWN = 'own'
-const card = 'grid min-w-0 content-start gap-4 rounded-2xl border border-line bg-surface p-5'
+const card = `grid min-w-0 content-start gap-4 ${CARD}`
 type Listed = { id: string; name: string; position?: string | null }
 
 export function ResultStep({ form, onFormChange, starters, bench, goals, plans, shape, lines = false, defaultSize = 11 }: {

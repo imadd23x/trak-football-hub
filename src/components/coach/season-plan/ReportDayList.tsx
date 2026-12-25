@@ -13,7 +13,7 @@ import { PINE_BANDS } from '@/lib/types'
 import type { Scheme } from '@/lib/rating-areas'
 import { useTranslation } from '@/lib/i18n'
 import { STATE_WORD } from './report-steps'
-import { RowButton } from '@/components/trak/standard'
+import { CARD_EDGE, CARD, RowButton } from '@/components/trak/standard'
 
 /* TRAK-842 (coach fixes 3/6, Imad 15 Dec): the report day's list, one row a player. Ready = Done pressed on this report
    day, with every objective answered.
@@ -67,7 +67,6 @@ export function BandChip({ ratings, scheme, move = null }: { ratings: Ratings; s
   </StatusPill>
 }
 
-const CARD = 'rounded-2xl border border-line bg-surface p-5 laptop:p-6'
 
 /** Where the day stands: ready of those left, a cell a player, the next button, and the self-reflections with Remind. */
 export function DayCard({ states, ready, toSend, next, onStart, onSend, reflections }: {
@@ -162,8 +161,8 @@ export function SendConfirm({ open, onOpenChange, players, busy, onSend }: {
 export function DayList({ rows, scheme, onOpen }: { rows: DayRow[]; scheme: Scheme; onOpen: (id: string) => void }) {
   const { t } = useTranslation()
   if (!rows.length) return <p className={`${CARD} text-caption text-ink-3`}>{t('seasonPlan:rdNobody')}</p>
-  return <ul aria-label={t('seasonPlan:rdStepPlayers')} className="m-0 grid list-none overflow-hidden rounded-2xl border border-line bg-surface p-0
-    [&>li+li]:border-t [&>li]:border-line laptop:grid-cols-2 laptop:[&>li:nth-child(2)]:border-t-0 laptop:[&>li:nth-child(odd)]:border-r">
+  return <ul aria-label={t('seasonPlan:rdStepPlayers')} className={`m-0 grid list-none overflow-hidden ${CARD_EDGE} p-0
+    [&>li+li]:border-t [&>li]:border-line laptop:grid-cols-2 laptop:[&>li:nth-child(2)]:border-t-0 laptop:[&>li:nth-child(odd)]:border-r`}>
     {rows.map(row => {
       const end = row.state === 'sent' ? <StatusPill tone="done" size="sm">{t('seasonPlan:rdSent')}</StatusPill>
         : row.state === 'ready' ? (row.ratings && scheme.scale !== 'stages' ? <BandChip ratings={row.ratings} scheme={scheme} move={row.move} />

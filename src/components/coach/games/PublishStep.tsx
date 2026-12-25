@@ -12,6 +12,7 @@ import { RadioGroup } from '@/components/arc/radio-group/radio-group'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { Select } from '@/components/arc/select/select'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-289 (Games 7/8): the evaluation's Publish step (TRAK-282). Publish ("Publish to N players and families" until TRAK-446) waits for every
    "Did the plan work?" answer, and for the competition and home or away when the match has none (Imad, 29 Oct). In the
@@ -19,7 +20,7 @@ import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
    each part with its Edit, and Publish in the card. No preview or "Who sees what" here; the published page keeps the
    preview (ReviewPreview). */
 
-const card = 'grid min-w-0 content-start gap-4 rounded-2xl border border-line bg-surface p-5'
+const card = `grid min-w-0 content-start gap-4 ${CARD}`
 const first = (name: string) => name.split(/\s+/)[0] || name
 type Listed = { id: string; name: string; starter: boolean }
 export type PublishChoices = { competition: Competition | ''; homeAway: 'home' | 'away' | '' }

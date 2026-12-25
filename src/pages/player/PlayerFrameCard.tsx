@@ -22,6 +22,7 @@ import { useTranslation } from '@/lib/i18n'
 import { bandWord } from '@/lib/band-words'
 import { usePlayerShirt } from '@/lib/player-shirt'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-706 (Player frame 11/14, index TRAK-690; Imad, 2 Dec, bringing back the Card tab parked on 23 Sep): My card in the
    player frame, from card.js (cardFront, cardBackFace, cardPage, the reveal). The front: the academy and season; the
@@ -34,7 +35,6 @@ import { useSideMenuScreen } from '@/lib/side-menu-screen'
    where the academy's awards switch is on (Tarek, 5 Dec). TRAK-835 (IDP): the player's own badges under Awards, where the
    badges switch is on; each from a count the player can already see, none comparing players. */
 
-const card = 'rounded-2xl border border-line bg-surface p-5 laptop:p-6'
 const link = 'rounded-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 /** The card's facts that aren't the report's: the coach's position and season (season plan), shirt number and squad
@@ -80,7 +80,7 @@ function Awards({ read }: { read: SectionRead<PlayerAward[]> }) {
   return <section aria-labelledby="awards" className="grid gap-3">
     <h2 id="awards" className={`${familyH2} m-0`}>{t('common:awards')}</h2>
     <Section read={read} what={t('common:yourAwards')} empty={t('common:firstAwardWaiting')}>
-      {awards => <ul className={`${card} m-0 grid list-none gap-4`}>{awards.map(a => <AwardRow key={a.id} award={a} />)}</ul>}
+      {awards => <ul className={`${CARD} m-0 grid list-none gap-4`}>{awards.map(a => <AwardRow key={a.id} award={a} />)}</ul>}
     </Section>
   </section>
 }
@@ -104,13 +104,13 @@ function LookCard({ who, latest, matches, awards }: { who: Who; latest?: FamilyR
             {t('coachSquad:sentReportName', { month: reportMonth(latest.report.report_day) })}
           </Link>
         </div>
-        <div className={card}><BandBars assessment={now} before={before} steps /></div>
+        <div className={CARD}><BandBars assessment={now} before={before} steps /></div>
       </section>}
       {awards && <Awards read={awards} />}
       <CardBadges />
       {best && <section aria-labelledby="best-match" className="grid gap-3">
         <h2 id="best-match" className={`${familyH2} m-0`}>{t('common:bestMatch')}</h2>
-        <Link to={`/player/matches/${encodeURIComponent(best.event_id)}`} className={`${card} ${link} flex items-center justify-between gap-3 text-body text-ink`}>
+        <Link to={`/player/matches/${encodeURIComponent(best.event_id)}`} className={`${CARD} ${link} flex items-center justify-between gap-3 text-body text-ink`}>
           {matchTitle(best)}, {matchDay(best, 'd MMM')} <ChevronRight size={18} aria-hidden="true" className="flex-none text-ink-3" />
         </Link>
       </section>}
@@ -127,7 +127,7 @@ function MyCard({ who, latest, matches, readerId, awards }: { who: Who; latest: 
   useEffect(() => { if (reveal) markOpened(readerId, readerId, 'card', latest.evaluation_id) }, [reveal, readerId, latest.evaluation_id])
   const change = bandChange(latest.report)
 
-  if (reveal && change) return <div className={`${card} grid justify-items-start gap-4`}>
+  if (reveal && change) return <div className={`${CARD} grid justify-items-start gap-4`}>
     <h2 className="m-0 text-card font-medium tracking-[-0.01em] text-ink">{t('common:yourCardUpdated')}</h2>
     <p className="m-0 text-body text-ink-2">{t(change.way === 'up' ? 'common:levelUp' : 'common:levelDown', { band: bandWord(change.before.word), month: change.month })}</p>
     <Button onClick={() => setReveal(false)}>{t('common:seeMyCard')}</Button>

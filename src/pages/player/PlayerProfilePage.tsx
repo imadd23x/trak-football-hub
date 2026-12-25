@@ -21,10 +21,10 @@ import { Arriving } from '@/components/trak/Outline'
 import { useCalendarLinkStatus } from '@/components/trak/AddToCalendar'
 import { useFamilyAcademy, useFamilyLook } from '@/components/trak/FamilyFrame'
 import { FamilyPageTitle } from '@/components/trak/FamilyPageTitle'
-import { FamilyRows, familyCard, familyColumns, familyH2, familyStack } from '@/components/trak/FamilyPage'
+import { FamilyRows, familyColumns, familyH2, familyStack } from '@/components/trak/FamilyPage'
 import { Avatar } from '@/components/arc/avatar/avatar'
 import { languageOf, useLanguage, useTranslation } from '@/lib/i18n'
-import { RowButton } from '@/components/trak/standard'
+import { CARD, RowButton } from '@/components/trak/standard'
 
 export default function PlayerProfilePage() {
   useTranslation()
@@ -114,7 +114,7 @@ export default function PlayerProfilePage() {
         {/* TRAK-435 (Imad, 12 Nov): no rating trend; a match gets the coach's words, not a rating. */}
         {/* Coach Assessments: the six metrics in their band colours, on a light card (TRAK-229). */}
         {assessmentCategories.length > 0 && (
-          <div className="rounded-2xl p-5 laptop:p-6 border border-line bg-surface">
+          <div className={CARD}>
             <MetadataLabel text="COACH ASSESSMENTS" />
             <div className="mt-3 space-y-2">
               {assessmentCategories.map(cat => {
@@ -159,7 +159,7 @@ export default function PlayerProfilePage() {
         {/* My Passport */}
         <RowButton
           onClick={() => navigate('/player/passport')}
-          className="w-full flex items-center justify-between rounded-2xl p-5 laptop:p-6 border border-line bg-surface text-left hover:bg-surface"
+          className={`w-full flex items-center justify-between ${CARD} text-left hover:bg-surface`}
         >
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl flex items-center justify-center"
@@ -185,7 +185,7 @@ export default function PlayerProfilePage() {
         {/* How TRAK works link */}
         <RowButton
           onClick={() => navigate('/how-it-works')}
-          className="w-full flex items-center justify-between rounded-2xl p-5 laptop:p-6 border border-line bg-surface text-left hover:bg-surface"
+          className={`w-full flex items-center justify-between ${CARD} text-left hover:bg-surface`}
         >
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl flex items-center justify-center"
@@ -205,7 +205,7 @@ export default function PlayerProfilePage() {
         {/* Settings entry */}
         <RowButton
           onClick={() => navigate('/settings')}
-          className="w-full flex items-center justify-between rounded-2xl p-5 laptop:p-6 border border-line bg-surface text-left hover:bg-surface"
+          className={`w-full flex items-center justify-between ${CARD} text-left hover:bg-surface`}
         >
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-raised flex items-center justify-center">
@@ -259,7 +259,7 @@ function ProfileLook({ position, ageGroup, waiting }: { position?: string | null
         <FamilyPageTitle title={t('nav:profile')} />
         <Arriving waiting={waiting} outline={<UnframedProfileOutline />}><div className={`arc ${familyColumns}`}>
           <div className={familyStack}>
-            <section className={`${familyCard} flex items-center gap-4`}>
+            <section className={`${CARD} flex items-center gap-4`}>
               <Avatar name={name || '?'} size="xl" />
               <div className="grid min-w-0 gap-0.5">
                 <p className="truncate text-card font-medium tracking-[-0.01em] text-ink">{name}</p>

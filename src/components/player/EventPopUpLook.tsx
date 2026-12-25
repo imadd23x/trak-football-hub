@@ -16,6 +16,7 @@ import { shownObjective } from '@/lib/objective-words'
 import { shownJob } from '@/lib/games/job-words'
 import { LoadAlert } from '@/components/trak/LoadError'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-729 (Player look 6/15, index TRAK-723): an event's pop-up in the player look, in a player's order: when, am I
    playing, what's my job, who's with me. The top is the event's photo (one per kind, L12), darkened from the look's
@@ -27,7 +28,6 @@ import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
    width (PlayerFrameEvents). A cancelled event keeps TRAK-704's pop-up. One column at every size (TRAK-752). */
 
 const PHOTO: Record<PlayerEvent['kind'], string> = { match: 'stadium', tournament: 'stadium', training: 'training-ground', other: 'dressing-room' }
-const card = 'rounded-2xl border border-line bg-surface'
 
 /** The player's own starting place in a shared line-up, for "You're starting, forward". */
 export function ownSlot(lineUp: LineUp | null | undefined) {
@@ -100,7 +100,7 @@ export function EventFacts({ event, changes }: { event: PlayerEvent; changes: st
       <p className="text-meta font-semibold text-primary">{t('family:evChangedSince')}</p>
       <ul className="mt-1 space-y-1">{changes.map(line => <li key={line} className="text-meta text-ink">{line}</li>)}</ul>
     </div>}
-    {rows.length > 0 && <ul aria-label={t('common:eventFacts')} className={`m-0 list-none divide-y divide-line p-0 ${card}`}>
+    {rows.length > 0 && <ul aria-label={t('common:eventFacts')} className={`m-0 list-none divide-y divide-line p-0 ${CARD_EDGE}`}>
       {rows.map(([icon, label, value]) => <li key={label} className="flex items-start gap-3 px-4 py-3 text-body">
         <span aria-hidden="true" className="mt-0.5 flex-none text-ink-3">{icon}</span>
         <span className="w-16 flex-none text-ink-3">{label}</span>
@@ -129,7 +129,7 @@ export function YourJob({ plan, coachName }: Pick<SharedPlan, 'plan' | 'coachNam
       {t('common:yourJob')}
       <Lock size={14} role="img" aria-label={t('coachMatches:onlyYouSee')} className="text-ink-3" />
     </h2>
-    <div className={`${card} grid gap-4 p-5`}>
+    <div className={`${CARD} grid gap-4`}>
       {job && <p className="m-0 whitespace-pre-line text-body text-ink">{job}</p>}
       {note && <div className={`grid gap-1 ${job ? 'border-t border-line pt-4' : ''}`}>
         <p className="m-0 text-meta text-ink-3">{coachName ? t('common:coachNamed', { name: coachName }) : t('common:yourCoach')}</p>
@@ -158,7 +158,7 @@ export function MatchPlanLook({ event, childId }: { event: PlayerEvent; childId:
     {lineUp && <LineUpCard lineUp={lineUp} look />}
     {goals.length > 0 && <section aria-labelledby="team-instructions" className="grid gap-3">
       <h2 id="team-instructions" className={`m-0 ${SECTION_LABEL}`}>{t('common:teamInstructions')}</h2>
-      <ul className={`m-0 list-none divide-y divide-line p-0 ${card}`}>
+      <ul className={`m-0 list-none divide-y divide-line p-0 ${CARD_EDGE}`}>
         {goals.map((goal, i) => <li key={i} className="grid gap-1 px-5 py-4">
           <span className="text-body font-medium text-ink">{shownObjective(goal.title || goal.looksLike)}</span>
           {goal.title && goal.looksLike && <span className="text-caption text-ink-2">{shownObjective(goal.looksLike)}</span>}

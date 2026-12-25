@@ -3,13 +3,13 @@ import { words, type Review } from '@/lib/games/reviews'
 import { useTranslation } from '@/lib/i18n'
 import { shownJob } from '@/lib/games/job-words'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-289 (Games 7/8): After the match, on the player's and the parent's event page once the coach publishes the
    evaluation (TRAK-282). The player reads it all: their job, how it went against what was asked, and the coach's note
    to them. TRAK-319 (Imad, 30 Oct): the parent reads the score and how it went against what was asked: never the job,
    "did the job" or the note. The coach's Publish step previews with this same component. */
 
-const panel = 'rounded-2xl border border-line bg-surface px-4 py-3'
 
 export function GameReviewSection({ review, as, childName }: {
   review: Review
@@ -26,11 +26,11 @@ export function GameReviewSection({ review, as, childName }: {
         <h2 id={id} className={SECTION_LABEL}>{t('family:grAfter')}</h2>
         <span className="text-meta text-ink-2">{t('family:grFinal', { ours: review.ourScore, theirs: review.theirScore })}</span>
       </div>
-      {as === 'player' && review.job && <div className={panel}>
+      {as === 'player' && review.job && <div className={CARD}>
         <h3 className="text-meta font-medium text-ink">{t('common:yourJob')}</h3>
         <p className="mt-2 whitespace-pre-line text-meta text-ink-2">{shownJob(review.job)}</p>
       </div>}
-      <div className={`${panel} grid gap-1`}>
+      <div className={`${CARD} grid gap-1`}>
         {as === 'player' && said.didJob && <p className="text-body font-medium text-ink">{said.didJob}</p>}
         <p className="text-meta text-ink-2">{t('family:grAsked', { asked: said.asked })}</p>
         <p className="text-meta text-ink">{said.against}.</p>

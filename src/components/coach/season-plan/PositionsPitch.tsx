@@ -14,7 +14,7 @@ import { lineGroupWord } from '@/lib/position-words'
 import { ROLE_WORD, shown } from '@/lib/squad/trait-words'
 import { useTranslation } from '@/lib/i18n'
 import type { Tables } from '@/integrations/supabase/types'
-import { Chip, IconButton, RowButton } from '@/components/trak/standard'
+import { CARD_EDGE, Chip, IconButton, RowButton } from '@/components/trak/standard'
 
 /* TRAK-831 (IDP 21/27, index TRAK-810, v7 "a new squad, set up once"): the four lines on a pitch, for the set-up's step 2
    and View plan (TRAK-845). Each change saves at once through save_player_position_and_roles; on a move, roles follow
@@ -50,7 +50,7 @@ export function PositionsPitch({ coachId, unplaced, lines, rolesOf, onMore }: {
   const line = lines.find(l => l.value === open)
 
   return <div className="grid gap-4">
-    <div className="rounded-2xl border border-line bg-surface p-3 tablet:p-5 laptop:p-6">
+    <div className={`${CARD_EDGE} p-3 tablet:p-5 laptop:p-6`}>
       <div role="group" aria-label={t('seasonPlan:positions')} style={PITCH_FACES}
         className="relative mx-auto aspect-[4/5] w-full max-w-[520px] overflow-hidden rounded-2xl bg-pitch">
         <Markings />

@@ -8,11 +8,10 @@ import { loadSeasonObjectives, seasonObjectivesKey, useSeasonPlan } from '@/lib/
 import { PlayerObjectivesSheet } from './PlayerObjectivesSheet'
 import { usePlayerObjectives } from './usePlayerObjectives'
 import { EditIcon } from '@/components/trak/IconAction'
-import { SECTION_TITLE } from '@/components/coach/pitch-ready'
 import { useTranslation } from '@/lib/i18n'
 import { dateTag } from '@/lib/season-plan'
 import { shownObjective } from '@/lib/objective-words'
-import { TextButton } from '@/components/trak/standard'
+import { SECTION_LABEL, TextButton } from '@/components/trak/standard'
 
 /* TRAK-354 (Season plan 6/18): a player's objectives on their own page, with one edit for both, under the same rules
    as step 3. Each says since when (TRAK-567: not which season objective it supports). No position, no
@@ -49,7 +48,7 @@ export function PlayerObjectivesSection({ coachId, id, name, position, squad }: 
   return <section aria-labelledby={`objectives-${id}`} className="grid gap-2">
     <div className="flex items-baseline justify-between gap-3">
       {/* TRAK-451: the player's page's bold title. */}
-      <h4 id={`objectives-${id}`} className={SECTION_TITLE}>{held.length > 1 ? t('seasonPlan:objectivesTitle') : t('seasonPlan:objectiveTitle')}</h4>
+      <h4 id={`objectives-${id}`} className={SECTION_LABEL}>{held.length > 1 ? t('seasonPlan:objectivesTitle') : t('seasonPlan:objectiveTitle')}</h4>
       {/* TRAK-455: once there are objectives, editing them is a pencil; giving the first one keeps its words. */}
       {action && (held.length ? <EditIcon ref={opener} label={action} haspopup onClick={() => setEditing(true)} />
         : <TextButton ref={opener} onClick={() => setEditing(true)} aria-haspopup="dialog"

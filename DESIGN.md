@@ -229,7 +229,7 @@ warned about until TRAK-986 lands.
 | Colours | no hard-coded colours in screens (also `hard-coded-colours.test.ts`) | 0 |
 | Text sizes | no `text-[…]`, no size outside the named list (also `text-sizes-trak980.test.ts`) | 0 |
 | Weights | only the four weights (the same test) | 0 |
-| Headings | no `<h2>` to `<h6>` written in a screen; `SectionLabel` or a card's title | 227 |
+| Headings | an `<h2>` to `<h6>` uses `SectionLabel` or `SECTION_LABEL`, or is a card's title | 113 |
 | Buttons | no hand-styled `<button>` outside the shared set (also `buttons-trak985.test.tsx`) | 0 |
 | Cards | no hand-built card shell: 16 px corners, a line and a white fill in one class | 174 |
 | Status | no small round chip with words outside `StatusPill` | 12 |

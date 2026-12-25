@@ -99,7 +99,7 @@ function Did({ one, heading = true }: { one: FamilyReport; heading?: boolean }) 
     {heading ? <StepHeading><span id="story-did">{t('common:whatYouDid')}</span></StepHeading>
       : <h2 id="story-did" className={`m-0 ${SECTION_LABEL}`}>{t('common:whatYouDid')}</h2>}
     {counts.length > 0 && <dl className="m-0 grid grid-cols-2 gap-3">
-      {counts.map(([label, n, total]) => <Tile key={label} label={label}>{n}<span className="ml-1.5 font-sans text-caption text-ink-3">{t('common:ofTotal', { total })}</span></Tile>)}
+      {counts.map(([label, n, total]) => <Tile key={label} label={label}>{n}<span className="ml-1.5 font-sans text-caption font-normal tracking-normal text-ink-3">{t('common:ofTotal', { total })}</span></Tile>)}
     </dl>}
     {one.report.objectives.length > 0 && <ul aria-label={t('common:objectivesInReport')} className="m-0 grid list-none gap-3 p-0">
       {one.report.objectives.map(o => <li key={o.id} className={`grid content-start gap-2 ${CARD}`}>

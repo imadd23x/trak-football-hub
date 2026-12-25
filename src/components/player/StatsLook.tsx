@@ -32,7 +32,7 @@ export function SeasonTiles({ matches }: { matches: PlayerMatch[] }) {
     [t('common:matchesPlayed'), c.played, c.of], [t('common:starts'), c.starts], [t('common:goals'), c.goals], [t('common:assists'), c.assists],
   ]
   return <dl className="m-0 grid grid-cols-2 gap-3">{tiles.map(([label, value, of]) =>
-    <Tile key={label} label={label}>{value}{of !== undefined && <span className="ml-1.5 font-sans text-caption text-ink-3">{t('common:ofTotal', { total: of })}</span>}</Tile>)}
+    <Tile key={label} label={label}>{value}{of !== undefined && <span className="ml-1.5 font-sans text-caption font-normal tracking-normal text-ink-3">{t('common:ofTotal', { total: of })}</span>}</Tile>)}
   </dl>
 }
 

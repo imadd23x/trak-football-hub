@@ -128,3 +128,31 @@ for (const [width, height, squad, language] of [[390, 844, 'U18', 'en'], [390, 8
     expect(errors).toEqual([])
   })
 }
+
+for (const [width, height] of [[390, 844], [1440, 900]] as const) {
+  test(`TRAK-1025 at ${width} px: the players come first, the squad average under them, filtered or not`, async ({ page, context }) => {
+    const unexpected: string[] = [], errors: string[] = []
+    page.on('pageerror', error => errors.push(error.message))
+    await page.setViewportSize({ width, height })
+    await backend(context, unexpected, 'U18', 'en')
+    await page.goto('/coach/squad')
+    await expect(lanes(page)).toHaveCount(5)
+    const average = page.getByRole('region', { name: 'Squad average' })
+    const search = page.getByRole('searchbox', { name: 'Search players' })
+    const top = async (of: typeof search) => (await of.boundingBox())!.y
+    const lowest = () => lanes(page).evaluateAll(cards => Math.max(...cards.map(card => card.getBoundingClientRect().bottom)))
+    // The search is on the first screen, and the card is under the last player.
+    expect(await top(search)).toBeLessThan(height / 3)
+    expect(await top(average)).toBeGreaterThan(await lowest())
+    await page.getByRole('group', { name: 'Filter by position' }).getByRole('button', { name: 'Goalkeepers', exact: true }).click()
+    await expect(lanes(page)).toHaveCount(1)
+    expect(await top(average)).toBeGreaterThan(await lowest())
+    // Nobody matches: the page says so, with the card still under it.
+    await search.fill('zidane')
+    await expect(lanes(page)).toHaveCount(0)
+    expect(await top(average)).toBeGreaterThan(await top(search))
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
+  })
+}

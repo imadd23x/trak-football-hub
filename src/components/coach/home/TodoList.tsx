@@ -414,10 +414,10 @@ function line(todo: Todo, row: EventRow | null, t: T): string {
     // TRAK-615 (Kostas, live check of 27 Nov): which match or training it's for, with its day, so two to-dos with the
     // same title (two matches to evaluate, two trainings' notes) are always told apart.
     case 'evaluate': case 'publish': return [row ? gameTitle(row) : null, time?.date ? evalDay(time.date) : null].filter(Boolean).join(', ')
-    // TRAK-1010: today's training says its time without the day, as Today's training plan does. On a phone the day
-    // took the line past its two lines and cut the time off.
+    // TRAK-1010: today's training says its time, as Today's training plan does; one on another day says its day, as a
+    // match above does. Day and time together ran past the line's two lines on a phone, and the end was cut off.
     case 'register': case 'notes': return [row ? shownTitle(row) : null,
-      dayAtTime(time?.date && time.date !== localTodayISO() ? evalDay(time.date) : null, time?.time)].filter(Boolean).join(', ')
+      time?.date && time.date !== localTodayISO() ? evalDay(time.date) : time?.time].filter(Boolean).join(', ')
     case 'reports': return t('coachHome:evaluationDueSince', { day: evalDay(new Date(todo.at).toISOString().slice(0, 10)) })
     case 'next-training': case 'next-match': return dayAtTime(time?.date ? evalDay(time.date) : null, time?.time)
     case 'own': return t('coachHome:todoAddedByYou')

@@ -163,7 +163,8 @@ describe('TRAK-608: the To-do on coach Home', { timeout: 20_000 }, () => {
     const list = await screen.findByRole('region', { name: 'To-do' }, { timeout: 5000 })
     expect(await within(list).findByText('vs Parkview Athletic, Sun 1 Nov', {}, { timeout: 5000 })).toBeInTheDocument()
     expect(within(list).getByText('vs Parkview Athletic, Mon 2 Nov')).toBeInTheDocument()
-    expect(within(list).getAllByText(/^Finishing, Tue 3 Nov at \d\d:\d\d$/).length).toBeGreaterThan(0)
+    // TRAK-1010: a training on another day says its day without the time, as a match does.
+    expect(within(list).getAllByText('Finishing, Tue 3 Nov').length).toBeGreaterThan(0)
   })
 
   it('with Training and Games off, a training asks only for its register', async () => {

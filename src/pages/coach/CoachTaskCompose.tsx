@@ -59,6 +59,12 @@ const field = 'w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-
 const AREA = { tec: AREA_WORD.technical, tac: AREA_WORD.tactical, phy: AREA_WORD.physical, att: AREA_WORD.attitude } as const
 const WHY_MAX = 90
 
+/** One topic as homework: every round of it, and the line on why it helps when there is one. */
+const sendTopic = (squad: string, player: string | null, topic: Topic, why: string, day: string) => supabase.rpc('send_play_it_right_topic', {
+  p_squad: squad, p_squad_player_id: player, p_topic: topic.id, p_topic_name: topic.name, p_due_on: day,
+  p_round_ids: topic.rounds.map(round => round.id), ...(why ? { p_why_line: why } : {}),
+})
+
 export function CoachTaskCompose({ className, onSent, start }: { className?: string; onSent: () => void; start?: { squad: string } }) {
   const { t } = useTranslation()
   const { user, profile } = useAuth()
@@ -95,10 +101,7 @@ export function CoachTaskCompose({ className, onSent, start }: { className?: str
     if (!day) { setError(t('coachTasks:needDay')); return }
     setSending(true)
     const player = to === SQUAD ? null : to
-    const { error: failed } = sort === PIR ? await supabase.rpc('send_play_it_right_topic', {
-      p_squad: squad, p_squad_player_id: player, p_topic: chosen!.topic.id, p_topic_name: chosen!.topic.name, p_due_on: day,
-      p_round_ids: chosen!.topic.rounds.map(round => round.id), ...(why.trim() ? { p_why_line: why.trim() } : {}),
-    }) : await supabase.rpc('create_task', {
+    const { error: failed } = sort === PIR ? await sendTopic(squad, player, chosen!.topic, why.trim(), day) : await supabase.rpc('create_task', {
       p_squad: squad, p_squad_player_id: player, p_answer_kind: kind, p_title: what.trim(), p_due_on: day,
     })
     setSending(false)

@@ -123,10 +123,12 @@ export function MomentOutline() {
   </PageOutline>
 }
 
-/** A topic's start: the way back, its name, its idea, why it matters, Start. */
+/** A topic's start: the way back, its pixel art (TRAK-1013), its name, its idea, why it matters, Start. */
 export function TopicOutline() {
   return <PageOutline className="max-w-[640px] gap-5 laptop:gap-5">
     <span className="flex h-11 items-center"><BoneText className="w-28 text-body" /></span>
+    {/* The art's box: the same size as ART in PlayItRightTopic.tsx. */}
+    <Bone className="h-[190px] w-full rounded-2xl tablet:h-[260px]" />
     <Bone className="h-11 w-60" /><BoneText className="w-72 text-heading leading-snug" />
     <span className="grid"><BoneText className="w-full text-body leading-snug" /><BoneText className="w-2/3 text-body leading-snug" /></span>
     <Bone className="h-11 w-24 rounded-full" />

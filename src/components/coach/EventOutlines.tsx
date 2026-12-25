@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
-import { Bone, BoneText, BONE_CARD, BONE_EDGE, Outline } from '@/components/trak/Outline'
+import { Bone, BoneText, Outline } from '@/components/trak/Outline'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { cn } from '@/lib/utils'
+import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-990: the page of a match, a training or another event while it's read (CoachGame, CoachTrainingPlan, CoachEvent):
    the header they share (Arc's Page header), then the tab the address opens, on its first step. */
@@ -10,7 +11,7 @@ import { cn } from '@/lib/utils'
 export type EventTab = 'logistics' | 'plan' | 'evaluation' | 'after'
 type Kind = 'match' | 'training' | 'other'
 
-const PLAN_CARD = cn(BONE_EDGE, 'grid gap-4 p-5')
+const PLAN_CARD = `${CARD} grid gap-4`
 const Pill = () => <Bone className="h-[26px] w-20 rounded-full laptop:h-[27px]" />
 const each = (count: number, draw: (i: number) => ReactNode) => Array.from({ length: count }, (_, i) => draw(i))
 
@@ -27,7 +28,7 @@ const Group = ({ lines = 1, wraps = false }: { lines?: number; wraps?: boolean }
 /** An event's details: one card, and beside the side menu the kit and the message in one of their own. */
 function Logistics({ kind }: { kind: Kind }) {
   const wide = useSideMenuScreen()
-  const card = cn(BONE_EDGE, 'divide-y divide-line'), match = kind === 'match'
+  const card = cn(CARD_EDGE, 'divide-y divide-line'), match = kind === 'match'
   const planned = <><Group lines={match ? 3 : 1} /><Group lines={2} wraps={match} /><Group lines={2} /></>
   const told = <><Group /><Group /></>
   return <>
@@ -73,7 +74,7 @@ const Evaluation = () => <div className="grid gap-5 pt-4">
 /** Training plan's first part: its name and minutes, the drills to choose from, then the session as it stands. */
 const TrainingPlan = () => <div className="grid gap-6 pt-2">
   <Steps count={5} />
-  <div className={cn(BONE_CARD, 'grid gap-5')}>
+  <div className={cn(CARD, 'grid gap-5')}>
     <div className="flex flex-wrap items-start justify-between gap-4">
       <span className="grid gap-2"><BoneText className="w-36 text-caption" /><Bone className="mb-1 h-7 w-40" /></span><Bone className="h-11 w-[220px] rounded-xl" />
     </div>
@@ -82,15 +83,15 @@ const TrainingPlan = () => <div className="grid gap-6 pt-2">
     </div>
     <div className="flex justify-between border-t border-line pt-4"><Bone className="h-11 w-24 rounded-full" /><Bone className="h-11 w-36 rounded-full" /></div>
   </div>
-  <div className={cn(BONE_CARD, 'grid gap-4')}><BoneText className="w-28 text-heading" /><Bone className="h-3 w-full rounded-full" />
+  <div className={cn(CARD, 'grid gap-4')}><BoneText className="w-28 text-heading" /><Bone className="h-3 w-full rounded-full" />
     <span className="grid gap-2">{each(5, i => <Bone key={i} className="h-[69px] w-full rounded-xl" />)}</span></div>
 </div>
 
 /** After training: the register, a player's name to a box, then the plan for those here. */
 const AfterTraining = () => <div className="grid gap-6 pt-4 laptop:gap-8">
-  <div className={cn(BONE_CARD, 'grid gap-3')}><BoneText className="w-36 text-heading" /><BoneText className="w-56 text-caption" />
+  <div className={cn(CARD, 'grid gap-3')}><BoneText className="w-36 text-heading" /><BoneText className="w-56 text-caption" />
     <span className="grid gap-2 tablet:grid-cols-2 laptop:grid-cols-3">{each(6, i => <Bone key={i} className="h-14 w-full rounded-xl" />)}</span></div>
-  <div className={cn(BONE_CARD, 'grid gap-4')}><BoneText className="w-48 text-heading" /><Bone className="h-28 w-full rounded-xl" /></div>
+  <div className={cn(CARD, 'grid gap-4')}><BoneText className="w-48 text-heading" /><Bone className="h-28 w-full rounded-xl" /></div>
 </div>
 
 export function EventPageOutline({ label, kind, tab = 'logistics' }: { label: string; kind: Kind; tab?: EventTab }) {
@@ -117,7 +118,7 @@ export function EventPageOutline({ label, kind, tab = 'logistics' }: { label: st
 export const PitchViewOutline = ({ label }: { label: string }) => <Outline label={label} className="grid gap-5 pt-5">
   <BoneText className="h-7 w-40 text-caption" />
   <span className="grid gap-1"><BoneText className="w-12 text-caption" /><BoneText className="w-64 text-title" /><BoneText className="w-72 text-body" /></span>
-  <span className="grid gap-3">{each(5, i => <span key={i} className={cn(BONE_EDGE, 'flex flex-wrap gap-4 p-4 tablet:flex-nowrap tablet:p-5')}>
+  <span className="grid gap-3">{each(5, i => <span key={i} className={`${CARD} flex flex-wrap gap-4 tablet:flex-nowrap`}>
     <span className="grid w-16 flex-none justify-items-center gap-1"><BoneText className="w-12 text-body" /><Bone className="h-7 w-9" /></span>
     <span className="grid min-w-0 flex-1 content-start gap-1.5"><BoneText className="w-28 text-body" /><BoneText className="w-44 text-card" /></span>
     <Bone className="h-40 w-full flex-none rounded-xl tablet:h-32 tablet:w-[220px]" />

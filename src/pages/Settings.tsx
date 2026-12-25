@@ -32,7 +32,7 @@ import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { COACH_HOW_PATH } from '@/lib/coach-places'
 import { PageTop } from '@/components/coach/PageTop'
 import { CoachTrail } from '@/components/coach/CoachTrail'
-import { IconButton, RowButton } from '@/components/trak/standard'
+import { CARD_EDGE, IconButton, RowButton } from '@/components/trak/standard'
 import { LoadAlert } from '@/components/trak/LoadError'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
@@ -369,7 +369,7 @@ export function LanguageChoice({ userId }: { userId: string }) {
   const { t, language } = useLanguage()
   const choose = useChooseLanguage(userId)
   return <ul role="radiogroup" aria-label={t('settings:language')}
-    className="m-0 list-none divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface p-0 laptop:rounded-none laptop:border-0 laptop:bg-transparent">
+    className={`m-0 list-none divide-y divide-line overflow-hidden ${CARD_EDGE} p-0 laptop:rounded-none laptop:border-0 laptop:bg-transparent`}>
     {LANGUAGES.map(option => {
       const chosen = option.code === language
       return <li key={option.code}>

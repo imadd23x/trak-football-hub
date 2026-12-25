@@ -9,10 +9,9 @@ import { evalDay } from '@/lib/evaluation'
 import { AREA_WORD } from '@/lib/rating-areas'
 import { doneThisWeek, homeworkById, homeworkName, homeworkRuns } from '@/lib/training/library/homework'
 import { useTranslation } from '@/lib/i18n'
-import { TextButton } from '@/components/trak/standard'
+import { CARD_EDGE, TextButton } from '@/components/trak/standard'
 
 const HOME = '/player/home'
-const card = 'rounded-2xl border border-line bg-surface'
 
 /** TRAK-827: one homework: its band, the drill and its steps, how often until when, this week's count, and Done.
  *  TRAK-841: the coach's own shows its name and the coach's words in place of the drill's. */
@@ -51,15 +50,15 @@ function OneHomework() {
           {t('common:homeworkOften', { times: homework.per_week, date: evalDay(homework.ends_on) })}</span>
       </p>
     </div>
-    {homework.steps && <p className={`m-0 whitespace-pre-line break-words px-5 py-4 text-body font-medium text-ink ${card}`}>{homework.steps}</p>}
-    {steps.length > 0 && <ol className={`m-0 grid list-none divide-y divide-line p-0 ${card}`}>
+    {homework.steps && <p className={`m-0 whitespace-pre-line break-words px-5 py-4 text-body font-medium text-ink ${CARD_EDGE}`}>{homework.steps}</p>}
+    {steps.length > 0 && <ol className={`m-0 grid list-none divide-y divide-line p-0 ${CARD_EDGE}`}>
       {steps.map((step, i) => <li key={step} className="flex items-start gap-3 px-5 py-4">
         <span aria-hidden="true" className="grid size-7 flex-none place-items-center rounded-full bg-raised text-caption font-semibold text-ink">{i + 1}</span>
         <span className="pt-0.5 text-body font-medium text-ink">{step}</span>
       </li>)}
     </ol>}
     {homeworkRuns(homework, today) && <>
-      <section aria-labelledby="homework-week" className={`grid gap-3 p-5 ${card}`}>
+      <section aria-labelledby="homework-week" className={`grid gap-3 p-5 ${CARD_EDGE}`}>
         <div className="flex items-center justify-between gap-3">
           <h2 id="homework-week" className="m-0 text-body font-medium text-ink">{t('common:homeworkThisWeek')}</h2>
           <span className="text-caption text-ink-3">{t('common:homeworkOfTimes', { done, times: homework.per_week })}</span>

@@ -3,6 +3,7 @@ import type { DidJob } from '@/lib/games/evaluation'
 import type { Attendance } from '@/components/player/SeasonSoFar'
 import { jobStrip, matchCounts, matchDay, matchTitle, seasonTotals, type PlayerMatch } from '@/lib/player-matches'
 import { useTranslation } from '@/lib/i18n'
+import { CARD, CARD_EDGE, Tile } from '@/components/trak/standard'
 
 /* TRAK-734 (Player look 11/15, index TRAK-723): Stats in the player look, the player's own season, never compared with
    anyone. Four tiles in kit lettering (Matches played of the squad's, Starts, Goals, Assists); Your jobs: Match jobs
@@ -12,7 +13,6 @@ import { useTranslation } from '@/lib/i18n'
    Reports), awards and minutes (L8). One column at every size, as the other player tabs (TRAK-752, TRAK-754). Reads:
    TRAK-705's and the season plan, all read elsewhere already. */
 
-const card = 'rounded-2xl border border-line bg-surface'
 const SQUARE: Record<DidJob, string> = { yes: 'bg-success', partly: 'bg-warning', not_yet: 'bg-line' }
 
 /** A count in kit lettering, with "of 11" beside it when it is out of something. */
@@ -32,10 +32,7 @@ export function SeasonTiles({ matches }: { matches: PlayerMatch[] }) {
     [t('common:matchesPlayed'), c.played, c.of], [t('common:starts'), c.starts], [t('common:goals'), c.goals], [t('common:assists'), c.assists],
   ]
   return <dl className="m-0 grid grid-cols-2 gap-3">{tiles.map(([label, value, of]) =>
-    <div key={label} className={`${card} flex flex-col-reverse items-center gap-2 p-5 text-center laptop:p-6`}>
-      <dt className="text-caption text-ink-3">{label}</dt>
-      <dd className="m-0"><Count value={value} of={of} /></dd>
-    </div>)}
+    <Tile key={label} label={label}>{value}{of !== undefined && <span className="ml-1.5 font-sans text-caption font-normal tracking-normal text-ink-3">{t('common:ofTotal', { total: of })}</span>}</Tile>)}
   </dl>
 }
 
@@ -44,7 +41,7 @@ export function YourJobs({ matches }: { matches: PlayerMatch[] }) {
   const { t } = useTranslation()
   const c = matchCounts(matches)
   const row = 'flex items-center justify-between gap-3 text-body text-ink'
-  return <div className={`${card} grid gap-4 p-5 laptop:p-6`}>
+  return <div className={`${CARD} grid gap-4`}>
     <p className={`${row} m-0`}><span>{t('common:matchJobsDone')}</span><span><Count value={c.jobsDone} of={c.played} size="kit-row" /></span></p>
     {/* At least 24 px a square; a long season wraps onto a second line. */}
     <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(24px,1fr))] gap-1.5 p-0">{jobStrip(matches).map(({ match, did }) => <li key={match.event_id}>
@@ -65,7 +62,7 @@ export function StatRows({ training }: { training: Attendance }) {
   const rows: [string, number, number][] = []
   if (training?.total) rows.push([t('common:trainingsAttended'), training.attended, training.total])
   if (!rows.length) return null
-  return <dl className={`${card} m-0 divide-y divide-line`}>{rows.map(([label, value, of]) =>
+  return <dl className={`${CARD_EDGE} m-0 divide-y divide-line`}>{rows.map(([label, value, of]) =>
     <div key={label} className="flex items-center justify-between gap-3 px-5 py-4 laptop:px-6">
       <dt className="text-body text-ink">{label}</dt>
       <dd className="m-0"><Count value={value} of={of} size="kit-row" /></dd>

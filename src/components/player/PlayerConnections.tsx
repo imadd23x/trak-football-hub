@@ -5,6 +5,7 @@ import { MetadataLabel } from '@/components/trak'
 import { LoadAlert } from '@/components/trak/LoadError'
 import { BoneText, Outline } from '@/components/trak/Outline'
 import { useTranslation } from '@/lib/i18n'
+import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* Who the player is linked to. Moved from Settings to the Profile tab
    (TRAK-71, use-case test 25 Sep). Only active coaches count: a coach who left
@@ -57,7 +58,7 @@ export function PlayerConnections() {
   }, [userId, attempt])
 
   return (
-    <section aria-label="Connections" className="rounded-2xl px-4 pt-4 pb-1 border border-line bg-surface">
+    <section aria-label="Connections" className={`${CARD_EDGE} px-5 pt-5 pb-2 laptop:px-6 laptop:pt-6`}>
       <MetadataLabel text="CONNECTIONS" />
       {state === 'loading' && <Outline label={t('common:loading')}>{[0, 1].map(i => <div key={i} className="py-3"><BoneText className="w-24 text-note" /><BoneText className="w-36 text-caption" /></div>)}</Outline>}
       {state === 'error' && <LoadAlert className="my-3" title="Connections could not be loaded." onRetry={() => setAttempt(value => value + 1)} />}

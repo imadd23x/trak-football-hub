@@ -11,6 +11,7 @@ import { youngSquad } from '@/lib/rating-areas'
 import { reflectionDay, useJoining, useMyReflections } from '@/lib/self-reflection'
 import { reportDate, reportPeriod, useLockedReports, type FamilyReport } from '@/lib/player-report'
 import { dateLocale, useTranslation } from '@/lib/i18n'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-819 (IDP 9/27): Home's ask in the week before a report day, "Your self-reflection" and Start (U12 and under: with
    a parent); once sent, "Self-reflection sent" until the coach sends that day's reports. Nothing with the idp switch off,
@@ -35,7 +36,7 @@ export function ReportWaitingCard({ one }: { one: FamilyReport }) {
   const { t } = useTranslation()
   const coach = coachOf(one)
   return <DetailLink to={reportPath(one.evaluation_id)}
-    className="arc grid gap-3 rounded-2xl border border-line bg-surface p-5 text-left hover:bg-raised focus-visible:ring-2 focus-visible:ring-primary laptop:p-6">
+    className={`arc grid gap-3 ${CARD} text-left hover:bg-raised focus-visible:ring-2 focus-visible:ring-primary`}>
     <span className="flex items-center gap-2">
       <span className="flex-1 text-caption text-ink-3">{reportPeriod(one.report.period_from, one.report.report_day)}</span>
       <StatusPill tone="needs" size="sm">{t('common:new')}</StatusPill>
@@ -82,14 +83,14 @@ export function SelfReflectionCard() {
   if (waiting) return <ReportWaitingCard one={waiting} />
   if (!plan || !day || !sent.data) return null
   const coach = plan.coach_name?.trim()
-  if (sent.data.some(r => r.report_day === day)) return <div className="arc flex items-center gap-3.5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+  if (sent.data.some(r => r.report_day === day)) return <div className={`arc flex items-center gap-3.5 ${CARD}`}>
     <CheckCircle2 size={24} aria-hidden="true" className="flex-none text-success" />
     <div className="grid gap-0.5">
       <p className="m-0 text-body font-medium text-ink">{t('reflection:sent')}</p>
       <p className="m-0 text-caption text-ink-3">{coach ? t('reflection:coachReads', { name: coach }) : t('reflection:coachReadsUnnamed')}</p>
     </div>
   </div>
-  return <section data-lead="" aria-labelledby="home-reflection" className="arc grid gap-3.5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+  return <section data-lead="" aria-labelledby="home-reflection" className={`arc grid gap-3.5 ${CARD}`}>
     <p className="m-0 text-caption text-ink-3">{t('reflection:reportDay', { date: format(parseISO(day), 'EEE d MMM', { locale: dateLocale() }) })}</p>
     <h2 id="home-reflection" className="m-0 text-card font-medium leading-tight text-ink">{t('reflection:yourReflection')}</h2>
     {youngSquad(plan.squad) && <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-line px-3 py-1 text-caption text-ink-2">
@@ -105,7 +106,7 @@ export function JoiningCard() {
   const navigate = useNavigate()
   const joining = useJoining(useFamilyFeature('idp'))
   if (!joining) return null
-  return <section data-lead="" aria-labelledby="home-joining" className="arc grid gap-3.5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+  return <section data-lead="" aria-labelledby="home-joining" className={`arc grid gap-3.5 ${CARD}`}>
     <p className="m-0 text-caption text-ink-3">{t('reflection:threeQuestions')}</p>
     <h2 id="home-joining" className="m-0 text-card font-medium leading-tight text-ink">
       {joining.coach ? t('reflection:tellCoach', { name: joining.coach }) : t('reflection:tellCoachUnnamed')}

@@ -24,6 +24,7 @@ import { EditIcon } from '@/components/trak/IconAction'
 import { EventGroupFields, ScopeChoice } from './EventGroupFields'
 import { i18n, useTranslation } from '@/lib/i18n'
 import { shownTitle } from '@/lib/event-title'
+import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-689 (Imad, 2 Dec): an event's details are filled in and changed on its own page, a group at a time. This is the
    Logistics list of a match's page, a training's page and any other event's page: each group with its pencil, which
@@ -200,7 +201,7 @@ export function EventLogistics({ row }: { row: EventRow }) {
       </div>
     )
   }
-  const card = 'rounded-2xl border border-line bg-surface divide-y divide-line'
+  const card = `${CARD_EDGE} divide-y divide-line`
   return <>
     {/* A laptop: the fixture, then what players are told to bring and know, one card under the other (TRAK-878, N1:
         one column, as Home). A phone: one list. */}

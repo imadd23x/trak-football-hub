@@ -4,14 +4,19 @@ import type { ReactNode } from 'react'
  *  TRAK-981 (Imad, 22 Dec): 18 px medium, sentence case, ink; no small capitals. */
 export const SECTION_LABEL = 'text-heading font-medium text-ink'
 
-export function SectionLabel({ as: Heading = 'h2', id, action, children }: {
+export function SectionLabel({ as: Heading = 'h2', id, bar, action, children }: {
   as?: 'h2' | 'h3'
   id?: string
+  /** A thin bar in the group's colour before the words, for Squad's position groups. */
+  bar?: string
   /** A button on the right, such as "Edit objectives". */
   action?: ReactNode
   children: ReactNode
 }) {
-  const label = <Heading id={id} data-section-label="" className={SECTION_LABEL}>{children}</Heading>
+  const heading = <Heading id={id} data-section-label="" className={SECTION_LABEL}>{children}</Heading>
+  const label = bar ? <div className="flex items-center gap-2">
+    <span aria-hidden="true" className={`h-4 w-[3px] rounded-sm ${bar}`} />{heading}
+  </div> : heading
   if (!action) return label
   return <div className="flex items-center justify-between gap-4">{label}{action}</div>
 }

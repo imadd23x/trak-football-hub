@@ -15,6 +15,7 @@ import { useTranslation } from '@/lib/i18n'
 import { dateTag } from '@/lib/season-plan'
 import { Button } from '@/components/arc/button/button'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /** TRAK-855: on a laptop the frame's top bar is the match's trail ("Events / vs …"), as an event page's; drawn once the
  *  match is known, so the bar never shows an empty title. */
@@ -129,7 +130,7 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
             Season so far's tiles. */}
         {inTopBar ? <FrameTrail title={title} /> : <MatchTrail role={role} title={title} />}
 
-        <div className="rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+        <div className={CARD}>
           <div>
             <p className="text-caption text-ink-3">{formattedDate}</p>
             <div className="flex items-start justify-between mt-2">
@@ -151,7 +152,7 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
           {t(role === 'parent' ? 'family:mdSeeEvaluation_parent' : 'family:mdSeeEvaluation_you')}</Link>}
 
         {/* Match info */}
-        <section aria-labelledby="match-info" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+        <section aria-labelledby="match-info" className={`grid gap-3 ${CARD}`}>
           <h2 id="match-info" className={SECTION_LABEL}>{t('family:mdMatchInfo')}</h2>
           {[
             { label: t('family:mdCompetition'), value: match.competition },
@@ -176,7 +177,7 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
             { label: t('common:goals'), value: match.goals ?? 0 },
             { label: t('common:assists'), value: match.assists ?? 0 },
           ].map(stat => (
-            <div key={stat.label} className="rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+            <div key={stat.label} className={CARD}>
               <dt className="text-caption text-ink-3">{stat.label}</dt>
               <dd className="mt-1 text-card font-medium leading-tight tracking-[-0.01em] text-ink tabular-nums">{stat.value}</dd>
             </div>

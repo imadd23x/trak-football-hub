@@ -5,6 +5,7 @@ import { drillPath, fit, shownDrill, shownLanguage, type LibraryDrill } from '@/
 import { DrillPitch } from './DrillPitch'
 import { CardBookmark } from './BookmarkButton'
 import { CARD_GRID } from '../drill-grid'
+import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-387 (Drill Library 3/11): a picture-first drill card (Kostas, 6 Nov, from Tarek's mockup). The same fit as the
    drill's page, so the card and the page always match. `note` says how a search found it ("Also called waves"). */
@@ -19,7 +20,7 @@ export function DrillCard({ drill, players, level, note = '', footer }: { drill:
   const { details } = fit(drill, players, level, shownLanguage())
   const focus = FOCUS[drill.focus]
   const sub = [note, focus ? t(focus) : ''].filter(Boolean).join(', ')
-  const box = 'overflow-hidden rounded-2xl border border-line bg-surface'
+  const box = `overflow-hidden ${CARD_EDGE}`
   const link = <Link to={drillPath(drill.id)}
     className={`flex flex-col transition-transform active:scale-[.98] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${footer ? 'flex-1 focus-visible:ring-inset' : `h-full ${box}`}`}>
     <DrillPitch drill={drill} players={players} level={level} variant="card" />

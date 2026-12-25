@@ -6,6 +6,7 @@ import { EVAL_WEEKS, evaluationDates, isEvalEvery, type EvalEvery } from '@/lib/
 import { dateLocale, useTranslation } from '@/lib/i18n'
 import { localTodayISO } from '@/lib/event-time'
 import { ReportDaysLine } from './ReportDaysLine'
+import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-364 (Season plan 16/18): "Evaluate each player", the season's rhythm. The line under it says the first or next
    date, or why there's none. The set-up's step 1 and View plan's Edit both use it. TRAK-816 (IDP 6/27): every 4, 6, 8
@@ -54,7 +55,7 @@ export function ReportDaysList({ days, current, dueNow }: {
   const today = localTodayISO()
   if (!days.length) return null
   const stateOf = (d: string) => d === current ? 'next' : (current ? d < current : d <= today) ? 'past' : 'later'
-  return <section aria-labelledby="report-days" className="overflow-hidden rounded-2xl border border-line bg-surface">
+  return <section aria-labelledby="report-days" className={`overflow-hidden ${CARD_EDGE}`}>
     <h2 id="report-days" className="px-5 pb-2 pt-5 text-body font-medium text-ink laptop:px-6">{t('seasonPlan:reportDays')}</h2>
     <ol>{days.map((d, index) => {
       const state = stateOf(d)

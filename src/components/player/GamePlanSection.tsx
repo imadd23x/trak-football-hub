@@ -5,13 +5,13 @@ import type { SharedPlan } from '@/lib/games/share'
 import { shownObjective } from '@/lib/objective-words'
 import { shownJob } from '@/lib/games/job-words'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-286 (Games 4/8): the Game plan on the player's and the parent's event page, once the coach shares it
    (TRAK-282). The player reads the goals and their job, or, left out, the coach's note to them. TRAK-319 (Imad, 30 Oct):
    the parent reads only whether their child starts, is on the bench or isn't in the squad. The coach's Share step
    previews with this same component. TRAK-328 (Imad, 2 Nov): the goals read "Instructions", as on the coach's plan. */
 
-const panel = 'rounded-2xl border border-line bg-surface px-4 py-3'
 
 export function GamePlanSection({ plan, as, coachName, childName, updated = false, jobFirst = false }: {
   plan: SharedPlan
@@ -29,7 +29,7 @@ export function GamePlanSection({ plan, as, coachName, childName, updated = fals
   const id = useId()
   const goals = plan.player?.goals ?? []
   const job = shownJob(plan.player?.job ?? '')
-  const instructions = goals.length > 0 && <div className={panel}>
+  const instructions = goals.length > 0 && <div className={CARD}>
     <h3 className="text-meta font-medium text-ink">{t('family:gpInstructions')}</h3>
     <ol className="mt-2 grid gap-2">
       {goals.map((goal, i) => <li key={i} className="grid gap-1 text-meta">
@@ -45,7 +45,7 @@ export function GamePlanSection({ plan, as, coachName, childName, updated = fals
         {updated && <StatusPill tone="watch" size="sm">{t('common:updated')}</StatusPill>}
       </div>
       {!jobFirst && instructions}
-      <div className={panel}>
+      <div className={CARD}>
         {plan.role === 'not_selected' ? <p className="text-meta font-medium text-ink">{t('common:notInSquadThisWeek')}</p>
           : job ? <>
               <h3 className="text-meta font-medium text-ink">{t('common:yourJob')}{plan.role === 'bench' ? t('family:gpBench') : ''}</h3>

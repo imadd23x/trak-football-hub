@@ -198,7 +198,6 @@ do what its row says.
 | Rule | Issue | Until it lands |
 |---|---|---|
 | One page header | TRAK-982 | Coach: `PageTop`. Other roles: reuse that role's nearest header. Don't draw a ninth |
-| One card shell, three named kinds | TRAK-986 | New cards use `SectionCard`. Don't hand-build a shell |
 | Skeletons on every page | TRAK-990 | A new page loads with a skeleton now |
 | Signed-out pages | TRAK-976 | Reuse the pieces above; don't add to the pages' own styles |
 
@@ -221,19 +220,18 @@ itself on every push. Each rule keeps a count as its ceiling. Over it, the scrip
 the shared piece to use instead. It only reports: it never stops a push or a merge. After its first week Imad decides
 whether it blocks.
 
-When your change lowers a count, lower that ceiling in the script in the same pull request. Cards are counted but not
-warned about until TRAK-986 lands.
+When your change lowers a count, lower that ceiling in the script in the same pull request.
 
 | Rule | Check | Ceiling on 25 Dec 2026 |
 |---|---|---|
 | Colours | no hard-coded colours in screens (also `hard-coded-colours.test.ts`) | 0 |
 | Text sizes | no `text-[…]`, no size outside the named list (also `text-sizes-trak980.test.ts`) | 0 |
 | Weights | only the four weights (the same test) | 0 |
-| Headings | an `<h2>` to `<h6>` uses `SectionLabel` or `SECTION_LABEL`, or is a card's title | 113 |
+| Headings | an `<h2>` to `<h6>` uses `SectionLabel` or `SECTION_LABEL`, or is a card's title | 110 |
 | Buttons | no hand-styled `<button>` outside the shared set (also `buttons-trak985.test.tsx`) | 0 |
-| Cards | no hand-built card shell: 16 px corners, a line and a white fill in one class | 174 |
+| Cards | no hand-built card shell: 16 px corners, a line and a white fill in one class | 0 |
 | Status | no small round chip with words outside `StatusPill` | 12 |
-| Corners | no one-off `rounded-[…]`, unless its sum is in a comment beside it | 20 |
+| Corners | no one-off `rounded-[…]`, unless its sum is in a comment beside it | 0 |
 | Loading words | no "Loading" sentence on a page (also `no-loading-words-trak990.test.ts`) | 0 |
 
 ## Assumed: confirm

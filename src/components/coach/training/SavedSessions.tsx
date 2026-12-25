@@ -21,7 +21,7 @@ import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { useComingUp } from './library/AddToTraining'
 import { putPlanBack, putSessionBack, useDeleteSession, useSavedSessions, useUseSession, type SavedSession } from './useTraining'
 import { weekday } from './SessionBuilder'
-import { IconButton } from '@/components/trak/standard'
+import { CARD, IconButton } from '@/components/trak/standard'
 
 /* TRAK-930 (Coach reimagined Drills 2/3, 19 Dec mockup): the coach's saved sessions on the Drills tab, like saved
    workouts. Each card: its name with a pencil (build it again) and a bin (Undo brings it back), a strip of its parts in
@@ -66,7 +66,7 @@ function SessionCard({ session, onEdit, onDelete, onUse }: { session: SavedSessi
   // A part outside the four (none from the builder) is grey.
   const dot = (part: SavedSession['parts'][number]) => { const kind = kindOfPart(part); return kind ? { style: { background: PRACTICE_KIND_COLOURS[kind] } } : { className: 'bg-ink-3' } }
   const parts = session.parts.filter(p => p.drill)
-  return <article aria-labelledby={`session-${session.id}`} className="flex h-full flex-col gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+  return <article aria-labelledby={`session-${session.id}`} className={`flex h-full flex-col gap-4 ${CARD}`}>
     <div className="-my-2 -mr-2 flex items-center gap-1">
       <h3 id={`session-${session.id}`} className="mr-auto min-w-0 break-words text-heading font-semibold text-ink">{session.name}</h3>
       <IconButton onClick={onEdit} label={t('coachTraining:editSession', { name: session.name })} className="size-10"><Pencil aria-hidden size={17} /></IconButton>

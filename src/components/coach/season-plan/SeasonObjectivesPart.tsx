@@ -14,7 +14,7 @@ import { shownObjective } from '@/lib/objective-words'
 import type { ObjectiveMeasure } from '@/lib/season-objective-measure'
 import { useTranslation } from '@/lib/i18n'
 import { SeasonObjectivesEditor, type EditableObjective } from './SeasonObjectivesEditor'
-import { IconButton } from '@/components/trak/standard'
+import { CARD, IconButton } from '@/components/trak/standard'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-845 (Coach fixes 6/6, Imad 15 Dec): the season objectives on View plan. Pressing one edits it in place, its
@@ -64,17 +64,17 @@ export function SeasonObjectivesPart({ coachId, squad, plan, saved, removed, mea
       </IconButton>
     </div>
     {saved.length === 0
-      ? <p className="rounded-2xl border border-line bg-surface p-5 text-caption text-ink-2 laptop:p-6">{t('seasonPlan:noSeasonObjectivesYet')}</p>
+      ? <p className={`${CARD} text-caption text-ink-2`}>{t('seasonPlan:noSeasonObjectivesYet')}</p>
       : <ol className="grid gap-4 laptop:grid-cols-3">{saved.map(o => {
         const m = measures?.get(o.id)
-        return <li key={o.id} className="flex flex-col gap-2.5 rounded-2xl border border-line bg-surface p-5">
+        return <li key={o.id} className={`flex flex-col gap-2.5 ${CARD}`}>
           {o.phase && phaseLabel(o.phase) && <StatusPill tone="fact">{phaseLabel(o.phase)}</StatusPill>}
           <h3 className="text-heading font-semibold leading-snug text-ink">{shownObjective(o.title)}</h3>
           {o.looks_like && <p className="text-caption text-ink-2">{shownObjective(o.looks_like)}</p>}
           {measures && <div className="mt-auto flex items-center gap-3 border-t border-line/60 pt-3.5">
             {m?.matches ? <>
               <span aria-hidden="true" className="flex min-w-0 flex-wrap gap-1">{Array.from({ length: m.matches }, (_, i) =>
-                <i key={i} className={`size-3 rounded-[3px] ${i < m.worked ? 'bg-brand' : 'bg-line'}`} />)}</span>
+                <i key={i} className={`size-3 rounded ${i < m.worked ? 'bg-brand' : 'bg-line'}`} />)}</span>
               <span className="inline-flex shrink-0 items-baseline gap-1.5 whitespace-nowrap text-meta text-ink-2">
                 <b className="font-kit kit-row font-normal leading-none text-ink">{t('seasonPlan:objWorked', { worked: m.worked, count: m.matches })}</b>{t('seasonPlan:objWorkedWord')}
               </span>

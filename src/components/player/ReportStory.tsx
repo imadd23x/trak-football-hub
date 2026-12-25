@@ -18,7 +18,7 @@ import { bandWord } from '@/lib/band-words'
 import { useFit } from '@/components/player/use-fit'
 import { dateLocale, useTranslation } from '@/lib/i18n'
 import { shownObjective } from '@/lib/objective-words'
-import { IconButton, TextButton } from '@/components/trak/standard'
+import { CARD, Tile, IconButton, TextButton } from '@/components/trak/standard'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-733 (Player look 10/15, index TRAK-723): a report in the player look, told one thing at a time on a phone.
@@ -37,7 +37,6 @@ import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
    then Your objectives (the coach's word and the player's own), From your coach and Next period's objectives with
    their dates; the laptop page shows the same, in that order. */
 
-const tile = 'grid content-start gap-1 rounded-2xl border border-line bg-surface p-4'
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]!.toUpperCase()).join('')
 const dayOf = (iso: string) => format(parseISO(iso), 'EEE d MMM', { locale: dateLocale() })
 
@@ -81,7 +80,7 @@ function Game({ one, heading = true }: { one: FamilyReport; heading?: boolean })
   return <section aria-labelledby="story-game" data-story="game" className="grid content-start gap-4">
     {heading ? <StepHeading><span id="story-game">{t('common:yourGame')}</span></StepHeading>
       : <h2 id="story-game" className={`m-0 ${SECTION_LABEL}`}>{t('common:yourGame')}</h2>}
-    {now && <div className="rounded-2xl border border-line bg-surface p-5"><BandBars assessment={now} before={before} steps /></div>}
+    {now && <div className={CARD}><BandBars assessment={now} before={before} steps /></div>}
     {chips(t('common:movedUpLabel'), up, 'good')}
     {chips(t('common:movedDownLabel'), down, 'watch')}
   </section>
@@ -100,16 +99,10 @@ function Did({ one, heading = true }: { one: FamilyReport; heading?: boolean }) 
     {heading ? <StepHeading><span id="story-did">{t('common:whatYouDid')}</span></StepHeading>
       : <h2 id="story-did" className={`m-0 ${SECTION_LABEL}`}>{t('common:whatYouDid')}</h2>}
     {counts.length > 0 && <dl className="m-0 grid grid-cols-2 gap-3">
-      {counts.map(([label, n, total]) => <div key={label} className={`${tile} flex flex-col-reverse items-center justify-items-center text-center`}>
-        <dt className="text-caption text-ink-3">{label}</dt>
-        <dd className="m-0 flex items-baseline justify-center gap-1.5 text-ink">
-          <span className="font-kit kit-card leading-none">{n}</span>
-          <span className="text-caption text-ink-3">{t('common:ofTotal', { total })}</span>
-        </dd>
-      </div>)}
+      {counts.map(([label, n, total]) => <Tile key={label} label={label}>{n}<span className="ml-1.5 font-sans text-caption font-normal tracking-normal text-ink-3">{t('common:ofTotal', { total })}</span></Tile>)}
     </dl>}
     {one.report.objectives.length > 0 && <ul aria-label={t('common:objectivesInReport')} className="m-0 grid list-none gap-3 p-0">
-      {one.report.objectives.map(o => <li key={o.id} className={`${tile} gap-2`}>
+      {one.report.objectives.map(o => <li key={o.id} className={`grid content-start gap-2 ${CARD}`}>
         <span className="text-body font-medium text-ink">{shownObjective(o.title)}</span>
         <ObjectivePath label={shownObjective(o.title)} now={o.now} before={o.at_last_report} />
       </li>)}
@@ -139,7 +132,7 @@ function Objectives({ one, heading = true }: { one: FamilyReport; heading?: bool
   return <section aria-labelledby="story-objectives" data-story="objectives" className="grid content-start gap-4">
     <Heading id="story-objectives" big={heading}>{t('common:yourObjectives')}</Heading>
     <ul className="m-0 grid list-none gap-3 p-0">
-      {one.report.objectives.map(o => <li key={o.id} className={tile}><ObjectiveItem o={o} reader={reader} /></li>)}
+      {one.report.objectives.map(o => <li key={o.id} className={`grid content-start gap-1 ${CARD}`}><ObjectiveItem o={o} reader={reader} /></li>)}
     </ul>
   </section>
 }
@@ -150,7 +143,7 @@ function Next({ one, heading = true }: { one: FamilyReport; heading?: boolean })
   return <section aria-labelledby="story-next" data-story="next" className="grid content-start gap-4">
     <Heading id="story-next" big={heading}>{t('common:nextObjectives')}</Heading>
     <p className="m-0 text-caption text-ink-3">{nextDates(one.report)}</p>
-    <div className="rounded-2xl border border-line bg-surface p-4">
+    <div className={CARD}>
       <NextObjectives report={one.report} reader={readerOf('player', one.report.player_name, one.coachName)} />
     </div>
   </section>
@@ -161,14 +154,14 @@ function Homework({ one, heading = true }: { one: FamilyReport; heading?: boolea
   const { t } = useTranslation()
   return <section aria-labelledby="story-homework" data-story="homework" className="grid content-start gap-4">
     <Heading id="story-homework" big={heading}>{t('common:homework')}</Heading>
-    <div className="rounded-2xl border border-line bg-surface p-4"><ReportHomework report={one.report} /></div>
+    <div className={CARD}><ReportHomework report={one.report} /></div>
   </section>
 }
 
 function CoachSaid({ one, big }: { one: FamilyReport; big: boolean }) {
   const { t } = useTranslation()
   const name = one.coachName?.trim()
-  return <div className={big ? 'grid gap-4' : 'grid gap-3 rounded-2xl border border-line bg-surface p-5'}>
+  return <div className={big ? 'grid gap-4' : `grid gap-3 ${CARD}`}>
     {name && <p className="m-0 flex items-center gap-3 text-body font-medium text-ink">
       <span aria-hidden="true" className="grid size-9 place-items-center rounded-full border border-line bg-raised text-note text-ink-2">{initials(name)}</span>
       {t('common:coachNamed', { name })}

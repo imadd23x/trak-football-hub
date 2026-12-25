@@ -41,7 +41,7 @@ import { Textarea } from '@/components/arc/textarea/textarea'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { MoveIcon, RemoveIcon } from '@/components/trak/IconAction'
 import { PlanReview, type ReviewRow } from '@/components/arc/blocks/plan-review/plan-review'
-import { TextButton } from '@/components/trak/standard'
+import { CARD, TextButton } from '@/components/trak/standard'
 
 /* TRAK-340 (Training redo 2/5, spec TRAK-338, 2 Nov prototype): Plan session. A plan is a list of parts; the coach goes
    through them one step each, then Review, and saves the plan whole. A new plan starts from the parts the coach saved
@@ -264,7 +264,7 @@ function PlannerBody({ training, saved, draft, past, players, open, logistics, c
 
     {/* Plan session one column (25 Nov mockup): the part being planned across the page, Your session under it. */}
     {part ? <>
-      <section aria-label={partName(part.name)} className="arc grid min-w-0 gap-5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+      <section aria-label={partName(part.name)} className={`arc grid min-w-0 gap-5 ${CARD}`}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="grid min-w-0 gap-1">
             <p className="text-caption font-medium text-ink-2">{[t('coachTraining:partOf', { n: step + 1, total: parts.length }), partNote(part.type)].filter(Boolean).join(', ')}</p>

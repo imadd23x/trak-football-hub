@@ -36,6 +36,7 @@ import { useSeenMarks } from '@/lib/seen-marks'
 import { updatedWords } from '@/components/trak/UpdatedBadge'
 import { dateLocale, useTranslation } from '@/lib/i18n'
 import { shownObjective } from '@/lib/objective-words'
+import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-736 (Player look 13/15, index TRAK-723): Home in the player look, answering "what's next for me?" first. The
    parts, in this order on phone and laptop (L13): the next match on the stadium photo (else the next event of any kind
@@ -45,7 +46,6 @@ import { shownObjective } from '@/lib/objective-words'
    lettering). The face, name and level block leaves Home: the top bar and the card carry them. */
 
 export const eventPath = (event: { id: string }) => `/player/events/${encodeURIComponent(event.id)}`
-const card = 'rounded-2xl border border-line bg-surface'
 export const headLink = 'rounded-md text-caption font-medium text-ink-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary'
 const match = (event: PlayerEvent) => event.kind === 'match' || event.kind === 'tournament'
 /** TRAK-827: moved to my-season, for Home's homework. */
@@ -118,7 +118,7 @@ export function MatchdayDetails({ event, childId }: { event: PlayerEvent; childI
     [<Shirt key="i" size={16} />, t('coachSchedule:kit'), kit],
   ] as const).filter(([, , value]) => value)
   return <>
-    {facts.length > 0 && <ul aria-label={t('common:eventFacts')} className={`m-0 list-none divide-y divide-line p-0 ${card}`}>
+    {facts.length > 0 && <ul aria-label={t('common:eventFacts')} className={`m-0 list-none divide-y divide-line p-0 ${CARD_EDGE}`}>
       {facts.map(([icon, label, value]) => <li key={label} className="flex items-start gap-3 px-4 py-3 text-body">
         <span aria-hidden="true" className="mt-0.5 flex-none text-ink-3">{icon}</span>
         <span className="w-16 flex-none text-ink-3">{label}</span>
@@ -253,7 +253,7 @@ export function FromCoach({ childId }: { childId: string }) {
         {items.length}
       </span>
     </span></SectionLabel>
-    <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${card}`}>
+    <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${CARD_EDGE}`}>
       {items.map((item, index) => <li key={item.key} className={index === next ? undefined : 'pine-buttons'}>{item.node}</li>)}
     </ul>
   </section>
@@ -266,7 +266,7 @@ export function WorkingOn() {
   const open = (read.data?.objectives ?? []).filter(objective => objective.status !== 'met')
   return <Section label={t('common:workingOnNow')} action={<Link to="/player/development" className={headLink}>{t('nav:development')}</Link>}
     read={read} empty={t('common:noObjectivesYet')} isEmpty={() => !open.length}>
-    {() => <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${card}`}>
+    {() => <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${CARD_EDGE}`}>
       {open.map(objective => {
         const { now, before } = objectiveSteps(objective)
         return <li key={objective.id}>
@@ -302,7 +302,7 @@ export function YourSeason({ childId }: { childId: string }) {
       const c = seasonTotals(matches)
       const counts: [string, number][] = [[t('nav:matches'), c.played], [t('common:goals'), c.goals], [t('common:assists'), c.assists],
         [t('nav:trainings'), training?.attended ?? 0]]
-      return <dl className={`m-0 grid grid-cols-2 gap-[5px] p-[5px] tablet:grid-cols-4 ${card}`}>{counts.map(([label, value]) =>
+      return <dl className={`m-0 grid grid-cols-2 gap-[5px] p-[5px] tablet:grid-cols-4 ${CARD_EDGE}`}>{counts.map(([label, value]) =>
         <div key={label} className="flex flex-col-reverse items-center gap-1 rounded-[var(--radius-menu-item)] bg-raised px-3 py-4 text-center">
         <dt className="text-caption text-ink-3">{label}</dt>
         <dd data-figure="" className="m-0 font-kit kit-card leading-none text-ink">{value}</dd>

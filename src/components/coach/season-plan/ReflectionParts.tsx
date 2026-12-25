@@ -10,13 +10,14 @@ import { lineWord } from '@/lib/position-words'
 import { progressLabel, type Progress } from '@/lib/objective-progress'
 import { dateLocale, useTranslation } from '@/lib/i18n'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-821 (IDP 11/27): report day with the players' self-reflections. The day shows how many are in, with Remind for
    the rest; a player's page shows theirs (went best, found hard and why, and what they want to work on next with Add,
    or where they want to play next for U12 and under); and each objective keeps the player's word hidden until the
    coach has picked theirs. */
 
-const card = 'grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6'
+const card = `grid gap-4 ${CARD}`
 
 /** "9 of 16 self-reflections", and Remind for the players who haven't sent theirs. TRAK-833: with no report day, "7 of
  *  12 told you about their game", their answers on joining. */

@@ -14,6 +14,7 @@ import { LanguageSwitch } from '@/components/trak/LanguageSwitch';
 import { Button } from '@/components/arc/button/button';
 import { linkWithLanguage } from '@/lib/email-language';
 import { IconButton, RowButton, TextButton } from '@/components/trak/standard';
+import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 const IS_DEV = import.meta.env.DEV;
 
@@ -302,7 +303,7 @@ function RegisterView({
             key={r.role}
             onClick={() => onRoleSelect(r.role)}
             // TRAK-857: two equal choices, so the same plain card (white, line edge).
-            className="group w-full flex items-center gap-4 text-left rounded-2xl border border-line bg-surface px-4 py-[14px] transition-all hover:border-line-strong active:scale-[0.98]"
+            className={`group w-full flex items-center gap-4 text-left ${CARD_EDGE} px-4 py-[14px] transition-all hover:border-line-strong active:scale-[0.98]`}
           >
             <div className="w-10 h-10 rounded-xl bg-raised flex items-center justify-center flex-shrink-0">
               {r.icon}

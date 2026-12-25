@@ -9,6 +9,7 @@ import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { usePlansReady } from '@/lib/player-plans'
 import { LoadAlert } from '@/components/trak/LoadError'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 type Row = { session_id: string; session_date: string; attendance: string }
 
@@ -33,7 +34,7 @@ export function TeamTraining({ childId }: { childId: string }) {
   const { count, rows } = query.data ?? { count: null, rows: [] }
   // TRAK-601: a past training with a plan links to it, by its register (the player's own; plans read nothing for others).
   const planFor = usePlansReady().data?.bySession
-  return <section aria-labelledby="team-training" className="rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+  return <section aria-labelledby="team-training" className={CARD}>
     <div className="flex items-baseline justify-between gap-3">
       <h2 id="team-training" className={SECTION_LABEL}>{t('common:teamTraining')}</h2>
       {count && <span className="text-caption text-ink-3 tabular-nums">{t('common:attendedOf', { attended: count.attended, total: count.total })}</span>}

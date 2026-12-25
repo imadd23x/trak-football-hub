@@ -38,6 +38,7 @@ import { shownTitle } from '@/lib/event-title'
 import { dayAtTime } from '@/lib/day-at-time'
 import { LoadAlert } from '@/components/trak/LoadError'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-295 (Training 2/5, spec TRAK-293, mockup boards 3A and 5): a training's plan; only the coach sees it. TRAK-298
    (Training 5/5): the page runs the loop: Who's here opens the existing register, and the training closes on its own
@@ -212,7 +213,7 @@ function TrainingPage({ training, plan }: { training: Row; plan: Plan | null }) 
 function PlanGotIt({ training, plan }: { training: Row; plan: Plan }) {
   const { t } = useTranslation()
   const day = shortDay(plan.updatedAt)
-  return <section aria-label={t('coachTasks:whoSaidGotIt')} className="mt-4 mb-5 grid gap-1 rounded-2xl border border-line bg-surface px-5 pt-4 pb-2 laptop:px-6">
+  return <section aria-label={t('coachTasks:whoSaidGotIt')} className={`mt-4 mb-5 grid gap-1 ${CARD_EDGE} px-5 pt-4 pb-2 laptop:px-6`}>
     <p className="text-caption text-ink-3">{training.squad ? t('coachTasks:sharedWith', { squad: training.squad, day }) : t('coachTasks:sharedWithSquad', { day })}</p>
     <WhoAnswered about={training.id} label={t('coachTasks:whoSaidGotIt')} name={shownTitle(training)} />
   </section>
@@ -225,7 +226,7 @@ function AfterNotes({ training, planned, onReview }: { training: Row; planned: b
   const saved = notes.data?.get(training.id)
   const answer = againLabel(saved?.again)
   if (notes.isPending || (saved && !answer && !saved.note)) return null
-  return <section aria-labelledby="notes" className="arc grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+  return <section aria-labelledby="notes" className={`arc grid gap-4 ${CARD}`}>
     <h2 id="notes" className={SECTION_LABEL}>{t('coachTraining:loopNotes')}</h2>
     {saved ? <p className="flex flex-wrap items-center gap-2 text-caption text-ink-2">
       {answer && <StatusPill tone="fact" size="sm">{t('coachTraining:runItAgain', { answer: shown(TRAINING_WORD, answer) })}</StatusPill>}
@@ -241,7 +242,7 @@ function Cancelled({ plan }: { plan: Plan | null }) {
   const practices = fromSaved(plan?.practices ?? [])
   return <div className="grid gap-4 pt-4">
     <p className="text-body text-ink-2">{t('coachTraining:cancelledCantChange')}</p>
-    {practices.length > 0 && <ol aria-label={t('coachMatches:thePlan')} className="arc grid divide-y divide-line rounded-2xl border border-line bg-surface px-5 laptop:px-6">
+    {practices.length > 0 && <ol aria-label={t('coachMatches:thePlan')} className={`arc grid divide-y divide-line ${CARD_EDGE} px-5 laptop:px-6`}>
       {practices.map((practice, i) => <li key={i} className="py-3 text-body text-ink">{t('coachHome:minutes', { count: practice.minutes })}: {practice.name}</li>)}
     </ol>}
   </div>
@@ -296,7 +297,7 @@ function PitchView({ training, plan }: { training: Training; plan: Plan | null }
           const details = isClub ? [practice.time_label, practice.numbers?.trim()].filter(Boolean).join(', ') : detailsLine(practice)
           const picture = own ? <ClubPicture src={own.pictures[0] ? pictures.data?.[own.pictures[0]] : undefined} />
             : lib && size.isSuccess ? <DrillPitch drill={lib} players={players} level={practice.trak_level ?? 3} variant="card" /> : null
-          return <li key={i} className="flex flex-wrap gap-4 rounded-2xl border border-line bg-surface p-4 tablet:flex-nowrap tablet:p-5">
+          return <li key={i} className={`flex flex-wrap gap-4 ${CARD} tablet:flex-nowrap`}>
             <div className="w-16 flex-none text-center">
               {starts[i] && <p className="text-body font-medium text-brand">{starts[i]}</p>}
               <p className="text-title font-medium leading-none text-ink">{practice.minutes}</p>

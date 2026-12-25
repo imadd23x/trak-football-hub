@@ -9,7 +9,7 @@ import { useFeatureState } from '@/components/trak/parked'
 import { planLabel, seasonLeft, seasonProgress, shortDate, useSeasonPlan, weeksLeft, type SeasonPlan } from '@/lib/season-plan'
 import { useTranslation } from '@/lib/i18n'
 import { PlanDropdown } from './PlanDropdown'
-import { IconButton, RowButton } from '@/components/trak/standard'
+import { CARD, CARD_EDGE, IconButton, RowButton } from '@/components/trak/standard'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-361 (Season plan 13/18, spec TRAK-348): the season plan's card under Needs you, where the academy's switch is
@@ -23,7 +23,7 @@ import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
    from those matches only (the share that Worked: Good, Watch, At risk), with Arc's donut; a result's instruction
    names the season objective it carried. */
 
-const card = 'arc grid gap-3 rounded-2xl border border-line bg-surface p-4'
+const card = `arc grid gap-3 ${CARD}`
 const storeKey = (coachId: string, squad: string) => `trak.season-plan-card.${coachId}.${squad}`
 function remembered(coachId: string, squad: string) {
   try { return localStorage.getItem(storeKey(coachId, squad)) === 'open' } catch { return false }
@@ -142,12 +142,12 @@ function SquadPlanCard({ coachId, squad, onOpen, className }: { coachId: string;
 }
 
 /** A row's card, and the row inside it. */
-const ROW_CARD = 'arc relative overflow-hidden rounded-2xl border border-line bg-surface'
+const ROW_CARD = `arc relative overflow-hidden ${CARD_EDGE}`
 const ROW = 'relative flex flex-wrap items-center gap-x-3.5 gap-y-3 p-4 laptop:flex-nowrap laptop:gap-x-5 laptop:px-5 laptop:py-[18px]'
 
 /** TRAK-922: the squad's number in a pine square ("18" for U18); a squad with no number, its first letters. */
 function SquadMark({ squad }: { squad: string }) {
-  return <span aria-hidden="true" className="grid size-[38px] flex-none place-items-center rounded-[10px] bg-brand font-kit kit-row leading-none text-on-brand">
+  return <span aria-hidden="true" className="grid size-[38px] flex-none place-items-center rounded-xl bg-brand font-kit kit-row leading-none text-on-brand">
     {squad.match(/\d+/)?.[0] ?? squad.trim().slice(0, 2).toUpperCase()}
   </span>
 }
@@ -198,7 +198,7 @@ function PlanCardOutline({ label, className }: { label: string; className?: stri
 /** Its blocks alone, for Home's outline. On a phone the weeks left are under the name, the season's line under them. */
 export const PlanCardBones = () => <div className={ROW_CARD}>
   <div className={ROW}>
-    <Bone className="size-[38px] flex-none rounded-[10px]" />
+    <Bone className="size-[38px] flex-none rounded-xl" />
     <span className="grid min-w-[200px] flex-1 gap-1 laptop:w-[240px] laptop:flex-none"><BoneText className="w-48 text-heading" /><Bone className="h-[26px] w-32 rounded-full" /></span>
     <span className="order-last grid basis-full gap-1.5 laptop:order-none laptop:flex-1 laptop:basis-auto laptop:pr-24"><Bone className="h-[3px] w-full rounded-full" />
       <span className="flex justify-between"><BoneText className="w-9 text-note" /><BoneText className="w-7 text-note" /></span></span>

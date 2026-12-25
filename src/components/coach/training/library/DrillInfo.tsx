@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { DETAILS, detailName, type Changed, type Details, type LibraryDrill } from '@/lib/training/library'
 import { useLanguage, useTranslation } from '@/lib/i18n'
-import { HEADING } from '@/components/coach/pitch-ready'
+import { SECTION_LABEL } from '@/components/trak/standard'
 
 /* TRAK-392 (Drill Library 7/11): the parts of a drill shown both on its page (TRAK-389) and in Plan session's View
    drill pop-up, so the two read the same: what the last press changed, the five details with the changed ones marked,
@@ -41,15 +41,15 @@ export function AboutDrill({ drill }: { drill: LibraryDrill }) {
   const id = useId()
   return <>
     <section aria-labelledby={`${id}-why`} className="grid gap-1.5">
-      <h2 id={`${id}-why`} className={HEADING}>{t('coachTraining:libWhyWorks')}</h2>
+      <h2 id={`${id}-why`} className={SECTION_LABEL}>{t('coachTraining:libWhyWorks')}</h2>
       <p className="text-heading text-ink">{drill.why}</p>
     </section>
     <section aria-labelledby={`${id}-how`} className="grid gap-1.5">
-      <h2 id={`${id}-how`} className={HEADING}>{t('coachTraining:libHowToPlay')}</h2>
+      <h2 id={`${id}-how`} className={SECTION_LABEL}>{t('coachTraining:libHowToPlay')}</h2>
       <ol className="grid list-decimal gap-2 pl-5 text-body text-ink marker:text-ink-3">{drill.how.map(line => <li key={line}>{line}</li>)}</ol>
     </section>
     <section aria-labelledby={`${id}-watch`} className="grid gap-1.5">
-      <h2 id={`${id}-watch`} className={HEADING}>{t('coachTraining:libWatchFor')}</h2>
+      <h2 id={`${id}-watch`} className={SECTION_LABEL}>{t('coachTraining:libWatchFor')}</h2>
       <ul className="grid list-disc gap-1.5 pl-5 text-body text-ink marker:text-brand">{drill.watch.map(w => <li key={w}>{w}</li>)}</ul>
     </section>
   </>

@@ -5,6 +5,7 @@ import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { FamilyRows } from './FamilyPage'
 import { BoneText } from './Outline'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-992 (design rules, 23 Dec; docs/design-system/navigation-and-basics.md, Settings): one Settings design on
    every role. On a phone, a card of rows and each row opens its own page; on a laptop, the same rows as a list beside
@@ -26,12 +27,11 @@ export interface SettingsItem {
 /** The row an address opens: /settings/language opens "language". */
 export const openedItem = (items: SettingsItem[], id: string | undefined) => items.find(item => item.id === id && item.content)
 
-const CARD = 'rounded-2xl border border-line bg-surface'
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 /** The person's card above the rows: their mark, their name and up to two lines. `reading`: the two lines aren't in yet. */
 export function PersonCard({ mark, name, lines, reading = false }: { mark: ReactNode; name: string; lines: (string | null | undefined | false)[]; reading?: boolean }) {
-  return <section className={`${CARD} flex items-center gap-4 p-5 laptop:p-6`}>
+  return <section className={`${CARD} flex items-center gap-4`}>
     {mark}
     <div className="grid min-w-0 gap-0.5">
       <p className="truncate text-card font-medium tracking-[-0.01em] text-ink">{name}</p>
@@ -42,7 +42,7 @@ export function PersonCard({ mark, name, lines, reading = false }: { mark: React
 
 /** A group on a row's page: a card on a phone. On a laptop the pane is the card, so the group is flat in it. */
 export function SettingsCard({ className = '', children }: { className?: string; children: ReactNode }) {
-  return <div className={`${CARD} px-5 laptop:rounded-none laptop:border-0 laptop:bg-transparent laptop:px-0 ${className}`}>{children}</div>
+  return <div className={`${CARD_EDGE} px-5 laptop:rounded-none laptop:border-0 laptop:bg-transparent laptop:px-0 ${className}`}>{children}</div>
 }
 
 export function SettingsList({ items, open, to, label }: {
@@ -62,8 +62,8 @@ export function SettingsList({ items, open, to, label }: {
           ({ key: id, label: name, value, icon: <Icon />, to: href ?? (content ? to(id) : undefined) }))} /></nav>
   }
   const shown = opened ?? items.find(item => item.content)
-  const line = 'flex min-h-11 items-center gap-3 rounded-[10px] px-3 py-1.5 text-body text-ink'
-  return <div className={`${CARD} grid grid-cols-[280px_minmax(0,1fr)] overflow-hidden`}>
+  const line = 'flex min-h-11 items-center gap-3 rounded-xl px-3 py-1.5 text-body text-ink'
+  return <div className={`${CARD_EDGE} grid grid-cols-[280px_minmax(0,1fr)] overflow-hidden`}>
     <nav aria-label={label} className="grid content-start gap-0.5 border-r border-line p-3">
       {items.map(({ id, label: name, value, icon: Icon, content, href }) => {
         // Words beside the name shorten to fit. A status keeps its size: one too long for the line sits under the name.

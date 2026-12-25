@@ -11,6 +11,7 @@ import { planTask, usePlayerPlan, workingOn } from '@/lib/player-plans'
 import { DrillCard } from '@/components/trak/DrillCard'
 import type { PlayerEvent } from '@/lib/player-events'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-601 (coach–player P13, Makis's list of 23 Nov; Imad, 27 Nov: drills and set-up): a training's plan as its squad's
    players read it. One Got it for the whole plan, at the top: Updated and asked again after the coach saves a change,
@@ -31,7 +32,7 @@ export function TrainingPlan({ event }: { event: PlayerEvent }) {
   if (event.kind !== 'training') return null
   if (plan.isError) return <LoadError what={t('common:theTrainingPlan')} onRetry={() => plan.refetch()} retrying={plan.isFetching} />
   if (!plan.data?.length) return null
-  return <section aria-labelledby="training-plan" className="arc grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+  return <section aria-labelledby="training-plan" className={`arc grid gap-4 ${CARD}`}>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 id="training-plan" className={SECTION_LABEL}>{t('common:trainingPlan')}</h2>
       {task && <GotIt task={task} offline={!online} onSaid={setSaid} />}

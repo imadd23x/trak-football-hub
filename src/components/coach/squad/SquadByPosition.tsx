@@ -1,9 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { FaceDrawing } from '@/components/trak/PlayerFace'
-import { CARD, SectionHeading } from '@/components/coach/pitch-ready'
 import { squadByPosition, type ClusterKey } from '@/lib/squad/by-position'
 import { useTranslation } from '@/lib/i18n'
-import { Chip, RowButton } from '@/components/trak/standard'
+import { CARD, Chip, RowButton, SectionLabel } from '@/components/trak/standard'
 
 type Player = { id: string; player_name: string; position: string | null; shirt_number: number | null }
 
@@ -52,15 +51,15 @@ export function SquadByPosition({ players, waiting, flags, onOpen }: {
     </div>
 
     {/* As the season plan's Squad readiness: two cards side by side on a wide screen. */}
-    {shown.length === 0 ? <p className={`${CARD} p-5 text-body font-semibold text-ink-2`}>{t('coachSquad:noOneMatches')}</p>
+    {shown.length === 0 ? <p className={`${CARD} text-body font-semibold text-ink-2`}>{t('coachSquad:noOneMatches')}</p>
       : <div className="grid grid-cols-1 items-start gap-6 sm:gap-7 xl:grid-cols-2">{shown.map(group => {
         const id = `squad-cluster-${group.key}`
         return <section key={group.key} aria-labelledby={id} className="grid gap-3.5">
-          <SectionHeading id={id} bar={CLUSTER[group.key].bar}>
+          <SectionLabel id={id} bar={CLUSTER[group.key].bar}>
             {t(CLUSTER[group.key].word)} <span className="text-ink-3">({group.players.length})</span>
-          </SectionHeading>
+          </SectionLabel>
           <ul aria-label={t(CLUSTER[group.key].word)}
-            className={`${CARD} m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-x-3 gap-y-5 p-4 sm:p-6`}>
+            className={`${CARD} m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-x-3 gap-y-5`}>
             {group.players.map(p => <li key={p.id} className="flex justify-center">
               <RowButton title={p.player_name} onClick={() => onOpen(p.id)}
                 label={p.shirt_number != null ? t('coachSquad:playerTile', { name: p.player_name, shirt: p.shirt_number })

@@ -7,6 +7,7 @@ import { MAX_SEASON_OBJECTIVES, OBJECTIVE_LINE_MAX, OBJECTIVE_TITLE_MAX, PHASES,
 import { useTranslation } from '@/lib/i18n'
 import { AddChip } from '../AddChip'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-350's season objectives card, which TRAK-356's Edit after sharing shares: up to three, each a title and what it
    looks like, from the mockup's six or the coach's own. Before the first share an objective is deleted; after it, it
@@ -35,7 +36,7 @@ export function SeasonObjectivesEditor({ objectives, focusKey, removeWord, onCha
   const set = (key: string, patch: Partial<EditableObjective>) => onChange(objectives.map(o => (o.key === key ? { ...o, ...patch } : o)))
 
   return (
-    <section aria-labelledby="season-objectives" className={bare ? 'grid gap-4' : 'grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6'}>
+    <section aria-labelledby="season-objectives" className={bare ? 'grid gap-4' : `grid gap-4 ${CARD}`}>
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="season-objectives" className={bare ? 'sr-only' : SECTION_LABEL}>{t('seasonPlan:seasonObjectives')}</h2>
         <span className="text-caption text-ink-3">{t('seasonPlan:countOfMax', { count: objectives.length, max: MAX_SEASON_OBJECTIVES })}</span>

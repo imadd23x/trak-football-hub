@@ -11,6 +11,7 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { ObjectiveStatusChip } from '@/components/player/ObjectiveStatusChip'
 import { FamilySeasonCard } from '@/components/parent/FamilySeasonCard'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 vi.mock('@/lib/my-season', async original => ({
   ...(await original<typeof import('@/lib/my-season')>()),
@@ -54,7 +55,7 @@ describe('TRAK-855 parent Home in light Pine', () => {
   it('P5: a For you card has the thin line edge, not a heavier one', () => {
     const forYou = source('src/components/trak/ForYou.tsx')
     expect(forYou).not.toContain('border-[1.5px]')
-    expect(forYou).toMatch(/rounded-2xl border border-line bg-surface/)
+    expect(forYou).toMatch(/className=[^\n]*\$\{CARD\}/)
   })
 
   it('P2 + P5: Recognition is a sentence-case heading over a white family card', () => {
@@ -63,12 +64,12 @@ describe('TRAK-855 parent Home in light Pine', () => {
     expect(home).not.toContain('recognitionCaps')
     expect(block).not.toMatch(/MetadataLabel|bg-card border border-border/)
     expect(block).toMatch(/familyH2[\s\S]{0,80}family:recognition/)
-    expect(block).toContain('familyCard')
+    expect(block).toContain('CARD')
   })
 
   it('P4: the calendar offer is a white card, not a tinted box', () => {
     const prompt = source('src/components/trak/AddToCalendar.tsx').split('export function CalendarHomePrompt')[1]
     expect(prompt).not.toMatch(/--t-brand\) \/ 0\.0\d/)
-    expect(prompt).toMatch(/rounded-2xl border border-line bg-surface/)
+    expect(prompt).toMatch(/className=[^\n]*\$\{CARD\}/)
   })
 })

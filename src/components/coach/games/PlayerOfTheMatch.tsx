@@ -10,6 +10,7 @@ import { Select } from '@/components/arc/select/select'
 import { useTranslation } from '@/lib/i18n'
 import { useAwardsBlocked } from '@/lib/player-awards'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-746 (Awards 3/5, index TRAK-743): Player of the match, on a played match's Evaluation tab once the evaluation is
    published (Tarek, 5 Dec; not on a draft), where the academy's awards switch is on. The coach selects one of the players in the match; then the card says
@@ -58,7 +59,7 @@ export function PlayerOfTheMatch({ eventId, players }: { eventId: string; player
   const submit = () => { setProblem(null); if (!pick) setProblem(t('coachTasks:needPlayer')); else give.mutate(pick) }
 
   return (
-    <section aria-label={title} className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6 tablet:flex tablet:flex-wrap tablet:items-center">
+    <section aria-label={title} className={`grid gap-3 ${CARD} tablet:flex tablet:flex-wrap tablet:items-center`}>
       <h2 className={`${SECTION_LABEL} tablet:mr-auto`}>{title}</h2>
       {shown
         ? <div className="flex min-w-0 items-center gap-3">

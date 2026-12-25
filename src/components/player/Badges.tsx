@@ -15,7 +15,7 @@ import {
 import { BADGE_EDGE, BADGE_METAL } from '@/lib/fixed-colours'
 import { frontNow, pinFront, pinsWork, turnPin } from '@/components/player/badge-pin'
 import { useTranslation } from '@/lib/i18n'
-import { RowButton } from '@/components/trak/standard'
+import { CARD, CARD_EDGE, RowButton } from '@/components/trak/standard'
 
 /* TRAK-835 (IDP 25/27, index TRAK-810): the badges on My card and Home, where the academy's badges switch is on (the
    player only; the counts are TRAK-834's). My card: how many of all, Next up, then every badge by set; a badge opens its
@@ -30,7 +30,6 @@ const badgeArt = import.meta.glob<string>(
 // These illustrations show a full pitch. The centre mark sits on the halfway line.
 const centreMarkTop: Partial<Record<string, string>> = { homeaway: '45.4%', pos3: '44.5%', pos4: '44.5%' }
 
-const card = 'rounded-2xl border border-line bg-surface'
 const name = (badge: Badge) => `badges:${badge.id}_name` as 'badges:kickoff_name'
 
 /** TRAK-887: the premium pin (badge-pin.ts), turning where `turn` asks and motion is allowed, else its still front;
@@ -161,7 +160,7 @@ export function HomeBadges() {
       const fresh = freshBadges(seenBadges(userId), counts)
       const got = BADGES.filter(badge => earned(badge, counts)), total = badgesIn(counts).length
       return <>
-        {fresh.length ? <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${card}`}>
+        {fresh.length ? <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${CARD_EDGE}`}>
           {fresh.map(badge => <li key={badge.id}>
             <RowButton onClick={() => show(badge)} className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-raised focus-visible:bg-raised">
               <BadgeMark badge={badge} size={56} />
@@ -174,7 +173,7 @@ export function HomeBadges() {
           </li>)}
         </ul>
           : <Link to="/player/card" aria-label={`${t('badges:title')}, ${t('badges:of', { n: got.length, total })}`}
-            className={`${card} flex items-center gap-3 px-5 py-3 hover:bg-raised focus-visible:bg-raised focus-visible:outline-none`}>
+            className={`${CARD_EDGE} flex items-center gap-3 px-5 py-3 hover:bg-raised focus-visible:bg-raised focus-visible:outline-none`}>
             <span className="flex gap-1.5">{got.slice(-4).map(badge => <BadgeMark key={badge.id} badge={badge} size={40} />)}</span>
             <span className="flex-1" />
             <span className="text-caption text-ink-3">{t('badges:of', { n: got.length, total })}</span>
@@ -192,7 +191,7 @@ export function CardBadges() {
   const { userId, read, open, show, close } = usePlayerBadges()
   const counts = read.data
   if (!userId || counts === null) return null
-  const box = `${card} grid p-5 laptop:p-6`
+  const box = `${CARD} grid`
   return <section aria-labelledby="badges" className="grid gap-3">
     <div className="flex items-baseline justify-between gap-3">
       <h2 id="badges" className={`${familyH2} m-0`}>{t('badges:title')}</h2>

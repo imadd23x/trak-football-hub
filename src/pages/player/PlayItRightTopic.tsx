@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Check, ChevronLeft } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell } from '@/components/trak'
 import { LoadError } from '@/components/trak/LoadError'
@@ -8,6 +8,7 @@ import { Button } from '@/components/arc/button/button'
 import { Arriving } from '@/components/trak/Outline'
 import { TopicOutline } from '@/components/player/PlayerOutlines'
 import { DevelopmentTabs } from '@/components/player/DevelopmentTabs'
+import { BallBar, PixelArt } from '@/components/player/play-it-right/PixelArt'
 import { Reveal } from '@/components/player/play-it-right/Reveal'
 import { WhoToCall } from '@/components/player/play-it-right/WhoToCall'
 import { ROUND_TITLE, playableRounds } from '@/components/player/play-it-right/round'
@@ -22,24 +23,18 @@ import { TextButton } from '@/components/trak/standard'
 /* TRAK-998 (Play It Right, new content 3/12, index TRAK-995; look: play-it-right-rounds.html there): one topic, from
    start to end. Start says what it's about; the rounds come one at a time under a bar of how far they are; the end says
    the idea again. A finished round is saved by its id, once; no answer and no time. Coming back opens the first round
-   not played yet. A safety topic says who to call on each of its screens (TRAK-1001). Private to the player. Nothing links here until TRAK-1002. */
+   not played yet. A safety topic says who to call on each of its screens (TRAK-1001). Private to the player. Nothing links here until TRAK-1002.
+   TRAK-1013: the start shows the topic's pixel player, the bar is the ball rolling to the goal, and the end cheers. */
 
 /** Ask for help: nothing of it is ever saved, not even that it was opened, and what was played is never asked for. */
 const NEVER_SAVED = 'att17'
 const NOTHING: ReadonlySet<string> = new Set()
 
+/** The pixel player's box: the art draws its own sky to the edges. */
+const ART = 'h-[190px] rounded-2xl tablet:h-[260px]'
+
 const NAV = `inline-flex min-h-11 items-center gap-1 rounded-md text-body font-medium text-brand
   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`
-
-/** How far they are: a piece per round, with "Round 2 of 5" for a screen reader. */
-function HowFar({ at, total, name }: { at: number; total: number; name: string }) {
-  const { t } = useTranslation()
-  return <div role="progressbar" aria-label={name} aria-valuemin={1} aria-valuemax={total} aria-valuenow={at + 1}
-    aria-valuetext={t('playItRight:roundOf', { n: at + 1, total })} className="flex gap-1">
-    {Array.from({ length: total }, (_, i) =>
-      <span key={i} className={`h-1.5 flex-1 rounded-full ${i < at ? 'bg-success' : i === at ? 'bg-ink' : 'bg-line'}`} />)}
-  </div>
-}
 
 interface TopicProps { topic: Topic; tacticalNote: string; contacts: HelpContacts }
 
@@ -67,27 +62,27 @@ function PlayTopic({ topic, tacticalNote, contacts, played, markPlayed }: TopicP
   const round = rounds[at]
 
   return <article ref={article} aria-labelledby="round-title" className="grid w-full max-w-[640px] gap-5">
-    {round ? <>
-      <div className="grid gap-2">
-        <div className="flex items-center justify-between gap-4">
-          <TextButton onClick={() => setAt(at - 1)} className="inline-flex min-h-11 items-center gap-1 text-body"><ChevronLeft size={18} aria-hidden="true" />{t('common:back')}</TextButton>
-          <span className="text-meta text-ink-3">{topic.name}</span>
-        </div>
-        <HowFar at={at} total={rounds.length} name={topic.name} />
-      </div>
-      <Reveal key={round.id} className="grid gap-5">
-        <PlayRound round={round} topic={topic} tacticalNote={tacticalNote} onNext={() => setAt(at + 1)}
-          onFinish={() => markPlayed?.(round.id)} />
-      </Reveal>
-    </> : <>
-      <Link to={PLAY_IT_RIGHT} className={`${NAV} justify-self-start`}><ChevronLeft size={18} aria-hidden="true" />{t('playItRight:tab')}</Link>
+    {/* The bar stays in one place from the first round to the end, so the last round rolls the ball into the goal. */}
+    <div className="grid gap-2">
+      {round ? <div className="flex items-center justify-between gap-4">
+        <TextButton onClick={() => setAt(at - 1)} className="inline-flex min-h-11 items-center gap-1 text-body"><ChevronLeft size={18} aria-hidden="true" />{t('common:back')}</TextButton>
+        <span className="text-meta text-ink-3">{topic.name}</span>
+      </div> : <Link to={PLAY_IT_RIGHT} className={`${NAV} justify-self-start`}><ChevronLeft size={18} aria-hidden="true" />{t('playItRight:tab')}</Link>}
+      {at >= 0 && <BallBar at={at} of={rounds.length} label={topic.name}
+        text={t('playItRight:roundOf', { n: Math.min(at + 1, rounds.length), total: rounds.length })} />}
+    </div>
+    {round ? <Reveal key={round.id} className="grid gap-5">
+      <PlayRound round={round} topic={topic} tacticalNote={tacticalNote} onNext={() => setAt(at + 1)}
+        onFinish={() => markPlayed?.(round.id)} />
+    </Reveal> : <>
       {at < 0 ? <Reveal key="start" className="grid gap-5">
+        <PixelArt move={topic.id} label={t('playItRight:artOf', { name: topic.name })} className={ART} />
         <h2 id="round-title" tabIndex={-1} className={ROUND_TITLE}>{topic.name}</h2>
         <p className="m-0 text-heading font-medium leading-snug text-ink">{topic.idea}</p>
         <p className="m-0 text-body leading-snug text-ink-2">{topic.why}</p>
         <div><Button onClick={() => setAt(0)}>{t('playItRight:start')}</Button></div>
       </Reveal> : <Reveal key="end" className="grid gap-5">
-        <span aria-hidden="true" className="grid size-12 place-items-center rounded-full bg-success text-on-brand"><Check size={24} /></span>
+        <PixelArt move="cheer" label={t('playItRight:artCheer')} className={ART} />
         <h2 id="round-title" tabIndex={-1} className={ROUND_TITLE}>{t('playItRight:done')}</h2>
         <p className="m-0 text-heading font-medium leading-snug text-ink">{topic.idea}</p>
         <div><Button onClick={() => navigate(PLAY_IT_RIGHT)}>{t('playItRight:done')}</Button></div>

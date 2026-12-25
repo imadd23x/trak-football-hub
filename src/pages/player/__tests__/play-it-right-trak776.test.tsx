@@ -13,13 +13,14 @@ import { table, rpc, rpcRows } from '../../../../tests/msw/supabase'
 import { CALLS, partOfWeek, planWeek, weekCalls } from '@/lib/play-it-right-player'
 
 describe('TRAK-776: the plan week', () => {
-  const monday = new Date('2026-11-30T09:00:00Z')
+  // The device's own clock (no Z): planWeek counts weeks on it, so a UTC instant lands in another week east of Greenwich.
+  const monday = new Date('2026-11-30T09:00:00')
   it('week 1 in the week the account started, then one a week, round again after 18', () => {
-    expect(planWeek(monday, new Date('2026-12-06T20:00:00Z'))).toBe(1)
-    expect(planWeek(monday, new Date('2026-12-07T08:00:00Z'))).toBe(2)
-    expect(planWeek(monday, new Date('2026-12-14T08:00:00Z'))).toBe(3)
-    expect(planWeek(monday, new Date('2027-04-05T08:00:00Z'))).toBe(1)
-    expect(planWeek(null, new Date('2026-12-14T08:00:00Z'))).toBe(1)
+    expect(planWeek(monday, new Date('2026-12-06T20:00:00'))).toBe(1)
+    expect(planWeek(monday, new Date('2026-12-07T08:00:00'))).toBe(2)
+    expect(planWeek(monday, new Date('2026-12-14T08:00:00'))).toBe(3)
+    expect(planWeek(monday, new Date('2027-04-05T08:00:00'))).toBe(1)
+    expect(planWeek(null, new Date('2026-12-14T08:00:00'))).toBe(1)
   })
   it('each week is on one part: Commitment, Behaviour and attitude, Sportsmanship…, then Commitment again', () => {
     expect([1, 2, 3, 4, 5, 6, 7].map(w => partOfWeek(w).name)).toEqual(['Commitment', 'Behaviour and attitude', 'Sportsmanship',

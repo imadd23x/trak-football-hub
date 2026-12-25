@@ -112,7 +112,8 @@ function FillRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps<
   </>
 }
 
-/** Swipe cards: each says why straight away. One sorted wrong goes to the bottom of the pile until it is right. */
+/** Swipe cards: a situation, a question, and five cards that each have one of its two answers (TRAK-1012). A card says its
+ *  answer and why straight away. One sorted wrong goes to the bottom of the pile until it is right. */
 function SwipeRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps<RoundOf<'swipe'>>) {
   const { t } = useTranslation()
   const [left, right] = round.labels
@@ -122,16 +123,16 @@ function SwipeRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps
   const [firstTime, setFirstTime] = useState(0)
   const [last, setLast] = useState<{ card: number; correct: boolean } | null>(null)
   const note = useRef<HTMLDivElement>(null)
-  const deck = useRef<HTMLDivElement>(null)
+  const all = useRef<HTMLDivElement>(null)
   const done = sorted === pile.length
   // The two buttons are gone, so the focus goes to what the pile said, just before Next.
   useEffect(() => { if (done) note.current?.focus({ preventScroll: true }) }, [done])
-  // On a very small phone the buttons would open behind the menu. A frame later: the page goes to its top first. Not
+  // On a small phone the buttons would open behind the menu. A frame later: the page goes to its top first. Not
   // under the page's outline, where there's nothing to bring into view yet (TRAK-990).
   const arrived = useArrived()
   useEffect(() => {
     if (!arrived) return
-    const frame = requestAnimationFrame(() => deck.current?.scrollIntoView?.({ block: 'nearest' }))
+    const frame = requestAnimationFrame(() => all.current?.scrollIntoView?.({ block: 'nearest' }))
     return () => cancelAnimationFrame(frame)
   }, [arrived])
   const decide = ({ card, again }: { card: number; again: boolean }, side: 'left' | 'right') => {
@@ -143,25 +144,35 @@ function SwipeRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps
     if (correct && sorted + 1 === pile.length) onFinish()
   }
   const result = t('playItRight:ofTotal', { n: firstTime, total: round.cards.length })
-  const said = <div ref={note} tabIndex={-1} role="status" className="grid min-h-[42px] w-full max-w-96 content-center focus:outline-none">
+  const said = <div ref={note} tabIndex={-1} role="status" className="grid min-h-[82px] w-full max-w-96 content-start focus:outline-none">
     {!last ? <p className="m-0 text-meta text-ink-3">{t('playItRight:swipeHint')}</p>
       : <p className="m-0 flex gap-2 text-body leading-snug text-ink">
         {last.correct ? <Check size={18} aria-hidden="true" className="mt-0.5 flex-none text-success" />
           : <X size={18} aria-hidden="true" className="mt-0.5 flex-none text-ink-3" />}
-        <span><b className="font-medium">{last.correct ? t('playItRight:right') : `${round.labels[round.cards[last.card].right ? 1 : 0]}.`}</b> {round.cards[last.card].why}</span></p>}
+        <span>
+          <span className="sr-only">{t(last.correct ? 'playItRight:youWereRight' : 'playItRight:notThisTime')} </span>
+          <span className="block text-meta text-ink-3">{round.cards[last.card].text}</span>{' '}
+          <b className="font-medium">{round.labels[round.cards[last.card].right ? 1 : 0]}.</b> {round.cards[last.card].why}
+        </span></p>}
     {last && <span className="sr-only"> {done ? `${result} ${t('playItRight:firstTime')}`
       : t('playItRight:nextCard', { text: round.cards[pile[sorted].card].text })}</span>}
   </div>
   return <>
-    <Title>{t('playItRight:swipeTitle', { right, left: left.toLocaleLowerCase() })}</Title>
-    <div ref={deck} className="scroll-mb-24"><CardStack items={pile} getKey={item => String(pile.indexOf(item))} getLabel={({ card }) => round.cards[card].text}
-      labels={{ left, right }} label={t('playItRight:swipeHow', { right, left })} onDecide={decide}
-      renderCard={({ card }, up) => <div className="grid h-full content-center bg-brand p-5 font-kit kit-row leading-[1.05] text-balance text-on-brand">
-        {up && round.cards[card].text}</div>}
-      empty={<Reveal className="grid h-full content-center justify-items-center gap-1 text-center">
-        <span className="font-kit kit-card leading-none tabular-nums text-ink">{result}</span>
-        <span className={BODY}>{t('playItRight:firstTime')}</span>
-      </Reveal>} note={said} /></div>
+    {/* The situation comes before its question. The focus lands on the question, so it is read with the situation. */}
+    <div ref={all} className="grid scroll-mb-24 gap-3">
+      <div className="grid gap-1">
+        <div id="round-scene"><Scene lines={round.scene} /></div>
+        <Title describedBy="round-scene">{round.ask}</Title>
+      </div>
+      <CardStack items={pile} getKey={item => String(pile.indexOf(item))} getLabel={({ card }) => round.cards[card].text}
+        labels={{ left, right }} label={t('playItRight:swipeHow', { right, left })} onDecide={decide}
+        renderCard={({ card }, up) => <div className="grid h-full content-center bg-brand p-5 font-kit kit-row leading-[1.05] text-balance text-on-brand">
+          {up && round.cards[card].text}</div>}
+        empty={<Reveal className="grid h-full content-center justify-items-center gap-1 text-center">
+          <span className="font-kit kit-card leading-none tabular-nums text-ink">{result}</span>
+          <span className={BODY}>{t('playItRight:firstTime')}</span>
+        </Reveal>} note={said} />
+    </div>
     {done && <End topic={topic} tacticalNote={tacticalNote} onNext={onNext} />}
   </>
 }

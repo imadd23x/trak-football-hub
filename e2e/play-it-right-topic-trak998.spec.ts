@@ -75,7 +75,7 @@ async function play(page: Page, id: string, press: (name: string) => Promise<voi
   await press('Start')
   for (const [i, round] of playable(t).entries()) {
     const title = page.locator('#round-title')
-    await expect(title).toContainText(round.type === 'do' ? 'Now try it' : round.type === 'swipe' ? `${round.labels![1]} or` : round.title ?? round.line!.split('___')[0])
+    await expect(title).toContainText(round.type === 'do' ? 'Now try it' : round.type === 'swipe' ? round.ask! : round.title ?? round.line!.split('___')[0])
     // The round's name has the focus, so a screen reader reads it and Tab goes on from there.
     await expect(title).toBeFocused()
     await shot(`${i + 1}-${round.type}`)

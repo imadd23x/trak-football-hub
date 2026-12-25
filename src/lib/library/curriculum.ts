@@ -20,8 +20,8 @@ export type Round =
   | (Choice & { type: 'clock'; seconds: number })
   /** Each option is the spot in the same place in `spots`. `moves`: the ball goes there, not the player. */
   | (Choice & { type: 'pitch'; pitch: { view: string; me: Spot; ball: Spot; mates: Spot[]; opponents: Spot[]; spots: Spot[]; moves?: 'ball' } })
-  /** `labels` are the left and right sides; `right` says which one a card belongs on. */
-  | { id: string; type: 'swipe'; labels: [string, string]; cards: { text: string; right: boolean; why: string }[] }
+  /** `labels` are the two answers to `ask`, left then right; `right` says which one is a card's (TRAK-1012). */
+  | { id: string; type: 'swipe'; scene: SceneLine[]; ask: string; labels: [string, string]; cards: { text: string; right: boolean; why: string }[] }
   /** `steps` are in the right order. */
   | (Scene & { type: 'order'; steps: string[]; why: string })
   /** Any number from the first of `answer` to the second is right. */

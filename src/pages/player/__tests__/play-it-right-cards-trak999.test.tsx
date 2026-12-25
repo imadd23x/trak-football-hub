@@ -1,6 +1,7 @@
 /**
  * TRAK-999 (Play It Right, new content 4/12, index TRAK-995): two more kinds of round on a topic's page. Swipe cards:
- * each card says why straight away, and one sorted wrong comes back until it is right. Put it in order: Check, one more
+ * a situation, a question and its two answers (TRAK-1012); each card says its answer and why straight away, and one
+ * sorted wrong comes back until it is right. Put it in order: Check, one more
  * go with the ones in place marked, then the right order shows. A round is saved once, by its id. Footballers.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -58,7 +59,10 @@ describe('TRAK-999: swipe cards', () => {
   it('each card says why; a wrong one comes back until it is right; the count is of the first tries', async () => {
     const { round, saved } = await openAt('tec05', 'swipe')
     const [left, right] = round.labels
-    await heading('Do it or leave it?')
+    await heading(round.ask)
+    // The situation is there before the first card, and the question is read with it.
+    expect(screen.getByText(round.scene[0] as string)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: round.ask })).toHaveAccessibleDescription(round.scene[0] as string)
     const top = () => within(pile()).getByRole('group')
     const sort = (card: { right: boolean }, correct: boolean) => press(card.right === correct ? right : left)
 
@@ -66,12 +70,13 @@ describe('TRAK-999: swipe cards', () => {
     // The cards behind are there to be seen only: they don't say what comes next.
     expect(screen.queryByText(round.cards[1].text)).toBeNull()
     await sort(round.cards[0], false)
-    // Wrong: which one it was, and why.
-    expect(screen.getByRole('status')).toHaveTextContent(`${round.cards[0].right ? right : left}. ${round.cards[0].why}`)
+    // Wrong: the card's words, its answer, and why.
+    const said = (card: typeof round.cards[number]) => `${card.text} ${card.right ? right : left}. ${card.why}`
+    expect(screen.getByRole('status')).toHaveTextContent(`Not this time. ${said(round.cards[0])}`)
     for (const card of round.cards.slice(1)) {
       expect(top()).toHaveTextContent(card.text)
       await sort(card, true)
-      expect(screen.getByRole('status')).toHaveTextContent(`Right. ${card.why}`)
+      expect(screen.getByRole('status')).toHaveTextContent(`You were right. ${said(card)}`)
     }
     expect(screen.queryByRole('button', { name: 'Next' })).toBeNull()
     expect(saved).toEqual([])
@@ -91,7 +96,7 @@ describe('TRAK-999: swipe cards', () => {
 
   it('the left and right arrow keys sort a card, and the pile keeps the focus', async () => {
     const { round } = await openAt('tec05', 'swipe')
-    await heading('Do it or leave it?')
+    await heading(round.ask)
     // The page's outline, a status too, has gone (TRAK-990).
     await waitFor(() => expect(screen.queryByRole('status', { name: 'Loading…' })).toBeNull())
     pile().focus()
@@ -102,12 +107,14 @@ describe('TRAK-999: swipe cards', () => {
     expect(await screen.findByText('5 of 5')).toBeInTheDocument()
   }, 30_000)
 
-  it('a True or Myth pile is asked that way; a tactical one ends on "follow your coach"', async () => {
-    await openAt('phy08', 'swipe')
-    await heading('True or myth?')
+  it('each pile asks its own question; a tactical one ends on "follow your coach"', async () => {
+    const other = await openAt('phy08', 'swipe')
+    await heading(other.round.ask)
+    for (const answer of other.round.labels) expect(screen.getByRole('button', { name: answer })).toBeInTheDocument()
     cleanup()
     const { c, round } = await openAt('tac01', 'swipe')
-    await heading('Do it or leave it?')
+    expect(round.ask).not.toBe(other.round.ask)
+    await heading(round.ask)
     expect(screen.queryByText(c.tacticalNote)).toBeNull()
     for (const card of round.cards) await press(round.labels[card.right ? 1 : 0])
     expect(await screen.findByText(c.tacticalNote)).toBeInTheDocument()

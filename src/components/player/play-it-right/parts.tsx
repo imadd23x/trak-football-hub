@@ -10,8 +10,8 @@ import { ROUND_TITLE, answerShape } from './round'
 /* The parts the rounds are made of (TRAK-998; in their own file since TRAK-1000). */
 
 /** A round's name. The page moves the focus here when the round opens. */
-export const Title = ({ children }: { children: ReactNode }) =>
-  <h2 id="round-title" tabIndex={-1} className={ROUND_TITLE}>{children}</h2>
+export const Title = ({ children, describedBy }: { children: ReactNode; describedBy?: string }) =>
+  <h2 id="round-title" tabIndex={-1} aria-describedby={describedBy} className={ROUND_TITLE}>{children}</h2>
 
 /** What's happening: sentences, and what someone says as a chat message. */
 export function Scene({ lines }: { lines: SceneLine[] }) {

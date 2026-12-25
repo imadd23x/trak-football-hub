@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import type { MotionValue } from "motion/react";
-import { Check, X } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { motionTokens } from "../lib/motion-tokens";
 import styles from "./card-stack.module.css";
 
@@ -17,7 +17,9 @@ export type CardDecision = "left" | "right";
  *
  * Adapted for Trak (TRAK-999): no Undo and no Start over (a card can come back: add it to the end of `items` under a new
  * key), every word is the caller's, the caller says aloud what a decision did, a card knows whether it is on top
- * (`renderCard`'s second argument), a `note` between the deck and the buttons, Lucide icons, and no `inert` (React 18 doesn't know it; nothing in a card takes focus).
+ * (`renderCard`'s second argument), a `note` between the deck and the buttons, and no `inert` (React 18 doesn't know it; nothing in a card takes focus).
+ * The sides are two answers, neither of them the good one: the buttons carry an arrow each, not a tick and a cross, and
+ * the stamps look alike (TRAK-1012).
  */
 export interface CardStackProps<T> {
   /** The deck, top first. It may grow while it is being sorted; what was sorted stays in it. */
@@ -207,8 +209,8 @@ function StackCard({ id, depth, decision, interactive, zIndex, label, labels, li
         {children}
         <motion.span className={styles.shade} style={{ opacity: shade }} aria-hidden="true" />
       </div>
-      <motion.span className={styles.stamp} data-side="right" style={{ opacity: keep }} aria-hidden="true"><Check size={16} aria-hidden="true" />{labels.right}</motion.span>
-      <motion.span className={styles.stamp} data-side="left" style={{ opacity: pass }} aria-hidden="true"><X size={16} aria-hidden="true" />{labels.left}</motion.span>
+      <motion.span className={styles.stamp} data-side="right" style={{ opacity: keep }} aria-hidden="true">{labels.right}</motion.span>
+      <motion.span className={styles.stamp} data-side="left" style={{ opacity: pass }} aria-hidden="true">{labels.left}</motion.span>
     </motion.div>
   </motion.div>;
 }
@@ -279,8 +281,8 @@ export function CardStack<T>({ items, getKey, getLabel, renderCard, onDecide, la
     </div>
     {note}
     {top && <div className={styles.controls}>
-      <Button variant="secondary" type="button" onClick={() => decide("left")}><X size={16} aria-hidden="true" />{labels.left}</Button>
-      <Button variant="secondary" type="button" onClick={() => decide("right")}><Check size={16} aria-hidden="true" />{labels.right}</Button>
+      <Button variant="secondary" type="button" onClick={() => decide("left")}><ArrowLeft size={16} aria-hidden="true" />{labels.left}</Button>
+      <Button variant="secondary" type="button" onClick={() => decide("right")}>{labels.right}<ArrowRight size={16} aria-hidden="true" /></Button>
     </div>}
   </div>;
 }

@@ -86,7 +86,7 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1440, 900, 'laptop']]
     for (const title of ['Play It Right: Match day', 'Play It Right: Commitment']) {
       const card = page.locator('article').filter({ has: page.getByRole('link', { name: title }) })
       await expect(card).toContainText('Otto Rehhagel', { timeout: 15_000 })
-      await expect(card).toContainText('Homework')
+      await expect(card).toContainText('homework')
       await expect(card.getByRole('button', { name: 'Open' })).toBeVisible()
       await expect(card.getByRole('button', { name: `Done: ${title}` })).toBeVisible()
     }

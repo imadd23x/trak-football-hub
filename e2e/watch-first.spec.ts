@@ -1,9 +1,10 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
 // TRAK-355 (Season plan 7/18): watch first in a real browser, on a laptop and a phone, after the issue's own check.
-// Bea is watched "after 2 trainings" and was at two registered trainings since, so Home brings her back; the card
-// opens her sheet in Player objectives, and setting her up takes the card away. Dee is watched from her sheet, and
-// Squad shows her as Watching. Production build, synthetic intercepted backend that remembers what's saved.
+// TRAK-795 (Kostas, 11 Dec): watching means "no position yet". Dee has no position and is watched from her position
+// sheet, and Squad shows her as Watching. Bea is watched "after 2 trainings" and was at two registered trainings since,
+// so Home brings her back; the card opens her sheet in Positions, and placing her takes the card away. Production
+// build, synthetic intercepted backend that remembers what's saved.
 const coachId = '97355000-0000-4000-8000-000000000001'
 type Row = Record<string, unknown>
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000)
@@ -13,7 +14,7 @@ const day = (date: Date) => date.toISOString().slice(0, 10)
 // Players job, and assessing comes before a watched player (TRAK-610).
 const JOINED = new Date(Date.now() - 5 * 86_400_000).toISOString()
 async function backend(context: BrowserContext, unexpected: string[]) {
-  const players: Row[] = [['Bea Synthetic', 'Defender'], ['Cal Synthetic', 'Attacker'], ['Dee Synthetic', 'Midfielder'], ['Eli Synthetic', 'Goalkeeper']].map(([name, position], i) => ({
+  let players: Row[] = [['Bea Synthetic', null], ['Cal Synthetic', 'Attacker'], ['Dee Synthetic', null], ['Eli Synthetic', 'Goalkeeper']].map(([name, position], i) => ({
     id: `sq-${i + 1}`, coach_user_id: coachId, player_name: name, position, age_group: 'U16', shirt_number: i + 1,
     status: 'active', linked_player_id: `child-${i + 1}`, created_at: JOINED,
   }))
@@ -52,10 +53,19 @@ async function backend(context: BrowserContext, unexpected: string[]) {
     if (path === '/rest/v1/season_plans' && get) return json([plan])
     if (path === '/rest/v1/player_watches') return json(watches)
     if (path === '/rest/v1/rpc/watch_players') {
-      const ids: string[] = req.postDataJSON().p_squad_player_ids
-      watched.push(ids)
+      const asked: string[] = req.postDataJSON().p_squad_player_ids
+      watched.push(asked)
+      // As the database does (TRAK-795): a player with a position isn't watched.
+      const ids = asked.filter(id => !players.find(p => p.id === id)?.position)
       watches = [...watches.filter(w => !ids.includes(w.squad_player_id as string)), ...ids.map(id => ({ squad_player_id: id, since: new Date().toISOString() }))]
       return json(ids.length)
+    }
+    // As the database does (TRAK-795): placing a player ends their watch.
+    if (path === '/rest/v1/rpc/save_player_position_and_roles' || path === '/rest/v1/rpc/set_player_position') {
+      const { p_squad_player_id: id, p_position: position } = req.postDataJSON()
+      players = players.map(p => (p.id === id ? { ...p, position } : p))
+      watches = watches.filter(w => w.squad_player_id !== id)
+      return path.endsWith('set_player_position') ? json(position) : route.fulfill({ status: 204, body: '' })
     }
     if (path === '/rest/v1/player_objectives') return json(held)
     if (path === '/rest/v1/objective_progress') return json([])
@@ -86,37 +96,41 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
     const unexpected: string[] = []
     const watched = await backend(context, unexpected)
     await page.setViewportSize({ width, height })
-    await page.goto('/coach/home')
-    // TRAK-494: the title says why; "Set Bea up" is the line under it.
-    const card = page.getByText('Watched 2 trainings', { exact: true })
-    await expect(card).toBeVisible()
-    await page.screenshot({ path: testInfo.outputPath(`watch-home-${width}.png`) })
-    await page.getByRole('button', { name: 'Set up' }).first().click()
-
-    // Her sheet opens in Player objectives, with Keep watching beside Save.
-    const bea = page.getByRole('dialog', { name: "Bea's objectives" })
-    await expect(bea.getByRole('button', { name: 'Keep watching' })).toBeVisible()
-    await bea.getByRole('group', { name: /^Objectives for/ }).getByRole('button', { name: /^Holds the line together/ }).click()
-    await bea.getByRole('button', { name: /^Save/ }).click()
-
-    // Dee is watched from her sheet; the sheet moves on.
-    const dee = page.getByRole('dialog', { name: /objectives$/ })
-    await expect(dee).toBeVisible()
-    await page.keyboard.press('Escape')
+    // Dee has no position: she's watched from her position sheet.
+    await page.goto('/coach/season-plan/positions')
     await page.getByRole('button', { name: /^Dee Synthetic/ }).click()
-    await page.getByRole('dialog', { name: "Dee's objectives" }).getByRole('button', { name: 'Watch first' }).click()
+    await page.getByRole('dialog', { name: "Dee's position and roles" }).getByRole('button', { name: 'Watch first' }).click()
     await expect.poll(() => watched).toEqual([['sq-3']])
-    // The sheet moves on once the watch is saved. Escape before then closed Dee's, and the next player's opened over
-    // the page (#527's gate), so wait for the move, then close whatever is open.
-    await expect(page.getByRole('dialog', { name: "Dee's objectives" })).toBeHidden()
+    // The sheet moves on to the next player once the watch is saved: wait for the move, then close whatever is open.
+    await expect(page.getByRole('dialog', { name: "Dee's position and roles" })).toBeHidden()
     if (await page.getByRole('dialog').count()) await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog')).toHaveCount(0)
-    await expect(page.getByRole('region', { name: /^Watching/ }).getByRole('button', { name: /^Dee Synthetic/ })).toBeVisible()
+    // Bea's reminder is due, so Dee is the one still being watched.
+    await expect(page.getByText(/^Watching 1 player: Trak reminds you after 2 trainings/)).toBeVisible()
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)
     await page.screenshot({ path: testInfo.outputPath(`watch-step-${width}.png`) })
 
     await page.goto('/coach/squad')
     await expect(page.getByRole('button', { name: /Dee Synthetic/ })).toContainText('Watching')
+
+    // Bea's reminder is due. TRAK-494: the title says why; "Set Bea up" is the line under it. Dee, still watched, isn't
+    // counted as needing a position.
+    await page.goto('/coach/home')
+    await expect(page.getByText('Watched 2 trainings', { exact: true })).toBeVisible()
+    await expect(page.getByText('Set Bea up', { exact: true })).toBeVisible()
+    await expect(page.getByText(/needs a position$/)).toHaveCount(0)
+    await page.screenshot({ path: testInfo.outputPath(`watch-home-${width}.png`) })
+    await page.getByRole('button', { name: 'Set up' }).first().click()
+
+    // Her sheet opens in Positions, with Keep watching until a position is picked; placing her ends the watch.
+    await expect(page).toHaveURL(/\/coach\/season-plan\/positions/)
+    const bea = page.getByRole('dialog', { name: "Bea's position and roles" })
+    await expect(bea.getByRole('button', { name: 'Keep watching' })).toBeVisible()
+    await bea.getByRole('button', { name: 'Defender', exact: true }).click()
+    await expect(bea.getByRole('button', { name: 'Keep watching' })).toHaveCount(0)
+    await bea.getByRole('button', { name: /^Save/ }).click()
+    await expect(bea).toBeHidden()
+
     await page.goto('/coach/home')
     await expect(page.getByRole('heading', { name: 'To-do', level: 2 })).toBeVisible()
     await expect(page.getByText(/Set Bea up$/)).toHaveCount(0)

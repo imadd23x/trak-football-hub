@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
-import { SquadBadge } from '@/components/coach/pitch-ready'
+import { SquadBadge } from '@/components/trak/standard'
 import { SIDE_MENU_QUERY } from '@/lib/side-menu-screen'
 
 const realMatchMedia = window.matchMedia

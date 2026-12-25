@@ -28,7 +28,6 @@ import { DrillPitch, PitchKey } from '@/components/coach/training/library/DrillP
 import { PageBookmark } from '@/components/coach/training/library/BookmarkButton'
 import { AddToTraining } from '@/components/coach/training/library/AddToTraining'
 import { AboutDrill, ChangeNote, DetailList } from '@/components/coach/training/library/DrillInfo'
-import { HEADING } from '@/components/coach/pitch-ready'
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { LoadError, WIDE_COLUMN } from '@/components/trak'
 import { Arriving, Bone } from '@/components/trak/Outline'
@@ -39,7 +38,7 @@ import SegmentedControl from '@/components/arc/segmented-control/segmented-contr
 import { Button } from '@/components/arc/button/button'
 import { PageTop } from '@/components/coach/PageTop'
 import { useLanguage, useTranslation } from '@/lib/i18n'
-import { CARD, Chip, IconButton, RowButton } from '@/components/trak/standard'
+import { CARD, Chip, IconButton, RowButton, SECTION_LABEL } from '@/components/trak/standard'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
 
 /* TRAK-387 (Drill Library 3/11, parent TRAK-384): Training › Drills is the new Library, from the 8 Nov mockup. Find a
@@ -120,7 +119,7 @@ const NoMatch = () => {
 }
 
 const GroupLabel = ({ id, children }: { id: string; children: ReactNode }) =>
-  <h2 id={id} className={`mb-2.5 ${HEADING}`}>{children}</h2>
+  <h2 id={id} className={`mb-2.5 ${SECTION_LABEL}`}>{children}</h2>
 
 /* ── Drills (the tab) ───────────────────────────────────────────────────── */
 
@@ -435,7 +434,7 @@ function ClubDrillBody({ drill }: { drill: ClubDrill }) {
     <div className={`grid gap-5 ${CARD}`}>
       <AboutDrill drill={about} />
       <section aria-labelledby="club-used-in" className="grid gap-1.5">
-        <h2 id="club-used-in" className={HEADING}>{t('coachTraining:clubUsedInHeading')}</h2>
+        <h2 id="club-used-in" className={SECTION_LABEL}>{t('coachTraining:clubUsedInHeading')}</h2>
         {!uses.isSuccess ? null : usedIn.length
           ? <ul className="grid gap-1 text-body">{usedIn.map(u => <li key={u.id}>
             <Link to={viewPath(u.id)} className="font-medium text-brand underline-offset-4 hover:underline">{gameWhen(u).day}</Link>

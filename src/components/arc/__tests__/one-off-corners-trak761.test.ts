@@ -13,7 +13,7 @@ describe('TRAK-761: one-off places follow the corner around them', () => {
     'components/player/PreviousMatches.tsx',
   ])("%s: the row link's focus ring follows the list's corner", path => {
     const list = read(path)
-    expect(list).toMatch(/rounded-2xl border border-line bg-surface/)
+    expect(list).toMatch(/<ul className=[^\n]*\$\{CARD_EDGE\}/)
     expect(list).toMatch(/className="flex items-center gap-3(\.5)? rounded-2xl-inset /)
   })
 

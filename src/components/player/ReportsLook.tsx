@@ -74,7 +74,7 @@ export function SeasonColumns({ reports, next }: { reports: FamilyReport[]; next
         <span aria-hidden="true" className="size-2 flex-none rounded-full" style={{ background: colour(b.word) }} />{bandWord(b.word)}
       </li>)}
       {nextMonth && <li aria-hidden="true" className="flex items-center gap-1.5 text-meta text-ink-3 xl:hidden">
-        <span className="size-2.5 flex-none rounded-[3px] border border-dashed border-line-strong" />{t('common:nextReport')}
+        <span className="size-2.5 flex-none rounded border border-dashed border-line-strong" />{t('common:nextReport')}
       </li>}
     </ul>
   </div>

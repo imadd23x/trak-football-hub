@@ -24,8 +24,8 @@ One style on every role (Imad, 22 Dec): 18 px medium, sentence case, `ink`. No s
 heading element.
 
 Every section heading on every role uses `SectionLabel`, or `SECTION_LABEL` on its own heading element when it needs
-a `ref`, a `style` or an extra class (TRAK-981). `HEADING` in `coach/pitch-ready.tsx` and `familyH2` in
-`trak/FamilyPage.tsx` are other names for it. A line of text that only borrows the size, such as a summary or a
+a `ref`, a `style` or an extra class (TRAK-981). `familyH2` in `trak/FamilyPage.tsx` is another name for it. `bar` puts
+a thin bar in a group's colour before the words, for Squad's position groups. A line of text that only borrows the size, such as a summary or a
 player's name on a card, is not a section heading and keeps its own class.
 
 ## StatusPill
@@ -69,8 +69,8 @@ Picture: [cards, by job](pictures/cards-by-job.png).
 |---|---|---|
 | Card (`SectionCard`) | The default and the only shell: white, a 1 px `line` edge, 16 px corners, 20 px inside (24 on a laptop). Rows, forms, lists and pop-ups sit in it | any |
 | Photo card (`src/components/coach/PhotoCard.tsx`) | The next match and the next training, on a dark photo | one a page |
-| Next-step card | The pine block on Home with the one orange button | one a page |
-| Tile | A kit-lettered figure with its label | any |
+| Next-step card (`NextStepCard`) | The pine block on Home with the one orange button | one a page |
+| Tile (`Tile`, inside a `<dl>`) | A kit-lettered figure with its label | any |
 
 The player's card stays Trak's own. Nothing else looks like it.
 
@@ -92,8 +92,15 @@ labels the card from above); `footer` sits under a `line-soft` hairline; `as` is
   position, rating band, then the three figures.
 - The club and the age group share the top line with no comma: "Trak Test Academy U18".
 
-Until TRAK-986 lands, pages still hold hand-built shells and `coach/pitch-ready.tsx` has its own 2 px card. Don't
-copy either: a new card is a `SectionCard`. The tile and the player's card are centred (TRAK-987).
+A card that is itself a list, a link or an article can't be a `SectionCard`. It takes the same shell as a class
+(TRAK-986):
+
+- `CARD`: the edge, the corners and the standard room inside.
+- `CARD_EDGE`: the same without the room, for a list whose rows run to the card's edges and bring their own.
+- `LIST`, `LIST_ROW`, `ROW_BAR`, `MORE` and `PAST_ROW` (`standard/lists.ts`): a coach's list of matches or trainings,
+  "Show all" beside its heading, and the row under it that opens the past.
+
+Nothing else writes a card's classes: `npm run check:design` counts them, and the count is 0.
 
 ## Page header
 

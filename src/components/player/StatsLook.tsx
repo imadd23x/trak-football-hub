@@ -3,7 +3,7 @@ import type { DidJob } from '@/lib/games/evaluation'
 import type { Attendance } from '@/components/player/SeasonSoFar'
 import { jobStrip, matchCounts, matchDay, matchTitle, seasonTotals, type PlayerMatch } from '@/lib/player-matches'
 import { useTranslation } from '@/lib/i18n'
-import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
+import { CARD, CARD_EDGE, Tile } from '@/components/trak/standard'
 
 /* TRAK-734 (Player look 11/15, index TRAK-723): Stats in the player look, the player's own season, never compared with
    anyone. Four tiles in kit lettering (Matches played of the squad's, Starts, Goals, Assists); Your jobs: Match jobs
@@ -32,10 +32,7 @@ export function SeasonTiles({ matches }: { matches: PlayerMatch[] }) {
     [t('common:matchesPlayed'), c.played, c.of], [t('common:starts'), c.starts], [t('common:goals'), c.goals], [t('common:assists'), c.assists],
   ]
   return <dl className="m-0 grid grid-cols-2 gap-3">{tiles.map(([label, value, of]) =>
-    <div key={label} className={`${CARD_EDGE} flex flex-col-reverse items-center gap-2 p-5 text-center laptop:p-6`}>
-      <dt className="text-caption text-ink-3">{label}</dt>
-      <dd className="m-0"><Count value={value} of={of} /></dd>
-    </div>)}
+    <Tile key={label} label={label}>{value}{of !== undefined && <span className="ml-1.5 font-sans text-caption text-ink-3">{t('common:ofTotal', { total: of })}</span>}</Tile>)}
   </dl>
 }
 

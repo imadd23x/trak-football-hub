@@ -7,8 +7,7 @@ import { Avatar } from '@/components/arc/avatar/avatar'
 import { useTranslation } from '@/lib/i18n'
 import { CLUSTER } from './SquadByPosition'
 import { Bone, BoneText, Outline } from '@/components/trak/Outline'
-import { FOCUS } from '@/components/coach/pitch-ready'
-import { CARD, CARD_EDGE, Chip, RowButton } from '@/components/trak/standard'
+import { CARD, CARD_EDGE, Chip, FOCUS, RowButton } from '@/components/trak/standard'
 
 const GROUPS = [['GK', 'coachSquad:groupGK'], ['DEF', 'coachSquad:groupDEF'], ['MID', 'coachSquad:groupMID'], ['ATT', 'coachSquad:groupATT']] as const
 type Sort = 'number' | 'name'

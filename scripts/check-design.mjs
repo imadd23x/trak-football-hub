@@ -50,22 +50,22 @@ export const RULES = [
     find: all(/text-\[|(?<![\w-])text-(?:xs|sm|base|lg|[2-9]?xl)(?![\w-])|font-kit[^'"`]*\btext-(?:note|meta|caption|body|heading|card|title|figure)\b/g) },
   { name: 'Weights', ceiling: 0, use: 'font-normal, font-medium, font-semibold or font-extrabold',
     find: all(/(?<![\w-])font-(?:thin|extralight|light|bold|black)(?![\w-])/g) },
-  { name: 'Headings', ceiling: 113, use: 'SectionLabel, SECTION_LABEL on its own element, or the title of a SectionCard', skip: [STANDARD],
+  { name: 'Headings', ceiling: 110, use: 'SectionLabel, SECTION_LABEL on its own element, or the title of a SectionCard', skip: [STANDARD],
     // The shared class has other names (TRAK-981), some of them a file's own. A heading only a screen reader meets has no look.
     find: ({ code }) => {
-      const own = [...code.matchAll(/const (\w+) = (?:SECTION_LABEL|HEADING|familyH2)\b/g)].map(match => match[1])
-      const fine = new RegExp(`sr-only|\\b(?:${['SECTION_LABEL', 'HEADING', 'SECTION_TITLE', 'familyH2', ...own].join('|')})\\b`)
+      const own = [...code.matchAll(/const (\w+) = (?:SECTION_LABEL|familyH2)\b/g)].map(match => match[1])
+      const fine = new RegExp(`sr-only|\\b(?:${['SECTION_LABEL', 'familyH2', ...own].join('|')})\\b`)
       return [...code.matchAll(/<h[2-6](?=[\s>])/g)].map(match => match.index)
         .filter(at => !fine.test((code.slice(at, at + 400).split(/(?<!=)>/)[0].match(/className=[\s\S]*/) ?? [''])[0]))
     } },
   { name: 'Buttons', ceiling: 0, use: "Arc's Button, or IconButton, RowButton, Chip or TextButton", skip: [STANDARD],
     find: all(/<(?:motion\.)?button\b|components\/ui\/button['"]/g) },
-  { name: 'Cards', ceiling: 174, use: 'SectionCard', skip: [STANDARD, 'components/coach/PhotoCard.tsx'], waits: 'TRAK-986',
+  { name: 'Cards', ceiling: 0, use: 'SectionCard, or its class CARD or CARD_EDGE on a list, a link or an article', skip: [STANDARD, 'components/coach/PhotoCard.tsx'],
     find: classes(cls('rounded-[23]xl'), cls('border|border-2'), cls('bg-surface|bg-card')) },
   { name: 'Status', ceiling: 12, use: 'StatusPill, if it says a status', skip: [STANDARD],
     // A pill 36 px or taller is pressed or typed in, so it says no status.
     find: classes(cls('rounded-full'), cls('text-(?:note|meta|caption)'), cls('px-[\\d.]+'), cls('(?:border|bg)(?:-[\\w/-]+)?'), /^(?!.*\bh-(?:9|1\d)\b)/s) },
-  { name: 'Corners', ceiling: 20, use: 'rounded-2xl, rounded-xl, rounded-sm or rounded, or write the sum beside it (spacing-and-corners.md)',
+  { name: 'Corners', ceiling: 0, use: 'rounded-2xl, rounded-xl, rounded-sm or rounded, or write the sum beside it (spacing-and-corners.md)',
     // Tokens are fine, and so are 2 px on a thin bar and a corner with its sum in a comment, such as 16 − 1 − 5.
     find: ({ code, text }) => [...code.matchAll(/(?<![\w-])rounded(?:-[a-z]{1,2})?-\[(?!var\(|inherit|2px)[^\]]+\]/g)].map(match => match.index)
       .filter(at => {

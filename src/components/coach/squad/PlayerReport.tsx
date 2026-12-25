@@ -2,7 +2,7 @@ import { ResultMark } from '@/components/trak/standard/ResultMark'
 import type { ComponentType, ReactNode } from 'react'
 import { ArrowDown, ArrowUp, ChartColumn, FileText, Flag, House, Minus, Star, Target, TrafficCone, type LucideProps } from 'lucide-react'
 import { PitchIcon } from '@/components/icons/PitchIcon'
-import { CARD as PITCH_CARD, SECTION_TITLE } from '@/components/coach/pitch-ready'
+import { SECTION_LABEL } from '@/components/trak/standard'
 import { useQuery } from '@tanstack/react-query'
 import { PlayerFace } from '@/components/trak/PlayerFace'
 import { StatusPill } from '@/components/trak/standard/StatusPill'
@@ -40,7 +40,7 @@ type Icon = ComponentType<LucideProps>
  *  headers"): a card's title is bold, with its icon before it and its count at the right. */
 function CardHead({ id, icon: Icon, title, end }: { id: string; icon: Icon; title: string; end?: ReactNode }) {
   return <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-    <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-[10px] bg-raised text-ink"><Icon size={18} strokeWidth={1.75} /></span>
+    <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-xl bg-raised text-ink"><Icon size={18} strokeWidth={1.75} /></span>
     <h3 id={id} className="min-w-0 break-words text-heading font-semibold text-ink">{title}</h3>
     {end && <span className="ml-auto text-caption text-ink-2">{end}</span>}
   </div>
@@ -176,8 +176,8 @@ export function SentReports({ playerId, name, coachId, onOpen }: { playerId: str
   if (sent.isError) return <LoadError what={t('coachSquad:sentReportsWhat', { name: first })} onRetry={() => { void sent.refetch() }} />
   if (!sent.data?.length) return null
   const id = `sent-reports-${playerId}`
-  return <section aria-labelledby={id} className={`${PITCH_CARD} grid gap-2 p-5 sm:p-6`}>
-    <h4 id={id} className={SECTION_TITLE}>{t('coachSquad:sentReports')}</h4>
+  return <section aria-labelledby={id} className={`${CARD} grid gap-2`}>
+    <h4 id={id} className={SECTION_LABEL}>{t('coachSquad:sentReports')}</h4>
     <ul className="m-0 grid list-none p-0">
       {sent.data.map(r => {
         const month = reportMonth(r.report.report_day)
@@ -259,10 +259,10 @@ export const ReportOutline = ({ label, bare }: { label: string; bare?: boolean }
 /** Its blocks alone, for a page whose header has its own (FamilyPageOutline). `tiles`: three without homework, as on a
  *  parent's copy. */
 export function ReportBones({ bare = false, tiles = 4 }: { bare?: boolean; tiles?: number }) {
-  const head = <div className="flex items-center gap-3"><Bone className="size-9 flex-none rounded-[10px]" /><BoneText className="w-40 text-heading" /></div>
+  const head = <div className="flex items-center gap-3"><Bone className="size-9 flex-none rounded-xl" /><BoneText className="w-40 text-heading" /></div>
   // Overall, trainings, matches (with its results' squares) and homework.
-  const tile = (i: number) => <div key={i} className={`grid content-start gap-3 ${CARD_EDGE} p-4 tablet:p-5`}>
-    <div className="grid justify-items-start gap-2 tablet:flex tablet:items-center tablet:gap-2.5"><Bone className="size-8 rounded-[10px]" /><BoneText className="w-20 text-body" /></div>
+  const tile = (i: number) => <div key={i} className={`grid content-start gap-3 ${CARD}`}>
+    <div className="grid justify-items-start gap-2 tablet:flex tablet:items-center tablet:gap-2.5"><Bone className="size-8 rounded-xl" /><BoneText className="w-20 text-body" /></div>
     {i ? <Bone className="h-[45px] w-20" /> : <BoneText className="w-24 text-title leading-tight" />}
     {i === 2 ? <span className="flex gap-1">{[0, 1, 2].map(n => <Bone key={n} className="size-7 rounded-md" />)}</span> : i > 0 && <Bone className="h-1.5 w-full" />}
     <BoneText className="w-24 text-caption" />
@@ -289,10 +289,10 @@ export function ReportBones({ bare = false, tiles = 4 }: { bare?: boolean; tiles
 
 function Tile({ id, icon: Icon, title, children }: { id: string; icon: Icon; title: string; children: ReactNode }) {
   // A group, not a region: the cards below are the report's parts, and one of them has the same name.
-  return <div role="group" aria-labelledby={id} className={`grid min-w-0 content-start gap-3 ${CARD_EDGE} p-4 tablet:p-5`}>
+  return <div role="group" aria-labelledby={id} className={`grid min-w-0 content-start gap-3 ${CARD}`}>
     {/* On a phone the icon sits above the title, so a long word ("Προπονήσεις") is never split. */}
     <div className="grid min-w-0 justify-items-start gap-2 tablet:flex tablet:items-center tablet:gap-2.5">
-      <span aria-hidden="true" className="grid size-8 flex-none place-items-center rounded-[10px] bg-raised text-ink"><Icon size={17} strokeWidth={1.75} /></span>
+      <span aria-hidden="true" className="grid size-8 flex-none place-items-center rounded-xl bg-raised text-ink"><Icon size={17} strokeWidth={1.75} /></span>
       <h3 id={id} className="min-w-0 text-body font-semibold text-ink">{title}</h3>
     </div>
     {children}

@@ -13,7 +13,7 @@ export function ParentConnections() {
   const { t } = useTranslation()
   const { children } = useParentChildren()
   return (
-    <section className={`${CARD_EDGE} px-4 pt-4 pb-1`}>
+    <section className={`${CARD_EDGE} px-5 pt-5 pb-2 laptop:px-6 laptop:pt-6`}>
       <MetadataLabel text={t('family:pcConnections')} />
       <ul aria-label={t('family:pcLinkedChildren')}>
         {children.map(child => <li key={child.id} className="py-3 flex items-center gap-3 border-b border-line last:border-b-0">

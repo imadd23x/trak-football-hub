@@ -16,7 +16,7 @@ export function Outline({ label, className, children }: { label: string; classNa
 
 /** One block: a line of words, a button, a picture. Size it like what will be there. */
 export function Bone({ className }: { className?: string }) {
-  return <span aria-hidden="true" className={cn('bone block rounded-[7px]', className)} />
+  return <span aria-hidden="true" className={cn('bone block rounded-sm', className)} />
 }
 
 /** One line of words, in its text size and as wide as they are ("text-body w-40"): as tall as that line is, on every

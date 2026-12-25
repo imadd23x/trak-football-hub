@@ -41,7 +41,6 @@ import { WeekPicker, type WeekDay, type WeekEvent } from '@/components/arc/block
 import { weekDays } from '@/components/trak/WeekStrip'
 import { weekdayDayMonth } from '@/lib/squad/format'
 import { addDays, format, parseISO } from 'date-fns'
-import { CARD, LIST, SectionHeading, SquadBadge } from '@/components/coach/pitch-ready'
 import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { TimePicker } from '@/components/arc/time-picker/time-picker'
 import { Stepper } from '@/components/arc/stepper/stepper'
@@ -69,7 +68,7 @@ import { PageTitle } from '@/components/coach/PageTop'
 import { eventName, shownTitle } from '@/lib/event-title'
 import { OnlyYou } from '@/components/coach/games/OnlyYou'
 import { Alert } from '@/components/arc/alert/alert'
-import { CARD_EDGE, EventRow as SharedRow, IconButton, RowButton } from '@/components/trak/standard'
+import { CARD, CARD_EDGE, EventRow as SharedRow, IconButton, LIST, RowButton, SectionLabel, SquadBadge } from '@/components/trak/standard'
 
 /* TRAK-127 (J8.4): the coach creates, edits and cancels events. A save is a
    draft only the coach sees; Publish sends it to families (Imad, 9 Oct). Once
@@ -103,7 +102,6 @@ type CalEvent = {
 
 // ── Colours ──────────────────────────────────────────────────────────────────
 
-/* The season plan's pitch-ready look: cards, buttons, headings and an event's status words from pitch-ready.tsx. */
 const TYPE_LABEL: Record<ShownType, string> = { ...KIND_LABEL, tournament: 'Tournament' }
 
 // ── Calendar helpers ─────────────────────────────────────────────────────────
@@ -560,7 +558,7 @@ export default function CoachSchedule() {
           actions={<Button variant="ghost" size="sm" disabled={selected === toDateStr(today)} onClick={() => setSelected(toDateStr(today))}>{t('coachHome:today')}</Button>} />
 
         {/* TRAK-852: a white card whose triangle says it waits, as Pen draws it; it was an amber box. */}
-        {eventsOn && drafts.length > 0 && <div className={`flex flex-col justify-between gap-3 ${CARD_EDGE} p-4 sm:flex-row sm:items-center`}>
+        {eventsOn && drafts.length > 0 && <div className={`flex flex-col justify-between gap-3 ${CARD} sm:flex-row sm:items-center`}>
           <span className="flex items-center gap-3">
             <AlertTriangle aria-hidden size={20} strokeWidth={2.25} className="shrink-0 text-warning" />
             <span className="text-body font-medium text-ink">{t('coachSchedule:draftsWaiting', { count: drafts.length })}</span>
@@ -575,13 +573,13 @@ export default function CoachSchedule() {
         {/* ── Selected day, under the month ─────────────────────────────────── */}
         <section aria-labelledby="schedule-day" className="grid gap-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <SectionHeading id="schedule-day">{formatEventDay(selected)}</SectionHeading>
+            <SectionLabel id="schedule-day">{formatEventDay(selected)}</SectionLabel>
             {loaded && <span className="text-caption text-ink-3">{t('coachSchedule:eventCount', { count: selectedEvents.length })}</span>}
           </div>
 
           {loading ? <Outline label={t('coachSchedule:scheduleLoading')}><DayBones /></Outline> : <div className={ARRIVE}>{selectedEvents.length === 0 ? (
             // TRAK-432: Arc's empty state; the frame's "+" is the button, named as this screen shows it.
-            <div className={`${CARD} arc`}>
+            <div className={`${CARD_EDGE} arc`}>
               <EmptyState icon={<CalendarDays size={24} strokeWidth={1.5} />} title={t('coachSchedule:nothingPlanned')}
                 description={t(wide ? 'coachSchedule:addWithCreate' : 'coachSchedule:addWithPlus')} />
             </div>
@@ -720,7 +718,7 @@ export default function CoachSchedule() {
         {/* TRAK-884: while the events load, Coming up is an outline under the day (the day's says it's loading). */}
         {loading && <div aria-hidden="true" className="grid gap-3.5"><BoneText className="w-24 text-heading" /><BoneEvents rows={5} /></div>}
         {comingUp.length > 0 && <section aria-labelledby="schedule-coming" className={`grid gap-3.5 ${ARRIVE}`}>
-          <SectionHeading id="schedule-coming">{t('common:comingUp')}</SectionHeading>
+          <SectionLabel id="schedule-coming">{t('common:comingUp')}</SectionLabel>
           <ul className={LIST}>
             {comingUp.map(ev => <li key={ev.id}>
               <SharedRow kind={ev.type} day={weekdayDayMonth(ev.date)} time={ev.time ?? null}

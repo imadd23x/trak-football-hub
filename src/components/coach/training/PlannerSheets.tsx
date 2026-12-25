@@ -13,14 +13,13 @@ import { useClubDrillUses, useClubPictures } from './useTraining'
 import { KIND_ORDER, LIBRARY, START_LEVEL, changedBy, fit, kindLong, kindName, nextLevel, typeName, searchDrills, shownDrill, step, type Changed, type LibraryDrill } from '@/lib/training/library'
 import { DrillPitch, PitchKey } from './library/DrillPitch'
 import { AboutDrill, ChangeNote, DetailList } from './library/DrillInfo'
-import { HEADING } from '@/components/coach/pitch-ready'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/arc/input/input'
 import { SearchField } from '@/components/arc/search-field/search-field'
 import { ChipGroup } from '@/components/arc/chip-group/chip-group'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
-import { CARD_EDGE, RowButton } from '@/components/trak/standard'
+import { CARD_EDGE, RowButton, SECTION_LABEL } from '@/components/trak/standard'
 
 /* TRAK-340 (Training redo 2/5, spec TRAK-338, 2 Nov prototype): the planner's pop-ups. Add a part (Trak's eight, or
    the coach's own name). TRAK-404 took Leave out: drafts save themselves. TRAK-392 (Drill Library 7/11): See more drills lists the part's Library drills by
@@ -120,7 +119,7 @@ export function MoreDrillsSheet({ part, players, usage, bookmarks, club = [], on
         : groups.map((group, i) => <section key={group.name} aria-label={group.name} className="grid gap-2">
           {/* TRAK-520 (Imad, 20 Nov): a rule where the rest of the Library starts, without "The rest of the Drill Library". */}
           {i === firstRest && i > 0 && <hr aria-hidden className="border-line" />}
-          <h3 className={HEADING}>{group.name}</h3>
+          <h3 className={SECTION_LABEL}>{group.name}</h3>
           <ul aria-label={group.name} className={`divide-y divide-line ${CARD_EDGE} px-4`}>
             {group.drills.map(lib => {
               const d = byId.get(lib.id)!
@@ -160,7 +159,7 @@ function ClubChoices({ part, club, query, onPick }: { part: Part; club: readonly
   if (!groups.length) return <p className="text-body text-ink-2">{t('coachTraining:noDrillsMatch')}</p>
   return <>{groups.map((group, i) => <section key={group.name} aria-label={group.name} className="grid gap-2">
     {i > 0 && <hr aria-hidden className="border-line" />}
-    <h3 className={HEADING}>{group.name}</h3>
+    <h3 className={SECTION_LABEL}>{group.name}</h3>
     <ul aria-label={group.name} className={`divide-y divide-line ${CARD_EDGE} px-4`}>
       {group.drills.map(drill => {
         const picked = part.drill?.source === 'club' && part.drill.club_drill === drill.id

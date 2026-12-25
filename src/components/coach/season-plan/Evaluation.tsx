@@ -260,7 +260,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
     }
     // TRAK-907: one sheet, no cards inside it: who, their self-reflection, a row per band, the objectives, the note, and
     // Preview and Done in a bar that stays in reach at the bottom.
-    player = <article aria-labelledby="report-player" className={`grid gap-8 ${CARD_EDGE} px-5 pt-5 laptop:px-8 laptop:pt-8`}>
+    player = <article aria-labelledby="report-player" className={`grid gap-8 ${CARD_EDGE} px-5 pt-5 laptop:px-6 laptop:pt-6`}>
       <header className="flex flex-wrap items-center gap-4">
         <PlayerFace name={open.name} playerId={open.id} size="lg" aria-hidden />
         <div className="grid min-w-0 flex-1 gap-1">
@@ -300,7 +300,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
       <Textarea label={t('seasonPlan:rdNoteLabel', { name })} rows={3}
         maxLength={NOTE_MAX} value={entry.note} placeholder={t('seasonPlan:rdNotePlaceholder')}
         onChange={event => change(open.id, { note: event.target.value.slice(0, NOTE_MAX) })} />
-      <div className="sticky bottom-0 z-10 -mx-5 flex justify-end gap-2.5 rounded-b-2xl border-t border-line bg-surface/95 px-5 pt-4 backdrop-blur [padding-bottom:max(1rem,env(safe-area-inset-bottom))] laptop:-mx-8 laptop:px-8 laptop:pb-5">
+      <div className="sticky bottom-0 z-10 -mx-5 flex justify-end gap-2.5 rounded-b-2xl border-t border-line bg-surface/95 px-5 pt-4 backdrop-blur [padding-bottom:max(1rem,env(safe-area-inset-bottom))] laptop:-mx-6 laptop:px-6 laptop:pb-5">
         <Button variant="ghost" size="lg" onClick={() => show(open, false)}>{t('seasonPlan:rdPreview')}</Button>
         {/* Done: ready to send, and the next still to do opens. Until every objective has an answer, how many are left. */}
         <Button size="lg" className="flex-1 tablet:min-w-[220px] tablet:flex-none" disabled={!allSet(entry.ratings, scheme) || left > 0} onClick={() => done(open.id)}>
@@ -416,7 +416,7 @@ export function ReportsOutline({ label, player = false }: { label: string; playe
       <div className="flex flex-none gap-2"><Bone className="size-10 rounded-full" /><Bone className="size-10 rounded-full" /></div>
     </div>
     {/* TRAK-907: the one sheet: who, a row per band, the objectives. */}
-    <div className={`grid gap-8 ${CARD_EDGE} p-5 laptop:p-8`}>
+    <div className={`grid gap-8 ${CARD}`}>
       <div className="flex items-center gap-4"><Bone className="size-12 rounded-full" /><div className="grid flex-1 gap-1.5"><Bone className="h-7 w-56" /><Bone className="h-4 w-28" /></div>
         <Bone className="hidden h-7 w-24 rounded-full tablet:block" /></div>
       <div className="grid gap-1"><Bone className="h-6 w-32" />

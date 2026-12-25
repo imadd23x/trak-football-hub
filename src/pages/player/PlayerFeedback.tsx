@@ -108,10 +108,10 @@ function FeedbackMessage({ account, assessmentId }: { account: { id: string } | 
         {state.status === 'error' && <LoadAlert title={t('common:couldntLoadFeedback')} onRetry={() => setAttempt(value => value + 1)} />}
         {/* An evaluation's note is optional, so no note is not "still writing". */}
         {state.status === 'empty' && !state.evaluation && <p className="text-muted-foreground">Your coach is still writing your feedback.</p>}
-        {state.status === 'ready' && !state.evaluation && <p className="whitespace-pre-wrap break-words rounded-2xl border border-border bg-card p-5 leading-relaxed text-foreground">{state.body}</p>}
+        {state.status === 'ready' && !state.evaluation && <p className={`${CARD} whitespace-pre-wrap break-words leading-relaxed text-foreground`}>{state.body}</p>}
         {(state.status === 'ready' || state.status === 'empty') && state.scores &&
           // TRAK-229: a light card like the rest; the bands carry their own colours.
-          <section className="rounded-2xl border border-border bg-card p-5"><AssessmentBands scores={state.scores} /></section>}
+          <section className={CARD}><AssessmentBands scores={state.scores} /></section>}
         {/* TRAK-401: the evaluation reads bands, then Progress, then the coach's note, which only the player sees. */}
         {evaluation && assessmentId && <EvaluationProgress assessmentId={assessmentId} />}
         {state.status === 'ready' && state.evaluation && <section aria-label="From your coach" className="grid gap-1 rounded-2xl bg-brand/[0.12] p-4">

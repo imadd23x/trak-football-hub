@@ -9,8 +9,7 @@ import { EmptyState } from '@/components/arc/empty-state/empty-state'
 import { MorphSelect } from '@/components/arc/morph-select/morph-select'
 import { Select } from '@/components/arc/select/select'
 import { useCoachSquad } from '@/lib/coach-squad'
-import { CARD, NumberBlock, RowButton, SectionCard, StatusPill } from '@/components/trak/standard'
-import { HEADING } from '@/components/coach/pitch-ready'
+import { CARD, NumberBlock, RowButton, SECTION_LABEL, SectionCard, StatusPill } from '@/components/trak/standard'
 import { LoadError } from '@/components/trak/LoadError'
 import { ARRIVE, Bone, Outline } from '@/components/trak/Outline'
 import { usePlayerRoles } from '@/components/coach/squad/usePlayerRoles'
@@ -128,7 +127,7 @@ function Playbook({ coachId, squad, roster }: { coachId: string; squad: string; 
 
   // Design standard step 3: the saved formations sit under their label, New on its right.
   // TRAK-852 (D1): a coach's section heading is in sentence case, as Pen writes it.
-  const header = <div className="flex items-center justify-between gap-4"><h2 id="formations-saved" className={HEADING}>{t('coachSquad:fmSavedList')}</h2><Button variant="secondary" onClick={() => { setNamingProblem(null); setNaming({ format: 11, shape: DEFAULT_FORMATION[11] }) }}>
+  const header = <div className="flex items-center justify-between gap-4"><h2 id="formations-saved" className={SECTION_LABEL}>{t('coachSquad:fmSavedList')}</h2><Button variant="secondary" onClick={() => { setNamingProblem(null); setNaming({ format: 11, shape: DEFAULT_FORMATION[11] }) }}>
     <Plus size={18} aria-hidden="true" />{t('coachSquad:fmNew')}</Button></div>
   const nameSheet = naming && <NameSheet mode={naming} problem={namingProblem} saving={writes.save.isPending} onClose={() => setNaming(null)} onDone={named => {
     const from = current ?? { name: named.name, format: named.format, shape: named.shape, starters: {} }

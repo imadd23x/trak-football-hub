@@ -6,14 +6,14 @@ import { useTranslation } from '@/lib/i18n'
 import { evalDay } from '@/lib/evaluation'
 import { nextEvaluation, objectiveWord, type MySeason } from '@/lib/my-season'
 import { shownObjective } from '@/lib/objective-words'
-import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-398, TRAK-400 (Season plan 18/18 builds 3 and 5, spec TRAK-366): the body of the season page, shared by the
    player's My season and the family's "Alex's season". Same read, same words; only the headings change. `child` is the
    child's first name on the family page and absent for the player ("Your position"). */
 
 const font = { fontFamily: 'var(--t-font)' }
-const card = `${CARD_EDGE} p-4 grid gap-3`
+const card = `${CARD} grid gap-3`
 
 /** "Set by Coach Rami. Next evaluation Sun 29 Nov 2026." The date is left out once none is left or the next is waiting on the coach. */
 export function seasonSubtitle(plan: MySeason): string {

@@ -142,7 +142,7 @@ export function ScoreTop({ match }: { match: PlayerMatch }) {
   const ours = academy?.name?.trim() || t('common:yourTeam')
   const theirs = match.opponent ?? match.title
   const side = match.home_away === 'home' || match.home_away === 'away' ? t(`coachSchedule:${match.home_away}`).toLocaleLowerCase() : null
-  return <section aria-label={t('common:matchScore')} className={`${CARD_EDGE} grid justify-items-center gap-3 p-5 text-center laptop:p-6`}>
+  return <section aria-label={t('common:matchScore')} className={`${CARD} grid justify-items-center gap-3 text-center`}>
     <StatusPill tone={LETTER_TONE[letterOf(match)]}><ResultWord letter={letterOf(match)} /></StatusPill>
     <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3">
       <span className="break-words text-body font-medium text-ink">{ours}</span>

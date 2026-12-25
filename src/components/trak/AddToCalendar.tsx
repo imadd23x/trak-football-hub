@@ -11,7 +11,7 @@ import {
   revokeCalendarLink, type CalendarApp, type FeedLinks,
 } from '@/lib/calendar-link'
 import { Button } from '@/components/arc/button/button'
-import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
+import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-133 (J8.10): "Add Trak to my calendar" in one tap: a card on Home
    after setup, and Settings → Calendar. A person's link is shown only once
@@ -240,7 +240,7 @@ export function CalendarHomePrompt({ hasEvents }: { hasEvents: boolean }) {
   const hide = () => { writeSkipped(user.id); setHidden(true) }
   return (
     // TRAK-855: a white card with a thin line, as Home's others (it was a pine-tinted box).
-    <section aria-label={t(`family:calPrompt_${who}`)} className={`${CARD_EDGE} p-4 my-4 space-y-3`}>
+    <section aria-label={t(`family:calPrompt_${who}`)} className={`${CARD} my-4 space-y-3`}>
       <div className="flex items-center gap-2">
         <CalendarPlus size={16} color="rgb(var(--t-brand))" aria-hidden="true" />
         <p className="text-caption font-medium text-ink" style={font}>{t(`family:calPrompt_${who}`)}</p>

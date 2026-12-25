@@ -5,7 +5,7 @@ import { eventDay, eventHeading } from '@/lib/player-events'
 import { newsAlert, newsLine, useFamilyNews, type NewsItem } from '@/lib/games/news'
 import { i18n, useTranslation } from '@/lib/i18n'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
-import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-441 slice 2 (spec "For you", Imad 12 Nov) and TRAK-436: the family's "Needs you". One card per new thing from
    the coach (a game plan shared or changed, a match review), each with one button to the match page at it. A card goes
@@ -29,7 +29,7 @@ export function ForYou({ childId, as, childFirst = '' }: { childId: string; as: 
             const alert = newsAlert(item, as, childFirst)
             const when = item.kind === 'review' ? newsLine(item) ?? eventHeading(item.event) : `${eventDay(item.event)}, ${item.event.time ?? t('family:timeTbcLower')}`
             return <li key={alert.id} className="w-[248px] flex-none" style={{ scrollSnapAlign: 'start' }}>
-              <div className={`flex h-full flex-col gap-3 ${CARD_EDGE} p-4`}>
+              <div className={`flex h-full flex-col gap-3 ${CARD}`}>
                 <span className="grid min-w-0">
                   <span className="truncate text-body font-medium text-ink">{title(item)}</span>
                   <span className="truncate text-caption text-ink-3">{when}</span>

@@ -16,7 +16,7 @@ import { shownObjective } from '@/lib/objective-words'
 import { shownJob } from '@/lib/games/job-words'
 import { LoadAlert } from '@/components/trak/LoadError'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
-import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
+import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-729 (Player look 6/15, index TRAK-723): an event's pop-up in the player look, in a player's order: when, am I
    playing, what's my job, who's with me. The top is the event's photo (one per kind, L12), darkened from the look's
@@ -129,7 +129,7 @@ export function YourJob({ plan, coachName }: Pick<SharedPlan, 'plan' | 'coachNam
       {t('common:yourJob')}
       <Lock size={14} role="img" aria-label={t('coachMatches:onlyYouSee')} className="text-ink-3" />
     </h2>
-    <div className={`${CARD_EDGE} grid gap-4 p-5`}>
+    <div className={`${CARD} grid gap-4`}>
       {job && <p className="m-0 whitespace-pre-line text-body text-ink">{job}</p>}
       {note && <div className={`grid gap-1 ${job ? 'border-t border-line pt-4' : ''}`}>
         <p className="m-0 text-meta text-ink-3">{coachName ? t('common:coachNamed', { name: coachName }) : t('common:yourCoach')}</p>

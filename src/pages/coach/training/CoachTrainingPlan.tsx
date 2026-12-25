@@ -297,7 +297,7 @@ function PitchView({ training, plan }: { training: Training; plan: Plan | null }
           const details = isClub ? [practice.time_label, practice.numbers?.trim()].filter(Boolean).join(', ') : detailsLine(practice)
           const picture = own ? <ClubPicture src={own.pictures[0] ? pictures.data?.[own.pictures[0]] : undefined} />
             : lib && size.isSuccess ? <DrillPitch drill={lib} players={players} level={practice.trak_level ?? 3} variant="card" /> : null
-          return <li key={i} className={`flex flex-wrap gap-4 ${CARD_EDGE} p-4 tablet:flex-nowrap tablet:p-5`}>
+          return <li key={i} className={`flex flex-wrap gap-4 ${CARD} tablet:flex-nowrap`}>
             <div className="w-16 flex-none text-center">
               {starts[i] && <p className="text-body font-medium text-brand">{starts[i]}</p>}
               <p className="text-title font-medium leading-none text-ink">{practice.minutes}</p>

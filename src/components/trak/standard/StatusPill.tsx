@@ -7,6 +7,11 @@ import { cn } from '@/lib/utils'
  *  bar in yellow, red or green; done: a green tick; fact: no mark, quieter words; band: the bar in the band's colour. */
 export type Tone = 'needs' | 'watch' | 'risk' | 'done' | 'good' | 'fact' | 'band'
 
+/** TRAK-968: a match or training state's Arc tone as its pill's. Shared, ready and published are done; what waits on the
+ *  coach needs; anything else is a plain fact. */
+export const mistTone = (tone: string): 'done' | 'needs' | 'fact' =>
+  tone === 'success' ? 'done' : tone === 'attention' || tone === 'warning' ? 'needs' : 'fact'
+
 const BAR: Partial<Record<Tone, string>> = { needs: 'bg-attention', watch: 'bg-attention', risk: 'bg-danger', good: 'bg-success' }
 
 export function StatusPill({ tone, size = 'md', on = 'card', mark = true, color, className, children }: {

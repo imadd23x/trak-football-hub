@@ -58,7 +58,7 @@ export function PlayerConnections() {
   }, [userId, attempt])
 
   return (
-    <section aria-label="Connections" className={`${CARD_EDGE} px-4 pt-4 pb-1`}>
+    <section aria-label="Connections" className={`${CARD_EDGE} px-5 pt-5 pb-2 laptop:px-6 laptop:pt-6`}>
       <MetadataLabel text="CONNECTIONS" />
       {state === 'loading' && <Outline label={t('common:loading')}>{[0, 1].map(i => <div key={i} className="py-3"><BoneText className="w-24 text-note" /><BoneText className="w-36 text-caption" /></div>)}</Outline>}
       {state === 'error' && <LoadAlert className="my-3" title="Connections could not be loaded." onRetry={() => setAttempt(value => value + 1)} />}

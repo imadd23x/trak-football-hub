@@ -198,7 +198,7 @@ export function SeasonPlanOutline({ label, className }: { label: string; classNa
     <Bone className="h-[272px] w-full rounded-2xl laptop:h-[258px]" />
     <div className="grid gap-3">
       {heading('w-36')}
-      <div className="grid gap-4 laptop:grid-cols-3">{[0, 1, 2].map(i => <div key={i} className={`grid content-start gap-2.5 ${CARD_EDGE} p-5`}>
+      <div className="grid gap-4 laptop:grid-cols-3">{[0, 1, 2].map(i => <div key={i} className={`grid content-start gap-2.5 ${CARD}`}>
         <Bone className="h-[26px] w-20 rounded-full" /><BoneText className="w-56 text-heading leading-snug" /><BoneText className="w-44 text-caption" />
         <span className="flex border-t border-line/60 pt-3.5"><BoneText className="w-20 text-caption" /></span></div>)}</div>
     </div>

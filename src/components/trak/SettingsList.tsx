@@ -62,7 +62,7 @@ export function SettingsList({ items, open, to, label }: {
           ({ key: id, label: name, value, icon: <Icon />, to: href ?? (content ? to(id) : undefined) }))} /></nav>
   }
   const shown = opened ?? items.find(item => item.content)
-  const line = 'flex min-h-11 items-center gap-3 rounded-[10px] px-3 py-1.5 text-body text-ink'
+  const line = 'flex min-h-11 items-center gap-3 rounded-xl px-3 py-1.5 text-body text-ink'
   return <div className={`${CARD_EDGE} grid grid-cols-[280px_minmax(0,1fr)] overflow-hidden`}>
     <nav aria-label={label} className="grid content-start gap-0.5 border-r border-line p-3">
       {items.map(({ id, label: name, value, icon: Icon, content, href }) => {

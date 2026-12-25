@@ -11,7 +11,7 @@ import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
 export type EventTab = 'logistics' | 'plan' | 'evaluation' | 'after'
 type Kind = 'match' | 'training' | 'other'
 
-const PLAN_CARD = cn(CARD_EDGE, 'grid gap-4 p-5')
+const PLAN_CARD = `${CARD} grid gap-4`
 const Pill = () => <Bone className="h-[26px] w-20 rounded-full laptop:h-[27px]" />
 const each = (count: number, draw: (i: number) => ReactNode) => Array.from({ length: count }, (_, i) => draw(i))
 
@@ -118,7 +118,7 @@ export function EventPageOutline({ label, kind, tab = 'logistics' }: { label: st
 export const PitchViewOutline = ({ label }: { label: string }) => <Outline label={label} className="grid gap-5 pt-5">
   <BoneText className="h-7 w-40 text-caption" />
   <span className="grid gap-1"><BoneText className="w-12 text-caption" /><BoneText className="w-64 text-title" /><BoneText className="w-72 text-body" /></span>
-  <span className="grid gap-3">{each(5, i => <span key={i} className={cn(CARD_EDGE, 'flex flex-wrap gap-4 p-4 tablet:flex-nowrap tablet:p-5')}>
+  <span className="grid gap-3">{each(5, i => <span key={i} className={`${CARD} flex flex-wrap gap-4 tablet:flex-nowrap`}>
     <span className="grid w-16 flex-none justify-items-center gap-1"><BoneText className="w-12 text-body" /><Bone className="h-7 w-9" /></span>
     <span className="grid min-w-0 flex-1 content-start gap-1.5"><BoneText className="w-28 text-body" /><BoneText className="w-44 text-card" /></span>
     <Bone className="h-40 w-full flex-none rounded-xl tablet:h-32 tablet:w-[220px]" />

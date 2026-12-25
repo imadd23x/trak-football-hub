@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client'
 import { rosterRows } from '@/lib/games/shared-plans'
 import { useTranslation } from '@/lib/i18n'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
-import { CARD } from '@/components/trak/standard/SectionCard'
+import { Tile } from '@/components/trak/standard'
 
 /** Matches = the coach's records of the child playing (old log or Matches); Starts = the published matches they started
  *  (TRAK-844: the line-up's starters, who started in their place, and with no line-up who the coach marked);
@@ -41,26 +41,14 @@ export const useTrainingAttendance = (childId: string | undefined) => useQuery({
   enabled: !!childId,
 })
 
-/** The tiles. TRAK-698: with `to`, each tile is a link there (the player frame's Home, to Stats). */
-export function SeasonSoFarTiles({ data, to }: { data: Awaited<ReturnType<typeof fetchSeasonSoFar>>; to?: string }) {
+/** The tiles. */
+export function SeasonSoFarTiles({ data }: { data: Awaited<ReturnType<typeof fetchSeasonSoFar>> }) {
   const { t } = useTranslation()
   const stats: [string, number | string][] = [[t('family:tileMatches'), data.matches], [t('family:tileStarts'), data.starts]]
   if (data.training) stats.push([t('family:tileTraining'), data.training])
   // TRAK-989: the counts in kit lettering; where three tiles are too narrow for "21/24", the last takes a row of its own.
   const cols = 'flex flex-wrap gap-3 [&>*]:min-w-[7.5rem] [&>*]:flex-1'
-  const tile = `block ${CARD}`
-  const name = 'block text-caption text-ink-3'
-  const number = 'mt-2 block font-kit kit-card leading-none text-ink'
-  // A link can't sit inside a <dl>, so linked tiles are a list, each tile one link ("Matches 0").
-  if (to) return <ul className={`${cols} m-0 list-none p-0`}>{stats.map(([label, value]) => <li key={label}>
-    <Link to={to} className={`${tile} hover:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}>
-      <span className={name}>{label}</span><span data-figure="" className={number}>{value}</span>
-    </Link>
-  </li>)}</ul>
-  return <dl className={cols}>{stats.map(([label, value]) => <div key={label} className={tile}>
-    <dt className={name}>{label}</dt>
-    <dd data-figure="" className={number}>{value}</dd>
-  </div>)}</dl>
+  return <dl className={cols}>{stats.map(([label, value]) => <Tile key={label} label={label}>{value}</Tile>)}</dl>
 }
 
 /**

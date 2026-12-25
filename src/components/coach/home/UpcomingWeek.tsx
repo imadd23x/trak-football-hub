@@ -3,8 +3,7 @@ import { addDays, format } from 'date-fns'
 import { ChevronRight } from 'lucide-react'
 import { BoneList, Outline } from '@/components/trak/Outline'
 import { useEventTodos } from '@/components/coach/EventTodo'
-import { LIST, MORE } from '@/components/coach/pitch-ready'
-import { CARD_EDGE, EventRow as SharedRow, StatusPill } from '@/components/trak/standard'
+import { CARD, EventRow as SharedRow, LIST, MORE, StatusPill } from '@/components/trak/standard'
 import type { EventRow } from '@/lib/coach-events'
 import { squadName } from '@/lib/coach-week'
 import { eventPagePath } from '@/lib/event-edit'
@@ -81,7 +80,7 @@ export function UpcomingWeek({ coachId, today, week, others = null, inTodo, show
       <Link to="/coach/schedule" className={`${MORE} inline-flex min-h-9 items-center gap-1`}>{t('coachHome:weekAll')}<ChevronRight aria-hidden="true" size={16} /></Link>
     </div>
     {!rows ? <Outline label={t('coachHome:upcomingLoading')}><BoneList rows={4} lead="date" /></Outline>
-      : !rows.length ? <p className={`${CARD_EDGE} p-5 text-caption text-ink-2`}>{t('coachHome:weekNone')}</p>
+      : !rows.length ? <p className={`${CARD} text-caption text-ink-2`}>{t('coachHome:weekNone')}</p>
       : <ul className={LIST}>
         {rows.map(item => {
           const { row, status } = item

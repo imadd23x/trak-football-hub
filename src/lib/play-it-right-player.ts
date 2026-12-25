@@ -45,8 +45,8 @@ export const homeworkPath = (taskId: string, moment?: Moment) =>
 
 /** TRAK-998: a topic's own page. Its content comes with the app, so it opens offline too once it has loaded. */
 export const topicPath = (topicId: string) => `${PLAY_IT_RIGHT}/topic/${encodeURIComponent(topicId)}`
-export const useCurriculum = () =>
-  useQuery({ queryKey: ['play-it-right-curriculum'], queryFn: loadCurriculum, staleTime: Infinity, networkMode: 'always' })
+export const useCurriculum = (enabled = true) =>
+  useQuery({ queryKey: ['play-it-right-curriculum'], enabled, queryFn: loadCurriculum, staleTime: Infinity, networkMode: 'always' })
 
 /** The homework's part and its five moments, in the order the coach's send stored them (TRAK-892's
  *  my_play_it_right_homework: only the player it was sent to reads it). Null when there's none. */
@@ -82,35 +82,37 @@ export function nextAfter(run: Moment[], moment: Moment, played: ReadonlySet<str
   return run.slice(at + 1).find(m => !played.has(m.id)) ?? null
 }
 
-/** TRAK-777: the moments played on this visit, by account, shown at once while TRAK-778 saves them. */
-const playedBy = new Map<string, ReadonlySet<string>>()
+/** TRAK-777: the moments played on this visit and when, by account, shown at once while TRAK-778 saves them. */
+const playedBy = new Map<string, ReadonlyMap<string, string>>()
 const listeners = new Set<() => void>()
-const NONE: ReadonlySet<string> = new Set()
+const NONE: ReadonlyMap<string, string> = new Map()
 function subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener) } }
 
 /** TRAK-778: the moments the player has played, from their account (only they can read it), with this visit's. A
- *  moment played is saved once, quietly; if saving fails it still counts on this visit. No call and no score is sent. */
+ *  moment played is saved once, quietly; if saving fails it still counts on this visit. No call and no score is sent.
+ *  TRAK-1021: `playedAt` has when each was played, `known` that the account's are in it, and `failed` that the last read failed. */
 export function usePlayed(userId: string | undefined) {
   const saved = useQuery({
     queryKey: ['play-it-right-played', userId],
     enabled: !!userId,
     staleTime: 60_000,
     queryFn: async ({ signal }) => {
-      const { data, error } = await supabase.from('play_it_right_played').select('moment_id').abortSignal(signal)
+      const { data, error } = await supabase.from('play_it_right_played').select('moment_id, played_at').abortSignal(signal)
       if (error) throw error
-      return data.map(r => r.moment_id)
+      return data.map((r): [string, string] => [r.moment_id, r.played_at])
     },
   })
   const visit = useSyncExternalStore(subscribe, () => (userId && playedBy.get(userId)) || NONE)
-  const played = useMemo<ReadonlySet<string>>(() => new Set([...(saved.data ?? []), ...visit]), [saved.data, visit])
+  const playedAt = useMemo<ReadonlyMap<string, string>>(() => new Map([...visit, ...(saved.data ?? [])]), [saved.data, visit])
+  const played = useMemo<ReadonlySet<string>>(() => new Set(playedAt.keys()), [playedAt])
   const markPlayed = (momentId: string) => {
     if (!userId || played.has(momentId)) return
-    playedBy.set(userId, new Set([...visit, momentId]))
+    playedBy.set(userId, new Map([...visit, [momentId, new Date().toISOString()]]))
     listeners.forEach(l => l())
     void supabase.from('play_it_right_played').upsert({ moment_id: momentId }, { onConflict: 'user_id,moment_id', ignoreDuplicates: true })
       .then(({ error }) => { if (error) console.warn('Play It Right: a moment played was not saved', error.message) })
   }
   // Known, or not to be had for now (it failed, or there's no signal): what this visit played still counts.
   const ready = !saved.isPending || saved.fetchStatus === 'paused'
-  return { played, markPlayed, ready }
+  return { played, playedAt, markPlayed, ready, known: !!saved.data, failed: saved.isError }
 }

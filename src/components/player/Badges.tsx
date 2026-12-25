@@ -145,7 +145,8 @@ function usePlayerBadges() {
   useEffect(() => {
     if (user && counts && !Object.keys(seenBadges(user.id)).length) markBadgesSeen(user.id, BADGES.filter(b => earned(b, counts)).map(b => b.id))
   }, [user, counts])
-  const show = (badge: Badge) => { if (user) markBadgesSeen(user.id, [badge.id]); setOpen(badge) }
+  // Only one already earned is seen: a badge looked up before then is still new once it's earned (TRAK-1021).
+  const show = (badge: Badge) => { if (user && counts && earned(badge, counts)) markBadgesSeen(user.id, [badge.id]); setOpen(badge) }
   return { userId: user?.id, read, open, show, close: () => setOpen(null) }
 }
 

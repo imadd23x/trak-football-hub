@@ -100,18 +100,18 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     await expect(sheet).toBeHidden()
     // Opened: no longer new, the last four earned and how many instead; saved here and on the account.
     await expect(fresh).toHaveCount(0)
-    await expect(home.getByRole('link', { name: 'Badges, 3 of 43' })).toBeVisible()
+    await expect(home.getByRole('link', { name: 'Badges, 3 of 52' })).toBeVisible()
     expect(await seenHere(page)).toEqual(['debut', 'goal1', 'kickoff'])
     await expect.poll(() => calls.saved.filter(row => row.mark_key === SEEN).pop()?.value.goal1).toBeGreaterThan(1)
     await page.reload()
-    await expect(page.getByRole('region', { name: 'Badges' }).getByRole('link', { name: 'Badges, 3 of 43' })).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('region', { name: 'Badges' }).getByRole('link', { name: 'Badges, 3 of 52' })).toBeVisible({ timeout: 15_000 })
 
     await page.goto('/player/card')
     const card = page.getByRole('region', { name: 'Badges' })
-    await expect(card).toContainText('3 of 43', { timeout: 15_000 })
+    await expect(card).toContainText('3 of 52', { timeout: 15_000 })
     const next = card.getByRole('heading', { name: 'Next up' }).locator('..')
     await expect(next.getByRole('button')).toHaveText([/10 trainings\s*9 of 10/, /October\s*2 of 3/, /5 starts\s*3 of 5/])
-    for (const set of ['Getting started', 'Matches', 'Training', 'Objectives', 'Homework', 'Self-reflection', 'Moments', 'Monthly challenges']) {
+    for (const set of ['Getting started', 'Matches', 'Training', 'Objectives', 'Homework', 'Play It Right', 'Self-reflection', 'Moments', 'Monthly challenges']) {
       await expect(card.getByRole('heading', { name: set, level: 3 })).toBeVisible()
     }
     await expect(card.getByRole('button', { name: 'Kick-off, Earned' })).toBeVisible()
@@ -125,13 +125,13 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
       }))
       return urls
     })
-    expect(sources).toHaveLength(43)
+    expect(sources).toHaveLength(52)
     const monthly = card.getByRole('heading', { name: 'Monthly challenges' }).locator('..')
     await expect(monthly.getByRole('button')).toHaveText([/^October/, /^November/, /^December/])
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     // TRAK-887: every pin is drawn, not only those scrolled into view.
     await expect.poll(() => card.locator('[data-pin="drawing"]').count(), { timeout: 10_000 }).toBe(0)
-    await expect(card.locator('[data-pin="still"]')).toHaveCount(46)
+    await expect(card.locator('[data-pin="still"]')).toHaveCount(55)
     await card.scrollIntoViewIfNeeded()
     await page.screenshot({ path: `test-results/trak835-card-${name}.png`, fullPage: true })
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -156,7 +156,7 @@ test('the first time badges show, what is already earned is just there', async (
   await backend(context, unexpected, { badges: true })
   await page.goto('/player/home')
   const home = page.getByRole('region', { name: 'Badges' })
-  await expect(home.getByRole('link', { name: 'Badges, 3 of 43' })).toBeVisible({ timeout: 15_000 })
+  await expect(home.getByRole('link', { name: 'Badges, 3 of 52' })).toBeVisible({ timeout: 15_000 })
   await expect(home.getByText('New badge')).toHaveCount(0)
   await expect.poll(() => seenHere(page)).toEqual(['debut', 'goal1', 'kickoff'])
   expect(unexpected).toEqual([])

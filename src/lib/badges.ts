@@ -1,9 +1,13 @@
+import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
 import { openedAt } from '@/lib/games/news'
 import { movedUp, ratingsOn, useFamilyReports, type FamilyReport } from '@/lib/player-report'
 import { objectiveBand, type Band } from '@/lib/self-reflection'
 import { noteSeenWrite, useSeenMarks } from '@/lib/seen-marks'
+import { playItRightDays, type PlayItRightDays } from '@/lib/play-it-right-badges'
+import { useBeaten, useTopicPlayer } from '@/lib/play-it-right-best'
+import { useCurriculum, usePlayed } from '@/lib/play-it-right-player'
 import type { SectionRead } from '@/components/player/Section'
 
 /* TRAK-834 (IDP 24/27, index TRAK-810; spec docs/superpowers/specs/2026-12-14-idp-v7-design.md): the player's badges.
@@ -12,24 +16,26 @@ import type { SectionRead } from '@/components/player/Section'
    consent in place); the app adds Kick-off (Trak is open), a report read and a band up since the last report (from
    the reports it shows), and the rating bands of the objectives met. Private to the player: no new consent purpose.
    Words in badges.json.
-   TRAK-848: nine more for January to September, each there once the database answers for it (my_month_challenges()). */
+   TRAK-848: nine more for January to September, each there once the database answers for it (my_month_challenges()).
+   TRAK-1021: nine for Play It Right, counted by the app (play-it-right-badges.ts), there once the topics can be read. */
 
-export const BADGE_SETS = ['start', 'match', 'train', 'obj', 'hw', 'look', 'moment', 'month'] as const
+export const BADGE_SETS = ['start', 'match', 'train', 'obj', 'hw', 'pir', 'look', 'moment', 'month'] as const
 export type BadgeSet = typeof BADGE_SETS[number]
 
 export type CountKey = 'kickoff' | 'about' | 'task1' | 'report1' | 'apps' | 'starts' | 'goals' | 'assists' | 'hat' | 'above'
   | 'homeaway' | 'tr' | 'fullmonth' | 'ever' | 'met' | 'pillars' | 'up' | 'hw' | 'hwweek' | 'hwall' | 'looks' | 'early'
-  | 'picks' | 'always' | 'bday' | 'opener' | 'moved' | 'pos' | 'moct' | 'mnov' | 'mdec'
+  | 'picks' | 'always' | 'bday' | 'opener' | 'moved' | 'pos' | 'moct' | 'mnov' | 'mdec' | 'pirtopics' | 'pirbests' | 'pirweeks'
 /** TRAK-887: for each count, the days it went up by one, oldest first (yyyy-mm-dd); a badge whose target is N was
  *  earned on the Nth. A count still at nought has none; a day not known is null. */
 export type BadgeDays = Partial<Record<CountKey, (string | null)[]>>
 /** A way to earn a badge and how far along it is ("3 of 5"); `by` where a badge has more than one. */
 export type Step = { by?: 'matches' | 'trainings' | 'weeks'; n: number; of: number }
-/** TRAK-848: a month from January to September. The day it was earned is kept, whatever its counts say later. */
-export type MonthChallenge = { month: string; open: boolean; earned_on: string | null; routes: Required<Step>[] }
+/** TRAK-848: a month from January to September. The day it was earned is kept, whatever its counts say later.
+ *  TRAK-1021: an area of Play It Right too. `kept`: earned before, on a day not known now. */
+export type MonthChallenge = { month?: string; open: boolean; earned_on: string | null; kept?: boolean; routes: Step[] }
 export type BadgeCounts = Record<CountKey, number> & { days?: BadgeDays; months?: Record<string, MonthChallenge> }
 
-/** Earned at `target` of its count; a 'challenge' by its month's own rule (`months`). */
+/** Earned at `target` of its count; a 'challenge' by its own rule (`months`). */
 export type Badge = { id: string; set: BadgeSet; count: CountKey | 'challenge'; target: number }
 
 const b = (id: string, set: BadgeSet, count: Badge['count'], target = 1): Badge => ({ id, set, count, target })
@@ -44,6 +50,9 @@ export const BADGES: readonly Badge[] = [
   b('obj1', 'obj', 'met'), b('obj3', 'obj', 'met', 3), b('obj5', 'obj', 'met', 5), b('all4', 'obj', 'pillars', 4),
   b('up', 'obj', 'up'),
   b('hw1', 'hw', 'hw'), b('hwweek', 'hw', 'hwweek'), b('hw10', 'hw', 'hw', 10), b('hw25', 'hw', 'hw', 25), b('hwall', 'hw', 'hwall'),
+  b('pirfirst', 'pir', 'pirtopics'), b('pirten', 'pir', 'pirtopics', 10), b('pirbest', 'pir', 'pirbests'),
+  b('pirweek', 'pir', 'pirweeks'), b('pirweek5', 'pir', 'pirweeks', 5),
+  b('pirtec', 'pir', 'challenge'), b('pirtac', 'pir', 'challenge'), b('pirphy', 'pir', 'challenge'), b('piratt', 'pir', 'challenge'),
   b('look1', 'look', 'looks'), b('look3', 'look', 'looks', 3), b('early', 'look', 'early'), b('choice', 'look', 'picks'),
   b('always', 'look', 'always'),
   b('bday', 'moment', 'bday'), b('opener', 'moment', 'opener'), b('moved', 'moment', 'moved'), b('pos3', 'moment', 'pos', 3),
@@ -52,11 +61,13 @@ export const BADGES: readonly Badge[] = [
   ...['mjan', 'mfeb', 'mmar', 'mapr', 'mmay', 'mjun', 'mjul', 'maug', 'msep'].map(id => b(id, 'month', 'challenge')),
 ]
 
-/** The player's badges: every one but a month the database doesn't answer for. */
-export const badgesIn = (counts: BadgeCounts) => BADGES.filter(badge => badge.count !== 'challenge' || !!counts.months?.[badge.id])
+/** The player's badges: every one but a month the database doesn't answer for, and Play It Right's while its topics
+ *  can't be read (its areas come with them). */
+export const badgesIn = (counts: BadgeCounts) => BADGES.filter(badge =>
+  badge.set === 'pir' ? !!counts.months?.pirtec : badge.count !== 'challenge' || !!counts.months?.[badge.id])
 
 export const earned = (badge: Badge, counts: BadgeCounts) =>
-  badge.count === 'challenge' ? !!counts.months?.[badge.id]?.earned_on : counts[badge.count] >= badge.target
+  badge.count === 'challenge' ? !!(counts.months?.[badge.id]?.earned_on || counts.months?.[badge.id]?.kept) : counts[badge.count] >= badge.target
 /** The day an earned badge was earned, where it's known: [year, month, day], engraved on the pin's back. */
 export function earnedOn(badge: Badge, counts: BadgeCounts): [number, number, number] | undefined {
   const day = !earned(badge, counts) ? undefined
@@ -75,7 +86,7 @@ export function stepsOf(badge: Badge, counts: BadgeCounts): Step[] {
 }
 
 /** What my_badge_counts() returns: every count but the app's own, and the objectives met with the band it knows. */
-export type ServerCounts = Omit<BadgeCounts, 'kickoff' | 'report1' | 'up' | 'pillars'>
+export type ServerCounts = Omit<BadgeCounts, 'kickoff' | 'report1' | 'up' | 'pillars' | 'pirtopics' | 'pirbests' | 'pirweeks'>
   & { met_objectives: { title: string; band: Band | null; on?: string | null }[] }
 
 /** A report whose ratings went up a band (a stage) since the report before, as its story shows it. */
@@ -86,9 +97,10 @@ const wentUp = (one: FamilyReport) => {
 }
 
 /** The database's counts with the app's: Kick-off, reports read on this account, reports with a band up, and the rating
- *  bands of the objectives met (the database knows a player's own choice's; the ready-made ones have theirs here). */
+ *  bands of the objectives met (the database knows a player's own choice's; the ready-made ones have theirs here).
+ *  `pir`: Play It Right's days, null while they can't be read. */
 export function badgeCounts({ met_objectives, ...server }: ServerCounts, reports: FamilyReport[], userId: string,
-  months?: Record<string, MonthChallenge>): BadgeCounts {
+  months?: Record<string, MonthChallenge>, pir?: PlayItRightDays | null): BadgeCounts {
   const bands = new Set(met_objectives.map(o => o.band ?? objectiveBand(o.title)).filter(Boolean))
   const opened = reports.map(one => openedAt(userId, userId, 'report', one.evaluation_id)).filter((at): at is number => at != null)
   const up = reports.filter(wentUp)
@@ -98,17 +110,38 @@ export function badgeCounts({ met_objectives, ...server }: ServerCounts, reports
     const band = o.band ?? objectiveBand(o.title)
     if (band && !firstMet.has(band)) firstMet.set(band, o.on!)
   }
+  // ponytail: a position changed to Goalkeeper opens one more Technical topic, and no day tells when; a badge the player
+  // has opened stays earned. Keep the days in the database if one is ever lost before it's opened.
+  const seen = seenBadges(userId)
+  const areas = pir && Object.fromEntries(Object.entries(pir.areas).map(([area, { n, of, on }]) =>
+    [`pir${area}`, { open: true, earned_on: on, kept: seen[`pir${area}`] !== undefined, routes: [{ n, of }] }]))
   return {
-    ...server, kickoff: 1, pillars: bands.size, up: up.length, report1: opened.length, months,
+    ...server, kickoff: 1, pillars: bands.size, up: up.length, report1: opened.length, months: areas ? { ...months, ...areas } : months,
+    pirtopics: pir?.topics.length ?? 0, pirbests: pir?.bests.length ?? 0, pirweeks: pir?.weeks.length ?? 0,
     days: {
-      ...server.days, pillars: [...firstMet.values()], up: up.map(one => one.report.report_day).sort(),
+      ...server.days, pirtopics: pir?.topics, pirbests: pir?.bests, pirweeks: pir?.weeks,
+      pillars: [...firstMet.values()], up: up.map(one => one.report.report_day).sort(),
       report1: opened.sort((a, b) => a - b).map(at => new Date(at).toLocaleDateString('en-CA')),
     },
   }
 }
 
+/** TRAK-1021: Play It Right's days for this player: undefined while they load, null when they can't be read. */
+function usePlayItRightDays(userId: string | undefined): PlayItRightDays | null | undefined {
+  const curriculum = useCurriculum(!!userId)
+  const { playedAt, known, failed } = usePlayed(userId)
+  const beaten = useBeaten(userId), player = useTopicPlayer(userId)
+  return useMemo(() => {
+    // What's already read stays when a later read fails. Step 7 (TRAK-1002) brings each player's own weeks; until then
+    // no week is full.
+    if (curriculum.data && known && beaten.data && player.data) return playItRightDays(curriculum.data, playedAt, beaten.data, player.data, [])
+    return curriculum.isError || failed || beaten.isError || player.isError ? null : undefined
+  }, [curriculum.data, curriculum.isError, playedAt, known, failed, beaten.data, beaten.isError, player.data, player.isError])
+}
+
 /** The player's counts, as a section reads them: null for anyone else, with the switch off or consent missing. Reports
- *  that fail to load count for nothing; a failed count read is the section's Retry. */
+ *  that fail to load count for nothing; a failed count read is the section's Retry. Play It Right that fails to load
+ *  leaves its badges out, so none earned shows as not earned. */
 export function useBadgeCounts(userId: string | undefined, enabled: boolean): SectionRead<BadgeCounts | null> {
   useSeenMarks()
   const on = enabled && !!userId
@@ -124,7 +157,9 @@ export function useBadgeCounts(userId: string | undefined, enabled: boolean): Se
   })
   const reports = useFamilyReports(on ? userId : undefined, true)
   const list = reports.data ?? (reports.isError ? [] : undefined)
-  const data = !on || server.data === null ? null : server.data && list ? badgeCounts(server.data.counts, list, userId!, server.data.months) : undefined
+  const pir = usePlayItRightDays(on ? userId : undefined)
+  const data = !on || server.data === null ? null : server.data && list && pir !== undefined
+    ? badgeCounts(server.data.counts, list, userId!, server.data.months, pir) : undefined
   return { data, isError: on && server.isError, isFetching: server.isFetching, refetch: () => server.refetch() }
 }
 
@@ -153,7 +188,7 @@ export const freshBadges = (seen: Record<string, number>, counts: BadgeCounts) =
 
 /** My card's Next up: the three badges with a number to reach that are closest to it. Of the months from January to
  *  September, only the one that's on: another can't be earned today. */
-export const nextUp = (counts: BadgeCounts) => BADGES
+export const nextUp = (counts: BadgeCounts) => badgesIn(counts)
   .filter(badge => !earned(badge, counts) && (badge.count !== 'challenge' || counts.months?.[badge.id]?.open))
   .flatMap(badge => stepsOf(badge, counts).slice(0, 1).map(step => ({ badge, share: step.n / step.of })))
   .sort((a, b) => b.share - a.share).slice(0, 3).map(({ badge }) => badge)

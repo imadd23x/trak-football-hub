@@ -4,9 +4,9 @@ import { test, expect, webkit, type BrowserContext, type Locator, type Page } fr
 // TRAK-999 (Play It Right, new content 4/12, index TRAK-995): swipe cards and put it in order, in a real browser. On a
 // phone with a finger (touch): a slow drag that stops short springs back, a long one or a quick flick sorts the card, and
 // neither scrolls the page nor goes back; a step drags into place. With the mouse, in Chrome's and Safari's engines; with
-// the arrow keys and reduced motion. The longest card fits. Production build, synthetic intercepted backend, a footballer.
+// the arrow keys and reduced motion. The longest card fits, and on a 360 px phone so does each round whole (TRAK-1012). Production build, synthetic intercepted backend, a footballer.
 const PLAYER = '97999000-0000-4000-8000-000000000001'
-interface Round { id: string; type: string; title?: string; labels?: [string, string]; cards?: { text: string; right: boolean; why: string }[]; steps?: string[]; why?: string }
+interface Round { id: string; type: string; title?: string; ask?: string; scene?: string[]; labels?: [string, string]; cards?: { text: string; right: boolean; why: string }[]; steps?: string[]; why?: string }
 interface Topic { id: string; name: string; rounds: Round[] }
 const TOPICS = (JSON.parse(readFileSync('src/lib/library/curriculum.json', 'utf8')) as { topics: Topic[] }).topics
 
@@ -66,7 +66,7 @@ async function openAt(page: Page, context: BrowserContext, id: string, type: 'sw
   await page.goto('/player/development/play-it-right')
   await page.goto(`/player/development/play-it-right/topic/${id}`)
   const round = topic.rounds[at]
-  await expect(page.locator('#round-title')).toContainText(type === 'swipe' ? `${round.labels![1]} or` : round.title!, { timeout: 15_000 })
+  await expect(page.locator('#round-title')).toContainText(type === 'swipe' ? round.ask! : round.title!, { timeout: 15_000 })
   await page.waitForTimeout(400)
   return { round, sent, unexpected }
 }
@@ -100,7 +100,7 @@ test.describe('a phone, with a finger', () => {
     const { round, sent, unexpected } = await openAt(page, context, 'tec05', 'swipe')
     const cards = round.cards!, side = (c: { right: boolean }) => c.right ? 1 : -1
     // The whole pile, its line and its buttons fit above the menu as the round opens.
-    expect(await seen(page.getByRole('button', { name: 'Do it' }))).toBe(true)
+    expect(await seen(page.getByRole('button', { name: round.labels![1] }))).toBe(true)
     await expect(page.getByText('Swipe, or use the buttons.')).toBeVisible()
     // The page can scroll, so a swipe that scrolled it would show.
     await page.evaluate(() => { document.body.style.minHeight = '2000px'; window.scrollTo(0, 40) })
@@ -117,7 +117,7 @@ test.describe('a phone, with a finger', () => {
     // A long, slow drag, with some up and down in it.
     await finger(page, await middle(page), { x: side(cards[0]) * 160, y: 30 }, { steps: 16, wait: 20, hold: 120 })
     await expect(said(page)).toContainText(cards[0].why)
-    await expect(said(page)).toContainText('Right.')
+    await expect(said(page)).toContainText('You were right.')
     expect(await seen(said(page).locator('p'))).toBe(true)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
     await page.waitForTimeout(500)
@@ -201,7 +201,7 @@ async function mouse(page: Page, context: BrowserContext, name: string) {
   await page.waitForTimeout(600)
   await expect(top(page)).toHaveAccessibleName(cards[0].text)
   await drag(cards[0].right ? 170 : -170, 20)
-  await expect(said(page)).toContainText(`Right. ${cards[0].why}`)
+  await expect(said(page)).toContainText(`You were right. ${cards[0].text} ${swipe.round.labels![cards[0].right ? 1 : 0]}. ${cards[0].why}`)
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
   expect(swipe.unexpected).toEqual([])
 }
@@ -256,12 +256,48 @@ test('order with the up and down keys: the handle keeps the focus', async ({ pag
 test('on the smallest phone the longest card fits, and the buttons are in view', async ({ page, context }) => {
   await page.setViewportSize({ width: 320, height: 568 })
   const all = TOPICS.flatMap(t => t.rounds.filter(r => r.type === 'swipe').flatMap(r => r.cards!.map(c => c.text)))
-  await openAt(page, context, 'tec05', 'swipe')
-  expect(await seen(page.getByRole('button', { name: 'Do it' }))).toBe(true)
+  const { round } = await openAt(page, context, 'tec05', 'swipe')
+  expect(await seen(page.getByRole('button', { name: round.labels![1] }))).toBe(true)
   // Every card's words, measured in the top card's place.
   const over = await top(page).evaluate((card, texts) => {
     const face = card.querySelector('.font-kit') as HTMLElement
     return texts.filter(text => { face.textContent = text; return face.scrollHeight > face.clientHeight || face.scrollWidth > face.clientWidth })
   }, all)
   expect(over).toEqual([])
+})
+
+// TRAK-1012: the situation, the question, the card and the whole explanation, with nothing over any of it.
+test.describe('a 360 × 640 phone', () => {
+  test.use({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true })
+
+  test('the question, the card, the explanation and the buttons are all in view, in every round', async ({ page, context }) => {
+    const { round } = await openAt(page, context, 'tac10', 'swipe')
+    const question = page.locator('#round-title'), scene = page.getByText(round.scene![0]), [left, right] = round.labels!
+    const inView = async () => { for (const el of [scene, question, top(page), said(page).locator('p'), page.getByRole('button', { name: left }), page.getByRole('button', { name: right })]) expect(await seen(el), String(el)).toBe(true) }
+    await inView()
+    await shot(page, 'small-swipe')
+    const wrong = round.cards![0].right ? left : right
+    await page.getByRole('button', { name: wrong }).click()
+    await expect(said(page)).toContainText('Not this time.')
+    await page.waitForTimeout(500)
+    await inView()
+    await shot(page, 'small-swipe-why')
+    // Every round's words, in this one's place: from the situation to the buttons, against the room above the menu.
+    const rounds = TOPICS.flatMap(t => t.rounds.filter(r => r.type === 'swipe'))
+    const tall = await page.evaluate(rounds => {
+      const q = document.querySelector<HTMLElement>('#round-title')!, s = document.querySelector<HTMLElement>('#round-scene p')!
+      const all = q.parentElement!.parentElement!, note = all.querySelector<HTMLElement>('[role=status]')!
+      const card = note.querySelector<HTMLElement>('.block')!, answer = note.querySelector('b')!, why = answer.nextSibling!.nextSibling!
+      const buttons = [...all.querySelectorAll('button')], label = (b: Element) => [...b.querySelectorAll('*'), b].flatMap(n => [...n.childNodes]).find(n => n.nodeType === 3 && n.textContent!.trim())!
+      const room = () => { let y = innerHeight - 1; const box = all.getBoundingClientRect(); while (y > 0 && !all.contains(document.elementFromPoint(box.left + 8, y))) y--; return y }
+      const space = room() + 1
+      return rounds.map(r => {
+        s.textContent = r.scene![0]; q.textContent = r.ask!; buttons.forEach((b, i) => { label(b).textContent = r.labels![i] })
+        const heights = r.cards!.map(c => { card.textContent = c.text; answer.textContent = `${r.labels![c.right ? 1 : 0]}.`; why.textContent = c.why; return { all: all.offsetHeight, note: note.offsetHeight } })
+        return { id: r.id, space, all: Math.max(...heights.map(h => h.all)), note: Math.max(...heights.map(h => h.note)), wide: buttons.some(b => b.scrollWidth > b.clientWidth) || document.documentElement.scrollWidth > innerWidth }
+      })
+    }, rounds)
+    expect(tall).toHaveLength(60)
+    expect(tall.filter(t => t.all > t.space || t.wide)).toEqual([])
+  })
 })

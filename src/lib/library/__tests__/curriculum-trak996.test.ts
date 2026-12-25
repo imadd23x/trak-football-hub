@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { loadCurriculum, maySee, roundById, topicById, topicsOf, weekOf, type Curriculum, type Round } from '../curriculum'
+import { loadCurriculum, maySee, roundById, topicById, topicsOf, weekOf, type Curriculum, type Round, type RoundOf } from '../curriculum'
 
 /* TRAK-996 (Play It Right, new content 1/12): the new topics, and the rules their file has to keep. */
 
@@ -14,7 +14,10 @@ function hasBest(r: Round): boolean {
     case 'call': case 'clock': case 'reply': return r.options.length === 3 && r.options.every(o => filled(o.text, o.why))
     case 'pitch': return r.options.length === 3 && r.options.every(o => filled(o.text, o.why)) && r.pitch.spots.length === r.options.length
     case 'fill': return r.words.length === 3 && filled(...r.words) && r.line.includes('___')
-    case 'swipe': return r.labels.length === 2 && [true, false].every(side => r.cards.some(card => card.right === side)) && r.cards.every(card => filled(card.text, card.why))
+    // TRAK-1012: a situation, a question, and two answers that differ, each with a card of its own.
+    case 'swipe': return filled(r.ask) && r.scene?.length > 0 && r.scene.every(line => typeof line === 'string' ? filled(line) : filled(line.who, line.say))
+      && r.labels.length === 2 && filled(...r.labels) && r.labels[0].trim().toLowerCase() !== r.labels[1].trim().toLowerCase()
+      && [true, false].every(side => r.cards.some(card => card.right === side)) && r.cards.every(card => filled(card.text, card.why))
     case 'order': return r.steps.length >= 3 && filled(...r.steps)
     case 'guess': return r.min <= r.answer[0] && r.answer[0] <= r.answer[1] && r.answer[1] <= r.max
     case 'know': return filled(r.action)
@@ -22,6 +25,9 @@ function hasBest(r: Round): boolean {
     default: return false
   }
 }
+
+/** The first swipe round, to spoil. */
+const swipe = (file: Curriculum) => roundById(file, 'tec015')!.round as RoundOf<'swipe'>
 
 /** Everything wrong with a curriculum, in words. */
 function problemsIn(file: Curriculum): string[] {
@@ -67,6 +73,12 @@ describe('TRAK-996: the curriculum file', () => {
     for (const topic of safety) expect(topic.homework, topic.id).toBe('none')
   })
 
+  it("asks each swipe round's own question, never \"Do it or leave it?\" (TRAK-1012)", () => {
+    const rounds = c.topics.flatMap(t => t.rounds).filter(r => r.type === 'swipe')
+    expect(rounds).toHaveLength(60)
+    expect(rounds.filter(r => /do it/i.test([r.ask, ...r.labels].join())).map(r => r.id)).toEqual([])
+  })
+
   // The guard itself: each break has to be caught.
   it.each<[string, (file: Curriculum) => void, string]>([
     ['a topic id repeats', f => { f.topics[1].id = 'tec01' }, 'tec01 repeats'],
@@ -74,6 +86,11 @@ describe('TRAK-996: the curriculum file', () => {
     ['a round has no best answer', f => { const r = f.topics[0].rounds[0]; if (r.type === 'call') r.options[0].text = '' }, 'tec011 has no best answer'],
     ['a safety topic is in the plan', f => { f.plan[0].topics[2] = 'phy14' }, 'phy14 is a safety topic in week 1'],
     ['a safety round comes back in a week', f => { f.plan[1].again = ['att171'] }, 'att17 is a safety topic in week 2'],
+    ['a swipe round has no question', f => { swipe(f).ask = ' ' }, 'tec015 has no best answer'],
+    ['a swipe round has no situation', f => { swipe(f).scene = [] }, 'tec015 has no best answer'],
+    ["a swipe round's situation is empty", f => { swipe(f).scene = [''] }, 'tec015 has no best answer'],
+    ['the two answers are the same', f => { swipe(f).labels = ['Yes', 'yes '] }, 'tec015 has no best answer'],
+    ['every card has the same answer', f => { swipe(f).cards.forEach(card => { card.right = true }) }, 'tec015 has no best answer'],
   ])('fails if %s', (_, spoil, problem) => {
     const file = structuredClone(c)
     spoil(file)

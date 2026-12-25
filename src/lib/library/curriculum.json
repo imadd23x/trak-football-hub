@@ -62,35 +62,39 @@
     {
      "id": "tec015",
      "type": "swipe",
+     "ask": "Is the ball under control?",
+     "scene": [
+      "You are dribbling through a crowd."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Not yet",
+      "Yes"
      ],
      "cards": [
       {
-       "text": "Use the outside of your foot too",
+       "text": "The ball is one step in front of you",
        "right": true,
-       "why": "More surfaces, more ways out."
+       "why": "You reach it before anyone else can."
       },
       {
-       "text": "Watch the ball the whole time",
+       "text": "Your next touch could stop it dead",
+       "right": true,
+       "why": "Then you can still change your mind."
+      },
+      {
+       "text": "You have to stretch to reach it",
        "right": false,
-       "why": "The picture changes while you look down."
+       "why": "A defender gets there first. Take smaller touches."
       },
       {
-       "text": "Keep the ball one step away",
-       "right": true,
-       "why": "Close enough to change your mind."
-      },
-      {
-       "text": "Use only your strong foot",
+       "text": "You have not looked up for five touches",
        "right": false,
-       "why": "Defenders learn your one way out fast."
+       "why": "You have the ball, but you cannot see who is coming."
       },
       {
-       "text": "Lift your eyes between touches",
+       "text": "You could go left or right from here",
        "right": true,
-       "why": "You find the pass before they find you."
+       "why": "Nobody knows which way you will go."
       }
      ]
     },
@@ -201,35 +205,39 @@
     {
      "id": "tec025",
      "type": "swipe",
+     "ask": "Short touch or long touch?",
+     "scene": [
+      "You are running with the ball."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Short",
+      "Long"
      ],
      "cards": [
       {
-       "text": "Push the ball with your laces",
+       "text": "You have ten metres of empty grass ahead",
        "right": true,
-       "why": "It rolls ahead of you, so you can run."
+       "why": "Push it out in front and run onto it."
       },
       {
-       "text": "Take tiny touches in open grass",
+       "text": "You are about to pass",
        "right": false,
-       "why": "They slow you down for no reason."
+       "why": "Get it close first, then lift your head."
       },
       {
-       "text": "Look up between touches",
+       "text": "The touchline is right beside you",
+       "right": false,
+       "why": "One long touch and it is their throw-in."
+      },
+      {
+       "text": "You have just run past their last midfielder",
        "right": true,
-       "why": "You see the free player in time."
+       "why": "Use the space before they turn round."
       },
       {
-       "text": "Run straight into a crowd",
+       "text": "A defender is two steps away",
        "right": false,
-       "why": "The space was somewhere else."
-      },
-      {
-       "text": "Keep the ball until someone takes it",
-       "right": false,
-       "why": "Pass while you still can."
+       "why": "Keep it close, so you can still go either way."
       }
      ]
     },
@@ -382,35 +390,39 @@
     {
      "id": "tec035",
      "type": "swipe",
+     "ask": "Take them on, or pass?",
+     "scene": [
+      "You have the ball. A defender stands in front of you."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Pass",
+      "Take them on"
      ],
      "cards": [
       {
-       "text": "Run at the defender's front foot",
+       "text": "You are out on the wing, one against one",
        "right": true,
-       "why": "They cannot turn quickly from there."
+       "why": "Lose it here and they are still far from your goal."
       },
       {
-       "text": "Slow down after your move",
+       "text": "A teammate is free in front of goal",
        "right": false,
-       "why": "The burst is what beats them."
+       "why": "They have the better chance. Give it to them."
       },
       {
-       "text": "Change direction once, clearly",
+       "text": "The defender is running backwards",
        "right": true,
-       "why": "One good move is enough."
+       "why": "They cannot plant their feet to tackle you."
       },
       {
-       "text": "Do three tricks when one worked",
+       "text": "You are inside your own box",
        "right": false,
-       "why": "It gives them time to recover."
+       "why": "One mistake here is a goal."
       },
       {
-       "text": "Dribble in front of your own goal",
+       "text": "A second defender stands right behind the first",
        "right": false,
-       "why": "One mistake there is a goal."
+       "why": "Beat one and you run into the other."
       }
      ]
     },
@@ -535,35 +547,39 @@
     {
      "id": "tec045",
      "type": "swipe",
+     "ask": "To their feet, or into space?",
+     "scene": [
+      "Your teammate wants the ball."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "To feet",
+      "Into space"
      ],
      "cards": [
       {
-       "text": "Pass, then move",
-       "right": true,
-       "why": "You become the next option."
-      },
-      {
-       "text": "Play it to the safe foot",
-       "right": true,
-       "why": "The one away from the defender."
-      },
-      {
-       "text": "Roll a slow pass across your own goal",
+       "text": "They stand still with a defender behind them",
        "right": false,
-       "why": "Strikers wait for those."
+       "why": "They can protect it at their feet."
       },
       {
-       "text": "Admire your pass",
-       "right": false,
-       "why": "It is still your job to move."
-      },
-      {
-       "text": "Hit it hard enough to arrive in time",
+       "text": "They have empty grass in front of them",
        "right": true,
-       "why": "A slow pass is anybody's ball."
+       "why": "They can run onto it without slowing down."
+      },
+      {
+       "text": "They have started a run behind the defence",
+       "right": true,
+       "why": "Play it where they are going to be."
+      },
+      {
+       "text": "They are three metres away from you",
+       "right": false,
+       "why": "Short and firm, straight to their foot."
+      },
+      {
+       "text": "An opponent is waiting in the space ahead",
+       "right": false,
+       "why": "You would be passing to the opponent."
       }
      ]
     },
@@ -710,35 +726,39 @@
     {
      "id": "tec055",
      "type": "swipe",
+     "ask": "Keep it close, or touch it into space?",
+     "scene": [
+      "The ball is coming to you."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Keep it close",
+      "Into space"
      ],
      "cards": [
       {
-       "text": "Look before the ball arrives",
+       "text": "You can see open grass and nobody is near",
        "right": true,
-       "why": "You already know where to go."
+       "why": "Your first touch is your first step."
       },
       {
-       "text": "Touch it towards the defender",
+       "text": "You are running in on goal",
+       "right": true,
+       "why": "Take it in front of you, so you do not slow down."
+      },
+      {
+       "text": "Your teammate is free right next to you",
        "right": false,
-       "why": "You do their job for them."
+       "why": "Set it close, then give the short pass."
       },
       {
-       "text": "Open your body",
-       "right": true,
-       "why": "You can see more and go further."
-      },
-      {
-       "text": "Decide after it arrives",
+       "text": "There are players all around you",
        "right": false,
-       "why": "By then the space has gone."
+       "why": "A big touch here goes to one of them."
       },
       {
-       "text": "Take it into space",
+       "text": "A defender is rushing at you from one side",
        "right": true,
-       "why": "The first touch is your first step."
+       "why": "Take it out the other side."
       }
      ]
     },
@@ -858,35 +878,39 @@
     {
      "id": "tec065",
      "type": "swipe",
+     "ask": "Which way do you turn?",
+     "scene": [
+      "You have the ball and your back to their goal."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Turn left",
+      "Turn right"
      ],
      "cards": [
       {
-       "text": "Look over your shoulder first",
+       "text": "A defender is behind your left shoulder",
        "right": true,
-       "why": "A turn without a look is a guess."
+       "why": "Turn away from them."
       },
       {
-       "text": "Do the same turn every time",
+       "text": "The open grass is on your left",
        "right": false,
-       "why": "They will wait for it."
+       "why": "Turn to where the space is."
       },
       {
-       "text": "Bend your knees as you turn",
-       "right": true,
-       "why": "You stay balanced and leave faster."
-      },
-      {
-       "text": "Stand still after a good turn",
+       "text": "Your winger is free on the left",
        "right": false,
-       "why": "You won a second. Use it."
+       "why": "Turn towards your next pass."
       },
       {
-       "text": "Set it back when someone is on you",
+       "text": "The touchline is close on your left",
        "right": true,
-       "why": "Playing backwards can be the smart way forward."
+       "why": "Turn that way and you run out of pitch."
+      },
+      {
+       "text": "You feel a hand on your right side",
+       "right": false,
+       "why": "The hand tells you where they are. Go the other way."
       }
      ]
     },
@@ -1006,35 +1030,39 @@
     {
      "id": "tec075",
      "type": "swipe",
+     "ask": "Turn, or give it back?",
+     "scene": [
+      "The pass is on its way. You look over your shoulder."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Give it back",
+      "Turn"
      ],
      "cards": [
       {
-       "text": "Stand side-on",
-       "right": true,
-       "why": "One touch and you face forward."
-      },
-      {
-       "text": "Face the passer square",
+       "text": "A marker is close enough to touch you",
        "right": false,
-       "why": "You close off half the pitch."
+       "why": "Turn now and you run into them."
       },
       {
-       "text": "Take it on the far foot",
+       "text": "Your marker has stopped following you",
        "right": true,
-       "why": "The ball is already going your way."
+       "why": "You have the time. Face forward."
       },
       {
-       "text": "Turn without looking",
+       "text": "The ball is bouncing up at your knee",
        "right": false,
-       "why": "Somebody is usually there."
+       "why": "Get this one safe. Turn on the next one."
       },
       {
-       "text": "Turn, then play forward",
+       "text": "You see ten metres of grass behind you",
        "right": true,
-       "why": "That is why you turned."
+       "why": "One touch and you are facing their goal."
+      },
+      {
+       "text": "The nearest opponent is looking the other way",
+       "right": true,
+       "why": "They have not seen you. Go."
       }
      ]
     },
@@ -1161,35 +1189,39 @@
     {
      "id": "tec085",
      "type": "swipe",
+     "ask": "Shoot or pass?",
+     "scene": [
+      "You have the ball near their goal."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Pass",
+      "Shoot"
      ],
      "cards": [
       {
-       "text": "Look at the keeper early",
+       "text": "Nobody stands between you and the goal",
        "right": true,
-       "why": "You choose the corner before the noise starts."
+       "why": "Pick your corner."
       },
       {
-       "text": "Lean back as you hit it",
+       "text": "The keeper has moved over to one side",
+       "right": true,
+       "why": "The other corner is open."
+      },
+      {
+       "text": "You are almost on the goal line, beside the post",
        "right": false,
-       "why": "The ball follows your body, over the bar."
+       "why": "There is hardly any goal to aim at. Pull it back."
       },
       {
-       "text": "Put your standing foot beside the ball",
-       "right": true,
-       "why": "It points you at the target."
-      },
-      {
-       "text": "Shoot when a teammate has an open goal",
+       "text": "The teammate beside you has an open goal",
        "right": false,
-       "why": "The goal counts the same for the team."
+       "why": "Their chance is better than yours."
       },
       {
-       "text": "Follow in after your own shot",
+       "text": "The ball drops to you six metres out",
        "right": true,
-       "why": "The rebound is yours too."
+       "why": "Hit it before they get back."
       }
      ]
     },
@@ -1308,35 +1340,39 @@
     {
      "id": "tec095",
      "type": "swipe",
+     "ask": "Shield it, or move it on?",
+     "scene": [
+      "A defender is right behind you."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Move it on",
+      "Shield it"
      ],
      "cards": [
       {
-       "text": "Stay low and side-on",
+       "text": "Your teammates are still running up to help",
        "right": true,
-       "why": "You are hard to move."
+       "why": "Hold it until they arrive."
       },
       {
-       "text": "Stand up straight",
+       "text": "Every pass is blocked right now",
+       "right": true,
+       "why": "Keep your body in the way until one opens."
+      },
+      {
+       "text": "The grass in front of you is empty",
        "right": false,
-       "why": "One push and you are gone."
+       "why": "They are behind you. Go."
       },
       {
-       "text": "Keep the ball on your far foot",
+       "text": "The ball is rolling out for your throw-in",
        "right": true,
-       "why": "They have to go through you."
+       "why": "Stay between them and the ball, and let it go."
       },
       {
-       "text": "Push with your hand",
+       "text": "A teammate is free two metres away",
        "right": false,
-       "why": "That is a foul."
-      },
-      {
-       "text": "Use your arm for balance",
-       "right": true,
-       "why": "Balance is fine. Pushing is not."
+       "why": "Give the simple pass while it is there."
       }
      ]
     },
@@ -1493,35 +1529,39 @@
     {
      "id": "tec105",
      "type": "swipe",
+     "ask": "Cross it now, or wait?",
+     "scene": [
+      "You have the ball out wide."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Wait",
+      "Cross now"
      ],
      "cards": [
       {
-       "text": "Look once before you cross",
+       "text": "Two teammates are running into the box",
        "right": true,
-       "why": "You cross to someone, not to somewhere."
+       "why": "They arrive when the ball does."
       },
       {
-       "text": "All run to the near post",
+       "text": "Nobody is in the box yet",
        "right": false,
-       "why": "One defender can mark you all."
+       "why": "Keep it until someone gets there."
       },
       {
-       "text": "Arrive late and fast",
-       "right": true,
-       "why": "Standing players are easy to mark."
-      },
-      {
-       "text": "Cross without looking into the box",
+       "text": "A defender is standing right in front of you",
        "right": false,
-       "why": "Their keeper often gets an easy catch."
+       "why": "The ball would hit them. Make half a metre first."
       },
       {
-       "text": "Hit it first time when you can",
+       "text": "Your striker points to the far post",
        "right": true,
-       "why": "The keeper has no time to set."
+       "why": "They have told you where to put it."
+      },
+      {
+       "text": "Their defenders are running back towards goal",
+       "right": true,
+       "why": "A ball in front of them is hard to clear."
       }
      ]
     },
@@ -1642,35 +1682,39 @@
     {
      "id": "tec115",
      "type": "swipe",
+     "ask": "Head it, or leave it?",
+     "scene": [
+      "A high ball is in the air."
+     ],
      "labels": [
       "Leave it",
-      "Do it"
+      "Head it"
      ],
      "cards": [
       {
-       "text": "Watch the ball all the way",
+       "text": "You are at training and your coach throws it gently",
        "right": true,
-       "why": "Eyes open, always."
+       "why": "This is where you learn it."
       },
       {
-       "text": "Practise headers at home",
+       "text": "Someone else is already jumping for it",
        "right": false,
-       "why": "Headers belong at training, with your coach."
+       "why": "Two heads and one ball. Win the next one."
       },
       {
-       "text": "Use your forehead",
+       "text": "You can see the ball all the way to your forehead",
        "right": true,
-       "why": "It is the strongest part, and it steers the ball."
+       "why": "Eyes open, and meet it."
       },
       {
-       "text": "Jump with your elbows out",
+       "text": "You are in the park with a friend",
        "right": false,
-       "why": "That hurts people and it is a foul."
+       "why": "Headers are for training, with your coach."
       },
       {
-       "text": "Head it when you feel dizzy",
+       "text": "You have had a headache since this morning",
        "right": false,
-       "why": "Stop and tell the coach."
+       "why": "No headers today. Tell your coach."
       }
      ]
     },
@@ -1779,35 +1823,39 @@
     {
      "id": "tec125",
      "type": "swipe",
+     "ask": "Tackle, or wait?",
+     "scene": [
+      "An attacker is coming at you with the ball."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Wait",
+      "Tackle"
      ],
      "cards": [
       {
-       "text": "Stay on your feet",
-       "right": true,
-       "why": "You are still in the game."
-      },
-      {
-       "text": "Slide because it looks good",
+       "text": "The ball looks stuck to their foot",
        "right": false,
-       "why": "Miss it and you are out."
+       "why": "Go in now and they step round you."
       },
       {
-       "text": "Wait for the loose touch",
-       "right": true,
-       "why": "It often comes."
-      },
-      {
-       "text": "Lunge from behind",
+       "text": "You are off balance",
        "right": false,
-       "why": "It hurts people and can be a red card."
+       "why": "Get your feet set first."
       },
       {
-       "text": "Stay between them and the goal",
+       "text": "Their touch puts the ball closer to you",
        "right": true,
-       "why": "They have to go the long way."
+       "why": "It is yours. Step in."
+      },
+      {
+       "text": "They turn and show you the ball",
+       "right": true,
+       "why": "That is the moment you waited for."
+      },
+      {
+       "text": "You are the last one back",
+       "right": false,
+       "why": "Slow them down until help arrives."
       }
      ]
     },
@@ -1926,35 +1974,39 @@
     {
      "id": "tec135",
      "type": "swipe",
+     "ask": "Catch it, or push it away?",
+     "scene": [
+      "The ball is coming at your goal."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Push it away",
+      "Catch it"
      ],
      "cards": [
       {
-       "text": "Be still as the shot is hit",
+       "text": "It comes straight at your chest",
        "right": true,
-       "why": "You can go either way."
+       "why": "Hands behind it, body behind your hands."
       },
       {
-       "text": "Push shots into the middle",
+       "text": "It is wet and hit very hard",
        "right": false,
-       "why": "That is where the strikers are."
+       "why": "Drop it and a striker is waiting. Push it wide."
       },
       {
-       "text": "Put your hands behind the ball",
+       "text": "It is slow and along the ground",
        "right": true,
-       "why": "Your body is the second wall."
+       "why": "Get down behind it and pull it in."
       },
       {
-       "text": "Always kick it long",
+       "text": "It is a high cross and nobody is near you",
+       "right": true,
+       "why": "Take it as high as you can."
+      },
+      {
+       "text": "It is flying into the top corner",
        "right": false,
-       "why": "A free teammate is often closer."
-      },
-      {
-       "text": "Talk to your defenders",
-       "right": true,
-       "why": "You see what they cannot."
+       "why": "Fingertips are enough. Push it wide or over."
       }
      ]
     },
@@ -2110,35 +2162,39 @@
     {
      "id": "tac015",
      "type": "swipe",
+     "ask": "Are you ready for the ball?",
+     "scene": [
+      "A pass is on its way to you."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Look again",
+      "Ready"
      ],
      "cards": [
       {
-       "text": "Look while the ball is travelling",
+       "text": "You know who is behind you and where you will pass",
        "right": true,
-       "why": "That is when you have time."
+       "why": "You had your answer before the ball came."
       },
       {
-       "text": "Look again just before it arrives",
-       "right": true,
-       "why": "The picture has moved."
-      },
-      {
-       "text": "Look once, then trust your memory",
+       "text": "You can hear someone running up behind you",
        "right": false,
-       "why": "Five seconds is a long time in football."
+       "why": "One look tells you who it is."
       },
       {
-       "text": "Watch only the ball",
-       "right": false,
-       "why": "It tells you nothing about who is behind you."
-      },
-      {
-       "text": "Keep your body half open",
+       "text": "You looked twice while it was rolling",
        "right": true,
-       "why": "You see both sides."
+       "why": "The second look is the one you can trust."
+      },
+      {
+       "text": "You know where the ball is, and nothing else",
+       "right": false,
+       "why": "The ball cannot tell you who is behind you."
+      },
+      {
+       "text": "You last looked before the pass was played",
+       "right": false,
+       "why": "Players have moved since then."
       }
      ]
     },
@@ -2304,35 +2360,39 @@
     {
      "id": "tac025",
      "type": "swipe",
+     "ask": "Go forward, or keep it?",
+     "scene": [
+      "You have the ball in midfield."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Keep it",
+      "Forward"
      ],
      "cards": [
       {
-       "text": "Look forward first",
+       "text": "There is a gap between two defenders",
        "right": true,
-       "why": "Then sideways, then back."
+       "why": "Play it now. Gaps close quickly."
       },
       {
-       "text": "Force it through three players",
+       "text": "Your attackers are still running up",
        "right": false,
-       "why": "That is a gift, not a pass."
+       "why": "Give them a moment to arrive."
       },
       {
-       "text": "Play it early when there is a gap",
-       "right": true,
-       "why": "Gaps close quickly."
-      },
-      {
-       "text": "Go sideways when forward is open",
+       "text": "Every teammate in front of you is marked",
        "right": false,
-       "why": "You let them get back in place."
+       "why": "Keep the ball and wait for one to get free."
       },
       {
-       "text": "Keep the ball when nothing is on",
+       "text": "Nobody comes to close you down",
        "right": true,
-       "why": "Patience is part of attacking."
+       "why": "Carry it forward until somebody does."
+      },
+      {
+       "text": "Your striker is free and looking at you",
+       "right": true,
+       "why": "Look forward first and you see it in time."
       }
      ]
     },
@@ -2490,35 +2550,39 @@
     {
      "id": "tac035",
      "type": "swipe",
+     "ask": "Can Sofia pass to you?",
+     "scene": [
+      "Sofia has the ball. You want it."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "No",
+      "Yes"
      ],
      "cards": [
       {
-       "text": "Step out from behind the defender",
-       "right": true,
-       "why": "If you cannot see the ball, they cannot see you."
-      },
-      {
-       "text": "Run right up to your teammate",
+       "text": "You are hidden behind a defender",
        "right": false,
-       "why": "Your marker comes with you."
+       "why": "Sofia cannot see you. Step out to the side."
       },
       {
-       "text": "Move after you call",
-       "right": true,
-       "why": "A call from a hidden place is no help."
-      },
-      {
-       "text": "Stand still with your arms out",
+       "text": "You are standing right next to Sofia",
        "right": false,
-       "why": "Move first, then ask."
+       "why": "One opponent can now mark you both."
       },
       {
-       "text": "Offer one short pass and one longer one",
+       "text": "You took two steps to the side and the way is clear",
        "right": true,
-       "why": "Two choices beat one."
+       "why": "Two steps can be enough."
+      },
+      {
+       "text": "You can see the ball and Sofia's face",
+       "right": true,
+       "why": "Then Sofia can see you too."
+      },
+      {
+       "text": "You are forty metres away",
+       "right": false,
+       "why": "They have time to cut the pass out. Come closer."
       }
      ]
     },
@@ -2635,35 +2699,39 @@
     {
      "id": "tac045",
      "type": "swipe",
+     "ask": "Run now, or wait?",
+     "scene": [
+      "You are the striker. Your midfielder has the ball."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Wait",
+      "Go now"
      ],
      "cards": [
       {
-       "text": "Go when the passer's head comes up",
+       "text": "Your midfielder looks up and sees you",
        "right": true,
        "why": "Now they can find you."
       },
       {
-       "text": "Run straight and early",
+       "text": "You are a step past their last defender",
        "right": false,
-       "why": "You end up offside."
+       "why": "You are offside. Come back level first."
       },
       {
-       "text": "Start slow, then go fast",
+       "text": "There is a lot of grass in front of their keeper",
        "right": true,
-       "why": "The change is what loses your marker."
+       "why": "That is where the pass will go."
       },
       {
-       "text": "Give up after one run",
+       "text": "The defender next to you is watching the ball",
+       "right": true,
+       "why": "They have lost you. Go."
+      },
+      {
+       "text": "Your midfielder is still getting the ball under control",
        "right": false,
-       "why": "The third one often gets the ball."
-      },
-      {
-       "text": "Bend your run along the line",
-       "right": true,
-       "why": "You stay onside for longer."
+       "why": "They cannot pass yet."
       }
      ]
     },
@@ -2867,35 +2935,39 @@
     {
      "id": "tac055",
      "type": "swipe",
+     "ask": "Stay wide, or come inside?",
+     "scene": [
+      "You are the right winger."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Come inside",
+      "Stay wide"
      ],
      "cards": [
       {
-       "text": "Spread out as soon as you win it",
+       "text": "Your team has the ball on the far side",
        "right": true,
-       "why": "Space appears before they react."
+       "why": "You keep a defender out there with you."
       },
       {
-       "text": "Everyone run to the ball",
+       "text": "Your team has just won the ball",
+       "right": true,
+       "why": "Make the pitch big before they are ready."
+      },
+      {
+       "text": "Your full-back is already wide on your side",
        "right": false,
-       "why": "One defender can guard five of you."
+       "why": "One of you out there is enough."
       },
       {
-       "text": "Look at the far side",
+       "text": "Your team has it and the middle is crowded",
        "right": true,
-       "why": "It is often empty."
+       "why": "Give the ball a way out."
       },
       {
-       "text": "Share one wide space with a teammate",
+       "text": "They have the ball",
        "right": false,
-       "why": "One of you is not needed there."
-      },
-      {
-       "text": "Stay wide even when the ball is far away",
-       "right": true,
-       "why": "You hold a defender out there."
+       "why": "Now make the pitch small."
       }
      ]
     },
@@ -3069,35 +3141,39 @@
     {
      "id": "tac065",
      "type": "swipe",
+     "ask": "Step up, or stay?",
+     "scene": [
+      "You are a defender."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Stay",
+      "Step up"
      ],
      "cards": [
       {
-       "text": "Step up when the ball goes forward",
+       "text": "Your team passes the ball into their half",
        "right": true,
-       "why": "The team stays joined up."
+       "why": "The whole team goes with it."
       },
       {
-       "text": "Rest on your own box while you attack",
+       "text": "Their midfielder has time and looks up",
        "right": false,
-       "why": "There is a hole in the middle of your team."
+       "why": "A long ball could come. Be ready to run back."
       },
       {
-       "text": "Leave someone behind the ball",
-       "right": true,
-       "why": "One break should not mean one goal."
-      },
-      {
-       "text": "Both full-backs go at once",
+       "text": "All the other defenders have gone forward",
        "right": false,
-       "why": "Nobody is left out wide."
+       "why": "Somebody has to stay. This time it is you."
       },
       {
-       "text": "Get back onside quickly",
+       "text": "The defenders beside you step up",
        "right": true,
-       "why": "Now you can play again."
+       "why": "Move with them. One line, one step."
+      },
+      {
+       "text": "Your keeper kicks it long up the pitch",
+       "right": true,
+       "why": "Move up, and their striker is left offside."
       }
      ]
     },
@@ -3206,35 +3282,39 @@
     {
      "id": "tac075",
      "type": "swipe",
+     "ask": "Does this slow them down?",
+     "scene": [
+      "An attacker runs at you. Two teammates are racing back to help."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "No",
+      "Yes"
      ],
      "cards": [
       {
-       "text": "Stand side-on",
+       "text": "You turn side-on and move back with them",
        "right": true,
-       "why": "You can go both ways."
+       "why": "They cannot burst past, and help gets closer."
       },
       {
-       "text": "Dive in when you are the last one",
+       "text": "You run all the way back to your goal",
        "right": false,
-       "why": "Miss, and nobody is behind you."
+       "why": "You have given them a free shot."
       },
       {
-       "text": "Stay an arm's length or two away",
+       "text": "You dive in straight away",
+       "right": false,
+       "why": "Miss, and they are gone."
+      },
+      {
+       "text": "You guide them towards the touchline",
+       "right": true,
+       "why": "The line helps you. They cannot go past it."
+      },
+      {
+       "text": "You stay an arm's length or two away",
        "right": true,
        "why": "Close enough to bother them."
-      },
-      {
-       "text": "Back off all the way to your goal",
-       "right": false,
-       "why": "That gives them a free shot."
-      },
-      {
-       "text": "Tackle on the bad touch",
-       "right": true,
-       "why": "That is the moment you waited for."
       }
      ]
     },
@@ -3399,35 +3479,39 @@
     {
      "id": "tac085",
      "type": "swipe",
+     "ask": "Are you giving cover?",
+     "scene": [
+      "Your teammate runs out to press the winger. You are the next defender."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "No",
+      "Yes"
      ],
      "cards": [
       {
-       "text": "Stand a few metres behind, at an angle",
+       "text": "You stand a few metres behind them, at an angle",
        "right": true,
-       "why": "You can reach both sides."
+       "why": "If the winger gets past, you are there."
       },
       {
-       "text": "Stand flat beside your teammate",
+       "text": "You stand level with your teammate",
        "right": false,
        "why": "One pass beats you both."
       },
       {
-       "text": "Talk to the one pressing",
-       "right": true,
-       "why": "\"Show them wide.\" They cannot see you."
-      },
-      {
-       "text": "Follow your own player out of the danger",
+       "text": "You run at the winger too",
        "right": false,
-       "why": "The space matters more."
+       "why": "Now there is nobody behind you."
       },
       {
-       "text": "Swap jobs when they are beaten",
+       "text": "You call \"Show them outside!\"",
        "right": true,
-       "why": "Someone always goes to the ball."
+       "why": "Your teammate cannot see behind. You can."
+      },
+      {
+       "text": "You follow a striker who walks away from goal",
+       "right": false,
+       "why": "You leave open the space you were guarding."
       }
      ]
     },
@@ -3587,35 +3671,39 @@
     {
      "id": "tac095",
      "type": "swipe",
+     "ask": "Guard the space, or mark your player?",
+     "scene": [
+      "You are the left-back. They have the ball."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Guard the space",
+      "Mark them"
      ],
      "cards": [
       {
-       "text": "Tuck in when the ball is far away",
-       "right": true,
-       "why": "You guard the danger, not the line."
-      },
-      {
-       "text": "Stay out with a player who cannot hurt you",
+       "text": "The ball is far away on the other side",
        "right": false,
-       "why": "The middle is open."
+       "why": "Your player cannot hurt you from there. Tuck in."
       },
       {
-       "text": "Keep the ball and your player in sight",
+       "text": "The ball is coming across to your side",
        "right": true,
-       "why": "Half turned does it."
+       "why": "Get close before it arrives."
       },
       {
-       "text": "Chase the ball from behind",
+       "text": "Your player walks back to halfway",
        "right": false,
-       "why": "You rarely catch it."
+       "why": "Let them go. Your goal is the other way."
       },
       {
-       "text": "Run back towards your goal",
+       "text": "Your centre-back has gone out to press",
+       "right": false,
+       "why": "Fill the hole they left."
+      },
+      {
+       "text": "Your player runs into your box",
        "right": true,
-       "why": "You arrive between them and it."
+       "why": "Go with them, and stay on the goal side."
       }
      ]
     },
@@ -3771,35 +3859,39 @@
     {
      "id": "tac105",
      "type": "swipe",
+     "ask": "Stay in the middle, or go out?",
+     "scene": [
+      "You are a midfielder in front of your box. They have the ball."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Stay",
+      "Go out"
      ],
      "cards": [
       {
-       "text": "Block the middle first",
-       "right": true,
-       "why": "It is the shortest way to goal."
-      },
-      {
-       "text": "Follow a runner far out of the middle",
+       "text": "The ball is straight in front of you",
        "right": false,
-       "why": "They are making a hole."
+       "why": "You are blocking the shortest way to goal."
       },
       {
-       "text": "Show attackers to the outside",
+       "text": "A teammate has stepped into your place",
        "right": true,
-       "why": "Their shot gets harder."
+       "why": "The middle is safe. Now you can help."
       },
       {
-       "text": "Turn your back on a shot",
+       "text": "Nobody is near the player about to shoot",
+       "right": true,
+       "why": "Get out and block it. Face the ball."
+      },
+      {
+       "text": "They play it wide and your full-back is there",
        "right": false,
-       "why": "You cannot see it, and you cannot block well."
+       "why": "Your full-back has it. Keep the middle closed."
       },
       {
-       "text": "See the ball and your player on a cross",
-       "right": true,
-       "why": "Half open, goal side."
+       "text": "A striker runs out to the wing",
+       "right": false,
+       "why": "They want you to follow and leave a hole."
       }
      ]
     },
@@ -3915,35 +4007,39 @@
     {
      "id": "tac115",
      "type": "swipe",
+     "ask": "Is your team compact?",
+     "scene": [
+      "Your team is defending. Compact means close together."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "No",
+      "Yes"
      ],
      "cards": [
       {
-       "text": "Slide across together",
+       "text": "You can talk to the player beside you without shouting",
        "right": true,
-       "why": "No gaps to play through."
+       "why": "That is a good distance."
       },
       {
-       "text": "Press on your own",
+       "text": "There are thirty metres between defence and attack",
        "right": false,
-       "why": "They pass round you."
+       "why": "They will play in that hole."
       },
       {
-       "text": "Step up when they play it back",
-       "right": true,
-       "why": "Their attack has to start again."
-      },
-      {
-       "text": "Leave the defence deep when the team goes up",
+       "text": "The ball is far left and your right-back is far right",
        "right": false,
-       "why": "The hole is in the middle."
+       "why": "Come across. The far side can wait."
       },
       {
-       "text": "Close the space to the player next to you",
+       "text": "The whole line moves across with the ball",
        "right": true,
-       "why": "Two of you guard one gap."
+       "why": "There is no gap to pass through."
+      },
+      {
+       "text": "Your striker is pressing alone",
+       "right": false,
+       "why": "One pass and your striker is out of it."
       }
      ]
     },
@@ -4099,35 +4195,39 @@
     {
      "id": "tac125",
      "type": "swipe",
+     "ask": "Does this help your team?",
+     "scene": [
+      "The ball has just changed hands."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "No",
+      "Yes"
      ],
      "cards": [
       {
-       "text": "React first, complain later",
-       "right": true,
-       "why": "Three seconds decide it."
-      },
-      {
-       "text": "Stop and throw your arms up",
+       "text": "You lose it and throw your arms up",
        "right": false,
        "why": "They are already running."
       },
       {
-       "text": "Press if you are the nearest",
+       "text": "You win it and look forward first",
        "right": true,
-       "why": "They have not looked up yet."
+       "why": "They are out of place now."
       },
       {
-       "text": "Everyone chase the ball",
+       "text": "You lose it and all of you chase the ball",
        "right": false,
        "why": "One pass and you are all behind it."
       },
       {
-       "text": "Look forward first when you win it",
+       "text": "You lose it and the nearest player presses",
        "right": true,
-       "why": "They are out of place now."
+       "why": "They get no time to look up."
+      },
+      {
+       "text": "You lose it, they break, and you run back to the middle",
+       "right": true,
+       "why": "You block the shortest way to goal."
       }
      ]
     },
@@ -4275,35 +4375,39 @@
     {
      "id": "tac135",
      "type": "swipe",
+     "ask": "Play it short, or switch sides?",
+     "scene": [
+      "You have the ball on the right."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Short",
+      "Switch"
      ],
      "cards": [
       {
-       "text": "Pass and go",
+       "text": "Most of their team has come across to you",
        "right": true,
-       "why": "The run is what beats the defender."
+       "why": "The other side is empty."
       },
       {
-       "text": "Pass and watch",
+       "text": "Their players are spread across the whole pitch",
        "right": false,
-       "why": "Nothing changes."
+       "why": "There is no empty side. Play through the gaps."
       },
       {
-       "text": "Switch before they slide across",
+       "text": "Your left-back is alone with nobody near",
        "right": true,
-       "why": "Two quick passes do it."
+       "why": "Get it there in two quick passes."
       },
       {
-       "text": "Everyone ask for it to feet",
+       "text": "There is one defender, and a teammate beside you",
        "right": false,
-       "why": "Somebody has to run."
+       "why": "Pass, run past them, and get it back."
       },
       {
-       "text": "Arrive facing forward",
-       "right": true,
-       "why": "You see the whole pitch."
+       "text": "Your striker comes towards you for the ball",
+       "right": false,
+       "why": "Give it, then run for the return."
       }
      ]
     },
@@ -4423,35 +4527,39 @@
     {
      "id": "tac145",
      "type": "swipe",
+     "ask": "Press, or hold?",
+     "scene": [
+      "You are the striker. They have the ball at the back."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Hold",
+      "Press"
      ],
      "cards": [
       {
-       "text": "Go on a bad touch",
+       "text": "The pass to their defender is slow and bouncing",
        "right": true,
-       "why": "That is your starting signal."
+       "why": "That is your signal."
       },
       {
-       "text": "Press with nobody behind you",
+       "text": "Their full-back gets it facing their own goal",
+       "right": true,
+       "why": "They cannot see you coming."
+      },
+      {
+       "text": "Their centre-back has time and looks up",
        "right": false,
-       "why": "You open the door."
+       "why": "They will pass it round you. Wait for a better moment."
       },
       {
-       "text": "Bend your run to block one side",
+       "text": "Your whole team has moved up behind you",
        "right": true,
-       "why": "You make the choice for them."
+       "why": "Now their next pass is closed too."
       },
       {
-       "text": "Give up after one pass",
+       "text": "Your teammates are still walking back",
        "right": false,
-       "why": "The second pass is the one you win."
-      },
-      {
-       "text": "Step up behind the first player",
-       "right": true,
-       "why": "The nearest pass is closed too."
+       "why": "Go alone and you leave a gap behind you."
       }
      ]
     },
@@ -4606,35 +4714,39 @@
     {
      "id": "tac155",
      "type": "swipe",
+     "ask": "Short pass or long pass?",
+     "scene": [
+      "Your keeper has the ball and asks you what is on."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Short",
+      "Long"
      ],
      "cards": [
       {
-       "text": "Carry it when nobody comes",
-       "right": true,
-       "why": "Someone has to leave their player."
-      },
-      {
-       "text": "Pass across your own goal",
+       "text": "You are free at the edge of the box",
        "right": false,
-       "why": "One slip is a goal."
+       "why": "Take it and start the attack."
       },
       {
-       "text": "Use your keeper",
+       "text": "All your defenders are marked",
        "right": true,
-       "why": "That is one extra player."
+       "why": "They want you to try the short one."
       },
       {
-       "text": "Go short when everyone is marked",
+       "text": "The only short pass goes across your goal",
+       "right": true,
+       "why": "One slip there is a goal."
+      },
+      {
+       "text": "Only one of them is pressing",
        "right": false,
-       "why": "That is what they want."
+       "why": "You have a player more than they do."
       },
       {
-       "text": "Go long on purpose",
+       "text": "Their defence has moved up to halfway",
        "right": true,
-       "why": "A chosen long ball is a good pass."
+       "why": "The space is behind them."
       }
      ]
     },
@@ -4800,35 +4912,39 @@
     {
      "id": "tac165",
      "type": "swipe",
+     "ask": "Is it allowed?",
+     "scene": [
+      "What do the laws say?"
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "No",
+      "Yes"
      ],
      "cards": [
       {
-       "text": "Know your job before the corner",
+       "text": "You score straight from a corner",
        "right": true,
-       "why": "Asking during it is too late."
+       "why": "It counts, even if nobody else touches it."
       },
       {
-       "text": "Switch off when the ball goes out",
+       "text": "Your keeper picks up a pass from your foot",
        "right": false,
-       "why": "Goals come from those seconds."
+       "why": "Your keeper has to use their feet for that one."
       },
       {
-       "text": "Take it quickly when it helps",
-       "right": true,
-       "why": "They are not ready."
-      },
-      {
-       "text": "Waste time on a goal kick",
+       "text": "You throw a throw-in straight into their goal",
        "right": false,
-       "why": "A countdown can turn it into a corner for them."
+       "why": "No goal. They get a goal kick."
       },
       {
-       "text": "Step out after you clear a corner",
+       "text": "You take a free kick before their wall is ready",
        "right": true,
-       "why": "First to the next ball."
+       "why": "You can, unless the referee has told you to wait."
+      },
+      {
+       "text": "You wait behind their defence at your keeper's goal kick",
+       "right": true,
+       "why": "You cannot be offside from a goal kick."
       }
      ]
     },
@@ -4953,35 +5069,39 @@
     {
      "id": "phy015",
      "type": "swipe",
+     "ask": "Is this a good warm-up?",
+     "scene": [
+      "The match starts in twenty minutes."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "No",
+      "Yes"
      ],
      "cards": [
       {
-       "text": "Start slowly",
+       "text": "You begin with easy running",
        "right": true,
-       "why": "Your body needs a few minutes to get ready."
+       "why": "Your body needs a few minutes to get going."
       },
       {
-       "text": "Shoot hard from cold",
+       "text": "You stand and chat until kick-off",
        "right": false,
-       "why": "A cold muscle does not like a full swing."
+       "why": "Your first sprint will be a shock."
       },
       {
-       "text": "Balance and land on one leg",
+       "text": "You balance and land on one leg",
        "right": true,
        "why": "Matches are full of one-leg moments."
       },
       {
-       "text": "Skip it because you are late",
-       "right": false,
-       "why": "Do your own, then join in."
+       "text": "You finish with a few quick runs",
+       "right": true,
+       "why": "Now you are ready for the first sprint."
       },
       {
-       "text": "Finish with a few quick runs",
-       "right": true,
-       "why": "Now your first sprint is not a shock."
+       "text": "You warm up, then sit down for ten minutes",
+       "right": false,
+       "why": "You cool down again. Keep moving."
       }
      ]
     },
@@ -5107,35 +5227,39 @@
     {
      "id": "phy025",
      "type": "swipe",
+     "ask": "Is it a good landing?",
+     "scene": [
+      "You jump for the ball and come down."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "No",
+      "Yes"
      ],
      "cards": [
       {
-       "text": "Land with a bent knee",
+       "text": "Your knee is bent",
        "right": true,
        "why": "It works like a spring."
       },
       {
-       "text": "Land on a straight leg",
-       "right": false,
-       "why": "The knee takes the whole hit."
+       "text": "Nobody hears you land",
+       "right": true,
+       "why": "Quiet means soft."
       },
       {
-       "text": "Keep your knee over your toes",
+       "text": "Your knee falls inwards",
+       "right": false,
+       "why": "Push it back in line with your toes."
+      },
+      {
+       "text": "Your knee and your toes point the same way",
        "right": true,
        "why": "That is the strong line."
       },
       {
-       "text": "Go harder when your knee wobbles",
+       "text": "Your leg is straight",
        "right": false,
-       "why": "Make it easier and get it right first."
-      },
-      {
-       "text": "Try to land without a sound",
-       "right": true,
-       "why": "Quiet means soft."
+       "why": "Your knee takes the whole hit."
       }
      ]
     },
@@ -5255,35 +5379,39 @@
     {
      "id": "phy035",
      "type": "swipe",
+     "ask": "Keep holding, or stop?",
+     "scene": [
+      "You are on your elbows and toes, holding a straight line."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Stop",
+      "Keep holding"
      ],
      "cards": [
       {
-       "text": "Keep a straight line from head to heels",
+       "text": "Your back is straight and you are breathing slowly",
        "right": true,
        "why": "That is the whole exercise."
       },
       {
-       "text": "Hold your breath",
+       "text": "Your lower back hurts",
        "right": false,
-       "why": "Breathe slowly and count your breaths."
+       "why": "Stop when something hurts, and tell an adult."
       },
       {
-       "text": "Stop when your shape goes",
+       "text": "Your stomach muscles are working hard",
        "right": true,
-       "why": "The rest of the hold does nothing for you."
+       "why": "They should be. Stay straight."
       },
       {
-       "text": "Try to beat your friend's time",
+       "text": "You are holding your breath",
        "right": false,
-       "why": "A long, bent hold is a bad hold."
+       "why": "Rest, and count your breaths next time."
       },
       {
-       "text": "Do a little, a few times a week",
-       "right": true,
-       "why": "That is how it builds."
+       "text": "Your hips start to drop",
+       "right": false,
+       "why": "Your shape has gone. Rest, then start again."
       }
      ]
     },
@@ -5407,35 +5535,39 @@
     {
      "id": "phy045",
      "type": "swipe",
+     "ask": "Is it a good squat?",
+     "scene": [
+      "You are doing squats with no weight."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "No",
+      "Yes"
      ],
      "cards": [
       {
-       "text": "Go down slowly",
+       "text": "You go down slowly",
        "right": true,
        "why": "The slow part makes you strong."
       },
       {
-       "text": "Copy an adult's gym plan",
+       "text": "Your last one is half as deep as your first",
        "right": false,
-       "why": "It was not made for you."
+       "why": "Stop there. A bad one does not help."
       },
       {
-       "text": "Keep your knees in line with your toes",
-       "right": true,
-       "why": "The strong line again."
-      },
-      {
-       "text": "Bounce at the bottom",
+       "text": "You bounce at the bottom",
        "right": false,
        "why": "You lose control where you need it most."
       },
       {
-       "text": "Make the last one as good as the first",
+       "text": "Your knees stay in line with your toes",
        "right": true,
-       "why": "If you cannot, stop there."
+       "why": "This is the strong line."
+      },
+      {
+       "text": "A friend sits on your back to make it harder",
+       "right": false,
+       "why": "Weight comes later, with a coach."
       }
      ]
     },
@@ -5553,35 +5685,39 @@
     {
      "id": "phy055",
      "type": "swipe",
+     "ask": "Does this make you faster?",
+     "scene": [
+      "You want to win the first three steps."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "No",
+      "Yes"
      ],
      "cards": [
       {
-       "text": "Sprint when you are fresh",
+       "text": "You lean forward and push the ground away",
        "right": true,
-       "why": "That is when you get faster."
+       "why": "That push is what sends you forward."
       },
       {
-       "text": "Sprint at the end of a long session",
+       "text": "You start with one huge step",
        "right": false,
-       "why": "You practise being slow."
+       "why": "Short, quick steps get you moving."
       },
       {
-       "text": "Take short, quick first steps",
-       "right": true,
-       "why": "They get you moving."
-      },
-      {
-       "text": "Skip the rests",
+       "text": "You do twenty sprints with no rest",
        "right": false,
-       "why": "Then it is not speed work any more."
+       "why": "By the fifth one you are practising slow running."
       },
       {
-       "text": "Get low before you stop",
+       "text": "You practise stopping quickly",
        "right": true,
-       "why": "Low means balance."
+       "why": "Brake well and you can turn and go again."
+      },
+      {
+       "text": "You rest until your breathing is normal, then go again",
+       "right": true,
+       "why": "You need fresh legs for a full sprint."
       }
      ]
     },
@@ -5704,35 +5840,39 @@
     {
      "id": "phy065",
      "type": "swipe",
+     "ask": "Run, or save it?",
+     "scene": [
+      "There are fifteen minutes left and you are tired."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Save it",
+      "Run"
      ],
      "cards": [
       {
-       "text": "Choose your runs",
+       "text": "They break, and you are the nearest who can help",
        "right": true,
-       "why": "One good run beats three useless ones."
+       "why": "This is the run that matters."
       },
       {
-       "text": "Sprint everywhere for ten minutes",
+       "text": "Your team has it, and it is safe on the far side",
        "right": false,
-       "why": "Then you walk for sixty."
+       "why": "Walk, breathe and watch."
       },
       {
-       "text": "Use pauses to get your breath back",
-       "right": true,
-       "why": "Top players do it all the time."
-      },
-      {
-       "text": "Go for a long run the day before a match",
+       "text": "The ball goes out for a throw-in far away",
        "right": false,
-       "why": "Your legs will still be there on match day. Tired."
+       "why": "Use the pause to get your breath back."
       },
       {
-       "text": "Keep moving in the holidays",
+       "text": "The cross is coming and your striker is alone",
        "right": true,
-       "why": "Swim, cycle, play. It all counts."
+       "why": "One good run could win the match."
+      },
+      {
+       "text": "Three teammates are already going forward",
+       "right": false,
+       "why": "Hold this time, and go on the next one."
       }
      ]
     },
@@ -5847,35 +5987,39 @@
     {
      "id": "phy075",
      "type": "swipe",
+     "ask": "Before football, or after?",
+     "scene": [
+      "You have some stretching to do."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Before",
+      "After"
      ],
      "cards": [
       {
-       "text": "Swing your legs before you play",
-       "right": true,
+       "text": "Leg swings",
+       "right": false,
        "why": "Moving stretches wake you up."
       },
       {
-       "text": "Hold a long stretch right before a sprint",
-       "right": false,
-       "why": "Save the long ones for after."
-      },
-      {
-       "text": "Stretch slowly after football",
+       "text": "A long, still stretch for the back of your legs",
        "right": true,
-       "why": "Now your muscles are warm."
+       "why": "Do it when you are warm and finished."
       },
       {
-       "text": "Let a friend push your leg further",
+       "text": "Hip circles",
        "right": false,
-       "why": "Only you can feel where to stop."
+       "why": "Loosen your hips before you ask them to sprint."
       },
       {
-       "text": "Do a little on most days",
+       "text": "Lunges while you walk",
+       "right": false,
+       "why": "They get your hips and knees ready to move."
+      },
+      {
+       "text": "Lying down and holding a stretch for thirty seconds",
        "right": true,
-       "why": "A little and often beats a lot at once."
+       "why": "Slow holds are for winding down."
       }
      ]
     },
@@ -5983,6 +6127,10 @@
     {
      "id": "phy085",
      "type": "swipe",
+     "ask": "True or myth?",
+     "scene": [
+      "What do you know about sleep?"
+     ],
      "labels": [
       "Myth",
       "True"
@@ -5994,6 +6142,11 @@
        "why": "Your brain keeps working on what you learned."
       },
       {
+       "text": "You can catch it all up on Sunday",
+       "right": false,
+       "why": "It helps a little. Steady nights help more."
+      },
+      {
        "text": "One bad night ruins your match",
        "right": false,
        "why": "It does not. Keep your routine and play."
@@ -6002,11 +6155,6 @@
        "text": "A phone in the bedroom makes it harder to sleep",
        "right": true,
        "why": "One message and you are awake again."
-      },
-      {
-       "text": "You can catch it all up on Sunday",
-       "right": false,
-       "why": "It helps a little. Steady nights help more."
       },
       {
        "text": "The same bedtime most nights is best",
@@ -6132,35 +6280,39 @@
     {
      "id": "phy095",
      "type": "swipe",
+     "ask": "Before the match, or later?",
+     "scene": [
+      "Kick-off is in three hours and you are hungry."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Later",
+      "Before"
      ],
      "cards": [
       {
-       "text": "Eat rice, pasta, bread or potatoes before a match",
+       "text": "Chicken with rice",
        "right": true,
-       "why": "That is your fuel."
+       "why": "Rice is your fuel, and you know this meal."
       },
       {
-       "text": "Skip breakfast on match day",
-       "right": false,
-       "why": "You start with an empty tank."
-      },
-      {
-       "text": "Take a snack to late training",
-       "right": true,
-       "why": "Lunch was a long time ago."
-      },
-      {
-       "text": "Try a new food on match day",
-       "right": false,
-       "why": "Your stomach may not like the surprise."
-      },
-      {
-       "text": "Drink a little all day",
+       "text": "Water, a little at a time",
        "right": true,
        "why": "Do not wait until you are thirsty."
+      },
+      {
+       "text": "A big burger and chips",
+       "right": false,
+       "why": "It sits in your stomach while you run. Enjoy it after."
+      },
+      {
+       "text": "Pasta with tomato sauce",
+       "right": true,
+       "why": "Easy to eat and full of energy."
+      },
+      {
+       "text": "A spicy dish you have never tried",
+       "right": false,
+       "why": "Try new food on a day with no match."
       }
      ]
     },
@@ -6269,35 +6421,39 @@
     {
      "id": "phy105",
      "type": "swipe",
+     "ask": "OK, or no thanks?",
+     "scene": [
+      "Somebody at training offers you something."
+     ],
      "labels": [
-      "Myth",
-      "True"
+      "No thanks",
+      "OK"
      ],
      "cards": [
       {
-       "text": "Energy drinks help you play better at your age",
-       "right": false,
-       "why": "Children's doctors say they have no place in your diet."
-      },
-      {
-       "text": "Powders and pills can contain things that are not on the label",
+       "text": "A banana",
        "right": true,
-       "why": "That is why you ask first."
+       "why": "Normal food. If you have an allergy, check first."
       },
       {
-       "text": "If it is sold in a shop, it is safe for players",
+       "text": "A scoop of powder from an older player",
        "right": false,
-       "why": "Shops sell many things that players should not take."
+       "why": "You cannot see what is in it."
       },
       {
-       "text": "You can say no without giving a reason",
+       "text": "A drink of water",
        "right": true,
-       "why": "\"No thanks\" is a full answer."
+       "why": "This is what your body needs."
       },
       {
-       "text": "It is fine to share medicine with a friend",
+       "text": "A can of energy drink",
        "right": false,
-       "why": "It was given to one person, for one reason."
+       "why": "Doctors say children should not have these."
+      },
+      {
+       "text": "A painkiller from a friend's bag",
+       "right": false,
+       "why": "It was bought for them. Tell an adult if something hurts."
       }
      ]
     },
@@ -6425,35 +6581,39 @@
     {
      "id": "phy115",
      "type": "swipe",
+     "ask": "Play, or rest?",
+     "scene": [
+      "Somebody asks you to play today."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Rest",
+      "Play"
      ],
      "cards": [
       {
-       "text": "Take one full day off every week",
-       "right": true,
-       "why": "That is when your body catches up."
-      },
-      {
-       "text": "Hide your second team from your coach",
+       "text": "You have played seven days in a row",
        "right": false,
-       "why": "They cannot help you with a week they cannot see."
+       "why": "Your body needs one full day off every week."
       },
       {
-       "text": "Say so when you are tired for weeks",
+       "text": "You rested yesterday and you feel good",
        "right": true,
-       "why": "It is a sign, not a weakness."
+       "why": "That is what the rest was for."
       },
       {
-       "text": "Train on your rest day because you feel good",
+       "text": "Football has not been fun for two weeks",
        "right": false,
-       "why": "You feel good because of the rest."
+       "why": "That is a sign. Rest, and tell someone."
       },
       {
-       "text": "Build up slowly after a break",
+       "text": "You played two matches yesterday",
+       "right": false,
+       "why": "Your legs need a day to catch up."
+      },
+      {
+       "text": "You trained twice this week and slept well",
        "right": true,
-       "why": "Big jumps are when people get hurt."
+       "why": "You are ready."
       }
      ]
     },
@@ -6576,35 +6736,39 @@
     {
      "id": "phy125",
      "type": "swipe",
+     "ask": "Normal, or tell someone?",
+     "scene": [
+      "You are growing fast."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Tell someone",
+      "Normal"
      ],
      "cards": [
       {
-       "text": "Go back to simple ball work",
+       "text": "Your touch has been clumsy this month",
        "right": true,
-       "why": "Your brain is learning your new legs."
+       "why": "Your brain is learning your new legs. It comes back."
       },
       {
-       "text": "Think you have lost your skill",
+       "text": "One knee is swollen",
        "right": false,
-       "why": "It is still there. It comes back."
+       "why": "Get it checked before you play again."
       },
       {
-       "text": "Say so when your knee or heel is sore",
-       "right": true,
-       "why": "It is common when you grow, and it can be helped."
-      },
-      {
-       "text": "Joke about someone's size",
+       "text": "Your heel hurts after every session",
        "right": false,
-       "why": "Nobody chooses when they grow."
+       "why": "It is common, and it can be helped. Say so."
       },
       {
-       "text": "Work on where you stand",
+       "text": "Your friends are taller than you",
        "right": true,
-       "why": "Good positions work at every size."
+       "why": "Everyone grows at a different time."
+      },
+      {
+       "text": "You need new boots again",
+       "right": true,
+       "why": "Feet often grow first."
       }
      ]
     },
@@ -6720,35 +6884,39 @@
     {
      "id": "phy135",
      "type": "swipe",
+     "ask": "Play, or speak up first?",
+     "scene": [
+      "It is training day."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Speak up",
+      "Play"
      ],
      "cards": [
       {
-       "text": "Tell someone the same day",
-       "right": true,
-       "why": "Early is easy."
-      },
-      {
-       "text": "Hide it until after the big match",
+       "text": "The same spot hurts every time you run",
        "right": false,
-       "why": "You might miss the next ten."
+       "why": "Say it today. Early is easier to fix."
       },
       {
-       "text": "Do every part of the plan",
+       "text": "Your legs are a bit stiff from yesterday's match",
        "right": true,
-       "why": "It works when you do all of it."
+       "why": "That is normal. Warm up slowly."
       },
       {
-       "text": "Come back because it feels fine",
+       "text": "You are limping",
+       "right": false,
+       "why": "Do not run on it. Tell your coach."
+      },
+      {
+       "text": "Your injury feels fine, but nobody has cleared you",
        "right": false,
        "why": "You can feel fine before you are ready."
       },
       {
-       "text": "Stay close to the team while you are out",
+       "text": "You finished the plan and you have been cleared",
        "right": true,
-       "why": "You are still part of it."
+       "why": "Welcome back."
       }
      ]
     },
@@ -7000,35 +7168,39 @@
     {
      "id": "att015",
      "type": "swipe",
+     "ask": "Does it count as practice?",
+     "scene": [
+      "You promised yourself some practice this week."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "No",
+      "Yes"
      ],
      "cards": [
       {
-       "text": "Do five minutes on a bad day",
+       "text": "Five minutes in the rain",
        "right": true,
        "why": "Small still counts."
       },
       {
-       "text": "Only practise what you are good at",
+       "text": "Working hard when nobody is watching",
+       "right": true,
+       "why": "You know that you did it."
+      },
+      {
+       "text": "Watching a video with the ball still in your bag",
+       "right": false,
+       "why": "Good start. Now get the ball out."
+      },
+      {
+       "text": "Twenty passes with your weak foot, and ten go wrong",
+       "right": true,
+       "why": "This is how it gets better."
+      },
+      {
+       "text": "Doing the one trick you already know",
        "right": false,
        "why": "It feels nice, and nothing changes."
-      },
-      {
-       "text": "Try as hard at 5–0 as at 0–0",
-       "right": true,
-       "why": "You are practising for your next match."
-      },
-      {
-       "text": "Give up after one slow week",
-       "right": false,
-       "why": "Everyone has them."
-      },
-      {
-       "text": "Work on your weak foot too",
-       "right": true,
-       "why": "That is where the easy gains are."
       }
      ]
     },
@@ -7147,35 +7319,39 @@
     {
      "id": "att025",
      "type": "swipe",
+     "ask": "Good target, or too vague?",
+     "scene": [
+      "Which of these could you start today?"
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Too vague",
+      "Good target"
      ],
      "cards": [
       {
-       "text": "Say what, when and where",
+       "text": "Twenty weak-foot passes, every Tuesday",
        "right": true,
-       "why": "Now you know when to start."
+       "why": "You know what, how many and when."
       },
       {
-       "text": "Set five targets at once",
+       "text": "Be the best player in the team",
        "right": false,
-       "why": "You will drop all of them by Friday."
+       "why": "You cannot tick that off on Friday."
       },
       {
-       "text": "Choose something you can count",
+       "text": "Juggle for five minutes before dinner",
        "right": true,
-       "why": "You will see it move."
+       "why": "Dinner reminds you."
       },
       {
-       "text": "Give up after one missed day",
+       "text": "Look over my shoulder five times in each half",
+       "right": true,
+       "why": "You can count it."
+      },
+      {
+       "text": "Get fitter",
        "right": false,
-       "why": "One day is one day."
-      },
-      {
-       "text": "Plan for the day it goes wrong",
-       "right": true,
-       "why": "It will. That is fine."
+       "why": "How? And by when?"
       }
      ]
     },
@@ -7292,35 +7468,39 @@
     {
      "id": "att035",
      "type": "swipe",
+     "ask": "Useful call, or just noise?",
+     "scene": [
+      "A teammate is about to get the ball. You shout."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Just noise",
+      "Useful"
      ],
      "cards": [
       {
-       "text": "Say their name first",
+       "text": "\"Leo, man on!\"",
        "right": true,
-       "why": "Now they are listening."
+       "why": "A name and a warning, in three words."
       },
       {
-       "text": "Shout \"come on!\" all match",
+       "text": "\"Turn, you have time!\"",
+       "right": true,
+       "why": "You are their eyes."
+      },
+      {
+       "text": "\"What was that?\"",
        "right": false,
-       "why": "It is loud, but it tells them nothing."
+       "why": "Too late to help, and it hurts."
       },
       {
-       "text": "Call before the ball arrives",
+       "text": "\"Leo, back to me!\"",
        "right": true,
-       "why": "After is too late."
+       "why": "Now Leo has a safe pass."
       },
       {
-       "text": "Go quiet when you are losing",
+       "text": "\"Come on!\"",
        "right": false,
-       "why": "That is when they need you."
-      },
-      {
-       "text": "Ask when you did not understand",
-       "right": true,
-       "why": "You are never the only one."
+       "why": "It is loud, and it tells them nothing."
       }
      ]
     },
@@ -7430,35 +7610,39 @@
     {
      "id": "att045",
      "type": "swipe",
+     "ask": "Switched on, or still drifting?",
+     "scene": [
+      "You have just missed a chance."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Drifting",
+      "Switched on"
      ],
      "cards": [
       {
-       "text": "Say your reset word",
+       "text": "You find the player you should be marking",
        "right": true,
-       "why": "It ends the last moment."
+       "why": "One small job brings you back."
       },
       {
-       "text": "Replay your miss in your head",
+       "text": "You tell a teammate it was a bad pass",
+       "right": false,
+       "why": "They have moved on. Move with them."
+      },
+      {
+       "text": "You ask yourself, \"What is my job now?\"",
+       "right": true,
+       "why": "That is the question that helps."
+      },
+      {
+       "text": "You play the miss again in your head",
        "right": false,
        "why": "The ball is somewhere else now."
       },
       {
-       "text": "Check your job after every goal",
-       "right": true,
-       "why": "Both teams are asleep. Be the one who is not."
-      },
-      {
-       "text": "Listen to everyone on the touchline",
+       "text": "You look to see who is shaking their head",
        "right": false,
-       "why": "They all say something different."
-      },
-      {
-       "text": "Find your player first",
-       "right": true,
-       "why": "A small job brings you back."
+       "why": "Look for the ball instead."
       }
      ]
     },
@@ -7575,35 +7759,39 @@
     {
      "id": "att055",
      "type": "swipe",
+     "ask": "Does it calm you down, or make it worse?",
+     "scene": [
+      "Your heart is racing."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Makes it worse",
+      "Calms you"
      ],
      "cards": [
       {
-       "text": "Breathe out slowly",
+       "text": "A long, slow breath out",
        "right": true,
        "why": "It tells your body that you are safe."
       },
       {
-       "text": "Pretend you are not nervous",
+       "text": "Thinking about everyone who is watching",
        "right": false,
-       "why": "You can be nervous and play well."
+       "why": "Look at the ball. It is easier."
       },
       {
-       "text": "Do the same routine every time",
+       "text": "Shouting at the referee",
+       "right": false,
+       "why": "Your heart goes faster, and the decision stays."
+      },
+      {
+       "text": "Letting your shoulders drop",
+       "right": true,
+       "why": "Loose shoulders help you move freely."
+      },
+      {
+       "text": "Doing your routine, the same as always",
        "right": true,
        "why": "Your body knows what comes next."
-      },
-      {
-       "text": "Kick them back",
-       "right": false,
-       "why": "The second foul is the one the referee sees."
-      },
-      {
-       "text": "Leave fouls to the referee",
-       "right": true,
-       "why": "You have a match to play."
       }
      ]
     },
@@ -7723,35 +7911,39 @@
     {
      "id": "att065",
      "type": "swipe",
+     "ask": "Would you say this to a friend?",
+     "scene": [
+      "This is the voice in your head before a match."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "No",
+      "Yes"
      ],
      "cards": [
       {
-       "text": "Ask for the ball after a mistake",
-       "right": true,
-       "why": "That is what confident looks like."
-      },
-      {
-       "text": "Compare yourself with everyone, all day",
+       "text": "\"Everyone here is better than you\"",
        "right": false,
-       "why": "There is always someone. It never ends."
+       "why": "Then do not say it to yourself."
       },
       {
-       "text": "Say thanks when somebody praises you",
+       "text": "\"Hide your weak foot today\"",
+       "right": false,
+       "why": "Use it once. Then once more."
+      },
+      {
+       "text": "\"You did this well on Tuesday\"",
        "right": true,
-       "why": "And remember what it was for."
+       "why": "It really happened. Remember it."
       },
       {
-       "text": "Wait until you feel ready",
+       "text": "\"One bad touch. Ask for the next one\"",
+       "right": true,
+       "why": "That is what confident players do."
+      },
+      {
+       "text": "\"Wait until you feel ready\"",
        "right": false,
        "why": "The feeling comes after you start."
-      },
-      {
-       "text": "Use your weak foot in a match",
-       "right": true,
-       "why": "Once. Then once more."
       }
      ]
     },
@@ -7859,35 +8051,39 @@
     {
      "id": "att075",
      "type": "swipe",
+     "ask": "Now, or after the match?",
+     "scene": [
+      "You lose the ball and they attack."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "After",
+      "Now"
      ],
      "cards": [
       {
-       "text": "Win the ball back first",
+       "text": "Run back and help",
        "right": true,
-       "why": "Think later."
+       "why": "Your team needs you this second."
       },
       {
-       "text": "Blame the pitch",
+       "text": "Work out what went wrong",
        "right": false,
-       "why": "The other team had the same one."
+       "why": "Was it the idea, the timing or the touch? Ask later."
       },
       {
-       "text": "Ask what happened",
+       "text": "Look for your next job",
        "right": true,
-       "why": "Was it the idea, the timing or the touch?"
+       "why": "It gets you back into the match."
       },
       {
-       "text": "Hide for ten minutes",
+       "text": "Ask the coach about it",
        "right": false,
-       "why": "Your team is one short."
+       "why": "They can explain it when it is quiet."
       },
       {
-       "text": "Make your mistakes at training",
-       "right": true,
-       "why": "That is what training is for."
+       "text": "Practise that pass again",
+       "right": false,
+       "why": "Training is the place for that."
       }
      ]
     },
@@ -8009,35 +8205,39 @@
     {
      "id": "att085",
      "type": "swipe",
+     "ask": "Your game, or only the score?",
+     "scene": [
+      "You look back at Saturday's match."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Only the score",
+      "My game"
      ],
      "cards": [
       {
-       "text": "Look at your own game, not only the score",
-       "right": true,
-       "why": "They are two different things."
-      },
-      {
-       "text": "Write down ten faults",
+       "text": "\"We won, so I played well\"",
        "right": false,
-       "why": "Nobody can work on ten."
+       "why": "Your team can win on your bad day."
       },
       {
-       "text": "Choose one thing for this week",
+       "text": "\"I looked before most of my passes\"",
        "right": true,
-       "why": "One thing gets done."
+       "why": "That is something you did."
       },
       {
-       "text": "Remember only the last mistake",
+       "text": "\"We lost, so it was all bad\"",
        "right": false,
-       "why": "There was a whole match besides that."
+       "why": "You can lose and still do your job."
       },
       {
-       "text": "Ask for an example",
+       "text": "\"I was in the wrong place twice\"",
        "right": true,
-       "why": "\"When did you see it?\" helps a lot."
+       "why": "Now you know what to work on."
+      },
+      {
+       "text": "\"I won the ball back five times\"",
+       "right": true,
+       "why": "You can count it, and try for six."
       }
      ]
     },
@@ -8153,35 +8353,39 @@
     {
      "id": "att095",
      "type": "swipe",
+     "ask": "Will this make you better?",
+     "scene": [
+      "Your coach says, \"You are too close to the ball.\""
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "No",
+      "Yes"
      ],
      "cards": [
       {
-       "text": "Try it straight away",
+       "text": "You move away and try it",
        "right": true,
-       "why": "Then you know if it helps."
+       "why": "Now you find out if it helps."
       },
       {
-       "text": "Explain why you were right",
+       "text": "You ask your coach to show you",
+       "right": true,
+       "why": "Some things are easier to see than to hear."
+      },
+      {
+       "text": "You nod and stay where you are",
        "right": false,
-       "why": "The drill has moved on."
+       "why": "You will hear it again next week."
       },
       {
-       "text": "Ask a short question",
-       "right": true,
-       "why": "\"Do you mean earlier?\""
-      },
-      {
-       "text": "Nod and change nothing",
+       "text": "You explain why you stood there",
        "right": false,
-       "why": "They will say it again next week."
+       "why": "The drill has moved on without you."
       },
       {
-       "text": "Say when something was not clear",
+       "text": "You ask, \"How far?\"",
        "right": true,
-       "why": "Coaches cannot guess."
+       "why": "Two words, and now you know."
       }
      ]
     },
@@ -8299,35 +8503,39 @@
     {
      "id": "att105",
      "type": "swipe",
+     "ask": "Does it lift them up?",
+     "scene": [
+      "A teammate has just missed a big chance."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "No",
+      "Yes"
      ],
      "cards": [
       {
-       "text": "Notice who is alone",
+       "text": "You say, \"Next one\"",
        "right": true,
-       "why": "Go over. That is all."
+       "why": "Two words are enough."
       },
       {
-       "text": "Only pass to your friends",
+       "text": "You look away and say nothing",
        "right": false,
-       "why": "Your team has eleven players."
+       "why": "They will think that you are angry."
       },
       {
-       "text": "Say something after a mistake",
-       "right": true,
-       "why": "\"Next one\" is enough."
-      },
-      {
-       "text": "Go missing on the bench",
+       "text": "You put your hands on your head",
        "right": false,
-       "why": "They can see you."
+       "why": "They see it."
       },
       {
-       "text": "Be happy when others score",
+       "text": "You pass to them again",
        "right": true,
-       "why": "They will be happy for you."
+       "why": "It shows that you still trust them."
+      },
+      {
+       "text": "You run over to them before play restarts",
+       "right": true,
+       "why": "They will remember who came."
       }
      ]
     },
@@ -8444,35 +8652,39 @@
     {
      "id": "att115",
      "type": "swipe",
+     "ask": "Your job, or someone else's?",
+     "scene": [
+      "It is training day."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Someone else's",
+      "Mine"
      ],
      "cards": [
       {
-       "text": "Tell the coach yourself",
+       "text": "Packing your boots",
        "right": true,
-       "why": "It takes one sentence."
+       "why": "It is your bag."
       },
       {
-       "text": "Let your parents carry your bag",
+       "text": "Filling your water bottle",
+       "right": true,
+       "why": "Do it before you leave home."
+      },
+      {
+       "text": "Picking the team",
        "right": false,
-       "why": "It has your name on it."
+       "why": "That is for the coach."
       },
       {
-       "text": "Tick Done only when it is done",
+       "text": "Telling the coach that you will be late",
        "right": true,
-       "why": "Then it means something."
+       "why": "It takes one message, from you."
       },
       {
-       "text": "Tick everything on Sunday night",
+       "text": "Telling off a teammate who is late",
        "right": false,
-       "why": "You are only fooling the list."
-      },
-      {
-       "text": "Say \"that was me\"",
-       "right": true,
-       "why": "It is over in a second."
+       "why": "The coach will do that. Get yourself there."
       }
      ]
     },
@@ -8589,35 +8801,39 @@
     {
      "id": "att125",
      "type": "swipe",
+     "ask": "Good idea, or bad idea?",
+     "scene": [
+      "You are not in the squad for Saturday."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Bad idea",
+      "Good idea"
      ],
      "cards": [
       {
-       "text": "Let it hurt for an evening",
+       "text": "Being sad about it tonight",
        "right": true,
-       "why": "It means that you care."
+       "why": "It hurts because you care."
       },
       {
-       "text": "Quit the same night",
+       "text": "Leaving the team chat",
        "right": false,
        "why": "Never decide on the worst day."
       },
       {
-       "text": "Ask one calm question",
+       "text": "Going to the next training as normal",
        "right": true,
-       "why": "\"What should I work on?\""
+       "why": "That is where you show what you can do."
       },
       {
-       "text": "Be angry with the player who got picked",
-       "right": false,
-       "why": "They did not pick the team."
-      },
-      {
-       "text": "Talk to somebody",
+       "text": "Telling someone at home how you feel",
        "right": true,
        "why": "It gets lighter when you say it."
+      },
+      {
+       "text": "Ignoring the player who got picked",
+       "right": false,
+       "why": "They did not pick the team."
       }
      ]
     },
@@ -8710,35 +8926,39 @@
     {
      "id": "att135",
      "type": "swipe",
+     "ask": "Fair, or not?",
+     "scene": [
+      "It is a hard match and nobody wants to lose."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Not fair",
+      "Fair"
      ],
      "cards": [
       {
-       "text": "Play until you hear the whistle",
+       "text": "A strong tackle that only touches the ball",
        "right": true,
-       "why": "Then you never need an excuse."
+       "why": "You can be hard and fair."
       },
       {
-       "text": "Go down when nobody touched you",
+       "text": "Falling over when nobody touched you",
        "right": false,
        "why": "One day it is real, and nobody believes you."
       },
       {
-       "text": "Shake hands when it hurts",
-       "right": true,
-       "why": "That is when it counts."
-      },
-      {
-       "text": "Run to the referee with five others",
+       "text": "Asking the referee to book an opponent",
        "right": false,
-       "why": "Ten people shouting never changed a mind."
+       "why": "Leave the cards to the referee."
       },
       {
-       "text": "Help an opponent up",
+       "text": "Playing on until you hear the whistle",
        "right": true,
-       "why": "You will need the hand one day."
+       "why": "The referee decides when play stops."
+      },
+      {
+       "text": "Standing in front of the ball at their free kick",
+       "right": false,
+       "why": "You are wasting time, and it can get you a card."
       }
      ]
     },
@@ -8855,35 +9075,39 @@
     {
      "id": "att145",
      "type": "swipe",
+     "ask": "How does the new player feel?",
+     "scene": [
+      "A new player joins your team today."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Left out",
+      "Welcome"
      ],
      "cards": [
       {
-       "text": "Sit with someone new",
+       "text": "You save them a seat",
        "right": true,
        "why": "It takes one seat."
       },
       {
-       "text": "Laugh along so you fit in",
-       "right": false,
-       "why": "To the person laughed at, you are one more."
-      },
-      {
-       "text": "Check on the person after",
+       "text": "You learn to say their name properly",
        "right": true,
-       "why": "\"Are you OK?\" is a lot."
+       "why": "It is the first thing they will notice."
       },
       {
-       "text": "Say \"it was only a joke\"",
+       "text": "You talk only to your own friends",
        "right": false,
-       "why": "It is not a joke if someone gets hurt."
+       "why": "They hear all of you laughing without them."
       },
       {
-       "text": "Tell an adult",
+       "text": "You choose them as your partner in the first drill",
        "right": true,
-       "why": "It is not telling tales. It is looking after someone."
+       "why": "Now they know one person."
+      },
+      {
+       "text": "You laugh when someone copies their accent",
+       "right": false,
+       "why": "To them, you are one more person laughing."
       }
      ]
     },
@@ -8975,35 +9199,39 @@
     {
      "id": "att155",
      "type": "swipe",
+     "ask": "Does this week work?",
+     "scene": [
+      "You have football, school and friends."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "No",
+      "Yes"
      ],
      "cards": [
       {
-       "text": "Plan school and football together",
+       "text": "Homework before training, and one evening with friends",
        "right": true,
-       "why": "It is one week, not two."
+       "why": "There is room for all three."
       },
       {
-       "text": "Leave all the study until Sunday night",
+       "text": "One evening for your other hobby",
+       "right": true,
+       "why": "It gives your head a rest."
+      },
+      {
+       "text": "No time for anyone outside football",
+       "right": false,
+       "why": "Those friends like you for other things."
+      },
+      {
+       "text": "You told your coach about the exam two weeks ago",
+       "right": true,
+       "why": "Now you can plan it together."
+      },
+      {
+       "text": "All the studying on Sunday night",
        "right": false,
        "why": "You know how that ends."
-      },
-      {
-       "text": "Keep a friend who does not play",
-       "right": true,
-       "why": "They like you for other things."
-      },
-      {
-       "text": "Let one match decide your week",
-       "right": false,
-       "why": "It was one match."
-      },
-      {
-       "text": "Have another hobby",
-       "right": true,
-       "why": "It gives your head a day off."
       }
      ]
     },
@@ -9122,35 +9350,39 @@
     {
      "id": "att165",
      "type": "swipe",
+     "ask": "Post it, or stop?",
+     "scene": [
+      "Your thumb is over the button."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Stop",
+      "Post it"
      ],
      "cards": [
       {
-       "text": "Keep your account private",
+       "text": "A photo of your new boots",
        "right": true,
-       "why": "You choose who gets in."
+       "why": "Nobody is in it but you."
       },
       {
-       "text": "Post when you are angry",
+       "text": "Where and when you train",
        "right": false,
-       "why": "It is still there when you are not."
+       "why": "Strangers can read it too."
       },
       {
-       "text": "Ask before you post someone else",
-       "right": true,
-       "why": "It is their face."
-      },
-      {
-       "text": "Send a photo of your passport",
+       "text": "What you really think of the referee",
        "right": false,
-       "why": "No real scout asks you for it by message."
+       "why": "It will still be there tomorrow."
       },
       {
-       "text": "Show a parent a strange message",
+       "text": "\"Well played\" to the other team",
        "right": true,
-       "why": "You are not in trouble."
+       "why": "People remember that."
+      },
+      {
+       "text": "A teammate asleep on the bus",
+       "right": false,
+       "why": "It is their face. Ask first."
       }
      ]
     },
@@ -9331,35 +9563,39 @@
     {
      "id": "att185",
      "type": "swipe",
+     "ask": "Is it fine, or should you report it?",
+     "scene": [
+      "Somebody talks to you about your match."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "Report it",
+      "Fine"
      ],
      "cards": [
       {
-       "text": "Say no",
+       "text": "Your grandad asks how it went",
        "right": true,
-       "why": "You do not need to explain."
+       "why": "Tell him about your best moment."
       },
       {
-       "text": "Do one small favour",
+       "text": "An older player offers you money to lose",
        "right": false,
-       "why": "After the first one, they have something on you."
+       "why": "Say no, and tell an adult today."
       },
       {
-       "text": "Tell an adult the same day",
+       "text": "A teammate asks what time the bus leaves",
        "right": true,
-       "why": "You are not in trouble for telling."
+       "why": "They need to know."
       },
       {
-       "text": "Bet on a match for a friend",
+       "text": "Someone online asks who starts on Saturday",
        "right": false,
-       "why": "Players do not bet on football. At all."
+       "why": "People bet on answers like that."
       },
       {
-       "text": "Keep team news in the team",
-       "right": true,
-       "why": "Who is injured is worth money to someone."
+       "text": "Someone gives you a present and says, \"Keep it secret\"",
+       "right": false,
+       "why": "They will want something back."
       }
      ]
     },
@@ -9464,35 +9700,39 @@
     {
      "id": "att195",
      "type": "swipe",
+     "ask": "Is that leading?",
+     "scene": [
+      "You are losing and heads have dropped."
+     ],
      "labels": [
-      "Leave it",
-      "Do it"
+      "No",
+      "Yes"
      ],
      "cards": [
       {
-       "text": "Speak calmly when it is loud",
+       "text": "You say, \"Win the next ball, that is all\"",
        "right": true,
-       "why": "People lean in to hear you."
+       "why": "A team can do one small thing."
       },
       {
-       "text": "Lead only when you are winning",
+       "text": "You are the first to run back",
+       "right": true,
+       "why": "They follow what you do."
+      },
+      {
+       "text": "You shout at the one who made the mistake",
        "right": false,
-       "why": "Anyone can do that."
+       "why": "Now two of you have stopped playing."
       },
       {
-       "text": "Give one small, clear goal",
+       "text": "You help a teammate up off the ground",
        "right": true,
-       "why": "A team can do one thing."
+       "why": "They get up, and so do the others."
       },
       {
-       "text": "Shout at the one who made the mistake",
+       "text": "You wait for the captain to speak",
        "right": false,
-       "why": "You lose two players."
-      },
-      {
-       "text": "Do the boring jobs first",
-       "right": true,
-       "why": "They will follow what you do."
+       "why": "You do not need the armband."
       }
      ]
     },

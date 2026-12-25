@@ -16,7 +16,7 @@ const NOT_SCREENS = /(^|\/)(__tests__|stories)\/|\.(test|stories)\.|^components\
 // Colour data and fixed artwork. The same list, with a reason for each, is in src/__tests__/hard-coded-colours.test.ts.
 const COLOUR_DATA = ['lib/types.ts', 'lib/coach-events.ts', 'lib/fixed-colours.ts', 'lib/card-export.ts', 'lib/kit-templates.ts',
   'pages/player/PlayerEvolutionCard.tsx', 'pages/player/PlayerPassport.tsx', 'components/trak/PitchDiagram.tsx',
-  'components/trak/kits/KitIllustration.tsx']
+  'components/trak/kits/KitIllustration.tsx', 'components/player/play-it-right/pixel-art.ts']
 const COLOURS = [/#[0-9a-fA-F]{6}\b/, /['"`]#[0-9a-fA-F]{3}['"`]/, /rgba?\(\s*\d+\s*[, ]\s*\d+\s*[, ]\s*\d+/,
   /(?<![\w-])(text|bg|border|ring|divide|outline|placeholder)-(white|black)(?![\w-])/,
   /(?<![\w-])(text|bg|border|ring|divide|outline|placeholder|from|to|via)-(amber|sky|emerald|red|green|blue|yellow|orange|rose|pink|purple|violet|lime|teal|cyan|indigo|slate|gray|zinc|neutral|stone)-\d{2,3}\b/]

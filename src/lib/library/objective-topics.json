@@ -1,0 +1,122 @@
+{
+  "libGoalkeeper0": [
+    {"topic": "tac06", "en": "You move up with the line, so the space behind it is yours to cover.", "el": "Ανεβαίνεις μαζί με την άμυνα και καλύπτεις τον χώρο πίσω της."},
+    {"topic": "tac01", "en": "You see the runner early, so you know when to come out.", "el": "Βλέπεις νωρίς ποιος φεύγει στην πλάτη και ξέρεις πότε να βγεις."},
+    {"topic": "phy05", "en": "Your first three steps get you to the long ball in time.", "el": "Με τα τρία πρώτα βήματα προλαβαίνεις τη μακρινή μπαλιά."}
+  ],
+  "libGoalkeeper1": [
+    {"topic": "tac15", "en": "You know who is free, and when it is better to go long.", "el": "Ξέρεις ποιος είναι ελεύθερος και πότε είναι καλύτερα να παίξεις μακριά."},
+    {"topic": "tec04", "en": "Your pass goes to the safe foot, so your defender has time.", "el": "Η πάσα σου πάει στο σωστό πόδι και ο αμυντικός σου έχει χρόνο."},
+    {"topic": "tec13", "en": "You look for the short pass as soon as the ball is in your hands.", "el": "Μόλις πιάσεις την μπάλα, ψάχνεις την κοντινή πάσα."}
+  ],
+  "libGoalkeeper2": [
+    {"topic": "tec13", "en": "You catch it clean and look for the throw straight away.", "el": "Πιάνεις καθαρά την μπάλα και ψάχνεις αμέσως τη ρίψη."},
+    {"topic": "tac12", "en": "You find the winger before the other team is back in place.", "el": "Βρίσκεις τον εξτρέμ πριν προλάβουν να γυρίσουν οι αντίπαλοι."},
+    {"topic": "tac05", "en": "You know where your winger will be when you win the ball.", "el": "Ξέρεις πού θα είναι ο εξτρέμ σου όταν κερδίσεις την μπάλα."}
+  ],
+  "libGoalkeeper3": [
+    {"topic": "tec13", "en": "You are balanced before the cross comes, so your hands are ready.", "el": "Έχεις καλή ισορροπία πριν έρθει η σέντρα και τα χέρια σου είναι έτοιμα."},
+    {"topic": "att03", "en": "You call early, so your defenders know the ball is yours.", "el": "Φωνάζεις νωρίς και οι αμυντικοί ξέρουν ότι η μπάλα είναι δική σου."},
+    {"topic": "phy02", "en": "You jump for the ball and land steady, ready for the next one.", "el": "Πηδάς για την μπάλα και προσγειώνεσαι σταθερά, για να συνεχίσεις αμέσως."}
+  ],
+  "libGoalkeeper4": [
+    {"topic": "att03", "en": "You say it early and short, so every defender hears their job.", "el": "Μιλάς νωρίς και σύντομα, κι έτσι κάθε αμυντικός ξέρει τι έχει να κάνει."},
+    {"topic": "tac16", "en": "You call the line out together as soon as the ball is cleared.", "el": "Φωνάζεις στην άμυνα να ανέβει όλη μαζί μόλις διώξετε την μπάλα."},
+    {"topic": "att19", "en": "You give calm, clear jobs, and your defenders follow them.", "el": "Δίνεις ήρεμες και ξεκάθαρες οδηγίες και η άμυνα τις ακολουθεί."}
+  ],
+  "libGoalkeeper5": [
+    {"topic": "tec13", "en": "You are set and still again before the next shot comes.", "el": "Στήνεσαι ξανά σταθερά πριν έρθει το επόμενο σουτ."},
+    {"topic": "phy02", "en": "You land well, so you are back on your feet sooner.", "el": "Προσγειώνεσαι σωστά, κι έτσι σηκώνεσαι πιο γρήγορα."},
+    {"topic": "att04", "en": "You leave the last shot behind and get ready for the next one.", "el": "Αφήνεις πίσω το προηγούμενο σουτ και ετοιμάζεσαι για το επόμενο."}
+  ],
+  "libDefender0": [
+    {"topic": "tac12", "en": "You react in the first three seconds, before they look up.", "el": "Αντιδράς στα τρία πρώτα δευτερόλεπτα, πριν σηκώσουν το κεφάλι."},
+    {"topic": "tac08", "en": "You know who covers behind you, so you can step in.", "el": "Ξέρεις ποιος σε καλύπτει από πίσω, οπότε μπορείς να βγεις."},
+    {"topic": "tac07", "en": "You know when to step in and when to hold them up.", "el": "Ξέρεις πότε να βγεις πάνω τους και πότε να τους καθυστερήσεις."}
+  ],
+  "libDefender1": [
+    {"topic": "tac02", "en": "You see the gap early and play through it.", "el": "Βλέπεις νωρίς το κενό και παίζεις μέσα από αυτό."},
+    {"topic": "tec04", "en": "Your pass is firm enough to get through before they close the gap.", "el": "Η πάσα σου είναι δυνατή και περνάει πριν κλείσουν το κενό."},
+    {"topic": "tac15", "en": "You draw one of them in, and a midfielder gets free.", "el": "Τραβάς έναν αντίπαλο πάνω σου και ελευθερώνεται ένας μέσος."}
+  ],
+  "libDefender2": [
+    {"topic": "tac13", "en": "You pass and go, so you get the ball back out wide.", "el": "Δίνεις και φεύγεις, και ξαναπαίρνεις την μπάλα στο πλάι."},
+    {"topic": "tac05", "en": "You give your team width when the winger comes inside.", "el": "Δίνεις πλάτος στην ομάδα όταν ο εξτρέμ μπαίνει μέσα."},
+    {"topic": "tec10", "en": "You look once, then cross into the space your striker attacks.", "el": "Κοιτάς μία φορά και σεντράρεις στον χώρο όπου μπαίνει ο επιθετικός σου."}
+  ],
+  "libDefender3": [
+    {"topic": "tac06", "en": "You step up with the others, so their striker is left offside.", "el": "Ανεβαίνεις μαζί με τους άλλους και ο επιθετικός τους μένει οφσάιντ."},
+    {"topic": "tac11", "en": "You keep the gaps small, so they cannot pass through.", "el": "Κρατάς τα κενά μικρά και δεν μπορούν να περάσουν πάσα ανάμεσά σας."},
+    {"topic": "att03", "en": "You say one clear word, and the whole line moves.", "el": "Λες μία ξεκάθαρη λέξη και κινείται όλη η γραμμή."}
+  ],
+  "libDefender4": [
+    {"topic": "tac10", "en": "You see the ball and the player you mark, so you get there first.", "el": "Βλέπεις και την μπάλα και τον αντίπαλό σου, κι έτσι φτάνεις πρώτα εσύ."},
+    {"topic": "phy02", "en": "You jump with good balance and land steady.", "el": "Πηδάς με καλή ισορροπία και προσγειώνεσαι σταθερά."},
+    {"topic": "phy04", "en": "Stronger legs get you higher for the ball.", "el": "Με πιο δυνατά πόδια φτάνεις πιο ψηλά στην μπάλα."}
+  ],
+  "libDefender5": [
+    {"topic": "tac07", "en": "You stay side-on and patient, so it is hard to get past you.", "el": "Στέκεσαι πλάγια και κάνεις υπομονή, κι έτσι δύσκολα σε περνούν."},
+    {"topic": "phy05", "en": "You brake and turn when the winger does.", "el": "Φρενάρεις και αλλάζεις κατεύθυνση μαζί με τον εξτρέμ."},
+    {"topic": "att05", "en": "You stay calm when the same winger keeps running at you.", "el": "Κρατάς καθαρό μυαλό όταν ο ίδιος εξτρέμ έρχεται πάνω σου ξανά και ξανά."}
+  ],
+  "libMidfielder0": [
+    {"topic": "tac12", "en": "You go straight away, before they can find a pass.", "el": "Πιέζεις αμέσως, πριν προλάβουν να βρουν πάσα."},
+    {"topic": "tac14", "en": "You press with the others, so there is no easy way out.", "el": "Πιέζεις μαζί με τους άλλους και δεν βρίσκουν εύκολη διέξοδο."},
+    {"topic": "att01", "en": "You chase it back just as hard at 0–0 and at 5–0.", "el": "Κυνηγάς την μπάλα με την ίδια ένταση στο 0–0 και στο 5–0."}
+  ],
+  "libMidfielder1": [
+    {"topic": "tec07", "en": "You take the ball side-on, so one touch faces you forward.", "el": "Παίρνεις την μπάλα πλάγια και με μία επαφή βλέπεις μπροστά."},
+    {"topic": "tac01", "en": "You know if there is room to turn before the ball comes.", "el": "Ξέρεις αν έχεις χώρο να γυρίσεις πριν έρθει η μπάλα."},
+    {"topic": "tac02", "en": "You look forward first, so you see the pass sooner.", "el": "Κοιτάς πρώτα μπροστά, κι έτσι βλέπεις πιο γρήγορα την πάσα."}
+  ],
+  "libMidfielder2": [
+    {"topic": "tac13", "en": "You switch the ball before their defence can slide across.", "el": "Αλλάζεις πλευρά πριν προλάβει να μετακινηθεί η άμυνά τους."},
+    {"topic": "tac05", "en": "You see the empty side, where your winger is waiting.", "el": "Βλέπεις την άδεια πλευρά, εκεί που περιμένει ο εξτρέμ σου."},
+    {"topic": "tec04", "en": "Your long pass gets there at the right speed.", "el": "Η μακρινή σου πάσα φτάνει με τη σωστή δύναμη."}
+  ],
+  "libMidfielder3": [
+    {"topic": "tac01", "en": "You see your next pass before the ball arrives.", "el": "Βλέπεις την επόμενη πάσα σου πριν έρθει η μπάλα."},
+    {"topic": "tec07", "en": "Your body is already open when the ball comes.", "el": "Το σώμα σου είναι ήδη ανοιχτό όταν έρχεται η μπάλα."},
+    {"topic": "tec05", "en": "Your first touch goes where you already looked.", "el": "Η πρώτη σου επαφή πάει εκεί που έχεις ήδη κοιτάξει."}
+  ],
+  "libMidfielder4": [
+    {"topic": "tac04", "en": "You start slow and go fast, so you are hard to mark.", "el": "Ξεκινάς αργά και επιταχύνεις, κι έτσι δύσκολα σε μαρκάρουν."},
+    {"topic": "tec10", "en": "You attack a different space from your striker, so you get free.", "el": "Μπαίνεις σε άλλον χώρο από τον επιθετικό σου και μένεις χωρίς μαρκάρισμα."},
+    {"topic": "tec08", "en": "You know which corner to hit before the ball comes.", "el": "Ξέρεις σε ποια γωνία θα σουτάρεις πριν έρθει η μπάλα."}
+  ],
+  "libMidfielder5": [
+    {"topic": "tac10", "en": "You close the way to goal first, so they have to go wide.", "el": "Κλείνεις πρώτα τον δρόμο προς το τέρμα και τους στέλνεις στα πλάγια."},
+    {"topic": "tac11", "en": "You stay close to your defenders, so there is no gap to play in.", "el": "Μένεις κοντά στους αμυντικούς σου και δεν αφήνεις κενό για να παίξουν."},
+    {"topic": "tac09", "en": "You guard the space nobody else is watching.", "el": "Φυλάς τον χώρο που δεν βλέπει κανείς άλλος."}
+  ],
+  "libAttacker0": [
+    {"topic": "tac14", "en": "You curve your run, so they can only pass one way.", "el": "Τρέχεις σε καμπύλη και τους αφήνεις μόνο μία πλευρά για πάσα."},
+    {"topic": "tac07", "en": "You slow them down, so your team has time to step up.", "el": "Τους καθυστερείς και η ομάδα σου προλαβαίνει να ανέβει."},
+    {"topic": "phy05", "en": "Your first three steps get you close before they look up.", "el": "Με τα τρία πρώτα βήματα φτάνεις κοντά τους πριν σηκώσουν το κεφάλι."}
+  ],
+  "libAttacker1": [
+    {"topic": "tac03", "en": "You move out from behind defenders, so your teammate can find you.", "el": "Βγαίνεις από την πλάτη των αντιπάλων και ο συμπαίκτης σου μπορεί να σε βρει."},
+    {"topic": "tec07", "en": "You take it side-on, so you can turn if nobody follows you.", "el": "Παίρνεις την μπάλα πλάγια και γυρίζεις αν δεν σε ακολουθήσει κανείς."},
+    {"topic": "tec09", "en": "You hold the ball for two seconds, until your team arrives.", "el": "Κρατάς την μπάλα δύο δευτερόλεπτα, μέχρι να έρθει η ομάδα σου."}
+  ],
+  "libAttacker2": [
+    {"topic": "tec03", "en": "You speed up after the move, and that takes you past them.", "el": "Επιταχύνεις μόλις αλλάξεις κατεύθυνση, κι έτσι τους περνάς."},
+    {"topic": "phy05", "en": "Your first three steps take you away from them.", "el": "Με τα τρία πρώτα βήματα ξεφεύγεις από τον αντίπαλο."},
+    {"topic": "att06", "en": "You go at them again, even after losing the ball once.", "el": "Ξαναπροσπαθείς 1 εναντίον 1, ακόμα κι αν έχασες την μπάλα πριν."}
+  ],
+  "libAttacker3": [
+    {"topic": "tec10", "en": "You get across your defender and meet the cross first.", "el": "Περνάς μπροστά από τον αμυντικό και βρίσκεις πρώτα εσύ τη σέντρα."},
+    {"topic": "tac04", "en": "You wait, then go fast, so your defender reacts late.", "el": "Περιμένεις, μετά φεύγεις γρήγορα, και ο αμυντικός αντιδρά αργά."},
+    {"topic": "att01", "en": "You make the run every time, even when the ball does not come.", "el": "Κάνεις την κίνηση κάθε φορά, ακόμα κι όταν η μπάλα δεν έρχεται."}
+  ],
+  "libAttacker4": [
+    {"topic": "tec10", "en": "You know which space is yours, so you arrive as the ball does.", "el": "Ξέρεις ποιος χώρος είναι δικός σου και φτάνεις μαζί με την μπάλα."},
+    {"topic": "tac01", "en": "You see the space at the far post before the cross comes.", "el": "Βλέπεις τον χώρο στο μακρινό δοκάρι πριν έρθει η σέντρα."},
+    {"topic": "tec08", "en": "You finish into the corner, and you follow in for the rebound.", "el": "Σουτάρεις στη γωνία και ακολουθείς για το ριμπάουντ."}
+  ],
+  "libAttacker5": [
+    {"topic": "tac04", "en": "You go when the passer looks up, so you and the ball meet.", "el": "Φεύγεις όταν ο συμπαίκτης σου σηκώνει το κεφάλι, κι έτσι σε βρίσκει η πάσα."},
+    {"topic": "phy05", "en": "You are away in three steps, before the defender turns.", "el": "Φεύγεις σε τρία βήματα, πριν γυρίσει ο αμυντικός."},
+    {"topic": "tec05", "en": "Your first touch takes you towards goal.", "el": "Η πρώτη σου επαφή σε φέρνει προς το τέρμα."}
+  ]
+}

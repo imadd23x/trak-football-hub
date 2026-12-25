@@ -470,9 +470,11 @@
 .create-quiet [data-face="fab"] { --button-main: rgb(var(--t-surface)); --button-main-ink: rgb(var(--t-ink)); }
 /* TRAK-874: the coach's Next match and Next training cards are taller on a phone (the countdown sits under the buttons),
    so their title and details sit higher on the photo: the shade is deeper from the middle up, and the words keep 4.5:1.
-   The player's pop-up (a player frame) keeps the shade above. */
+   The player's pop-up (a player frame) keeps the shade above.
+   TRAK-1010: 0.6 at the top, not 0.45. The day is the card's first line, over the training ground's sky, and read at
+   4.0:1 on a phone; it reads at 5.1:1 now. */
 :root[data-layout="coach"]:not([data-frame]) [data-event-photo]::after {
-  background-image: linear-gradient(180deg, rgb(var(--t-ground) / 0.45) 0%, rgb(var(--t-ground) / 0.7) 40%, rgb(var(--t-ground) / 0.96) 100%);
+  background-image: linear-gradient(180deg, rgb(var(--t-ground) / 0.6) 0%, rgb(var(--t-ground) / 0.7) 40%, rgb(var(--t-ground) / 0.96) 100%);
 }
 /* Imad, 23 Dec: from 640 px the photo fills the wide card, so the shade sits behind the words on the left and under
    the countdown at the bottom, and leaves the rest of the photo light enough to see. */

@@ -1,12 +1,16 @@
 import type { Band } from '@/lib/self-reflection'
 import { i18n } from '@/lib/i18n'
+import PRACTICES_FILE from '@/lib/library/practices.json'
 import type TEXT from '@/locales/en/homework.json'
 
 /* TRAK-825 (IDP 15/27, index TRAK-810): the homework a coach gives on report day for a band rated low (TRAK-824), from
    the v7 mockup. Three drills a player can do at home for Technical, Tactical and Physical; for Attitude, a Play It
    Right part. Like the Library's drills they live here, not in the database: player_homework.drill keeps the id, so an
    id never changes once given (lowercase, digits and dashes, as the database checks). The words are in
-   src/locales/<language>/homework.json: a name and three steps. */
+   src/locales/<language>/homework.json: a name and three steps.
+   TRAK-1004 (Play It Right, new look 13/15, index TRAK-1011): report day offers the topics' practices instead, a band's
+   own area's (PRACTICES; the id is the topic's, tec04). Those twelve are no longer offered, but homework already given
+   keeps its name and steps until it ends (the last on 17 Jan 2027). */
 
 export type HomeworkId = keyof typeof TEXT
 
@@ -18,6 +22,7 @@ export interface Homework {
   part?: string
 }
 
+/** Until TRAK-1004: no longer offered. */
 export const HOMEWORK: readonly Homework[] = [
   { id: 'wall-passes', band: 'technical', minutes: 10 },
   { id: 'sole-roll-turns', band: 'technical', minutes: 8 },
@@ -33,10 +38,20 @@ export const HOMEWORK: readonly Homework[] = [
   { id: 'pir-sport', band: 'attitude', minutes: 10, part: 'sport' },
 ]
 
-export const homeworkFor = (band: Band) => HOMEWORK.filter(h => h.band === band)
+const BAND_OF = { tec: 'technical', tac: 'tactical', phy: 'physical', att: 'attitude' } as const satisfies Record<string, Band>
+
+/** TRAK-1004: a topic's practice as homework: the topic's id and name, its practice's minutes and first step. */
+export interface Practice { id: string; band: Band; name: string; minutes: number; step: string }
+
+/** TRAK-1004: what report day offers, each topic that may go to one player (practices.json, written from the topics by
+ *  scripts/practices-data.mjs). The topics are in English only for now, so are these. */
+export const PRACTICES: readonly Practice[] = PRACTICES_FILE.map(({ area, ...p }) => ({ ...p, band: BAND_OF[area as keyof typeof BAND_OF] }))
+
+export const homeworkFor = (band: Band) => PRACTICES.filter(p => p.band === band)
 export const homeworkById = (id: string | undefined) => HOMEWORK.find(h => h.id === id)
-/** TRAK-826: a drill's name in the language showing, or its id for one the app no longer lists. */
-export const drillName = (drill: string) => (homeworkById(drill) ? i18n.t(`homework:${drill as HomeworkId}.name`) : drill)
+export const practiceById = (id: string | null | undefined) => PRACTICES.find(p => p.id === id)
+/** TRAK-826: a drill's name in the language showing, a practice's topic, or its id for one the app no longer lists. */
+export const drillName = (drill: string) => (homeworkById(drill) ? i18n.t(`homework:${drill as HomeworkId}.name`) : practiceById(drill)?.name ?? drill)
 /** TRAK-841: a homework's name: the coach's own, or the set drill's. */
 export const homeworkName = (h: { drill?: string | null; title?: string | null }) => h.title ?? drillName(h.drill ?? '')
 

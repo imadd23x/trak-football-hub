@@ -116,6 +116,13 @@ async function play(page: Page, r: Round, look: (screen: string) => Promise<void
     await press(r.options![1].text)
   }
   await look('answered')
+  // Their own answer is whole in view, with why; after it, the best one too when both fit.
+  await expect.poll(() => page.evaluate(() => {
+    const body = document.querySelector('[data-lesson-body]')!, room = body.getBoundingClientRect(), list = body.querySelector('ul:has([data-mine])')
+    if (!list) return true
+    const all = list.getBoundingClientRect(), mine = list.querySelector('[data-mine]')!.getBoundingClientRect(), see = all.height <= room.height ? all : mine
+    return see.top >= room.top - 1 && see.bottom <= room.bottom + 1
+  }), `${r.id} answers in view`).toBe(true)
   await press('Next')
 }
 

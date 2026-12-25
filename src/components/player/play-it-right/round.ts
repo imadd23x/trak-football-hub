@@ -26,16 +26,19 @@ export function toTitle() {
 }
 
 /** What takes the place of the button that was pressed: once `when` (and each time it changes), it has the focus, just
- *  before the round's next button, and the lesson scrolls to it, or to the player's own answer in it (`data-mine`). */
+ *  before the round's next button. The lesson scrolls to its end when all of it fits from there; if not, to the player's
+ *  own answer in it (`data-mine`). */
 export function useShown<T extends HTMLElement>(when: unknown, { focus = true } = {}) {
   const ref = useRef<T>(null)
   const reduced = useReducedMotion()
   useEffect(() => {
-    const shown = ref.current
-    if (!when || !shown) return
+    const shown = ref.current, body = shown?.closest('[data-lesson-body]')
+    if (!when || !shown || !body) return
     if (focus) shown.focus({ preventScroll: true })
-    const see = shown.querySelector('[data-mine]') ?? shown
-    see.scrollIntoView?.({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' })
+    const behavior = reduced ? 'auto' : 'smooth'
+    const above = shown.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop
+    if (body.scrollHeight - above <= body.clientHeight) body.scrollTo?.({ top: body.scrollHeight, behavior })
+    else (shown.querySelector('[data-mine]') ?? shown).scrollIntoView?.({ block: 'nearest', behavior })
   }, [when, focus, reduced])
   return ref
 }

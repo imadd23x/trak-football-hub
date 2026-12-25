@@ -92,6 +92,8 @@ describe('TRAK-999: swipe cards', () => {
   it('the left and right arrow keys sort a card, and the pile keeps the focus', async () => {
     const { round } = await openAt('tec05', 'swipe')
     await heading('Do it or leave it?')
+    // The page's outline, a status too, has gone (TRAK-990).
+    await waitFor(() => expect(screen.queryByRole('status', { name: 'Loading…' })).toBeNull())
     pile().focus()
     for (const card of round.cards) {
       await userEvent.keyboard(card.right ? '{ArrowRight}' : '{ArrowLeft}')

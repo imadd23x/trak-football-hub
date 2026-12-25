@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ClubShell, ClubHeader, ClubCard, SectionLabel } from '@/components/club/ClubShell'
+import { ClubCoachesOutline } from '@/components/club/ClubOutlines'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { toast } from 'sonner'
@@ -147,7 +148,7 @@ export default function ClubCoaches() {
       <SectionLabel>{t('parked:connectedCoaches')}</SectionLabel>
       <div className="mt-3 mb-6 space-y-3">
         {loading ? (
-          <div className="text-meta" style={{ color: 'rgb(var(--t-ink-3))', paddingTop: 8 }}>{t('common:loading')}</div>
+          <ClubCoachesOutline />
         ) : coaches.length === 0 ? (
           <div className="text-meta" style={{ color: 'rgb(var(--t-ink-3))', paddingTop: 8 }}>{t('parked:noCoaches')}</div>
         ) : (

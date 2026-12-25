@@ -4,7 +4,8 @@ import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { LoadError, MobileShell } from '@/components/trak'
-import { Skeleton } from '@/components/arc/skeleton/skeleton'
+import { Arriving } from '@/components/trak/Outline'
+import { HomeOutline } from '@/components/player/PlayerOutlines'
 import { useFamilyFeature } from '@/components/trak/parked'
 import {
   AfterMatch, FromCoach, HomeLead, MatchdayDetails, NextMatchRow, TodayEvents, WorkingOn, YourSeason, leadOf, useAcademyZone,
@@ -74,12 +75,12 @@ function HomeLook({ userId }: { userId: string }) {
   // TRAK-832: a squad's first open shows its welcome.
   const joining = useJoining(useFamilyFeature('idp'))
   if (joining && openedAt(userId, userId, 'welcome', joining.squadPlayerId) == null) return <Navigate to={JOINING_WELCOME} replace />
-  return <MobileShell width="page">
+  return <MobileShell width="page"><Arriving outline={<HomeOutline />}>
     <div data-home="" className="grid grid-cols-[minmax(0,1fr)] gap-6 pb-4 laptop:pt-6">
       <SelfReflectionCard />
       <JoiningCard />
       {upcoming.isError && !upcoming.data ? <LoadError what={t('common:yourEvents')} onRetry={() => { void upcoming.refetch() }} retrying={upcoming.isFetching} />
-        : !day ? <Skeleton loading lines={4} label={t('common:loading')}>{null}</Skeleton>
+        : !day ? null
         : day.kind === 'matchday' ? <>
           <HomeLead event={day.match} childId={userId} zone={zone} matchday />
           <MatchdayDetails event={day.match} childId={userId} />
@@ -99,7 +100,7 @@ function HomeLook({ userId }: { userId: string }) {
       <HomeBadges />
       <YourSeason childId={userId} />
     </div>
-  </MobileShell>
+  </Arriving></MobileShell>
 }
 
 export default function PlayerFrameHome() {

@@ -77,37 +77,16 @@ async function skeleton(label: string) {
   return status
 }
 
-/** TRAK-461: Arc's Skeleton morph. Placeholders shaped like the page (`blocks` of them, hidden from screen readers) in a
- *  busy region; "Loading …" is heard once, from one status, and no "Loading" line shows. */
-async function morph(label: string, blocks: number) {
-  // A live status says it in words (a status takes no name from its text, so it is found by them).
-  const status = await screen.findByText(label, {}, { timeout: 5000 })
-  expect(status).toHaveAttribute('role', 'status')
-  expect(screen.getAllByText(label)).toHaveLength(1)
-  const region = status.closest('[aria-busy="true"]') as HTMLElement
-  expect(region).not.toBeNull()
-  expect(region.querySelectorAll('[data-state="skeleton"]')).toHaveLength(blocks)
-  for (const placeholder of region.querySelectorAll('[data-state="skeleton"] > [aria-hidden="true"]')) expect(placeholder.textContent).toBe('')
-  expect(screen.getAllByText(/^Loading/)).toEqual([status])
-  return region
-}
-/** Once loaded, every placeholder has become the part it stood for, and nothing is heard as loading. */
-async function grown(region: HTMLElement, label: string) {
-  await waitFor(() => expect(region.querySelectorAll('[data-state="skeleton"]')).toHaveLength(0))
-  expect(region).not.toHaveAttribute('aria-busy')
-  expect(screen.queryByText(label)).toBeNull()
-}
-
 describe('TRAK-335: skeletons while the coach app loads', { timeout: 30_000 }, () => {
-  // TRAK-461: placeholders (Next match, the "Your matches" list) grow into the page. TRAK-588: no Open drafts. TRAK-590: no month.
-  it('Matches shows placeholders shaped like the page, then they grow into the next match', async () => {
+  // TRAK-990: Matches' own outline (TRAK-461's two growing boxes before it). TRAK-588: no Open drafts. TRAK-590: no month.
+  it('Matches shows a skeleton, then the next match', async () => {
     server.use(hold('coach_calendar_events', [game('g1', 'Parkview Athletic', 3)]))
     renderApp('/coach/matches')
-    const region = await morph('Loading your matches…', 2)
+    await skeleton('Loading your matches…')
     release()
     expect(await screen.findByRole('region', { name: 'Next match' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Open drafts' })).toBeNull()
-    await grown(region, 'Loading your matches…')
+    await waitFor(() => expect(screen.queryByRole('status', { name: 'Loading your matches…' })).toBeNull())
   })
 
   it('a match page shows a skeleton, then the match', async () => {
@@ -126,7 +105,6 @@ describe('TRAK-335: skeletons while the coach app loads', { timeout: 30_000 }, (
     expect(await screen.findByRole('button', { name: /^Angelos Charisteas/ })).toBeInTheDocument()
   })
 
-  // TRAK-461: one placeholder the size of the week grows into it.
   // TRAK-611: Upcoming took the week strip's place on Home; TRAK-922: as Next 7 days, one list.
   it("Home's Upcoming shows a placeholder while the events load, then the week", async () => {
     server.use(hold('coach_calendar_events', []))
@@ -143,14 +121,13 @@ describe('TRAK-335: skeletons while the coach app loads', { timeout: 30_000 }, (
     await skeleton('Loading your trainings…')
   })
 
-  it('Events shows card-shaped placeholders for the day, not "Nothing planned", until the events are read', async () => {
+  it('Events shows a skeleton for the day, not "Nothing planned", until the events are read', async () => {
     server.use(hold('coach_calendar_events', []))
     renderApp('/coach/schedule')
-    // TRAK-461: two placeholders the size of an event's card.
-    const region = await morph('Loading your events…', 2)
+    await skeleton('Loading your events…')
     expect(screen.queryByText(/Nothing planned/)).toBeNull()
     release()
     expect(await screen.findByText(/Nothing planned/)).toBeInTheDocument()
-    await grown(region, 'Loading your events…')
+    expect(screen.queryByRole('status', { name: 'Loading your events…' })).toBeNull()
   })
 })

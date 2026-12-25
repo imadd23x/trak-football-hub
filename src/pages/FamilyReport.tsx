@@ -5,16 +5,16 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useParentChildren } from '@/contexts/ParentChildrenContext'
 import { MobileShell, NavBar } from '@/components/trak'
 import { ParentFamilyContent } from '@/components/parent/ParentFamily'
-import { FamilyPage } from '@/components/trak/FamilyPage'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { FamilyPage, FamilyPageOutline } from '@/components/trak/FamilyPage'
+import { Arriving } from '@/components/trak/Outline'
 import { StatusPill } from '@/components/trak/standard/StatusPill'
-import { ReportBody } from '@/components/coach/squad/PlayerReport'
+import { ReportBody, ReportBones } from '@/components/coach/squad/PlayerReport'
 import { useFamilyFeature } from '@/components/trak/parked'
 import { reportMonth, reportPeriod, useFamilyReports, useReportShown } from '@/lib/player-report'
 import { wasOpened } from '@/lib/games/news'
 import { firstName } from '@/lib/parent-data'
 import { useTranslation } from '@/lib/i18n'
-import { TextButton } from '@/components/trak/standard'
+import { LoadAlert } from '@/components/trak/LoadError'
 
 /* TRAK-529 (Reports 6/10, Imad 21 Nov): one sent report as the player and his parents read it, opened from Home's
    Latest report. The coach's report (ReportBody) under the family's page header: the player's own copy, with his job
@@ -34,7 +34,7 @@ function Report({ as, childId, readerId, childName }: { as: As; childId: string;
   if (fresh.current === undefined && one) fresh.current = !wasOpened(readerId, childId, 'report', one.evaluation_id, one.sent_at)
   useReportShown(one, readerId, childId, as)
 
-  if (reports.isPending) return <LoadingSkeleton className="pt-12" label={t('common:loadingReport')} lines={4} />
+  if (reports.isPending) return <ReportPageOutline as={as} />
   const title = one ? t('coachSquad:sentReportName', { month: reportMonth(one.report.report_day) }) : t('coachSquad:report')
   return <FamilyPage title={title} from={{ label: t('nav:home'), href: `/${as}/home` }}
     status={fresh.current ? <StatusPill tone="needs" on="page">{t('common:new')}</StatusPill> : undefined}
@@ -42,11 +42,15 @@ function Report({ as, childId, readerId, childName }: { as: As; childId: string;
       <span><strong>{reportPeriod(one.report.period_from, one.report.report_day)}</strong></span>
       {childName && <span><UserRound size={14} strokeWidth={1.75} aria-hidden="true" />{childName}</span>}
     </>}>
-    {reports.isError ? <p role="alert" className="text-body text-ink-2">{t('common:couldntLoadReport')}{' '}
-      <TextButton onClick={() => { void reports.refetch() }}>{t('coachTraining:tryAgain')}</TextButton></p>
+    {reports.isError ? <LoadAlert title={t('common:couldntLoadReport')} onRetry={() => { void reports.refetch() }} retrying={reports.isFetching} />
       : one ? <ReportBody report={one.report} name={one.report.player_name} note={one.note} reader={as} idp={idp} coach={one.coachName} />
       : <p className="text-body text-ink-2">{t('coachSquad:reportNotFound')}</p>}
   </FamilyPage>
+}
+
+function ReportPageOutline({ as }: { as: As }) {
+  const { t } = useTranslation()
+  return <FamilyPageOutline from={{ label: t('nav:home'), href: `/${as}/home` }} facts={1}><ReportBones bare tiles={3} /></FamilyPageOutline>
 }
 
 function PlayerReportPage() {
@@ -65,7 +69,7 @@ function ParentReportPage() {
 export default function FamilyReport({ as }: { as: As }) {
   const navigate = useNavigate()
   return <MobileShell width="wide">
-    <div className="pb-28">{as === 'player' ? <PlayerReportPage /> : <ParentReportPage />}</div>
+    <div className="pb-28"><Arriving outline={<ReportPageOutline as={as} />}>{as === 'player' ? <PlayerReportPage /> : <ParentReportPage />}</Arriving></div>
     <NavBar role={as} activeTab={`/${as}/home`} onNavigate={navigate} />
   </MobileShell>
 }

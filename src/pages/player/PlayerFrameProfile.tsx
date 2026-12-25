@@ -7,6 +7,8 @@ import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell } from '@/components/trak'
 import { useFamilyAcademy, useFrameTrail } from '@/components/trak/FamilyFrame'
+import { Arriving } from '@/components/trak/Outline'
+import { SettingsOutline } from '@/components/trak/FamilyOutlines'
 import { PersonCard, SettingsCard, SettingsList, openedItem, type SettingsItem } from '@/components/trak/SettingsList'
 import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { EditIcon } from '@/components/trak/IconAction'
@@ -60,7 +62,7 @@ function PlayerSettings({ userId }: { userId: string }) {
   const plan = useMySeason().data
   const { coaches, parents } = usePlayerPeople(userId)
   // TRAK-674: the squad the coach put the player in, never the sign-up copy; the shirt on the roster wins over his own.
-  const squad = useQuery({
+  const { data: squad, isError: noSquad } = useQuery({
     queryKey: ['player-profile', 'squad', userId],
     queryFn: async ({ signal }): Promise<Squad> => {
       const [roster, details] = await Promise.all([
@@ -72,7 +74,7 @@ function PlayerSettings({ userId }: { userId: string }) {
       const rosterShirt = roster.data.find(row => row.status === 'active' && row.shirt_number != null)?.shirt_number ?? null
       return { squad: rosterSquad(roster.data), rosterShirt, ownShirt: details.data?.shirt_number ?? null }
     },
-  }).data
+  })
   const palette = usePlayerPalette()
   const mode = usePlayerTheme()
   // Every role's rows after Your details; the player's own details replace the shared ones.
@@ -100,18 +102,18 @@ function PlayerSettings({ userId }: { userId: string }) {
   ]
   const opened = openedItem(items, page)
   if (page !== undefined && !opened) return <Navigate to="/player/profile" replace />
-  const shirt = squad ? squad.rosterShirt ?? squad.ownShirt : undefined
+  const shirt = squad ? squad.rosterShirt ?? squad.ownShirt : noSquad ? null : undefined
   const where = [academy?.name, coaches.length ? t('common:coachNamed', { name: coaches.join(', ') }) : null, plan ? seasonYears(plan) : null].filter(Boolean).join(', ')
   return <MobileShell width="page">
     {opened && <Trail title={opened.label} />}
-    <div className="arc mx-auto grid w-full max-w-[860px] grid-cols-[minmax(0,1fr)] gap-6 pb-4 laptop:pt-6">
+    <div className="arc mx-auto w-full max-w-[860px] pb-4 laptop:pt-6"><Arriving outline={<SettingsOutline opened={page !== undefined} />}><div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       {(!opened || wide) && <>
         <PersonCard name={name} lines={[[position, squad?.squad].filter(Boolean).join(', '), where]}
           mark={<Link to="/player/card" aria-label={t('nav:myCard')} className="flex-none rounded-xl"><ShirtBadge shirt={shirt} name={name || '?'} large /></Link>} />
         {parents?.length === 0 && <ParentInviteCard />}
       </>}
       <SettingsList items={items} open={opened?.id} to={id => `/player/profile/${id}`} label={t('nav:settings')} />
-    </div>
+    </div></Arriving></div>
   </MobileShell>
 }
 

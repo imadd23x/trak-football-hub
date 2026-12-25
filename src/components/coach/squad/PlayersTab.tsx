@@ -15,8 +15,8 @@ import { useSeasonPlan } from '@/lib/season-plan'
 import { isPosition } from '@/lib/positions'
 import { POSITION_WORD } from '@/lib/position-words'
 import { useTranslation } from '@/lib/i18n'
-import { PlayerProfile } from './PlayerProfile'
-import { PlayerReport, SentReport } from './PlayerReport'
+import { PlayerOutline, PlayerProfile } from './PlayerProfile'
+import { PlayerReport, ReportOutline, SentReport } from './PlayerReport'
 import { WatchBadge } from '@/components/coach/season-plan/WatchFirst'
 import { useWatchList } from '@/components/coach/season-plan/useWatching'
 import { useSharedPlans } from '@/components/coach/season-plan/useEvaluation'
@@ -28,10 +28,17 @@ import { usePlayerPictures } from './usePlayerPictures'
 import { usePlayerRoles } from './usePlayerRoles'
 import { ROLE_WORD, shown } from '@/lib/squad/trait-words'
 import { SquadAverage } from './SquadAverage'
-import { ARRIVE } from '@/components/coach/Outline'
+import { Arriving, ARRIVE, Bone } from '@/components/trak/Outline'
 import { useFeature, useFeatureState } from '@/components/trak/parked'
 
 const GROUP: Record<string, PositionGroup> = { Goalkeeper: 'GK', Defender: 'DEF', Midfielder: 'MID', Attacker: 'ATT', Forward: 'ATT' }
+
+/** A player's page or report while it's read (TRAK-990): the way back where it will be, then the page's outline. */
+export function PlayerPageOutline({ report }: { report: boolean }) {
+  const { t } = useTranslation()
+  return <div className="grid gap-4 laptop:pt-4"><div className="flex h-11 items-center"><Bone className="h-5 w-20" /></div>
+    {report ? <ReportOutline label={t('coachSchedule:loadingSquad')} /> : <PlayerOutline label={t('coachSchedule:loadingSquad')} />}</div>
+}
 
 /**
  * TRAK-263 (Imad, 22 Oct): Squad's Players view, replacing Snapshot. Dimos, 25 Nov: in the season plan's pitch-ready
@@ -125,7 +132,8 @@ export function PlayersTab({ roster, openId = null, report = false, sent = null,
         : <SquadByPosition players={roster.players} waiting={roster.consentPending} onOpen={onOpen}
           flags={new Map(players.map(player => [player.id, player.flag]))} />}
     </div>
-    {openId != null && <div className="grid gap-4 pt-4">
+    {/* TRAK-990: only the open page waits for its parts; the list behind it stays, with its filter. */}
+    {openId != null && <Arriving key={`${openId}:${report}:${sent ?? ''}`} outline={<PlayerPageOutline report={report} />}><div className="grid gap-4 pt-4">
       {laptop && <span className="arc"><Button variant="ghost" size="sm" onClick={onBack}><ChevronLeft size={16} aria-hidden="true" />{t('common:back')}</Button></span>}
       {/* TRAK-428: a player who isn't found still has the way back; the page is "Player", as in the laptop's top bar. */}
       <CoachTrail current={report ? t('coachSquad:report') : open?.name ?? t('nav:player')} />
@@ -148,6 +156,6 @@ export function PlayersTab({ roster, openId = null, report = false, sent = null,
         // Every squad is in view, so the player isn't the coach's at all (TRAK-368: the older page's answer).
         ? t('coachSquad:playerNotFound')
         : t('coachSquad:playerOtherSquad')}</p>}
-    </div>}
+    </div></Arriving>}
   </>
 }

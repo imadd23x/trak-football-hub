@@ -1,5 +1,7 @@
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell } from '@/components/trak'
+import { Arriving } from '@/components/trak/Outline'
+import { StatsOutline } from '@/components/player/PlayerOutlines'
 import { Section } from '@/components/player/Section'
 import { SeasonTiles as LookTiles, StatRows, YourJobs } from '@/components/player/StatsLook'
 import { SeasonColumns, YourLevel } from '@/components/player/ReportsLook'
@@ -32,7 +34,7 @@ export default function PlayerFrameStats() {
 
   // As Reports did (TRAK-732): no report with ratings yet, no Your level and no This season.
   const rated = reports.data?.some(r => ratingsOn(r.report, r.report.report_day))
-  return <MobileShell>
+  return <MobileShell><Arriving outline={<StatsOutline />}>
     <div className="arc grid gap-6 pb-4 laptop:gap-8">
       {rated && <YourLevel reports={reports.data!} />}
       {/* Zeros rather than an empty line, as Matches' This season. */}
@@ -50,5 +52,5 @@ export default function PlayerFrameStats() {
         {data => <SeasonColumns reports={data} next={plan.data ? nextEvaluation(plan.data) : null} />}
       </Section>}
     </div>
-  </MobileShell>
+  </Arriving></MobileShell>
 }

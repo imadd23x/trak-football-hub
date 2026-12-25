@@ -6,7 +6,7 @@ import { Alert } from '@/components/arc/alert/alert'
 import { Button } from '@/components/arc/button/button'
 import { Progress } from '@/components/arc/progress/progress'
 import { LoadError } from '@/components/trak/LoadError'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { PlayerObjectivesOutline } from './StepOutlines'
 import { PlayerFace } from '@/components/trak/PlayerFace'
 import { useSquadRoster } from '@/components/coach/squad/useSquadRoster'
 import { positionsBoard } from '@/lib/positions'
@@ -57,7 +57,7 @@ export function ObjectivesStep({ coachId, seasonObjectives, onBack, onPositions,
   }, [roster.isPending, roster.players, setParams])
 
   if (roster.error || objectives.error) return <LoadError what={t('seasonPlan:squadObjectivesWhat')} onRetry={() => { roster.retry(); void objectives.refetch() }} />
-  if (roster.isPending || objectives.isPending) return <LoadingSkeleton label={t('seasonPlan:loadingSquadObjectives')} lines={4} className="pt-2" />
+  if (roster.isPending || objectives.isPending) return <PlayerObjectivesOutline label={t('seasonPlan:loadingSquadObjectives')} />
   const board = positionsBoard(roster.players, roster.consentPending)
   const placed = board.lines.flatMap(line => line.players)
   const withSome = placed.filter(p => objectives.of(p.id).length > 0).length

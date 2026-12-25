@@ -2,9 +2,10 @@ import { Link, useParams } from 'react-router-dom'
 import { ChevronLeft } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { LoadError, MobileShell } from '@/components/trak'
-import { Skeleton } from '@/components/arc/skeleton/skeleton'
+import { Arriving } from '@/components/trak/Outline'
+import { BoneReportName } from '@/components/player/PlayerOutlines'
 import { useFamilyFeature } from '@/components/trak/parked'
-import { ReportBody } from '@/components/coach/squad/PlayerReport'
+import { ReportBody, ReportOutline } from '@/components/coach/squad/PlayerReport'
 import { reportMonth, reportPeriod, useFamilyReports, useReportShown, type FamilyReport } from '@/lib/player-report'
 import { useTranslation } from '@/lib/i18n'
 
@@ -37,15 +38,16 @@ export default function PlayerFullReport() {
   const reports = useFamilyReports(user?.id, true)
   if (!user) return null
   const one = reports.data?.find(r => r.evaluation_id === id)
+  const outline = <div className="grid gap-6"><BoneReportName /><ReportOutline bare label={t('common:loadingReport')} /></div>
   return <MobileShell width="page">
     <div className="arc grid gap-6 pb-4 laptop:pt-6">
       <Link to={LIST} className="-ml-1 inline-flex min-h-11 items-center gap-1 justify-self-start rounded-md text-body font-medium text-ink-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary">
         <ChevronLeft size={18} aria-hidden="true" />{t('common:reports')}
       </Link>
-      {one ? <Shown one={one} readerId={user.id} />
+      <Arriving outline={outline}>{one ? <Shown one={one} readerId={user.id} />
         : reports.isError ? <LoadError what={t('common:yourReports')} onRetry={() => { void reports.refetch() }} retrying={reports.isFetching} />
-          : reports.data === undefined ? <Skeleton loading lines={6} label={t('common:loadingReport')}>{null}</Skeleton>
-            : <p className="m-0 text-body text-ink-2">{t('coachSquad:reportNotFound')}</p>}
+          : reports.data === undefined ? outline
+            : <p className="m-0 text-body text-ink-2">{t('coachSquad:reportNotFound')}</p>}</Arriving>
     </div>
   </MobileShell>
 }

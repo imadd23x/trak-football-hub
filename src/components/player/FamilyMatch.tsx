@@ -1,5 +1,5 @@
 import { StatusPill } from '@/components/trak/standard/StatusPill'
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import type { UseQueryResult } from '@tanstack/react-query'
 import { CalendarDays, Check, Clock, MapPin, UserRound } from 'lucide-react'
@@ -13,7 +13,7 @@ import { useReview, whatWeAsked, type Review } from '@/lib/games/reviews'
 import { useMarkOpened, wasOpened } from '@/lib/games/news'
 import { RESULT_PILL, matchOutcome } from '@/lib/games/results'
 import { useFrameTrail } from '@/components/trak/FamilyFrame'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { EventOutline } from '@/components/trak/FamilyOutlines'
 import { TOP_BAR } from '@/components/arc/blocks/sidebar-rail/sidebar-rail'
 import { PageHeader, PageHeaderPanel } from '@/components/arc/blocks/page-header/page-header'
 import { ArcProvider } from '@/components/arc/lib/arc-provider'
@@ -24,7 +24,7 @@ import { LineUpCard } from './LineUpCard'
 import { useSeenMarks } from '@/lib/seen-marks'
 import { shownObjective } from '@/lib/objective-words'
 import { shownJob } from '@/lib/games/job-words'
-import { TextButton } from '@/components/trak/standard'
+import { LoadAlert } from '@/components/trak/LoadError'
 
 /* TRAK-441 slice 3.3 (Imad, 12 Nov): a match as a player and a parent read it, in the coach's look: his match header
    (the match said once: who, day, kick-off, venue, and a badge) over tabs. A player: Logistics, Game plan, Evaluation.
@@ -42,6 +42,20 @@ const split = 'grid grid-cols-[minmax(0,1fr)] gap-4 pt-4 laptop:gap-6'
 const col = 'grid grid-cols-[minmax(0,1fr)] gap-4 laptop:gap-6'
 const meta = { size: 14, strokeWidth: 1.75, 'aria-hidden': true } as const
 const RouterLink = ({ href, ...props }: { href: string; children?: ReactNode }) => <Link to={href} {...props} />
+
+/** The trail's first crumb: the page this one was opened from. */
+export function useBackCrumb(back: { href: string; go: () => void }, as: 'player' | 'parent') {
+  const { t } = useTranslation()
+  const { href, go } = back
+  return { label: t(href.endsWith('/home') ? 'nav:home' : href.endsWith('/trainings') ? 'nav:trainings' : as === 'player' ? 'nav:matches' : 'nav:events'), href,
+    onClick: (click: MouseEvent<HTMLElement>) => { click.preventDefault(); go() } }
+}
+
+/** TRAK-990: before the event is in. What it is (a match has tabs) from the list it was opened from, if that was read;
+ *  otherwise a match. */
+export function FamilyMatchOutline({ kind, as, back }: { kind?: PlayerEvent['kind']; as: 'player' | 'parent'; back: { href: string; go: () => void } }) {
+  return <EventOutline from={useBackCrumb(back, as)} tabs={(kind ?? 'match') !== 'match' ? 0 : as === 'player' ? 3 : 2} />
+}
 
 export function FamilyMatch({ event, changes, updated, child, as, back, under, cantMakeIt, children }: {
   event: PlayerEvent
@@ -72,12 +86,13 @@ export function FamilyMatch({ event, changes, updated, child, as, back, under, c
   const review = useReview(event, child.id, asPlayer)
   const title = event.opponent ? t('events:vs', { opponent: event.opponent }) : eventHeading(event)
   const inTopBar = useFrameTrail(title, under)
+  const crumb = useBackCrumb(back, as)
   const [picked, setPicked] = useState<Tab | null>(null)
   // The tab with news, as it was when the page opened: showing it marks it opened, and "New" stays for this visit.
   const news = useRef<Tab | null>()
 
   // Only a match reads a plan or a review (the hooks wait for nothing otherwise).
-  if (isMatch && (plan.isPending || review.isPending)) return <LoadingSkeleton className="pt-12" label={t('coachMatches:loadingMatch')} lines={4} />
+  if (isMatch && (plan.isPending || review.isPending)) return <FamilyMatchOutline kind="match" as={as} back={back} />
 
   if (news.current === undefined && user) {
     // ponytail: never opened on this device, whatever its age; a "since" per reader if old matches read New too long.
@@ -110,8 +125,7 @@ export function FamilyMatch({ event, changes, updated, child, as, back, under, c
     {/* On a laptop the trail is the top bar's and a family page has no actions, so the header's own top row folds away. */}
     <PageHeader className="[--ph-bleed:1.25rem] tablet:[--ph-bleed:2rem] laptop:![--ph-bar:0px]" top={wide ? `${TOP_BAR}px` : '0px'}
       title={title} status={updated && !cancelled ? <span className="flex flex-wrap items-center gap-2">{status}{updated}</span> : status}
-      crumbs={inTopBar ? undefined : <Breadcrumb items={[{ label: t(back.href.endsWith('/home') ? 'nav:home' : back.href.endsWith('/trainings') ? 'nav:trainings' : asPlayer ? 'nav:matches' : 'nav:events'), href: back.href,
-        onClick: click => { click.preventDefault(); back.go() } }, { label: title }]} />}
+      crumbs={inTopBar ? undefined : <Breadcrumb items={[crumb, { label: title }]} />}
       details={<>
         <span><CalendarDays {...meta} /><strong>{eventDay(event)}</strong></span>
         {event.time && <span><Clock {...meta} />{t(isMatch ? 'coachSquad:kickOffAt' : 'coachSquad:startsAt', { time: event.time })}{academy && `, ${academy}`}</span>}
@@ -140,10 +154,8 @@ function OnlyYou() {
 
 /** A tab with nothing in it yet, or one that didn't load. */
 function Quiet({ query, loadFailed, empty }: { query: UseQueryResult<unknown>; loadFailed: string; empty: string }) {
-  const { t } = useTranslation()
-  return <p className="pt-4 text-body text-ink-2">{query.isError ? <>{loadFailed}{' '}
-    <TextButton onClick={() => void query.refetch()}>{t('coachTraining:tryAgain')}</TextButton>
-  </> : empty}</p>
+  return query.isError ? <LoadAlert className="mt-4" title={loadFailed} onRetry={() => void query.refetch()} retrying={query.isFetching} />
+    : <p className="pt-4 text-body text-ink-2">{empty}</p>
 }
 
 function FromCoach({ name, note }: { name: string | null; note: string }) {

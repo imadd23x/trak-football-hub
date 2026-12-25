@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bone } from '@/components/coach/Outline'
+import { Arriving, Bone, BoneText } from '@/components/trak/Outline'
+import { PlanEditOutline, PlayerObjectivesOutline, PositionsOutline, ShareOutline } from '@/components/coach/season-plan/StepOutlines'
 import { Navigate, useLocation, useMatch, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
@@ -30,6 +31,7 @@ import { PageTop } from '@/components/coach/PageTop'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { useTranslation } from '@/lib/i18n'
 import { OnlyYou } from '@/components/coach/games/OnlyYou'
+import { LoadAlert } from '@/components/trak/LoadError'
 
 /* TRAK-350 (Season plan 2/18, spec TRAK-348): the season plan's set-up, step 1. The season's dates and up to three
    season objectives (the mockup's six, or the coach's own), each editable and deletable. It saves as a draft only the
@@ -64,12 +66,17 @@ const toForm = (plan: SeasonPlan | null, saved: SeasonObjective[]): Form => ({
 const savedKey = (plan: SeasonPlan | null, saved: SeasonObjective[]) =>
   JSON.stringify([plan?.id, plan?.starts_on, plan?.ends_on, plan?.eval_every, saved.map(o => [o.id, o.title, o.looks_like, o.phase])])
 
+/** The steps' own row while the plan is read. */
+const StepperBones = () => <div className="grid gap-3"><span className="flex items-center justify-between">{[0, 1, 2, 3].map(i => <Bone key={i} className="size-7 rounded-full" />)}</span>
+  <BoneText className="w-28 text-caption" /></div>
+
 export default function CoachSeasonPlan() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
   const { user } = useAuth()
-  const squad = planSquad(useCoachSquad(user?.id))
+  const coachSquad = useCoachSquad(user?.id)
+  const squad = planSquad(coachSquad)
   // TRAK-598: on a laptop the side menu's picker names the squad, so the line under the title gives only the state.
   const sideMenu = useSideMenuScreen()
   const season = useSeasonPlan(user?.id, squad)
@@ -79,6 +86,9 @@ export default function CoachSeasonPlan() {
     enabled: !!season.plan,
   })
   const loaded = !!squad && !season.isPending && !season.error && (!season.plan || objectives.isSuccess)
+  // TRAK-990: before the coach's squads are known there's no squad yet, which isn't All: the page waits, as for its plan.
+  const failed = !squad ? coachSquad.failed : !!season.error || !!objectives.error
+  const loading = squad ? !loaded && !failed : !coachSquad.ready && !coachSquad.failed
   const onPositions = !!useMatch('/coach/season-plan/positions'), onObjectives = !!useMatch('/coach/season-plan/objectives')
   const onShare = !!useMatch('/coach/season-plan/share')
   const editing = useMatch('/coach/season-plan/edit/:part')?.params.part ?? null
@@ -94,24 +104,23 @@ export default function CoachSeasonPlan() {
         {/* An edit screen has its own heading, and Cancel as its way out (TRAK-422: under the same trail, 20 px down). */}
         {/* View plan draws its own header (TRAK-845: Share only when there is something new to share). */}
         {shared && user && loaded && !editing && step === 0 ? null
-          : shared && editing ? <CoachTrail className="mt-5" current={t('nav:seasonPlan')} />
+          : editing && (shared || loading) ? <CoachTrail className="mt-5" current={t('nav:seasonPlan')} />
           // TRAK-378: on a phone the avatar opens the side menu, where the squad picker is (TRAK-376).
           : <PageTop title={t('nav:seasonPlan')} trail={<CoachTrail current={t('nav:seasonPlan')} />}
-            // TRAK-884: the plan's squad and shared pills hold their place while it loads (on a phone they wrap under the title).
-            pill={!loaded && <><Bone className="h-8 w-36 rounded-[10px]" /><Bone className="h-6 w-28 rounded-md" /></>}
-            below={squad && !season.isPending && <p className="-mt-1 flex items-center gap-2 text-caption text-ink-3">
+            // TRAK-884: the shared pill's place while the plan loads (on a phone it's under the title).
+            pill={loading && step === 0 && <Bone className="h-[26px] w-36 rounded-full" />}
+            below={loading ? step !== 0 && <span className="-mt-1"><BoneText className="w-32 text-caption" /></span> : squad && !failed && <p className="-mt-1 flex items-center gap-2 text-caption text-ink-3">
               <span>{sideMenu ? '' : `${squad}, `}{sharedOn ? t('seasonPlan:sharedOn', { day: shortDate(sharedOn) }) : season.plan ? t('seasonPlan:draft') : t('seasonPlan:notStarted')}</span>
               {!sharedOn && season.plan && <OnlyYou small />}</p>} />}
-        {!squad ? <p className="text-caption text-ink-2">{t('seasonPlan:pickOneSquad')}</p>
-          : season.error || objectives.error ? (
-            <div className="arc grid justify-items-start gap-3">
-              <p className="text-caption text-ink-2">{t('seasonPlan:couldntLoadPlan')}</p>
-              <Button variant="secondary" onClick={() => { season.retry(); void objectives.refetch() }}>{t('seasonPlan:tryAgain')}</Button>
-            </div>)
-          : !loaded ? <SeasonPlanOutline label={t('seasonPlan:loadingPlan')} className="pt-6 laptop:pt-8" />
-          : shared && user ? (editing
-            ? <div className="pt-4"><PlanEdit key={editing} part={editing} coachId={user.id} squad={squad} plan={shared} /></div>
-            : step !== 0 ? <Navigate to={{ pathname: '/coach/season-plan', search: location.search }} replace />
+        {failed ? <LoadAlert title={t('seasonPlan:couldntLoadPlan')} onRetry={() => { if (!squad) coachSquad.retry(); else { season.retry(); void objectives.refetch() } }} />
+          // TRAK-990: an edit screen waits for all it shows, so its report days and its choices don't come late.
+          : editing && (loading || (shared && user)) ? <div className="pt-4"><Arriving key={editing} waiting={loading} outline={<PlanEditOutline label={t('seasonPlan:loadingPlan')} part={editing} />}>
+            {!loading && shared && user && squad && <PlanEdit part={editing} coachId={user.id} squad={squad} plan={shared} />}</Arriving></div>
+          : loading ? (step === 0 ? <SeasonPlanOutline label={t('seasonPlan:loadingPlan')} className="pt-6 laptop:pt-8" />
+            : <div className="grid gap-5"><StepperBones />{step === 1 ? <PositionsOutline label={t('seasonPlan:loadingPlan')} asking={false} />
+              : step === 2 ? <PlayerObjectivesOutline label={t('seasonPlan:loadingPlan')} /> : <ShareOutline label={t('seasonPlan:loadingPlan')} />}</div>)
+          : !squad ? <p className="text-caption text-ink-2">{t('seasonPlan:pickOneSquad')}</p>
+          : shared && user ? (step !== 0 ? <Navigate to={{ pathname: '/coach/season-plan', search: location.search }} replace />
             : <PlanView coachId={user.id} squad={squad} plan={shared} seasonObjectives={objectives.data ?? []} />)
           : editing ? <Navigate to="/coach/season-plan" replace />
           : <div className="arc grid gap-5">

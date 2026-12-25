@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from 'react'
+import { ClipboardCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { localParts, localTodayISO } from '@/lib/event-time'
 import { attributeHeatmap, focusAttribute, heatAlpha, weekStarts, type AttributeRow } from '@/lib/squad/attributes'
@@ -10,6 +11,7 @@ import { useFeature } from '@/components/trak/parked'
 import { DRILLS_PATH } from '@/lib/training/library/paths'
 import { ATTRIBUTE_WORD } from '@/lib/squad/attribute-words'
 import { OnlyYou } from '@/components/coach/games/OnlyYou'
+import { EmptyState } from '@/components/arc/empty-state/empty-state'
 
 /* TRAK-250: Squad > Attributes. The six assessment attributes averaged across the squad, week by week,
    with the spread of each child's latest value. Coach-only: it is never shown to players or parents. */
@@ -85,10 +87,7 @@ export function AttributesTab({ roster }: { roster: SquadRoster }) {
       <p className="mt-2 text-note text-ink-3">{t('coachSquad:attrSub', { count: WEEKS })}</p>
 
       {!recorded || !focus ? (
-        <div className="mt-5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-          <p className="text-body font-medium text-ink-2">{t('coachSquad:noAssessmentsWeeks', { count: WEEKS })}</p>
-          <p className="mt-1 text-note text-ink-3">{t('coachSquad:onceAssess')}</p>
-        </div>
+        <div className="arc mt-5"><EmptyState icon={<ClipboardCheck size={24} strokeWidth={1.5} />} title={t('coachSquad:noAssessmentsWeeks', { count: WEEKS })} description={t('coachSquad:onceAssess')} /></div>
       ) : (
         <div className="mt-5 grid gap-4 laptop:grid-cols-[minmax(0,1fr)_300px]">
           {/* The table scrolls inside its card, never the page. Nothing focusable sits in it, so no ring is clipped. */}

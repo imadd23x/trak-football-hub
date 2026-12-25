@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
 import { currentLanguage, SOURCE_LANGUAGE, useTranslation } from '@/lib/i18n'
 import { Button } from '@/components/arc/button/button'
+import { BoneText, Outline } from '@/components/trak/Outline'
 
 interface PlayerParentInvite {
   id: string
@@ -179,7 +180,7 @@ function PlayerInvitations({ playerUserId, showWhenEmpty, hideWhenLinked }: { pl
     <section aria-label={t('family:invTitle')} className="rounded-xl border border-border bg-card p-4 my-4">
       <h2 className="text-caption font-medium text-foreground">{t('family:invTitle')}</h2>
       <p className="text-caption text-muted-foreground mt-2">{t('family:invContact')}</p>
-      {query.isPending && <p role="status" className="text-caption text-muted-foreground mt-2">{t('family:invLoading')}</p>}
+      {query.isPending && <Outline label={t('family:invLoading')} className="mt-3 border-t border-border pt-3"><BoneText className="w-48 text-caption" /><BoneText className="mt-1 w-32 text-note" /></Outline>}
       {(query.isError || (!busyId && Object.keys(blockedTokens).length > 0)) && <div role={query.isError ? 'alert' : 'status'} className="mt-2">
         <p className="text-caption text-muted-foreground">{query.isError
           ? t('family:invLoadFailed')

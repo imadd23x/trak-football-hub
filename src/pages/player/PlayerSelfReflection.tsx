@@ -2,14 +2,15 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { ChevronLeft } from 'lucide-react'
 import { toast } from 'sonner'
-import { MobileShell } from '@/components/trak'
+import { LoadError, MobileShell } from '@/components/trak'
 import { Button } from '@/components/arc/button/button'
 import { ChipGroup } from '@/components/arc/chip-group/chip-group'
 import { Input } from '@/components/arc/input/input'
 import { RadioCards } from '@/components/arc/radio-cards/radio-cards'
 import { Textarea } from '@/components/arc/textarea/textarea'
 import { SectionLabel } from '@/components/trak/standard/SectionLabel'
-import { useFamilyFeature } from '@/components/trak/parked'
+import { ReflectionOutline, WelcomeOutline } from '@/components/player/PlayerOutlines'
+import { useFamilyFeatureState } from '@/components/trak/parked'
 import { useFamilyAcademy } from '@/components/trak/FamilyFrame'
 import { PROGRESS_TONE } from '@/components/player/ObjectivePath'
 import { reportPath } from '@/components/player/SelfReflectionCard'
@@ -256,7 +257,8 @@ function JoiningFlow({ joining, welcome }: { joining: Joining; welcome: boolean 
 
 /** TRAK-820: from a report's lock, `?day=` is that report's day and `&report=` the report, which opens once it's sent. */
 export default function PlayerSelfReflection() {
-  const idp = useFamilyFeature('idp')
+  const { t } = useTranslation()
+  const { on: idp, known } = useFamilyFeatureState('idp')
   const [params] = useSearchParams()
   const onJoining = params.has('joining')
   const joining = useJoining(idp && onJoining)
@@ -266,11 +268,15 @@ export default function PlayerSelfReflection() {
   const done = report ? reportPath(report) : HOME
   const sent = useMyReflections(day ? plan.data?.squad_player_id : undefined)
   const shell = (flow: ReactNode) => <MobileShell><div className="arc grid gap-6 pb-4 laptop:pt-6">{flow}</div></MobileShell>
+  // TRAK-990: with the switch off, or a read that failed, the page doesn't stay an outline.
+  if (known && !idp) return <Navigate to={HOME} replace />
   if (onJoining) {
-    if (!idp || joining === undefined) return null
+    if (!idp || joining === undefined) return shell(params.has('welcome') ? <WelcomeOutline /> : <ReflectionOutline />)
     return joining ? shell(<JoiningFlow joining={joining} welcome={params.has('welcome')} />) : <Navigate to={HOME} replace />
   }
-  if (!idp || plan.isLoading || (day && !sent.data)) return null
+  const failed = !plan.data && plan.isError ? plan : day && !sent.data && sent.isError ? sent : null
+  if (failed) return shell(<LoadError what={t('reflection:yours')} onRetry={() => { void failed.refetch() }} retrying={failed.isFetching} />)
+  if (!idp || plan.isLoading || (day && !sent.data)) return shell(<ReflectionOutline />)
   if (!plan.data || !day || sent.data!.some(r => r.report_day === day)) return <Navigate to={done} replace />
   return shell(<Flow plan={plan.data} day={day} after={nextPeriod(plan.data, day)} done={done} />)
 }

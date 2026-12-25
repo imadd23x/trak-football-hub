@@ -6,6 +6,8 @@ import { useParentAssessments } from '@/hooks/useParentAssessments'
 import { formatParentDate } from '@/lib/parent-data'
 import { useFamilyLook } from '@/components/trak/FamilyFrame'
 import { FamilyPage } from '@/components/trak/FamilyPage'
+import { Arriving } from '@/components/trak/Outline'
+import { AllReportsOutline } from '@/components/parent/ParentOutlines'
 import { ReportsList } from '@/components/player/LatestEvaluation'
 import { useParentChildren } from '@/contexts/ParentChildrenContext'
 import { useTranslation } from '@/lib/i18n'
@@ -17,11 +19,13 @@ function AllReports() {
   const { t } = useTranslation()
   const { selectedChild } = useParentChildren()
   return <MobileShell width="wide">
-    <div className="pb-28"><ParentFamilyContent>
+    <div className="pb-28">
       <FamilyPage title={t('common:allReports')} from={{ label: t('nav:profile'), href: '/parent/profile' }}>
-        {selectedChild && <ReportsList key={selectedChild.id} childId={selectedChild.id} as="parent" />}
+        <Arriving outline={<AllReportsOutline />}><ParentFamilyContent>
+          {selectedChild && <ReportsList key={selectedChild.id} childId={selectedChild.id} as="parent" />}
+        </ParentFamilyContent></Arriving>
       </FamilyPage>
-    </ParentFamilyContent></div>
+    </div>
     <NavBar role="parent" activeTab="/parent/profile" onNavigate={navigate} />
   </MobileShell>
 }
@@ -65,9 +69,7 @@ function AssessmentHistory() {
                 </li>)}
               </ul>}
         {query.isFetchNextPageError ? <ParentLoadError message="Couldn't load older assessments." onRetry={() => { void loadMore() }} />
-          : !query.isError && query.hasNextPage && <Button type="button" disabled={paging || query.isFetchingNextPage} onClick={() => { void loadMore() }} variant="secondary" className="arc mt-4 w-full">
-            {paging || query.isFetchingNextPage ? 'Loading…' : 'Load more'}
-          </Button>}
+          : !query.isError && query.hasNextPage && <Button type="button" loading={paging || query.isFetchingNextPage} onClick={() => { void loadMore() }} variant="secondary" className="arc mt-4 w-full">Load more</Button>}
       </ParentFamilyContent>
     </div>
     <NavBar role="parent" activeTab={location.pathname} onNavigate={navigate} />

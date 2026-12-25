@@ -6,7 +6,7 @@ import { teamSheet } from '@/lib/squad/by-position'
 import { Avatar } from '@/components/arc/avatar/avatar'
 import { useTranslation } from '@/lib/i18n'
 import { CLUSTER } from './SquadByPosition'
-import { Bone, BONE_CARD, Outline } from '@/components/coach/Outline'
+import { Bone, BoneText, BONE_CARD, Outline } from '@/components/trak/Outline'
 import { FOCUS } from '@/components/coach/pitch-ready'
 import { Chip, RowButton } from '@/components/trak/standard'
 
@@ -101,10 +101,10 @@ export function SquadGrid({ players, title, pictures, detail, squadOf, onOpen }:
 export function SquadOutline({ label }: { label: string }) {
   return <Outline label={label} className="grid gap-4 pt-4">
     <div className={`${BONE_CARD} grid gap-4`}>
-      <div className="flex items-center justify-between gap-3"><Bone className="h-7 w-36" /><Bone className="h-5 w-40" /></div>
+      <div className="flex items-center justify-between gap-3"><BoneText className="w-32 text-heading" /><BoneText className="w-36 text-caption" /></div>
       <div className="grid gap-4 laptop:grid-cols-2 laptop:gap-x-10">
-        {[0, 1, 2, 3].map(i => <div key={i} className="grid gap-2">
-          <div className="flex justify-between"><Bone className="h-5 w-24" /><Bone className="h-5 w-14" /></div>
+        {[0, 1, 2, 3].map(i => <div key={i} className="grid gap-1">
+          <div className="flex justify-between"><BoneText className="w-16 text-caption" /><BoneText className="w-10 text-caption" /></div>
           <Bone className="h-1.5 w-full rounded-full" />
         </div>)}
       </div>
@@ -112,17 +112,18 @@ export function SquadOutline({ label }: { label: string }) {
     </div>
     <div className="flex flex-wrap items-center gap-3 laptop:flex-nowrap">
       <Bone className="h-11 min-w-0 flex-1 rounded-full laptop:max-w-[300px]" />
-      <div className="order-last flex w-full flex-wrap gap-2 laptop:order-none laptop:w-auto laptop:flex-1">{['w-12', 'w-28', 'w-24', 'w-28', 'w-24'].map((w, i) => <Bone key={i} className={`h-9 rounded-lg ${w}`} />)}</div>
+      <div className="order-last flex w-full flex-wrap gap-2 laptop:order-none laptop:w-auto laptop:flex-1">{['w-12', 'w-28', 'w-24', 'w-[104px]', 'w-[92px]'].map(wide => <Bone key={wide} className={`h-10 rounded-full ${wide}`} />)}</div>
       <Bone className="h-11 w-28 rounded-full" />
     </div>
     <div className="grid grid-cols-1 items-start gap-3.5 laptop:grid-cols-4">
-      {[2, 5, 5, 3].map((count, g) => <div key={g} className="overflow-hidden rounded-2xl border border-line bg-surface">
-        <div className="border-b border-line-soft px-4 py-3.5"><Bone className="h-5 w-28" /></div>
-        {Array.from({ length: count }, (_, i) => <div key={i} className="flex items-center gap-3 border-t border-line-soft px-4 py-2.5 first:border-t-0">
-          <Bone className="size-9 rounded-full" />
-          <div className="grid flex-1 gap-1.5"><Bone className="h-4 w-3/4" /><Bone className="h-3 w-1/2" /></div>
-          <Bone className="h-6 w-6" />
-        </div>)}
+      {[2, 5, 5, 3].map((count, lane) => <div key={lane} className="overflow-hidden rounded-2xl border border-line bg-surface">
+        {/* As tall as the count in it, in kit lettering. */}
+        <div className="flex h-[62px] items-center border-b border-line-soft px-4 laptop:h-[68px]"><BoneText className="w-28 text-body" /></div>
+        <div className="divide-y divide-line-soft">{Array.from({ length: count }, (_, i) => <div key={i} className="flex items-center gap-3 px-4 py-2.5">
+          <Bone className="size-9 flex-none rounded-full" />
+          <span className="grid min-w-0 flex-1"><BoneText className={i % 2 ? 'w-20 text-caption' : 'w-28 text-caption'} /><BoneText className="mt-0.5 w-16 text-note leading-tight" /></span>
+          <Bone className="h-6 w-4 flex-none" />
+        </div>)}</div>
       </div>)}
     </div>
   </Outline>

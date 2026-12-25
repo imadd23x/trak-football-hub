@@ -6,7 +6,9 @@ import { KitAnnouncement } from './KitAnnouncement'
 import { TeamKitEditor } from './TeamKitEditor'
 import { Button } from '@/components/arc/button/button'
 import { EditIcon } from '@/components/trak/IconAction'
+import { Bone, Outline } from '@/components/trak/Outline'
 import { useTranslation } from '@/lib/i18n'
+import { LoadAlert } from '@/components/trak/LoadError'
 
 /** Key by coach + event squad at the caller, so changing scope discards stale reads. */
 export function EventKitField({ coachId, squad, value, onChange }: {
@@ -49,10 +51,7 @@ export function EventKitField({ coachId, squad, value, onChange }: {
       <KitAnnouncement kit={value.design} slot={value.slot} animated={false} />
       <Button type="button" variant="secondary" size="sm" onClick={() => onChange(null)}>{t('events:useText')}</Button>
     </>}
-    {loading ? <p role="status" className="text-caption">{t('events:loadingKits')}</p> : loadError ? <div role="alert" className="space-y-2 text-caption">
-      <p>{t('events:kitsLoadFailed')}</p>
-      <Button type="button" variant="secondary" size="sm" onClick={() => setAttempt(n => n + 1)}>{t('events:retryKits')}</Button>
-    </div> : draft ? <div className="space-y-3">
+    {loading ? <Outline label={t('events:loadingKits')} className="grid grid-cols-3 gap-2">{[0, 1, 2].map(i => <Bone key={i} className="h-24 rounded-xl" />)}</Outline> : loadError ? <LoadAlert title={t('events:kitsLoadFailed')} onRetry={() => setAttempt(n => n + 1)} /> : draft ? <div className="space-y-3">
       <TeamKitEditor value={draft} onChange={setDraft} disabled={saving} />
       {saveError && <p role="alert" className="text-caption text-destructive">{t('events:kitsSaveFailed')}</p>}
       <div className="flex gap-2">

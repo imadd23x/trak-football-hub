@@ -3,13 +3,15 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { supabase, SUPABASE_FUNCTIONS_URL, SUPABASE_PUBLISHABLE_KEY } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { MetadataLabel } from '@/components/trak'
-import { ChevronLeft, Loader2 } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 import { toast } from 'sonner'
 import { trackEvent } from '@/lib/telemetry'
 import { useParked } from '@/components/trak/parked'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { IconButton } from '@/components/trak/standard'
 import { Button } from '@/components/arc/button/button'
+import { LoadAlert } from '@/components/trak/LoadError'
+import { useTranslation } from '@/lib/i18n'
 
 /**
  * T2 — the coach reviews every word before a child sees it.
@@ -41,6 +43,7 @@ function toPublishedText(draft: FeedbackDraft): string {
 }
 
 export default function CoachReviewFeedback() {
+  const { t } = useTranslation()
   // TRAK-85: parked, so actions say "Coming soon" and send nothing.
   const { parked, comingSoon } = useParked()
   const { assessmentId } = useParams<{ assessmentId: string }>()
@@ -194,11 +197,9 @@ export default function CoachReviewFeedback() {
 
       <div className="flex-1 px-5 py-4 space-y-4">
         {loading ? (
-          <LoadingSkeleton label="Loading…" rows={2} />
+          <LoadingSkeleton label={t('common:loading')} rows={2} />
         ) : error ? (
-          <div role="alert" className="rounded-2xl p-5 laptop:p-6 border border-line bg-surface">
-            <p className="text-meta text-ink-2">{error}</p>
-          </div>
+          <LoadAlert title={error} />
         ) : (
           <>
             <p className="text-note text-ink-3 leading-relaxed">
@@ -209,9 +210,8 @@ export default function CoachReviewFeedback() {
             {!draft && (
               <Button type="button"
                 onClick={generate}
-                disabled={generating} className="arc w-full">
+                loading={generating} className="arc w-full">
                 {/* TRAK-959: no sparkle; the words say what the button does. */}
-                {generating && <Loader2 size={16} className="animate-spin" />}
                 {generating ? 'Drafting…' : 'Write a first draft for me'}
               </Button>
             )}

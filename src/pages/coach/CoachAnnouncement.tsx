@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Megaphone } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -7,7 +8,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import type { Database } from '@/integrations/supabase/types'
 import { NavBar, ONE_COLUMN } from '@/components/trak'
 import { LoadError } from '@/components/trak/LoadError'
-import { PostsOutline } from '@/components/coach/Outline'
+import { PostsOutline } from '@/components/trak/Outline'
 import { PageTop } from '@/components/coach/PageTop'
 import { WhoAnswered } from '@/components/coach/WhoAnswered'
 import { AnnouncementForm } from '@/components/coach/AnnouncementForm'
@@ -15,6 +16,7 @@ import { Button } from '@/components/arc/button/button'
 import { useCoachSquad } from '@/lib/coach-squad'
 import { dayAsDate } from '@/lib/coach-events'
 import { currentLanguage, useTranslation } from '@/lib/i18n'
+import { EmptyState } from '@/components/arc/empty-state/empty-state'
 
 /* TRAK-602 (coach–player P16, Makis's PR list of 23 Nov): the coach posts a short announcement to one of their squads,
    from "+" (behind the academy's announcements switch, App.tsx). A link is optional and https:// only; Got it is asked
@@ -56,7 +58,7 @@ export default function CoachAnnouncement() {
   let list
   if (posted.isError) list = <LoadError what={t('coachTasks:yourAnnouncements')} onRetry={() => void posted.refetch()} retrying={posted.isFetching} />
   else if (!posted.data) list = <PostsOutline label={t('coachTasks:loading')} rows={2} />
-  else if (!posted.data.length) list = <p className="text-caption text-ink-2">{t('coachTasks:nonePosted')}</p>
+  else if (!posted.data.length) list = <EmptyState className="arc" icon={<Megaphone size={24} strokeWidth={1.5} />} title={t('coachTasks:nonePosted')} />
   else list = posted.data.map(item => <PostedCard key={item.id} item={item} showSquad={coachSquad.squads.length >= 2} onWithdrawn={() => void posted.refetch()} />)
 
   return (

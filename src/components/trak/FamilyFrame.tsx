@@ -32,14 +32,15 @@ const UNDER: [RegExp, string][] = [
  * CoachFrame), with Profile where the coach has Settings, and the coach's page widths. Behind the academy's
  * family_look switch until every family slice has landed. A phone gets the page with NavBar's glass tab bar, and with
  * the switch on, the pages' new look (useFamilyLook). An academy with the switch off, and everyone who isn't a player or
- * parent, get the page as it is.
+ * parent, get the page as it is. TRAK-990: at every size nothing shows until the switch has answered, so a page never
+ * opens in its old look first.
  */
 /** TRAK-441 slice 2: whether a page draws the family app in the coach's look (the academy's family_look switch),
  *  and, on a laptop, the top bar's place for a page's actions (Home's bell). */
 export const FamilyLook = createContext<{ framed: boolean; actions: HTMLElement | null; trail: ((page: FramePage | null) => void) | null }>({ framed: false, actions: null, trail: null })
 export type FramePage = { title: string; under?: string }
-/** On a laptop the frame has read the switch; on a phone a page that has a new look asks for itself (only those pages
- *  ask, so the others make no extra read). The answer is shared: one read per person. */
+/** On a laptop the frame says so; on a phone a page that has a new look asks for itself. The answer is shared: one read
+ *  per person, which the frame has waited for. */
 export function useFamilyLook() {
   const { profile } = useAuth()
   const { framed } = useContext(FamilyLook)
@@ -75,11 +76,13 @@ export function FamilyFrame() {
   // answered, nothing shows, so a new section's link never bounces to Home first. A failed read counts as off.
   const asks = who === 'player' && !!user
   const frame = useFeatureState(asks ? 'player_frame' : undefined)
-  // Asked here only on a laptop; on a phone the pages with a new look ask (useFamilyLook).
-  const on = useFeature(who && wide ? 'family_look' : undefined)
-  if (asks && !frame.known) return <div className="min-h-screen bg-ground" />
+  // The answer is shared with the pages that ask for themselves on a phone (useFamilyLook).
+  const look = useFeatureState(who && user ? 'family_look' : undefined)
+  const blank = <div className="min-h-screen bg-ground" />
+  if (asks && !frame.known) return blank
   if (asks && frame.on) return <PlayerFrame />
-  if (!who || !on || !wide) return <Outlet />
+  if (who && user && !look.known) return blank
+  if (!who || !look.on || !wide) return <Outlet />
   return <Framed who={who} name={profile?.full_name ?? ''} />
 }
 

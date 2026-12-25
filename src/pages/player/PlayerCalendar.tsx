@@ -13,6 +13,7 @@ import { CANCELLED_COLOR, EVENT_COLOR } from '@/lib/coach-events'
 import { toPlayerEvent, useReportsOwnAbsence } from '@/lib/player-events'
 import { SeenOnOpen } from '@/lib/tasks'
 import { PlanInSheet } from '@/components/player/TrainingPlan'
+import { BoneText, Outline } from '@/components/trak/Outline'
 import { useTranslation } from '@/lib/i18n'
 import { dateTag } from '@/lib/season-plan'
 
@@ -77,7 +78,8 @@ export default function PlayerCalendar() {
                     {forThemselves && user && <CantMakeIt event={event} child={{ id: user.id, name: 'you' }} self />}
                   </EventSheet>
                 )} />
-              : <p role="status" className="text-meta text-ink-3 py-2">{t('common:loading')}</p>}
+              // The day, then what's on it (DayEvents).
+              : <Outline label={t('common:loading')}><BoneText className="mb-1 mt-3 w-40 text-note" /><span className="block py-2"><BoneText className="w-32 text-meta" /></span></Outline>}
           </section>
         </>}
       </div>

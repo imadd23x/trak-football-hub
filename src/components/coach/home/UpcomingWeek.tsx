@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { addDays, format } from 'date-fns'
 import { ChevronRight } from 'lucide-react'
-import { BoneList, Outline } from '@/components/coach/Outline'
+import { BoneList, Outline } from '@/components/trak/Outline'
 import { useEventTodos } from '@/components/coach/EventTodo'
 import { LIST, MORE } from '@/components/coach/pitch-ready'
 import { EventRow as SharedRow, StatusPill } from '@/components/trak/standard'

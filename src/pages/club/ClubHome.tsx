@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ClubShell, ClubCard, SectionLabel } from '@/components/club/ClubShell'
+import { ClubSquadsOutline } from '@/components/club/ClubOutlines'
 import { LoadError } from '@/components/trak/LoadError'
 import { AcademyDashboardHeader } from './AcademyDashboardHeader'
 import { supabase } from '@/integrations/supabase/client'
@@ -206,7 +207,7 @@ export default function ClubHome() {
             <LoadError what={t('parked:overviewWhat')} onRetry={() => setRetry(value => value + 1)} />
           </div>
         ) : pending ? (
-          <div className="text-meta" style={{ color: 'rgb(var(--t-ink-3))', paddingTop: 8 }}>{t('common:loading')}</div>
+          <ClubSquadsOutline />
         ) : coaches.length === 0 ? (
           <div className="text-meta" style={{ color: 'rgb(var(--t-ink-3))', paddingTop: 8 }}>{t('parked:noCoaches')}</div>
         ) : (
@@ -234,9 +235,9 @@ export default function ClubHome() {
         )}
       </div>
 
-      <div className="mt-6 px-4 py-3 text-note" style={{ background: 'rgb(var(--t-raised))', border: '1px solid rgb(var(--t-line))', borderRadius: 12, color: 'rgb(var(--t-ink-3))', lineHeight: 1.5 }}>
+      {!pending && <div className="mt-6 px-4 py-3 text-note" style={{ background: 'rgb(var(--t-raised))', border: '1px solid rgb(var(--t-line))', borderRadius: 12, color: 'rgb(var(--t-ink-3))', lineHeight: 1.5 }}>
         {t('parked:readOnly')}
-      </div>
+      </div>}
     </ClubShell>
   )
 }

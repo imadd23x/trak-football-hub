@@ -4,6 +4,7 @@ import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { Button } from '@/components/arc/button/button'
 import { Checkbox } from '@/components/arc/checkbox/checkbox'
 import { gameTitle, gameWhen, useGames } from '@/components/coach/games/useGames'
+import { Bone, BoneText, Outline } from '@/components/trak/Outline'
 import { useSavedLineUps, type Formation } from './useFormations'
 import { useTranslation } from '@/lib/i18n'
 
@@ -40,7 +41,9 @@ export function UseForMatchesSheet({ formation, squad, using, problem, onClose, 
   return <BottomSheet className="arc" detents={[0.92]} open onOpenChange={open => { if (!open) onClose() }} title={t('coachSquad:fmUseTitle', { name: formation.name })}>
     <div className="grid gap-4 pb-4">
       {failed ? <Alert tone="danger" title={t('coachSquad:fmMatchesFailed')} />
-        : games.isPending || (matches.length > 0 && saved.isPending) ? <p role="status" className="text-caption text-ink-2">{t('coachSquad:fmMatchesLoading')}</p>
+        : games.isPending || (matches.length > 0 && saved.isPending) ? <Outline label={t('coachSquad:fmMatchesLoading')} className="grid gap-3">
+          {[0, 1].map(i => <div key={i} className="flex min-h-11 items-start gap-3"><Bone className="size-5 flex-none" /><span className="grid"><BoneText className="w-36 text-caption" /><BoneText className="w-28 text-note" /></span></div>)}
+        </Outline>
         : matches.length === 0 ? <p className="text-caption text-ink-2">{t('coachSquad:fmNoMatches', { squad })}</p>
         : <div role="group" aria-label={t('coachSquad:fmUpcoming')} className="grid gap-3">
           {matches.map(game => {

@@ -5,7 +5,8 @@ import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell } from '@/components/trak'
 import { LoadError } from '@/components/trak/LoadError'
 import { Button } from '@/components/arc/button/button'
-import { Skeleton } from '@/components/arc/skeleton/skeleton'
+import { Arriving } from '@/components/trak/Outline'
+import { TopicOutline } from '@/components/player/PlayerOutlines'
 import { DevelopmentTabs } from '@/components/player/DevelopmentTabs'
 import { Reveal } from '@/components/player/play-it-right/Reveal'
 import { WhoToCall } from '@/components/player/play-it-right/WhoToCall'
@@ -96,15 +97,10 @@ function PlayTopic({ topic, tacticalNote, contacts, played, markPlayed }: TopicP
   </article>
 }
 
-const Loading = () => {
-  const { t } = useTranslation()
-  return <div className="max-w-[640px] pt-11"><Skeleton lines={4} label={t('common:loading')} /></div>
-}
-
 /** Every topic but Ask for help: opens where they left off, and saves each round played. */
 function SavedTopic({ userId, ...props }: TopicProps & { userId: string }) {
   const { played, markPlayed, ready } = usePlayed(userId)
-  return ready ? <PlayTopic {...props} played={played} markPlayed={markPlayed} /> : <Loading />
+  return ready ? <PlayTopic {...props} played={played} markPlayed={markPlayed} /> : <TopicOutline />
 }
 
 export default function PlayItRightTopic() {
@@ -118,7 +114,7 @@ export default function PlayItRightTopic() {
 
   let body
   if (curriculum.isError) body = <LoadError what={t('playItRight:topic')} onRetry={() => void curriculum.refetch()} retrying={curriculum.isFetching} />
-  else if (!curriculum.data) body = <Loading />
+  else if (!curriculum.data) body = <TopicOutline />
   else if (!topic) body = <p className="m-0 text-body text-ink-2">{t('playItRight:notFound')}</p>
   else {
     const props = { topic, tacticalNote: curriculum.data.tacticalNote, contacts }
@@ -128,7 +124,7 @@ export default function PlayItRightTopic() {
   return <MobileShell>
     <div className="arc grid gap-6 pb-4 laptop:gap-8">
       <DevelopmentTabs active="play-it-right" />
-      {body}
+      <Arriving outline={<TopicOutline />}>{body}</Arriving>
     </div>
   </MobileShell>
 }

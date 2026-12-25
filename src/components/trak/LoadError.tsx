@@ -1,6 +1,21 @@
-import { WifiOff, RefreshCw } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { WifiOff, type LucideIcon } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
+import { Alert } from '@/components/arc/alert/alert'
 import { Button } from '@/components/arc/button/button'
+
+/** TRAK-990: what a page, or a part of one, says when it didn't load: Arc's alert where its content would be, with
+ *  Retry (docs/design-system/feedback-and-loading.md). `title` says what didn't load, in one line. */
+export function LoadAlert({ title, children, icon, onRetry, retrying = false, className = '' }: {
+  title: string; children?: ReactNode; icon?: LucideIcon; onRetry?: () => void; retrying?: boolean; className?: string
+}) {
+  const { t } = useTranslation()
+  return <Alert tone="danger" title={title} icon={icon} className={`arc ${className}`}>
+    {children}
+    {onRetry && <span className="mt-3 block"><Button type="button" size="sm" variant="secondary" disabled={retrying} onClick={onRetry}>
+      {t(retrying ? 'common:retrying' : 'common:retry')}</Button></span>}
+  </Alert>
+}
 
 /**
  * Shown when a query failed — never when it succeeded and returned nothing.
@@ -10,43 +25,15 @@ import { Button } from '@/components/arc/button/button'
  * yet" copy as a genuinely empty season. A player on a bad connection was told
  * their record did not exist.
  */
-export function LoadError({
-  what,
-  onRetry,
-  retrying = false,
-}: {
+export function LoadError({ what, onRetry, retrying }: {
   what?: string
   onRetry?: () => void
   retrying?: boolean
 }) {
   const { t } = useTranslation()
-  // TRAK-407: `what` arrives in the language showing, as the thing being loaded (Greek: in the accusative).
-  const named = what ?? t('common:loadThis')
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false
-
-  return (
-    <div
-      className="rounded-2xl p-5 border text-center"
-      style={{ borderColor: 'rgb(var(--t-line))', background: 'rgb(var(--t-raised))' }}
-      role="alert"
-    >
-      <WifiOff size={20} className="mx-auto text-ink-3" />
-      <p className="mt-3 text-meta text-ink-2">
-        {offline ? t('common:offline') : t('common:couldntConnect')}
-      </p>
-      <p className="mt-1 text-note text-ink-3 leading-relaxed">
-        {offline
-          ? t('common:loadOffline', { what: named })
-          : t('common:loadFailed', { what: named })}
-      </p>
-      {onRetry && (
-        <Button type="button"
-          onClick={onRetry}
-          disabled={retrying} size="sm" variant="secondary" className="arc mt-4">
-          <RefreshCw size={13} className={retrying ? 'animate-spin' : undefined} />
-          {retrying ? t('common:retrying') : t('common:retry')}
-        </Button>
-      )}
-    </div>
-  )
+  return <LoadAlert title={t(offline ? 'common:offline' : 'common:couldntConnect')} icon={offline ? WifiOff : undefined} onRetry={onRetry} retrying={retrying}>
+    {/* TRAK-407: `what` arrives in the language showing, as the thing being loaded (Greek: in the accusative). */}
+    {t(offline ? 'common:loadOffline' : 'common:loadFailed', { what: what ?? t('common:loadThis') })}
+  </LoadAlert>
 }

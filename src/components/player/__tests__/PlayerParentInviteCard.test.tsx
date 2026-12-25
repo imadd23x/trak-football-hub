@@ -256,7 +256,7 @@ describe('player parent invitation recovery', () => {
   it.each(['empty', 'pending', 'expired', 'accepted'])('Profile directs guardian changes to the academy with %s invitations', async state => {
     calls.rpc.mockResolvedValue({ data: state === 'empty' ? [] : [invite('first', state === 'accepted' ? 'accepted' : 'pending', state === 'expired')], error: null })
     mount('player-a', true)
-    await waitFor(() => expect(screen.queryByText('Loading invitations…')).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByRole('status', { name: 'Loading invitations…' })).not.toBeInTheDocument())
     const card = screen.getByRole('region', { name: 'Parent invitations' })
     expect(within(card).queryByRole('textbox')).not.toBeInTheDocument()
     expect(within(card).queryByRole('button', { name: 'Invite' })).not.toBeInTheDocument()
@@ -301,7 +301,7 @@ describe('player parent invitation recovery', () => {
     calls.rpc.mockResolvedValue({ data: [], error: null })
     view.changePlayer('player-b')
     expect(screen.queryByText('first@example.test')).not.toBeInTheDocument()
-    await waitFor(() => expect(screen.queryByText('Loading invitations…')).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByRole('status', { name: 'Loading invitations…' })).not.toBeInTheDocument())
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Share link' })).not.toBeInTheDocument()
     expect(screen.getByText('Contact your academy to add a guardian or correct their email.')).toBeInTheDocument()
@@ -310,7 +310,7 @@ describe('player parent invitation recovery', () => {
   it('keeps the Home invitation card hidden when the player has no invitations', async () => {
     calls.rpc.mockResolvedValue({ data: [], error: null })
     mount()
-    await waitFor(() => expect(screen.queryByText('Loading invitations…')).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByRole('status', { name: 'Loading invitations…' })).not.toBeInTheDocument())
     expect(screen.queryByRole('region', { name: 'Parent invitations' })).not.toBeInTheDocument()
   })
 })

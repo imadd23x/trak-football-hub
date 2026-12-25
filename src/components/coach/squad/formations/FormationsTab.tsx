@@ -12,7 +12,7 @@ import { useCoachSquad } from '@/lib/coach-squad'
 import { NumberBlock, RowButton, SectionCard, StatusPill } from '@/components/trak/standard'
 import { HEADING } from '@/components/coach/pitch-ready'
 import { LoadError } from '@/components/trak/LoadError'
-import { ARRIVE, Bone, BONE_CARD, Outline } from '@/components/coach/Outline'
+import { ARRIVE, Bone, BONE_CARD, Outline } from '@/components/trak/Outline'
 import { usePlayerRoles } from '@/components/coach/squad/usePlayerRoles'
 import { DEFAULT_FORMATION, FORMATIONS, FORMATS, type Format } from '@/lib/games/formations'
 import { shapeItems } from '@/lib/games/shape-items'
@@ -158,10 +158,7 @@ function Playbook({ coachId, squad, roster }: { coachId: string; squad: string; 
 
   if (!saved || !current) return <div className="arc grid gap-6 laptop:gap-8">
     {header}
-    <div className="grid justify-items-center gap-2 rounded-2xl border border-line bg-surface p-8 text-center">
-      <p className="text-body font-medium text-ink">{t('coachSquad:fmNone')}</p>
-      <p className="max-w-sm text-caption text-ink-3">{t('coachSquad:fmNoneBody')}</p>
-    </div>
+    <EmptyState icon={<LayoutGrid size={24} strokeWidth={1.5} />} title={t('coachSquad:fmNone')} description={t('coachSquad:fmNoneBody')} />
     {nameSheet}
   </div>
 

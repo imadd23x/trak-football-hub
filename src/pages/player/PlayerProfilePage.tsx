@@ -16,6 +16,8 @@ import { PlayerConnections } from '@/components/player/PlayerConnections'
 import { useMySeason } from '@/lib/my-season'
 import { loadConnections } from '@/components/player/PlayerConnections'
 import { ReportsList } from '@/components/player/LatestEvaluation'
+import { UnframedProfileOutline } from '@/components/player/UnframedOutlines'
+import { Arriving } from '@/components/trak/Outline'
 import { useCalendarLinkStatus } from '@/components/trak/AddToCalendar'
 import { useFamilyAcademy, useFamilyLook } from '@/components/trak/FamilyFrame'
 import { FamilyPageTitle } from '@/components/trak/FamilyPageTitle'
@@ -35,12 +37,14 @@ export default function PlayerProfilePage() {
   const [assessments, setAssessments] = useState<any[]>([])
   // TRAK-674: the squads the coach put the player in, for the age group shown (not the sign-up copy).
   const [rosterRows, setRosterRows] = useState<RosterRow[] | null>(null)
+  // TRAK-990: what was signed up with, read or not there.
+  const [detailsRead, setDetailsRead] = useState(false)
   const ageGroup = rosterSquad(rosterRows, details?.age_group)
   const assessment = assessments[0] ?? null
 
   useEffect(() => {
     if (!user) return
-    supabase.from('player_details').select('*').eq('user_id', user.id).maybeSingle().then(({ data }) => setDetails(data))
+    supabase.from('player_details').select('*').eq('user_id', user.id).maybeSingle().then(({ data }) => { setDetails(data); setDetailsRead(true) })
     // Coach assessments, newest first — via squad_players, since
     // coach_assessments.squad_player_id is a row ID, not a user ID.
     supabase.from('squad_players').select('id, age_group, status').eq('linked_player_id', user.id)
@@ -59,7 +63,7 @@ export default function PlayerProfilePage() {
 
   // TRAK-441 slice 6, behind family_look: the coach's look. The old blocks' functions are kept (see ProfileLook).
   const look = useFamilyLook()
-  if (look) return <ProfileLook position={position} ageGroup={ageGroup} />
+  if (look) return <ProfileLook position={position} ageGroup={ageGroup} waiting={!detailsRead || !rosterRows} />
 
   const initials = profile?.full_name
     ? profile.full_name.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2)
@@ -232,7 +236,7 @@ type Assessment = { id: string; created_at: string; work_rate: number; tactical:
  * academy, the parent as a row), How Trak works and Settings. Left out: the parked Passport ("Coming soon"), and the
  * parent invitations card, which Home shows whenever there is one to share or resend.
  */
-function ProfileLook({ position, ageGroup }: { position?: string | null; ageGroup?: string | null }) {
+function ProfileLook({ position, ageGroup, waiting }: { position?: string | null; ageGroup?: string | null; waiting: boolean }) {
   const { t, language } = useLanguage()
   const { user, profile, signOut } = useAuth()
   const navigate = useNavigate()
@@ -253,7 +257,7 @@ function ProfileLook({ position, ageGroup }: { position?: string | null; ageGrou
     <MobileShell width="wide">
       <div className="pt-3 pb-28 laptop:pt-6">
         <FamilyPageTitle title={t('nav:profile')} />
-        <div className={`arc ${familyColumns}`}>
+        <Arriving waiting={waiting} outline={<UnframedProfileOutline />}><div className={`arc ${familyColumns}`}>
           <div className={familyStack}>
             <section className={`${familyCard} flex items-center gap-4`}>
               <Avatar name={name || '?'} size="xl" />
@@ -281,7 +285,7 @@ function ProfileLook({ position, ageGroup }: { position?: string | null; ageGrou
               } },
             ]} />
           </section>
-        </div>
+        </div></Arriving>
       </div>
       <NavBar role="player" activeTab={location.pathname} onNavigate={navigate} />
     </MobileShell>

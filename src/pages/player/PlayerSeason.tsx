@@ -6,6 +6,10 @@ import { SeasonPlanSections, seasonSubtitle } from '@/components/player/SeasonPl
 import { SeasonPage } from '@/components/player/SeasonPage'
 import { useFamilyLook } from '@/components/trak/FamilyFrame'
 import { useMarkSeen, useMySeason } from '@/lib/my-season'
+import { Arriving } from '@/components/trak/Outline'
+import { SeasonOutline } from '@/components/trak/FamilyOutlines'
+import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { useTranslation } from '@/lib/i18n'
 
 /* TRAK-398 (Season plan 18/18 build 3/8, spec TRAK-366): the player's My season page, opened from the Home card. Read-
    only; Back is the only control. Position (main, Can also play, role), the squad's objectives with what each looks
@@ -17,6 +21,7 @@ import { useMarkSeen, useMySeason } from '@/lib/my-season'
 const font = { fontFamily: 'var(--t-font)' }
 
 export default function PlayerSeason() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const look = useFamilyLook()
   const query = useMySeason()
@@ -27,15 +32,13 @@ export default function PlayerSeason() {
   useEffect(() => { if (unseen) seen.mutate() }, [unseen]) // eslint-disable-line react-hooks/exhaustive-deps
   // TRAK-441 slice 5, behind family_look: the same plan in the coach's page header and cards.
   if (look) return <MobileShell width="wide">
-    <div className="pb-28"><SeasonPage query={query} home="/player/home" /></div>
+    <div className="pb-28"><Arriving outline={<SeasonOutline from={{ label: t('nav:home'), href: '/player/home' }} />}><SeasonPage query={query} home="/player/home" /></Arriving></div>
     <NavBar role="player" activeTab="/player/home" onNavigate={navigate} />
   </MobileShell>
 
   let body: JSX.Element
   if (isPending) {
-    body = <div className="flex items-center justify-center h-[50vh]" role="status" aria-label="Loading your season">
-      <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-    </div>
+    body = <LoadingSkeleton label={t('common:loadingSeason')} lines={4} />
   } else if (isError) {
     body = <LoadError what="your season" onRetry={() => { void refetch() }} retrying={isFetching} />
   } else if (!plan) {

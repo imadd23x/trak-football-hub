@@ -6,6 +6,8 @@ import { UpcomingEventCard } from './UpcomingEventCard'
 import { fetchSharedPlans, planBadge } from '@/lib/games/shared-plans'
 import { fetchReviews } from '@/lib/games/reviews'
 import { SeeMoreList } from '@/components/trak/SeeMoreList'
+import { BoneRows, Outline } from '@/components/trak/Outline'
+import { useTranslation } from '@/lib/i18n'
 
 /**
  * The Sessions tab's "Upcoming" list (TRAK-130). The database returns only
@@ -13,6 +15,7 @@ import { SeeMoreList } from '@/components/trak/SeeMoreList'
  * retry, never an empty schedule.
  */
 export function UpcomingEvents({ playerUserId }: { playerUserId: string }) {
+  const { t } = useTranslation()
   const [events, setEvents] = useState<PlayerEvent[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
@@ -56,7 +59,7 @@ export function UpcomingEvents({ playerUserId }: { playerUserId: string }) {
         {failed ? (
           <LoadError what="upcoming events" onRetry={() => setReloadKey(k => k + 1)} />
         ) : events === null ? (
-          <p className="text-note text-ink-3">Loading…</p>
+          <Outline label={t('common:loading')}><BoneRows rows={2} /></Outline>
         ) : events.length === 0 ? (
           <p className="text-note text-ink-3">Nothing scheduled yet.</p>
         ) : (

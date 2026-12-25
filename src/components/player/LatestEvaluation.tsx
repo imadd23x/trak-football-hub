@@ -9,6 +9,7 @@ import { FamilyRows, familyH2 } from '@/components/trak/FamilyPage'
 import type { ParentAssessment } from '@/lib/parent-assessments'
 import { useSeenMarks } from '@/lib/seen-marks'
 import { FOUR_BANDS, SIX_AREAS, schemeOf } from '@/lib/rating-areas'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /** The six parts in the bars' order, with their words (TRAK-733's Moved up and Moved down follow it too). */
 export const CATEGORIES = [['coachAssess:sliderWorkRate', 'work_rate'], ['coachHome:attributeTactical', 'tactical'], ['coachHome:attributeAttitude', 'attitude'],
@@ -52,7 +53,7 @@ export function LatestReport({ childId, readerId, as }: { childId: string; reade
   const fresh = !wasOpened(readerId, childId, 'report', latest.evaluation_id, latest.sent_at)
   return <section aria-labelledby="latest-report" className="arc grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
     <div className="flex items-center justify-between gap-3">
-      <h2 id="latest-report" className="text-heading font-medium text-ink">{t('common:latestReport')}</h2>
+      <h2 id="latest-report" className={SECTION_LABEL}>{t('common:latestReport')}</h2>
       <span className="flex items-center gap-2 text-caption text-ink-3">
         {reportMonth(latest.report.report_day)}{fresh && <StatusPill tone="needs" size="sm">{t('common:new')}</StatusPill>}
       </span>

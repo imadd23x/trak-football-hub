@@ -9,6 +9,7 @@ import { offlineLine, useOnline } from '@/lib/online'
 import { useSaysOffline } from '@/components/player/OfflineBanner'
 import { useTranslation } from '@/lib/i18n'
 import { RowButton } from '@/components/trak/standard'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-579 (coach–player P02, Makis's PR list of 23 Nov): what the coach asked the player to confirm, on Home under
    the week. One card per task with the one answer it asks for; Undo until it's due, then the card goes. A Got it the
@@ -52,7 +53,7 @@ export function MyTasks() {
   // Kostas, 1 Dec: one box for all the tasks, like the week above it (its title inside, the same border and corners),
   // each task a row under a thin line, rather than a box per task.
   const box = { border: '1px solid var(--border)', borderRadius: 'var(--radius-surface)', background: 'var(--surface)' }
-  const heading = <h2 id="my-tasks" className="text-heading font-medium text-ink">{t('common:myTasks')}</h2>
+  const heading = <h2 id="my-tasks" className={SECTION_LABEL}>{t('common:myTasks')}</h2>
   if (!data) {
     return isError
       ? <section aria-labelledby="my-tasks" className="arc pine-buttons"><div className="grid gap-3 p-5" style={box}>{heading}

@@ -19,6 +19,7 @@ import { useReviews } from '@/lib/games/reviews'
 import { wasOpened } from '@/lib/games/news'
 import { PreviousMatches } from './PreviousMatches'
 import { useSeenMarks } from '@/lib/seen-marks'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-441 slice 4 (spec "Matches (was Sessions)", Imad 12 Nov), behind family_look: the player's Matches tab in the
    coach's look. Next match (his place once the plan is shared, the plan a button away, New until he opens it), Coming
@@ -28,7 +29,7 @@ import { useSeenMarks } from '@/lib/seen-marks'
 const ROLES = new Set(['starter', 'bench', 'not_selected'])
 const EVER = new Date(0).toISOString()
 const card = 'rounded-2xl border border-line bg-surface p-5 laptop:p-6'
-const h2 = 'text-heading font-medium text-ink'
+const h2 = SECTION_LABEL
 const column = 'grid grid-cols-[minmax(0,1fr)] gap-6 laptop:gap-8'
 
 export function FamilyMatches() {

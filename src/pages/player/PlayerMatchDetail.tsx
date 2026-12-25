@@ -14,6 +14,7 @@ import { ResultMark } from '@/components/trak/standard/ResultMark'
 import { useTranslation } from '@/lib/i18n'
 import { dateTag } from '@/lib/season-plan'
 import { Button } from '@/components/arc/button/button'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /** TRAK-855: on a laptop the frame's top bar is the match's trail ("Events / vs …"), as an event page's; drawn once the
  *  match is known, so the bar never shows an empty title. */
@@ -151,7 +152,7 @@ export default function PlayerMatchDetail({ role = 'player', limitedFor, playerU
 
         {/* Match info */}
         <section aria-labelledby="match-info" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-          <h2 id="match-info" className="text-heading font-medium text-ink">{t('family:mdMatchInfo')}</h2>
+          <h2 id="match-info" className={SECTION_LABEL}>{t('family:mdMatchInfo')}</h2>
           {[
             { label: t('family:mdCompetition'), value: match.competition },
             { label: t('family:mdVenue'), value: match.venue },

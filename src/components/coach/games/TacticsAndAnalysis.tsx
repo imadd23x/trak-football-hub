@@ -13,6 +13,7 @@ import { Textarea } from '@/components/arc/textarea/textarea'
 import { OnlyYou } from './OnlyYou'
 import { AddChip } from '../AddChip'
 import { shownObjective } from '@/lib/objective-words'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-284 (Games 2/8): plan step 1 (TRAK-282). TRAK-287: locked at kick-off, the fields read only, the picker becomes
    words, and nothing can be added or removed. TRAK-328 (Imad, 2 Nov): the step is Tactics & analysis; the goals are
@@ -71,7 +72,7 @@ export function TacticsAndAnalysis({ opponent, squad = null, form, onFormChange,
     // TRAK-878 (N1, Imad 17 Dec): one column, as Home: the instructions, how strong they are, then what you know about them.
     <div className="grid gap-4">
         <section aria-labelledby="plan-goals" className={card}>
-          <h2 id="plan-goals" className="text-heading font-medium text-ink">{t('coachMatches:instructions')}</h2>
+          <h2 id="plan-goals" className={SECTION_LABEL}>{t('coachMatches:instructions')}</h2>
           {locked ? <Written goals={form.goals} names={names} /> : form.goals.length > 0 && <ol className="grid gap-5">
             {form.goals.map((goal, index) => <li key={index}>
               <fieldset className="grid grid-cols-[28px_minmax(0,1fr)_auto] gap-3">
@@ -104,7 +105,7 @@ export function TacticsAndAnalysis({ opponent, squad = null, form, onFormChange,
 
         <section aria-labelledby="plan-strength" className={card}>
           <div className="flex items-start justify-between gap-3">
-            <h2 id="plan-strength" className="text-heading font-medium text-ink">{strong}</h2>
+            <h2 id="plan-strength" className={SECTION_LABEL}>{strong}</h2>
             <OnlyYou what={t('coachMatches:strengthWhat')} />
           </div>
           {locked ? <p className="text-caption text-ink">{strengths.find(option => option.value === form.strength)?.label ?? t('coachSchedule:notSet')}</p>
@@ -115,7 +116,7 @@ export function TacticsAndAnalysis({ opponent, squad = null, form, onFormChange,
 
         <section aria-labelledby="plan-scouting" className={card}>
           <div className="flex items-start justify-between gap-3">
-            <h2 id="plan-scouting" className="text-heading font-medium text-ink">{t('coachMatches:scouting')}</h2>
+            <h2 id="plan-scouting" className={SECTION_LABEL}>{t('coachMatches:scouting')}</h2>
             <OnlyYou what={t('coachMatches:scoutingWhat')} />
           </div>
           {locked ? <p className="whitespace-pre-line text-body text-ink">{form.scouting.trim() || t('coachMatches:noScouting')}</p>

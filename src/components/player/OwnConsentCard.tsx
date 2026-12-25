@@ -5,6 +5,7 @@ import { useTranslation } from '@/lib/i18n'
 import { refusalText } from '@/lib/refusal-words'
 import { Button } from '@/components/arc/button/button'
 import { ConsentSurface } from '@/components/trak/ConsentSurface'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-177 (Imad, 15 Oct): at an academy whose consent age is 15, a player
    aged 15–17 decides for themselves; no guardian is needed. "I don't agree"
@@ -52,7 +53,7 @@ export function OwnConsentCard({ turned, onChange }: { turned: boolean; onChange
           <Button size="lg" variant="ghost" onClick={() => setFace('details')}>{t('consent:details')}</Button>
         </div>
       </> : <div style={font} onKeyDown={event => { if (event.key === 'Escape') setFace('bar') }}>
-        <h2 id={`${checkId}-h`} ref={heading} tabIndex={-1} className="text-heading font-medium text-ink outline-none">{t('consent:ownTitle')}</h2>
+        <h2 id={`${checkId}-h`} ref={heading} tabIndex={-1} className={`${SECTION_LABEL} outline-none`}>{t('consent:ownTitle')}</h2>
         <p className="text-meta text-ink-2 mt-2">{whose}</p>
         <p className="text-meta text-ink mt-3 leading-relaxed">{ownConsentText()}</p>
         <label htmlFor={checkId} className="flex items-start gap-2 mt-3 text-meta text-ink">

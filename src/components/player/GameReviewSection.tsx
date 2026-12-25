@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { words, type Review } from '@/lib/games/reviews'
 import { useTranslation } from '@/lib/i18n'
 import { shownJob } from '@/lib/games/job-words'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-289 (Games 7/8): After the match, on the player's and the parent's event page once the coach publishes the
    evaluation (TRAK-282). The player reads it all: their job, how it went against what was asked, and the coach's note
@@ -22,7 +23,7 @@ export function GameReviewSection({ review, as, childName }: {
   return (
     <section aria-labelledby={id} className="arc grid gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={id} className="text-heading font-medium text-ink">{t('family:grAfter')}</h2>
+        <h2 id={id} className={SECTION_LABEL}>{t('family:grAfter')}</h2>
         <span className="text-meta text-ink-2">{t('family:grFinal', { ours: review.ourScore, theirs: review.theirScore })}</span>
       </div>
       {as === 'player' && review.job && <div className={panel}>

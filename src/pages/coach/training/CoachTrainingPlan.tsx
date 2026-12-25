@@ -37,6 +37,7 @@ import { shortDay } from '@/lib/task-answers'
 import { shownTitle } from '@/lib/event-title'
 import { dayAtTime } from '@/lib/day-at-time'
 import { LoadAlert } from '@/components/trak/LoadError'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-295 (Training 2/5, spec TRAK-293, mockup boards 3A and 5): a training's plan; only the coach sees it. TRAK-298
    (Training 5/5): the page runs the loop: Who's here opens the existing register, and the training closes on its own
@@ -225,7 +226,7 @@ function AfterNotes({ training, planned, onReview }: { training: Row; planned: b
   const answer = againLabel(saved?.again)
   if (notes.isPending || (saved && !answer && !saved.note)) return null
   return <section aria-labelledby="notes" className="arc grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-    <h2 id="notes" className="text-heading font-medium text-ink">{t('coachTraining:loopNotes')}</h2>
+    <h2 id="notes" className={SECTION_LABEL}>{t('coachTraining:loopNotes')}</h2>
     {saved ? <p className="flex flex-wrap items-center gap-2 text-caption text-ink-2">
       {answer && <StatusPill tone="fact" size="sm">{t('coachTraining:runItAgain', { answer: shown(TRAINING_WORD, answer) })}</StatusPill>}
       {saved.note && <span className="break-words">“{saved.note}”</span>}

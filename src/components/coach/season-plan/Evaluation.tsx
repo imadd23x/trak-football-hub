@@ -42,6 +42,7 @@ import { AllSent, BandChip, DayCard, DayFilters, DayList, SendConfirm, type DayF
 import { coachHomeworkKey } from './useHomework'
 import { ReportRail } from './ReportRail'
 import { nextToDo } from './report-steps'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-364 (Season plan 16/18, spec TRAK-348; mockup: Evaluation, Players → Publish), TRAK-531 (Reports 8/10, Imad
    21 Nov): report day. Every consented player of the squad, each starting from his latest assessment: his six ratings,
@@ -274,7 +275,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
       </header>
       {reflection && <ReflectionCard flat name={name} squad={squad} reflection={reflection} added={added} onAdd={addChoice} />}
       <section aria-labelledby="evaluation-ratings" className="grid gap-1">
-        <h2 id="evaluation-ratings" className="text-heading font-medium text-ink">{t(scheme === SIX_AREAS ? 'seasonPlan:rdRatings' : 'coachSquad:reportBands')}</h2>
+        <h2 id="evaluation-ratings" className={SECTION_LABEL}>{t(scheme === SIX_AREAS ? 'seasonPlan:rdRatings' : 'coachSquad:reportBands')}</h2>
         {/* A row per band: its slider (or stages) with the number and band word, then last time beside it where there's
             room; homework under it while the band is rated low. */}
         <div className="grid divide-y divide-line">
@@ -372,8 +373,8 @@ export function ObjectivesSection({ name, open, entry, onChange, theirs, flat = 
   return (
     <section aria-labelledby="evaluation-objectives" className={flat ? 'grid gap-5' : 'grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6'}>
       <div className="grid gap-2">
-        {flat ? <h2 id="evaluation-objectives" className="text-heading font-medium text-ink">{t('seasonPlan:rdObjectives')}</h2>
-          : <h3 id="evaluation-objectives" className="text-heading font-medium text-ink">{t('seasonPlan:rdObjectives')}</h3>}
+        {flat ? <h2 id="evaluation-objectives" className={SECTION_LABEL}>{t('seasonPlan:rdObjectives')}</h2>
+          : <h3 id="evaluation-objectives" className={SECTION_LABEL}>{t('seasonPlan:rdObjectives')}</h3>}
         {!open.length && <p className="text-caption text-ink-3">{t('seasonPlan:rdNoObjectives', { name })}</p>}
       </div>
       {open.map(o => (

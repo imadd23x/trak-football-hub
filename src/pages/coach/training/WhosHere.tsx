@@ -14,6 +14,7 @@ import { Button } from '@/components/arc/button/button'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { EditIcon } from '@/components/trak/IconAction'
 import { TextButton } from '@/components/trak/standard'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-342 (Training redo 4/5, spec TRAK-338, 2 Nov prototype): Who's here. The coach takes the register first (the
    existing one, TRAK-138; several names a row so a squad fits a laptop screen, Kostas 2 Nov). Once it's saved, and only
@@ -75,7 +76,7 @@ export function WhosHere({ training, plan, onPlan, onSaved }: {
       <EditIcon label={t('coachTraining:change')} onClick={() => setEditing(true)} />
     </section>
       : <section aria-labelledby="register" className="arc grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-        <h2 id="register" className="text-heading font-medium text-ink">{t('coachTraining:untick')}</h2>
+        <h2 id="register" className={SECTION_LABEL}>{t('coachTraining:untick')}</h2>
         {registerWhy && !sessionId ? <p className="text-caption text-ink-2">{registerWhy === 'The register opens once the event has started'
           ? t('coachTraining:hereOpens') : t('coachTraining:hereWhy', { why: whyWord(registerWhy) })}</p>
           : user && <TakeRegister wide eventId={training.id} coachId={user.id} sessionId={sessionId} squad={training.squad ?? null}
@@ -88,14 +89,14 @@ export function WhosHere({ training, plan, onPlan, onSaved }: {
       </section>}
 
     {!parts.length ? <section aria-labelledby="today" className="arc grid justify-items-start gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-      <h2 id="today" className="text-heading font-medium text-ink">{t('coachTraining:noPlanToday')}</h2>
+      <h2 id="today" className={SECTION_LABEL}>{t('coachTraining:noPlanToday')}</h2>
       <p className="text-caption text-ink-2">{t('coachTraining:registerAnyway')}</p>
       <Button variant="secondary" onClick={() => onPlan()}>{t('coachTraining:planSession')}</Button>
     </section>
       : <section aria-labelledby="today" className={`arc grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6 ${checked ? '' : 'opacity-60'}`}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="grid gap-2">
-            <h2 id="today" className="text-heading font-medium text-ink">{checked ? t('coachTraining:todaysPlanFor', { players: players(count) }) : size ? t('coachTraining:yourPlanForAll', { size }) : t('coachTraining:yourPlanForSquad')}</h2>
+            <h2 id="today" className={SECTION_LABEL}>{checked ? t('coachTraining:todaysPlanFor', { players: players(count) }) : size ? t('coachTraining:yourPlanForAll', { size }) : t('coachTraining:yourPlanForSquad')}</h2>
             <p className="text-caption text-ink-3">{!checked ? t('coachTraining:checksOnceDone')
               : count === size ? t('coachTraining:everyoneWorks')
               : [changes ? t('coachTraining:partsNeed', { count: changes }) : '',

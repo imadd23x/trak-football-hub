@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { FaceDrawing } from '@/components/trak/PlayerFace'
-import { Bone, BoneText, BONE_CARD, Outline } from '@/components/trak/Outline'
+import { Bone, BoneText, Outline } from '@/components/trak/Outline'
 import { cn } from '@/lib/utils'
 import { ScrollArea } from '@/components/arc/scroll-area/scroll-area'
 import { BandChip, type SquadPlayer } from '@/components/arc/blocks/team-directory/squad-directory'
@@ -31,8 +31,8 @@ import { EditIcon } from '@/components/trak/IconAction'
 import { DropdownMenu } from '@/components/arc/dropdown-menu/dropdown-menu'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { CategoryBar } from '@/components/trak/CategoryBar'
-import { BADGE, CARD, SECTION_TITLE } from '@/components/coach/pitch-ready'
-import { TextButton } from '@/components/trak/standard'
+import { BADGE, CARD as PITCH_CARD, SECTION_TITLE } from '@/components/coach/pitch-ready'
+import { CARD, TextButton } from '@/components/trak/standard'
 import { Button } from '@/components/arc/button/button'
 
 const FOOT = { left: 'coachSquad:footLeft', right: 'coachSquad:footRight', both: 'coachSquad:footBoth' } as const
@@ -40,7 +40,7 @@ const FOOT = { left: 'coachSquad:footLeft', right: 'coachSquad:footRight', both:
  *  About, are a card each. Dimos, 25 Nov: in the season plan's pitch-ready look, the title barred and black, each card
  *  the season plan's white card with its firm border. */
 const TITLE = SECTION_TITLE
-const INNER = `${CARD} p-5 sm:p-6`
+const INNER = `${PITCH_CARD} p-5 sm:p-6`
 
 /** TRAK-461: while a part of the page loads, a placeholder its size stands in its place and grows into it. */
 function Grows({ loading, label, height, children }: { loading: boolean; label: string; height: number; children: ReactNode }) {
@@ -284,7 +284,7 @@ export function PlayerOutline({ label }: { label: string }) {
     <div className={`${PLAYER_CARD} grid gap-2`}>{title}{each(2, i => <BoneText key={i} className="w-64 text-body" />)}</div>
     <div className="grid gap-2">
       <BoneText className="w-28 text-heading" />
-      <div className="flex gap-3 overflow-hidden">{each(2, i => <div key={i} className={`${BONE_CARD} grid flex-none basis-[88%] gap-3 laptop:basis-[calc(50%-6px)]`}>
+      <div className="flex gap-3 overflow-hidden">{each(2, i => <div key={i} className={`${CARD} grid flex-none basis-[88%] gap-3 laptop:basis-[calc(50%-6px)]`}>
         <div className="grid gap-1.5"><div className="flex justify-between"><Bone className="h-5 w-24" /><Bone className="h-5 w-14" /></div><Bone className="h-4 w-28" /></div>
         {each(6, j => <div key={j} className="grid gap-1.5"><div className="flex justify-between"><Bone className="h-4 w-20" /><Bone className="h-4 w-16" /></div><Bone className="h-1.5 w-full rounded-full" /></div>)}
         <div className="flex justify-between pt-1"><Bone className="h-6 w-14 rounded-full" /><Bone className="h-10 w-32 rounded-full" /></div>

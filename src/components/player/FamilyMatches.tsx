@@ -20,6 +20,7 @@ import { wasOpened } from '@/lib/games/news'
 import { PreviousMatches } from './PreviousMatches'
 import { useSeenMarks } from '@/lib/seen-marks'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-441 slice 4 (spec "Matches (was Sessions)", Imad 12 Nov), behind family_look: the player's Matches tab in the
    coach's look. Next match (his place once the plan is shared, the plan a button away, New until he opens it), Coming
@@ -28,7 +29,6 @@ import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 const ROLES = new Set(['starter', 'bench', 'not_selected'])
 const EVER = new Date(0).toISOString()
-const card = 'rounded-2xl border border-line bg-surface p-5 laptop:p-6'
 const h2 = SECTION_LABEL
 const column = 'grid grid-cols-[minmax(0,1fr)] gap-6 laptop:gap-8'
 
@@ -74,13 +74,13 @@ export function FamilyMatches() {
                   next.time && t('coachSquad:kickOffAt', { time: next.time }), academyLine(next), side(next),
                   next.venue && venueParts(next.venue).text].filter(Boolean).join(', ')}
                 unopened={!wasOpened(me, me, 'plan', next.id, EVER)} />
-                : <section aria-labelledby="next-match" className={card}>
+                : <section aria-labelledby="next-match" className={CARD}>
                   <h2 id="next-match" className={h2}>{t('coachMatches:nextMatch')}</h2>
                   <p className="mt-2 text-body text-ink-2">{t('coachMatches:noMatchComing')}</p>
                 </section>}
               {coming.length > 0 && <section aria-labelledby="coming-up">
                 <h2 id="coming-up" className={`${h2} mb-2`}>{t('common:comingUp')}</h2>
-                <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">{coming.map(event => <li key={event.id}>
+                <ul className={`divide-y divide-line ${CARD_EDGE}`}>{coming.map(event => <li key={event.id}>
                   <Link to={`/player/event/${event.id}`}
                     className="flex items-center gap-3 rounded-2xl-inset px-5 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                     <span className="grid min-w-0 flex-1 gap-0.5">
@@ -112,7 +112,7 @@ function NextMatch({ event, title, line, role, unopened }: {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const shared = !!role && ROLES.has(role)
-  return <section aria-labelledby="next-match" className={card}>
+  return <section aria-labelledby="next-match" className={CARD}>
     <div className="flex items-center justify-between gap-3">
       <h2 id="next-match" className={h2}>{t('coachMatches:nextMatch')}</h2>
       {shared && <StatusPill tone={role === 'starter' ? 'good' : 'fact'}>{t(`common:you_${role as 'starter'}`)}</StatusPill>}

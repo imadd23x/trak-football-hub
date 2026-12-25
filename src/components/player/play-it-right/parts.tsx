@@ -6,6 +6,7 @@ import { useTranslation } from '@/lib/i18n'
 import type { SceneLine, Topic } from '@/lib/library/curriculum'
 import { Reveal } from './Reveal'
 import { ROUND_TITLE, answerShape } from './round'
+import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* The parts the rounds are made of (TRAK-998; in their own file since TRAK-1000). */
 
@@ -17,7 +18,7 @@ export const Title = ({ children, describedBy }: { children: ReactNode; describe
 export function Scene({ lines }: { lines: SceneLine[] }) {
   return <div className="grid justify-items-start gap-2">{lines.map((line, i) => typeof line === 'string'
     ? <p key={i} className="m-0 text-body leading-snug text-ink">{line}</p>
-    : <p key={i} className="m-0 max-w-[88%] rounded-2xl rounded-bl border border-line bg-surface px-4 py-2.5 text-body leading-snug text-ink">
+    : <p key={i} className={`m-0 max-w-[88%] ${CARD_EDGE} rounded-bl px-4 py-2.5 text-body leading-snug text-ink`}>
       <b className="block text-meta font-medium text-ink-3">{line.who}</b>{line.say}
     </p>)}</div>
 }
@@ -27,7 +28,7 @@ export const Ask = ({ children }: { children: ReactNode }) => <h3 className="m-0
 /** What to be careful of. On a safety topic it carries the warning mark. */
 export function Care({ topic }: { topic: Topic }) {
   if (!topic.care) return null
-  return <div className={`flex gap-3 rounded-2xl border bg-surface px-4 py-3 ${topic.alwaysOpen ? 'border-danger' : 'border-line'}`}>
+  return <div className={`flex gap-3 ${CARD_EDGE} px-4 py-3 ${topic.alwaysOpen ? '!border-danger' : ''}`}>
     {topic.alwaysOpen && <TriangleAlert size={18} aria-hidden="true" className="mt-0.5 flex-none text-danger" />}
     <p className="m-0 text-body leading-snug text-ink">{topic.care}</p>
   </div>

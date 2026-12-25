@@ -9,7 +9,7 @@ import { MobileShell, NavBar } from '@/components/trak'
 import { trackEvent } from '@/lib/telemetry'
 import { markOpened, wasOpened } from '@/lib/games/news'
 import { useFamilyLook } from '@/components/trak/FamilyFrame'
-import { FamilyPage, familyCard, familyColumns, familyH2, familyStack } from '@/components/trak/FamilyPage'
+import { FamilyPage, familyColumns, familyH2, familyStack } from '@/components/trak/FamilyPage'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { Arriving } from '@/components/trak/Outline'
 import { AssessmentOutline } from '@/components/trak/FamilyOutlines'
@@ -21,6 +21,7 @@ import { EvaluationProgressCard } from '@/components/player/EvaluationProgressCa
 import { useEvaluationProgress } from '@/lib/evaluation-progress'
 import { Button } from '@/components/arc/button/button'
 import { LoadAlert } from '@/components/trak/LoadError'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 // TRAK-401: evaluation is set when this assessment closed a season evaluation (published with no session).
 // TRAK-441 slice 5: the day and the coach, for the coach's page header and "From Coach …".
@@ -144,7 +145,7 @@ function FeedbackPage({ state, assessmentId, readerId, onRetry }: { state: Feedb
     <NavBar role="player" activeTab="/player/home" onNavigate={navigate} />
   </MobileShell>
   if (state.status === 'loading') return shell(outline)
-  const note = state.status === 'ready' && <section aria-label={coach.data ? t('common:fromCoach', { name: coach.data }) : t('common:fromYourCoach')} className={familyCard}>
+  const note = state.status === 'ready' && <section aria-label={coach.data ? t('common:fromCoach', { name: coach.data }) : t('common:fromYourCoach')} className={CARD}>
     <h2 className={familyH2}>{coach.data ? t('common:fromCoach', { name: coach.data }) : t('common:fromYourCoach')}</h2>
     <p className="mt-2 whitespace-pre-wrap break-words text-body text-ink-2">{state.body}</p>
   </section>
@@ -153,7 +154,7 @@ function FeedbackPage({ state, assessmentId, readerId, onRetry }: { state: Feedb
     details={loaded?.created ? <span><strong>{evalDay(loaded.created)}</strong></span> : undefined}>
     {!loaded ? <LoadAlert title={t('common:couldntLoadFeedback')} onRetry={onRetry} />
       : <div className={familyColumns}>
-        {loaded.scores && <section aria-label={t('common:bands')} className={familyCard}>
+        {loaded.scores && <section aria-label={t('common:bands')} className={CARD}>
           <h2 className={`${familyH2} mb-3`}>{t('common:bands')}</h2><BandBars assessment={loaded.scores} />
         </section>}
         <div className={familyStack}>

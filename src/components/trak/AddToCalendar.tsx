@@ -11,6 +11,7 @@ import {
   revokeCalendarLink, type CalendarApp, type FeedLinks,
 } from '@/lib/calendar-link'
 import { Button } from '@/components/arc/button/button'
+import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-133 (J8.10): "Add Trak to my calendar" in one tap: a card on Home
    after setup, and Settings → Calendar. A person's link is shown only once
@@ -178,7 +179,7 @@ export function CalendarSettings({ look = false }: { look?: boolean }) {
     </p>
     {revoked && <p role="status" className="m-0 text-caption text-ink-2">{t(`family:calOldGone_${who}`)}</p>}
     <AddToCalendarButtons key={visit} />
-    {status.data && <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-5 py-4">
+    {status.data && <div className={`flex items-center gap-3 ${CARD_EDGE} px-5 py-4`}>
       <span className="grid flex-1 gap-0.5">
         <span className="text-body text-ink">{t('family:calGetNew')}</span>
         <span className="text-caption text-ink-3">{t('family:calGetNewHint')}</span>
@@ -239,7 +240,7 @@ export function CalendarHomePrompt({ hasEvents }: { hasEvents: boolean }) {
   const hide = () => { writeSkipped(user.id); setHidden(true) }
   return (
     // TRAK-855: a white card with a thin line, as Home's others (it was a pine-tinted box).
-    <section aria-label={t(`family:calPrompt_${who}`)} className="rounded-2xl border border-line bg-surface p-4 my-4 space-y-3">
+    <section aria-label={t(`family:calPrompt_${who}`)} className={`${CARD_EDGE} p-4 my-4 space-y-3`}>
       <div className="flex items-center gap-2">
         <CalendarPlus size={16} color="rgb(var(--t-brand))" aria-hidden="true" />
         <p className="text-caption font-medium text-ink" style={font}>{t(`family:calPrompt_${who}`)}</p>

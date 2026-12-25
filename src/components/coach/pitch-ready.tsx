@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* The season plan's pitch-ready look (Tarek, 24 Nov, season_plan_pitch_ready_mockup.html), kept in one place so the
    Squad page and a player's page read the same as /coach/season-plan: white cards with a firm
@@ -14,14 +15,14 @@ export const CARD = 'rounded-2xl border-2 border-line bg-surface shadow-sm'
 export const mistTone = (tone: string): 'done' | 'needs' | 'fact' =>
   tone === 'success' ? 'done' : tone === 'attention' || tone === 'warning' ? 'needs' : 'fact'
 /** A list's panel (the <ul>) and a row in it (the link). The row's kind, a match or a training, is ROW_BAR in its colour. */
-export const LIST = 'grid divide-y divide-line/60 overflow-hidden rounded-2xl border border-line bg-surface'
+export const LIST = `grid divide-y divide-line/60 overflow-hidden ${CARD_EDGE}`
 export const LIST_ROW = 'relative flex items-center justify-between gap-3 p-4 pl-7 transition-colors hover:bg-raised/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary'
 export const ROW_BAR = 'absolute inset-y-4 left-3.5 w-[3px] rounded-sm'
 /** TRAK-989: the day over the time is the shared event row's; Matches' and Training's own rows use it too. */
 export { RowWhen } from '@/components/trak/standard/EventRow'
 /** "Show all 7" at a list heading's right, and the row under a list that opens its past ("Past matches 12 ›"). */
 export const MORE = `rounded text-caption font-medium text-ink hover:underline ${FOCUS}`
-export const PAST_ROW = `flex min-h-14 w-full items-center gap-2 rounded-2xl border border-line bg-surface px-4 text-left text-body font-medium text-ink transition-colors hover:bg-raised/60 ${FOCUS}`
+export const PAST_ROW = `flex min-h-14 w-full items-center gap-2 ${CARD_EDGE} px-4 text-left text-body font-medium text-ink transition-colors hover:bg-raised/60 ${FOCUS}`
 /** A section's heading, and the same for a block's title inside a page (an h3 or h4 in place). */
 export const HEADING = SECTION_LABEL
 /** The squad badge beside a page's title ("U16 · 15 Players"). */

@@ -26,6 +26,7 @@ import { shownObjective } from '@/lib/objective-words'
 import { shownJob } from '@/lib/games/job-words'
 import { LoadAlert } from '@/components/trak/LoadError'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-441 slice 3.3 (Imad, 12 Nov): a match as a player and a parent read it, in the coach's look: his match header
    (the match said once: who, day, kick-off, venue, and a badge) over tabs. A player: Logistics, Game plan, Evaluation.
@@ -36,7 +37,6 @@ import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 type Tab = 'logistics' | 'plan' | 'evaluation'
 type Who = { id: string; name: string }
 
-const card = 'rounded-2xl border border-line bg-surface p-5 laptop:p-6'
 const h2 = SECTION_LABEL
 const label = 'text-caption text-ink-3'
 const split = 'grid grid-cols-[minmax(0,1fr)] gap-4 pt-4 laptop:gap-6'
@@ -120,7 +120,7 @@ export function FamilyMatch({ event, changes, updated, child, as, back, under, c
   // An alert opens the page at the plan (#game-plan); otherwise at the latest thing the coach sent.
   const first: Tab = hash === '#game-plan' && asPlayer && plan.data ? 'plan' : review.data ? 'evaluation' : asPlayer && plan.data ? 'plan' : 'logistics'
   // TRAK-855: the details and Can't make it on a card, as the page's other sections (they sat on the page colour).
-  const logistics = <div className="grid gap-4 pt-4"><section className={`${card} grid gap-4`}><EventDetails event={event} changes={changes} bare />{cantMakeIt}</section>{children}</div>
+  const logistics = <div className="grid gap-4 pt-4"><section className={`${CARD} grid gap-4`}><EventDetails event={event} changes={changes} bare />{cantMakeIt}</section>{children}</div>
 
   return <ArcProvider link={RouterLink}>
     {/* On a laptop the trail is the top bar's and a family page has no actions, so the header's own top row folds away. */}
@@ -161,7 +161,7 @@ function Quiet({ query, loadFailed, empty }: { query: UseQueryResult<unknown>; l
 
 function FromCoach({ name, note }: { name: string | null; note: string }) {
   const { t } = useTranslation()
-  return <section className={card}>
+  return <section className={CARD}>
     <div className="flex items-center justify-between gap-3"><h2 className={h2}>{name ? t('common:fromCoach', { name }) : t('common:fromYourCoach')}</h2><OnlyYou /></div>
     <p className="mt-2 whitespace-pre-line text-body text-ink-2">{note}</p>
   </section>
@@ -177,13 +177,13 @@ function Plan({ query, eventId, childId }: { query: ReturnType<typeof useSharedP
   const job = shownJob(plan.player?.job)
   return <div className={split}>
     <div className={col}>
-      {plan.role === 'not_selected' ? <section className={card}><h2 className={h2}>{t('common:notInSquadThisWeek')}</h2></section>
+      {plan.role === 'not_selected' ? <section className={CARD}><h2 className={h2}>{t('common:notInSquadThisWeek')}</h2></section>
         : job && <section className="rounded-2xl border border-brand/25 bg-brand/[.06] p-5 laptop:p-6">
           <div className="flex items-center justify-between gap-3"><h2 className={h2}>{t('common:yourJob')}</h2><OnlyYou /></div>
           <p className="mt-2 whitespace-pre-line text-card font-medium leading-snug tracking-[-0.01em] text-ink">{job}</p>
         </section>}
       {plan.player?.note && <FromCoach name={coachName} note={plan.player.note} />}
-      {goals.length > 0 && <section className={card}>
+      {goals.length > 0 && <section className={CARD}>
         <h2 className={h2}>{t('common:teamInstructions')}</h2>
         <ol className="mt-3 grid gap-4">{goals.map((goal, i) => <li key={i} className="flex gap-3">
           <span aria-hidden="true" className="grid size-7 flex-none place-items-center rounded-full bg-ink text-meta font-medium text-surface">{i + 1}</span>
@@ -205,14 +205,14 @@ function Evaluation({ query, eventId, child, asPlayer }: { query: UseQueryResult
   const review = query.data
   const asked = whatWeAsked(review.expectation, review.context, review.contextCustom)
   const against = <StatusPill tone={review.against === 'above' ? 'good' : 'fact'}>{t(`coachMatches:against_${review.against}`)}</StatusPill>
-  if (!asPlayer) return <div className={split}><section className={card}>
+  if (!asPlayer) return <div className={split}><section className={CARD}>
     <h2 className={h2}>{t('common:howItWentFor', { name: child.name })}</h2>
     <p className={`mt-3 ${label}`}>{t('common:whatWeAsked')}</p>
     <div className="mt-0.5 flex items-start justify-between gap-3"><p className="text-body text-ink">{asked}</p>{against}</div>
   </section></div>
   return <div className={split}>
     <div className={col}>
-      {review.job && <section className={card}>
+      {review.job && <section className={CARD}>
         <p className={label}>{t('common:yourJob')}</p>
         <p className="mt-0.5 whitespace-pre-line text-heading font-medium text-ink">{shownJob(review.job)}</p>
         {review.didJob && <p className="mt-3 flex items-center gap-2.5 text-body text-ink">
@@ -220,7 +220,7 @@ function Evaluation({ query, eventId, child, asPlayer }: { query: UseQueryResult
           {t(`common:didJob_${review.didJob}`)}
         </p>}
       </section>}
-      <section className={card}>
+      <section className={CARD}>
         <p className={label}>{t('common:againstExpected')}</p>
         <div className="mt-0.5 flex items-start justify-between gap-3"><p className="text-heading font-medium text-ink">{asked}</p>{against}</div>
       </section>

@@ -22,7 +22,7 @@ import { refusalText } from '@/lib/refusal-words'
 import { useShowFirst } from '@/lib/show-first'
 import { venueName } from '@/lib/venue-link'
 import { shownTitle } from '@/lib/event-title'
-import { IconButton, RowButton } from '@/components/trak/standard'
+import { CARD, CARD_EDGE, IconButton, RowButton } from '@/components/trak/standard'
 
 /* TRAK-250: Squad > Availability. Families confirm in the squad's WhatsApp group; the coach reads it
    and ticks each child Confirmed here. Everyone else is Not confirmed, and a guardian's "Can't make it"
@@ -94,7 +94,7 @@ function Column({ slug, title, note, rows, pressed, onToggle }: {
   const { t } = useTranslation()
   const id = `availability-${slug}`
   return (
-    <section aria-labelledby={id} className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface">
+    <section aria-labelledby={id} className={`min-w-0 overflow-hidden ${CARD_EDGE}`}>
       <div className="flex items-center justify-between gap-2 px-4 pt-4">
         <h3 id={id} className="text-body font-medium text-ink">{title}</h3>
         <StatusPill tone="fact" size="sm">{rows.length}</StatusPill>
@@ -196,7 +196,7 @@ export function AvailabilityTab({ roster }: { roster: SquadRoster }) {
     return (
       <div className="pt-2">
         <h2 className="text-card font-medium tracking-[-0.01em] text-ink">{t('coachSquad:tabAvailability')}</h2>
-        <div className="mt-5 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+        <div className={`mt-5 ${CARD}`}>
           <p className="text-body font-medium text-ink-2">{t('coachSquad:noUpcoming')}</p>
           <p className="mt-1 text-note text-ink-3">{t('coachSquad:publishToSee')}</p>
           <Link to="/coach/schedule"

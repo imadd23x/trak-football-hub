@@ -23,7 +23,7 @@ import { useFeature } from '@/components/trak/parked'
 import { useFormations } from '@/components/coach/squad/formations/useFormations'
 import type { Format } from '@/lib/games/formations'
 import { defaultFormation } from '@/lib/season-plan-page'
-import { RowButton } from '@/components/trak/standard'
+import { CARD, RowButton } from '@/components/trak/standard'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-288 (Games 6/8): the Evaluation tab. It opens at full time; before that it says when. Its steps,
@@ -164,7 +164,7 @@ export function Evaluation({ game, opensAt, who, plans, shape = null, planFormat
         {/* TRAK-878 (N1): one column. */}
         <div className="grid gap-4">
           {/* A div, not a section: the timeline is the History region itself. */}
-          <div className="grid min-w-0 content-start gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+          <div className={`grid min-w-0 content-start gap-4 ${CARD}`}>
             <h2 className={SECTION_LABEL}>{t('coachMatches:history')}</h2>
             <GameHistory game={game} planCreatedAt={planCreatedAt} savedAt={savedAt} publishedAt={publishedAt} />
           </div>

@@ -12,6 +12,7 @@ import { Textarea } from '@/components/arc/textarea/textarea'
 import { usePlayerPictures } from '@/components/coach/squad/usePlayerPictures'
 import { LockedValue } from './LockedValue'
 import { EvaluationBench, EvaluationPitch, type Face } from './EvaluationBoard'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-288 (Games 6/8): the evaluation's Players step. TRAK-518 (Imad, 20 Nov): every answer starts empty. TRAK-447: a
    player the plan gave no job isn't asked "Did the job?". TRAK-926 (Coach reimagined 5/6, mockup #evaluation-u18): the
@@ -124,7 +125,7 @@ function PlayerAnswers({ player, picture, where, form, onFormChange, plans, next
   const plan = playerPlan(plans, player.id)
   const set = (change: Partial<Answer>) => onFormChange({ ...form, answers: { ...form.answers, [player.id]: { ...answer, ...change } } })
   const level = optionWords('expectation', EXPECTATIONS).find(option => option.value === plan.expectation)!.label
-  return <div className="grid gap-[18px] rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+  return <div className={`grid gap-[18px] ${CARD}`}>
     <div className="flex items-center gap-3.5">
       <Avatar name={player.name} src={picture} size="lg" aria-hidden="true" className="!size-14" />
       <div className="min-w-0">

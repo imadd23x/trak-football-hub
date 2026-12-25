@@ -20,7 +20,7 @@ import { Input } from '@/components/arc/input/input'
 import { SearchField } from '@/components/arc/search-field/search-field'
 import { ChipGroup } from '@/components/arc/chip-group/chip-group'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
-import { RowButton } from '@/components/trak/standard'
+import { CARD_EDGE, RowButton } from '@/components/trak/standard'
 
 /* TRAK-340 (Training redo 2/5, spec TRAK-338, 2 Nov prototype): the planner's pop-ups. Add a part (Trak's eight, or
    the coach's own name). TRAK-404 took Leave out: drafts save themselves. TRAK-392 (Drill Library 7/11): See more drills lists the part's Library drills by
@@ -121,7 +121,7 @@ export function MoreDrillsSheet({ part, players, usage, bookmarks, club = [], on
           {/* TRAK-520 (Imad, 20 Nov): a rule where the rest of the Library starts, without "The rest of the Drill Library". */}
           {i === firstRest && i > 0 && <hr aria-hidden className="border-line" />}
           <h3 className={HEADING}>{group.name}</h3>
-          <ul aria-label={group.name} className="divide-y divide-line rounded-2xl border border-line bg-surface px-4">
+          <ul aria-label={group.name} className={`divide-y divide-line ${CARD_EDGE} px-4`}>
             {group.drills.map(lib => {
               const d = byId.get(lib.id)!
               const picked = isSameDrill(d, part.drill)
@@ -161,7 +161,7 @@ function ClubChoices({ part, club, query, onPick }: { part: Part; club: readonly
   return <>{groups.map((group, i) => <section key={group.name} aria-label={group.name} className="grid gap-2">
     {i > 0 && <hr aria-hidden className="border-line" />}
     <h3 className={HEADING}>{group.name}</h3>
-    <ul aria-label={group.name} className="divide-y divide-line rounded-2xl border border-line bg-surface px-4">
+    <ul aria-label={group.name} className={`divide-y divide-line ${CARD_EDGE} px-4`}>
       {group.drills.map(drill => {
         const picked = part.drill?.source === 'club' && part.drill.club_drill === drill.id
         const used = uses.data?.[drill.id]?.length ?? 0

@@ -24,6 +24,7 @@ import { bandOfScore, overallOf, ratingsOn, useFamilyReports } from '@/lib/playe
 import { useMySeason } from '@/lib/my-season'
 import { ShirtBadge } from '@/components/player/ShirtBadge'
 import { usePlayerPalette, usePlayerTheme } from '@/lib/player-theme'
+import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-695 (Player frame 1/14, index TRAK-690; Imad, 2 Dec): the player app's seven sections in one frame, from
    shell.js in player_app_proposal_gold.html, behind the academy's player_frame switch. Structure only: today's look,
@@ -224,7 +225,7 @@ export function PlayerFrame() {
       </div>
     </div>
     <BottomSheet className="arc" open={more} onOpenChange={setMore} title={t('nav:more')}>
-      <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface mb-4">
+      <ul className={`divide-y divide-line overflow-hidden ${CARD_EDGE} mb-4`}>
         {rest.map(section => <li key={section.id}>
           <Link to={section.path} aria-current={section.id === active ? 'page' : undefined} onClick={() => setMore(false)}
             className="flex min-h-[52px] w-full items-center gap-3 px-5 py-3 text-left text-body text-ink hover:bg-raised focus-visible:bg-raised">

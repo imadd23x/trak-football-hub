@@ -9,7 +9,7 @@ import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { Button } from '@/components/arc/button/button'
 import { LoadError } from '@/components/trak/LoadError'
-import { ARRIVE, Bone, BoneText, BONE_CARD, Outline } from '@/components/trak/Outline'
+import { ARRIVE, Bone, BoneText, Outline } from '@/components/trak/Outline'
 import { useSquadEvaluations } from '@/components/coach/season-plan/useEvaluation'
 import { useFeature } from '@/components/trak/parked'
 import { NextObjectives, ObjectiveItem, ReportHomework, nextDates, readerOf, type Reader } from '@/components/player/ReportIdp'
@@ -22,17 +22,17 @@ import { homeworkName } from '@/lib/training/library/homework'
 import {
   bandChange, loadPlayerReport, loadSentReports, playerReportKey, reportDate, reportDayOf, reportMonth, reportPeriod, reportSummary,
   sentReportsKey, withEntry,
-  type PlayerReport as Report, type ReportRatings,
-} from '@/lib/player-report'
+  type PlayerReport as Report, type ReportRatings } from '@/lib/player-report'
 import { shownObjective } from '@/lib/objective-words'
 import { shownJob } from '@/lib/games/job-words'
+import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-527 (Reports 4/10, Imad 21 Nov): Squad › a player's page › View report. The report the squad's plan is working
    towards, as it fills up: the coach's alone until Reports 5/10 sends it. The mockup's second report, with the 21 Nov
    decisions: bands as words, matches from published evaluations only; no "Trak suggests", "Read by", pencil on the
    bands, changing a match result, or helper lines. */
 
-const CARD = 'grid content-start gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6'
+const REPORT_CARD = `grid content-start gap-4 ${CARD}`
 
 type Icon = ComponentType<LucideProps>
 
@@ -127,7 +127,7 @@ export function ReportBody({ report, name, sentAt, note, reader = 'coach', idp =
   const month = reportMonth(report.report_day)
   const part = (key: string, icon: Icon, title: string, end: string | null, body: ReactNode) => {
     const id = `${key}-${report.squad_player_id}`
-    return <section key={key} aria-labelledby={id} className={CARD}>
+    return <section key={key} aria-labelledby={id} className={REPORT_CARD}>
       <CardHead id={id} icon={icon} title={title} end={end} />
       {body}
     </section>
@@ -146,7 +146,7 @@ export function ReportBody({ report, name, sentAt, note, reader = 'coach', idp =
   ].filter(Boolean)
 
   return <div className={`grid gap-4 ${ARRIVE}`}>
-    {reader === 'coach' && !bare && <article aria-label={t('coachSquad:reportOf', { name: first, month })} className={CARD}>
+    {reader === 'coach' && !bare && <article aria-label={t('coachSquad:reportOf', { name: first, month })} className={REPORT_CARD}>
       <div className="flex flex-wrap items-center gap-4">
         <PlayerFace name={name} size="lg" />
         <div className="grid min-w-0 flex-1 gap-1">
@@ -261,27 +261,27 @@ export const ReportOutline = ({ label, bare }: { label: string; bare?: boolean }
 export function ReportBones({ bare = false, tiles = 4 }: { bare?: boolean; tiles?: number }) {
   const head = <div className="flex items-center gap-3"><Bone className="size-9 flex-none rounded-[10px]" /><BoneText className="w-40 text-heading" /></div>
   // Overall, trainings, matches (with its results' squares) and homework.
-  const tile = (i: number) => <div key={i} className="grid content-start gap-3 rounded-2xl border border-line bg-surface p-4 tablet:p-5">
+  const tile = (i: number) => <div key={i} className={`grid content-start gap-3 ${CARD_EDGE} p-4 tablet:p-5`}>
     <div className="grid justify-items-start gap-2 tablet:flex tablet:items-center tablet:gap-2.5"><Bone className="size-8 rounded-[10px]" /><BoneText className="w-20 text-body" /></div>
     {i ? <Bone className="h-[45px] w-20" /> : <BoneText className="w-24 text-title leading-tight" />}
     {i === 2 ? <span className="flex gap-1">{[0, 1, 2].map(n => <Bone key={n} className="size-7 rounded-md" />)}</span> : i > 0 && <Bone className="h-1.5 w-full" />}
     <BoneText className="w-24 text-caption" />
   </div>
   return <div className="grid gap-4">
-    {!bare && <div className={`${BONE_CARD} flex flex-wrap items-center gap-4`}>
+    {!bare && <div className={`${CARD} flex flex-wrap items-center gap-4`}>
       <Bone className="size-14 flex-none rounded-full" />
       <div className="grid min-w-0 flex-1 gap-2"><Bone className="h-6 w-64 max-w-full" /><Bone className="h-4 w-44" /></div>
       <div className="w-full laptop:w-auto"><Bone className="h-7 w-24 rounded-full" /></div>
     </div>}
     <div className={TILE_GRID}>{[0, 1, 2, 3].slice(0, tiles).map(tile)}</div>
-    <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+    <div className={`overflow-hidden ${CARD_EDGE}`}>
       <div className="border-b border-line p-5 laptop:px-6">{head}</div>
       <div className="grid grid-cols-2 gap-px border-b border-line bg-line tablet:auto-cols-fr tablet:grid-flow-col tablet:grid-cols-none">
         {[0, 1, 2, 3].map(i => <div key={i} className="grid gap-1 bg-surface px-4 py-3"><BoneText className="w-20 text-meta" /><BoneText className="w-24 text-heading" /></div>)}
       </div>
       <div className="grid gap-3 p-5 laptop:p-6"><BoneText className="w-32 text-body" /><Bone className="h-[184px] w-full" /></div>
     </div>
-    <div className="grid gap-4 laptop:grid-cols-2">{[0, 1, 2, 3].map(i => <div key={i} className={`${BONE_CARD} grid content-start gap-4`}>
+    <div className="grid gap-4 laptop:grid-cols-2">{[0, 1, 2, 3].map(i => <div key={i} className={`${CARD} grid content-start gap-4`}>
       {head}{[0, 1].map(j => <div key={j} className="grid gap-2"><BoneText className={`text-body ${j ? 'w-40' : 'w-52'}`} /><Bone className="h-1.5 w-full" /><BoneText className="w-44 text-caption" /></div>)}
     </div>)}</div>
   </div>
@@ -289,7 +289,7 @@ export function ReportBones({ bare = false, tiles = 4 }: { bare?: boolean; tiles
 
 function Tile({ id, icon: Icon, title, children }: { id: string; icon: Icon; title: string; children: ReactNode }) {
   // A group, not a region: the cards below are the report's parts, and one of them has the same name.
-  return <div role="group" aria-labelledby={id} className="grid min-w-0 content-start gap-3 rounded-2xl border border-line bg-surface p-4 tablet:p-5">
+  return <div role="group" aria-labelledby={id} className={`grid min-w-0 content-start gap-3 ${CARD_EDGE} p-4 tablet:p-5`}>
     {/* On a phone the icon sits above the title, so a long word ("Προπονήσεις") is never split. */}
     <div className="grid min-w-0 justify-items-start gap-2 tablet:flex tablet:items-center tablet:gap-2.5">
       <span aria-hidden="true" className="grid size-8 flex-none place-items-center rounded-[10px] bg-raised text-ink"><Icon size={17} strokeWidth={1.75} /></span>

@@ -18,6 +18,7 @@ import { useTranslation } from '@/lib/i18n'
 import { useCoachHomework, type GivenHomework } from './useHomework'
 import { useAcademyTimeZone } from './useWatching'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-826 (IDP 16/27, index TRAK-810; v7 mockup, review): under a rating band on report day. Last time's homework for
    that band and how much was done; on a band rated low (Developing or Difficult, Exploring in stages), Give homework:
@@ -120,7 +121,7 @@ export function SentHomework({ coachId, inSquad }: { coachId: string | undefined
   return <section aria-labelledby="sent-homework" className="grid gap-3">
     <h2 id="sent-homework" className={SECTION_LABEL}>{t('common:homework')}</h2>
     {homework.isError ? <LoadError what={t('seasonPlan:hwWhat')} onRetry={() => void homework.refetch()} retrying={homework.isFetching} />
-      : <ul className="m-0 grid list-none divide-y divide-line rounded-2xl border border-line bg-surface px-4 py-1 laptop:px-5">
+      : <ul className={`m-0 grid list-none divide-y divide-line ${CARD_EDGE} px-4 py-1 laptop:px-5`}>
         {[...rows!.filter(running), ...rows!.filter(h => !running(h))].map(h => {
           const on = running(h)
           return <li key={h.id} className="flex items-center gap-3 py-3">

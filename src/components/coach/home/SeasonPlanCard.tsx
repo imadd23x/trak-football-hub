@@ -9,7 +9,7 @@ import { useFeatureState } from '@/components/trak/parked'
 import { planLabel, seasonLeft, seasonProgress, shortDate, useSeasonPlan, weeksLeft, type SeasonPlan } from '@/lib/season-plan'
 import { useTranslation } from '@/lib/i18n'
 import { PlanDropdown } from './PlanDropdown'
-import { IconButton, RowButton } from '@/components/trak/standard'
+import { CARD_EDGE, IconButton, RowButton } from '@/components/trak/standard'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-361 (Season plan 13/18, spec TRAK-348): the season plan's card under Needs you, where the academy's switch is
@@ -23,7 +23,7 @@ import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
    from those matches only (the share that Worked: Good, Watch, At risk), with Arc's donut; a result's instruction
    names the season objective it carried. */
 
-const card = 'arc grid gap-3 rounded-2xl border border-line bg-surface p-4'
+const card = `arc grid gap-3 ${CARD_EDGE} p-4`
 const storeKey = (coachId: string, squad: string) => `trak.season-plan-card.${coachId}.${squad}`
 function remembered(coachId: string, squad: string) {
   try { return localStorage.getItem(storeKey(coachId, squad)) === 'open' } catch { return false }
@@ -142,7 +142,7 @@ function SquadPlanCard({ coachId, squad, onOpen, className }: { coachId: string;
 }
 
 /** A row's card, and the row inside it. */
-const ROW_CARD = 'arc relative overflow-hidden rounded-2xl border border-line bg-surface'
+const ROW_CARD = `arc relative overflow-hidden ${CARD_EDGE}`
 const ROW = 'relative flex flex-wrap items-center gap-x-3.5 gap-y-3 p-4 laptop:flex-nowrap laptop:gap-x-5 laptop:px-5 laptop:py-[18px]'
 
 /** TRAK-922: the squad's number in a pine square ("18" for U18); a squad with no number, its first letters. */

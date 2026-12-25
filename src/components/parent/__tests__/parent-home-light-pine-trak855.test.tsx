@@ -11,6 +11,7 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { ObjectiveStatusChip } from '@/components/player/ObjectiveStatusChip'
 import { FamilySeasonCard } from '@/components/parent/FamilySeasonCard'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 vi.mock('@/lib/my-season', async original => ({
   ...(await original<typeof import('@/lib/my-season')>()),
@@ -63,7 +64,7 @@ describe('TRAK-855 parent Home in light Pine', () => {
     expect(home).not.toContain('recognitionCaps')
     expect(block).not.toMatch(/MetadataLabel|bg-card border border-border/)
     expect(block).toMatch(/familyH2[\s\S]{0,80}family:recognition/)
-    expect(block).toContain('familyCard')
+    expect(block).toContain('CARD')
   })
 
   it('P4: the calendar offer is a white card, not a tinted box', () => {

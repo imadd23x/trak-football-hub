@@ -1,7 +1,8 @@
 import { PlanCardBones } from '@/components/coach/home/SeasonPlanCard'
-import { Bone, BoneEvents, BoneSection, BoneText, BONE_CARD, BONE_EDGE, Outline } from '@/components/trak/Outline'
+import { Bone, BoneEvents, BoneSection, BoneText, Outline } from '@/components/trak/Outline'
 import { useTranslation } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
+import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-990: the coach's pages whose parts read on their own, each as one outline (Arriving, Outline.tsx). The pages that
    read once keep theirs beside them (SquadOutline, SeasonPlanOutline, ReportsOutline, HeroListOutline). */
@@ -13,7 +14,7 @@ export function CoachHomeOutline({ className }: { className?: string }) {
     <div className="grid gap-3">
       <span className="flex h-11 items-center justify-between"><BoneText className="w-14 text-heading" /><BoneText className="w-28 text-caption" /></span>
       <Bone className="h-[195px] w-full rounded-2xl laptop:h-[99px]" />
-      <div className={cn('divide-y divide-line/60 overflow-hidden', BONE_EDGE)}>
+      <div className={cn('divide-y divide-line/60 overflow-hidden', CARD_EDGE)}>
         {[0, 1, 2].map(i => <div key={i} className="flex items-center gap-4 px-4 py-3.5 laptop:px-5 laptop:py-4">
           <span className="grid min-w-0 flex-1"><BoneText className={cn('text-body', i % 2 ? 'w-40' : 'w-32')} /><BoneText className="w-36 text-caption" /></span>
           <Bone className="h-11 w-28 flex-none rounded-full" />
@@ -30,7 +31,7 @@ export function CoachHomeOutline({ className }: { className?: string }) {
 }
 
 /** Events, under the chosen day: nothing planned, the most common day, as its empty state draws it. */
-export const DayBones = () => <div className={cn('grid h-[186px] content-center justify-items-center gap-5 laptop:h-[222px]', BONE_EDGE)}>
+export const DayBones = () => <div className={cn('grid h-[186px] content-center justify-items-center gap-5 laptop:h-[222px]', CARD_EDGE)}>
   <Bone className="size-12 rounded-xl" /><span className="grid justify-items-center gap-2"><BoneText className="w-32 text-body" /><BoneText className="w-44 text-caption" /></span>
 </div>
 
@@ -56,14 +57,14 @@ export function FeedbackBones({ label, table, rows = 6 }: { label: string; table
 
 /** Assess, a player's bands: one slider each under its name, two beside each other from a tablet; then the overall band. */
 export const BandBones = ({ areas }: { areas: number }) => <>
-  <div className={cn(BONE_CARD, 'space-y-5 tablet:grid tablet:grid-cols-2 tablet:gap-x-10 tablet:gap-y-5 tablet:space-y-0')}>
+  <div className={cn(CARD, 'space-y-5 tablet:grid tablet:grid-cols-2 tablet:gap-x-10 tablet:gap-y-5 tablet:space-y-0')}>
     {Array.from({ length: areas }, (_, i) => <span key={i} className="grid gap-2"><BoneText className="w-24 text-caption" /><Bone className="h-11 w-full rounded-xl" /></span>)}
   </div>
-  <div className={cn(BONE_CARD, 'flex items-center justify-between gap-4')}><BoneText className="w-24 text-body" /><BoneText className="w-40 text-caption" /></div>
+  <div className={cn(CARD, 'flex items-center justify-between gap-4')}><BoneText className="w-24 text-body" /><BoneText className="w-40 text-caption" /></div>
 </>
 
 /** Assess, the player chosen: their face, name and place, and Change. */
-export const ChosenPlayerBones = () => <div className={cn(BONE_EDGE, 'flex items-center gap-3 rounded-xl p-3')}>
+export const ChosenPlayerBones = () => <div className={cn(CARD_EDGE, 'flex items-center gap-3 rounded-xl p-3')}>
   <Bone className="size-9 flex-none rounded-full" /><span className="grid min-w-0 flex-1"><BoneText className="w-36 text-body" /><BoneText className="w-28 text-note" /></span>
   <Bone className="h-11 w-24 flex-none rounded-full" />
 </div>

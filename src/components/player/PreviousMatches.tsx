@@ -9,7 +9,7 @@ import { matchOutcome } from '@/lib/games/results'
 import { wasOpened } from '@/lib/games/news'
 import type { ParentMatch } from '@/lib/parent-data'
 import { useSeenMarks } from '@/lib/seen-marks'
-import { TextButton } from '@/components/trak/standard'
+import { CARD_EDGE, TextButton } from '@/components/trak/standard'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-441 slice 4 (mockup, Imad 12 Nov): a child's played matches in one list card, newest first: who, the day and
@@ -40,7 +40,7 @@ export function PreviousMatches({ matches, reviewed, readerId, childId, open }: 
         className="text-caption">
         {t('common:allMatches', { count: matches.length })}</TextButton>}
     </div>
-    <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
+    <ul className={`divide-y divide-line ${CARD_EDGE}`}>
       {(all ? matches : matches.slice(0, SHOWN)).map(match => {
         const eventId = match.session_id ? reviewed?.get(match.session_id) : undefined
         const link = open(match, eventId)

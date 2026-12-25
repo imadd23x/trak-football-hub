@@ -25,6 +25,7 @@ import { EVENT_LIST } from '@/components/trak/standard/EventRow'
 import { EventFacts, EventHero, MatchPlanLook } from '@/components/player/EventPopUpLook'
 import { WeekDayRows } from '@/components/player/HomeLook'
 import { useOwnSlots, useSharedRoles } from '@/lib/games/shared-plans'
+import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-699 (Player frame 5/14, index TRAK-690; Imad, 2 Dec): Events in the player frame, from schedule.js
    (schedulePage, monthGrid): one column. TRAK-740 (Kostas, 4 Dec): two parts, not three. This week stays on Home only:
@@ -46,7 +47,6 @@ import { useOwnSlots, useSharedRoles } from '@/lib/games/shared-plans'
 const LIST = '/player/events'
 const eventPath = (event: { id: string }) => `${LIST}/${encodeURIComponent(event.id)}`
 const iso = (date: Date) => format(date, 'yyyy-MM-dd')
-const card = 'rounded-2xl border border-line bg-surface'
 
 /** Coming up: the next 5 from today (the read is soonest first), cancelled ones left out. */
 const comingUp = (events: PlayerEvent[]) => events.filter(event => event.status !== 'cancelled').slice(0, 5)
@@ -97,7 +97,7 @@ function ThisWeekLook({ childId, changed, open }: { childId: string; changed: Re
 /** TRAK-728: one row at the foot, opening the calendar setting. */
 function InYourCalendar() {
   const { t } = useTranslation()
-  return <Link to="/player/profile/calendar" className={`${card} flex min-h-[52px] items-center gap-3 px-5 py-3 text-body text-ink hover:bg-raised focus-visible:bg-raised`}>
+  return <Link to="/player/profile/calendar" className={`${CARD_EDGE} flex min-h-[52px] items-center gap-3 px-5 py-3 text-body text-ink hover:bg-raised focus-visible:bg-raised`}>
     <CalendarDays size={18} aria-hidden="true" className="flex-none text-ink-3" />
     <span className="flex-1">{t('common:inYourCalendar')}</span>
     <ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />

@@ -8,6 +8,7 @@ import { dateLocale, useTranslation } from '@/lib/i18n'
 import { bandWord } from '@/lib/band-words'
 import { useFit } from '@/components/player/use-fit'
 import { useSeenMarks } from '@/lib/seen-marks'
+import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-732 (Player look 9/15, index TRAK-723): Development › Reports in the player look, the level first. Your level:
    the latest report's band as one word in kit lettering, the change from the report before ("Up from Steady in
@@ -17,7 +18,6 @@ import { useSeenMarks } from '@/lib/seen-marks'
    sent again (TRAK-700's tags). One column at every size (TRAK-752). Reads: useFamilyReports and the season plan's next
    evaluation, both read already. The report itself is slice 10. */
 
-const card = 'rounded-2xl border border-line bg-surface'
 const colour = (word: string) => PINE_BANDS[word as keyof typeof PINE_BANDS].color
 
 /** Your level: the band in kit lettering, the line against the report before, the five steps. Greek falls back to Inter,
@@ -30,7 +30,7 @@ export function YourLevel({ reports }: { reports: FamilyReport[] }) {
   if (!level) return null
   const Arrow = level.way === 'up' ? ArrowUp : level.way === 'down' ? ArrowDown : ArrowRight
   const step = bandStep(level.band)
-  return <section aria-labelledby="your-level" className={`${card} grid gap-3 p-5 laptop:p-6`}>
+  return <section aria-labelledby="your-level" className={`${CARD} grid gap-3`}>
     <h2 id="your-level" className="m-0 text-caption font-normal text-ink-3">{t('common:yourLevel')}</h2>
     <p ref={wordRef} className="m-0 min-w-0 whitespace-nowrap font-kit kit-hero leading-[0.85] [&:lang(el)]:leading-[1.1] text-ink">{shown}</p>
     {level.line && <p className="m-0 flex items-center gap-1.5 text-body text-ink">
@@ -50,7 +50,7 @@ export function SeasonColumns({ reports, next }: { reports: FamilyReport[]; next
   const { t } = useTranslation()
   const columns = seasonColumns(reports)
   const nextMonth = next ? format(parseISO(next), 'LLL', { locale: dateLocale() }) : null
-  return <div className={`${card} grid gap-4 p-5 laptop:p-6`}>
+  return <div className={`${CARD} grid gap-4`}>
     <ol aria-label={t('common:thisSeason')} className="m-0 grid list-none auto-cols-fr grid-flow-col items-end gap-1.5 p-0 laptop:gap-3">
       {columns.map(c => <li key={c.id} aria-label={`${c.month}: ${bandWord(c.band.word)}`} className="grid grid-cols-[minmax(0,1fr)] gap-2 text-center">
         <span aria-hidden="true" className="flex h-24 items-end laptop:h-32">
@@ -85,7 +85,7 @@ export function ReportRowsLook({ reports, list, tagOf }: { reports: FamilyReport
   // TRAK-681 fix 11: draw again when what was seen arrives from the account.
   useSeenMarks()
   const { t } = useTranslation()
-  return <ul aria-label={t('common:reports')} className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${card}`}>
+  return <ul aria-label={t('common:reports')} className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${CARD_EDGE}`}>
     {reports.map(r => {
       const tag = tagOf(r)
       const name = t('coachSquad:sentReportName', { month: reportMonth(r.report.report_day) })

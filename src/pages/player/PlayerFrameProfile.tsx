@@ -26,7 +26,7 @@ import { playerShirtKey } from '@/lib/player-shirt'
 import { PLAYER_PALETTES, setPlayerPalette, setPlayerTheme, usePlayerPalette, usePlayerTheme, type PlayerPalette } from '@/lib/player-theme'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { useLanguage } from '@/lib/i18n'
-import { RowButton } from '@/components/trak/standard'
+import { CARD_EDGE, RowButton } from '@/components/trak/standard'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* The player's Settings inside the player frame, at /player/profile (TRAK-703, TRAK-735, TRAK-765). Since TRAK-992 it
@@ -198,7 +198,7 @@ function ThemeChoice() {
   return <section className="grid gap-3">
     <h3 id={labelId} className={subHeading}>{t('settings:theme')}</h3>
     <div role="radiogroup" aria-labelledby={labelId}
-      className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface laptop:rounded-none laptop:border-0 laptop:bg-transparent">
+      className={`divide-y divide-line overflow-hidden ${CARD_EDGE} laptop:rounded-none laptop:border-0 laptop:bg-transparent`}>
         {PLAYER_PALETTES.map(option => {
           const chosen = option === palette
           return <RowButton key={option} role="radio" aria-checked={chosen} onClick={() => setPlayerPalette(option)}

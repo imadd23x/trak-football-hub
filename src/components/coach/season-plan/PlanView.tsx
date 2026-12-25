@@ -33,6 +33,7 @@ import { WeekRuler } from './WeekRuler'
 import { PositionsObjectives } from './PositionsObjectives'
 import { SeasonObjectivesPart } from './SeasonObjectivesPart'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-356 (Season plan 8/18, spec TRAK-348): View plan. Once shared, the set-up never comes back: the plan reads part
    by part, each with its Edit. Edits save straight away and wait under "Not shared yet" until the coach shares the
@@ -49,7 +50,7 @@ import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 type Player = Tables<'squad_players'>
 const PAGE = 'grid gap-6 pb-4 laptop:gap-8'
 const HEADING = SECTION_LABEL
-const LIST = 'overflow-hidden rounded-2xl border border-line bg-surface'
+const LIST = `overflow-hidden ${CARD_EDGE}`
 const ROW = 'border-t border-line/60 first:border-t-0'
 
 export function PlanView({ coachId, squad, plan, seasonObjectives }: {
@@ -152,7 +153,7 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
         ? <WeekRuler startsOn={plan.starts_on} endsOn={plan.ends_on} every={every} today={evaluation.today}
           lastSent={mine?.lastDueOn ?? null} sharedOn={mine?.sharedOn ?? evaluation.today}
           onEditSchedule={() => navigate('/coach/season-plan/edit/schedule')} onOpenReports={() => navigate('/coach/evaluation')} />
-        : <section aria-labelledby="plan-season" className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+        : <section aria-labelledby="plan-season" className={`flex items-center justify-between gap-3 ${CARD}`}>
           <h2 id="plan-season" className="font-semibold text-ink">{t('seasonPlan:noDatesYet')}</h2>
           <Button size="sm" variant="secondary" onClick={() => navigate('/coach/season-plan/edit/schedule')}>{t('seasonPlan:editSchedule')}</Button>
         </section>}
@@ -197,7 +198,7 @@ export function SeasonPlanOutline({ label, className }: { label: string; classNa
     <Bone className="h-[272px] w-full rounded-2xl laptop:h-[258px]" />
     <div className="grid gap-3">
       {heading('w-36')}
-      <div className="grid gap-4 laptop:grid-cols-3">{[0, 1, 2].map(i => <div key={i} className="grid content-start gap-2.5 rounded-2xl border border-line bg-surface p-5">
+      <div className="grid gap-4 laptop:grid-cols-3">{[0, 1, 2].map(i => <div key={i} className={`grid content-start gap-2.5 ${CARD_EDGE} p-5`}>
         <Bone className="h-[26px] w-20 rounded-full" /><BoneText className="w-56 text-heading leading-snug" /><BoneText className="w-44 text-caption" />
         <span className="flex border-t border-line/60 pt-3.5"><BoneText className="w-20 text-caption" /></span></div>)}</div>
     </div>

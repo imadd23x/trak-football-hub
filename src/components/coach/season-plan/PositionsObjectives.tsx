@@ -18,7 +18,7 @@ import { useTranslation } from '@/lib/i18n'
 import type { Tables } from '@/integrations/supabase/types'
 import { useObjectiveProgress } from './useObjectiveProgress'
 import { LineSheet, UnplacedPlayers } from './PositionsPitch'
-import { IconButton, RowButton } from '@/components/trak/standard'
+import { CARD_EDGE, IconButton, RowButton } from '@/components/trak/standard'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-925 (Coach reimagined 4/6, mockup #season-plan-u18): "Player positions and objectives", in place of the plan's
@@ -139,7 +139,7 @@ export function PositionsObjectives({ coachId, lines, unplaced, rolesOf, objecti
       </div>}
 
       {player && <div data-card aria-label={player.player_name} role="region" style={at}
-        className={`grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:absolute laptop:top-1/2 laptop:w-[300px] laptop:-translate-y-1/2 laptop:border-0 laptop:shadow-[0_12px_32px_rgb(0_0_0/.22)] ${
+        className={`grid gap-3 ${CARD_EDGE} p-5 laptop:absolute laptop:top-1/2 laptop:w-[300px] laptop:-translate-y-1/2 laptop:border-0 laptop:shadow-[0_12px_32px_rgb(0_0_0/.22)] ${
           right ? 'laptop:left-[calc(var(--x)+112px)]' : 'laptop:right-[calc(100%-var(--x)+112px)]'}`}>
         <div className="flex items-center gap-3 border-b border-line pb-3">
           <Avatar name={player.player_name} src={pictures.get(player.id)} fallback={<FaceDrawing name={player.player_name} playerId={player.id} />} size="md" aria-hidden="true" />

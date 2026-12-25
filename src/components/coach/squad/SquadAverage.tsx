@@ -5,6 +5,7 @@ import { squadAverage } from '@/lib/squad/attributes'
 import type { AssessmentRow } from '@/lib/squad/snapshot'
 import { useTranslation } from '@/lib/i18n'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /** TRAK-889 (B2, mockup 18 Dec): on top of Squad › Players, the squad's average in each rating band over each player's
  *  latest assessment, as the band bars (the word, no number), the lowest marked. Coach only. Stages for U12 and under.
@@ -12,7 +13,7 @@ import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 export function SquadAverage({ assessments, total, children }: { assessments: AssessmentRow[]; total: number; children?: ReactNode }) {
   const { t } = useTranslation()
   const average = useMemo(() => squadAverage(assessments), [assessments])
-  return <section aria-labelledby="squad-average" className="arc grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+  return <section aria-labelledby="squad-average" className={`arc grid gap-4 ${CARD}`}>
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
       <h2 id="squad-average" className={SECTION_LABEL}>{t('coachSquad:squadAverage')}</h2>
       <span className="text-caption text-ink-3">{t('coachSquad:assessedOf', { count: average.assessed, total })}</span>

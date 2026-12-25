@@ -8,7 +8,7 @@ import { toast } from 'sonner'
 import { trackEvent } from '@/lib/telemetry'
 import { useParked } from '@/components/trak/parked'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
-import { IconButton } from '@/components/trak/standard'
+import { CARD, IconButton } from '@/components/trak/standard'
 import { Button } from '@/components/arc/button/button'
 import { LoadAlert } from '@/components/trak/LoadError'
 import { useTranslation } from '@/lib/i18n'
@@ -229,7 +229,7 @@ export default function CoachReviewFeedback() {
                 )}
 
                 {draft.points.map((point, i) => (
-                  <div key={i} className="rounded-2xl p-5 laptop:p-6 border border-line bg-surface space-y-2">
+                  <div key={i} className={`${CARD} space-y-2`}>
                     <MetadataLabel text={`POINT ${i + 1}`} />
                     <input
                       value={point.title}
@@ -250,7 +250,7 @@ export default function CoachReviewFeedback() {
                   </div>
                 ))}
 
-                <div className="rounded-2xl p-5 laptop:p-6 border border-line bg-surface space-y-2">
+                <div className={`${CARD} space-y-2`}>
                   <MetadataLabel text="CLOSING" />
                   <textarea
                     value={draft.encouragement}

@@ -69,7 +69,7 @@ import { PageTitle } from '@/components/coach/PageTop'
 import { eventName, shownTitle } from '@/lib/event-title'
 import { OnlyYou } from '@/components/coach/games/OnlyYou'
 import { Alert } from '@/components/arc/alert/alert'
-import { EventRow as SharedRow, IconButton, RowButton } from '@/components/trak/standard'
+import { CARD_EDGE, EventRow as SharedRow, IconButton, RowButton } from '@/components/trak/standard'
 
 /* TRAK-127 (J8.4): the coach creates, edits and cancels events. A save is a
    draft only the coach sees; Publish sends it to families (Imad, 9 Oct). Once
@@ -560,7 +560,7 @@ export default function CoachSchedule() {
           actions={<Button variant="ghost" size="sm" disabled={selected === toDateStr(today)} onClick={() => setSelected(toDateStr(today))}>{t('coachHome:today')}</Button>} />
 
         {/* TRAK-852: a white card whose triangle says it waits, as Pen draws it; it was an amber box. */}
-        {eventsOn && drafts.length > 0 && <div className="flex flex-col justify-between gap-3 rounded-2xl border border-line bg-surface p-4 sm:flex-row sm:items-center">
+        {eventsOn && drafts.length > 0 && <div className={`flex flex-col justify-between gap-3 ${CARD_EDGE} p-4 sm:flex-row sm:items-center`}>
           <span className="flex items-center gap-3">
             <AlertTriangle aria-hidden size={20} strokeWidth={2.25} className="shrink-0 text-warning" />
             <span className="text-body font-medium text-ink">{t('coachSchedule:draftsWaiting', { count: drafts.length })}</span>

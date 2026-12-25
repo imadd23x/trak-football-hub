@@ -13,7 +13,7 @@ import { TakeRegister } from '@/components/coach/TakeRegister'
 import { Button } from '@/components/arc/button/button'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { EditIcon } from '@/components/trak/IconAction'
-import { TextButton } from '@/components/trak/standard'
+import { CARD, CARD_EDGE, TextButton } from '@/components/trak/standard'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-342 (Training redo 4/5, spec TRAK-338, 2 Nov prototype): Who's here. The coach takes the register first (the
@@ -69,13 +69,13 @@ export function WhosHere({ training, plan, onPlan, onSaved }: {
   }
 
   return <>
-    {sessionId && !editing ? <section aria-label={t('coachTraining:register')} className="arc flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface px-5 py-3.5">
+    {sessionId && !editing ? <section aria-label={t('coachTraining:register')} className={`arc flex flex-wrap items-center gap-3 ${CARD_EDGE} px-5 py-3.5`}>
       <p className="min-w-0 flex-1 text-body text-ink"><span className="font-medium">{size ? t('coachTraining:hereOf', { count: count ?? '…', size }) : t('coachTraining:hereOnly', { count: count ?? '…' })}</span>
         <span className="text-ink-3">{t('coachTraining:registerSaved')}</span></p>
       {/* TRAK-456: Edit is a pencil, never the word. */}
       <EditIcon label={t('coachTraining:change')} onClick={() => setEditing(true)} />
     </section>
-      : <section aria-labelledby="register" className="arc grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+      : <section aria-labelledby="register" className={`arc grid gap-3 ${CARD}`}>
         <h2 id="register" className={SECTION_LABEL}>{t('coachTraining:untick')}</h2>
         {registerWhy && !sessionId ? <p className="text-caption text-ink-2">{registerWhy === 'The register opens once the event has started'
           ? t('coachTraining:hereOpens') : t('coachTraining:hereWhy', { why: whyWord(registerWhy) })}</p>
@@ -88,12 +88,12 @@ export function WhosHere({ training, plan, onPlan, onSaved }: {
         {/* TRAK-520 (Imad, 20 Nov): no "Everyone starts ticked, as planned…" line. */}
       </section>}
 
-    {!parts.length ? <section aria-labelledby="today" className="arc grid justify-items-start gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+    {!parts.length ? <section aria-labelledby="today" className={`arc grid justify-items-start gap-3 ${CARD}`}>
       <h2 id="today" className={SECTION_LABEL}>{t('coachTraining:noPlanToday')}</h2>
       <p className="text-caption text-ink-2">{t('coachTraining:registerAnyway')}</p>
       <Button variant="secondary" onClick={() => onPlan()}>{t('coachTraining:planSession')}</Button>
     </section>
-      : <section aria-labelledby="today" className={`arc grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6 ${checked ? '' : 'opacity-60'}`}>
+      : <section aria-labelledby="today" className={`arc grid gap-4 ${CARD} ${checked ? '' : 'opacity-60'}`}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="grid gap-2">
             <h2 id="today" className={SECTION_LABEL}>{checked ? t('coachTraining:todaysPlanFor', { players: players(count) }) : size ? t('coachTraining:yourPlanForAll', { size }) : t('coachTraining:yourPlanForSquad')}</h2>

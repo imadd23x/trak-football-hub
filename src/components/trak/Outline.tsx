@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 import { useIsFetching, useQueryClient, type Query } from '@tanstack/react-query'
 import { EVENT_LIST } from '@/components/trak/standard/EventRow'
 import { cn } from '@/lib/utils'
+import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-884 (coach mockup 13/13; Imad, 17 Dec: "The skeleton loading needs to fill the entire page and be consistent with
    the content behind it."): a page loads as its own outline, its cards and rows where they will be, then the content
@@ -25,8 +26,6 @@ export function BoneText({ className }: { className?: string }) {
 }
 
 /** A card's edge, and with its padding, as the coach's cards have them (TRAK-464). */
-export const BONE_EDGE = 'rounded-2xl border border-line bg-surface'
-export const BONE_CARD = `${BONE_EDGE} p-5 laptop:p-6`
 
 /** A part of a page: its heading (SectionLabel), with its link at the right if it has one, over what's in it. */
 export function BoneSection({ link = false, children }: { link?: boolean; children: ReactNode }) {
@@ -58,7 +57,7 @@ export function BoneEvents({ rows, end }: { rows: number; end?: 'button' | 'stat
 export function BoneRows({ rows, picture = false, one = false, room = 'px-4 py-3.5 laptop:px-5', end }: {
   rows: number; picture?: boolean; one?: boolean; room?: string; end?: ReactNode
 }) {
-  return <div className={cn('divide-y divide-line overflow-hidden', BONE_EDGE)}>
+  return <div className={cn('divide-y divide-line overflow-hidden', CARD_EDGE)}>
     {Array.from({ length: rows }, (_, i) => <div key={i} className={cn('flex items-center gap-3', room)}>
       {picture && <Bone className="size-10 flex-none rounded-xl" />}
       <span className="grid min-w-0 flex-1"><BoneText className={cn('text-body', i % 2 ? 'w-32' : 'w-40')} />{!one && <BoneText className="w-24 text-caption" />}</span>
@@ -71,7 +70,7 @@ export function BoneRows({ rows, picture = false, one = false, room = 'px-4 py-3
 export function BoneList({ rows, title = false, lead, end, className }: {
   rows: number; title?: boolean; lead?: 'dot' | 'date' | 'face' | 'bar' | 'label'; end?: 'button' | 'pill'; className?: string
 }) {
-  return <div className={cn('overflow-hidden rounded-2xl border border-line bg-surface', className)}>
+  return <div className={cn(`overflow-hidden ${CARD_EDGE}`, className)}>
     {title && <div className="px-5 pt-5 laptop:px-6"><Bone className="h-6 w-40" /></div>}
     <div className="divide-y divide-line-soft">
       {Array.from({ length: rows }, (_, i) => <div key={i} className={cn('flex items-center gap-3 px-5 laptop:px-6', lead === 'date' ? 'py-4' : 'py-3.5')}>
@@ -100,20 +99,20 @@ export function SearchListOutline({ label, rows = 8 }: { label: string; rows?: n
 export function HeroListOutline({ label, rows = 4 }: { label: string; rows?: number }) {
   return <Outline label={label} className="grid gap-6 sm:gap-7">
     {/* On a phone the countdown is a line under the button. */}
-    <div className={cn(BONE_EDGE, 'flex h-[377px] flex-col justify-between p-5 sm:h-[340px] sm:p-6')}>
+    <div className={cn(CARD_EDGE, 'flex h-[377px] flex-col justify-between p-5 sm:h-[340px] sm:p-6')}>
       <span className="grid justify-items-start gap-1"><BoneText className="w-16 text-caption" /><Bone className="h-[79px] w-44 rounded-xl" />
         <BoneText className="mt-1 w-56 text-card leading-tight" /><BoneText className="w-52 text-caption" /></span>
       <span className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4"><Bone className="h-11 w-40 rounded-full" /><Bone className="ml-auto h-[57px] w-64 rounded-xl" /></span>
     </div>
     <BoneSection><BoneEvents rows={rows} end="pill" /></BoneSection>
-    <div className={cn('flex min-h-14 items-center justify-between px-4', BONE_EDGE)}><BoneText className="w-32 text-body" /><BoneText className="w-8 text-caption" /></div>
+    <div className={cn('flex min-h-14 items-center justify-between px-4', CARD_EDGE)}><BoneText className="w-32 text-body" /><BoneText className="w-8 text-caption" /></div>
   </Outline>
 }
 
 /** What a coach sent (tasks, announcements) as cards: when and to whom, the words, then who answered. */
 export function PostsOutline({ label, rows = 3 }: { label: string; rows?: number }) {
   return <Outline label={label} className="grid gap-3">
-    {Array.from({ length: rows }, (_, i) => <div key={i} className={`${BONE_CARD} grid gap-3`}>
+    {Array.from({ length: rows }, (_, i) => <div key={i} className={`${CARD} grid gap-3`}>
       <Bone className="h-4 w-48 max-w-full" /><Bone className={cn('h-6', i % 2 ? 'w-1/2' : 'w-3/4')} /><Bone className="h-6 w-36" />
     </div>)}
   </Outline>

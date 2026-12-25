@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client'
 import { rosterRows } from '@/lib/games/shared-plans'
 import { useTranslation } from '@/lib/i18n'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /** Matches = the coach's records of the child playing (old log or Matches); Starts = the published matches they started
  *  (TRAK-844: the line-up's starters, who started in their place, and with no line-up who the coach marked);
@@ -47,7 +48,7 @@ export function SeasonSoFarTiles({ data, to }: { data: Awaited<ReturnType<typeof
   if (data.training) stats.push([t('family:tileTraining'), data.training])
   // TRAK-989: the counts in kit lettering; where three tiles are too narrow for "21/24", the last takes a row of its own.
   const cols = 'flex flex-wrap gap-3 [&>*]:min-w-[7.5rem] [&>*]:flex-1'
-  const tile = 'block rounded-2xl border border-line bg-surface p-5 laptop:p-6'
+  const tile = `block ${CARD}`
   const name = 'block text-caption text-ink-3'
   const number = 'mt-2 block font-kit kit-card leading-none text-ink'
   // A link can't sit inside a <dl>, so linked tiles are a list, each tile one link ("Matches 0").

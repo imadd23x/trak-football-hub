@@ -1,18 +1,19 @@
 import { Badge } from '@/components/arc/badge/badge'
 import { ObjectiveStatusChip } from '@/components/player/ObjectiveStatusChip'
-import { familyCard, familyColumns, familyH2, familyStack } from '@/components/trak/FamilyPage'
+import { familyColumns, familyH2, familyStack } from '@/components/trak/FamilyPage'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 import { useTranslation } from '@/lib/i18n'
 import { evalDay } from '@/lib/evaluation'
 import { nextEvaluation, objectiveWord, type MySeason } from '@/lib/my-season'
 import { shownObjective } from '@/lib/objective-words'
+import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-398, TRAK-400 (Season plan 18/18 builds 3 and 5, spec TRAK-366): the body of the season page, shared by the
    player's My season and the family's "Alex's season". Same read, same words; only the headings change. `child` is the
    child's first name on the family page and absent for the player ("Your position"). */
 
 const font = { fontFamily: 'var(--t-font)' }
-const card = 'rounded-2xl border border-line bg-surface p-4 grid gap-3'
+const card = `${CARD_EDGE} p-4 grid gap-3`
 
 /** "Set by Coach Rami. Next evaluation Sun 29 Nov 2026." The date is left out once none is left or the next is waiting on the coach. */
 export function seasonSubtitle(plan: MySeason): string {
@@ -81,7 +82,7 @@ export function SeasonCards({ plan, child }: { plan: MySeason; child?: string })
   const { t } = useTranslation()
   const own = (key: 'Position' | 'Objectives') => child ? t(`common:child${key}`, { name: child }) : t(`common:your${key}`)
   const chips = [plan.position, ...plan.also_plays.map(position => t('common:canAlsoPlay', { position })), ...plan.roles].filter(Boolean)
-  const card = (title: string, body: JSX.Element) => <section aria-label={title} className={familyCard}><h2 className={familyH2}>{title}</h2>{body}</section>
+  const card = (title: string, body: JSX.Element) => <section aria-label={title} className={CARD}><h2 className={familyH2}>{title}</h2>{body}</section>
   return <div className={familyColumns}>
     <div className={familyStack}>
       {chips.length > 0 && card(own('Position'), <div className="mt-3 flex flex-wrap gap-2">

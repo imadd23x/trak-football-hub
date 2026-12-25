@@ -20,6 +20,7 @@ import { usePlayItRightWords } from '@/lib/library/play-it-right-words'
 import { homeworkTitle } from '@/lib/play-it-right-homework'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-670 board 3 (Tarek's mockup, 1 Dec; Kostas, 2 Dec): Sent tasks, its own row in the coach's menu. Every task
    the coach sent from "+", newest first, past ones included, each with who answered (WhoAnswered). It shows the squad
@@ -64,7 +65,7 @@ export default function CoachSentTasks() {
         {/* A menu page, as Matches and Training: no trail, and the squad in view beside the title. */}
         <PageTop title={title} pill={<SquadBadge>{coachSquad.everySquad ? t('coachHome:allSquads') : squadName(coachSquad.squad)}</SquadBadge>} />
         <div className="grid gap-6">
-          <section aria-labelledby="new-task" className="grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+          <section aria-labelledby="new-task" className={`grid gap-4 ${CARD}`}>
             <h2 id="new-task" className={SECTION_LABEL}>{t('coachTasks:newTask')}</h2>
             <CoachTaskCompose className="grid gap-4" onSent={() => void sent.refetch()} start={state?.playItRight ? { squad: state.playItRight } : undefined} />
           </section>
@@ -82,7 +83,7 @@ export default function CoachSentTasks() {
 
 function SentCard({ task, title, showSquad, now }: { task: SentTask; title: string; showSquad: boolean; now: number }) {
   return (
-    <article className="grid gap-3 rounded-2xl border border-line bg-surface px-5 pt-5 pb-3 laptop:px-6 laptop:pt-6 laptop:pb-4">
+    <article className={`grid gap-3 ${CARD_EDGE} px-5 pt-5 pb-3 laptop:px-6 laptop:pt-6 laptop:pb-4`}>
       <p className="text-caption text-ink-3">{sentLine(task, showSquad, now)}</p>
       <p className="whitespace-pre-wrap break-words text-body text-ink">{title}</p>
       <WhoAnswered about={task.task_id} name={title} />

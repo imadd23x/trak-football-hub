@@ -2,7 +2,7 @@ import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
 // TRAK-762 (Imad, 5 Dec): Light with the Trak theme is the same Pine look in day colours, in a real browser on a phone
 // (390×844) and a laptop (1440×900). Events: the mist ground, white rows, a training's bar in its day shade, Can't make
-// it a pale red pill with red words. The event's pop-up: its photo stays dark, so the white time reads. Dark is as it
+// it outlined, in red words. The event's pop-up: its photo stays dark, so the white time reads. Dark is as it
 // was. Production build, synthetic intercepted backend, the same as events-look-trak728.spec.ts. Footballers' names.
 const PLAYER = '97762000-0000-4000-8000-000000000001'
 const ORIGIN = 'http://127.0.0.1:4189'
@@ -75,7 +75,7 @@ async function open(page: Page, context: BrowserContext, width: number, height: 
 
 const rgb = (hex: string) => `rgb(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`
 const LOOK = {
-  light: { ground: '#EEF2EC', row: '#FFFFFF', training: '#4D8C0F', cant: ['#B91C1C', '#FBE4E4'] },
+  light: { ground: '#EEF2EC', row: '#FFFFFF', training: '#4D8C0F', cant: ['#B91C1C', '#FFFFFF'] },
   dark: { ground: '#143D30', row: '#1C4A3B', training: '#7FD421', cant: ['#FCA5A5', '#1C4A3B'] },
 } as const
 
@@ -93,7 +93,7 @@ for (const theme of ['light', 'dark'] as const) {
 
       expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(rgb(want.ground))
       // The row's bar in its kind's colour.
-      const bar = training.locator('span[aria-hidden="true"].w-1')
+      const bar = training.locator('[data-kind="training"]')
       expect(await bar.evaluate(el => getComputedStyle(el).backgroundColor)).toBe(rgb(want.training))
       const cant = training.getByRole('button', { name: "Can't make it" })
       expect(await cant.evaluate(el => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor]))

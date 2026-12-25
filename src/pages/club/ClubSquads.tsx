@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ClubShell, ClubCard, SectionLabel } from '@/components/club/ClubShell'
+import { ClubPlayersOutline } from '@/components/club/ClubOutlines'
+import { Bone } from '@/components/trak/Outline'
 import { LoadError } from '@/components/trak/LoadError'
 import { AcademyDashboardHeader } from './AcademyDashboardHeader'
 import { supabase } from '@/integrations/supabase/client'
@@ -241,6 +243,7 @@ export default function ClubSquads() {
 
       <SectionLabel>{t('parked:filterByAgeGroup')}</SectionLabel>
       <div className="mt-3 mb-5 flex gap-2 flex-wrap">
+        {pending && ['w-14', 'w-16', 'w-16'].map((wide, i) => <Bone key={i} className={`h-10 rounded-full ${wide}`} />)}
         {(ready ? ageGroups : []).map(g => {
           const active = filter === g
           return (
@@ -258,7 +261,7 @@ export default function ClubSquads() {
             <LoadError what={t('parked:squadsWhat')} onRetry={() => setRetry(value => value + 1)} />
           </div>
         ) : pending ? (
-          <div className="text-meta" style={{ color: 'rgb(var(--t-ink-3))', paddingTop: 8 }}>{t('common:loading')}</div>
+          <ClubPlayersOutline />
         ) : filtered.length === 0 ? (
           <div className="text-meta" style={{ color: 'rgb(var(--t-ink-3))', paddingTop: 8 }}>{t('parked:noPlayers')}</div>
         ) : (

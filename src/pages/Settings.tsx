@@ -26,12 +26,14 @@ import { Input } from '@/components/arc/input/input'
 import { SettingsRow, SettingsRows } from '@/components/arc/blocks/settings-page/settings-page'
 import { PersonCard, SettingsCard, SettingsList, openedItem, type SettingsItem } from '@/components/trak/SettingsList'
 import { StatusPill } from '@/components/trak/standard/StatusPill'
+import { Bone, BoneText, Outline } from '@/components/trak/Outline'
 import { LANGUAGES, languageOf, useLanguage, useTranslation } from '@/lib/i18n'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { COACH_HOW_PATH } from '@/lib/coach-places'
 import { PageTop } from '@/components/coach/PageTop'
 import { CoachTrail } from '@/components/coach/CoachTrail'
-import { IconButton, RowButton, TextButton } from '@/components/trak/standard'
+import { IconButton, RowButton } from '@/components/trak/standard'
+import { LoadAlert } from '@/components/trak/LoadError'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 // TRAK-406: the messages are words in settings.json, read when shown, so they are in the language showing.
@@ -103,7 +105,7 @@ function AccountSettings({ userId }: { userId: string }) {
           <h1 className="text-heading font-normal text-ink">{title}</h1>
         </div>}
         <div className="grid max-w-[1000px] grid-cols-[minmax(0,1fr)] gap-6">
-          {(!opened || wide) && <PersonCard name={person.name || '—'} lines={person.lines}
+          {(!opened || wide) && <PersonCard name={person.name || '—'} lines={person.lines} reading={person.reading}
             mark={role === 'player' ? <PlayerFace name={person.name || '?'} size="lg" /> : <Avatar name={person.name || '?'} src={person.photo ?? undefined} size="lg" />} />}
           <SettingsList items={items} open={opened?.id} to={id => `/settings/${id}`} label={t('settings:title')} />
         </div>
@@ -114,7 +116,7 @@ function AccountSettings({ userId }: { userId: string }) {
 
 /** Every role's Settings rows, in the one order (design rules): Your details, the role's own rows, Language,
  *  Notifications, Calendar, How Trak works, Account. And what the person's card says. */
-export function useSettingsItems(userId: string): { items: SettingsItem[]; person: { name: string; photo: string | null; lines: (string | false)[] } } {
+export function useSettingsItems(userId: string): { items: SettingsItem[]; person: { name: string; photo: string | null; lines: (string | false)[]; reading: boolean } } {
   const { user, profile, refreshProfile } = useAuth()
   const { t, language } = useLanguage()
   const role = profile?.role
@@ -285,15 +287,11 @@ export function useSettingsItems(userId: string): { items: SettingsItem[]; perso
     ...(role === 'coach' ? [{
       id: 'club', label: t('settings:club'), icon: Building2, value: coachClub || undefined,
       content: <SettingsCard>
-        {roleData === 'loading' ? <p role="status" className="py-4 text-caption text-ink-3">{t('settings:loadingProfile')}</p>
-          : roleData === 'error' ? <div role="alert" className="py-4 text-caption text-ink-3">
-              <p>{t('settings:profileLoadError')}</p>
-              <TextButton onClick={() => setLoadAttempt(value => value + 1)} className="mt-2 underline underline-offset-2">{t('common:retry')}</TextButton>
-            </div>
+        {roleData === 'error' ? <LoadAlert className="my-4" title={t('settings:profileLoadError')} onRetry={() => setLoadAttempt(value => value + 1)} />
           : <SettingsRows>
-              <SettingsRow label={t('settings:club')}>{coachClub || '—'}</SettingsRow>
-              <SettingsRow label={t('settings:ageGroup')}>{coachTeam || '—'}</SettingsRow>
-              <SettingsRow label={t('settings:role')}>{coachRoleVal || '—'}</SettingsRow>
+              {/* TRAK-990: the rows are there from the start; what they say comes into its place. */}
+              {([['club', coachClub], ['ageGroup', coachTeam], ['role', coachRoleVal]] as const).map(([row, says]) => <SettingsRow key={row} label={t(`settings:${row}`)}>
+                {roleData !== 'loading' ? says || '—' : <Outline label={t('settings:loadingProfile')}><BoneText className="w-32" /></Outline>}</SettingsRow>)}
             </SettingsRows>}
       </SettingsCard>,
     }] : []),
@@ -350,7 +348,7 @@ export function useSettingsItems(userId: string): { items: SettingsItem[]; perso
   // The person's card: a coach's role then their club; everyone else, what they are in Trak.
   const lines = role === 'coach' ? [coachRoleVal || t('settings:subtitleCoach'), coachClub]
     : [role === 'parent' ? t('settings:subtitleParent') : role === 'player' ? t('settings:subtitlePlayer') : t('settings:subtitleAcademy')]
-  return { items, person: { name: displayName, photo, lines } }
+  return { items, person: { name: displayName, photo, lines, reading: roleData === 'loading' } }
 }
 
 /** TRAK-177: a 15–17 player who agreed for themselves withdraws on Account, under its rows, as in the player look
@@ -451,14 +449,8 @@ function NotificationSwitch({ userId, column, words, hint: ownHint }: { userId: 
     }
   }
 
-  if (state === 'loading') return <p role="status" className="py-3.5 text-caption text-muted-foreground">{t('common:loading')}</p>
   if (state === 'error') {
-    return (
-      <div role="alert" className="py-3.5 text-caption text-muted-foreground">
-        <p>{t('settings:switchLoadError', { noun, label })}</p>
-        <TextButton onClick={() => setAttempt(value => value + 1)} className="mt-2">{t('common:retry')}</TextButton>
-      </div>
-    )
+    return <LoadAlert className="my-3.5" title={t('settings:switchLoadError', { noun, label })} onRetry={() => setAttempt(value => value + 1)} />
   }
   return (
     <div className="flex items-start justify-between gap-4 py-3">
@@ -466,7 +458,9 @@ function NotificationSwitch({ userId, column, words, hint: ownHint }: { userId: 
         <span className="text-caption text-ink">{label}</span>
         <span className="text-note text-ink-3">{hint}</span>
       </div>
-      <Switch aria-label={label} checked={!!on} disabled={saving} onCheckedChange={() => { void toggle() }} />
+      {/* Its place, 42 by 24 in a row's 44, until it's known whether it's on. */}
+      {state === 'loading' ? <Outline label={t('common:loading')} className="flex h-11 items-center"><Bone className="h-6 w-[42px] rounded-full" /></Outline>
+        : <Switch aria-label={label} checked={!!on} disabled={saving} onCheckedChange={() => { void toggle() }} />}
     </div>
   )
 }

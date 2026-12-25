@@ -19,11 +19,9 @@
 .shade { position: absolute; inset: 0; background: oklch(0% 0 0 / .035); pointer-events: none; }
 :global(:root[data-theme="dark"]) .shade { background: oklch(0% 0 0 / .22); }
 
-.stamp { position: absolute; top: var(--space-4); display: inline-flex; height: 2rem; align-items: center; gap: 6px; padding: 0 var(--space-3) 0 10px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--foreground); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; pointer-events: none; }
-.stamp[data-side="right"] { left: var(--space-4); border-color: color-mix(in oklab, var(--success) 32%, var(--border)); background: color-mix(in oklab, var(--success) 9%, var(--surface-raised)); }
-.stamp[data-side="right"] svg { color: var(--success); }
+.stamp { position: absolute; top: var(--space-4); display: inline-flex; height: 2rem; align-items: center; padding: 0 var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--foreground); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; pointer-events: none; }
+.stamp[data-side="right"] { left: var(--space-4); }
 .stamp[data-side="left"] { right: var(--space-4); }
-.stamp[data-side="left"] svg { color: var(--text-secondary); }
 /* Cards returning to the back of the stack carry no verdict. */
 .card:not([data-top]):not([data-flying]) .stamp { visibility: hidden; }
 

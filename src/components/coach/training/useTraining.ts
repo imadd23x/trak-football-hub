@@ -360,6 +360,8 @@ export function useClubPictures(names: readonly string[]) {
   const wanted = [...new Set(names.filter(Boolean))].sort()
   return useQuery({
     queryKey: ['club-drill-pictures', wanted],
+    // Each picture has its place already (Arriving).
+    meta: { movesNothing: true },
     enabled: wanted.length > 0,
     staleTime: 50 * 60_000,
     queryFn: async (): Promise<Record<string, string>> => {

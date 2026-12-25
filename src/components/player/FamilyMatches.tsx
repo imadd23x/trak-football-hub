@@ -7,7 +7,8 @@ import { useAuth } from '@/contexts/AuthContext'
 import { dateLocale, useTranslation } from '@/lib/i18n'
 import { dayAtTime } from '@/lib/day-at-time'
 import { LoadError, MobileShell, NavBar } from '@/components/trak'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { Arriving } from '@/components/trak/Outline'
+import { UnframedMatchesOutline } from '@/components/player/UnframedOutlines'
 import { FamilyPageTitle } from '@/components/trak/FamilyPageTitle'
 import { Button } from '@/components/arc/button/button'
 import { fetchParentEvents, fetchParentMatches } from '@/lib/parent-data'
@@ -61,10 +62,11 @@ export function FamilyMatches() {
     <MobileShell width="wide">
       <div className="pt-3 pb-4">
         <FamilyPageTitle title={t('nav:matches')} />
+        <Arriving outline={<UnframedMatchesOutline />}>
         {events.isError || matches.isError
           ? <LoadError what={t('coachMatches:matchesWhat')} retrying={events.isFetching || matches.isFetching}
               onRetry={() => { void events.refetch(); void matches.refetch() }} />
-          : events.isPending || matches.isPending ? <LoadingSkeleton label={t('coachSquad:fmMatchesLoading')} lines={4} rows={2} />
+          : events.isPending || matches.isPending ? <UnframedMatchesOutline />
           : <div className="arc grid grid-cols-[minmax(0,1fr)] gap-6 laptop:gap-8">
             <div className={column}>
               {next ? <NextMatch event={next} title={title(next)} role={roles.data?.get(next.id)}
@@ -95,6 +97,7 @@ export function FamilyMatches() {
                 open={(match, eventId) => ({ to: eventId ? `/player/event/${eventId}` : `/player/match/${match.id}` })} />
             </div>
           </div>}
+        </Arriving>
       </div>
       <NavBar role="player" activeTab={pathname} onNavigate={navigate} />
     </MobileShell>

@@ -1,20 +1,20 @@
 import { Link } from 'react-router-dom'
 import { addDays, format } from 'date-fns'
 import { ChevronRight } from 'lucide-react'
-import { gameTitle } from '@/components/coach/games/useGames'
-import { BoneList, Outline } from '@/components/coach/Outline'
+import { BoneList, Outline } from '@/components/trak/Outline'
 import { useEventTodos } from '@/components/coach/EventTodo'
-import { FOCUS, LIST, MORE, RowWhen } from '@/components/coach/pitch-ready'
-import { StatusPill } from '@/components/trak/standard/StatusPill'
-import { EVENT_COLOR, type EventRow } from '@/lib/coach-events'
+import { LIST, MORE } from '@/components/coach/pitch-ready'
+import { EventRow as SharedRow, StatusPill } from '@/components/trak/standard'
+import type { EventRow } from '@/lib/coach-events'
 import { squadName } from '@/lib/coach-week'
 import { eventPagePath } from '@/lib/event-edit'
 import { phoneEventTime } from '@/lib/event-time'
 import { evalDay } from '@/lib/evaluation'
-import { shownTitle } from '@/lib/event-title'
+import { eventName } from '@/lib/event-title'
 import { weekStatus, type WeekStatus } from '@/lib/home-todos'
 import { useTranslation } from '@/lib/i18n'
 import { weekdayDayMonth } from '@/lib/squad/format'
+import { venueName } from '@/lib/venue-link'
 import type { UpcomingEvent, UpcomingOther } from './useHomeTodos'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
@@ -27,8 +27,6 @@ import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 type Row = { row: EventRow; status: WeekStatus | 'inTodo' | 'todoDone' | null; today: boolean; from?: string }
 
-const ROW = `flex items-center gap-3 p-4 transition-colors hover:bg-raised/60 laptop:gap-4 laptop:px-5 ${FOCUS} focus-visible:ring-inset`
-const KIND = { match: 'coachSchedule:kindMatch', training: 'coachSchedule:kindTraining', other: 'coachSchedule:kindOther' } as const
 const WORD = {
   ready: 'coachHome:weekReady', draft: 'coachHome:stateDraft', noPlan: 'coachMatches:statePlan',
   logistics: 'coachMatches:stateLogistics', changes: 'coachMatches:stateChanges', inTodo: 'coachHome:upcomingInTodo',
@@ -88,23 +86,13 @@ export function UpcomingWeek({ coachId, today, week, others = null, inTodo, show
         {rows.map(item => {
           const { row, status } = item
           const kind = row.event_type === 'match' || row.event_type === 'training' ? row.event_type : 'other'
-          const word = t(KIND[kind])
           return <li key={row.id}>
-            <Link to={pageOf(row)} className={ROW}>
-              <RowWhen day={dayOf(item)} time={phoneEventTime(row).time ?? null} />
-              {/* The kind's bar sits between the time and the name, as Pen draws it. */}
-              <span aria-hidden="true" className="w-[3px] self-stretch rounded-sm" style={{ background: EVENT_COLOR[kind] }} />
-              <span className="grid min-w-0 flex-1 gap-0.5 laptop:flex laptop:items-center laptop:gap-4">
-                <span className="grid min-w-0 laptop:flex-1">
-                  <span className="break-words text-body font-medium text-ink">{row.event_type === 'match' ? gameTitle(row) : shownTitle(row)}</span>
-                  <span className="truncate text-caption text-ink-2">{showSquad && row.squad ? `${squadName(row.squad)} ${word.toLocaleLowerCase()}` : word}</span>
-                </span>
-                {status && <StatusPill tone={TONE[status]} mark={status !== 'noPlan'}>
-                  {item.from ? t('coachHome:eventTodoInFrom', { day: evalDay(item.from) }) : t(WORD[status])}
-                </StatusPill>}
-              </span>
-              <ChevronRight aria-hidden="true" size={18} className="flex-none text-ink-3" />
-            </Link>
+            <SharedRow kind={kind} day={dayOf(item)} time={phoneEventTime(row).time ?? null} name={eventName({ kind, title: row.title, opponent: row.opponent })}
+              open={props => <Link to={pageOf(row)} {...props} />}
+              sub={[showSquad && row.squad ? squadName(row.squad) : null, row.venue ? venueName(row.venue) : null].filter(Boolean).join(', ') || undefined}
+              status={status && <StatusPill tone={TONE[status]} mark={status !== 'noPlan'}>
+                {item.from ? t('coachHome:eventTodoInFrom', { day: evalDay(item.from) }) : t(WORD[status])}
+              </StatusPill>} />
           </li>
         })}
       </ul>}

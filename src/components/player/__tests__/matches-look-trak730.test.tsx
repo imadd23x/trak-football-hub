@@ -109,10 +109,10 @@ describe('TRAK-730: Matches in the player look', () => {
     renderApp('/player/matches')
     const season = await region('This season')
     expect(await within(season).findByText('3', {}, { timeout: 8000 })).toHaveClass('font-kit')
-    expect(within(within(season).getByRole('list', { name: 'Last five' })).getAllByRole('listitem').map(li => li.getAttribute('aria-label')))
+    expect(within(within(season).getByRole('list', { name: 'Last five' })).getAllByRole('img').map(mark => mark.getAttribute('aria-label')))
       .toEqual(['Won', 'Lost', 'Won', 'Drew', 'Won'])
 
-    const next = await screen.findByRole('article', { name: 'at Palm City' }, { timeout: 8000 })
+    const next = await screen.findByRole('article', { name: 'vs Palm City' }, { timeout: 8000 })
     expect((await within(next).findByText("You're starting, forward")).closest('[data-status]')).toHaveAttribute('data-status', 'good')
     expect(within(next).getByRole('link').getAttribute('href')).toBe('/player/events/ev-next')
 

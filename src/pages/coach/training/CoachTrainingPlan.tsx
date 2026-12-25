@@ -3,7 +3,7 @@ import { TOP_BAR as RAIL_TOP_BAR } from '@/components/arc/blocks/sidebar-rail/si
 import { useTranslation } from '@/lib/i18n'
 import { partName, TRAINING_WORD } from '@/lib/training/words'
 import { shown } from '@/lib/squad/trait-words'
-import { useState, type ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { CalendarDays, Check, Clock, Eye, MapPin, Notebook, Share, Users } from 'lucide-react'
 import { DRILL_DETAILS, trainingEnd, trainingMinutes } from '@/lib/training/sessions'
@@ -27,7 +27,8 @@ import { useDraftActions } from '@/components/coach/useDraftActions'
 import { Planner, type PlannerOpen } from './Planner'
 import { WhosHere } from './WhosHere'
 import { PageHeader, PageHeaderPanel, type PageHeaderAction } from '@/components/arc/blocks/page-header/page-header'
-import { ARRIVE, EventPageOutline } from '@/components/coach/Outline'
+import { Arriving } from '@/components/trak/Outline'
+import { EventPageOutline, PitchViewOutline } from '@/components/coach/EventOutlines'
 import { INNER_TITLE } from '@/components/coach/PageTop'
 import { venueName } from '@/lib/venue-link'
 import { useFeature } from '@/components/trak/parked'
@@ -35,7 +36,7 @@ import { WhoAnswered } from '@/components/coach/WhoAnswered'
 import { shortDay } from '@/lib/task-answers'
 import { shownTitle } from '@/lib/event-title'
 import { dayAtTime } from '@/lib/day-at-time'
-import { TextButton } from '@/components/trak/standard'
+import { LoadAlert } from '@/components/trak/LoadError'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-295 (Training 2/5, spec TRAK-293, mockup boards 3A and 5): a training's plan; only the coach sees it. TRAK-298
@@ -54,18 +55,22 @@ const TABS = [
   { id: 'logistics', label: 'coachMatches:actLogistics' }, { id: 'plan', label: 'coachHome:trainingPlan' }, { id: 'after', label: 'coachTraining:afterTraining' },
 ] as const
 type Tab = (typeof TABS)[number]['id']
+/** The tab the address opens. */
+const tabOf = (params: URLSearchParams): Tab => TABS.find(entry => entry.id === params.get('tab'))?.id ?? 'logistics'
 type Row = Training & EventRow
 /** The laptop's top bar is pinned above the page; the header pins under it, as a match's. */
 const TOP_BAR = `${RAIL_TOP_BAR}px`
 const icon = { size: 16, strokeWidth: 1.75, 'aria-hidden': true } as const
 const metaIcon = { size: 14, strokeWidth: 1.75, 'aria-hidden': true } as const
 
-/** The training and its plan, read together, so the page never shows "Not planned" before the plan arrives. */
-function WithTraining({ children }: { children: (training: Row, plan: Plan | null) => ReactNode }) {
+/** The training and its plan, read together, so the page never shows "Not planned" before the plan arrives; `outline`
+ *  until they and what its parts read are in (TRAK-990). */
+function WithTraining({ outline, children }: { outline: ReactNode; children: (training: Row, plan: Plan | null) => ReactNode }) {
   const { eventId } = useParams()
   const { t } = useTranslation()
   const training = useTraining(eventId)
   const plan = usePlan(eventId)
+  const loading = training.isPending || plan.isPending
   return (
     <div className="min-h-screen bg-ground pb-28">
       {/* TRAK-865 (Pen): a training's page and its pitch view are the 720 px column on a laptop; the drill pop-up has its own. */}
@@ -73,13 +78,14 @@ function WithTraining({ children }: { children: (training: Row, plan: Plan | nul
         {training.error || plan.error
           ? <div className="pt-10"><LoadError what={t('coachTraining:thisTrainingWhat')} onRetry={() => { void training.refetch(); void plan.refetch() }}
               retrying={training.isFetching || plan.isFetching} /></div>
-          : training.isPending || plan.isPending ? <EventPageOutline label={t('coachTraining:loadingTraining')} training />
-          : !training.data ? <div className="grid gap-3 pt-10">
+          : !loading && !training.data ? <div className="grid gap-3 pt-10">
               <p className="text-body text-ink-2">{t('coachTraining:notOnSchedule')}</p>
               <Link to={TRAINING_PATH} className={linkClass}>{t('coachTraining:backToTraining')}</Link>
             </div>
-          // Keyed by training: a route that only changes :eventId must never carry one plan's typing into another's.
-          : <div key={training.data.id} className={ARRIVE}>{children(training.data, plan.data)}</div>}
+          : <Arriving waiting={loading} outline={outline}>
+            {/* Keyed by training: a route that only changes :eventId must never carry one plan's typing into another's. */}
+            {!loading && training.data && <Fragment key={training.data.id}>{children(training.data, plan.data ?? null)}</Fragment>}
+          </Arriving>}
       </div>
     </div>
   )
@@ -95,7 +101,10 @@ export function ToTab({ tab }: { tab: Tab }) {
 /* ── The training's page (TRAK-456) ───────────────────────────────────────── */
 
 export function TrainingRoute() {
-  return <WithTraining>{(training, plan) => <TrainingPage training={training} plan={plan} />}</WithTraining>
+  const { t } = useTranslation()
+  const [params] = useSearchParams()
+  return <WithTraining outline={<EventPageOutline label={t('coachTraining:loadingTraining')} kind="training" tab={tabOf(params)} />}>
+    {(training, plan) => <TrainingPage training={training} plan={plan} />}</WithTraining>
 }
 
 function TrainingPage({ training, plan }: { training: Row; plan: Plan | null }) {
@@ -104,7 +113,7 @@ function TrainingPage({ training, plan }: { training: Row; plan: Plan | null }) 
   const wide = useSideMenuScreen()
   const tasksOn = useFeature('tasks')
   const [params, setParams] = useSearchParams()
-  const tab: Tab = TABS.find(entry => entry.id === params.get('tab'))?.id ?? 'logistics'
+  const tab = tabOf(params)
   const registers = useRegisters()
   const notes = useNotes()
   // TRAK-689: a draft's Publish and Delete draft, from its Logistics.
@@ -186,8 +195,7 @@ function TrainingPage({ training, plan }: { training: Row; plan: Plan | null }) 
         </PageHeaderPanel>
         <PageHeaderPanel value="after">
           <div className="grid gap-6 laptop:gap-8 pt-4">
-            {registers.error && <p role="alert" className="text-caption text-danger">{t('coachTraining:couldntCheckRegister')} <TextButton
-              className={`min-h-11 ${linkClass}`} onClick={() => void registers.refetch()}>{t('coachTraining:tryAgain')}</TextButton></p>}
+            {registers.error && <LoadAlert title={t('coachTraining:couldntCheckRegister')} onRetry={() => void registers.refetch()} retrying={registers.isFetching} />}
             <WhosHere training={training} plan={plan} onPlan={part => openPlan(part ?? null)} onSaved={() => setFresh(n => n + 1)} />
             {over && <AfterNotes training={training} planned={!!plan} onReview={() => openPlan()} />}
           </div>
@@ -245,7 +253,8 @@ const detailsLine = (practice: Practice) => DRILL_DETAILS.map(d => practice[d.ke
 /* ── View ─────────────────────────────────────────────────────────────────── */
 
 export function PitchViewRoute() {
-  return <WithTraining>{(training, plan) => <PitchView training={training} plan={plan} />}</WithTraining>
+  const { t } = useTranslation()
+  return <WithTraining outline={<PitchViewOutline label={t('coachTraining:loadingTraining')} />}>{(training, plan) => <PitchView training={training} plan={plan} />}</WithTraining>
 }
 
 /** The plan at the pitch side, on a phone: big type, one practice per row, when each starts and how long it runs. */

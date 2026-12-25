@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import { ClipboardList } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { NavBar, ONE_COLUMN } from '@/components/trak'
 import { LoadError } from '@/components/trak/LoadError'
-import { PostsOutline } from '@/components/coach/Outline'
+import { PostsOutline } from '@/components/trak/Outline'
 import { SquadBadge } from '@/components/coach/pitch-ready'
 import { PageTop } from '@/components/coach/PageTop'
 import { WhoAnswered } from '@/components/coach/WhoAnswered'
@@ -17,6 +18,7 @@ import { SentHomework } from '@/components/coach/season-plan/HomeworkParts'
 import { useFeature } from '@/components/trak/parked'
 import { usePlayItRightWords } from '@/lib/library/play-it-right-words'
 import { homeworkTitle } from '@/lib/play-it-right-homework'
+import { EmptyState } from '@/components/arc/empty-state/empty-state'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-670 board 3 (Tarek's mockup, 1 Dec; Kostas, 2 Dec): Sent tasks, its own row in the coach's menu. Every task
@@ -53,7 +55,7 @@ export default function CoachSentTasks() {
   let list
   if (sent.isError) list = <LoadError what={t('coachTasks:yourSentTasks')} onRetry={() => void sent.refetch()} retrying={sent.isFetching} />
   else if (!shown) list = <PostsOutline label={t('coachTasks:loadingSent')} />
-  else if (!shown.length) list = <p className="text-caption text-ink-2">{t('coachTasks:noneSent')}</p>
+  else if (!shown.length) list = <EmptyState className="arc" icon={<ClipboardList size={24} strokeWidth={1.5} />} title={t('coachTasks:noneSent')} />
   else list = shown.map(task => <SentCard key={task.task_id} task={task} title={homeworkTitle(task.title, words.part)} showSquad={coachSquad.everySquad} now={now} />)
 
   return (

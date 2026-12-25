@@ -59,6 +59,8 @@ function coachReads(players: Record<string, unknown>[] = PLAYERS) {
     rpc('coach_squad_season', () => []),
     // TRAK-263: the Players view's profile facts (TRAK-260).
     table('squad_player_profiles', []),
+    // TRAK-990: a player's page waits for all of its parts, so each has its answer.
+    table('coach_shared_feedback', []), table('assessment_objectives', []), table('coach_assessment_notes', []), rpc('coach_player_lines', () => []),
     // TRAK-353: the player's Can also play and roles; none.
     table('squad_player_also_plays', []), table('squad_player_roles', []),
     // TRAK-354: the player's objectives; none.
@@ -70,7 +72,9 @@ function coachReads(players: Record<string, unknown>[] = PLAYERS) {
 beforeEach(() => { localStorage.clear(); COACH = { id: `coach-250-shell-${++n}` }; signInAs(COACH) })
 afterEach(() => { cleanup(); forgetScreens(); localStorage.clear() })
 
-const tab = (name: string) => screen.findByRole('radio', { name })
+// Within the page's own tabs: the bottom bar's are tabs too, and naming each of them is slow.
+const views = () => screen.findByRole('tablist', { name: 'Squad view' }, { timeout: 5000 })
+const tab = async (name: string) => within(await views()).findByRole('tab', { name })
 // The view's own region, named after it.
 const view = (name: string) => screen.findByRole('region', { name })
 
@@ -79,26 +83,26 @@ describe('TRAK-250: the Squad shell', { timeout: 20_000 }, () => {
     const user = userEvent.setup()
     coachReads()
     renderApp('/coach/squad')
-    expect(await tab('Players')).toHaveAttribute('aria-checked', 'true')
+    expect(await tab('Players')).toHaveAttribute('aria-selected', 'true')
     expect(await view('Players')).toBeInTheDocument()
 
     // TRAK-283 (Imad, 27 Oct): Squad no longer offers Games; matches have their own Games tab.
-    expect(within(screen.getByRole('radiogroup', { name: 'Squad view' })).getAllByRole('radio').map(t => t.textContent)).toEqual(['Players', 'Attributes', 'Availability'])
-    await user.click(screen.getByRole('radio', { name: 'Availability' }))
-    expect(screen.getByRole('radio', { name: 'Availability' })).toHaveAttribute('aria-checked', 'true')
+    expect(within(screen.getByRole('tablist', { name: 'Squad view' })).getAllByRole('tab').map(t => t.textContent)).toEqual(['Players', 'Attributes', 'Availability'])
+    await user.click(await tab('Availability'))
+    expect(await tab('Availability')).toHaveAttribute('aria-selected', 'true')
     expect(window.location.search).toContain('tab=availability')
     expect(await view('Availability')).toBeInTheDocument()
 
     cleanup()
     renderApp('/coach/squad?tab=attributes')
-    expect(await tab('Attributes')).toHaveAttribute('aria-checked', 'true')
-    expect(screen.getByRole('radio', { name: 'Players' })).toHaveAttribute('aria-checked', 'false')
+    expect(await tab('Attributes')).toHaveAttribute('aria-selected', 'true')
+    expect(await tab('Players')).toHaveAttribute('aria-selected', 'false')
 
     // Snapshot left (TRAK-263) and Games (TRAK-283); an old link to either, or nonsense, opens Players.
     for (const old of ['snapshot', 'nonsense', 'season', 'games']) {
       cleanup()
       renderApp(`/coach/squad?tab=${old}`)
-      expect(await tab('Players')).toHaveAttribute('aria-checked', 'true')
+      expect(await tab('Players')).toHaveAttribute('aria-selected', 'true')
     }
   })
 
@@ -123,7 +127,7 @@ describe('TRAK-250: the Squad shell', { timeout: 20_000 }, () => {
     expect(screen.queryByRole('button', { name: /^Nia Rehearsal/ })).toBeNull()
   })
 
-  it('a failed roster read shows Try again, never an empty squad', async () => {
+  it('a failed roster read shows Retry, never an empty squad', async () => {
     const user = userEvent.setup()
     coachReads()
     let failing = true
@@ -134,7 +138,7 @@ describe('TRAK-250: the Squad shell', { timeout: 20_000 }, () => {
     expect(screen.queryByText('Your squad is being prepared')).toBeNull()
 
     failing = false
-    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
     const panel = await screen.findByRole('region', { name: 'Players' })
     expect(await within(panel).findByRole('button', { name: /^Nia Rehearsal/ })).toBeInTheDocument()
     expect(screen.queryByText("Couldn't load your squad")).toBeNull()
@@ -178,7 +182,7 @@ describe('TRAK-250: the Squad shell', { timeout: 20_000 }, () => {
     await act(async () => { await new Promise(r => setTimeout(r, 100)) })
     expect(screen.getByText("Couldn't load your squad")).toBeInTheDocument()
     expect(screen.queryByText('Your squad is being prepared')).toBeNull()
-    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
     expect(await within(await screen.findByRole('region', { name: 'Players' })).findByRole('button', { name: /^Nia Rehearsal/ })).toBeInTheDocument()
   })
 
@@ -202,7 +206,7 @@ describe('TRAK-250: the Squad shell', { timeout: 20_000 }, () => {
       }),
     )
     renderApp('/coach/squad')
-    await screen.findByRole('radio', { name: 'Players' })
+    await tab('Players')
     await screen.findByRole('status')
     expect(screen.queryByRole('button', { name: /^Nia Rehearsal/ })).toBeNull()
     release()
@@ -211,7 +215,7 @@ describe('TRAK-250: the Squad shell', { timeout: 20_000 }, () => {
   })
 
   // A failed consent check is a failed read: the squad is never listed as if every child could be assessed.
-  it('a failed consent check shows Try again, never the children as ready', async () => {
+  it('a failed consent check shows Retry, never the children as ready', async () => {
     coachReads()
     server.use(rpc('coach_squad_player_consent_required', () => ({ status: 500, body: { message: 'synthetic failure' } })))
     renderApp('/coach/squad')
@@ -576,7 +580,8 @@ describe('TRAK-250: Availability tab', { timeout: 20_000 }, () => {
     expect(within(panel).getByText('Leo M. confirmed')).toBeInTheDocument()
   })
 
-  it('while a toggle is pending the buttons stay focusable and ignore taps', async () => {
+  // TRAK-991: a tick shows first. The child moves while the save is still on its way, and the next one can be ticked too.
+  it('a child moves before the server answers, and another can be ticked meanwhile', async () => {
     const user = userEvent.setup()
     availabilityReads({ confirmed: { 'ev-1': ['c1'] } })
     let release!: () => void
@@ -590,11 +595,11 @@ describe('TRAK-250: Availability tab', { timeout: 20_000 }, () => {
     renderApp('/coach/squad?tab=availability')
     const panel = await screen.findByRole('region', { name: 'Availability' })
     await user.click(await within(await columnLater(panel, 'Not confirmed')).findByRole('button', { name: /Leo M\./ }))
-    const rayan = child(panel, 'Not confirmed', /Rayan S\./)!
-    await waitFor(() => expect(rayan).toHaveAttribute('aria-disabled', 'true'))
-    expect(rayan).not.toBeDisabled()
-    await user.click(rayan)
-    expect(calls).toHaveLength(1)
+    await waitFor(() => expect(child(panel, 'Confirmed', /Leo M\./)).not.toBeNull())
+    await user.click(child(panel, 'Not confirmed', /Rayan S\./)!)
+    await waitFor(() => expect(child(panel, 'Confirmed', /Rayan S\./)).not.toBeNull())
+    expect(calls).toHaveLength(2)
+    expect(panel).toHaveTextContent('3 confirmed, 1 not confirmed')
     release()
   })
 
@@ -615,16 +620,16 @@ describe('TRAK-250: Availability tab', { timeout: 20_000 }, () => {
     await waitFor(() => expect(child(panel, 'Not confirmed', /Leo M\./)).not.toBeNull())
   })
 
-  it('a refused confirm stays put', async () => {
+  it('a refused confirm goes back, and a toast says why', async () => {
     const user = userEvent.setup()
     availabilityReads({ confirmed: { 'ev-1': ['c1'] } })
-    server.use(rpc('confirm_event_attendance', () => ({ status: 403, body: { message: 'This event has ended' } })))
+    server.use(rpc('confirm_event_attendance', () => ({ status: 403, body: { code: '42501', message: 'This event has ended' } })))
     renderApp('/coach/squad?tab=availability')
     const panel = await screen.findByRole('region', { name: 'Availability' })
     await user.click(await within(await columnLater(panel, 'Not confirmed')).findByRole('button', { name: /Leo M\./ }))
 
-    expect(await within(panel).findByRole('alert')).toHaveTextContent('This event has ended')
-    expect(child(panel, 'Not confirmed', /Leo M\./)).not.toBeNull()
+    expect(await screen.findByText('This event has ended')).toBeInTheDocument()
+    await waitFor(() => expect(child(panel, 'Not confirmed', /Leo M\./)).not.toBeNull())
     expect(child(panel, 'Confirmed', /Leo M\./)).toBeNull()
   })
 
@@ -712,7 +717,7 @@ describe('TRAK-250: Availability tab', { timeout: 20_000 }, () => {
     })
   }
 
-  it('a failed confirmations read shows Try again, never everyone as not confirmed', async () => {
+  it('a failed confirmations read shows Retry, never everyone as not confirmed', async () => {
     const user = userEvent.setup()
     const state = availabilityReads({ confirmed: { 'ev-1': ['c1'] } })
     let failing = true
@@ -725,11 +730,11 @@ describe('TRAK-250: Availability tab', { timeout: 20_000 }, () => {
     expect(within(panel).queryByRole('region', { name: 'Not confirmed' })).toBeNull()
 
     failing = false
-    await user.click(within(panel).getByRole('button', { name: 'Try again' }))
+    await user.click(within(panel).getByRole('button', { name: 'Retry' }))
     expect(await within(await columnLater(panel, 'Confirmed')).findByRole('button', { name: /Zayd B\./ })).toBeInTheDocument()
   })
 
-  it('a failed events read shows Try again, never "No upcoming events"', async () => {
+  it('a failed events read shows Retry, never "No upcoming events"', async () => {
     availabilityReads()
     server.use(http.get(`${SUPABASE_URL}/rest/v1/coach_calendar_events`, () => HttpResponse.json({ message: 'unavailable' }, { status: 500 })))
     renderApp('/coach/squad?tab=availability')

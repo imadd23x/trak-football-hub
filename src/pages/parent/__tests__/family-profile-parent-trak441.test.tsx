@@ -130,8 +130,8 @@ describe("TRAK-441 slice 6, TRAK-992: the parent's Profile", () => {
     expect(within(login).getByText('giourkas2')).toBeInTheDocument()
     expect(within(login).getByRole('button', { name: 'Set a new password' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: "Vasilis's login" })).toBeNull()
-    // The way back to Profile.
-    expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/parent/profile')
+    // The way back to Profile, once the page's outline, which has it too, is gone (TRAK-990).
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/parent/profile'))
     expectNothingHeldBack()
   })
 

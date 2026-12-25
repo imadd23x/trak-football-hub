@@ -45,10 +45,11 @@ export function SeasonSoFarTiles({ data, to }: { data: Awaited<ReturnType<typeof
   const { t } = useTranslation()
   const stats: [string, number | string][] = [[t('family:tileMatches'), data.matches], [t('family:tileStarts'), data.starts]]
   if (data.training) stats.push([t('family:tileTraining'), data.training])
-  const cols = `grid gap-3 ${stats.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`
+  // TRAK-989: the counts in kit lettering; where three tiles are too narrow for "21/24", the last takes a row of its own.
+  const cols = 'flex flex-wrap gap-3 [&>*]:min-w-[7.5rem] [&>*]:flex-1'
   const tile = 'block rounded-2xl border border-line bg-surface p-5 laptop:p-6'
   const name = 'block text-caption text-ink-3'
-  const number = 'mt-1 block text-card font-medium leading-tight tracking-[-0.01em] text-ink tabular-nums'
+  const number = 'mt-2 block font-kit kit-card leading-none text-ink'
   // A link can't sit inside a <dl>, so linked tiles are a list, each tile one link ("Matches 0").
   if (to) return <ul className={`${cols} m-0 list-none p-0`}>{stats.map(([label, value]) => <li key={label}>
     <Link to={to} className={`${tile} hover:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}>

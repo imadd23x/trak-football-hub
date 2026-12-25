@@ -33,7 +33,7 @@ export function PhotoCard({ id, kind, href, heading, day, time, title, details, 
 }) {
   const { i18n } = useTranslation()
   return (
-    <section aria-labelledby={id} data-event-photo
+    <section aria-labelledby={id} data-event-photo data-press=""
       className="arc relative isolate flex min-h-[340px] bg-ground min-w-0 flex-col gap-8 overflow-hidden rounded-2xl p-5 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_40px_rgb(15_46_36/0.25)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-6">
       <img src={`/events/${PHOTO[kind]}.jpg`} srcSet={`/events/${PHOTO[kind]}-phone.jpg 720w, /events/${PHOTO[kind]}.jpg 1280w`}
         sizes="(min-width: 1024px) 75vw, 100vw" alt="" aria-hidden="true" decoding="async"
@@ -42,7 +42,7 @@ export function PhotoCard({ id, kind, href, heading, day, time, title, details, 
       <div className="z-10 grid min-w-0 justify-items-start gap-1">
         <p className="text-caption text-ink">{day}</p>
         <p className="font-kit kit-hero leading-[0.9] text-ink">{time ?? '–'}</p>
-        <Link to={href} className="mt-1 break-words text-card font-medium leading-tight text-ink after:absolute after:inset-0 after:content-['']">{title}</Link>
+        <Link to={href} data-cover="" className="mt-1 break-words text-card font-medium leading-tight text-ink after:absolute after:inset-0 after:content-['']">{title}</Link>
         {details && <p className="text-caption text-ink">{details}</p>}
         {academy && <p className="text-note text-ink">{academy}</p>}
       </div>

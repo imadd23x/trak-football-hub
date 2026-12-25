@@ -68,7 +68,7 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); window.matchMedia = realMatchMedia; vi.restoreAllMocks(); delete document.documentElement.dataset.layout })
 
-const row = (region: HTMLElement, name: RegExp) => within(region).getByRole('link', { name })
+const row = (region: HTMLElement, name: RegExp) => within(region).getByRole('link', { name }).closest('article')!
 
 describe("TRAK-441 slice 4: the parent's Events in the coach's look", () => {
   it('a phone: the title, the child, and day tiles grouped by week, each with what changed', async () => {
@@ -79,19 +79,25 @@ describe("TRAK-441 slice 4: the parent's Events in the coach's look", () => {
     expect(screen.getByRole('button', { name: /Giourkas Seitaridis/ })).toBeInTheDocument()
 
     const parkview = row(thisWeek, /vs Parkview Athletic U16/)
-    expect(parkview).toHaveAttribute('href', '/parent/event/ev-parkview')
+    expect(within(parkview).getByRole('link')).toHaveAttribute('href', '/parent/event/ev-parkview')
     expect(parkview).toHaveTextContent(format(new Date(), 'EEE'))
-    expect(parkview).toHaveTextContent('23:30, Home')
+    expect(parkview).toHaveTextContent('23:30')
+    expect(parkview).toHaveTextContent('Rehearsal Park')
+    // TRAK-989: a guardian answers from the row, as a player does.
+    expect(await within(parkview).findByRole('button', { name: "Can't make it" })).toBeInTheDocument()
     expect(await within(parkview).findByText('Giourkas starts')).toBeInTheDocument()
 
     const next = screen.getByRole('region', { name: 'Next week' })
     const monday = row(next, /^Mon/)
-    expect(monday).toHaveTextContent(`Mon${format(nextMonday, 'd')}Training18:30, Rehearsal Park`)
+    expect(monday).toHaveTextContent(`Mon ${format(nextMonday, 'd MMM')}18:30Training`)
+    expect(monday).toHaveTextContent('Rehearsal Park')
     expect(within(monday).getByText('Time changed')).toBeInTheDocument()
     expect(await within(row(next, /^Wed/)).findByText('Can’t make it sent')).toBeInTheDocument()
+    expect(within(row(next, /^Wed/)).queryByRole('button')).toBeNull()
     expect(within(row(next, /^Fri/)).getByText('Cancelled')).toBeInTheDocument()
+    expect(within(row(next, /^Fri/)).queryByRole('button')).toBeNull()
     const riverside = row(next, /vs Riverside Academy U16/)
-    expect(riverside).toHaveTextContent('10:00, Away')
+    expect(riverside).toHaveTextContent('10:00')
     expect(within(riverside).queryByText(/starts|Changed|Cancelled|sent/)).toBeNull()
   })
 
@@ -101,7 +107,7 @@ describe("TRAK-441 slice 4: the parent's Events in the coach's look", () => {
     const played = await screen.findByRole('region', { name: 'Previous matches' }, { timeout: 5000 })
     const lakeside = await within(played).findByRole('link', { name: /vs Lakeside FC U16/ })
     expect(lakeside).toHaveAttribute('href', '/parent/event/ev-lakeside')
-    expect(within(lakeside).getByText('Won 2–1')).toBeInTheDocument()
+    expect(within(lakeside).getByText('2–1')).toHaveClass('font-kit')
     expect(await screen.findByText('Pressing')).toBeInTheDocument()
   })
 

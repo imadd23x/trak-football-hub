@@ -135,6 +135,7 @@
   "pirNeverHomework": "This topic is never homework",
   "pirTopicSquadOnly": "This topic goes to the whole squad",
   "pirTopicRounds": "Send the rounds of that topic",
+  "pirWhyLength": "Why it helps is up to 90 characters",
   "pirBestPlayerOnly": "Only a player keeps their own best",
   "pirNoBest": "This round keeps no best",
   "pirBestNumber": "Enter a number from 0 to 999"

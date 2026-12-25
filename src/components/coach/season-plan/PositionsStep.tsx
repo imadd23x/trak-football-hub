@@ -8,7 +8,7 @@ import { Button } from '@/components/arc/button/button'
 import { Progress } from '@/components/arc/progress/progress'
 import { RadioCards } from '@/components/arc/radio-cards/radio-cards'
 import { LoadError } from '@/components/trak/LoadError'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { PositionsOutline } from './StepOutlines'
 import { PlayerFace } from '@/components/trak/PlayerFace'
 import { useSquadRoster } from '@/components/coach/squad/useSquadRoster'
 import { PositionAndRolesSheet } from '@/components/coach/squad/PositionAndRolesSheet'
@@ -117,7 +117,7 @@ export function PositionsStep({ coachId, squad, plan, onBack, onNext }: {
   )
 
   if (roster.error) return <LoadError what={t('seasonPlan:yourSquadWhat')} onRetry={roster.retry} />
-  if (roster.isPending) return <LoadingSkeleton label={t('seasonPlan:loadingSquad')} lines={4} className="pt-2" />
+  if (roster.isPending) return <PositionsOutline label={t('seasonPlan:loadingSquad')} asking={!answer} />
   const board = positionsBoard(roster.players, roster.consentPending)
   // TRAK-795: Not yet watches only the players still without a position.
   const unplacedIds = board.unplaced.map(p => p.id)

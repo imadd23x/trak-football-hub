@@ -94,7 +94,7 @@ for (const [width, height, label] of [[1440, 900, 'laptop'], [390, 844, 'phone']
 
     const tonight = page.getByRole('region', { name: 'Tonight' })
     await expect(tonight.getByRole('article', { name: 'Transition games' })).toBeVisible()
-    await expect(tonight.getByText("You're going")).toBeVisible()
+    await expect(tonight.getByRole('button', { name: "Can't make it" })).toBeVisible()
 
     const from = page.getByRole('region', { name: /From Coach Xabi Alonso/ })
     await expect(from.getByLabel('2 waiting')).toHaveText('2')

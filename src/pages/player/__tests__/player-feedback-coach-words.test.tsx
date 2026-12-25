@@ -114,7 +114,7 @@ describe('PlayerFeedback — the tap-through agrees with the home card', () => {
   it('reports a failure, not "still writing", when the shared read errors', async () => {
     sharedReply = { status: 500, body: { message: 'synthetic failure' } }
     renderAt()
-    expect(await screen.findByText(/couldn't load feedback/i)).toBeInTheDocument()
+    expect(await screen.findByText(/couldn’t load feedback/i)).toBeInTheDocument()
     expect(screen.queryByText(/still writing your feedback/i)).not.toBeInTheDocument()
   })
 
@@ -132,7 +132,7 @@ describe('PlayerFeedback — the tap-through agrees with the home card', () => {
   it('retries a failed manual read and records an open only after displaying the message', async () => {
     sharedReply = { status: 500, body: { message: 'synthetic failure' } }
     renderAt()
-    await screen.findByText(/couldn't load feedback/i)
+    await screen.findByText(/couldn’t load feedback/i)
     expect(trackEvent).not.toHaveBeenCalled()
     sharedReply = { status: 200, body: { body: COACH_WORDS } }
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
@@ -162,7 +162,7 @@ describe('PlayerFeedback — the tap-through agrees with the home card', () => {
     view.rerender(<MemoryRouter initialEntries={[`/player/feedback/${assessmentId}`]}>
       <Routes><Route path="/player/feedback/:assessmentId" element={<PlayerFeedback />} /></Routes>
     </MemoryRouter>)
-    await screen.findByText(result === 'withdrawn' ? /still writing your feedback/i : /couldn't load feedback/i)
+    await screen.findByText(result === 'withdrawn' ? /still writing your feedback/i : /couldn’t load feedback/i)
     expect(screen.queryByText(COACH_WORDS)).not.toBeInTheDocument()
   })
 })

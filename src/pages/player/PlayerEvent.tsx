@@ -1,16 +1,19 @@
 import { useNavigate, useParams } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { useTranslation } from '@/lib/i18n'
 import { MobileShell, NavBar, LoadError } from '@/components/trak'
-import { useOpenedEvent, useReportsOwnAbsence, type EventKind } from '@/lib/player-events'
+import { useOpenedEvent, useReportsOwnAbsence, type EventKind, type PlayerEvent as Event } from '@/lib/player-events'
 import { EventDetails } from '@/components/player/EventDetails'
 import { CantMakeIt } from '@/components/parent/CantMakeIt'
 import { SharedGamePlan } from '@/components/player/SharedGamePlan'
 import { SharedGameReview } from '@/components/player/SharedGameReview'
 import { useEventBack } from '@/lib/event-back'
 import { useFamilyLook } from '@/components/trak/FamilyFrame'
-import { FamilyMatch } from '@/components/player/FamilyMatch'
+import { FamilyMatch, FamilyMatchOutline } from '@/components/player/FamilyMatch'
+import { Arriving } from '@/components/trak/Outline'
+import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { eventTimeZone, useMyTasks, useSeenOnOpen } from '@/lib/tasks'
 import { UpdatedBadge } from '@/components/trak/UpdatedBadge'
 import { TrainingPlan } from '@/components/player/TrainingPlan'
@@ -35,8 +38,10 @@ export default function PlayerEvent() {
   const { t } = useTranslation()
   const { current, retry } = useOpenedEvent(user?.id, id)
   const forThemselves = useReportsOwnAbsence(user?.id)
+  // TRAK-990: what it is before it's in, from the Matches tab's list if that was read.
+  const listed = useQueryClient().getQueryData<Event[]>(['player', user?.id, 'upcoming'])?.find(event => event.id === id)
   // TRAK-649: opened with no screen before it, Back goes to the event's own tab, the one the bottom menu marks.
-  const tab = current?.event ? TAB[current.event.kind] : '/player/matches'
+  const tab = TAB[current?.event?.kind ?? listed?.kind ?? 'match']
   const backTo = useEventBack(tab)
   // TRAK-580: opening it records that they saw the coach's latest change. TRAK-671: on this visit the page says
   // "Updated 12 Nov", the day the coach changed it on the academy's clock (a cancellation says so itself).
@@ -52,13 +57,10 @@ export default function PlayerEvent() {
     </TextButton>
   )
 
+  const outline = look ? <FamilyMatchOutline kind={listed?.kind} as="player" back={backTo} /> : <LoadingSkeleton label={t('family:evLoading')} lines={4} />
   let body: JSX.Element
   if (!current) {
-    body = (
-      <div className="flex items-center justify-center h-[50vh]" role="status" aria-label={t('family:evLoading')}>
-        <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-      </div>
-    )
+    body = outline
   } else if (current.failed) {
     body = <LoadError what={t('family:evThisWhat')} onRetry={retry} />
   } else if (!current.event) {
@@ -78,15 +80,19 @@ export default function PlayerEvent() {
   // TRAK-441 slices 3.3 and 7, behind family_look: the coach's page header; a match's has tabs, any other event's is Logistics.
   const inLook = look && user && current?.event ? current.event : null
   return (
-    <MobileShell width={inLook ? 'wide' : 'page'}>
-      {inLook ? <div className="pb-28"><FamilyMatch event={inLook} changes={changes} updated={updated} child={{ id: user!.id, name: '' }} as="player" back={backTo} under={tab}
-        cantMakeIt={forThemselves && <CantMakeIt event={inLook} child={{ id: user!.id, name: 'you' }} self />}>
-        <TrainingPlan event={inLook} />
-      </FamilyMatch></div>
-        : <div className="pt-12 pb-28 space-y-5">
-          {back}
-          {body}
-        </div>}
+    <MobileShell width={look ? 'wide' : 'page'}>
+      <div className={look ? 'pb-28' : 'pt-12 pb-28 space-y-5'}>
+        {!look && back}
+        <Arriving key={id} waiting={!current} outline={outline}>
+          {inLook ? <FamilyMatch event={inLook} changes={changes} updated={updated} child={{ id: user!.id, name: '' }} as="player" back={backTo} under={tab}
+            cantMakeIt={forThemselves && <CantMakeIt event={inLook} child={{ id: user!.id, name: 'you' }} self />}>
+            <TrainingPlan event={inLook} />
+          </FamilyMatch>
+            // The look's page and its outline have their own way back; an event that couldn't be read or isn't there has none.
+            : look && current ? <div className="grid gap-5 pt-3">{back}{body}</div>
+              : <div className={look ? undefined : 'space-y-5'}>{body}</div>}
+        </Arriving>
+      </div>
       <NavBar role="player" activeTab={tab} onNavigate={navigate} />
     </MobileShell>
   )

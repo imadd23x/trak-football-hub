@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo, useRef, type ReactNode } from 'react'
-import { ARRIVE, Bone, BoneList } from '@/components/coach/Outline'
+import { ARRIVE, Bone, BoneEvents, BoneText, Outline } from '@/components/trak/Outline'
+import { DayBones } from '@/components/coach/CoachOutlines'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, ChevronLeft, ChevronRight, Pencil, Send, Trash2, Ban, X, FileUp, ExternalLink, MapPin, ClipboardCheck, ClipboardList, CalendarDays } from 'lucide-react'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
@@ -27,7 +28,7 @@ import { QuickAdd } from '@/components/coach/QuickAdd'
 import { useGameEvaluations } from '@/components/coach/games/useGames'
 import { useFeature, useParked } from '@/components/trak/parked'
 import {
-  CANCELLED_COLOR, COMPETITIONS, DURATIONS, clashMessage, draftClashes, EVENT_COLOR, lockedMessage, startedLocked, FAMILY_NOTE_MAX, WEEKDAYS, blankForm, canDelete, cancelPatch, dateAsDay, dayAsDate, formatEventDay,
+  COMPETITIONS, DURATIONS, clashMessage, draftClashes, lockedMessage, startedLocked, FAMILY_NOTE_MAX, WEEKDAYS, blankForm, canDelete, cancelPatch, dateAsDay, dayAsDate, formatEventDay,
   isCancelled, pastDateProblem, seriesDates, thisAndFollowing, whatProblem,
   type Clash, type EventKind, type EventRow, type Repeat,
 } from '@/lib/coach-events'
@@ -40,7 +41,7 @@ import { WeekPicker, type WeekDay, type WeekEvent } from '@/components/arc/block
 import { weekDays } from '@/components/trak/WeekStrip'
 import { weekdayDayMonth } from '@/lib/squad/format'
 import { addDays, format, parseISO } from 'date-fns'
-import { CARD, LIST, LIST_ROW, ROW_BAR, RowWhen, SectionHeading, SquadBadge } from '@/components/coach/pitch-ready'
+import { CARD, LIST, SectionHeading, SquadBadge } from '@/components/coach/pitch-ready'
 import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { TimePicker } from '@/components/arc/time-picker/time-picker'
 import { Stepper } from '@/components/arc/stepper/stepper'
@@ -63,13 +64,12 @@ import {
   KIND_LABEL, eventPagePath, failed, font, inSeries, inputClass, type Scope,
 } from '@/lib/event-edit'
 import { useNotedTrainings } from '@/components/coach/training/useTraining'
-import { MorphBlock, SkeletonMorph } from '@/components/arc/skeleton-morph/skeleton-morph'
 import { currentLanguage, dateLocale, i18n, useLanguage } from '@/lib/i18n'
 import { PageTitle } from '@/components/coach/PageTop'
-import { shownTitle } from '@/lib/event-title'
+import { eventName, shownTitle } from '@/lib/event-title'
 import { OnlyYou } from '@/components/coach/games/OnlyYou'
 import { Alert } from '@/components/arc/alert/alert'
-import { IconButton, RowButton } from '@/components/trak/standard'
+import { EventRow as SharedRow, IconButton, RowButton } from '@/components/trak/standard'
 
 /* TRAK-127 (J8.4): the coach creates, edits and cancels events. A save is a
    draft only the coach sees; Publish sends it to families (Imad, 9 Oct). Once
@@ -103,17 +103,8 @@ type CalEvent = {
 
 // ── Colours ──────────────────────────────────────────────────────────────────
 
-const TYPE_COLOR: Record<ShownType, string> = EVENT_COLOR
-/** TRAK-461: an event card's usual height, and its placeholder filling the column as the card does. */
-const EVENT_CARD = 140
-const FILL = { width: '100%' }
-
 /* The season plan's pitch-ready look: cards, buttons, headings and an event's status words from pitch-ready.tsx. */
-
-
 const TYPE_LABEL: Record<ShownType, string> = { ...KIND_LABEL, tournament: 'Tournament' }
-/** TRAK-407: each type's word in the language showing. */
-const TYPE_WORD = { match: 'coachSchedule:kindMatch', training: 'coachSchedule:kindTraining', other: 'coachSchedule:kindOther', tournament: 'coachSchedule:kindTournament' } as const satisfies Record<ShownType, string>
 
 // ── Calendar helpers ─────────────────────────────────────────────────────────
 
@@ -222,6 +213,7 @@ export default function CoachSchedule() {
   const [loadFailed, setLoadFailed] = useState(false)
   // TRAK-335: until the first read answers, the day shows a skeleton, not "Nothing planned".
   const [loaded, setLoaded] = useState(false)
+  const loading = !loaded && !loadFailed
   const [retrying, setRetrying] = useState(false)
 
   const [sheet, setSheet] = useState<Sheet>({ kind: 'closed' })
@@ -330,9 +322,6 @@ export default function CoachSchedule() {
 
 
   const selectedEvents = byDate[selected] ?? []
-
-  // TRAK-272: each card's sheet trigger (its title), so a tap anywhere on the card opens it.
-  const cardTriggers = useRef(new Map<string, HTMLButtonElement>())
 
   // TRAK-255: a day waits for the coach while an event that has started has no register (training,
   // other) or no match log (match): the same rules as its Take register and Log match buttons.
@@ -544,6 +533,8 @@ export default function CoachSchedule() {
               <PageTitle>{t('nav:events')}</PageTitle>
               <SquadBadge>{everySquad ? t('coachHome:allSquads') : squadName(coachSquad.squad)}</SquadBadge>
               {/* TRAK-154: the drafts waiting are the box under the month; with none, this says so. */}
+              {/* TRAK-990: its place while the events load; on a phone it's a line under the title. */}
+              {loading && <Bone className="h-[26px] w-[122px] rounded-full" />}
               {eventsOn && loaded && drafts.length === 0 && <StatusPill tone="done" on="page">{t('coachSchedule:allPublished')}</StatusPill>}
             </div>
             {/* TRAK-162: the CSV import is parked; no coach is offered it. */}
@@ -565,7 +556,7 @@ export default function CoachSchedule() {
         {/* TRAK-876 (Imad, 17 Dec): Arc's week picker, as on Home, in place of the month (TRAK-574's MonthStrip). The
             picked day is the page's: its events are the cards under it, and the arrows move it a week. */}
         <WeekPicker strip title={new Intl.DateTimeFormat(currentLanguage() === 'en' ? 'en-GB' : currentLanguage(), { month: 'long', year: 'numeric' }).format(parseISO(selected))}
-          days={week} loading={!loaded && !loadFailed} value={selected} onDayChange={setSelected} onPrevWeek={() => moveWeek(-7)} onNextWeek={() => moveWeek(7)}
+          days={week} loading={loading} value={selected} onDayChange={setSelected} onPrevWeek={() => moveWeek(-7)} onNextWeek={() => moveWeek(7)}
           actions={<Button variant="ghost" size="sm" disabled={selected === toDateStr(today)} onClick={() => setSelected(toDateStr(today))}>{t('coachHome:today')}</Button>} />
 
         {/* TRAK-852: a white card whose triangle says it waits, as Pen draws it; it was an amber box. */}
@@ -588,21 +579,18 @@ export default function CoachSchedule() {
             {loaded && <span className="text-caption text-ink-3">{t('coachSchedule:eventCount', { count: selectedEvents.length })}</span>}
           </div>
 
-          {/* TRAK-461: while the events load, two placeholders the size of an event's card grow into the day's cards. */}
-          <SkeletonMorph loading={!loaded && !loadFailed} stagger={0} loadingLabel={t('coachSchedule:scheduleLoading')}>
-          {!loaded && !loadFailed ? <div className="grid gap-4">{[0, 1].map(index => <MorphBlock key={index} height={EVENT_CARD} radius={16} style={FILL} />)}</div>
-          : selectedEvents.length === 0 ? (
+          {loading ? <Outline label={t('coachSchedule:scheduleLoading')}><DayBones /></Outline> : <div className={ARRIVE}>{selectedEvents.length === 0 ? (
             // TRAK-432: Arc's empty state; the frame's "+" is the button, named as this screen shows it.
-            <div className="grid gap-4"><MorphBlock key={0} height={EVENT_CARD} radius={16} style={FILL}><div className={`${CARD} arc`}>
+            <div className={`${CARD} arc`}>
               <EmptyState icon={<CalendarDays size={24} strokeWidth={1.5} />} title={t('coachSchedule:nothingPlanned')}
                 description={t(wide ? 'coachSchedule:addWithCreate' : 'coachSchedule:addWithPlus')} />
-            </div></MorphBlock></div>
+            </div>
           ) : (
             <ul className={LIST}>
-              {selectedEvents.map((ev, index) => {
+              {selectedEvents.map(ev => {
                 const row = ev.row
                 // TRAK-413: Trak's own "Training" and "vs …" in the language showing; the coach's title as typed.
-                const evTitle = shownTitle({ title: ev.title, opponent: row?.opponent })
+                const evTitle = eventName({ kind: ev.type, title: ev.title, opponent: row?.opponent })
                 const cancelled = !!row && isCancelled(row)
                 // TRAK-255: the state in words (its pill's tone is below); a draft is a dashed card only the coach sees.
                 const state = !row ? null
@@ -623,21 +611,21 @@ export default function CoachSchedule() {
                 const items: ButtonGroupItem[] = []
                 // TRAK-426, TRAK-783: an old log (no event behind it) is read, no longer edited; its editor is gone.
                 if (row) {
-                  if (!row.published && !cancelled) items.push({ id: 'publish', label: t('coachSchedule:publishNamed', { title: shownTitle(row) }), content: t('coachHome:publish'), icon: <Send />, onSelect: () => publish(row) })
-                  if (!registerProblem(row)) items.push({ id: 'register', label: t('coachSchedule:registerFor', { action: sessionId ? t('coachSchedule:editRegister') : t('coachHome:takeRegister'), title: shownTitle(row) }),
+                  if (!row.published && !cancelled) items.push({ id: 'publish', label: t('coachSchedule:publishNamed', { title: evTitle }), content: t('coachHome:publish'), icon: <Send />, onSelect: () => publish(row) })
+                  if (!registerProblem(row)) items.push({ id: 'register', label: t('coachSchedule:registerFor', { action: sessionId ? t('coachSchedule:editRegister') : t('coachHome:takeRegister'), title: evTitle }),
                     content: sessionId ? t('coachSchedule:register') : t('coachHome:takeRegister'), icon: <ClipboardCheck />, onSelect: guarded(() => setSheet({ kind: 'register', row })) })
                   // TRAK-499: where Games is off, no Log match into the old log either (Imad, 20 Nov).
                   // TRAK-288: where Games is on, the match's evaluation replaces the match log.
                   if (row.event_type === 'match' && row.published && !cancelled && started && games) items.push(evaluations.data?.get(row.id)?.publishedAt
-                    ? { id: 'match', label: t('coachSchedule:viewReviewOf', { title: shownTitle(row) }), content: t('coachHome:viewReview'), icon: <ClipboardList />, onSelect: () => navigate(`/coach/matches/${row.id}?tab=evaluation`) }
-                    : { id: 'match', label: t('coachSchedule:evaluateNamed', { title: shownTitle(row) }), content: t('coachHome:evaluate'), icon: <ClipboardList />, onSelect: () => navigate(`/coach/matches/${row.id}?tab=evaluation`) })
+                    ? { id: 'match', label: t('coachSchedule:viewReviewOf', { title: evTitle }), content: t('coachHome:viewReview'), icon: <ClipboardList />, onSelect: () => navigate(`/coach/matches/${row.id}?tab=evaluation`) }
+                    : { id: 'match', label: t('coachSchedule:evaluateNamed', { title: evTitle }), content: t('coachHome:evaluate'), icon: <ClipboardList />, onSelect: () => navigate(`/coach/matches/${row.id}?tab=evaluation`) })
                   // TRAK-139, TRAK-168: the phone's share sheet (Viber or WhatsApp; WhatsApp's link without one). Trak sends nothing.
-                  if (shareText) items.push({ id: 'share', label: t('coachSchedule:shareNamed', { title: shownTitle(row) }), content: t('coachSchedule:share'), icon: <ShareIcon size={16} tight />, onSelect: guarded(() => shareEventText(shareText)) })
+                  if (shareText) items.push({ id: 'share', label: t('coachSchedule:shareNamed', { title: evTitle }), content: t('coachSchedule:share'), icon: <ShareIcon size={16} tight />, onSelect: guarded(() => shareEventText(shareText)) })
                   // TRAK-230: once started, what families were told is fixed.
-                  if (!cancelled && !startedLocked(row)) items.push({ id: 'edit', label: t('coachSchedule:editNamed', { title: shownTitle(row) }), content: t('coachSchedule:edit'), icon: <Pencil />, onSelect: guarded(() => navigate(eventPagePath(row.id))) })
-                  if (!cancelled && canDelete(row)) items.push({ id: 'delete', label: t('coachSchedule:deleteNamed', { title: shownTitle(row) }), content: t('coachSchedule:delete'),
+                  if (!cancelled && !startedLocked(row)) items.push({ id: 'edit', label: t('coachSchedule:editNamed', { title: evTitle }), content: t('coachSchedule:edit'), icon: <Pencil />, onSelect: guarded(() => navigate(eventPagePath(row.id))) })
+                  if (!cancelled && canDelete(row)) items.push({ id: 'delete', label: t('coachSchedule:deleteNamed', { title: evTitle }), content: t('coachSchedule:delete'),
                     icon: <Trash2 color="rgb(var(--t-danger))" />, onSelect: () => void deleteDraft(row) })
-                  else if (!cancelled && !startedLocked(row)) items.push({ id: 'cancel', label: t('coachSchedule:cancelNamed', { title: shownTitle(row) }), content: t('coachSchedule:cancel'),
+                  else if (!cancelled && !startedLocked(row)) items.push({ id: 'cancel', label: t('coachSchedule:cancelNamed', { title: evTitle }), content: t('coachSchedule:cancel'),
                     icon: <Ban color="rgb(var(--t-danger))" />, onSelect: () => setSheet({ kind: 'cancel', row, reason: '', scope: 'one', error: null }) })
                 }
                 // TRAK-275: icons alone on a phone (content would show the word, so it goes too).
@@ -658,56 +646,36 @@ export default function CoachSchedule() {
                 const sheetSource = row ?? { id: `session:${ev.id}`, published: true, title: ev.title, event_date: ev.date, event_type: ev.type, ...(ev.venue && { venue: ev.venue }) }
                 const base = toPlayerEvent(sheetSource as unknown as Record<string, unknown>)
                 const sheetEvent: StripEvent | null = base && { ...base, draft: !!row && !row.published, sessionId: row ? undefined : ev.id }
-                const titleText = (
-                  <p className={`break-words text-body font-medium ${cancelled ? 'text-ink-3 line-through' : 'text-ink'}`}>
-                    {evTitle}
-                  </p>
-                )
                 return (
-                  // TRAK-913 (Kostas, 19 Dec): the day's events are rows of the same list as Coming up under them; the
-                  // placeholder above still grows into each row.
-                  <MorphBlock key={index} as="li" height={EVENT_CARD} radius={16} style={FILL}><div
-                    onClick={event => {
-                      // The row opens its sheet; its own buttons and links do what they say.
-                      if ((event.target as HTMLElement).closest('button, a, [role="menuitem"], [role="group"]')) return
-                      cardTriggers.current.get(ev.id)?.click()
-                    }}
-                    className={`${LIST_ROW} cursor-pointer flex-wrap`}>
-                    <span aria-hidden="true" className={ROW_BAR} style={{ background: cancelled ? CANCELLED_COLOR : TYPE_COLOR[ev.type] }} />
-                    <RowWhen day={weekdayDayMonth(ev.date)} time={ev.time ?? null} />
-                    <span className="grid min-w-0 flex-1">
-                      {sheetEvent ? (
-                        <EventSheet key={eventSheetsKey} event={sheetEvent} role="coach" trigger={
-                          <RowButton ref={node => { if (node) cardTriggers.current.set(ev.id, node); else cardTriggers.current.delete(ev.id) }}
-                            className="block max-w-full text-left rounded-md">
-                            {titleText}
-                          </RowButton>}>
-                          {/* A logged session's sheet says so, shows who came and opens its record, as on coach Home. */}
-                          {sheetEvent.sessionId
-                            ? <>
-                                {/* TRAK-426: a training opens on its own page; anything else shows who came, below, and
-                                    no longer opens the old editor (gone since TRAK-783). */}
-                                {row?.event_type === 'training' && <Link
-                                  to={`/coach/training/${row.id}`}
-                                  className="flex min-h-11 w-full items-center justify-center rounded-xl bg-raised text-caption font-medium text-ink focus-visible:ring-2 focus-visible:ring-primary">
-                                  {t('coachSchedule:openTraining')}
-                                </Link>}
-                                {user && <LoggedAttendance sessionId={sheetEvent.sessionId} coachId={user.id} />}
-                              </>
-                            : user && <EventSheetCoach event={sheetEvent} coachId={user.id} onChanged={() => void loadData()} />}
-                        </EventSheet>
-                      ) : titleText}
-                      {/* TRAK-508: no kind word on screen; the row's coloured line says it. A screen reader still hears it. */}
-                      <span className="sr-only">{t(TYPE_WORD[ev.type])}</span>
-                      {/* TRAK-913: squad, place, as Coming up; the place itself opens Maps (TRAK-255). Meet time, kit and
-                          home or away are in the event's pop-up. */}
-                      {(place || everySquad) && <span className="flex min-w-0 items-center gap-1 text-meta text-ink-2">
+                  // TRAK-913 (Kostas, 19 Dec): the day's events are rows of the same list as Coming up under them.
+                  <li key={ev.id}><SharedRow
+                    kind={ev.type} day={weekdayDayMonth(ev.date)} time={ev.time ?? null} name={evTitle} cancelled={cancelled}
+                    // The name opens the sheet and covers the row; the row's own buttons and links do what they say.
+                    open={!sheetEvent ? undefined : ({ className, children }) => (
+                      <EventSheet key={eventSheetsKey} event={sheetEvent} role="coach" trigger={<RowButton className={className}>{children}</RowButton>}>
+                        {/* A logged session's sheet says so, shows who came and opens its record, as on coach Home. */}
+                        {sheetEvent.sessionId
+                          ? <>
+                              {/* TRAK-426: a training opens on its own page; anything else shows who came, below, and
+                                  no longer opens the old editor (gone since TRAK-783). */}
+                              {row?.event_type === 'training' && <Link
+                                to={`/coach/training/${row.id}`}
+                                className="flex min-h-11 w-full items-center justify-center rounded-xl bg-raised text-caption font-medium text-ink focus-visible:ring-2 focus-visible:ring-primary">
+                                {t('coachSchedule:openTraining')}
+                              </Link>}
+                              {user && <LoggedAttendance sessionId={sheetEvent.sessionId} coachId={user.id} />}
+                            </>
+                          : user && <EventSheetCoach event={sheetEvent} coachId={user.id} onChanged={() => void loadData()} />}
+                      </EventSheet>
+                    )}
+                    // TRAK-913: squad, place, as Coming up; the place itself opens Maps (TRAK-255). Meet time, kit and home or
+                    // away are in the event's pop-up.
+                    sub={(place || everySquad) && <span className="flex min-w-0 flex-wrap items-center gap-x-1">
                         {everySquad && <span className="flex-none">{squadName(ev.squad)}{place ? ',' : ''}</span>}
                         {place && <a href={place.mapsUrl} target="_blank" rel="noopener noreferrer" aria-label={`${place.text}, ${t('coachSchedule:openInMaps')}`}
                           className="flex min-h-6 min-w-0 items-center gap-1 underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                          <MapPin size={13} aria-hidden="true" className="flex-none" /><span className="truncate">{place.text}</span></a>}</span>}
-                      {/* The state under the place, in words, as Coming up's quiet words. */}
-                      {(waiting || state || !row || (row?.event_type === 'match' && sessionId)) && <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                          <MapPin size={13} aria-hidden="true" className="flex-none" /><span className="min-w-0 break-words">{place.text}</span></a>}</span>}
+                    status={(waiting || state || !row || (row?.event_type === 'match' && sessionId)) && <>
                         {/* TRAK-966 (Mist): Needs you waits on the coach; Cancelled is risk, Published done; a draft,
                             Started and the plain facts are fact pills. */}
                         {waiting && <StatusPill tone="needs" size="sm">{t('coachHome:needsYouTitle')}</StatusPill>}
@@ -719,10 +687,11 @@ export default function CoachSchedule() {
                         {row && !row.published && !cancelled && <OnlyYou small />}
                         {!row && <StatusPill tone="fact" size="sm">{t('coachHome:logged')}</StatusPill>}
                         {row && row.event_type === 'match' && sessionId && <StatusPill tone="fact" size="sm">{t('coachSchedule:matchLogged')}</StatusPill>}
-                      </span>}
+                      </>}>
+                    {((row?.published && !cancelled && user) || (cancelled && row?.cancel_reason)) && <div className="pl-[5.5rem] empty:hidden laptop:pl-[6.25rem]">
                       {row?.published && !cancelled && user && <EventAbsences coachId={user.id} eventId={row.id} />}
                       {cancelled && row?.cancel_reason && <span className="text-meta text-ink-3">{row.cancel_reason}</span>}
-                    </span>
+                    </div>}
                     {/* Imad, 22 Dec: a clash is Arc's warning notice across the row, above its buttons; it was a line under
                         the pills. */}
                     {row && !cancelled && clashes.has(row.id) && (() => { const c = clashes.get(row.id)!
@@ -739,32 +708,25 @@ export default function CoachSchedule() {
                             </Button>)}
                       </div>
                     )}
-                  </div></MorphBlock>
+                  </SharedRow></li>
                 )
               })}
             </ul>
-          )}
-          </SkeletonMorph>
+          )}</div>}
         </section>
 
         {/* TRAK-876 (Imad, 17 Dec): "Bring 'Coming up' to under the next or current event." Rows as Matches' and
             Training's lists draw them. */}
-        {/* TRAK-884: while the events load, Coming up is an outline under the day (SkeletonMorph above says it's loading). */}
-        {!loaded && !loadFailed && <div aria-hidden="true" className="grid gap-3.5"><Bone className="h-6 w-32" /><BoneList rows={5} lead="date" /></div>}
+        {/* TRAK-884: while the events load, Coming up is an outline under the day (the day's says it's loading). */}
+        {loading && <div aria-hidden="true" className="grid gap-3.5"><BoneText className="w-24 text-heading" /><BoneEvents rows={5} /></div>}
         {comingUp.length > 0 && <section aria-labelledby="schedule-coming" className={`grid gap-3.5 ${ARRIVE}`}>
           <SectionHeading id="schedule-coming">{t('common:comingUp')}</SectionHeading>
           <ul className={LIST}>
             {comingUp.map(ev => <li key={ev.id}>
-              <Link to={pageOf(ev.row!)} className={LIST_ROW}>
-                <span aria-hidden="true" className={ROW_BAR} style={{ background: TYPE_COLOR[ev.type] }} />
-                <RowWhen day={weekdayDayMonth(ev.date)} time={ev.time ?? null} />
-                <span className="grid min-w-0 flex-1">
-                  <span className="break-words text-body font-medium text-ink">{shownTitle({ title: ev.title, opponent: ev.row!.opponent })}</span>
-                  {(ev.venue || everySquad) && <span className="truncate text-meta text-ink-2">
-                    {[everySquad ? squadName(ev.squad) : null, ev.venue ? venueParts(ev.venue)?.text : null].filter(Boolean).join(', ')}</span>}
-                </span>
-                {!ev.row!.published && <StatusPill tone="fact" size="sm">{t('coachHome:stateDraft')}</StatusPill>}
-              </Link>
+              <SharedRow kind={ev.type} day={weekdayDayMonth(ev.date)} time={ev.time ?? null}
+                name={eventName({ kind: ev.type, title: ev.title, opponent: ev.row!.opponent })} open={props => <Link to={pageOf(ev.row!)} {...props} />}
+                sub={[everySquad ? squadName(ev.squad) : null, ev.venue ? venueParts(ev.venue).text : null].filter(Boolean).join(', ') || undefined}
+                status={!ev.row!.published && <StatusPill tone="fact" size="sm">{t('coachHome:stateDraft')}</StatusPill>} />
             </li>)}
           </ul>
         </section>}

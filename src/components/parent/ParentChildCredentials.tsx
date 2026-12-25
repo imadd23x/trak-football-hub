@@ -8,6 +8,7 @@ import { fetchChildCredentials, resetChildPassword, type ChildCredential } from 
 import { passwordHint, validatePassword } from '@/lib/password'
 import { ChildPasswordError } from '@/lib/child-login'
 import { useTranslation } from '@/lib/i18n'
+import { LoadAlert } from '@/components/trak/LoadError'
 import { ConsentButton } from './ParentConsentWithdrawal'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
@@ -15,19 +16,16 @@ import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
  *  that child's page, and on Profile the ones no linked child claims (a first sign-in not finished). */
 export function ParentChildCredentials({ only }: { only?: (child: ChildCredential) => boolean }) {
   const { t } = useTranslation()
-  const { parentId } = useParentChildren()
+  const { parentId, error: childrenFailed } = useParentChildren()
   const query = useQuery({
     queryKey: ['parent', parentId, 'child-credentials'],
     queryFn: ({ signal }) => fetchChildCredentials(parentId!, signal),
     enabled: !!parentId, staleTime: 0, retry: false, networkMode: 'always',
   })
-  if (!parentId) return null
-  // With `only` nothing holds the place while the logins load: most children have none to show.
-  if (query.isPending) return only ? null : <p role="status" className="text-caption text-muted-foreground">{t('family:clLoading')}</p>
-  if (query.isError) return <div className={only ? 'flex flex-col items-start gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6' : 'p-4 border border-border rounded-xl'}>
-    <p role="alert" className="text-caption text-destructive">{t('family:clLoadFailed')}</p>
-    <Button className="arc" variant="secondary" onClick={() => { void query.refetch() }}>{t('family:clRetry')}</Button>
-  </div>
+  // Nothing holds the place while the logins load: most children have none to show.
+  if (!parentId || query.isPending) return null
+  // The page says so once: when the children didn't load either, their message has the Retry.
+  if (query.isError) return childrenFailed ? null : <LoadAlert title={t('family:clLoadFailed')} onRetry={() => { void query.refetch() }} retrying={query.isFetching} />
   const logins = only ? query.data?.filter(only) : query.data
   if (!logins?.length) return null
   return <div className={only ? 'grid gap-4' : 'space-y-3'}>

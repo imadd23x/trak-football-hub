@@ -2,7 +2,11 @@ import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ChevronLeft } from 'lucide-react'
 import { MobileShell, NavBar, LoadError } from '@/components/trak'
-import { ParentFamilyContent } from '@/components/parent/ParentFamily'
+import { ParentFamilyContent, ParentLoading } from '@/components/parent/ParentFamily'
+import { Arriving } from '@/components/trak/Outline'
+import { SeasonOutline } from '@/components/trak/FamilyOutlines'
+import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { useTranslation } from '@/lib/i18n'
 import { SeasonPlanSections, seasonSubtitle } from '@/components/player/SeasonPlanSections'
 import { SeasonPage } from '@/components/player/SeasonPage'
 import { useFamilyLook } from '@/components/trak/FamilyFrame'
@@ -18,6 +22,7 @@ import { firstName, type ParentChild } from '@/lib/parent-data'
 const font = { fontFamily: 'var(--t-font)' }
 
 function ChildSeason({ child, look }: { child: ParentChild; look: boolean }) {
+  const { t } = useTranslation()
   const name = firstName(child)
   const query = useMySeason(child.id)
   const { data: plan, isPending, isError, refetch, isFetching } = query
@@ -28,9 +33,7 @@ function ChildSeason({ child, look }: { child: ParentChild; look: boolean }) {
   // TRAK-441 slice 5, behind family_look: the same plan in the coach's page header and cards, without the helper line.
   if (look) return <SeasonPage query={query} home="/parent/home" child={name} />
 
-  if (isPending) return <div className="flex items-center justify-center h-[50vh]" role="status" aria-label={`Loading ${name}'s season`}>
-    <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-  </div>
+  if (isPending) return <LoadingSkeleton label={t('common:loadingSeason')} lines={4} />
   if (isError) return <LoadError what={`${name}'s season`} onRetry={() => { void refetch() }} retrying={isFetching} />
   if (!plan) return <p className="text-meta text-ink-2" style={font}>{name}'s coach hasn't shared a season plan yet.</p>
   return <>
@@ -43,6 +46,7 @@ function ChildSeason({ child, look }: { child: ParentChild; look: boolean }) {
 }
 
 export default function ParentSeason() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { selectedChild } = useParentChildren()
   const look = useFamilyLook()
@@ -50,9 +54,9 @@ export default function ParentSeason() {
     <MobileShell width={look ? 'wide' : 'page'}>
       <div className={look ? 'pb-28' : 'pt-12 pb-28 space-y-5'}>
         {!look && <Link to="/parent/home" className="flex min-h-11 items-center gap-1 text-meta text-ink-2"><ChevronLeft size={16} /> Back</Link>}
-        <ParentFamilyContent>
+        <Arriving outline={look ? <SeasonOutline from={{ label: t('nav:home'), href: '/parent/home' }} /> : <ParentLoading />}><ParentFamilyContent>
           {selectedChild && <ChildSeason key={selectedChild.id} child={selectedChild} look={look} />}
-        </ParentFamilyContent>
+        </ParentFamilyContent></Arriving>
       </div>
       <NavBar role="parent" activeTab="/parent/home" onNavigate={navigate} />
     </MobileShell>

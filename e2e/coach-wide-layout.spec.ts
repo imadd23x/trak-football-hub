@@ -286,7 +286,7 @@ for (const [label, width, height, rail] of [
 ] as const) {
   test(`coach Squad on ${label}: the three views across a wide page, a player's own full page, no sheet`, async ({ page, context }, testInfo) => {
     const { unexpected, errors } = await open(page, context, 'coach', '/coach/squad', width, height)
-    const views = page.getByRole('radiogroup', { name: 'Squad view' }).getByRole('radio')
+    const views = page.getByRole('tablist', { name: 'Squad view' }).getByRole('tab')
     await expect(views).toHaveText(['Players', 'Attributes', 'Availability']) // TRAK-283: Games left Squad
     const playersView = page.getByRole('region', { name: 'Players', exact: true })
     // TRAK-654: the players sit in a list per position under "Filter by position" (24 Nov), one tile each.
@@ -306,7 +306,7 @@ for (const [label, width, height, rail] of [
     const profile = playersView.getByRole('article', { name: new RegExp(`^${name},`) })
     await expect(profile.getByRole('heading', { level: 3, name })).toBeVisible()
     await expect(list).toBeHidden()
-    await expect(page.getByRole('radiogroup', { name: 'Squad view' })).toBeHidden()
+    await expect(page.getByRole('tablist', { name: 'Squad view' })).toBeHidden()
     expect((await profile.boundingBox())!.width).toBeGreaterThan(panel.width * 0.95)
     await page.waitForTimeout(600) // let the radar draw in for the screenshot
     await page.screenshot({ path: testInfo.outputPath(`coach-squad-${width}.png`) })
@@ -320,7 +320,7 @@ for (const [label, width, height, rail] of [
     // Each view opens in place: no Arc sheet, and no read the backend does not answer.
     for (const name of ['Attributes', 'Availability', 'Players']) {
       await views.filter({ hasText: name }).click()
-      await expect(views.filter({ hasText: name })).toHaveAttribute('aria-checked', 'true')
+      await expect(views.filter({ hasText: name })).toHaveAttribute('aria-selected', 'true')
       await expect(page.getByRole('region', { name, exact: true }).getByText(/^(Loading|Checking) /)).toHaveCount(0)
       // TRAK-335: a load still going is a skeleton now, heard as "Loading …".
       await expect(page.getByRole('region', { name, exact: true }).getByRole('status', { name: /^Loading/ })).toHaveCount(0)

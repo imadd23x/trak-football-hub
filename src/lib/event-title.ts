@@ -18,3 +18,11 @@ export function shownTitle({ title, opponent }: Titled): string | null | undefin
   if (opponent && title === `vs ${opponent}`) return i18n.t('coachSchedule:vsOpponent', { opponent })
   return title
 }
+
+/** TRAK-989: what an event is called in a list, the same for a coach, a parent and a player: a match by its opponent,
+ *  anything else by its title, or its kind when it has none. */
+export function eventName({ kind, title, opponent }: Titled & { kind: string }): string {
+  if (kind === 'match' && opponent) return i18n.t('coachSchedule:vsOpponent', { opponent })
+  return shownTitle({ title, opponent })?.trim() || i18n.t(KIND_WORD[kind as keyof typeof KIND_WORD] ?? KIND_WORD.other)
+}
+const KIND_WORD = { training: 'events:kindTraining', match: 'events:kindMatch', tournament: 'events:kindTournament', other: 'events:kindEvent' } as const

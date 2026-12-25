@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, ty
 import { useNavigate } from 'react-router-dom'
 import { Pencil, Plus } from 'lucide-react'
 import { AvatarGroup } from '@/components/arc/avatar-group/avatar-group'
+import { useArrived } from '@/components/trak/Outline'
 import { Button } from '@/components/arc/button/button'
 import { Avatar } from '@/components/arc/avatar/avatar'
 import { FaceDrawing } from '@/components/trak/PlayerFace'
@@ -68,12 +69,13 @@ export function PositionsObjectives({ coachId, lines, unplaced, rolesOf, objecti
   const roleOf = (p: Player) => { const role = rolesOf(p.id).roles[0]; return role ? shown(ROLE_WORD, role) : lineWord(p.position ?? '') }
 
   const focusOn = (selector: string) => requestAnimationFrame(() => section.current?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true }))
-  // Home's dropdown lands here with a player: bring the section into view, focus on their chip.
+  // Home's dropdown lands here with a player: once the page shows (TRAK-990), bring the section into view, focus on their chip.
+  const arrived = useArrived()
   useEffect(() => {
-    if (!picked) return
+    if (!picked || !arrived) return
     section.current?.scrollIntoView({ block: 'center' })
     focusOn(`[data-chip="${picked}"]`)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [arrived]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const pickLine = (value: Position) => {
     const first = lines.find(l => l.value === value)?.players[0]?.id ?? null

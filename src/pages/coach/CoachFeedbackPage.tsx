@@ -1,13 +1,13 @@
 import { useTranslation } from '@/lib/i18n'
 import { useEffect, useState } from 'react'
+import { Users } from 'lucide-react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { LayoutGroup } from 'motion/react'
 import { supabase } from '@/integrations/supabase/client'
 import { consentRequired } from '@/lib/consent-pending'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell, NavBar } from '@/components/trak'
 import { PlayerFace } from '@/components/trak/PlayerFace'
-import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
+import { ChipGroup } from '@/components/arc/chip-group/chip-group'
 import { Button } from '@/components/arc/button/button'
 import { QuickAdd } from '@/components/coach/QuickAdd'
 import { useCoachSquad } from '@/lib/coach-squad'
@@ -16,9 +16,11 @@ import { localTodayISO } from '@/lib/event-time'
 import { openable } from '@/lib/openable'
 import { remember, remembered } from '@/lib/screen-memory'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { FeedbackBones } from '@/components/coach/CoachOutlines'
 import { PageTop } from '@/components/coach/PageTop'
-import { RowButton, TextButton } from '@/components/trak/standard'
+import { RowButton } from '@/components/trak/standard'
+import { LoadAlert } from '@/components/trak/LoadError'
+import { EmptyState } from '@/components/arc/empty-state/empty-state'
 
 /* TRAK-211: who needs attention moved off coach Home into its own coach tab,
    "Feedback and assessment". It lists every player, most urgent first, on the
@@ -136,21 +138,13 @@ export default function CoachFeedbackPage() {
         <PageTop title={t('coachAssess:fbTitle')} className="pb-3" />
 
         <section aria-label={t('coachAssess:fbTitle')} className="rounded-2xl border border-line p-4" style={{ background: 'rgb(var(--t-surface))' }}>
-          {failed ? (
-            <p role="alert" className="text-note text-ink-2" style={{ fontFamily: 'var(--t-font)' }}>
-              {t('coachAssess:couldntLoadPlayers')}{' '}
-              <TextButton onClick={retry} className="underline">{t('common:retry')}</TextButton>
-            </p>
-          ) : !overview ? (
-            <LoadingSkeleton label={t('coachAssess:loadingPlayers')} lines={2} avatar rows={4} />
+          {failed ? <LoadAlert title={t('coachAssess:couldntLoadPlayers')} onRetry={retry} /> : !overview ? (
+            <FeedbackBones label={t('coachAssess:loadingPlayers')} table={asTable} />
           ) : overview.players === 0 ? (
-            <div>
-              <p className="text-meta font-medium text-ink-2" style={{ fontFamily: 'var(--t-font)' }}>{t('coachSquad:preparingTitle')}</p>
-              <p className="text-note mt-1 text-ink-3" style={{ fontFamily: 'var(--t-font-mono)' }}>{t('coachSquad:preparingBody')}</p>
-            </div>
+            <EmptyState className="arc" icon={<Users size={24} strokeWidth={1.5} />} title={t('coachSquad:preparingTitle')} description={t('coachSquad:preparingBody')} />
           ) : overview.rows.length === 0 ? (
             // Everyone left is waiting for a parent: nothing can be said about them yet.
-            <p className="text-note text-ink-2" style={{ fontFamily: 'var(--t-font)' }}>{t('coachAssess:waitingApproval')}</p>
+            <EmptyState className="arc" icon={<Users size={24} strokeWidth={1.5} />} title={t('coachAssess:waitingApproval')} />
           ) : (
             asTable ? <FeedbackTable rows={overview.rows} show={show} onShow={setShow}
               onOpen={id => navigate(`/coach/squad/player/${id}`)}
@@ -201,11 +195,10 @@ function FeedbackTable({ rows, show, onShow, onOpen, onAssess }: {
   const shown = show === 'all' ? rows : rows.filter(row => row.level === show)
   return (
     <div className="space-y-3">
-      <LayoutGroup id="feedback-level">
-        <div className="arc flex">
-          <SegmentedControl label={t('coachAssess:show')} value={show} onValueChange={value => onShow(value as 'all' | AttentionLevel)} options={options} />
-        </div>
-      </LayoutGroup>
+      <div className="arc">
+        <ChipGroup label={t('coachAssess:show')} multiple={false} value={[show]} options={options}
+          onValueChange={next => onShow((next[0] as AttentionLevel | undefined) ?? 'all')} />
+      </div>
       <table className="w-full text-left" style={{ fontFamily: 'var(--t-font)' }}>
         <thead>
           <tr className="text-caption text-ink-2">

@@ -1,7 +1,7 @@
 import { useId, type ChangeEventHandler, type ReactNode } from 'react'
 import { AREA_WORD, FOUR_STAGES } from '@/lib/rating-areas'
 import { CategoryBar } from '@/components/trak/CategoryBar'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, Users } from 'lucide-react'
 import { useParentChildren } from '@/contexts/ParentChildrenContext'
 import { BandPill } from '@/components/trak'
 import { HomeTitle } from '@/components/trak/HomeHeader'
@@ -12,27 +12,24 @@ import { BANDS } from '@/lib/types'
 import type { ParentAssessment } from '@/lib/parent-data'
 import { useTranslation } from '@/lib/i18n'
 import { bandWord } from '@/lib/band-words'
-import { Button } from '@/components/arc/button/button'
+import { LoadAlert } from '@/components/trak/LoadError'
+import { Bone, BoneText, Outline } from '@/components/trak/Outline'
+import { EmptyState } from '@/components/arc/empty-state/empty-state'
 
 export function ParentLoadError({ onRetry, message }: {
   onRetry: () => void
   message?: string
 }) {
   const { t } = useTranslation()
-  return (
-    <div role="alert" className="rounded-xl border border-border bg-card p-4 my-4">
-      <p className="text-caption text-foreground">{message ?? t('family:childLoadFailed')}</p>
-      <p className="text-caption text-muted-foreground mt-1">{t('family:checkConnection')}</p>
-      <Button type="button" onClick={onRetry} variant="secondary" className="arc mt-3">
-        {t('common:retry')}
-      </Button>
-    </div>
-  )
+  return <LoadAlert className="my-4" title={message ?? t('family:childLoadFailed')} onRetry={onRetry}>{t('family:checkConnection')}</LoadAlert>
 }
 
+/** A part that comes later than its page (another child chosen): grey lines. A page has its own outline (ParentOutlines). */
 export function ParentLoading() {
   const { t } = useTranslation()
-  return <p role="status" className="py-6 text-caption text-muted-foreground">{t('common:loading')}</p>
+  return <Outline label={t('common:loading')} className="grid gap-3 py-6">
+    <BoneText className="w-40 text-body" /><BoneText className="w-full text-body" /><BoneText className="w-2/3 text-body" />
+  </Outline>
 }
 
 /* TRAK-181: a family's child picker. A native select (on iPhone a tap opens
@@ -77,7 +74,8 @@ export function ParentChildSelector() {
 // Arc's dropdown menu and switches the child everywhere, like the selector.
 export function ParentChildSwitcher() {
   const { t } = useTranslation()
-  const { children, selectedChild, selectChild } = useParentChildren()
+  const { children, selectedChild, selectChild, loading } = useParentChildren()
+  if (loading) return <BoneText className="w-32 text-heading" />
   if (!selectedChild) return <HomeTitle>{t('nav:home')}</HomeTitle>
   if (children.length < 2) return <HomeTitle>{selectedChild.name}</HomeTitle>
   return (
@@ -92,7 +90,8 @@ export function ParentChildSwitcher() {
  *  where the coach picks a squad. The pick is the one every parent page follows. */
 export function ChildSwitcher() {
   const { t } = useTranslation()
-  const { children, selectedChild, selectChild } = useParentChildren()
+  const { children, selectedChild, selectChild, loading } = useParentChildren()
+  if (loading) return <Bone className="h-11 w-full rounded-xl" />
   if (!selectedChild) return null
   const initials = (name: string) => name.split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase()
   return <TeamSwitcher className="arc" size="compact" manage={false} noun={{ one: t('family:childOne'), many: t('family:childMany') }} searchLabel={t('family:findChild')} value={selectedChild.id} onSwitch={async () => {}}
@@ -106,12 +105,8 @@ export function ParentFamilyContent({ children }: { children: ReactNode }) {
   if (family.loading) return <ParentLoading />
   if (family.error) return <ParentLoadError message={t('family:linkedFailed')} onRetry={family.retry} />
   if (!family.selectedChild) return (
-    <div className="py-8 text-center">
-      {/* TRAK-98: roster guardians approve before the child has an account, so
-          "open the parent invite" was the wrong instruction. */}
-      <p className="text-foreground">{t('family:noChildYet')}</p>
-      <p className="text-caption text-muted-foreground mt-2">{t('family:noChildText')}</p>
-    </div>
+    // TRAK-98: roster guardians approve before the child has an account, so "open the parent invite" was the wrong instruction.
+    <EmptyState className="arc" icon={<Users size={24} strokeWidth={1.5} />} title={t('family:noChildYet')} description={t('family:noChildText')} />
   )
   return <>{children}</>
 }

@@ -80,7 +80,7 @@ describe('TRAK-998: a topic, from Start to Done', () => {
     await press('Next')
 
     const cards = rounds[1] as RoundOf<'swipe'>
-    await heading('Do it or leave it?')
+    await heading(cards.ask)
     for (const card of cards.cards) await press(cards.labels[card.right ? 1 : 0])
     await press('Next')
 
@@ -140,7 +140,7 @@ describe('TRAK-998: a topic, from Start to Done', () => {
     await heading((rounds[2] as RoundOf<'call'>).title)
     // Back goes to the round before, which plays again.
     await press('Back')
-    await heading('Do it or leave it?')
+    await heading((rounds[1] as RoundOf<'swipe'>).ask)
     await press('Back')
     const clock = rounds[0] as RoundOf<'clock'>
     await heading(clock.title)

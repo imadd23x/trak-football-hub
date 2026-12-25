@@ -143,8 +143,8 @@ describe('TRAK-272: each Schedule card has a button group of its actions', { tim
   it('tapping the card opens its event sheet, as on coach Home', async () => {
     await open()
     const card = group('Shooting').closest('li') as HTMLElement
-    // TRAK-913: the place is now the Maps link, so the row is tapped on its time.
-    await userEvent.click(within(card).getAllByText(/^\d{2}:\d{2}$/)[0])
+    // TRAK-989: the name's button covers the row; a tap on the time reaches it (event-row-trak989.spec.ts).
+    await userEvent.click(within(card).getByRole('button', { name: 'Shooting' }))
     expect(await screen.findByRole('dialog', { name: /Shooting/ })).toBeInTheDocument()
   })
 

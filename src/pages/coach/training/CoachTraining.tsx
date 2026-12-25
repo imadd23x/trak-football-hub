@@ -36,15 +36,14 @@ import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { NEXT_STEP_SMALL, NEXT_STEP_WIDTH } from '@/components/coach/next-step'
 import { RegisterPopUp } from '@/components/coach/RegisterPopUp'
 import { SearchField } from '@/components/arc/search-field/search-field'
-import { GlassSegmented } from '@/components/arc/glass-segmented/glass-segmented'
-import { HeroListOutline, SearchListOutline } from '@/components/coach/Outline'
+import { Arriving, HeroListOutline, SearchListOutline } from '@/components/trak/Outline'
 import { EditIcon } from '@/components/trak/IconAction'
 import { PageTop } from '@/components/coach/PageTop'
 import { CARD, LIST, LIST_ROW, MORE, PAST_ROW, ROW_BAR, RowWhen, SectionHeading, SquadBadge } from '@/components/coach/pitch-ready'
 import { PhotoCard } from '@/components/coach/PhotoCard'
 import { shownTitle } from '@/lib/event-title'
 import { dayAtTime } from '@/lib/day-at-time'
-import { IconButton, RowButton, TextButton } from '@/components/trak/standard'
+import { IconButton, RowButton, SectionTabs, TextButton } from '@/components/trak/standard'
 
 /* TRAK-294 (Training 1/5, spec TRAK-293): Training home, behind the academy's training switch. Sessions lists the
    coach's trainings from Schedule (Coming up, then Last week); Drills holds My drills, then the Library's tiles.
@@ -111,12 +110,9 @@ function Page({ view, children }: { view: 'sessions' | 'drills'; children: React
         {/* Kostas, 30 Oct: no visible title ("training" too repetitive). TRAK-422 (Kostas, 13 Nov): every coach page has
             the one title, Training too, with its Sessions / Drills switch beside it. */}
         <PageTop title={t('nav:training')} pill={<SquadBadge>{coachSquad.everySquad ? t('coachHome:allSquads') : squadName(coachSquad.squad)}</SquadBadge>}>
-          {/* TRAK-431 (Kostas, 16 Nov): every page's tabs are Squad's big glass pill. */}
-          <div className="arc w-full tablet:w-[320px]">
-            <GlassSegmented label={t('coachTraining:trainingView')} value={view} fullWidth
-              options={[{ value: 'sessions', label: t('coachTraining:tabSessions') }, { value: 'drills', label: t('nav:drills') }]}
-              onValueChange={next => navigate(next === 'drills' ? `${TRAINING_PATH}/drills` : TRAINING_PATH)} />
-          </div>
+          <SectionTabs label={t('coachTraining:trainingView')} value={view} className="tablet:w-[320px]"
+            options={[{ value: 'sessions', label: t('coachTraining:tabSessions') }, { value: 'drills', label: t('nav:drills') }]}
+            onValueChange={next => navigate(next === 'drills' ? `${TRAINING_PATH}/drills` : TRAINING_PATH)} />
         </PageTop>
         {children}
       </div>
@@ -159,14 +155,14 @@ function SessionsView() {
   const upcoming = splitTrainings(inView, now).comingUp
   const pastInView = (past.data ?? []).filter(t => everySquad || coachSquad.eventInSquad(t.squad))
   const reads = [trainings, planned, registers, notes, drafts]
+  const loading = reads.some(r => r.isPending)
   const justSaved = savedPlan ? inView.find(t => t.id === savedPlan) : undefined
   const nextToPlan = justSaved ? upcoming.find(t => t.id !== justSaved.id && !planned.data?.has(t.id)) : undefined
 
   return (
     <Page view="sessions">
       {reads.some(r => r.error) ? <LoadError what={t('coachTraining:yourTrainingsWhat')} onRetry={() => reads.forEach(r => void r.refetch())} retrying={reads.some(r => r.isFetching)} />
-        : reads.some(r => r.isPending) ? <HeroListOutline label={t('coachTraining:loadingTrainings')} />
-        : <div className="grid gap-6 sm:gap-7">
+        : <Arriving waiting={loading} outline={<HeroListOutline label={t('coachTraining:loadingTrainings')} />}>{!loading && <div className="grid gap-6 sm:gap-7">
           {closed && <div role="status" className={`${CARD} arc flex flex-wrap items-center gap-3 px-5 py-3.5`}>
             <Check aria-hidden size={18} className="text-success" />
             <p className="min-w-0 flex-1 text-body text-ink"><span className="font-medium">{t('coachTraining:closedMsg', { title: closed })}</span>
@@ -214,7 +210,7 @@ function SessionsView() {
           <RowButton className={PAST_ROW} onClick={() => navigate(PAST_PATH)}>{t('coachTraining:pastTrainings')}
             {past.data && <span className="ml-auto text-caption tabular-nums text-ink-3">{pastInView.length}</span>}
             <ChevronRight aria-hidden size={18} className={past.data ? 'text-ink-3' : 'ml-auto text-ink-3'} /></RowButton>
-        </div>}
+        </div>}</Arriving>}
     </Page>
   )
 }

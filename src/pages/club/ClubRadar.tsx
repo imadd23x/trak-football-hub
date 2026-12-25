@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { TrendingUp } from 'lucide-react'
 import { ClubShell, ClubCard, SectionLabel } from '@/components/club/ClubShell'
+import { ClubPlayersOutline } from '@/components/club/ClubOutlines'
+import { BoneText } from '@/components/trak/Outline'
 import { supabase } from '@/integrations/supabase/client'
 import { scoreToBand } from '@/lib/rating-engine'
 import { BANDS } from '@/lib/types'
@@ -158,7 +160,7 @@ export default function ClubRadar() {
 
       {/* Content */}
       {loading ? (
-        <div className="text-meta" style={{ color: 'rgb(var(--t-ink-3))', paddingTop: 8 }}>{t('common:loading')}</div>
+        <><BoneText className="mb-3 w-40 text-heading" /><ClubPlayersOutline /></>
       ) : players.length === 0 ? (
         <ClubCard className="p-6">
           <div className="flex flex-col items-center text-center gap-3">

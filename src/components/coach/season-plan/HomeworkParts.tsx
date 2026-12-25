@@ -9,7 +9,7 @@ import SegmentedControl from '@/components/arc/segmented-control/segmented-contr
 import { evalDay } from '@/lib/evaluation'
 import { dayIn } from '@/lib/watch-first'
 import { LoadError } from '@/components/trak/LoadError'
-import { Bone, BoneList } from '@/components/coach/Outline'
+import { Bone, BoneList } from '@/components/trak/Outline'
 import { AREA_WORD } from '@/lib/rating-areas'
 import { doneThisWeek, homeworkFor, homeworkName, homeworkRuns, homeworkTotal, type HomeworkId } from '@/lib/training/library/homework'
 import type { HomeworkPick } from '@/lib/objective-progress'

@@ -100,7 +100,8 @@ describe('TRAK-441: a guardian\'s match page in the coach\'s look', () => {
   it('after the match: the result is the badge and Evaluation opens, marked New: what was asked and how it went, never the job or the note', async () => {
     reviews = [REVIEW]
     renderParent()
-    expect(await screen.findByText('Drew 1–1')).toBeInTheDocument()
+    expect(await screen.findByText('1–1')).toHaveClass('font-kit')
+    expect(screen.getByText('Drew').closest('[data-status]')).toHaveAttribute('data-status', 'fact')
     expect(screen.queryByText('Theodoros starts')).toBeNull()
     expect(matchTabs()).toEqual(['Logistics', 'EvaluationNew'])
     expect(screen.getByRole('tab', { name: /Evaluation/ })).toHaveAttribute('aria-selected', 'true')

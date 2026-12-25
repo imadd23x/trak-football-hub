@@ -43,7 +43,7 @@ export const PRACTICE_KIND_COLOURS = { warmup: '#8C7457', technical: '#566F82', 
  *  Metal is metal in every theme. */
 export const BADGE_METAL = { centre: '#F8E2B5', sheen: 'rgb(255 246 219 / 0.33)' } as const
 /** TRAK-887: each premium pin's edge and back metal, as on Badges.pen's Premium page: bronze to start, silver, gold,
- *  and a set's own. The monthly January to September pins are there for when their rules are approved (TRAK-848). */
+ *  and a set's own. */
 export const BADGE_EDGE: Readonly<Record<string, string>> = Object.fromEntries(Object.entries({
   '#C48C61': 'kickoff about task1 report1',
   '#C3CED8': 'debut starts5 starts10 apps25 goal1 assist1 hat above3 homeaway hw10 obj3 train25 look3',

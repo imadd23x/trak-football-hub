@@ -10,7 +10,6 @@ const read = (path: string) => readFileSync(join(SRC, path), 'utf8')
 describe('TRAK-761: one-off places follow the corner around them', () => {
   it.each([
     'components/player/FamilyMatches.tsx',
-    'components/parent/FamilyEvents.tsx',
     'components/player/PreviousMatches.tsx',
   ])("%s: the row link's focus ring follows the list's corner", path => {
     const list = read(path)

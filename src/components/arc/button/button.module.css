@@ -28,9 +28,12 @@
   .danger:hover:not(:disabled) { border-color: var(--danger); background: var(--surface-muted); }
 }
 /* Color feedback on press, so touch and menu triggers (which never scale) still answer the finger. */
+/* Trak (TRAK-991): it answers in its own way, so not with the fade every other button and link has (src/index.css). */
+.button:active { opacity: 1; }
 .primary:active:not(:disabled) { opacity: .84; }
 .secondary:active:not(:disabled), .ghost:active:not(:disabled) { color: var(--foreground); background: var(--surface-muted); }
-.danger:active:not(:disabled) { border-color: var(--danger); background: var(--surface-muted); }
+/* Trak (TRAK-989): the fade too. One that opens a sheet never scales, and under a mouse the rest is what hover already shows. */
+.danger:active:not(:disabled) { opacity: .84; border-color: var(--danger); background: var(--surface-muted); }
 .sm { min-height: var(--control-height-sm); padding-inline: var(--space-3); font-size: var(--text-sm); }
 .md { min-height: var(--control-height-md); }
 .lg { min-height: var(--control-height-lg); padding-inline: var(--space-5); font-size: var(--text-sm); }

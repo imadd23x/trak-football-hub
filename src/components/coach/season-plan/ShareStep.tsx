@@ -5,7 +5,7 @@ import { Alert } from '@/components/arc/alert/alert'
 import { Button } from '@/components/arc/button/button'
 import { Checkbox } from '@/components/arc/checkbox/checkbox'
 import { LoadError } from '@/components/trak/LoadError'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { ShareOutline } from './StepOutlines'
 import { useSquadRoster } from '@/components/coach/squad/useSquadRoster'
 import { positionsBoard } from '@/lib/positions'
 import { longDate, seasonPlanKey, shareSeasonPlan, upperFirst, type SeasonObjective, type SeasonPlan } from '@/lib/season-plan'
@@ -57,7 +57,7 @@ export function ShareStep({ coachId, squad, plan, seasonObjectives, onBack, onSe
   })
 
   if (roster.error || objectives.error) return <LoadError what={t('seasonPlan:whatGoesOutWhat')} onRetry={() => { roster.retry(); void objectives.refetch() }} />
-  if (roster.isPending || objectives.isPending) return <LoadingSkeleton label={t('seasonPlan:loadingWhatGoesOut')} lines={4} className="pt-2" />
+  if (roster.isPending || objectives.isPending) return <ShareOutline label={t('seasonPlan:loadingWhatGoesOut')} />
   const board = positionsBoard(roster.players, roster.consentPending)
   const placed = board.lines.flatMap(line => line.players)
   const withSome = placed.filter(p => objectives.of(p.id).length > 0).length

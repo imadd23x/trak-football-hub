@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bone, BONE_CARD, Outline } from '@/components/coach/Outline'
+import { Arriving, Bone, BoneText, Outline } from '@/components/trak/Outline'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -107,9 +107,7 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
   if (roster.error || objectives.error || removed.error) {
     return <div className={PAGE}>{header}<LoadError what={t('seasonPlan:yourPlanWhat')} onRetry={() => { roster.retry(); void objectives.refetch(); void removed.refetch() }} /></div>
   }
-  if (roster.isPending || objectives.isPending || removed.isPending) {
-    return <div className={PAGE}>{header}<SeasonPlanOutline label={t('seasonPlan:loadingPlan')} /></div>
-  }
+  const loading = roster.isPending || objectives.isPending || removed.isPending
 
   const opened = roster.players.find(p => p.id === openId)
   const positioned = roster.players.find(p => p.id === positionId)
@@ -141,6 +139,8 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
             seasonObjectives={plain} open onOpenChange={close} saveNeedsChange onSaved={() => close(false)} />
           : positionSheet(opened, true))}
 
+      {/* TRAK-990: the reports and the measures change the ruler and the objectives, so the plan shows once they're in too. */}
+      <Arriving waiting={loading} outline={<SeasonPlanOutline label={t('seasonPlan:loadingPlan')} />}>{!loading && <div className="grid gap-6 laptop:gap-8">
       {changes.length > 0 && <div className="flex flex-col justify-between gap-3 rounded-2xl border border-attention bg-attention/10 p-4 tablet:flex-row tablet:items-center laptop:px-5">
         <p className="font-medium text-ink">{t('seasonPlan:notSharedYetLine', { changes: changesText(changes) })}</p>
         <Button className="shrink-0" loading={share.isPending} onClick={() => { setProblem(null); share.mutate() }}>{t('seasonPlan:shareTheChanges')}</Button>
@@ -184,6 +184,7 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
           })}
         </ul>
       </section>}
+      </div>}</Arriving>
     </div>
   )
 }
@@ -191,15 +192,17 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
 /** TRAK-884: the plan as an outline while it loads: the season's ruler (TRAK-924), the three objectives, and (TRAK-925)
  *  the positions and objectives pitch. */
 export function SeasonPlanOutline({ label, className }: { label: string; className?: string }) {
+  const heading = (wide: string) => <div className="flex h-11 items-center justify-between gap-3"><BoneText className={`${wide} text-heading`} /><Bone className="size-11 flex-none rounded-full" /></div>
   return <Outline label={label} className={`grid gap-6 laptop:gap-8 ${className ?? ''}`}>
-    <Bone className="h-[270px] w-full rounded-2xl laptop:h-[256px]" />
+    <Bone className="h-[272px] w-full rounded-2xl laptop:h-[258px]" />
     <div className="grid gap-3">
-      <div className="flex items-center justify-between gap-3"><Bone className="h-7 w-48" /><Bone className="size-[42px] rounded-full" /></div>
-      <div className="grid gap-4 laptop:grid-cols-3">{[0, 1, 2].map(i => <div key={i} className={`${BONE_CARD} grid content-start gap-2`}>
-        <Bone className="h-5 w-20 rounded-full" /><Bone className="h-6 w-full" /><Bone className="h-5 w-full" /><Bone className="hidden h-5 w-1/2 tablet:block" /></div>)}</div>
+      {heading('w-36')}
+      <div className="grid gap-4 laptop:grid-cols-3">{[0, 1, 2].map(i => <div key={i} className="grid content-start gap-2.5 rounded-2xl border border-line bg-surface p-5">
+        <Bone className="h-[26px] w-20 rounded-full" /><BoneText className="w-56 text-heading leading-snug" /><BoneText className="w-44 text-caption" />
+        <span className="flex border-t border-line/60 pt-3.5"><BoneText className="w-20 text-caption" /></span></div>)}</div>
     </div>
     <div className="grid gap-3">
-      <div className="flex items-center justify-between gap-3"><Bone className="h-7 w-64" /><Bone className="size-[42px] rounded-full" /></div>
+      {heading('w-64')}
       <Bone className="aspect-[68/92] w-full rounded-2xl laptop:aspect-[105/42] laptop:min-h-[400px]" />
     </div>
   </Outline>

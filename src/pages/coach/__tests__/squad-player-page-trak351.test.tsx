@@ -60,7 +60,7 @@ describe('TRAK-351 a player\'s full page', () => {
     await waitFor(() => expect(window.location.pathname).toBe('/coach/squad/player/sq-bo'))
     expect(await within(panel).findByRole('region', { name: 'About Bo' })).toBeInTheDocument()
     expect(within(panel).queryByRole('group', { name: 'Filter by position' })).toBeNull()
-    expect(screen.queryByRole('radiogroup', { name: 'Squad view' })).toBeNull()
+    expect(screen.queryByRole('tablist', { name: 'Squad view' })).toBeNull()
     expect(trailTo('Squad')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull()
   })

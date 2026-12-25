@@ -4,6 +4,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSP
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useReducedMotion, type AnimationPlaybackControls, type HTMLMotionProps, type TargetAndTransition, type Transition, type Variants } from "motion/react";
 import { Bell, Check, CheckCheck, CircleCheck, CircleDot, MessageCircle, TriangleAlert, X } from "lucide-react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
+import { Chip } from "@/components/trak/standard";
 import { Avatar } from "../avatar/avatar";
 import { motionTokens } from "../lib/motion-tokens";
 import styles from "./notification-center.module.css";
@@ -260,7 +261,7 @@ export function NotificationCenter({ notifications: initial, label = "Notificati
 
         <div className={styles.toolbar}>
           <div className={styles.viewSwitch} role="group" aria-label={w.show}>
-            {(["all", "unread"] as const).map((next) => <button key={next} ref={next === "unread" ? unreadTabRef : allTabRef} type="button" className={view === next ? styles.viewActive : undefined} aria-pressed={view === next} onClick={() => { setBulk(false); setView(next); setExpandedId(null); }}>{view === next && <motion.span className={styles.viewHighlight} layoutId={`${layoutId}-view`} transition={reduce ? instant : motionTokens.spring.morph} />}<span>{next === "all" ? w.all : w.unread}</span></button>)}
+            {(["all", "unread"] as const).map((next) => <Chip key={next} ref={next === "unread" ? unreadTabRef : allTabRef} on={view === next} onClick={() => { setBulk(false); setView(next); setExpandedId(null); }}>{next === "all" ? w.all : w.unread}</Chip>)}
           </div>
           <AnimatePresence initial={false}>{unreadCount > 0 && <motion.button key="mark-all" type="button" className={styles.markAll} onClick={markAllRead} initial={reduce ? { opacity: 0 } : { opacity: 0, filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, filter: "blur(0px)" }} exit={reduce ? fadeOut : { opacity: 0, filter: `blur(${motionTokens.blur.subtle}px)`, transition: exitFast }} transition={reduce ? instant : enter}><CheckCheck size={15} strokeWidth={1.75} aria-hidden="true" /><span>{w.markAllRead}</span></motion.button>}</AnimatePresence>
         </div>

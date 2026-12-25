@@ -44,14 +44,6 @@ describe('TRAK-760: shared parts follow the corner around them', () => {
     expect([TRAK, NEXTGEN, PALETTE].map(t => px(r, t))).toEqual([8, 3, 4])
   })
 
-  it('tabs: 7 px; the scroll arrows 11 px', () => {
-    const css = read('tabs/tabs.module.css')
-    expect(px(radiusOf(css, '.trigger'), TRAK)).toBe(7)
-    expect([NEXTGEN, PALETTE].map(t => px(radiusOf(css, '.trigger'), t))).toEqual([3, 4])
-    expect(radiusOf(css, '.scrollLeft')).toBe('calc(var(--radius-control) - 1px) 0 0 calc(var(--radius-control) - 1px)')
-    expect(radiusOf(css, '.scrollRight')).toBe('0 calc(var(--radius-control) - 1px) calc(var(--radius-control) - 1px) 0')
-  })
-
   it('team switcher: rows, highlight and footer buttons 11 px', () => {
     const css = read('team-switcher/team-switcher.module.css')
     const row = css.match(/--row-radius: ([^;]+);/)![1]

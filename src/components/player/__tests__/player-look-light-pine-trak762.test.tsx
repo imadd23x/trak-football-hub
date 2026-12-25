@@ -1,7 +1,7 @@
 /**
  * TRAK-762 (Imad, 5 Dec): Light with the Trak theme is the same Pine look in day colours. Mist ground, white cards,
  * pine words; the bands and event kinds in day shades; the event photo stays dark; W, D and L in white letters; Can't
- * make it a pale red pill. Dark, the other themes and the look switched off stay as they were.
+ * make it outlined, in red words. Dark, the other themes and the look switched off stay as they were.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -94,15 +94,15 @@ describe('TRAK-762: the day Pine colours', () => {
     expect(photo).toMatchObject({ 'event-training': hex('#7FD421'), 'event-match': hex('#B48CFF'), 'event-other': hex('#2DD4D1') })
   })
 
-  it("Can't make it is a pale red pill with red words; on the photo it stays white", () => {
-    expect(css).toMatch(/^:root:not\(\[data-theme="dark"\]\):not\(\.trak-nextgen\) \[data-cant-make-it\]:not\(:disabled\) \{ color: rgb\(185 28 28\); background: rgb\(251 228 228\);/m)
-    expect(css).toMatch(/^:root:not\(\[data-theme="dark"\]\):not\(\.trak-nextgen\) \[data-event-photo\] \[data-cant-make-it\]:not\(:disabled\) \{ background: rgb\(255 255 255\);/m)
+  // Kostas, 24 Dec (the agreed event row, TRAK-989): red words in a thin line, as Arc draws its danger button.
+  it("Can't make it is Arc's outlined button with red words; on the photo it stays white", () => {
+    expect(css).toMatch(/^:root:not\(\[data-theme="dark"\]\):not\(\.trak-nextgen\) \[data-event-photo\] \[data-cant-make-it\]:not\(:disabled\) \{ color: rgb\(185 28 28\); background: rgb\(255 255 255\);/m)
+    expect(css).not.toMatch(/251 228 228/)
     // Every Can't make it button carries the mark: the pop-up's foot, the row's and the sheet's trigger.
     const button = readFileSync(join(__dirname, '..', '..', 'parent', 'CantMakeIt.tsx'), 'utf8')
     // TRAK-411: the words are the language showing's ("Can't make it" in English).
     expect(button.match(/<ArcButton variant="danger"[^\n]*data-cant-make-it=""[^\n]*>\{(word|t\(`family:cantMakeIt_\$\{who\}`\))\}<\/ArcButton>/g)).toHaveLength(3)
-    expect(contrast(hex('#B91C1C'), hex('#FBE4E4'))).toBeGreaterThanOrEqual(4.5)
-    expect(contrast(hex('#FBE4E4'), day.surface)).toBeLessThan(1.3) // a pill, not a box: it is the red words that show
+    expect(contrast(hex('#B91C1C'), day.surface)).toBeGreaterThanOrEqual(4.5)
   })
 
   it('the bands and event kinds follow the theme: tokens, with the dark shades when no day value is set', () => {
@@ -113,8 +113,10 @@ describe('TRAK-762: the day Pine colours', () => {
       match: `rgb(var(--t-event-match, ${hex('#B48CFF')}))`,
       other: `rgb(var(--t-event-other, ${hex('#2DD4D1')}))`,
     })
-    // Dark sets no band or event tokens, so it keeps today's shades; nor does the base, so the coach's bands keep theirs.
-    expect(Object.keys(dark).filter(token => /^(band|event)-/.test(token))).toEqual([])
+    // Dark sets no band tokens, so it keeps today's shades; nor does the base, so the coach's bands keep theirs.
+    // TRAK-989: dark says its event shades itself, the same three, for the shared event row (its own are for a light page).
+    expect(Object.keys(dark).filter(token => /^band-/.test(token))).toEqual([])
+    expect([dark['event-training'], dark['event-match'], dark['event-other']]).toEqual(['#7FD421', '#B48CFF', '#2DD4D1'].map(hex))
     expect(Object.keys(tokensOf(':root')).filter(token => /^(band|event)-/.test(token))).toEqual([])
   })
 

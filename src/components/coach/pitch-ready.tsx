@@ -17,16 +17,8 @@ export const mistTone = (tone: string): 'done' | 'needs' | 'fact' =>
 export const LIST = 'grid divide-y divide-line/60 overflow-hidden rounded-2xl border border-line bg-surface'
 export const LIST_ROW = 'relative flex items-center justify-between gap-3 p-4 pl-7 transition-colors hover:bg-raised/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary'
 export const ROW_BAR = 'absolute inset-y-4 left-3.5 w-[3px] rounded-sm'
-/** TRAK-863 (Pen): a match or training to come shows its day, small, over its time in kit lettering (a shirt number's
- *  lettering). Kit digits differ in width, so the column is fixed and the names beside it line up. No time yet: a dash.
- *  TRAK-865: the longest day in English or Greek ("Παρ 27 Μαρ", "Wed 27 May") is 74 px at a phone's 13 px and 86 px at a
- *  laptop's 15 px, so the column is 76 px, and 88 px on a laptop. */
-export function RowWhen({ day, time }: { day: string; time: string | null }) {
-  return <span className="grid w-[4.75rem] flex-none gap-1 laptop:w-[5.5rem]">
-    <span className="truncate text-meta text-ink-2">{day}</span>
-    <span className="font-kit kit-row leading-none text-ink">{time ?? '–'}</span>
-  </span>
-}
+/** TRAK-989: the day over the time is the shared event row's; Matches' and Training's own rows use it too. */
+export { RowWhen } from '@/components/trak/standard/EventRow'
 /** "Show all 7" at a list heading's right, and the row under a list that opens its past ("Past matches 12 ›"). */
 export const MORE = `rounded text-caption font-medium text-ink hover:underline ${FOCUS}`
 export const PAST_ROW = `flex min-h-14 w-full items-center gap-2 rounded-2xl border border-line bg-surface px-4 text-left text-body font-medium text-ink transition-colors hover:bg-raised/60 ${FOCUS}`

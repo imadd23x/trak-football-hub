@@ -53,16 +53,3 @@
 }
 
 @media (prefers-reduced-motion: reduce) { .segment { transition: none; } }
-
-/* Trak (TRAK-918, Kostas, 19 Dec: "B · Underline"): for a coach, the view switch is a row of words over a thin line, no
-   rounded box and no glass bubble; the chosen word is dark and heavier, with a thicker line under it. Players' and
-   parents' screens keep the glass switch (data-frame), as TRAK-862's coach-only buttons. */
-:global(:root[data-layout="coach"]:not([data-frame])) .root {
-  padding: 0; border: 0; border-bottom: 1px solid rgb(var(--t-line)); border-radius: 0; background: none; box-shadow: none;
-  -webkit-backdrop-filter: none; backdrop-filter: none;
-}
-:global(:root[data-layout="coach"]:not([data-frame])) .drop { display: none; }
-:global(:root[data-layout="coach"]:not([data-frame])) .segment { border-radius: 0; }
-:global(:root[data-layout="coach"]:not([data-frame])) .segment[aria-checked="true"] {
-  color: rgb(var(--t-ink)); font-weight: 600; box-shadow: inset 0 -2px 0 rgb(var(--t-ink));
-}

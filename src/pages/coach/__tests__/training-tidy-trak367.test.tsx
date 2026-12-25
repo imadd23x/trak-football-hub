@@ -172,7 +172,7 @@ describe('TRAK-367: the trail', { timeout: 30_000 }, () => {
     const user = userEvent.setup()
     database([])
     renderApp('/coach/training')
-    await user.click(await screen.findByRole('radio', { name: 'Drills' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('tab', { name: 'Drills' }, { timeout: 5000 }))
     // TRAK-929: a drill's card, from every drill on the Drills tab.
     await user.click(await screen.findByRole('link', { name: /^Pass and follow/ }, { timeout: 5000 }))
     const trail = await screen.findByRole('navigation', { name: 'Breadcrumb trail' }, { timeout: 5000 })

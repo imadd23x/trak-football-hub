@@ -18,6 +18,9 @@ import { useFamilyAcademy, useFamilyLook, useFrameTrail } from '@/components/tra
 import { FamilyPageTitle } from '@/components/trak/FamilyPageTitle'
 import { FamilyPage, familyH2 } from '@/components/trak/FamilyPage'
 import { useSettingsItems } from '@/pages/Settings'
+import { Arriving } from '@/components/trak/Outline'
+import { SettingsOutline } from '@/components/trak/FamilyOutlines'
+import { ChildOutline, ParentProfileOutline } from '@/components/parent/ParentOutlines'
 import { hasOwnConsent } from '@/lib/parent-consent-withdrawal'
 import { useMySeason } from '@/lib/my-season'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
@@ -175,7 +178,7 @@ function ProfileLook() {
   const bar = <NavBar role="parent" activeTab={location.pathname} onNavigate={navigate} />
   // A phone: the opened row is its own page, with the way back to Profile.
   if (opened && !wide) return <MobileShell width="wide">
-    <FamilyPage title={opened.label} from={profileTab}><div className="arc pb-28">{rows}</div></FamilyPage>
+    <FamilyPage title={opened.label} from={profileTab}><div className="arc pb-28"><Arriving outline={<SettingsOutline opened />}>{rows}</Arriving></div></FamilyPage>
     {bar}
   </MobileShell>
   const name = person.name || t('nav:parent')
@@ -184,7 +187,7 @@ function ProfileLook() {
       {opened && <Trail title={opened.label} />}
       <div className="pt-3 pb-28 laptop:pt-6">
         <FamilyPageTitle title={t('nav:profile')} />
-        <div className="arc grid max-w-[1000px] grid-cols-[minmax(0,1fr)] gap-6 laptop:gap-8">
+        <Arriving outline={<ParentProfileOutline />}><div className="arc grid max-w-[1000px] grid-cols-[minmax(0,1fr)] gap-6 laptop:gap-8">
           <PersonCard mark={<Avatar name={name} size="lg" />} name={name} lines={[t('nav:parent'), academy?.name]} />
           {/* Side by side only where both have room (1,280 px and up); the children take the row until a report is sent.
               Written as a media query: min-[…] makes nothing beside this app's tablet and laptop screens. */}
@@ -208,7 +211,7 @@ function ProfileLook() {
             <h2 className={familyH2}>{t('nav:settings')}</h2>
             {rows}
           </section>
-        </div>
+        </div></Arriving>
       </div>
       {bar}
     </MobileShell>
@@ -226,10 +229,10 @@ function ChildPage({ childId, from }: { childId: string; from: { label: string; 
   const family = useParentChildren()
   const child = family.children.find(one => one.id === childId)
   const plan = useMySeason(child?.id, !!child).data
-  if (!child) return family.loading ? null : <Navigate to="/parent/profile" replace />
+  if (!child && !family.loading) return <Navigate to="/parent/profile" replace />
   const facts = [[t('common:squad'), plan?.squad], [t('common:position'), plan?.position], [t('nav:coach'), plan?.coach_name]].filter(([, value]) => value)
   return <MobileShell width="wide">
-    <FamilyPage title={child.name} from={from}>
+    <Arriving outline={<ChildOutline from={from} />}>{child && <FamilyPage title={child.name} from={from}>
       <div className="arc grid max-w-[640px] grid-cols-[minmax(0,1fr)] gap-6 pb-28">
         {facts.length > 0 && <div className="rounded-2xl border border-line bg-surface px-5 laptop:px-6"><SettingsRows>
           {facts.map(([label, value]) => <SettingsRow key={label} label={label!}>{value}</SettingsRow>)}
@@ -239,7 +242,7 @@ function ChildPage({ childId, from }: { childId: string; from: { label: string; 
             that matches no linked child shows on Profile, so none is lost; the child's id in that read would make this exact. */}
         <ParentChildCredentials key={user?.id} only={login => login.first_name === firstName(child)} />
       </div>
-    </FamilyPage>
+    </FamilyPage>}</Arriving>
     <NavBar role="parent" activeTab={location.pathname} onNavigate={navigate} />
   </MobileShell>
 }

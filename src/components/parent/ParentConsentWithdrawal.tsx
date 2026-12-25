@@ -7,6 +7,7 @@ import { consentRequest, guardianConsentApplies, ownConsent, withdrawOwnConsent,
 import { recordParentApproval } from '@/lib/parent-consent'
 import { purposeDetail, purposeLabel, type ConsentPurposeKey } from '@/lib/consent'
 import { useTranslation } from '@/lib/i18n'
+import { BoneText, Outline, useStillReading } from '@/components/trak/Outline'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 type State = 'hidden' | 'loading' | 'active' | 'confirm' | 'writing' | 'none' | 'done' | 'read-error' | 'write-error'
@@ -33,6 +34,7 @@ function ChildConsent({ parentId, childId, childName, look }: { parentId: string
   const cache = useQueryClient()
   const c = consentSkin(look)
   const [state, setState] = useState<State>('loading')
+  useStillReading(state === 'loading')
   const [own, setOwn] = useState<OwnConsent | null>(null)
   const [awards, setAwards] = useState<'idle' | 'saving' | 'error'>('idle')
   const current = useRef<AbortController | null>(null)
@@ -110,7 +112,7 @@ function ChildConsent({ parentId, childId, childName, look }: { parentId: string
   if (state === 'hidden') return null
   return <section aria-label={t('consent:consentFor', { name: childName })} className={c.box}>
     <h2 className={c.title}>{t('consent:consentFor', { name: childName })}</h2>
-    {state === 'loading' && <p role="status" className={c.quiet}>{t('consent:checking')}</p>}
+    {state === 'loading' && <Outline label={t('consent:checking')}><BoneText className="w-60 text-body" /></Outline>}
     {state === 'active' && <>
       <p className={c.quiet}>{t('consent:activeApproval')}</p>
       {own?.again && <div className="grid gap-1">

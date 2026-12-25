@@ -3,6 +3,8 @@ import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell, LoadError } from '@/components/trak'
 import { Skeleton } from '@/components/arc/skeleton/skeleton'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { Arriving } from '@/components/trak/Outline'
+import { ObjectivesOutline } from '@/components/player/PlayerOutlines'
 import { Section } from '@/components/player/Section'
 import { DetailOverList } from '@/components/player/DetailOverList'
 import { ObjectiveStatusChip } from '@/components/player/ObjectiveStatusChip'
@@ -90,6 +92,7 @@ export default function PlayerFrameObjectives() {
     <div className="arc grid gap-6 pb-4 laptop:gap-8">
       {/* TRAK-731: Yours, The squad, then Done this season, in one column (TRAK-752). */}
       <DevelopmentTabs active="objectives" />
+      <Arriving outline={<ObjectivesOutline />}><div className="grid gap-6 laptop:gap-8">
       <Section label={t('common:yours')} read={season} what={t('common:yourSeason')}
         empty={plan === null ? t('common:seasonNotShared') : t('common:noOpenObjectives')} isEmpty={() => !open.length}>
         {() => <div className="grid gap-3">{open.map(o => <ObjectiveCard key={o.id} objective={o} squad={plan!.season_objectives} to={`${LIST}/${encodeURIComponent(o.id)}`} />)}</div>}
@@ -101,6 +104,7 @@ export default function PlayerFrameObjectives() {
       {done.length > 0 && <Section label={t('common:doneThisSeason')} read={season} empty="">
         {() => <div className="grid gap-3">{done.map(o => <ObjectiveCard key={o.id} objective={o} squad={plan!.season_objectives} to={`${LIST}/${encodeURIComponent(o.id)}`} />)}</div>}
       </Section>}
+      </div></Arriving>
     </div>
     <DetailOverList list={LIST} title={shownObjective(shown?.title) ?? t('common:yourObjectives')}>
       {shown ? <ObjectiveDetail objective={shown} childId={user.id} zone={plan!.time_zone} />

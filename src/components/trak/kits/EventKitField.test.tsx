@@ -76,7 +76,7 @@ describe('saved team kit selection', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't load team kits")
     expect(screen.queryByRole('button', { name: 'Set up team kits' })).not.toBeInTheDocument()
     server.use(http.get(endpoint, () => HttpResponse.json([{ kits: KIT_COLLECTIONS[0].kits }])))
-    await user.click(screen.getByRole('button', { name: 'Retry team kits' }))
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
     await screen.findByRole('radio', { name: /^Alternate/ })
   })
 

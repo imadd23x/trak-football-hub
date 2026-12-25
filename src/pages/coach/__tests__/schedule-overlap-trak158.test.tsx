@@ -59,7 +59,7 @@ function fixtures(rows: Record<string, unknown>[]) {
 const toastText = () => [...document.querySelectorAll('[data-sonner-toast]')].map(t => t.textContent ?? '').join(' | ')
 async function open(title: string) {
   renderApp('/coach/schedule')
-  await screen.findByText(title, { selector: 'p' })
+  await screen.findAllByText(title, { selector: 'p' })
   await waitFor(() => expect(screen.queryByRole('note', { name: 'This screen is coming soon' })).toBeNull())
 }
 

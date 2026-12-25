@@ -159,11 +159,12 @@ Each has one job (Imad, 23 Dec). Picture: [tabs](pictures/tabs.png).
 
 | Piece | Job | Arc piece |
 |---|---|---|
-| Underline tabs | switch between a page's sections, on every role | `tabs` |
+| Underline tabs | switch between a page's sections, on every role | `tabs`, through `SectionTabs`. An inner page has them in Arc's page header |
 | Segmented control | switch the view of the same content (Pitch or List) | `segmented-control` |
 | Chips | filter a list | `chip-group` |
 
-Until TRAK-983 lands, the player's Development and the parent's Settings still switch sections with pills.
+Tabs too wide for a phone scroll sideways within their row. In a form, a segmented control or chips may also hold an
+answer; they never switch a section. The parent's Settings pills change with Settings.
 
 ## Event row
 
@@ -171,11 +172,20 @@ A training, a match or another event in a list is one shared piece (Imad, 23 Dec
 kit-lettered time, the name, then the place or the squad. A role adds only its last part: the coach's status and
 steps, the player's reply buttons. Picture: [event rows](pictures/event-rows.png).
 
-- Parent and player Events look the same.
+- Parent and player Events look the same. "Can't make it" is Arc's `danger` button: red words in a thin line, no pale red
+  fill. On a match photo it stays white.
 - The coach's Events tab takes the same row.
 - The coach's Training tab keeps its own layout.
 
-Not a shared piece yet (TRAK-989). Until then reuse that role's existing row. Don't draw a fourth.
+`EventRow` in `src/components/trak/standard` (TRAK-989), in an `EVENT_LIST`. `open` draws the link or button that opens
+the event and covers the whole row; `status` holds the role's pills and `action` its buttons; a coach's steps go under
+the row as children. A parent's and a player's lists use `FamilyEventRow` (`src/components/player/EventRow.tsx`), which
+fills in the rest from the event. The name comes from `eventName`, so a match is "vs" its opponent for everyone. Where
+the row is narrower than 480 px the last part goes under the name. Home or away, and the meeting time, are in the
+event's pop-up.
+
+A win, a draw or a loss is `ResultMark`: a small square with its letter. A score in a list leads its row in
+`font-kit kit-row`, with the result as a word in the line under the name.
 
 ## Loading, empty and failed
 

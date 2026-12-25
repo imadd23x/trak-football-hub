@@ -281,9 +281,9 @@ describe('Settings with real AuthProvider, route guard and Supabase SDK', () => 
     server.use(http.get(`${url}/rest/v1/player_parent_links`, () => fail
       ? HttpResponse.json({ message: 'unavailable' }, { status: 403 }) : HttpResponse.json([])))
     mountConnections()
-    await screen.findByRole('button', { name: 'Retry connections' })
-    fail = false; fireEvent.click(screen.getByRole('button', { name: 'Retry connections' }))
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Retry connections' })).not.toBeInTheDocument())
+    await screen.findByRole('button', { name: 'Retry' })
+    fail = false; fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument())
     expect(screen.getAllByText('Not connected')).toHaveLength(2)
   })
 

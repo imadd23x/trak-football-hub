@@ -18,7 +18,7 @@ import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/arc/input/input'
 import { SearchField } from '@/components/arc/search-field/search-field'
-import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
+import { ChipGroup } from '@/components/arc/chip-group/chip-group'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
 import { RowButton } from '@/components/trak/standard'
 
@@ -107,7 +107,7 @@ export function MoreDrillsSheet({ part, players, usage, bookmarks, club = [], on
     <div className="grid gap-4 pb-4">
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-[220px] flex-1"><SearchField label={t('coachTraining:searchDrills')} placeholder={t('coachTraining:searchDrillsEx')} value={query} onValueChange={setQuery} /></div>
-        <SegmentedControl label={t('coachTraining:show')} value={filter} onValueChange={value => setFilter(value as Filter)}
+        <ChipGroup label={t('coachTraining:show')} multiple={false} value={[filter]} onValueChange={next => setFilter((next[0] as Filter | undefined) ?? 'all')}
           options={[{ value: 'all', label: t('coachTraining:filterAll') },
             ...(club.length ? [{ value: 'club', label: t('coachTraining:clubDrills') }] : []),
             { value: 'used', label: t('coachTraining:youveUsed') }]} />

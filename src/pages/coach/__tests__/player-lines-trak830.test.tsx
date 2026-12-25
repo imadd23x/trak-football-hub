@@ -104,7 +104,7 @@ describe('TRAK-830: the lines a player has played, on the coach\'s page', () => 
     expect(await pitch()).toHaveAccessibleName('Matches by position: Goalkeeper 0, Defender 4, Midfielder 2, Attacker 1')
     expect(asked).toContain('p1')
     // In the pitch's order; never the main position.
-    expect(within(section).getByText('Goalkeeper, Midfielder, Attacker')).toBeInTheDocument()
+    expect(await within(section).findByText('Goalkeeper, Midfielder, Attacker')).toBeInTheDocument()
     const zone = (line: string) => section.querySelector(`[data-line="${line}"]`) as HTMLElement
     expect(zone('Defender')).toHaveTextContent('DEF (main)4matches')
     expect(zone('Defender').className).toContain('ring-brand')

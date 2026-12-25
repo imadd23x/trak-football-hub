@@ -2,6 +2,8 @@ import { useParams } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell, LoadError } from '@/components/trak'
 import { Skeleton } from '@/components/arc/skeleton/skeleton'
+import { Arriving } from '@/components/trak/Outline'
+import { MatchesOutline } from '@/components/player/PlayerOutlines'
 import { Section } from '@/components/player/Section'
 import { DetailOverList } from '@/components/player/DetailOverList'
 import { matchTitle, usePlayerMatches } from '@/lib/player-matches'
@@ -27,7 +29,7 @@ export default function PlayerFrameMatches() {
   if (!user) return null
 
   return <MobileShell>
-    <div className="arc grid gap-6 pb-4 laptop:gap-8">
+    <Arriving outline={<MatchesOutline />}><div className="arc grid gap-6 pb-4 laptop:gap-8">
       {/* TRAK-730: the season, Next, then Played. Zeros rather than a second "No matches yet". */}
       <Section label={t('common:thisSeason')} read={matches} what={t('common:yourMatchesWhat')} empty="" isEmpty={() => false} lines={2}>
         {data => <SeasonCard matches={data} />}
@@ -36,7 +38,7 @@ export default function PlayerFrameMatches() {
       <Section label={t('common:playedMatches')} read={matches} what={t('common:yourMatchesWhat')} empty={t('coachMatches:noMatchesYet')} lines={4}>
         {data => <PlayedRows matches={data} me={user.id} list={LIST} />}
       </Section>
-    </div>
+    </div></Arriving>
     {/* The look's pop-up says the day and home or away under the score. */}
     <DetailOverList list={LIST} title={shown ? matchTitle(shown) : t('common:yourMatches')}>
       {shown ? <MatchDetailLook match={shown} me={user.id} />

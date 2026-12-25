@@ -198,11 +198,8 @@ do what its row says.
 | Rule | Issue | Until it lands |
 |---|---|---|
 | One page header | TRAK-982 | Coach: `PageTop`. Other roles: reuse that role's nearest header. Don't draw a ninth |
-| Tabs, segmented controls, chips | TRAK-983 | New screens follow the rule now |
 | One card shell, three named kinds | TRAK-986 | New cards use `SectionCard`. Don't hand-build a shell |
-| One event row | TRAK-989 | Reuse that role's existing row. Don't draw a fourth |
 | Skeletons on every page | TRAK-990 | A new page loads with a skeleton now |
-| Pressed style, show-first saves | TRAK-991 | A new row or tile uses an Arc piece that shows a press |
 | Signed-out pages | TRAK-976 | Reuse the pieces above; don't add to the pages' own styles |
 | `check-design` | TRAK-993 | Go through §12 by hand |
 

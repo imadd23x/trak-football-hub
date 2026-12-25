@@ -54,9 +54,8 @@ async function openAt<T extends 'pitch' | 'guess' | 'do'>(id: string, type: T, b
   const topic = topicById(c, id)!
   const at = topic.rounds.findIndex(r => r.type === type)
   const sent = backend(topic.rounds.slice(0, at).map(r => r.id), best)
-  const path = `/player/development/play-it-right/topic/${id}`
+  const path = `/player/development/play-it-right/topic/${id}/play`
   renderApp(path)
-  if (at === 0) await userEvent.click(await screen.findByRole('button', { name: 'Start' }, { timeout: 8000 }))
   return { c, topic, path, ...sent, round: topic.rounds[at] as RoundOf<T> }
 }
 const press = (name: string | RegExp) => userEvent.click(screen.getByRole('button', { name }))

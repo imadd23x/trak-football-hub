@@ -1,0 +1,71 @@
+import { useEffect, useState } from 'react'
+import { useReducedMotion } from 'motion/react'
+import { Button } from '@/components/arc/button/button'
+import type { HelpContacts } from '@/lib/help-contacts'
+import type { Topic } from '@/lib/library/curriculum'
+import { minuteStarted } from '@/lib/play-it-right-best'
+import { useTranslation } from '@/lib/i18n'
+import { Foot, LessonBar, LessonBody, LessonTop } from './LessonScreen'
+import { BallBar, PixelArt } from './PixelArt'
+import { Reveal } from './Reveal'
+import { WhoToCall } from './WhoToCall'
+import { PlayRound } from './rounds'
+import { ART, NEVER_SAVED, ROUND_TITLE, playableRounds, toTitle } from './round'
+
+/** How long the last round stays while the ball rolls into the goal (pixel-art.ts: it is in after one second). */
+const GOAL = 1100
+const SCREEN = 'flex min-h-0 flex-1 flex-col'
+
+/** TRAK-1016: a topic's rounds, one at a time over the whole screen, then the end. It opens on the first round not
+ *  played yet, or the first one when all are; a minute they are counting in comes before both (TRAK-1000). */
+export function Lesson({ topic, tacticalNote, contacts, played, markPlayed, onLeave }: {
+  topic: Topic; tacticalNote: string; contacts: HelpContacts; played: ReadonlySet<string>; markPlayed: (id: string) => void; onLeave: () => void
+}) {
+  const { t } = useTranslation()
+  const reduced = useReducedMotion()
+  const rounds = playableRounds(topic)
+  // rounds.length is the end. Chosen once, so saving a round doesn't move them on.
+  const [at, setAt] = useState(() => {
+    const counting = rounds.findIndex(r => minuteStarted(r.id) !== null)
+    return counting >= 0 ? counting : Math.max(0, rounds.findIndex(r => !played.has(r.id)))
+  })
+  const [scoring, setScoring] = useState(false)
+  // Each screen is a new one: its name has the focus.
+  useEffect(toTitle, [at])
+  useEffect(() => {
+    if (!scoring) return
+    const goal = setTimeout(() => { setAt(rounds.length); setScoring(false) }, GOAL)
+    return () => clearTimeout(goal)
+  }, [scoring, rounds.length])
+  const next = () => {
+    if (scoring) return
+    if (at + 1 === rounds.length && !reduced) setScoring(true)
+    else setAt(at + 1)
+  }
+  const round = rounds[at]
+  const call = topic.alwaysOpen && <WhoToCall contacts={contacts} askForHelp={topic.id === NEVER_SAVED} />
+
+  if (!round) return <article aria-labelledby="round-title" className={SCREEN}>
+    <LessonBody middle>
+      <Reveal className="grid gap-5">
+        <PixelArt move="cheer" label={t('playItRight:artCheer')} className={ART} />
+        <h2 id="round-title" tabIndex={-1} className={ROUND_TITLE}>{t('playItRight:done')}</h2>
+        <p className="m-0 text-heading font-medium leading-snug text-ink">{topic.idea}</p>
+      </Reveal>
+      {call}
+    </LessonBody>
+    <Foot><Button size="lg" onClick={onLeave}>{t('playItRight:done')}</Button></Foot>
+  </article>
+
+  return <article aria-labelledby="round-title" className={SCREEN}>
+    <LessonTop name={topic.name} onLeave={onLeave} />
+    <LessonBar><BallBar at={scoring ? rounds.length : at} of={rounds.length} label={topic.name}
+      text={t('playItRight:roundOf', { n: at + 1, total: rounds.length })} /></LessonBar>
+    <LessonBody key={round.id}>
+      <Reveal className="flex flex-[1_0_auto] flex-col gap-5">
+        <PlayRound round={round} topic={topic} tacticalNote={tacticalNote} onNext={next} onFinish={() => markPlayed(round.id)} />
+      </Reveal>
+      {call}
+    </LessonBody>
+  </article>
+}

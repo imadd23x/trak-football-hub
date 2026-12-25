@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Button } from '@/components/arc/button/button'
 import { ElasticSlider } from '@/components/arc/elastic-slider/elastic-slider'
 import { useTranslation } from '@/lib/i18n'
 import type { RoundOf } from '@/lib/library/curriculum'
+import { Foot } from './LessonScreen'
 import { Reveal } from './Reveal'
 import { Ask, End, Scene, Title } from './parts'
-import type { RoundProps } from './round'
+import { useShown, type RoundProps } from './round'
 
 /** TRAK-1000: take a guess. A slider, locked in; then where the real answer sits, beside theirs, and why. It opens at the
  *  lowest number, which is never the answer. */
@@ -14,9 +15,7 @@ export function GuessRound({ round, topic, tacticalNote, onFinish, onNext }: Rou
   const { min, max, unit, answer: [from, to] } = round
   const [guess, setGuess] = useState(min)
   const [locked, setLocked] = useState(false)
-  const said = useRef<HTMLParagraphElement>(null)
-  // Lock it in is gone: the focus goes to the answer, just before Next.
-  useEffect(() => { if (locked) said.current?.focus({ preventScroll: true }) }, [locked])
+  const said = useShown<HTMLParagraphElement>(locked)
   const answer = from === to ? String(from) : t('playItRight:range', { from, to })
   const at = (n: number) => `${(n - min) / (max - min) * 100}%`
 
@@ -28,7 +27,7 @@ export function GuessRound({ round, topic, tacticalNote, onFinish, onNext }: Rou
       <span className="font-kit kit-hero leading-none tabular-nums text-ink">{guess}</span>{unit}</p>
     {!locked ? <>
       <ElasticSlider label={t('playItRight:yourGuess')} showValue={false} showBubble={false} value={guess} onValueChange={setGuess} min={min} max={max} format={n => `${n} ${unit}`} />
-      <div><Button onClick={() => { setLocked(true); onFinish() }}>{t('playItRight:lockIn')}</Button></div>
+      <Foot><Button size="lg" onClick={() => { setLocked(true); onFinish() }}>{t('playItRight:lockIn')}</Button></Foot>
     </> : <Reveal className="grid gap-5">
       <div className="grid gap-3">
         {/* The line they slid along: the answer's part of it, and their guess. The words under it say the same. */}

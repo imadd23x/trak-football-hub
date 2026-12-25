@@ -201,7 +201,6 @@ do what its row says.
 | One card shell, three named kinds | TRAK-986 | New cards use `SectionCard`. Don't hand-build a shell |
 | Skeletons on every page | TRAK-990 | A new page loads with a skeleton now |
 | Signed-out pages | TRAK-976 | Reuse the pieces above; don't add to the pages' own styles |
-| `check-design` | TRAK-993 | Go through §12 by hand |
 
 ## §12 Before you open a pull request that changes a screen
 
@@ -213,24 +212,29 @@ do what its row says.
 6. The next step is the orange button, and on an opened page it is the only one. Back, close and the main action
    sit in their places.
 7. English and Greek both fit.
-8. No count in §13 went up.
+8. No count in §13 went up: `npm run check:design`.
 
 ## §13 Checks
 
-One script with no dependencies, `scripts/check-design.mjs` (TRAK-993, not built yet), scans the screen files in
-about a second. Each line keeps the day's count as its ceiling. In its first week it reports and blocks nothing.
+`npm run check:design` (`scripts/check-design.mjs`, TRAK-993) scans the screen files in under a second, and runs by
+itself on every push. Each rule keeps a count as its ceiling. Over it, the script names each line your branch added and
+the shared piece to use instead. It only reports: it never stops a push or a merge. After its first week Imad decides
+whether it blocks.
 
-| Rule | Check | Count on 21 Dec 2026 |
+When your change lowers a count, lower that ceiling in the script in the same pull request. Cards are counted but not
+warned about until TRAK-986 lands.
+
+| Rule | Check | Ceiling on 25 Dec 2026 |
 |---|---|---|
-| Colour | no hard-coded colours in screens (`hard-coded-colours.test.ts`, live) | 0 |
-| Text sizes | no `text-[…]`, no size outside the named list (`text-sizes-trak980.test.ts`, live) | 0 |
-| Weights | only the four weights (the same test, live) | 0 |
-| Headings | headings come from the shared heading piece | 108 recipes |
-| Buttons | no hand-styled `<button>` outside the shared set (`buttons-trak985.test.tsx`, live) | 0 |
-| Cards | no hand-built card shell | 191 |
-| Status | no status chip outside `StatusPill` | `StatusPill` in 5 files |
-| Corners | no one-off `rounded-[…]` | 23 |
-| Loading | no "Loading" sentence in `src/locales` | 20 or more |
+| Colours | no hard-coded colours in screens (also `hard-coded-colours.test.ts`) | 0 |
+| Text sizes | no `text-[…]`, no size outside the named list (also `text-sizes-trak980.test.ts`) | 0 |
+| Weights | only the four weights (the same test) | 0 |
+| Headings | no `<h2>` to `<h6>` written in a screen; `SectionLabel` or a card's title | 227 |
+| Buttons | no hand-styled `<button>` outside the shared set (also `buttons-trak985.test.tsx`) | 0 |
+| Cards | no hand-built card shell: 16 px corners, a line and a white fill in one class | 174 |
+| Status | no small round chip with words outside `StatusPill` | 12 |
+| Corners | no one-off `rounded-[…]`, unless its sum is in a comment beside it | 20 |
+| Loading words | no "Loading" sentence on a page (also `no-loading-words-trak990.test.ts`) | 0 |
 
 ## Assumed: confirm
 

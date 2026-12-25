@@ -1,17 +1,9 @@
-import { momentsOf, partById, PARTS, type Part } from '@/lib/library/play-it-right'
+import { PARTS, type Part } from '@/lib/library/play-it-right'
 import { maySee, topicById, weekOf, type Curriculum, type Topic } from '@/lib/library/curriculum'
 import { planWeek } from '@/lib/play-it-right-player'
 
-/* TRAK-893 (B1, mockup 18 Dec): Play It Right homework, sent from Tasks › New task. One homework is five "make the
-   call" moments of one part (MVP Requirements); the database stores the five on the homework (TRAK-892). */
-
-/** 4b: the five make-the-call moments after `latest` (the five sent last on that part), in plan order, going round to
- *  the part's first again after its last. Nothing sent yet: the part's first five. */
-export function nextFive(part: string, latest?: string[] | null): string[] {
-  const calls = momentsOf(partById(part)!).filter(moment => moment.type === 'mcq').map(moment => moment.id)
-  const from = latest?.length ? calls.indexOf(latest[latest.length - 1]) + 1 : 0
-  return Array.from({ length: 5 }, (_, i) => calls[(from + i) % calls.length]!)
-}
+/* Play It Right homework, sent from Tasks › New task (TRAK-893). Since TRAK-1003 one homework is one topic, every
+   round of it; the homework sent before that was five "make the call" moments of one of the six parts. */
 
 const PREFIX = 'Play It Right: '
 

@@ -137,6 +137,8 @@ export default {
           from: { opacity: "0", transform: "translateY(10px)" },
           to: { opacity: "1", transform: "translateY(0)" },
         },
+        // TRAK-990: a page's content after its outline (ARRIVE, Outline.tsx).
+        arrive: { from: { opacity: "0" } },
         "badge-turn": {
           from: { transform: "translateY(12px) rotateY(-26deg) rotateX(11deg) scale(.92)", opacity: "0" },
           "72%": { transform: "rotateY(3deg) rotateX(-2deg) scale(1.018)", opacity: "1" },
@@ -156,6 +158,7 @@ export default {
         },
       },
       animation: {
+        arrive: "arrive .3s ease",
         "badge-turn": "badge-turn .76s cubic-bezier(.19,.67,.25,1) both",
         "badge-sheen": "badge-sheen .82s .14s ease-out both",
         "accordion-down": "accordion-down 0.2s ease-out",

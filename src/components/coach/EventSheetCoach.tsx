@@ -23,7 +23,8 @@ import { i18n, useTranslation } from '@/lib/i18n'
 import { EditIcon } from '@/components/trak/IconAction'
 import { absenceReasonWord } from '@/lib/absence-reasons'
 import { EventTodoSlot } from './EventTodo'
-import { RowButton, TextButton } from '@/components/trak/standard'
+import { RowButton } from '@/components/trak/standard'
+import { LoadAlert } from '@/components/trak/LoadError'
 
 /* TRAK-182: the coach's part of the event sheet. Publish (a draft) or
    Published; after the event, Take register (J8.15). Share (the
@@ -148,7 +149,7 @@ export function EventSheetCoach({ event, coachId, onChanged }: { event: StripEve
   return (
     <div className="space-y-5">
       {details.isError ? (
-        <p role="alert" className="text-meta text-ink-2">{details.error.message}</p>
+        <LoadAlert title={details.error.message} onRetry={() => { void details.refetch() }} retrying={details.isFetching} />
       ) : (
         <div className="arc flex flex-wrap gap-2">
           {cancelled ? null : canRegister ? (
@@ -203,8 +204,7 @@ export function EventSheetCoach({ event, coachId, onChanged }: { event: StripEve
               : past ? t('coachSchedule:attended') : t('coachSchedule:attending')}
           </h3>
           {!row.published ? null : squad.isError ? (
-            <p role="alert" className="text-meta text-ink-2">{t('coachSchedule:couldntLoadComing')}{' '}
-              <TextButton className="underline" onClick={() => { void squad.refetch() }}>{t('common:retry')}</TextButton></p>
+            <LoadAlert title={t('coachSchedule:couldntLoadComing')} onRetry={() => { void squad.refetch() }} retrying={squad.isFetching} />
           ) : !squad.data ? <LoadingSkeleton label={t('common:loading')} lines={1} avatar rows={3} />
           : squad.data.coming.length + squad.data.away.length + squad.data.waiting.length === 0 ? (
             <p className="text-meta text-ink-2">{t('coachSchedule:noPlayersYet')}</p>

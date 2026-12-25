@@ -5,6 +5,7 @@ import { LoadError } from '@/components/trak'
 import { formatParentDate } from '@/lib/parent-data'
 import { useTranslation } from '@/lib/i18n'
 import { TextButton } from '@/components/trak/standard'
+import { BoneRows, Outline, useStillReading } from '@/components/trak/Outline'
 
 /* TRAK-76 (J6): the trainings a child was recorded at, from
    family_training_history(): date, focus labels and their own attendance.
@@ -34,6 +35,7 @@ export function TrainingHistory({
 }) {
   const { t } = useTranslation()
   const [state, setState] = useState<State>({ kind: 'loading' })
+  useStillReading(state.kind === 'loading')
   const [assessed, setAssessed] = useState<Set<string>>(new Set())
   const [retrying, setRetrying] = useState(false)
   const [all, setAll] = useState(false)
@@ -76,9 +78,7 @@ export function TrainingHistory({
           className="text-caption">
           {t('coachTraining:showAll', { count: state.rows.length })}</TextButton>}
       </div>
-      {state.kind === 'loading' && (
-        <div role="status" aria-label={t('family:thLoading')} className="h-12 rounded-xl bg-raised animate-pulse" />
-      )}
+      {state.kind === 'loading' && <Outline label={t('family:thLoading')}><BoneRows rows={3} room="px-5 py-3" /></Outline>}
       {state.kind === 'failed' && (
         <LoadError what={t('family:thWhat')} retrying={retrying} onRetry={() => { setRetrying(true); void load() }} />
       )}

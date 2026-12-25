@@ -774,5 +774,7 @@
   background-size: 200% 100%;
   animation: bone-shimmer 1.3s linear infinite;
 }
+/* A line of words' place is as tall as the line, with nothing in it to read (BoneText). */
+.bone-line::before { content: '\200b'; }
 @keyframes bone-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .bone { animation: none; } }

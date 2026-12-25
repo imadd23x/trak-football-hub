@@ -14,12 +14,14 @@ import { ChevronLeft } from 'lucide-react'
 import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { useFamilyLook } from '@/components/trak/FamilyFrame'
 import { FamilyPage, familyCard, familyColumns, familyH2, familyStack } from '@/components/trak/FamilyPage'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { Arriving } from '@/components/trak/Outline'
+import { AssessmentOutline } from '@/components/trak/FamilyOutlines'
 import { BandBars } from '@/components/player/LatestEvaluation'
 import { evalDay } from '@/lib/evaluation'
 import { useTranslation } from '@/lib/i18n'
 import { firstName } from '@/lib/parent-data'
-import { IconButton, TextButton } from '@/components/trak/standard'
+import { IconButton } from '@/components/trak/standard'
+import { LoadAlert } from '@/components/trak/LoadError'
 
 /** TRAK-402: mounted only for an evaluation's assessment. The coach's note stays the child's: a family reads the band, the
     six ratings and this Progress, and is told so in one line. */
@@ -38,8 +40,7 @@ function EvaluationProgressLook({ assessmentId, childId }: { assessmentId: strin
   const { t } = useTranslation()
   const progress = useEvaluationProgress([assessmentId], childId)
   return progress.isError
-    ? <p role="alert" className="text-body text-ink-2">{t('common:couldntLoadProgress')}{' '}
-      <TextButton onClick={() => { void progress.refetch() }} className="underline underline-offset-2">{t('coachTraining:tryAgain')}</TextButton></p>
+    ? <LoadAlert title={t('common:couldntLoadProgress')} onRetry={() => { void progress.refetch() }} retrying={progress.isFetching} />
     : <EvaluationProgressCard objectives={progress.data?.get(assessmentId)?.objectives ?? []} look />
 }
 
@@ -72,15 +73,16 @@ export default function ParentAssessment() {
   if (look) {
     const name = selectedChild ? firstName(selectedChild) : ''
     const progress = assessment?.evaluation_id && selectedChild && <EvaluationProgressLook assessmentId={assessment.id} childId={selectedChild.id} />
+    const from = sessionId ? { label: t('nav:events'), href: '/parent/matches' } : { label: t('nav:home'), href: '/parent/home' }
+    const outline = <AssessmentOutline from={from} />
     return <MobileShell width="wide">
-      <div className="pb-28"><ParentFamilyContent>
-        {query.isPending ? <LoadingSkeleton className="pt-12" label={t('common:loadingEvaluation')} lines={4} />
+      <div className="pb-28"><Arriving outline={outline}><ParentFamilyContent>
+        {query.isPending ? outline
           : <FamilyPage title={assessment?.evaluation_id ? t('nav:evaluation') : t('common:coachAssessment')}
-            from={sessionId ? { label: t('nav:events'), href: '/parent/matches' } : { label: t('nav:home'), href: '/parent/home' }}
+            from={from}
             status={fresh.current ? <StatusPill tone="needs" on="page">{t('common:new')}</StatusPill> : undefined}
             details={<>{assessment?.created_at && <span><strong>{evalDay(assessment.created_at)}</strong></span>}<span><UserRound size={14} strokeWidth={1.75} aria-hidden="true" />{name}</span></>}>
-            {query.isError ? <p role="alert" className="text-body text-ink-2">{t('common:couldntLoadFeedback')}{' '}
-              <TextButton onClick={() => { void query.refetch() }} className="underline underline-offset-2">{t('coachTraining:tryAgain')}</TextButton></p>
+            {query.isError ? <LoadAlert title={t('common:couldntLoadFeedback')} onRetry={() => { void query.refetch() }} retrying={query.isFetching} />
               : <div className={familyColumns}>
                 <div className={familyStack}>
                   {assessment ? <section aria-label={t('common:bands')} className={familyCard}>
@@ -101,7 +103,7 @@ export default function ParentAssessment() {
                 </div>
               </div>}
           </FamilyPage>}
-      </ParentFamilyContent></div>
+      </ParentFamilyContent></Arriving></div>
       <NavBar role="parent" activeTab={sessionId ? '/parent/matches' : '/parent/home'} onNavigate={navigate} />
     </MobileShell>
   }

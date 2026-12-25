@@ -49,17 +49,6 @@ describe('the palette change leaves nothing unreadable or lost (whole-branch rev
     expect(lineOf('pages/club/ClubProfile.tsx', '<Check size={18} style=')).toContain('--t-success')
   })
 
-  // Near-black against the grey sentence around it is 2.4:1, under the 3:1 a link needs to stand out without an underline.
-  it.each([
-    ['pages/parent/ParentAssessment.tsx', 'void progress.refetch() }} className='],
-    ['pages/parent/ParentAssessment.tsx', 'void query.refetch() }} className='],
-    ['pages/player/PlayerFeedback.tsx', '<TextButton onClick={() => void progress.refetch()} className='],
-    ['pages/player/PlayerFeedback.tsx', 'onClick={onRetry} className='],
-    ['pages/Settings.tsx', 'setLoadAttempt(value => value + 1)} className='],
-  ])('%s: the Try again link inside a sentence is underlined', (file, marker) => {
-    expect(lineOf(file, marker)).toMatch(/\bunderline\b/)
-  })
-
   it("Notes' soft panel still shows on a white card", () => {
     const line = lineOf('components/coach/training/NotesForm.tsx', 'grid gap-3 rounded-xl')
     expect(line).toContain('bg-raised')

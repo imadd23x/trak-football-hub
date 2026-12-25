@@ -8,6 +8,8 @@ import { CantMakeIt, CantMakeItButton } from '@/components/parent/CantMakeIt'
 import { supabase } from '@/integrations/supabase/client'
 import { ParentChildSwitcher, ParentFamilyContent, ParentLoadError, ParentLoading } from '@/components/parent/ParentFamily'
 import { ParentAlertsBell } from '@/components/parent/ParentAlertsBell'
+import { ParentHomeOutline } from '@/components/parent/ParentOutlines'
+import { Arriving, useArrived } from '@/components/trak/Outline'
 import { ApprovedAwaitingList } from '@/components/parent/ApprovedAwaitingSignup'
 import { useParentChildren } from '@/contexts/ParentChildrenContext'
 import { useChildrenAwaitingConsent, useParentDevelopment, useParentEvents, useParentMatches, useRosterChildrenAwaitingConsent, useChildLogins } from '@/hooks/useParentData'
@@ -26,6 +28,19 @@ import { useTranslation } from '@/lib/i18n'
 import { useAwardName } from '@/lib/player-awards'
 import { familyCard, familyH2 } from '@/components/trak/FamilyPage'
 import { RowButton } from '@/components/trak/standard'
+
+/** TRAK-748: the bell's award opens Home here (/parent/home#recognition), a frame after the page shows so arriving doesn't
+ *  undo it. */
+function OpenAtRecognition() {
+  const { hash, key } = useLocation()
+  const arrived = useArrived()
+  useEffect(() => {
+    if (hash !== '#recognition' || !arrived) return
+    const frame = requestAnimationFrame(() => document.getElementById('recognition')?.scrollIntoView?.({ block: 'start' }))
+    return () => cancelAnimationFrame(frame)
+  }, [hash, key, arrived])
+  return null
+}
 
 export default function ParentHome() {
   const { t } = useTranslation()
@@ -67,13 +82,6 @@ export default function ParentHome() {
       .gte('event_date', from).lte('event_date', to).order('event_date', { ascending: true })} />
   const calendarPrompt = <CalendarHomePrompt hasEvents={(eventsQuery.data?.length ?? 0) > 0} />
   const season = selectedChild && <FamilySeasonCard key={selectedChild.id} child={selectedChild} />
-  // TRAK-748: the bell's award opens Home here (/parent/home#recognition), a frame later so arriving doesn't undo it.
-  const ready = !!award
-  useEffect(() => {
-    if (location.hash !== '#recognition' || !ready) return
-    const frame = requestAnimationFrame(() => document.getElementById('recognition')?.scrollIntoView?.({ block: 'start' }))
-    return () => cancelAnimationFrame(frame)
-  }, [location.hash, location.key, ready])
   // TRAK-855: a sentence-case heading over a white card, as Latest report (it was small capitals, a dark edge on a laptop).
   const recognition = award && <section id="recognition" className="mt-5 grid gap-2" aria-labelledby="recognition-heading">
     <h2 id="recognition-heading" className={familyH2}>{t('family:recognition')}</h2>
@@ -83,6 +91,7 @@ export default function ParentHome() {
       {award.note && <p className="text-caption text-foreground mt-2 italic">&ldquo;{award.note}&rdquo;</p>}
       <p className="text-note text-muted-foreground mt-2">{formatParentDate(award.created_at)}</p>
     </div>
+    <OpenAtRecognition />
   </section>
 
   return (
@@ -91,6 +100,7 @@ export default function ParentHome() {
         {/* TRAK-163: calendar, the child (switcher), the bell (TRAK-74: alerts are a bell, not a tab). TRAK-441: on a
             laptop the bell is in the top bar and the child switcher in the side menu. */}
         {look ? <FrameActions fallback={header}>{bell}</FrameActions> : header}
+        <Arriving outline={look ? <ParentHomeOutline /> : <ParentLoading />}>
         {consentQuery.isError || rosterConsentQuery.isError ? (
           <ParentLoadError message={t('family:approvalsFailed')} onRetry={() => { void consentQuery.refetch(); void rosterConsentQuery.refetch() }} />
         ) : waitingNames.length > 0 && parentId && (
@@ -107,7 +117,7 @@ export default function ParentHome() {
           </RowButton>}
         <ParentFamilyContent>
           {hasError ? <ParentLoadError onRetry={() => { void matchQuery.refetch(); void developmentQuery.refetch() }} />
-            : loading ? <ParentLoading /> : look ? (
+            : loading ? (look ? <ParentHomeOutline /> : <ParentLoading />) : look ? (
               // TRAK-441 slice 2.6: the week, For you and the season; then Latest report (TRAK-529) and Season so far. No
               // rating (TRAK-435): "Recorded matches" and the swipe cards are gone; the report's page has the rest.
               <div className="grid grid-cols-[minmax(0,1fr)] gap-5 laptop:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] laptop:items-start laptop:gap-6">
@@ -154,6 +164,7 @@ export default function ParentHome() {
               </>
             )}
         </ParentFamilyContent>
+        </Arriving>
       </div>
       <NavBar role="parent" activeTab={location.pathname} onNavigate={navigate} />
     </MobileShell>

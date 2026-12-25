@@ -27,9 +27,11 @@ import { Button } from '@/components/arc/button/button'
 import { useCoachSquad } from '@/lib/coach-squad'
 import { Select } from '@/components/arc/select/select'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { BoneText, Outline } from '@/components/trak/Outline'
+import { BandBones, ChosenPlayerBones, PickerBones } from '@/components/coach/CoachOutlines'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useFeatureState } from '@/components/trak/parked'
-import { LoadError } from '@/components/trak/LoadError'
+import { LoadAlert, LoadError } from '@/components/trak/LoadError'
 import { loadSeasonPlan, seasonPlanKey } from '@/lib/season-plan'
 import { usePlayerObjectives } from '@/components/coach/season-plan/usePlayerObjectives'
 import { ObjectivesSection } from '@/components/coach/season-plan/Evaluation'
@@ -38,7 +40,6 @@ import { shownObjective } from '@/lib/objective-words'
 import { OnlyYou } from '@/components/coach/games/OnlyYou'
 import { ReflectionCard } from '@/components/coach/season-plan/ReflectionParts'
 import { useJoiningAnswers } from '@/lib/self-reflection'
-import { TextButton } from '@/components/trak/standard'
 
 /** TRAK-559 (phone review, 23 Nov): 3 steps, not 5. The player and the bands; then the objectives (TRAK-526, only where
     the player's squad has a shared season plan) with the message and the private note, still two boxes (Imad, 16 Oct):
@@ -309,6 +310,9 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
   const queryClient = useQueryClient()
   const seasonPlanOn = useFeatureState('season_plan').on
   const squad = (selectedPlayer?.age_group as string | undefined)?.trim() || null
+  // TRAK-990: not in yet: who it's about (the squad, or the saved assessment an address opens), then what was saved.
+  const finding = openState === 'loading' || (!!playerId && choicesLoading)
+  const reading = finding || (!!openedRowId && !(loadState.scope === scope && loadState.status !== 'loading'))
   // TRAK-813: what this squad rates (six areas, or with idp the four rating bands, in stages for U12 and under).
   const idp = useFeatureState('idp')
   const scheme = openedScheme ?? schemeFor(idp.on, squad)
@@ -657,11 +661,12 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
               <Button size="sm" variant="secondary" disabled={saving || choicesLoading} onClick={() => setPlayerId('')}>{t('coachAssess:changePlayerButton')}</Button>
             </div>
           </div>
-        ) : null}
+        ) : finding && !choicesError ? <ChosenPlayerBones />
+          : choicesLoading ? <Outline label={t('coachAssess:loadingAssessment')}><PickerBones /></Outline> : null}
 
 
         {/* player selector dropdown: only until a player is picked (TRAK-425) */}
-        {!selectedPlayer && <div className="arc">
+        {!selectedPlayer && (choicesError || (!finding && !choicesLoading)) && <div className="arc">
           <Select label={t('nav:player')} placeholder={t('coachAssess:selectPlayer')} disabled={saving || choicesLoading} value={playerId} onValueChange={setPlayerId}
             options={players.filter(p => inSquad(p.age_group) || p.id === playerId).map(p => ({ value: p.id,
               label: joining?.has(p.id) ? `${p.player_name} (${t('coachAssess:reflectionIn')})` : p.player_name }))} />
@@ -676,6 +681,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
                 : t('coachAssess:cantOpenError')}
             </p>
           ) : null}
+          {reading && openId && <BoneText className="w-60 text-note" />}
           {existingId && formReady && openedSession ? (
             <p role="status" className="text-note text-ink-2">
               {t('coachAssess:editingFor', { session: sessionLabel(openedSession) })}
@@ -687,14 +693,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
           ) : null}
         </div>
 
-        {((playerId && !formReady) || choicesError) && (
-          (choicesError || (loadState.scope === scope && loadState.status === 'error')) ? (
-            <div role="alert" className="text-caption font-medium text-ink">
-              {t('coachAssess:couldNotLoad')}
-              <TextButton onClick={() => setLoadAttempt(value => value + 1)} className="ml-2 underline">{t('common:retry')}</TextButton>
-            </div>
-          ) : <LoadingSkeleton label={t('coachAssess:loadingAssessment')} rows={2} />
-        )}
+        {(choicesError || (playerId && loadState.scope === scope && loadState.status === 'error')) && <LoadAlert title={t('coachAssess:couldNotLoad')} onRetry={() => setLoadAttempt(value => value + 1)} />}
         </>}
         {/* J5: a player waiting for a parent cannot be opened. If consent is
             withdrawn mid-edit, the refused save sets consentWait: the form
@@ -705,6 +704,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
         {stepId === 'player' && selectedPlayer && !consentWait && joining?.has(selectedPlayer.id) &&
           <ReflectionCard joining name={firstName} squad={selectedPlayer.age_group ?? ''} reflection={joining.get(selectedPlayer.id)} />}
         <fieldset disabled={!formReady || saving || consentWait} className="m-0 min-w-0 space-y-5 border-0 p-0">
+        {stepId === 'player' && reading && !choicesError && <Outline label={t('coachAssess:loadingAssessment')} className="grid gap-5"><BandBones areas={scheme.keys.length} /></Outline>}
         {/* TRAK-559: the bands sit under the player once the player can be assessed. A player waiting for a parent shows
             none; consent withdrawn mid-edit keeps them on screen, locked by the fieldset, with what the coach set (J5). */}
         {stepId === 'player' && formReady && (!consentWait || started) && <>

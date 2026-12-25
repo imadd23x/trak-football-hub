@@ -9,6 +9,8 @@ import { LoadError, MobileShell } from '@/components/trak'
 import { Skeleton } from '@/components/arc/skeleton/skeleton'
 import { LoadedWeekStrip, fetchOwnAbsences, type StripEvent } from '@/components/trak/WeekStrip'
 import { UpdatedBadge, updatedWords } from '@/components/trak/UpdatedBadge'
+import { Arriving } from '@/components/trak/Outline'
+import { EventsOutline } from '@/components/player/PlayerOutlines'
 import { Section } from '@/components/player/Section'
 import { DetailOverList, FROM_LIST } from '@/components/player/DetailOverList'
 import { EventDetails } from '@/components/player/EventDetails'
@@ -153,11 +155,11 @@ export default function PlayerFrameEvents() {
   const shown = opened.current?.event
   return <MobileShell>
     {/* TRAK-763: the week picker's card starts below the top bar, as Home's first part does. */}
-    <div className="grid gap-6 pb-4 laptop:gap-8 laptop:pt-6">
+    <Arriving outline={<EventsOutline />}><div className="grid gap-6 pb-4 laptop:gap-8 laptop:pt-6">
       <ThisWeekLook childId={user.id} changed={changed} open={open} />
       <ComingUpLook childId={user.id} changed={changed} />
       <InYourCalendar />
-    </div>
+    </div></Arriving>
     <DetailOverList list={LIST} title={shown ? eventHeading(shown) : t('nav:events')}>
       <EventPopUp opened={opened} userId={user.id} />
     </DetailOverList>

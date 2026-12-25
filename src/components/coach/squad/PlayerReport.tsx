@@ -9,7 +9,7 @@ import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { Button } from '@/components/arc/button/button'
 import { LoadError } from '@/components/trak/LoadError'
-import { ARRIVE, Bone, BONE_CARD, Outline } from '@/components/coach/Outline'
+import { ARRIVE, Bone, BoneText, BONE_CARD, Outline } from '@/components/trak/Outline'
 import { useSquadEvaluations } from '@/components/coach/season-plan/useEvaluation'
 import { useFeature } from '@/components/trak/parked'
 import { NextObjectives, ObjectiveItem, ReportHomework, nextDates, readerOf, type Reader } from '@/components/player/ReportIdp'
@@ -253,30 +253,38 @@ function Tiles({ report, jobs }: { report: Report; jobs: boolean }) {
 
 const TILE_GRID = 'grid grid-cols-2 gap-3 tablet:gap-4 [&>*:last-child:nth-child(odd)]:col-span-2 xl:auto-cols-fr xl:grid-flow-col xl:grid-cols-none xl:[&>*:last-child:nth-child(odd)]:col-span-1'
 
-/** TRAK-884: the report's outline while it loads: its header card, the four tiles, Rating bands, then its cards in pairs. */
-export function ReportOutline({ label }: { label: string }) {
-  const head = <div className="flex items-center gap-3"><Bone className="size-9 flex-none rounded-[10px]" /><Bone className="h-6 w-40" /></div>
-  return <Outline label={label} className="grid gap-4">
-    <div className={`${BONE_CARD} flex flex-wrap items-center gap-4`}>
+/** TRAK-884: the report's outline while it loads: its header card, the four tiles, Rating bands, then its cards in pairs.
+ *  `bare`: without the header card, where the page has its own (ReportBody's `bare`). */
+export const ReportOutline = ({ label, bare }: { label: string; bare?: boolean }) => <Outline label={label}><ReportBones bare={bare} /></Outline>
+/** Its blocks alone, for a page whose header has its own (FamilyPageOutline). `tiles`: three without homework, as on a
+ *  parent's copy. */
+export function ReportBones({ bare = false, tiles = 4 }: { bare?: boolean; tiles?: number }) {
+  const head = <div className="flex items-center gap-3"><Bone className="size-9 flex-none rounded-[10px]" /><BoneText className="w-40 text-heading" /></div>
+  // Overall, trainings, matches (with its results' squares) and homework.
+  const tile = (i: number) => <div key={i} className="grid content-start gap-3 rounded-2xl border border-line bg-surface p-4 tablet:p-5">
+    <div className="grid justify-items-start gap-2 tablet:flex tablet:items-center tablet:gap-2.5"><Bone className="size-8 rounded-[10px]" /><BoneText className="w-20 text-body" /></div>
+    {i ? <Bone className="h-[45px] w-20" /> : <BoneText className="w-24 text-title leading-tight" />}
+    {i === 2 ? <span className="flex gap-1">{[0, 1, 2].map(n => <Bone key={n} className="size-7 rounded-md" />)}</span> : i > 0 && <Bone className="h-1.5 w-full" />}
+    <BoneText className="w-24 text-caption" />
+  </div>
+  return <div className="grid gap-4">
+    {!bare && <div className={`${BONE_CARD} flex flex-wrap items-center gap-4`}>
       <Bone className="size-14 flex-none rounded-full" />
       <div className="grid min-w-0 flex-1 gap-2"><Bone className="h-6 w-64 max-w-full" /><Bone className="h-4 w-44" /></div>
       <div className="w-full laptop:w-auto"><Bone className="h-7 w-24 rounded-full" /></div>
-    </div>
-    <div className={TILE_GRID}>{[0, 1, 2, 3].map(i => <div key={i} className="grid content-start gap-3 rounded-2xl border border-line bg-surface p-4 tablet:p-5">
-      <div className="grid justify-items-start gap-2 tablet:flex tablet:items-center tablet:gap-2.5"><Bone className="size-8 rounded-[10px]" /><Bone className="h-5 w-24" /></div>
-      <Bone className="h-8 w-20 xl:h-10" /><Bone className="h-5 w-full" /><Bone className="h-5 w-24" />
-    </div>)}</div>
+    </div>}
+    <div className={TILE_GRID}>{[0, 1, 2, 3].slice(0, tiles).map(tile)}</div>
     <div className="overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="border-b border-line p-5 laptop:px-6">{head}</div>
       <div className="grid grid-cols-2 gap-px border-b border-line bg-line tablet:auto-cols-fr tablet:grid-flow-col tablet:grid-cols-none">
-        {[0, 1, 2, 3].map(i => <div key={i} className="grid gap-2 bg-surface px-4 py-3.5"><Bone className="h-4 w-20" /><Bone className="h-6 w-24" /></div>)}
+        {[0, 1, 2, 3].map(i => <div key={i} className="grid gap-1 bg-surface px-4 py-3"><BoneText className="w-20 text-meta" /><BoneText className="w-24 text-heading" /></div>)}
       </div>
-      <div className="grid gap-4 p-5 laptop:p-6"><Bone className="h-5 w-32" /><Bone className="h-48 w-full" /></div>
+      <div className="grid gap-3 p-5 laptop:p-6"><BoneText className="w-32 text-body" /><Bone className="h-[184px] w-full" /></div>
     </div>
     <div className="grid gap-4 laptop:grid-cols-2">{[0, 1, 2, 3].map(i => <div key={i} className={`${BONE_CARD} grid content-start gap-4`}>
-      {head}{[0, 1].map(j => <div key={j} className="grid gap-2"><Bone className="h-5 w-3/4" /><div className="grid grid-cols-2 gap-2"><Bone className="h-24 rounded-xl" /><Bone className="h-24 rounded-xl" /></div></div>)}
+      {head}{[0, 1].map(j => <div key={j} className="grid gap-2"><BoneText className={`text-body ${j ? 'w-40' : 'w-52'}`} /><Bone className="h-1.5 w-full" /><BoneText className="w-44 text-caption" /></div>)}
     </div>)}</div>
-  </Outline>
+  </div>
 }
 
 function Tile({ id, icon: Icon, title, children }: { id: string; icon: Icon; title: string; children: ReactNode }) {

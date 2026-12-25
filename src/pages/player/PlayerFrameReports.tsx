@@ -2,6 +2,8 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell, LoadError } from '@/components/trak'
 import { Skeleton } from '@/components/arc/skeleton/skeleton'
+import { Arriving } from '@/components/trak/Outline'
+import { ReportsOutline } from '@/components/player/PlayerOutlines'
 import { Section } from '@/components/player/Section'
 import { DetailOverList } from '@/components/player/DetailOverList'
 import { DevelopmentTabs } from '@/components/player/DevelopmentTabs'
@@ -65,10 +67,12 @@ export default function PlayerFrameReports() {
     <div className="arc grid gap-6 pb-4 laptop:gap-8">
       {/* TRAK-775: the reports alone, in one column (TRAK-752); the level is on Stats (TRAK-774). */}
       <DevelopmentTabs active="reports" />
-      {waiting}
-      <Section label={t('common:reports')} read={reports} what={t('common:yourReports')} empty={t('common:noReportYet')}>
-        {data => <ReportRowsLook reports={data} list={LIST} tagOf={r => tagOf(user.id, r)} />}
-      </Section>
+      <Arriving outline={<ReportsOutline />}><div className="grid gap-6 laptop:gap-8">
+        {waiting}
+        <Section label={t('common:reports')} read={reports} what={t('common:yourReports')} empty={t('common:noReportYet')}>
+          {data => <ReportRowsLook reports={data} list={LIST} tagOf={r => tagOf(user.id, r)} />}
+        </Section>
+      </div></Arriving>
     </div>
     {(() => {
       const one = shown ?? gated

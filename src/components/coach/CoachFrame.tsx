@@ -49,6 +49,7 @@ function useCoachIdentity(userId: string | undefined) {
     queryKey: ['coach', userId, 'identity'],
     enabled: !!userId,
     staleTime: 5 * 60_000,
+    meta: { movesNothing: true },
     queryFn: async () => {
       const { data, error } = await supabase.from('coach_details').select('coach_role, team, organization_id').eq('user_id', userId!).maybeSingle()
       if (error) throw error

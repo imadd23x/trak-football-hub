@@ -20,8 +20,16 @@ Every page loads with a skeleton, and the skeleton has the shape of the content 
 the rows sit where the real ones land (Arc `skeleton`). No "Loading…" sentence. No spinner for a page. Keep a spoken
 label for screen readers. Picture: [loading](pictures/loading.png).
 
-The coach's pages have page outlines since TRAK-884. On 21 Dec, 9 pages had a skeleton and 26 showed loading words;
-TRAK-990 gives each of those its own.
+The coach's pages have had page outlines since TRAK-884, and every other page since TRAK-990. The pieces are in
+`src/components/trak/Outline.tsx`:
+
+- `Outline` holds the shape and its spoken label. `Bone` is a block; `BoneText` is a line of words in its own text size.
+- `Arriving` keeps the outline up until everything on the page is in, then shows the page once.
+- A read that changes nothing on the page's height says so: `meta: { movesNothing: true }`.
+
+A sheet or a part inside a page uses `LoadingSkeleton`. `page-outlines-trak990.spec.ts` opens every page on a slow
+connection and fails if anything moves more than a few pixels. `no-loading-words-trak990.test.ts` fails if a page
+shows loading words.
 
 ## Saves
 
@@ -58,10 +66,12 @@ from or went. It never delays the result. Reduced motion is respected.
 
 | State | Piece |
 |---|---|
-| Nothing to show | Arc `empty-state`: one line and one action at most |
-| A page failed to load | an inline Arc `alert` with Retry |
+| Nothing to show on a page | Arc `empty-state`: one line and one action at most |
+| A page, or a part of one, failed to load | an inline Arc `alert` with Retry: `LoadAlert`, or `LoadError` when there's no sentence of its own (`src/components/trak/LoadError.tsx`) |
 | An action failed | a toast |
 | An action worked | a toast only where the screen doesn't already show the result |
+
+A card whose own list is empty says so in one line inside the card, without the picture.
 
 One exception (Imad, 23 Dec, TRAK-994): the coach's Matches and Training pages, when nothing is coming up, use Arc's
 Empty states block (`src/components/arc/blocks/empty-states/`). It's one drawing, a pitch or a cone, that changes

@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { InvitedPlayerSetup } from '@/components/player/InvitedPlayerSetup';
 import { supabase } from '@/integrations/supabase/client';
 import { useTranslation } from '@/lib/i18n';
+import { FormOutline } from '@/components/trak/Outline';
 
 /** TRAK-101: Auth's redirect after a used or expired one-time link carries the error in the hash (or query). */
 function linkUsedOrExpired(): boolean {
@@ -75,7 +76,7 @@ const OnboardingPage = () => {
       <h1 className="text-title text-foreground mb-2">{t('signIn:rolePlayer')}</h1>
       <p className="text-muted-foreground text-caption mb-6">{t('signIn:setupAddedYou')}</p>
       {loading
-        ? <div role="status" aria-label={t('signIn:setupLoading')} className="h-40 rounded-xl bg-card/50 animate-pulse" />
+        ? <FormOutline label={t('common:loading')} />
         : invited ? <InvitedPlayerSetup key={user?.id} /> : <InvitationHelp linkFailed={linkFailed} />}
     </div>
   );
@@ -105,7 +106,7 @@ const ExistingGuardianArrival = () => {
       {failed ? <>
         <p role="alert" className="text-caption text-foreground mb-4">{t('signIn:setupChildAddFailed')}</p>
         <Button className="arc" onClick={() => setAttempt(n => n + 1)}>{t('common:retry')}</Button>
-      </> : <div role="status" aria-label={t('signIn:setupLoading')} className="h-40 rounded-xl bg-card/50 animate-pulse" />}
+      </> : <FormOutline label={t('common:loading')} />}
     </div>
   );
 };
@@ -120,7 +121,7 @@ const GuardianOnboarding = ({ loading, invited, accountId, linkFailed }: { loadi
     <h1 className="text-title text-foreground mb-2">{t('signIn:setupGuardianTitle')}</h1>
     <p className="text-muted-foreground text-caption mb-6">{t('signIn:setupAddedYou')}</p>
     {loading
-      ? <div role="status" aria-label={t('signIn:setupLoading')} className="h-40 rounded-xl bg-card/50 animate-pulse" />
+      ? <FormOutline label={t('common:loading')} />
       : invited
         ? <InvitedPlayerSetup key={accountId} role="parent" />
         : <InvitationHelp linkFailed={linkFailed} />}

@@ -2,6 +2,8 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell } from '@/components/trak'
+import { Arriving } from '@/components/trak/Outline'
+import { CoachHomeOutline } from '@/components/coach/CoachOutlines'
 import { QuickAdd } from '@/components/coach/QuickAdd'
 import { HomeHeader } from '@/components/trak/HomeHeader'
 import { CoachAlertsBell } from '@/components/coach/CoachAlertsBell'
@@ -172,19 +174,22 @@ export default function CoachHomePage() {
             stays under it until Upcoming replaces it (5/8, TRAK-611). */}
         <div className={wide ? 'grid gap-8' : 'grid gap-6'}>
           <HomeGreeting name={profile?.full_name || t('nav:coach')} day={todos.day} />
-          {user && <TodoList items={ordered} failed={todos.failed} onRetry={todos.retry} coachId={user.id}
-            showSquad={everySquad && coachSquad.squads.length >= 2} onChanged={todosChanged}
-            onOpenReports={squad => { if (everySquad && squad) coachSquad.pick(squad); navigate('/coach/evaluation') }}
-            nextStep={nextStep} playerJob={playerJob} today={todos.day?.today ?? null} onMove={move} onSetUrgent={onSetUrgent} onRemove={onRemove}
-            facesOf={squad => roster.players.filter(p => p.age_group?.trim() === squad && !roster.consentPending.has(p.id)).map(p => ({ id: p.id, name: p.player_name }))} />}
-          {/* TRAK-611 (New Home 5/8): Upcoming in the week strip's place; TRAK-922: Next 7 days, one list. */}
-          {user && <UpcomingWeek coachId={user.id} today={todos.day?.today ?? null} week={todos.week} others={todos.others} inTodo={todoKeys} showSquad={everySquad && coachSquad.squads.length >= 2}
-            matchesOn={gamesOn} trainingOn={trainingOn} />}
+          {/* TRAK-990: the to-dos, the week and the plan read on their own, and how many to-dos there are isn't known, so
+              they show together, under one outline: none comes late and moves the others. */}
+          {user && <Arriving key={user.id} outline={<CoachHomeOutline className={wide ? 'gap-8' : 'gap-6'} />}><div className={wide ? 'grid gap-8' : 'grid gap-6'}>
+            <TodoList items={ordered} failed={todos.failed} onRetry={todos.retry} coachId={user.id}
+              showSquad={everySquad && coachSquad.squads.length >= 2} onChanged={todosChanged}
+              onOpenReports={squad => { if (everySquad && squad) coachSquad.pick(squad); navigate('/coach/evaluation') }}
+              nextStep={nextStep} playerJob={playerJob} today={todos.day?.today ?? null} onMove={move} onSetUrgent={onSetUrgent} onRemove={onRemove}
+              facesOf={squad => roster.players.filter(p => p.age_group?.trim() === squad && !roster.consentPending.has(p.id)).map(p => ({ id: p.id, name: p.player_name }))} />
+            {/* TRAK-611 (New Home 5/8): Upcoming in the week strip's place; TRAK-922: Next 7 days, one list. */}
+            <UpcomingWeek coachId={user.id} today={todos.day?.today ?? null} week={todos.week} others={todos.others} inTodo={todoKeys} showSquad={everySquad && coachSquad.squads.length >= 2}
+              matchesOn={gamesOn} trainingOn={trainingOn} />
+            {/* TRAK-350: the season plan, where the academy's switch is on; TRAK-361: the card that folds, one per squad under All. */}
+            <SeasonPlanCard coachId={user.id} squads={coachSquad.squads} squadsReady={coachSquad.ready} squadsFailed={coachSquad.failed} onRetry={coachSquad.retry}
+              squad={planSquad(coachSquad)} everySquad={everySquad} onPick={coachSquad.pick} />
+          </div></Arriving>}
         </div>
-        {/* TRAK-350: the season plan, where the academy's switch is on; TRAK-361: the card that folds, one per squad under All. */}
-        {user && <SeasonPlanCard coachId={user.id} squads={coachSquad.squads} squadsReady={coachSquad.ready} squadsFailed={coachSquad.failed} onRetry={coachSquad.retry}
-          squad={planSquad(coachSquad)} everySquad={everySquad}
-          onPick={coachSquad.pick} className={wide ? 'mt-8' : 'mt-6'} />}
       </div>
       {user && <StuckSheet coachId={user.id} target={stuckTarget} onClose={() => setStuckTarget(null)} onSwapped={id => navigate(`/coach/squad/player/${id}`)} />}
       <QuickAdd onSaved={todosChanged} />

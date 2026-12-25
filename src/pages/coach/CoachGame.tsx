@@ -27,7 +27,8 @@ import { CoachTrail } from '@/components/coach/CoachTrail'
 import { LoadError, ONE_COLUMN, WIDE_COLUMN } from '@/components/trak'
 import { Badge } from '@/components/arc/badge/badge'
 import { PageHeader, PageHeaderPanel, type PageHeaderAction, type PageHeaderTab } from '@/components/arc/blocks/page-header/page-header'
-import { ARRIVE, EventPageOutline } from '@/components/coach/Outline'
+import { Arriving } from '@/components/trak/Outline'
+import { EventPageOutline } from '@/components/coach/EventOutlines'
 import { venueName } from '@/lib/venue-link'
 import { shownObjective } from '@/lib/objective-words'
 
@@ -50,9 +51,12 @@ const metaIcon = { size: 14, strokeWidth: 1.75, 'aria-hidden': true } as const
 type Plan = UseQueryResult<Tables<'game_plans'> | null>
 type Players = UseQueryResult<Pick<Tables<'game_plan_players'>, 'squad_player_id' | 'role' | 'slot' | 'job' | 'note' | 'context' | 'expectation'>[]>
 type Evaluated = ReturnType<typeof useGameEvaluation>
+/** The tab the address opens. */
+const tabOf = (params: URLSearchParams): GameTab => TABS.find(entry => entry.id === params.get('tab'))?.id ?? 'logistics'
 
 export default function CoachGame() {
   const { eventId } = useParams()
+  const [params] = useSearchParams()
   const { t } = useTranslation()
   const game = useGame(eventId)
   // Read beside the game, so the header's state never flips from "No plan" once the draft arrives.
@@ -63,16 +67,17 @@ export default function CoachGame() {
   // TRAK-334: where the coach came from (Home, Matches, Schedule). It waits for the match's name, so the last crumb
   // never swaps; a match that can't be read still offers the way back. The match's own header holds it once it's read.
   const trail = !game.isPending && <CoachTrail className="mt-5" current={game.data ? gameTitle(game.data) : 'Match'} />
+  const loading = game.isPending || plan.isPending || players.isPending || shares.isPending || evaluation.isPending
   return (
     <div className="min-h-screen bg-ground pb-24">
       {/* TRAK-865: the match's own column is the Game's, by step; until the match is read, the one column. */}
       {game.error || shares.error ? <div className={ONE_COLUMN}>{trail}<div className="pt-6"><LoadError what={t('coachMatches:thisMatchWhat')} onRetry={() => { void game.refetch(); void shares.refetch() }}
           retrying={game.isFetching || shares.isFetching} /></div></div>
-        : game.isPending || plan.isPending || players.isPending || shares.isPending || evaluation.isPending
-          ? <div className={ONE_COLUMN}>{trail}<EventPageOutline label={t('coachMatches:loadingMatch')} /></div>
-        : !game.data ? <div className={ONE_COLUMN}>{trail}<p className="pt-10 text-body text-ink-2">{t('coachMatches:notInMatches')}</p></div>
-        // Keyed by match: a route that only changes :eventId must never carry one match's typing into another's.
-        : <Game key={game.data.id} row={game.data} plan={plan} players={players} sharedAt={shares.data.get(game.data.id) ?? null} evaluation={evaluation} />}
+        : !loading && !game.data ? <div className={ONE_COLUMN}>{trail}<p className="pt-10 text-body text-ink-2">{t('coachMatches:notInMatches')}</p></div>
+        : <Arriving waiting={loading} outline={<div className={ONE_COLUMN}><EventPageOutline label={t('coachMatches:loadingMatch')} kind="match" tab={tabOf(params)} /></div>}>
+          {/* Keyed by match: a route that only changes :eventId must never carry one match's typing into another's. */}
+          {!loading && game.data && <Game key={game.data.id} row={game.data} plan={plan} players={players} sharedAt={shares.data?.get(game.data.id) ?? null} evaluation={evaluation} />}
+        </Arriving>}
     </div>
   )
 }
@@ -82,7 +87,7 @@ function Game({ row, plan, players, sharedAt, evaluation }: { row: EventRow; pla
   const wide = useSideMenuScreen()
   const who = useWhoCanCome(row)
   const [params, setParams] = useSearchParams()
-  const tab = TABS.find(entry => entry.id === params.get('tab'))?.id ?? 'logistics'
+  const tab = tabOf(params)
   const [now, setNow] = useState(() => Date.now())
   const whistle = fullTime({ ...row, ends_at: row.ends_at ?? null })
   // TRAK-287, TRAK-288: the page reads the clock again at kick-off and at full time itself, so the plan locks and the
@@ -185,7 +190,7 @@ function Game({ row, plan, players, sharedAt, evaluation }: { row: EventRow; pla
   const twoPane = !cancelled && (tab === 'plan' ? !planUnread && planStep < 2
     : tab === 'evaluation' && !evaluationUnread && (publishedAt != null || (evaluating && evaluationStep < 2)))
 
-  return <div className={`${twoPane ? WIDE_COLUMN : ONE_COLUMN} ${ARRIVE}`}>
+  return <div className={twoPane ? WIDE_COLUMN : ONE_COLUMN}>
     <PageHeader className="[--ph-bleed:1.25rem] tablet:[--ph-bleed:2rem]" top={wide ? TOP_BAR : '0px'}
       title={gameTitle(row)} crumbs={<CoachTrail current={gameTitle(row)} />}
       status={cancelled ? <StatusPill tone="risk" on="page">{t('coachHome:noteCancelled')}</StatusPill>

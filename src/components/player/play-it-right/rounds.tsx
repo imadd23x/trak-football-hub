@@ -13,6 +13,7 @@ import { SpotRound } from './SpotRound'
 import { Answered, Ask, Care, End, Scene, Title } from './parts'
 import { BODY, answerShape, useShuffled, type PlayableRound, type RoundProps } from './round'
 import { RowButton } from '@/components/trak/standard'
+import { useArrived } from '@/components/trak/Outline'
 
 /* TRAK-998 (Play It Right, new content 3/12, index TRAK-995): the first six kinds of round. Each says when it is
    finished (`onFinish`) and then moves on (`onNext`). No answer or time leaves the screen, and nothing is scored: a pile
@@ -125,11 +126,14 @@ function SwipeRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps
   const done = sorted === pile.length
   // The two buttons are gone, so the focus goes to what the pile said, just before Next.
   useEffect(() => { if (done) note.current?.focus({ preventScroll: true }) }, [done])
-  // On a very small phone the buttons would open behind the menu. A frame later: the page goes to its top first.
+  // On a very small phone the buttons would open behind the menu. A frame later: the page goes to its top first. Not
+  // under the page's outline, where there's nothing to bring into view yet (TRAK-990).
+  const arrived = useArrived()
   useEffect(() => {
+    if (!arrived) return
     const frame = requestAnimationFrame(() => deck.current?.scrollIntoView?.({ block: 'nearest' }))
     return () => cancelAnimationFrame(frame)
-  }, [])
+  }, [arrived])
   const decide = ({ card, again }: { card: number; again: boolean }, side: 'left' | 'right') => {
     const correct = round.cards[card].right === (side === 'right')
     setLast({ card, correct })

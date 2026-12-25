@@ -15,7 +15,6 @@ import { Button } from '@/components/arc/button/button'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
 import { EmptyScene } from '@/components/arc/blocks/empty-states/empty-states'
 import { MatchAction } from '@/components/coach/games/MatchAction'
-import { MorphBlock, SkeletonMorph } from '@/components/arc/skeleton-morph/skeleton-morph'
 import { i18n, useTranslation } from '@/lib/i18n'
 import { COMPETITION_WORD, MATCH_WORD } from '@/lib/games/match-words'
 import { shown } from '@/lib/squad/trait-words'
@@ -23,7 +22,7 @@ import { PageTop } from '@/components/coach/PageTop'
 import { PhotoCard } from '@/components/coach/PhotoCard'
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { SearchField } from '@/components/arc/search-field/search-field'
-import { SearchListOutline } from '@/components/coach/Outline'
+import { Arriving, HeroListOutline, SearchListOutline } from '@/components/trak/Outline'
 import { CARD, LIST, LIST_ROW, MORE, PAST_ROW, ROW_BAR, RowWhen, SectionHeading, SquadBadge, mistTone } from '@/components/coach/pitch-ready'
 import { venueName } from '@/lib/venue-link'
 import { RowButton, TextButton } from '@/components/trak/standard'
@@ -41,8 +40,6 @@ import { RowButton, TextButton } from '@/components/trak/standard'
 const PAST_PATH = '/coach/matches/past'
 /** TRAK-593: as Upcoming trainings, the soonest 4 and then Show all. */
 const UPCOMING_SHOWN = 4
-/** A placeholder that fills its column, as the card it grows into does. */
-const FILL = { width: '100%' }
 const details = (game: Game) => [
   game.home_away === 'home' ? i18n.t('coachSchedule:home') : game.home_away === 'away' ? i18n.t('coachSchedule:away') : '',
   venueName(game.venue),
@@ -82,32 +79,28 @@ export default function CoachGames() {
         {games.error || plans.error || shares.error || evaluations.error
             ? <LoadError what={t('coachMatches:matchesWhat')} onRetry={() => { void games.refetch(); void plans.refetch(); void shares.refetch(); void evaluations.refetch() }}
                 retrying={games.isFetching || plans.isFetching || shares.isFetching || evaluations.isFetching} />
-          : <SkeletonMorph loading={loading} stagger={0} loadingLabel={t('coachSquad:fmMatchesLoading')}>
-            {/* TRAK-461: while the matches load, each part of the page is a placeholder of its shape that grows into it. */}
-            <div className="grid gap-6 sm:gap-7">
-              <MorphBlock height={196} radius={16} className="grid min-w-0" style={FILL}>{!loading && (next ? <NextGame game={next} state={stateOf(next)} step={gameState(next, now, progress(next))} onKickOff={() => setNow(Date.now())} /> : (
-                // Imad, 23 Dec: as Training's, in Arc's Empty states look; no matches at all is the same page.
-                <div className={`${CARD} arc`}>
-                  <EmptyScene scene="match" title={t('coachMatches:noMatchTitle')}
-                    action={<Button onClick={() => openNewEvent('match')}>{t('coachMatches:addMatch')}</Button>} />
-                </div>
-              ))}</MorphBlock>
+          : <Arriving waiting={loading} outline={<HeroListOutline label={t('coachSquad:fmMatchesLoading')} rows={2} />}>{!loading && <div className="grid gap-6 sm:gap-7">
+            {next ? <NextGame game={next} state={stateOf(next)} step={gameState(next, now, progress(next))} onKickOff={() => setNow(Date.now())} /> : (
+              // Imad, 23 Dec: as Training's, in Arc's Empty states look; no matches at all is the same page.
+              <div className={`${CARD} arc`}>
+                <EmptyScene scene="match" title={t('coachMatches:noMatchTitle')}
+                  action={<Button onClick={() => openNewEvent('match')}>{t('coachMatches:addMatch')}</Button>} />
+              </div>
+            )}
 
-              <MorphBlock height={160} radius={16} className="grid min-w-0" style={FILL}>{!loading && upcoming.length > 0 &&
-                <MatchList id="upcoming-matches" title={t('coachMatches:upcomingMatches')}
-                  rows={(allUpcoming ? upcoming : upcoming.slice(0, UPCOMING_SHOWN)).map(game => {
-                    const state = stateOf(game)
-                    const { day, time } = gameWhen(game)
-                    return { game, to: `/coach/matches/${game.id}`, when: { day, time }, line: everySquad ? game.squad ?? '' : '',
-                      tone: mistTone(state.tone), label: shown(MATCH_WORD, state.label) }
-                  })}
-                  more={upcoming.length > UPCOMING_SHOWN && <TextButton className={MORE} onClick={() => setAllUpcoming(!allUpcoming)}>
-                    {allUpcoming ? t('coachTraining:showFewer') : t('coachTraining:showAll', { count: upcoming.length })}</TextButton>} />}</MorphBlock>
+            {upcoming.length > 0 && <MatchList id="upcoming-matches" title={t('coachMatches:upcomingMatches')}
+              rows={(allUpcoming ? upcoming : upcoming.slice(0, UPCOMING_SHOWN)).map(game => {
+                const state = stateOf(game)
+                const { day, time } = gameWhen(game)
+                return { game, to: `/coach/matches/${game.id}`, when: { day, time }, line: everySquad ? game.squad ?? '' : '',
+                  tone: mistTone(state.tone), label: shown(MATCH_WORD, state.label) }
+              })}
+              more={upcoming.length > UPCOMING_SHOWN && <TextButton className={MORE} onClick={() => setAllUpcoming(!allUpcoming)}>
+                {allUpcoming ? t('coachTraining:showFewer') : t('coachTraining:showAll', { count: upcoming.length })}</TextButton>} />}
 
-              {!loading && <RowButton className={PAST_ROW} onClick={() => navigate(PAST_PATH)}>{t('coachMatches:pastMatches')}
-                <span className="ml-auto text-caption tabular-nums text-ink-3">{played.length}</span><ChevronRight aria-hidden size={18} className="text-ink-3" /></RowButton>}
-            </div>
-          </SkeletonMorph>}
+            <RowButton className={PAST_ROW} onClick={() => navigate(PAST_PATH)}>{t('coachMatches:pastMatches')}
+              <span className="ml-auto text-caption tabular-nums text-ink-3">{played.length}</span><ChevronRight aria-hidden size={18} className="text-ink-3" /></RowButton>
+          </div>}</Arriving>}
       </div>
     </div>
   )

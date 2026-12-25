@@ -24,7 +24,8 @@ import { DrillPitch } from './library/DrillPitch'
 import { ClubPicture } from './club/ClubDrillCard'
 import { Button } from '@/components/arc/button/button'
 import { BADGE } from '@/components/coach/pitch-ready'
-import { Bone } from '@/components/coach/Outline'
+import { Bone } from '@/components/trak/Outline'
+import { PANEL, START } from './drill-grid'
 import { LoadError } from '@/components/trak'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { Input } from '@/components/arc/input/input'
@@ -74,7 +75,6 @@ export const weekday = (training: Training) =>
 /** No plan, Draft or Plan ready: the words Sessions and Home use. */
 const planWord = (next: NextPlan) => shownWord(TRAINING_WORD, next.planned ? 'Plan ready' : next.draft ? 'Draft' : 'No plan')
 
-const PANEL = 'grid gap-5 rounded-[20px] bg-brand p-5 text-on-brand laptop:gap-[22px] laptop:px-7 laptop:py-[26px]'
 const ON_PINE_SOFT = 'text-on-brand/70'
 const OVER = 'rounded-md px-2 py-0.5 text-caption font-medium'
 
@@ -90,7 +90,7 @@ export function BuildStart({ plan, onOpen, onLater }: { plan: ReturnType<typeof 
     <div className="grid gap-3 laptop:grid-cols-2">
       {plan.error ? <div className="rounded-2xl bg-surface p-4 text-ink"><LoadError what={t('coachTraining:yourTrainingsWhat')} onRetry={plan.retry} retrying={plan.retrying} /></div>
         : plan.pending ? <Bone className="h-[82px] rounded-2xl opacity-20" />
-        : next ? <RowButton onClick={onOpen} className={START}>
+        : next ? <RowButton onClick={onOpen} className={START_ROW}>
           <span className={START_ICON}><CalendarDays aria-hidden size={22} /></span>
           <span className="grid min-w-0 flex-1 gap-0.5">
             <span className={`flex flex-wrap items-center gap-2 text-meta ${ON_PINE_SOFT}`}>{t('coachTraining:nextTraining')}
@@ -105,7 +105,7 @@ export function BuildStart({ plan, onOpen, onLater }: { plan: ReturnType<typeof 
           <span className="text-meta">{t('coachTraining:nextTraining')}</span>
           <span className="text-heading font-semibold">{t('coachTraining:noneComingUp')}</span>
         </div>}
-      <RowButton onClick={onLater} className={START}>
+      <RowButton onClick={onLater} className={START_ROW}>
         <span className={START_ICON}><Save aria-hidden size={22} /></span>
         <span className="grid min-w-0 flex-1 gap-0.5">
           <span className={`text-meta ${ON_PINE_SOFT}`}>{t('coachTraining:reuseLater')}</span>
@@ -118,7 +118,7 @@ export function BuildStart({ plan, onOpen, onLater }: { plan: ReturnType<typeof 
     </div>
   </section>
 }
-const START = 'flex items-center gap-3.5 rounded-2xl border border-on-brand/15 bg-on-brand/[.07] px-4 py-4 text-left transition-colors hover:bg-on-brand/[.13] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-brand laptop:px-[18px]'
+const START_ROW = `${START} transition-colors hover:bg-on-brand/[.13] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-brand`
 const START_ICON = 'grid h-12 w-12 flex-none place-items-center rounded-xl bg-on-brand/10'
 
 /** The four parts being filled, the one being filled, and whether they're saved as they stand. Every add, swap and

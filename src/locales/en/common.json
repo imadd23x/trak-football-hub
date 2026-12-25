@@ -16,6 +16,7 @@
   "settingsSections": "Settings sections",
   "calendar": "Calendar",
   "loadThis": "this",
+  "thisWeekWhat": "this week",
   "offline": "You're offline",
   "couldntConnect": "Couldn't connect",
   "loadOffline": "We can't load {{what}} without a connection. Nothing has been lost.",

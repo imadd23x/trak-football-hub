@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { FamilyRows } from './FamilyPage'
+import { BoneText } from './Outline'
 
 /* TRAK-992 (design rules, 23 Dec; docs/design-system/navigation-and-basics.md, Settings): one Settings design on
    every role. On a phone, a card of rows and each row opens its own page; on a laptop, the same rows as a list beside
@@ -27,13 +28,13 @@ export const openedItem = (items: SettingsItem[], id: string | undefined) => ite
 const CARD = 'rounded-2xl border border-line bg-surface'
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
-/** The person's card above the rows: their mark, their name and up to two lines. */
-export function PersonCard({ mark, name, lines }: { mark: ReactNode; name: string; lines: (string | null | undefined | false)[] }) {
+/** The person's card above the rows: their mark, their name and up to two lines. `reading`: the two lines aren't in yet. */
+export function PersonCard({ mark, name, lines, reading = false }: { mark: ReactNode; name: string; lines: (string | null | undefined | false)[]; reading?: boolean }) {
   return <section className={`${CARD} flex items-center gap-4 p-5 laptop:p-6`}>
     {mark}
     <div className="grid min-w-0 gap-0.5">
       <p className="truncate text-card font-medium tracking-[-0.01em] text-ink">{name}</p>
-      {lines.filter(Boolean).map((line, at) => <p key={at} className={`text-ink-2 ${at ? 'text-meta' : 'text-body'}`}>{line}</p>)}
+      {reading ? <><BoneText className="w-28 text-body" /><BoneText className="w-36 text-meta" /></> : lines.filter(Boolean).map((line, at) => <p key={at} className={`text-ink-2 ${at ? 'text-meta' : 'text-body'}`}>{line}</p>)}
     </div>
   </section>
 }

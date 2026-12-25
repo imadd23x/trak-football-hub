@@ -250,7 +250,10 @@ describe('full assessment player boundaries', { timeout: 20_000 }, () => {
       <Route path="/coach/assess" element={<CoachAssessPage />} />
       <Route path="/coach/home" element={<p>Coach home</p>} />
     </Routes></MemoryRouter>)
-    expect(selector()).toHaveValue('')
+    expect(screen.queryByText('Alex Synthetic')).toBeNull()
+    // TRAK-990: while this coach's squad is read, the outline stands in the field's place.
+    await waitFor(() => expect(screen.getByRole('status', { name: /^Loading/ })).toBeInTheDocument())
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
     expect(screen.queryByRole('option', { name: 'Alex Synthetic' })).not.toBeInTheDocument()
     // Back on the first step, with Alex's message gone and no way forward.
     expect(screen.queryByPlaceholderText(/Great week/)).toBeNull()

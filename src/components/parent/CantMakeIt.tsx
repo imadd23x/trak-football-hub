@@ -10,6 +10,7 @@ import { ABSENCE_REASONS, absenceReasonWord, type AbsenceReason } from '@/lib/ab
 import { dateLocale, useTranslation } from '@/lib/i18n'
 import { refusalText } from '@/lib/refusal-words'
 import { useShowFirst } from '@/lib/show-first'
+import { Bone, BoneText, Outline } from '@/components/trak/Outline'
 
 /** TRAK-949 (J4): the database's refusals say why (absence_target's 42501, a reason not on the list's 22023); anything
  *  else, such as no connection, is one clear line, not the browser's "TypeError: Failed to fetch". */
@@ -96,7 +97,8 @@ export function CantMakeIt({ event, child, self = false, onDone, full = false }:
       {absence.isError ? <>
         <p className="text-caption text-foreground">{t(`family:checkFailed_${who}`, { name: child.name })}</p>
         <ArcButton type="button" onClick={() => { void absence.refetch() }} variant="secondary" className="mt-3">{t('common:retry')}</ArcButton>
-      </> : absence.isPending ? <p role="status" className="text-caption text-muted-foreground">{t('common:loading')}</p>
+      </> : absence.isPending ? <Outline label={t('common:loading')} className="flex h-11 items-center justify-between gap-3">
+          {full ? <Bone className="h-11 w-full rounded-full" /> : <><BoneText className="w-40 text-caption" /><Bone className="h-11 w-32 flex-none rounded-full" /></>}</Outline>
         : absence.data ? <>
           <p className="text-caption text-foreground">{t(`family:told_${who}`, { name: child.name })}</p>
           {absenceReasonWord(absence.data.reason) && <p className="text-caption text-muted-foreground mt-1">{absenceReasonWord(absence.data.reason)}</p>}

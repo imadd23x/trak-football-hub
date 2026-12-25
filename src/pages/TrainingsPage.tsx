@@ -4,6 +4,8 @@ import { QuickAdd } from '@/components/coach/QuickAdd'
 import { useFamilyLook } from '@/components/trak/FamilyFrame'
 import { FamilyPageTitle } from '@/components/trak/FamilyPageTitle'
 import { TeamTraining } from '@/components/player/TeamTraining'
+import { UnframedTrainingsOutline } from '@/components/player/UnframedOutlines'
+import { Arriving } from '@/components/trak/Outline'
 import { useAuth } from '@/contexts/AuthContext'
 import { SOURCE_LANGUAGE, useLanguage, useTranslation } from '@/lib/i18n'
 import { TRAINING_THEMES, type TrainingTheme } from '@/lib/training-theme'
@@ -90,7 +92,7 @@ function FamilyTrainings() {
   return <MobileShell width="wide">
     <div className="arc pt-3 pb-28 laptop:pt-6">
       <FamilyPageTitle title={t('nav:trainings')} />
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 laptop:gap-8">
+      <Arriving outline={<UnframedTrainingsOutline />}><div className="grid grid-cols-[minmax(0,1fr)] gap-6 laptop:gap-8">
         {user && <TeamTraining childId={user.id} />}
         <section aria-labelledby="catalogue">
           <h2 id="catalogue" className="mb-2 text-heading font-medium text-ink">{t('common:catalogue')}</h2>
@@ -101,7 +103,7 @@ function FamilyTrainings() {
             </Link>
           </li>)}</ul>
         </section>
-      </div>
+      </div></Arriving>
     </div>
     <NavBar role="player" activeTab="/player/trainings" onNavigate={navigate} />
   </MobileShell>

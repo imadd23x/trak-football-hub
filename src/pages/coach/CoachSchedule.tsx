@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo, useRef, type ReactNode } from 'react'
-import { ARRIVE, Bone, BoneList } from '@/components/coach/Outline'
+import { ARRIVE, Bone, BoneEvents, BoneText, Outline } from '@/components/trak/Outline'
+import { DayBones } from '@/components/coach/CoachOutlines'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, ChevronLeft, ChevronRight, Pencil, Send, Trash2, Ban, X, FileUp, ExternalLink, MapPin, ClipboardCheck, ClipboardList, CalendarDays } from 'lucide-react'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
@@ -63,7 +64,6 @@ import {
   KIND_LABEL, eventPagePath, failed, font, inSeries, inputClass, type Scope,
 } from '@/lib/event-edit'
 import { useNotedTrainings } from '@/components/coach/training/useTraining'
-import { MorphBlock, SkeletonMorph } from '@/components/arc/skeleton-morph/skeleton-morph'
 import { currentLanguage, dateLocale, i18n, useLanguage } from '@/lib/i18n'
 import { PageTitle } from '@/components/coach/PageTop'
 import { eventName, shownTitle } from '@/lib/event-title'
@@ -102,10 +102,6 @@ type CalEvent = {
 }
 
 // ── Colours ──────────────────────────────────────────────────────────────────
-
-/** TRAK-461: an event card's usual height, and its placeholder filling the column as the card does. */
-const EVENT_CARD = 140
-const FILL = { width: '100%' }
 
 /* The season plan's pitch-ready look: cards, buttons, headings and an event's status words from pitch-ready.tsx. */
 const TYPE_LABEL: Record<ShownType, string> = { ...KIND_LABEL, tournament: 'Tournament' }
@@ -217,6 +213,7 @@ export default function CoachSchedule() {
   const [loadFailed, setLoadFailed] = useState(false)
   // TRAK-335: until the first read answers, the day shows a skeleton, not "Nothing planned".
   const [loaded, setLoaded] = useState(false)
+  const loading = !loaded && !loadFailed
   const [retrying, setRetrying] = useState(false)
 
   const [sheet, setSheet] = useState<Sheet>({ kind: 'closed' })
@@ -536,6 +533,8 @@ export default function CoachSchedule() {
               <PageTitle>{t('nav:events')}</PageTitle>
               <SquadBadge>{everySquad ? t('coachHome:allSquads') : squadName(coachSquad.squad)}</SquadBadge>
               {/* TRAK-154: the drafts waiting are the box under the month; with none, this says so. */}
+              {/* TRAK-990: its place while the events load; on a phone it's a line under the title. */}
+              {loading && <Bone className="h-[26px] w-[122px] rounded-full" />}
               {eventsOn && loaded && drafts.length === 0 && <StatusPill tone="done" on="page">{t('coachSchedule:allPublished')}</StatusPill>}
             </div>
             {/* TRAK-162: the CSV import is parked; no coach is offered it. */}
@@ -557,7 +556,7 @@ export default function CoachSchedule() {
         {/* TRAK-876 (Imad, 17 Dec): Arc's week picker, as on Home, in place of the month (TRAK-574's MonthStrip). The
             picked day is the page's: its events are the cards under it, and the arrows move it a week. */}
         <WeekPicker strip title={new Intl.DateTimeFormat(currentLanguage() === 'en' ? 'en-GB' : currentLanguage(), { month: 'long', year: 'numeric' }).format(parseISO(selected))}
-          days={week} loading={!loaded && !loadFailed} value={selected} onDayChange={setSelected} onPrevWeek={() => moveWeek(-7)} onNextWeek={() => moveWeek(7)}
+          days={week} loading={loading} value={selected} onDayChange={setSelected} onPrevWeek={() => moveWeek(-7)} onNextWeek={() => moveWeek(7)}
           actions={<Button variant="ghost" size="sm" disabled={selected === toDateStr(today)} onClick={() => setSelected(toDateStr(today))}>{t('coachHome:today')}</Button>} />
 
         {/* TRAK-852: a white card whose triangle says it waits, as Pen draws it; it was an amber box. */}
@@ -580,18 +579,15 @@ export default function CoachSchedule() {
             {loaded && <span className="text-caption text-ink-3">{t('coachSchedule:eventCount', { count: selectedEvents.length })}</span>}
           </div>
 
-          {/* TRAK-461: while the events load, two placeholders the size of an event's card grow into the day's cards. */}
-          <SkeletonMorph loading={!loaded && !loadFailed} stagger={0} loadingLabel={t('coachSchedule:scheduleLoading')}>
-          {!loaded && !loadFailed ? <div className="grid gap-4">{[0, 1].map(index => <MorphBlock key={index} height={EVENT_CARD} radius={16} style={FILL} />)}</div>
-          : selectedEvents.length === 0 ? (
+          {loading ? <Outline label={t('coachSchedule:scheduleLoading')}><DayBones /></Outline> : <div className={ARRIVE}>{selectedEvents.length === 0 ? (
             // TRAK-432: Arc's empty state; the frame's "+" is the button, named as this screen shows it.
-            <div className="grid gap-4"><MorphBlock key={0} height={EVENT_CARD} radius={16} style={FILL}><div className={`${CARD} arc`}>
+            <div className={`${CARD} arc`}>
               <EmptyState icon={<CalendarDays size={24} strokeWidth={1.5} />} title={t('coachSchedule:nothingPlanned')}
                 description={t(wide ? 'coachSchedule:addWithCreate' : 'coachSchedule:addWithPlus')} />
-            </div></MorphBlock></div>
+            </div>
           ) : (
             <ul className={LIST}>
-              {selectedEvents.map((ev, index) => {
+              {selectedEvents.map(ev => {
                 const row = ev.row
                 // TRAK-413: Trak's own "Training" and "vs …" in the language showing; the coach's title as typed.
                 const evTitle = eventName({ kind: ev.type, title: ev.title, opponent: row?.opponent })
@@ -651,9 +647,8 @@ export default function CoachSchedule() {
                 const base = toPlayerEvent(sheetSource as unknown as Record<string, unknown>)
                 const sheetEvent: StripEvent | null = base && { ...base, draft: !!row && !row.published, sessionId: row ? undefined : ev.id }
                 return (
-                  // TRAK-913 (Kostas, 19 Dec): the day's events are rows of the same list as Coming up under them; the
-                  // placeholder above still grows into each row.
-                  <MorphBlock key={index} as="li" height={EVENT_CARD} radius={16} style={FILL}><SharedRow
+                  // TRAK-913 (Kostas, 19 Dec): the day's events are rows of the same list as Coming up under them.
+                  <li key={ev.id}><SharedRow
                     kind={ev.type} day={weekdayDayMonth(ev.date)} time={ev.time ?? null} name={evTitle} cancelled={cancelled}
                     // The name opens the sheet and covers the row; the row's own buttons and links do what they say.
                     open={!sheetEvent ? undefined : ({ className, children }) => (
@@ -713,18 +708,17 @@ export default function CoachSchedule() {
                             </Button>)}
                       </div>
                     )}
-                  </SharedRow></MorphBlock>
+                  </SharedRow></li>
                 )
               })}
             </ul>
-          )}
-          </SkeletonMorph>
+          )}</div>}
         </section>
 
         {/* TRAK-876 (Imad, 17 Dec): "Bring 'Coming up' to under the next or current event." Rows as Matches' and
             Training's lists draw them. */}
-        {/* TRAK-884: while the events load, Coming up is an outline under the day (SkeletonMorph above says it's loading). */}
-        {!loaded && !loadFailed && <div aria-hidden="true" className="grid gap-3.5"><Bone className="h-6 w-32" /><BoneList rows={5} lead="date" /></div>}
+        {/* TRAK-884: while the events load, Coming up is an outline under the day (the day's says it's loading). */}
+        {loading && <div aria-hidden="true" className="grid gap-3.5"><BoneText className="w-24 text-heading" /><BoneEvents rows={5} /></div>}
         {comingUp.length > 0 && <section aria-labelledby="schedule-coming" className={`grid gap-3.5 ${ARRIVE}`}>
           <SectionHeading id="schedule-coming">{t('common:comingUp')}</SectionHeading>
           <ul className={LIST}>

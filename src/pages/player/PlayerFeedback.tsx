@@ -11,14 +11,16 @@ import { markOpened, wasOpened } from '@/lib/games/news'
 import { useFamilyLook } from '@/components/trak/FamilyFrame'
 import { FamilyPage, familyCard, familyColumns, familyH2, familyStack } from '@/components/trak/FamilyPage'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { Arriving } from '@/components/trak/Outline'
+import { AssessmentOutline } from '@/components/trak/FamilyOutlines'
 import { BandBars } from '@/components/player/LatestEvaluation'
 import { evalDay } from '@/lib/evaluation'
 import { useTranslation } from '@/lib/i18n'
 import { AssessmentBands, type AssessmentScores } from '@/components/player/AssessmentBands'
 import { EvaluationProgressCard } from '@/components/player/EvaluationProgressCard'
 import { useEvaluationProgress } from '@/lib/evaluation-progress'
-import { TextButton } from '@/components/trak/standard'
 import { Button } from '@/components/arc/button/button'
+import { LoadAlert } from '@/components/trak/LoadError'
 
 // TRAK-401: evaluation is set when this assessment closed a season evaluation (published with no session).
 // TRAK-441 slice 5: the day and the coach, for the coach's page header and "From Coach …".
@@ -32,13 +34,7 @@ type FeedbackState =
 function EvaluationProgress({ assessmentId, look = false }: { assessmentId: string; look?: boolean }) {
   const { t } = useTranslation()
   const progress = useEvaluationProgress([assessmentId])
-  if (progress.isError) return look
-    ? <p role="alert" className="text-body text-ink-2">{t('common:couldntLoadProgress')}{' '}
-      <TextButton onClick={() => void progress.refetch()} className="underline underline-offset-2">{t('coachTraining:tryAgain')}</TextButton></p>
-    : <div role="alert" className="space-y-3">
-      <p className="text-muted-foreground">Couldn't load your progress. Please try again.</p>
-      <Button type="button" onClick={() => void progress.refetch()} variant="secondary" className="arc">Retry</Button>
-    </div>
+  if (progress.isError) return <LoadAlert title={t('common:couldntLoadProgress')} onRetry={() => void progress.refetch()} retrying={progress.isFetching} />
   return <EvaluationProgressCard objectives={progress.data?.get(assessmentId)?.objectives ?? []} look={look} />
 }
 
@@ -50,6 +46,7 @@ export default function PlayerFeedback() {
 }
 
 function FeedbackMessage({ account, assessmentId }: { account: { id: string } | null; assessmentId?: string }) {
+  const { t } = useTranslation()
   const look = useFamilyLook()
   const [state, setState] = useState<FeedbackState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
@@ -106,11 +103,8 @@ function FeedbackMessage({ account, assessmentId }: { account: { id: string } | 
       <main className="py-6 space-y-6">
         <Link to="/player/home" className="inline-flex min-h-11 items-center text-caption text-muted-foreground">Back to home</Link>
         <h1 className="text-title font-semibold text-foreground">{evaluation ? 'Evaluation' : 'Coach feedback'}</h1>
-        {state.status === 'loading' && <p role="status" className="text-muted-foreground">Loading feedback…</p>}
-        {state.status === 'error' && <div role="alert" className="space-y-3">
-          <p className="text-muted-foreground">Couldn't load feedback. Please try again.</p>
-          <Button type="button" onClick={() => setAttempt(value => value + 1)} variant="secondary" className="arc">Retry</Button>
-        </div>}
+        {state.status === 'loading' && <LoadingSkeleton label={t('common:loadingEvaluation')} lines={4} />}
+        {state.status === 'error' && <LoadAlert title={t('common:couldntLoadFeedback')} onRetry={() => setAttempt(value => value + 1)} />}
         {/* An evaluation's note is optional, so no note is not "still writing". */}
         {state.status === 'empty' && !state.evaluation && <p className="text-muted-foreground">Your coach is still writing your feedback.</p>}
         {state.status === 'ready' && !state.evaluation && <p className="whitespace-pre-wrap break-words rounded-2xl border border-border bg-card p-5 leading-relaxed text-foreground">{state.body}</p>}
@@ -143,20 +137,21 @@ function FeedbackPage({ state, assessmentId, readerId, onRetry }: { state: Feedb
   // "New" as the page opened: showing it marks it opened (above), and New stays for this visit.
   const fresh = useRef<boolean>()
   if (fresh.current === undefined && loaded && readerId && assessmentId) fresh.current = !wasOpened(readerId, readerId, 'evaluation', assessmentId, loaded.created ?? '')
+  const from = { label: t('nav:home'), href: '/player/home' }
+  const outline = <AssessmentOutline from={from} note />
   const shell = (body: JSX.Element) => <MobileShell width="wide">
-    <div className="pb-28">{body}</div>
+    <div className="pb-28"><Arriving waiting={state.status === 'loading'} outline={outline}>{body}</Arriving></div>
     <NavBar role="player" activeTab="/player/home" onNavigate={navigate} />
   </MobileShell>
-  if (state.status === 'loading') return shell(<LoadingSkeleton className="pt-12" label={t('common:loadingEvaluation')} lines={4} />)
+  if (state.status === 'loading') return shell(outline)
   const note = state.status === 'ready' && <section aria-label={coach.data ? t('common:fromCoach', { name: coach.data }) : t('common:fromYourCoach')} className={familyCard}>
     <h2 className={familyH2}>{coach.data ? t('common:fromCoach', { name: coach.data }) : t('common:fromYourCoach')}</h2>
     <p className="mt-2 whitespace-pre-wrap break-words text-body text-ink-2">{state.body}</p>
   </section>
-  return shell(<FamilyPage title={loaded?.evaluation ? t('nav:evaluation') : t('common:coachFeedback')} from={{ label: t('nav:home'), href: '/player/home' }}
+  return shell(<FamilyPage title={loaded?.evaluation ? t('nav:evaluation') : t('common:coachFeedback')} from={from}
     status={fresh.current ? <StatusPill tone="needs" on="page">{t('common:new')}</StatusPill> : undefined}
     details={loaded?.created ? <span><strong>{evalDay(loaded.created)}</strong></span> : undefined}>
-    {!loaded ? <p role="alert" className="text-body text-ink-2">{t('common:couldntLoadFeedback')}{' '}
-      <TextButton onClick={onRetry} className="underline underline-offset-2">{t('coachTraining:tryAgain')}</TextButton></p>
+    {!loaded ? <LoadAlert title={t('common:couldntLoadFeedback')} onRetry={onRetry} />
       : <div className={familyColumns}>
         {loaded.scores && <section aria-label={t('common:bands')} className={familyCard}>
           <h2 className={`${familyH2} mb-3`}>{t('common:bands')}</h2><BandBars assessment={loaded.scores} />

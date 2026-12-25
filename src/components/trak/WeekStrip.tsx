@@ -5,7 +5,8 @@ import { addDays, format, parseISO, startOfWeek } from 'date-fns'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { ChevronRight } from 'lucide-react'
 import { LoadError } from '@/components/trak/LoadError'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { Outline, useStillReading } from '@/components/trak/Outline'
+import { BoneWeek } from '@/components/trak/FamilyOutlines'
 import { WeekPicker, type WeekDay } from '@/components/arc/blocks/availability-picker/week-picker'
 import { dateLocale, i18n } from '@/lib/i18n'
 import { updatedWords } from './UpdatedBadge'
@@ -151,6 +152,7 @@ export function LoadedWeekStrip({ load, loadKey, renderSheet, renderPrimary, ren
   const [week, setWeek] = useState<{ monday: string; events: StripEvent[] } | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  useStillReading(!week && !failed)
   const loadRef = useRef(load)
   loadRef.current = load
 
@@ -171,9 +173,9 @@ export function LoadedWeekStrip({ load, loadKey, renderSheet, renderPrimary, ren
     return () => { cancelled = true }
   }, [loadKey, attempt, dates])
 
-  if (failed) return <div className="mb-4"><LoadError what="this week" onRetry={() => setAttempt(n => n + 1)} /></div>
+  if (failed) return <div className="mb-4"><LoadError what={i18n.t('common:thisWeekWhat')} onRetry={() => setAttempt(n => n + 1)} /></div>
   if (!week || week.monday !== dates[0]) return picker
-    ? <LoadingSkeleton label={i18n.t('coachHome:weekLoading')} lines={4} rows={2} className="h-[320px] content-start rounded-2xl border border-line bg-surface p-5 laptop:p-6" />
+    ? <Outline label={i18n.t('coachHome:weekLoading')}><BoneWeek slot={!renderDay} /></Outline>
     : null
   const refresh = () => setAttempt(n => n + 1)
   const show = (events: StripEvent[]) => picker

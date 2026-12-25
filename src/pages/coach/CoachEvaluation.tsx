@@ -9,7 +9,7 @@ import { schemeFor } from '@/lib/rating-areas'
 import { useFeatureState } from '@/components/trak/parked'
 import { NavBar, WIDE_COLUMN } from '@/components/trak'
 import { LoadError } from '@/components/trak/LoadError'
-import { ARRIVE, Bone } from '@/components/coach/Outline'
+import { ARRIVE, Bone, BoneText } from '@/components/trak/Outline'
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { Alert } from '@/components/arc/alert/alert'
 import { StatusPill } from '@/components/trak/standard/StatusPill'
@@ -40,7 +40,10 @@ export default function CoachEvaluation() {
   const location = useLocation()
   const { playerId } = useParams()
   const { user } = useAuth()
-  const squad = planSquad(useCoachSquad(user?.id))
+  const coachSquad = useCoachSquad(user?.id)
+  const squad = planSquad(coachSquad)
+  // TRAK-990: before the coach's squads are known there's no squad yet, which isn't All: the page waits.
+  const findingSquad = !squad && !coachSquad.ready && !coachSquad.failed
   const season = useSeasonPlan(user?.id, squad)
   const squads = useMemo(() => (squad ? [squad] : []), [squad])
   const evaluations = useSquadEvaluations(user?.id, squads)
@@ -72,7 +75,9 @@ export default function CoachEvaluation() {
     .map(h => [h.area, { drill: h.drill, title: h.title, done: h.weeks.length, total: homeworkTotal(h) }])) : undefined)
 
   let body
-  if (!squad) body = <p className="text-caption text-ink-2">{t('seasonPlan:rdPickSquad')}</p>
+  if (findingSquad) body = <ReportsOutline label={t('seasonPlan:rdLoading')} player={!!playerId} />
+  else if (!squad) body = coachSquad.failed ? <LoadError what={t('seasonPlan:rdReportsWhat')} onRetry={coachSquad.retry} />
+    : <p className="text-caption text-ink-2">{t('seasonPlan:rdPickSquad')}</p>
   else if (season.error) body = <LoadError what={t('seasonPlan:yourPlanWhat')} onRetry={season.retry} />
   else if (season.isPending) body = <ReportsOutline label={t('seasonPlan:rdLoading')} player={!!playerId} />
   else if (!plan?.shared_at) {
@@ -114,14 +119,17 @@ export default function CoachEvaluation() {
       {due.since && due.since < evaluations.today && <StatusPill tone="needs" on="page">{t('seasonPlan:rdDueSince', { date: evalDay(due.since) })}</StatusPill>}
     </p>
     // TRAK-884: the period line keeps its place while the reports load.
-    : squad && (season.isPending || !evaluations.ready)
-      ? <span className="-mt-1 grid gap-1"><Bone className="h-5 w-80 max-w-full" /><Bone className="h-5 w-48 tablet:hidden" /></span> : undefined
+    : findingSquad || (squad && (season.isPending || !evaluations.ready))
+      ? <span className="-mt-1 flex flex-wrap items-center gap-x-3 gap-y-1"><BoneText className="w-60 text-caption" /><Bone className="h-[26px] w-40 rounded-full" /></span> : undefined
 
   const openName = playerId ? roster.players.find(p => p.id === playerId)?.player_name : undefined
+  // TRAK-990: before his name is known the page already has a player's top, which has no title of its own.
+  const finding = !!playerId && !openName && roster.isPending && !roster.error
   return (
     <div className="min-h-screen bg-ground pb-24">
       <div className={WIDE_COLUMN}>
-        {openName ? <div className="pt-5 pb-1"><CoachTrail current={openName} parents={[{ label: t('seasonPlan:reports'), href: '/coach/evaluation' }]} /></div>
+        {finding ? <div className="pt-5 pb-1"><CoachTrail current={t('nav:player')} parents={[{ label: t('seasonPlan:reports'), href: '/coach/evaluation' }]} /></div>
+          : openName ? <div className="pt-5 pb-1"><CoachTrail current={openName} parents={[{ label: t('seasonPlan:reports'), href: '/coach/evaluation' }]} /></div>
           : <PageTop title={t('seasonPlan:reports')} trail={<CoachTrail current={t('seasonPlan:reports')} />} below={period} />}
         {body}
       </div>

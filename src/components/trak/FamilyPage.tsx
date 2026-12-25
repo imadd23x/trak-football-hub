@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { TOP_BAR } from '@/components/arc/blocks/sidebar-rail/sidebar-rail'
@@ -7,7 +7,9 @@ import { ArcProvider } from '@/components/arc/lib/arc-provider'
 import { Breadcrumb } from '@/components/arc/breadcrumb/breadcrumb'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { useFrameTrail } from './FamilyFrame'
+import { Bone, Outline } from '@/components/trak/Outline'
 import { RowButton } from '@/components/trak/standard'
+import { useTranslation } from '@/lib/i18n'
 
 /* TRAK-441 slices 5 and 6 (mockup, 12 Nov): the family pages' shared parts, the coach's. */
 
@@ -37,6 +39,30 @@ export function FamilyPage({ title, status, details, from, children }: {
       crumbs={inTopBar ? undefined : <Breadcrumb items={[from, { label: title }]} />}>
       <div className="pt-4">{children}</div>
     </PageHeader>
+  </ArcProvider>
+}
+
+/** TRAK-990: a page one step in (FamilyPage, a match or a training) before it's in, as tall as the header it becomes. The
+ *  way back works from the start (on a laptop it's the side menu's); then the title, `facts` lines under it on a phone and
+ *  one on a laptop, the `tabs`, and what's in the page. */
+export function FamilyPageOutline({ from, facts = 0, tabs = 0, children }: {
+  from: { label: string; href: string; onClick?: (click: MouseEvent<HTMLElement>) => void }
+  facts?: number
+  tabs?: number
+  children: ReactNode
+}) {
+  const { t } = useTranslation()
+  const wide = useSideMenuScreen()
+  return <ArcProvider link={RouterLink}>
+    {!wide && <div className="arc flex h-14 items-center"><Breadcrumb ariaLabel={t('common:back')} items={[from, { label: '…' }]} /></div>}
+    <Outline label={t('common:loading')}>
+      <div className="grid gap-3.5 pb-5 pt-2">
+        <Bone className="h-[31px] w-52 max-w-full tablet:h-10" />
+        {facts > 0 && <span className="grid gap-2">{Array.from({ length: facts }, (_, i) => <Bone key={i} className={`h-[17px] laptop:h-[19px] ${i ? 'w-28 laptop:hidden' : 'w-52'}`} />)}</span>}
+      </div>
+      {tabs > 0 && <div className="flex h-11 items-center justify-around border-b border-line">{Array.from({ length: tabs }, (_, i) => <Bone key={i} className="h-4 w-20" />)}</div>}
+      <div className="pt-4">{children}</div>
+    </Outline>
   </ArcProvider>
 }
 

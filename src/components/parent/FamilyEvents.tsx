@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
+import { CalendarDays } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { differenceInCalendarWeeks, format, parseISO, startOfWeek } from 'date-fns'
@@ -12,7 +13,8 @@ import { useSharedRoles } from '@/lib/games/shared-plans'
 import { useReviews } from '@/lib/games/reviews'
 import { fetchAssessedSessionIds } from '@/lib/parent-assessments'
 import { LoadError, MobileShell, NavBar } from '@/components/trak'
-import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
+import { Arriving } from '@/components/trak/Outline'
+import { ParentEventsOutline } from '@/components/parent/ParentOutlines'
 import { FamilyPageTitle } from '@/components/trak/FamilyPageTitle'
 import { fetchOwnAbsences, weekTitle } from '@/components/trak/WeekStrip'
 import { ChildSwitcher, ParentFamilyContent } from '@/components/parent/ParentFamily'
@@ -21,6 +23,7 @@ import { TrainingHistory } from '@/components/player/TrainingHistory'
 import { EVENT_LIST, StatusPill } from '@/components/trak/standard'
 import { FamilyEventRow } from '@/components/player/EventRow'
 import { CantMakeItButton } from '@/components/parent/CantMakeIt'
+import { EmptyState } from '@/components/arc/empty-state/empty-state'
 
 /* TRAK-441 slice 4 (spec "Events", Imad 12 Nov), behind family_look: the parent's Events in the coach's look. The
    chosen child's events, grouped by week, in the player's row (TRAK-989; they were day tiles), each saying what changed
@@ -74,10 +77,10 @@ export function FamilyEvents() {
         <FamilyPageTitle title={t('nav:events')} />
         {/* On a laptop the child is chosen in the side menu, where the coach chooses a squad. */}
         {!wide && <div className="mb-5"><ChildSwitcher /></div>}
-        <ParentFamilyContent>
+        <Arriving outline={<ParentEventsOutline />}><ParentFamilyContent>
           {events.isError || matches.isError
             ? <LoadError retrying={events.isFetching || matches.isFetching} onRetry={() => { void events.refetch(); void matches.refetch() }} />
-            : events.isPending || matches.isPending ? <LoadingSkeleton label={t('coachSquad:loadingUpcoming')} lines={4} rows={2} />
+            : events.isPending || matches.isPending ? <ParentEventsOutline />
             : <div className="arc grid grid-cols-[minmax(0,1fr)] gap-6 laptop:grid-cols-2 laptop:items-start laptop:gap-8 [&>section]:mt-0">
               {weeks.map(week => <section key={week.monday} aria-labelledby={`week-${week.monday}`}>
                 <h2 id={`week-${week.monday}`} className="mb-2 text-heading font-medium text-ink">
@@ -89,9 +92,7 @@ export function FamilyEvents() {
                       child={{ id: selectedChild.id, name: firstName(selectedChild) }} />} />
                 </li>)}</ul>
               </section>)}
-              {!weeks.length && <section className="rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-                <p className="text-body text-ink-2">{t('coachSquad:noUpcoming')}</p>
-              </section>}
+              {!weeks.length && <EmptyState className="arc" icon={<CalendarDays size={24} strokeWidth={1.5} />} title={t('coachSquad:noUpcoming')} />}
               {selectedChild && parentId && <PreviousMatches matches={matches.data} reviewed={reviews.data?.bySession} readerId={parentId} childId={selectedChild.id}
                 open={(match, eventId) => ({ to: eventId ? `/parent/event/${eventId}` : parentMatchHref(match), state: { matchId: match.id, childId: selectedChild.id } })} />}
               {/* J6 (TRAK-77): the training the coach logged for this child. */}
@@ -100,7 +101,7 @@ export function FamilyEvents() {
                 assessedSessions={(sessionIds, signal) => fetchAssessedSessionIds(selectedChild.id, sessionIds, signal)}
                 waitingText={t('consent:trainingAfterApproval')} />}
             </div>}
-        </ParentFamilyContent>
+        </ParentFamilyContent></Arriving>
       </div>
       <NavBar role="parent" activeTab={pathname} onNavigate={navigate} />
     </MobileShell>

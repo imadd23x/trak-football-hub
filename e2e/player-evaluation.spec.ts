@@ -90,7 +90,7 @@ test('a failed progress read is said, with Retry, and the coach note still shows
   page.on('pageerror', error => errors.push(error.message))
   await backend(context, unexpected, state)
   await page.goto('/player/feedback/as-eval')
-  await expect(page.getByRole('alert')).toContainText("Couldn't load your progress")
+  await expect(page.getByRole('alert')).toContainText("Couldn’t load the progress")
   await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible()
   await expect(page.getByRole('region', { name: 'From your coach' })).toContainText(NOTE)
   state.failProgress = false

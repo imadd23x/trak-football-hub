@@ -249,8 +249,8 @@ describe('TRAK-263: Players view', { timeout: 20_000 }, () => {
     const panel = await view('Players')
     await within(panel).findByRole('button', { name: 'Leo M., number 8' })
     expect(tiles(panel)).toHaveLength(3)
-    // TRAK-889: the squad average sits on top of the clusters.
-    expect(within(panel).getAllByRole('heading', { level: 2 }).map(h => h.textContent)).toEqual(['Squad average', 'Defenders (1)', 'Midfielders (1)', 'Attackers (1)'])
+    // TRAK-1025: the squad average (TRAK-889) sits under the clusters.
+    expect(within(panel).getAllByRole('heading', { level: 2 }).map(h => h.textContent)).toEqual(['Defenders (1)', 'Midfielders (1)', 'Attackers (1)', 'Squad average'])
     expect(cluster(panel, 'Defenders').getByRole('button', { name: 'Newcomer R., number 3' })).toBeInTheDocument()
     expect(cluster(panel, 'Attackers').getByRole('button', { name: 'Sami K., number 9' })).toHaveTextContent(/^9$/)
     // Only the face and the number show: no name, band, ratings graph or position words on the tile.

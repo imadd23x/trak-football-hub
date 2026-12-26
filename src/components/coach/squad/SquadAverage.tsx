@@ -7,7 +7,7 @@ import { useTranslation } from '@/lib/i18n'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 import { CARD } from '@/components/trak/standard/SectionCard'
 
-/** TRAK-889 (B2, mockup 18 Dec): on top of Squad › Players, the squad's average in each rating band over each player's
+/** TRAK-889 (B2, mockup 18 Dec): under the players on Squad › Players (TRAK-1025), the squad's average in each rating band over each player's
  *  latest assessment, as the band bars (the word, no number), the lowest marked. Coach only. Stages for U12 and under.
  *  `children` sit under the bars (TRAK-893: Send Play It Right homework). */
 export function SquadAverage({ assessments, total, children }: { assessments: AssessmentRow[]; total: number; children?: ReactNode }) {

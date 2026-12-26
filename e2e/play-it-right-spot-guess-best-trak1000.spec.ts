@@ -67,8 +67,7 @@ type Kind = 'pitch' | 'guess' | 'do'
 async function openAt(page: Page, id: string, type: Kind, sent: { played: string[] }) {
   const topic = TOPICS.find(t => t.id === id)!, at = topic.rounds.findIndex(r => r.type === type)
   sent.played.splice(0, Infinity, ...topic.rounds.slice(0, at).map(r => r.id))
-  await page.goto(`/player/development/play-it-right/topic/${id}`)
-  if (at === 0) await page.getByRole('button', { name: 'Start' }).click()
+  await page.goto(`/player/development/play-it-right/topic/${id}/play`)
   const round = topic.rounds[at]
   await expect(page.locator('#round-title')).toHaveText(type === 'do' ? 'Now try it' : round.title!, { timeout: 15_000 })
   await page.waitForTimeout(350)
@@ -177,7 +176,7 @@ test('the minute goes on when the page is loaded again, and is over when the pho
   await page.getByRole('button', { name: 'Start one minute' }).click()
   await page.clock.runFor(10_000)
   await expect(page.getByRole('timer')).toHaveText(/^(50|49)$/)
-  // Every round played before: the page would open on Start, but they are counting.
+  // Every round played before: the lesson would open on the first one, but they are counting.
   sent.played.push('tec059')
   await page.reload()
   await page.clock.runFor(1000)

@@ -45,6 +45,9 @@ export const homeworkPath = (taskId: string, moment?: Moment) =>
 
 /** TRAK-998: a topic's own page. Its content comes with the app, so it opens offline too once it has loaded. */
 export const topicPath = (topicId: string) => `${PLAY_IT_RIGHT}/topic/${encodeURIComponent(topicId)}`
+/** TRAK-1016: its lesson, over the whole screen, so Back leaves the lesson and not the app. */
+export const LESSON = `${PLAY_IT_RIGHT}/topic/:topicId/play`
+export const lessonPath = (topicId: string) => `${topicPath(topicId)}/play`
 export const useCurriculum = () =>
   useQuery({ queryKey: ['play-it-right-curriculum'], queryFn: loadCurriculum, staleTime: Infinity, networkMode: 'always' })
 

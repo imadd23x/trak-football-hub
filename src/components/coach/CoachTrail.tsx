@@ -4,6 +4,7 @@ import { Breadcrumb } from '@/components/arc/breadcrumb/breadcrumb'
 import { ArcProvider, type ArcLinkProps } from '@/components/arc/lib/arc-provider'
 import { ChevronLeft } from 'lucide-react'
 import { placeOf, samePage, tabOf } from '@/lib/coach-places'
+import { historyIndex } from '@/lib/history-index'
 import { useTranslation } from '@/lib/i18n'
 
 /* TRAK-334 (Imad, 2 Nov, Matches round 2 item 1): "anything I click … is easy to go back to where I was before
@@ -19,9 +20,6 @@ import { useTranslation } from '@/lib/i18n'
 export type Crumb = { label: string; href: string; at?: number }
 /** A page's trail for the laptop's top bar: the crumbs before it, then its own name. */
 export type Trail = { crumbs: Crumb[]; current: string }
-
-/** Where the current entry sits in the browser's history (React Router keeps it there). */
-const historyIndex = () => (window.history.state as { idx?: number } | null)?.idx
 
 interface Trails {
   /** What led to a history entry; undefined when nothing this visit did (a link from outside, a refresh). */

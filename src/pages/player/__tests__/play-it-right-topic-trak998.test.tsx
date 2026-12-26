@@ -1,6 +1,6 @@
 /**
- * TRAK-998 (Play It Right, new content 3/12, index TRAK-995): a topic's own page plays it from Start to Done, one round
- * at a time, with the first six kinds: make the call, answer back, beat the clock, finish the line, know this, now try
+ * TRAK-998 (Play It Right, new content 3/12, index TRAK-995): a topic plays from Start to Done, one round at a time (over
+ * the whole screen since TRAK-1016), with the first six kinds: make the call, answer back, beat the clock, finish the line, know this, now try
  * it. A finished round is saved once (its id only: never the answer, never a time), Ask for help never. Coming back
  * opens the first round not played yet. Nothing links to it yet. Footballers.
  */
@@ -44,10 +44,11 @@ function backend(played: string[] = []) {
 // TRAK-999's and TRAK-1000's kinds have their own tests; here they are only played through.
 const KINDS = ['call', 'reply', 'clock', 'fill', 'know', 'do', 'swipe', 'order', 'pitch', 'guess']
 const path = (id: string) => `/player/development/play-it-right/topic/${id}`
-const open = async (id: string) => {
+/** The topic's page, or its lesson straight away. */
+const open = async (id: string, lesson = true) => {
   const c: Curriculum = await loadCurriculum()
   const topic = topicById(c, id)!
-  renderApp(path(id))
+  renderApp(path(id) + (lesson ? '/play' : ''))
   return { c, topic, rounds: topic.rounds.filter(r => KINDS.includes(r.type)) }
 }
 const heading = (name: string) => screen.findByRole('heading', { name, level: 2 }, { timeout: 8000 })
@@ -58,7 +59,7 @@ afterEach(() => { vi.useRealTimers(); cleanup(); localStorage.clear() })
 describe('TRAK-998: a topic, from Start to Done', () => {
   it('First touch: Start, each round in turn, the idea again, Done; every round saved once by its id, and nothing else', async () => {
     const saved = backend()
-    const { topic, rounds } = await open('tec05')
+    const { topic, rounds } = await open('tec05', false)
     expect(rounds.map(r => r.type)).toEqual(['clock', 'swipe', 'call', 'fill', 'call', 'do'])
     await heading('First touch')
     expect(screen.getByText(topic.idea)).toBeInTheDocument()
@@ -126,36 +127,34 @@ describe('TRAK-998: a topic, from Start to Done', () => {
     await press('Save')
     await press('Done')
 
-    expect(await screen.findByRole('heading', { name: 'Done' })).toBeInTheDocument()
-    expect(screen.getByText(topic.idea)).toBeInTheDocument()
+    // The ball rolls into the goal first.
+    expect(await screen.findByRole('heading', { name: 'Done' }, { timeout: 4000 })).toHaveFocus()
+    expect(within(screen.getByRole('dialog')).getByText(topic.idea)).toBeInTheDocument()
     await waitFor(() => expect(saved).toHaveLength(6))
     expect(saved).toEqual(rounds.map(r => ({ moment_id: r.id })))
+    // Done goes back to where they came from: here, the topic's page.
     await press('Done')
-    await waitFor(() => expect(window.location.pathname).toBe('/player/development/play-it-right'))
+    await waitFor(() => expect(window.location.pathname).toBe(path('tec05')))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   }, 40_000)
 
   it('coming back opens the first round not played yet; a round played before saves nothing again', async () => {
     const saved = backend(['tec051', 'tec055', 'tec058'])
     const { rounds } = await open('tec05')
     await heading((rounds[2] as RoundOf<'call'>).title)
-    // Back goes to the round before, which plays again.
-    await press('Back')
-    await heading((rounds[1] as RoundOf<'swipe'>).ask)
-    await press('Back')
+    expect(saved).toEqual([])
+  }, 30_000)
+
+  it('played to the end before: opens on the first round again, and saves nothing twice', async () => {
+    const c = await loadCurriculum()
+    const saved = backend(topicById(c, 'tec05')!.rounds.map(r => r.id))
+    const { rounds } = await open('tec05')
     const clock = rounds[0] as RoundOf<'clock'>
     await heading(clock.title)
     await press('Ready')
     await press(clock.options[2].text)
     expect(screen.getByText('Your call')).toBeInTheDocument()
     expect(saved).toEqual([])
-  }, 30_000)
-
-  it('played to the end before: opens on the start again', async () => {
-    const c = await loadCurriculum()
-    backend(topicById(c, 'tec05')!.rounds.map(r => r.id))
-    await open('tec05')
-    await heading('First touch')
-    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument()
   }, 30_000)
 
   it('the answers keep their places once one is selected', async () => {
@@ -184,7 +183,6 @@ describe('TRAK-998: a topic, from Start to Done', () => {
   it('a tactical answer ends on "follow your coach"', async () => {
     backend()
     const { c, rounds } = await open('tac01')
-    await userEvent.click(await screen.findByRole('button', { name: 'Start' }))
     const clock = rounds[0] as RoundOf<'clock'>
     await heading(clock.title)
     await press('Ready')
@@ -196,7 +194,6 @@ describe('TRAK-998: a topic, from Start to Done', () => {
   it('time runs out: they still answer, and nothing is lost', async () => {
     const saved = backend()
     const { rounds } = await open('tec05')
-    await userEvent.click(await screen.findByRole('button', { name: 'Start' }, { timeout: 8000 }))
     const clock = rounds[0] as RoundOf<'clock'>
     await heading(clock.title)
     const start = Date.now()
@@ -231,14 +228,13 @@ describe('TRAK-998: safety', () => {
   it('Ask for help is never saved', async () => {
     const saved = backend()
     const { rounds } = await open('att17')
-    await userEvent.click(await screen.findByRole('button', { name: 'Start' }, { timeout: 8000 }))
     for (const round of rounds.slice(0, 3)) {
       await heading((round as RoundOf<'know'>).title)
       await press('I know this')
     }
     await heading('Now try it')
     await press('Done')
-    await screen.findByRole('heading', { name: 'Done' })
+    await screen.findByRole('heading', { name: 'Done' }, { timeout: 4000 })
     expect(saved).toEqual([])
   }, 30_000)
 

@@ -112,7 +112,11 @@ export function BottomSheet({ trigger, open: openProp, defaultOpen = false, onOp
   const dismiss = useCallback(() => setOpen(false), [setOpen]);
   // Trak (TRAK-450, 11 Nov walk-through): on a laptop a pop-up is a card in the middle of the screen, one width and
   // one set of margins for all of them, that grows open in place instead of rising from the bottom edge. Phones keep the sheet.
-  const card = useSideMenuScreen();
+  // TRAK-1027: it keeps the shape it opened with until it closes. A tablet turned would swap one for the other and build
+  // the contents again, losing a reason picked or words typed.
+  const laptop = useSideMenuScreen();
+  const [card, setCard] = useState(laptop);
+  if (!open && card !== laptop) setCard(laptop);
   return <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
     {trigger ? <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger> : null}
     {/* The sheet stays mounted while it leaves, so a close can be caught and reversed mid-flight. */}

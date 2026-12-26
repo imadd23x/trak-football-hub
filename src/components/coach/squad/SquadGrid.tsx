@@ -95,20 +95,10 @@ export function SquadGrid({ players, title, pictures, detail, squadOf, onOpen }:
   </section>
 }
 
-/** TRAK-884: the squad's outline while it loads: the squad average, the search, the position chips and the sort, then
- *  the team sheet's four cards of rows (a squad of 15), on SquadGrid's own grid (TRAK-927). */
+/** TRAK-884: the squad's outline while it loads: the search, the position chips and the sort, then the team sheet's
+ *  four cards of rows (a squad of 15), on SquadGrid's own grid (TRAK-927), then the squad average (TRAK-1025). */
 export function SquadOutline({ label }: { label: string }) {
-  return <Outline label={label} className="grid gap-4 pt-4">
-    <div className={`${CARD} grid gap-4`}>
-      <div className="flex items-center justify-between gap-3"><BoneText className="w-32 text-heading" /><BoneText className="w-36 text-caption" /></div>
-      <div className="grid gap-4 laptop:grid-cols-2 laptop:gap-x-10">
-        {[0, 1, 2, 3].map(i => <div key={i} className="grid gap-1">
-          <div className="flex justify-between"><BoneText className="w-16 text-caption" /><BoneText className="w-10 text-caption" /></div>
-          <Bone className="h-1.5 w-full rounded-full" />
-        </div>)}
-      </div>
-      <Bone className="h-11 w-52 rounded-full" />
-    </div>
+  return <Outline label={label} className="grid gap-4 pt-2">
     <div className="flex flex-wrap items-center gap-3 laptop:flex-nowrap">
       <Bone className="h-11 min-w-0 flex-1 rounded-full laptop:max-w-[300px]" />
       <div className="order-last flex w-full flex-wrap gap-2 laptop:order-none laptop:w-auto laptop:flex-1">{['w-12', 'w-28', 'w-24', 'w-[104px]', 'w-[92px]'].map(wide => <Bone key={wide} className={`h-10 rounded-full ${wide}`} />)}</div>
@@ -124,6 +114,16 @@ export function SquadOutline({ label }: { label: string }) {
           <Bone className="h-6 w-4 flex-none" />
         </div>)}</div>
       </div>)}
+    </div>
+    <div className={`${CARD} mt-2 grid gap-4`}>
+      <div className="flex items-center justify-between gap-3"><BoneText className="w-32 text-heading" /><BoneText className="w-36 text-caption" /></div>
+      <div className="grid gap-4 laptop:grid-cols-2 laptop:gap-x-10">
+        {[0, 1, 2, 3].map(i => <div key={i} className="grid gap-1">
+          <div className="flex justify-between"><BoneText className="w-16 text-caption" /><BoneText className="w-10 text-caption" /></div>
+          <Bone className="h-1.5 w-full rounded-full" />
+        </div>)}
+      </div>
+      <Bone className="h-11 w-52 rounded-full" />
     </div>
   </Outline>
 }

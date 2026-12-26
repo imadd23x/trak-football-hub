@@ -19,7 +19,8 @@ export type CardDecision = "left" | "right";
  * key), every word is the caller's, the caller says aloud what a decision did, a card knows whether it is on top
  * (`renderCard`'s second argument), a `note` between the deck and the buttons, and no `inert` (React 18 doesn't know it; nothing in a card takes focus).
  * The sides are two answers, neither of them the good one: the buttons carry an arrow each, not a tick and a cross, and
- * the stamps look alike (TRAK-1012).
+ * the stamps look alike (TRAK-1012). The deck fills the height it is given, and the caller may show the buttons somewhere
+ * else (`placeButtons`), where the arrow keys still work (TRAK-1016).
  */
 export interface CardStackProps<T> {
   /** The deck, top first. It may grow while it is being sorted; what was sorted stays in it. */
@@ -38,6 +39,8 @@ export interface CardStackProps<T> {
   empty?: ReactNode;
   /** Between the deck and the buttons: what the last decision did. It stays when the deck is done. */
   note?: ReactNode;
+  /** Shows the two buttons in another place, such as a pinned row (a portal). They stay under the deck without it. */
+  placeButtons?: (buttons: ReactNode) => ReactNode;
   className?: string;
 }
 
@@ -215,7 +218,7 @@ function StackCard({ id, depth, decision, interactive, zIndex, label, labels, li
   </motion.div>;
 }
 
-export function CardStack<T>({ items, getKey, getLabel, renderCard, onDecide, labels, label, empty, note, className }: CardStackProps<T>) {
+export function CardStack<T>({ items, getKey, getLabel, renderCard, onDecide, labels, label, empty, note, placeButtons, className }: CardStackProps<T>) {
   const reduced = !!useReducedMotion();
   const [position, setPosition] = useState(0);
   const [decided, setDecided] = useState<Record<string, CardDecision>>({});
@@ -255,6 +258,11 @@ export function CardStack<T>({ items, getKey, getLabel, renderCard, onDecide, la
   const windowKeys = new Set(items.slice(position, position + VISIBLE).map(getKey));
   const rendered = items.filter(item => windowKeys.has(getKey(item)) || flying.includes(getKey(item)));
 
+  const buttons = top && <div className={styles.controls}>
+    <Button variant="secondary" size="lg" wrap type="button" onClick={() => decide("left")}><ArrowLeft size={16} aria-hidden="true" />{labels.left}</Button>
+    <Button variant="secondary" size="lg" wrap type="button" onClick={() => decide("right")}>{labels.right}<ArrowRight size={16} aria-hidden="true" /></Button>
+  </div>;
+
   // The arrow keys work from the deck and from the buttons.
   return <div className={[styles.root, className].filter(Boolean).join(" ")} onKeyDown={key}>
     <div className={styles.stage} role="group" aria-label={label} tabIndex={top ? 0 : undefined}>
@@ -280,9 +288,6 @@ export function CardStack<T>({ items, getKey, getLabel, renderCard, onDecide, la
       {!top && flying.length === 0 && empty}
     </div>
     {note}
-    {top && <div className={styles.controls}>
-      <Button variant="secondary" type="button" onClick={() => decide("left")}><ArrowLeft size={16} aria-hidden="true" />{labels.left}</Button>
-      <Button variant="secondary" type="button" onClick={() => decide("right")}>{labels.right}<ArrowRight size={16} aria-hidden="true" /></Button>
-    </div>}
+    {buttons && (placeButtons ? placeButtons(buttons) : buttons)}
   </div>;
 }

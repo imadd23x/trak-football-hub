@@ -3,6 +3,8 @@ import { Bone, BoneEvents, BoneRows, BoneSection, BoneText, Outline } from '@/co
 import { BoneWeek } from '@/components/trak/FamilyOutlines'
 import { useTranslation } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
+import { ART } from '@/components/player/play-it-right/round'
+import { LessonBar, LessonBody } from '@/components/player/play-it-right/LessonScreen'
 import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-990: each page of the player's frame as its own outline (Arriving, Outline.tsx), in the page's own grid: the
@@ -123,14 +125,28 @@ export function MomentOutline() {
   </PageOutline>
 }
 
-/** A topic's start: the way back, its name, its idea, why it matters, Start. */
+/** A topic's start: the way back, its pixel player, its name, its idea, why it matters, Start. */
 export function TopicOutline() {
   return <PageOutline className="max-w-[640px] gap-5 laptop:gap-5">
     <span className="flex h-11 items-center"><BoneText className="w-28 text-body" /></span>
-    <Bone className="h-11 w-60" /><BoneText className="w-72 text-heading leading-snug" />
+    <Bone className={ART} /><Bone className="h-11 w-60" /><BoneText className="w-72 text-heading leading-snug" />
     <span className="grid"><BoneText className="w-full text-body leading-snug" /><BoneText className="w-2/3 text-body leading-snug" /></span>
     <Bone className="h-11 w-24 rounded-full" />
   </PageOutline>
+}
+
+/** A topic's lesson, under its × (TRAK-1016): the ball bar, then a round's name, what's happening, the question, the answers. */
+export function LessonOutline() {
+  const { t } = useTranslation()
+  return <>
+    <LessonBar><Bone className="h-14 w-full rounded-xl" /></LessonBar>
+    <LessonBody><Outline label={t('common:loading')} className="grid gap-5">
+      <Bone className="h-11 w-60" />
+      <span className="grid"><BoneText className="w-full text-body leading-snug" /><BoneText className="w-2/3 text-body leading-snug" /></span>
+      <BoneText className="w-52 text-heading" />
+      <span className="grid gap-2">{[0, 1, 2].map(i => <Bone key={i} className="h-12 w-full rounded-2xl" />)}</span>
+    </Outline></LessonBody>
+  </>
 }
 
 /** Matches: the squad's season, the next one, then those played. */

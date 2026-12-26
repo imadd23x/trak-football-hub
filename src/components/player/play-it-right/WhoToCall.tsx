@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { Phone } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
 import type { HelpContacts } from '@/lib/help-contacts'
@@ -23,6 +24,8 @@ function Call({ name, about, phone }: { name: string; about?: string; phone: str
  *  file; the others show the ambulance's number. A number that isn't there leaves no line. */
 export function WhoToCall({ contacts, askForHelp }: { contacts: HelpContacts; askForHelp: boolean }) {
   const { t } = useTranslation()
+  // The topic's page and its lesson can both be there, one over the other.
+  const title = useId()
   const emergency = askForHelp ? contacts?.emergency_phone : contacts?.ambulance_phone
   const calls = [
     askForHelp && { name: contacts?.contact_name, about: t('playItRight:atAcademy'), phone: contacts?.contact_phone },
@@ -31,8 +34,8 @@ export function WhoToCall({ contacts, askForHelp }: { contacts: HelpContacts; as
   ].filter((c): c is { name: string; about?: string; phone: string } => !!c && !!c.name && !!c.phone)
   const tell = askForHelp && <p className="m-0 text-body font-medium leading-snug text-ink">{t('playItRight:tellAdult')}</p>
   if (calls.length === 0) return tell || null
-  return <section aria-labelledby="who-to-call" className="grid gap-3 border-t border-line pt-5">
-    <h3 id="who-to-call" className="m-0 text-heading font-medium leading-snug text-ink">{t('playItRight:whoToCall')}</h3>
+  return <section aria-labelledby={title} className="grid gap-3 border-t border-line pt-5">
+    <h3 id={title} className="m-0 text-heading font-medium leading-snug text-ink">{t('playItRight:whoToCall')}</h3>
     {tell}
     <ul className="m-0 grid list-none gap-2 p-0">{calls.map(c => <Call key={c.phone + c.name} {...c} />)}</ul>
   </section>

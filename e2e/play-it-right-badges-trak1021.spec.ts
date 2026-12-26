@@ -4,8 +4,8 @@ import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 // TRAK-1021 (Play It Right, new look 12/15, index TRAK-1011): in a real browser on a phone (390 × 844) and a laptop
 // (1440 × 900), in English and Greek: the Play It Right badges on Home and My card, counted from the rounds played and
 // the bests beaten. Each earned one waits on Home as "New badge"; one opened before it's earned is still new once it is.
-// While Play It Right can't be read its badges aren't there and every other badge is. Production build, synthetic
-// intercepted backend. Test people are footballers.
+// While Play It Right can't be read its badges aren't there and every other badge is. The end of a lesson shows each one
+// the lesson earned. Production build, synthetic intercepted backend. Test people are footballers.
 const PLAYER = '10210000-0000-4000-8000-000000000001'
 const SEEN = `trak:badges-seen:${PLAYER}`
 const ZERO = Object.fromEntries(['about', 'task1', 'apps', 'starts', 'goals', 'assists', 'hat', 'above', 'homeaway', 'tr', 'fullmonth', 'ever',
@@ -16,9 +16,9 @@ const played = (topics: Topic[]) => topics.flatMap(t => t.rounds.filter(r => r.t
   .map(r => ({ moment_id: r.id, played_at: '2026-12-20T16:00:00Z' }))
 const TACTICAL = played(TOPICS.filter(t => t.area === 'tac'))
 
-interface Setup { rounds?: { moment_id: string; played_at: string }[]; beaten?: string[]; position?: string; language?: string; broken?: boolean; seen?: Record<string, number> }
+interface Setup { rounds?: { moment_id: string; played_at: string }[]; beaten?: string[]; best?: number; off?: boolean; position?: string; language?: string; broken?: boolean; seen?: Record<string, number> }
 async function backend(context: BrowserContext, unexpected: string[], setup: Setup) {
-  const now = { rounds: [], beaten: [], position: 'Attacker', seen: { kickoff: 1 }, ...setup }
+  const now = { rounds: [] as { moment_id: string; played_at: string }[], beaten: [] as string[], position: 'Attacker', seen: { kickoff: 1 }, asked: [] as string[], ...setup }
   const user = { id: PLAYER, email: 'player@badges1021.test', email_confirmed_at: '2026-10-01T00:00:00Z',
     created_at: '2026-10-01T00:00:00Z', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} }
   const exp = Math.floor(Date.now() / 1000) + 3600
@@ -36,13 +36,14 @@ async function backend(context: BrowserContext, unexpected: string[], setup: Set
     const json = (body: unknown) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(body), headers: { 'content-range': '0-0/1' } })
     if (url.hostname !== 'xbykbqolvqyqmipikuae.supabase.co') { unexpected.push(req.url()); return route.abort() }
     const path = url.pathname
+    now.asked.push(path)
     const rows: Record<string, unknown> = {
       '/auth/v1/user': user,
       '/rest/v1/profiles': [{ user_id: PLAYER, id: PLAYER, role: 'player', full_name: 'Bukayo Saka', language: now.language ?? null }],
       '/rest/v1/squad_players': [{ id: 'sq-1021', coach_user_id: 'coach-1021', age_group: 'U16', status: 'active', shirt_number: 7, position: now.position,
         player_reflections: [{ report_day: null }] }],
       '/rest/v1/player_details': { shirt_number: null, date_of_birth: '2010-05-15' },
-      '/rest/v1/play_it_right_best': now.beaten.length ? [{ round_id: 'tec019', best: 14, beaten_on: now.beaten }] : [],
+      '/rest/v1/play_it_right_best': now.beaten.length || now.best ? [{ round_id: 'tec019', best: now.best ?? 14, beaten_on: now.beaten }] : [],
       '/rest/v1/rpc/my_consent_status': { required: false, granted: true, invited_parent: null },
       '/rest/v1/rpc/my_session_is_live': true,
       '/rest/v1/rpc/feature_on': false,
@@ -51,9 +52,18 @@ async function backend(context: BrowserContext, unexpected: string[], setup: Set
       '/rest/v1/rpc/my_month_challenges': {},
     }
     if (path === '/rest/v1/telemetry_events') return route.fulfill({ status: 201, body: '' })
-    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame', 'idp', 'badges'].includes(req.postDataJSON()?.p_feature))
+    if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame', 'idp', ...(now.off ? [] : ['badges'])].includes(req.postDataJSON()?.p_feature))
+    if (path === '/rest/v1/play_it_right_played' && req.method() === 'POST') {
+      now.rounds = [...now.rounds, { moment_id: req.postDataJSON().moment_id, played_at: new Date().toISOString() }]
+      return route.fulfill({ status: 201, body: '' })
+    }
     if (path === '/rest/v1/play_it_right_played') return now.broken
       ? route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"Broken on purpose"}' }) : json(now.rounds)
+    if (path === '/rest/v1/rpc/save_play_it_right_best') {
+      const number = req.postDataJSON().p_best as number
+      if (now.best && number > now.best) now.beaten = [...now.beaten, new Date().toISOString().slice(0, 10)]
+      return json(now.best = Math.max(now.best ?? 0, number))
+    }
     if (path in rows) return json(rows[path])
     if (path === '/rest/v1/user_seen_marks') return req.method() === 'GET' ? json([]) : route.fulfill({ status: 201, body: '' })
     // Every other read is empty.
@@ -138,4 +148,81 @@ test("while Play It Right can't be read its badges aren't there; the others are"
   await expect(card).toContainText('1 of 43', { timeout: 30_000 })
   await expect(card.getByRole('button', { name: 'Kick-off, Earned' })).toBeVisible()
   await expect(card.getByRole('button', { name: 'First topic' })).toHaveCount(0)
+})
+
+/** Ball control with its last question to go, then its practice, to the end of the lesson. */
+const topic = (id: string) => TOPICS.find(t => t.id === id)!
+const allButLast = (id: string) => played([topic(id)]).slice(0, -1)
+const press = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true }).click()
+async function finishBallControl(page: Page, count: number) {
+  await page.goto('/player/development/play-it-right/topic/tec01/play')
+  await press(page, 'Ready')
+  await press(page, 'Out on your weak side')
+  await press(page, 'Next')
+  await press(page, 'I counted already')
+  await page.getByRole('spinbutton').fill(String(count))
+  await press(page, 'Save')
+  await press(page, 'Done')
+  await expect(page.getByRole('heading', { name: 'Done' })).toBeFocused()
+}
+
+for (const [width, height, device] of [[360, 640, 'small phone'], [390, 844, 'phone'], [1440, 900, 'laptop']] as const) {
+  test(`${device}: the end of a lesson shows the badges it earned; one opens over it`, async ({ page, context }) => {
+    const unexpected: string[] = [], errors: string[] = []
+    page.on('pageerror', error => errors.push(error.message))
+    await page.setViewportSize({ width, height })
+    await backend(context, unexpected, { rounds: allButLast('tec01'), best: 14 })
+    await finishBallControl(page, 15)
+    const lesson = page.locator('[data-lesson]'), won = lesson.getByRole('button', { name: /^New badge/ })
+    await expect(won).toHaveText([/First topic$/, /New best$/])
+    await page.waitForTimeout(1600)
+    await page.screenshot({ path: `test-results/trak1021-end-${device.replace(' ', '-')}.png` })
+    expect(await lesson.locator('[data-lesson-body]').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+    await won.first().click()
+    const sheet = page.getByRole('dialog', { name: 'Play It Right' })
+    await expect(sheet).toContainText('Finish your first topic.')
+    await expect(sheet.locator('[data-pin]')).toHaveAttribute('data-pin', 'turning')
+    await page.waitForTimeout(800)
+    // Over the lesson, not under it.
+    expect(await sheet.evaluate(el => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + 100)) })).toBe(true)
+    await page.screenshot({ path: `test-results/trak1021-end-sheet-${device.replace(' ', '-')}.png` })
+    // Escape closes the badge and not the lesson; the badge's row has the focus again and stays.
+    await page.keyboard.press('Escape')
+    await expect(sheet).toHaveCount(0)
+    await expect(won).toHaveCount(2)
+    await expect(won.first()).toBeFocused()
+    expect(await seenHere(page)).toEqual(['kickoff', 'pirfirst'])
+    await press(page, 'Done')
+    await expect(lesson).toHaveCount(0)
+    await page.goto('/player/home')
+    // The one not opened waits on Home.
+    await expect(page.getByRole('region', { name: 'Badges' }).getByRole('button')).toHaveText([/^New badge\s*New best$/], { timeout: 15_000 })
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
+  })
+}
+
+test('a badge earned before the lesson is not in it, opened or not', async ({ page, context }) => {
+  await backend(context, [], { rounds: [...allButLast('tec01'), ...played([topic('tec02')])], best: 14, beaten: ['2026-12-21'] })
+  await finishBallControl(page, 15)
+  await page.waitForTimeout(1500)
+  await expect(page.getByRole('button', { name: /^New badge/ })).toHaveCount(0)
+  await page.goto('/player/home')
+  await expect(page.getByRole('region', { name: 'Badges' }).getByRole('button')).toHaveCount(2, { timeout: 15_000 })
+})
+
+test('with badges off the end has none, and no count is read', async ({ page, context }) => {
+  const now = await backend(context, [], { rounds: allButLast('tec01'), best: 14, off: true })
+  await finishBallControl(page, 15)
+  await page.waitForTimeout(1500)
+  await expect(page.getByRole('button', { name: /^New badge/ })).toHaveCount(0)
+  expect(now.asked).not.toContain('/rest/v1/rpc/my_badge_counts')
+})
+
+test('Ask for help asks for nothing that was played, and counts nothing', async ({ page, context }) => {
+  const now = await backend(context, [], {})
+  await page.goto('/player/development/play-it-right/topic/att17/play')
+  for (const round of topic('att17').rounds) await press(page, round.type === 'do' ? 'Done' : 'I know this')
+  await expect(page.getByRole('heading', { name: 'Done' })).toBeFocused()
+  expect(now.asked.filter(path => /play_it_right|badge_counts/.test(path))).toEqual([])
 })

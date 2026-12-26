@@ -29,11 +29,12 @@ export function LessonScreen({ open, title, onLeave, children }: { open: boolean
   useLayoutEffect(() => { if (open) opener.current = document.activeElement }, [open])
   return <DialogPrimitive.Root open={open} onOpenChange={next => { if (!next) onLeave() }}>
     <DialogPrimitive.Portal>
-      {/* The round's name takes the focus as it opens (Lesson); until it has loaded, the screen itself does. */}
+      {/* At a pop-up's own layer (z-50): over the page, and under a badge's sheet opened from it (TRAK-1021).
+          The round's name takes the focus as it opens (Lesson); until it has loaded, the screen itself does. */}
       <DialogPrimitive.Content ref={screen} aria-describedby={undefined} data-lesson=""
         onOpenAutoFocus={event => { event.preventDefault(); screen.current?.focus() }}
         onCloseAutoFocus={event => { event.preventDefault(); if (opener.current instanceof HTMLElement) opener.current.focus() }}
-        className="arc fixed inset-0 z-[60] flex flex-col bg-ground pt-[env(safe-area-inset-top,0px)] text-ink outline-none">
+        className="arc fixed inset-0 z-50 flex flex-col bg-ground pt-[env(safe-area-inset-top,0px)] text-ink outline-none">
         <DialogPrimitive.Title asChild><h1 className="sr-only">{title}</h1></DialogPrimitive.Title>
         <FootSlot.Provider value={foot}>{children}</FootSlot.Provider>
         {/* Clear of the phone's home line, also with nothing in it. */}

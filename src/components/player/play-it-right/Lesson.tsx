@@ -5,6 +5,7 @@ import type { HelpContacts } from '@/lib/help-contacts'
 import type { Topic } from '@/lib/library/curriculum'
 import { minuteStarted } from '@/lib/play-it-right-best'
 import { useTranslation } from '@/lib/i18n'
+import { useLessonBadges } from '@/components/player/Badges'
 import { Foot, LessonBar, LessonBody, LessonTop } from './LessonScreen'
 import { BallBar, PixelArt } from './PixelArt'
 import { Reveal } from './Reveal'
@@ -30,6 +31,8 @@ export function Lesson({ topic, tacticalNote, contacts, played, markPlayed, onLe
     return counting >= 0 ? counting : Math.max(0, rounds.findIndex(r => !played.has(r.id)))
   })
   const [scoring, setScoring] = useState(false)
+  // A safety topic counts for no badge, and nothing of Ask for help is asked for.
+  const badges = useLessonBadges(!topic.alwaysOpen)
   // Each screen is a new one: its name has the focus.
   useEffect(toTitle, [at])
   useEffect(() => {
@@ -52,6 +55,7 @@ export function Lesson({ topic, tacticalNote, contacts, played, markPlayed, onLe
         <h2 id="round-title" tabIndex={-1} className={ROUND_TITLE}>{t('playItRight:done')}</h2>
         <p className="m-0 text-heading font-medium leading-snug text-ink">{topic.idea}</p>
       </Reveal>
+      {badges}
       {call}
     </LessonBody>
     <Foot><Button size="lg" onClick={onLeave}>{t('playItRight:done')}</Button></Foot>

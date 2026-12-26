@@ -4,6 +4,7 @@ import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 // TRAK-1026: a tablet turned (1180 × 820 to 820 × 1180) crosses the side menu's width. The frame changes around the page,
 // and the page stays: a call made in Play It Right, a lesson part-way through, and text typed and not saved are still
 // there, for a player and a parent, whichever way the tablet starts. Production build, synthetic intercepted backend.
+// TRAK-1027: nor does an open pop-up lose the reason picked in it.
 // Test people are footballers.
 const PLAYER = '97102600-0000-4000-8000-000000000001', PARENT = '97102600-0000-4000-8000-000000000002', CHILD = '97102600-0000-4000-8000-000000000003'
 type Moment = { id: string; sec: string; wk: number; type: string; title: string; opts: string[] }
@@ -11,6 +12,7 @@ const MOMENTS = (JSON.parse(readFileSync('src/lib/library/play-it-right.json', '
   .filter(m => m.sec === 'match' && m.type === 'mcq').sort((a, b) => a.wk - b.wk).slice(5, 10)
 const iso = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10)
 const REPORT_DAY = iso(5)
+const TRAINING = { id: 'ev-1027', event_type: 'training', title: 'Rondos', event_date: iso(2), start_time: '17:30:00', status: 'scheduled', sequence: 1, venue: 'Pitch 2' }
 const PLAN = {
   squad: 'U16', squad_player_id: 'sq-1026', coach_name: 'Xabi Alonso', position: 'Midfielder', roles: [], also_plays: [], is_new: false,
   starts_on: iso(-60), ends_on: REPORT_DAY, shared_at: `${iso(-50)}T09:00:00Z`, eval_every: '4w', eval_day: null,
@@ -34,7 +36,7 @@ async function backend(context: BrowserContext, role: 'player' | 'parent') {
     '/rest/v1/player_details': { shirt_number: null },
     '/rest/v1/player_parent_links': role === 'parent' ? [{ player_user_id: CHILD }] : [],
     '/rest/v1/rpc/season_plan_for_player': [PLAN],
-    '/rest/v1/rpc/my_consent_status': { required: false, granted: true, invited_parent: null },
+    '/rest/v1/rpc/my_consent_status': { required: false, granted: true, invited_parent: null, age: 16, consent_age: 14 },
     '/rest/v1/rpc/my_session_is_live': true,
     '/rest/v1/rpc/feature_on': false,
     '/rest/v1/rpc/family_academy': [{ name: 'Crescent Park', logo_url: null }],
@@ -59,6 +61,8 @@ async function backend(context: BrowserContext, role: 'player' | 'parent') {
       return json(req.headers().accept?.includes('vnd.pgrst.object') ? people[0] : people)
     }
     if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'idp', ...(role === 'player' ? ['player_frame'] : [])].includes(req.postDataJSON()?.p_feature))
+    // One event asked for by id comes back as an object.
+    if (path === '/rest/v1/rpc/child_events') return json(url.searchParams.get('id') ? TRAINING : [TRAINING])
     if (path in rows) return json(rows[path])
     if (path === '/rest/v1/user_seen_marks') return route.fulfill(req.method() === 'GET' ? { contentType: 'application/json', body: '[]' } : { status: 201, body: '' })
     // Every other read is empty.
@@ -137,4 +141,18 @@ for (const [start, first, other] of [['held sideways', SIDEWAYS, UPRIGHT], ['hel
       () => page.getByLabel('Full name').fill('Paolo Cesare Maldini'),
       () => expect(page.getByLabel('Full name')).toHaveValue('Paolo Cesare Maldini'))
   })
+
+  for (const [role, path] of [['player', '/player/events'], ['parent', '/parent/matches']] as const) {
+    test(`a ${role}'s tablet ${start}, turned both ways: the reason picked in Can't make it stays`, async ({ page, context }) => {
+      const pop = page.getByRole('dialog', { name: "Can't make it" })
+      await run(page, context, role, path,
+        async () => { await page.getByRole('button', { name: "Can't make it" }).first().click(); await pop.getByText('Family', { exact: true }).click() },
+        async () => {
+          await expect(pop.getByRole('radio', { name: 'Family' })).toBeChecked()
+          // All of it is on the screen, whichever shape it opened in.
+          await expect(pop.getByRole('button', { name: 'Cancel' })).toBeInViewport({ ratio: 1 })
+          await expect(pop.getByRole('button', { name: 'Close' })).toBeInViewport({ ratio: 1 })
+        }, false)
+    })
+  }
 }

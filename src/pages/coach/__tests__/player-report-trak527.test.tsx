@@ -15,6 +15,10 @@ import { table, rpc, rpcRows } from '../../../../tests/msw/supabase'
 import { forgetScreens } from '@/lib/screen-memory'
 import type { PlayerReport } from '@/lib/player-report'
 import { DEFAULT_EVAL_EVERY, evaluationDates } from '@/lib/evaluation'
+import { asUprightTablet } from '@/test/upright-tablet'
+
+// TRAK-982: a phone shows only the way back; these checks read the whole trail, as an upright tablet shows it.
+asUprightTablet()
 
 let COACH = { id: 'coach-527' }
 let n = 0

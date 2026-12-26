@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { ClubNavBar } from './ClubNavBar'
+import { Avatar } from '@/components/arc/avatar/avatar'
+import { PageTitle } from '@/components/coach/PageTop'
 import { useTranslation } from '@/lib/i18n'
 
 export function ClubShell({ children }: { children: ReactNode }) {
@@ -30,16 +32,19 @@ export function ClubCard({ children, className = '', style }: { children: ReactN
   )
 }
 
-export function ClubHeader({ club, coaches = 0 }: { club?: string; coaches?: number }) {
+/** TRAK-982: a tab page's header, as on every role: the academy's mark, then its name. `coaches` null: not known. */
+export function ClubHeader({ club, coaches = 0 }: { club?: string; coaches?: number | null }) {
   const { t } = useTranslation()
+  const name = club || t('parked:academy')
   return (
     <div className="mb-6">
-      <h1 className="text-title" style={{ fontFamily: 'var(--t-font)', fontWeight: 400, color: 'rgb(var(--t-ink))' }}>
-        {club || t('parked:academy')}
-      </h1>
+      <div className="flex items-center gap-3">
+        <span className="arc flex" aria-hidden="true"><Avatar name={name} size="md" /></span>
+        <PageTitle>{name}</PageTitle>
+      </div>
       <div className="mt-3 flex gap-2">
         <Pill label={t('parked:pilotActive')} accent />
-        <Pill label={t('parked:coachesCount', { count: coaches })} />
+        <Pill label={coaches === null ? t('parked:coachesUnknown') : t('parked:coachesCount', { count: coaches })} />
       </div>
     </div>
   )

@@ -1,14 +1,15 @@
-import type { MouseEvent, ReactNode } from 'react'
+import { useContext, type MouseEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { TOP_BAR } from '@/components/arc/blocks/sidebar-rail/sidebar-rail'
 import { PageHeader } from '@/components/arc/blocks/page-header/page-header'
 import { ArcProvider } from '@/components/arc/lib/arc-provider'
-import { Breadcrumb } from '@/components/arc/breadcrumb/breadcrumb'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
-import { useFrameTrail } from './FamilyFrame'
+import { cn } from '@/lib/utils'
+import { FamilyLook, useFrameTrail } from './FamilyFrame'
 import { Bone, Outline } from '@/components/trak/Outline'
 import { CARD, CARD_EDGE, RowButton } from '@/components/trak/standard'
+import { BackTrail } from '@/components/trak/standard/BackTrail'
 import { useTranslation } from '@/lib/i18n'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
@@ -21,8 +22,9 @@ export const familyStack = 'grid grid-cols-[minmax(0,1fr)] content-start gap-6 l
 
 const RouterLink = ({ href, ...props }: { href: string; children?: ReactNode }) => <Link to={href} {...props} />
 
-/** A page one step in (My season, an evaluation): the coach's page header. On a phone the trail is in the page; on a
- *  laptop it is the top bar's and the header's empty top row folds away, as on the family match page. */
+/** A page one step in (My season, an evaluation): the coach's page header. On a phone the way back is in the page
+ *  (TRAK-982: the chevron and the tab's name); on a laptop the trail is the top bar's, and the title and its status stay
+ *  under it as the page scrolls, as on the coach's match page. */
 export function FamilyPage({ title, status, details, from, children }: {
   title: string
   status?: ReactNode
@@ -32,11 +34,13 @@ export function FamilyPage({ title, status, details, from, children }: {
   children: ReactNode
 }) {
   const wide = useSideMenuScreen()
-  const inTopBar = useFrameTrail(title)
+  // In the player's frame the way back is the frame's on a phone too, and names `from`; the title is still this header's.
+  const { player } = useContext(FamilyLook)
+  const inTopBar = useFrameTrail(title, player ? from.href : undefined, player ? from.label : undefined, player)
   return <ArcProvider link={RouterLink}>
-    <PageHeader className="[--ph-bleed:1.25rem] tablet:[--ph-bleed:2rem] laptop:![--ph-bar:0px]" top={wide ? `${TOP_BAR}px` : '0px'}
+    <PageHeader className={cn('[--ph-bleed:1.25rem] tablet:[--ph-bleed:2rem]', inTopBar && !wide && '![--ph-bar:0px]')} top={wide ? `${TOP_BAR}px` : '0px'} actionsAt={wide && inTopBar ? 'title' : 'bar'}
       title={title} status={status} details={details}
-      crumbs={inTopBar ? undefined : <Breadcrumb items={[from, { label: title }]} />}>
+      crumbs={inTopBar ? undefined : <BackTrail crumbs={[from]} current={title} />}>
       <div className="pt-4">{children}</div>
     </PageHeader>
   </ArcProvider>
@@ -53,11 +57,15 @@ export function FamilyPageOutline({ from, facts = 0, tabs = 0, children }: {
 }) {
   const { t } = useTranslation()
   const wide = useSideMenuScreen()
+  // The player's frame has the way back while the page loads too; its name comes with the page.
+  const { player } = useContext(FamilyLook)
+  useFrameTrail('', player ? from.href : undefined, player ? from.label : undefined, player)
   return <ArcProvider link={RouterLink}>
-    {!wide && <div className="arc flex h-14 items-center"><Breadcrumb ariaLabel={t('common:back')} items={[from, { label: '…' }]} /></div>}
+    {!wide && !player && <div className="arc flex h-14 items-center"><BackTrail label={t('common:back')} crumbs={[from]} current="…" /></div>}
     <Outline label={t('common:loading')}>
-      <div className="grid gap-3.5 pb-5 pt-2">
-        <Bone className="h-[31px] w-52 max-w-full tablet:h-10" />
+      {/* On a laptop the title is in the pinned row, 56 px, with the facts right under it; without facts, the page is. */}
+      <div className={cn('grid gap-3.5 pb-5 pt-2 laptop:gap-0 laptop:pt-0', !facts && 'laptop:pb-0')}>
+        <div className="laptop:flex laptop:h-14 laptop:items-center"><Bone className="h-[31px] w-52 max-w-full tablet:h-10" /></div>
         {facts > 0 && <span className="grid gap-2">{Array.from({ length: facts }, (_, i) => <Bone key={i} className={`h-[17px] laptop:h-[19px] ${i ? 'w-28 laptop:hidden' : 'w-52'}`} />)}</span>}
       </div>
       {tabs > 0 && <div className="flex h-11 items-center justify-around border-b border-line">{Array.from({ length: tabs }, (_, i) => <Bone key={i} className="h-4 w-20" />)}</div>}

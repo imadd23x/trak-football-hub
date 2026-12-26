@@ -70,7 +70,7 @@ export default function CoachAnnouncement() {
         <PageTop title={title} />
         <div className="grid gap-6">
           <AnnouncementForm squads={coachSquad.squads} picked={coachSquad.squad} known={coachSquad.ready} onPosted={() => void posted.refetch()} />
-          <section aria-labelledby="posted-announcements" className="grid scroll-mt-5 gap-3 laptop:scroll-mt-[84px]">
+          <section aria-labelledby="posted-announcements" className="grid scroll-mt-5 gap-3 laptop:scroll-mt-[148px]">
             <h2 id="posted-announcements" className={SECTION_LABEL}>{t('coachTasks:posted')}</h2>
             {list}
           </section>

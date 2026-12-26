@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
-import { ClubShell, ClubCard, SectionLabel } from '@/components/club/ClubShell'
+import { ClubShell, ClubHeader, ClubCard, SectionLabel } from '@/components/club/ClubShell'
 import { ClubSquadsOutline } from '@/components/club/ClubOutlines'
 import { LoadError } from '@/components/trak/LoadError'
-import { AcademyDashboardHeader } from './AcademyDashboardHeader'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { scoreToBand } from '@/lib/rating-engine'
@@ -183,7 +182,7 @@ export default function ClubHome() {
 
   return (
     <ClubShell>
-      <AcademyDashboardHeader club={currentAccount ? clubName : ''} coaches={ready ? coaches.length : null} />
+      <ClubHeader club={currentAccount ? clubName : ''} coaches={ready ? coaches.length : null} />
 
       {/* Academy-wide stats */}
       <ClubCard className="p-5 mb-5">

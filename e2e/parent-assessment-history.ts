@@ -113,7 +113,7 @@ test.describe('TRAK-172 parent assessment history', () => {
     await expect(page.getByText('12 Oct', { exact: true }) /* assessment 1's date */).toHaveCount(0)
     await page.screenshot({ path: testInfo.outputPath(`match-bands-${width}.png`), fullPage: true })
     await page.getByRole('link', { name: 'Match details', exact: true }).click()
-    await expect(page.getByText('vs Alex linked match', { exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'vs Alex linked match' })).toBeVisible()
     await page.getByRole('tab', { name: 'Events', exact: true }).click()
     await page.getByRole('link', { name: /Alex legacy match/ }).click()
     await expect(page.getByText('No assessment link is available for this match.')).toBeVisible()

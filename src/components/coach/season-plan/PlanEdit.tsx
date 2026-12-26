@@ -2,7 +2,6 @@ import { useState, type ReactNode } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { ChevronLeft } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
 import { Alert } from '@/components/arc/alert/alert'
 import { Button } from '@/components/arc/button/button'
@@ -15,7 +14,7 @@ import { useSquadEvaluations } from './useEvaluation'
 import { evaluationDates, evaluationDue, nextDateLine, rhythmOf, type EvalEvery } from '@/lib/evaluation'
 import { i18n, useTranslation } from '@/lib/i18n'
 import { OnlyYou } from '@/components/coach/games/OnlyYou'
-import { Chip, TextButton } from '@/components/trak/standard'
+import { Chip } from '@/components/trak/standard'
 
 /* TRAK-356 (Season plan 8/18, spec TRAK-348): one part of a shared plan, edited on one screen (Tarek, 1 Nov). Cancel
    leaves it as it was; Save keeps the change, which waits under "Not shared yet" until the coach shares the changes.
@@ -24,9 +23,9 @@ import { Chip, TextButton } from '@/components/trak/standard'
    under "Not shared yet" as the evaluation dates, as the season's dates do. TRAK-845: the season objectives are edited
    on View plan itself (one in place, or all in a pop-up); their old address goes back to the plan. */
 
-const PLAN_PARTS = { schedule: 'seasonPlan:part_schedule', reminder: 'seasonPlan:part_reminder' } as const
+export const PLAN_PARTS = { schedule: 'seasonPlan:part_schedule', reminder: 'seasonPlan:part_reminder' } as const
 type Part = keyof typeof PLAN_PARTS
-const isPart = (part: string): part is Part => part in PLAN_PARTS
+export const isPart = (part: string): part is Part => part in PLAN_PARTS
 // The two screens Edit schedule replaced (24 Nov) keep their addresses.
 const OLD_PARTS: Record<string, Part> = { dates: 'schedule', evaluation: 'schedule' }
 
@@ -52,10 +51,6 @@ function EditScreen({ part, problem, saving, canSave, onSave, children, after }:
   return (
     // TRAK-852: a small form on the page itself, as Pen draws it: no card round its fields, no wider than a form.
     <div className="arc grid max-w-[42rem] gap-5">
-      <TextButton onClick={back}
-        className="inline-flex min-h-11 items-center gap-1 justify-self-start text-body">
-        <ChevronLeft size={16} aria-hidden="true" />{t('nav:seasonPlan')}
-      </TextButton>
       {/* TRAK-423: no grey "Edit" over the title; the page already says what it is. */}
       <header className="grid gap-1">
         <div className="flex items-center gap-2">

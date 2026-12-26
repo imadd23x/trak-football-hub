@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronRight, Settings as SettingsIcon, Copy, Check } from 'lucide-react'
 import { ClubShell, ClubCard, SectionLabel } from '@/components/club/ClubShell'
+import { PageTitle } from '@/components/coach/PageTop'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/integrations/supabase/client'
 import { IconHowItWorks } from '@/components/icons/TrakIcons'
@@ -67,6 +68,8 @@ export default function ClubProfile() {
 
   return (
     <ClubShell>
+      {/* TRAK-982: the page title every tab page has. */}
+      <PageTitle className="mb-6">{t('nav:profile')}</PageTitle>
       {/* Identity */}
       <div className="text-center mb-8 pt-2">
         <div

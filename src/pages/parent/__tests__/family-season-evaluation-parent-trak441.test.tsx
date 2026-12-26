@@ -73,6 +73,8 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); window.matchMedia = realMatchMedia; vi.restoreAllMocks(); delete document.documentElement.dataset.layout })
 
+/** TRAK-982: a phone's way back, one link with the chevron and the name of the tab it returns to. */
+const wayBack = () => document.querySelector<HTMLElement>('[data-trail]')!
 const BAND_WORDS = /Exceptional|Good|Steady|Developing|Difficult/ // TRAK-556: the five bands
 /** A parent's page never has the coach's note, the job, or the words for them. */
 function expectNothingHeldBack() {
@@ -86,7 +88,7 @@ describe("TRAK-441 slice 5: the parent's season in the coach's look", () => {
     screenIs(false)
     renderApp('/parent/season')
     expect(await screen.findByRole('heading', { level: 1, name: 'Giourkas’s season' }, { timeout: 5000 })).toBeInTheDocument()
-    expect(within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/parent/home')
+    expect(within(wayBack()).getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/parent/home')
     expect(screen.getByText('2098/99')).toBeInTheDocument()
     expect(within(screen.getByRole('region', { name: 'Giourkas’s position' })).getByText('Right back')).toBeInTheDocument()
     expect(within(screen.getByRole('region', { name: 'Giourkas’s objectives' })).getByText('On track')).toBeInTheDocument()
@@ -102,7 +104,7 @@ describe("TRAK-441 slice 5: the parent's season in the coach's look", () => {
     renderApp('/parent/season')
     expect(await screen.findByRole('heading', { level: 1, name: /^Giourkas.s season$/ }, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/parent/home')
-    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull()
+    expect(document.querySelector('[data-trail]')).toBeNull()
   })
 })
 
@@ -111,7 +113,7 @@ describe("TRAK-441 slice 5: the parent's evaluation in the coach's look", () => 
     screenIs(false)
     renderApp('/parent/assessment/eval-sp')
     expect(await screen.findByRole('heading', { level: 1, name: 'Evaluation' }, { timeout: 5000 })).toBeInTheDocument()
-    expect(within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/parent/home')
+    expect(within(wayBack()).getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/parent/home')
     expect(screen.getByText('Sun 8 Nov')).toBeInTheDocument()
     const bands = screen.getByRole('region', { name: 'Bands' })
     expect(within(bands).getAllByText(BAND_WORDS)).toHaveLength(6)

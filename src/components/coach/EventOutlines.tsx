@@ -102,10 +102,10 @@ export function EventPageOutline({ label, kind, tab = 'logistics' }: { label: st
     {/* The top row: the way back on a phone, and beside the side menu the title in its place; the page's button. */}
     <div className="flex h-14 items-center justify-between gap-4">
       <BoneText className="w-24 text-caption laptop:hidden" />
-      {tabs && <><span className="hidden items-center gap-3.5 laptop:flex">{title}</span><Bone className="h-11 w-40 rounded-full" /></>}
+      <span className="hidden items-center gap-3.5 laptop:flex">{title}</span>{tabs && <Bone className="h-11 w-40 rounded-full" />}
     </div>
-    <div className={cn('grid justify-items-start gap-3.5 pb-5 pt-2', tabs && 'laptop:pt-0')}>
-      <span className={cn('flex flex-wrap items-center gap-x-3.5 gap-y-2', tabs && 'laptop:hidden')}>{title}</span>
+    <div className="grid justify-items-start gap-3.5 pb-5 pt-2 laptop:pt-0">
+      <span className="flex flex-wrap items-center gap-x-3.5 gap-y-2 laptop:hidden">{title}</span>
       <span className="grid gap-2"><Bone className="h-[17px] w-64 laptop:h-5 laptop:w-96" /><Bone className="h-[17px] w-40 laptop:hidden" /></span>
     </div>
     {tabs && <div className="-mx-5 grid h-11 grid-cols-3 items-center justify-items-center border-b border-line px-5 tablet:-mx-8 tablet:px-8">

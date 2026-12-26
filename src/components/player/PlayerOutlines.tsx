@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Bone, BoneEvents, BoneRows, BoneSection, BoneText, Outline } from '@/components/trak/Outline'
 import { BoneWeek } from '@/components/trak/FamilyOutlines'
+import { FamilyPageOutline } from '@/components/trak/FamilyPage'
 import { useTranslation } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { ART } from '@/components/player/play-it-right/round'
@@ -224,18 +225,14 @@ export function CardOutline() {
   </Outline>
 }
 
-/** The Full report's name and period, over the report's own outline (ReportOutline). */
-export const BoneReportName = () => <span className="grid gap-1"><BoneText className="w-60 text-title leading-tight" /><BoneText className="w-44 text-caption" /></span>
-
-/** A homework: its part, name and how often, the steps, this week's count, Done. */
-export function HomeworkOutline() {
-  return <PageOutline className="laptop:gap-6">
-    <span className="grid gap-1"><BoneText className="w-24 text-caption" /><BoneText className="w-56 text-card leading-tight" /><BoneText className="mt-1 w-64 text-caption" /></span>
+/** A homework: its header (TRAK-982: FamilyPage's), the steps, this week's count, Done. */
+export function HomeworkOutline({ from }: { from: { label: string; href: string } }) {
+  return <FamilyPageOutline from={from} facts={2}><div className="grid gap-6">
     <div className={cn('divide-y divide-line', CARD_EDGE)}>{[0, 1, 2].map(i => <span key={i} className="flex items-start gap-3 px-5 py-4"><Bone className="size-7 flex-none rounded-full" />
       <span className="flex-1 pt-0.5"><BoneText className={cn('text-body', i % 2 ? 'w-3/5' : 'w-4/5')} /></span></span>)}</div>
     <div className={cn('grid gap-3 p-5', CARD_EDGE)}><span className="flex items-center justify-between"><BoneText className="w-24 text-body" /><BoneText className="w-14 text-caption" /></span><Bone className="h-1.5 w-full" /></div>
     <Bone className="h-[50px] w-full rounded-full" />
-  </PageOutline>
+  </div></FamilyPageOutline>
 }
 
 /** The self-reflection's first question: the way back and how far, the question, its answers, Next. */

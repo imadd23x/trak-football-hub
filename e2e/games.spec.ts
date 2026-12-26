@@ -582,7 +582,9 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
       await expect(page.getByRole('navigation', { name: 'Breadcrumb', exact: true }).getByRole('link', { name: 'Matches' })).toHaveAttribute('href', '/coach/matches')
       await expect(page.getByRole('navigation', { name: 'Breadcrumb trail' })).toHaveCount(0)
     } else {
-      await expect(page.getByRole('navigation', { name: 'Breadcrumb trail' })).toBeVisible()
+      // TRAK-982: on a phone the chevron with the page's name; on a tablet held upright the trail.
+      if (width < 768) await expect(page.getByRole('link', { name: 'Matches', exact: true })).toBeVisible()
+      else await expect(page.getByRole('navigation', { name: 'Breadcrumb trail' })).toBeVisible()
       await expect(page.getByRole('navigation', { name: 'Breadcrumb', exact: true })).toHaveCount(0)
     }
     // TRAK-369 (Imad, 4 Nov): two equal halves, the gauge with what's left under it and the countdown, nothing between
@@ -1389,7 +1391,7 @@ test('TRAK-975: on a laptop the header buttons stay put in the pinned title row 
 // TRAK-878 (live, 18 Dec): the header folds when its buttons change, not only when the screen does. A shared plan opened
 // on Review & share has only Save draft; back on Tactics, Review & share comes back, and on a phone it is the Split
 // button with Save draft under it. It was both buttons side by side, with the trail squeezed to "Matc".
-test('TRAK-878: a shared plan on a phone, from Review & share back to Tactics: the Split button, and the trail keeps Matches', async ({ page, context }, testInfo) => {
+test('TRAK-878: a shared plan on a phone, from Review & share back to Tactics: the Split button, and the way back keeps Matches', async ({ page, context }, testInfo) => {
   const plans = DRAFT()
   plans.set('share:m-next', { event_id: 'm-next', shared_at: '2026-10-27T18:00:00Z', talked: true })
   const { unexpected, errors } = await open(page, context, '/coach/matches/m-next?tab=plan&step=share', 390, 844, plans)
@@ -1404,9 +1406,8 @@ test('TRAK-878: a shared plan on a phone, from Review & share back to Tactics: t
   await more.click()
   await expect(page.getByRole('menuitem', { name: 'Save draft' })).toBeVisible()
   await page.keyboard.press('Escape')
-  const trail = page.getByRole('navigation', { name: 'Breadcrumb trail' })
-  await expect(trail.getByText('Matches', { exact: true })).toBeVisible()
-  await expect(trail.getByText('vs Parkview Athletic U16')).toBeHidden()
+  // TRAK-982: the chevron with the page's name, whole beside the Split button.
+  await expect(page.getByRole('link', { name: 'Matches', exact: true })).toBeVisible()
   await page.waitForTimeout(400)
   await page.screenshot({ path: testInfo.outputPath('shared-tactics-390.png') })
   expect(await sideways(page)).toBeLessThanOrEqual(0)

@@ -90,8 +90,8 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     await page.screenshot({ path: `test-results/trak827-done-${name}.png`, fullPage: true })
     expect(homework.homework_done).toHaveLength(2)
 
-    // The page's own Home, after the laptop's side menu.
-    await page.getByRole('button', { name: 'Home' }).last().click()
+    // TRAK-982: the way back: the chevron on a phone, the top bar's trail on a laptop.
+    await page.getByRole('link', { name: 'Home', exact: true }).click()
     await expect(page).toHaveURL(/\/player\/home$/)
     await expect(page.getByRole('heading', { name: 'Working on' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Hop and stick' })).toHaveCount(0)

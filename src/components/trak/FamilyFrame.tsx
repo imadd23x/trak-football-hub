@@ -1,4 +1,4 @@
-import { createContext, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
+import { createContext, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useState, type ReactNode, type Dispatch, type SetStateAction } from 'react'
 import { createPortal } from 'react-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -37,9 +37,12 @@ const UNDER: [RegExp, string][] = [
  */
 /** TRAK-441 slice 2: whether a page draws the family app in the coach's look (the academy's family_look switch),
  *  and, on a laptop, the top bar's place for a page's actions (Home's bell). */
-export const FamilyLook = createContext<{ framed: boolean; actions: HTMLElement | null; trail: ((page: FramePage | null) => void) | null }>({ framed: false, actions: null, trail: null })
-/** `parent`: the page isn't one step in but two, under the page at `under` that this names. */
-export type FramePage = { title: string; under?: string; parent?: string }
+export const FamilyLook = createContext<{ framed: boolean; actions: HTMLElement | null; trail: Dispatch<SetStateAction<FramePage | null>> | null
+  /** TRAK-982: the player's frame, which on a phone draws a page's way back too. */
+  player?: boolean }>({ framed: false, actions: null, trail: null })
+/** `parent`: the page at `under`, when the page isn't one step in from its tab but two. `own`: the page draws its own title
+ *  (FamilyPage), so the player's frame draws only the way back. */
+export type FramePage = { title: string; under?: string; parent?: string; own?: boolean }
 /** On a laptop the frame says so; on a phone a page that has a new look asks for itself. The answer is shared: one read
  *  per person, which the frame has waited for. */
 export function useFamilyLook() {
@@ -59,13 +62,15 @@ export function FrameActions({ children, fallback }: { children: ReactNode; fall
 /** A page one step in (a match): on a laptop the top bar is its trail, "Matches / vs Parkview Athletic", as the coach's
  *  (TRAK-347), so the page draws none. True when the frame shows it; on a phone the page draws its own.
  *  TRAK-652: `under` is the tab the page sits under when its URL can't say (a player's training: Trainings). */
-export function useFrameTrail(page: string, under?: string, parent?: string) {
+export function useFrameTrail(page: string, under?: string, parent?: string, own?: boolean) {
   const { trail } = useContext(FamilyLook)
   useEffect(() => {
     if (!trail) return
-    trail({ title: page, under, parent })
-    return () => trail(null)
-  }, [trail, page, under, parent])
+    const mine: FramePage = { title: page, under, parent, own }
+    trail(mine)
+    // TRAK-982: a page's outline fades out after the page is in, so it takes back only its own trail, never the page's.
+    return () => trail(now => now === mine ? null : now)
+  }, [trail, page, under, parent, own])
   return !!trail
 }
 

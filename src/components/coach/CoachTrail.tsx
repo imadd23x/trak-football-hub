@@ -1,11 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useRef, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useNavigationType, type Location } from 'react-router-dom'
-import { Breadcrumb } from '@/components/arc/breadcrumb/breadcrumb'
-import { ArcProvider, type ArcLinkProps } from '@/components/arc/lib/arc-provider'
-import { ChevronLeft } from 'lucide-react'
+import { BackTrail } from '@/components/trak/standard/BackTrail'
 import { placeOf, samePage, tabOf } from '@/lib/coach-places'
 import { historyIndex } from '@/lib/history-index'
-import { useTranslation } from '@/lib/i18n'
 
 /* TRAK-334 (Imad, 2 Nov, Matches round 2 item 1): "anything I click … is easy to go back to where I was before
    clicking". A coach page reached by clicking into something shows a trail at its top, where its back link was, on a
@@ -73,11 +70,6 @@ export function CoachTrailProvider({ tabs, topBar = null, children }: { tabs: st
   return <TrailContext.Provider value={value}>{children}</TrailContext.Provider>
 }
 
-/** Arc's link, as a React Router link: a crumb moves within the app. */
-function RouterLink({ href, ...props }: ArcLinkProps) {
-  return <Link to={href} {...props} />
-}
-
 /** A crumb's click: back through the history to a page this visit came through. A crumb it didn't come through (a nav
  *  row, a page it sits under), or a click that opens a new tab, follows the link. */
 function useTrailBack() {
@@ -97,29 +89,18 @@ export function TrailLink({ crumb }: { crumb: Crumb }) {
   return <Link to={crumb.href} onClick={back(crumb)}>{crumb.label}</Link>
 }
 
-/** TRAK-498: a phone's back arrow. Its 36 px tap area overhangs its row (-my-1), so every title stays where TRAK-422 put
- *  it. TRAK-563 (phone review, 23 Nov): a plain arrow, no circle (the circle read as brackets); -ml-3.5 puts the arrow's
- *  tip on the page's edge, where the circle's edge was (the chevron sits 7 px inside its 22 px icon). */
-function BackArrow({ to, onClick }: { to: string; onClick: (event: MouseEvent<HTMLElement>) => void }) {
-  const { t } = useTranslation()
-  return <Link to={to} onClick={onClick} aria-label={t('common:back')}
-    className="-my-1 -ml-3.5 flex h-9 w-9 flex-none items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-    style={{ color: 'var(--accent-strong)' }}>
-    <ChevronLeft size={22} strokeWidth={2} aria-hidden="true" />
-  </Link>
-}
-
 /** The trail at the top of a page: where the coach came from, then `current`, this page's name. `parents` are the pages
- *  it sits under, after its nav row, for when nothing came before it (a link, a refresh). `style` can set Arc's text
- *  tokens, for a trail on a coloured header. On a laptop it shows in the frame's top bar instead (TRAK-347). */
-export function CoachTrail({ current, parents = [], className, style }: { current: string; parents?: Crumb[]; className?: string; style?: CSSProperties }) {
+ *  it sits under, after its nav row, for when nothing came before it (a link, a refresh). `steps` are the pages this one is
+ *  a step of (TRAK-982: Edit schedule, a step of Season plan), always right before it: a step shares its page's trail, so
+ *  the way back would skip them. `style` can set Arc's text tokens, for a trail on a coloured header. On a laptop it shows in the frame's top bar instead (TRAK-347). */
+export function CoachTrail({ current, parents = [], steps = [], className, style }: { current: string; parents?: Crumb[]; steps?: Crumb[]; className?: string; style?: CSSProperties }) {
   const location = useLocation()
   const trails = useContext(TrailContext)
   const back = useTrailBack()
-  const behind = trails?.behind(location.key) ?? [tabOf(location.pathname), ...parents]
+  const came = trails?.behind(location.key) ?? [tabOf(location.pathname), ...parents], behind = [...came, ...steps]
   // By what it says, not by the array: `parents` is written in place, so it is new on every render.
-  const shown = JSON.stringify(behind)
-  useEffect(() => { trails?.name(location.key, current, JSON.parse(shown) as Crumb[]) }, [trails, location.key, current, shown])
+  const shown = JSON.stringify(behind), shared = JSON.stringify(came)
+  useEffect(() => { trails?.name(location.key, current, JSON.parse(shared) as Crumb[]) }, [trails, location.key, current, shared])
   const topBar = trails?.topBar ?? null
   useEffect(() => {
     if (!topBar) return
@@ -128,14 +109,8 @@ export function CoachTrail({ current, parents = [], className, style }: { curren
   }, [topBar, shown, current])
   if (topBar) return null
   // TRAK-498 (Imad, 20 Nov): on a phone the trail wasn't read as a way back, so an arrow leads it. It is the last crumb:
-  // back where the coach came from, or, opened from a link, the page above this one (its tab's first page).
-  const up = behind.at(-1)
-  return (
-    <div data-trail="" className={['arc flex items-center gap-2', className].filter(Boolean).join(' ')} style={style}>
-      {up && <BackArrow to={up.href} onClick={back(up)} />}
-      <ArcProvider link={RouterLink}>
-        <Breadcrumb ariaLabel="Breadcrumb trail" items={[...behind.map(crumb => ({ label: crumb.label, href: crumb.href, onClick: back(crumb) })), { label: current }]} />
-      </ArcProvider>
-    </div>
-  )
+  // back where the coach came from, or, opened from a link, the page above this one (its tab's first page). TRAK-982
+  // (23 Dec): a phone shows only that crumb, by name, beside the chevron; a tablet held upright the arrow and the trail.
+  return <BackTrail className={className} style={style} label="Breadcrumb trail" current={current}
+    crumbs={behind.map(crumb => ({ label: crumb.label, href: crumb.href, onClick: back(crumb) }))} />
 }

@@ -13,6 +13,10 @@ import { ParentChildrenProvider } from '@/contexts/ParentChildrenContext'
 import ParentEvent from '../ParentEvent'
 import { server } from '../../../../tests/msw/server'
 import { SUPABASE_URL } from '../../../../tests/msw/supabase'
+import { asUprightTablet } from '@/test/upright-tablet'
+
+// TRAK-982: a phone shows only the way back; these checks read the whole trail, as an upright tablet shows it.
+asUprightTablet()
 
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({

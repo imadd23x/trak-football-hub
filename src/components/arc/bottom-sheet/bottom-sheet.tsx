@@ -115,8 +115,9 @@ export function BottomSheet({ trigger, open: openProp, defaultOpen = false, onOp
   // TRAK-1027: it keeps the shape it opened with until it closes. A tablet turned would swap one for the other and build
   // the contents again, losing a reason picked or words typed.
   const laptop = useSideMenuScreen();
-  const [card, setCard] = useState(laptop);
-  if (!open && card !== laptop) setCard(laptop);
+  const [shape, setShape] = useState({ open, card: laptop });
+  if (shape.open !== open) setShape({ open, card: laptop });
+  const card = shape.card;
   return <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
     {trigger ? <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger> : null}
     {/* The sheet stays mounted while it leaves, so a close can be caught and reversed mid-flight. */}

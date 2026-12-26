@@ -2,7 +2,7 @@ import { useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { differenceInCalendarDays, format, parseISO } from 'date-fns'
-import { ChartLine, ChevronRight, Clock, Eye, MapPin, MessageCircleQuestion, Shirt } from 'lucide-react'
+import { ChartLine, ChevronRight, ClipboardCheck, Clock, Eye, MapPin, MessageCircleQuestion, Shirt } from 'lucide-react'
 import { toast } from 'sonner'
 import { fetchOwnAbsences } from '@/components/trak/WeekStrip'
 import { TaskCard } from '@/components/trak/TaskCard'
@@ -22,6 +22,7 @@ import { objectiveSteps, useMySeason } from '@/lib/my-season'
 import { localTodayISO } from '@/lib/event-time'
 import { matchDay, seasonTotals, usePlayerMatches, type PlayerMatch } from '@/lib/player-matches'
 import { reportDate, useFamilyReports } from '@/lib/player-report'
+import { newerThanReport, useLatestAssessment } from '@/lib/player-assessment'
 import { meetText, useReportsOwnAbsence, type PlayerEvent } from '@/lib/player-events'
 import { shownEventKit, slotKitWord } from '@/lib/kit-templates'
 import { venueParts } from '@/lib/venue-link'
@@ -193,9 +194,10 @@ const unopenedEvaluation = (childId: string, latest: PlayerMatch | undefined) =>
   latest?.played && (latest.job?.trim() || latest.against_expectation || latest.note?.trim())
     && !wasOpened(childId, childId, 'review', latest.event_id, new Date(0).toISOString()) ? latest : null
 
-/** What the coach sent that's waiting, newest first: the latest report while unopened, the newest match's Coach's
- *  Evaluation while unopened (TRAK-737), the tasks not answered yet, the homework not done for this week (TRAK-827) and
- *  the questions on joining the squad until answered (TRAK-832).
+/** What the coach sent that's waiting, newest first: the latest report while unopened, a newer standalone assessment
+ *  until My card has shown it (TRAK-974), the newest match's Coach's Evaluation while unopened (TRAK-737), the tasks not
+ *  answered yet, the homework not done for this week (TRAK-827) and the questions on joining the squad until answered
+ *  (TRAK-832).
  *  A task answered here stays, with its Undo, until the tasks change or Home opens again (as My tasks keeps it). With
  *  nothing waiting, nothing. */
 export function FromCoach({ childId }: { childId: string }) {
@@ -203,6 +205,7 @@ export function FromCoach({ childId }: { childId: string }) {
   useSeenMarks()
   const { t } = useTranslation()
   const reports = useFamilyReports(childId, true)
+  const assessment = useLatestAssessment(childId)
   const evaluation = unopenedEvaluation(childId, usePlayerMatches(childId).data?.[0])
   const tasks = useMyTasks()
   const answer = useAnswerTask()
@@ -223,12 +226,18 @@ export function FromCoach({ childId }: { childId: string }) {
   const homework = running.filter(h => kept.current!.waiting.has(h.id))
   const latest = reports.data?.[0]
   const fresh = latest && !wasOpened(childId, childId, 'report', latest.evaluation_id, latest.sent_at) ? latest : null
+  // TRAK-974: a standalone assessment newer than the latest report, until My card (or its own page) has shown it.
+  const shown = newerThanReport(assessment.data, latest?.sent_at)
+  const newAssessment = shown && reports.data && !wasOpened(childId, childId, 'evaluation', shown.id, shown.published_at) ? shown : null
   const send = (task: MyTask, undo: boolean) => answer.mutate({ taskId: task.task_id, undo }, { onError: () => toast(t('common:taskDidntSave')) })
   const items: Waiting[] = [
     ...(fresh ? [{ at: fresh.sent_at, key: `report-${fresh.evaluation_id}`, node: <OpenRow icon={<ChartLine size={18} />}
       title={t('common:yourNewReport')} line={format(parseISO(fresh.report.report_day), 'EEE d MMM', { locale: dateLocale() })}
       to={`/player/development/reports/${encodeURIComponent(fresh.evaluation_id)}`}
       label={t('common:reportOn', { date: reportDate(fresh.report.report_day) })} /> }] : []),
+    ...(newAssessment ? [{ at: newAssessment.published_at, key: `assessment-${newAssessment.id}`, node: <OpenRow icon={<ClipboardCheck size={18} />}
+      title={t('common:yourNewAssessment')} line={format(parseISO(newAssessment.published_at), 'EEE d MMM', { locale: dateLocale() })}
+      to="/player/card#assessment" label={t('common:assessmentOn', { date: format(parseISO(newAssessment.published_at), 'd MMM', { locale: dateLocale() }) })} /> }] : []),
     ...(evaluation ? [{ at: evaluation.published_at, key: `evaluation-${evaluation.event_id}`, node: <OpenRow icon={<Eye size={18} />}
       title={t('common:evaluationIsIn')}
       line={evaluation.opponent ? t('common:howYouDidAgainst', { opponent: evaluation.opponent }) : matchDay(evaluation, 'EEE d MMM')}
@@ -244,7 +253,7 @@ export function FromCoach({ childId }: { childId: string }) {
   if (!items.length) return null
   // TRAK-984: the first row still to answer has Home's main button; the rows under it are pine.
   const next = items.findIndex(item => item.asks)
-  const names = [...new Set([fresh?.coachName, evaluation?.coach_name, ...waiting.map(task => task.coach_name), homework.length ? coach : undefined, joining?.coach].map(name => name?.trim()).filter(Boolean))]
+  const names = [...new Set([fresh?.coachName, newAssessment?.coach, evaluation?.coach_name, ...waiting.map(task => task.coach_name), homework.length ? coach : undefined, joining?.coach].map(name => name?.trim()).filter(Boolean))]
   const heading = names.length > 1 ? t('common:fromYourCoaches') : fromCoach(names[0])
   return <section data-from-coach="" aria-labelledby="home-from-coach" className="arc grid gap-3">
     <SectionLabel id="home-from-coach"><span className="inline-flex items-center gap-2">

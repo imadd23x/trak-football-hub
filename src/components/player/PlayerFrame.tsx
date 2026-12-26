@@ -164,25 +164,6 @@ export function PlayerFrame() {
   </PageSaysOffline.Provider>
   const context = { framed: true, actions: null, trail: setPage }
 
-  if (wide) {
-    const items = PLAYER_SECTIONS.map(section => ({ id: section.id, label: label(section), icon: section.Icon }))
-    return <InPlayerFrame.Provider value={true}><FamilyFramed.Provider value={true}><FamilyLook.Provider value={context}>
-      <SidebarRail label={t('nav:player')} title={title} onWidthChange={setRail} startFolded={folded}
-        trail={page ? [<Link key={current.id} to={current.path}>{label(current)}</Link>,
-          ...(page.parent && page.title ? [<Link key="parent" to={back.to}>{back.label}</Link>] : [])] : undefined}
-        brand={{ name: brand, logo: <Avatar name={brand} src={academy?.logo_url ?? undefined} size="sm" /> }}
-        items={items.slice(0, -1)} footerItem={items[items.length - 1]}
-        // TRAK-804: the menu's top already names the academy, so the foot says only his squad.
-        profile={{ name, detail: shirt?.squad || t('nav:player'), avatar: badge(true) }}
-        active={active} onSelect={go} actions={<div className="flex items-center gap-2">{bell}</div>}>
-        {/* The top bar shows the title; the page still has its one heading. */}
-        <h1 className="sr-only">{page?.parent ?? title}</h1>
-        {/* TRAK-782: every tab takes My card's wide page beside the menu, not a phone-like column. */}
-        <PagesWide.Provider value={true}>{body}</PagesWide.Provider>
-      </SidebarRail>
-    </FamilyLook.Provider></FamilyFramed.Provider></InPlayerFrame.Provider>
-  }
-
   const inMore = !PORTRAIT_TABS.includes(active)
   const tabs = PLAYER_SECTIONS.filter(section => PORTRAIT_TABS.includes(section.id))
   const behind = PLAYER_SECTIONS.filter(section => !PORTRAIT_TABS.includes(section.id))
@@ -192,30 +173,45 @@ export function PlayerFrame() {
   // section has its title and the badge, and My card and Profile only their title.
   const lookHome = active === 'home' && !page
   const right = active === 'card' || active === 'profile' ? null : toCard
-  return <InPlayerFrame.Provider value={true}><FamilyFramed.Provider value={true}><FamilyLook.Provider value={context}>
-    <div className="min-h-screen bg-ground pb-28">
-      {lookHome ? <header className="arc mx-auto flex trak-page items-center justify-between gap-3 px-5 pb-4 pt-3">
-        <h1 className="sr-only">{title}</h1>
-        <div className="flex min-w-0 items-center gap-3">
-          {toCard}
-          <div className="min-w-0">
-            <p className="truncate text-heading font-semibold text-ink">{name.trim().split(/\s+/)[0]}</p>
-            {where && <p className="truncate text-caption text-ink-2">{where}</p>}
-          </div>
-        </div>
-        <div className="flex flex-none items-center">{bell}</div>
-      </header> : <header className="arc mx-auto flex trak-page items-end justify-between gap-3 px-5 pb-4 pt-3">
-        <div className="min-w-0">
-          {page && <Link to={back.to} className="mb-1 inline-flex min-h-11 items-center gap-1 text-body font-medium text-ink-2 hover:text-ink">
-            <ChevronLeft size={18} aria-hidden="true" />{back.label}
-          </Link>}
-          {page?.parent ? <h1 className="sr-only">{page.parent}</h1> : <PageTitle>{title}</PageTitle>}
-        </div>
-        {right && !page?.parent && <div className="flex flex-none items-center">{right}</div>}
-      </header>}
-      {body}
+  const header = lookHome ? <header className="arc mx-auto flex trak-page items-center justify-between gap-3 px-5 pb-4 pt-3">
+    <h1 className="sr-only">{title}</h1>
+    <div className="flex min-w-0 items-center gap-3">
+      {toCard}
+      <div className="min-w-0">
+        <p className="truncate text-heading font-semibold text-ink">{name.trim().split(/\s+/)[0]}</p>
+        {where && <p className="truncate text-caption text-ink-2">{where}</p>}
+      </div>
     </div>
-    <div data-floating-bar className="arc fixed inset-x-0 z-50 px-3 pointer-events-none" style={{ bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))' }}>
+    <div className="flex flex-none items-center">{bell}</div>
+  </header> : <header className="arc mx-auto flex trak-page items-end justify-between gap-3 px-5 pb-4 pt-3">
+    <div className="min-w-0">
+      {page && <Link to={back.to} className="mb-1 inline-flex min-h-11 items-center gap-1 text-body font-medium text-ink-2 hover:text-ink">
+        <ChevronLeft size={18} aria-hidden="true" />{back.label}
+      </Link>}
+      {page?.parent ? <h1 className="sr-only">{page.parent}</h1> : <PageTitle>{title}</PageTitle>}
+    </div>
+    {right && !page?.parent && <div className="flex flex-none items-center">{right}</div>}
+  </header>
+  const items = PLAYER_SECTIONS.map(section => ({ id: section.id, label: label(section), icon: section.Icon }))
+  // TRAK-1026: one tree for both widths, as the coach's frame (TRAK-301). The page sits at the same place in it on a phone
+  // and a laptop, and only the parts around it come and go, so a tablet turned keeps a call made and words not yet saved.
+  return <InPlayerFrame.Provider value={true}><FamilyFramed.Provider value={true}><FamilyLook.Provider value={context}>
+    <SidebarRail label={t('nav:player')} title={title} narrow={!wide} onWidthChange={setRail} startFolded={folded}
+      trail={page ? [<Link key={current.id} to={current.path}>{label(current)}</Link>,
+        ...(page.parent && page.title ? [<Link key="parent" to={back.to}>{back.label}</Link>] : [])] : undefined}
+      brand={{ name: brand, logo: <Avatar name={brand} src={academy?.logo_url ?? undefined} size="sm" /> }}
+      items={items.slice(0, -1)} footerItem={items[items.length - 1]}
+      // TRAK-804: the menu's top already names the academy, so the foot says only his squad.
+      profile={{ name, detail: shirt?.squad || t('nav:player'), avatar: badge(true) }}
+      active={active} onSelect={go} actions={<div className="flex items-center gap-2">{bell}</div>}>
+      <div className={wide ? 'contents' : 'min-h-screen bg-ground pb-28'}>
+        {/* A laptop's top bar shows the title; the page still has its one heading. */}
+        {wide ? <h1 className="sr-only">{page?.parent ?? title}</h1> : header}
+        {/* TRAK-782: every tab takes My card's wide page beside the menu, not a phone-like column. */}
+        <PagesWide.Provider value={wide}>{body}</PagesWide.Provider>
+      </div>
+    </SidebarRail>
+    {!wide && <div data-floating-bar className="arc fixed inset-x-0 z-50 px-3 pointer-events-none" style={{ bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))' }}>
       <div className="mx-auto max-w-[406px]">
         <GlassTabBar label={t('nav:player')} value={inMore ? 'more' : active}
           onValueChange={value => value === 'more' ? setMore(true) : go(value)}
@@ -226,8 +222,8 @@ export function PlayerFrame() {
             { value: 'more', label: t('nav:more'), icon: <Ellipsis /> },
           ]} />
       </div>
-    </div>
-    <BottomSheet className="arc" open={more} onOpenChange={setMore} title={t('nav:more')}>
+    </div>}
+    {!wide && <BottomSheet className="arc" open={more} onOpenChange={setMore} title={t('nav:more')}>
       <ul className={`divide-y divide-line overflow-hidden ${CARD_EDGE} mb-4`}>
         {rest.map(section => <li key={section.id}>
           <Link to={section.path} aria-current={section.id === active ? 'page' : undefined} onClick={() => setMore(false)}
@@ -243,6 +239,6 @@ export function PlayerFrame() {
           </Link>
         </li>)}
       </ul>
-    </BottomSheet>
+    </BottomSheet>}
   </FamilyLook.Provider></FamilyFramed.Provider></InPlayerFrame.Provider>
 }

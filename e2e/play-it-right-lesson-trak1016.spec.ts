@@ -78,8 +78,9 @@ const wrongs = (page: Page) => page.evaluate(() => {
     if (!b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) said.push(`${b.textContent} is under something`)
     if (b.scrollWidth > b.clientWidth) said.push(`${b.textContent} is cut`)
   }
-  const bar = lesson.querySelector('[role=progressbar]'), x = lesson.querySelector('button')!
-  if (bar && box(bar).top < box(x).bottom) said.push('the bar shares its row')
+  const bar = lesson.querySelector('[role=progressbar]'), x = lesson.querySelector('button[aria-label="Close"]')
+  // The end has the week's bar and no × (TRAK-1002).
+  if (bar && x && box(bar).top < box(x).bottom) said.push('the bar shares its row')
   return said
 })
 /** Of the round's name and its question, what isn't whole in view. */

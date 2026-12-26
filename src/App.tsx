@@ -190,7 +190,7 @@ const App = () => (
             {/* TRAK-764: a report's Full report, the coach's report as sent, in the look. */}
             <Route path="/player/development/reports/:id/full" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerFullReport />} /></RouteGuard>} />
             <Route path="/player/development/play-it-right/:momentId?" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayItRight />} /></RouteGuard>} />
-            {/* TRAK-998: one topic, and its lesson over the whole screen at /play (TRAK-1016). Nothing links to it until TRAK-1002. */}
+            {/* TRAK-998: one topic, and its lesson over the whole screen at /play (TRAK-1016). */}
             <Route path="/player/development/play-it-right/topic/:topicId/play?" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayItRightTopic />} /></RouteGuard>} />
             {/* TRAK-894 (B1): a coach's Play It Right homework, from its task. */}
             <Route path="/player/development/play-it-right/homework/:taskId/:momentId?" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayItRightHomework />} /></RouteGuard>} />

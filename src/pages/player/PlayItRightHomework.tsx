@@ -25,7 +25,7 @@ import { CARD, CARD_EDGE, RowButton } from '@/components/trak/standard'
    Your call and The best call with their feedback, then What the coach saw, Why it matters and the Tip. Next goes through
    the five in order, and the last ends on Done, back to the homework. Only "played" is kept, never which call. It all
    shows in the reader's language (TRAK-787), so the page waits for the words.
-   TRAK-1002: the only place an old moment still shows. It goes with the old content (TRAK-1007). */
+   TRAK-1002: in the player frame, the only place an old moment still shows. It goes with the old content (TRAK-1007). */
 
 type Words = ReturnType<typeof usePlayItRightWords>
 

@@ -66,6 +66,9 @@ const SQUAD_OBJECTIVES = ['Win it back within 5 seconds', 'Play through the midd
 /** A squad with every line filled, for the season plan's steps. */
 const PLACED = [...SQUAD, ...['Cafu', 'Roberto Carlos', 'Didier Drogba'].map((player_name, i) => ({ ...SQUAD[1], id: `sq-${i + 6}`, player_name, shirt_number: i + 7, linked_player_id: `child-${i + 6}` }))]
   .map(player => ({ ...player, position: /Cafu|Carlos|Maldini/.test(player.player_name) ? 'Defender' : /Drogba|Henry/.test(player.player_name) ? 'Attacker' : player.position }))
+/** A squad of 15, as Squad's outline draws it (TRAK-1025: its players are the first thing on the page). */
+const FIFTEEN = Array.from({ length: 15 }, (_, i) => ({ ...SQUAD[1], id: `sq-${i}`, player_name: `${SQUAD[i % 6].player_name} ${i + 1}`, shirt_number: i + 1, linked_player_id: `child-${i}`,
+  position: i < 2 ? 'Goalkeeper' : i < 7 ? 'Defender' : i < 12 ? 'Midfielder' : 'Attacker' }))
 /** The squad's saved formations, and its academy's own drills. */
 const FORMATIONS = [['Attacking tactic', '3-4-3'], ['Park the bus', '5-4-1'], ['Balanced', '4-3-3']].map(([name, shape], i) => ({ id: `f-${i}`, name, format: 11, shape, is_default: !i, squad: 'U16',
   formation_players: SQUAD.map((player, slot) => ({ slot, squad_player_id: player.id })), formation_copies: [] }))
@@ -73,10 +76,10 @@ const CLUB_DRILLS = ['Third man runs', 'Two against one', 'Press from the front'
   kind: 'technical', club_group: i < 6 ? 'attacking' : 'defending', time_label: '4x2', minutes: 15, players: '12 players', pitches: '1', area: '20x20 m', why: 'It opens the middle.', how: ['Play and move.'],
   watch: ['The first touch.'], pictures: [], position: i }))
 
-/** `draft`: a coach whose season plan isn't shared yet, so its steps are open. */
-interface Open { role: Role; framed?: boolean; draft?: boolean }
+/** `draft`: a coach whose season plan isn't shared yet, so its steps are open. `fifteen`: a squad of 15. */
+interface Open { role: Role; framed?: boolean; draft?: boolean; fifteen?: boolean }
 
-async function backend(context: BrowserContext, { role, framed, draft }: Open, unexpected: string[]) {
+async function backend(context: BrowserContext, { role, framed, draft, fifteen }: Open, unexpected: string[]) {
   let release!: () => void
   const held = new Promise<void>(resolve => { release = resolve })
   const id = ID[role]
@@ -125,7 +128,7 @@ async function backend(context: BrowserContext, { role, framed, draft }: Open, u
       '/rest/v1/profiles': () => [{ user_id: ID.player, full_name: 'Paolo Maldini' }, { user_id: ID.coach, full_name: 'Xabi Alonso' }],
       '/rest/v1/organizations': () => [{ id: 'org-990', name: 'Crescent Park' }],
       '/rest/v1/player_parent_links': () => [{ player_user_id: ID.player, parent_user_id: ID.parent }],
-      '/rest/v1/squad_players': () => role === 'coach' || role === 'club' ? only(draft ? PLACED : SQUAD) : [SQUAD[0]],
+      '/rest/v1/squad_players': () => role === 'coach' || role === 'club' ? only(draft ? PLACED : fifteen ? FIFTEEN : SQUAD) : [SQUAD[0]],
       '/rest/v1/player_details': () => [{ user_id: ID.player, position: 'Midfielder', current_club: 'Crescent Park', age_group: 'U16', shirt_number: 3, date_of_birth: '2011-06-26' }],
       '/rest/v1/coach_calendar_events': () => only(asked('id') ? [...EVENTS, PAST, OTHER] : [...EVENTS, PAST]).filter(e => !asked('event_type') || e.event_type === asked('event_type')),
       // Asked for by id, from today on (or=), or between two days.
@@ -207,12 +210,13 @@ const PAGES: (Open & { who: string; paths: string[] })[] = [
     '/player/calendar', '/player/profile', '/player/match/old-0'] },
   { who: 'parent', role: 'parent', paths: ['/parent/home', '/parent/matches', '/parent/season', '/parent/profile', `/parent/profile/child/${ID.player}`, '/parent/assessments', '/parent/assessment/a-3', '/parent/report/ev-3',
     '/parent/event/m-1', '/parent/match/old-0', '/parent/consent'] },
-  { who: 'coach', role: 'coach', paths: ['/coach/home', '/coach/schedule', '/coach/squad', '/coach/matches', '/coach/matches/past', '/coach/training', '/coach/announcements', '/coach/tasks', '/coach/season-plan',
+  { who: 'coach', role: 'coach', paths: ['/coach/home', '/coach/schedule', '/coach/matches', '/coach/matches/past', '/coach/training', '/coach/announcements', '/coach/tasks', '/coach/season-plan',
     '/coach/evaluation', '/coach/feedback', '/coach/assess', '/coach/assess?assessment=a-3', '/settings',
     // Opened from them.
     '/coach/matches/m-1', '/coach/matches/m-1?tab=plan', '/coach/matches/m-0?tab=evaluation', '/coach/training/t-1', '/coach/training/t-1?tab=plan', '/coach/training/past', '/coach/training/drills',
     '/coach/training/drills/all', '/coach/training/drills/club', '/coach/training/drills/club/cd-0', '/coach/training/drills/kind/technical', '/coach/training/drills?build=t-1', '/coach/training/drills/d/lib-tag-games', '/coach/events/o-1', '/coach/squad?tab=formations', '/coach/squad/player/sq-1', '/coach/squad/player/sq-1/report',
     '/coach/evaluation/sq-1', '/coach/season-plan/edit/schedule', '/coach/season-plan/edit/reminder', '/settings/club', '/settings/notifications'] },
+  { who: 'coach with a squad of 15', role: 'coach', fifteen: true, paths: ['/coach/squad'] },
   { who: 'coach setting up the season plan', role: 'coach', draft: true, paths: ['/coach/season-plan/positions', '/coach/season-plan/objectives', '/coach/season-plan/share'] },
   { who: 'club', role: 'club', paths: ['/club/home', '/club/squads', '/club/coaches', '/club/radar'] },
 ]

@@ -2,7 +2,7 @@ import { test, expect, type BrowserContext } from '@playwright/test'
 
 // TRAK-1001 (Play It Right, new content 6/12, index TRAK-995; DB19): who to call, in a real browser. On a 360 px phone,
 // a laptop and a 27" screen the academy's contact, the helpline and the emergency number each call, none under the
-// phone's menu and none wider than the screen, even with a long name; and opening Ask for help sends nothing that says
+// phone's menu or a lesson's buttons and none wider than the screen, even with a long name; and opening Ask for help sends nothing that says
 // so. Production build, synthetic intercepted backend, a footballer.
 const PLAYER = '97100000-0000-4000-8000-000000001001'
 const ON_FILE = { contact_name: 'Alexandra Papadimitriou-Konstantinou', contact_phone: '+30 210 000 0001', helpline_name: 'Children’s Line', helpline_phone: '00001', emergency_phone: '112', ambulance_phone: '112' }
@@ -64,7 +64,7 @@ for (const [width, height, name] of [[360, 640, 'phone'], [1440, 900, 'laptop'],
     const check = async (shot: string) => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), shot).toBeLessThanOrEqual(0)
       // Scrolled to the end, each takes a tap in its middle and is at least 44 px high.
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+      await page.evaluate(() => { const lesson = document.querySelector('[data-lesson-body]'); if (lesson) lesson.scrollTop = lesson.scrollHeight; else window.scrollTo(0, document.documentElement.scrollHeight) })
       await page.waitForTimeout(500)
       expect(await calls.evaluateAll(links => links.flatMap(a => {
         const b = a.getBoundingClientRect(), hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)

@@ -109,7 +109,7 @@ async function play(page: Page, id: string, press: (name: string) => Promise<voi
     await press('Next')
   }
   await expect(page.getByRole('heading', { name: 'Done' })).toBeFocused()
-  await expect(page.getByText(t.idea)).toBeVisible()
+  await expect(page.getByRole('dialog').getByText(t.idea)).toBeVisible()
   await shot('end')
 }
 

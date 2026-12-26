@@ -46,7 +46,7 @@ async function openAt<T extends 'swipe' | 'order'>(id: string, type: T) {
   const topic = topicById(c, id)!
   const at = topic.rounds.findIndex(r => r.type === type)
   const saved = backend(topic.rounds.slice(0, at).map(r => r.id))
-  renderApp(`/player/development/play-it-right/topic/${id}`)
+  renderApp(`/player/development/play-it-right/topic/${id}/play`)
   return { c, topic, saved, round: topic.rounds[at] as RoundOf<T> }
 }
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))

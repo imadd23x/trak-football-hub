@@ -1,9 +1,9 @@
-import { useEffect, useRef, type ReactNode } from 'react'
-import { useReducedMotion } from 'motion/react'
+import type { ReactNode } from 'react'
 import { TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/arc/button/button'
 import { useTranslation } from '@/lib/i18n'
 import type { SceneLine, Topic } from '@/lib/library/curriculum'
+import { Foot } from './LessonScreen'
 import { Reveal } from './Reveal'
 import { ROUND_TITLE, answerShape } from './round'
 import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
@@ -34,28 +34,20 @@ export function Care({ topic }: { topic: Topic }) {
   </div>
 }
 
-/** The button that moves on, brought into view: the answers' reasons can push it below a phone's screen. */
-export function Onward({ children, onClick }: { children: ReactNode; onClick: () => void }) {
-  const reduced = useReducedMotion()
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => { ref.current?.scrollIntoView?.({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }) }, [reduced])
-  return <div ref={ref} className="scroll-mb-28"><Button onClick={onClick}>{children}</Button></div>
-}
-
 /** An answer once one is selected: whose call it is, in words, and what happens. `place` is its number on a pitch. */
-export function Answered({ tag, best, place, text, why, chat = false }: { tag: string; best: boolean; place?: number; text: string; why: string; chat?: boolean }) {
-  return <div className={`${answerShape(chat)} ring-1 ring-inset ${best ? 'border-success ring-success' : 'border-ink-3 ring-ink-3'}`}>
+export function Answered({ tag, best, place, text, why, mine, chat = false }: { tag: string; best: boolean; place?: number; text: string; why: string; mine: boolean; chat?: boolean }) {
+  return <div data-mine={mine ? '' : undefined} className={`${answerShape(chat)} scroll-my-4 ring-1 ring-inset ${best ? 'border-success ring-success' : 'border-ink-3 ring-ink-3'}`}>
     <span className={`text-meta font-medium ${best ? 'text-success' : 'text-ink-3'}`}>{tag}</span>
     <span className="font-medium">{place && `${place}. `}{text}</span>
     <span className="text-ink-2">{why}</span>
   </div>
 }
 
-/** How a round ends: a tactical one on "follow your coach", then Next. */
+/** How a round ends: a tactical one on "follow your coach", and Next in the lesson's bottom row. */
 export function End({ topic, tacticalNote, onNext }: { topic: Topic; tacticalNote: string; onNext: () => void }) {
   const { t } = useTranslation()
-  return <Reveal className="grid gap-5">
-    {topic.area === 'tac' && <p className="m-0 text-meta text-ink-3">{tacticalNote}</p>}
-    <Onward onClick={onNext}>{t('playItRight:nextRound')}</Onward>
-  </Reveal>
+  return <>
+    {topic.area === 'tac' && <Reveal><p className="m-0 text-meta text-ink-3">{tacticalNote}</p></Reveal>}
+    <Foot><Button size="lg" onClick={onNext}>{t('playItRight:nextRound')}</Button></Foot>
+  </>
 }

@@ -118,19 +118,20 @@ export function PlayersTab({ roster, openId = null, report = false, sent = null,
   const open = openId == null ? undefined : players.find(player => player.id === openId)
   return <>
     <div hidden={openId != null} className={grid.known ? ARRIVE : undefined}>
-      {/* TRAK-889 (B2): one squad's average, over the players who can be assessed. */}
-      {squadLabel && grid.known && !roster.isPending && !roster.assessmentsFailed && <div className="pt-4 pb-2">
+      {!grid.known ? <SquadOutline label={t('coachSchedule:loadingSquad')} /> : grid.on
+        ? <SquadGrid players={players} title={squadLabel ? t('coachSquad:squadPlayers', { squad: squadLabel }) : t('coachSquad:tabPlayers')}
+          pictures={pictures} detail={detail} squadOf={squadLabel ? undefined : id => squadOf.get(id) ?? null} onOpen={onOpen} />
+        : <SquadByPosition players={roster.players} waiting={roster.consentPending} onOpen={onOpen}
+          flags={new Map(players.map(player => [player.id, player.flag]))} />}
+      {/* TRAK-889 (B2): one squad's average, over the players who can be assessed. TRAK-1025 (Kostas, 26 Dec):
+          under the players, who come first. */}
+      {squadLabel && grid.known && !roster.isPending && !roster.assessmentsFailed && <div className="pt-6">
         <SquadAverage assessments={roster.assessments} total={roster.players.filter(p => !roster.consentPending.has(p.id)).length}>
           {/* TRAK-893 (B1): Tasks' form, on Play It Right for this squad. */}
           {tasksOn && <div><Button variant="secondary" onClick={() => navigate(COACH_SCREEN_PATH.sentTasks, { state: { playItRight: squadLabel } })}>
             {t('coachSquad:sendPlayItRight')}</Button></div>}
         </SquadAverage>
       </div>}
-      {!grid.known ? <SquadOutline label={t('coachSchedule:loadingSquad')} /> : grid.on
-        ? <SquadGrid players={players} title={squadLabel ? t('coachSquad:squadPlayers', { squad: squadLabel }) : t('coachSquad:tabPlayers')}
-          pictures={pictures} detail={detail} squadOf={squadLabel ? undefined : id => squadOf.get(id) ?? null} onOpen={onOpen} />
-        : <SquadByPosition players={roster.players} waiting={roster.consentPending} onOpen={onOpen}
-          flags={new Map(players.map(player => [player.id, player.flag]))} />}
     </div>
     {/* TRAK-990: only the open page waits for its parts; the list behind it stays, with its filter. */}
     {openId != null && <Arriving key={`${openId}:${report}:${sent ?? ''}`} outline={<PlayerPageOutline report={report} />}><div className="grid gap-4 pt-4">

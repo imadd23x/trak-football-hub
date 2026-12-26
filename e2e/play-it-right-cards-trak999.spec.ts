@@ -64,7 +64,7 @@ async function openAt(page: Page, context: BrowserContext, id: string, type: 'sw
   // The player came from somewhere, so there is a page to go back to.
   const sent = await backend(context, unexpected, topic.rounds.slice(0, at).map(r => r.id))
   await page.goto('/player/development/play-it-right')
-  await page.goto(`/player/development/play-it-right/topic/${id}`)
+  await page.goto(`/player/development/play-it-right/topic/${id}/play`)
   const round = topic.rounds[at]
   await expect(page.locator('#round-title')).toContainText(type === 'swipe' ? round.ask! : round.title!, { timeout: 15_000 })
   await page.waitForTimeout(400)
@@ -80,6 +80,9 @@ const seen = (el: Locator) => el.evaluate(node => {
 })
 const middle = async (page: Page, of = top(page)) => { const b = (await of.boundingBox())!; return { x: b.x + b.width / 2, y: b.y + b.height / 2, w: b.width } }
 const shot = (page: Page, name: string) => page.screenshot({ path: `test-results/trak999-${name}.png` })
+
+/** Room under the round, so the lesson has somewhere to scroll to. The round itself keeps its size. */
+const longer = (page: Page) => page.evaluate(() => { const room = document.createElement('div'); room.style.cssText = 'flex:none;height:900px'; document.querySelector('[data-lesson-body]')!.append(room) })
 
 /** A finger, through the browser's own touch input: it decides itself whether a move scrolls the page. */
 async function finger(page: Page, from: { x: number; y: number }, by: { x: number; y: number }, { steps = 10, wait = 16, hold = 0 } = {}, held?: () => Promise<void>) {
@@ -99,12 +102,13 @@ test.describe('a phone, with a finger', () => {
   test('swipe: stops short and springs back; a long drag and a quick flick count; the page stays put', async ({ page, context }) => {
     const { round, sent, unexpected } = await openAt(page, context, 'tec05', 'swipe')
     const cards = round.cards!, side = (c: { right: boolean }) => c.right ? 1 : -1
-    // The whole pile, its line and its buttons fit above the menu as the round opens.
+    // The whole pile, its line and its buttons are on the screen as the round opens.
     expect(await seen(page.getByRole('button', { name: round.labels![1] }))).toBe(true)
     await expect(page.getByText('Swipe, or use the buttons.')).toBeVisible()
-    // The page can scroll, so a swipe that scrolled it would show.
-    await page.evaluate(() => { document.body.style.minHeight = '2000px'; window.scrollTo(0, 40) })
-    const scrolled = () => page.evaluate(() => [window.scrollX, window.scrollY])
+    // The lesson can scroll, so a swipe that scrolled it would show.
+    await longer(page)
+    await page.evaluate(() => { document.querySelector('[data-lesson-body]')!.scrollTop = 40 })
+    const scrolled = () => page.evaluate(() => { const body = document.querySelector('[data-lesson-body]')!; return [body.scrollLeft, body.scrollTop] })
     const url = page.url()
     await shot(page, 'phone-swipe')
 
@@ -130,7 +134,7 @@ test.describe('a phone, with a finger', () => {
     expect(await scrolled()).toEqual([0, 40])
     expect(page.url()).toBe(url)
 
-    // Straight up over a card, the page still scrolls and the card stays.
+    // Straight up over a card, the lesson still scrolls and the card stays.
     await finger(page, await middle(page), { x: 0, y: -90 }, { steps: 8 })
     await page.waitForTimeout(500)
     expect((await scrolled())[1]).toBeGreaterThan(60)
@@ -155,7 +159,7 @@ test.describe('a phone, with a finger', () => {
   test('order: a step drags into place with a finger, and the page stays put', async ({ page, context }) => {
     const { round, sent, unexpected } = await openAt(page, context, 'att05', 'order')
     const steps = round.steps!
-    await page.evaluate(() => { document.body.style.minHeight = '2000px' })
+    await longer(page)
     await expect(page.getByRole('listitem')).toHaveCount(steps.length)
     await shot(page, 'phone-order')
     const handle = (step: string) => page.getByRole('button', { name: `Move ${step}` })
@@ -170,7 +174,7 @@ test.describe('a phone, with a finger', () => {
     const arrange = async (want: string[]) => { for (const [i, step] of want.entries()) await drag(step, i) }
     // The last step first: one in the right place at most.
     await arrange([steps[3], steps[1], steps[0], steps[2]])
-    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+    expect(await page.evaluate(() => document.querySelector('[data-lesson-body]')!.scrollTop)).toBe(0)
     await page.getByRole('button', { name: 'Check' }).click()
     await expect(said(page)).toHaveText('1 is in the right place. Have one more go.')
     await shot(page, 'phone-order-checked')
@@ -253,18 +257,22 @@ test('order with the up and down keys: the handle keeps the focus', async ({ pag
   await expect(page.getByRole('list', { name: round.title })).toBeFocused()
 })
 
-test('on the smallest phone the longest card fits, and the buttons are in view', async ({ page, context }) => {
-  await page.setViewportSize({ width: 320, height: 568 })
-  const all = TOPICS.flatMap(t => t.rounds.filter(r => r.type === 'swipe').flatMap(r => r.cards!.map(c => c.text)))
-  const { round } = await openAt(page, context, 'tec05', 'swipe')
-  expect(await seen(page.getByRole('button', { name: round.labels![1] }))).toBe(true)
-  // Every card's words, measured in the top card's place.
-  const over = await top(page).evaluate((card, texts) => {
-    const face = card.querySelector('.font-kit') as HTMLElement
-    return texts.filter(text => { face.textContent = text; return face.scrollHeight > face.clientHeight || face.scrollWidth > face.clientWidth })
-  }, all)
-  expect(over).toEqual([])
-})
+// 760 px is where the card's words grow: the narrowest and shortest screens at each size.
+for (const [width, height] of [[320, 568], [360, 640], [360, 760], [390, 844], [1440, 900]]) {
+  test(`${width} × ${height}: every card's words fit it, with its own question above, and the buttons are in view`, async ({ page, context }) => {
+    await page.setViewportSize({ width, height })
+    const { round } = await openAt(page, context, 'tec05', 'swipe')
+    expect(await seen(page.getByRole('button', { name: round.labels![1] }))).toBe(true)
+    const over = await top(page).evaluate((card, rounds) => {
+      const face = card.querySelector('.font-kit') as HTMLElement, q = document.querySelector('#round-title')!, s = document.querySelector('#round-scene p')!
+      return rounds.flatMap(r => {
+        q.textContent = r.ask!; s.textContent = r.scene![0]
+        return r.cards!.filter(c => { face.textContent = c.text; return face.scrollHeight > face.clientHeight || face.scrollWidth > face.clientWidth }).map(c => c.text)
+      })
+    }, TOPICS.flatMap(t => t.rounds.filter(r => r.type === 'swipe')))
+    expect(over).toEqual([])
+  })
+}
 
 // TRAK-1012: the situation, the question, the card and the whole explanation, with nothing over any of it.
 test.describe('a 360 × 640 phone', () => {
@@ -282,22 +290,20 @@ test.describe('a 360 × 640 phone', () => {
     await page.waitForTimeout(500)
     await inView()
     await shot(page, 'small-swipe-why')
-    // Every round's words, in this one's place: from the situation to the buttons, against the room above the menu.
+    // Every round's words, in this one's place: the round never needs to scroll, and the card keeps its smallest height.
     const rounds = TOPICS.flatMap(t => t.rounds.filter(r => r.type === 'swipe'))
     const tall = await page.evaluate(rounds => {
       const q = document.querySelector<HTMLElement>('#round-title')!, s = document.querySelector<HTMLElement>('#round-scene p')!
-      const all = q.parentElement!.parentElement!, note = all.querySelector<HTMLElement>('[role=status]')!
+      const body = document.querySelector<HTMLElement>('[data-lesson-body]')!, note = q.closest('article')!.querySelector<HTMLElement>('[role=status]')!
       const card = note.querySelector<HTMLElement>('.block')!, answer = note.querySelector('b')!, why = answer.nextSibling!.nextSibling!
-      const buttons = [...all.querySelectorAll('button')], label = (b: Element) => [...b.querySelectorAll('*'), b].flatMap(n => [...n.childNodes]).find(n => n.nodeType === 3 && n.textContent!.trim())!
-      const room = () => { let y = innerHeight - 1; const box = all.getBoundingClientRect(); while (y > 0 && !all.contains(document.elementFromPoint(box.left + 8, y))) y--; return y }
-      const space = room() + 1
+      const buttons = [...document.querySelectorAll('[data-lesson-foot] button')], label = (b: Element) => [...b.querySelectorAll('*'), b].flatMap(n => [...n.childNodes]).find(n => n.nodeType === 3 && n.textContent!.trim())!
       return rounds.map(r => {
         s.textContent = r.scene![0]; q.textContent = r.ask!; buttons.forEach((b, i) => { label(b).textContent = r.labels![i] })
-        const heights = r.cards!.map(c => { card.textContent = c.text; answer.textContent = `${r.labels![c.right ? 1 : 0]}.`; why.textContent = c.why; return { all: all.offsetHeight, note: note.offsetHeight } })
-        return { id: r.id, space, all: Math.max(...heights.map(h => h.all)), note: Math.max(...heights.map(h => h.note)), wide: buttons.some(b => b.scrollWidth > b.clientWidth) || document.documentElement.scrollWidth > innerWidth }
+        const over = r.cards!.map(c => { card.textContent = c.text; answer.textContent = `${r.labels![c.right ? 1 : 0]}.`; why.textContent = c.why; return body.scrollHeight - body.clientHeight })
+        return { id: r.id, over: Math.max(...over), wide: buttons.some(b => b.scrollWidth > b.clientWidth) || document.documentElement.scrollWidth > innerWidth }
       })
     }, rounds)
     expect(tall).toHaveLength(60)
-    expect(tall.filter(t => t.all > t.space || t.wide)).toEqual([])
+    expect(tall.filter(t => t.over > 0 || t.wide)).toEqual([])
   })
 })

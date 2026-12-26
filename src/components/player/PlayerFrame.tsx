@@ -150,7 +150,9 @@ export function PlayerFrame() {
   const label = (section: Section) => t(`nav:${section.word}`)
   const active = page?.under ? sectionOf(page.under) : sectionOf(pathname)
   const current = PLAYER_SECTIONS.find(section => section.id === active)!
-  const title = page?.title ?? label(current)
+  const title = page ? page.title || page.parent! : label(current)
+  // TRAK-1017: a page two steps in (a Play It Right topic) leads back to the one between, and names itself in its card.
+  const back = page?.parent ? { to: page.under!, label: page.parent } : { to: current.path, label: label(current) }
   // TRAK-707: the bell has his events from today on (as Home and Events read them), each opening its pop-up.
   const bell = user ? <PlayerHomeBell key={user.id} userId={user.id} look frame events={upcoming.data ?? NO_EVENTS} /> : null
   const go = (id: string) => { const section = PLAYER_SECTIONS.find(s => s.id === id); if (section) navigate(section.path) }
@@ -166,14 +168,15 @@ export function PlayerFrame() {
     const items = PLAYER_SECTIONS.map(section => ({ id: section.id, label: label(section), icon: section.Icon }))
     return <InPlayerFrame.Provider value={true}><FamilyFramed.Provider value={true}><FamilyLook.Provider value={context}>
       <SidebarRail label={t('nav:player')} title={title} onWidthChange={setRail} startFolded={folded}
-        trail={page ? [<Link key={current.id} to={current.path}>{label(current)}</Link>] : undefined}
+        trail={page ? [<Link key={current.id} to={current.path}>{label(current)}</Link>,
+          ...(page.parent && page.title ? [<Link key="parent" to={back.to}>{back.label}</Link>] : [])] : undefined}
         brand={{ name: brand, logo: <Avatar name={brand} src={academy?.logo_url ?? undefined} size="sm" /> }}
         items={items.slice(0, -1)} footerItem={items[items.length - 1]}
         // TRAK-804: the menu's top already names the academy, so the foot says only his squad.
         profile={{ name, detail: shirt?.squad || t('nav:player'), avatar: badge(true) }}
         active={active} onSelect={go} actions={<div className="flex items-center gap-2">{bell}</div>}>
         {/* The top bar shows the title; the page still has its one heading. */}
-        <h1 className="sr-only">{title}</h1>
+        <h1 className="sr-only">{page?.parent ?? title}</h1>
         {/* TRAK-782: every tab takes My card's wide page beside the menu, not a phone-like column. */}
         <PagesWide.Provider value={true}>{body}</PagesWide.Provider>
       </SidebarRail>
@@ -203,12 +206,12 @@ export function PlayerFrame() {
         <div className="flex flex-none items-center">{bell}</div>
       </header> : <header className="arc mx-auto flex trak-page items-end justify-between gap-3 px-5 pb-4 pt-3">
         <div className="min-w-0">
-          {page && <Link to={current.path} className="mb-1 inline-flex min-h-11 items-center gap-1 text-body font-medium text-ink-2 hover:text-ink">
-            <ChevronLeft size={18} aria-hidden="true" />{label(current)}
+          {page && <Link to={back.to} className="mb-1 inline-flex min-h-11 items-center gap-1 text-body font-medium text-ink-2 hover:text-ink">
+            <ChevronLeft size={18} aria-hidden="true" />{back.label}
           </Link>}
-          <PageTitle>{title}</PageTitle>
+          {page?.parent ? <h1 className="sr-only">{page.parent}</h1> : <PageTitle>{title}</PageTitle>}
         </div>
-        {right && <div className="flex flex-none items-center">{right}</div>}
+        {right && !page?.parent && <div className="flex flex-none items-center">{right}</div>}
       </header>}
       {body}
     </div>

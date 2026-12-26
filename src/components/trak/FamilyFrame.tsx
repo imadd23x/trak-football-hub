@@ -38,7 +38,8 @@ const UNDER: [RegExp, string][] = [
 /** TRAK-441 slice 2: whether a page draws the family app in the coach's look (the academy's family_look switch),
  *  and, on a laptop, the top bar's place for a page's actions (Home's bell). */
 export const FamilyLook = createContext<{ framed: boolean; actions: HTMLElement | null; trail: ((page: FramePage | null) => void) | null }>({ framed: false, actions: null, trail: null })
-export type FramePage = { title: string; under?: string }
+/** `parent`: the page isn't one step in but two, under the page at `under` that this names. */
+export type FramePage = { title: string; under?: string; parent?: string }
 /** On a laptop the frame says so; on a phone a page that has a new look asks for itself. The answer is shared: one read
  *  per person, which the frame has waited for. */
 export function useFamilyLook() {
@@ -58,13 +59,13 @@ export function FrameActions({ children, fallback }: { children: ReactNode; fall
 /** A page one step in (a match): on a laptop the top bar is its trail, "Matches / vs Parkview Athletic", as the coach's
  *  (TRAK-347), so the page draws none. True when the frame shows it; on a phone the page draws its own.
  *  TRAK-652: `under` is the tab the page sits under when its URL can't say (a player's training: Trainings). */
-export function useFrameTrail(page: string, under?: string) {
+export function useFrameTrail(page: string, under?: string, parent?: string) {
   const { trail } = useContext(FamilyLook)
   useEffect(() => {
     if (!trail) return
-    trail({ title: page, under })
+    trail({ title: page, under, parent })
     return () => trail(null)
-  }, [trail, page, under])
+  }, [trail, page, under, parent])
   return !!trail
 }
 

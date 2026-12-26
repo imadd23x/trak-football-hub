@@ -59,7 +59,7 @@ describe('TRAK-1001: Ask for help says who to call', () => {
     ]
     expect(await calls()).toEqual(all)
     expect(screen.getByText(TELL)).toBeInTheDocument()
-    await press('Start')
+    await press('Play')
     for (const name of ['Low for weeks', 'A secret', 'Do not tell anyone']) {
       await heading(name)
       expect(await calls()).toEqual(all)
@@ -100,7 +100,7 @@ describe('TRAK-1001: the other safety topics', () => {
     expect(await calls()).toEqual([['Call Emergency number998', 'tel:998']])
     expect(screen.queryByText(TELL)).toBeNull()
     expect(screen.queryByText('Eleni Markou')).toBeNull()
-    await press('Start')
+    await press('Play')
     await press('I know this')
     await waitFor(() => expect(played).toContain('POST'))
   }, 30_000)

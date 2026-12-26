@@ -20,9 +20,9 @@ async function backend(context: BrowserContext, unexpected: string[], played: st
     { access_token: token, refresh_token: 'synthetic-pir1016-refresh', expires_in: 3600, expires_at: exp, token_type: 'bearer', user })
   const sent = { played: [...played], bodies: [] as string[] }
   const rows: Record<string, unknown> = {
-    '/rest/v1/profiles': [{ user_id: PLAYER, id: PLAYER, role: 'player', full_name: 'Rodri Hernández' }],
-    '/rest/v1/squad_players': [{ id: 'sq-1016', coach_user_id: 'coach-1016', age_group: 'U16', status: 'active', shirt_number: 16, player_reflections: [{ report_day: null }] }],
-    '/rest/v1/player_details': { shirt_number: null },
+    '/rest/v1/profiles': [{ user_id: PLAYER, id: PLAYER, role: 'player', full_name: 'Gianluigi Donnarumma' }],
+    '/rest/v1/squad_players': [{ id: 'sq-1016', coach_user_id: 'coach-1016', age_group: 'U16', status: 'active', position: 'Goalkeeper', shirt_number: 16, player_reflections: [{ report_day: null }] }],
+    '/rest/v1/player_details': { shirt_number: null, date_of_birth: '2009-06-22' },
     '/rest/v1/rpc/my_consent_status': { required: false, granted: true, invited_parent: null },
     '/rest/v1/rpc/my_session_is_live': true,
     '/rest/v1/rpc/feature_on': false,
@@ -158,7 +158,7 @@ for (const [width, height, name] of [[390, 844, 'phone'], [820, 1180, 'tablet'],
     const topic = TOPICS.find(t => t.id === 'tec05')!, lesson = page.getByRole('dialog')
     const shot = async (screen: string) => { await page.waitForTimeout(450); await page.screenshot({ path: `test-results/trak1016-${name}-${screen}.png` }) }
     await page.goto(`${TOPIC}/tec05`)
-    await button(page, 'Start').click()
+    await button(page, 'Play').click()
     await expect(lesson).toBeVisible()
     expect(new URL(page.url()).pathname).toBe(`${TOPIC}/tec05/play`)
     // For a screen reader and the keyboard too, there is only the lesson: Tab goes round in it.
@@ -181,7 +181,7 @@ for (const [width, height, name] of [[390, 844, 'phone'], [820, 1180, 'tablet'],
     await button(page, 'Done').click()
     await expect(lesson).toHaveCount(0)
     expect(new URL(page.url()).pathname).toBe(`${TOPIC}/tec05`)
-    await expect(button(page, 'Start')).toBeFocused()
+    await expect(button(page, 'Play again')).toBeFocused()
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
   })
@@ -195,7 +195,7 @@ test('×, Escape and Back each leave the lesson and keep what was played', async
   await page.goto(`${TOPIC}/phy14`)
   const ways: [string, () => Promise<unknown>][] = [['×', () => page.getByRole('button', { name: 'Close' }).click()], ['Escape', () => page.keyboard.press('Escape')], ['Back', () => page.goBack()]]
   for (const [i, [, leave]] of ways.entries()) {
-    await button(page, 'Start').click()
+    await button(page, 'Play').click()
     // It opens on the first round not played.
     await expect(page.locator('#round-title')).toHaveText(saved[i].title!)
     await button(page, 'I know this').click()
@@ -210,7 +210,7 @@ test('×, Escape and Back each leave the lesson and keep what was played', async
   await page.goto(`${TOPIC}/att17/play`)
   await expect(page.locator('#round-title')).toHaveText(rounds[0].title!)
   await page.getByRole('button', { name: 'Close' }).click()
-  await expect(button(page, 'Start')).toBeVisible()
+  await expect(button(page, 'Play')).toBeVisible()
   expect(new URL(page.url()).pathname).toBe(`${TOPIC}/att17`)
   expect(unexpected).toEqual([])
 })

@@ -22,7 +22,7 @@ function backend(played: string[] = [], best: Record<string, number> = {}) {
   const sent: { p_round_id: string; p_best: number }[] = []
   server.use(
     table('profiles', [{ id: 'p', user_id: me.id, role: 'player', full_name: 'Bukayo Saka' }]),
-    table('player_details', [{ current_club: null, age_group: 'U16' }]),
+    table('player_details', [{ current_club: null, age_group: 'U16', date_of_birth: '2009-06-22' }]),
     table('squad_players', [{ id: 'sq-1000', coach_user_id: 'coach-1000', age_group: 'U16', status: 'active' }]),
     table('matches', []), table('coach_assessments', []), table('game_for_family', []), table('game_review_for_family', []),
     table('game_for_player', []), table('event_absences', []), table('report_for_player', []),
@@ -48,14 +48,23 @@ function backend(played: string[] = [], best: Record<string, number> = {}) {
   return { saved, sent }
 }
 
-/** Opens a topic on a round: every round before it is played already. */
+/** Opens a topic on a round: every round before it is played already. With only its practice left a topic is done and
+ *  opens from the start again (TRAK-1017), so the round before a practice is answered here, on the way to it. */
 async function openAt<T extends 'pitch' | 'guess' | 'do'>(id: string, type: T, best: Record<string, number> = {}) {
   const c = await loadCurriculum()
   const topic = topicById(c, id)!
   const at = topic.rounds.findIndex(r => r.type === type)
-  const sent = backend(topic.rounds.slice(0, at).map(r => r.id), best)
+  const sent = backend(topic.rounds.slice(0, type === 'do' ? at - 1 : at).map(r => r.id), best)
   const path = `/player/development/play-it-right/topic/${id}/play`
   renderApp(path)
+  if (type === 'do') {
+    const before = topic.rounds[at - 1] as RoundOf<'call'>
+    await heading(before.title)
+    await press(before.options[0].text)
+    await press('Next')
+    await waitFor(() => expect(sent.saved).toHaveLength(1))
+    sent.saved.length = 0
+  }
   return { c, topic, path, ...sent, round: topic.rounds[at] as RoundOf<T> }
 }
 const press = (name: string | RegExp) => userEvent.click(screen.getByRole('button', { name }))
@@ -240,15 +249,16 @@ describe('TRAK-1000: beat your best', () => {
   }, 30_000)
 
   it('Stop ends the minute early, and an old minute is forgotten', async () => {
-    const { path } = await openAt('tec05', 'do')
+    const { path, topic } = await openAt('tec05', 'do')
     await heading('Now try it')
     await press('Start one minute')
     expect(screen.getByText('Count your clean gates')).toBeInTheDocument()
     await press('Stop')
     await heading('How many clean gates?')
     cleanup()
+    // No minute to go back to, and all but the practice played: it opens from the start.
     renderApp(path)
-    await heading('Now try it')
+    await heading((topic.rounds[0] as RoundOf<'clock'>).title)
   }, 30_000)
 
   it('a practice with nothing to count ends on Done, as before', async () => {

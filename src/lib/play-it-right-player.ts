@@ -3,7 +3,8 @@ import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
 import { differenceInCalendarWeeks } from 'date-fns'
 import { MOMENTS, PARTS, type Moment, type Part } from '@/lib/library/play-it-right'
-import { loadCurriculum } from '@/lib/library/curriculum'
+import { loadCurriculum, maySee } from '@/lib/library/curriculum'
+import { ageFromDateOfBirth } from '@/lib/consent'
 
 /* TRAK-776 (Stats and Development 3/6, index TRAK-773): Play It Right for players, in Development. The old weekly plan
    has 18 weeks, each on one part of the code (week 1 Commitment, 2 Behaviour and attitude, 3 Sportsmanship…, week 7
@@ -50,6 +51,23 @@ export const LESSON = `${PLAY_IT_RIGHT}/topic/:topicId/play`
 export const lessonPath = (topicId: string) => `${topicPath(topicId)}/play`
 export const useCurriculum = () =>
   useQuery({ queryKey: ['play-it-right-curriculum'], queryFn: loadCurriculum, staleTime: Infinity, networkMode: 'always' })
+
+/** TRAK-1017: what decides which topics they see (maySee): their age, and whether a squad has them as a goalkeeper. */
+export const useTopicPlayer = (userId: string | undefined) => useQuery({
+  queryKey: ['play-it-right-player', userId],
+  enabled: !!userId,
+  staleTime: 60_000,
+  queryFn: async ({ signal }): Promise<Parameters<typeof maySee>[1]> => {
+    const [details, squads] = await Promise.all([
+      supabase.from('player_details').select('date_of_birth').eq('user_id', userId!).abortSignal(signal).maybeSingle(),
+      supabase.from('squad_players').select('position').eq('linked_player_id', userId!).eq('status', 'active').abortSignal(signal),
+    ])
+    if (details.error) throw details.error
+    if (squads.error) throw squads.error
+    const born = details.data?.date_of_birth
+    return { age: born ? ageFromDateOfBirth(born) : null, position: squads.data.some(s => s.position === 'Goalkeeper') ? 'Goalkeeper' : null }
+  },
+})
 
 /** The homework's part and its five moments, in the order the coach's send stored them (TRAK-892's
  *  my_play_it_right_homework: only the player it was sent to reads it). Null when there's none. */

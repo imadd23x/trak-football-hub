@@ -123,8 +123,8 @@ export function FamilyMatch({ event, changes, updated, child, as, back, under, c
   const logistics = <div className="grid gap-4 pt-4"><section className={`${CARD} grid gap-4`}><EventDetails event={event} changes={changes} bare />{cantMakeIt}</section>{children}</div>
 
   return <ArcProvider link={RouterLink}>
-    {/* On a laptop the trail is the top bar's and a family page has no actions, so the header's own top row folds away. */}
-    <PageHeader className="[--ph-bleed:1.25rem] tablet:[--ph-bleed:2rem] laptop:![--ph-bar:0px]" top={wide ? `${TOP_BAR}px` : '0px'}
+    {/* On a laptop the trail is the top bar's; TRAK-982: the title and its status stay under it, as the coach's match page. */}
+    <PageHeader className="[--ph-bleed:1.25rem] tablet:[--ph-bleed:2rem]" top={wide ? `${TOP_BAR}px` : '0px'} actionsAt={wide && inTopBar ? 'title' : 'bar'}
       title={title} status={updated && !cancelled ? <span className="flex flex-wrap items-center gap-2">{status}{updated}</span> : status}
       crumbs={inTopBar ? undefined : <BackTrail current={title} crumbs={[crumb]} />}
       details={<>

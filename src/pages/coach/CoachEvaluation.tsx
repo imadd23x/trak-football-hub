@@ -131,7 +131,7 @@ export default function CoachEvaluation() {
       <div className={WIDE_COLUMN}>
         {finding ? <div className="pt-5 pb-1"><CoachTrail current={t('nav:player')} parents={[{ label: t('seasonPlan:reports'), href: '/coach/evaluation' }]} /></div>
           : openName ? <div className="pt-5 pb-1"><CoachTrail current={openName} parents={[{ label: t('seasonPlan:reports'), href: '/coach/evaluation' }]} /></div>
-          : <PageTop title={t('seasonPlan:reports')} trail={<CoachTrail current={t('seasonPlan:reports')} />} below={period} />}
+          : <PageTop menu title={t('seasonPlan:reports')} trail={<CoachTrail current={t('seasonPlan:reports')} />} below={period} />}
         {body}
       </div>
       <NavBar role="coach" activeTab={location.pathname} onNavigate={navigate} />

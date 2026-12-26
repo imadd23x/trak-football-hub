@@ -197,7 +197,6 @@ do what its row says.
 
 | Rule | Issue | Until it lands |
 |---|---|---|
-| One page header | TRAK-982 | Coach: `PageTop`. Other roles: reuse that role's nearest header. Don't draw a ninth |
 | Skeletons on every page | TRAK-990 | A new page loads with a skeleton now |
 | Signed-out pages | TRAK-976 | Reuse the pieces above; don't add to the pages' own styles |
 

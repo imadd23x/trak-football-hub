@@ -66,7 +66,7 @@ export default function CoachSentTasks() {
         <PageTop title={title} pill={<SquadBadge>{coachSquad.everySquad ? t('coachHome:allSquads') : squadName(coachSquad.squad)}</SquadBadge>} />
         <div className="grid gap-6">
           <section aria-labelledby="new-task" className={`grid gap-4 ${CARD}`}>
-            <h2 id="new-task" className={SECTION_LABEL}>{t('coachTasks:newTask')}</h2>
+            <h2 id="new-task" className={`${SECTION_LABEL} laptop:scroll-mt-[148px]`}>{t('coachTasks:newTask')}</h2>
             <CoachTaskCompose className="grid gap-4" onSent={() => void sent.refetch()} start={state?.playItRight ? { squad: state.playItRight } : undefined} />
           </section>
           {idp && <SentHomework coachId={user?.id} inSquad={coachSquad.inSquad} />}

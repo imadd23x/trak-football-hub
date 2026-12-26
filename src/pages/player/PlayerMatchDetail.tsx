@@ -7,6 +7,7 @@ import { BackTrail } from '@/components/trak/standard/BackTrail'
 import { INNER_TITLE } from '@/components/coach/PageTop'
 import { FamilyLook, useFrameTrail } from '@/components/trak/FamilyFrame'
 import { MatchOutline } from '@/components/trak/FamilyOutlines'
+import { Bone } from '@/components/trak/Outline'
 import { scoreToBand } from '@/lib/rating-engine'
 import { parentMatchHref } from '@/lib/parent-data'
 import { useReviews } from '@/lib/games/reviews'
@@ -26,7 +27,7 @@ function FrameTrail({ title }: { title: string }) {
 }
 
 /** TRAK-855: the trail other pages have, on a phone; on a laptop it's in the top bar. */
-function MatchTrail({ role, title, heading = false }: { role: 'player' | 'parent'; title: string; heading?: boolean }) {
+function MatchTrail({ role, title, heading = false, loading = false }: { role: 'player' | 'parent'; title: string; heading?: boolean; loading?: boolean }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const list = `/${role}/matches`
@@ -34,6 +35,7 @@ function MatchTrail({ role, title, heading = false }: { role: 'player' | 'parent
     <BackTrail current={title} crumbs={[{ label: t(role === 'parent' ? 'nav:events' : 'nav:matches'), href: list,
       onClick: click => { click.preventDefault(); navigate(list) } }]} />
     {heading && <h1 className={INNER_TITLE}>{title}</h1>}
+    {loading && <Bone className="h-[31px] w-52 max-w-full tablet:h-[35px]" />}
   </div>
 }
 
@@ -42,7 +44,7 @@ export function MatchDetailLoading({ role }: { role: 'player' | 'parent' }) {
   const navigate = useNavigate()
   const inTopBar = !!useContext(FamilyLook).trail
   return <MobileShell>
-    <div className="pt-6 pb-24 space-y-3">{!inTopBar && <MatchTrail role={role} title="…" />}<MatchOutline /></div>
+    <div className="pt-6 pb-24 space-y-3">{!inTopBar && <MatchTrail role={role} title="…" loading />}<MatchOutline /></div>
     <NavBar role={role} activeTab={`/${role}/matches`} onNavigate={navigate} />
   </MobileShell>
 }

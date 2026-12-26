@@ -96,7 +96,7 @@ function AccountSettings({ userId }: { userId: string }) {
       <div className={`${role === 'coach' ? ONE_COLUMN : 'mx-auto w-full trak-one px-5 laptop:px-8 pt-5'} pb-24`}>
         {/* TRAK-422 (Kostas, 13 Nov): the one coach page title, with the avatar that opens the menu on a phone. An
             opened row has the trail instead: on a phone its way back, on a laptop the top bar's "Settings / Language". */}
-        {role === 'coach' && <PageTop title={title} menu={!opened} trail={opened && <CoachTrail current={opened.label} />} />}
+        {role === 'coach' && <PageTop title={title} trail={opened && <CoachTrail current={opened.label} />} />}
         {/* A player's, parent's or academy's way back (TRAK-259). TRAK-982: an opened page's, to the page it names (their
             Profile, or Settings from an opened row), and the title under it, not centred. */}
         {role !== 'coach' && <div className="mb-4 grid gap-1">

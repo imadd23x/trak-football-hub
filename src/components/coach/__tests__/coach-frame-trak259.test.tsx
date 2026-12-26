@@ -124,17 +124,18 @@ describe('TRAK-259: the coach\'s frame', { timeout: 20_000 }, () => {
     }
   })
 
-  // TRAK-433 (Imad, 16 Nov): every coach page has the avatar on a phone, inner Training pages included.
+  // TRAK-982 (23 Dec): an opened page has the chevron with the name of the page it returns to, and no avatar. It replaces
+  // TRAK-433 (Imad, 16 Nov), which gave the inner Training pages the avatar too.
   // TRAK-935: My drills' page is gone (it opens Saved drills on the Drills page, as drills/all opens Drills).
   const TRAINING_INNER = ['/coach/training/past', '/coach/training/drills/all']
 
-  it('TRAK-433: on a phone the inner Training pages have the avatar that opens the menu too', async () => {
+  it('TRAK-982: on a phone the inner Training pages have the way back to Training, and no avatar', async () => {
     screenIs(false)
     server.use(rpc('feature_on', ({ p_feature }) => p_feature === 'events' || p_feature === 'training'))
     for (const path of TRAINING_INNER) {
       renderApp(path)
-      await userEvent.click(await screen.findByRole('button', { name: 'Open menu' }, { timeout: 5000 }))
-      expect(await screen.findByRole('dialog', { name: 'Menu' })).toBeInTheDocument()
+      expect(await screen.findByRole('link', { name: 'Training' }, { timeout: 5000 })).toHaveAttribute('href', '/coach/training')
+      expect(screen.queryByRole('button', { name: 'Open menu' })).toBeNull()
       cleanup()
     }
   })

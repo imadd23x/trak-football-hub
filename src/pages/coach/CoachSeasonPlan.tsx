@@ -22,7 +22,7 @@ import { ShareStep } from '@/components/coach/season-plan/ShareStep'
 import { JoiningCount } from '@/components/coach/season-plan/ReflectionParts'
 import { useFeature } from '@/components/trak/parked'
 import { PlanView, SeasonPlanOutline } from '@/components/coach/season-plan/PlanView'
-import { PlanEdit } from '@/components/coach/season-plan/PlanEdit'
+import { isPart, PLAN_PARTS, PlanEdit } from '@/components/coach/season-plan/PlanEdit'
 import { SeasonObjectivesEditor } from '@/components/coach/season-plan/SeasonObjectivesEditor'
 import { EvaluationRhythm } from '@/components/coach/season-plan/EvaluationRhythm'
 import { firstDateLine, rhythmOf, type EvalEvery } from '@/lib/evaluation'
@@ -106,9 +106,10 @@ export default function CoachSeasonPlan() {
         {/* An edit screen has its own heading, and Cancel as its way out (TRAK-422: under the same trail, 20 px down). */}
         {/* View plan draws its own header (TRAK-845: Share only when there is something new to share). */}
         {shared && user && loaded && !editing && step === 0 ? null
-          : editing && (shared || loading) ? <CoachTrail className="mt-5" current={t('nav:seasonPlan')} />
+          : editing && (shared || loading) ? <CoachTrail className="mt-5" current={isPart(editing) ? t(PLAN_PARTS[editing]) : t('nav:seasonPlan')}
+            steps={[{ label: t('nav:seasonPlan'), href: '/coach/season-plan' }]} />
           // TRAK-378: on a phone the avatar opens the side menu, where the squad picker is (TRAK-376).
-          : <PageTop title={t('nav:seasonPlan')} trail={<CoachTrail current={t('nav:seasonPlan')} />}
+          : <PageTop menu title={t('nav:seasonPlan')} trail={<CoachTrail current={t('nav:seasonPlan')} />}
             // TRAK-884: the shared pill's place while the plan loads (on a phone it's under the title).
             pill={loading && step === 0 && <Bone className="h-[26px] w-36 rounded-full" />}
             below={loading ? step !== 0 && <span className="-mt-1"><BoneText className="w-32 text-caption" /></span> : squad && !failed && <p className="-mt-1 flex items-center gap-2 text-caption text-ink-3">

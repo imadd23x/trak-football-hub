@@ -58,7 +58,7 @@ export function AnnouncementForm({ squads, picked, known, onPosted, inPopup = fa
 
   return (
     <section aria-labelledby={inPopup ? undefined : 'new-announcement'} className={inPopup ? 'grid gap-4' : `grid gap-4 ${CARD}`}>
-      {!inPopup && <h2 id="new-announcement" className={SECTION_LABEL}>{t('coachTasks:newAnnouncement')}</h2>}
+      {!inPopup && <h2 id="new-announcement" className={`${SECTION_LABEL} laptop:scroll-mt-[148px]`}>{t('coachTasks:newAnnouncement')}</h2>}
       {squads.length >= 2 && <div className="arc-trak-field grid gap-1.5">
         <span aria-hidden="true">{t('nav:squad')}</span>
         <SegmentedControl label={t('nav:squad')} className={FILL} value={squad} onValueChange={change(setSquadPick)} options={squads.map(s => ({ value: s, label: s }))} />

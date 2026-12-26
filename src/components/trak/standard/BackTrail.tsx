@@ -35,7 +35,7 @@ export function BackTrail({ crumbs, current, label, className, style }: {
   if (!tablet) return up ? <div data-trail="" className={box} style={style}>
     {/* The chevron's tip sits on the page's edge; the link's 44 px height overhangs its row, so the title stays put. */}
     <Link to={up.href} onClick={up.onClick}
-      className="-my-1.5 -ml-1.5 inline-flex min-h-11 items-center gap-1 rounded-lg pr-2 text-body font-medium text-ink-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      className="-my-2 -ml-1.5 inline-flex min-h-11 items-center gap-1 rounded-lg pr-2 text-body font-medium text-ink-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
       <ChevronLeft size={20} strokeWidth={2} aria-hidden="true" />{up.label}
     </Link>
   </div> : null

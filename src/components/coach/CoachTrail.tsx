@@ -90,16 +90,17 @@ export function TrailLink({ crumb }: { crumb: Crumb }) {
 }
 
 /** The trail at the top of a page: where the coach came from, then `current`, this page's name. `parents` are the pages
- *  it sits under, after its nav row, for when nothing came before it (a link, a refresh). `style` can set Arc's text
- *  tokens, for a trail on a coloured header. On a laptop it shows in the frame's top bar instead (TRAK-347). */
-export function CoachTrail({ current, parents = [], className, style }: { current: string; parents?: Crumb[]; className?: string; style?: CSSProperties }) {
+ *  it sits under, after its nav row, for when nothing came before it (a link, a refresh). `steps` are the pages this one is
+ *  a step of (TRAK-982: Edit schedule, a step of Season plan), always right before it: a step shares its page's trail, so
+ *  the way back would skip them. `style` can set Arc's text tokens, for a trail on a coloured header. On a laptop it shows in the frame's top bar instead (TRAK-347). */
+export function CoachTrail({ current, parents = [], steps = [], className, style }: { current: string; parents?: Crumb[]; steps?: Crumb[]; className?: string; style?: CSSProperties }) {
   const location = useLocation()
   const trails = useContext(TrailContext)
   const back = useTrailBack()
-  const behind = trails?.behind(location.key) ?? [tabOf(location.pathname), ...parents]
+  const came = trails?.behind(location.key) ?? [tabOf(location.pathname), ...parents], behind = [...came, ...steps]
   // By what it says, not by the array: `parents` is written in place, so it is new on every render.
-  const shown = JSON.stringify(behind)
-  useEffect(() => { trails?.name(location.key, current, JSON.parse(shown) as Crumb[]) }, [trails, location.key, current, shown])
+  const shown = JSON.stringify(behind), shared = JSON.stringify(came)
+  useEffect(() => { trails?.name(location.key, current, JSON.parse(shared) as Crumb[]) }, [trails, location.key, current, shared])
   const topBar = trails?.topBar ?? null
   useEffect(() => {
     if (!topBar) return

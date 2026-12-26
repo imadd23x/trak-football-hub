@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { Suspense, createContext, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useNavigate, type NavigateOptions } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { NEW_EVENT, createDay } from '@/lib/create-day'
@@ -29,6 +29,7 @@ import { COACH_SCREEN_PATH } from '@/lib/coach-places'
 import { CoachTaskCompose } from '@/pages/coach/CoachTaskCompose'
 import { AnnouncementForm } from './AnnouncementForm'
 import { GiveAwardForm } from './GiveAwardForm'
+import { BLANK_AWARD, type AwardDraft } from '@/lib/player-awards'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { currentLanguage, useTranslation } from '@/lib/i18n'
 
@@ -99,16 +100,20 @@ export function QuickAdd({ onSaved }: { onSaved?: () => void; corner?: 'top' | '
   return null
 }
 
-/** The coach's "+". `bar`: round, in the phone's glass tab bar, growing upward. `top`: "+ Create" at a laptop's top right, growing down.
- *  `quiet`: white, on an opened page (design rules A7b); its menu and forms stay as they are. It is called Create on every screen. */
-export function CoachCreate({ placement, quiet, onSaved }: { placement: 'bar' | 'top'; quiet?: boolean; onSaved?: () => void }) {
+/** What Create's button draws: its menu, and the forms that grow out of it. */
+interface Create { view: string; rows: MorphRow[]; faces: MorphFace[]; show: (view: string) => void; choose: (id: string) => void; button: RefObject<HTMLButtonElement | null> }
+const CreateContext = createContext<Create | null>(null)
+
+/** TRAK-1028: Create's forms and its pop-up, around the frame that holds its button. A tablet turned swaps the top bar's
+ *  button for the tab bar's, and a form that lived in either went with it, with what was typed. `hasButton`: false on a
+ *  phone's page without a tab bar. */
+export function CoachCreateForms({ hasButton, onSaved, children }: { hasButton: boolean; onSaved?: () => void; children: ReactNode }) {
   const { user } = useAuth()
   const { t } = useTranslation()
   // TRAK-176: a new event belongs to the squad picked; wait until the squads are known.
   const coachSquad = useCoachSquad(user?.id)
   const queryClient = useQueryClient()
   const navigate = useNavigate()
-  const keyboard = useKeyboardInset()
   // Events switched off for the academy (TRAK-124): New event says "Coming soon", as Schedule does.
   const eventsOn = useFeature('events')
   // Coach–player P18: Send a task only where the academy's tasks switch is on.
@@ -121,9 +126,12 @@ export function CoachCreate({ placement, quiet, onSaved }: { placement: 'bar' | 
   const awardsOn = useFeature('awards')
   const { comingSoon } = useParked()
   const [view, setView] = useState<View>('fab')
-  const bar = placement === 'bar'
-  // The same test as the pop-up's own card (TRAK-450), so the two can't disagree.
-  const laptop = useSideMenuScreen()
+  // The same test as the pop-up's own card (TRAK-450), so the two can't disagree. TRAK-1028: a form open in the pop-up
+  // stays in it until it closes, whatever the screen's width becomes.
+  const wide = useSideMenuScreen(), formOpen = view !== 'fab' && view !== 'menu'
+  const [inPopUp, setInPopUp] = useState(false)
+  if (inPopUp !== (formOpen && (wide || inPopUp))) setInPopUp(!inPopUp)
+  const laptop = wide || inPopUp
   const createButton = useRef<HTMLButtonElement | null>(null)
   // Whatever opened a face: Create's menu row, or a page's Add match or Add training.
   const opener = useRef<HTMLElement | null>(null)
@@ -142,16 +150,21 @@ export function CoachCreate({ placement, quiet, onSaved }: { placement: 'bar' | 
   const [saving, setSaving] = useState(false)
   // Imad, 24 Oct: a new event's squad, chosen here; until then the squad last picked. null is every squad.
   const [squadPick, setSquadPick] = useState<string | null | undefined>(undefined)
+  const [award, setAward] = useState<AwardDraft>(BLANK_AWARD)
   const squad = squadPick === undefined ? coachSquad.squad : squadPick
 
   // TRAK-424: New event opens on the day picked in Schedule's calendar, else today.
   const show = useCallback((next: string) => {
     setError(null)
     if (next === 'event') { const day = createDay() ?? localTodayISO(); setDate(day); setRepeat(blankRepeat(day)) }
+    if (next === 'award') setAward(BLANK_AWARD)
     if (next !== 'fab' && next !== 'menu') opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     setView(next as View)
   }, [])
   const close = () => show('fab')
+  // A form that grew out of the button goes with it, as on a page without a tab bar.
+  const adrift = formOpen && !laptop && !hasButton
+  useEffect(() => { if (adrift) show('fab') }, [adrift, show])
   // TRAK-689: Matches' Add match and Training's Add training open New event here, with their type.
   useEffect(() => {
     const open = (event: Event) => { if (!eventsOn) return comingSoon(); setKind((event as CustomEvent<Kind>).detail); show('event') }
@@ -230,7 +243,7 @@ export function CoachCreate({ placement, quiet, onSaved }: { placement: 'bar' | 
   ]
 
   // In the tab bar the pickers open upward: opening down ran off the screen (Imad, 16 Oct).
-  const pickers = `space-y-3 ${bar ? `[&_[role=listbox]]:top-auto [&_[role=listbox]]:bottom-[calc(100%+6px)] [&_[role=listbox]]:origin-bottom
+  const pickers = `space-y-3 ${!laptop ? `[&_[role=listbox]]:top-auto [&_[role=listbox]]:bottom-[calc(100%+6px)] [&_[role=listbox]]:origin-bottom
     [&_[aria-label$=calendar]]:top-auto [&_[aria-label$=calendar]]:bottom-[calc(100%+8px)] [&_[aria-label$=calendar]]:origin-bottom-left` : ''}`
 
   const eventFace = <div className={pickers}>
@@ -275,11 +288,9 @@ export function CoachCreate({ placement, quiet, onSaved }: { placement: 'bar' | 
       </div>}
   </div>
 
-  // TRAK-406: "+ Create" is as wide as its word in the language showing ("+ Δημιουργία" is wider), at least 104 px.
-  const topWidth = useTopButtonWidth(t('nav:create'))
   const faces: MorphFace[] = [{ id: 'event', title: t('coachSchedule:newEvent'), content: eventFace },
     ...(laptop ? [{ id: 'task', title: t('coachTasks:sendTask'), content: <CoachTaskCompose className={pickers} onSent={close} /> }] : []),
-    { id: 'award', title: t('coachTasks:giveAnAward'), content: <GiveAwardForm className={pickers} onGiven={close} /> },
+    { id: 'award', title: t('coachTasks:giveAnAward'), content: <GiveAwardForm className={pickers} draft={award} onDraft={setAward} onGiven={close} /> },
     // Posted: the pop-up closes, and Announcements reads its list again when it next shows.
     ...(laptop ? [{ id: 'announcement', title: t('coachTasks:newAnnouncement'), content: <AnnouncementForm inPopup squads={coachSquad.squads}
       picked={coachSquad.squad} known={coachSquad.ready} onPosted={() => { close(); void queryClient.invalidateQueries({ queryKey: ['coach-announcements'] }) }} /> }] : []),
@@ -291,17 +302,29 @@ export function CoachCreate({ placement, quiet, onSaved }: { placement: 'bar' | 
   // While a face is in the pop-up, the button stays closed behind it.
   const dialogFace = faces.find(face => face.id === view && inDialog(face.id))
   const returnFocus = useReturnFocus(opener, createButton)
-  return <>
-    <ActionMorph label={t('nav:create')} anchor={bar ? 'bottom' : 'top'} lift={bar ? keyboard : 0}
-      // At the top the root needs a size of its own: in the bar the slot gives it one.
-      className={[bar ? '' : 'arc', quiet ? 'create-quiet' : ''].join(' ').trim() || undefined} style={bar ? undefined : { width: topWidth, height: 44 }} rows={rows}
-      view={dialogFace ? 'fab' : view} onViewChange={show} onSelect={choose} buttonRef={createButton}
-      faces={faces.filter(face => !inDialog(face.id))}
-      trigger={bar
-        ? <Plus size={22} strokeWidth={2.2} aria-hidden="true" />
-        : <><Plus size={16} strokeWidth={2.2} aria-hidden="true" />{t('nav:create')}</>} />
+  return <CreateContext.Provider value={{ view: dialogFace ? 'fab' : view, rows, faces: faces.filter(face => !inDialog(face.id)), show, choose, button: createButton }}>
+    {children}
     <CreateDialog face={dialogFace} onClose={close} returnFocusTo={returnFocus} />
-  </>
+  </CreateContext.Provider>
+}
+
+/** The coach's "+". `bar`: round, in the phone's glass tab bar, growing upward. `top`: "+ Create" at a laptop's top right, growing down.
+ *  `quiet`: white, on an opened page (design rules A7b); its menu and forms stay as they are. It is called Create on every screen. */
+export function CoachCreate({ placement, quiet }: { placement: 'bar' | 'top'; quiet?: boolean }) {
+  const { t } = useTranslation()
+  const create = useContext(CreateContext)
+  const keyboard = useKeyboardInset()
+  const bar = placement === 'bar'
+  // TRAK-406: "+ Create" is as wide as its word in the language showing ("+ Δημιουργία" is wider), at least 104 px.
+  const topWidth = useTopButtonWidth(t('nav:create'))
+  if (!create) return null
+  return <ActionMorph label={t('nav:create')} anchor={bar ? 'bottom' : 'top'} lift={bar ? keyboard : 0}
+    // At the top the root needs a size of its own: in the bar the slot gives it one.
+    className={[bar ? '' : 'arc', quiet ? 'create-quiet' : ''].join(' ').trim() || undefined} style={bar ? undefined : { width: topWidth, height: 44 }} rows={create.rows}
+    view={create.view} onViewChange={create.show} onSelect={create.choose} buttonRef={create.button} faces={create.faces}
+    trigger={bar
+      ? <Plus size={22} strokeWidth={2.2} aria-hidden="true" />
+      : <><Plus size={16} strokeWidth={2.2} aria-hidden="true" />{t('nav:create')}</>} />
 }
 
 /** TRAK-711: Create's pop-up on a laptop, filled with one of its faces. Escape, Close and a press outside shut it,

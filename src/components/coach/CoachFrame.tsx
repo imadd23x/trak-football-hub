@@ -10,7 +10,7 @@ import { Avatar } from '@/components/arc/avatar/avatar'
 import { SidebarRail, type RailEntry } from '@/components/arc/blocks/sidebar-rail/sidebar-rail'
 import { GlassTabBar } from '@/components/arc/glass-tabbar/glass-tabbar'
 import { CoachAlertsBell } from '@/components/coach/CoachAlertsBell'
-import { CoachCreate } from '@/components/coach/QuickAdd'
+import { CoachCreate, CoachCreateForms } from '@/components/coach/QuickAdd'
 import { CoachFrameContext, useCoachFrame, type CoachFrame as Frame } from '@/components/coach/coach-frame-context'
 import { SquadSwitcher } from '@/components/coach/SquadSwitcher'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
@@ -122,7 +122,7 @@ function Framed({ userId, name }: { userId: string; name: string }) {
   // TRAK-430: on every page, the barless ones too, or the rows under it jump (8 px with one squad, 64 px with two).
   const switcher = <SquadSwitcher coachId={userId} />
 
-  return <CoachFrameContext.Provider value={frame}><CoachTrailProvider tabs={tabs} topBar={wide ? setTrail : null}>
+  return <CoachFrameContext.Provider value={frame}><CoachTrailProvider tabs={tabs} topBar={wide ? setTrail : null}><CoachCreateForms hasButton={wide || !barred} onSaved={saved}>
     <SidebarRail label={club} title={trail?.current ?? (screen ? tabOf(pathname).label : title)} narrow={!wide}
       trail={trail?.crumbs.map(crumb => <TrailLink key={crumb.href} crumb={crumb} />)} sheetOpen={sheetOpen} onSheetOpenChange={setSheetOpen} onWidthChange={setRail}
       brand={{ name: club, logo: <Avatar name={club} src={identity?.logo ?? undefined} size="sm" /> }}
@@ -130,7 +130,7 @@ function Framed({ userId, name }: { userId: string; name: string }) {
       profile={{ name, detail: identity?.role ?? undefined, avatar: <Avatar name={name} src={photo ?? undefined} size="sm" /> }}
       active={screen ?? ''} onSelect={select} foldKey="trak.coach.railFolded" float
       afterBrand={switcher}
-      actions={<><CoachAlertsBell coachId={userId} /><CoachCreate placement="top" quiet={openedPage(pathname)} onSaved={saved} /></>}>
+      actions={<><CoachAlertsBell coachId={userId} /><CoachCreate placement="top" quiet={openedPage(pathname)} /></>}>
       {/* TRAK-617: every coach screen draws a player with the avatar the coach selected. */}
       <PlayerAvatarsProvider coachId={userId}><Suspense fallback={<div className="min-h-screen bg-ground" />}><Outlet /></Suspense></PlayerAvatarsProvider>
     </SidebarRail>
@@ -146,9 +146,9 @@ function Framed({ userId, name }: { userId: string; name: string }) {
           ...(games ? [{ value: 'games', label: t('nav:matches'), icon: <PitchIcon /> }] : []),
           ...(training ? [{ value: 'training', label: t('nav:training'), icon: <TrafficCone /> }] : []),
         ]}
-        actionNode={<CoachCreate placement="bar" quiet={openedPage(pathname)} onSaved={saved} />} />
+        actionNode={<CoachCreate placement="bar" quiet={openedPage(pathname)} />} />
     </div>}
-  </CoachTrailProvider></CoachFrameContext.Provider>
+  </CoachCreateForms></CoachTrailProvider></CoachFrameContext.Provider>
 }
 
 /** The coach's avatar at the top left of a phone page: it opens the side menu. A laptop has the sidebar instead. */

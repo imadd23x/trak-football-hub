@@ -50,7 +50,7 @@ export const RULES = [
     find: all(/text-\[|(?<![\w-])text-(?:xs|sm|base|lg|[2-9]?xl)(?![\w-])|font-kit[^'"`]*\btext-(?:note|meta|caption|body|heading|card|title|figure)\b/g) },
   { name: 'Weights', ceiling: 0, use: 'font-normal, font-medium, font-semibold or font-extrabold',
     find: all(/(?<![\w-])font-(?:thin|extralight|light|bold|black)(?![\w-])/g) },
-  { name: 'Headings', ceiling: 110, use: 'SectionLabel, SECTION_LABEL on its own element, or the title of a SectionCard', skip: [STANDARD],
+  { name: 'Headings', ceiling: 109, use: 'SectionLabel, SECTION_LABEL on its own element, or the title of a SectionCard', skip: [STANDARD],
     // The shared class has other names (TRAK-981), some of them a file's own. A heading only a screen reader meets has no look.
     find: ({ code }) => {
       const own = [...code.matchAll(/const (\w+) = (?:SECTION_LABEL|familyH2)\b/g)].map(match => match[1])

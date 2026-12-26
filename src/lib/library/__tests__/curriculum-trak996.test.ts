@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { loadCurriculum, maySee, roundById, topicById, topicsOf, weekOf, type Curriculum, type Round, type RoundOf } from '../curriculum'
+import { loadCurriculum, maySee, roundById, topicById, topicDone, topicsOf, weekOf, whyBeyondIdea, type Curriculum, type Round, type RoundOf } from '../curriculum'
 
 /* TRAK-996 (Play It Right, new content 1/12): the new topics, and the rules their file has to keep. */
 
@@ -143,5 +143,25 @@ describe('TRAK-996: which topics a player sees', () => {
     const goalkeeping = topicById(c, 'tec13')!
     expect(maySee(goalkeeping, { age: 14, position: 'Goalkeeper' })).toBe(true)
     for (const position of ['Defender', 'Midfielder', 'Attacker', null]) expect(maySee(goalkeeping, { age: 14, position })).toBe(false)
+  })
+})
+
+describe('TRAK-1017: what a topic\'s own page needs', () => {
+  it('is done once every round but the practice is played', () => {
+    const topic = topicById(c, 'tec05')!, ids = topic.rounds.map(r => r.id), practice = topic.rounds.find(r => r.type === 'do')!.id
+    expect(topicDone(topic, new Set(ids))).toBe(true)
+    expect(topicDone(topic, new Set(ids.filter(id => id !== practice)))).toBe(true)
+    expect(topicDone(topic, new Set(ids.slice(1)))).toBe(false)
+    expect(topicDone(topic, new Set())).toBe(false)
+  })
+
+  it('never says the idea a second time in why it matters', () => {
+    const words = (s: string) => s.toLowerCase().replace(/[^a-z' ]/g, '').trim()
+    for (const topic of c.topics) expect(words(whyBeyondIdea(topic)), topic.id).not.toContain(words(topic.idea))
+    expect(whyBeyondIdea(topicById(c, 'tec05')!)).toBe(topicById(c, 'tec05')!.why)
+    // After it, before it, and nothing more than it.
+    expect(whyBeyondIdea(topicById(c, 'att17')!)).toBe('It is never your fault.')
+    expect(whyBeyondIdea(topicById(c, 'phy14')!)).toBe('After a knock to the head, the player is often the last one to know something is wrong.')
+    expect(whyBeyondIdea(topicById(c, 'att19')!)).toBe('')
   })
 })

@@ -21,7 +21,7 @@ function backend(played: string[] = []) {
   const saved: unknown[] = []
   server.use(
     table('profiles', [{ id: 'p', user_id: me.id, role: 'player', full_name: 'Bukayo Saka' }]),
-    table('player_details', [{ current_club: null, age_group: 'U16' }]),
+    table('player_details', [{ current_club: null, age_group: 'U16', date_of_birth: '2009-06-22' }]),
     table('squad_players', [{ id: 'sq-999', coach_user_id: 'coach-999', age_group: 'U16', status: 'active' }]),
     table('matches', []), table('coach_assessments', []), table('game_for_family', []), table('game_review_for_family', []),
     table('game_for_player', []), table('event_absences', []), table('report_for_player', []),

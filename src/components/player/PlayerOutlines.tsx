@@ -125,13 +125,25 @@ export function MomentOutline() {
   </PageOutline>
 }
 
-/** A topic's start: the way back, its pixel player, its name, its idea, why it matters, Start. */
+/** TRAK-1017: a topic's card, the art over its words on a phone and beside them on a laptop. */
+export const TOPIC_CARD = 'grid overflow-hidden laptop:grid-cols-2'
+export const TOPIC_ART = 'h-[230px] laptop:h-auto laptop:min-h-[400px]'
+
+/** A topic's page: its card (the art, the area, the name, the idea, why, Play), then what good looks like. */
 export function TopicOutline() {
-  return <PageOutline className="max-w-[640px] gap-5 laptop:gap-5">
-    <span className="flex h-11 items-center"><BoneText className="w-28 text-body" /></span>
-    <Bone className={ART} /><Bone className="h-11 w-60" /><BoneText className="w-72 text-heading leading-snug" />
-    <span className="grid"><BoneText className="w-full text-body leading-snug" /><BoneText className="w-2/3 text-body leading-snug" /></span>
-    <Bone className="h-11 w-24 rounded-full" />
+  return <PageOutline className="pb-0 laptop:gap-6">
+    <div className={cn(CARD_EDGE, TOPIC_CARD)}>
+      <Bone className={cn('rounded-none', TOPIC_ART)} />
+      <div className="grid content-center gap-4 p-5 laptop:p-6">
+        <span className="grid gap-2"><BoneText className="min-h-[22px] w-20 text-caption" /><Bone className="h-11 w-52" /></span>
+        <span className="grid"><BoneText className="w-full text-heading leading-snug" /><BoneText className="w-1/2 text-heading leading-snug laptop:hidden" /></span>
+        <span className="grid"><BoneText className="w-full text-body leading-snug" /><BoneText className="w-2/3 text-body leading-snug" /></span>
+        <Bone className="h-12 w-full rounded-full laptop:w-40" />
+      </div>
+    </div>
+    <BoneSection><div className={cn(CARD, 'grid gap-3')}>
+      {['w-56', 'w-40', 'w-64'].map(width => <span key={width} className="flex items-center gap-3"><Bone className="size-[18px] flex-none rounded-full" /><BoneText className={cn('text-body leading-snug', width)} /></span>)}
+    </div></BoneSection>
   </PageOutline>
 }
 

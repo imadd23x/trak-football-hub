@@ -19,7 +19,7 @@ async function backend(context: BrowserContext, unexpected: string[], contacts: 
   const rows: Record<string, unknown> = {
     '/rest/v1/profiles': [{ user_id: PLAYER, id: PLAYER, role: 'player', full_name: 'Rodri Hernández' }],
     '/rest/v1/squad_players': [{ id: 'sq-1001', coach_user_id: 'coach-1001', age_group: 'U16', status: 'active', shirt_number: 16, player_reflections: [{ report_day: null }] }],
-    '/rest/v1/player_details': { shirt_number: null },
+    '/rest/v1/player_details': { shirt_number: null, date_of_birth: '2009-06-22' },
     '/rest/v1/rpc/my_consent_status': { required: false, granted: true, invited_parent: null },
     '/rest/v1/rpc/my_session_is_live': true,
     '/rest/v1/rpc/feature_on': false,
@@ -63,8 +63,8 @@ for (const [width, height, name] of [[360, 640, 'phone'], [1440, 900, 'laptop'],
     await expect(calls).toHaveCount(3, { timeout: 15_000 })
     const check = async (shot: string) => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), shot).toBeLessThanOrEqual(0)
-      // Scrolled to the end, each takes a tap in its middle and is at least 44 px high.
-      await page.evaluate(() => { const lesson = document.querySelector('[data-lesson-body]'); if (lesson) lesson.scrollTop = lesson.scrollHeight; else window.scrollTo(0, document.documentElement.scrollHeight) })
+      // Scrolled to them, each takes a tap in its middle and is at least 44 px high.
+      await page.evaluate(() => { const lesson = document.querySelector('[data-lesson-body]'); if (lesson) lesson.scrollTop = lesson.scrollHeight; else document.querySelector('section[aria-labelledby] a[href^="tel:"]')!.closest('section')!.scrollIntoView({ block: 'center' }) })
       await page.waitForTimeout(500)
       expect(await calls.evaluateAll(links => links.flatMap(a => {
         const b = a.getBoundingClientRect(), hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)
@@ -76,7 +76,7 @@ for (const [width, height, name] of [[360, 640, 'phone'], [1440, 900, 'laptop'],
     await page.screenshot({ path: `test-results/trak1001-${name}-help-top.png` })
     await check('help')
     expect(await calls.evaluateAll(links => links.map(a => a.getAttribute('href')))).toEqual(['tel:+302100000001', 'tel:00001', 'tel:112'])
-    await page.getByRole('button', { name: 'Start' }).click()
+    await page.getByRole('button', { name: 'Play', exact: true }).click()
     await expect(page.locator('#round-title')).toHaveText('Low for weeks')
     await page.waitForTimeout(400)
     await check('help-round')

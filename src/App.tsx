@@ -75,9 +75,9 @@ const PlayerSeason = lazy(() => import("./pages/player/PlayerSeason"));
 const PlayerFrameObjectives = lazy(() => import("./pages/player/PlayerFrameObjectives"));
 const PlayerFrameReports = lazy(() => import("./pages/player/PlayerFrameReports"));
 const PlayerFrameDevelopment = lazy(() => import("./pages/player/PlayerFrameDevelopment"));
-const PlayerFramePlayItRight = lazy(() => import("./pages/player/PlayerFramePlayItRight"));
+const PlayItRight = lazy(() => import("./pages/player/PlayItRight"));
 const PlayItRightTopic = lazy(() => import("./pages/player/PlayItRightTopic"));
-const PlayItRightHomework = lazy(() => import("./pages/player/PlayerFramePlayItRight").then(m => ({ default: m.PlayItRightHomework })));
+const PlayItRightHomework = lazy(() => import("./pages/player/PlayItRightHomework"));
 const PlayerFullReport = lazy(() => import("./pages/player/PlayerFullReport"));
 const DetailOverListCheck = lazy(() => import("./pages/player/DetailOverListCheck"));
 const HowTrakWorks = lazy(() => import("./pages/HowTrakWorks"));
@@ -189,7 +189,7 @@ const App = () => (
             <Route path="/player/development/reports/:id?" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerFrameReports />} /></RouteGuard>} />
             {/* TRAK-764: a report's Full report, the coach's report as sent, in the look. */}
             <Route path="/player/development/reports/:id/full" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerFullReport />} /></RouteGuard>} />
-            <Route path="/player/development/play-it-right/:momentId?" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayerFramePlayItRight />} /></RouteGuard>} />
+            <Route path="/player/development/play-it-right/:momentId?" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayItRight />} /></RouteGuard>} />
             {/* TRAK-998: one topic, and its lesson over the whole screen at /play (TRAK-1016). Nothing links to it until TRAK-1002. */}
             <Route path="/player/development/play-it-right/topic/:topicId/play?" element={<RouteGuard allowedRole="player"><PlayerSection framed={<PlayItRightTopic />} /></RouteGuard>} />
             {/* TRAK-894 (B1): a coach's Play It Right homework, from its task. */}

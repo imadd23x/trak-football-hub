@@ -61,7 +61,7 @@ describe('TRAK-1017: a topic has its own page', () => {
     expect(within(screen.getByRole('region', { name: 'What good looks like' })).getAllByRole('listitem').map(li => li.textContent))
       .toEqual(['Looks before the ball arrives', 'Opens the body', 'Touch goes into space, away from pressure'])
     // The way back is to Play It Right, and the page is the topic's alone: no tabs over it.
-    expect(screen.getByRole('link', { name: 'Play It Right' })).toHaveAttribute('href', PLAY_IT_RIGHT)
+    expect(screen.getByRole('link', { name: 'Play It Right' })).toHaveAttribute('href', `${PLAY_IT_RIGHT}?area=tec`)
     expect(screen.queryByRole('tab', { name: 'Objectives' })).toBeNull()
     await userEvent.click(button('Play'))
     expect(await screen.findByRole('heading', { name: (topic!.rounds[0] as RoundOf<'clock'>).title })).toBeInTheDocument()

@@ -15,7 +15,6 @@ import { server } from '../../../tests/msw/server'
 import { table, rpc, rpcRows } from '../../../tests/msw/supabase'
 import { i18n, showLanguage, SOURCE_LANGUAGE } from '@/lib/i18n'
 import { MOMENTS, PARTS, shownOrder, speaker, type Moment } from '@/lib/library/play-it-right'
-import { partCalls } from '@/lib/play-it-right-player'
 import greek from '@/lib/library/play-it-right.el.json'
 
 const G = greek as unknown as {
@@ -144,31 +143,3 @@ function player() {
     rpc('my_tasks', () => []), rpc('season_plan_for_player', () => []),
   )
 }
-
-describe('TRAK-788: in Trak, in Greek', () => {
-  afterEach(async () => { cleanup(); await i18n.changeLanguage(SOURCE_LANGUAGE); localStorage.clear() })
-
-  for (const id of ['attitude', 'sport']) {
-    it(`Development › Play It Right: the ${id} row opens its first moment, and its answer, in Greek`, async () => {
-      await showLanguage('el')
-      const user = userEvent.setup()
-      player()
-      renderApp('/player/development/play-it-right')
-      const part = PARTS.find(p => p.id === id)!
-      await user.click(await screen.findByRole('link', { name: new RegExp(G.code[id].name) }, { timeout: 8000 }))
-      const [first] = partCalls(part)
-      const g = G.moments[first.id]
-      const moment = await screen.findByRole('article', { name: g.title })
-      expect(moment).toHaveTextContent(`${G.code[id].name}: στιγμή αγώνα`)
-      const calls = within(screen.getByRole('list', { name: g.q })).getAllByRole('button')
-      expect(calls.map(b => b.textContent)).toEqual(shownOrder(first.id, g.opts.length).map(i => g.opts[i]))
-
-      await user.click(screen.getByRole('button', { name: g.opts[1] }))
-      expect(screen.getByText(g.fb[0])).toBeInTheDocument()
-      expect(screen.getByText(g.fb[1])).toBeInTheDocument()
-      expect(screen.getByText(g.coach)).toBeInTheDocument()
-      expect(screen.getByText(g.why.you)).toBeInTheDocument()
-      expect(screen.getByText(g.tip)).toBeInTheDocument()
-    }, 20_000)
-  }
-})

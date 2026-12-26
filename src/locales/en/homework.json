@@ -37,14 +37,14 @@
   },
   "pir-match": {
     "name": "Play It Right: Match day",
-    "steps": ["Open Play It Right in Development", "Read the Match day moments", "Choose one to do on Saturday"]
+    "steps": ["Open Play It Right in Development", "Play an Attitude topic", "Choose one thing from it to do on Saturday"]
   },
   "pir-train": {
     "name": "Play It Right: Training conduct",
-    "steps": ["Open Play It Right in Development", "Read the Training conduct moments", "Choose one to do at training"]
+    "steps": ["Open Play It Right in Development", "Play an Attitude topic", "Choose one thing from it to do at training"]
   },
   "pir-sport": {
     "name": "Play It Right: Sportsmanship",
-    "steps": ["Open Play It Right in Development", "Read the Sportsmanship moments", "Choose one to do on Saturday"]
+    "steps": ["Open Play It Right in Development", "Play an Attitude topic", "Choose one thing from it to do on Saturday"]
   }
 }

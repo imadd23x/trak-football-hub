@@ -94,7 +94,7 @@ const shape = (page: Page) => page.evaluate(() => {
   })
 })
 
-const PAGES: { name: string; path: string; ready: RegExp; main?: string }[] = [
+const PAGES: { name: string; path: string; ready: RegExp; main?: string | RegExp }[] = [
   { name: 'home', path: '/player/home', ready: /Transition games/, main: 'Got it: Bring both kits on Sunday' },
   { name: 'events', path: '/player/events', ready: /Transition games/ },
   { name: 'event', path: '/player/events/ev-match', ready: /Palm City/ },
@@ -103,7 +103,7 @@ const PAGES: { name: string; path: string; ready: RegExp; main?: string }[] = [
   { name: 'reports', path: '/player/development/reports', ready: /Nov/ },
   { name: 'report', path: '/player/development/reports/ev-nov', ready: /November report/ },
   { name: 'full-report', path: '/player/development/reports/ev-nov/full', ready: /Nov/ },
-  { name: 'play-it-right', path: '/player/development/play-it-right', ready: /This week/i, main: 'Play a moment' },
+  { name: 'play-it-right', path: '/player/development/play-it-right', ready: /This week/i, main: /^Play: / },
   { name: 'objectives', path: '/player/development/objectives', ready: /Scan before you receive/ },
   { name: 'stats', path: '/player/stats', ready: /Matches played/ },
   { name: 'card', path: '/player/card', ready: /Yamal/i },

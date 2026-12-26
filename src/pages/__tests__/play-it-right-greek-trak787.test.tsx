@@ -16,7 +16,6 @@ import { server } from '../../../tests/msw/server'
 import { table, rpc, rpcRows } from '../../../tests/msw/supabase'
 import { i18n, showLanguage, SOURCE_LANGUAGE } from '@/lib/i18n'
 import { MOMENTS, PARTS, shownOrder, speaker, type Moment } from '@/lib/library/play-it-right'
-import { partCalls, weekCalls } from '@/lib/play-it-right-player'
 import greek from '@/lib/library/play-it-right.el.json'
 
 const G = greek as unknown as {
@@ -234,38 +233,6 @@ function player() {
 
 describe('TRAK-787: in Trak, in Greek', () => {
   afterEach(async () => { cleanup(); await i18n.changeLanguage(SOURCE_LANGUAGE); localStorage.clear() })
-
-  it('Development › Play It Right: Commitment and its moment in Greek, the strip, the calls and the rest', async () => {
-    await showLanguage('el')
-    const user = userEvent.setup()
-    player()
-    renderApp('/player/development/play-it-right')
-    // The account started now: week 1, Commitment.
-    const week = await screen.findByRole('region', { name: G.code.commit.name }, { timeout: 8000 })
-    expect(week).toHaveTextContent(G.code.commit.line)
-    const parts = within(screen.getByRole('region', { name: 'Και τα έξι μέρη, όποτε θέλεις' })).getAllByRole('link')
-    expect(parts.map(p => p.textContent)).toEqual(PARTS.map(p => `${p.n}${G.code[p.id].name}${p.id === 'commit' ? 'Αυτή την εβδομάδα' : `${partCalls(p).length} στιγμές`}`))
-
-    const [first] = weekCalls(1)
-    const c = G.moments[first.id]
-    await user.click(screen.getByRole('button', { name: 'Παίξε μια στιγμή' }))
-    const moment = await screen.findByRole('article', { name: c.title })
-    expect(moment).toHaveTextContent(`${G.code.commit.name}: στιγμή αγώνα`)
-    const calls = within(screen.getByRole('list', { name: c.q })).getAllByRole('button')
-    expect(calls.map(b => b.textContent)).toEqual(shownOrder(first.id, c.opts.length).map(i => c.opts[i]))
-
-    await user.click(screen.getByRole('button', { name: c.opts[1] }))
-    expect(screen.getByText('Η επιλογή σου')).toBeInTheDocument()
-    expect(screen.getByText('Η καλύτερη επιλογή')).toBeInTheDocument()
-    expect(screen.getByText(c.fb[0])).toBeInTheDocument()
-    expect(screen.getByText(c.fb[1])).toBeInTheDocument()
-    expect(screen.getByText('Τι είδε ο προπονητής')).toBeInTheDocument()
-    expect(screen.getByText(c.coach)).toBeInTheDocument()
-    expect(screen.getByText('Για σένα')).toBeInTheDocument()
-    expect(screen.getByText('Για τον σύλλογο')).toBeInTheDocument()
-    expect(screen.getByText(c.why.you)).toBeInTheDocument()
-    expect(screen.getByText(c.tip)).toBeInTheDocument()
-  }, 20_000)
 
   it('Trainings: its words in Greek, and Play It Right told to show its Greek', async () => {
     await showLanguage('el')

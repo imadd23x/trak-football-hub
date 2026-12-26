@@ -81,22 +81,34 @@ export function ReportsOutline() {
   return <PageOutline><BoneSection><BoneRows rows={3} picture /></BoneSection></PageOutline>
 }
 
-/** Development, Play It Right: this week's part, then all six. */
+/** Development, Play It Right: this week's card (the art, its name, the ball bar, four topics), then the topics by station. */
 export function PlayItRightOutline() {
   return <PageOutline>
-    <div className={cn(CARD, 'grid justify-items-start gap-4')}>
-      <BoneText className="w-36 text-caption" /><Bone className="h-11 w-56" /><PartLine />
-      <span className="grid w-full gap-2"><Bone className="h-1.5 w-full" /><BoneText className="w-44 text-caption" /></span>
-      <Bone className="h-11 w-36 rounded-full" /><span className="grid w-full"><BoneText className="w-full text-caption" /><BoneText className="w-24 text-caption laptop:hidden" /></span>
+    <div className={cn(CARD_EDGE, TOPIC_CARD)}>
+      <Bone className={cn('rounded-none', TOPIC_ART)} />
+      <div className="grid content-center gap-4 pb-2 pt-5 laptop:py-6">
+        <div className="flex items-end justify-between gap-3 px-5 laptop:px-6"><Bone className="h-11 w-40" /><BoneText className="w-12 text-caption" /></div>
+        <div className="px-5 laptop:px-6"><Bone className="h-14 w-full rounded-xl" /></div>
+        <TopicRows rows={4} />
+      </div>
     </div>
-    <BoneSection><PartRows rows={6} /></BoneSection>
+    <BoneSection>
+      <Bone className="h-11 w-full rounded-full laptop:w-96" />
+      <div className="grid items-start gap-4 laptop:grid-cols-2">{[0, 1].map(i => <div key={i} className={cn(CARD_EDGE, 'pb-2 pt-5')}>
+        <BoneText className="mx-5 mb-1 w-32 text-heading laptop:mx-6" /><TopicRows rows={3} />
+      </div>)}</div>
+    </BoneSection>
   </PageOutline>
 }
+
+const TopicRows = ({ rows }: { rows: number }) => <div className="divide-y divide-line">{Array.from({ length: rows }, (_, i) =>
+  <div key={i} className="flex items-center gap-3 px-5 py-2.5 laptop:px-6"><Bone className="size-6 flex-none rounded-full" />
+    <span className="grid min-w-0 flex-1"><BoneText className={cn('text-body', i % 2 ? 'w-32' : 'w-40')} /><BoneText className="w-20 text-caption" /></span></div>)}</div>
 
 /** What the code asks in a part: four lines on a phone, one on a laptop. */
 const PartLine = () => <span className="grid w-full">{['w-full', 'w-11/12 laptop:hidden', 'w-full laptop:hidden', 'w-3/5 laptop:hidden'].map(wide => <BoneText key={wide} className={cn('text-body', wide)} />)}</span>
 
-/** The parts of the code, or a homework's moments (`one`): a number, then the name over how many there are. */
+/** A homework's moments: a number, then the name. */
 function PartRows({ rows, one = false }: { rows: number; one?: boolean }) {
   return <div className={cn(LINES, CARD_EDGE)}>{Array.from({ length: rows }, (_, i) => <div key={i} className="flex items-center gap-3 px-5 py-3.5 laptop:px-6">
     <Bone className="size-8 flex-none rounded-full" />

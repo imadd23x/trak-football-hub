@@ -1,13 +1,13 @@
-/* Short enough that the deck, its note and its buttons fit above a phone's floating menu; a taller screen gets a taller card. */
-.root { --card-height: 11rem; --stack-peek: 16px; display: grid; justify-items: start; gap: var(--space-2); font-family: var(--font-body); letter-spacing: var(--tracking-body); }
+/* The deck takes the height that is left, between a card its longest words fit in and one that isn't a wall (TRAK-1016). */
+.root { --stack-peek: 16px; display: flex; flex: 1 0 auto; flex-direction: column; gap: var(--space-3); font-family: var(--font-body); letter-spacing: var(--tracking-body); }
 
 /* A thrown card leaves through the page's own side space (20 px) and is cut there: it never makes the page scroll sideways. */
 .root { margin-inline: -20px; padding-inline: 20px; overflow-x: clip; }
 
-/* The stage reserves the top card plus the edges peeking out below it, so nothing reflows as cards come and go. */
-.stage { position: relative; isolation: isolate; width: min(100%, 24rem); height: calc(var(--card-height) + var(--stack-peek)); outline: none; }
+/* The stage holds the top card plus the edges peeking out below it, so nothing reflows as cards come and go. */
+.stage { position: relative; isolation: isolate; flex: 1 1 auto; min-height: calc(9rem + var(--stack-peek)); max-height: 380px; outline: none; }
 /* Each slot scales from its bottom edge, so the cards behind show a thin, even edge below the one in front. */
-.slot { position: absolute; top: 0; right: 0; left: 0; height: var(--card-height); pointer-events: none; transform-origin: 50% 100%; }
+.slot { position: absolute; inset: 0 0 var(--stack-peek); pointer-events: none; transform-origin: 50% 100%; }
 .card { position: absolute; inset: 0; border-radius: var(--radius-surface); pointer-events: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .card[data-top] { cursor: grab; }
 .card[data-dragging] { cursor: grabbing; }
@@ -29,11 +29,8 @@
 .stage:focus-visible { --focus-outline-width: 0px; }
 .stage:focus-visible .card[data-top] { outline: 2px solid var(--focus-outline, color-mix(in oklab, var(--accent-strong) 72%, transparent)); outline-offset: 3px; }
 
-.controls { display: grid; width: min(100%, 24rem); grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.controls { display: grid; flex: none; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 
-@media (min-height: 760px) {
-  .root { --card-height: 15.5rem; gap: var(--space-3); }
-}
 @media (prefers-reduced-motion: reduce) {
   .card::before { transition: none; }
 }

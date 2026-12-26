@@ -13,14 +13,14 @@ import { markOpened, wasOpened } from '@/lib/games/news'
 import { ChevronLeft } from 'lucide-react'
 import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { useFamilyLook } from '@/components/trak/FamilyFrame'
-import { FamilyPage, familyCard, familyColumns, familyH2, familyStack } from '@/components/trak/FamilyPage'
+import { FamilyPage, familyColumns, familyH2, familyStack } from '@/components/trak/FamilyPage'
 import { Arriving } from '@/components/trak/Outline'
 import { AssessmentOutline } from '@/components/trak/FamilyOutlines'
 import { BandBars } from '@/components/player/LatestEvaluation'
 import { evalDay } from '@/lib/evaluation'
 import { useTranslation } from '@/lib/i18n'
 import { firstName } from '@/lib/parent-data'
-import { IconButton } from '@/components/trak/standard'
+import { CARD, IconButton } from '@/components/trak/standard'
 import { LoadAlert } from '@/components/trak/LoadError'
 
 /** TRAK-402: mounted only for an evaluation's assessment. The coach's note stays the child's: a family reads the band, the
@@ -85,7 +85,7 @@ export default function ParentAssessment() {
             {query.isError ? <LoadAlert title={t('common:couldntLoadFeedback')} onRetry={() => { void query.refetch() }} retrying={query.isFetching} />
               : <div className={familyColumns}>
                 <div className={familyStack}>
-                  {assessment ? <section aria-label={t('common:bands')} className={familyCard}>
+                  {assessment ? <section aria-label={t('common:bands')} className={CARD}>
                     <h2 className={`${familyH2} mb-3`}>{t('common:bands')}</h2><BandBars assessment={assessment} />
                   </section> : <p className="text-body text-ink-2">{sessionId
                     ? t(matchId ? 'common:notAssessedMatch' : 'common:notAssessedSession', { name: selectedChild?.name })

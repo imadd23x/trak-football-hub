@@ -14,6 +14,7 @@ import type { SavedPractice } from '@/lib/training/plans'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { shownTitle } from '@/lib/event-title'
 import { dayAtTime } from '@/lib/day-at-time'
+import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-297 (Training 4/5, spec TRAK-293): copying a past session opens the planner filled in; nothing saves until Save
    the plan. TRAK-339 (Training redo 1/5, spec TRAK-338, 2 Nov prototype): no more "How do you want to plan it?" (Kostas,
@@ -54,7 +55,7 @@ export function PastPlanSheet({ open, onOpenChange, training }: { open: boolean;
         : <>
           <SearchField label={t('coachTraining:searchPastPlans')} placeholder={t('coachTraining:searchPlansPh')} value={query} onValueChange={setQuery} />
           {shown.length === 0 ? <p className="text-body text-ink-2">No past plan matches “{query.trim()}”.</p>
-            : <ul aria-label={t('coachTraining:ariaPastPlans')} className="divide-y divide-line rounded-2xl border border-line bg-surface px-4">
+            : <ul aria-label={t('coachTraining:ariaPastPlans')} className={`divide-y divide-line ${CARD_EDGE} px-4`}>
               {shown.map(session => <li key={session.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
                 <div className="min-w-0 flex-1">
                   <p className="text-body text-ink break-words"><span className="font-medium">{shownTitle(session)}</span>

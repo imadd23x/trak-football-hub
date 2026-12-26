@@ -6,9 +6,8 @@ import { teamSheet } from '@/lib/squad/by-position'
 import { Avatar } from '@/components/arc/avatar/avatar'
 import { useTranslation } from '@/lib/i18n'
 import { CLUSTER } from './SquadByPosition'
-import { Bone, BoneText, BONE_CARD, Outline } from '@/components/trak/Outline'
-import { FOCUS } from '@/components/coach/pitch-ready'
-import { Chip, RowButton } from '@/components/trak/standard'
+import { Bone, BoneText, Outline } from '@/components/trak/Outline'
+import { CARD, CARD_EDGE, Chip, FOCUS, RowButton } from '@/components/trak/standard'
 
 const GROUPS = [['GK', 'coachSquad:groupGK'], ['DEF', 'coachSquad:groupDEF'], ['MID', 'coachSquad:groupMID'], ['ATT', 'coachSquad:groupATT']] as const
 type Sort = 'number' | 'name'
@@ -69,7 +68,7 @@ export function SquadGrid({ players, title, pictures, detail, squadOf, onOpen }:
     {lanes.length === 0 ? <p className="py-6 text-body font-semibold text-ink-2">{q ? t('coachSquad:noOneMatchesQuery', { query: query.trim() }) : t('coachSquad:noOneMatches')}</p>
       : <div className="grid grid-cols-1 items-start gap-3.5 laptop:grid-cols-4">{lanes.map(({ key, players: line }) => {
         const id = `squad-grid-${key}`
-        return <section key={key} aria-labelledby={id} className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface">
+        return <section key={key} aria-labelledby={id} className={`min-w-0 overflow-hidden ${CARD_EDGE}`}>
           <h2 id={id} className="flex items-baseline gap-1.5 border-b border-line-soft px-4 py-3.5 text-body font-semibold text-ink">
             {t(CLUSTER[key].word)} <span className="font-kit kit-row text-ink-3">{line.length}</span>
           </h2>
@@ -96,27 +95,17 @@ export function SquadGrid({ players, title, pictures, detail, squadOf, onOpen }:
   </section>
 }
 
-/** TRAK-884: the squad's outline while it loads: the squad average, the search, the position chips and the sort, then
- *  the team sheet's four cards of rows (a squad of 15), on SquadGrid's own grid (TRAK-927). */
+/** TRAK-884: the squad's outline while it loads: the search, the position chips and the sort, then the team sheet's
+ *  four cards of rows (a squad of 15), on SquadGrid's own grid (TRAK-927), then the squad average (TRAK-1025). */
 export function SquadOutline({ label }: { label: string }) {
-  return <Outline label={label} className="grid gap-4 pt-4">
-    <div className={`${BONE_CARD} grid gap-4`}>
-      <div className="flex items-center justify-between gap-3"><BoneText className="w-32 text-heading" /><BoneText className="w-36 text-caption" /></div>
-      <div className="grid gap-4 laptop:grid-cols-2 laptop:gap-x-10">
-        {[0, 1, 2, 3].map(i => <div key={i} className="grid gap-1">
-          <div className="flex justify-between"><BoneText className="w-16 text-caption" /><BoneText className="w-10 text-caption" /></div>
-          <Bone className="h-1.5 w-full rounded-full" />
-        </div>)}
-      </div>
-      <Bone className="h-11 w-52 rounded-full" />
-    </div>
+  return <Outline label={label} className="grid gap-4 pt-2">
     <div className="flex flex-wrap items-center gap-3 laptop:flex-nowrap">
       <Bone className="h-11 min-w-0 flex-1 rounded-full laptop:max-w-[300px]" />
       <div className="order-last flex w-full flex-wrap gap-2 laptop:order-none laptop:w-auto laptop:flex-1">{['w-12', 'w-28', 'w-24', 'w-[104px]', 'w-[92px]'].map(wide => <Bone key={wide} className={`h-10 rounded-full ${wide}`} />)}</div>
       <Bone className="h-11 w-28 rounded-full" />
     </div>
     <div className="grid grid-cols-1 items-start gap-3.5 laptop:grid-cols-4">
-      {[2, 5, 5, 3].map((count, lane) => <div key={lane} className="overflow-hidden rounded-2xl border border-line bg-surface">
+      {[2, 5, 5, 3].map((count, lane) => <div key={lane} className={`overflow-hidden ${CARD_EDGE}`}>
         {/* As tall as the count in it, in kit lettering. */}
         <div className="flex h-[62px] items-center border-b border-line-soft px-4 laptop:h-[68px]"><BoneText className="w-28 text-body" /></div>
         <div className="divide-y divide-line-soft">{Array.from({ length: count }, (_, i) => <div key={i} className="flex items-center gap-3 px-4 py-2.5">
@@ -125,6 +114,16 @@ export function SquadOutline({ label }: { label: string }) {
           <Bone className="h-6 w-4 flex-none" />
         </div>)}</div>
       </div>)}
+    </div>
+    <div className={`${CARD} mt-2 grid gap-4`}>
+      <div className="flex items-center justify-between gap-3"><BoneText className="w-32 text-heading" /><BoneText className="w-36 text-caption" /></div>
+      <div className="grid gap-4 laptop:grid-cols-2 laptop:gap-x-10">
+        {[0, 1, 2, 3].map(i => <div key={i} className="grid gap-1">
+          <div className="flex justify-between"><BoneText className="w-16 text-caption" /><BoneText className="w-10 text-caption" /></div>
+          <Bone className="h-1.5 w-full rounded-full" />
+        </div>)}
+      </div>
+      <Bone className="h-11 w-52 rounded-full" />
     </div>
   </Outline>
 }

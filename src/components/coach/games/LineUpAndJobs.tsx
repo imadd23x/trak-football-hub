@@ -24,6 +24,7 @@ import { shapeItems } from '@/lib/games/shape-items'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/arc/tabs/tabs'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { IconButton, TextButton } from '@/components/trak/standard'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-285 (Games 3/8): plan step 2, line-up and jobs (TRAK-282; the mockup's Squad step merged in, Imad 27 Oct).    coach picks a format and a formation, places players who can come, and gives each a job and a note. Off the pitch,
    a player is on the bench unless the coach leaves them out (Imad, 28 Oct). The sheet is a bottom sheet on a phone,
@@ -204,7 +205,7 @@ export function LineUpAndJobs({ form, onFormChange, who, locked = false, copy = 
       <div className="grid gap-5 tablet:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] tablet:items-start">
         <section aria-labelledby="plan-pitch" className="grid min-w-0 content-start gap-4 rounded-2xl bg-surface p-5 laptop:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="plan-pitch" className="text-heading font-medium text-ink">{t('coachMatches:lineUp')}</h2>
+            <h2 id="plan-pitch" className={SECTION_LABEL}>{t('coachMatches:lineUp')}</h2>
             {locked ? <span className="text-caption text-ink-2">{shape}</span>
               // 4b: the shape is a small select in the card's title row.
               : <div className="flex items-center gap-2"><span aria-hidden="true" className="text-caption text-ink-2">{t('coachMatches:shape')}</span>

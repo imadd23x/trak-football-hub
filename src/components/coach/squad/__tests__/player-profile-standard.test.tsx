@@ -32,7 +32,7 @@ describe("a player's page in the season plan's look", () => {
 
   it("the page's sections are labelled as the season plan's", () => {
     const source = readFileSync(join(__dirname, '..', 'PlayerProfile.tsx'), 'utf8')
-    expect(source).toContain("from '@/components/coach/pitch-ready'")
-    expect(source).toContain('const TITLE = SECTION_TITLE')
+    expect(source).toContain("from '@/components/trak/standard'")
+    expect(source).toContain('const TITLE = SECTION_LABEL')
   })
 })

@@ -6,6 +6,7 @@ import { objectiveSteps, type MyObjective, type MySeasonObjective } from '@/lib/
 import { progressLabel } from '@/lib/objective-progress'
 import { dateLocale, useTranslation } from '@/lib/i18n'
 import { shownObjective } from '@/lib/objective-words'
+import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-731 (Player look 8/15, index TRAK-723): Development › Objectives in the player look. Yours: one card per open
    objective with its title, its path (the step's word, "Next: …" on the right), every evaluation that answered it
@@ -14,7 +15,6 @@ import { shownObjective } from '@/lib/objective-words'
    season: the met ones, each with a full path and the day it was met. A card opens TRAK-701/721's pop-up. One column
    at every size (TRAK-752). Reads: season_plan_for_player (useMySeason), as TRAK-701. */
 
-const card = 'rounded-2xl border border-line bg-surface'
 const day = (iso: string) => format(parseISO(iso), 'EEE d MMM', { locale: dateLocale() })
 
 /** One objective's card. A link to its pop-up; nothing inside it is a control of its own. */
@@ -25,7 +25,7 @@ export function ObjectiveCard({ objective, squad, to }: { objective: MyObjective
   const partOf = squad.find(s => s.id === objective.supports)?.title
   const { now, before, next, history } = objectiveSteps(objective)
   const met = objective.status === 'met' ? history.find(h => h.status === 'met')?.due_on ?? null : null
-  return <article aria-label={title} className={`${card} overflow-hidden`}>
+  return <article aria-label={title} className={`${CARD_EDGE} overflow-hidden`}>
     <DetailLink to={to} className="grid gap-4 p-5 text-left hover:bg-raised focus-visible:bg-raised laptop:p-6">
       <h3 className="m-0 text-heading font-medium text-ink">{title}</h3>
       <ObjectivePath label={title} now={now} before={met ? null : before}
@@ -48,7 +48,7 @@ export function ObjectiveCard({ objective, squad, to }: { objective: MyObjective
 
 /** The squad's objectives, each with its "looks like" line. */
 export function SquadObjectives({ objectives }: { objectives: MySeasonObjective[] }) {
-  return <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${card}`}>
+  return <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${CARD_EDGE}`}>
     {objectives.map(o => <li key={o.id} className="grid gap-1 px-5 py-4">
       <span className="text-body font-medium text-ink">{shownObjective(o.title)}</span>
       {o.looks_like && <span className="text-caption text-ink-2">{shownObjective(o.looks_like)}</span>}

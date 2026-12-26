@@ -36,6 +36,18 @@ async function pickPlayer() {
   await pickOption('Player', 'Nikos Papadopoulos')
 }
 
+/** Report day (TRAK-906): Send on the day's card asks first, and the pop-up's own Send sends. */
+async function sendReports(name: string) {
+  await userEvent.click(await screen.findByRole('button', { name }))
+  await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: /^Send/ }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+}
+
+/** TRAK-905: Done opens the next player still to do; on a phone the way back to the list is the page's Back. */
+async function backToList() {
+  await userEvent.click(await screen.findByRole('link', { name: 'Reports' }))
+}
+
 useCase('UC-C04', () => {
   it('persists six distinct slider values to the correct columns and updates the band', async () => {
     signedInCoachWithSquad()
@@ -82,10 +94,9 @@ useCase('UC-C04', () => {
     // avg = (10+9+8+7+6+5)/6 = 7.5, which rounds to 8: 'good' / "Good"
     // (TRAK-556), distinct from the default avg-5 "Steady" band, proving the
     // band is derived from the six scores rather than fixed.
-    const overallBandLabel = await screen.findByText('OVERALL BAND')
-    const overallBandCard = overallBandLabel.parentElement as HTMLElement
-    expect(within(overallBandCard).getByText('Good')).toBeInTheDocument()
-    expect(within(overallBandCard).queryByText('Steady')).not.toBeInTheDocument()
+    const overallBandCard = await screen.findByRole('group', { name: 'Overall band' })
+    expect(within(overallBandCard).getByText('Good (7.5)')).toBeInTheDocument()
+    expect(within(overallBandCard).queryByText(/Steady/)).not.toBeInTheDocument()
 
     // TRAK-182: saving is the Review step's (Save, with no message).
     await saveAssessment()
@@ -121,12 +132,11 @@ useCase('UC-C04', () => {
     //
     // "Steady" also appears once per slider (SliderInput shows a live
     // per-category band next to each of the six sliders), so a bare
-    // `findByText('Steady')` is ambiguous. Scope to the "OVERALL BAND" card,
+    // `findByText('Steady')` is ambiguous. Scope to the "Overall band" row,
     // which is what the registry clause actually means by "a band derived
     // from the six scores".
-    const overallBandLabel = await screen.findByText('OVERALL BAND')
-    const overallBandCard = overallBandLabel.parentElement as HTMLElement
-    expect(within(overallBandCard).getByText('Steady')).toBeInTheDocument()
+    const overallBandCard = await screen.findByRole('group', { name: 'Overall band' })
+    expect(within(overallBandCard).getByText('Steady (5.0)')).toBeInTheDocument()
   }, 20_000) // TRAK-182: walking the steps; CI under load needs more than 5 s.
 
   it('refuses to submit until a player is selected', async () => {
@@ -199,12 +209,12 @@ useCase('UC-C04', () => {
     await user.click(await screen.findByRole('button', { name: /^Nikos Papadopoulos/ }))
     // The band follows the six scores here too (TRAK-556, rounded): 8+7+6+5+4+3 is 5.5, Steady; Coachability up to 9
     // makes 6.5, which rounds to 7, Good.
-    expect(screen.getByText('From last time: Steady, 5.5.')).toBeInTheDocument()
+    // TRAK-842: each area shows its own last time.
+    for (const last of ['8 (Good)', '7 (Good)', '6 (Steady)', '5 (Steady)']) expect(screen.getByText(`Last time ${last}`)).toBeInTheDocument()
     setSlider(screen.getAllByRole('slider')[5], 9)
     await user.click(screen.getByRole('button', { name: 'Done' }))
-    await user.click(screen.getByRole('button', { name: 'Next: Send' }))
-    expect(within(screen.getByRole('region', { name: 'What changed' })).getByText('Steady → Good')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Send to 1 player' }))
+    expect(await screen.findByRole('button', { name: /^Nikos Papadopoulos/ })).toHaveTextContent('Good, up a band')
+    await sendReports('Send 1 report')
     await waitFor(() => expect(published).toHaveLength(1))
     expect(published[0]).toMatchObject({ p_plan_id: 'plan-1', p_players: [{ squad_player_id: 'squad-1',
       work_rate: 8, tactical: 7, attitude: 6, technical: 5, physical: 4, coachability: 9, report_note: '' }] })
@@ -249,11 +259,15 @@ useCase('UC-C04', () => {
     renderApp('/coach/evaluation')
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: /^Nikos Papadopoulos/ }))
-    await user.click(screen.getByRole('button', { name: 'Send Nikos’s report' }))
+    await user.click(screen.getByRole('button', { name: 'Done' }))
+    await backToList()
+    await sendReports('Send 1 ready report')
     await waitFor(() => expect(published).toHaveLength(1))
     expect(published[0]).toMatchObject({ p_close: false, p_players: [{ squad_player_id: 'squad-1' }] })
-    await user.click(await screen.findByRole('button', { name: 'Next: Send' }))
-    await user.click(screen.getByRole('button', { name: 'Send to 1 player' }))
+    expect(await screen.findByText('Sent to 1 player.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^Eleni Georgiou/ }))
+    await user.click(screen.getByRole('button', { name: 'Done' }))
+    await sendReports('Send 1 report')
     await waitFor(() => expect(published).toHaveLength(2))
     expect(published[1]).toMatchObject({ p_close: true, p_players: [{ squad_player_id: 'squad-2' }] })
   }, 20_000)

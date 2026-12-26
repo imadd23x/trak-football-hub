@@ -798,10 +798,12 @@ const todayRoute = (page: Page, today: unknown[]) => page.route('**/rest/v1/coac
 for (const [width, height] of [[390, 844], [1440, 900]] as const) {
   test(`Home at ${width} px: a training with a pasted 1,000-character name takes two lines in the To-do`, async ({ page, context }, testInfo) => {
     await todayRoute(page, [...TRAININGS.map(t => t.id === 't-tue' ? training('t-tue', 'U16', 0, '18:00', 'Receiving under pressure') : t),
-      training('t-long', 'U14', 0, '19:45', PASTED)])
+      // TRAK-1010: yesterday's training keeps its register and notes on Home, and names its day.
+      training('t-yesterday', 'U16', -1, '18:00', 'Receiving under pressure'), training('t-long', 'U14', 0, '19:45', PASTED)])
     const { unexpected, errors } = await open(page, context, '/coach/home', width, height)
     const todo = page.getByRole('region', { name: 'To-do' })
     await expect(todo.getByText(/How To Win Games/).first()).toBeVisible()
+    await expect(todo.getByText(/Receiving under pressure, [A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2}/).first()).toBeVisible()
     // Every line that names the long training: two lines high, the rest clipped (still read out). A short one shows whole.
     const lines = await todo.evaluate(root => [...root.querySelectorAll<HTMLElement>('li span, li button')]
       .filter(el => el.children.length === 0 && /How To Win Games|Receiving under pressure/.test(el.textContent ?? ''))

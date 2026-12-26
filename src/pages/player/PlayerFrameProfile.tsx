@@ -26,7 +26,8 @@ import { playerShirtKey } from '@/lib/player-shirt'
 import { PLAYER_PALETTES, setPlayerPalette, setPlayerTheme, usePlayerPalette, usePlayerTheme, type PlayerPalette } from '@/lib/player-theme'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { useLanguage } from '@/lib/i18n'
-import { RowButton } from '@/components/trak/standard'
+import { CARD_EDGE, RowButton } from '@/components/trak/standard'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* The player's Settings inside the player frame, at /player/profile (TRAK-703, TRAK-735, TRAK-765). Since TRAK-992 it
    is the one Settings design (SettingsList): the player's card, then the rows, each on its own page on a phone
@@ -75,6 +76,8 @@ function PlayerSettings({ userId }: { userId: string }) {
       return { squad: rosterSquad(roster.data), rosterShirt, ownShirt: details.data?.shirt_number ?? null }
     },
   })
+  // TRAK-1026: a shirt number being typed. Kept here, over SettingsList, whose phone and laptop are two layouts.
+  const [shirtDraft, setShirtDraft] = useState<string | null>(null)
   const palette = usePlayerPalette()
   const mode = usePlayerTheme()
   // Every role's rows after Your details; the player's own details replace the shared ones.
@@ -88,7 +91,7 @@ function PlayerSettings({ userId }: { userId: string }) {
         <SettingsRow label={t('settings:name')}>{name || '—'}</SettingsRow>
         <SettingsRow label={t('common:position')}>{position || '—'}</SettingsRow>
         <SettingsRow label={t('common:squad')}>{squad?.squad || '—'}</SettingsRow>
-        <ShirtRow userId={userId} read={squad} />
+        <ShirtRow userId={userId} read={squad} draft={shirtDraft} setDraft={setShirtDraft} />
       </SettingsRows></SettingsCard>,
     },
     ...(parents ? [{ id: 'parent', label: t('common:yourParent'), icon: Users,
@@ -117,14 +120,13 @@ function PlayerSettings({ userId }: { userId: string }) {
   </MobileShell>
 }
 
-const subHeading = 'text-heading font-medium text-ink'
+const subHeading = SECTION_LABEL
 
 /** The shirt number: the coach's from the roster (read only), else the player's own, which he can change (1 to 99). */
-function ShirtRow({ userId, read }: { userId: string; read?: Squad }) {
+function ShirtRow({ userId, read, draft, setDraft }: { userId: string; read?: Squad; draft: string | null; setDraft: (draft: string | null) => void }) {
   const { t } = useLanguage()
   const queryClient = useQueryClient()
   const formId = useId()
-  const [draft, setDraft] = useState<string | null>(null)
   const [error, setError] = useState<string | undefined>()
   const [saving, setSaving] = useState(false)
   const label = t('common:shirtNumber')
@@ -197,7 +199,7 @@ function ThemeChoice() {
   return <section className="grid gap-3">
     <h3 id={labelId} className={subHeading}>{t('settings:theme')}</h3>
     <div role="radiogroup" aria-labelledby={labelId}
-      className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface laptop:rounded-none laptop:border-0 laptop:bg-transparent">
+      className={`divide-y divide-line overflow-hidden ${CARD_EDGE} laptop:rounded-none laptop:border-0 laptop:bg-transparent`}>
         {PLAYER_PALETTES.map(option => {
           const chosen = option === palette
           return <RowButton key={option} role="radio" aria-checked={chosen} onClick={() => setPlayerPalette(option)}

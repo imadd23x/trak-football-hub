@@ -40,6 +40,8 @@ import { shownObjective } from '@/lib/objective-words'
 import { OnlyYou } from '@/components/coach/games/OnlyYou'
 import { ReflectionCard } from '@/components/coach/season-plan/ReflectionParts'
 import { useJoiningAnswers } from '@/lib/self-reflection'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /** TRAK-559 (phone review, 23 Nov): 3 steps, not 5. The player and the bands; then the objectives (TRAK-526, only where
     the player's squad has a shared season plan) with the message and the private note, still two boxes (Imad, 16 Oct):
@@ -711,7 +713,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
             none; consent withdrawn mid-edit keeps them on screen, locked by the fieldset, with what the coach set (J5). */}
         {stepId === 'player' && formReady && (!consentWait || started) && <>
         {/* ---- 5. sliders on a light card (TRAK-229); each fill takes its band's colour ---- */}
-        <div className="rounded-2xl bg-surface border border-line p-5 laptop:p-6 space-y-5 tablet:space-y-0 tablet:grid tablet:grid-cols-2 tablet:gap-x-10 tablet:gap-y-5">
+        <div className={`${CARD} space-y-5 tablet:space-y-0 tablet:grid tablet:grid-cols-2 tablet:gap-x-10 tablet:gap-y-5`}>
           {scheme.keys.map(key => stages
             ? <StageButtons key={key} label={t(AREA_WORD[key])} value={values[key]} onChange={setters[key]} disabled={!formReady || saving || consentWait} />
             : <SliderInput key={key} label={t(AREA_WORD[key])} value={values[key]} onChange={setters[key]} disabled={!formReady || saving || consentWait} />)}
@@ -719,7 +721,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
 
         {/* ---- 6. overall band: a plain row on a card, the bar in the band's colour as the sliders above (TRAK-852,
             Imad 16 Dec; it was a box in the band's tint, TRAK-229). Stages have none (TRAK-813). ---- */}
-        {!stages && <div role="group" aria-labelledby="assess-overall" className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+        {!stages && <div role="group" aria-labelledby="assess-overall" className={`flex items-center justify-between gap-4 ${CARD}`}>
           <span id="assess-overall" className="text-body font-medium text-ink">{t('coachAssess:overallBand')}</span>
           <span className="flex min-w-0 items-center gap-3">
             <span aria-hidden="true" className="h-1.5 w-24 overflow-hidden rounded-full bg-raised">
@@ -731,8 +733,8 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
 
         </>}
         {stepId === 'notes' && asksObjectives && <div className="arc">
-          {finalCheckIn ? <section aria-labelledby="assess-objectives" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-              <h3 id="assess-objectives" className="text-heading font-medium text-ink">{t('coachAssess:stepObjectives')}</h3>
+          {finalCheckIn ? <section aria-labelledby="assess-objectives" className={`grid gap-3 ${CARD}`}>
+              <h3 id="assess-objectives" className={SECTION_LABEL}>{t('coachAssess:stepObjectives')}</h3>
               <ul className="m-0 grid list-none gap-2 p-0">{finalCheckIn.map(row => <li key={row.player_objective_id ?? row.added_title} className="flex justify-between gap-3 text-caption text-ink">
                 <span className="min-w-0">{shownObjective(row.added_title ?? row.player_objectives?.title)}</span>
                 <span className="shrink-0 text-ink-3">{row.added_title ? t('coachAssess:objectiveAdded') : isProgress(row.status) ? progressLabel(row.status) : ''}</span>
@@ -754,7 +756,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
           <div className="flex justify-between items-center">
             {/* Imad, 22 Dec: the lock says who sees it, as the private note's below. */}
             <div className="flex items-center gap-2">
-              <label htmlFor="assess-message" className="text-heading font-medium text-ink">
+              <label htmlFor="assess-message" className={SECTION_LABEL}>
                 {t('coachAssess:messageTo', { name: firstName })}
               </label>
               <OnlyYou name={firstName} />
@@ -792,7 +794,7 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
         <div className="space-y-1.5 pt-4">
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-2">
-              <label htmlFor="assess-note" className="text-heading font-medium text-ink">{t('coachAssess:privateNote')}</label>
+              <label htmlFor="assess-note" className={SECTION_LABEL}>{t('coachAssess:privateNote')}</label>
               <OnlyYou what={t('coachAssess:privateNoteWhat')} />
             </div>
             <span className="text-note text-ink-3">{note.length}/300</span>

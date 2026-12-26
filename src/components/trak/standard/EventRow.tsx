@@ -2,6 +2,7 @@ import { useId, type ReactNode } from 'react'
 import { CANCELLED_COLOR } from '@/lib/coach-events'
 import { useTranslation } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
+import { CARD_EDGE } from './SectionCard'
 
 /* TRAK-989 (Imad, 23 Dec): a training, a match or another event in a list, on every role: the kind's colour bar, the
    day, the time in kit lettering, the name, then the place or the squad. A role adds only its last part, on the right:
@@ -19,7 +20,7 @@ const BAR: Record<EventRowKind, string> = {
 const WORD = { training: 'coachSchedule:kindTraining', match: 'coachSchedule:kindMatch', tournament: 'coachSchedule:kindTournament', other: 'coachSchedule:kindOther' } as const
 
 /** The panel a list of event rows sits in (the <ul>, each row in an <li>). */
-export const EVENT_LIST = 'm-0 grid list-none divide-y divide-line/60 overflow-hidden rounded-2xl border border-line bg-surface p-0'
+export const EVENT_LIST = `m-0 grid list-none divide-y divide-line/60 overflow-hidden ${CARD_EDGE} p-0`
 
 /** TRAK-863 (Pen): an event's day, small, over its time in kit lettering (a shirt number's lettering). Kit digits differ
  *  in width, so the column is fixed and the names beside it line up. No time yet: a dash.

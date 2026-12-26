@@ -9,7 +9,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { BANDS, BAND_TEXT } from '@/lib/types'
 import { useTranslation } from '@/lib/i18n'
 import { bandWord } from '@/lib/band-words'
-import { IconButton } from '@/components/trak/standard'
+import { CARD, IconButton } from '@/components/trak/standard'
 
 // TRAK-410: the page's words are in howTrakWorks.json; each band's line is band_<band>.
 type BandKey = 'exceptional' | 'good' | 'steady' | 'developing' | 'difficult'
@@ -52,7 +52,7 @@ export default function HowTrakWorks() {
         {/* TRAK-992 (Imad, 22 Dec): a player reads who sees their Trak here, first. */}
         {role === 'player' && <div className="pb-2"><WhoCanSee /></div>}
         {/* Intro. TRAK-855 (P2c): each card's heading is a sentence-case h2, as the family pages' (familyH2). */}
-        <div className="rounded-2xl p-5 laptop:p-6 border border-line bg-surface">
+        <div className={CARD}>
           <h2 className={familyH2}>{t('howTrakWorks:ideaLabel')}</h2>
           <p className="text-meta text-ink-2 mt-2.5 leading-relaxed" style={{ fontFamily: 'var(--t-font)' }}>
             {t('howTrakWorks:ideaBefore')}<span className="text-ink font-medium">{t('howTrakWorks:ideaBand')}</span>{t('howTrakWorks:ideaAfter')}
@@ -60,7 +60,7 @@ export default function HowTrakWorks() {
         </div>
 
         {/* TRAK-229: the bands on a light card like the rest, each in its light tint. */}
-        <div className="rounded-2xl p-5 laptop:p-6 border border-line bg-surface">
+        <div className={CARD}>
           <h2 className={familyH2}>{t('howTrakWorks:bandsLabel')}</h2>
           <div className="mt-3 space-y-2.5">
             {BANDS.map(b => {
@@ -89,7 +89,7 @@ export default function HowTrakWorks() {
         </div>
 
         {/* Rating Engine */}
-        <div className="rounded-2xl p-5 laptop:p-6 border border-line bg-surface">
+        <div className={CARD}>
           <h2 className={familyH2}>{t('howTrakWorks:engineLabel')}</h2>
           <div className="mt-2.5 space-y-2.5 text-note text-ink-2 leading-relaxed"
             style={{ fontFamily: 'var(--t-font)' }}>
@@ -102,7 +102,7 @@ export default function HowTrakWorks() {
         </div>
 
         {/* Why bands not numbers: it names three bands in their readable shades (TRAK-229). */}
-        <div className="rounded-2xl p-5 laptop:p-6 border border-line bg-surface">
+        <div className={CARD}>
           <h2 className={familyH2}>{t('howTrakWorks:whyLabel')}</h2>
           <p className="text-note text-ink-2 mt-2.5 leading-relaxed"
             style={{ fontFamily: 'var(--t-font)' }}>

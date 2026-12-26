@@ -9,6 +9,7 @@ import { draftsByMonth } from '@/lib/draft-review'
 import { currentLanguage, useTranslation } from '@/lib/i18n'
 import { shownTitle } from '@/lib/event-title'
 import { dayAtTime } from '@/lib/day-at-time'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-154 (J8.6): the drafts still to come, always in view at the top of Events, so publishing never depends on the
    coach remembering each draft. Review lists them all, ticked, and publishes the ticked ones in one tap. */
@@ -16,7 +17,7 @@ import { dayAtTime } from '@/lib/day-at-time'
 export function DraftsStrip({ count, onReview }: { count: number; onReview: () => void }) {
   const { t } = useTranslation()
   if (count === 0) return null
-  return <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+  return <div className={`flex items-center justify-between gap-3 ${CARD}`}>
     <p className="text-caption text-ink">{t('coachSchedule:draftsWaiting', { count })}</p>
     <Button type="button" size="sm" variant="secondary" onClick={onReview}>{t('coachSchedule:reviewDrafts')}</Button>
   </div>

@@ -27,7 +27,7 @@ import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { useTranslation } from '@/lib/i18n'
 import { firstName, type ParentChild } from '@/lib/parent-data'
 import { ReportsList } from '@/components/player/LatestEvaluation'
-import { RowButton } from '@/components/trak/standard'
+import { CARD, CARD_EDGE, RowButton } from '@/components/trak/standard'
 
 export default function ParentProfilePage() {
   const { user, profile } = useAuth()
@@ -80,7 +80,7 @@ export default function ParentProfilePage() {
         {/* How TRAK works link */}
         <RowButton
           onClick={() => navigate('/how-it-works')}
-          className="w-full flex items-center justify-between rounded-2xl p-5 laptop:p-6 border border-line bg-surface text-left hover:bg-surface"
+          className={`w-full flex items-center justify-between ${CARD} text-left hover:bg-surface`}
         >
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl flex items-center justify-center"
@@ -100,7 +100,7 @@ export default function ParentProfilePage() {
         {/* Settings entry */}
         <RowButton
           onClick={() => navigate('/settings')}
-          className="w-full flex items-center justify-between rounded-2xl p-5 laptop:p-6 border border-line bg-surface text-left hover:bg-surface"
+          className={`w-full flex items-center justify-between ${CARD} text-left hover:bg-surface`}
         >
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-raised flex items-center justify-center">
@@ -195,7 +195,7 @@ function ProfileLook() {
             <section aria-label={t('common:yourChildren')} className="grid grid-cols-[minmax(0,1fr)] gap-2 [@media(min-width:1280px)]:only:col-span-2">
               <h2 className={familyH2}>{t('common:yourChildren')}</h2>
               <ParentFamilyContent>
-                {parentId && <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+                {parentId && <ul className={`divide-y divide-line overflow-hidden ${CARD_EDGE}`}>
                   {children.map(child => <ChildRow key={child.id} parentId={parentId} child={child} />)}
                 </ul>}
               </ParentFamilyContent>
@@ -234,7 +234,7 @@ function ChildPage({ childId, from }: { childId: string; from: { label: string; 
   return <MobileShell width="wide">
     <Arriving outline={<ChildOutline from={from} />}>{child && <FamilyPage title={child.name} from={from}>
       <div className="arc grid max-w-[640px] grid-cols-[minmax(0,1fr)] gap-6 pb-28">
-        {facts.length > 0 && <div className="rounded-2xl border border-line bg-surface px-5 laptop:px-6"><SettingsRows>
+        {facts.length > 0 && <div className={`${CARD_EDGE} px-5 laptop:px-6`}><SettingsRows>
           {facts.map(([label, value]) => <SettingsRow key={label} label={label!}>{value}</SettingsRow>)}
         </SettingsRows></div>}
         <ParentConsentWithdrawal look only={child.id} />

@@ -405,5 +405,9 @@
   "ieSaving": "Saving {{noun}}",
   "ieSaved": "{{label}} saved",
   "ieFailed": "Couldn’t save “{{text}}”, so the last saved {{noun}} is back.",
-  "dayAtTime": "{{day}} at {{time}}"
+  "dayAtTime": "{{day}} at {{time}}",
+  "yourNewAssessment": "Your new assessment",
+  "assessmentOn": "Assessment, {{date}}",
+  "latestAssessment": "Latest assessment",
+  "yourLatestAssessment": "your latest assessment"
 }

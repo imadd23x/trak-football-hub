@@ -23,9 +23,8 @@ import { PhotoCard } from '@/components/coach/PhotoCard'
 import { CoachTrail } from '@/components/coach/CoachTrail'
 import { SearchField } from '@/components/arc/search-field/search-field'
 import { Arriving, HeroListOutline, SearchListOutline } from '@/components/trak/Outline'
-import { CARD, LIST, LIST_ROW, MORE, PAST_ROW, ROW_BAR, RowWhen, SectionHeading, SquadBadge, mistTone } from '@/components/coach/pitch-ready'
 import { venueName } from '@/lib/venue-link'
-import { RowButton, TextButton } from '@/components/trak/standard'
+import { CARD_EDGE, LIST, LIST_ROW, mistTone, MORE, PAST_ROW, ROW_BAR, RowButton, RowWhen, SectionLabel, SquadBadge, TextButton } from '@/components/trak/standard'
 
 /* TRAK-283 (Games 1/8): Games home. The next game with where it is in its loop and its one next action, and every match of the squad in view. TRAK-320 (Imad, 30 Oct): a published match moves to Previous matches,
    newest first, with its result, and opens on its evaluation.
@@ -82,7 +81,7 @@ export default function CoachGames() {
           : <Arriving waiting={loading} outline={<HeroListOutline label={t('coachSquad:fmMatchesLoading')} rows={2} />}>{!loading && <div className="grid gap-6 sm:gap-7">
             {next ? <NextGame game={next} state={stateOf(next)} step={gameState(next, now, progress(next))} onKickOff={() => setNow(Date.now())} /> : (
               // Imad, 23 Dec: as Training's, in Arc's Empty states look; no matches at all is the same page.
-              <div className={`${CARD} arc`}>
+              <div className={`${CARD_EDGE} arc`}>
                 <EmptyScene scene="match" title={t('coachMatches:noMatchTitle')}
                   action={<Button onClick={() => openNewEvent('match')}>{t('coachMatches:addMatch')}</Button>} />
               </div>
@@ -111,7 +110,7 @@ export default function CoachGames() {
 function MatchList({ id, title, rows, more }: { id?: string; title?: string; rows: { game: Game; to: string; when?: { day: string; time: string | null }; line: string; tone: Tone; label: string }[]; more?: ReactNode }) {
   return (
     <section aria-labelledby={id} className="grid gap-3">
-      {id && <div className="flex items-baseline justify-between gap-3"><SectionHeading id={id}>{title}</SectionHeading>{more}</div>}
+      {id && <div className="flex items-baseline justify-between gap-3"><SectionLabel id={id}>{title}</SectionLabel>{more}</div>}
       <ul aria-label={id ? undefined : title} className={LIST}>
         {rows.map(({ game, to, when, line, tone, label }) => <li key={game.id}>
           <Link to={to} className={LIST_ROW}>

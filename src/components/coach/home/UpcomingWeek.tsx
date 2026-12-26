@@ -3,8 +3,7 @@ import { addDays, format } from 'date-fns'
 import { ChevronRight } from 'lucide-react'
 import { BoneList, Outline } from '@/components/trak/Outline'
 import { useEventTodos } from '@/components/coach/EventTodo'
-import { LIST, MORE } from '@/components/coach/pitch-ready'
-import { EventRow as SharedRow, StatusPill } from '@/components/trak/standard'
+import { CARD, EventRow as SharedRow, LIST, MORE, StatusPill } from '@/components/trak/standard'
 import type { EventRow } from '@/lib/coach-events'
 import { squadName } from '@/lib/coach-week'
 import { eventPagePath } from '@/lib/event-edit'
@@ -16,6 +15,7 @@ import { useTranslation } from '@/lib/i18n'
 import { weekdayDayMonth } from '@/lib/squad/format'
 import { venueName } from '@/lib/venue-link'
 import type { UpcomingEvent, UpcomingOther } from './useHomeTodos'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-611 (New Home 5/8): what's coming, in the week strip's place on Home (Events keeps the strip). Today's trainings
    and matches are in To-do. TRAK-625: the coach's Other events from today.
@@ -76,11 +76,11 @@ export function UpcomingWeek({ coachId, today, week, others = null, inTodo, show
   }
   return <section aria-labelledby="upcoming-title" className="grid gap-3">
     <div className="flex items-center justify-between gap-3">
-      <h2 id="upcoming-title" className="text-heading font-medium text-ink">{t('coachHome:weekTitle')}</h2>
+      <h2 id="upcoming-title" className={SECTION_LABEL}>{t('coachHome:weekTitle')}</h2>
       <Link to="/coach/schedule" className={`${MORE} inline-flex min-h-9 items-center gap-1`}>{t('coachHome:weekAll')}<ChevronRight aria-hidden="true" size={16} /></Link>
     </div>
     {!rows ? <Outline label={t('coachHome:upcomingLoading')}><BoneList rows={4} lead="date" /></Outline>
-      : !rows.length ? <p className="rounded-2xl border border-line bg-surface p-5 text-caption text-ink-2">{t('coachHome:weekNone')}</p>
+      : !rows.length ? <p className={`${CARD} text-caption text-ink-2`}>{t('coachHome:weekNone')}</p>
       : <ul className={LIST}>
         {rows.map(item => {
           const { row, status } = item

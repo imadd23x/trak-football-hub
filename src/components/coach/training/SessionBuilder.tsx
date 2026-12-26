@@ -23,14 +23,13 @@ import { useClubDrills, useClubPictures, useDrafts, useDropDraft, useKeepSession
 import { DrillPitch } from './library/DrillPitch'
 import { ClubPicture } from './club/ClubDrillCard'
 import { Button } from '@/components/arc/button/button'
-import { BADGE } from '@/components/coach/pitch-ready'
 import { Bone } from '@/components/trak/Outline'
 import { PANEL, START } from './drill-grid'
 import { LoadError } from '@/components/trak'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { Input } from '@/components/arc/input/input'
 import { shownTitle } from '@/lib/event-title'
-import { IconButton, RowButton } from '@/components/trak/standard'
+import { BADGE, IconButton, RowButton } from '@/components/trak/standard'
 
 /* TRAK-929 (Coach reimagined Drills 1/3, 19 Dec mockup): the Drills tab's "Build a session". Closed, a pine panel with
    the next training: its day, time and plan word. Open, the builder for it: four parts (lib/training/build.ts), each
@@ -353,7 +352,7 @@ function PartsEditor({ b, onPick }: { b: Builder; onPick: (i: number) => void })
         <SlotButton kind={slot.kind} minutes={b.slots[i]?.minutes ?? slot.minutes} part={b.slots[i]} on={i === b.at} players={b.players} onPick={() => onPick(i)} />
       </li>)}
     </ol>
-    {b.current?.drill && <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[14px] bg-on-brand/[.08] py-2 pl-[18px] pr-2">
+    {b.current?.drill && <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-on-brand/[.08] py-2 pl-[18px] pr-2">
       <b className="min-w-0 basis-full font-semibold laptop:mr-auto laptop:basis-auto">{shownPlanDrill(b.current.drill).name}</b>
       <span className="flex items-center gap-1" role="group" aria-label={t('coachTraining:howLong')}>
         <IconButton label={t('coachTraining:fiveLess')} disabled={b.current.minutes <= 5} onClick={() => b.minutes(-5)} kind="onBrandFilled"><Minus aria-hidden size={18} /></IconButton>
@@ -403,7 +402,7 @@ function SlotButton({ kind, minutes, part, on, players, onPick }: { kind: (typeo
   const lib = libraryOf(part.drill)
   return <RowButton aria-pressed={on} onClick={onPick}
     className={`flex h-full w-full items-center gap-3 rounded-2xl bg-surface p-2.5 text-left text-ink focus-visible:ring-on-brand laptop:min-h-[222px] laptop:flex-col laptop:items-stretch laptop:p-3 ${ring}`}>
-    <span className="block w-24 flex-none overflow-hidden rounded-[10px] laptop:w-full">
+    <span className="block w-24 flex-none overflow-hidden rounded-xl laptop:w-full">
       {lib ? <DrillPitch drill={shownDrill(lib)} players={players} level={part.drill.trak_level ?? START_LEVEL} variant="card" />
         : part.drill.source === 'club' ? <SlotClubPicture id={part.drill.club_drill} /> : <span className="block aspect-video bg-raised" />}
     </span>

@@ -26,8 +26,8 @@ import { LatestReport } from '@/components/player/LatestEvaluation'
 import { SeasonSoFar } from '@/components/player/SeasonSoFar'
 import { useTranslation } from '@/lib/i18n'
 import { useAwardName } from '@/lib/player-awards'
-import { familyCard, familyH2 } from '@/components/trak/FamilyPage'
-import { RowButton } from '@/components/trak/standard'
+import { familyH2 } from '@/components/trak/FamilyPage'
+import { CARD, RowButton } from '@/components/trak/standard'
 
 /** TRAK-748: the bell's award opens Home here (/parent/home#recognition), a frame after the page shows so arriving doesn't
  *  undo it. */
@@ -85,7 +85,7 @@ export default function ParentHome() {
   // TRAK-855: a sentence-case heading over a white card, as Latest report (it was small capitals, a dark edge on a laptop).
   const recognition = award && <section id="recognition" className="mt-5 grid gap-2" aria-labelledby="recognition-heading">
     <h2 id="recognition-heading" className={familyH2}>{t('family:recognition')}</h2>
-    <div className={familyCard}>
+    <div className={CARD}>
       <p className="text-caption text-foreground">{awardName(award.award_type)}</p>
       {award.awarded_for && <p className="text-note text-muted-foreground mt-2">{award.awarded_for}</p>}
       {award.note && <p className="text-caption text-foreground mt-2 italic">&ldquo;{award.note}&rdquo;</p>}

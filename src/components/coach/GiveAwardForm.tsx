@@ -7,7 +7,7 @@ import SegmentedControl from '@/components/arc/segmented-control/segmented-contr
 import { Select } from '@/components/arc/select/select'
 import { useSquadRoster } from '@/components/coach/squad/useSquadRoster'
 import { useCoachSquad } from '@/lib/coach-squad'
-import { AWARD_ICON, useAwardsBlocked, type AwardType } from '@/lib/player-awards'
+import { AWARD_ICON, useAwardsBlocked, type AwardDraft, type AwardType } from '@/lib/player-awards'
 import { LoadError } from '@/components/trak'
 import { useTranslation } from '@/lib/i18n'
 
@@ -19,24 +19,21 @@ import { useTranslation } from '@/lib/i18n'
 const FROM_CREATE = (Object.keys(AWARD_ICON) as AwardType[]).filter(type => type !== 'player_of_match')
 const field = 'w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-body text-ink placeholder-ink-3 outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
-export function GiveAwardForm({ className, onGiven }: { className?: string; onGiven: () => void }) {
+/** TRAK-1028: what is filled in is the caller's, so it outlives the form when a turned tablet moves it into the pop-up. */
+export function GiveAwardForm({ className, draft, onDraft, onGiven }: { className?: string; draft: AwardDraft; onDraft: (draft: AwardDraft) => void; onGiven: () => void }) {
   const { t } = useTranslation()
   const { user, profile } = useAuth()
   const roster = useSquadRoster({ everySquad: true })
   const picked = useCoachSquad(user?.id).squad
-  const [squadPick, setSquadPick] = useState<string>()
-  const squad = squadPick ?? picked ?? roster.squads[0] ?? ''
-  const [player, setPlayer] = useState('')
-  const [type, setType] = useState<AwardType>('player_of_week')
-  const [why, setWhy] = useState('')
-  const [note, setNote] = useState('')
+  const { player, type, why, note } = draft
+  const squad = draft.squad ?? picked ?? roster.squads[0] ?? ''
   const [error, setError] = useState<string | null>(null)
   const [giving, setGiving] = useState(false)
 
   const check = useAwardsBlocked(user?.id, roster.players.map(p => p.id))
   const blocked = check.data
   const players = blocked ? roster.players.filter(p => p.status === 'active' && p.age_group?.trim() === squad && !blocked.has(p.id)) : []
-  const change = <T,>(set: (value: T) => void) => (value: T) => { set(value); setError(null) }
+  const change = (part: Partial<AwardDraft>) => { onDraft({ ...draft, ...part }); setError(null) }
 
   const give = async () => {
     if (!player) { setError(t('coachTasks:needPlayer')); return }
@@ -58,23 +55,23 @@ export function GiveAwardForm({ className, onGiven }: { className?: string; onGi
     <div className={className}>
       {roster.squads.length >= 2 && <div className="arc-trak-field grid gap-1.5">
         <span aria-hidden="true">{t('nav:squad')}</span>
-        <SegmentedControl label={t('nav:squad')} value={squad} onValueChange={change(v => { setSquadPick(v); setPlayer('') })}
+        <SegmentedControl label={t('nav:squad')} value={squad} onValueChange={v => change({ squad: v, player: '' })}
           options={roster.squads.map(s => ({ value: s, label: s }))} />
       </div>}
       {/* The small field label as Send a task has it; Select's own label stays for screen readers. */}
       <div className="arc-trak-field grid gap-1.5 [&>div>label]:sr-only">
         <span aria-hidden="true">{t('coachTasks:player')}</span>
-        <Select label={t('coachTasks:player')} value={player} onValueChange={change(setPlayer)} placeholder={t('coachTasks:selectPlayer')}
+        <Select label={t('coachTasks:player')} value={player} onValueChange={v => change({ player: v })} placeholder={t('coachTasks:selectPlayer')}
           options={players.map(p => ({ value: p.id, label: p.player_name }))} />
       </div>
       <div className="arc-trak-field grid gap-1.5 [&>div>label]:sr-only">
         <span aria-hidden="true">{t('common:award')}</span>
-        <Select label={t('common:award')} value={type} onValueChange={change(v => setType(v as AwardType))}
+        <Select label={t('common:award')} value={type} onValueChange={v => change({ type: v as AwardType })}
           options={FROM_CREATE.map(value => ({ value, label: t(`common:award_${value}`) }))} />
       </div>
-      <input aria-label={t('coachTasks:awardWhy')} value={why} maxLength={80} onChange={e => change(setWhy)(e.target.value)}
+      <input aria-label={t('coachTasks:awardWhy')} value={why} maxLength={80} onChange={e => change({ why: e.target.value })}
         placeholder={t('coachTasks:awardWhyExample')} className={field} />
-      <input aria-label={t('coachTasks:awardNote')} value={note} maxLength={150} onChange={e => change(setNote)(e.target.value)}
+      <input aria-label={t('coachTasks:awardNote')} value={note} maxLength={150} onChange={e => change({ note: e.target.value })}
         placeholder={t('coachTasks:awardNote')} className={field} />
       {error && <p role="alert" className="text-note text-danger">{error}</p>}
       <Button size="md" className="w-full" loading={giving} onClick={() => void give()}>{t('coachTasks:giveAward')}</Button>

@@ -5,8 +5,9 @@ import { NumberField } from '@/components/arc/number-field/number-field'
 import { useTranslation } from '@/lib/i18n'
 import type { RoundOf } from '@/lib/library/curriculum'
 import { endMinute, minuteStarted, startMinute, useBest } from '@/lib/play-it-right-best'
+import { Foot } from './LessonScreen'
 import { Care, Title } from './parts'
-import { BODY, type RoundProps } from './round'
+import { BODY, toTitle, type RoundProps } from './round'
 
 type Practice = RoundProps<RoundOf<'do'>>
 const NUMBER = 'font-kit leading-none tabular-nums text-ink'
@@ -32,7 +33,7 @@ export function DoRound(props: Practice) {
   return <>
     <Title>{t('playItRight:nowTry')}</Title>
     <Steps round={round} topic={topic} />
-    <div><Button onClick={() => { onFinish(); onNext() }}>{t('playItRight:done')}</Button></div>
+    <Foot><Button size="lg" onClick={() => { onFinish(); onNext() }}>{t('playItRight:done')}</Button></Foot>
   </>
 }
 
@@ -68,15 +69,14 @@ function BestRound({ round, topic, onFinish, onNext, count, seconds }: Practice 
   useEffect(() => {
     if (opened.current === step) return
     opened.current = step
-    window.scrollTo({ top: 0 })
-    document.getElementById('round-title')?.focus({ preventScroll: true })
+    toTitle()
   }, [step])
   const toCount = () => { setNumber(best ?? 0); setStep('count') }
 
   if (step === 'minute' && startedAt !== null) return <>
     <Title>{t('playItRight:countYour', { count })}</Title>
     <Minute startedAt={startedAt} seconds={seconds} onOver={toCount} />
-    <div><Button variant="secondary" onClick={() => { endMinute(); toCount() }}>{t('playItRight:stop')}</Button></div>
+    <Foot><Button size="lg" variant="secondary" onClick={() => { endMinute(); toCount() }}>{t('playItRight:stop')}</Button></Foot>
   </>
 
   if (step === 'count') return <>
@@ -84,7 +84,7 @@ function BestRound({ round, topic, onFinish, onNext, count, seconds }: Practice 
     <NumberField label={t('playItRight:yourNumber')} value={number} onValueChange={setNumber} min={0} max={999} size="lg" limitHint={false}
       stepLabel={more => t(more ? 'playItRight:oneMore' : 'playItRight:oneLess')} />
     <p className={BODY}>{best == null ? t('playItRight:firstNumber') : t('playItRight:yourBest', { best })}</p>
-    <div><Button onClick={() => { endMinute(); setBefore(best); save(number); onFinish(); setStep('result') }}>{t('playItRight:save')}</Button></div>
+    <Foot><Button size="lg" onClick={() => { endMinute(); setBefore(best); save(number); onFinish(); setStep('result') }}>{t('playItRight:save')}</Button></Foot>
   </>
 
   if (step === 'result') {
@@ -99,10 +99,10 @@ function BestRound({ round, topic, onFinish, onNext, count, seconds }: Practice 
       <div role="status">{failed && <div className="flex flex-wrap items-center gap-3">
         <p className={BODY}>{t('playItRight:notSaved')}</p>
         <Button size="sm" variant="secondary" loading={saving} onClick={() => save(number)}>{t('playItRight:tryAgain')}</Button></div>}</div>
-      <div className="flex flex-wrap gap-2">
-        <Button onClick={onNext}>{t('playItRight:done')}</Button>
-        <Button variant="secondary" onClick={() => setStep('steps')}>{t('playItRight:goAgain')}</Button>
-      </div>
+      <Foot>
+        <Button size="lg" onClick={onNext}>{t('playItRight:done')}</Button>
+        <Button size="lg" variant="secondary" onClick={() => setStep('steps')}>{t('playItRight:goAgain')}</Button>
+      </Foot>
     </>
   }
 
@@ -110,9 +110,9 @@ function BestRound({ round, topic, onFinish, onNext, count, seconds }: Practice 
     <Title>{t('playItRight:nowTry')}</Title>
     <Steps round={round} topic={topic} />
     {best != null && <p className="m-0 text-heading font-medium text-ink">{t('playItRight:yourBest', { best })}</p>}
-    <div className="flex flex-wrap gap-2">
-      <Button onClick={() => { setStartedAt(startMinute(round.id)); setStep('minute') }}>{t('playItRight:startMinute')}</Button>
-      <Button variant="secondary" onClick={toCount}>{t('playItRight:counted')}</Button>
-    </div>
+    <Foot>
+      <Button size="lg" onClick={() => { setStartedAt(startMinute(round.id)); setStep('minute') }}>{t('playItRight:startMinute')}</Button>
+      <Button size="lg" variant="secondary" onClick={toCount}>{t('playItRight:counted')}</Button>
+    </Foot>
   </>
 }

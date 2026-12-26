@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
+import { format, parseISO } from 'date-fns'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell } from '@/components/trak'
 import { Button } from '@/components/arc/button/button'
@@ -18,10 +19,12 @@ import { seasonYears, useMySeason } from '@/lib/my-season'
 import { againstOf, matchDay, matchTitle, seasonTotals, usePlayerMatches, type PlayerMatch } from '@/lib/player-matches'
 import { awardIcon, useAwardName, usePlayerAwards, type PlayerAward } from '@/lib/player-awards'
 import { bandChange, overallOf, reportMonth, reportSummary, useFamilyReports, type FamilyReport } from '@/lib/player-report'
-import { useTranslation } from '@/lib/i18n'
+import { dateLocale, useTranslation } from '@/lib/i18n'
 import { bandWord } from '@/lib/band-words'
+import { newerThanReport, useLatestAssessment, type PlayerAssessment } from '@/lib/player-assessment'
 import { usePlayerShirt } from '@/lib/player-shirt'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-706 (Player frame 11/14, index TRAK-690; Imad, 2 Dec, bringing back the Card tab parked on 23 Sep): My card in the
    player frame, from card.js (cardFront, cardBackFace, cardPage, the reveal). The front: the academy and season; the
@@ -34,7 +37,6 @@ import { useSideMenuScreen } from '@/lib/side-menu-screen'
    where the academy's awards switch is on (Tarek, 5 Dec). TRAK-835 (IDP): the player's own badges under Awards, where the
    badges switch is on; each from a count the player can already see, none comparing players. */
 
-const card = 'rounded-2xl border border-line bg-surface p-5 laptop:p-6'
 const link = 'rounded-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 /** The card's facts that aren't the report's: the coach's position and season (season plan), shirt number and squad
@@ -80,7 +82,39 @@ function Awards({ read }: { read: SectionRead<PlayerAward[]> }) {
   return <section aria-labelledby="awards" className="grid gap-3">
     <h2 id="awards" className={`${familyH2} m-0`}>{t('common:awards')}</h2>
     <Section read={read} what={t('common:yourAwards')} empty={t('common:firstAwardWaiting')}>
-      {awards => <ul className={`${card} m-0 grid list-none gap-4`}>{awards.map(a => <AwardRow key={a.id} award={a} />)}</ul>}
+      {awards => <ul className={`${CARD} m-0 grid list-none gap-4`}>{awards.map(a => <AwardRow key={a.id} award={a} />)}</ul>}
+    </Section>
+  </section>
+}
+
+/** TRAK-974: the latest standalone assessment, under Your game while it's newer than the latest report: its day, its
+ *  bands and the coach's message. Shown here is opened (Home's row goes). Home's row opens it at #assessment, as the
+ *  bell opens Awards. Its own read: a failure says so here and leaves the card alone. */
+function LatestAssessment({ read, readerId }: { read: SectionRead<PlayerAssessment | null>; readerId: string }) {
+  const { t } = useTranslation()
+  const { hash, key } = useLocation()
+  const shown = read.data
+  useEffect(() => { if (shown) markOpened(readerId, readerId, 'evaluation', shown.id) }, [shown, readerId])
+  const ready = read.data !== undefined || read.isError
+  useEffect(() => {
+    if (hash !== '#assessment' || !ready) return
+    const frame = requestAnimationFrame(() => document.getElementById('assessment')?.scrollIntoView?.({ block: 'start' }))
+    return () => cancelAnimationFrame(frame)
+  }, [hash, key, ready])
+  if (!shown && !read.isError) return null
+  return <section aria-labelledby="assessment" className="grid gap-3">
+    <div className="flex items-baseline justify-between gap-3">
+      <h2 id="assessment" className={`${familyH2} m-0`}>{t('common:latestAssessment')}</h2>
+      {shown && <span className="text-caption text-ink-2">{format(parseISO(shown.published_at), 'd MMM', { locale: dateLocale() })}</span>}
+    </div>
+    <Section read={read} what={t('common:yourLatestAssessment')} empty="" isEmpty={() => false}>
+      {a => a && <div className={`${CARD} grid gap-5`}>
+        <BandBars assessment={a} steps />
+        {a.message && <div className="grid gap-1 border-t border-line pt-4">
+          <p className="m-0 text-caption font-medium text-ink-2">{a.coach ? t('common:fromCoach', { name: a.coach }) : t('common:fromYourCoach')}</p>
+          <p className="m-0 whitespace-pre-wrap break-words text-body text-ink-2">{a.message}</p>
+        </div>}
+      </div>}
     </Section>
   </section>
 }
@@ -88,7 +122,7 @@ function Awards({ read }: { read: SectionRead<PlayerAward[]> }) {
 /** TRAK-727 (player look 4/15): the card as the back of the shirt, then Your game (the latest report's six parts in
  *  steps; its name opens it), Awards (TRAK-747) and Best match, under it on every screen (TRAK-752). No flip; trainings
  *  are in Stats. Before the first report: the card with no level, Awards and Best match. */
-function LookCard({ who, latest, matches, awards }: { who: Who; latest?: FamilyReport; matches: PlayerMatch[]; awards?: SectionRead<PlayerAward[]> }) {
+function LookCard({ who, latest, matches, awards, assessment }: { who: Who; latest?: FamilyReport; matches: PlayerMatch[]; awards?: SectionRead<PlayerAward[]>; assessment?: ReactNode }) {
   const { t } = useTranslation()
   const { now, before } = latest ? reportSummary(latest.report) : { now: null, before: null }
   const best = matches.find(m => againstOf(m) === 'above')
@@ -104,13 +138,14 @@ function LookCard({ who, latest, matches, awards }: { who: Who; latest?: FamilyR
             {t('coachSquad:sentReportName', { month: reportMonth(latest.report.report_day) })}
           </Link>
         </div>
-        <div className={card}><BandBars assessment={now} before={before} steps /></div>
+        <div className={CARD}><BandBars assessment={now} before={before} steps /></div>
       </section>}
+      {assessment}
       {awards && <Awards read={awards} />}
       <CardBadges />
       {best && <section aria-labelledby="best-match" className="grid gap-3">
         <h2 id="best-match" className={`${familyH2} m-0`}>{t('common:bestMatch')}</h2>
-        <Link to={`/player/matches/${encodeURIComponent(best.event_id)}`} className={`${card} ${link} flex items-center justify-between gap-3 text-body text-ink`}>
+        <Link to={`/player/matches/${encodeURIComponent(best.event_id)}`} className={`${CARD} ${link} flex items-center justify-between gap-3 text-body text-ink`}>
           {matchTitle(best)}, {matchDay(best, 'd MMM')} <ChevronRight size={18} aria-hidden="true" className="flex-none text-ink-3" />
         </Link>
       </section>}
@@ -118,22 +153,22 @@ function LookCard({ who, latest, matches, awards }: { who: Who; latest?: FamilyR
   </div>
 }
 
-function MyCard({ who, latest, matches, readerId, awards }: { who: Who; latest: FamilyReport; matches: PlayerMatch[]; readerId: string; awards?: SectionRead<PlayerAward[]> }) {
+function MyCard({ who, latest, matches, readerId, awards, assessment }: { who: Who; latest: FamilyReport; matches: PlayerMatch[]; readerId: string; awards?: SectionRead<PlayerAward[]>; assessment?: ReactNode }) {
   const { t } = useTranslation()
   // Decided once, on arriving: marking it shown below mustn't swap it for the card before the player moves on.
-  // TRAK-748: not when the bell opens My card at its Awards; it waits for the next visit.
+  // TRAK-748: not when the bell opens My card at its Awards, nor Home at its assessment (TRAK-974); it waits for the next visit.
   const { hash } = useLocation()
-  const [reveal, setReveal] = useState(() => hash !== '#awards' && cardUpdateDue(readerId, latest))
+  const [reveal, setReveal] = useState(() => hash !== '#awards' && hash !== '#assessment' && cardUpdateDue(readerId, latest))
   useEffect(() => { if (reveal) markOpened(readerId, readerId, 'card', latest.evaluation_id) }, [reveal, readerId, latest.evaluation_id])
   const change = bandChange(latest.report)
 
-  if (reveal && change) return <div className={`${card} grid justify-items-start gap-4`}>
+  if (reveal && change) return <div className={`${CARD} grid justify-items-start gap-4`}>
     <h2 className="m-0 text-card font-medium tracking-[-0.01em] text-ink">{t('common:yourCardUpdated')}</h2>
     <p className="m-0 text-body text-ink-2">{t(change.way === 'up' ? 'common:levelUp' : 'common:levelDown', { band: bandWord(change.before.word), month: change.month })}</p>
     <Button onClick={() => setReveal(false)}>{t('common:seeMyCard')}</Button>
   </div>
 
-  return <LookCard who={who} latest={latest} matches={matches} awards={awards} />
+  return <LookCard who={who} latest={latest} matches={matches} awards={awards} assessment={assessment} />
 }
 
 export default function PlayerFrameCard() {
@@ -150,6 +185,7 @@ export default function PlayerFrameCard() {
   const awardsRead = usePlayerAwards(awardsOn ? user?.id : undefined)
   const awards = awardsOn ? awardsRead : undefined
   const wide = useSideMenuScreen()
+  const assessmentRead = useLatestAssessment(user?.id)
   if (!user) return null
 
   // One section over two reads: the card shows once all are in, and its Retry reads them all again.
@@ -168,9 +204,14 @@ export default function PlayerFrameCard() {
       {/* TRAK-727: the card shows before the first report too. */}
       <Section read={read} empty={t('common:noReportYet')} isEmpty={() => false} lines={6}>
         {/* Keyed by the report, so a newer one arriving while open is decided afresh. */}
-        {data => data.reports[0]
-          ? <MyCard key={data.reports[0].evaluation_id} who={who} latest={data.reports[0]} matches={data.matches} readerId={user.id} awards={awards} />
-          : <LookCard who={who} matches={data.matches} awards={awards} />}
+        {data => {
+          const assessment = <LatestAssessment readerId={user.id}
+            read={{ data: assessmentRead.data === undefined ? undefined : newerThanReport(assessmentRead.data, data.reports[0]?.sent_at),
+              isError: assessmentRead.isError, isFetching: assessmentRead.isFetching, refetch: assessmentRead.refetch }} />
+          return data.reports[0]
+            ? <MyCard key={data.reports[0].evaluation_id} who={who} latest={data.reports[0]} matches={data.matches} readerId={user.id} awards={awards} assessment={assessment} />
+            : <LookCard who={who} matches={data.matches} awards={awards} assessment={assessment} />
+        }}
       </Section>
     </div></Arriving>
   </MobileShell>

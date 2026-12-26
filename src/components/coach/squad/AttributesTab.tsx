@@ -12,6 +12,7 @@ import { DRILLS_PATH } from '@/lib/training/library/paths'
 import { ATTRIBUTE_WORD } from '@/lib/squad/attribute-words'
 import { OnlyYou } from '@/components/coach/games/OnlyYou'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-250: Squad > Attributes. The six assessment attributes averaged across the squad, week by week,
    with the spread of each child's latest value. Coach-only: it is never shown to players or parents. */
@@ -91,7 +92,7 @@ export function AttributesTab({ roster }: { roster: SquadRoster }) {
       ) : (
         <div className="mt-5 grid gap-4 laptop:grid-cols-[minmax(0,1fr)_300px]">
           {/* The table scrolls inside its card, never the page. Nothing focusable sits in it, so no ring is clipped. */}
-          <div className="min-w-0 rounded-2xl border border-line bg-surface p-3">
+          <div className={`min-w-0 ${CARD}`}>
             <div tabIndex={0} role="region" aria-label={t('coachSquad:heatmapLabel')}
               className="overflow-x-auto rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
               <table className="w-full min-w-[620px] border-collapse">
@@ -114,7 +115,7 @@ export function AttributesTab({ roster }: { roster: SquadRoster }) {
           </div>
 
           <aside className="flex min-w-0 flex-col gap-3.5">
-            <section aria-label={t('coachSquad:focusThisWeek')} className="rounded-2xl border-2 border-ink bg-surface p-4">
+            <section aria-label={t('coachSquad:focusThisWeek')} className={CARD}>
               <div className="flex items-start justify-between gap-3">
                 <p className="text-note font-medium text-ink-3">{t('coachSquad:focusThisWeek')}</p>
                 <OnlyYou small />

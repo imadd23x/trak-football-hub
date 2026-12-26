@@ -1,130 +1,133 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Check, ChevronLeft } from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import { Navigate, useLocation, useMatch, useNavigate, useParams } from 'react-router-dom'
+import { Check } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell } from '@/components/trak'
 import { LoadError } from '@/components/trak/LoadError'
 import { Button } from '@/components/arc/button/button'
 import { Arriving } from '@/components/trak/Outline'
-import { TopicOutline } from '@/components/player/PlayerOutlines'
-import { DevelopmentTabs } from '@/components/player/DevelopmentTabs'
-import { Reveal } from '@/components/player/play-it-right/Reveal'
+import { useFrameTrail } from '@/components/trak/FamilyFrame'
+import { CARD, CARD_EDGE, SectionLabel, StatusPill } from '@/components/trak/standard'
+import { LessonOutline, TOPIC_ART, TOPIC_CARD, TopicOutline } from '@/components/player/PlayerOutlines'
+import { Lesson } from '@/components/player/play-it-right/Lesson'
+import { LessonBody, LessonScreen, LessonTop } from '@/components/player/play-it-right/LessonScreen'
+import { PixelArt } from '@/components/player/play-it-right/PixelArt'
 import { WhoToCall } from '@/components/player/play-it-right/WhoToCall'
-import { ROUND_TITLE, playableRounds } from '@/components/player/play-it-right/round'
-import { PlayRound } from '@/components/player/play-it-right/rounds'
+import { Care } from '@/components/player/play-it-right/parts'
+import { NEVER_SAVED, ROUND_TITLE } from '@/components/player/play-it-right/round'
 import { useHelpContacts, type HelpContacts } from '@/lib/help-contacts'
-import { topicById, type Topic } from '@/lib/library/curriculum'
-import { minuteStarted } from '@/lib/play-it-right-best'
-import { PLAY_IT_RIGHT, useCurriculum, usePlayed } from '@/lib/play-it-right-player'
+import { historyIndex } from '@/lib/history-index'
+import { AREA_BAND, maySee, topicById, topicDone, whyBeyondIdea, type Topic } from '@/lib/library/curriculum'
+import { LESSON, PLAY_IT_RIGHT, lessonPath, topicPath, useCurriculum, usePlayed, useTopicPlayer } from '@/lib/play-it-right-player'
+import { AREA_WORD } from '@/lib/rating-areas'
 import { useTranslation } from '@/lib/i18n'
-import { TextButton } from '@/components/trak/standard'
 
-/* TRAK-998 (Play It Right, new content 3/12, index TRAK-995; look: play-it-right-rounds.html there): one topic, from
-   start to end. Start says what it's about; the rounds come one at a time under a bar of how far they are; the end says
-   the idea again. A finished round is saved by its id, once; no answer and no time. Coming back opens the first round
-   not played yet. A safety topic says who to call on each of its screens (TRAK-1001). Private to the player. Nothing links here until TRAK-1002. */
+/* TRAK-1017 (Play It Right, new look 6/15, index TRAK-1011): a topic's own page, before it's played: its art, its area, its
+   name, the idea, why it matters, and Play; then what good looks like and what to be careful of. Finished, it says Done
+   and Play again. A topic this player may not see (their age, or Goalkeeping for an outfield player), and one that isn't
+   there, open Play It Right instead. A safety topic says who to call here too (TRAK-1001). Nothing links here until
+   TRAK-1002.
+   TRAK-998: a finished round is saved by its id, once; no answer and no time. Private to the player.
+   TRAK-1016: the rounds and the end are the lesson, over the whole screen, at an address of its own under this one's. */
 
-/** Ask for help: nothing of it is ever saved, not even that it was opened, and what was played is never asked for. */
-const NEVER_SAVED = 'att17'
-const NOTHING: ReadonlySet<string> = new Set()
+/** Someone nothing is known about: what they may see, everyone may. */
+const ANYONE = { age: null, position: null }
 
-const NAV = `inline-flex min-h-11 items-center gap-1 rounded-md text-body font-medium text-brand
-  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`
-
-/** How far they are: a piece per round, with "Round 2 of 5" for a screen reader. */
-function HowFar({ at, total, name }: { at: number; total: number; name: string }) {
-  const { t } = useTranslation()
-  return <div role="progressbar" aria-label={name} aria-valuemin={1} aria-valuemax={total} aria-valuenow={at + 1}
-    aria-valuetext={t('playItRight:roundOf', { n: at + 1, total })} className="flex gap-1">
-    {Array.from({ length: total }, (_, i) =>
-      <span key={i} className={`h-1.5 flex-1 rounded-full ${i < at ? 'bg-success' : i === at ? 'bg-ink' : 'bg-line'}`} />)}
-  </div>
-}
-
-interface TopicProps { topic: Topic; tacticalNote: string; contacts: HelpContacts }
-
-function PlayTopic({ topic, tacticalNote, contacts, played, markPlayed }: TopicProps & {
-  played: ReadonlySet<string>; markPlayed?: (id: string) => void
-}) {
+/** The topic and Play. `playing`: its lesson is open over the page, so the pixel player rests. */
+function TopicCard({ topic, done, playing }: { topic: Topic; done: boolean; playing: boolean }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const rounds = playableRounds(topic)
-  // -1 is the start and rounds.length the end. Chosen once, so saving a round doesn't move them on.
-  // A minute they are counting in comes first (TRAK-1000).
-  const [at, setAt] = useState(() => {
-    const counting = rounds.findIndex(r => minuteStarted(r.id) !== null)
-    if (counting >= 0) return counting
-    return rounds.some(r => played.has(r.id)) ? rounds.findIndex(r => !played.has(r.id)) : -1
-  })
-  const article = useRef<HTMLElement>(null)
-  const opened = useRef(at)
-  useEffect(() => {
-    if (opened.current === at) return
-    opened.current = at
-    window.scrollTo({ top: 0 })
-    article.current?.querySelector<HTMLElement>('#round-title')?.focus({ preventScroll: true })
-  }, [at])
-  const round = rounds[at]
-
-  return <article ref={article} aria-labelledby="round-title" className="grid w-full max-w-[640px] gap-5">
-    {round ? <>
+  const why = whyBeyondIdea(topic)
+  return <article aria-labelledby="topic-title" className={`${CARD_EDGE} ${TOPIC_CARD}`}>
+    <div className={`relative ${TOPIC_ART}`}>
+      {!playing && <PixelArt move={topic.id} label={t('playItRight:artOf', { name: topic.name })} className="absolute inset-0 h-full" />}
+    </div>
+    <div className="grid content-center gap-4 p-5 laptop:p-6">
       <div className="grid gap-2">
-        <div className="flex items-center justify-between gap-4">
-          <TextButton onClick={() => setAt(at - 1)} className="inline-flex min-h-11 items-center gap-1 text-body"><ChevronLeft size={18} aria-hidden="true" />{t('common:back')}</TextButton>
-          <span className="text-meta text-ink-3">{topic.name}</span>
-        </div>
-        <HowFar at={at} total={rounds.length} name={topic.name} />
+        <p className="m-0 flex min-h-[22px] items-center gap-2 text-caption text-ink-3">{t(AREA_WORD[AREA_BAND[topic.area]])}
+          {done && <StatusPill tone="done" size="sm">{t('playItRight:done')}</StatusPill>}</p>
+        <h2 id="topic-title" className={ROUND_TITLE}>{topic.name}</h2>
       </div>
-      <Reveal key={round.id} className="grid gap-5">
-        <PlayRound round={round} topic={topic} tacticalNote={tacticalNote} onNext={() => setAt(at + 1)}
-          onFinish={() => markPlayed?.(round.id)} />
-      </Reveal>
-    </> : <>
-      <Link to={PLAY_IT_RIGHT} className={`${NAV} justify-self-start`}><ChevronLeft size={18} aria-hidden="true" />{t('playItRight:tab')}</Link>
-      {at < 0 ? <Reveal key="start" className="grid gap-5">
-        <h2 id="round-title" tabIndex={-1} className={ROUND_TITLE}>{topic.name}</h2>
-        <p className="m-0 text-heading font-medium leading-snug text-ink">{topic.idea}</p>
-        <p className="m-0 text-body leading-snug text-ink-2">{topic.why}</p>
-        <div><Button onClick={() => setAt(0)}>{t('playItRight:start')}</Button></div>
-      </Reveal> : <Reveal key="end" className="grid gap-5">
-        <span aria-hidden="true" className="grid size-12 place-items-center rounded-full bg-success text-on-brand"><Check size={24} /></span>
-        <h2 id="round-title" tabIndex={-1} className={ROUND_TITLE}>{t('playItRight:done')}</h2>
-        <p className="m-0 text-heading font-medium leading-snug text-ink">{topic.idea}</p>
-        <div><Button onClick={() => navigate(PLAY_IT_RIGHT)}>{t('playItRight:done')}</Button></div>
-      </Reveal>}
-    </>}
-    {topic.alwaysOpen && <WhoToCall contacts={contacts} askForHelp={topic.id === NEVER_SAVED} />}
+      <p className="m-0 text-heading font-medium leading-snug text-ink">{topic.idea}</p>
+      {why && <p className="m-0 text-body leading-snug text-ink-2">{why}</p>}
+      <Button size="lg" className="w-full laptop:w-fit laptop:min-w-40" onClick={() => navigate(lessonPath(topic.id))}>
+        {t(done ? 'playItRight:playAgain' : 'playItRight:playTopic')}</Button>
+    </div>
   </article>
 }
 
-/** Every topic but Ask for help: opens where they left off, and saves each round played. */
-function SavedTopic({ userId, ...props }: TopicProps & { userId: string }) {
-  const { played, markPlayed, ready } = usePlayed(userId)
-  return ready ? <PlayTopic {...props} played={played} markPlayed={markPlayed} /> : <TopicOutline />
+function TopicPage({ topic, contacts, done, playing }: { topic: Topic; contacts: HelpContacts; done: boolean; playing: boolean }) {
+  const { t } = useTranslation()
+  return <div className="grid gap-6">
+    <TopicCard topic={topic} done={done} playing={playing} />
+    {topic.alwaysOpen && <WhoToCall section contacts={contacts} askForHelp={topic.id === NEVER_SAVED} />}
+    <section aria-labelledby="topic-good" className="grid gap-3">
+      <SectionLabel id="topic-good">{t('playItRight:goodLooksLike')}</SectionLabel>
+      <ul className={`${CARD} m-0 grid list-none gap-3`}>
+        {topic.good.map(point => <li key={point} className="flex gap-3 text-body leading-snug text-ink">
+          <Check size={18} aria-hidden="true" className="mt-0.5 flex-none text-success" /><span>{point[0].toUpperCase() + point.slice(1)}</span>
+        </li>)}
+      </ul>
+    </section>
+    <Care topic={topic} />
+  </div>
+}
+
+/** Out of the lesson, to where the player came from; to the topic's page when the lesson was the first thing opened. */
+function useLeave(topicId = '') {
+  const navigate = useNavigate()
+  const { key } = useLocation()
+  // Going back takes a moment: a second press in it would go back twice.
+  const left = useRef(false)
+  useEffect(() => { left.current = false }, [key])
+  return () => {
+    if (left.current) return
+    left.current = true
+    if (historyIndex()) navigate(-1)
+    else navigate(topicPath(topicId), { replace: true })
+  }
 }
 
 export default function PlayItRightTopic() {
   const { t } = useTranslation()
   const { user } = useAuth()
   const { topicId } = useParams()
+  const playing = !!useMatch(LESSON)
+  const leave = useLeave(topicId)
   const contacts = useHelpContacts(user?.id)
   const curriculum = useCurriculum()
-  if (!user) return null
+  // Nothing of Ask for help is ever saved, not even that it was opened, and what was played is never asked for.
+  const saves = topicId !== NEVER_SAVED
+  const { played, markPlayed, ready } = usePlayed(saves ? user?.id : undefined)
+  const player = useTopicPlayer(user?.id)
   const topic = curriculum.data && topicById(curriculum.data, topicId)
+  // A topic for everyone opens without knowing who they are; undefined while that's not known and it matters.
+  const open = topic && (maySee(topic, ANYONE) || (player.data && maySee(topic, player.data)))
+  // What they played decides Play or Play again, so nothing says one and then the other.
+  const known = open && (ready || !saves)
+  useFrameTrail(open ? topic.name : '', PLAY_IT_RIGHT, t('playItRight:tab'))
+  if (!user) return null
+  if (curriculum.data && (!topic || open === false)) return <Navigate to={PLAY_IT_RIGHT} replace />
 
-  let body
-  if (curriculum.isError) body = <LoadError what={t('playItRight:topic')} onRetry={() => void curriculum.refetch()} retrying={curriculum.isFetching} />
-  else if (!curriculum.data) body = <TopicOutline />
-  else if (!topic) body = <p className="m-0 text-body text-ink-2">{t('playItRight:notFound')}</p>
-  else {
-    const props = { topic, tacticalNote: curriculum.data.tacticalNote, contacts }
-    body = topic.id === NEVER_SAVED ? <PlayTopic key={topic.id} {...props} played={NOTHING} /> : <SavedTopic key={topic.id} {...props} userId={user.id} />
-  }
+  const unread = curriculum.isError ? curriculum
+    : topic && !open && (player.isError || player.fetchStatus === 'paused') ? player : null
+  const missing = unread && <LoadError what={t('playItRight:topic')} onRetry={() => void unread.refetch()} retrying={unread.isFetching} />
 
-  return <MobileShell>
-    <div className="arc grid gap-6 pb-4 laptop:gap-8">
-      <DevelopmentTabs active="play-it-right" />
-      <Arriving outline={<TopicOutline />}>{body}</Arriving>
-    </div>
-  </MobileShell>
+  return <>
+    <MobileShell>
+      <div className="arc pb-4 laptop:pt-6">
+        <Arriving outline={<TopicOutline />}>
+          {missing ?? (topic && known ? <TopicPage topic={topic} contacts={contacts} done={topicDone(topic, played)} playing={playing} /> : <TopicOutline />)}
+        </Arriving>
+      </div>
+    </MobileShell>
+    <LessonScreen open={playing} title={open ? topic.name : t('playItRight:tab')} onLeave={leave}>
+      {topic && known
+        ? <Lesson key={topic.id} topic={topic} tacticalNote={curriculum.data!.tacticalNote} contacts={contacts} played={played} markPlayed={markPlayed} onLeave={leave} />
+        : <>
+          <LessonTop name={open ? topic.name : undefined} onLeave={leave} />
+          {missing ? <LessonBody>{missing}</LessonBody> : <LessonOutline />}
+        </>}
+    </LessonScreen>
+  </>
 }

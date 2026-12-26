@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Check, X } from 'lucide-react'
 import { Button } from '@/components/arc/button/button'
 import { CardStack } from '@/components/arc/card-stack/card-stack'
@@ -7,19 +7,19 @@ import { useTranslation } from '@/lib/i18n'
 import type { RoundOf } from '@/lib/library/curriculum'
 import { DoRound } from './DoRound'
 import { GuessRound } from './GuessRound'
+import { Foot } from './LessonScreen'
 import { Reveal } from './Reveal'
 import { RoundClock } from './RoundClock'
 import { SpotRound } from './SpotRound'
 import { Answered, Ask, Care, End, Scene, Title } from './parts'
-import { BODY, answerShape, useShuffled, type PlayableRound, type RoundProps } from './round'
+import { BODY, answerShape, useShown, useShuffled, type PlayableRound, type RoundProps } from './round'
 import { RowButton } from '@/components/trak/standard'
-import { useArrived } from '@/components/trak/Outline'
 
 /* TRAK-998 (Play It Right, new content 3/12, index TRAK-995): the first six kinds of round. Each says when it is
    finished (`onFinish`) and then moves on (`onNext`). No answer or time leaves the screen, and nothing is scored: a pile
    of cards says how many were right first time, there and then, and forgets it.
    TRAK-999 (4/12): swipe cards, and put it in order. TRAK-1000 (5/12): find the spot (SpotRound), take a guess
-   (GuessRound) and beat your best (DoRound). */
+   (GuessRound) and beat your best (DoRound). TRAK-1016: a round's buttons sit in the lesson's bottom row (Foot). */
 
 type Choice = RoundOf<'call'> | RoundOf<'clock'>
 type Topic = RoundProps<Choice>['topic']
@@ -31,10 +31,8 @@ function Answers({ round, topic, tacticalNote, onAnswer, onNext, chat = false }:
   const { t } = useTranslation()
   const order = useShuffled(round.options.length)
   const [mine, setMine] = useState<number | null>(null)
-  const list = useRef<HTMLUListElement>(null)
   const answered = mine !== null
-  // The button that was pressed is gone, so the focus goes to the answers, just before Next.
-  useEffect(() => { if (answered) list.current?.focus({ preventScroll: true }) }, [answered])
+  const list = useShown<HTMLUListElement>(answered)
   const tag = (i: number) => i === 0 ? t(mine === 0 ? 'playItRight:yourBestCall' : 'playItRight:bestCall') : t('playItRight:yourCall')
   const spoken = !answered ? '' : [...new Set([mine, 0])].map(i => `${tag(i)}: ${round.options[i].text}. ${round.options[i].why}`).join(' ')
   const shape = answerShape(chat)
@@ -44,7 +42,7 @@ function Answers({ round, topic, tacticalNote, onAnswer, onNext, chat = false }:
       {order.map(i => <li key={i} className={chat ? 'grid w-full justify-items-end' : undefined}>{!answered
         ? <RowButton onClick={() => { setMine(i); onAnswer() }} className={`${shape} border-line hover:bg-raised active:bg-raised`}>{round.options[i].text}</RowButton>
         : i === 0 || i === mine
-          ? <Answered tag={tag(i)} best={i === 0} text={round.options[i].text} why={round.options[i].why} chat={chat} />
+          ? <Answered tag={tag(i)} best={i === 0} text={round.options[i].text} why={round.options[i].why} mine={i === mine} chat={chat} />
           : <div className={`${shape} border-line !text-ink-3`}>{round.options[i].text}</div>}
       </li>)}
     </ul>
@@ -67,21 +65,21 @@ function CallRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps<
 function ClockRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps<RoundOf<'clock'>>) {
   const { t } = useTranslation()
   const [clock, setClock] = useState<'waiting' | 'running' | 'over' | 'stopped'>('waiting')
-  const ask = useRef<HTMLDivElement>(null)
   const started = clock !== 'waiting'
-  useEffect(() => { if (started) ask.current?.focus({ preventScroll: true }) }, [started])
+  // The question has the focus, and the answers come into view with it.
+  const ask = useShown<HTMLDivElement>(started)
   return <>
     <Title>{round.title}</Title>
     <Scene lines={round.scene} />
-    {!started ? <div><Button onClick={() => setClock('running')}>{t('playItRight:ready')}</Button></div>
-      : <Reveal className="grid gap-5">
-        <div ref={ask} tabIndex={-1} className="flex min-h-12 items-center justify-between gap-4 focus:outline-none">
+    {!started ? <Foot><Button size="lg" onClick={() => setClock('running')}>{t('playItRight:ready')}</Button></Foot>
+      : <Reveal><div ref={ask} tabIndex={-1} className="grid gap-5 focus:outline-none">
+        <div className="flex min-h-12 items-center justify-between gap-4">
           <div aria-live="polite"><Ask>{clock === 'over' ? t('playItRight:timesUp') : round.ask}</Ask></div>
           {clock === 'running' && <RoundClock seconds={round.seconds} onOver={() => setClock('over')} />}
         </div>
         <Answers round={round} topic={topic} tacticalNote={tacticalNote} onNext={onNext}
           onAnswer={() => { setClock(now => now === 'over' ? now : 'stopped'); onFinish() }} />
-      </Reveal>}
+      </div></Reveal>}
   </>
 }
 
@@ -92,6 +90,7 @@ function FillRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps<
   const [tried, setTried] = useState<number[]>([])
   const words = useRef<HTMLDivElement>(null)
   const solved = tried.includes(0)
+  const why = useShown<HTMLParagraphElement>(solved, { focus: false })
   const [before, after] = round.line.split('___')
   const select = (i: number) => {
     setTried([...tried, i])
@@ -106,7 +105,7 @@ function FillRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps<
     <div ref={words} tabIndex={-1} role="group" aria-label={t('playItRight:finishLine')} className="flex flex-wrap gap-2 focus:outline-none">
       {order.map(i => <Button key={i} variant="secondary" disabled={solved || tried.includes(i)} onClick={() => select(i)}>{round.words[i]}</Button>)}
     </div>
-    <p role="status" className="m-0 min-h-6 text-body leading-snug text-ink">
+    <p ref={why} role="status" className="m-0 min-h-6 text-body leading-snug text-ink">
       {solved ? round.why : tried.length > 0 ? t('playItRight:tryAnother') : ''}</p>
     {solved && <End topic={topic} tacticalNote={tacticalNote} onNext={onNext} />}
   </>
@@ -122,19 +121,8 @@ function SwipeRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps
   const [sorted, setSorted] = useState(0)
   const [firstTime, setFirstTime] = useState(0)
   const [last, setLast] = useState<{ card: number; correct: boolean } | null>(null)
-  const note = useRef<HTMLDivElement>(null)
-  const all = useRef<HTMLDivElement>(null)
   const done = sorted === pile.length
-  // The two buttons are gone, so the focus goes to what the pile said, just before Next.
-  useEffect(() => { if (done) note.current?.focus({ preventScroll: true }) }, [done])
-  // On a small phone the buttons would open behind the menu. A frame later: the page goes to its top first. Not
-  // under the page's outline, where there's nothing to bring into view yet (TRAK-990).
-  const arrived = useArrived()
-  useEffect(() => {
-    if (!arrived) return
-    const frame = requestAnimationFrame(() => all.current?.scrollIntoView?.({ block: 'nearest' }))
-    return () => cancelAnimationFrame(frame)
-  }, [arrived])
+  const note = useShown<HTMLDivElement>(done)
   const decide = ({ card, again }: { card: number; again: boolean }, side: 'left' | 'right') => {
     const correct = round.cards[card].right === (side === 'right')
     setLast({ card, correct })
@@ -144,7 +132,7 @@ function SwipeRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps
     if (correct && sorted + 1 === pile.length) onFinish()
   }
   const result = t('playItRight:ofTotal', { n: firstTime, total: round.cards.length })
-  const said = <div ref={note} tabIndex={-1} role="status" className="grid min-h-[82px] w-full max-w-96 content-start focus:outline-none">
+  const said = <div ref={note} tabIndex={-1} role="status" className="grid min-h-[82px] flex-none content-start focus:outline-none">
     {!last ? <p className="m-0 text-meta text-ink-3">{t('playItRight:swipeHint')}</p>
       : <p className="m-0 flex gap-2 text-body leading-snug text-ink">
         {last.correct ? <Check size={18} aria-hidden="true" className="mt-0.5 flex-none text-success" />
@@ -159,14 +147,14 @@ function SwipeRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps
   </div>
   return <>
     {/* The situation comes before its question. The focus lands on the question, so it is read with the situation. */}
-    <div ref={all} className="grid scroll-mb-24 gap-3">
-      <div className="grid gap-1">
+    <div className="flex flex-[1_0_auto] flex-col gap-3 [@media(max-height:700px)]:gap-2">
+      <div className="grid flex-none gap-1">
         <div id="round-scene"><Scene lines={round.scene} /></div>
         <Title describedBy="round-scene">{round.ask}</Title>
       </div>
       <CardStack items={pile} getKey={item => String(pile.indexOf(item))} getLabel={({ card }) => round.cards[card].text}
-        labels={{ left, right }} label={t('playItRight:swipeHow', { right, left })} onDecide={decide}
-        renderCard={({ card }, up) => <div className="grid h-full content-center bg-brand p-5 font-kit kit-row leading-[1.05] text-balance text-on-brand">
+        labels={{ left, right }} placeButtons={buttons => <Foot>{buttons}</Foot>} label={t('playItRight:swipeHow', { right, left })} onDecide={decide}
+        renderCard={({ card }, up) => <div className="grid h-full content-center bg-brand p-5 font-kit kit-row leading-[1.05] [@media(min-height:760px)]:kit-card text-balance text-on-brand">
           {up && round.cards[card].text}</div>}
         empty={<Reveal className="grid h-full content-center justify-items-center gap-1 text-center">
           <span className="font-kit kit-card leading-none tabular-nums text-ink">{result}</span>
@@ -195,6 +183,7 @@ function OrderRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps
     setPlaces(round.steps.map((_, i) => i))
     onFinish()
   }
+  const said = useShown<HTMLParagraphElement>(state === 'checked' || over ? state : false, { focus: false })
   return <>
     <Title>{round.title}</Title>
     <Scene lines={round.scene} />
@@ -203,10 +192,10 @@ function OrderRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps
       marked={state === 'checked' ? new Set(kept.map(String)) : undefined} markLabel={t('playItRight:rightPlace')}
       placeLabel={n => t('playItRight:placeOf', { n, total })}
       handleLabel={(row, n) => t('playItRight:moveStep', { step: row.title, n, total })} />
-    <p role="status" className="m-0 min-h-6 text-body leading-snug text-ink">
+    <p ref={said} role="status" className="m-0 min-h-6 text-body leading-snug text-ink">
       {state === 'checked' && (kept.length ? t('playItRight:inPlace', { count: kept.length }) : t('playItRight:noneInPlace'))}
       {over && <><b className="font-medium">{t(state === 'right' ? 'playItRight:right' : 'playItRight:rightOrder')}</b> {round.why}</>}</p>
-    {over ? <End topic={topic} tacticalNote={tacticalNote} onNext={onNext} /> : <div><Button onClick={check}>{t('playItRight:check')}</Button></div>}
+    {over ? <End topic={topic} tacticalNote={tacticalNote} onNext={onNext} /> : <Foot><Button size="lg" onClick={check}>{t('playItRight:check')}</Button></Foot>}
   </>
 }
 
@@ -222,7 +211,7 @@ function KnowRound({ round, topic, onFinish, onNext }: RoundProps<RoundOf<'know'
       <p className="m-0 text-body leading-snug">{round.why}</p>
     </div>
     <Care topic={topic} />
-    <div><Button onClick={() => { onFinish(); onNext() }}>{t('playItRight:iKnow')}</Button></div>
+    <Foot><Button size="lg" onClick={() => { onFinish(); onNext() }}>{t('playItRight:iKnow')}</Button></Foot>
   </>
 }
 

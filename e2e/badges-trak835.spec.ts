@@ -26,7 +26,7 @@ async function backend(context: BrowserContext, unexpected: string[], { badges, 
     localStorage.setItem('sb-xbykbqolvqyqmipikuae-auth-token', JSON.stringify(session))
     if (marks && !sessionStorage.getItem('seeded')) { localStorage.setItem(key as string, JSON.stringify(marks)); sessionStorage.setItem('seeded', '1') }
   }, [{ access_token: token, refresh_token: 'synthetic-badges835-refresh', expires_in: 3600, expires_at: exp, token_type: 'bearer', user }, SEEN, seen ?? null] as const)
-  const calls = { counts: 0, saved: [] as { mark_key: string; value: Record<string, number> }[] }
+  const calls = { counts: 0, more: {} as Record<string, number>, saved: [] as { mark_key: string; value: Record<string, number> }[] }
   const rows: Record<string, unknown> = {
     '/rest/v1/profiles': [{ user_id: PLAYER, id: PLAYER, role: 'player', full_name: 'Lamine Yamal' }],
     '/rest/v1/squad_players': [{ id: 'sq-835', coach_user_id: 'coach-835', age_group: 'U16', status: 'active', shirt_number: 19,
@@ -49,7 +49,7 @@ async function backend(context: BrowserContext, unexpected: string[], { badges, 
     if (path === '/rest/v1/rpc/family_feature_on') {
       return json(['events', 'family_look', 'player_frame', 'idp', ...(badges ? ['badges'] : [])].includes(req.postDataJSON()?.p_feature))
     }
-    if (path === '/rest/v1/rpc/my_badge_counts') { calls.counts++; return json(badges ? COUNTS : null) }
+    if (path === '/rest/v1/rpc/my_badge_counts') { calls.counts++; return json(badges ? { ...COUNTS, ...calls.more } : null) }
     if (path in rows) return json(rows[path])
     if (path === '/rest/v1/user_seen_marks') {
       if (req.method() === 'GET') return json([])
@@ -149,6 +149,17 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     expect(errors).toEqual([])
   })
 }
+
+test('a badge looked up before it is earned is still new once it is', async ({ page, context }) => {
+  const calls = await backend(context, [], { badges: true, seen: { kickoff: 1, debut: 1, goal1: 1 } })
+  await page.goto('/player/card')
+  await page.getByRole('region', { name: 'Badges' }).getByRole('button', { name: /^10 trainings/ }).first().click({ timeout: 15_000 })
+  await expect(page.getByRole('dialog', { name: 'Training' })).toContainText('9 of 10')
+  calls.more = { tr: 10 }
+  await page.goto('/player/home')
+  await page.getByRole('region', { name: 'Badges' }).getByRole('button', { name: /New badge\s*10 trainings/ }).click({ timeout: 15_000 })
+  await expect.poll(() => seenHere(page)).toEqual(['debut', 'goal1', 'kickoff', 'train10'])
+})
 
 test('the first time badges show, what is already earned is just there', async ({ page, context }) => {
   const unexpected: string[] = []

@@ -21,8 +21,8 @@ async function backend(context: BrowserContext, unexpected: string[], played: st
   const sent = { played: [...played], bodies: [] as string[] }
   const rows: Record<string, unknown> = {
     '/rest/v1/profiles': [{ user_id: PLAYER, id: PLAYER, role: 'player', full_name: 'Rodri Hernández' }],
-    '/rest/v1/squad_players': [{ id: 'sq-1000', coach_user_id: 'coach-1000', age_group: 'U16', status: 'active', shirt_number: 16, player_reflections: [{ report_day: null }] }],
-    '/rest/v1/player_details': { shirt_number: null },
+    '/rest/v1/squad_players': [{ id: 'sq-1000', coach_user_id: 'coach-1000', age_group: 'U16', status: 'active', position: 'Goalkeeper', shirt_number: 16, player_reflections: [{ report_day: null }] }],
+    '/rest/v1/player_details': { shirt_number: null, date_of_birth: '2009-06-22' },
     '/rest/v1/rpc/my_consent_status': { required: false, granted: true, invited_parent: null },
     '/rest/v1/rpc/my_session_is_live': true,
     '/rest/v1/rpc/feature_on': false,
@@ -63,14 +63,20 @@ async function backend(context: BrowserContext, unexpected: string[], played: st
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
 
 type Kind = 'pitch' | 'guess' | 'do'
-/** Opens a topic on its round of this kind, the ones before it played. */
+/** Opens a topic on its round of this kind, the ones before it played. With only its practice left a topic is done and
+ *  opens from the start again (TRAK-1017), so the round before a practice is answered here, on the way to it. */
 async function openAt(page: Page, id: string, type: Kind, sent: { played: string[] }) {
   const topic = TOPICS.find(t => t.id === id)!, at = topic.rounds.findIndex(r => r.type === type)
-  sent.played.splice(0, Infinity, ...topic.rounds.slice(0, at).map(r => r.id))
-  await page.goto(`/player/development/play-it-right/topic/${id}`)
-  if (at === 0) await page.getByRole('button', { name: 'Start' }).click()
-  const round = topic.rounds[at]
-  await expect(page.locator('#round-title')).toHaveText(type === 'do' ? 'Now try it' : round.title!, { timeout: 15_000 })
+  sent.played.splice(0, Infinity, ...topic.rounds.slice(0, type === 'do' ? at - 1 : at).map(r => r.id))
+  await page.goto(`/player/development/play-it-right/topic/${id}/play`)
+  const round = topic.rounds[at], name = page.locator('#round-title')
+  if (type === 'do') {
+    const before = topic.rounds[at - 1]
+    await expect(name).toHaveText(before.title!, { timeout: 15_000 })
+    await page.getByRole('button', { name: before.options![0].text }).click()
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+  }
+  await expect(name).toHaveText(type === 'do' ? 'Now try it' : round.title!, { timeout: 15_000 })
   await page.waitForTimeout(350)
   return round
 }
@@ -177,7 +183,7 @@ test('the minute goes on when the page is loaded again, and is over when the pho
   await page.getByRole('button', { name: 'Start one minute' }).click()
   await page.clock.runFor(10_000)
   await expect(page.getByRole('timer')).toHaveText(/^(50|49)$/)
-  // Every round played before: the page would open on Start, but they are counting.
+  // Every round played before: the lesson would open on the first one, but they are counting.
   sent.played.push('tec059')
   await page.reload()
   await page.clock.runFor(1000)

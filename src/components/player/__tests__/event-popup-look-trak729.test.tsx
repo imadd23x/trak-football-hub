@@ -79,7 +79,7 @@ describe('TRAK-729: an event pop-up in the player look', () => {
     plan()
     renderApp('/player/events/ev-m')
     const hero = await top()
-    expect(within(hero).getByText('Match')).toBeInTheDocument()
+    expect(within(hero).queryByText('Match')).toBeNull() // TRAK-955: no kind label on the photo
     expect(within(hero).getByText('Away')).toBeInTheDocument()
     expect(within(hero).getByText(/, in 4 days$/)).toBeInTheDocument()
     expect(within(hero).getByText('16:00')).toHaveClass('font-kit')
@@ -130,7 +130,7 @@ describe('TRAK-729: an event pop-up in the player look', () => {
     plan()
     renderApp('/player/events/ev-t')
     const hero = await top()
-    expect(within(hero).getByText('Training')).toBeInTheDocument()
+    expect(within(hero).queryByText('Training')).toBeNull() // TRAK-955: no kind label on the photo
     expect(within(hero).getByText(/, tomorrow$/)).toBeInTheDocument()
     expect(within(hero).getByText('Crescent Park, pitch 2')).toBeInTheDocument()
     expect(hero.querySelector('img')!.getAttribute('src')).toBe('/events/training-ground.jpg')

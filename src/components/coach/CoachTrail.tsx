@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, type CSSProperti
 import { Link, useLocation, useNavigate, useNavigationType, type Location } from 'react-router-dom'
 import { BackTrail } from '@/components/trak/standard/BackTrail'
 import { placeOf, samePage, tabOf } from '@/lib/coach-places'
+import { historyIndex } from '@/lib/history-index'
 
 /* TRAK-334 (Imad, 2 Nov, Matches round 2 item 1): "anything I click … is easy to go back to where I was before
    clicking". A coach page reached by clicking into something shows a trail at its top, where its back link was, on a
@@ -16,9 +17,6 @@ import { placeOf, samePage, tabOf } from '@/lib/coach-places'
 export type Crumb = { label: string; href: string; at?: number }
 /** A page's trail for the laptop's top bar: the crumbs before it, then its own name. */
 export type Trail = { crumbs: Crumb[]; current: string }
-
-/** Where the current entry sits in the browser's history (React Router keeps it there). */
-const historyIndex = () => (window.history.state as { idx?: number } | null)?.idx
 
 interface Trails {
   /** What led to a history entry; undefined when nothing this visit did (a link from outside, a refresh). */

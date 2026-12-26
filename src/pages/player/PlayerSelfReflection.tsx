@@ -27,7 +27,7 @@ import { ANSWERS, YOUNG_ANSWERS, nextChoices, nextPeriod, reflectionDay, useJoin
   type ReflectionAnswers, OWN, answerWord } from '@/lib/self-reflection'
 import { useTranslation } from '@/lib/i18n'
 import { listLine } from '@/lib/list-line'
-import { TextButton } from '@/components/trak/standard'
+import { CARD_EDGE, TextButton } from '@/components/trak/standard'
 
 /* TRAK-819 (IDP 9/27, index TRAK-810): the self-reflection, one question a screen (IDP v7 mockup): a word for each open
    objective, what went best, what was hard (and why, from U13), what to work on next (U12 and under: where to play
@@ -43,7 +43,6 @@ const POSITION_WORD = {
 } as const satisfies Record<Position, string>
 /** The lines that name the coach, each with its unnamed form for a coach with no name on file. */
 type Named = 'readsBefore' | 'sendTitle' | 'send' | 'sentToast'
-const card = 'rounded-2xl border border-line bg-surface'
 
 type Step = { kind: 'objective'; objective: MyObjective; n: number } | { kind: 'best' | 'hard' | 'next' | 'where' | 'send' }
 /** Who answers: the season plan, or on joining their squad row. */
@@ -179,7 +178,7 @@ function Flow({ plan, day, after, done }: { plan: Asker; day: string | null; aft
       {values.map(v => <li key={v} className="rounded-full border border-line px-3 py-1 text-caption text-ink">{label(v)}</li>)}
     </ul>
     body = <Question eyebrow={eyebrow(joining ? undefined : named('readsBefore'))} title={named('sendTitle')}>
-      <div className={`${card} divide-y divide-line`}>
+      <div className={`${CARD_EDGE} divide-y divide-line`}>
         {open.map(o => <div key={o.id} className={row}>
           <p className="m-0 text-body font-medium text-ink">{shownObjective(o.title)}</p>
           <p className={lab}>{t('reflection:youSaid', { word: progressLabel(words[o.id]) })}</p>
@@ -230,7 +229,7 @@ function Welcome({ joining, onStart }: { joining: Joining; onStart: () => void }
     <h1 className="m-0 py-6 text-center font-kit kit-card leading-none text-ink">
       {first ? t('reflection:welcome', { squad, name: first }) : t('reflection:welcomeSquad', { squad })}
     </h1>
-    <section aria-labelledby="joining-questions" className={card}>
+    <section aria-labelledby="joining-questions" className={CARD_EDGE}>
       <h2 id="joining-questions" className="m-0 px-5 pb-2 pt-4 text-caption font-normal text-ink-3">
         {joining.coach ? t('reflection:wantsToKnow', { name: joining.coach }) : t('reflection:wantsToKnowUnnamed')}
       </h2>

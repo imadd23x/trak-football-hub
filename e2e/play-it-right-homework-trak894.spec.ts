@@ -86,7 +86,7 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1440, 900, 'laptop']]
     for (const title of ['Play It Right: Match day', 'Play It Right: Commitment']) {
       const card = page.locator('article').filter({ has: page.getByRole('link', { name: title }) })
       await expect(card).toContainText('Otto Rehhagel', { timeout: 15_000 })
-      await expect(card).toContainText('Homework')
+      await expect(card).toContainText('homework')
       await expect(card.getByRole('button', { name: 'Open' })).toBeVisible()
       await expect(card.getByRole('button', { name: `Done: ${title}` })).toBeVisible()
     }
@@ -110,7 +110,10 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1440, 900, 'laptop']]
       await expect(page.getByText('What the coach saw')).toBeVisible()
       if (i === 0) {
         expect(await sideways(page)).toBeLessThanOrEqual(0)
-        await page.screenshot({ path: `test-results/trak894-moment-${name}.png`, fullPage: true })
+        // What shows, not the full page (TRAK-1010): for a full-page picture of a page taller than the window, the browser
+        // makes the window 1 × 1 for a moment. On a laptop the frame takes that for a phone and builds the page again,
+        // and the call just made is gone: no Next moment, about 1 run in 4.
+        await page.screenshot({ path: `test-results/trak894-moment-${name}.png` })
       }
       if (i < 4) await page.getByRole('button', { name: 'Next moment' }).click()
     }

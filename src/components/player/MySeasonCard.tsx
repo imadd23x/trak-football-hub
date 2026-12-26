@@ -5,6 +5,7 @@ import { Button } from '@/components/arc/button/button'
 import { ObjectiveStatusChip } from '@/components/player/ObjectiveStatusChip'
 import { objectiveWord, useMarkSeen, useMySeason } from '@/lib/my-season'
 import { shownObjective } from '@/lib/objective-words'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-397 (Season plan 18/18 build 2/8, spec TRAK-366): the player's My season card on Home. The squad's objectives
    as words, then the player's own with their latest word. New, with a green outline, until the player taps Got it or
@@ -23,7 +24,7 @@ export function MySeasonCard() {
       style={{ background: 'rgb(var(--t-surface))', border: `1px solid rgb(var(${plan.is_new ? '--t-brand' : '--t-line'}))`,
         boxShadow: plan.is_new ? '0 0 0 2px rgb(var(--t-brand) / 0.14)' : undefined }}>
       <div className="flex items-center justify-between gap-2.5">
-        <h2 className="text-heading font-medium text-ink" style={font}>{t('common:mySeason')}</h2>
+        <h2 className={SECTION_LABEL} style={font}>{t('common:mySeason')}</h2>
         {plan.is_new && <StatusPill tone="needs" size="sm">{t('common:new')}</StatusPill>}
       </div>
       <div className="grid gap-2.5">

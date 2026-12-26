@@ -41,7 +41,7 @@ describe('TRAK-855 parent Events in light Pine', () => {
     expect(page).not.toContain('<ParentLoading')
     expect(page).toContain('<LoadingSkeleton')
     const match = source('src/components/player/FamilyMatch.tsx')
-    expect(match).toMatch(/const logistics = [^\n]*\$\{card\}[^\n]*<EventDetails[^\n]*\{cantMakeIt\}/)
+    expect(match).toMatch(/const logistics = [^\n]*\$\{CARD\}[^\n]*<EventDetails[^\n]*\{cantMakeIt\}/)
   })
 
   it('P11: the old match page has a breadcrumb, no glow or capitals, and Season so far\'s tiles', () => {
@@ -49,7 +49,7 @@ describe('TRAK-855 parent Events in light Pine', () => {
     expect(page).not.toMatch(/radial-gradient|MetadataLabel|text-\[9px\]/)
     // TRAK-982: the way back is the shared one every opened page has.
     expect(page).toContain('<BackTrail')
-    expect(page).toContain('rounded-2xl border border-line bg-surface p-5')
+    expect(page).toMatch(/className=[^\n]*\bCARD\b/)
     for (const lang of ['en', 'el']) {
       const info = JSON.parse(source(`src/locales/${lang}/family.json`)).mdMatchInfo as string
       expect(info).not.toBe(info.toUpperCase())

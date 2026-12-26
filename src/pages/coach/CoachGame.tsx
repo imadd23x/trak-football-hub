@@ -1,5 +1,5 @@
 import { StatusPill } from '@/components/trak/standard/StatusPill'
-import { mistTone } from '@/components/coach/pitch-ready'
+import { mistTone } from '@/components/trak/standard'
 import { TOP_BAR as RAIL_TOP_BAR } from '@/components/arc/blocks/sidebar-rail/sidebar-rail'
 import { useTranslation } from '@/lib/i18n'
 import { MATCH_WORD } from '@/lib/games/match-words'

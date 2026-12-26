@@ -9,10 +9,9 @@ import { EmptyState } from '@/components/arc/empty-state/empty-state'
 import { MorphSelect } from '@/components/arc/morph-select/morph-select'
 import { Select } from '@/components/arc/select/select'
 import { useCoachSquad } from '@/lib/coach-squad'
-import { NumberBlock, RowButton, SectionCard, StatusPill } from '@/components/trak/standard'
-import { HEADING } from '@/components/coach/pitch-ready'
+import { CARD, NumberBlock, RowButton, SECTION_LABEL, SectionCard, StatusPill } from '@/components/trak/standard'
 import { LoadError } from '@/components/trak/LoadError'
-import { ARRIVE, Bone, BONE_CARD, Outline } from '@/components/trak/Outline'
+import { ARRIVE, Bone, Outline } from '@/components/trak/Outline'
 import { usePlayerRoles } from '@/components/coach/squad/usePlayerRoles'
 import { DEFAULT_FORMATION, FORMATIONS, FORMATS, type Format } from '@/lib/games/formations'
 import { shapeItems } from '@/lib/games/shape-items'
@@ -128,7 +127,7 @@ function Playbook({ coachId, squad, roster }: { coachId: string; squad: string; 
 
   // Design standard step 3: the saved formations sit under their label, New on its right.
   // TRAK-852 (D1): a coach's section heading is in sentence case, as Pen writes it.
-  const header = <div className="flex items-center justify-between gap-4"><h2 id="formations-saved" className={HEADING}>{t('coachSquad:fmSavedList')}</h2><Button variant="secondary" onClick={() => { setNamingProblem(null); setNaming({ format: 11, shape: DEFAULT_FORMATION[11] }) }}>
+  const header = <div className="flex items-center justify-between gap-4"><h2 id="formations-saved" className={SECTION_LABEL}>{t('coachSquad:fmSavedList')}</h2><Button variant="secondary" onClick={() => { setNamingProblem(null); setNaming({ format: 11, shape: DEFAULT_FORMATION[11] }) }}>
     <Plus size={18} aria-hidden="true" />{t('coachSquad:fmNew')}</Button></div>
   const nameSheet = naming && <NameSheet mode={naming} problem={namingProblem} saving={writes.save.isPending} onClose={() => setNaming(null)} onDone={named => {
     const from = current ?? { name: named.name, format: named.format, shape: named.shape, starters: {} }
@@ -301,7 +300,7 @@ export function FormationsOutline({ label }: { label: string }) {
     <div className="-mt-2 grid gap-2 tablet:grid-cols-2 laptop:-mt-4 laptop:grid-cols-3">
       {[0, 1, 2].map(i => <div key={i} className="grid gap-1.5 rounded-xl border border-line bg-surface px-4 py-3"><Bone className="h-5 w-32" /><Bone className="h-4 w-40" /></div>)}
     </div>
-    <div className={`${BONE_CARD} grid gap-5`}>
+    <div className={`${CARD} grid gap-5`}>
       <div className="flex items-center justify-between gap-3"><Bone className="h-8 w-48" /><Bone className="h-10 w-32 rounded-full" /></div>
       <div className="flex gap-2"><Bone className="h-9 w-28 rounded-full" /><Bone className="h-9 w-32 rounded-full" /></div>
       <div className="grid gap-2"><Bone className="h-5 w-32" /><Bone className="h-10 w-20 rounded-xl" /></div>

@@ -25,6 +25,7 @@ import { PageTop } from '@/components/coach/PageTop'
 import { useTranslation } from '@/lib/i18n'
 import { lineWord } from '@/lib/position-words'
 import { useReflectionsOn } from '@/lib/self-reflection'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-364 (Season plan 16/18, spec TRAK-348), TRAK-531 (Reports 8/10): report day, behind the season plan's switch
    (App.tsx). It opens on its due date, once the plan is shared, and stays open until the squad's Send (a missed date
@@ -93,7 +94,7 @@ export default function CoachEvaluation() {
     // TRAK-906: just sent, the day's card says so; otherwise when the next opens.
     body = published !== null ? <div className="arc"><AllSent count={published} next={due?.next ? evalDay(due.next, true) : null} onHome={() => navigate('/coach/home')} /></div>
       : <div className="arc grid gap-4">
-      <p className="rounded-2xl border border-line bg-surface p-5 laptop:p-6 text-caption text-ink-2">{due?.next
+      <p className={`${CARD} text-caption text-ink-2`}>{due?.next
         ? t('seasonPlan:rdNextOpen', { date: evalDay(due.next, true) })
         : t('seasonPlan:rdNoMore')}</p>
       <div><Button variant="secondary" onClick={() => navigate('/coach/home')}>{t('seasonPlan:rdBackHome')}</Button></div>

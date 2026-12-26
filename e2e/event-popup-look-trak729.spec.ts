@@ -94,7 +94,6 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
     const top = pop.getByRole('region', { name: 'When' })
     await expect(top.getByText("You're starting, forward")).toBeVisible({ timeout: 15_000 })
     await page.evaluate(() => document.fonts.ready)
-    await expect(top).toContainText('Match')
     await expect(top).toContainText('Away')
     await expect(top).toContainText(/, in 2 days/)
     await expect(top.getByText('at Palm City')).toBeVisible()

@@ -39,11 +39,10 @@ import { SearchField } from '@/components/arc/search-field/search-field'
 import { Arriving, HeroListOutline, SearchListOutline } from '@/components/trak/Outline'
 import { EditIcon } from '@/components/trak/IconAction'
 import { PageTop } from '@/components/coach/PageTop'
-import { CARD, LIST, LIST_ROW, MORE, PAST_ROW, ROW_BAR, RowWhen, SectionHeading, SquadBadge } from '@/components/coach/pitch-ready'
 import { PhotoCard } from '@/components/coach/PhotoCard'
 import { shownTitle } from '@/lib/event-title'
 import { dayAtTime } from '@/lib/day-at-time'
-import { IconButton, RowButton, SectionTabs, TextButton } from '@/components/trak/standard'
+import { CARD_EDGE, IconButton, LIST, LIST_ROW, MORE, PAST_ROW, ROW_BAR, RowButton, RowWhen, SectionLabel, SectionTabs, SquadBadge, TextButton } from '@/components/trak/standard'
 
 /* TRAK-294 (Training 1/5, spec TRAK-293): Training home, behind the academy's training switch. Sessions lists the
    coach's trainings from Schedule (Coming up, then Last week); Drills holds My drills, then the Library's tiles.
@@ -163,7 +162,7 @@ function SessionsView() {
     <Page view="sessions">
       {reads.some(r => r.error) ? <LoadError what={t('coachTraining:yourTrainingsWhat')} onRetry={() => reads.forEach(r => void r.refetch())} retrying={reads.some(r => r.isFetching)} />
         : <Arriving waiting={loading} outline={<HeroListOutline label={t('coachTraining:loadingTrainings')} />}>{!loading && <div className="grid gap-6 sm:gap-7">
-          {closed && <div role="status" className={`${CARD} arc flex flex-wrap items-center gap-3 px-5 py-3.5`}>
+          {closed && <div role="status" className={`${CARD_EDGE} arc flex flex-wrap items-center gap-3 px-5 py-3.5`}>
             <Check aria-hidden size={18} className="text-success" />
             <p className="min-w-0 flex-1 text-body text-ink"><span className="font-medium">{t('coachTraining:closedMsg', { title: closed })}</span>
               <span className="text-ink-2">{t('coachTraining:nowInPast')}</span></p>
@@ -171,7 +170,7 @@ function SessionsView() {
             <IconButton label={t('coachTraining:closeMessage')} onClick={() => setClosed(null)} className="size-9 text-ink-3"><X aria-hidden size={16} /></IconButton>
           </div>}
 
-          {justSaved && <div role="status" className={`${CARD} arc flex flex-wrap items-center gap-3 px-5 py-3.5`}>
+          {justSaved && <div role="status" className={`${CARD_EDGE} arc flex flex-wrap items-center gap-3 px-5 py-3.5`}>
             <Check aria-hidden size={18} className="text-success" />
             <p className="min-w-0 flex-1 text-body text-ink"><span className="font-medium">{t('coachTraining:planSavedFor', { title: shownTitle(justSaved), day: gameWhen(justSaved).day })}</span>
               {nextToPlan && <span className="text-ink-2">{t('coachTraining:nextToPlan', { title: shownTitle(nextToPlan), day: gameWhen(nextToPlan).day })}</span>}</p>
@@ -184,7 +183,7 @@ function SessionsView() {
           {next ? <NextTraining key={next.training.id} draft={drafts.data?.get(next.training.id)} training={next.training} phase={next.phase} planned={!!planned.data?.has(next.training.id)}
             sessionId={registers.data?.get(next.training.id) ?? null} onStart={() => setNow(Date.now())}
             onClosed={() => setClosed(shownTitle(next.training))} />
-            : <div className={`${CARD} arc`}>
+            : <div className={`${CARD_EDGE} arc`}>
               {/* Imad, 23 Dec: Arc's Empty states look, as Matches'. */}
               <EmptyScene scene="training" title={t('coachTraining:noTrainingComing')}
                 action={<Button onClick={() => openNewEvent('training')}>{t('coachTraining:addTraining')}</Button>} />
@@ -192,7 +191,7 @@ function SessionsView() {
 
           {upcoming.length > 0 && <section aria-labelledby="upcoming" className="grid min-w-0 gap-3">
             <div className="flex items-baseline justify-between gap-3">
-              <SectionHeading id="upcoming">{t('coachTraining:upcomingTrainings')}</SectionHeading>
+              <SectionLabel id="upcoming">{t('coachTraining:upcomingTrainings')}</SectionLabel>
               {upcoming.length > UPCOMING_SHOWN && <TextButton className={MORE} onClick={() => setAllUpcoming(!allUpcoming)}>
                 {allUpcoming ? t('coachTraining:showFewer') : t('coachTraining:showAll', { count: upcoming.length })}</TextButton>}
             </div>

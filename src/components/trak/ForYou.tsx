@@ -4,6 +4,8 @@ import { ScrollArea } from '@/components/arc/scroll-area/scroll-area'
 import { eventDay, eventHeading } from '@/lib/player-events'
 import { newsAlert, newsLine, useFamilyNews, type NewsItem } from '@/lib/games/news'
 import { i18n, useTranslation } from '@/lib/i18n'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-441 slice 2 (spec "For you", Imad 12 Nov) and TRAK-436: the family's "Needs you". One card per new thing from
    the coach (a game plan shared or changed, a match review), each with one button to the match page at it. A card goes
@@ -19,7 +21,7 @@ export function ForYou({ childId, as, childFirst = '' }: { childId: string; as: 
   const { news } = useFamilyNews(childId, as === 'player')
   if (!news.length) return null
   return <section aria-labelledby="for-you" className="arc">
-    <h2 id="for-you" className="mb-2 text-heading font-medium text-ink">{t(as === 'parent' ? 'family:forYou_parent' : 'family:forYou')} <span className="font-normal text-ink-3">{news.length}</span></h2>
+    <h2 id="for-you" className={`mb-2 ${SECTION_LABEL}`}>{t(as === 'parent' ? 'family:forYou_parent' : 'family:forYou')} <span className="font-normal text-ink-3">{news.length}</span></h2>
     <div className="-mx-1">
       <ScrollArea orientation="horizontal" snap="x mandatory" fade={24} label={t('family:newFromCoach')}>
         <ul className="flex gap-3 px-1 pb-1">
@@ -27,7 +29,7 @@ export function ForYou({ childId, as, childFirst = '' }: { childId: string; as: 
             const alert = newsAlert(item, as, childFirst)
             const when = item.kind === 'review' ? newsLine(item) ?? eventHeading(item.event) : `${eventDay(item.event)}, ${item.event.time ?? t('family:timeTbcLower')}`
             return <li key={alert.id} className="w-[248px] flex-none" style={{ scrollSnapAlign: 'start' }}>
-              <div className="flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
+              <div className={`flex h-full flex-col gap-3 ${CARD}`}>
                 <span className="grid min-w-0">
                   <span className="truncate text-body font-medium text-ink">{title(item)}</span>
                   <span className="truncate text-caption text-ink-3">{when}</span>

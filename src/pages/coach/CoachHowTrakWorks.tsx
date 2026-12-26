@@ -10,6 +10,8 @@ import { TILE_TONES, type TileTone } from '@/lib/types'
 import type words from '@/locales/en/coachHowTrakWorks.json'
 import { PageTop } from '@/components/coach/PageTop'
 import { StatusPill } from '@/components/trak/standard/StatusPill'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-418 (11 Nov review; Kostas, 12 Nov: option A, a coach's own page). Settings › How Trak works opened a page
    written for players; a coach now reads this one. It reads in the order a coach meets Trak: first, before the season,
@@ -53,7 +55,7 @@ const Stage = ({ id, title, children }: { id: string; title: Word; children: Rea
   const { t } = useTranslation()
   return (
     <section aria-labelledby={id} className="grid gap-4">
-      <h2 id={id} className="text-heading font-medium text-ink">{t(`coachHowTrakWorks:${title}`)}</h2>
+      <h2 id={id} className={SECTION_LABEL}>{t(`coachHowTrakWorks:${title}`)}</h2>
       {children}
     </section>
   )
@@ -88,7 +90,7 @@ const Job = ({ id, icon, tone: colour, title, line, steps, notes }: {
   const { t } = useTranslation()
   const shown = notes.filter((note): note is Word => !!note)
   return (
-    <section aria-labelledby={id} className="grid content-start gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+    <section aria-labelledby={id} className={`grid content-start gap-4 ${CARD}`}>
       <div className="flex items-center gap-3">
         <Badge icon={icon} tone={colour} size="lg" />
         <div className="grid min-w-0 gap-1">
@@ -149,7 +151,7 @@ export default function CoachHowTrakWorks() {
             </div>
           </Stage>
           <Stage id="how-good" title="goodTitle">
-            <ul className="grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+            <ul className={`grid gap-4 ${CARD}`}>
               <Good icon={Lock} line="goodFamilies" />
               <Good icon={House} line="goodHome" />
               <Good icon={Settings} line="goodSettings" />

@@ -11,12 +11,13 @@ const files = ['components/coach', 'pages/coach'].flatMap(dir =>
     .filter(file => file.endsWith('.tsx') && !file.includes('__tests__'))
     .map(file => relative(SRC, join(SRC, dir, file))))
   .filter(file => !KEPT.includes(file))
+  // TRAK-981: coach headings are the shared SECTION_LABEL, so its own file is a coach screen's label too.
+  .concat('components/trak/standard/SectionLabel.tsx')
 
 describe('coach screens (TRAK-852)', () => {
   it('draw no label in capitals', () => {
-    // SECTION_LABEL and SectionLabel are the design standard's capital heading, shared with player screens.
     const capitals = files.flatMap(file => readFileSync(join(SRC, file), 'utf8').split('\n')
-      .flatMap((line, i) => /\buppercase\b|\bSECTION_LABEL\b|\bSectionLabel\b/.test(line) ? [`${file}:${i + 1}`] : []))
+      .flatMap((line, i) => /\buppercase\b/.test(line) ? [`${file}:${i + 1}`] : []))
     expect(capitals).toEqual([])
   })
 

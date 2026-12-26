@@ -5,6 +5,7 @@ import { CLUB_KIND_WORD, clubBookmarkId, clubDrillPath, playersAndTime, type Clu
 import { useClubDrillUses, useClubPictures } from '../useTraining'
 import { CardBookmark } from '../library/BookmarkButton'
 import { CARD_GRID } from '../drill-grid'
+import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-638 (Club drills 2/7, parent TRAK-636): a club drill's card, in the Library card's look (DrillCard), with the
    club's own picture in place of Trak's pitch (Kostas, 28 Nov: his pictures, not redrawn). Players and time are in the
@@ -24,7 +25,7 @@ export function ClubDrillCard({ drill, picture, used, footer }: { drill: ClubDri
   footer?: ReactNode }) {
   const { t } = useTranslation()
   const details = playersAndTime(drill)
-  const box = 'overflow-hidden rounded-2xl border border-line bg-surface'
+  const box = `overflow-hidden ${CARD_EDGE}`
   const link = (
     <Link to={clubDrillPath(drill.id)}
       className={`flex flex-col transition-transform active:scale-[.98] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${footer ? 'flex-1 focus-visible:ring-inset' : `h-full ${box}`}`}>

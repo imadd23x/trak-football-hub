@@ -2,7 +2,7 @@ import { useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { differenceInCalendarDays, format, parseISO } from 'date-fns'
-import { ChartLine, ChevronRight, Clock, Eye, MapPin, MessageCircleQuestion, Shirt } from 'lucide-react'
+import { ChartLine, ChevronRight, ClipboardCheck, Clock, Eye, MapPin, MessageCircleQuestion, Shirt } from 'lucide-react'
 import { toast } from 'sonner'
 import { fetchOwnAbsences } from '@/components/trak/WeekStrip'
 import { TaskCard } from '@/components/trak/TaskCard'
@@ -22,6 +22,7 @@ import { objectiveSteps, useMySeason } from '@/lib/my-season'
 import { localTodayISO } from '@/lib/event-time'
 import { matchDay, seasonTotals, usePlayerMatches, type PlayerMatch } from '@/lib/player-matches'
 import { reportDate, useFamilyReports } from '@/lib/player-report'
+import { newerThanReport, useLatestAssessment } from '@/lib/player-assessment'
 import { meetText, useReportsOwnAbsence, type PlayerEvent } from '@/lib/player-events'
 import { shownEventKit, slotKitWord } from '@/lib/kit-templates'
 import { venueParts } from '@/lib/venue-link'
@@ -36,6 +37,7 @@ import { useSeenMarks } from '@/lib/seen-marks'
 import { updatedWords } from '@/components/trak/UpdatedBadge'
 import { dateLocale, useTranslation } from '@/lib/i18n'
 import { shownObjective } from '@/lib/objective-words'
+import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-736 (Player look 13/15, index TRAK-723): Home in the player look, answering "what's next for me?" first. The
    parts, in this order on phone and laptop (L13): the next match on the stadium photo (else the next event of any kind
@@ -45,7 +47,6 @@ import { shownObjective } from '@/lib/objective-words'
    lettering). The face, name and level block leaves Home: the top bar and the card carry them. */
 
 export const eventPath = (event: { id: string }) => `/player/events/${encodeURIComponent(event.id)}`
-const card = 'rounded-2xl border border-line bg-surface'
 export const headLink = 'rounded-md text-caption font-medium text-ink-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-primary'
 const match = (event: PlayerEvent) => event.kind === 'match' || event.kind === 'tournament'
 /** TRAK-827: moved to my-season, for Home's homework. */
@@ -118,7 +119,7 @@ export function MatchdayDetails({ event, childId }: { event: PlayerEvent; childI
     [<Shirt key="i" size={16} />, t('coachSchedule:kit'), kit],
   ] as const).filter(([, , value]) => value)
   return <>
-    {facts.length > 0 && <ul aria-label={t('common:eventFacts')} className={`m-0 list-none divide-y divide-line p-0 ${card}`}>
+    {facts.length > 0 && <ul aria-label={t('common:eventFacts')} className={`m-0 list-none divide-y divide-line p-0 ${CARD_EDGE}`}>
       {facts.map(([icon, label, value]) => <li key={label} className="flex items-start gap-3 px-4 py-3 text-body">
         <span aria-hidden="true" className="mt-0.5 flex-none text-ink-3">{icon}</span>
         <span className="w-16 flex-none text-ink-3">{label}</span>
@@ -193,9 +194,10 @@ const unopenedEvaluation = (childId: string, latest: PlayerMatch | undefined) =>
   latest?.played && (latest.job?.trim() || latest.against_expectation || latest.note?.trim())
     && !wasOpened(childId, childId, 'review', latest.event_id, new Date(0).toISOString()) ? latest : null
 
-/** What the coach sent that's waiting, newest first: the latest report while unopened, the newest match's Coach's
- *  Evaluation while unopened (TRAK-737), the tasks not answered yet, the homework not done for this week (TRAK-827) and
- *  the questions on joining the squad until answered (TRAK-832).
+/** What the coach sent that's waiting, newest first: the latest report while unopened, a newer standalone assessment
+ *  until My card has shown it (TRAK-974), the newest match's Coach's Evaluation while unopened (TRAK-737), the tasks not
+ *  answered yet, the homework not done for this week (TRAK-827) and the questions on joining the squad until answered
+ *  (TRAK-832).
  *  A task answered here stays, with its Undo, until the tasks change or Home opens again (as My tasks keeps it). With
  *  nothing waiting, nothing. */
 export function FromCoach({ childId }: { childId: string }) {
@@ -203,6 +205,7 @@ export function FromCoach({ childId }: { childId: string }) {
   useSeenMarks()
   const { t } = useTranslation()
   const reports = useFamilyReports(childId, true)
+  const assessment = useLatestAssessment(childId)
   const evaluation = unopenedEvaluation(childId, usePlayerMatches(childId).data?.[0])
   const tasks = useMyTasks()
   const answer = useAnswerTask()
@@ -223,12 +226,18 @@ export function FromCoach({ childId }: { childId: string }) {
   const homework = running.filter(h => kept.current!.waiting.has(h.id))
   const latest = reports.data?.[0]
   const fresh = latest && !wasOpened(childId, childId, 'report', latest.evaluation_id, latest.sent_at) ? latest : null
+  // TRAK-974: a standalone assessment newer than the latest report, until My card (or its own page) has shown it.
+  const shown = newerThanReport(assessment.data, latest?.sent_at)
+  const newAssessment = shown && reports.data && !wasOpened(childId, childId, 'evaluation', shown.id, shown.published_at) ? shown : null
   const send = (task: MyTask, undo: boolean) => answer.mutate({ taskId: task.task_id, undo }, { onError: () => toast(t('common:taskDidntSave')) })
   const items: Waiting[] = [
     ...(fresh ? [{ at: fresh.sent_at, key: `report-${fresh.evaluation_id}`, node: <OpenRow icon={<ChartLine size={18} />}
       title={t('common:yourNewReport')} line={format(parseISO(fresh.report.report_day), 'EEE d MMM', { locale: dateLocale() })}
       to={`/player/development/reports/${encodeURIComponent(fresh.evaluation_id)}`}
       label={t('common:reportOn', { date: reportDate(fresh.report.report_day) })} /> }] : []),
+    ...(newAssessment ? [{ at: newAssessment.published_at, key: `assessment-${newAssessment.id}`, node: <OpenRow icon={<ClipboardCheck size={18} />}
+      title={t('common:yourNewAssessment')} line={format(parseISO(newAssessment.published_at), 'EEE d MMM', { locale: dateLocale() })}
+      to="/player/card#assessment" label={t('common:assessmentOn', { date: format(parseISO(newAssessment.published_at), 'd MMM', { locale: dateLocale() }) })} /> }] : []),
     ...(evaluation ? [{ at: evaluation.published_at, key: `evaluation-${evaluation.event_id}`, node: <OpenRow icon={<Eye size={18} />}
       title={t('common:evaluationIsIn')}
       line={evaluation.opponent ? t('common:howYouDidAgainst', { opponent: evaluation.opponent }) : matchDay(evaluation, 'EEE d MMM')}
@@ -244,7 +253,7 @@ export function FromCoach({ childId }: { childId: string }) {
   if (!items.length) return null
   // TRAK-984: the first row still to answer has Home's main button; the rows under it are pine.
   const next = items.findIndex(item => item.asks)
-  const names = [...new Set([fresh?.coachName, evaluation?.coach_name, ...waiting.map(task => task.coach_name), homework.length ? coach : undefined, joining?.coach].map(name => name?.trim()).filter(Boolean))]
+  const names = [...new Set([fresh?.coachName, newAssessment?.coach, evaluation?.coach_name, ...waiting.map(task => task.coach_name), homework.length ? coach : undefined, joining?.coach].map(name => name?.trim()).filter(Boolean))]
   const heading = names.length > 1 ? t('common:fromYourCoaches') : fromCoach(names[0])
   return <section data-from-coach="" aria-labelledby="home-from-coach" className="arc grid gap-3">
     <SectionLabel id="home-from-coach"><span className="inline-flex items-center gap-2">
@@ -253,7 +262,7 @@ export function FromCoach({ childId }: { childId: string }) {
         {items.length}
       </span>
     </span></SectionLabel>
-    <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${card}`}>
+    <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${CARD_EDGE}`}>
       {items.map((item, index) => <li key={item.key} className={index === next ? undefined : 'pine-buttons'}>{item.node}</li>)}
     </ul>
   </section>
@@ -266,7 +275,7 @@ export function WorkingOn() {
   const open = (read.data?.objectives ?? []).filter(objective => objective.status !== 'met')
   return <Section label={t('common:workingOnNow')} action={<Link to="/player/development" className={headLink}>{t('nav:development')}</Link>}
     read={read} empty={t('common:noObjectivesYet')} isEmpty={() => !open.length}>
-    {() => <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${card}`}>
+    {() => <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${CARD_EDGE}`}>
       {open.map(objective => {
         const { now, before } = objectiveSteps(objective)
         return <li key={objective.id}>
@@ -302,7 +311,7 @@ export function YourSeason({ childId }: { childId: string }) {
       const c = seasonTotals(matches)
       const counts: [string, number][] = [[t('nav:matches'), c.played], [t('common:goals'), c.goals], [t('common:assists'), c.assists],
         [t('nav:trainings'), training?.attended ?? 0]]
-      return <dl className={`m-0 grid grid-cols-2 gap-[5px] p-[5px] tablet:grid-cols-4 ${card}`}>{counts.map(([label, value]) =>
+      return <dl className={`m-0 grid grid-cols-2 gap-[5px] p-[5px] tablet:grid-cols-4 ${CARD_EDGE}`}>{counts.map(([label, value]) =>
         <div key={label} className="flex flex-col-reverse items-center gap-1 rounded-[var(--radius-menu-item)] bg-raised px-3 py-4 text-center">
         <dt className="text-caption text-ink-3">{label}</dt>
         <dd data-figure="" className="m-0 font-kit kit-card leading-none text-ink">{value}</dd>

@@ -4,8 +4,9 @@ import { supabase } from '@/integrations/supabase/client'
 import { LoadError } from '@/components/trak'
 import { formatParentDate } from '@/lib/parent-data'
 import { useTranslation } from '@/lib/i18n'
-import { TextButton } from '@/components/trak/standard'
+import { CARD_EDGE, TextButton } from '@/components/trak/standard'
 import { BoneRows, Outline, useStillReading } from '@/components/trak/Outline'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* TRAK-76 (J6): the trainings a child was recorded at, from
    family_training_history(): date, focus labels and their own attendance.
@@ -73,7 +74,7 @@ export function TrainingHistory({
     // TRAK-855: a sentence-case heading over one panel with thin lines, as Previous matches (it was 10 px capitals over a card a row).
     <section aria-labelledby={heading} className="mt-6">
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <h2 id={heading} className="text-heading font-medium text-ink">{t('family:thTraining')}</h2>
+        <h2 id={heading} className={SECTION_LABEL}>{t('family:thTraining')}</h2>
         {!all && state.kind === 'ready' && state.rows.length > SHOWN && <TextButton onClick={() => setAll(true)}
           className="text-caption">
           {t('coachTraining:showAll', { count: state.rows.length })}</TextButton>}
@@ -89,7 +90,7 @@ export function TrainingHistory({
         <p className="text-meta text-ink-2">{t('family:thNone')}</p>
       )}
       {state.kind === 'ready' && state.rows.length > 0 && (
-        <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
+        <ul className={`divide-y divide-line ${CARD_EDGE}`}>
           {(all ? state.rows : state.rows.slice(0, SHOWN)).map(row => (
             <li key={row.session_id}>
               {assessmentHref && (!assessedSessions || assessed.has(row.session_id)) ? <Link to={assessmentHref(row.session_id)} className="flex min-h-11 items-center justify-between gap-3 rounded-2xl-inset px-5 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">

@@ -17,6 +17,8 @@ import { WatchRulePicker } from './WatchRulePicker'
 import { evalDay, evaluationDates, rhythmOf, rhythmText } from '@/lib/evaluation'
 import { localTodayISO } from '@/lib/event-time'
 import { shownObjective } from '@/lib/objective-words'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-356 (Season plan 8/18, spec TRAK-348): step 4, Share. What goes out: the season's dates, the season objectives,
    positions and player objectives; it shares with none. The face-to-face tick shows only when there's something to
@@ -67,8 +69,8 @@ export function ShareStep({ coachId, squad, plan, seasonObjectives, onBack, onSe
 
   return (
     <div className="arc grid gap-5">
-      <section aria-labelledby="share-what" className="grid gap-4 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-        <h2 id="share-what" className="text-heading font-medium text-ink">{t('seasonPlan:whatGoesOut')}</h2>
+      <section aria-labelledby="share-what" className={`grid gap-4 ${CARD}`}>
+        <h2 id="share-what" className={SECTION_LABEL}>{t('seasonPlan:whatGoesOut')}</h2>
         <dl className="m-0 grid gap-3">
           <div className="grid gap-1 tablet:grid-cols-[12rem_1fr]">
             <dt className="text-caption text-ink-3">{t('seasonPlan:season')}</dt>
@@ -100,13 +102,13 @@ export function ShareStep({ coachId, squad, plan, seasonObjectives, onBack, onSe
         </dl>
       </section>
 
-      {watched.length > 0 && <section aria-labelledby="share-watching" className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
-        <h2 id="share-watching" className="text-heading font-medium text-ink">{t('seasonPlan:watchingFirstTitle')} <span className="font-normal text-ink-3">({watched.length})</span></h2>
+      {watched.length > 0 && <section aria-labelledby="share-watching" className={`grid gap-3 ${CARD}`}>
+        <h2 id="share-watching" className={SECTION_LABEL}>{t('seasonPlan:watchingFirstTitle')} <span className="font-normal text-ink-3">({watched.length})</span></h2>
         <p className="text-caption text-ink-2">{watched.map(p => p.player_name).join(', ')}</p>
         <WatchRulePicker coachId={coachId} squad={squad} plan={plan} />
       </section>}
 
-      {toTell && <section aria-label={t('seasonPlan:beforeYouShare')} className="rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+      {toTell && <section aria-label={t('seasonPlan:beforeYouShare')} className={CARD}>
         <Checkbox label={t('seasonPlan:talkedFaceToFace')}
           checked={talked} onCheckedChange={value => setTalked(value === true)} />
       </section>}

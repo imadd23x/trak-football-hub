@@ -6,7 +6,7 @@ import { BANDS, PINE_BANDS } from '@/lib/types'
 import { bandWord } from '@/lib/band-words'
 import { bandOfScore, inStages, overallOf, ratingsOn, reportDate, type PlayerReport, type ReportAssessment } from '@/lib/player-report'
 import { useTranslation } from '@/lib/i18n'
-import { RowButton } from '@/components/trak/standard'
+import { CARD_EDGE, RowButton } from '@/components/trak/standard'
 
 /* TRAK-843 (Coach fixes 4/6, Imad 15 Dec): the report's ratings the way Arc's Metrics dashboard shows its KPIs. A tile
    per rating band (four, or six on an older report) and the overall: the band's word in its colour, and up, down or
@@ -83,7 +83,7 @@ export function ReportBands({ report, overall = true, pine = false, title, head 
   // A phone has two columns, the overall across the top when the count is odd. Wider, one row; an older report's
   // seven tiles go four across, the overall two rows tall, so no row is left short.
   const seven = keys.length === 7
-  return <section aria-label={t('coachSquad:reportRatings')} className="overflow-hidden rounded-2xl border border-line bg-surface">
+  return <section aria-label={t('coachSquad:reportRatings')} className={`overflow-hidden ${CARD_EDGE}`}>
     {head && <div className="border-b border-line p-5 laptop:px-6">{head}</div>}
     <div role="tablist" aria-label={t('coachSquad:reportBands')} onKeyDown={onKeys}
       className={`grid grid-cols-2 gap-px border-b border-line bg-line ${seven ? 'tablet:grid-cols-4' : 'tablet:grid-flow-col tablet:auto-cols-fr tablet:grid-cols-none'}`}>

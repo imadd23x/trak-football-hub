@@ -1,1 +1,3 @@
 node scripts/check-push-credentials.mjs
+# Reporting only (TRAK-993): it never stops a push.
+node scripts/check-design.mjs || true

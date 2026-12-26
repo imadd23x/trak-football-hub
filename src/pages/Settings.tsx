@@ -33,8 +33,9 @@ import { COACH_HOW_PATH } from '@/lib/coach-places'
 import { INNER_TITLE, PageTop } from '@/components/coach/PageTop'
 import { BackTrail } from '@/components/trak/standard/BackTrail'
 import { CoachTrail } from '@/components/coach/CoachTrail'
-import { RowButton } from '@/components/trak/standard'
+import { CARD_EDGE, RowButton } from '@/components/trak/standard'
 import { LoadAlert } from '@/components/trak/LoadError'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 // TRAK-406: the messages are words in settings.json, read when shown, so they are in the language showing.
 const nameSchema = z
@@ -353,7 +354,7 @@ export function useSettingsItems(userId: string): { items: SettingsItem[]; perso
  *  (TRAK-765). OwnConsentSettings shows nothing for anyone else. TRAK-406: in the language showing since 8 Dec (Kostas). */
 function ConsentPart({ label, children }: { label: string; children: ReactNode }) {
   return <section className="grid gap-3">
-    <h3 className="text-heading font-medium text-ink">{label}</h3>
+    <h3 className={SECTION_LABEL}>{label}</h3>
     <SettingsCard className="py-5 laptop:py-0">{children}</SettingsCard>
   </section>
 }
@@ -367,7 +368,7 @@ export function LanguageChoice({ userId }: { userId: string }) {
   const { t, language } = useLanguage()
   const choose = useChooseLanguage(userId)
   return <ul role="radiogroup" aria-label={t('settings:language')}
-    className="m-0 list-none divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface p-0 laptop:rounded-none laptop:border-0 laptop:bg-transparent">
+    className={`m-0 list-none divide-y divide-line overflow-hidden ${CARD_EDGE} p-0 laptop:rounded-none laptop:border-0 laptop:bg-transparent`}>
     {LANGUAGES.map(option => {
       const chosen = option.code === language
       return <li key={option.code}>

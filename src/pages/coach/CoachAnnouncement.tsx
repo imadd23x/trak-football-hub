@@ -17,6 +17,8 @@ import { useCoachSquad } from '@/lib/coach-squad'
 import { dayAsDate } from '@/lib/coach-events'
 import { currentLanguage, useTranslation } from '@/lib/i18n'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
+import { CARD } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-602 (coach–player P16, Makis's PR list of 23 Nov): the coach posts a short announcement to one of their squads,
    from "+" (behind the academy's announcements switch, App.tsx). A link is optional and https:// only; Got it is asked
@@ -69,7 +71,7 @@ export default function CoachAnnouncement() {
         <div className="grid gap-6">
           <AnnouncementForm squads={coachSquad.squads} picked={coachSquad.squad} known={coachSquad.ready} onPosted={() => void posted.refetch()} />
           <section aria-labelledby="posted-announcements" className="grid scroll-mt-5 gap-3 laptop:scroll-mt-[84px]">
-            <h2 id="posted-announcements" className="text-heading font-medium text-ink">{t('coachTasks:posted')}</h2>
+            <h2 id="posted-announcements" className={SECTION_LABEL}>{t('coachTasks:posted')}</h2>
             {list}
           </section>
         </div>
@@ -97,7 +99,7 @@ function PostedCard({ item, showSquad, onWithdrawn }: { item: Posted; showSquad:
   const facts = [showSquad && item.squad, shortDay(new Date(item.published_at)),
     item.got_it_by && t('coachTasks:gotItBy', { day: shortDay(dayAsDate(item.got_it_by)!) }), item.withdrawn_at && t('coachTasks:withdrawn')]
   return (
-    <article className="grid gap-3 rounded-2xl border border-line bg-surface p-5 laptop:p-6">
+    <article className={`grid gap-3 ${CARD}`}>
       <p className="text-caption text-ink-3">{facts.filter(Boolean).join(', ')}</p>
       <p className="whitespace-pre-wrap break-words text-body text-ink">{item.body}</p>
       {item.link && <a href={item.link} target="_blank" rel="noopener noreferrer" className="w-fit text-caption font-medium text-brand underline">{t('coachTasks:openLink')}</a>}

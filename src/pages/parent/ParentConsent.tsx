@@ -33,6 +33,7 @@ import { i18n, useTranslation } from '@/lib/i18n'
 import { IconButton } from '@/components/trak/standard'
 import { LoadAlert } from '@/components/trak/LoadError'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
+import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
 /* One list for both kinds of waiting child. 'roster' is a child the academy
    rostered who has no account yet (TRAK-11 phase 1): the name is a first name,
@@ -369,7 +370,7 @@ function ParentConsentAccount({ parentId, embedded = false }: { parentId: string
           {/* Imad, 16 Oct: a way back, as Arc's panel has. */}
           <div className="flex items-start justify-between gap-3">
             <h2 id="consent-title" tabIndex={-1} ref={panelHeading}
-              className="text-heading font-medium text-ink outline-none">{t('consent:panelTitle', { name: firstName })}</h2>
+              className={`${SECTION_LABEL} outline-none`}>{t('consent:panelTitle', { name: firstName })}</h2>
             <IconButton label={t('consent:closeDetails')} disabled={submitting} onClick={() => setFace('bar')} className="-my-2 -mr-3">
               <X size={16} aria-hidden="true" />
             </IconButton>

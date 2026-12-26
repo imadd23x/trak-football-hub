@@ -405,5 +405,9 @@
   "ieSaving": "Αποθήκευση: {{noun}}…",
   "ieSaved": "Αποθηκεύτηκε: {{label}}",
   "ieFailed": "Το «{{text}}» δεν αποθηκεύτηκε, γι’ αυτό επανήλθε το προηγούμενο.",
-  "dayAtTime": "{{day}} στις {{time}}"
+  "dayAtTime": "{{day}} στις {{time}}",
+  "yourNewAssessment": "Η νέα σου αξιολόγηση",
+  "assessmentOn": "Αξιολόγηση, {{date}}",
+  "latestAssessment": "Τελευταία αξιολόγηση",
+  "yourLatestAssessment": "την τελευταία σου αξιολόγηση"
 }

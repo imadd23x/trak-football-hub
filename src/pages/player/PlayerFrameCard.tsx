@@ -111,7 +111,7 @@ function LatestAssessment({ read, readerId }: { read: SectionRead<PlayerAssessme
       {a => a && <div className={`${CARD} grid gap-5`}>
         <BandBars assessment={a} steps />
         {a.message && <div className="grid gap-1 border-t border-line pt-4">
-          <h3 className="m-0 text-caption font-medium text-ink-2">{a.coach ? t('common:fromCoach', { name: a.coach }) : t('common:fromYourCoach')}</h3>
+          <p className="m-0 text-caption font-medium text-ink-2">{a.coach ? t('common:fromCoach', { name: a.coach }) : t('common:fromYourCoach')}</p>
           <p className="m-0 whitespace-pre-wrap break-words text-body text-ink-2">{a.message}</p>
         </div>}
       </div>}

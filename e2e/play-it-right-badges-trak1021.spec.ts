@@ -220,7 +220,8 @@ for (const [width, height, device] of [[360, 640, 'small phone'], [390, 844, 'ph
     await page.goto('/player/card')
     const card = page.getByRole('region', { name: 'Badges' })
     await expect(card.getByRole('button', { name: 'Full week, Earned' })).toBeVisible({ timeout: 15_000 })
-    await expect(card.getByRole('button').filter({ hasText: /^5 full weeks\s*1 of 5$/ })).toBeVisible()
+    // In its set, and the closest to being earned, so in Next up too.
+    await expect(card.getByRole('button').filter({ hasText: /^5 full weeks\s*1 of 5$/ })).toHaveCount(2)
     expect(unexpected).toEqual([])
   })
 }

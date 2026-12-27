@@ -3,6 +3,7 @@
   "id": "tec01",
   "area": "tec",
   "name": "Ball control",
+  "minAge": 8,
   "minutes": 5,
   "step": "Tap the ball between the insides of your feet for one minute"
  },
@@ -10,6 +11,7 @@
   "id": "tec02",
   "area": "tec",
   "name": "Running with the ball",
+  "minAge": 8,
   "minutes": 6,
   "step": "Put two markers ten metres apart on flat, open ground"
  },
@@ -17,6 +19,7 @@
   "id": "tec03",
   "area": "tec",
   "name": "Beating a player",
+  "minAge": 8,
   "minutes": 6,
   "step": "Put a bottle down as your defender"
  },
@@ -24,6 +27,7 @@
   "id": "tec04",
   "area": "tec",
   "name": "Passing",
+  "minAge": 8,
   "minutes": 5,
   "step": "Stand three big steps from a wall"
  },
@@ -31,6 +35,7 @@
   "id": "tec05",
   "area": "tec",
   "name": "First touch",
+  "minAge": 8,
   "minutes": 8,
   "step": "Make two gates, one on each side of you, two steps away"
  },
@@ -38,6 +43,7 @@
   "id": "tec06",
   "area": "tec",
   "name": "Turning",
+  "minAge": 8,
   "minutes": 5,
   "step": "Put two markers five metres apart"
  },
@@ -45,6 +51,7 @@
   "id": "tec07",
   "area": "tec",
   "name": "Receive and turn",
+  "minAge": 10,
   "minutes": 8,
   "step": "Pass against a wall"
  },
@@ -52,6 +59,7 @@
   "id": "tec08",
   "area": "tec",
   "name": "Shooting",
+  "minAge": 8,
   "minutes": 8,
   "step": "Mark two corners on a wall or in a goal"
  },
@@ -59,6 +67,7 @@
   "id": "tec09",
   "area": "tec",
   "name": "Shielding the ball",
+  "minAge": 8,
   "minutes": 5,
   "step": "Make a small square with a friend, parent or sibling"
  },
@@ -66,6 +75,7 @@
   "id": "tec10",
   "area": "tec",
   "name": "Crossing and finishing",
+  "minAge": 10,
   "minutes": 10,
   "step": "Mark a two-metre zone on a wall or with a partner"
  },
@@ -73,6 +83,8 @@
   "id": "tec13",
   "area": "tec",
   "name": "Goalkeeper hands and feet",
+  "minAge": 8,
+  "keepersOnly": true,
   "minutes": 5,
   "step": "Throw a soft ball against a wall"
  },
@@ -80,6 +92,7 @@
   "id": "tac01",
   "area": "tac",
   "name": "Look before the ball comes",
+  "minAge": 8,
   "minutes": 5,
   "step": "Watch a match and choose one midfielder"
  },
@@ -87,6 +100,7 @@
   "id": "tac02",
   "area": "tac",
   "name": "Go forward",
+  "minAge": 8,
   "minutes": 5,
   "step": "Think of your last match"
  },
@@ -94,6 +108,7 @@
   "id": "tac03",
   "area": "tac",
   "name": "Support the ball",
+  "minAge": 8,
   "minutes": 5,
   "step": "Ask someone at home to be the passer and put a chair between you"
  },
@@ -101,6 +116,7 @@
   "id": "tac04",
   "area": "tac",
   "name": "Run in behind",
+  "minAge": 10,
   "minutes": 10,
   "step": "Watch ten minutes of a match"
  },
@@ -108,6 +124,7 @@
   "id": "tac05",
   "area": "tac",
   "name": "Make the pitch big",
+  "minAge": 8,
   "minutes": 5,
   "step": "Draw your team's shape when you have the ball"
  },
@@ -115,6 +132,7 @@
   "id": "tac06",
   "area": "tac",
   "name": "Move up together",
+  "minAge": 10,
   "minutes": 5,
   "step": "Watch a match and pause when a team attacks"
  },
@@ -122,6 +140,7 @@
   "id": "tac07",
   "area": "tac",
   "name": "Slow them down",
+  "minAge": 8,
   "minutes": 4,
   "step": "Stand side-on facing someone at home"
  },
@@ -129,6 +148,7 @@
   "id": "tac08",
   "area": "tac",
   "name": "Cover your teammate",
+  "minAge": 8,
   "minutes": 4,
   "step": "Put two coins and a button on a table"
  },
@@ -136,6 +156,7 @@
   "id": "tac09",
   "area": "tac",
   "name": "Keep the balance",
+  "minAge": 10,
   "minutes": 5,
   "step": "Draw a corner for your team"
  },
@@ -143,6 +164,7 @@
   "id": "tac10",
   "area": "tac",
   "name": "Protect the middle",
+  "minAge": 8,
   "minutes": 10,
   "step": "Watch one team defend for ten minutes"
  },
@@ -150,6 +172,7 @@
   "id": "tac11",
   "area": "tac",
   "name": "Stay compact",
+  "minAge": 12,
   "minutes": 5,
   "step": "Put four coins in a line, they are your defence"
  },
@@ -157,6 +180,7 @@
   "id": "tac12",
   "area": "tac",
   "name": "When the ball changes hands",
+  "minAge": 10,
   "minutes": 10,
   "step": "Watch ten minutes of a match"
  },
@@ -164,6 +188,7 @@
   "id": "tac13",
   "area": "tac",
   "name": "Combine and switch",
+  "minAge": 10,
   "minutes": 5,
   "step": "Pass to a partner or a wall"
  },
@@ -171,6 +196,7 @@
   "id": "tac14",
   "area": "tac",
   "name": "Press together",
+  "minAge": 12,
   "minutes": 5,
   "step": "Watch a team without the ball for five minutes"
  },
@@ -178,6 +204,7 @@
   "id": "tac15",
   "area": "tac",
   "name": "Play out from the back",
+  "minAge": 10,
   "minutes": 5,
   "step": "Draw your team at a goal kick"
  },
@@ -185,6 +212,7 @@
   "id": "tac16",
   "area": "tac",
   "name": "Restarts and the laws",
+  "minAge": 10,
   "minutes": 3,
   "step": "Say the answer out loud: can you be offside from a throw-in?"
  },
@@ -192,6 +220,7 @@
   "id": "phy01",
   "area": "phy",
   "name": "Warm up properly",
+  "minAge": 8,
   "minutes": 5,
   "step": "Easy run on the spot or round the garden for one minute"
  },
@@ -199,6 +228,7 @@
   "id": "phy02",
   "area": "phy",
   "name": "Balance and landing",
+  "minAge": 8,
   "minutes": 3,
   "step": "Stand on one leg and hold a ball, 30 seconds. Under 13: 20 seconds"
  },
@@ -206,6 +236,7 @@
   "id": "phy03",
   "area": "phy",
   "name": "Strong middle",
+  "minAge": 8,
   "minutes": 8,
   "step": "Front hold: 20 to 30 seconds, three times. Under 13: 15 seconds"
  },
@@ -213,6 +244,7 @@
   "id": "phy04",
   "area": "phy",
   "name": "Strong legs",
+  "minAge": 10,
   "minutes": 8,
   "step": "Squat, then rise onto your toes, for 30 seconds. Rest and repeat"
  },
@@ -220,6 +252,7 @@
   "id": "phy05",
   "area": "phy",
   "name": "Speed and braking",
+  "minAge": 10,
   "minutes": 10,
   "step": "Warm up first, then run ten metres fast"
  },
@@ -227,6 +260,7 @@
   "id": "phy06",
   "area": "phy",
   "name": "Stamina",
+  "minAge": 10,
   "minutes": 15,
   "step": "Play a small game with friends or family for two minutes"
  },
@@ -234,6 +268,7 @@
   "id": "phy07",
   "area": "phy",
   "name": "Move freely",
+  "minAge": 8,
   "minutes": 5,
   "step": "Ankles and hips, one minute each"
  },
@@ -241,6 +276,7 @@
   "id": "phy11",
   "area": "phy",
   "name": "Rest and load",
+  "minAge": 8,
   "minutes": 5,
   "step": "Write down one week with every session in it"
  },
@@ -248,6 +284,7 @@
   "id": "phy13",
   "area": "phy",
   "name": "Pain, injury and coming back",
+  "minAge": 8,
   "minutes": 2,
   "step": "Think of a pain you have had"
  },
@@ -255,6 +292,7 @@
   "id": "att01",
   "area": "att",
   "name": "Keep at it",
+  "minAge": 8,
   "minutes": 2,
   "step": "Think of a day when you are tired"
  },
@@ -262,6 +300,7 @@
   "id": "att02",
   "area": "att",
   "name": "Set a target",
+  "minAge": 8,
   "minutes": 3,
   "step": "Finish this: I will do ___ on ___ at ___"
  },
@@ -269,6 +308,7 @@
   "id": "att03",
   "area": "att",
   "name": "Talk and listen",
+  "minAge": 8,
   "minutes": 1,
   "step": "At your next session, give five useful calls"
  },
@@ -276,6 +316,7 @@
   "id": "att04",
   "area": "att",
   "name": "Switch back on",
+  "minAge": 10,
   "minutes": 1,
   "step": "Choose your reset word, e.g. \"next\""
  },
@@ -283,6 +324,7 @@
   "id": "att05",
   "area": "att",
   "name": "Stay calm",
+  "minAge": 8,
   "minutes": 5,
   "step": "Build a routine for a penalty or a throw-in"
  },
@@ -290,6 +332,7 @@
   "id": "att06",
   "area": "att",
   "name": "Trust yourself",
+  "minAge": 8,
   "minutes": 2,
   "step": "After each session write one thing you did well"
  },
@@ -297,6 +340,7 @@
   "id": "att07",
   "area": "att",
   "name": "Use your mistakes",
+  "minAge": 8,
   "minutes": 3,
   "step": "Write down one mistake from this week"
  },
@@ -304,6 +348,7 @@
   "id": "att08",
   "area": "att",
   "name": "Look back honestly",
+  "minAge": 8,
   "minutes": 3,
   "step": "Within a day of your match, write one thing that went well"
  },
@@ -311,6 +356,7 @@
   "id": "att09",
   "area": "att",
   "name": "Take feedback",
+  "minAge": 8,
   "minutes": 1,
   "step": "Ask your coach one question this week"
  },
@@ -318,6 +364,7 @@
   "id": "att10",
   "area": "att",
   "name": "Lift your team",
+  "minAge": 8,
   "minutes": 3,
   "step": "Choose a teammate you do not know well"
  },
@@ -325,6 +372,7 @@
   "id": "att11",
   "area": "att",
   "name": "Own your job",
+  "minAge": 8,
   "minutes": 1,
   "step": "For one week, pack your own bag the night before"
  },
@@ -332,6 +380,7 @@
   "id": "att13",
   "area": "att",
   "name": "Play fair",
+  "minAge": 8,
   "minutes": 1,
   "step": "After your next match, choose an opponent"
  },
@@ -339,6 +388,7 @@
   "id": "att19",
   "area": "att",
   "name": "Lead",
+  "minAge": 12,
   "minutes": 5,
   "step": "Choose a job nobody likes, e.g. carrying the goals"
  }

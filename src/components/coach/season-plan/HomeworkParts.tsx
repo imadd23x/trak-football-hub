@@ -11,7 +11,7 @@ import { dayIn } from '@/lib/watch-first'
 import { LoadError } from '@/components/trak/LoadError'
 import { Bone, BoneList } from '@/components/trak/Outline'
 import { AREA_WORD } from '@/lib/rating-areas'
-import { doneThisWeek, homeworkFor, homeworkName, homeworkRuns, homeworkTotal } from '@/lib/training/library/homework'
+import { doneThisWeek, homeworkFor, homeworkName, homeworkRuns, homeworkTotal, type HomeworkPlayer } from '@/lib/training/library/homework'
 import type { HomeworkPick } from '@/lib/objective-progress'
 import type { Band } from '@/lib/self-reflection'
 import { useTranslation } from '@/lib/i18n'
@@ -25,7 +25,8 @@ import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
    a drill from the band's list (TRAK-825) and 1 to 3 times a week, until the next report day. It goes with the report.
    On Tasks, the homework sent: this week's count while it runs, then how much was done. TRAK-841 (Imad, 15 Dec): or the
    coach's own, a name and what to do in their words, as the fourth choice.
-   TRAK-1004 (Play It Right, new look 13/15): the band's list is its area's topic practices. */
+   TRAK-1004 (Play It Right, new look 13/15): the band's list is its area's topic practices, those the
+   player may see. */
 
 const TIMES = [1, 2, 3] as const
 /** TRAK-841: as the database limits them. */
@@ -33,8 +34,10 @@ const NAME_MAX = 60, STEPS_MAX = 500
 
 export type LastHomework = { drill: string | null; title?: string | null; done: number; total: number }
 
-export function BandHomework({ band, low, pick, until, last, onChange }: {
+export function BandHomework({ band, player, low, pick, until, last, onChange }: {
   band: Band
+  /** Who it's for: only practices they may see are offered. */
+  player: HomeworkPlayer
   /** Rated low enough for homework now. */
   low: boolean
   pick: HomeworkPick | undefined
@@ -62,15 +65,17 @@ export function BandHomework({ band, low, pick, until, last, onChange }: {
           <House size={16} aria-hidden="true" />{t('seasonPlan:hwGive')}
         </Button>
       </div>)}
-    {open && <HomeworkSheet band={band} pick={pick} until={until} onClose={() => setOpen(false)} onSet={next => { onChange(next); setOpen(false) }} />}
+    {open && <HomeworkSheet band={band} player={player} pick={pick} until={until} onClose={() => setOpen(false)} onSet={next => { onChange(next); setOpen(false) }} />}
   </>
 }
 
-function HomeworkSheet({ band, pick, until, onClose, onSet }: {
-  band: Band; pick: HomeworkPick | undefined; until: string; onClose: () => void; onSet: (pick: HomeworkPick) => void
+function HomeworkSheet({ band, player, pick, until, onClose, onSet }: {
+  band: Band; player: HomeworkPlayer; pick: HomeworkPick | undefined; until: string; onClose: () => void; onSet: (pick: HomeworkPick) => void
 }) {
   const { t } = useTranslation()
-  const [choice, setChoice] = useState<string | null>(pick ? ('drill' in pick ? pick.drill : 'own') : null)
+  const practices = homeworkFor(band, player)
+  // A draft from before TRAK-1004 can hold a drill that is no longer offered: nothing is selected then.
+  const [choice, setChoice] = useState<string | null>(!pick ? null : !('drill' in pick) ? 'own' : practices.some(p => p.id === pick.drill) ? pick.drill : null)
   const [title, setTitle] = useState(pick && 'title' in pick ? pick.title : '')
   const [steps, setSteps] = useState(pick && 'steps' in pick ? pick.steps : '')
   const [times, setTimes] = useState<HomeworkPick['per_week']>(pick?.per_week ?? 2)
@@ -81,7 +86,7 @@ function HomeworkSheet({ band, pick, until, onClose, onSet }: {
     <div className="grid gap-5 pb-4">
       {/* TRAK-1004: the band's practices, each its topic's name over its minutes and first step. */}
       <RadioCards layout="list" aria-label={t('seasonPlan:hwDrill')} value={choice} onValueChange={setChoice}
-        options={[...homeworkFor(band).map(p => ({ value: p.id, label: p.name, description: t('seasonPlan:hwMinutes', { minutes: p.minutes, step: p.step }) })),
+        options={[...practices.map(p => ({ value: p.id, label: p.name, description: t('seasonPlan:hwMinutes', { minutes: p.minutes, step: p.step }) })),
           { value: 'own', label: t('seasonPlan:hwOwn'), description: t('seasonPlan:hwOwnHint') }]} />
       {own && <div className="grid gap-3">
         <Input label={t('seasonPlan:hwOwnName')} value={title} maxLength={NAME_MAX} placeholder={t('seasonPlan:hwOwnNameExample')}

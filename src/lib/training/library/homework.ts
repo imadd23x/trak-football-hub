@@ -1,5 +1,6 @@
 import type { Band } from '@/lib/self-reflection'
 import { i18n } from '@/lib/i18n'
+import { maySee } from '@/lib/library/curriculum'
 import PRACTICES_FILE from '@/lib/library/practices.json'
 import type TEXT from '@/locales/en/homework.json'
 
@@ -40,14 +41,18 @@ export const HOMEWORK: readonly Homework[] = [
 
 const BAND_OF = { tec: 'technical', tac: 'tactical', phy: 'physical', att: 'attitude' } as const satisfies Record<string, Band>
 
-/** TRAK-1004: a topic's practice as homework: the topic's id and name, its practice's minutes and first step. */
-export interface Practice { id: string; band: Band; name: string; minutes: number; step: string }
+/** TRAK-1004: a topic's practice as homework: the topic's id and name, who may see it, its practice's minutes and first step. */
+export interface Practice { id: string; band: Band; name: string; minAge: number; keepersOnly?: boolean; minutes: number; step: string }
+/** Who homework is for. An age not known counts as the youngest. */
+export interface HomeworkPlayer { age: number | null; position: string | null }
 
 /** TRAK-1004: what report day offers, each topic that may go to one player (practices.json, written from the topics by
  *  scripts/practices-data.mjs). The topics are in English only for now, so are these. */
 export const PRACTICES: readonly Practice[] = PRACTICES_FILE.map(({ area, ...p }) => ({ ...p, band: BAND_OF[area as keyof typeof BAND_OF] }))
 
-export const homeworkFor = (band: Band) => PRACTICES.filter(p => p.band === band)
+/** A band's practices for this player: the homework opens its topic, so only one they may see (not above their age,
+ *  Goalkeeper hands and feet to a goalkeeper). */
+export const homeworkFor = (band: Band, player: HomeworkPlayer) => PRACTICES.filter(p => p.band === band && maySee(p, player))
 export const homeworkById = (id: string | undefined) => HOMEWORK.find(h => h.id === id)
 export const practiceById = (id: string | null | undefined) => PRACTICES.find(p => p.id === id)
 /** TRAK-826: a drill's name in the language showing, a practice's topic, or its id for one the app no longer lists. */

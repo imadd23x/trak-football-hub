@@ -35,7 +35,7 @@ import { shownObjective } from '@/lib/objective-words'
 import type { Band, Reflection } from '@/lib/self-reflection'
 import { ReflectionCard, TheirWord } from './ReflectionParts'
 import { BandHomework, type LastHomework } from './HomeworkParts'
-import { homeworkName } from '@/lib/training/library/homework'
+import { homeworkName, type HomeworkPlayer } from '@/lib/training/library/homework'
 import { AllSent, BandChip, DayCard, DayFilters, DayList, SendConfirm, type DayFilter, type DayRow, type DayState } from './ReportDayList'
 import { coachHomeworkKey } from './useHomework'
 import { ReportRail } from './ReportRail'
@@ -71,7 +71,7 @@ const REPORTS = '/coach/evaluation'
 
 const first = (name: string) => name.trim().split(/\s+/)[0] || name
 
-export type EvaluationPlayer = { id: string; name: string; detail: string }
+export type EvaluationPlayer = { id: string; name: string; detail: string } & HomeworkPlayer
 
 /** Last time's value of one rating band: "6 · Steady", or its stage. */
 function lastValue(value: number | undefined, scheme: Scheme): string | null {
@@ -289,7 +289,7 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
                 {was && <span>{t('seasonPlan:rdLastTime', { value: was })}</span>}
                 {last && <span>{t('seasonPlan:hwLast', { drill: homeworkName(last), done: last.done, total: last.total })}</span>}
               </p>}
-              {low && <div className="tablet:col-span-2"><BandHomework band={band} low pick={objectivesEntry(open.id).homework?.[band]}
+              {low && <div className="tablet:col-span-2"><BandHomework band={band} player={open} low pick={objectivesEntry(open.id).homework?.[band]}
                 until={homeworkUntil ?? ''} onChange={pick => setHomework(open.id, band, pick)} /></div>}
             </div>
           })}

@@ -76,6 +76,8 @@ function PlayerSettings({ userId }: { userId: string }) {
       return { squad: rosterSquad(roster.data), rosterShirt, ownShirt: details.data?.shirt_number ?? null }
     },
   })
+  // TRAK-1026: a shirt number being typed. Kept here, over SettingsList, whose phone and laptop are two layouts.
+  const [shirtDraft, setShirtDraft] = useState<string | null>(null)
   const palette = usePlayerPalette()
   const mode = usePlayerTheme()
   // Every role's rows after Your details; the player's own details replace the shared ones.
@@ -89,7 +91,7 @@ function PlayerSettings({ userId }: { userId: string }) {
         <SettingsRow label={t('settings:name')}>{name || '—'}</SettingsRow>
         <SettingsRow label={t('common:position')}>{position || '—'}</SettingsRow>
         <SettingsRow label={t('common:squad')}>{squad?.squad || '—'}</SettingsRow>
-        <ShirtRow userId={userId} read={squad} />
+        <ShirtRow userId={userId} read={squad} draft={shirtDraft} setDraft={setShirtDraft} />
       </SettingsRows></SettingsCard>,
     },
     ...(parents ? [{ id: 'parent', label: t('common:yourParent'), icon: Users,
@@ -121,11 +123,10 @@ function PlayerSettings({ userId }: { userId: string }) {
 const subHeading = SECTION_LABEL
 
 /** The shirt number: the coach's from the roster (read only), else the player's own, which he can change (1 to 99). */
-function ShirtRow({ userId, read }: { userId: string; read?: Squad }) {
+function ShirtRow({ userId, read, draft, setDraft }: { userId: string; read?: Squad; draft: string | null; setDraft: (draft: string | null) => void }) {
   const { t } = useLanguage()
   const queryClient = useQueryClient()
   const formId = useId()
-  const [draft, setDraft] = useState<string | null>(null)
   const [error, setError] = useState<string | undefined>()
   const [saving, setSaving] = useState(false)
   const label = t('common:shirtNumber')

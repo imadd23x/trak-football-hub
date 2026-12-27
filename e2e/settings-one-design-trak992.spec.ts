@@ -108,7 +108,7 @@ test("coach, phone: the person's card, then rows that each open their own page",
   await expect(page.getByRole('radio', { name: 'English' })).toBeChecked()
   await expect(page.getByRole('link', { name: /Your details/ })).toHaveCount(0)
   await page.screenshot({ path: info.outputPath('coach-settings-language-390.png'), fullPage: true })
-  await page.getByRole('link', { name: 'Back' }).click()
+  await page.getByRole('link', { name: 'Settings', exact: true }).click()
   await expect(page).toHaveURL(/\/settings$/)
   await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
 

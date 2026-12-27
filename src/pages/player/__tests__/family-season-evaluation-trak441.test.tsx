@@ -71,6 +71,8 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); window.matchMedia = realMatchMedia; vi.restoreAllMocks(); delete document.documentElement.dataset.layout })
 
+/** TRAK-982: a phone's way back, one link with the chevron and the name of the tab it returns to. */
+const wayBack = () => document.querySelector<HTMLElement>('[data-trail]')!
 const BAND_WORDS = /Exceptional|Good|Steady|Developing|Difficult/ // TRAK-556: the five bands
 
 describe("TRAK-441 slice 5: the player's My season in the coach's look", () => {
@@ -78,7 +80,7 @@ describe("TRAK-441 slice 5: the player's My season in the coach's look", () => {
     screenIs(false)
     renderApp('/player/season')
     expect(await screen.findByRole('heading', { level: 1, name: 'My season' }, { timeout: 5000 })).toBeInTheDocument()
-    const trail = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    const trail = wayBack()
     expect(within(trail).getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/player/home')
     expect(screen.getByText('2098/99')).toBeInTheDocument()
     expect(screen.getByText(/Next evaluation/)).toBeInTheDocument()
@@ -101,7 +103,7 @@ describe("TRAK-441 slice 5: the player's My season in the coach's look", () => {
     renderApp('/player/season')
     await screen.findByRole('navigation', { name: 'Trak' }, { timeout: 5000 })
     const page = await screen.findByRole('region', { name: 'My season' })
-    expect(within(page).queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull()
+    expect(page.querySelector('[data-trail]')).toBeNull()
     expect(screen.getAllByRole('link', { name: 'Home' }).length).toBeGreaterThan(0)
   }, 15_000)
 
@@ -119,7 +121,7 @@ describe("TRAK-441 slice 5: the player's evaluation in the coach's look", () => 
     screenIs(false)
     renderApp('/player/feedback/eval-2')
     expect(await screen.findByRole('heading', { level: 1, name: 'Evaluation' }, { timeout: 5000 })).toBeInTheDocument()
-    expect(within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/player/home')
+    expect(within(wayBack()).getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/player/home')
     expect(screen.getByText('Sun 8 Nov')).toBeInTheDocument()
     expect(screen.getByText('New')).toBeInTheDocument()
     const bands = screen.getByRole('region', { name: 'Bands' })

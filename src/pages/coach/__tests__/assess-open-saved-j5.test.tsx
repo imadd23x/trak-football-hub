@@ -24,6 +24,10 @@ import { server } from '../../../../tests/msw/server'
 import { SUPABASE_URL } from '../../../../tests/msw/supabase'
 import { scoreToBand } from '@/lib/rating-engine'
 import { BANDS } from '@/lib/types'
+import { asUprightTablet } from '@/test/upright-tablet'
+
+// TRAK-982: a phone shows only the way back; these checks read the whole trail, as an upright tablet shows it.
+asUprightTablet()
 
 type Row = Record<string, unknown>
 const COACH = { id: 'coach-1' }

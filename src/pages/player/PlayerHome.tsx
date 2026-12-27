@@ -7,7 +7,7 @@ import { Arriving, Bone } from '@/components/trak/Outline'
 import { UnframedHomeOutline } from '@/components/player/UnframedOutlines'
 import { reportsOwnAbsence, toPlayerEvent, upcomingEventsFilter, type PlayerEvent } from '@/lib/player-events'
 import { PlayerHomeBell, type PublishedAssessmentAlert } from '@/components/player/PlayerAlertsBell'
-import { HomeHeader, HomeTitle } from '@/components/trak/HomeHeader'
+import { HomeHeader, HomeTitle, PersonMark } from '@/components/trak/HomeHeader'
 import { FrameActions, useFamilyLook } from '@/components/trak/FamilyFrame'
 import { ForYou } from '@/components/trak/ForYou'
 import { Avatar } from '@/components/arc/avatar/avatar'
@@ -310,7 +310,7 @@ export default function PlayerHome() {
   const header = look
     ? <FrameActions fallback={<HomeHeader calendarTo="/player/calendar" left={<span className="arc flex"><Avatar name={name} size="md" /></span>}
         center={<HomeTitle>{name}</HomeTitle>} right={bell} />}>{bell}</FrameActions>
-    : <HomeHeader calendarTo="/player/calendar" center={<HomeTitle>{name}</HomeTitle>} right={bell} />
+    : <HomeHeader calendarTo="/player/calendar" mark={<PersonMark />} center={<HomeTitle>{name}</HomeTitle>} right={bell} />
   return (
     <MobileShell width={look ? 'wide' : 'page'}>
       <div className="pt-3 pb-4">

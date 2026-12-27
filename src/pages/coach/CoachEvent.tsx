@@ -73,7 +73,7 @@ function EventPage({ row }: { row: EventRow }) {
   const draft = useDraftActions(row, '/coach/schedule')
   const { day, time, academy } = gameWhen(row)
   return (
-    <PageHeader className="[--ph-bleed:1.25rem] tablet:[--ph-bleed:2rem]" top={wide ? `${RAIL_TOP_BAR}px` : '0px'}
+    <PageHeader className="[--ph-bleed:1.25rem] tablet:[--ph-bleed:2rem]" top={wide ? `${RAIL_TOP_BAR}px` : '0px'} actionsAt={wide ? 'title' : 'bar'}
       title={shownTitle(row)} crumbs={<CoachTrail current={shownTitle(row)} />}
       status={isCancelled(row) ? <StatusPill tone="risk" on="page">{t('coachHome:noteCancelled')}</StatusPill>
         : <StatusPill tone={row.published ? 'done' : 'fact'} on="page">{row.published ? t('coachHome:notePublished') : t('coachHome:stateDraft')}</StatusPill>}

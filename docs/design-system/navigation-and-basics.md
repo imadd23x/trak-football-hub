@@ -28,9 +28,12 @@ The same on every role. Pictures: [phone](pictures/page-header-phone.png), [lapt
 - One line of facts, then the tabs across the full width.
 - A tablet held upright adds a back arrow before the trail.
 
-The coach's match and training pages follow the laptop form since TRAK-975. The other pages and roles follow in
-TRAK-982. Until then: a coach page uses `PageTop`, and another role's page reuses that role's nearest header. Don't
-draw a new one.
+**What to use** (TRAK-982). Don't draw a new one.
+
+- A coach page: `PageTop`, with a `CoachTrail` in its `trail` when it's an opened page.
+- A coach's match or training: Arc's `PageHeader`.
+- A page a parent or a player opened: `FamilyPage`, with the page it returns to in `from`.
+- An academy tab page: `ClubHeader`, or `PageTitle` on its own.
 
 ## Tabs, segmented controls and chips
 

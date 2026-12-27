@@ -72,11 +72,12 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); localStorage.clear(); window.matchMedia = realMatchMedia; vi.restoreAllMocks() })
 
-/** The page's back arrow, beside its trail. */
-const backArrow = async () => {
-  const trail = await screen.findByRole('navigation', { name: 'Breadcrumb trail' })
-  return within(trail.closest('[data-trail]') as HTMLElement).getByRole('link', { name: 'Back' })
+/** TRAK-982: a phone's way back is one link, the chevron and the name of the page it returns to. */
+const backArrow = async (name: string) => {
+  const trail = await waitFor(() => { const found = document.querySelector<HTMLElement>('[data-trail]'); expect(found).not.toBeNull(); return found! })
+  return within(trail).getByRole('link', { name })
 }
+const noWayBack = () => expect(document.querySelector('[data-trail]')).toBeNull()
 
 describe('TRAK-498: a way back on a phone', { timeout: 30_000 }, () => {
   it('a match opened from Matches: the arrow goes back to Matches', async () => {
@@ -85,21 +86,21 @@ describe('TRAK-498: a way back on a phone', { timeout: 30_000 }, () => {
     renderApp('/coach/matches')
     await user.click(within(await screen.findByRole('region', { name: 'Upcoming matches' })).getByRole('link', { name: /Parkview Athletic/ }))
     await waitFor(() => expect(window.location.pathname).toBe('/coach/matches/g1'))
-    await user.click(await backArrow())
+    await user.click(await backArrow('Matches'))
     await waitFor(() => expect(window.location.pathname).toBe('/coach/matches'))
   })
 
   it('a match opened from a link: the arrow goes to Matches, its tab\'s first page', async () => {
     screenIs(false)
     renderApp('/coach/matches/g1?tab=plan')
-    expect(await backArrow()).toHaveAttribute('href', '/coach/matches')
+    expect(await backArrow('Matches')).toHaveAttribute('href', '/coach/matches')
   })
 
   it('Season plan: the arrow goes to Home, and so does the Home tab, though Home is the tab it sits under', async () => {
     screenIs(false)
     const user = userEvent.setup()
     renderApp('/coach/season-plan')
-    expect(await backArrow()).toHaveAttribute('href', '/coach/home')
+    expect(await backArrow('Home')).toHaveAttribute('href', '/coach/home')
     const tabs = screen.getByRole('tablist', { name: 'Coach' })
     expect(within(tabs).getByRole('tab', { name: 'Home' })).toHaveAttribute('aria-selected', 'true')
     await user.click(within(tabs).getByRole('tab', { name: 'Home' }))
@@ -110,7 +111,7 @@ describe('TRAK-498: a way back on a phone', { timeout: 30_000 }, () => {
     screenIs(true)
     renderApp('/coach/matches/g1?tab=plan')
     expect(await screen.findByRole('link', { name: 'Matches' })).toHaveAttribute('href', '/coach/matches')
-    expect(screen.queryByRole('link', { name: 'Back' })).toBeNull()
+    noWayBack()
   })
 })
 
@@ -124,13 +125,13 @@ describe('TRAK-564: Events has no back arrow', { timeout: 30_000 }, () => {
     await user.click(await screen.findByRole('link', { name: 'Events' }))
     await waitFor(() => expect(window.location.pathname).toBe('/coach/schedule'))
     await screen.findByRole('heading', { name: 'Events' })
-    expect(screen.queryByRole('link', { name: 'Back' })).toBeNull()
+    noWayBack()
   })
 
   it('on a laptop Events has no arrow: it is a row in the sidebar', async () => {
     screenIs(true)
     renderApp('/coach/schedule')
     await screen.findByRole('heading', { name: 'Events' })
-    expect(screen.queryByRole('link', { name: 'Back' })).toBeNull()
+    noWayBack()
   })
 })

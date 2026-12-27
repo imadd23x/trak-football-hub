@@ -294,7 +294,7 @@ function DrillList({ adding }: { adding?: Builder }) {
 
   return <section aria-labelledby="drills-heading" className="grid gap-4">
     <div className="flex flex-wrap items-center gap-3">
-      <h2 id="drills-heading" className="mr-auto flex basis-full items-baseline gap-2 text-card font-semibold text-ink tablet:basis-auto">
+      <h2 id="drills-heading" className="laptop:scroll-mt-[148px] mr-auto flex basis-full items-baseline gap-2 text-card font-semibold text-ink tablet:basis-auto">
         {title}<span className="font-kit kit-row text-ink-3">{count}</span></h2>
       {/* The search's lane: an icon until it opens; open on a phone, it takes the line under the heading. */}
       <div className={`arc tablet:w-auto tablet:max-w-[360px] tablet:flex-1 tablet:basis-auto ${searching ? 'basis-full' : 'w-11 flex-none'}`}>

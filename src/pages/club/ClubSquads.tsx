@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
-import { ClubShell, ClubCard, SectionLabel } from '@/components/club/ClubShell'
+import { ClubShell, ClubHeader, ClubCard, SectionLabel } from '@/components/club/ClubShell'
 import { ClubPlayersOutline } from '@/components/club/ClubOutlines'
 import { Bone } from '@/components/trak/Outline'
 import { LoadError } from '@/components/trak/LoadError'
-import { AcademyDashboardHeader } from './AcademyDashboardHeader'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { scoreToBand } from '@/lib/rating-engine'
@@ -204,7 +203,7 @@ export default function ClubSquads() {
 
   return (
     <ClubShell>
-      <AcademyDashboardHeader club={currentAccount ? clubName : ''} coaches={ready ? coachCount : null} />
+      <ClubHeader club={currentAccount ? clubName : ''} coaches={ready ? coachCount : null} />
 
       {/* Orphaned players alert */}
       {ready && orphanedPlayers.length > 0 && (

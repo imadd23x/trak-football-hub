@@ -128,7 +128,7 @@ export default function CoachHowTrakWorks() {
   return (
     <div className="min-h-screen bg-ground pb-28">
       <div className={WIDE_COLUMN}>
-        <PageTop className="arc" menu={false} title={t('coachHowTrakWorks:title')} trail={<CoachTrail current={t('coachHowTrakWorks:title')} />}
+        <PageTop className="arc" title={t('coachHowTrakWorks:title')} trail={<CoachTrail current={t('coachHowTrakWorks:title')} />}
           below={<p className="mb-4 max-w-[60ch] text-body text-ink-2 laptop:mb-6">{t('coachHowTrakWorks:intro')}</p>} />
         <div className="grid gap-8 laptop:gap-10">
           <Stage id="how-before" title="beforeTitle">

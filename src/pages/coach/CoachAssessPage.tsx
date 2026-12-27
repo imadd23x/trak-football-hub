@@ -618,12 +618,14 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
     // TRAK-715: in the pop-up its title is the heading and its body scrolls; the trail, menus and page height are the page's.
     <div className={inPopup ? 'flex flex-col' : 'flex flex-col mx-auto w-full trak-wide bg-ground h-dvh'}>
       {/* ---- header: always visible, never scrolls ---- */}
-      {!inPopup && <div className="flex items-center gap-3 px-5 py-3 shrink-0"
+      {!inPopup && <div className="grid gap-1 px-5 py-3 shrink-0"
         style={{ borderBottom: '1px solid rgb(var(--t-line))' }}>
         {/* TRAK-334: the trail, in place of TRAK-179's Back: the screens the coach came through (Squad, the player,
             Home); opened from a link, Home. */}
         <CoachTrail current={t('coachAssess:assessment')} />
-        <h1 className="sr-only">{t('coachAssess:assessment')}</h1>
+        {/* TRAK-982: a phone's way back names only the page it returns to, so the title sits under it; a laptop's top
+            bar names the page. */}
+        <h1 className="text-card font-medium tracking-[-0.01em] text-ink laptop:sr-only">{t('coachAssess:assessment')}</h1>
       </div>}
 
       {/* ---- scrollable content ---- */}

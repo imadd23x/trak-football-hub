@@ -575,7 +575,7 @@ for (const [width, height] of [[1280, 800], [390, 844]] as const) {
 
 // Imad's 23 Oct phone review: picking a player in a long list lagged, and the profile under the list needed scrolling to.
 // On a phone the profile now takes the list's place, and "All players" returns to the same spot. TRAK-351: on every
-// screen a player opens as their own page, and going back returns to the same spot (TRAK-428: by the trail).
+// screen a player opens as their own page, and going back returns to the same spot (TRAK-982: by the chevron).
 test.describe('Squad Players on a phone', () => {
   test.use({ timezoneId: 'Asia/Dubai', viewport: { width: 390, height: 500 } })
 
@@ -597,7 +597,7 @@ test.describe('Squad Players on a phone', () => {
     const profile = page.locator('article[aria-label^="Thiago Silva"]')
     await expect(profile).toBeInViewport()
     await expect(list).toBeHidden()
-    await page.getByRole('navigation', { name: 'Breadcrumb trail' }).getByRole('link', { name: 'Squad' }).click()
+    await page.getByRole('link', { name: 'Squad', exact: true }).click() // TRAK-982: the chevron with the page's name
     await expect(list).toBeVisible()
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(before)
     expect(unexpected).toEqual([])
@@ -827,8 +827,9 @@ test("TRAK-428 at 390 px: a player's page has one way back, and neither the name
   const cut = (locator: import('@playwright/test').Locator) => locator.evaluate(el => el.scrollWidth > el.clientWidth)
 
   await expect(page.getByRole('button', { name: 'Back' })).toHaveCount(0)
-  const trail = page.getByRole('navigation', { name: 'Breadcrumb trail' })
-  await expect(trail).toBeInViewport()
+  // TRAK-982: the chevron with the name of the page it returns to, and no trail.
+  const back = page.getByRole('link', { name: 'Squad', exact: true })
+  await expect(back).toBeInViewport()
   expect(await cut(profile.getByRole('heading', { level: 3, name: 'Giourkas Seitaridis' }))).toBe(false)
   // The card's overall band, in its footer beside Published (each bar above shows its own band too).
   const band = card.locator('[class*="_meta_"]')
@@ -841,7 +842,7 @@ test("TRAK-428 at 390 px: a player's page has one way back, and neither the name
   await expect.poll(() => cut(band)).toBe(false)
   await card.screenshot({ path: testInfo.outputPath('assessment-card-320.png') })
 
-  await trail.getByRole('link', { name: 'Squad' }).click()
+  await back.click()
   // TRAK-654: back on Squad's players, grouped by position (24 Nov).
   await expect(page.getByRole('group', { name: 'Filter by position' })).toBeVisible()
   expect(unexpected).toEqual([])

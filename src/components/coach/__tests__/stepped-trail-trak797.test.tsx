@@ -10,6 +10,10 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom'
 import { CoachTrail, CoachTrailProvider } from '@/components/coach/CoachTrail'
 import { samePage } from '@/lib/coach-places'
+import { asUprightTablet } from '@/test/upright-tablet'
+
+// TRAK-982: a phone shows only the way back; these checks read the whole trail, as an upright tablet shows it.
+asUprightTablet()
 
 afterEach(cleanup)
 

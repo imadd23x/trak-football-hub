@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { MobileShell, NavBar, MetadataLabel } from '@/components/trak'
-import { HomeHeader } from '@/components/trak/HomeHeader'
+import { HomeHeader, PersonMark } from '@/components/trak/HomeHeader'
 import { LoadedWeekStrip } from '@/components/trak/WeekStrip'
 import { EventSheet } from '@/components/trak/EventSheet'
 import { CantMakeIt, CantMakeItButton } from '@/components/parent/CantMakeIt'
@@ -72,7 +72,7 @@ export default function ParentHome() {
   // TRAK-441 slice 2.6 (Imad, 13 Nov), behind family_look: the coach's Home, as the player's.
   const look = useFamilyLook()
   const bell = <ParentAlertsBell />
-  const header = <HomeHeader calendarTo="/parent/matches" center={<ParentChildSwitcher />} right={bell} />
+  const header = <HomeHeader calendarTo="/parent/matches" mark={<PersonMark />} center={<ParentChildSwitcher />} right={bell} />
   const week = selectedChild && <LoadedWeekStrip key={selectedChild.id} loadKey={selectedChild.id} absentFor={selectedChild.id} picker={look}
     renderSheet={(event, trigger) => <EventSheet event={event} role="parent" trigger={trigger}>
       <CantMakeIt key={selectedChild.id} event={event} child={selectedChild} />

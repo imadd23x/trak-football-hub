@@ -12,6 +12,10 @@ import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { table, rpc, rpcRows } from '../../../../tests/msw/supabase'
 import { forgetScreens } from '@/lib/screen-memory'
+import { asUprightTablet } from '@/test/upright-tablet'
+
+// TRAK-982: a phone shows only the way back; these checks read the whole trail, as an upright tablet shows it.
+asUprightTablet()
 
 vi.mock('recharts', async importOriginal => {
   const recharts = await importOriginal<typeof import('recharts')>()

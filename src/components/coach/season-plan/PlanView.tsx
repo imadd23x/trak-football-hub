@@ -102,7 +102,7 @@ export function PlanView({ coachId, squad, plan, seasonObjectives }: {
   const shared = lastShared(plan)
   const board = positionsBoard(roster.players, roster.consentPending)
   // TRAK-924: the squad in the title, as the side menu may be on All squads; beside it "Shared 1 Sept" (TRAK-969: a Mist pill).
-  const header = <PageTop title={t('seasonPlan:squadPlan', { squad })} trail={<CoachTrail current={t('nav:seasonPlan')} />}
+  const header = <PageTop menu title={t('seasonPlan:squadPlan', { squad })} trail={<CoachTrail current={t('nav:seasonPlan')} />}
     pill={!changes.length && <StatusPill tone="done" on="page">{shared ? t('seasonPlan:sharedOn', { day: shortDate(shared) }) : t('seasonPlan:shared')}</StatusPill>} />
 
   if (roster.error || objectives.error || removed.error) {

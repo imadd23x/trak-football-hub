@@ -277,8 +277,8 @@ for (const who of ['player', 'parent'] as const) for (const [label, width, heigh
 // TRAK-250: Squad is a coach workspace of views. TRAK-263 (Imad, 22 Oct): Players (Arc's team
 // directory) replaced Snapshot, and the views sit on Arc's glass segmented control. On a tablet
 // or a laptop it uses the room: a page wider than the phone column. TRAK-351 (Tarek, 3 Nov): a player opens as their
-// own full page, with no list beside it, and Back returns to the list. TRAK-428: a laptop keeps Back beside the top bar's
-// trail (Imad, 19 Nov); a tablet, whose trail is on the page, goes back by the trail.
+// own full page, with no list beside it, and Back returns to the list. TRAK-982: both go
+// back by the trail, in a laptop's top bar and on a tablet's page.
 // [screen, width, height, rail]
 for (const [label, width, height, rail] of [
   ['an upright tablet', 820, 1180, 0],
@@ -310,11 +310,9 @@ for (const [label, width, height, rail] of [
     expect((await profile.boundingBox())!.width).toBeGreaterThan(panel.width * 0.95)
     await page.waitForTimeout(600) // let the radar draw in for the screenshot
     await page.screenshot({ path: testInfo.outputPath(`coach-squad-${width}.png`) })
-    if (rail) await page.getByRole('button', { name: 'Back' }).click()
-    else {
-      await expect(page.getByRole('button', { name: 'Back' })).toHaveCount(0)
-      await page.getByRole('navigation', { name: 'Breadcrumb trail' }).getByRole('link', { name: 'Squad' }).click()
-    }
+    // TRAK-982: the trail is the one way back on every screen: the top bar's on a laptop, the page's own on a tablet.
+    await expect(page.getByRole('button', { name: 'Back' })).toHaveCount(0)
+    await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Squad' }).click()
     await expect(list).toBeVisible()
 
     // Each view opens in place: no Arc sheet, and no read the backend does not answer.
@@ -479,6 +477,7 @@ const drawnEdges = (page: Page) => page.evaluate(() => {
   const top = sidebar ? 60 : 0
   let left = Infinity, right = -Infinity
   const add = (el: Element, r: DOMRect) => {
+    if (el.hasAttribute('data-title-row')) return // TRAK-982: the title's row that stays, in the page's own colour, reaches the edges
     if (r.width < 2 || r.height < 2 || r.top < top || r.top > window.innerHeight) return
     let l = Math.max(r.left, rail), rt = Math.min(r.right, window.innerWidth)
     for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {

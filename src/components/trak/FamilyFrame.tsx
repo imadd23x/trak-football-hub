@@ -1,4 +1,4 @@
-import { createContext, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
+import { createContext, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useState, type ReactNode, type Dispatch, type SetStateAction } from 'react'
 import { createPortal } from 'react-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -37,9 +37,12 @@ const UNDER: [RegExp, string][] = [
  */
 /** TRAK-441 slice 2: whether a page draws the family app in the coach's look (the academy's family_look switch),
  *  and, on a laptop, the top bar's place for a page's actions (Home's bell). */
-export const FamilyLook = createContext<{ framed: boolean; actions: HTMLElement | null; trail: ((page: FramePage | null) => void) | null }>({ framed: false, actions: null, trail: null })
-/** `parent`: the page isn't one step in but two, under the page at `under` that this names. */
-export type FramePage = { title: string; under?: string; parent?: string }
+export const FamilyLook = createContext<{ framed: boolean; actions: HTMLElement | null; trail: Dispatch<SetStateAction<FramePage | null>> | null
+  /** TRAK-982: the player's frame, which on a phone draws a page's way back too. */
+  player?: boolean }>({ framed: false, actions: null, trail: null })
+/** `parent`: the page at `under`, when the page isn't one step in from its tab but two. `own`: the page draws its own title
+ *  (FamilyPage), so the player's frame draws only the way back. */
+export type FramePage = { title: string; under?: string; parent?: string; own?: boolean }
 /** On a laptop the frame says so; on a phone a page that has a new look asks for itself. The answer is shared: one read
  *  per person, which the frame has waited for. */
 export function useFamilyLook() {
@@ -59,13 +62,15 @@ export function FrameActions({ children, fallback }: { children: ReactNode; fall
 /** A page one step in (a match): on a laptop the top bar is its trail, "Matches / vs Parkview Athletic", as the coach's
  *  (TRAK-347), so the page draws none. True when the frame shows it; on a phone the page draws its own.
  *  TRAK-652: `under` is the tab the page sits under when its URL can't say (a player's training: Trainings). */
-export function useFrameTrail(page: string, under?: string, parent?: string) {
+export function useFrameTrail(page: string, under?: string, parent?: string, own?: boolean) {
   const { trail } = useContext(FamilyLook)
   useEffect(() => {
     if (!trail) return
-    trail({ title: page, under, parent })
-    return () => trail(null)
-  }, [trail, page, under, parent])
+    const mine: FramePage = { title: page, under, parent, own }
+    trail(mine)
+    // TRAK-982: a page's outline fades out after the page is in, so it takes back only its own trail, never the page's.
+    return () => trail(now => now === mine ? null : now)
+  }, [trail, page, under, parent, own])
   return !!trail
 }
 
@@ -83,12 +88,12 @@ export function FamilyFrame() {
   if (asks && !frame.known) return blank
   if (asks && frame.on) return <PlayerFrame />
   if (who && user && !look.known) return blank
-  if (!who || !look.on || !wide) return <Outlet />
-  return <Framed who={who} name={profile?.full_name ?? ''} />
+  if (!who || !look.on) return <Outlet />
+  return <Framed who={who} name={profile?.full_name ?? ''} wide={wide} />
 }
 
 /** The child's academy, its name and logo (family_academy): the player's own, or the child the parent follows. */
-export function useFamilyAcademy(who: 'player' | 'parent') {
+export function useFamilyAcademy(who: 'player' | 'parent', needed = true) {
   const { user } = useAuth()
   const { selectedChild } = useParentChildren()
   const child = who === 'player' ? user?.id : selectedChild?.id
@@ -99,14 +104,20 @@ export function useFamilyAcademy(who: 'player' | 'parent') {
       if (error) throw error
       return data
     },
-    enabled: !!user && !!child,
+    enabled: needed && !!user && !!child,
     staleTime: 5 * 60_000,
   }).data
 }
 
-function Framed({ who, name }: { who: 'player' | 'parent'; name: string }) {
+/** TRAK-1026: one tree for both widths, as the coach's frame (TRAK-301). The page sits at the same place in it on a phone
+ *  and a laptop, so a tablet turned keeps what was typed. On a phone nothing is drawn around the page, and the page is
+ *  told it has no frame: it draws its own title, way back and tab bar. */
+const PHONE = { framed: false, actions: null, trail: null }
+
+function Framed({ who, name, wide }: { who: 'player' | 'parent'; name: string; wide: boolean }) {
   const { t } = useTranslation()
-  const academy = useFamilyAcademy(who)
+  // Only the side menu names the academy.
+  const academy = useFamilyAcademy(who, wide)
   const [actions, setActions] = useState<HTMLElement | null>(null)
   const [page, setPage] = useState<FramePage | null>(null)
   const navigate = useNavigate()
@@ -114,13 +125,15 @@ function Framed({ who, name }: { who: 'player' | 'parent'; name: string }) {
   // The coach's page widths and laptop sizes (src/index.css), as the mockup draws them.
   // data-frame: on a big screen the column grows and full-width pages stop at 1,280 px (src/index.css, TRAK-772).
   useLayoutEffect(() => {
+    if (!wide) return
     const root = document.documentElement
     root.dataset.layout = 'coach'
     root.dataset.frame = who
     return () => { delete root.dataset.layout; delete root.dataset.frame }
-  }, [who])
+  }, [who, wide])
   // Fixed bars on a page centre beside the side menu (--rail-w), as in the coach's frame.
   const setRail = useCallback((width: number) => document.documentElement.style.setProperty('--rail-w', `${width}px`), [])
+  useEffect(() => { if (!wide) document.documentElement.style.removeProperty('--rail-w') }, [wide])
   useEffect(() => () => { document.documentElement.style.removeProperty('--rail-w') }, [])
 
   const tabs = FAMILY_TABS[who].map(({ label, path, Icon }) => ({ id: path, label: t(`nav:${label}`), icon: Icon }))
@@ -128,8 +141,8 @@ function Framed({ who, name }: { who: 'player' | 'parent'; name: string }) {
     ?? UNDER.find(([page]) => page.test(pathname))?.[1] ?? ''
   // Slice 2: the academy's name and logo where the coach's frame has his club's; "Trak" until it's known.
   const brand = academy?.name || t('nav:trak')
-  return <FamilyFramed.Provider value={true}><FamilyLook.Provider value={{ framed: true, actions, trail: setPage }}>
-    <SidebarRail label={t('nav:trak')} title={page?.title ?? tabs.find(tab => tab.id === active)?.label ?? ''} onWidthChange={setRail}
+  return <FamilyFramed.Provider value={wide}><FamilyLook.Provider value={wide ? { framed: true, actions, trail: setPage } : PHONE}>
+    <SidebarRail label={t('nav:trak')} title={page?.title ?? tabs.find(tab => tab.id === active)?.label ?? ''} narrow={!wide} onWidthChange={setRail}
       trail={page ? [<Link key={active} to={active}>{tabs.find(tab => tab.id === active)?.label}</Link>] : undefined}
       brand={{ name: brand, logo: <Avatar name={brand} src={academy?.logo_url ?? undefined} size="sm" /> }}
       items={tabs.slice(0, -1)} footerItem={tabs[tabs.length - 1]}

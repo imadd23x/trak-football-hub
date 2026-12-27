@@ -5,9 +5,10 @@ import { openedAt } from '@/lib/games/news'
 import { movedUp, ratingsOn, useFamilyReports, type FamilyReport } from '@/lib/player-report'
 import { objectiveBand, type Band } from '@/lib/self-reflection'
 import { noteSeenWrite, useSeenMarks } from '@/lib/seen-marks'
-import { playItRightDays, type PlayItRightDays } from '@/lib/play-it-right-badges'
-import { useBeaten, useTopicPlayer } from '@/lib/play-it-right-best'
-import { useCurriculum, usePlayed } from '@/lib/play-it-right-player'
+import { useAuth } from '@/contexts/AuthContext'
+import { playItRightDays, weeksSoFar, type PlayItRightDays } from '@/lib/play-it-right-badges'
+import { useBeaten } from '@/lib/play-it-right-best'
+import { useCurriculum, usePlayed, useTopicPlayer } from '@/lib/play-it-right-player'
 import type { SectionRead } from '@/components/player/Section'
 
 /* TRAK-834 (IDP 24/27, index TRAK-810; spec docs/superpowers/specs/2026-12-14-idp-v7-design.md): the player's badges.
@@ -110,14 +111,15 @@ export function badgeCounts({ met_objectives, ...server }: ServerCounts, reports
     const band = o.band ?? objectiveBand(o.title)
     if (band && !firstMet.has(band)) firstMet.set(band, o.on!)
   }
-  // ponytail: a position changed to Goalkeeper opens one more Technical topic, and no day tells when; a badge the player
-  // has opened stays earned. Keep the days in the database if one is ever lost before it's opened.
+  // ponytail: a position changed to Goalkeeper opens one more Technical topic, and adds it to some weeks, and no day tells
+  // when; a badge the player has opened stays earned. Keep the days in the database if one is ever lost before it's opened.
   const seen = seenBadges(userId)
+  const weeksKept = seen.pirweek5 !== undefined ? 5 : seen.pirweek !== undefined ? 1 : 0
   const areas = pir && Object.fromEntries(Object.entries(pir.areas).map(([area, { n, of, on }]) =>
     [`pir${area}`, { open: true, earned_on: on, kept: seen[`pir${area}`] !== undefined, routes: [{ n, of }] }]))
   return {
     ...server, kickoff: 1, pillars: bands.size, up: up.length, report1: opened.length, months: areas ? { ...months, ...areas } : months,
-    pirtopics: pir?.topics.length ?? 0, pirbests: pir?.bests.length ?? 0, pirweeks: pir?.weeks.length ?? 0,
+    pirtopics: pir?.topics.length ?? 0, pirbests: pir?.bests.length ?? 0, pirweeks: pir ? Math.max(pir.weeks.length, weeksKept) : 0,
     days: {
       ...server.days, pirtopics: pir?.topics, pirbests: pir?.bests, pirweeks: pir?.weeks,
       pillars: [...firstMet.values()], up: up.map(one => one.report.report_day).sort(),
@@ -129,14 +131,15 @@ export function badgeCounts({ met_objectives, ...server }: ServerCounts, reports
 /** TRAK-1021: Play It Right's days for this player: undefined while they load, null when they can't be read. */
 function usePlayItRightDays(userId: string | undefined): PlayItRightDays | null | undefined {
   const curriculum = useCurriculum(!!userId)
-  const { playedAt, known, failed } = usePlayed(userId)
+  const { playedAt, known, saved } = usePlayed(userId)
+  const started = useAuth().user?.created_at
   const beaten = useBeaten(userId), player = useTopicPlayer(userId)
   return useMemo(() => {
-    // What's already read stays when a later read fails. Step 7 (TRAK-1002) brings each player's own weeks; until then
-    // no week is full.
-    if (curriculum.data && known && beaten.data && player.data) return playItRightDays(curriculum.data, playedAt, beaten.data, player.data, [])
-    return curriculum.isError || failed || beaten.isError || player.isError ? null : undefined
-  }, [curriculum.data, curriculum.isError, playedAt, known, failed, beaten.data, beaten.isError, player.data, player.isError])
+    // What's already read stays when a later read fails.
+    if (curriculum.data && known && beaten.data && player.data) return playItRightDays(curriculum.data, playedAt, beaten.data, player.data,
+      weeksSoFar(curriculum.data, started ? new Date(started) : null, player.data, playedAt))
+    return curriculum.isError || saved.isError || beaten.isError || player.isError ? null : undefined
+  }, [curriculum.data, curriculum.isError, playedAt, known, saved.isError, started, beaten.data, beaten.isError, player.data, player.isError])
 }
 
 /** The player's counts, as a section reads them: null for anyone else, with the switch off or consent missing. Reports

@@ -12,6 +12,10 @@ import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { table, rpc, rpcRows, SUPABASE_URL } from '../../../../tests/msw/supabase'
+import { asUprightTablet } from '@/test/upright-tablet'
+
+// TRAK-982: a phone shows only the way back; these checks read the whole trail, as an upright tablet shows it.
+asUprightTablet()
 
 const phoneTZ = process.env.TZ
 beforeAll(() => { process.env.TZ = 'Asia/Dubai' })

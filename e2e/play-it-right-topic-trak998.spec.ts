@@ -26,7 +26,7 @@ async function backend(context: BrowserContext, unexpected: string[]) {
   const rows: Record<string, unknown> = {
     '/rest/v1/profiles': [{ user_id: PLAYER, id: PLAYER, role: 'player', full_name: 'Rodri Hernández' }],
     '/rest/v1/squad_players': [{ id: 'sq-998', coach_user_id: 'coach-998', age_group: 'U16', status: 'active', shirt_number: 16, player_reflections: [{ report_day: null }] }],
-    '/rest/v1/player_details': { shirt_number: null },
+    '/rest/v1/player_details': { shirt_number: null, date_of_birth: '2009-06-22' },
     '/rest/v1/rpc/my_consent_status': { required: false, granted: true, invited_parent: null },
     '/rest/v1/rpc/my_session_is_live': true,
     '/rest/v1/rpc/feature_on': false,
@@ -72,7 +72,7 @@ async function play(page: Page, id: string, press: (name: string) => Promise<voi
   await page.goto(`/player/development/play-it-right/topic/${id}`)
   await expect(page.getByRole('heading', { name: t.name, level: 2 })).toBeVisible({ timeout: 15_000 })
   await shot('0-start')
-  await press('Start')
+  await press('Play')
   for (const [i, round] of playable(t).entries()) {
     const title = page.locator('#round-title')
     await expect(title).toContainText(round.type === 'do' ? 'Now try it' : round.type === 'swipe' ? round.ask! : round.title ?? round.line!.split('___')[0])

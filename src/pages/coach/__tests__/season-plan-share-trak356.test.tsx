@@ -230,7 +230,8 @@ describe('TRAK-356 once shared', () => {
     await user().click(screen.getByRole('button', { name: 'Edit schedule' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Season schedule' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
-    await user().click(screen.getByRole('button', { name: 'Season plan' }))
+    // TRAK-982: the way back is the trail's.
+    await user().click(screen.getByRole('link', { name: 'Season plan' }))
     expect(await screen.findByText('Shared 1 Nov')).toBeInTheDocument()
     expect(writes).toEqual([])
   }, 30_000)

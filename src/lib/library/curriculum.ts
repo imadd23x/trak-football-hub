@@ -4,6 +4,8 @@
    old moments (play-it-right.ts) stay beside it until step 12. */
 
 export type AreaId = 'tec' | 'tac' | 'phy' | 'att'
+/** The rating band each area is, for its word in the reader's language (AREA_WORD in rating-areas.ts). */
+export const AREA_BAND = { tec: 'technical', tac: 'tactical', phy: 'physical', att: 'attitude' } as const
 
 /** A line of a round's scene: a sentence, or someone saying something. */
 export type SceneLine = string | { who: string; say: string }
@@ -101,3 +103,13 @@ const YOUNGEST = 8
 /** Whether a player sees a topic: from its age up, and Goalkeeping only as a goalkeeper (squad_players.position). */
 export const maySee = (topic: Topic, player: { age: number | null; position: string | null }) =>
   topic.minAge <= Math.max(player.age ?? YOUNGEST, YOUNGEST) && (!topic.keepersOnly || player.position === 'Goalkeeper')
+
+/** Played, the practice aside: that one is for the pitch. */
+export const topicDone = (topic: Topic, played: ReadonlySet<string>) =>
+  topic.rounds.every(r => r.type === 'do' || played.has(r.id))
+
+/** Why it matters, without the idea said again: some topics start or end on the idea's own words. '' when nothing is left. */
+export function whyBeyondIdea({ idea, why }: Topic) {
+  const rest = why.replace(idea, '').trim()
+  return rest.startsWith(idea.replace(/\.$/, '')) ? '' : rest
+}

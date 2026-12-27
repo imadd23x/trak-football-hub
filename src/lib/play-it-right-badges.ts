@@ -1,11 +1,10 @@
+import { addWeeks, startOfWeek } from 'date-fns'
 import { topicsOf, type AreaId, type Curriculum, type Topic } from '@/lib/library/curriculum'
+import { planWeek, weekTopics, type TopicPlayer } from '@/lib/play-it-right-player'
 
 /* TRAK-1021 (Play It Right, new look 12/15, index TRAK-1011): what the nine Play It Right badges count. Only the app
    knows which rounds make a topic, so it counts them, from the rounds played, the bests beaten and the plan's weeks.
    The safety topics count for nothing. Private to the player. */
-
-/** What decides which topics a player sees, as maySee() in curriculum.ts has it. */
-export interface TopicPlayer { born: string | null; keeper: boolean }
 
 /** How far through an area, and the day it was all finished. */
 export interface AreaProgress { n: number; of: number; on: string | null }
@@ -22,9 +21,18 @@ function opensOn(topic: Topic, born: string | null): string | null {
   return born && `${Number(born.slice(0, 4)) + topic.minAge}${born.slice(4)}`
 }
 
-/** `playedAt`: each round played and when. `weeks`: the topics of each plan week as this player gets them. */
+/** The plan's weeks from the one their account started to this one, each with its topics as this player got them: once,
+ *  and once more each time the plan came round again. */
+export function weeksSoFar(c: Curriculum, started: Date | null, player: TopicPlayer, playedAt: ReadonlyMap<string, string>, today = new Date()): string[][][] {
+  const weeks: string[][][] = []
+  for (let monday = startOfWeek(started ?? today, { weekStartsOn: 1 }); monday <= today; monday = addWeeks(monday, 1))
+    (weeks[planWeek(started, monday) - 1] ??= []).push(weekTopics(c, started, player, playedAt, monday).map(t => t.id))
+  return weeks
+}
+
+/** `playedAt`: each round played and when. `weeks`: weeksSoFar(). A plan week counts once, however often it comes round. */
 export function playItRightDays(c: Curriculum, playedAt: ReadonlyMap<string, string>, beaten: string[],
-  { born, keeper }: TopicPlayer, weeks: string[][], today = dayOf(new Date().toISOString())): PlayItRightDays {
+  { born, position }: TopicPlayer, weeks: string[][][], today = dayOf(new Date().toISOString())): PlayItRightDays {
   const finished = new Map<string, string>()
   for (const topic of c.topics) {
     const days = topic.rounds.filter(r => r.type !== 'do').map(r => playedAt.get(r.id))
@@ -33,7 +41,7 @@ export function playItRightDays(c: Curriculum, playedAt: ReadonlyMap<string, str
 
   /** Finished on the last topic there was to finish that day, so a later birthday takes nothing away. */
   const progress = (area: AreaId): AreaProgress => {
-    const mine = topicsOf(c, area).filter(t => !t.alwaysOpen && (keeper || !t.keepersOnly))
+    const mine = topicsOf(c, area).filter(t => !t.alwaysOpen && (position === 'Goalkeeper' || !t.keepersOnly))
     const open = (day: string) => mine.filter(t => { const from = opensOn(t, born); return from !== null && from <= day })
     const by = (day: string) => (t: Topic) => (finished.get(t.id) ?? '9') <= day
     const days = mine.flatMap(t => finished.get(t.id) ?? []).sort()
@@ -43,7 +51,8 @@ export function playItRightDays(c: Curriculum, playedAt: ReadonlyMap<string, str
   return {
     topics: [...finished.values()].sort(),
     bests: [...beaten].sort(),
-    weeks: weeks.filter(week => week.length && week.every(id => finished.has(id))).map(week => week.map(id => finished.get(id)!).sort().pop()!).sort(),
+    weeks: weeks.flatMap(rounds => rounds.filter(week => week.every(id => finished.has(id)))
+      .map(week => week.map(id => finished.get(id)!).sort().pop()!).sort().slice(0, 1)).sort(),
     areas: { tec: progress('tec'), tac: progress('tac'), phy: progress('phy'), att: progress('att') },
   }
 }

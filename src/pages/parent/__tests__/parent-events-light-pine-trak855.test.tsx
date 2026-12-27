@@ -47,7 +47,8 @@ describe('TRAK-855 parent Events in light Pine', () => {
   it('P11: the old match page has a breadcrumb, no glow or capitals, and Season so far\'s tiles', () => {
     const page = source('src/pages/player/PlayerMatchDetail.tsx')
     expect(page).not.toMatch(/radial-gradient|MetadataLabel|text-\[9px\]/)
-    expect(page).toContain('<Breadcrumb')
+    // TRAK-982: the way back is the shared one every opened page has.
+    expect(page).toContain('<BackTrail')
     expect(page).toMatch(/className=[^\n]*\bCARD\b/)
     for (const lang of ['en', 'el']) {
       const info = JSON.parse(source(`src/locales/${lang}/family.json`)).mdMatchInfo as string

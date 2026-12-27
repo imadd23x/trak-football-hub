@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { TrendingUp } from 'lucide-react'
 import { ClubShell, ClubCard, SectionLabel } from '@/components/club/ClubShell'
+import { PageTitle } from '@/components/coach/PageTop'
 import { ClubPlayersOutline } from '@/components/club/ClubOutlines'
 import { BoneText } from '@/components/trak/Outline'
 import { supabase } from '@/integrations/supabase/client'
@@ -128,27 +129,10 @@ export default function ClubRadar() {
 
   return (
     <ClubShell>
-      {/* Page header */}
+      {/* TRAK-982: the page title every tab page has. */}
       <div className="pb-5">
-        <div className="flex items-center gap-1.5 mb-1">
-          <TrendingUp size={13} color="rgb(var(--t-brand))" />
-          <span className="text-note" style={{
-            fontFamily: 'var(--t-font-mono)',
-            letterSpacing: '0.14em',
-            textTransform: 'uppercase',
-            color: 'rgb(var(--t-ink-3))'
-          }}>
-            {t('parked:movementRadar')}
-          </span>
-        </div>
-        <h1 className="text-title" style={{
-          fontFamily: 'var(--t-font)',
-          fontWeight: 400,
-          color: 'rgb(var(--t-ink))',
-          lineHeight: 1.15
-        }}>
-          {t('parked:playersToWatch')}
-        </h1>
+        <PageTitle>{t('parked:movementRadar')}</PageTitle>
+        <p className="m-0 mt-1 text-body font-medium text-ink-3">{t('parked:playersToWatch')}</p>
         <p className="text-note" style={{
           fontFamily: 'var(--t-font-mono)',
           color: 'rgb(var(--t-ink-3))',

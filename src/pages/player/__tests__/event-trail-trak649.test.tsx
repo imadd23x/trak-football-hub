@@ -9,6 +9,10 @@ import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { rpc, rpcRows, table } from '../../../../tests/msw/supabase'
+import { asUprightTablet } from '@/test/upright-tablet'
+
+// TRAK-982: a phone shows only the way back; these checks read the whole trail, as an upright tablet shows it.
+asUprightTablet()
 
 const PLAYER = { id: 'trail-player' }
 const today = new Date().toLocaleDateString('en-CA')

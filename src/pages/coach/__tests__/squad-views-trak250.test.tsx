@@ -16,6 +16,10 @@ import { table, rpc, rpcRows, SUPABASE_URL } from '../../../../tests/msw/supabas
 import { registerAuthUser } from '../../../../tests/msw/auth-sessions'
 import { forgetScreens } from '@/lib/screen-memory'
 import { supabase } from '@/integrations/supabase/client'
+import { asUprightTablet } from '@/test/upright-tablet'
+
+// TRAK-982: a phone shows only the way back; these checks read the whole trail, as an upright tablet shows it.
+asUprightTablet()
 
 // These checks are about something else; the phone sits in the academy's zone (Dubai), as Trak's families' do.
 // Event times follow the phone's clock (Imad, 23 Oct), so CI's UTC clock would move every time.

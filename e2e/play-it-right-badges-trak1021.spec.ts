@@ -16,11 +16,11 @@ const played = (topics: Topic[]) => topics.flatMap(t => t.rounds.filter(r => r.t
   .map(r => ({ moment_id: r.id, played_at: '2026-12-20T16:00:00Z' }))
 const TACTICAL = played(TOPICS.filter(t => t.area === 'tac'))
 
-interface Setup { rounds?: { moment_id: string; played_at: string }[]; beaten?: string[]; best?: number; off?: boolean; position?: string; language?: string; broken?: boolean; seen?: Record<string, number> }
+interface Setup { rounds?: { moment_id: string; played_at: string }[]; beaten?: string[]; best?: number; off?: boolean; position?: string; language?: string; broken?: boolean; seen?: Record<string, number>; since?: string }
 async function backend(context: BrowserContext, unexpected: string[], setup: Setup) {
-  const now = { rounds: [] as { moment_id: string; played_at: string }[], beaten: [] as string[], position: 'Attacker', seen: { kickoff: 1 }, asked: [] as string[], ...setup }
+  const now = { rounds: [] as { moment_id: string; played_at: string }[], beaten: [] as string[], position: 'Attacker', seen: { kickoff: 1 }, asked: [] as string[], since: '2026-10-01T00:00:00Z', ...setup }
   const user = { id: PLAYER, email: 'player@badges1021.test', email_confirmed_at: '2026-10-01T00:00:00Z',
-    created_at: '2026-10-01T00:00:00Z', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} }
+    created_at: now.since, aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} }
   const exp = Math.floor(Date.now() / 1000) + 3600
   const token = [{ alg: 'HS256', typ: 'JWT' }, { sub: PLAYER, exp, role: 'authenticated' }]
     .map(value => Buffer.from(JSON.stringify(value)).toString('base64url')).join('.') + '.synthetic'
@@ -154,7 +154,7 @@ test("while Play It Right can't be read its badges aren't there; the others are"
 const topic = (id: string) => TOPICS.find(t => t.id === id)!
 const allButLast = (id: string) => played([topic(id)]).slice(0, -1)
 const press = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true }).click()
-async function finishBallControl(page: Page, count: number) {
+async function finishBallControl(page: Page, count: number, end = 'Done') {
   await page.goto('/player/development/play-it-right/topic/tec01/play')
   await press(page, 'Ready')
   await press(page, 'Out on your weak side')
@@ -163,7 +163,7 @@ async function finishBallControl(page: Page, count: number) {
   await page.getByRole('spinbutton').fill(String(count))
   await press(page, 'Save')
   await press(page, 'Done')
-  await expect(page.getByRole('heading', { name: 'Done' })).toBeFocused()
+  await expect(page.getByRole('heading', { name: end })).toBeFocused()
 }
 
 for (const [width, height, device] of [[360, 640, 'small phone'], [390, 844, 'phone'], [1440, 900, 'laptop']] as const) {
@@ -199,6 +199,29 @@ for (const [width, height, device] of [[360, 640, 'small phone'], [390, 844, 'ph
     await expect(page.getByRole('region', { name: 'Badges' }).getByRole('button')).toHaveText([/^New badge\s*New best$/], { timeout: 15_000 })
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
+  })
+}
+
+// Ball control is in the plan's week 7: this account started six weeks ago, and has played that week's other three.
+const WEEK_7 = { since: new Date(Date.now() - 42 * 86_400_000).toISOString(), rounds: [...played(['tac04', 'phy04', 'att01'].map(topic)), ...allButLast('tec01')] }
+for (const [width, height, device] of [[360, 640, 'small phone'], [390, 844, 'phone'], [1440, 900, 'laptop']] as const) {
+  test(`${device}: the lesson that fills the week ends with the week's bar and the Full week badge`, async ({ page, context }) => {
+    const unexpected: string[] = []
+    await page.setViewportSize({ width, height })
+    await backend(context, unexpected, { ...WEEK_7, best: 14 })
+    await finishBallControl(page, 14, 'Full week')
+    const lesson = page.locator('[data-lesson]')
+    await expect(lesson.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '4')
+    await expect(lesson.getByRole('button', { name: /^New badge/ })).toHaveText([/Full week$/])
+    await page.waitForTimeout(1600)
+    await page.screenshot({ path: `test-results/trak1021-full-week-${device.replace(' ', '-')}.png` })
+    expect(await lesson.locator('[data-lesson-body]').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+    await press(page, 'Done')
+    await page.goto('/player/card')
+    const card = page.getByRole('region', { name: 'Badges' })
+    await expect(card.getByRole('button', { name: 'Full week, Earned' })).toBeVisible({ timeout: 15_000 })
+    await expect(card.getByRole('button').filter({ hasText: /^5 full weeks\s*1 of 5$/ })).toBeVisible()
+    expect(unexpected).toEqual([])
   })
 }
 

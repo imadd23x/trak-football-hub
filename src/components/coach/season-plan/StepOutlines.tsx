@@ -63,7 +63,6 @@ export function PlanEditOutline({ label, part }: { label: string; part: string }
   const field = (i: number) => <span key={i} className="grid gap-[7px]"><BoneText className="w-20 text-caption" /><Bone className="h-11 w-full rounded-xl" /></span>
   const reminder = part === 'reminder'
   return <Outline label={label} className="grid max-w-[42rem] gap-5">
-    <span className="flex h-11 items-center"><BoneText className="w-28 text-body" /></span>
     <span className="grid gap-1"><BoneText className="w-40 text-card" />{!reminder && <><BoneText className="w-72 text-caption" /><BoneText className="w-40 text-caption tablet:hidden" /></>}</span>
     {reminder ? <div className="grid gap-3"><div className="grid gap-2"><BoneText className="w-36 text-caption" /><span className="flex flex-wrap gap-2">{each(4, i => <Bone key={i} className="h-11 w-28 rounded-full" />)}</span></div>
       <BoneText className="w-72 text-caption" /></div>

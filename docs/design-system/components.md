@@ -108,7 +108,11 @@ One header on every role. The rule, with its two phone forms and its laptop form
 [Navigation and basics](navigation-and-basics.md).
 
 `PageTop` (`src/components/coach/PageTop.tsx`) is every coach page's header: the title in the standard style, and
-optionally `subtitle` and `pill` beside it. Put a `DetailsStrip` in its `below` for a page's facts:
+optionally `subtitle` and `pill` beside it. On a laptop that row stays under the top bar as the page scrolls, so draw
+`PageTop` beside the page's content, not inside a box that ends before it.
+
+`FamilyPage` (`src/components/trak/FamilyPage.tsx`) is the header of a page a parent or a player opened: `title`, `from`
+(the page it returns to), and optionally `status`, `details` and `tabs`. `FamilyPageOutline` is its loading state. Put a `DetailsStrip` in its `below` for a page's facts:
 
 ```tsx
 <PageTop title="Season plan" subtitle="U16 · 15 players" pill={<StatusPill tone="done">Shared 22 Nov</StatusPill>}

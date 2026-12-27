@@ -1,6 +1,7 @@
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
-import { ChevronLeft, Clock, Repeat } from 'lucide-react'
+import { Navigate, useParams } from 'react-router-dom'
+import { Clock, Repeat } from 'lucide-react'
 import { MobileShell } from '@/components/trak'
+import { FamilyPage } from '@/components/trak/FamilyPage'
 import { LoadError } from '@/components/trak/LoadError'
 import { Arriving } from '@/components/trak/Outline'
 import { HomeworkOutline } from '@/components/player/PlayerOutlines'
@@ -9,47 +10,40 @@ import { evalDay } from '@/lib/evaluation'
 import { AREA_WORD } from '@/lib/rating-areas'
 import { doneThisWeek, homeworkById, homeworkName, homeworkRuns } from '@/lib/training/library/homework'
 import { useTranslation } from '@/lib/i18n'
-import { CARD_EDGE, TextButton } from '@/components/trak/standard'
+import { CARD_EDGE } from '@/components/trak/standard'
 
 const HOME = '/player/home'
 
 /** TRAK-827: one homework: its band, the drill and its steps, how often until when, this week's count, and Done.
- *  TRAK-841: the coach's own shows its name and the coach's words in place of the drill's. */
+ *  TRAK-841: the coach's own shows its name and the coach's words in place of the drill's. TRAK-982: its name and way back
+ *  are the header every opened page has. */
 export default function PlayerHomework() {
   const { t } = useTranslation()
-  const navigate = useNavigate()
+  const from = { label: t('nav:home'), href: HOME }
   return <MobileShell>
-    <div className="arc grid gap-6 pb-4 laptop:pt-6">
-      <TextButton onClick={() => navigate(HOME)}
-        className="inline-flex min-h-11 w-fit items-center gap-1 text-body">
-        <ChevronLeft size={18} aria-hidden="true" />{t('nav:home')}
-      </TextButton>
-      <Arriving outline={<HomeworkOutline />}><OneHomework /></Arriving>
+    <div className="arc pb-4">
+      <Arriving outline={<HomeworkOutline from={from} />}><OneHomework from={from} /></Arriving>
     </div>
   </MobileShell>
 }
 
-function OneHomework() {
+function OneHomework({ from }: { from: { label: string; href: string } }) {
   const { t } = useTranslation()
   const { id } = useParams()
   const { read, today } = useRunningHomework()
-  if (read.isError && !read.data) return <LoadError what={t('common:homework')} onRetry={() => { void read.refetch() }} retrying={read.isFetching} />
-  if (!read.data) return <HomeworkOutline />
+  if (read.isError && !read.data) return <FamilyPage title={t('common:homework')} from={from}>
+    <LoadError what={t('common:homework')} onRetry={() => { void read.refetch() }} retrying={read.isFetching} /></FamilyPage>
+  if (!read.data) return <HomeworkOutline from={from} />
   const homework = read.data.find(h => h.id === id)
   if (!homework) return <Navigate to={HOME} replace />
   const drill = homeworkById(homework.drill ?? undefined)
   const steps = drill ? t(`homework:${drill.id}.steps`, { returnObjects: true }) as string[] : []
   const done = doneThisWeek(homework, today)
-  return <div className="grid gap-6">
-    <div className="grid gap-1">
-      <p className="m-0 text-caption text-ink-3">{t('common:homeworkBand', { band: t(AREA_WORD[homework.area]) })}</p>
-      <h1 className="m-0 break-words text-card font-medium leading-tight text-ink">{homeworkName(homework)}</h1>
-      <p className="m-0 mt-1 flex flex-wrap gap-x-4 gap-y-1 text-caption text-ink-2">
-        {drill && <span className="inline-flex items-center gap-1.5"><Clock size={16} aria-hidden="true" />{t('common:homeworkMinutes', { minutes: drill.minutes })}</span>}
-        <span className="inline-flex items-center gap-1.5"><Repeat size={16} aria-hidden="true" />
-          {t('common:homeworkOften', { times: homework.per_week, date: evalDay(homework.ends_on) })}</span>
-      </p>
-    </div>
+  return <FamilyPage title={homeworkName(homework)} from={from} details={<>
+    <span>{t('common:homeworkBand', { band: t(AREA_WORD[homework.area]) })}</span>
+    {drill && <span><Clock size={14} strokeWidth={1.75} aria-hidden="true" />{t('common:homeworkMinutes', { minutes: drill.minutes })}</span>}
+    <span><Repeat size={14} strokeWidth={1.75} aria-hidden="true" />{t('common:homeworkOften', { times: homework.per_week, date: evalDay(homework.ends_on) })}</span>
+  </>}><div className="grid gap-6">
     {homework.steps && <p className={`m-0 whitespace-pre-line break-words px-5 py-4 text-body font-medium text-ink ${CARD_EDGE}`}>{homework.steps}</p>}
     {steps.length > 0 && <ol className={`m-0 grid list-none divide-y divide-line p-0 ${CARD_EDGE}`}>
       {steps.map((step, i) => <li key={step} className="flex items-start gap-3 px-5 py-4">
@@ -69,5 +63,5 @@ function OneHomework() {
       </section>
       <HomeworkDone homework={homework} today={today} wide />
     </>}
-  </div>
+  </div></FamilyPage>
 }

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Bone, BoneEvents, BoneRows, BoneSection, BoneText, Outline } from '@/components/trak/Outline'
 import { BoneWeek } from '@/components/trak/FamilyOutlines'
+import { FamilyPageOutline } from '@/components/trak/FamilyPage'
 import { useTranslation } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { ART } from '@/components/player/play-it-right/round'
@@ -81,22 +82,34 @@ export function ReportsOutline() {
   return <PageOutline><BoneSection><BoneRows rows={3} picture /></BoneSection></PageOutline>
 }
 
-/** Development, Play It Right: this week's part, then all six. */
+/** Development, Play It Right: this week's card (the art, its name, the ball bar, four topics), then the topics by station. */
 export function PlayItRightOutline() {
   return <PageOutline>
-    <div className={cn(CARD, 'grid justify-items-start gap-4')}>
-      <BoneText className="w-36 text-caption" /><Bone className="h-11 w-56" /><PartLine />
-      <span className="grid w-full gap-2"><Bone className="h-1.5 w-full" /><BoneText className="w-44 text-caption" /></span>
-      <Bone className="h-11 w-36 rounded-full" /><span className="grid w-full"><BoneText className="w-full text-caption" /><BoneText className="w-24 text-caption laptop:hidden" /></span>
+    <div className={cn(CARD_EDGE, TOPIC_CARD)}>
+      <Bone className={cn('rounded-none', TOPIC_ART)} />
+      <div className="grid content-center gap-4 pb-2 pt-5 laptop:py-6">
+        <div className="flex items-end justify-between gap-3 px-5 laptop:px-6"><Bone className="h-11 w-40" /><BoneText className="w-12 text-caption" /></div>
+        <div className="px-5 laptop:px-6"><Bone className="h-14 w-full rounded-xl" /></div>
+        <TopicRows rows={4} />
+      </div>
     </div>
-    <BoneSection><PartRows rows={6} /></BoneSection>
+    <BoneSection>
+      <Bone className="h-11 w-full rounded-full laptop:w-96" />
+      <div className="grid items-start gap-4 laptop:grid-cols-2">{[0, 1].map(i => <div key={i} className={cn(CARD_EDGE, 'pb-2 pt-5')}>
+        <BoneText className="mx-5 mb-1 w-32 text-heading laptop:mx-6" /><TopicRows rows={3} />
+      </div>)}</div>
+    </BoneSection>
   </PageOutline>
 }
+
+const TopicRows = ({ rows }: { rows: number }) => <div className="divide-y divide-line">{Array.from({ length: rows }, (_, i) =>
+  <div key={i} className="flex items-center gap-3 px-5 py-2.5 laptop:px-6"><Bone className="size-6 flex-none rounded-full" />
+    <span className="grid min-w-0 flex-1"><BoneText className={cn('text-body', i % 2 ? 'w-32' : 'w-40')} /><BoneText className="w-20 text-caption" /></span></div>)}</div>
 
 /** What the code asks in a part: four lines on a phone, one on a laptop. */
 const PartLine = () => <span className="grid w-full">{['w-full', 'w-11/12 laptop:hidden', 'w-full laptop:hidden', 'w-3/5 laptop:hidden'].map(wide => <BoneText key={wide} className={cn('text-body', wide)} />)}</span>
 
-/** The parts of the code, or a homework's moments (`one`): a number, then the name over how many there are. */
+/** A homework's moments: a number, then the name. */
 function PartRows({ rows, one = false }: { rows: number; one?: boolean }) {
   return <div className={cn(LINES, CARD_EDGE)}>{Array.from({ length: rows }, (_, i) => <div key={i} className="flex items-center gap-3 px-5 py-3.5 laptop:px-6">
     <Bone className="size-8 flex-none rounded-full" />
@@ -125,13 +138,25 @@ export function MomentOutline() {
   </PageOutline>
 }
 
-/** A topic's start: the way back, its pixel player, its name, its idea, why it matters, Start. */
+/** TRAK-1017: a topic's card, the art over its words on a phone and beside them on a laptop. */
+export const TOPIC_CARD = 'grid overflow-hidden laptop:grid-cols-2'
+export const TOPIC_ART = 'h-[230px] laptop:h-auto laptop:min-h-[400px]'
+
+/** A topic's page: its card (the art, the area, the name, the idea, why, Play), then what good looks like. */
 export function TopicOutline() {
-  return <PageOutline className="max-w-[640px] gap-5 laptop:gap-5">
-    <span className="flex h-11 items-center"><BoneText className="w-28 text-body" /></span>
-    <Bone className={ART} /><Bone className="h-11 w-60" /><BoneText className="w-72 text-heading leading-snug" />
-    <span className="grid"><BoneText className="w-full text-body leading-snug" /><BoneText className="w-2/3 text-body leading-snug" /></span>
-    <Bone className="h-11 w-24 rounded-full" />
+  return <PageOutline className="pb-0 laptop:gap-6">
+    <div className={cn(CARD_EDGE, TOPIC_CARD)}>
+      <Bone className={cn('rounded-none', TOPIC_ART)} />
+      <div className="grid content-center gap-4 p-5 laptop:p-6">
+        <span className="grid gap-2"><BoneText className="min-h-[22px] w-20 text-caption" /><Bone className="h-11 w-52" /></span>
+        <span className="grid"><BoneText className="w-full text-heading leading-snug" /><BoneText className="w-1/2 text-heading leading-snug laptop:hidden" /></span>
+        <span className="grid"><BoneText className="w-full text-body leading-snug" /><BoneText className="w-2/3 text-body leading-snug" /></span>
+        <Bone className="h-12 w-full rounded-full laptop:w-40" />
+      </div>
+    </div>
+    <BoneSection><div className={cn(CARD, 'grid gap-3')}>
+      {['w-56', 'w-40', 'w-64'].map(width => <span key={width} className="flex items-center gap-3"><Bone className="size-[18px] flex-none rounded-full" /><BoneText className={cn('text-body leading-snug', width)} /></span>)}
+    </div></BoneSection>
   </PageOutline>
 }
 
@@ -212,18 +237,14 @@ export function CardOutline() {
   </Outline>
 }
 
-/** The Full report's name and period, over the report's own outline (ReportOutline). */
-export const BoneReportName = () => <span className="grid gap-1"><BoneText className="w-60 text-title leading-tight" /><BoneText className="w-44 text-caption" /></span>
-
-/** A homework: its part, name and how often, the steps, this week's count, Done. */
-export function HomeworkOutline() {
-  return <PageOutline className="laptop:gap-6">
-    <span className="grid gap-1"><BoneText className="w-24 text-caption" /><BoneText className="w-56 text-card leading-tight" /><BoneText className="mt-1 w-64 text-caption" /></span>
+/** A homework: its header (TRAK-982: FamilyPage's), the steps, this week's count, Done. */
+export function HomeworkOutline({ from }: { from: { label: string; href: string } }) {
+  return <FamilyPageOutline from={from} facts={2}><div className="grid gap-6">
     <div className={cn('divide-y divide-line', CARD_EDGE)}>{[0, 1, 2].map(i => <span key={i} className="flex items-start gap-3 px-5 py-4"><Bone className="size-7 flex-none rounded-full" />
       <span className="flex-1 pt-0.5"><BoneText className={cn('text-body', i % 2 ? 'w-3/5' : 'w-4/5')} /></span></span>)}</div>
     <div className={cn('grid gap-3 p-5', CARD_EDGE)}><span className="flex items-center justify-between"><BoneText className="w-24 text-body" /><BoneText className="w-14 text-caption" /></span><Bone className="h-1.5 w-full" /></div>
     <Bone className="h-[50px] w-full rounded-full" />
-  </PageOutline>
+  </div></FamilyPageOutline>
 }
 
 /** The self-reflection's first question: the way back and how far, the question, its answers, Next. */

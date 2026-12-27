@@ -19,6 +19,10 @@ export type AwardType = keyof typeof AWARD_ICON
 export const isAwardType = (type: string): type is AwardType => Object.prototype.hasOwnProperty.call(AWARD_ICON, type)
 export const awardIcon = (type: string): LucideIcon => (isAwardType(type) ? AWARD_ICON[type] : Award)
 
+/** Give an award, as far as the coach has filled it in; until a squad is selected here it is the one last picked. */
+export interface AwardDraft { squad?: string; player: string; type: AwardType; why: string; note: string }
+export const BLANK_AWARD: AwardDraft = { player: '', type: 'player_of_week', why: '', note: '' }
+
 /** An award's name in the language showing; a type Trak doesn't know is "Award". */
 export function useAwardName() {
   const { t } = useTranslation()

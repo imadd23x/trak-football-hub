@@ -128,7 +128,7 @@ describe('TRAK-827: the drill page', () => {
     await waitFor(() => expect(done).toEqual(['hw-1']))
     expect(await screen.findByText('Done for this week')).toBeInTheDocument()
     expect(week).toHaveTextContent('2 of 2')
-    await user.click(screen.getByRole('button', { name: 'Home' }))
+    await user.click(screen.getByRole('link', { name: 'Home' }))
     await waitFor(() => expect(window.location.pathname).toBe('/player/home'))
   }, 20_000)
 

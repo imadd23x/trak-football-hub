@@ -13,6 +13,10 @@ import { server } from '../../../../tests/msw/server'
 import { table, rpc, SUPABASE_URL } from '../../../../tests/msw/supabase'
 import { keepKeys, sameOrder, type Part } from '@/lib/training/parts'
 import { yesFirst } from '@/lib/training/next'
+import { asUprightTablet } from '@/test/upright-tablet'
+
+// TRAK-982: a phone shows only the way back; these checks read the whole trail, as an upright tablet shows it.
+asUprightTablet()
 
 const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE

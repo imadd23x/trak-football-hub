@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useReducedMotion } from 'motion/react'
 import { Button } from '@/components/arc/button/button'
 import type { HelpContacts } from '@/lib/help-contacts'
-import type { Topic } from '@/lib/library/curriculum'
+import { topicDone, type Topic } from '@/lib/library/curriculum'
 import { minuteStarted } from '@/lib/play-it-right-best'
 import { useTranslation } from '@/lib/i18n'
 import { useLessonBadges } from '@/components/player/Badges'
@@ -18,9 +18,9 @@ const GOAL = 1100
 const SCREEN = 'flex min-h-0 flex-1 flex-col'
 
 /** TRAK-1016: a topic's rounds, one at a time over the whole screen, then the end. It opens on the first round not
- *  played yet, or the first one when all are; a minute they are counting in comes before both (TRAK-1000). */
-export function Lesson({ topic, tacticalNote, contacts, played, markPlayed, onLeave }: {
-  topic: Topic; tacticalNote: string; contacts: HelpContacts; played: ReadonlySet<string>; markPlayed: (id: string) => void; onLeave: () => void
+ *  played yet, or the first one when the topic is done (Play again); a minute they are counting in comes before both (TRAK-1000). */
+export function Lesson({ topic, tacticalNote, contacts, played, week = [], markPlayed, onLeave }: {
+  topic: Topic; tacticalNote: string; contacts: HelpContacts; played: ReadonlySet<string>; week?: Topic[]; markPlayed: (id: string) => void; onLeave: () => void
 }) {
   const { t } = useTranslation()
   const reduced = useReducedMotion()
@@ -28,9 +28,12 @@ export function Lesson({ topic, tacticalNote, contacts, played, markPlayed, onLe
   // rounds.length is the end. Chosen once, so saving a round doesn't move them on.
   const [at, setAt] = useState(() => {
     const counting = rounds.findIndex(r => minuteStarted(r.id) !== null)
-    return counting >= 0 ? counting : Math.max(0, rounds.findIndex(r => !played.has(r.id)))
+    return counting >= 0 ? counting : topicDone(topic, played) ? 0 : rounds.findIndex(r => !played.has(r.id))
   })
   const [scoring, setScoring] = useState(false)
+  // TRAK-1002: when this lesson finishes a topic of their week, its end shows the week's bar moving on.
+  const [had] = useState(played)
+  const [was, n] = [had, played].map(plays => week.filter(t => topicDone(t, plays)).length)
   // A safety topic counts for no badge, and nothing of Ask for help is asked for.
   const badges = useLessonBadges(!topic.alwaysOpen)
   // Each screen is a new one: its name has the focus.
@@ -52,8 +55,12 @@ export function Lesson({ topic, tacticalNote, contacts, played, markPlayed, onLe
     <LessonBody middle>
       <Reveal className="grid gap-5">
         <PixelArt move="cheer" label={t('playItRight:artCheer')} className={ART} />
-        <h2 id="round-title" tabIndex={-1} className={ROUND_TITLE}>{t('playItRight:done')}</h2>
+        <h2 id="round-title" tabIndex={-1} className={ROUND_TITLE}>{t(n > was && n === week.length ? 'playItRight:fullWeek' : 'playItRight:done')}</h2>
         <p className="m-0 text-heading font-medium leading-snug text-ink">{topic.idea}</p>
+        {n > was && <div className="grid gap-2">
+          <BallBar from={was} at={n} of={week.length} label={t('playItRight:topicsThisWeek')} text={t('playItRight:ofTotal', { n, total: week.length })} />
+          <p className="m-0 text-caption text-ink-3">{t('playItRight:ofThisWeek', { n, total: week.length })}</p>
+        </div>}
       </Reveal>
       {badges}
       {call}

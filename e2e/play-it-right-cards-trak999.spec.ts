@@ -22,7 +22,7 @@ async function backend(context: BrowserContext, unexpected: string[], played: st
   const rows: Record<string, unknown> = {
     '/rest/v1/profiles': [{ user_id: PLAYER, id: PLAYER, role: 'player', full_name: 'Rodri Hernández' }],
     '/rest/v1/squad_players': [{ id: 'sq-999', coach_user_id: 'coach-999', age_group: 'U16', status: 'active', shirt_number: 16, player_reflections: [{ report_day: null }] }],
-    '/rest/v1/player_details': { shirt_number: null },
+    '/rest/v1/player_details': { shirt_number: null, date_of_birth: '2009-06-22' },
     '/rest/v1/rpc/my_consent_status': { required: false, granted: true, invited_parent: null },
     '/rest/v1/rpc/my_session_is_live': true,
     '/rest/v1/rpc/feature_on': false,

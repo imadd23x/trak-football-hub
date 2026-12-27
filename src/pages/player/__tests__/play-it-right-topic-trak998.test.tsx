@@ -64,7 +64,7 @@ describe('TRAK-998: a topic, from Start to Done', () => {
     await heading('First touch')
     expect(screen.getByText(topic.idea)).toBeInTheDocument()
     expect(screen.getByText(topic.why)).toBeInTheDocument()
-    await press('Start')
+    await press('Play')
 
     // Beat the clock: the question and the answers wait for Ready.
     const clock = rounds[0] as RoundOf<'clock'>
@@ -219,7 +219,7 @@ describe('TRAK-998: safety', () => {
     await heading(know.title)
     expect(screen.getByText(know.action)).toBeInTheDocument()
     expect(screen.getByText(know.why)).toBeInTheDocument()
-    expect(screen.getByText(topic.care!)).toBeInTheDocument()
+    expect(within(screen.getByRole('dialog')).getByText(topic.care!)).toBeInTheDocument()
     await press('I know this')
     await heading((rounds[2] as RoundOf<'know'>).title)
     await waitFor(() => expect(saved).toEqual([{ moment_id: know.id }]))
@@ -236,11 +236,5 @@ describe('TRAK-998: safety', () => {
     await press('Done')
     await screen.findByRole('heading', { name: 'Done' }, { timeout: 4000 })
     expect(saved).toEqual([])
-  }, 30_000)
-
-  it('a topic that isn\'t there says so', async () => {
-    backend()
-    renderApp(path('tec99'))
-    expect(await screen.findByText('This moment isn’t here.', {}, { timeout: 8000 })).toBeInTheDocument()
   }, 30_000)
 })

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { TriangleAlert } from 'lucide-react'
+import { CircleAlert, TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/arc/button/button'
 import { useTranslation } from '@/lib/i18n'
 import type { SceneLine, Topic } from '@/lib/library/curriculum'
@@ -25,11 +25,12 @@ export function Scene({ lines }: { lines: SceneLine[] }) {
 
 export const Ask = ({ children }: { children: ReactNode }) => <h3 className="m-0 text-heading font-medium leading-snug text-ink">{children}</h3>
 
-/** What to be careful of. On a safety topic it carries the warning mark. */
+/** What to be careful of. On a safety topic it is a warning. */
 export function Care({ topic }: { topic: Topic }) {
   if (!topic.care) return null
+  const Mark = topic.alwaysOpen ? TriangleAlert : CircleAlert
   return <div className={`flex gap-3 ${CARD_EDGE} px-4 py-3 ${topic.alwaysOpen ? '!border-danger' : ''}`}>
-    {topic.alwaysOpen && <TriangleAlert size={18} aria-hidden="true" className="mt-0.5 flex-none text-danger" />}
+    <Mark size={18} aria-hidden="true" className={`mt-0.5 flex-none ${topic.alwaysOpen ? 'text-danger' : 'text-ink-3'}`} />
     <p className="m-0 text-body leading-snug text-ink">{topic.care}</p>
   </div>
 }

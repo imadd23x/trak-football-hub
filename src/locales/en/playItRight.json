@@ -6,6 +6,9 @@
   "whenYouNeedIt": "When you need it",
   "topicsThisWeek": "Topics this week",
   "ofThisWeek": "{{n}} of {{total}} this week",
+  "weekSoFar": "This week, {{n}} of {{total}}",
+  "allDone": "All {{total}} topics done",
+  "openPitch": "Open the pitch",
   "fullWeek": "Full week",
   "station": {
     "touch": "Touch",

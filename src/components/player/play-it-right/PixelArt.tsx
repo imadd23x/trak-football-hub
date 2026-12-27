@@ -26,10 +26,11 @@ export function PixelArt({ move, label, className }: { move: string; label: stri
   return <canvas ref={ref} role="img" aria-label={label} className={`${PIXELS} ${className}`} />
 }
 
-/** How far they are, as the ball rolling along a strip of pitch to mark `at` of `of`, and into the goal at `of`. */
-export function BallBar({ at, of, label, text }: { at: number; of: number; label: string; text: string }) {
+/** How far they are, as the ball rolling along a strip of pitch to mark `at` of `of`, and into the goal at `of`. `from`:
+ *  the mark it rolls from when it first shows. */
+export function BallBar({ at, of, from = at, label, text }: { at: number; of: number; from?: number; label: string; text: string }) {
   // Where the ball was, so it rolls from there; kept until `at` changes, so another render doesn't restart the roll.
-  const [roll, setRoll] = useState({ at, from: at })
+  const [roll, setRoll] = useState({ at, from })
   if (roll.at !== at) setRoll({ at, from: roll.at })
   const ref = useArt({ bar: { at, of, from: roll.from } })
   return <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={of} aria-valuenow={at}

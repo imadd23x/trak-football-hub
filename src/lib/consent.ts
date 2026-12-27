@@ -35,8 +35,8 @@ export const OWN_CONSENT_TEXT =
   'I can change my mind and withdraw at any time in Settings. If I do not agree, I still get the same coaching. ' +
   "Events: my training and match schedule is shown in the app and, if I choose, in my phone's calendar through a private link. Trak emails me when an event is added, changed or cancelled, and again two days before it. I can turn the reminder off in Settings."
 
-/** Whole years from a valid YYYY-MM-DD, using the database's UTC calendar day. */
-export const ageFromDateOfBirth = (dob: string): number | null => {
+/** Whole years from a valid YYYY-MM-DD, using the database's UTC calendar day. `today`: the day to be that age on. */
+export const ageFromDateOfBirth = (dob: string, today = new Date()): number | null => {
   if (dob.length !== 10) return null
   const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dob)
   if (!parts) return null
@@ -51,7 +51,6 @@ export const ageFromDateOfBirth = (dob: string): number | null => {
   const daysInMonth = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
   if (day > daysInMonth[month - 1]) return null
 
-  const today = new Date()
   const monthDelta = today.getUTCMonth() + 1 - month
   let age = today.getUTCFullYear() - year
   if (monthDelta < 0 || (monthDelta === 0 && today.getUTCDate() < day)) age--

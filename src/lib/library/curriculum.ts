@@ -108,6 +108,9 @@ export const maySee = (topic: Topic, player: { age: number | null; position: str
 export const topicDone = (topic: Topic, played: ReadonlySet<string>) =>
   topic.rounds.every(r => r.type === 'do' || played.has(r.id))
 
+/** TRAK-1019: the practice of a topic that has a number to beat, where there is one. */
+export const bestRound = (topic: Topic) => topic.rounds.find((r): r is RoundOf<'do'> & { count: string } => r.type === 'do' && !!r.count)
+
 /** Why it matters, without the idea said again: some topics start or end on the idea's own words. '' when nothing is left. */
 export function whyBeyondIdea({ idea, why }: Topic) {
   const rest = why.replace(idea, '').trim()

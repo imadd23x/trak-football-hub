@@ -10,6 +10,7 @@ import { LoadError } from '@/components/trak/LoadError'
 import { CARD_EDGE, FOCUS, SectionLabel } from '@/components/trak/standard'
 import { DevelopmentTabs } from '@/components/player/DevelopmentTabs'
 import { PITCH_CARD, PlayItRightOutline, TOPIC_ART, TOPIC_CARD } from '@/components/player/PlayerOutlines'
+import { BestTiles } from '@/components/player/play-it-right/BeatYourBest'
 import { BallBar, PixelArt } from '@/components/player/play-it-right/PixelArt'
 import { StationPitch } from '@/components/player/play-it-right/StationPitch'
 import { NEVER_SAVED, ROUND_TITLE } from '@/components/player/play-it-right/round'
@@ -22,7 +23,7 @@ import { cn } from '@/lib/utils'
 
 /* TRAK-1002 (Play It Right, new look 7/15, index TRAK-1011): Development › Play It Right on the new topics, for every
    player. This week: the next topic's art, how far they are on the ball bar, and the week's topics, the next one with
-   Play. All topics: an area at a time, its stations on a pitch (TRAK-1018). When you need it: the safety topics, always
+   Play. All topics: an area at a time, its stations on a pitch (TRAK-1018). Beat your best: the practices with a number (TRAK-1019). When you need it: the safety topics, always
    there, even when the player's own data can't be read. A topic is done when all its rounds but the practice are played.
    Private to the player: nothing here reaches a coach (Kostas, 5 Dec). */
 
@@ -145,6 +146,7 @@ export default function PlayItRight() {
         {unread ? <LoadError what={t('playItRight:tab')} onRetry={() => void unread.refetch()} retrying={unread.isFetching} /> : <>
           <ThisWeek week={week!} played={played} />
           <AllTopics topics={curriculum.data!} player={player.data!} played={played} next={week!.find(topic => !topicDone(topic, played))} />
+          <BestTiles topics={curriculum.data!} player={player.data!} />
         </>}
         {curriculum.data && <WhenYouNeedIt topics={curriculum.data} />}
       </div>}</Arriving>

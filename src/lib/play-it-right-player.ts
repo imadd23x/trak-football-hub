@@ -36,6 +36,9 @@ export const topicPath = (topicId: string) => `${PLAY_IT_RIGHT}/topic/${encodeUR
 /** TRAK-1016: its lesson, over the whole screen, so Back leaves the lesson and not the app. */
 export const LESSON = `${PLAY_IT_RIGHT}/topic/:topicId/play`
 export const lessonPath = (topicId: string) => `${topicPath(topicId)}/play`
+/** TRAK-1019: the lesson with only the topic's practice in it, to beat their best. */
+export const PRACTICE = 'practice'
+export const practicePath = (topicId: string) => `${lessonPath(topicId)}?${PRACTICE}`
 export const useCurriculum = () =>
   useQuery({ queryKey: ['play-it-right-curriculum'], queryFn: loadCurriculum, staleTime: Infinity, networkMode: 'always' })
 

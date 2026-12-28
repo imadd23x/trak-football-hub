@@ -1,4 +1,5 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
+import { reportCards } from './parent-reports'
 
 // TRAK-982: one page header and one way back on every role. The same opened page's header for a coach, a parent and a
 // player: on a phone the chevron with the name of the page it returns to, the title under it, both on the page's left
@@ -42,7 +43,8 @@ async function open(page: Page, context: BrowserContext, role: Role, path: strin
     '/rest/v1/player_details': { shirt_number: null },
     '/rest/v1/player_parent_links': role === 'parent' ? [{ player_user_id: CHILD }] : [],
     '/rest/v1/report_for_player': [REPORT],
-    '/rest/v1/report_for_family': [REPORT],
+    '/rest/v1/report_for_family': reportCards([REPORT]),
+    '/rest/v1/rpc/open_family_report': [REPORT],
     '/rest/v1/rpc/my_consent_status': { required: false, granted: true, invited_parent: null, age: 16, consent_age: 14 },
     '/rest/v1/rpc/my_session_is_live': true,
     '/rest/v1/rpc/feature_on': false,

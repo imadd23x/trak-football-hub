@@ -8,7 +8,6 @@ import { AuthProvider, useAuth } from '../AuthContext'
 import { supabase } from '@/integrations/supabase/client'
 
 const observations = vi.hoisted(() => ({ logout: vi.fn(), login: vi.fn(), error: vi.fn() }))
-vi.mock('@/lib/telemetry', () => ({ setTelemetryRole: vi.fn(), trackSessionOpen: vi.fn() }))
 vi.mock('sonner', () => ({ toast: { warning: vi.fn(), error: observations.error } }))
 vi.mock('@/integrations/supabase/client', async () => {
   const { createClient } = await import('@supabase/supabase-js')

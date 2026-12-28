@@ -8,7 +8,6 @@ import { useParentChildren } from '@/contexts/ParentChildrenContext'
 import { useParentAssessment } from '@/hooks/useParentAssessments'
 import { EvaluationProgressCard } from '@/components/player/EvaluationProgressCard'
 import { useEvaluationProgress } from '@/lib/evaluation-progress'
-import { trackEvent } from '@/lib/telemetry'
 import { markOpened, wasOpened } from '@/lib/games/news'
 import { ChevronLeft } from 'lucide-react'
 import { StatusPill } from '@/components/trak/standard/StatusPill'
@@ -55,9 +54,6 @@ export default function ParentAssessment() {
   const query = useParentAssessment(sessionId ? { kind: 'session', id: sessionId } : id ? { kind: 'assessment', id } : null)
   const assessment = !query.isError ? query.data?.assessment : null
   const shownId = assessment?.id
-  useEffect(() => {
-    if (shownId) void trackEvent('assessment_viewed', { assessment_id: shownId })
-  }, [shownId])
   // TRAK-441: once it shows, Home's Latest evaluation stops saying New for this parent on this device.
   const childId = selectedChild?.id
   // "New" as the page opened (TRAK-441 slice 5): showing it marks it opened (below), and New stays for this visit.

@@ -14,7 +14,6 @@ import { SIDE_MENU_QUERY } from '@/lib/side-menu-screen'
 
 const messages = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
 vi.mock('sonner', () => ({ toast: { success: messages.success, error: messages.error, warning: vi.fn() } }))
-vi.mock('@/lib/telemetry', () => ({ setTelemetryRole: vi.fn(), trackSessionOpen: vi.fn() }))
 vi.mock('@/components/parent/ParentConnections', () => ({ ParentConnections: () => <p>Family connection boundary</p> }))
 vi.mock('@/integrations/supabase/client', async () => {
   const { createClient } = await import('@supabase/supabase-js')

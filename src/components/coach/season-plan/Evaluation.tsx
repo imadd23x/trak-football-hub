@@ -14,14 +14,13 @@ import { SliderInput } from '@/components/trak/SliderInput'
 import { StageButtons } from '@/components/trak/StageButtons'
 import { ReportPopup } from '@/components/coach/squad/PlayerReport'
 import { remember, remembered } from '@/lib/screen-memory'
-import { trackEvent } from '@/lib/telemetry'
 import { BANDS } from '@/lib/types'
 import { scoreToBand } from '@/lib/rating-engine'
 import { i18n, useTranslation } from '@/lib/i18n'
 import { refusalText } from '@/lib/refusal-words'
 import { bandWord } from '@/lib/band-words'
 import {
-  NOTE_MAX, allSet, asSaved, bandMove, bandOf, evalDay, startEntry, toPublish,
+  NOTE_MAX, allSet, asSaved, bandMove, evalDay, startEntry, toPublish,
   type EvaluationEntry, type Ratings } from '@/lib/evaluation'
 import { AREA_WORD, SIX_AREAS, STAGES, isStage, lowBands, type Scheme } from '@/lib/rating-areas'
 import {
@@ -176,14 +175,6 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
       return data as { evaluation_id?: string; assessments?: { squad_player_id: string; assessment_id: string }[] } | null
     },
     onSuccess: async (result, { ids, close }) => {
-      // J7 counts each assessment the coach writes, a report day's as a session's.
-      for (const row of result?.assessments ?? []) {
-        const entry = entryOf(row.squad_player_id)
-        void trackEvent('assessment_submitted', {
-          mode: 'evaluation', players: ids.length, assessment_id: row.assessment_id, squad_player_id: row.squad_player_id,
-          band: stages ? null : bandOf(entry.ratings, scheme).word.toLowerCase(), updated: false, has_message: entry.note.trim().length > 0,
-        })
-      }
       // Sent at once, before the day's list is read again, so nobody shows as still to send.
       if (result?.evaluation_id) client.setQueryData(sentOnDayKey(coachId, result.evaluation_id), (had: Set<string> | undefined) => new Set([...(had ?? []), ...ids]))
       if (close) {

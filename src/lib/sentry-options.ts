@@ -6,8 +6,8 @@ import type { BrowserOptions, Breadcrumb } from '@sentry/react'
    TRAK-251 (Imad, 21 Oct, legal pack v1.2): crash reports only for the Athens
    pilot. No page-load timing (browserTracingIntegration and tracesSampleRate
    are gone, so no performance transactions are sent) and personal data stays
-   off (sendDefaultPii unset: no IP address, no cookies or user). Usage numbers
-   come from Trak's own telemetry_events (J7), not from Sentry. */
+   off (sendDefaultPii unset: no IP address, no cookies or user). Trak keeps
+   no usage records of its own either (TRAK-1043). */
 
 export interface SentryEnv {
   dsn: string | undefined

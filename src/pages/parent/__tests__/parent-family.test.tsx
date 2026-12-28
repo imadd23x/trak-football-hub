@@ -28,7 +28,6 @@ vi.mock('@/contexts/AuthContext', () => ({
     signOut: vi.fn(), refreshProfile: vi.fn(),
   }),
 }))
-vi.mock('@/lib/telemetry', () => ({ trackEvent: vi.fn() }))
 
 const endpoint = (table: string) => `${SUPABASE_URL}/rest/v1/${table}`
 const fail = () => HttpResponse.json({ code: '42501', message: 'permission denied' }, { status: 403 })
@@ -420,37 +419,6 @@ describe('J8.11 events in the parent alerts bell', () => {
     expect(screen.getByRole('button', { name: 'Alerts' })).toBeInTheDocument()
     const sheet = await openAlerts()
     expect(await within(sheet).findByRole('alert')).toHaveTextContent("Couldn't load alerts")
-  })
-})
-
-// J7 (TRAK-10): a parent open is the child's latest assessment on screen.
-describe('J7 parent open', () => {
-  const views = async () => {
-    const { trackEvent } = await import('@/lib/telemetry')
-    return vi.mocked(trackEvent).mock.calls.filter(([type]) => type === 'assessment_viewed').map(([, meta]) => meta)
-  }
-  beforeEach(async () => { const { trackEvent } = await import('@/lib/telemetry'); vi.mocked(trackEvent).mockClear() })
-
-  it('records the shown assessment once, and the sibling\'s when the parent switches child', async () => {
-    renderFamily()
-    expect(await screen.findByText('Alex academy, U15')).toBeInTheDocument()
-    await waitFor(async () => expect(await views()).toEqual([{ assessment_id: 'assessment-Alex' }]))
-    await followChild('Zara')
-    expect(await screen.findByText('Zara academy, U15')).toBeInTheDocument()
-    await waitFor(async () => expect(await views()).toEqual([{ assessment_id: 'assessment-Alex' }, { assessment_id: 'assessment-Zara' }]))
-  })
-
-  it('records nothing when the assessment failed to load or there is none', async () => {
-    server.use(http.get(endpoint('coach_assessments'), fail))
-    const failed = renderFamily()
-    expect(await screen.findByRole('button', { name: /retry|try again/i })).toBeInTheDocument()
-    expect(await views()).toEqual([])
-    failed.unmount()
-
-    server.use(http.get(endpoint('coach_assessments'), () => HttpResponse.json([])))
-    renderFamily()
-    expect(await screen.findByText('No coach assessments yet.')).toBeInTheDocument()
-    expect(await views()).toEqual([])
   })
 })
 

@@ -11,7 +11,6 @@ import { SUPABASE_URL, rpc } from '../../../../tests/msw/supabase'
 
 const auth = vi.hoisted(() => ({ user: { id: 'parent-history' }, profile: { role: 'parent', full_name: 'Synthetic Parent' } }))
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ ...auth, signOut: vi.fn(), refreshProfile: vi.fn() }) }))
-vi.mock('@/lib/telemetry', () => ({ trackEvent: vi.fn() }))
 const endpoint = (name: string) => `${SUPABASE_URL}/rest/v1/${name}`
 // Six past matches, newest first: Rovers 1 … Rovers 6.
 const MATCHES = Array.from({ length: 6 }, (_, i) => ({

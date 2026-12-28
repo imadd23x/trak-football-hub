@@ -19,7 +19,7 @@ const LIST = '/player/development/reports'
 
 function Shown({ one, readerId, from }: { one: FamilyReport; readerId: string; from: { label: string; href: string } }) {
   const { t } = useTranslation()
-  useReportShown(one, readerId, readerId, 'player')
+  useReportShown(one, readerId, readerId)
   const idp = useFamilyFeature('idp')
   const { report } = one
   const title = t('coachSquad:sentReportName', { month: reportMonth(report.report_day) })

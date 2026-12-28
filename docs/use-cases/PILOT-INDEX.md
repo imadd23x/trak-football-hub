@@ -31,7 +31,7 @@ completed feature issues stay Done. Verifying is retired. See the
 
 The run-6 J2/J3 evidence above reconciles the same records as [PR #243](https://github.com/kostasanastasioubusiness-lang/trak-football-hub/pull/243), reviewed by Kostas on 6 Oct and merged on 8 Oct (`fa53d1f`). It is evidence from the deployed `d0ed55f` build.
 
-**J7 measurement limit:** player `feedback_opened` records the message being shown on Home, not deliberate reading. Count distinct player/assessment pairs per week. Parent `assessment_viewed` records Home showing assessment bands, distinct per parent/assessment; parents do not see the message. General app-open retention is separate. Numeric value targets ([TRAK-885](https://linear.app/trak-football/issue/TRAK-885)) and a better reading measure (TRAK-71) remain open.
+**J7 measurement limit (TRAK-1043, 28 Dec, waiting for the founders):** Trak keeps no usage records. J7 is the assessments per coach each week, counted from the assessments, and one total on day 49 of the families given their child's report. Being given a report is not proof of reading. The evidence in the J7 row above is of the earlier counts of opens, which are gone. Numeric value targets ([TRAK-885](https://linear.app/trak-football/issue/TRAK-885)) and a better reading measure (TRAK-71) remain open.
 
 ## J8 acceptance evidence still required
 

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { LatestReport } from '../LatestEvaluation'
 import { markOpened } from '@/lib/games/news'
 import { server } from '../../../../tests/msw/server'
-import { table, SUPABASE_URL } from '../../../../tests/msw/supabase'
+import { parentReports, table, SUPABASE_URL } from '../../../../tests/msw/supabase'
 
 /**
  * TRAK-441 slice 2.5, then TRAK-529 (Reports 6/10): Home's card is the latest report, for the player and the parent.
@@ -30,7 +30,8 @@ beforeEach(() => {
   rows = [day('ev-sep', '2026-09-27', 4), day('ev-oct', '2026-10-25', 8)]
   server.use(
     table('squad_players', [{ id: 'sq-1' }]),
-    ...(['report_for_player', 'report_for_family'] as const).map(name => http.get(`${SUPABASE_URL}/rest/v1/${name}`, () => { read.push(name); return HttpResponse.json(rows) })),
+    http.get(`${SUPABASE_URL}/rest/v1/report_for_player`, () => { read.push('report_for_player'); return HttpResponse.json(rows) }),
+    ...parentReports(rows as Parameters<typeof parentReports>[0], what => { read.push(what) }),
   )
 })
 afterEach(cleanup)

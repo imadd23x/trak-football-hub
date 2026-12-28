@@ -11,7 +11,6 @@ import Settings from '../Settings'
 
 const messages = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
 vi.mock('sonner', () => ({ toast: { success: messages.success, error: messages.error, warning: vi.fn(), info: vi.fn() } }))
-vi.mock('@/lib/telemetry', () => ({ setTelemetryRole: vi.fn(), trackSessionOpen: vi.fn() }))
 vi.mock('@/components/layout/RouteGuard', () => ({ RouteGuard: ({ children }: { children: React.ReactNode }) => <>{children}</> }))
 
 const COACH = '46000000-0000-4000-8000-000000000001'

@@ -5,7 +5,6 @@ import { useAuth } from '@/contexts/AuthContext'
 import { MetadataLabel } from '@/components/trak'
 import { ChevronLeft } from 'lucide-react'
 import { toast } from 'sonner'
-import { trackEvent } from '@/lib/telemetry'
 import { useParked } from '@/components/trak/parked'
 import { LoadingSkeleton } from '@/components/trak/LoadingSkeleton'
 import { CARD, IconButton } from '@/components/trak/standard'
@@ -135,7 +134,6 @@ export default function CoachReviewFeedback() {
 
       setDraft(body.feedback)
       setDraftId(body.draft_id ?? null)
-      trackEvent('coach_generated_feedback_draft', { actor: 'coach' })
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not generate a draft')
     } finally {
@@ -169,7 +167,6 @@ export default function CoachReviewFeedback() {
         return
       }
 
-      trackEvent('coach_published_feedback', { actor: 'coach' })
       toast.success(`Sent to ${playerName.split(' ')[0]}`)
       setPublished({ at: new Date().toISOString() })
     } finally {

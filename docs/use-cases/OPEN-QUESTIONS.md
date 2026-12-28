@@ -239,6 +239,8 @@ Status: OPEN
   coach message as well as private notes from parent views (TRAK-63).
 - UC-T01 v2 follows J7's weekly coach-assessment and distinct family-open
   measurements (TRAK-10). An open means content was shown, not read.
+  v4 (TRAK-1043, 28 Dec) replaces the opens with one count on day 49 of the
+  families given their report. Kostas and Tarek haven't agreed to it yet.
 - UC-E01–UC-E09 add the nine J8 checks without claiming implementation or
   promoting any case to enforced. Historical sources are commit-pinned.
 

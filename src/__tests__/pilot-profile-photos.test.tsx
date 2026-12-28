@@ -13,7 +13,6 @@ const mocks = vi.hoisted(() => ({
 }))
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => mocks }))
 vi.mock('@/hooks/use-avatar-url', () => ({ useAvatarUrl: mocks.avatar }))
-vi.mock('@/lib/telemetry', () => ({ trackEvent: vi.fn() }))
 vi.mock('@/contexts/ParentChildrenContext', () => ({ useParentChildren: () => ({ children: [], selectedChild: null, loading: false, error: null }) }))
 vi.mock('@/components/player/ParentInviteCard', () => ({ ParentInviteCard: () => null }))
 vi.mock('@/components/player/PlayerConnections', () => ({ PlayerConnections: () => null }))

@@ -11,7 +11,7 @@ import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../tests/support/render-app'
 import { signInAs } from '../../../tests/support/session'
 import { server } from '../../../tests/msw/server'
-import { rpc, rpcRows, table, SUPABASE_URL } from '../../../tests/msw/supabase'
+import { parentReports, rpc, rpcRows, table, SUPABASE_URL } from '../../../tests/msw/supabase'
 import { SIDE_MENU_QUERY } from '@/lib/side-menu-screen'
 import { wasOpened } from '@/lib/games/news'
 
@@ -48,7 +48,7 @@ const strip = ({ job: _job, did_job: _did, ...rest }: typeof REPORT.matches[numb
 const FAMILY_ROW = { evaluation_id: 'ev-oct', sent_at: SENT, report: { ...REPORT, matches: REPORT.matches.map(strip) }, note: 'A big month for Paolo.' }
 
 let asked: string[] = []
-const reports = (name: 'report_for_player' | 'report_for_family', rows: unknown[]) =>
+const reports = (name: 'report_for_player', rows: unknown[]) =>
   http.get(`${SUPABASE_URL}/rest/v1/${name}`, ({ request }) => { asked.push(`${name}?${new URL(request.url).searchParams.toString()}`); return HttpResponse.json(rows) })
 
 function asPlayer() {
@@ -82,7 +82,7 @@ beforeEach(() => {
   asked = []
   server.use(
     table('squad_players', [{ id: 'sq-529', coach_user_id: 'coach-529' }]),
-    reports('report_for_player', [PLAYER_ROW]), reports('report_for_family', [FAMILY_ROW]),
+    reports('report_for_player', [PLAYER_ROW]), ...parentReports([FAMILY_ROW], what => { asked.push(what) }),
     rpcRows('family_academy', [{ name: 'Rehearsal FC', logo_url: null }]),
     rpc('family_feature_on', ({ p_feature }) => p_feature === 'family_look'),
   )
@@ -127,7 +127,7 @@ describe('TRAK-529: the report a player and his parents read', () => {
   it("the parent: the same report about Paolo with the report's note, no job and no \"Did the job?\", and never the player's copy", async () => {
     asParent()
     // Even if the copy carried the jobs, the parent's page shows none of them.
-    server.use(reports('report_for_family', [{ ...FAMILY_ROW, report: REPORT }]))
+    server.use(...parentReports([{ ...FAMILY_ROW, report: REPORT }], what => { asked.push(what) }))
     screenIs(false)
     renderApp('/parent/report/ev-oct')
     expect(await screen.findByRole('heading', { name: 'October report', level: 1 }, { timeout: 5000 })).toBeInTheDocument()
@@ -148,7 +148,7 @@ describe('TRAK-529: the report a player and his parents read', () => {
     expect(shown).not.toMatch(/\bjobs?\b/i)
     // Only the parents' copy is read.
     expect(asked.length).toBeGreaterThan(0)
-    for (const read of asked) expect(read).toMatch(/^report_for_family\?/)
+    for (const read of asked) expect(read).toMatch(/^(report_for_family|open_family_report ev-oct)$/)
     await waitFor(() => expect(wasOpened(READER.id, CHILD, 'report', 'ev-oct', SENT)).toBe(true))
   })
 

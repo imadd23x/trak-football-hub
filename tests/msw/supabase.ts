@@ -41,6 +41,25 @@ export function table(name: string, rows: Record<string, unknown>[]): HttpHandle
   )
 }
 
+/** TRAK-1043: a guardian's sent reports. Their lists get each report's day and bands (loadParentCards' select); the
+ *  report itself comes from open_family_report(). `onRead` hears each request. */
+export function parentReports(rows: { evaluation_id: string; sent_at: string; report: object; note?: string }[], onRead: (what: string) => void = () => {}): HttpHandler[] {
+  return [
+    http.get(`${SUPABASE_URL}/rest/v1/report_for_family`, () => {
+      onRead('report_for_family')
+      return HttpResponse.json(rows.map(({ evaluation_id, sent_at, report }) => {
+        const { squad_player_id, report_day, assessments, before_season } = report as Record<string, unknown>
+        return { evaluation_id, sent_at, squad_player_id, report_day, assessments, before_season }
+      }))
+    }),
+    http.post(`${SUPABASE_URL}/rest/v1/rpc/open_family_report`, async ({ request }) => {
+      const { p_evaluation_id } = await request.json() as { p_evaluation_id: string }
+      onRead(`open_family_report ${p_evaluation_id}`)
+      return HttpResponse.json(rows.filter(row => row.evaluation_id === p_evaluation_id).map(row => ({ note: '', ...row })))
+    }),
+  ]
+}
+
 /** A set-returning RPC answered like a table read (one row for .maybeSingle()). */
 export function rpcRows(name: string, rows: Record<string, unknown>[]): HttpHandler {
   return http.post(`${SUPABASE_URL}/rest/v1/rpc/${name}`, ({ request }) =>

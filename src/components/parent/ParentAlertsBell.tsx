@@ -7,7 +7,6 @@ import { useParentDevelopment, useParentEvents } from '@/hooks/useParentData'
 import { firstName, parentAlerts } from '@/lib/parent-data'
 import { newsAlert, useFamilyNews } from '@/lib/games/news'
 import { changesSinceSeen, noteEventSnapshots, noteFirstSeen, readFirstSeen } from '@/lib/player-events'
-import { trackEvent } from '@/lib/telemetry'
 import { useFamilyLook } from '@/components/trak/FamilyFrame'
 import { reportAlert, useFamilyReports } from '@/lib/player-report'
 import { useTranslation } from '@/lib/i18n'
@@ -68,7 +67,6 @@ export function ParentAlertsBell() {
       notice={failed ? <ParentLoadError message={t('family:alertsFailed')}
         onRetry={() => { void development.refetch(); void events.refetch(); void news.refetch() }} />
         : loading ? <ParentLoading /> : undefined}
-      onOpen={() => { if (alerts.length) void trackEvent('alert_opened', { count: alerts.length }) }}
       alerts={alerts.map(alert => {
         if (alert.kind === 'report') {
           const { path, month, kind: _kind, ...rest } = alert

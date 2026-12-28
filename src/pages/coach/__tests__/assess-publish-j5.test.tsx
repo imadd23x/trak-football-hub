@@ -31,7 +31,6 @@ function queries() {
 
 const auth = vi.hoisted(() => ({ user: { id: 'coach-a' }, profile: { full_name: 'Coach A' } }))
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => auth }))
-vi.mock('@/lib/telemetry', () => ({ trackEvent: vi.fn(), startTimer: () => () => 100 }))
 
 const endpoint = (table: string) => `${SUPABASE_URL}/rest/v1/${table}`
 const RLS_REFUSAL = { code: '42501', details: null, hint: null, message: 'new row violates row-level security policy' }
@@ -166,29 +165,6 @@ describe('J5: message to the player, private note, publish', { timeout: 20_000 }
     expect(shared()).toHaveLength(1)
     expect(shared()[0]).toMatchObject({ body: 'Good pressing today' })
     expect(typeof shared()[0].published_at).toBe('string')
-  })
-
-  // J7 (TRAK-10): the pilot count is distinct assessments per coach, so the
-  // event must name the row the database returned, new or edited.
-  it('the save event names the saved assessment, for a new one and an edit', async () => {
-    const { trackEvent } = await import('@/lib/telemetry')
-    const saves = () => vi.mocked(trackEvent).mock.calls.filter(([type]) => type === 'assessment_submitted')
-    vi.mocked(trackEvent).mockClear()
-    showForm()
-    await choose('player-b')
-    await saveAssessment()
-    await screen.findByText('Coach home')
-    expect(saves()).toHaveLength(1)
-    expect(saves()[0][1]).toMatchObject({ assessment_id: 'assessment-b', updated: false })
-
-    cleanup()
-    await openSaved()
-    await toMessage()
-    await screen.findByDisplayValue('Published feedback for Alex')
-    await saveAssessment()
-    await screen.findByText('Coach home')
-    expect(saves()).toHaveLength(2)
-    expect(saves()[1][1]).toMatchObject({ assessment_id: 'assessment-a', updated: true })
   })
 
   it('an edited published message is sent again on Publish', async () => {

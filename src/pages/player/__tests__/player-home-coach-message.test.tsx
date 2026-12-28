@@ -2,19 +2,15 @@
  * TRAK-71 (J6, second use-case test 25 Sep): the coach's message sits inside
  * the latest-assessment card in full, with no tap-through. The old button
  * opened a page that read "Analyzing your feedback…" and looked like an error.
- * Showing the message still counts as the player opening it (J7).
  * The parent-invitations card leaves home once a parent is linked.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, screen, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { table, rpc, SUPABASE_URL, rpcRows } from '../../../../tests/msw/supabase'
-import { trackEvent } from '@/lib/telemetry'
-
-vi.mock('@/lib/telemetry', async importOriginal => ({ ...(await importOriginal<typeof import('@/lib/telemetry')>()), trackEvent: vi.fn() }))
 
 const PLAYER = { id: 'player-home-msg' }
 const WORDS = 'Recovery runs after losing the ball.\nYou stopped twice this week. Keep going.'
@@ -36,7 +32,7 @@ function setup({ shared = HttpResponse.json({ body: WORDS }), invites = [invite(
   )
 }
 
-beforeEach(() => { signInAs(PLAYER); vi.mocked(trackEvent).mockClear() })
+beforeEach(() => { signInAs(PLAYER) })
 afterEach(() => cleanup())
 
 describe('TRAK-71: player home', () => {
@@ -47,14 +43,12 @@ describe('TRAK-71: player home', () => {
     expect(message).toHaveTextContent('You stopped twice this week. Keep going.')
     expect(screen.getByText('MESSAGE FROM YOUR COACH')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Your coach left feedback|What to work on/ })).toBeNull()
-    await waitFor(() => expect(trackEvent).toHaveBeenCalledWith('feedback_opened', { assessment_id: 'assessment-1' }))
   })
 
   it('a failed message read says so instead of looking like no message', async () => {
     setup({ shared: HttpResponse.json({ code: 'XX000', message: 'unavailable' }, { status: 500 }) })
     renderApp('/player/home')
     expect(await screen.findByText(/Couldn't load your coach's message/)).toBeInTheDocument()
-    expect(trackEvent).not.toHaveBeenCalledWith('feedback_opened', expect.anything())
   })
 
   it('hides the parent-invitations card once a parent is linked', async () => {

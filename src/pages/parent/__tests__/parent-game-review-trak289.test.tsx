@@ -25,7 +25,6 @@ vi.mock('@/contexts/AuthContext', () => ({
     signOut: vi.fn(), refreshProfile: vi.fn(),
   }),
 }))
-vi.mock('@/lib/telemetry', () => ({ trackEvent: vi.fn() }))
 
 const endpoint = (name: string) => `${SUPABASE_URL}/rest/v1/${name}`
 const today = new Date(Date.now() + 4 * 3_600_000).toISOString().slice(0, 10)

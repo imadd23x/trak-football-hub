@@ -1,4 +1,5 @@
 import { test, expect, type BrowserContext, type Locator, type Page } from '@playwright/test'
+import { openedReport, reportCards } from './parent-reports'
 
 // TRAK-843 (Coach fixes 4/6): the report laid out like Arc's Metrics dashboard, in a real browser. A tile per rating
 // band and the overall, each its word and up, down or level; one chart under them that follows the selected tile; then
@@ -49,6 +50,7 @@ const OLDER = {
 }
 const NOTE = 'Brave on the ball all month.'
 const sent = (evaluation_id: string, report: Row, note = NOTE) => ({ evaluation_id, sent_at: `${report.report_day}T18:00:00Z`, report, note })
+const sentToFamily = [sent('ev-dec', familyCopy, 'A brave month for Pedri.')]
 
 async function backend(context: BrowserContext, as: 'coach' | 'player' | 'parent', unexpected: string[]) {
   const me = as === 'coach' ? coachId : as === 'player' ? pedri : parentId
@@ -90,7 +92,8 @@ async function backend(context: BrowserContext, as: 'coach' | 'player' | 'parent
       { id: 'ev-oct', plan_id: 'plan-1', due_on: '2026-10-25', closed_at: '2026-10-25T18:00:00Z' },
       { id: 'ev-dec', plan_id: 'plan-1', due_on: '2026-12-06', closed_at: '2026-12-06T18:00:00Z' }])
     if (path === '/rest/v1/report_for_player') return rows(as === 'parent' ? [] : [sent('ev-dec', IDP), sent('ev-oct', OLDER)])
-    if (path === '/rest/v1/report_for_family') return rows([sent('ev-dec', familyCopy, 'A brave month for Pedri.')])
+    if (path === '/rest/v1/report_for_family') return rows(reportCards(sentToFamily))
+    if (path === '/rest/v1/rpc/open_family_report') return rows(openedReport(sentToFamily, route.request().postDataJSON()))
     if (path === '/rest/v1/player_parent_links') return json([{ player_user_id: pedri }])
     if (path === '/rest/v1/rpc/guardian_consent_applies') return json(true)
     if (path === '/rest/v1/rpc/my_consent_status') return json({ required: false, invited_parent: null })

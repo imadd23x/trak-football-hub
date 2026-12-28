@@ -14,7 +14,6 @@ import userEvent from '@testing-library/user-event'
 
 const auth = vi.hoisted(() => ({ user: { id: 'parent-link' }, profile: { role: 'parent', full_name: 'Synthetic Parent' } }))
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ ...auth, signOut: vi.fn(), refreshProfile: vi.fn() }) }))
-vi.mock('@/lib/telemetry', () => ({ trackEvent: vi.fn() }))
 const endpoint = (name: string) => `${SUPABASE_URL}/rest/v1/${name}`
 const clients: QueryClient[] = []
 beforeEach(() => {

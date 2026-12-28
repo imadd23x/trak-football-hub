@@ -18,7 +18,6 @@ import { scoreColor, scoreToBand } from '@/lib/rating-engine'
 import { BANDS } from '@/lib/types'
 import type { BandType } from '@/lib/types'
 import { deriveCardStats } from '@/lib/cardStats'
-import { trackEvent, startTimer } from '@/lib/telemetry'
 import { ChevronLeft } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
 import { Stepper } from '@/components/arc/stepper/stepper'
@@ -143,14 +142,6 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
     && !choicesLoading && !choicesError && openState !== 'loading' && players.some(player => player.id === playerId)
   const saveRequest = useRef<AbortController | null>(null)
   useEffect(() => () => { saveRequest.current?.abort() }, [scope])
-
-  /* Scorecard metric 4: median time to assess one player, target <90s.
-     The clock starts when a player is chosen, not on mount, so a page left
-     open on the drive home does not pollute the median. */
-  const timerRef = useRef<(() => number) | null>(null)
-  useEffect(() => {
-    timerRef.current = playerId ? startTimer() : null
-  }, [playerId])
 
   /* The saved row being edited: only one opened by id (TRAK-69). Without one,
      saving inserts a new assessment (TRAK-500). */
@@ -543,17 +534,6 @@ function CoachAssessmentForm({ preselectedPlayerId = '', openId = null, onDone }
       toast.success(writeShared && message
         ? draft ? t('coachAssess:savedDraftMsg', { name: firstName }) : t('coachAssess:savedCanRead', { name: firstName })
         : t('coachAssess:assessmentSaved'))
-      trackEvent('assessment_submitted', {
-        mode: 'full',
-        players: 1,
-        // J7 counts distinct assessments per coach, checked against this row.
-        assessment_id: saved.id,
-        squad_player_id: playerId,
-        band: stages ? null : band,
-        updated: existingId !== null,
-        has_note: note.trim().length > 0,
-        duration_ms: timerRef.current?.() ?? null,
-      })
       // TRAK-715: in Create's pop-up, saving closes it and the coach stays where they were.
       if (onDone) onDone()
       else navigate('/coach/home')

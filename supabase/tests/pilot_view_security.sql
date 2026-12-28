@@ -54,9 +54,7 @@ END;
 $test$;
 CREATE TEMP TABLE pilot_views (name text PRIMARY KEY, expected jsonb);
 INSERT INTO pilot_views (name) VALUES
-  ('pilot_activation'), ('pilot_match_coverage'), ('pilot_assessment_rate'),
-  ('pilot_time_to_assess'), ('pilot_rating_agreement'), ('pilot_rating_agreement_derived'),
-  ('pilot_weekly_active'), ('pilot_retention'), ('pilot_safeguarding_checks'),
+  ('pilot_match_coverage'), ('pilot_assessment_rate'), ('pilot_rating_agreement_derived'), ('pilot_safeguarding_checks'),
   ('pilot_scorecard'), ('squad_duplicate_candidates'), ('stale_pending_consent');
 GRANT SELECT ON pilot_views TO anon, authenticated, service_role;
 
@@ -102,9 +100,6 @@ VALUES (pg_temp.pilot_id(1), 'Synthetic report fixture', 'match', current_date +
 -- decoy so the exclusion is falsifiable rather than assumed.
 INSERT INTO public.coach_calendar_events (coach_user_id, title, event_type, starts_at, start_time, published)
 VALUES (pg_temp.pilot_id(1), 'Unpublished draft fixture', 'match', current_date + interval '36 hours', '12:00', false);
-INSERT INTO public.telemetry_events (id, user_id, role, event_type, metadata) VALUES
-  (pg_temp.pilot_id(501), pg_temp.pilot_id(1), 'coach', 'assessment_submitted', '{"duration_ms":30000,"players":1,"mode":"full"}'),
-  (pg_temp.pilot_id(502), pg_temp.pilot_id(1), 'coach', 'blind_rating_captured', '{"position":"CM","gut_band":"good","computed_band":"steady"}');
 UPDATE public.pilot_config SET starts_on = current_date, weeks = 8, org_id = pg_temp.pilot_id(101) WHERE id;
 
 -- Snapshot full report contents as the owner, before changing the caller.
@@ -119,8 +114,6 @@ BEGIN
   END LOOP;
 END;
 $test$;
-CREATE TEMP TABLE pilot_telemetry_before AS
-SELECT * FROM public.telemetry_events;
 
 -- All app identities use authenticated. An academy admin is not a service role.
 DO $test$
@@ -140,29 +133,11 @@ BEGIN
       PERFORM pg_temp.pilot_assert(NOT has_table_privilege('public.' || report.name, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'), actor.label || ': no table privilege ' || report.name);
       PERFORM pg_temp.pilot_assert(NOT has_any_column_privilege('public.' || report.name, 'SELECT,INSERT,UPDATE,REFERENCES'), actor.label || ': no column privilege ' || report.name);
     END LOOP;
-    PERFORM pg_temp.pilot_expect_denied('SELECT who FROM public.pilot_activation', actor.label || ': column-only activation read denied');
     PERFORM pg_temp.pilot_expect_denied('SELECT parent_email FROM public.stale_pending_consent', actor.label || ': column-only parent email read denied');
-    -- No CHECK OPTION exists on this view. In the old schema an INSERT can
-    -- forge an event even when its default metadata keeps it out of the view.
-    PERFORM pg_temp.pilot_expect_denied(format('INSERT INTO public.pilot_time_to_assess (coach_user_id, event_type, created_at) VALUES (%L, %L, now())', pg_temp.pilot_id(1), 'assessment_submitted'), actor.label || ': INSERT foreign telemetry via pilot_time_to_assess');
-    -- These two views are automatically updatable: exercise actual mutations
-    -- against another coach's row, not a WHERE false permission-only probe.
-    FOR report IN SELECT name FROM pg_temp.pilot_views WHERE name IN ('pilot_time_to_assess', 'pilot_rating_agreement') LOOP
-      PERFORM pg_temp.pilot_expect_denied(format('UPDATE public.%I SET created_at = %L WHERE coach_user_id = %L', report.name, '2001-01-01T00:00:00Z', pg_temp.pilot_id(1)), actor.label || ': UPDATE foreign telemetry via ' || report.name);
-      PERFORM pg_temp.pilot_expect_denied(format('DELETE FROM public.%I WHERE coach_user_id = %L', report.name, pg_temp.pilot_id(1)), actor.label || ': DELETE foreign telemetry via ' || report.name);
-    END LOOP;
     RESET ROLE;
   END LOOP;
 END;
 $test$;
-
--- Compare all base columns in both directions; denied writes must leave the
--- stored records unchanged, not just preserve the total number of rows.
-SELECT pg_temp.pilot_assert(NOT EXISTS (
-  (SELECT * FROM public.telemetry_events EXCEPT SELECT * FROM pilot_telemetry_before)
-  UNION ALL
-  (SELECT * FROM pilot_telemetry_before EXCEPT SELECT * FROM public.telemetry_events)
-), 'denied telemetry writes preserve every base column');
 
 SET LOCAL ROLE service_role;
 SELECT set_config('request.jwt.claims', '{"role":"service_role"}', true);
@@ -174,11 +149,6 @@ BEGIN
     PERFORM pg_temp.pilot_assert(contents = report.expected, report.name || ': service report matches full owner results');
     PERFORM pg_temp.pilot_assert(has_table_privilege('public.' || report.name, 'SELECT') AND NOT has_table_privilege('public.' || report.name, 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'), report.name || ': service view privileges are SELECT only');
   END LOOP;
-  FOR report IN SELECT name FROM pg_temp.pilot_views WHERE name IN ('pilot_time_to_assess', 'pilot_rating_agreement') LOOP
-    PERFORM pg_temp.pilot_expect_denied(format('UPDATE public.%I SET created_at = %L WHERE coach_user_id = %L', report.name, '2001-01-01T00:00:00Z', pg_temp.pilot_id(1)), 'service role: UPDATE report denied ' || report.name);
-    PERFORM pg_temp.pilot_expect_denied(format('DELETE FROM public.%I WHERE coach_user_id = %L', report.name, pg_temp.pilot_id(1)), 'service role: DELETE report denied ' || report.name);
-  END LOOP;
-  PERFORM pg_temp.pilot_expect_denied(format('INSERT INTO public.pilot_time_to_assess (coach_user_id, event_type, created_at) VALUES (%L, %L, now())', pg_temp.pilot_id(1), 'assessment_submitted'), 'service role: INSERT report denied pilot_time_to_assess');
 END;
 $test$;
 RESET ROLE;

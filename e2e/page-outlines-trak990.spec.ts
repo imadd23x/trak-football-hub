@@ -1,4 +1,5 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
+import { openedReport, reportCards } from './parent-reports'
 
 // TRAK-990 (Imad, 22 Dec; the coach's pages had theirs in TRAK-884): every page opens as its own outline, and nothing
 // jumps when the content arrives. Every read but the sign-in and the switches waits at the server until the test lets it
@@ -141,7 +142,8 @@ async function backend(context: BrowserContext, { role, framed, draft, fifteen }
       '/rest/v1/rpc/season_plan_for_player': () => [PLAN],
       '/rest/v1/rpc/my_tasks': () => role === 'player' || role === 'parent' ? [TASK] : [],
       '/rest/v1/report_for_player': () => REPORTS,
-      '/rest/v1/report_for_family': () => REPORTS,
+      '/rest/v1/report_for_family': () => reportCards(REPORTS),
+      '/rest/v1/rpc/open_family_report': () => openedReport(REPORTS, req.postDataJSON()),
       '/rest/v1/player_homework': () => [HOMEWORK],
       '/rest/v1/rpc/my_play_it_right_homework': () => [{ part: 'commit', moment_ids: ['c1', 'c4', 'c6', 'c7', 'c8'] }],
       // A coach's squad rates six areas, a family reads the four rating bands.

@@ -259,11 +259,35 @@ Only the operator does this; no coach screen edits a name. The child sees
 the name at setup ("You're added as …"), so ask families to report a wrong one.
 
 
-## J7 — weekly measurement
+## J7 — weekly assessments, and the day 49 family count
+
+**Waiting for the founders (28 Dec, TRAK-1043).** Trak keeps no usage records.
+A person's own "New" marks (`user_seen_marks`) stay on their account so that the
+app works; no operator report reads them. The reports of opens, returning users and times (`pilot_j7_opens`,
+`pilot_retention`, `pilot_weekly_active`, `pilot_time_to_assess`,
+`pilot_rating_agreement`) and the one that listed players by name
+(`pilot_activation`) are gone.
 
 Operational reports require the authorized operator SQL workflow or a trusted
 server-side `service_role` connection. A club user's application session does not
-have that role. In the reviewed project's SQL editor:
+have that role.
+
+**Before week 1**, check the pilot's settings. With no academy set, or a wrong
+start date, no family is ever noted and the count on day 49 is empty:
+
+```sql
+BEGIN READ ONLY;
+SET LOCAL ROLE service_role;
+SELECT o.name AS academy, c.starts_on, c.weeks, c.count_synthetic
+FROM public.pilot_config c LEFT JOIN public.organizations o ON o.id = c.org_id;
+ROLLBACK;
+```
+
+The academy is the pilot's, `starts_on` is day 1, `weeks` is 6 and
+`count_synthetic` is false. The season plan's last report day must fall on day 42
+(up to a week later still counts).
+
+**Each week**, assessments per pilot coach, including a zero:
 
 ```sql
 BEGIN READ ONLY;
@@ -272,29 +296,34 @@ SELECT * FROM public.pilot_j7_this_week;
 ROLLBACK;
 ```
 
-The report gives assessments per pilot coach (including zero), player opens and
-parent opens for the configured pilot week. Record project, migration/build,
-organization/window, querying role, date and values. Check cohort configuration
-before interpreting an empty result.
+**On day 49**, how many families were given their child's report:
+
+```sql
+BEGIN READ ONLY;
+SET LOCAL ROLE service_role;
+SELECT * FROM public.pilot_family_reports();
+ROLLBACK;
+```
+
+It returns nothing before day 49, one row from day 49, and nothing again 14 days
+later, when the notes behind it are deleted. Write the total in TRAK-885 on day
+49. Record project, build, academy, dates, querying role and values.
 
 | Measure | What it counts |
 |---|---|
-| Assessments | Distinct owned assessments saved through the UI that week, with a valid `assessment_submitted` event. An edit counts as that week's work; repeated saves of the same assessment do not multiply the count. |
-| Player opens | Distinct child/assessment pairs whose home displayed a published message (`feedback_opened`), plus distinct child/report pairs whose sent report's page was opened (TRAK-533). |
-| Parent opens | Distinct parent/assessment pairs whose home displayed the child's latest bands (`assessment_viewed`), plus distinct parent/report pairs whose child's sent report was opened (TRAK-533). Parents do not see the coach's message. |
+| Assessments | Distinct assessments of the pilot's players, in the week each was first saved, read from the assessments themselves. A later edit doesn't count again. |
+| Families given the report | Children whose guardian opened the report on report day or in the six days after, out of the children who have one. One per child, whichever guardian opened it. |
 
-**Known limit (TRAK-71):** displaying a message on home is not evidence the child
-chose to open or read it. The founders want a better measure; that definition and
-numeric success targets remain open. General app-opening retention is separate.
-Synthetic accounts must be excluded from real-pilot reporting.
+**Known limit (TRAK-71):** being given a report is not evidence that anyone read
+it. A child whose consent is withdrawn leaves both sides of the count. Synthetic
+accounts must be excluded from real-pilot reporting.
 
-In `pilot_j7_opens` a report open has `evaluation_id` (the report day) and no
-`assessment_id`; an assessment open is the other way round.
-
-Use `pilot_j7_assessments` and `pilot_j7_opens` for drill-downs through the same
-restricted workflow. `squad_duplicate_candidates` reports potential duplicate
-roster rows; review them rather than merging automatically. Historical scorecard
-views are not substitutes for the current J7 definition or the launch gate.
+Use `pilot_j7_assessments` for drill-downs through the same restricted workflow.
+No role can read which families were noted.
+`squad_duplicate_candidates` reports potential duplicate roster rows; review
+them rather than merging automatically. `pilot_scorecard` keeps the figures that
+come from coaches' records (match coverage, assessment rate, rating agreement and
+flags) and is not a substitute for the measures above or the launch gate.
 
 ## J8 — event operations required before launch
 

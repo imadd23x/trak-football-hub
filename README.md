@@ -179,7 +179,6 @@ src/
   lib/
     rating-engine.ts  computeMatchScore() — core rating algorithm
     types.ts          BANDS, BandType, UserRole
-    telemetry.ts      trackEvent() helper
     squad-analytics.ts calculateSquadAnalytics()
   pages/
     player/         PlayerHome, PlayerMatches, PlayerEvolutionCard, PlayerPassport, …

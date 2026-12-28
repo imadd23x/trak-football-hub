@@ -1,4 +1,5 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
+import { openedReport, reportCards } from './parent-reports'
 
 // TRAK-529 (Reports 6/10): the report a player and his parent read, in a real browser at 1280 and 390, in the family's
 // new look. Home's Latest report opens it. The player reads his copy, with his job and the coach's note; the parent
@@ -27,6 +28,7 @@ const REPORT = {
 }
 const SENT = '2026-10-25T18:00:00Z'
 const familyCopy = { ...REPORT, matches: REPORT.matches.map(({ job: _job, did_job: _did, ...rest }) => rest) }
+const sentToFamily = [{ evaluation_id: 'ev-oct', sent_at: SENT, report: familyCopy, note: FAMILY_NOTE }]
 
 async function backend(context: BrowserContext, as: 'player' | 'parent', unexpected: string[], reads: string[]) {
   const me = as === 'player' ? paolo : cesare
@@ -63,7 +65,11 @@ async function backend(context: BrowserContext, as: 'player' | 'parent', unexpec
       reads.push(`${path.slice(9)}?${url.searchParams.toString()}`)
       return path === '/rest/v1/report_for_player'
         ? rows([{ evaluation_id: 'ev-oct', sent_at: SENT, report: REPORT, note: NOTE }])
-        : rows([{ evaluation_id: 'ev-oct', sent_at: SENT, report: familyCopy, note: FAMILY_NOTE }])
+        : rows(reportCards(sentToFamily))
+    }
+    if (path === '/rest/v1/rpc/open_family_report') {
+      reads.push('open_family_report')
+      return rows(openedReport(sentToFamily, req.postDataJSON()))
     }
     // Every other read is empty: this is about the report.
     if (path.startsWith('/rest/v1/') && (req.method() === 'GET' || path.startsWith('/rest/v1/rpc/'))) return rows([])
@@ -104,7 +110,7 @@ for (const as of ['player', 'parent'] as const) for (const [width, height] of [[
     } else {
       await expect(page.getByRole('region', { name: 'Note from the coach' })).toContainText(FAMILY_NOTE)
       expect(await page.locator('body').innerText()).not.toMatch(/\bjobs?\b/i)
-      for (const read of reads) expect(read).toMatch(/^report_for_family\?/)
+      for (const read of reads) expect(read).toMatch(/^(report_for_family\?|open_family_report$)/)
     }
     expect(reads.length).toBeGreaterThan(0)
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)

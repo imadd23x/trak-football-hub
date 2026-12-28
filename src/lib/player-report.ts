@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { addDays, format, parseISO } from 'date-fns'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, type UseQueryResult } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
 import { dateLocale, i18n } from '@/lib/i18n'
 import { bandWord } from '@/lib/band-words'
@@ -12,7 +12,6 @@ import type { AttributeKey } from '@/lib/squad/attributes'
 import { areasOf, overallOfRow, type Scale } from '@/lib/rating-areas'
 import { fetchCoachNames } from '@/lib/parent-assessments'
 import { markOpened, wasOpened } from '@/lib/games/news'
-import { trackEvent } from '@/lib/telemetry'
 
 /* TRAK-527 (Reports 4/10, Imad 21 Nov): one player's report for one report day, for the coach. Report days cut the
    season into periods: the season plan's evaluation dates (evaluation.ts), the first period from the season's first
@@ -64,7 +63,7 @@ export async function loadPlayerReport(playerId: string, reportDay: string, last
 /** TRAK-528 (Reports 5/10): a report as it was sent, the coach's copy (report_for_player). */
 export type SentReport = { evaluation_id: string; sent_at: string; report: PlayerReport; note: string }
 
-const latestFirst = (rows: SentReport[]) => rows.sort((a, b) => b.report.report_day.localeCompare(a.report.report_day))
+const latestFirst = <T extends { report: { report_day: string } }>(rows: T[]) => rows.sort((a, b) => b.report.report_day.localeCompare(a.report.report_day))
 
 export const familyReportsKey = (childId: string, asPlayer: boolean) => ['family-reports', childId, asPlayer ? 'player' : 'parent'] as const
 
@@ -74,6 +73,11 @@ export const familyReportsKey = (childId: string, asPlayer: boolean) => ['family
 /** TRAK-530: with the name of the coach who sent it, for the bell. TRAK-820: `locked` while it waits for the
  *  player's self-reflection for its report day (the player's copy only). */
 export type FamilyReport = SentReport & { coachName: string | null; locked?: boolean }
+/** TRAK-1043: what a guardian's lists hold of a report: its day and the bands Home shows. The report itself comes from
+ *  the server when they open it (useOpenedReport). */
+export type ReportCard = Omit<FamilyReport, 'report' | 'note'> & {
+  report: Pick<PlayerReport, 'squad_player_id' | 'report_day' | 'assessments' | 'before_season'>
+}
 
 /** TRAK-820: the player's reports waiting for their self-reflection. A failed read opens them all: the lock asks for
  *  the self-reflection, it guards nothing. */
@@ -86,18 +90,30 @@ async function lockedReports(signal: AbortSignal): Promise<Set<string>> {
   }
 }
 
-export async function loadFamilyReports(childId: string, asPlayer: boolean, signal: AbortSignal): Promise<FamilyReport[]> {
+const PARENT_CARD = 'evaluation_id, sent_at, squad_player_id, report_day:report->>report_day, assessments:report->assessments, before_season:report->before_season'
+
+async function loadParentCards(ids: string[], signal: AbortSignal): Promise<Omit<ReportCard, 'coachName'>[]> {
+  const { data, error } = await supabase.from('report_for_family').select(PARENT_CARD).in('squad_player_id', ids).abortSignal(signal)
+  if (error) throw error
+  type Row = ReportCard['report'] & { evaluation_id: string; sent_at: string }
+  return (data as unknown as Row[]).map(({ evaluation_id, sent_at, ...report }) => ({ evaluation_id, sent_at, report }))
+}
+
+async function loadPlayerCopies(ids: string[], signal: AbortSignal): Promise<SentReport[]> {
+  const { data, error } = await supabase.from('report_for_player').select('evaluation_id, sent_at, report, note').in('squad_player_id', ids).abortSignal(signal)
+  if (error) throw error
+  return data as unknown as SentReport[]
+}
+
+export async function loadFamilyReports(childId: string, asPlayer: boolean, signal: AbortSignal): Promise<ReportCard[]> {
   const squads = await supabase.from('squad_players').select('id, coach_user_id').eq('linked_player_id', childId).abortSignal(signal)
   if (squads.error) throw squads.error
   const coachOf = new Map((squads.data ?? []).map(row => [row.id, row.coach_user_id as string | null]))
   const ids = [...coachOf.keys()]
   if (!ids.length) return []
-  const [{ data, error }, locked] = await Promise.all([asPlayer
-    ? supabase.from('report_for_player').select('evaluation_id, sent_at, report, note').in('squad_player_id', ids).abortSignal(signal)
-    : supabase.from('report_for_family').select('evaluation_id, sent_at, report, note').in('squad_player_id', ids).abortSignal(signal),
-  asPlayer ? lockedReports(signal) : new Set<string>()])
-  if (error) throw error
-  const sent = latestFirst(data as unknown as SentReport[])
+  const [rows, locked] = await Promise.all([asPlayer ? loadPlayerCopies(ids, signal) : loadParentCards(ids, signal),
+    asPlayer ? lockedReports(signal) : new Set<string>()])
+  const sent = latestFirst(rows)
   const coaches = sent.map(r => coachOf.get(r.report.squad_player_id)).filter((id): id is string => !!id)
   // The name only words the bell; a failed read of it leaves "your coach", never hides a report.
   const names = await fetchCoachNames(coaches, signal).catch(() => ({} as Record<string, string>))
@@ -111,7 +127,7 @@ export function reportAlertTitle(coachName: string | null | undefined): string {
 }
 
 /** TRAK-530: the latest sent report as a bell alert, read once the report has shown on this device. */
-export function reportAlert(report: FamilyReport, readerId: string, childId: string, as: 'player' | 'parent') {
+export function reportAlert(report: ReportCard, readerId: string, childId: string, as: 'player' | 'parent') {
   return {
     id: `report-${report.evaluation_id}`, title: reportAlertTitle(report.coachName), date: report.sent_at,
     month: reportMonth(report.report.report_day), path: `/${as}/report/${encodeURIComponent(report.evaluation_id)}`,
@@ -120,23 +136,28 @@ export function reportAlert(report: FamilyReport, readerId: string, childId: str
 }
 
 /** A sent report showing (its page, or TRAK-700's pop-up): it's opened on this device for "New", marked no earlier than
- *  its sending so a phone whose clock runs slow still clears it, and the open counts for the pilot (J7, TRAK-530), by
- *  the report day's assessment. */
-export function useReportShown(one: SentReport | undefined, readerId: string, childId: string, as: 'player' | 'parent') {
+ *  its sending so a phone whose clock runs slow still clears it. */
+export function useReportShown(one: SentReport | null | undefined, readerId: string, childId: string) {
   useEffect(() => {
     if (one) markOpened(readerId, childId, 'report', one.evaluation_id, Math.max(Date.now(), Date.parse(one.sent_at)))
   }, [one, readerId, childId])
-  const shownId = one?.evaluation_id
-  useEffect(() => {
-    if (!one) return
-    void trackEvent(as === 'player' ? 'feedback_opened' : 'assessment_viewed', {
-      assessment_id: one.report.assessments.find(a => a.day === one.report.report_day)?.id ?? null, evaluation_id: one.evaluation_id })
-  }, [shownId]) // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-const opened = (rows: FamilyReport[]) => rows.filter(r => !r.locked)
-const waiting = (rows: FamilyReport[]) => rows.filter(r => r.locked)
-const familyReports = (childId: string | undefined, asPlayer: boolean, select: (rows: FamilyReport[]) => FamilyReport[]) => ({
+/** TRAK-1043: a guardian's report, handed over by the server when they open its page. For the pilot's report day the
+ *  server notes once that this family was given it (day 49's count); the app itself records nothing. Null when there
+ *  is no such report for this child. */
+export const useOpenedReport = (childId: string, evaluationId: string) => useQuery({
+  queryKey: ['opened-report', childId, evaluationId],
+  queryFn: async ({ signal }): Promise<SentReport | null> => {
+    const { data, error } = await supabase.rpc('open_family_report', { p_child: childId, p_evaluation_id: evaluationId }).abortSignal(signal)
+    if (error) throw error
+    return (data?.[0] as unknown as SentReport | undefined) ?? null
+  },
+})
+
+const opened = (rows: ReportCard[]) => rows.filter(r => !r.locked)
+const waiting = (rows: ReportCard[]) => rows.filter(r => r.locked)
+const familyReports = (childId: string | undefined, asPlayer: boolean, select: (rows: ReportCard[]) => ReportCard[]) => ({
   queryKey: familyReportsKey(childId ?? '', asPlayer),
   queryFn: ({ signal }: { signal: AbortSignal }) => loadFamilyReports(childId!, asPlayer, signal),
   enabled: !!childId,
@@ -145,10 +166,14 @@ const familyReports = (childId: string | undefined, asPlayer: boolean, select: (
 
 /** Home's Latest report and the report's page share one read. TRAK-820: a report waiting for the self-reflection is
  *  left out everywhere (the level, My card, the bell), and only Home and Reports show it, locked (useLockedReports). */
-export const useFamilyReports = (childId: string | undefined, asPlayer: boolean) => useQuery(familyReports(childId, asPlayer, opened))
+export function useFamilyReports(childId: string | undefined, asPlayer: true): UseQueryResult<FamilyReport[]>
+export function useFamilyReports(childId: string | undefined, asPlayer: boolean): UseQueryResult<ReportCard[]>
+export function useFamilyReports(childId: string | undefined, asPlayer: boolean) {
+  return useQuery(familyReports(childId, asPlayer, opened))
+}
 
 /** TRAK-820: the player's reports waiting for their self-reflection, the latest report day first. */
-export const useLockedReports = (childId: string | undefined) => useQuery(familyReports(childId, true, waiting))
+export const useLockedReports = (childId: string | undefined) => useQuery(familyReports(childId, true, waiting)) as UseQueryResult<FamilyReport[]>
 
 export const sentReportsKey = (coachId: string | undefined, playerId: string) => ['coach', coachId, 'sent-reports', playerId] as const
 
@@ -196,7 +221,7 @@ export const inStages = (r: ReportRatings | null | undefined) => r?.scale === 's
 export const bandOfScore = (score: number): BandConfig => bandConfig(scoreToBand(score))
 
 /** His six ratings on `day`: the latest assessment on or before it, from before the season if none since. */
-export function ratingsOn(report: PlayerReport, day: string): ReportAssessment | null {
+export function ratingsOn(report: Pick<PlayerReport, 'assessments' | 'before_season'>, day: string): ReportAssessment | null {
   const all = [...(report.before_season ? [report.before_season] : []), ...report.assessments]
   return all.filter(a => a.day <= day).at(-1) ?? null
 }

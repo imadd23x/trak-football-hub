@@ -44,7 +44,7 @@ function useCloseReport() {
 /** TRAK-733: a report in the look: a story of steps on a phone, one page on a laptop. Opening it marks it read, as
  *  TRAK-700's does. × on the story closes it (TRAK-764). */
 function LookReport({ one, readerId, wide }: { one: FamilyReport; readerId: string; wide: boolean }) {
-  useReportShown(one, readerId, readerId, 'player')
+  useReportShown(one, readerId, readerId)
   const close = useCloseReport()
   return wide ? <ReportPage one={one} /> : <ReportStory key={one.evaluation_id} one={one} onClose={close} />
 }

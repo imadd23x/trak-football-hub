@@ -24,7 +24,6 @@ function queries() {
 
 const auth = vi.hoisted(() => ({ user: { id: 'coach-a' }, profile: { full_name: 'Coach A' } }))
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => auth }))
-vi.mock('@/lib/telemetry', () => ({ trackEvent: vi.fn(), startTimer: () => () => 100 }))
 
 const endpoint = (table: string) => `${SUPABASE_URL}/rest/v1/${table}`
 type Row = { id: string; squad_player_id: string; session_id: string | null; created_at: string } & Record<string, unknown>

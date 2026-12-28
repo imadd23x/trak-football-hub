@@ -2,7 +2,6 @@ import React, { createContext, useContext, useEffect, useRef, useState } from 'r
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import type { Session, User } from '@supabase/supabase-js';
-import { setTelemetryRole, trackSessionOpen } from '@/lib/telemetry';
 import { createOnboardingSession, type OnboardingSession } from '@/lib/onboarding-session';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { signInAddress, isTechnicalChildAddress } from '@/lib/child-login';
@@ -351,14 +350,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       subscription.unsubscribe();
     };
   }, [queryClient]);
-
-  // Pilot instrumentation. One place, so every sign-in path is covered:
-  // the role stamps subsequent events, and `app_opened` fires once per
-  // browser session — the sole source for the week-6 return metrics.
-  useEffect(() => {
-    setTelemetryRole(profile?.role ?? null);
-    if (user && profile) trackSessionOpen(user.id, profile.role);
-  }, [user?.id, profile?.role]);
 
   const signUp = (email: string, password: string, pendingProfile?: PendingProfileData) => runAuthTransition(async () => {
     if (isTechnicalChildAddress(email)) return { user: null, error: new Error('Ask your guardian to create your login.') };

@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { ScrollArea } from '@/components/arc/scroll-area/scroll-area'
 import { MetadataLabel } from '@/components/trak'
 import { ParentAssessmentCard } from './ParentAssessmentCard'
 import type { ParentAssessment } from '@/lib/parent-assessments'
-import { trackEvent } from '@/lib/telemetry'
 import { IconButton } from '@/components/trak/standard'
 
 /** Native swipe/snap: a complete band card at rest, followed by All assessments.
@@ -23,10 +22,6 @@ export function ParentAssessmentCarousel({ assessments, allHref = '/parent/asses
   const last = allHref ? cards.length : cards.length - 1
   const [active, setActive] = useState(0)
   const viewport = useRef<HTMLDivElement>(null)
-  const shownId = cards[active]?.id
-  useEffect(() => {
-    if (shownId) void trackEvent('assessment_viewed', { assessment_id: shownId })
-  }, [shownId])
   const move = (next: number) => {
     const index = Math.max(0, Math.min(last, next))
     setActive(index)

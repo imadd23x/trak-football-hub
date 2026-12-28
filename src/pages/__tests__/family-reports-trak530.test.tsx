@@ -1,7 +1,7 @@
 /**
  * TRAK-530 (Reports 7/10, Imad 21 Nov): the family's Profile lists the reports, and the bell says "New report from
  * Coach {name}" for the latest one and opens it, for the player and the parent; nothing in the new look links to an
- * assessment any more. Opening a report counts for the pilot (feedback_opened, assessment_viewed). Footballers.
+ * assessment any more. Footballers.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, screen, waitFor, within } from '@testing-library/react'
@@ -10,7 +10,7 @@ import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../tests/support/render-app'
 import { signInAs } from '../../../tests/support/session'
 import { server } from '../../../tests/msw/server'
-import { rpc, rpcRows, table, SUPABASE_URL } from '../../../tests/msw/supabase'
+import { parentReports, rpc, rpcRows, table, SUPABASE_URL } from '../../../tests/msw/supabase'
 
 let n = 0
 let READER = { id: 'reader-530' }
@@ -37,8 +37,7 @@ const ASSESSMENT = { id: 'old-eval', squad_player_id: 'sq-530', session_id: null
   created_at: new Date().toISOString(), coach_rating: 7, work_rate: 8, tactical: 7, attitude: 7, technical: 7, physical: 7, coachability: 8 }
 
 let asked: string[] = []
-let events: { event_type: string; metadata: Record<string, unknown> }[] = []
-const reports = (name: 'report_for_player' | 'report_for_family') =>
+const reports = (name: 'report_for_player') =>
   http.get(`${SUPABASE_URL}/rest/v1/${name}`, () => { asked.push(name); return HttpResponse.json(REPORTS) })
 const profiles = (me: Record<string, unknown>) => http.get(`${SUPABASE_URL}/rest/v1/profiles`, ({ request }) => {
   const id = new URL(request.url).searchParams.get('user_id') ?? ''
@@ -74,20 +73,16 @@ function asParent() {
 beforeEach(() => {
   localStorage.clear()
   asked = []
-  events = []
   server.use(
     table('squad_players', [{ id: 'sq-530', coach_user_id: COACH }]),
     table('coach_assessments', [ASSESSMENT]), table('recognition_awards', []), table('matches', []),
     table('game_for_family', []), table('game_review_for_family', []), table('event_absences', []),
     table('notification_settings', []), table('player_parent_links', []),
-    reports('report_for_player'), reports('report_for_family'),
+    reports('report_for_player'), ...parentReports(REPORTS, what => { asked.push(what) }),
     rpcRows('child_events', []), rpcRows('season_plan_for_player', []), rpcRows('family_training_history', []),
     rpcRows('family_academy', [{ name: 'Rehearsal FC', logo_url: null }]), rpcRows('child_training_attendance', []),
     rpc('evaluation_progress', () => []),
     rpc('family_feature_on', ({ p_feature }) => p_feature === 'family_look'),
-    http.post(`${SUPABASE_URL}/rest/v1/telemetry_events`, async ({ request }) => {
-      events.push(await request.json() as typeof events[number]); return new HttpResponse(null, { status: 201 })
-    }),
   )
   phone()
 })
@@ -155,14 +150,4 @@ describe('TRAK-530: the family Profile and the bell point to reports', () => {
     await screen.findByRole('region', { name: 'Latest report' }, { timeout: 5000 })
     await waitFor(() => expect(screen.getByRole('button', { name: /^Alerts/ })).toHaveAccessibleName('Alerts'))
   }, 15_000)
-
-  for (const [as, type] of [['player', 'feedback_opened'], ['parent', 'assessment_viewed']] as const) {
-    it(`opening a report counts for the pilot: ${type}, with the report day's assessment`, async () => {
-      if (as === 'player') asPlayer(); else asParent()
-      renderApp(`/${as}/report/ev-sep`)
-      await screen.findByRole('heading', { name: 'September report', level: 1 }, { timeout: 5000 })
-      await waitFor(() => expect(events.filter(event => event.event_type === type).map(event => event.metadata))
-        .toEqual([{ assessment_id: 'a-ev-sep', evaluation_id: 'ev-sep' }]))
-    })
-  }
 })

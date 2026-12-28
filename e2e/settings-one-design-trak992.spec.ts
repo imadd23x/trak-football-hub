@@ -1,4 +1,5 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
+import { openedReport, reportCards } from './parent-reports'
 
 // TRAK-992 (design rules, 23 Dec): one Settings design on every role. On a phone, the person's card and a card of
 // rows, each row opening its own page; on a laptop, the same rows as a list beside the opened row, in one card.
@@ -49,10 +50,12 @@ async function backend(context: BrowserContext, role: Role, unexpected: string[]
         purposes: { coaching_records: true, recognition: true }, notice_version: '2026-10-09.1', consent_text: 'Synthetic approval wording.' }])
       if (path === '/rest/v1/squad_players') return json([{ id: 'sq-992', coach_user_id: COACH }])
       // Two reports sent, except in the Greek cases: the children's list with nothing beside it.
-      if (path === '/rest/v1/report_for_family') return json(language ? [] : ['2026-10-25', '2026-11-29'].map(report_day => ({
+      const sent = language ? [] : ['2026-10-25', '2026-11-29'].map(report_day => ({
         evaluation_id: `ev-${report_day}`, sent_at: `${report_day}T18:00:00Z`, note: '',
         report: { squad_player_id: 'sq-992', player_name: 'Christian Maldini', squad: 'U16', season_starts_on: '2026-09-01', period_from: '2026-09-01',
-          report_day, last_report_day: null, before_season: null, matches: [], objectives: [], trainings: { attended: 0, total: 0 }, assessments: [] } })))
+          report_day, last_report_day: null, before_season: null, matches: [], objectives: [], trainings: { attended: 0, total: 0 }, assessments: [] } }))
+      if (path === '/rest/v1/report_for_family') return json(reportCards(sent))
+      if (path === '/rest/v1/rpc/open_family_report') return json(openedReport(sent, req.postDataJSON()))
       if (path === '/rest/v1/rpc/family_feature_on') return json(req.postDataJSON()?.p_feature === 'family_look')
       if (path === '/rest/v1/rpc/family_academy') return json([{ name: 'Trak Test Academy', logo_url: null }])
       if (path === '/rest/v1/rpc/guardian_consent_applies') return json(true)

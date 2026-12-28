@@ -15,7 +15,6 @@ import { LoadedWeekStrip } from '@/components/trak/WeekStrip'
 import { EventSheet } from '@/components/trak/EventSheet'
 import { CantMakeIt, CantMakeItButton } from '@/components/parent/CantMakeIt'
 import { CalendarHomePrompt } from '@/components/trak/AddToCalendar'
-import { trackEvent } from '@/lib/telemetry'
 import { PlayerParentInviteCard } from '@/components/player/PlayerParentInviteCard'
 import { OwnConsentCard, WaitingForParent } from '@/components/player/OwnConsentCard'
 import { MySeasonCard } from '@/components/player/MySeasonCard'
@@ -96,14 +95,6 @@ export default function PlayerHome() {
   // The account and Retry count of the last load that finished. A run for the
   // same pair is a background refresh (see below), not a first load.
   const loadedFor = useRef<{ userId: string; reloadKey: number } | null>(null)
-
-  // J7 counts published messages the player opens. The message is read here now
-  // (TRAK-71), not behind a tap, so showing it is opening it.
-  // TRAK-441: the new Home doesn't show the message (it's on the evaluation's page), so it doesn't count it.
-  const shownAssessmentId = !look && coachAssessmentNote && !feedbackLoadFailed ? coachAssessment?.id : undefined
-  useEffect(() => {
-    if (shownAssessmentId) trackEvent('feedback_opened', { assessment_id: shownAssessmentId })
-  }, [shownAssessmentId])
 
   // TRAK-401: an evaluation's assessment card says how the objectives went. Only evaluation assessments are asked for; a
   // failed read leaves the card as it was (the evaluation page says it when it can't load).

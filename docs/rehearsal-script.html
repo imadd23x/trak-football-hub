@@ -311,8 +311,8 @@
   <span class="uc">J7</span>
   <div class="body">
     <h3>Read the weekly measures</h3>
-    <p>Have an authorized operator query pilot_j7_this_week using the runbook. Compare the counts with the actions just performed; repeat a view/save and check the distinct counting behavior. Since TRAK-533 a sent report opened by the player or a linked parent counts too: once per person, report and week.</p>
-    <p class="look"><b>Record:</b> Assessments per coach, player opens and parent opens within one minute, including the cohort/window and synthetic setting. A player “open” means home displayed the message, or a sent report’s page was opened, not deliberate reading.</p>
+    <p>Have an authorized operator query pilot_j7_this_week using the runbook, and compare it with the assessments just saved; edit one and check it doesn't count again. As the guardian, open the pilot's sent report twice. A week after report day, query pilot_family_reports(): the family counts once. Check that telemetry_events has gained no row (TRAK-1043).</p>
+    <p class="look"><b>Record:</b> Assessments per coach within one minute and, from day 49, the families given their report out of the reports sent, with the academy, dates and synthetic setting. Being given a report is not proof of reading.</p>
   </div>
 </div>
 </section>

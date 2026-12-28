@@ -256,9 +256,9 @@ SELECT pg_temp.pc_assert((SELECT full_name = 'Fixture Coach' FROM public.profile
 SELECT pg_temp.pc_expect_ok(format(
   'INSERT INTO public.coach_assessments (coach_user_id, squad_player_id, organization_id) VALUES (%L, %L, %L)',
   pg_temp.pc_id(1), pg_temp.pc_id(201), pg_temp.pc_id(101)), 'A2 coach: inserts an assessment for a consented child');
-SELECT pg_temp.pc_expect_ok(format(
+SELECT pg_temp.pc_expect_denied(format(
   'INSERT INTO public.telemetry_events (user_id, role, event_type, metadata) VALUES (%L, %L, %L, %L)',
-  pg_temp.pc_id(1), 'coach', 'assessment_submitted', '{"duration_ms":1}'), 'A2 coach: appends own telemetry');
+  pg_temp.pc_id(1), 'coach', 'assessment_submitted', '{"duration_ms":1}'), 'A2 coach: cannot write a usage record, even their own (TRAK-1043)');
 SELECT pg_temp.pc_expect_denied('SELECT 1 FROM public.telemetry_events LIMIT 1', 'A2 coach: cannot read telemetry (no SELECT grant, no policy)');
 SELECT pg_temp.pc_expect_denied(format('DELETE FROM public.profiles WHERE user_id = %L', pg_temp.pc_id(1)), 'A2 coach: cannot DELETE profiles (no grant, no policy)');
 SELECT pg_temp.pc_expect_denied(format(

@@ -20,7 +20,6 @@ function queries() {
 
 const auth = vi.hoisted(() => ({ user: { id: 'coach-a' }, profile: { full_name: 'Coach A' } }))
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => auth }))
-vi.mock('@/lib/telemetry', () => ({ trackEvent: vi.fn(), startTimer: () => () => 100 }))
 
 const endpoint = (table: string) => `${SUPABASE_URL}/rest/v1/${table}`
 const assessmentA = { id: 'assessment-a', squad_player_id: 'player-a', created_at: '2026-09-20T18:00:00Z', work_rate: 8, tactical: 8, attitude: 8,

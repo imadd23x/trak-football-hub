@@ -16,7 +16,6 @@ import { supabase } from '@/integrations/supabase/client'
 import PlayerFeedback from '../PlayerFeedback'
 import { wasOpened } from '@/lib/games/news'
 
-vi.mock('@/lib/telemetry', () => ({ trackEvent: vi.fn() }))
 const auth = vi.hoisted(() => ({ user: { id: '98171000-0000-4000-8000-000000000001' } }))
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => auth }))
 

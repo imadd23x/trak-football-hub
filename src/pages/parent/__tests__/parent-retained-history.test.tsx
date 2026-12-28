@@ -14,7 +14,6 @@ import type { ParentDevelopment } from '@/lib/parent-data'
 import ParentHome from '../ParentHome'
 import ParentAlerts from '../ParentAlerts'
 
-vi.mock('@/lib/telemetry', () => ({ setTelemetryRole: vi.fn(), trackSessionOpen: vi.fn(), trackEvent: vi.fn() }))
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), warning: vi.fn() } }))
 vi.mock('@/integrations/supabase/client', async () => {
   const { createClient } = await import('@supabase/supabase-js')

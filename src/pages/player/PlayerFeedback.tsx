@@ -6,7 +6,6 @@ import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell, NavBar } from '@/components/trak'
-import { trackEvent } from '@/lib/telemetry'
 import { markOpened, wasOpened } from '@/lib/games/news'
 import { useFamilyLook } from '@/components/trak/FamilyFrame'
 import { FamilyPage, familyColumns, familyH2, familyStack } from '@/components/trak/FamilyPage'
@@ -91,8 +90,6 @@ function FeedbackMessage({ account, assessmentId }: { account: { id: string } | 
   }, [account, assessmentId, attempt])
 
   useEffect(() => {
-    // Count only a message that has committed to the screen, never empty/error.
-    if (state.status === 'ready' && assessmentId) trackEvent('feedback_opened', { assessment_id: assessmentId })
     // TRAK-441: once the evaluation shows, Home's Latest evaluation stops saying New on this device.
     if ((state.status === 'ready' || state.status === 'empty') && account && assessmentId) markOpened(account.id, account.id, 'evaluation', assessmentId)
   }, [state, assessmentId, account])

@@ -23,7 +23,6 @@ function queries() {
 
 const auth = vi.hoisted(() => ({ user: { id: 'coach-a' }, profile: { full_name: 'Coach A' } }))
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => auth }))
-vi.mock('@/lib/telemetry', () => ({ trackEvent: vi.fn(), startTimer: () => () => 100 }))
 
 const endpoint = (table: string) => `${SUPABASE_URL}/rest/v1/${table}`
 let shared: string | null

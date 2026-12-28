@@ -72,8 +72,8 @@
     "hash": "5901a694ac8bfcefe399ee9fb14e8473c6be4d1f7fa81a51133bbd9e3b0cdc9a"
   },
   "UC-T01": {
-    "spec_version": 3,
-    "hash": "4d22f3a501ea6be62552a7d00c6b7340f541841074f3cabbf8f9851952dd7246"
+    "spec_version": 4,
+    "hash": "a9f6e93dbec2d0f73e4cf681f695d66be71725d3b8f879507ed051292b90fd40"
   },
   "UC-X01": {
     "spec_version": 1,

@@ -178,15 +178,6 @@ async function preflight() {
   }
   log('matches.match_date present')
 
-  // telemetry_events is insert-only, so a select returns zero rows when the
-  // table exists and an error mentioning the relation when it does not.
-  const { error: tErr } = await supabase.from('telemetry_events').select('id').limit(1)
-  if (tErr && /does not exist|schema cache/i.test(tErr.message)) {
-    console.error('\n  telemetry_events is missing.')
-    console.error('  Apply 20260901000001_pilot_telemetry.sql first.\n')
-    return false
-  }
-  log('telemetry_events present')
   return true
 }
 
@@ -627,10 +618,8 @@ Application anon/authenticated credentials, including a club account, cannot
 read operational reports. Do not put a service key in this script's client or
 in VITE_* configuration. See docs/pilot-runbook.md for S3 verification.
 
-telemetry_events stays EMPTY after this script — it is written by the app, not
-by seeding. Metrics 4, 6 and 7 stay blank until you click through the smoke
-test in a browser. If they are still blank afterwards, the instrumentation is
-broken and the pilot cannot be measured.
+Trak keeps no usage records (TRAK-1043). The scorecard reads coaches' own
+records only.
 
 Reset with:  node seed-pilot-rehearsal.mjs --purge
 `)

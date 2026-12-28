@@ -235,7 +235,7 @@ leaves out the match jobs and the homework. The private note never appears in
 it, and of the self-reflection only the player's word on each objective does,
 beside the coach's. The player reads it as a story and as the full report once
 they have sent their self-reflection. The family's report doesn't wait. J7
-counts report opens.
+counts, once, how many families were given their report.
 
 **Who sees what:**
 
@@ -395,19 +395,35 @@ Retry. It must not look like an empty history.
 
 ### J7 — Measure actual use
 
-An authorized operator must answer within one minute: assessments per coach this
-week, and player and family opens this week of an assessment or a sent report
-(TRAK-533, 30 Nov). Homework set and Done are recorded per player but are not in
-this count. Count real UI events for the configured pilot cohort; exclude
-synthetic accounts.
+> **Waiting for the founders (28 Dec, TRAK-1043).** This section is Imad's
+> decision of 28 December and replaces the weekly count of player and family
+> opens (TRAK-533, 30 Nov). Kostas and Tarek haven't agreed to it yet, and the
+> lawyer hasn't confirmed it. The pass marks are decided in TRAK-885.
 
-**Known measurement limit:** `feedback_opened` means the player's Home displayed
-the published message, not that the child read it. Count distinct
-player/assessment pairs per week. A sent report counts when its page was shown
-to the player it was sent to, or to their guardian: distinct person/report pairs
-per week, never also an assessment open. A topic is Done when it was played to
-its end and a practice when the player taps Done; neither proves it was
-understood. Do not describe these as proof of reading. See TRAK-10 and TRAK-71.
+Trak keeps no usage records: nothing measures what a player, a guardian or a
+coach opens, when they open the app or how often. (Two things the app keeps so
+that it works are not usage records and are never counted: a person's own "New"
+marks, which only that person can read, and what a player confirms to the coach,
+such as the season plan or a changed event.) An authorized operator must answer
+within one minute:
+
+- **Assessments per coach this week**, counted from the assessments themselves.
+- **On day 49, how many families were given their child's report** within seven
+  days of report day (day 42), out of the families whose child has a report: one
+  total for the squad, never names. The figure doesn't exist before day 49.
+
+When a guardian opens the report, the server notes once that this child's family
+was given it. The note holds no time, no guardian and no list of visits. A
+player's own reading is never noted. The notes are deleted 14 days after the
+count (proposed; the lawyer confirms the period), and a child's at once when
+consent is withdrawn. Count the configured pilot academy only; exclude synthetic
+accounts.
+
+Homework set and Done are part of the homework itself, not of this count.
+
+**Known measurement limit:** being given a report isn't proof that anyone read
+it. A topic is Done when it was played to its end and a practice when the player
+taps Done; neither proves it was understood. See TRAK-10 and TRAK-71.
 
 ### J8 — Schedule
 

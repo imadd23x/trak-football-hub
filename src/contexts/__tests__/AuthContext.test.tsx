@@ -32,7 +32,6 @@ vi.mock('@/integrations/supabase/client', () => ({
   SUPABASE_FUNCTIONS_URL: 'https://test.supabase.co/functions/v1',
   SUPABASE_PUBLISHABLE_KEY: 'test-anon-key',
 }))
-vi.mock('@/lib/telemetry', () => ({ setTelemetryRole: vi.fn(), trackSessionOpen: vi.fn() }))
 vi.mock('sonner', () => ({ toast: { warning: api.warning, error: api.error } }))
 
 function client(shared: boolean, accessToken?: () => Promise<string>) {

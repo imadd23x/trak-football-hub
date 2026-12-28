@@ -41,7 +41,6 @@ async function probe(label, fn) {
 }
 
 console.log('\nMigration state\n')
-await probe('telemetry_events        (migration 1)', () => sb.from('telemetry_events').select('id').limit(1))
 await probe('matches.match_date      (migration 2)', () => sb.from('matches').select('match_date').limit(1))
 await probe('matches.logged_by_role  (migration 2)', () => sb.from('matches').select('logged_by_role').limit(1))
 await probe('pilot_config            (migration 3)', () => sb.from('pilot_config').select('starts_on').limit(1))

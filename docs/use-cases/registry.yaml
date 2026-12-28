@@ -377,21 +377,21 @@ use_cases:
   # supabase/tests/pilot_j7.sql section F proves it with decoys.
   - id: UC-T01
     actor: system
-    title: Answer the weekly coach-assessment and family-open counts in one minute
+    title: Answer the weekly coach assessments, and on day 49 how many families were given the report, in one minute
     requirement: J7
     status: pending
     tier: [2]
-    spec_version: 3
-    given: A configured pilot cohort with real UI events and synthetic rehearsal accounts
-    when: An authorized operator runs the weekly pilot measurement query
+    spec_version: 4
+    given: A configured pilot academy with real records and synthetic rehearsal accounts
+    when: An authorized operator runs the pilot measurement queries
     then:
-      - Assessments per coach and player and parent opens can be answered in under one minute
-      - Only the configured academy's events count and synthetic accounts are excluded from pilot reporting
-      - Player opens count distinct player and assessment pairs per week when the published message is shown
-      - Parent opens count distinct parent and assessment pairs per week when the assessment bands are shown
-      - A sent report's page opened by its player or a linked parent counts once per person, report and week, and is not also counted as an assessment open
-      - Counts match the qualifying underlying events, not raw repeated page views
-      - Showing a message is not represented as proof the child deliberately opened or read it
+      - Assessments per coach this week are counted from the assessments themselves, in under one minute
+      - No usage record of what a player, a guardian or a coach opens is written, on the server or in the browser; a person's own New marks are never counted
+      - A guardian who opens the pilot's report within seven days of report day has the child's family noted once, with no time and no guardian
+      - From day 49 an operator reads one total for the squad, and never which families
+      - The notes are deleted 14 days after the count, and a child's at once when consent is withdrawn
+      - Only the configured academy counts, and synthetic accounts are excluded
+      - Being given a report is not represented as proof that anyone read it
     source: MVP Requirements
 
   - id: UC-X01

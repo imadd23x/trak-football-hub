@@ -19,7 +19,6 @@ vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({
   profile: { full_name: 'Synthetic Parent', role: 'parent' },
   signOut: vi.fn(), refreshProfile: vi.fn(),
 }) }))
-vi.mock('@/lib/telemetry', () => ({ trackEvent: vi.fn() }))
 
 const endpoint = (name: string) => `${SUPABASE_URL}/rest/v1/${name}`
 const makeAssessment = (child: string, index: number) => ({

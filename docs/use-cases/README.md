@@ -30,7 +30,7 @@ is in [MVP Requirements](../../MVP%20Requirements); progress is in the
 | UC-P03 | parent | See the child's coach-recorded match feed | J6 | 1, 2 |
 | UC-P06 | parent | See the coach's assessment bands without the message or private note | J6 | 1, 2 |
 | UC-P07 | parent | A guardian gives recorded consent for a child under 18 | J2 | 1, 2 |
-| UC-T01 | system | Answer the weekly coach-assessment and family-open counts in one minute | J7 | 2 |
+| UC-T01 | system | Answer the weekly coach assessments, and on day 49 how many families were given the report, in one minute | J7 | 2 |
 | UC-X01 | system | No role reads data belonging to anyone they are not linked to | REQ-004 | 2 |
 | UC-X03 | system | Only rostered children and academy-supplied guardians get a profile | J1 | 2 |
 | UC-X04 | system | A player cannot change their own date of birth | J1 | 2 |

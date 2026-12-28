@@ -10,7 +10,7 @@
  * Two screens contradicting each other about the same assessment, one tap
  * apart. These tests pin the tap-through to the same source the card quotes.
  */
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -20,9 +20,7 @@ import { server } from '../../../../tests/msw/server'
 import { SUPABASE_URL } from '../../../../tests/msw/supabase'
 import { supabase } from '@/integrations/supabase/client'
 import PlayerFeedback from '../PlayerFeedback'
-import { trackEvent } from '@/lib/telemetry'
 
-vi.mock('@/lib/telemetry', () => ({ trackEvent: vi.fn() }))
 // One object, not one per call: the screen's load effect depends on `user`,
 // and a fresh object every render refetches forever and never settles.
 const auth = vi.hoisted(() => ({ user: { id: '98000000-0000-4000-8000-000000000001' } }))
@@ -61,7 +59,6 @@ beforeEach(() => {
   })
   aiRow = null
   aiReads = 0
-  vi.mocked(trackEvent).mockClear()
   sharedReply = { status: 200, body: { body: COACH_WORDS } }
   sharedQueries = []
   server.use(
@@ -129,22 +126,13 @@ describe('PlayerFeedback — the tap-through agrees with the home card', () => {
     expect(aiReads).toBe(0)
   })
 
-  it('retries a failed manual read and records an open only after displaying the message', async () => {
+  it('retries a failed manual read and shows the message', async () => {
     sharedReply = { status: 500, body: { message: 'synthetic failure' } }
     renderAt()
     await screen.findByText(/couldn’t load feedback/i)
-    expect(trackEvent).not.toHaveBeenCalled()
     sharedReply = { status: 200, body: { body: COACH_WORDS } }
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
     await screen.findByText(new RegExp(COACH_WORDS.slice(0, 30)))
-    await waitFor(() => expect(trackEvent).toHaveBeenCalledWith('feedback_opened', { assessment_id: assessmentId }))
-  })
-
-  it('does not count an unpublished message as opened', async () => {
-    sharedReply = { status: 406, body: null }
-    renderAt()
-    await screen.findByText(/still writing your feedback/i)
-    expect(trackEvent).not.toHaveBeenCalled()
   })
 
   it('uses the same coach-written content in development', async () => {

@@ -11,7 +11,7 @@ import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
-import { rpc, rpcRows, table, SUPABASE_URL } from '../../../../tests/msw/supabase'
+import { parentReports, rpc, rpcRows, table, SUPABASE_URL } from '../../../../tests/msw/supabase'
 import { SIDE_MENU_QUERY } from '@/lib/side-menu-screen'
 
 let n = 0
@@ -43,7 +43,7 @@ beforeEach(() => {
     table('matches', [{ id: 'm1', team_score: 2, opponent_score: 1, computed_rating: 7.2, match_date: '2026-11-01', created_at: '2026-11-01T12:00:00Z' }]),
     table('game_for_family', []), table('game_review_for_family', []),
     // TRAK-529: the parents' copy of October's report.
-    table('report_for_family', [{ evaluation_id: 'ev-oct', sent_at: '2026-10-25T18:00:00Z', report: { squad_player_id: 'sq-441',
+    ...parentReports([{ evaluation_id: 'ev-oct', sent_at: '2026-10-25T18:00:00Z', report: { squad_player_id: 'sq-441',
       player_name: 'Giourkas Seitaridis', squad: 'U16', season_starts_on: '2026-08-01', period_from: '2026-09-28', report_day: '2026-10-25',
       last_report_day: '2026-09-27', before_season: null, matches: [], objectives: [], trainings: { attended: 5, total: 6 },
       assessments: [{ id: 'a1', day: '2026-10-25', work_rate: 8, tactical: 7, attitude: 8, technical: 7, physical: 6, coachability: 9 }] } }]),

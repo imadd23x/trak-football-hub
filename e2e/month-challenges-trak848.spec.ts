@@ -54,10 +54,10 @@ async function backend(context: BrowserContext, unexpected: string[], language: 
 }
 
 const words = {
-  en: { badges: 'Badges', next: 'Next up', months: 'Monthly challenges', total: '4 of 52', jan: 'January, Earned', feb: /^February\s*3 of 4/, name: /^February/,
+  en: { badges: 'Badges', next: 'Next up', months: 'Monthly challenges', total: '4 of 61', jan: 'January, Earned', feb: /^February\s*3 of 4/, name: /^February/,
     how: 'Play 2 matches or come to 4 trainings in February.', steps: ['3 of 4 trainings', '1 of 2 matches'], june: /^June/,
     juneHow: 'Come to 4 trainings in June, or do your homework in 2 different weeks.' },
-  el: { badges: 'Διακριτικά', next: 'Επόμενα', months: 'Μηνιαίες προκλήσεις', total: '4 από 52', jan: /^Ιανουάριος, /, feb: /^Φεβρουάριος\s*3 από 4/, name: /^Φεβρουάριος/,
+  el: { badges: 'Διακριτικά', next: 'Επόμενα', months: 'Μηνιαίες προκλήσεις', total: '4 από 61', jan: /^Ιανουάριος, /, feb: /^Φεβρουάριος\s*3 από 4/, name: /^Φεβρουάριος/,
     how: 'Παίξε σε 2 αγώνες ή έλα σε 4 προπονήσεις τον Φεβρουάριο.', steps: ['3 από 4 προπονήσεις', '1 από 2 αγώνες'], june: /^Ιούνιος/,
     juneHow: 'Έλα σε 4 προπονήσεις τον Ιούνιο ή κάνε ασκήσεις για το σπίτι σε 2 διαφορετικές εβδομάδες.' },
 } as const

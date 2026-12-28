@@ -24,11 +24,27 @@ export function useBest(userId: string | undefined, roundId: string) {
       if (error) throw error
       return data
     },
-    onSuccess: best => client.setQueryData<Record<string, number>>(key, known => ({ ...known, [roundId]: best })),
+    onSuccess: best => {
+      client.setQueryData<Record<string, number>>(key, known => ({ ...known, [roundId]: best }))
+      void client.invalidateQueries({ queryKey: beatenKey(userId) })
+    },
   })
   const best = all.data && (all.data[roundId] ?? null)
   return { best, save: saving.mutate, failed: saving.isError, saving: saving.isPending }
 }
+
+const beatenKey = (userId: string | undefined) => ['play-it-right-beaten', userId]
+/** TRAK-1021: the days they beat a best of their own (TRAK-1014), for the New best badge. */
+export const useBeaten = (userId: string | undefined) => useQuery({
+  queryKey: beatenKey(userId),
+  enabled: !!userId,
+  staleTime: 60_000,
+  queryFn: async ({ signal }) => {
+    const { data, error } = await supabase.from('play_it_right_best').select('beaten_on').abortSignal(signal)
+    if (error) throw error
+    return data.flatMap(r => r.beaten_on)
+  },
+})
 
 /* One minute runs at a time. It lives in the tab, so a page the phone threw away and loaded again still has it. */
 const MINUTE = 'trak-play-it-right-minute'

@@ -10,6 +10,8 @@
   "allDone": "All {{total}} topics done",
   "openPitch": "Open the pitch",
   "fullWeek": "Full week",
+  "stationsOf": "{{area}} stations",
+  "stationDone": "{{name}}, {{n}} of {{total}} done",
   "station": {
     "touch": "Touch",
     "onTheBall": "On the ball",

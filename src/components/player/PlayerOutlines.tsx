@@ -98,7 +98,12 @@ export function ReportsOutline() {
   return <PageOutline><BoneSection><BoneRows rows={3} picture /></BoneSection></PageOutline>
 }
 
-/** Development, Play It Right: this week's card (the art, its name, the ball bar, four topics), then the topics by station. */
+/** TRAK-1018: an area's stations on their pitch, over a station's topics on a phone and beside them on a laptop. */
+export const PITCH_CARD = 'grid overflow-hidden laptop:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]'
+export const PITCH_SHAPE = 'aspect-[540/720] laptop:aspect-[540/640]'
+
+/** Development, Play It Right: this week's card (the art, its name, the ball bar, four topics), then an area's pitch and
+ *  a station's topics. */
 export function PlayItRightOutline() {
   return <PageOutline>
     <div className={cn(CARD_EDGE, TOPIC_CARD)}>
@@ -111,9 +116,10 @@ export function PlayItRightOutline() {
     </div>
     <BoneSection>
       <Bone className="h-11 w-full rounded-full laptop:w-96" />
-      <div className="grid items-start gap-4 laptop:grid-cols-2">{[0, 1].map(i => <div key={i} className={cn(CARD_EDGE, 'pb-2 pt-5')}>
-        <BoneText className="mx-5 mb-1 w-32 text-heading laptop:mx-6" /><TopicRows rows={3} />
-      </div>)}</div>
+      <div className={cn(CARD_EDGE, PITCH_CARD)}>
+        <Bone className={cn('rounded-none', PITCH_SHAPE)} />
+        <div className="self-start pb-2 pt-5 laptop:pt-6"><BoneText className="mx-5 mb-1 w-32 text-heading laptop:mx-6" /><TopicRows rows={3} /></div>
+      </div>
     </BoneSection>
   </PageOutline>
 }

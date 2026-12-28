@@ -10,6 +10,8 @@
   "allDone": "Και τα {{total}} θέματα έγιναν",
   "openPitch": "Άνοιξε το γήπεδο",
   "fullWeek": "Γεμάτη εβδομάδα",
+  "stationsOf": "Σταθμοί: {{area}}",
+  "stationDone": "{{name}}, {{n}} από {{total}} έγιναν",
   "station": {
     "touch": "Επαφή",
     "onTheBall": "Με την μπάλα",

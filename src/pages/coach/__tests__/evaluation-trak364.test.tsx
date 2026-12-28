@@ -562,6 +562,8 @@ describe('TRAK-821: the coach reads the self-reflections', () => {
   }, 30_000)
 })
 
+// TRAK-1004: since report day offers the topics' practices, these give Running with the ball (tec02), Beating a player
+// (tec03) and Ball control (tec01); last time's Skipping is an old drill, still named.
 describe('TRAK-826: the coach gives homework', () => {
   const objectivesOf = () => (published[0] as { p_objectives: unknown }).p_objectives
   const openPat = async () => {
@@ -580,11 +582,11 @@ describe('TRAK-826: the coach gives homework', () => {
     const sheet = await screen.findByRole('dialog', { name: 'Homework: Technical' })
     const set = within(sheet).getByRole('button', { name: 'Set homework' })
     expect(set).toBeDisabled()
-    await user().click(within(sheet).getByRole('radio', { name: 'Wall passes, weaker foot' }))
+    await user().click(within(sheet).getByRole('radio', { name: 'Running with the ball' }))
     await user().click(within(sheet).getByRole('button', { name: '3× a week' }))
     await user().click(set)
     const next = evaluationDates({ startsOn: plan.starts_on as string, endsOn: plan.ends_on as string, every: '4w' }).find(d => d > expected().due.dueOn!)!
-    expect(await screen.findByText('Wall passes, weaker foot')).toBeInTheDocument()
+    expect(await screen.findByText('Running with the ball')).toBeInTheDocument()
     expect(screen.getByText(`3× a week until ${evalDay(next)}`)).toBeInTheDocument()
     // Preview shows it in the report, as Send will give it.
     server.use(rpc('coach_player_report', ({ p_report_day }) => ({
@@ -594,14 +596,14 @@ describe('TRAK-826: the coach gives homework', () => {
     await user().click(screen.getByRole('button', { name: 'Preview' }))
     const inReport = await screen.findByRole('list', { name: 'Homework' })
     expect(inReport).toHaveTextContent('Technical')
-    expect(inReport).toHaveTextContent('Wall passes, weaker foot')
+    expect(inReport).toHaveTextContent('Running with the ball')
     expect(inReport).toHaveTextContent(`3× a week until ${evalDay(next)}`)
     await closePopup()
     await user().click(await screen.findByRole('button', { name: 'Done' }))
     await toList()
     await sendFrom('Send 1 ready report')
     await waitFor(() => expect(published).toHaveLength(1))
-    expect(objectivesOf()).toEqual([{ squad_player_id: 'pat', progress: [], add: [], homework: [{ area: 'technical', drill: 'wall-passes', per_week: 3 }] }])
+    expect(objectivesOf()).toEqual([{ squad_player_id: 'pat', progress: [], add: [], homework: [{ area: 'technical', drill: 'tec02', per_week: 3 }] }])
   }, 30_000)
 
   it('raising the band removes it, and the bin takes it away', async () => {
@@ -610,11 +612,11 @@ describe('TRAK-826: the coach gives homework', () => {
     setSlider(technical, 3)
     await user().click(await screen.findByRole('button', { name: 'Give homework for Technical' }))
     const sheet = await screen.findByRole('dialog', { name: 'Homework: Technical' })
-    await user().click(within(sheet).getByRole('radio', { name: 'Sole-roll turns' }))
+    await user().click(within(sheet).getByRole('radio', { name: 'Beating a player' }))
     await user().click(within(sheet).getByRole('button', { name: 'Set homework' }))
-    expect(await screen.findByText('Sole-roll turns')).toBeInTheDocument()
+    expect(await screen.findByText('Beating a player')).toBeInTheDocument()
     setSlider(technical, 5)
-    expect(screen.queryByText('Sole-roll turns')).toBeNull()
+    expect(screen.queryByText('Beating a player')).toBeNull()
     expect(screen.queryByRole('button', { name: /^Give homework/ })).toBeNull()
     setSlider(technical, 4)
     await user().click(await screen.findByRole('button', { name: 'Remove Technical homework' }))
@@ -653,7 +655,7 @@ describe('TRAK-826: the coach gives homework', () => {
     setSlider(await openPat(), 4)
     await user().click(await screen.findByRole('button', { name: 'Give homework for Technical' }))
     const sheet = await screen.findByRole('dialog', { name: 'Homework: Technical' })
-    await user().click(within(sheet).getByRole('radio', { name: 'Keepy-ups, both feet' }))
+    await user().click(within(sheet).getByRole('radio', { name: 'Ball control' }))
     await user().click(within(sheet).getByRole('button', { name: 'Set homework' }))
     await user().click(await screen.findByRole('button', { name: 'Done' }))
     await toList()

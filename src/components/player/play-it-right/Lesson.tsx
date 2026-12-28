@@ -5,6 +5,7 @@ import type { HelpContacts } from '@/lib/help-contacts'
 import { topicDone, type Topic } from '@/lib/library/curriculum'
 import { minuteStarted } from '@/lib/play-it-right-best'
 import { useTranslation } from '@/lib/i18n'
+import { useLessonBadges } from '@/components/player/Badges'
 import { Foot, LessonBar, LessonBody, LessonTop } from './LessonScreen'
 import { BallBar, PixelArt } from './PixelArt'
 import { Reveal } from './Reveal'
@@ -33,6 +34,8 @@ export function Lesson({ topic, tacticalNote, contacts, played, week = [], markP
   // TRAK-1002: when this lesson finishes a topic of their week, its end shows the week's bar moving on.
   const [had] = useState(played)
   const [was, n] = [had, played].map(plays => week.filter(t => topicDone(t, plays)).length)
+  // A safety topic counts for no badge, and nothing of Ask for help is asked for.
+  const badges = useLessonBadges(!topic.alwaysOpen)
   // Each screen is a new one: its name has the focus.
   useEffect(toTitle, [at])
   useEffect(() => {
@@ -59,6 +62,7 @@ export function Lesson({ topic, tacticalNote, contacts, played, week = [], markP
           <p className="m-0 text-caption text-ink-3">{t('playItRight:ofThisWeek', { n, total: week.length })}</p>
         </div>}
       </Reveal>
+      {badges}
       {call}
     </LessonBody>
     <Foot><Button size="lg" onClick={onLeave}>{t('playItRight:done')}</Button></Foot>

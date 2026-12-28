@@ -669,3 +669,50 @@ describe('TRAK-826: the coach gives homework', () => {
     expect(reads).not.toContain('/rest/v1/player_homework')
   }, 30_000)
 })
+
+// TRAK-1032: homework is offered by the player's age, so the day waits for the ages and says when they didn't load.
+describe("TRAK-1032: the players' ages", () => {
+  const AGES = `${SUPABASE_URL}/rest/v1/rpc/coach_player_birth_dates`
+  const born = () => HttpResponse.json([{ squad_player_id: 'pat', date_of_birth: daysFromNow(-5700) }])
+  const pat = () => screen.findByRole('button', { name: /^Pat Synthetic/ }, { timeout: 5000 })
+
+  it('the outline until they are in, with everything else there', async () => {
+    idpOn = true
+    let arrive = () => {}
+    const held = new Promise<void>(done => { arrive = done })
+    server.use(http.post(AGES, async () => { await held; return born() }))
+    renderApp('/coach/evaluation')
+    await waitFor(() => expect(reads).toContain('/rest/v1/rpc/coach_player_birth_dates'), { timeout: 5000 })
+    await expect(screen.findByRole('button', { name: /^Pat Synthetic/ }, { timeout: 1500 })).rejects.toThrow()
+    expect(screen.getByRole('status', { name: 'Loading your reports…' })).toBeInTheDocument()
+    arrive()
+    expect(await pat()).toBeInTheDocument()
+  }, 30_000)
+
+  it('a failed read says so, and Retry reads them again', async () => {
+    idpOn = true
+    let down = true
+    server.use(http.post(AGES, () => (down ? HttpResponse.json({ message: 'down' }, { status: 500 }) : born())))
+    renderApp('/coach/evaluation')
+    const retry = await screen.findByRole('button', { name: 'Retry' }, { timeout: 15_000 })
+    expect(screen.queryByRole('button', { name: /^Pat Synthetic/ })).toBeNull()
+    down = false
+    await user().click(retry)
+    expect(await pat()).toBeInTheDocument()
+  }, 30_000)
+
+  it('with idp off they are never read, and the day opens', async () => {
+    renderApp('/coach/evaluation')
+    expect(await pat()).toBeInTheDocument()
+    expect(reads).not.toContain('/rest/v1/rpc/coach_player_birth_dates')
+  }, 30_000)
+
+  it('a squad whose players have just left has no ages to wait for, and the day opens', async () => {
+    idpOn = true
+    // The squads were read a moment before the roster.
+    server.use(http.get(`${SUPABASE_URL}/rest/v1/squad_players`, ({ request }) =>
+      HttpResponse.json(new URL(request.url).searchParams.get('select') === 'age_group,status' ? [{ age_group: 'U16', status: 'active' }] : [])))
+    renderApp('/coach/evaluation')
+    expect(await screen.findByText('Nobody in U16 can get a report yet.', {}, { timeout: 5000 })).toBeInTheDocument()
+  }, 30_000)
+})

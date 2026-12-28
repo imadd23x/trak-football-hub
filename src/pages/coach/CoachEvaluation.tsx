@@ -70,8 +70,10 @@ export default function CoachEvaluation() {
   // TRAK-826: homework runs until the next report day, so none at the season's last; last time's shows under each band.
   // A failed read leaves last time's out, never the day.
   const homework = useCoachHomework(user?.id, idp.on)
-  // TRAK-1004: their ages, for the practices homework offers. Not read, the youngest's are offered.
+  // TRAK-1004: their ages, for the practices homework offers. TRAK-1032: the day waits for them, as without them
+  // everyone is offered only the youngest's. Not read with idp off or nobody in the squad, so then not waited for.
   const facts = usePlayerFacts(idp.on ? user?.id : undefined, roster.players.map(p => p.id))
+  const agesPending = idp.on && roster.players.length > 0 && facts.isPending
   const nextOn = plan && due?.dueOn
     ? evaluationDates({ startsOn: plan.starts_on, endsOn: plan.ends_on, every: rhythmOf(plan).every }).find(day => day > due.dueOn!) ?? null : null
   const homeworkUntil = idp.on ? nextOn : null
@@ -90,9 +92,9 @@ export default function CoachEvaluation() {
       <p className="text-caption text-ink-2">{t('seasonPlan:rdOpenAfterShare')}</p>
       <Button variant="secondary" onClick={() => navigate('/coach/season-plan')}>{t('nav:seasonPlan')}</Button>
     </div>
-  } else if (evaluations.failed || roster.error || held.isError || sent.isError || answers.isError) {
-    body = <LoadError what={t('seasonPlan:rdReportsWhat')} onRetry={() => { evaluations.retry(); roster.retry(); void held.refetch(); void sent.refetch(); void answers.refetch() }} />
-  } else if (!evaluations.ready || !mine || roster.isPending || held.isPending || sent.isPending || !idp.known || (!!plan.starts_on && answers.isPending)) {
+  } else if (evaluations.failed || roster.error || held.isError || sent.isError || answers.isError || facts.isError) {
+    body = <LoadError what={t('seasonPlan:rdReportsWhat')} onRetry={() => { evaluations.retry(); roster.retry(); void held.refetch(); void sent.refetch(); void answers.refetch(); if (facts.isError) void facts.refetch() }} />
+  } else if (!evaluations.ready || !mine || roster.isPending || held.isPending || sent.isPending || !idp.known || (!!plan.starts_on && answers.isPending) || agesPending) {
     body = <ReportsOutline label={t('seasonPlan:rdLoading')} player={!!playerId} />
   } else if (!due?.dueOn) {
     // TRAK-906: just sent, the day's card says so; otherwise when the next opens.

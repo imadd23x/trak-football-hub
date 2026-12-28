@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Check, ChevronRight } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
@@ -9,8 +9,9 @@ import { Arriving } from '@/components/trak/Outline'
 import { LoadError } from '@/components/trak/LoadError'
 import { CARD_EDGE, FOCUS, SectionLabel } from '@/components/trak/standard'
 import { DevelopmentTabs } from '@/components/player/DevelopmentTabs'
-import { PlayItRightOutline, TOPIC_ART, TOPIC_CARD } from '@/components/player/PlayerOutlines'
+import { PITCH_CARD, PlayItRightOutline, TOPIC_ART, TOPIC_CARD } from '@/components/player/PlayerOutlines'
 import { BallBar, PixelArt } from '@/components/player/play-it-right/PixelArt'
+import { StationPitch } from '@/components/player/play-it-right/StationPitch'
 import { NEVER_SAVED, ROUND_TITLE } from '@/components/player/play-it-right/round'
 import { AREA_BAND, maySee, topicById, topicDone, type AreaId, type Curriculum, type Topic } from '@/lib/library/curriculum'
 import { STATIONS } from '@/lib/library/play-it-right-stations'
@@ -21,9 +22,9 @@ import { cn } from '@/lib/utils'
 
 /* TRAK-1002 (Play It Right, new look 7/15, index TRAK-1011): Development › Play It Right on the new topics, for every
    player. This week: the next topic's art, how far they are on the ball bar, and the week's topics, the next one with
-   Play. All topics: an area at a time, under its six stations (TRAK-1018 puts those on a pitch). When you need it: the
-   safety topics, always there, even when the player's own data can't be read. A topic is done when all its rounds but
-   the practice are played. Private to the player: nothing here reaches a coach (Kostas, 5 Dec). */
+   Play. All topics: an area at a time, its stations on a pitch (TRAK-1018). When you need it: the safety topics, always
+   there, even when the player's own data can't be read. A topic is done when all its rounds but the practice are played.
+   Private to the player: nothing here reaches a coach (Kostas, 5 Dec). */
 
 type Played = ReadonlySet<string>
 const AREAS = Object.keys(STATIONS) as AreaId[]
@@ -69,26 +70,44 @@ function ThisWeek({ week, played }: { week: Topic[]; played: Played }) {
   </section>
 }
 
-/** Every topic this player may see, an area at a time, under its stations. It opens on `first`, or on the address's. */
-function AllTopics({ topics, player, played, first }: { topics: Curriculum; player: TopicPlayer; played: Played; first: AreaId }) {
+/** Down the pitch row by row, then left to right, as the eye goes: Tab goes the same way. */
+const reading = (a: { at: readonly [number, number] }, b: { at: readonly [number, number] }) =>
+  Math.round(a.at[1] / 10) - Math.round(b.at[1] / 10) || a.at[0] - b.at[0]
+
+/** TRAK-1018: every topic this player may see, an area at a time: its stations on a pitch, and the chosen one's topics
+ *  beside it on a laptop, under it on a phone. It opens on the address's station, else on the one with this week's
+ *  `next` topic, else on the first not finished. A station with nothing for this player isn't there. */
+function AllTopics({ topics, player, played, next }: { topics: Curriculum; player: TopicPlayer; played: Played; next?: Topic }) {
   const { t } = useTranslation()
   const [params, setParams] = useSearchParams()
-  const area = AREAS.find(a => a === params.get('area')) ?? first
+  const area = AREAS.find(a => a === params.get('area')) ?? next?.area ?? 'tec'
   const me = ageOf(player)
+  const stations = [...STATIONS[area]].sort(reading).map(station => {
+    const open = station.topics.map(id => topicById(topics, id)!).filter(topic => maySee(topic, me))
+    const counted = open.filter(topic => !topic.alwaysOpen)
+    return { station, topics: open, done: counted.filter(topic => topicDone(topic, played)).length, of: counted.length }
+  }).filter(s => s.topics.length > 0)
+  const now = stations.find(s => next && s.topics.includes(next))
+  const panel = useRef<HTMLElement>(null)
+  // Under the pitch on a phone the station's topics can be off the screen, and the tap would seem to do nothing.
+  const choose = (station: string) => {
+    setParams({ area, station }, { replace: true })
+    requestAnimationFrame(() => panel.current?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }))
+  }
+  const shown = stations.find(s => s.station.id === params.get('station')) ?? now ?? stations.find(s => s.done < s.of) ?? stations[0]
   return <section aria-labelledby="pir-all" className="grid gap-3">
     <SectionLabel id="pir-all">{t('playItRight:allTopics')}</SectionLabel>
-    <SegmentedControl className="justify-self-start" label={t('playItRight:area')} value={area} onValueChange={next => setParams({ area: next }, { replace: true })}
+    <SegmentedControl className="justify-self-start" label={t('playItRight:area')} value={area} onValueChange={to => setParams({ area: to }, { replace: true })}
       options={AREAS.map(a => ({ value: a, label: t(AREA_WORD[AREA_BAND[a]]) }))} />
-    <div className="grid items-start gap-4 laptop:grid-cols-2">
-      {STATIONS[area].map(station => {
-        const open = station.topics.map(id => topicById(topics, id)!).filter(topic => maySee(topic, me))
-        return open.length > 0 && <section key={station.id} aria-labelledby={`pir-${station.id}`} className={`${CARD_EDGE} pb-2 pt-5`}>
-          <div className="px-5 pb-1 laptop:px-6"><SectionLabel as="h3" id={`pir-${station.id}`}>{t(`playItRight:station.${station.id}`)}</SectionLabel></div>
-          <ul className="m-0 list-none divide-y divide-line p-0">
-            {open.map(topic => <TopicRow key={topic.id} topic={topic} done={topicDone(topic, played)} line={topic.idea} />)}
-          </ul>
-        </section>
-      })}
+    <div className={`${CARD_EDGE} ${PITCH_CARD}`}>
+      <StationPitch label={t('playItRight:stationsOf', { area: t(AREA_WORD[AREA_BAND[area]]) })} stations={stations} chosen={shown.station.id}
+        now={now?.station.id} panel="pir-station" onChoose={choose} />
+      <section ref={panel} id="pir-station" aria-labelledby="pir-station-name" className="scroll-mb-28 self-start pb-2 pt-5 laptop:scroll-mb-0 laptop:pt-6">
+        <div className="px-5 pb-1 laptop:px-6"><SectionLabel as="h3" id="pir-station-name">{t(`playItRight:station.${shown.station.id}`)}</SectionLabel></div>
+        <ul className="m-0 list-none divide-y divide-line p-0">
+          {shown.topics.map(topic => <TopicRow key={topic.id} topic={topic} done={topicDone(topic, played)} line={topic.idea} />)}
+        </ul>
+      </section>
     </div>
   </section>
 }
@@ -125,7 +144,7 @@ export default function PlayItRight() {
       <Arriving outline={<PlayItRightOutline />}>{!unread && !week ? <PlayItRightOutline /> : <div className="grid gap-6 laptop:gap-8">
         {unread ? <LoadError what={t('playItRight:tab')} onRetry={() => void unread.refetch()} retrying={unread.isFetching} /> : <>
           <ThisWeek week={week!} played={played} />
-          <AllTopics topics={curriculum.data!} player={player.data!} played={played} first={week!.find(topic => !topicDone(topic, played))?.area ?? 'tec'} />
+          <AllTopics topics={curriculum.data!} player={player.data!} played={played} next={week!.find(topic => !topicDone(topic, played))} />
         </>}
         {curriculum.data && <WhenYouNeedIt topics={curriculum.data} />}
       </div>}</Arriving>

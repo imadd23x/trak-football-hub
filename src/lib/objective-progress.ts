@@ -1,6 +1,5 @@
 import { i18n } from '@/lib/i18n'
 import type { Band } from '@/lib/self-reflection'
-import type { HomeworkId } from '@/lib/training/library/homework'
 
 /* TRAK-365 (Season plan 17/18, spec TRAK-348): objectives in the evaluation. Each open objective of an evaluated player
    gets Not yet, Some progress or On track; Met closes it. Home groups the players by their worst open objective's latest
@@ -49,7 +48,8 @@ export const STATUS_ORDER: PlayerProgress['status'][] = ['not_yet', 'some_progre
 
 /** TRAK-826: homework for a band rated low: one drill, 1 to 3 times a week, until the next report day. TRAK-841: or the
  *  coach's own, a name and what to do. */
-export type HomeworkPick = ({ drill: HomeworkId } | { title: string; steps: string }) & { per_week: 1 | 2 | 3 }
+/** TRAK-1004: `drill` is a practice's id (a topic's) since step 13; a draft from before may hold an old drill's. */
+export type HomeworkPick = ({ drill: string } | { title: string; steps: string }) & { per_week: 1 | 2 | 3 }
 
 /** What the evaluation sends for one player: how each open objective is going, the coach's own new ones, and homework
  *  by band. */

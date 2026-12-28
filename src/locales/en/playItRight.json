@@ -7,6 +7,8 @@
   "topicsThisWeek": "Topics this week",
   "ofThisWeek": "{{n}} of {{total}} this week",
   "fullWeek": "Full week",
+  "stationsOf": "{{area}} stations",
+  "stationDone": "{{name}}, {{n}} of {{total}} done",
   "station": {
     "touch": "Touch",
     "onTheBall": "On the ball",

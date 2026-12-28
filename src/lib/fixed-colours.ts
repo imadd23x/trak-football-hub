@@ -36,6 +36,18 @@ export const PITCH = {
   zone: 'rgb(255 255 255 / 0.16)',
   middle: 'rgb(255 255 255 / 0.14)',
 } as const
+/** TRAK-1018: Play It Right's pitch of stations, from the mockup: its grass, the boot colour of a station's name and the
+ *  chalk of its words and ring (pitch-art/ draws with the same two). A pitch is green in every theme. Set on the pitch
+ *  as variables, so its classes say var(--pitch-boot) and the like. */
+export const STATION_PITCH = {
+  '--pitch-grass': '#226848',
+  '--pitch-boot': '#0f2e24',
+  '--pitch-chalk': '#f4f8f1',
+  /** Under a prop, under a station's count, and behind the chosen station. */
+  '--pitch-shadow': 'rgb(15 46 36 / 0.35)',
+  '--pitch-dark': 'rgb(15 46 36 / 0.9)',
+  '--pitch-chosen': 'rgb(15 46 36 / 0.28)',
+} as CSSProperties
 /** TRAK-929 (19 Dec mockup): each kind's dot on the Drills tab and in its builder: Get ready brown, Technical slate, Skill
  *  green, Game related clay. (Were TRAK-387's three tiles, which left Drills.) The same in every theme. */
 export const PRACTICE_KIND_COLOURS = { warmup: '#8C7457', technical: '#566F82', skill: '#2F7A55', game: '#9A5B3F' } as const

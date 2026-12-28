@@ -48,6 +48,8 @@ const region = (name: string) => screen.findByRole('region', { name }, { timeout
 const names = (el: HTMLElement) => within(el).getAllByRole('link').map(a => a.querySelector('.text-body')!.textContent)
 const done = (el: HTMLElement) => within(el).queryAllByText('Done').map(d => d.closest('a')!.querySelector('.text-body')!.textContent)
 const area = (name: string) => within(screen.getByRole('group', { name: 'Area' })).getByRole('button', { name })
+/** TRAK-1018: an area's stations, on its pitch. */
+const stations = (of: string) => within(screen.getByRole('list', { name: `${of} stations` })).getAllByRole('button')
 
 afterEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear() })
 
@@ -104,24 +106,32 @@ describe('TRAK-1002: this week', () => {
 describe('TRAK-1002: all topics', () => {
   it('every topic this player may see, once, under its station; none they may not, and no empty station', async () => {
     open('', { age: 9 })
-    const all = await region('All topics'), seen: string[] = []
+    await region('All topics')
+    const seen: string[] = []
     for (const name of ['Technical', 'Tactical', 'Physical', 'Attitude']) {
       await userEvent.click(area(name))
       expect(area(name)).toHaveAttribute('aria-pressed', 'true')
-      seen.push(...names(all) as string[])
+      for (const station of stations(name)) {
+        await userEvent.click(station)
+        const its = names(await region(station.getAttribute('aria-label')!.split(',')[0])) as string[]
+        expect(its).not.toEqual([])
+        seen.push(...its)
+      }
     }
     const may = c.topics.filter(t => t.minAge <= 9 && !t.keepersOnly).map(t => t.name)
     expect([...seen].sort()).toEqual([...may].sort())
     await userEvent.click(area('Technical'))
-    expect(within(all).getAllByRole('heading', { level: 3 }).map(h => h.textContent)).toEqual(['Touch', 'On the ball', 'Passing', 'Shooting'])
+    expect(stations('Technical').map(b => b.getAttribute('aria-label')))
+      .toEqual(['On the ball, 0 of 3 done', 'Shooting, 0 of 1 done', 'Touch, 0 of 3 done', 'Passing, 0 of 1 done'])
   }, 30_000)
 
-  it('opens on the next topic\'s area; the area chosen is in the address, so coming back from a topic keeps it', async () => {
+  it('opens on the next topic\'s area; the area and the station chosen are in the address, so coming back from a topic keeps them', async () => {
     open('', { played: rounds('tec05') })
     await region('All topics')
     expect(area('Tactical')).toHaveAttribute('aria-pressed', 'true')
     await userEvent.click(area('Physical'))
     expect(window.location.search).toBe('?area=phy')
+    await userEvent.click(screen.getByRole('button', { name: /^Sleep and food,/ }))
     await userEvent.click(within(await region('Sleep and food')).getByRole('link', { name: /^Sleep/ }))
     await screen.findByRole('article', { name: 'Sleep' })
     await userEvent.click(screen.getByRole('link', { name: 'Play It Right' }))

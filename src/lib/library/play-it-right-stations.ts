@@ -1,8 +1,8 @@
 import type { AreaId } from './curriculum'
 
 /* TRAK-1002 (Play It Right, new look 7/15, index TRAK-1011): each area's six stations, from the mockup signed off on
-   25 Dec. Every topic sits under one. The name is playItRight:station.<id>. `art` (a prop) and `at` (across and down
-   the pitch, in %) are for the pitch, TRAK-1018. */
+   25 Dec. Every topic sits under one. The name is playItRight:station.<id>. TRAK-1018: `art` is its prop (pitch-art/)
+   and `at` its place on the pitch, across and down, in %. */
 
 export const STATIONS = {
   tec: [
@@ -38,3 +38,7 @@ export const STATIONS = {
     { id: 'offThePitch', art: 'bagkit', at: [73, 82], topics: ['att12', 'att15', 'att17'] },
   ],
 } as const satisfies Record<AreaId, readonly { id: string; art: string; at: readonly [number, number]; topics: readonly string[] }[]>
+
+/** The station a topic sits under. */
+export const stationOf = ({ id, area }: { id: string; area: AreaId }) =>
+  STATIONS[area].find(station => (station.topics as readonly string[]).includes(id))?.id

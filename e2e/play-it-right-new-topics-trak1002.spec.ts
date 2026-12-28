@@ -70,6 +70,13 @@ const wrongs = (page: Page) => page.evaluate(() => {
     if (r.left < 0 || r.right > innerWidth + 0.5 || el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline') wrong.push(`${el.textContent} is cut`)
     if (el.matches('li a, li button') && r.height < 44) wrong.push(`${el.textContent} is ${r.height} px high`)
   }
+  // TRAK-1018: on the pitch, no station's name or count runs into another station's, or off the grass.
+  const stations = [...main.querySelectorAll('[aria-controls="pir-station"]')], grass = stations[0].closest('ol')!.parentElement!.getBoundingClientRect()
+  const words = stations.flatMap(station => [...station.querySelectorAll(':scope > span:not([aria-hidden])')].map(el => ({ station, text: el.textContent, r: el.getBoundingClientRect() })))
+  for (const a of words) {
+    if (a.r.left < grass.left || a.r.right > grass.right || a.r.bottom > grass.bottom) wrong.push(`${a.text} is off the pitch`)
+    for (const b of words) if (a.station !== b.station && a.r.left < b.r.right && b.r.left < a.r.right && a.r.top < b.r.bottom && b.r.top < a.r.bottom) wrong.push(`${a.text} runs into ${b.text}`)
+  }
   return wrong
 })
 
@@ -95,7 +102,7 @@ for (const [size, width, height] of [['small-phone', 360, 640], ['phone', 390, 8
       // It slides into view.
       await page.waitForTimeout(400)
       wrong.push(...(await wrongs(page)).map(w => `${i}: ${w}`))
-      if (i === 0) await page.screenshot({ path: `test-results/trak1002-${size}-${language}.png`, fullPage: true })
+      await page.screenshot({ path: `test-results/trak1018-${size}-${language}-${i}.png`, fullPage: true })
     }
     expect(wrong).toEqual([])
     expect(unexpected).toEqual([])
@@ -144,6 +151,25 @@ test('a new player\'s first visit, on a phone and a laptop', async ({ page, cont
   expect(unexpected).toEqual([])
 })
 
+test('a station tapped on a phone brings its topics into view, clear of the tab bar; on a laptop nothing moves (TRAK-1018)', async ({ page, context }) => {
+  const unexpected: string[] = []
+  await backend(context, unexpected, { position: 'Midfielder' })
+  for (const [width, height] of [[360, 640], [1440, 900]] as const) {
+    await page.setViewportSize({ width, height })
+    await page.goto(PLAY_IT_RIGHT)
+    const pitch = page.getByRole('list', { name: 'Technical stations' }), last = page.locator('#pir-station li').last()
+    await expect(pitch).toBeVisible({ timeout: 15_000 })
+    const shooting = pitch.getByRole('button', { name: /^Shooting,/ })
+    await shooting.evaluate(el => el.scrollIntoView({ block: 'center' }))
+    const before = await page.evaluate(() => scrollY)
+    await shooting.click()
+    await expect(page.locator('#pir-station-name')).toHaveText('Shooting')
+    if (width < 1024) await expect.poll(async () => (await last.boundingBox())!.y + (await last.boundingBox())!.height).toBeLessThan((await page.locator('[data-floating-bar]').boundingBox())!.y)
+    else { await page.waitForTimeout(500); expect(await page.evaluate(() => scrollY)).toBe(before) }
+  }
+  expect(unexpected).toEqual([])
+})
+
 test('a player of 9 sees only what they may, and no station with nothing in it', async ({ page, context }) => {
   const unexpected: string[] = []
   await backend(context, unexpected, { born: `${new Date().getUTCFullYear() - 9}-01-01`, position: 'Defender' })
@@ -153,7 +179,11 @@ test('a player of 9 sees only what they may, and no station with nothing in it',
   for (const area of ['Technical', 'Tactical', 'Physical', 'Attitude']) {
     await all.getByRole('button', { name: area }).click()
     await expect(all.getByRole('button', { name: area })).toHaveAttribute('aria-pressed', 'true')
-    seen.push(...await all.locator('li .text-body').allTextContents())
+    for (const station of await all.locator('[aria-controls="pir-station"]').all()) {
+      await station.click()
+      await expect(station).toHaveAttribute('aria-pressed', 'true')
+      seen.push(...await all.locator('#pir-station li .text-body').allTextContents())
+    }
     expect(await all.locator('section:not(:has(li))').count()).toBe(0)
   }
   expect(seen.sort()).toEqual(TOPICS.filter(t => t.minAge <= 9 && !t.keepersOnly).map(t => t.name).sort())

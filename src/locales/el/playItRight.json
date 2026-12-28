@@ -7,6 +7,8 @@
   "topicsThisWeek": "Θέματα αυτής της εβδομάδας",
   "ofThisWeek": "{{n}} από {{total}} αυτή την εβδομάδα",
   "fullWeek": "Γεμάτη εβδομάδα",
+  "stationsOf": "Σταθμοί: {{area}}",
+  "stationDone": "{{name}}, {{n}} από {{total}} έγιναν",
   "station": {
     "touch": "Επαφή",
     "onTheBall": "Με την μπάλα",

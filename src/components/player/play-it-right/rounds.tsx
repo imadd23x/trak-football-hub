@@ -3,8 +3,9 @@ import { Check, X } from 'lucide-react'
 import { Button } from '@/components/arc/button/button'
 import { CardStack } from '@/components/arc/card-stack/card-stack'
 import { ReorderableList } from '@/components/arc/reorderable-list/reorderable-list'
-import { useTranslation } from '@/lib/i18n'
+import { useLanguage, useTranslation } from '@/lib/i18n'
 import type { RoundOf } from '@/lib/library/curriculum'
+import { cn } from '@/lib/utils'
 import { DoRound } from './DoRound'
 import { GuessRound } from './GuessRound'
 import { Foot } from './LessonScreen'
@@ -116,6 +117,8 @@ function FillRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps<
 function SwipeRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps<RoundOf<'swipe'>>) {
   const { t } = useTranslation()
   const [left, right] = round.labels
+  // TRAK-1006: on a phone the big letters are for English only. Greek has more and longer words, and they ran off the card.
+  const big = useLanguage().language === 'en'
   // The pile, top first; a card that comes back joins the end as a new one.
   const [pile, setPile] = useState(() => round.cards.map((_, card) => ({ card, again: false })))
   const [sorted, setSorted] = useState(0)
@@ -154,7 +157,7 @@ function SwipeRound({ round, topic, tacticalNote, onFinish, onNext }: RoundProps
       </div>
       <CardStack items={pile} getKey={item => String(pile.indexOf(item))} getLabel={({ card }) => round.cards[card].text}
         labels={{ left, right }} placeButtons={buttons => <Foot>{buttons}</Foot>} label={t('playItRight:swipeHow', { right, left })} onDecide={decide}
-        renderCard={({ card }, up) => <div className="grid h-full content-center bg-brand p-5 font-kit kit-row leading-[1.05] [@media(min-height:760px)]:kit-card text-balance text-on-brand">
+        renderCard={({ card }, up) => <div className={cn('grid h-full content-center bg-brand p-5 font-kit kit-row leading-[1.05] text-balance text-on-brand', big ? '[@media(min-height:760px)]:kit-card' : 'tablet:[@media(min-height:760px)]:kit-card')}>
           {up && round.cards[card].text}</div>}
         empty={<Reveal className="grid h-full content-center justify-items-center gap-1 text-center">
           <span className="font-kit kit-card leading-none tabular-nums text-ink">{result}</span>

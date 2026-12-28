@@ -4,7 +4,8 @@ import type { RoundOf, Topic } from '@/lib/library/curriculum'
 
 /* What every kind of round shares, beside its parts (parts.tsx). */
 
-export const ROUND_TITLE = 'm-0 font-kit kit-card leading-none text-balance text-ink focus:outline-none'
+/** TRAK-1006: a word wider than the phone (Greek has longer ones) goes on to a new line instead of off the screen. */
+export const ROUND_TITLE = 'm-0 font-kit kit-card leading-none text-balance text-ink [overflow-wrap:anywhere] focus:outline-none'
 /** The pixel player's box: the art draws its own sky to the edges. */
 export const ART = 'h-[190px] rounded-2xl tablet:h-[260px]'
 /** Ask for help: nothing of it is ever saved. */

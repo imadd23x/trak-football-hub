@@ -1,6 +1,16 @@
 import { maySee, topicById, weekOf, type Curriculum, type Topic } from '@/lib/library/curriculum'
 import { planWeek } from '@/lib/play-it-right-player'
 
+/** What the database puts before a homework's name in its title. */
+export const PREFIX = 'Play It Right: '
+
+/** TRAK-1006: a homework's title is stored in English, whatever the coach reads, so everyone sees it in their own
+ *  language: here it is in the language of `c`. As stored when it isn't a topic's, or until the topics are in. */
+export function topicTitle(title: string, c: Curriculum | undefined): string {
+  const topic = title.startsWith(PREFIX) ? c?.topics.find(t => t.english === title.slice(PREFIX.length)) : undefined
+  return topic ? PREFIX + topic.name : title
+}
+
 /* TRAK-1003 (Play It Right, new look 11/15): a coach sends one of the new topics. What New task offers, and what it
    never sends; the database checks the send itself (send_play_it_right_topic). */
 

@@ -61,7 +61,7 @@ const WHY_MAX = 90
 
 /** One topic as homework: every round of it, and the line on why it helps when there is one. */
 const sendTopic = (squad: string, player: string | null, topic: Topic, why: string, day: string) => supabase.rpc('send_play_it_right_topic', {
-  p_squad: squad, p_squad_player_id: player, p_topic: topic.id, p_topic_name: topic.name, p_due_on: day,
+  p_squad: squad, p_squad_player_id: player, p_topic: topic.id, p_topic_name: topic.english ?? topic.name, p_due_on: day,
   p_round_ids: topic.rounds.map(round => round.id), ...(why ? { p_why_line: why } : {}),
 })
 

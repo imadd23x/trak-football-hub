@@ -1,5 +1,7 @@
 /* The dim follows the sheet's position in JS; only its color lives here. */
-.overlay { position: fixed; inset: 0; z-index: 50; background: oklch(16% 0 0 / .34); }
+/* Trak (TRAK-1003): 51, as the sheet and the card are, so a pop-up opened from another one (All topics over Create's)
+   dims the one under it too: on one level, what opened last is on top. */
+.overlay { position: fixed; inset: 0; z-index: 51; background: oklch(16% 0 0 / .34); }
 :global(:root[data-theme="dark"]) .overlay { background: oklch(0% 0 0 / .52); }
 /* While it leaves, nothing underneath is blocked and the sheet cannot be grabbed again.
    Radix sets pointer-events: auto inline on the overlay, so only !important lets a click reach the trigger and reverse the exit. */

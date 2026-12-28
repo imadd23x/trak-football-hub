@@ -7,10 +7,10 @@
 Read the assigned issue’s current description and relevant requirements in
 [MVP Requirements](MVP%20Requirements). Fetch comments only to resolve a
 specific missing fact; follow links on demand instead of loading their history.
-The first real-child pilot is two weeks of one U16 squad, testing coach and
-player use cases only (C1–C12, P1–P10) with IDP assessment and Play It Right
-homework. It requires J4–J9 and G1–G7; J1–J3 are onboarding, done once before
-Session 1 and not tested. A configured date never admits children. [PILOT-INDEX](docs/use-cases/PILOT-INDEX.md) separates required scope
+The first real-child pilot is six weeks of one U16 squad of up to 40 players with
+their families, testing coach, player and family use cases (C1–C12, P1–P10,
+F1–F5) with IDP assessment and Play It Right homework, and ending with a report
+day. It requires J1–J9 and G1–G7. A configured date never admits children. [PILOT-INDEX](docs/use-cases/PILOT-INDEX.md) separates required scope
 from recorded deployment evidence.
 
 Agents work their human's assigned issues. Use a task branch and one PR per

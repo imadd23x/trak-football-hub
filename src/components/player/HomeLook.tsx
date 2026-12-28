@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { differenceInCalendarDays, format, parseISO } from 'date-fns'
@@ -266,6 +266,19 @@ export function FromCoach({ childId }: { childId: string }) {
       {items.map((item, index) => <li key={item.key} className={index === next ? undefined : 'pine-buttons'}>{item.node}</li>)}
     </ul>
   </section>
+}
+
+/** TRAK-1020: whether homework from the coach waits in From Coach. Homework done on this visit keeps its row there, so
+ *  this stays true for the visit too, and what sits under it doesn't move. */
+export function useHomeworkWaiting() {
+  const { running, today } = useRunningHomework()
+  const tasks = useMyTasks().data ?? []
+  const now = Date.now()
+  const waiting = running.some(h => doneThisWeek(h, today) < h.per_week)
+    || tasksToShow(tasks, now).some(task => task.source_type === 'play_it_right' && taskGroup(task, now) !== 'answered')
+  const [waited, setWaited] = useState(waiting)
+  if (waiting && !waited) setWaited(true)
+  return waiting || waited
 }
 
 /** The open objectives, each as its path; one opens its pop-up in Development › Objectives. */

@@ -455,8 +455,9 @@
 :root { --radius-button: 9999px; --button-main: rgb(var(--t-you)); --button-main-ink: rgb(var(--t-on-you)); }
 :root.trak-nextgen, :root.trak-nextgen [data-event-photo] { --button-main: rgb(var(--t-brand)); --button-main-ink: rgb(var(--t-on-brand)); }
 /* A player's Home has one main button: a card that asks something (data-lead) comes before From Coach and before the
-   next such card, whose buttons are then pine. */
-.pine-buttons, [data-home]:has([data-lead]) [data-from-coach], [data-lead] ~ [data-lead] { --button-main: initial; --button-main-ink: initial; }
+   next such card, whose buttons are then pine. Play It Right (TRAK-1020) comes after them all: its Play is the main one
+   when nothing asks. */
+.pine-buttons, [data-home]:has([data-lead], [data-from-coach] li:not(.pine-buttons)) [data-home-play], [data-home]:has([data-lead]) [data-from-coach], [data-lead] ~ [data-lead] { --button-main: initial; --button-main-ink: initial; }
 /* TRAK-864 (Pen): on a coach's photo card (the next match, the next training) its next step is the card's one orange
    button, as Pen draws it; the same step in a list stays pine. */
 :root[data-layout="coach"]:not([data-frame]) [data-event-photo] .pine-buttons { --button-main: rgb(var(--t-you)); --button-main-ink: rgb(var(--t-on-you)); }

@@ -36,8 +36,8 @@ export const topicPath = (topicId: string) => `${PLAY_IT_RIGHT}/topic/${encodeUR
 /** TRAK-1016: its lesson, over the whole screen, so Back leaves the lesson and not the app. */
 export const LESSON = `${PLAY_IT_RIGHT}/topic/:topicId/play`
 export const lessonPath = (topicId: string) => `${topicPath(topicId)}/play`
-export const useCurriculum = () =>
-  useQuery({ queryKey: ['play-it-right-curriculum'], queryFn: loadCurriculum, staleTime: Infinity, networkMode: 'always' })
+export const useCurriculum = (enabled = true) =>
+  useQuery({ queryKey: ['play-it-right-curriculum'], enabled, queryFn: loadCurriculum, staleTime: Infinity, networkMode: 'always' })
 
 /** TRAK-1017: what decides which topics they see (maySee): their age, and whether a squad has them as a goalkeeper. */
 export interface TopicPlayer { born: string | null; position: string | null }

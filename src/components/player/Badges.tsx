@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
@@ -14,13 +14,14 @@ import {
 } from '@/lib/badges'
 import { BADGE_EDGE, BADGE_METAL } from '@/lib/fixed-colours'
 import { frontNow, pinFront, pinsWork, turnPin } from '@/components/player/badge-pin'
+import { Reveal } from '@/components/player/play-it-right/Reveal'
 import { useTranslation } from '@/lib/i18n'
 import { CARD, CARD_EDGE, RowButton } from '@/components/trak/standard'
 
 /* TRAK-835 (IDP 25/27, index TRAK-810): the badges on My card and Home, where the academy's badges switch is on (the
    player only; the counts are TRAK-834's). My card: how many of all, Next up, then every badge by set; a badge opens its
    sheet. Home: each new badge (earned, not opened yet) until it's opened, else the last four and how many. The welcome to
-   a squad shows Kick-off. */
+   a squad shows Kick-off, and the end of a Play It Right lesson each of its badges the lesson earned (TRAK-1021). */
 
 const badgeArt = import.meta.glob<string>(
   ['./badge-art/*.webp', './badge-art/monthly/*.webp'],
@@ -117,12 +118,26 @@ function Grid({ badges, counts, onOpen }: { badges: readonly Badge[]; counts: Ba
   </div>
 }
 
-function BadgeSheet({ badge, counts, onClose }: { badge: Badge | null; counts: BadgeCounts; onClose: () => void }) {
+/** A badge just earned, to open. `large` at the end of a lesson. */
+function NewBadge({ badge, large, onOpen }: { badge: Badge; large?: boolean; onOpen: (badge: Badge) => void }) {
+  const { t } = useTranslation()
+  return <RowButton onClick={() => onOpen(badge)} className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-raised focus-visible:bg-raised">
+    <BadgeMark badge={badge} size={large ? 72 : 56} />
+    <span className="grid min-w-0 flex-1 gap-0.5">
+      <span className="text-caption text-ink-3">{t('badges:newBadge')}</span>
+      <span className={`${large ? 'text-heading' : 'text-body'} font-medium text-ink`}>{t(name(badge))}</span>
+    </span>
+    <ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
+  </RowButton>
+}
+
+/** `returnFocusTo`: what opened it, where that is still there when it closes. */
+function BadgeSheet({ badge, counts, onClose, returnFocusTo }: { badge: Badge | null; counts: BadgeCounts; onClose: () => void; returnFocusTo?: RefObject<HTMLElement | null> }) {
   const { t } = useTranslation()
   const on = !!badge && earned(badge, counts)
   const steps = badge ? stepsOf(badge, counts) : []
   const need = (by: Step['by']) => steps.find(step => step.by === by)?.of
-  return <BottomSheet className="arc" detents={[0.62]} open={!!badge} onOpenChange={open => { if (!open) onClose() }} title={badge ? t(`badges:set_${badge.set}`) : ''}>
+  return <BottomSheet className="arc" detents={[0.62]} open={!!badge} onOpenChange={open => { if (!open) onClose() }} returnFocusTo={returnFocusTo} title={badge ? t(`badges:set_${badge.set}`) : ''}>
     {badge && <div className="grid justify-items-center gap-3.5 px-2 pb-2.5 pt-5 text-center [perspective:900px]">
       <BadgeMark key={badge.id} badge={badge} on={on} size={176} turn date={earnedOn(badge, counts)} />
       <p className="m-0 font-kit kit-card uppercase leading-none text-ink">{t(name(badge))}</p>
@@ -135,9 +150,9 @@ function BadgeSheet({ badge, counts, onClose }: { badge: Badge | null; counts: B
 }
 
 /** The player's badges where the switch is on. The first time they show, the ones already earned count as seen. */
-function usePlayerBadges() {
+function usePlayerBadges(enabled = true) {
   const { user } = useAuth()
-  const read = useBadgeCounts(user?.id, useFamilyFeature('badges'))
+  const read = useBadgeCounts(user?.id, useFamilyFeature('badges') && enabled)
   const [open, setOpen] = useState<Badge | null>(null)
   const counts = read.data
   // ponytail: on a new device whose seen marks haven't arrived yet this counts what's earned as seen, so a badge not yet
@@ -162,16 +177,7 @@ export function HomeBadges() {
       const got = BADGES.filter(badge => earned(badge, counts)), total = badgesIn(counts).length
       return <>
         {fresh.length ? <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${CARD_EDGE}`}>
-          {fresh.map(badge => <li key={badge.id}>
-            <RowButton onClick={() => show(badge)} className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-raised focus-visible:bg-raised">
-              <BadgeMark badge={badge} size={56} />
-              <span className="grid min-w-0 flex-1 gap-0.5">
-                <span className="text-caption text-ink-3">{t('badges:newBadge')}</span>
-                <span className="text-body font-medium text-ink">{t(name(badge))}</span>
-              </span>
-              <ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
-            </RowButton>
-          </li>)}
+          {fresh.map(badge => <li key={badge.id}><NewBadge badge={badge} onOpen={show} /></li>)}
         </ul>
           : <Link to="/player/card" aria-label={`${t('badges:title')}, ${t('badges:of', { n: got.length, total })}`}
             className={`${CARD_EDGE} flex items-center gap-3 px-5 py-3 hover:bg-raised focus-visible:bg-raised focus-visible:outline-none`}>
@@ -214,6 +220,25 @@ export function CardBadges() {
       </div>}
     </Section>
   </section>
+}
+
+/** TRAK-1021: the Play It Right badges a lesson earned, for its end, each until they leave; null when there are none.
+ *  Called from the lesson's start, so it knows which they had. Not `enabled`: nothing is asked for. */
+export function useLessonBadges(enabled: boolean) {
+  const { read: { data: counts }, open, show, close } = usePlayerBadges(enabled)
+  const [had, setHad] = useState<ReadonlySet<string>>()
+  const opener = useRef<HTMLElement | null>(null)
+  const set = counts ? badgesIn(counts).filter(badge => badge.set === 'pir') : []
+  if (counts && set.length && !had) setHad(new Set(set.filter(badge => earned(badge, counts)).map(badge => badge.id)))
+  const won = had && counts ? set.filter(badge => earned(badge, counts) && !had.has(badge.id)) : []
+  if (!counts || !won.length) return null
+  // After the cheer has started.
+  return <Reveal delay={0.9} className="grid gap-3">
+    {won.map(badge => <div key={badge.id} className={`${CARD_EDGE} overflow-hidden`}>
+      <NewBadge badge={badge} large onOpen={badge => { opener.current = document.activeElement as HTMLElement | null; show(badge) }} />
+    </div>)}
+    <BadgeSheet badge={open} counts={counts} onClose={close} returnFocusTo={opener} />
+  </Reveal>
 }
 
 /** The welcome to a squad: Kick-off, the player's first badge. */

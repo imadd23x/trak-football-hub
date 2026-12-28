@@ -53,7 +53,7 @@ export function useTopicIdeas(coachId: string | undefined, squad: string, player
     /** After a send: what is open has changed. */
     sentNow: () => void open.refetch() }
   if (failed || !curriculum.data || !fits.data || plan.data === undefined || !objectives.data || !born.data || !open.data) {
-    return { ...base, ready: false as const, label: '', ideas: [] as SuggestedTopic[], sent: () => false }
+    return { ...base, ready: false as const, label: '', ideas: [] as SuggestedTopic[], sent: () => false, curriculum: undefined, reader: undefined }
   }
 
   const ageOf = (player: Player) => { const day = born.data.get(player.id); return day ? ageFromDateOfBirth(day) : player.age }
@@ -61,10 +61,13 @@ export function useTopicIdeas(coachId: string | undefined, squad: string, player
   const fitsOf = (title: string) => { const key = objectiveKey(title); return key ? fits.data[key] : undefined }
   const objective = to ? objectives.of(to.id).find(o => fitsOf(o.title)) : undefined
   const ofObjective = (objective ? fitsOf(objective.title)! : []).map(fit => ({ topic: fit.topic, why: fit[language] }))
+  const reader = to ? { age: ageOf(to), position: to.position } : squadAs(players.map(ageOf))
   return {
     ...base, ready: true as const,
     label: objective ? i18n.t('coachTasks:forObjective', { objective: shownObjective(objective.title) }) : i18n.t('coachTasks:thisWeeksTopics'),
-    ideas: topicIdeas(curriculum.data, week, to ? { age: ageOf(to), position: to.position } : squadAs(players.map(ageOf)), !!to, ofObjective),
+    ideas: topicIdeas(curriculum.data, week, reader, !!to, ofObjective),
     sent: (topic: string) => stillOpen(open.data, topic, to?.id ?? null),
+    /** For All topics: every topic, and who they'd go to. */
+    curriculum: curriculum.data, reader,
   }
 }

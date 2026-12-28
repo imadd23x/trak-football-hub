@@ -35,10 +35,17 @@ export const squadWeek = (startsOn: string | null | undefined, today: string) =>
 export const squadAs = (ages: (number | null)[]): Reader =>
   ({ age: ages.length && ages.every(age => age != null) ? Math.min(...(ages as number[])) : null, position: null })
 
-/** Whether a topic can go to them: not one that is never homework, not above their age, Goalkeeping to a goalkeeper
- *  only, and a whole-squad topic never to one player. */
+/** Whether All topics lists a topic for them: not one that is never homework, not above their age, Goalkeeping to a
+ *  goalkeeper only. */
+export const listed = (topic: Topic, reader: Reader) => topic.homework !== 'none' && maySee(topic, reader)
+
+/** Why a topic listed can't go to them, as its word in coachTasks: a whole-squad topic to one player, or one still open. */
+export const whyNot = (topic: Topic, onePlayer: boolean, sent: boolean) =>
+  onePlayer && topic.homework === 'squad' ? 'wholeSquadOnly' as const : sent ? 'alreadySent' as const : null
+
+/** Whether a topic can go to them: listed, and a whole-squad topic never to one player. */
 export const sendable = (topic: Topic, reader: Reader, onePlayer: boolean) =>
-  topic.homework !== 'none' && maySee(topic, reader) && !(onePlayer && topic.homework === 'squad')
+  listed(topic, reader) && !(onePlayer && topic.homework === 'squad')
 
 /** What New task suggests. With `fits` (an objective's three, TRAK-1015): those they can be sent, made up to three
  *  from the week's. Without: the week's own (a goalkeeper's Goalkeeping first), each with the topic's line. */

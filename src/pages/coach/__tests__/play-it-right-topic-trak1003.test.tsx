@@ -8,7 +8,7 @@ import { rpc, rpcRows, table } from '../../../../tests/msw/supabase'
 import { pickDate } from '../../../../tests/support/arc-pickers'
 import { localTodayISO } from '@/lib/event-time'
 import { i18n } from '@/lib/i18n'
-import { loadCurriculum, topicById, type Curriculum } from '@/lib/library/curriculum'
+import { loadCurriculum, topicById, type Curriculum, type RoundOf } from '@/lib/library/curriculum'
 import fits from '@/lib/library/objective-topics.json'
 import objectives from '@/locales/en/objectives.json'
 
@@ -82,7 +82,11 @@ describe('TRAK-1003: a coach sends a topic', { timeout: 20_000 }, () => {
     expect(why().value).toBe(topicById(c, 'tec05')!.idea)
     expect(screen.queryByRole('combobox', { name: 'Part' })).toBeNull()
     await pickDate(userEvent.setup(), 'Due', localTodayISO())
-    expect(within(screen.getByTestId('task-preview')).getByText(`Play It Right: ${name('tec05')}`)).toBeInTheDocument()
+    // The preview is the player's homework row: the topic, the coach's line and Play.
+    const preview = within(screen.getByTestId('task-preview'))
+    expect(preview.getByRole('link', { name: name('tec05') })).toBeInTheDocument()
+    expect(preview.getByText(topicById(c, 'tec05')!.idea)).toBeInTheDocument()
+    expect(preview.getByRole('button', { name: `Play: ${name('tec05')}` })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Send' }))
     await waitFor(() => expect(sent).toEqual([{
       p_squad: 'U16', p_squad_player_id: null, p_topic: 'tec05', p_topic_name: name('tec05'), p_due_on: localTodayISO(),
@@ -142,6 +146,42 @@ describe('TRAK-1003: a coach sends a topic', { timeout: 20_000 }, () => {
     // Angelos, 15, gets all four of the week.
     await toPlayer('Angelos Charisteas')
     await waitFor(async () => expect(names(await offered('This week\'s topics'))).toEqual(['tec10', 'tac14', 'phy11', 'att08'].map(name)))
+  })
+
+  it('All topics: what one player can be sent, by station; one that can\'t go says why; a topic picked is selected with its idea', async () => {
+    squad({ open: [{ part: 'phy01', squad_player_id: null }] })
+    await openPlayItRight()
+    await toPlayer('Angelos Charisteas')
+    await offered('This week\'s topics')
+    await userEvent.click(screen.getByRole('button', { name: 'All topics' }))
+    const sheet = within(await screen.findByRole('dialog', { name: 'All topics' }))
+    // It opens on the selected topic's area, by station. Never homework (Heading) and Goalkeeping for a defender aren't there.
+    expect(sheet.getByRole('heading', { name: 'Touch' })).toBeInTheDocument()
+    expect(sheet.getByRole('button', { name: new RegExp(`^${name('tec05')}`) })).toHaveAttribute('aria-current', 'true')
+    expect(sheet.queryByRole('button', { name: new RegExp(`^${name('tec11')}`) })).toBeNull()
+    expect(sheet.queryByRole('button', { name: new RegExp(`^${name('tec13')}`) })).toBeNull()
+    await userEvent.click(within(sheet.getByRole('group', { name: 'Area' })).getByRole('button', { name: 'Physical' }))
+    expect(sheet.getByRole('button', { name: `${name('phy08')} Whole squad only` })).toBeDisabled()
+    expect(sheet.getByRole('button', { name: `${name('phy01')} Already sent` })).toBeDisabled()
+    await userEvent.click(sheet.getByRole('button', { name: new RegExp(`^${name('phy02')}`) }))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'All topics' })).toBeNull())
+    const radios = await offered('This week\'s topics')
+    expect(names(radios).at(-1)).toBe(name('phy02'))
+    expect(radios.at(-1)).toBeChecked()
+    expect(why().value).toBe(topicById(c, 'phy02')!.idea)
+  })
+
+  it('Read the topic: all of it, every round with the best answer', async () => {
+    await openPlayItRight()
+    await offered('This week\'s topics')
+    await userEvent.click(screen.getByRole('button', { name: 'Read the topic' }))
+    const sheet = within(await screen.findByRole('dialog', { name: name('tec05') }))
+    const topic = topicById(c, 'tec05')!
+    expect(sheet.getByText(topic.idea)).toBeInTheDocument()
+    expect(sheet.getByRole('heading', { name: 'What good looks like' })).toBeInTheDocument()
+    const call = topic.rounds.find(r => r.type === 'call') as RoundOf<'call'>
+    expect(sheet.getByText(call.options[0].text)).toBeInTheDocument()
+    expect(sheet.getByText(/^Practice, \d+ minutes$/)).toBeInTheDocument()
   })
 
   it('says why when the database refuses a third homework that week', async () => {

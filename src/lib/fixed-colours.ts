@@ -36,6 +36,18 @@ export const PITCH = {
   zone: 'rgb(255 255 255 / 0.16)',
   middle: 'rgb(255 255 255 / 0.14)',
 } as const
+/** TRAK-1018: Play It Right's pitch of stations, from the mockup: its grass, the boot colour of a station's name and the
+ *  chalk of its words and ring (pitch-art/ draws with the same two). A pitch is green in every theme. Set on the pitch
+ *  as variables, so its classes say var(--pitch-boot) and the like. */
+export const STATION_PITCH = {
+  '--pitch-grass': '#226848',
+  '--pitch-boot': '#0f2e24',
+  '--pitch-chalk': '#f4f8f1',
+  /** Under a prop, under a station's count, and behind the chosen station. */
+  '--pitch-shadow': 'rgb(15 46 36 / 0.35)',
+  '--pitch-dark': 'rgb(15 46 36 / 0.9)',
+  '--pitch-chosen': 'rgb(15 46 36 / 0.28)',
+} as CSSProperties
 /** TRAK-929 (19 Dec mockup): each kind's dot on the Drills tab and in its builder: Get ready brown, Technical slate, Skill
  *  green, Game related clay. (Were TRAK-387's three tiles, which left Drills.) The same in every theme. */
 export const PRACTICE_KIND_COLOURS = { warmup: '#8C7457', technical: '#566F82', skill: '#2F7A55', game: '#9A5B3F' } as const
@@ -46,8 +58,8 @@ export const BADGE_METAL = { centre: '#F8E2B5', sheen: 'rgb(255 246 219 / 0.33)'
  *  and a set's own. */
 export const BADGE_EDGE: Readonly<Record<string, string>> = Object.fromEntries(Object.entries({
   '#C48C61': 'kickoff about task1 report1',
-  '#C3CED8': 'debut starts5 starts10 apps25 goal1 assist1 hat above3 homeaway hw10 obj3 train25 look3',
-  '#D9B479': 'apps50 hw25 obj1 obj5 all4 up train50 mjan mfeb mmar mapr mmay mjun mjul maug msep moct mnov',
+  '#C3CED8': 'debut starts5 starts10 apps25 goal1 assist1 hat above3 homeaway hw10 obj3 train25 look3 pirten',
+  '#D9B479': 'apps50 hw25 obj1 obj5 all4 up train50 mjan mfeb mmar mapr mmay mjun mjul maug msep moct mnov pirfirst pirbest pirweek pirweek5 pirtec pirtac pirphy piratt',
   '#C89B8B': 'hw1 hwweek hwall',
   '#E1B875': 'bday opener moved pos3 pos4',
   '#CBA477': 'train10 fullmonth ever',

@@ -3,8 +3,7 @@ import { test, expect, type BrowserContext } from '@playwright/test'
 // TRAK-773 (Stats and Development, steps TRAK-774–779): with player_frame on, in a real browser on a
 // phone (390×844) and a laptop (1440×900). Stats: Your level first, This season last, no Objectives on track.
 // Development opens on Objectives with the tabs Objectives, Play It Right, Reports; Reports is the list alone. Play It
-// Right: this week's part with the week's count from the account, Play a moment, a pick showing the best call, what the
-// coach saw and why it matters, saved once; the old Play It Right address lands there. Nothing scrolls sideways.
+// Right: this week's topics (TRAK-1002); the old Play It Right address lands there. Nothing scrolls sideways.
 // Production build, synthetic intercepted backend. Footballers' names.
 const PLAYER = '97773000-0000-4000-8000-000000000001'
 const ORIGIN = 'http://127.0.0.1:4189'
@@ -29,8 +28,7 @@ const MATCH = { event_id: 'ev-ger', event_date: '2026-11-29', starts_at: '2026-1
   title: 'Match', published_at: '2026-11-29T18:00:00Z', goals: 1, assists: 1, job: 'Run in behind', did_job: 'yes', against_expectation: 'above',
   note: null, coach_name: null, started: true, played: true, our_score: 2, their_score: 1 }
 
-async function backend(context: BrowserContext, unexpected: string[], saved: unknown[]) {
-  // The account started this week: week 1, Commitment. c1 is played already.
+async function backend(context: BrowserContext, unexpected: string[]) {
   const created = new Date().toISOString()
   const user = { id: PLAYER, email: 'player@pir773.test', email_confirmed_at: created, created_at: created,
     aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} }
@@ -43,7 +41,6 @@ async function backend(context: BrowserContext, unexpected: string[], saved: unk
     '/rest/v1/profiles': [{ user_id: PLAYER, id: PLAYER, role: 'player', full_name: 'Vinícius Júnior' }],
     '/rest/v1/squad_players': [{ id: 'sq-773', coach_user_id: 'coach-773', age_group: 'U16', status: 'active' }],
     '/rest/v1/report_for_player': REPORTS,
-    '/rest/v1/play_it_right_played': [{ moment_id: 'c1' }],
     '/rest/v1/rpc/matches_for_player': [MATCH],
     '/rest/v1/rpc/child_training_attendance': [{ attended: 5, total: 6 }],
     '/rest/v1/rpc/my_consent_status': { required: false, granted: true, invited_parent: null },
@@ -61,7 +58,6 @@ async function backend(context: BrowserContext, unexpected: string[], saved: unk
     const path = url.pathname
     if (path === '/auth/v1/user') return json(user)
     if (path === '/rest/v1/telemetry_events') return route.fulfill({ status: 201, body: '' })
-    if (path === '/rest/v1/play_it_right_played' && req.method() === 'POST') { saved.push(req.postDataJSON()); return route.fulfill({ status: 201, body: '' }) }
     if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame'].includes(req.postDataJSON()?.p_feature))
     if (path in rows) return json(rows[path])
     // Every other read is empty.
@@ -73,10 +69,10 @@ async function backend(context: BrowserContext, unexpected: string[], saved: unk
 
 for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']] as const) {
   test(`${label}: Stats now, Development next, Play It Right`, async ({ page, context }, info) => {
-    const unexpected: string[] = [], errors: string[] = [], saved: unknown[] = []
+    const unexpected: string[] = [], errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     await page.setViewportSize({ width, height })
-    await backend(context, unexpected, saved)
+    await backend(context, unexpected)
     const sideways = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
 
     // Stats: Your level first, This season last.
@@ -105,34 +101,11 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
     await expect(page.getByRole('region', { name: 'Your level' })).toHaveCount(0)
     await page.screenshot({ path: info.outputPath(`3-reports-${label}.png`), fullPage: true })
 
-    // Play It Right: week 1, Commitment, one moment played on the account.
+    // Play It Right: this week's topics (TRAK-1002).
     await page.getByRole('tab', { name: 'Play It Right' }).click()
-    const week = page.getByRole('region', { name: 'Commitment' })
-    await expect(week).toContainText('This week: Part 1 of 6', { timeout: 15_000 })
-    await expect(week).toContainText(/1 of \d+ moments this week/)
-    await expect(week.getByRole('heading', { name: 'Commitment' })).toHaveCSS('font-family', /Big Shoulders/)
-    await expect(page.getByRole('region', { name: 'All six parts, any time' }).getByRole('link')).toHaveCount(6)
+    await expect(page.getByRole('region', { name: 'This week' }).getByRole('listitem')).toHaveCount(4, { timeout: 15_000 })
     await sideways()
     await page.screenshot({ path: info.outputPath(`4-play-it-right-${label}.png`), fullPage: true })
-
-    // Play a moment: c1 is played, so the week's next one, c4 (c2 and c3 come in later weeks).
-    await week.getByRole('button', { name: 'Play a moment' }).click()
-    await expect(page).toHaveURL(/\/player\/development\/play-it-right\/c4$/)
-    const moment = page.getByRole('article')
-    await expect(moment).toContainText('Commitment: match moment')
-    await page.screenshot({ path: info.outputPath(`5-moment-${label}.png`), fullPage: true })
-    const calls = moment.getByRole('list').last().getByRole('button')
-    await calls.last().click()
-    await expect(moment.getByText(/^(The best call|Your call was the best call)$/)).toBeVisible()
-    await expect(moment.getByText('What the coach saw')).toBeVisible()
-    await expect(moment.getByText('Why it matters')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Next moment' })).toBeVisible()
-    await expect.poll(() => saved).toEqual([{ moment_id: 'c4' }])
-    await sideways()
-    await page.screenshot({ path: info.outputPath(`6-after-pick-${label}.png`), fullPage: true })
-
-    await moment.getByRole('link', { name: 'Play It Right' }).click()
-    await expect(page.getByRole('region', { name: 'Commitment' })).toContainText(/2 of \d+ moments this week/)
 
     // The old Play It Right address lands here.
     await page.goto('/player/trainings?page=play-it-right')

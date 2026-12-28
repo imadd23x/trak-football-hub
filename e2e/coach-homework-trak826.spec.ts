@@ -4,7 +4,7 @@ import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 // day: Pedri's Technical rated low offers Give homework; a drill and 3× a week go with his report, and Preview shows it;
 // last time's Physical homework shows how much was done. Tasks: the homework given, running and ended. Production
 // build, synthetic intercepted backend. Test people are footballers. TRAK-841: or the coach's own, a name and what to do,
-// sent as written; Tasks names it.
+// sent as written; Tasks names it. TRAK-1004: the drills are the topics' practices, those Pedri (15, a midfielder) may see.
 const coachId = '97826000-0000-4000-8000-000000000001'
 type Row = Record<string, unknown>
 const DAY = 86_400_000
@@ -60,6 +60,7 @@ async function backend(context: BrowserContext, unexpected: string[], extra: Row
     if (path === '/rest/v1/rpc/my_session_is_live') return json(true)
     if (path === '/rest/v1/rpc/feature_on') return json(['season_plan', 'idp', 'tasks'].includes(req.postDataJSON()?.p_feature))
     if (path === '/rest/v1/rpc/coach_squad_players_consent_pending') return json([])
+    if (path === '/rest/v1/rpc/coach_player_birth_dates') return json([{ squad_player_id: 'pedri', date_of_birth: dayFromNow(-15.5 * 365) }])
     if (path === '/rest/v1/season_plans' && method === 'GET') return json([plan])
     if (path === '/rest/v1/season_evaluations' && method === 'GET') return json([{ id: 'ev-0', plan_id: 'plan-1', due_on: lastDay, closed_at: `${lastDay}T12:00:00Z` }])
     if (path === '/rest/v1/coach_assessments' && method === 'GET') return json(assessments)
@@ -103,8 +104,11 @@ for (const [width, height, name] of [[1280, 800, 'laptop'], [390, 844, 'phone']]
     for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight')
     await page.getByRole('button', { name: 'Give homework for Technical' }).click()
     const sheet = page.getByRole('dialog', { name: 'Homework: Technical' })
-    await expect(sheet.getByText('10 min: Stand 3 metres from a wall')).toBeVisible()
-    await sheet.getByRole('radio', { name: 'Wall passes, weaker foot' }).click()
+    await expect(sheet.getByText('5 min: Stand three big steps from a wall')).toBeVisible()
+    // From age 10, so offered; the goalkeepers' one isn't.
+    await expect(sheet.getByRole('radio', { name: 'Receive and turn' })).toHaveCount(1)
+    await expect(sheet.getByRole('radio', { name: 'Goalkeeper hands and feet' })).toHaveCount(0)
+    await sheet.getByRole('radio', { name: 'Passing', exact: true }).click()
     await sheet.getByRole('button', { name: '3× a week' }).click()
     await page.waitForTimeout(300)
     await page.screenshot({ path: `test-results/trak826-sheet-${name}.png` })
@@ -116,7 +120,7 @@ for (const [width, height, name] of [[1280, 800, 'laptop'], [390, 844, 'phone']]
     await page.screenshot({ path: `test-results/trak826-review-${name}.png` })
 
     await page.getByRole('button', { name: 'Preview' }).click()
-    await expect(page.getByRole('list', { name: 'Homework' })).toContainText('Wall passes, weaker foot')
+    await expect(page.getByRole('list', { name: 'Homework' })).toContainText('Passing')
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     // TRAK-908: Preview is a pop-up over the sheet, the whole screen on a phone; Close returns to the sheet as it was.
     const preview = page.getByRole('dialog', { name: /^Pedri’s \w+ report$/ })
@@ -136,7 +140,7 @@ for (const [width, height, name] of [[1280, 800, 'laptop'], [390, 844, 'phone']]
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect.poll(() => published.length).toBe(1)
     expect(published[0].p_objectives).toEqual([{ squad_player_id: 'pedri', progress: [], add: [],
-      homework: [{ area: 'technical', drill: 'wall-passes', per_week: 3 }] }])
+      homework: [{ area: 'technical', drill: 'tec04', per_week: 3 }] }])
 
     await page.goto('/coach/tasks')
     const list = page.getByRole('region', { name: 'Homework' })

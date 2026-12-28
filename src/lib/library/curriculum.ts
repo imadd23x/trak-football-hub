@@ -101,7 +101,7 @@ export function weekOf(c: Curriculum, week: number) {
 const YOUNGEST = 8
 
 /** Whether a player sees a topic: from its age up, and Goalkeeping only as a goalkeeper (squad_players.position). */
-export const maySee = (topic: Topic, player: { age: number | null; position: string | null }) =>
+export const maySee = (topic: Pick<Topic, 'minAge' | 'keepersOnly'>, player: { age: number | null; position: string | null }) =>
   topic.minAge <= Math.max(player.age ?? YOUNGEST, YOUNGEST) && (!topic.keepersOnly || player.position === 'Goalkeeper')
 
 /** Played, the practice aside: that one is for the pitch. */

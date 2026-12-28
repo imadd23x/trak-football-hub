@@ -24,6 +24,8 @@ import { homeworkTotal } from '@/lib/training/library/homework'
 import { PageTop } from '@/components/coach/PageTop'
 import { useTranslation } from '@/lib/i18n'
 import { lineWord } from '@/lib/position-words'
+import { ageFromDateOfBirth } from '@/lib/consent'
+import { usePlayerFacts } from '@/components/coach/squad/usePlayerFacts'
 import { useReflectionsOn } from '@/lib/self-reflection'
 import { CARD } from '@/components/trak/standard/SectionCard'
 
@@ -68,6 +70,8 @@ export default function CoachEvaluation() {
   // TRAK-826: homework runs until the next report day, so none at the season's last; last time's shows under each band.
   // A failed read leaves last time's out, never the day.
   const homework = useCoachHomework(user?.id, idp.on)
+  // TRAK-1004: their ages, for the practices homework offers. Not read, the youngest's are offered.
+  const facts = usePlayerFacts(idp.on ? user?.id : undefined, roster.players.map(p => p.id))
   const nextOn = plan && due?.dueOn
     ? evaluationDates({ startsOn: plan.starts_on, endsOn: plan.ends_on, every: rhythmOf(plan).every }).find(day => day > due.dueOn!) ?? null : null
   const homeworkUntil = idp.on ? nextOn : null
@@ -101,8 +105,9 @@ export default function CoachEvaluation() {
     </div>
   } else {
     const inSquad = roster.players.filter(p => p.age_group?.trim() === squad)
+    const ageOf = (id: string) => { const born = facts.data?.get(id)?.born; return born ? ageFromDateOfBirth(born) : null }
     const players = inSquad.filter(p => !roster.consentPending.has(p.id))
-      .map(p => ({ id: p.id, name: p.player_name, detail: [p.position ? lineWord(p.position) : null, p.shirt_number != null ? `#${p.shirt_number}` : null].filter(Boolean).join(', ') }))
+      .map(p => ({ id: p.id, name: p.player_name, age: ageOf(p.id), position: p.position, detail: [p.position ? lineWord(p.position) : null, p.shirt_number != null ? `#${p.shirt_number}` : null].filter(Boolean).join(', ') }))
     const waiting = inSquad.filter(p => roster.consentPending.has(p.id)).map(p => p.player_name)
     body = <div className={`grid gap-4 ${ARRIVE}`}>
       <EvaluationSteps key={`${plan.id}:${due.dueOn}:${scheme.keys.length}${scheme.scale}`} coachId={user!.id} planId={plan.id} squad={squad} dueOn={due.dueOn}

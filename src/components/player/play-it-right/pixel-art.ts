@@ -458,24 +458,60 @@ const S: Record<string, Move> = {
   dribble(e, f) { field(e, f, f * 4, { goal: false }); const c = 96; for (let k = 0; k < 4; k++) { const x = 190 - ((f * 4 + k * c / 1) % (c * 4)) + 40; cone(e, x, 66); } const u = ((f + e.phase) % 8) / 8; runAt(e, 66, 84, f); roll(e, 86 + arc(u, 12)); },
   feint(e, f) { const n = f % 40, a = n < 14, g = n >= 14 && n < 20, scroll = Math.floor(f / 40) * 188 + (a ? n * 4 : g ? 56 + (n - 14) : 62 + (n - 20) * 6.3), cx = 176 - (scroll - Math.floor(f / 40) * 188);
     field(e, f, scroll, { goal: false }); if (cx > 84) cone(e, cx, 78);
-    const dip = seq([P({ b: [-6, 6], lean: -5, L: [-17, 0, 0], R: [7, -1, 0], l: [-24, -28], r: [13, -34], look: 0 }), 40]);
-    if (g) man(e, 62, 84, dip(1), { was: run(n), f }); else runAt(e, 62 + (n >= 20 && n < 24 ? (n - 20) * 2 : n >= 24 ? Math.max(0, 6 - (n - 24)) : 0), 84, f, n >= 20 ? { lean: 5 } : {});
+    const dip = P({ b: [-6, 6], lean: -5, L: [-17, 0, 0], R: [7, -1, 0], l: [-24, -28], r: [13, -34], look: 0 })
+    act(e, 62, 84, t => {
+      const go = Math.min(1, Math.max(0, (t - 18) / 3))
+      const step = run(t, { lean: 2 + 3 * go * Math.min(1, (40 - t) / 4) })
+      step.x = Math.max(0, Math.min(6, (t - 20) * 2, 30 - t))
+      const weight = Math.max(0, Math.min(1, (t - 13) / 3, 1 - go))
+      return mix(step, dip, weight)
+    }, n)
     roll(e, a ? 82 + arc((n % 8) / 8, 9) : g ? 80 : 84 + Math.min(20, (n - 20) * 5) - Math.max(0, n - 26) * 1.6, 78); if (cx <= 84) cone(e, cx, 90); },
   wallpass(e, f, zone) { field(e, f); wall(e); if (zone) e.stroke(CREAM, 0, 70, 83, 80, 76, 104, 76, 94, 83, 70, 83); const n = f % 26, u = (n - 7) / 14, x = n < 7 ? 74 : u <= 1 ? 74 + 53 * tri(u * 100, 50) : 74; play(e, 54, 84, pass, f); roll(e, x + (n === 21 ? 3 : n === 22 ? 1 : 0), 78 - Math.abs(R0(arc(tri(u * 100, 50), u > 0 && u < 1 ? 2 : 0)))); },
-  firsttouch(e, f, gate = true) { field(e, f); wall(e); const n = f % 58; if (gate) { cone(e, 14, 74); }
-    // Pass, meet it with the far foot, take it away from the wall through the gate, turn and come back.
-    let x = 72, bx = 92;
-    if (n < 21) { const u = (n - 7) / 14; bx = n < 7 ? 92 : 92 + 35 * tri(u * 100, 50); play(e, x, 84, pass, n); }
-    else if (n < 25) { bx = 88 - (n - 21) * 6; man(e, x, 84, P({ b: [-2, 4], lean: -3, L: [-10, 0, 0], R: [n < 23 ? 12 : 2, -3, 2], ...ARMS }), { f, was: READY }); }
-    else if (n < 37) { x = 72 - (n - 25) * 3; bx = x - 20 - arc(((n - 25) % 8) / 8, 9); runAt(e, x, 84, n, { lean: 3 }, { flip: true }); }
-    else if (n < 42) { x = 36; bx = 17 + (n - 37); man(e, x, 84, P({ b: [0, 5], lean: -3, L: [-10, 0, 0], R: [15, -5, -2], ...ARMS }), { f, flip: true }); }
-    else { x = 36 + (n - 42) * 2.3; bx = x + 20 + arc(((n - 42) % 8) / 8, 6); runAt(e, x, 84, n); }
-    roll(e, bx); if (gate) cone(e, 24, 91); },
-  turn(e, f) { field(e, f); const n = f % 60, back = n >= 30, m = n % 30, flip = back; cone(e, 20, 74); cone(e, 144, 74);
-    const p = m < 20 ? m / 20 : 1, x = back ? 112 - 60 * p : 52 + 60 * p, d = back ? -1 : 1;
-    if (m < 20) { runAt(e, x, 84, f, {}, { flip }); roll(e, x + d * (19 + arc((m % 8) / 8, 9))); }
-    else { const k = m - 20, s = k < 4 ? P({ b: [0, 3], lean: -3, L: [-8, 0, 0], R: [16, -13, 0], ...ARMS }) : P({ b: [-2, 5], lean: -3, L: [-10, 0, 0], R: [10 - Math.min(6, (k - 3) * 2), -6, -3], ...ARMS });
-      man(e, x, 84, s, { flip, f, was: k < 1 ? run(f) : s }); roll(e, x + d * (k < 4 ? 19 : 19 - (k - 3) * 6)); } },
+  firsttouch(e, f, gate = true) {
+    field(e, f); wall(e)
+    if (gate) cone(e, 14, 74)
+    const n = f % 58, t = n + e.phase
+    // Roll the ball behind the planted foot on the two changes of direction.
+    if (n < 21) {
+      play(e, 72, 84, pass, n)
+      roll(e, n < 7 ? 92 : 92 + 35 * tri(t - 7, 7))
+    } else if (n < 25) {
+      roll(e, lerp(92, 52, (t - 21) / 4))
+      const plant = P({ b: [-2, 4], lean: -3, L: [-10, 0, 0], R: [9, -7, 2], ...ARMS })
+      act(e, 72, 84, u => mix(TRAP, plant, Math.max(0, Math.min(1, u / 2))), n - 21)
+    } else if (n < 37) {
+      const x = 72 - (t - 25) * 3
+      runAt(e, x, 84, n, { lean: 3 }, { flip: true })
+      roll(e, x - 20 - arc(((t - 25) % 8) / 8, 9))
+    } else if (n < 42) {
+      roll(e, lerp(17, 56, (t - 37) / 5))
+      const pivot = P({ b: [0, 5], lean: -3, L: [-10, 0, 0], R: [12, -7, 2], ...ARMS })
+      act(e, 36, 84, u => mix(run(5), pivot, Math.max(0, Math.min(1, u / 2))), n - 37, { flip: true })
+    } else {
+      const x = 36 + (t - 42) * 2.25
+      // Ease back into the same stance the next pass starts from.
+      act(e, x, 84, u => mix(run(u), TRAP, Math.max(0, (u - 55) / 3)), n)
+      roll(e, x + 20 + arc(((t - 42) % 8) / 8, 6))
+    }
+    if (gate) cone(e, 24, 91)
+  },
+  turn(e, f) {
+    field(e, f)
+    cone(e, 20, 74); cone(e, 144, 74)
+    const flip = f % 60 >= 30, m = f % 30, t = m + e.phase
+    const d = flip ? -1 : 1, x = (flip ? 112 : 52) + d * Math.min(60, 3 * t)
+    if (m < 20) {
+      runAt(e, x, 84, m, {}, { flip })
+      roll(e, x + d * (19 + arc((t % 8) / 8, 9)))
+    } else {
+      const stop = P({ b: [0, 3], lean: -3, L: [-8, 0, 0], R: [16, -13, 0], ...ARMS })
+      const pull = P({ b: [-2, 5], lean: -3, L: [-10, 0, 0], R: [5, -6, -3], ...ARMS })
+      roll(e, x + d * (19 - Math.max(0, t - 24) * 38 / 6))
+      act(e, x, 84, k => k < 2 ? mix(run(4), stop, Math.max(0, k / 2))
+        : mix(stop, pull, Math.max(0, Math.min(1, (k - 4) / 4))), m - 20, { flip })
+    }
+  },
   shoot(e, f) { field(e, f, 0, { goal: true }); const { box } = e, n = f % 54, hi = Math.floor(f / 54) % 2, ty = hi ? 34 : 64; wall(e, 134); for (const y of [34, 64]) { const on = n >= 20 && n < 34 && y === ty; box(CREAM, 137, y - 8, 17, 17); box(on ? YELLOW : ORANGE, 139, y - 6, 13, 13); box(CREAM, 142, y - 3, 7, 7); box(on ? YELLOW : ORANGE, 144, y - 1, 3, 3); }
     let bx = 62, by = 78, x;
     if (n < 9) { x = 22 + n * 2.4; runAt(e, x, 84, n, { lean: 3 }); }
@@ -483,17 +519,17 @@ const S: Record<string, Move> = {
       if (n >= 13) { const u = Math.min(1, (n - 13) / 6), v = n - 19; bx = v < 0 ? lerp(62, 128, u) : 128 - v * 4.4; by = v < 0 ? lerp(78, ty, u) : Math.min(78, ty + v * v * 1.3); if (v > 5 && bx < 62) bx = 62; } }
     else { x = 43 - (n - 36) * 1.2; runAt(e, x, 84, f, { amp: .6, lift: .6, lean: 0 }, { flip: true }); }
     e.disc(SHADE, bx, 84, 7, 1); ball(e, bx, by, bx / 6); },
-  shield(e, f) { field(e, f); const s = seq([P({ b: [-3, 5], lean: 2, L: [-13, 0, 0], R: [10, 0, 0], l: [-22, -31], r: [15, -26] }), 12, "back"], [P({ b: [1, 6], lean: 1, L: [-13, 0, 0], R: [13, -6, 2], l: [-22, -29], r: [18, -31] }), 12, "back"]), o = seq([P({ x: 0, b: [3, 3], lean: 3, L: [-10, 0, 0], R: [9, 0, 0], r: [15, -28], mouth: 0 }), 12, "back"], [P({ x: 4, b: [2, 5], lean: 4, L: [-12, 0, 0], R: [12, -3, 2], r: [17, -33], mouth: 0 }), 12, "back"]);
-    play(e, 48, 82, o, f + 4, { alt: true, flip: false }); play(e, 88, 84, s, f); roll(e, 108 + 5 * tri(f + 6, 12)); },
+  shield(e, f) { field(e, f); const s = timed([P({ b: [-3, 5], lean: 2, L: [-13, 0, 0], R: [10, 0, 0], l: [-22, -31], r: [15, -26] }), 12, "back"], [P({ b: [1, 6], lean: 1, L: [-13, 0, 0], R: [13, -6, 2], l: [-22, -29], r: [18, -31] }), 12, "back"]), o = timed([P({ x: 0, b: [3, 3], lean: 3, L: [-10, 0, 0], R: [9, 0, 0], r: [15, -28], mouth: 0 }), 12, "back"], [P({ x: 4, b: [2, 5], lean: 4, L: [-12, 0, 0], R: [12, -3, 2], r: [17, -33], mouth: 0 }), 12, "back"]);
+    act(e, 42, 82, o, f + 4, { alt: true, flip: false }); act(e, 88, 84, s, f); roll(e, 108 + 5 * tri(f + 6, 12)); },
   cross(e, f) { field(e, f); const n = f % 48, c = seq([READY, 4], [SWING, 3, "quick"], [HIT, 1, "hit"], [THRU, 6], [READY, 34, "soft"]), s = seq([P({ b: [0, 2] }), 12], [SWING, 5, "quick"], [HIT, 1, "hit"], [THRU, 6], [P({ mouth: 2, y: 0, l: [-21, -46], r: [23, -47], eL: -1, eR: 1 }), 14], [READY, 10, "soft"]);
     let x, y = 78, r = 7; if (n < 8) x = 40; else if (n < 17) x = lerp(40, 108, (n - 8) / 9); else if (n < 25) { const u = (n - 17) / 8; x = lerp(108, 88, u); y = lerp(78, 54, u) - arc(u, 5); r = R0(lerp(7, 3, u)); } else { x = 88; y = Math.min(59, 54 + (n - 25)); r = 3; }
     if (r > 4) { play(e, 22, 84, c, f, { alt: true, flip: false }); play(e, 128, 84, s, f, { flip: true }); roll(e, x, y); } else { ball(e, x, y, n, r); if (n < 28) for (let i = 0; i < 3; i++) e.box(CREAM, 82 + i * 5, 50 + (i % 2) * 2, 2, 6); play(e, 22, 84, c, f, { alt: true, flip: false }); play(e, 128, 84, s, f, { flip: true }); } },
   header(e, f) { field(e, f); const n = f % 40, t = seq([P({ b: [0, 5], hold: [8, -20], has: 1 }), 5, "quick"], [P({ b: [0, -1], l: [-15, -30], r: [21, -47], eR: 1 }), 7, "hit"], [P({ b: [0, 1] }), 10, "soft"], [P({ l: [4, -36], r: [20, -38], fl: 1, eR: 1 }), 10, "soft"], [P({ b: [0, 4], hold: [8, -22], has: 1 }), 8, "back"]), s = seq([READY, 8], [P({ b: [0, 7], lean: -2, l: [-19, -24], r: [17, -22] }), 4, "quick"], [P({ y: -7, b: [0, -1], lean: -4, L: [-8, 2, -5], R: [5, 1, -5], l: [-19, -40], r: [21, -42] }), 2, "hit"], [P({ y: -11, b: [0, 0], lean: 4, h: [3, 2], L: [-10, 0, -5], R: [4, 0, -5], l: [-21, -28], r: [15, -24], blink: 1 }), 3, "hit"], [P({ y: -4, lean: 2, L: [-7, 2, -2], R: [8, 2, 0], ...ARMS }), 1, "hit"], [P({ b: [0, 6], L: [-9, 0, 0], R: [11, 0, 0], ...ARMS }), 3, "hit"], [READY, 19, "soft"]);
     play(e, 40, 84, t, f, { alt: true, flip: false }); play(e, 116, 84, s, f, { flip: true });
     if (n >= 5 && n < 32) { let x, y; if (n < 15) { const u = (n - 5) / 10; x = lerp(60, 92, u); y = lerp(38, 26, u) - arc(u, 12); } else { const u = (n - 15) / 17; x = lerp(92, 50, u); y = lerp(26, 62, u) - arc(u, 8); } ball(e, x, y, f * .3); } },
-  jockey(e, f, foe) { field(e, f); const n = f % 48, back = n < 24, u = tri(n, 24), wide = P({ b: [0, 7], lean: 2, L: [-14, 0, 0], R: [13, 0, 0], ...ARMS }), near = P({ b: [0, 5], lean: 2, L: [-7, -2, 1], R: [9, -1, 0], ...ARMS }), s = seq([wide, 3, "quick"], [near, 3, "quick"]);
+  jockey(e, f, foe) { field(e, f); const n = f % 48, u = tri(n + e.phase, 24), wide = P({ b: [0, 7], lean: 2, L: [-14, 0, 0], R: [13, 0, 0], ...ARMS }), near = P({ b: [0, 5], lean: 2, L: [-7, -2, 1], R: [9, -1, 0], ...ARMS }), s = timed([wide, 3, "quick"], [near, 3, "quick"]);
     const x = foe ? 104 + 16 * u : 100 - 40 * u; cone(e, 14, 74); cone(e, 150, 74);
-    if (foe) { runAt(e, x - 66, 84, f, { amp: .7 }, { alt: true, flip: false }); roll(e, x - 47 + arc((f % 8) / 8, 6)); play(e, x, 84, s, f, { flip: true }); } else play(e, x, 84, s, f); },
+    if (foe) { runAt(e, x - 66, 84, f, { amp: .7 }, { alt: true, flip: false }); roll(e, x - 47 + arc((f % 8) / 8, 6)); act(e, x, 84, s, f, { flip: true }); } else act(e, x, 84, s, f); },
   keeper(e, f) { field(e, f); wall(e); const n = f % 36, s = seq([P({ b: [0, 2], hold: [9, -26], has: 1 }), 5], [P({ b: [-2, 4], lean: -2, hold: [5, -28], has: 1 }), 4, "quick"], [P({ b: [3, 0], lean: 4, l: [17, -40], r: [24, -39], fl: 1, fr: 1, eR: 1 }), 5, "hit"], [P({ b: [0, 5], lean: 1, L: [-10, 0, 0], R: [11, 0, 0], l: [13, -36], r: [23, -38], fl: 1, fr: 1, eR: 1 }), 9, "soft"], [P({ b: [-3, 7], lean: -2, L: [-10, 0, 0], R: [11, 0, 0], hold: [8, -27], has: 1, mouth: 2 }), 5, "hit"], [P({ b: [0, 1], hold: [8, -27], has: 1, mouth: 2 }), 8, "back"]);
     play(e, 54, 84, s, f); if (n >= 9 && n < 23) { const u = (n - 9) / 14, v = tri(u * 100, 50); ball(e, lerp(82, 127, v), 45 - arc(v, u < .5 ? 3 : 7) + (u > .5 ? (1 - v) * 7 : 0), f * .3); } },
   /* tactical */
@@ -518,10 +554,19 @@ const S: Record<string, Move> = {
     floor(e, { y: (Math.floor(n / 8) % 2) + (up > .3 ? -1 : 0), hip: up > .3 ? -1 : 0, near: near ? up : 0, far: far ? up : 0, blink: +(f % 41 < 2), mouth: up > .9 ? 2 : 1 }); },
   pressup(e, f) { field(e, f); cone(e, 18, 80); cone(e, 148, 80); const D = [0, 0, 0, 0, 0, 4, 9, 13, 15, 15, 15, 14, 7, 1, -1, 0, 0, 0, 0, 0, 0, 0], n = f % 22; floor(e, { drop: D[n], head: D[(n + 21) % 22], blink: +(f % 41 < 2), mouth: n > 12 ? 2 : 1 }); },
   squat(e, f) { field(e, f); cone(e, 22, 80); cone(e, 142, 80); const B = { L: [-9, 0, 0], R: [11, 0, 0] }, s = seq([P({ ...B, l: [-14, -24], r: [17, -25] }), 6, "back"], [P({ ...B, b: [-3, 11], lean: 5, l: [14, -36], r: [22, -34], eL: -1, eR: 1, fl: 0 }), 12, "soft"], [P({ ...B, b: [0, -1], l: [-14, -24], r: [17, -25] }), 3, "back"], [P({ L: [-9, -3, -4], R: [11, -3, -4], b: [0, -4], l: [-22, -44], r: [24, -45], eL: -1, eR: 1, mouth: 2 }), 9, "back"]); play(e, 82, 84, s, f); },
-  sprint(e, f) { const n = f % 52, go = n < 24, v = go ? Math.min(7, 3 + n) : Math.max(0, 7 - (n - 23) * 2), base = Math.floor(f / 52) * 177; let sc = 0; for (let i = 0; i < n; i++) sc += i < 24 ? Math.min(7, 3 + i) : Math.max(0, 7 - (i - 23) * 2); field(e, f, base + sc, { goal: false }); const cx = 176 + 20 - sc; for (const d of [-150, 0]) cone(e, cx + d, 66);
-    if (go) { runAt(e, 70, 84, f, { lean: 6, amp: 1.15 }); if (n > 6) for (let i = 0; i < 3; i++) e.box("#eff7e9", 28 - (n * 5 + i * 13) % 22, 46 + i * 11, 10 - i * 2); }
-    else { const s = seq([P({ b: [-3, 6], lean: -5, L: [4, 0, 1], R: [17, 0, 3], l: [-19, -36], r: [18, -39] }), 6, "back"], [P({ b: [0, 5], lean: 5, L: [-9, 0, 0], R: [10, 0, 0], l: [-5, -20], r: [12, -20], fl: 1, fr: 1, mouth: 2 }), 6, "soft"], [P({ b: [0, 6], lean: 5, L: [-9, 0, 0], R: [10, 0, 0], l: [-5, -20], r: [12, -20], fl: 1, fr: 1, mouth: 2 }), 6, "soft"], [P({ b: [0, 0] }), 10, "back"]); play(e, 70, 84, s, n - 24); puff(e, 84, 84, n - 24); puff(e, 92, 85, n - 25); } },
-  runpair(e, f) { field(e, f, f * 4, { goal: false }); const u = (f % 24) / 24, over = f % 48 < 24; runAt(e, 116, 81, f + 3, {}, { alt: true, flip: false }); runAt(e, 52, 85, f); const a = 72 + arc((f % 8) / 8, 7), b = 135 + arc((f % 8) / 8, 7), m = f % 48; roll(e, m < 18 ? a : m < 26 ? lerp(72, 135, (m - 18) / 8) : m < 40 ? b : lerp(135, 72, (m - 40) / 8)); },
+  sprint(e, f) { const n = f % 52, go = n < 24, base = Math.floor(f / 52) * 177; let sc = 0; for (let i = 0; i < n; i++) sc += i < 24 ? Math.min(7, 3 + i) : Math.max(0, 7 - (i - 23) * 2); field(e, f, base + sc, { goal: false }); const cx = 176 + 20 - sc; for (const d of [-150, 0]) cone(e, cx + d, 66);
+    if (go) { act(e, 70, 84, t => mix(READY, run(t, { lean: 6, amp: 1.15 }), Math.max(0, Math.min(1, t / 3, (24 - t) / 2))), n); if (n > 6) for (let i = 0; i < 3; i++) e.box("#eff7e9", 28 - (n * 5 + i * 13) % 22, 46 + i * 11, 10 - i * 2); }
+    else { const s = timed([P({ b: [-3, 6], lean: -5, L: [-3, 0, 1], R: [17, 0, 3], l: [-19, -36], r: [18, -39] }), 6, "back"], [P({ b: [0, 5], lean: 5, L: [-9, 0, 0], R: [10, 0, 0], l: [-5, -20], r: [12, -20], mouth: 2 }), 6, "soft"], [P({ b: [0, 6], lean: 5, L: [-9, 0, 0], R: [10, 0, 0], l: [-5, -20], r: [12, -20], mouth: 2 }), 6, "soft"], [P({ b: [0, 0] }), 10, "back"]); act(e, 70, 84, s, n - 24); puff(e, 84, 84, n - 24); puff(e, 92, 85, n - 25); } },
+  runpair(e, f) {
+    field(e, f, f * 4, { goal: false })
+    const t = f + e.phase, m = t % 48, tap = arc((t % 8) / 8, 7)
+    // The pass goes across the far player's stride, behind the boots.
+    const x = m < 16 ? 72 + tap : m < 24 ? lerp(72, 135, (m - 16) / 8)
+      : m < 40 ? 135 + tap : lerp(135, 72, (m - 40) / 8)
+    roll(e, x)
+    runAt(e, 116, 81, f + 3, {}, { alt: true, flip: false })
+    runAt(e, 52, 85, f)
+  },
   stretch(e, f) { field(e, f); cone(e, 18, 80); cone(e, 148, 80); const B = { b: [2, 9], L: [-22, -2, -5], R: [17, 0, 0], kL: .4 }, s = seq([P({ ...B, lean: 3, l: [9, -20], r: [17, -21], fl: 1, fr: 1 }), 9, "soft"], [P({ ...B, b: [2, 11], lean: 8, h: [2, 3], l: [6, -16], r: [15, -14], fl: 1, fr: 1, blink: 1 }), 14, "soft"], [P({ ...B, lean: -1, l: [-20, -50], r: [14, -16], eL: -1, fr: 1, h: [-1, -1], turn: 1 }), 16, "soft"], [P({ ...B, lean: 1, l: [-12, -26], r: [16, -22] }), 6, "soft"]); play(e, 78, 84, s, f); },
   sleep(e, f) { room(e, f, true); const { box, disc, poly, local } = e, up = Math.floor(f / 13) % 2, x = 52; box(INK, x + 2, 86, 5, 6); box(INK, x + 90, 86, 5, 6); box(INK, x - 4, 44, 6, 42); box("#99502e", x - 3, 45, 4, 40); box(INK, x - 2, 72, 100, 15); box("#99502e", x, 80, 97, 6); box(CREAM, x, 73, 97, 7); box(INK, x + 1, 60, 32, 15); box("#e8efe5", x + 2, 61, 30, 13); box(CREAM, x + 2, 61, 30, 3);
     local(x + 24, 57 + up, false, () => drawHead(e, false, 1, 1, 0)); poly(INK, x + 24, 88, x + 26, 66 - up, x + 40, 61 - up, x + 84, 63 - up, x + 97, 68, x + 98, 88); poly(ORANGE, x + 26, 86, x + 28, 68 - up, x + 41, 63 - up, x + 83, 65 - up, x + 95, 70, x + 96, 86); poly(CREAM, x + 26, 78, x + 28, 68 - up, x + 41, 63 - up, x + 47, 63 - up, x + 38, 70 - up, x + 34, 80); box(ORANGE_DARK, x + 34, 82, 62, 3);

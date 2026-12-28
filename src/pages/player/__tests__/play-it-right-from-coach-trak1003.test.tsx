@@ -1,10 +1,10 @@
 /**
  * TRAK-1003 (Play It Right, new look 11/15): a topic a coach sent waits on Play It Right under From Coach: the topic, the
  * coach's line, the day and Play. Its page says who it's from and the line. Playing it to its end answers the homework;
- * an old part's homework stays as it was. Footballers.
+ * its practice alone does not; an old part's homework stays as it was. Footballers.
  */
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
@@ -91,4 +91,20 @@ describe('TRAK-1003: a topic from the coach', () => {
     expect(await screen.findByRole('heading', { name: 'Done' }, { timeout: 4000 })).toBeInTheDocument()
     expect(answered).toHaveLength(1)
   }, 40_000)
+
+  it('its practice alone (Beat your best) is not the topic: the homework stays to do', async () => {
+    const answered = backend()
+    renderApp(`${PLAY_IT_RIGHT}/topic/tec05`)
+    await userEvent.click(within(await screen.findByRole('region', { name: 'Beat your best' }, { timeout: 8000 })).getByRole('button', { name: 'Start' }))
+    await press('I counted already')
+    const field = await screen.findByRole('spinbutton', { name: 'Your number' })
+    fireEvent.change(field, { target: { value: '12' } })
+    fireEvent.blur(field)
+    await press('Save')
+    await screen.findByRole('heading', { name: 'That’s your mark' })
+    await press('Done')
+    await waitFor(() => expect(window.location.pathname).toBe(`${PLAY_IT_RIGHT}/topic/tec05`), { timeout: 8000 })
+    expect(await screen.findByText(LINE)).toBeInTheDocument()
+    expect(answered).toEqual([])
+  }, 30_000)
 })

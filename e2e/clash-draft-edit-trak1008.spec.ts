@@ -11,8 +11,8 @@ const base = { coach_user_id: COACH, event_date: '2026-12-23', start_time: '17:0
   cancel_reason: null, series_id: null, family_note: null, organization_id: 'org-1008' }
 const TRAINING = { ...base, id: '10080000-0000-4000-8000-000000000001', title: 'Shooting fun', event_type: 'training',
   end_time: '18:00:00', opponent: null, home_away: null, published: true, squad: 'U12' }
-const DRAFT = { ...base, id: '10080000-0000-4000-8000-000000000002', title: 'vs Desert Thistle', event_type: 'match',
-  end_time: null, opponent: 'Desert Thistle', home_away: 'home', published: false, squad: 'U16' }
+const DRAFT = { ...base, id: '10080000-0000-4000-8000-000000000002', title: 'vs Northfield', event_type: 'match',
+  end_time: null, opponent: 'Northfield', home_away: 'home', published: false, squad: 'U16' }
 
 async function backend(context: BrowserContext, unexpected: string[]) {
   const user = { id: COACH, email: 'coach@e1008.test', email_confirmed_at: '2026-10-01T00:00:00Z',
@@ -58,16 +58,16 @@ for (const [width, height] of [[390, 844], [1280, 800]]) {
     await expect(page.getByText('Clashes with Shooting fun, 17:00–18:00')).toBeVisible({ timeout: 15_000 })
     await expect(page.getByText('Change the time to publish it.')).toBeVisible()
     // The draft: Edit, Delete and Publish. The started training: no Edit (TRAK-230).
-    const edit = page.getByRole('button', { name: 'Edit vs Desert Thistle' })
+    const edit = page.getByRole('button', { name: 'Edit vs Northfield' })
     await expect(edit).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Publish vs Desert Thistle' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Delete vs Desert Thistle' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Publish vs Northfield' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Delete vs Northfield' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Edit Shooting fun' })).toHaveCount(0)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0)
     await info.attach(`events-${width}`, { body: await page.screenshot(), contentType: 'image/png' })
 
     // Its pop-up has the pencil too.
-    await page.getByRole('button', { name: 'vs Desert Thistle', exact: true }).click()
+    await page.getByRole('button', { name: 'vs Northfield', exact: true }).click()
     const sheet = page.getByRole('dialog')
     await expect(sheet.getByRole('button', { name: 'Edit event' })).toBeVisible()
     await info.attach(`popup-${width}`, { body: await page.screenshot(), contentType: 'image/png' })

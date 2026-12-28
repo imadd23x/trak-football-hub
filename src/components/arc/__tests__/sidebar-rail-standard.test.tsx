@@ -168,7 +168,7 @@ describe('the 64 px top bar', () => {
     expect(css).toContain('.content :global(.min-h-screen) { min-height: calc(100vh - 64px); }')
     expect(css).toContain('.content :global(.h-dvh) { height: calc(100dvh - 64px); }')
     const index = readFileSync(join(__dirname, '..', '..', '..', 'index.css'), 'utf8')
-    expect(index).toContain(':root[data-layout="coach"] .trak-trainings-frame { height: calc(100dvh - 169px); }')
+    expect(index).toContain(':root[data-layout="coach"] .trak-trainings-frame { height: calc(100dvh - 114px); }')
   })
 })
 

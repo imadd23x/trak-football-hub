@@ -1,7 +1,7 @@
 /**
  * TRAK-1003 (Play It Right, new look 11/15): a topic a coach sent waits on Play It Right under From Coach: the topic, the
  * coach's line, the day and Play. Its page says who it's from and the line. Playing it to its end answers the homework;
- * its practice alone does not; an old part's homework stays as it was. Footballers.
+ * its practice alone does not. TRAK-1007: homework from before the topics is a plain row in To do. Footballers.
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
@@ -20,7 +20,7 @@ const task = (id: string, title: string, answered = false) => ({
   task_id: id, title, source_type: 'play_it_right', source_id: `h-${id}`, answer_kind: 'done', due_at: DUE, time_zone: 'Europe/Athens',
   answered, outdated: false, updated: false, coach_name: 'Otto Rehhagel', sent_at: '2026-12-28T09:00:00Z',
 })
-/** What each homework's send stored: a topic and the coach's line, or an old part and its five moments. */
+/** What each homework's send stored: a topic and the coach's line, or one of the parts from before the topics. */
 const HOMEWORK: Record<string, { part: string; moment_ids: string[]; why_line: string | null }> = {
   'task-topic': { part: 'tec05', moment_ids: ['tec051', 'tec055', 'tec052', 'tec058', 'tec053', 'tec059'], why_line: LINE },
   'task-done': { part: 'tac01', moment_ids: [], why_line: null },
@@ -61,10 +61,24 @@ describe('TRAK-1003: a topic from the coach', () => {
     expect(await from.findByRole('link', { name: 'First touch' })).toHaveAttribute('href', `${PLAY_IT_RIGHT}/topic/tec05`)
     expect(from.getByText(LINE)).toBeInTheDocument()
     expect(from.getByText(/^From Coach Otto Rehhagel, homework, due /)).toBeInTheDocument()
-    // Only the topic still to play: not the one answered, not an old part's homework.
+    // Only the topic still to play: not the one answered, not homework from before the topics.
     expect(from.getAllByRole('listitem')).toHaveLength(1)
     await userEvent.click(from.getByRole('button', { name: 'Play: First touch' }))
     await waitFor(() => expect(window.location.pathname).toBe(`${PLAY_IT_RIGHT}/topic/tec05/play`))
+  }, 30_000)
+
+  it('TRAK-1007: homework from before the topics is a plain row: its title as sent and Done, nothing to open', async () => {
+    const answered = backend()
+    // An academy without the player frame, whose Home has My tasks.
+    server.use(rpc('family_feature_on', () => false), ...['matches', 'coach_assessments', 'coach_shared_feedback', 'recognition_awards'].map(name => table(name, [])),
+      rpcRows('child_events', []), rpc('season_plan_for_player', () => []), rpc('my_announcements', () => []), rpc('get_player_invites_for_current_user', () => []))
+    renderApp('/player/home')
+    const old = await screen.findByRole('heading', { name: 'Play It Right: Match day' }, { timeout: 8000 })
+    expect(within(old).queryByRole('link')).toBeNull()
+    const row = within(old.closest('article')!)
+    await userEvent.click(await row.findByRole('button', { name: 'Done: Play It Right: Match day' }))
+    expect(row.getAllByRole('button')).toHaveLength(1)
+    await waitFor(() => expect(answered).toEqual([expect.objectContaining({ p_task_id: 'task-old' })]))
   }, 30_000)
 
   it('its page says who it\'s from and the line; played to its end, the homework is answered, once', async () => {

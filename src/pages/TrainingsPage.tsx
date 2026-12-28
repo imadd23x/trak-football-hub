@@ -7,37 +7,26 @@ import { TeamTraining } from '@/components/player/TeamTraining'
 import { UnframedTrainingsOutline } from '@/components/player/UnframedOutlines'
 import { Arriving } from '@/components/trak/Outline'
 import { useAuth } from '@/contexts/AuthContext'
-import { SOURCE_LANGUAGE, useLanguage, useTranslation } from '@/lib/i18n'
+import { useTranslation } from '@/lib/i18n'
 import { TRAINING_THEMES, type TrainingTheme } from '@/lib/training-theme'
-import { CARD, SectionTabs } from '@/components/trak/standard'
+import { CARD } from '@/components/trak/standard'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 
-/* The two training pages are static HTML in public/trainings, kept exactly as
-   designed (white, their own fonts and scripts). vercel.json lets only
+/* The Coaching Session Catalogue is static HTML in public/trainings, kept exactly as
+   designed (white, its own fonts and scripts). vercel.json lets only
    /trainings/* run inline scripts and be framed, and only by this site.
    Unlike the rest of the app, the frame is not held to the 430px phone
    column: on a tablet or desktop it spans the whole window.
-   TRAK-787: the words around them are in the reader's language, and Play It Right is told the language (?lang=el),
-   so it shows its Greek; the catalogue stays English for now, at its own address. */
-const PAGES = [
-  { id: 'sessions', tab: 'common:coachingSessions', title: 'common:sessionCatalogue', src: '/trainings/coaching-session-catalogue.html' },
-  { id: 'play-it-right', tab: 'playItRight:tab', title: 'playItRight:tab', src: '/trainings/play-it-right.html' },
-] as const
+   TRAK-1007: Play It Right's old page beside it is gone; the player frame has the new one in Development. */
+const CATALOGUE = '/trainings/coaching-session-catalogue.html'
 
 export default function TrainingsPage({ role }: { role: 'coach' | 'player' }) {
-  const { t, language } = useLanguage()
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const look = useFamilyLook()
-  const [params, setParams] = useSearchParams()
-  const page = PAGES.find(p => p.id === params.get('page')) ?? PAGES[0]
+  const [params] = useSearchParams()
   // New event's theme link: the catalogue opens on that library.
-  const lib = page.id === 'sessions' ? params.get('lib') : null
-  // TRAK-787: Play It Right is told the language showing; in English its address is as it always was.
-  const lang = page.id === 'play-it-right' && language !== SOURCE_LANGUAGE ? language : null
-  const query = new URLSearchParams({ ...(lib ? { lib } : {}), ...(lang ? { lang } : {}) }).toString()
-
-  // In the family look the bare address is the Trainings page, so the catalogue keeps its own. Selected again, a tab drops its library.
-  const open = (id: string) => setParams(id === PAGES[0].id && !look ? {} : { page: id }, { replace: true })
+  const lib = params.get('lib')
 
   // TRAK-441 slice 7, behind family_look: the tab opens on Team training and the libraries; a library opens the catalogue.
   if (look && role === 'player' && !params.has('page') && !params.has('lib')) return <FamilyTrainings />
@@ -51,17 +40,14 @@ export default function TrainingsPage({ role }: { role: 'coach' | 'player' }) {
         >
           {t('nav:trainings')}
         </h1>
-        <SectionTabs label={t('common:trainingPages')} value={page.id} options={PAGES.map(p => ({ value: p.id, label: t(p.tab) }))}
-          onValueChange={open} onAgain={() => open(page.id)} />
       </div>
 
       <iframe
-        key={page.id}
-        title={t(page.title)}
-        src={query ? `${page.src}?${query}` : page.src}
+        title={t('common:sessionCatalogue')}
+        src={lib ? `${CATALOGUE}?${new URLSearchParams({ lib })}` : CATALOGUE}
         sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
         // TRAK-199: beside a coach's laptop side menu there is no bottom bar, so the frame runs to the bottom (index.css).
-        className="trak-trainings-frame block w-full h-[calc(100dvh-186px)] border-0 bg-surface"
+        className="trak-trainings-frame block w-full h-[calc(100dvh-129px)] border-0 bg-surface"
       />
 
       {/* TRAK-254: "+ Create" in a coach's side menu on a laptop. */}
@@ -87,7 +73,7 @@ function FamilyTrainings() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const cards: [word: string, search: string, count: number][] = [
-    [t('common:allSessions'), `?page=${PAGES[0].id}`, ALL_SESSIONS],
+    [t('common:allSessions'), '?page=sessions', ALL_SESSIONS],
     ...LIBRARIES.map(theme => [t(LIBRARY_WORD[theme.key]), `?${new URLSearchParams({ lib: theme.library })}`, theme.sessions] as [string, string, number]),
   ]
   return <MobileShell width="wide">

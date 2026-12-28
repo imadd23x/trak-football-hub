@@ -128,38 +128,6 @@ const TopicRows = ({ rows }: { rows: number }) => <div className="divide-y divid
   <div key={i} className="flex items-center gap-3 px-5 py-2.5 laptop:px-6"><Bone className="size-6 flex-none rounded-full" />
     <span className="grid min-w-0 flex-1"><BoneText className={cn('text-body', i % 2 ? 'w-32' : 'w-40')} /><BoneText className="w-20 text-caption" /></span></div>)}</div>
 
-/** What the code asks in a part: four lines on a phone, one on a laptop. */
-const PartLine = () => <span className="grid w-full">{['w-full', 'w-11/12 laptop:hidden', 'w-full laptop:hidden', 'w-3/5 laptop:hidden'].map(wide => <BoneText key={wide} className={cn('text-body', wide)} />)}</span>
-
-/** A homework's moments: a number, then the name. */
-function PartRows({ rows, one = false }: { rows: number; one?: boolean }) {
-  return <div className={cn(LINES, CARD_EDGE)}>{Array.from({ length: rows }, (_, i) => <div key={i} className="flex items-center gap-3 px-5 py-3.5 laptop:px-6">
-    <Bone className="size-8 flex-none rounded-full" />
-    <span className="grid min-w-0 flex-1"><BoneText className={cn('text-body', i % 2 ? 'w-32' : 'w-40')} />{!one && <BoneText className="w-20 text-caption" />}</span>
-  </div>)}</div>
-}
-
-/** A coach's Play It Right homework: its part, the task with its button, the five moments. */
-export function PlayItRightHomeworkOutline() {
-  return <PageOutline>
-    <div className={cn(CARD, 'grid gap-3')}><BoneText className="w-32 text-caption" /><Bone className="h-11 w-56" /><PartLine /></div>
-    <div className={cn('grid justify-items-start gap-3 px-5 py-4', CARD_EDGE)}><span className="grid gap-1.5"><BoneText className="w-52 text-body" /><BoneText className="w-44 text-caption" /></span>
-      <Bone className="h-11 w-24 rounded-full" /></div>
-    <BoneSection><PartRows rows={5} one /></BoneSection>
-  </PageOutline>
-}
-
-/** One moment: the way back, its name, what's said, the question and its calls. */
-export function MomentOutline() {
-  return <PageOutline className="gap-5 laptop:gap-5">
-    <span className="flex h-11 items-center"><BoneText className="w-28 text-body" /></span>
-    <span className="grid gap-1"><BoneText className="w-40 text-caption" /><BoneText className="w-60 text-card leading-tight" /></span>
-    <span className="grid gap-2"><Bone className="h-[88px] w-full rounded-2xl" /><Bone className="h-[70px] w-full rounded-2xl" /><Bone className="h-[70px] w-full rounded-2xl" /></span>
-    <BoneText className="w-52 text-heading" />
-    <span className="grid gap-2">{[0, 1, 2].map(i => <Bone key={i} className="h-[72px] w-full rounded-2xl" />)}</span>
-  </PageOutline>
-}
-
 /** TRAK-1017: a topic's card, the art over its words on a phone and beside them on a laptop. */
 export const TOPIC_CARD = 'grid overflow-hidden laptop:grid-cols-2'
 export const TOPIC_ART = 'h-[230px] laptop:h-auto laptop:min-h-[400px]'

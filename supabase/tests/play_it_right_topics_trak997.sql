@@ -1,10 +1,11 @@
 -- @trak-suite mode=--play-it-right-topics in-all=true
 -- TRAK-997 (DB18): a coach sends one new topic as Play It Right homework, and a player keeps their own best at a
--- practice. Sending keeps every rule of the old homework and shares its two a week with it; topics that are never
+-- practice. Two homework items a week, and homework from before the topics counts; topics that are never
 -- homework are refused, and whole-squad topics are refused for one player. A best is read and saved only by its player,
 -- and a lower number never replaces a better one. Synthetic fixtures; the suite rolls back.
 -- TRAK-1014 (DB20): a topic can carry one line of why it helps, read only by the player it was sent to, and a best
 -- keeps the academy's day of each time it was beaten.
+-- TRAK-1007 (DB21): the old send is gone. One of its rows still counts, still opens for its player and still takes Done.
 BEGIN;
 SET LOCAL TIME ZONE 'UTC';
 DO $$ BEGIN
@@ -51,10 +52,6 @@ CREATE FUNCTION pg_temp.p997why(topic text, due date, why text) RETURNS text LAN
 $$;
 CREATE FUNCTION pg_temp.p997sent(player integer, topic text, due date) RETURNS boolean LANGUAGE plpgsql AS $$
 BEGIN EXECUTE pg_temp.p997send(player, topic, due); RETURN true; END $$;
-CREATE FUNCTION pg_temp.p997old(player integer, due date) RETURNS text LANGUAGE sql STABLE AS $$
- SELECT format('SELECT public.create_play_it_right_homework(%L, %L::uuid, %L, %L::date, %L::text[])',
-   'U16', CASE WHEN player IS NULL THEN NULL ELSE pg_temp.p997id(player) END, 'commit', due, '{c1,c2,c4,c5,c7}')
-$$;
 -- The words of a refusal, or 'sent'.
 CREATE FUNCTION pg_temp.p997says(statement text) RETURNS text LANGUAGE plpgsql AS $$
 BEGIN
@@ -83,6 +80,12 @@ BEGIN
  PERFORM pg_temp.p997actor(who);
  RETURN pg_temp.p997refused(format('SELECT * FROM public.my_play_it_right_homework(%L)', pg_temp.p997k(name)))
    AND NOT EXISTS (SELECT 1 FROM public.play_it_right_homework WHERE why_line IS NOT NULL);
+END $$;
+-- True when this coach reads no homework row and no answer to the squad's.
+CREATE FUNCTION pg_temp.p997others(who integer) RETURNS boolean LANGUAGE plpgsql AS $$
+BEGIN
+ PERFORM pg_temp.p997actor(who);
+ RETURN NOT EXISTS (SELECT 1 FROM public.play_it_right_homework) AND pg_temp.p997who(pg_temp.p997k('squad-touch')) = 'none';
 END $$;
 
 -- ── Fixtures ────────────────────────────────────────────────────────────────
@@ -159,6 +162,9 @@ SELECT pg_temp.p997actor(10);
 SELECT pg_temp.p997check(pg_temp.p997sent(48, 'tec08', pg_temp.p997day(2,2))
     AND pg_temp.p997says(pg_temp.p997send(48, 'tec07', pg_temp.p997day(2,3))) = 'This player has two homework items that week',
   '1 a report-day home drill running that week counts as one of the two');
+SELECT pg_temp.p997check(pg_temp.p997sent(40, 'tac01', pg_temp.p997day(2,2)) AND pg_temp.p997sent(40, 'tac03', pg_temp.p997day(2,3))
+    AND pg_temp.p997says(pg_temp.p997send(40, 'tec05', pg_temp.p997day(2,7))) = 'This player has two homework items that week',
+  '1 a player with no home drill gets two of their own, and the third is refused');
 
 -- TRAK-1014: the line of why it helps. Squad in week 3, Kai alone and the squad in week 4.
 INSERT INTO pg_temp.p997_kept SELECT 'squad-why', public.send_play_it_right_topic('U16', NULL, 'tec06', 'Turning', pg_temp.p997day(3,2),
@@ -173,18 +179,27 @@ SELECT pg_temp.p997check((SELECT h.why_line = repeat('Ω', 90) FROM public.play_
   '1 90 characters are kept, in Greek too');
 SELECT pg_temp.p997check((SELECT count(*) = 2 AND bool_and(h.why_line IS NULL) FROM public.play_it_right_homework h WHERE h.part IN ('tac02', 'tec05')),
   '1 a topic sent without one, or with a blank one, keeps none');
+SELECT pg_temp.p997check(pg_temp.p997sent(48, 'tec05', pg_temp.p997day(3,3)),
+  '1 the week the home drill has ended in it no longer counts: the squad''s one and Leo''s own make two');
 
--- ── 2. Old and new homework share the two a week ────────────────────────────
-SELECT pg_temp.p997check(pg_temp.p997says(pg_temp.p997old(NULL, pg_temp.p997day(5,2))) = 'sent'
-    AND pg_temp.p997sent(NULL, 'tec05', pg_temp.p997day(5,3))
-    AND pg_temp.p997says(pg_temp.p997send(NULL, 'tac01', pg_temp.p997day(5,4))) = 'This squad has two homework items that week'
-    AND pg_temp.p997says(pg_temp.p997old(NULL, pg_temp.p997day(5,4))) = 'This squad has two homework items that week',
-  '2 an old part and a topic make two: a third of either kind is refused');
+-- ── 2. Homework from before the topics (TRAK-1007) ──────────────────────────
+-- A row as the old send left it, in week 5.
 RESET ROLE;
-SELECT pg_temp.p997check((SELECT count(DISTINCT substring(prosrc FROM 'pg_advisory_xact_lock\([^;]*;')) = 1
-      AND count(substring(prosrc FROM 'pg_advisory_xact_lock\([^;]*;')) = 2 FROM pg_proc
-    WHERE pronamespace = 'public'::regnamespace AND proname IN ('create_play_it_right_homework', 'send_play_it_right_topic')),
-  '2 both sends wait on the same lock');
+SELECT pg_temp.p997check(NOT EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'create_play_it_right_homework'), '2 the old send is gone');
+INSERT INTO public.play_it_right_homework(id,organization_id,coach_user_id,squad,part,moment_ids,due_on) VALUES
+ (pg_temp.p997id(80),pg_temp.p997id(100),pg_temp.p997id(10),'U16','commit','{c1,c2,c4,c5,c7}',pg_temp.p997day(5,2));
+INSERT INTO public.trak_tasks(id,organization_id,coach_user_id,squad,source_type,source_id,answer_kind,title,due_at) VALUES
+ (pg_temp.p997id(81),pg_temp.p997id(100),pg_temp.p997id(10),'U16','play_it_right',pg_temp.p997id(80),'done','Play It Right: Commitment',pg_temp.p997day(5,3));
+INSERT INTO pg_temp.p997_kept VALUES('squad-old', pg_temp.p997id(81));
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.p997actor(10);
+SELECT pg_temp.p997check(pg_temp.p997sent(NULL, 'tec05', pg_temp.p997day(5,3))
+    AND pg_temp.p997says(pg_temp.p997send(NULL, 'tac01', pg_temp.p997day(5,4))) = 'This squad has two homework items that week',
+  '2 it still counts: with a topic it makes two, and a third is refused');
+RESET ROLE;
+SELECT pg_temp.p997check((SELECT prosrc ~ 'pg_advisory_xact_lock\(' FROM pg_proc
+    WHERE pronamespace = 'public'::regnamespace AND proname = 'send_play_it_right_topic'),
+  '2 sends to one squad wait for each other');
 
 -- ── 3. What is refused, and nothing is kept ─────────────────────────────────
 CREATE TEMP TABLE p997_count AS SELECT pg_temp.p997rows() AS n;
@@ -247,9 +262,11 @@ SELECT pg_temp.p997check((SELECT why_line = 'You turn away from pressure sooner.
     AND (SELECT count(*) = 2 AND bool_and(why_line IS NULL) FROM (SELECT * FROM public.my_play_it_right_homework(pg_temp.p997k('squad-touch'))
       UNION ALL SELECT * FROM public.my_play_it_right_homework(pg_temp.p997k('squad-blank'))) x),
   '4 Kai reads why it helps on the squad''s and his own, and none where none was sent');
-SELECT pg_temp.p997check((SELECT part = 'commit' AND cardinality(moment_ids) = 5 AND why_line IS NULL FROM public.my_play_it_right_homework(
-    (SELECT task_id FROM public.my_tasks() WHERE title = 'Play It Right: Commitment'))), '4 an old part still opens, with no line');
+SELECT pg_temp.p997check((SELECT part = 'commit' AND cardinality(moment_ids) = 5 AND why_line IS NULL
+    FROM public.my_play_it_right_homework(pg_temp.p997k('squad-old'))), '4 homework from before the topics is still read, with no line');
 SELECT public.respond_to_task(pg_temp.p997k('squad-touch'));
+SELECT public.respond_to_task(pg_temp.p997k('squad-old'));
+SELECT public.respond_to_task(pg_temp.p997k('kai-shoot'));
 SELECT pg_temp.p997check((SELECT count(*) FROM public.play_it_right_homework) = 0, '4 a player reads no line from the table');
 SELECT pg_temp.p997actor(20);
 SELECT pg_temp.p997check((SELECT why_line IS NOT NULL FROM public.my_play_it_right_homework(pg_temp.p997k('squad-why')))
@@ -259,9 +276,31 @@ SELECT pg_temp.p997check((SELECT bool_and(pg_temp.p997line(who, 'squad-why') AND
   '4 the academy, other coaches, another academy''s player and Kai''s parent read no line');
 SELECT pg_temp.p997actor(20);
 SELECT pg_temp.p997check(pg_temp.p997refused(format('SELECT * FROM public.my_play_it_right_homework(%L)', pg_temp.p997k('kai-shoot'))), '4 Ola can''t read Kai''s own');
+SELECT pg_temp.p997actor(24);
+SELECT pg_temp.p997check(pg_temp.p997refused(format('SELECT * FROM public.my_play_it_right_homework(%L)', pg_temp.p997k('squad-touch'))),
+  '4 Quinn, waiting for consent, can''t read the squad''s');
 SELECT pg_temp.p997actor(10);
+SELECT pg_temp.p997check(pg_temp.p997who(pg_temp.p997k('squad-old')) = 'Kai=done', '4 homework from before the topics still takes Done');
+SELECT pg_temp.p997check((SELECT player_name = 'Synthetic Player Kai' FROM public.coach_tasks() WHERE task_id = pg_temp.p997k('kai-shoot'))
+    AND pg_temp.p997who(pg_temp.p997k('kai-shoot')) = 'Kai=done', '4 the coach''s Sent names the one player, who answered Done');
+SELECT pg_temp.p997actor(22);
+SELECT public.undo_task_response(pg_temp.p997k('kai-shoot'));
+SELECT pg_temp.p997actor(10);
+SELECT pg_temp.p997check(pg_temp.p997who(pg_temp.p997k('kai-shoot')) = 'none', '4 Done taken back leaves the list');
 SELECT pg_temp.p997check(pg_temp.p997who(pg_temp.p997k('squad-touch')) = 'Kai=done'
     AND (SELECT count(*) FROM public.coach_tasks() WHERE title = 'Play It Right: First touch') >= 1, '4 the coach''s Sent lists it, and who answered Done');
+SELECT pg_temp.p997check((SELECT bool_and(pg_temp.p997others(who)) FROM unnest(ARRAY[11, 12]) who),
+  '4 other coaches read no homework and nobody''s Done');
+RESET ROLE;
+SELECT pg_temp.p997check((SELECT array_agg(column_name::text ORDER BY ordinal_position) FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'play_it_right_homework')
+    = ARRAY['id','organization_id','coach_user_id','squad','squad_player_id','part','moment_ids','due_on','created_at','why_line']
+    AND (SELECT array_agg(column_name::text ORDER BY ordinal_position) FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'play_it_right_played') = ARRAY['user_id','moment_id','played_at']
+    AND (SELECT proargnames FROM pg_proc WHERE oid = 'public.my_play_it_right_homework(uuid,uuid)'::regprocedure)
+      = ARRAY['p_task_id','p_child','part','moment_ids','why_line'],
+  '4 no column anywhere holds an answer: these are all of them');
+SET LOCAL ROLE authenticated;
 
 -- ── 5. A player's own best ──────────────────────────────────────────────────
 SELECT pg_temp.p997actor(22);
@@ -316,6 +355,23 @@ DELETE FROM public.academy_features WHERE organization_id = pg_temp.p997id(100) 
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.p997actor(10);
 SELECT pg_temp.p997check(pg_temp.p997says(pg_temp.p997send(NULL, 'tec05', pg_temp.p997day(6,2))) = 'Tasks are switched off for your academy', '6 with tasks switched off, nothing is sent');
+SELECT pg_temp.p997actor(20);
+SELECT pg_temp.p997check(pg_temp.p997refused(format('SELECT * FROM public.my_play_it_right_homework(%L)', pg_temp.p997k('squad-touch'))),
+  '6 with tasks switched off, a player reads none');
+RESET ROLE;
+INSERT INTO public.academy_features(organization_id,feature) VALUES (pg_temp.p997id(100),'tasks');
+UPDATE public.trak_tasks SET due_at = now() - interval '1 minute' WHERE id = pg_temp.p997k('squad-touch');
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.p997check(pg_temp.p997refused(format('SELECT * FROM public.my_play_it_right_homework(%L)', pg_temp.p997k('squad-touch')))
+    AND (SELECT part = 'tec06' FROM public.my_play_it_right_homework(pg_temp.p997k('squad-why'))),
+  '6 after its due time homework closes for the player; the rest stays');
+RESET ROLE;
+SELECT pg_temp.p997check(has_function_privilege('authenticated', 'public.my_play_it_right_homework(uuid,uuid)', 'EXECUTE')
+    AND NOT has_function_privilege('anon', 'public.my_play_it_right_homework(uuid,uuid)', 'EXECUTE')
+    AND has_table_privilege('authenticated', 'public.play_it_right_homework', 'SELECT')
+    AND NOT has_table_privilege('authenticated', 'public.play_it_right_homework', 'INSERT,UPDATE,DELETE,TRUNCATE')
+    AND NOT has_table_privilege('anon', 'public.play_it_right_homework', 'SELECT'),
+  '6 signed-in users only read the homework table; a visitor reads neither it nor a homework');
 SET LOCAL ROLE anon;
 SELECT set_config('request.jwt.claims', '{"role":"anon"}', true);
 SELECT pg_temp.p997check(pg_temp.p997refused(pg_temp.p997send(NULL, 'tec05', pg_temp.p997day(6,2)))
@@ -328,6 +384,6 @@ DECLARE failed text; ran integer;
 BEGIN
  SELECT string_agg(label || coalesce(' [' || detail || ']', ''), '; ') FILTER (WHERE NOT ok), count(*) INTO failed, ran FROM pg_temp.p997_results;
  IF failed IS NOT NULL THEN RAISE EXCEPTION 'Play It Right topics checks failed: %', failed; END IF;
- IF ran <> 62 THEN RAISE EXCEPTION 'Play It Right topics: % checks ran; expected 62', ran; END IF;
+ IF ran <> 74 THEN RAISE EXCEPTION 'Play It Right topics: % checks ran; expected 74', ran; END IF;
 END $$;
 ROLLBACK;

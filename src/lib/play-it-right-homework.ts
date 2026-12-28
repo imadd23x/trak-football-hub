@@ -1,19 +1,5 @@
-import { PARTS, type Part } from '@/lib/library/play-it-right'
 import { maySee, topicById, weekOf, type Curriculum, type Topic } from '@/lib/library/curriculum'
 import { planWeek } from '@/lib/play-it-right-player'
-
-/* Play It Right homework, sent from Tasks › New task (TRAK-893). Since TRAK-1003 one homework is one topic, every
-   round of it; the homework sent before that was five "make the call" moments of one of the six parts. */
-
-const PREFIX = 'Play It Right: '
-
-/** The database names the task "Play It Right: Match day" in English; here the part reads in the language showing. A
- *  new topic's name ("Play It Right: First touch", TRAK-1003) reads as sent until the topics have other languages
- *  (TRAK-1006); no topic has a part's name. */
-export function homeworkTitle(title: string, shown: (part: Part) => Part): string {
-  const part = title.startsWith(PREFIX) ? PARTS.find(p => p.name === title.slice(PREFIX.length)) : undefined
-  return part ? PREFIX + shown(part).name : title
-}
 
 /* TRAK-1003 (Play It Right, new look 11/15): a coach sends one of the new topics. What New task offers, and what it
    never sends; the database checks the send itself (send_play_it_right_topic). */

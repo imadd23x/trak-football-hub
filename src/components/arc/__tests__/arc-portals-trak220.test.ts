@@ -52,6 +52,7 @@ describe('TRAK-220: every Arc panel opened into <body> carries the arc class', (
       'src/components/coach/EventTodo.tsx', // TRAK-622: an Other event's Add to To-do.
       'src/components/coach/QuickAdd.tsx', // TRAK-712: Create's actions on a laptop.
       'src/components/coach/RegisterPopUp.tsx', // TRAK-875: the register from outside the session, then How did it go?
+      'src/components/coach/TopicSheets.tsx', // TRAK-1003: New task's All topics and Read the topic.
       'src/components/coach/games/LineUpAndJobs.tsx',
       'src/components/coach/games/WherePlayed.tsx',
       'src/components/coach/season-plan/HomeworkParts.tsx', // TRAK-826: report day's Give homework.

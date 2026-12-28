@@ -3,6 +3,7 @@ import { Bone, BoneEvents, BoneRows, BoneSection, BoneText, Outline } from '@/co
 import { BoneWeek } from '@/components/trak/FamilyOutlines'
 import { FamilyPageOutline } from '@/components/trak/FamilyPage'
 import { useTranslation } from '@/lib/i18n'
+import { bestRound, type Topic } from '@/lib/library/curriculum'
 import { cn } from '@/lib/utils'
 import { ART } from '@/components/player/play-it-right/round'
 import { LessonBar, LessonBody } from '@/components/player/play-it-right/LessonScreen'
@@ -132,8 +133,12 @@ const TopicRows = ({ rows }: { rows: number }) => <div className="divide-y divid
 export const TOPIC_CARD = 'grid overflow-hidden laptop:grid-cols-2'
 export const TOPIC_ART = 'h-[230px] laptop:h-auto laptop:min-h-[400px]'
 
-/** A topic's page: its card (the art, the area, the name, the idea, why, Play), then what good looks like. */
-export function TopicOutline() {
+/** TRAK-1019: a topic's Beat your best card. */
+export const BestOutline = () => <Bone className="h-[86px] rounded-2xl laptop:h-[94px]" />
+
+/** A topic's page: its card (the art, the area, the name, the idea, why, Play), then what good looks like. TRAK-1042:
+ *  once it's known which topic, its own lines, what to be careful of and Beat your best, where it has them. */
+export function TopicOutline({ topic }: { topic?: Topic }) {
   return <PageOutline className="pb-0 laptop:gap-6">
     <div className={cn(CARD_EDGE, TOPIC_CARD)}>
       <Bone className={cn('rounded-none', TOPIC_ART)} />
@@ -145,8 +150,10 @@ export function TopicOutline() {
       </div>
     </div>
     <BoneSection><div className={cn(CARD, 'grid gap-3')}>
-      {['w-56', 'w-40', 'w-64'].map(width => <span key={width} className="flex items-center gap-3"><Bone className="size-[18px] flex-none rounded-full" /><BoneText className={cn('text-body leading-snug', width)} /></span>)}
+      {['w-56', 'w-40', 'w-64', 'w-48'].slice(0, topic?.good.length ?? 3).map(width => <span key={width} className="flex items-center gap-3"><Bone className="size-[18px] flex-none rounded-full" /><BoneText className={cn('text-body leading-snug', width)} /></span>)}
     </div></BoneSection>
+    {topic?.care && <Bone className="h-[50px] rounded-2xl" />}
+    {topic && bestRound(topic) && <BoneSection><BestOutline /></BoneSection>}
   </PageOutline>
 }
 

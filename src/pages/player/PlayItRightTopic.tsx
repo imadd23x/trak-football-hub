@@ -130,8 +130,8 @@ export default function PlayItRightTopic() {
   return <>
     <MobileShell>
       <div className="arc pb-4 laptop:pt-6">
-        <Arriving outline={<TopicOutline />}>
-          {missing ?? (topic && known ? <TopicPage topic={topic} contacts={contacts} done={topicDone(topic, played)} playing={playing} sent={sent[0]} /> : <TopicOutline />)}
+        <Arriving outline={<TopicOutline topic={topic} />}>
+          {missing ?? (topic && known ? <TopicPage topic={topic} contacts={contacts} done={topicDone(topic, played)} playing={playing} sent={sent[0]} /> : <TopicOutline topic={topic} />)}
         </Arriving>
       </div>
     </MobileShell>

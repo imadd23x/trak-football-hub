@@ -14,8 +14,8 @@ const topic = (id: string) => TOPICS.find(t => t.id === id)!
 const rounds = (id: string) => topic(id).rounds.filter(r => r.type !== 'do').map(r => r.id)
 const PLAY_IT_RIGHT = '/player/development/play-it-right'
 
-interface Who { born?: string; position?: string; played?: string[]; language?: 'en' | 'el'; fails?: boolean }
-async function backend(context: BrowserContext, unexpected: string[], { born = '2009-06-22', position = 'Goalkeeper', played = [], language = 'en', fails }: Who = {}) {
+interface Who { born?: string; position?: string; played?: string[]; language?: 'en' | 'el'; fails?: boolean; best?: Record<string, number> }
+async function backend(context: BrowserContext, unexpected: string[], { born = '2009-06-22', position = 'Goalkeeper', played = [], language = 'en', fails, best = {} }: Who = {}) {
   const user = { id: PLAYER, email: 'player@pir1002.test', email_confirmed_at: '2026-10-01T00:00:00Z',
     created_at: new Date().toISOString(), aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} }
   const exp = Math.floor(Date.now() / 1000) + 3600
@@ -46,6 +46,11 @@ async function backend(context: BrowserContext, unexpected: string[], { born = '
     if (path === '/auth/v1/user') return json(user)
     if (path === '/rest/v1/telemetry_events') return route.fulfill({ status: 201, body: '' })
     if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame'].includes(req.postDataJSON()?.p_feature))
+    if (path === '/rest/v1/play_it_right_best') return json(Object.entries(best).map(([round_id, b]) => ({ round_id, best: b })))
+    if (path === '/rest/v1/rpc/save_play_it_right_best') {
+      const { p_round_id: id, p_best } = req.postDataJSON()
+      return json(best[id] = Math.max(best[id] ?? 0, p_best))
+    }
     if (fails && path === '/rest/v1/player_details') return route.fulfill({ status: 400, contentType: 'application/json', body: '{"message":"no"}' })
     if (path in rows) return json(rows[path])
     if (path === '/rest/v1/user_seen_marks') return route.fulfill(req.method() === 'GET' ? { contentType: 'application/json', body: '[]' } : { status: 201, body: '' })
@@ -210,3 +215,59 @@ test('an old moment\'s address opens this page', async ({ page, context }) => {
   expect(at(page)).toBe(PLAY_IT_RIGHT)
   expect(unexpected).toEqual([])
 })
+
+test('Beat your best: a tile plays only its practice and comes back with the new number (TRAK-1019)', async ({ page, context }) => {
+  test.setTimeout(120_000)
+  const unexpected: string[] = [], best: Record<string, number> = { tec049: 41 }
+  await backend(context, unexpected, { best })
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.goto(PLAY_IT_RIGHT)
+  const bests = page.getByRole('region', { name: 'Beat your best' }), tiles = bests.getByRole('link')
+  await expect(tiles).toHaveCount(9)
+  await expect(tiles.first()).toHaveAccessibleName('Passing: your best is 41 clean passes')
+  await tiles.first().scrollIntoViewIfNeeded()
+  await page.screenshot({ path: test.info().outputPath('beat-your-best-360.png') })
+  await page.getByRole('link', { name: 'First touch: no number yet' }).click()
+  // The practice alone: a minute that can be stopped, the number, then straight back.
+  await expect(page.locator('#round-title')).toHaveText('Now try it')
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '1')
+  await page.getByRole('button', { name: 'Start one minute' }).click()
+  await expect(page.getByRole('timer')).toHaveText(/^(60|5\d)$/)
+  // Loaded again half way, it is still the practice alone, and still counting.
+  await page.reload()
+  await expect(page.getByRole('timer')).toHaveText(/^(60|5\d)$/)
+  await page.getByRole('button', { name: 'Stop' }).click()
+  await page.getByRole('spinbutton', { name: 'Your number' }).fill('18')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await page.getByRole('button', { name: 'Done', exact: true }).click()
+  await expect.poll(() => at(page)).toBe(PLAY_IT_RIGHT)
+  await expect(page.getByRole('link', { name: 'First touch: your best is 18 clean gates' })).toBeVisible()
+  expect(best).toEqual({ tec049: 41, tec059: 18 })
+  expect(unexpected).toEqual([])
+})
+
+for (const language of ['en', 'el'] as const)
+  test(`${language}: a topic's best is a number, its words and its button on one row, nothing cut at any size (TRAK-1019)`, async ({ page, context }) => {
+    test.setTimeout(120_000)
+    const unexpected: string[] = []
+    await backend(context, unexpected, { language, best: { tec059: 118 } })
+    for (const width of [360, 390, 1024, 1440, 2560]) for (const id of ['tec05', 'tec13']) {
+      await page.setViewportSize({ width, height: width < 1024 ? 780 : 900 })
+      await page.goto(`${PLAY_IT_RIGHT}/topic/${id}`)
+      const card = page.locator('section[aria-labelledby="pir-best"]')
+      await expect(card.getByRole('button')).toBeVisible()
+      await card.scrollIntoViewIfNeeded()
+      expect(await card.evaluate(el => {
+        const wrong: string[] = [], room = el.lastElementChild!.getBoundingClientRect(), button = el.querySelector('button')!
+        for (const part of el.querySelectorAll('h2, button, span')) {
+          const r = part.getBoundingClientRect()
+          if (r.left < room.left || r.right > room.right + 0.5 || part.scrollWidth > part.clientWidth + 1 && getComputedStyle(part).display !== 'inline') wrong.push(`${part.textContent} is cut`)
+        }
+        if (button.getBoundingClientRect().height < (innerWidth < 1024 ? 44 : 36)) wrong.push('the button is small')
+        if (document.documentElement.scrollWidth > innerWidth) wrong.push('scrolls sideways')
+        return wrong
+      }), `${id} ${language} ${width}`).toEqual([])
+      if (id === 'tec05' && [360, 1440].includes(width)) await page.screenshot({ path: test.info().outputPath(`card-${language}-${width}.png`) })
+    }
+    expect(unexpected).toEqual([])
+  })

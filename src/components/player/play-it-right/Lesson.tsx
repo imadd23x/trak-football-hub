@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useReducedMotion } from 'motion/react'
 import { Button } from '@/components/arc/button/button'
 import type { HelpContacts } from '@/lib/help-contacts'
-import { topicDone, type Topic } from '@/lib/library/curriculum'
+import { topicDone, type Round, type Topic } from '@/lib/library/curriculum'
 import { minuteStarted } from '@/lib/play-it-right-best'
 import { useTranslation } from '@/lib/i18n'
 import { useLessonBadges } from '@/components/player/Badges'
@@ -18,17 +18,18 @@ const GOAL = 1100
 const SCREEN = 'flex min-h-0 flex-1 flex-col'
 
 /** TRAK-1016: a topic's rounds, one at a time over the whole screen, then the end. It opens on the first round not
- *  played yet, or the first one when the topic is done (Play again); a minute they are counting in comes before both (TRAK-1000). */
-export function Lesson({ topic, tacticalNote, contacts, played, week = [], markPlayed, onLeave }: {
-  topic: Topic; tacticalNote: string; contacts: HelpContacts; played: ReadonlySet<string>; week?: Topic[]; markPlayed: (id: string) => void; onLeave: () => void
+ *  played yet, or the first one when the topic is done (Play again); a minute they are counting in comes before both (TRAK-1000).
+ *  `practice` (TRAK-1019): only the practice with a number to beat. Its number says it all, so there is an end only when it won a badge. */
+export function Lesson({ topic, practice, tacticalNote, contacts, played, week = [], markPlayed, onLeave }: {
+  topic: Topic; practice?: Round; tacticalNote: string; contacts: HelpContacts; played: ReadonlySet<string>; week?: Topic[]; markPlayed: (id: string) => void; onLeave: () => void
 }) {
   const { t } = useTranslation()
   const reduced = useReducedMotion()
-  const rounds = playableRounds(topic)
+  const rounds = practice ? [practice] : playableRounds(topic)
   // rounds.length is the end. Chosen once, so saving a round doesn't move them on.
   const [at, setAt] = useState(() => {
     const counting = rounds.findIndex(r => minuteStarted(r.id) !== null)
-    return counting >= 0 ? counting : topicDone(topic, played) ? 0 : rounds.findIndex(r => !played.has(r.id))
+    return counting >= 0 ? counting : practice || topicDone(topic, played) ? 0 : rounds.findIndex(r => !played.has(r.id))
   })
   const [scoring, setScoring] = useState(false)
   // TRAK-1002: when this lesson finishes a topic of their week, its end shows the week's bar moving on.
@@ -43,12 +44,18 @@ export function Lesson({ topic, tacticalNote, contacts, played, week = [], markP
     const goal = setTimeout(() => { setAt(rounds.length); setScoring(false) }, GOAL)
     return () => clearTimeout(goal)
   }, [scoring, rounds.length])
+  // The new best is saved as its number shows, so the badge is known by the end; one that comes later waits on Home.
+  // Chosen once: a badge that comes as they leave shows no end for a blink.
+  const [over, setOver] = useState(false)
+  if (practice && at === rounds.length && !badges && !over) setOver(true)
+  useEffect(() => { if (over) onLeave() }, [over, onLeave])
   const next = () => {
-    if (scoring) return
+    if (scoring || at === rounds.length) return
     if (at + 1 === rounds.length && !reduced) setScoring(true)
     else setAt(at + 1)
   }
-  const round = rounds[at]
+  // Over, the practice stays in view until its page is back.
+  const round = rounds[over ? 0 : at]
   const call = topic.alwaysOpen && <WhoToCall contacts={contacts} askForHelp={topic.id === NEVER_SAVED} />
 
   if (!round) return <article aria-labelledby="round-title" className={SCREEN}>
@@ -70,8 +77,8 @@ export function Lesson({ topic, tacticalNote, contacts, played, week = [], markP
 
   return <article aria-labelledby="round-title" className={SCREEN}>
     <LessonTop name={topic.name} onLeave={onLeave} />
-    <LessonBar><BallBar at={scoring ? rounds.length : at} of={rounds.length} label={topic.name}
-      text={t('playItRight:roundOf', { n: at + 1, total: rounds.length })} /></LessonBar>
+    <LessonBar><BallBar at={scoring || over ? rounds.length : at} of={rounds.length} label={topic.name}
+      text={t('playItRight:roundOf', { n: Math.min(at + 1, rounds.length), total: rounds.length })} /></LessonBar>
     <LessonBody key={round.id}>
       <Reveal className="flex flex-[1_0_auto] flex-col gap-5">
         <PlayRound round={round} topic={topic} tacticalNote={tacticalNote} onNext={next} onFinish={() => markPlayed(round.id)} />

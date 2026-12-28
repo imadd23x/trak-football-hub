@@ -226,6 +226,40 @@ for (const [width, height, device] of [[360, 640, 'small phone'], [390, 844, 'ph
   })
 }
 
+// TRAK-1019: Beat your best plays the practice on its own. With motion reduced nothing rolls, so the badge has the least time to come.
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`a practice on its own (motion: ${reducedMotion}): the end shows New best the first time, and the next one goes straight back`, async ({ page, context }) => {
+    const unexpected: string[] = [], errors: string[] = []
+    page.on('pageerror', error => errors.push(error.message))
+    await page.emulateMedia({ reducedMotion })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await backend(context, unexpected, { best: 14 })
+    await page.goto('/player/development/play-it-right/topic/tec01')
+    const lesson = page.locator('[data-lesson]'), won = lesson.getByRole('button', { name: /^New badge/ })
+    const beat = async (count: number) => {
+      await press(page, 'Beat it')
+      await press(page, 'I counted already')
+      await page.getByRole('spinbutton').fill(String(count))
+      await press(page, 'Save')
+      await expect(page.getByRole('heading', { name: 'New best' })).toBeVisible()
+      await press(page, 'Done')
+    }
+    await beat(15)
+    await expect(won).toHaveText([/New best$/])
+    await expect(page.getByRole('heading', { name: 'Done' })).toBeFocused()
+    await page.waitForTimeout(1500)
+    await page.screenshot({ path: `test-results/trak1019-practice-badge-${reducedMotion}.png` })
+    await press(page, 'Done')
+    await expect(lesson).toHaveCount(0)
+    await beat(16)
+    await expect(lesson).toHaveCount(0)
+    await expect(page).toHaveURL(/topic\/tec01$/)
+    await expect(page.getByRole('region', { name: 'Beat your best' })).toContainText('16')
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
+  })
+}
+
 test('a badge earned before the lesson is not in it, opened or not', async ({ page, context }) => {
   await backend(context, [], { rounds: [...allButLast('tec01'), ...played([topic('tec02')])], best: 14, beaten: ['2026-12-21'] })
   await finishBallControl(page, 15)

@@ -4,20 +4,24 @@ import { supabase } from '@/integrations/supabase/client'
 /* TRAK-1000 (Play It Right, new content 5/12): a player's own best at a practice, on their account (TRAK-997: only they
    read it, and the database keeps a number only when it beats the best), and the minute they are counting in. */
 
+const bestKey = (userId: string | undefined) => ['play-it-right-best', userId]
+/** TRAK-1019: all their bests, by the practice's id. */
+export const useBests = (userId: string | undefined) => useQuery({
+  queryKey: bestKey(userId),
+  enabled: !!userId,
+  staleTime: 60_000,
+  queryFn: async ({ signal }): Promise<Record<string, number>> => {
+    const { data, error } = await supabase.from('play_it_right_best').select('round_id, best').abortSignal(signal)
+    if (error) throw error
+    return Object.fromEntries(data.map(r => [r.round_id, r.best]))
+  },
+})
+
 /** The best at this practice: null when there is none yet, undefined until it's known (or when it can't be). */
 export function useBest(userId: string | undefined, roundId: string) {
   const client = useQueryClient()
-  const key = ['play-it-right-best', userId]
-  const all = useQuery({
-    queryKey: key,
-    enabled: !!userId,
-    staleTime: 60_000,
-    queryFn: async ({ signal }): Promise<Record<string, number>> => {
-      const { data, error } = await supabase.from('play_it_right_best').select('round_id, best').abortSignal(signal)
-      if (error) throw error
-      return Object.fromEntries(data.map(r => [r.round_id, r.best]))
-    },
-  })
+  const key = bestKey(userId)
+  const all = useBests(userId)
   const saving = useMutation({
     mutationFn: async (number: number) => {
       const { data, error } = await supabase.rpc('save_play_it_right_best', { p_round_id: roundId, p_best: number })

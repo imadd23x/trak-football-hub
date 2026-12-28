@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Navigate, useLocation, useMatch, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useLocation, useMatch, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Check } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell } from '@/components/trak'
@@ -9,6 +9,7 @@ import { Arriving } from '@/components/trak/Outline'
 import { useFrameTrail } from '@/components/trak/FamilyFrame'
 import { CARD, CARD_EDGE, SectionLabel, StatusPill } from '@/components/trak/standard'
 import { LessonOutline, TOPIC_ART, TOPIC_CARD, TopicOutline } from '@/components/player/PlayerOutlines'
+import { BestCard } from '@/components/player/play-it-right/BeatYourBest'
 import { Lesson } from '@/components/player/play-it-right/Lesson'
 import { LessonBody, LessonScreen, LessonTop } from '@/components/player/play-it-right/LessonScreen'
 import { PixelArt } from '@/components/player/play-it-right/PixelArt'
@@ -17,9 +18,9 @@ import { Care } from '@/components/player/play-it-right/parts'
 import { NEVER_SAVED, ROUND_TITLE } from '@/components/player/play-it-right/round'
 import { useHelpContacts, type HelpContacts } from '@/lib/help-contacts'
 import { historyIndex } from '@/lib/history-index'
-import { AREA_BAND, maySee, topicById, topicDone, whyBeyondIdea, type Topic } from '@/lib/library/curriculum'
+import { AREA_BAND, bestRound, maySee, topicById, topicDone, whyBeyondIdea, type Topic } from '@/lib/library/curriculum'
 import { stationOf } from '@/lib/library/play-it-right-stations'
-import { LESSON, PLAY_IT_RIGHT, ageOf, lessonPath, topicPath, unreadOf, usePlayItRight } from '@/lib/play-it-right-player'
+import { LESSON, PLAY_IT_RIGHT, PRACTICE, ageOf, lessonPath, topicPath, unreadOf, usePlayItRight } from '@/lib/play-it-right-player'
 import { AREA_WORD } from '@/lib/rating-areas'
 import { useTranslation } from '@/lib/i18n'
 
@@ -70,6 +71,7 @@ function TopicPage({ topic, contacts, done, playing }: { topic: Topic; contacts:
       </ul>
     </section>
     <Care topic={topic} />
+    <BestCard topic={topic} />
   </div>
 }
 
@@ -93,6 +95,8 @@ export default function PlayItRightTopic() {
   const { user } = useAuth()
   const { topicId } = useParams()
   const playing = !!useMatch(LESSON)
+  // TRAK-1019: only its practice, to beat their best.
+  const [params] = useSearchParams()
   const leave = useLeave(topicId)
   const contacts = useHelpContacts(user?.id)
   // Nothing of Ask for help is ever saved, not even that it was opened, and what was played is never asked for.
@@ -121,7 +125,7 @@ export default function PlayItRightTopic() {
     </MobileShell>
     <LessonScreen open={playing} title={open ? topic.name : t('playItRight:tab')} onLeave={leave}>
       {topic && known
-        ? <Lesson key={topic.id} topic={topic} tacticalNote={curriculum.data!.tacticalNote} contacts={contacts} played={played} week={week} markPlayed={markPlayed} onLeave={leave} />
+        ? <Lesson key={topic.id} topic={topic} practice={params.has(PRACTICE) ? bestRound(topic) : undefined} tacticalNote={curriculum.data!.tacticalNote} contacts={contacts} played={played} week={week} markPlayed={markPlayed} onLeave={leave} />
         : <>
           <LessonTop name={open ? topic.name : undefined} onLeave={leave} />
           {missing ? <LessonBody>{missing}</LessonBody> : <LessonOutline />}

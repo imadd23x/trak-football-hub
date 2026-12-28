@@ -600,10 +600,20 @@ const S: Record<string, Move> = {
     act(e, 40, 84, s, f); act(e, 124, 84, s, f + 24, { alt: true });
     const m = n % 24, k = n >= 11 && n < 24 ? 1 : n >= 35 ? -1 : 0; if (k) { const u = (m + e.phase - 11) / 13, X = (v: number) => 82 + k * lerp(-32, 36, v), Y = (v: number) => lerp(56, 57, v) - arc(v, 39); for (let i = 1; i <= 6; i++) e.box(GREEN, X(i / 7), Y(i / 7), 2, 2); ball(e, X(u), Y(u), f * .3); } },
   balance(e, f) { field(e, f); cone(e, 22, 80); cone(e, 142, 80); const U = { L: [-4, 0, 0], kR: 1, R: [17, -10, 1] }, s = timed([P({ ...U, hold: [3, -27] }), 14, "soft"], [P({ ...U, b: [-1, 1], lean: -2, hold: [3, -29], R: [18, -12, 2] }), 6, "soft"], [P({ ...U, b: [1, 1], lean: 1, hold: [3, -27], R: [16, -9, 1] }), 6, "soft"], [P({ ...U, hold: [3, -31], mouth: 2 }), 14, "back"]); act(e, 82, 84, s, f); },
-  plank(e, f) { field(e, f); cone(e, 18, 80); cone(e, 148, 80); const n = f % 64; // hold, tap one shoulder, hold, tap the other
-    const near = n >= 16 && n < 28, far = n >= 44 && n < 56, k = near ? n - 16 : far ? n - 44 : 0, up = near || far ? [.4, .8, 1.1, 1, 1, 1, 1, 1, .8, .5, .2, 0][k] : 0;
-    floor(e, { y: (Math.floor(n / 8) % 2) + (up > .3 ? -1 : 0), hip: up > .3 ? -1 : 0, near: near ? up : 0, far: far ? up : 0, blink: +(f % 41 < 2), mouth: up > .9 ? 2 : 1 }); },
-  pressup(e, f) { field(e, f); cone(e, 18, 80); cone(e, 148, 80); const D = [0, 0, 0, 0, 0, 4, 9, 13, 15, 15, 15, 14, 7, 1, -1, 0, 0, 0, 0, 0, 0, 0], n = f % 22; floor(e, { drop: D[n], head: D[(n + 21) % 22], blink: +(f % 41 < 2), mouth: n > 12 ? 2 : 1 }); },
+  plank(e, f) {
+    field(e, f); cone(e, 18, 80); cone(e, 148, 80)
+    const n = (f + e.phase) % 64
+    // Rise, touch the opposite shoulder, settle, then change hands.
+    const reach = (start: number) => Math.min(1, Math.max(0, (6 - Math.abs(n - start - 6)) / 4))
+    const tap = reach(16) - reach(44)
+    floor(e, { tap, blink: +(f % 41 < 2), mouth: Math.abs(tap) > .9 ? 2 : 1 })
+  },
+  pressup(e, f) {
+    field(e, f); cone(e, 18, 80); cone(e, 148, 80)
+    const n = (f + e.phase) % 22
+    const t = Math.max(0, Math.min(1, (n - 4) / 5, (16 - n) / 5))
+    floor(e, { drop: 12 * t * t * (3 - 2 * t), blink: +(f % 41 < 2), mouth: n > 12 ? 2 : 1 })
+  },
   squat(e, f) { field(e, f); cone(e, 22, 80); cone(e, 142, 80); const B = { L: [-9, 0, 0], R: [11, 0, 0] }, s = timed([P({ ...B, l: [-14, -24], r: [17, -25] }), 6, "back"], [P({ ...B, b: [-3, 11], lean: 5, l: [-7, -32], r: [20, -32] }), 12, "soft"], [P({ ...B, b: [0, -1], l: [-14, -24], r: [17, -25] }), 3, "back"], [P({ L: [-9, -3, -4], R: [11, -3, -4], b: [0, -4], l: [-22, -44], r: [24, -45], mouth: 2 }), 9, "back"]); act(e, 82, 84, s, f); },
   sprint(e, f) { const n = f % 52, go = n < 24, base = Math.floor(f / 52) * 177; let sc = 0; for (let i = 0; i < n; i++) sc += i < 24 ? Math.min(7, 3 + i) : Math.max(0, 7 - (i - 23) * 2); field(e, f, base + sc, { goal: false }); const cx = 176 + 20 - sc; for (const d of [-150, 0]) cone(e, cx + d, 66);
     if (go) { act(e, 70, 84, t => mix(READY, run(t, { lean: 6, amp: 1.15 }), Math.max(0, Math.min(1, t / 3, (24 - t) / 2))), n); if (n > 6) for (let i = 0; i < 3; i++) e.box("#eff7e9", 28 - (n * 5 + i * 13) % 22, 46 + i * 11, 10 - i * 2); }
@@ -627,16 +637,16 @@ const S: Record<string, Move> = {
     const n = f % 56, s = seq([P({ b: [0, 1], fr: 1, r: [15, -26] }), 10], [P({ b: [0, 1], lean: -3, h: [-1, -1], fr: 1, r: [16, -43], eR: 1, blink: 1 }), 24, "soft"], [P({ fr: 1, r: [16, -28], mouth: 2 }), 22]), p = s(n), g = n > 15 && n < 34; p.over = (q, cx, by) => { if (g) { q.c.save(); q.c.transform(0, -1, 1, 0, R0(cx + p.r[0] + 1), R0(by + p.r[1] - 5)); bottle(q, 0, -4); q.c.restore(); } else bottle(q, cx + p.r[0] + 1, by + p.r[1] - 7); }; man(e, 56, 86, p, { was: s(n - 1), f }); play(e, 98, 86, IDLE, f, { alt: true }); },
   nothanks(e, f) { field(e, f); const n = f % 60, o = seq([P({ r: [14, -26], fr: 1 }), 8], [P({ b: [2, 1], lean: 3, r: [22, -34], fr: 1, mouth: 2 }), 26, "back"], [P({ b: [-1, 1], r: [12, -25], fr: 1, mouth: 0 }), 26, "soft"]), sh = n > 18 && n < 32 && Math.floor((n - 18) / 3) % 2, s = seq([P({}), 14], [P({ b: [-1, 1], lean: -2, r: [20, -38], eR: 1, fr: 1, mouth: 0 }), 22, "back"], [P({ mouth: 1, b: [0, 0] }), 24, "soft"]), p = s(n), q0 = o(n);
     p.turn = sh ? 1 : 0; q0.over = (q, cx, by) => { const X = cx + q0.r[0] + 1, Y = by + q0.r[1] - 8; q.box(INK, X - 4, Y - 5, 9, 12); q.box(CREAM, X - 3, Y - 4, 7, 10); q.box("#c9c4b0", X - 3, Y - 1, 7, 4); q.box(INK, X - 3, Y - 7, 7, 3); }; man(e, 118, 84, q0, { alt: true, was: o(n - 1), f }); man(e, 46, 84, p, { was: s(n - 1), f }); },
-  rest(e, f) { field(e, f, 0, { goal: true }); const s = seq([P({ b: [0, 17], lean: -5, L: [19, 0, 5], R: [25, 0, 5], l: [-18, -19], r: [2, -22], eL: -1, mouth: 1 }), 16, "soft"], [P({ b: [0, 17], lean: -5, h: [-1, 1], L: [19, 0, 5], R: [25, 0, 3], l: [-18, -19], r: [2, -22], eL: -1, blink: 1, mouth: 1 }), 16, "soft"]); play(e, 74, 86, s, f); ball(e, 116, 79, 0); bottle(e, 44, 78); },
-  hurt(e, f) { field(e, f); const s = seq([P({ b: [0, 17], lean: 3, L: [22, 0, 5], R: [17, -1, 0], l: [8, -18], r: [16, -20], fl: 1, fr: 1, mouth: 0 }), 12, "soft"], [P({ b: [0, 17], lean: 5, h: [1, 1], L: [22, 0, 5], R: [17, -2, 0], l: [8, -17], r: [16, -19], fl: 1, fr: 1, mouth: 0, blink: 1 }), 8, "soft"]), h = seq([P({ l: [-19, -49], r: [15, -26], eL: -1, mouth: 0 }), 5, "quick"], [P({ l: [-24, -44], r: [15, -26], eL: -1, mouth: 0 }), 5, "quick"]); play(e, 58, 86, s, f); play(e, 118, 84, h, f, { alt: true }); },
+  rest(e, f) { field(e, f, 0, { goal: true }); const s = timed([P({ b: [0, 13], lean: -5, L: [11, 2, 4], R: [24, -3, 5], kL: 1, l: [-18, -17], r: [10, -27], mouth: 1 }), 16, "soft"], [P({ b: [0, 13], lean: -5, h: [-1, 1], L: [11, 2, 4], R: [24, -3, 3], kL: 1, l: [-18, -17], r: [10, -27], blink: 1, mouth: 1 }), 16, "soft"]); act(e, 74, 86, s, f); ball(e, 116, 79, 0); bottle(e, 44, 78); },
+  hurt(e, f) { field(e, f); const s = timed([P({ b: [0, 13], lean: 3, L: [10, 2, 2], R: [24, -3, 4], kL: 1, l: [1, -25], r: [13, -26], mouth: 0 }), 12, "soft"], [P({ b: [0, 13], lean: 5, h: [1, 1], L: [10, 2, 2], R: [24, -3, 4], kL: 1, l: [1, -24], r: [13, -25], mouth: 0, blink: 1 }), 8, "soft"]), h = timed([P({ l: [-19, -49], r: [15, -26], mouth: 0 }), 5, "quick"], [P({ l: [-24, -44], r: [15, -26], mouth: 0 }), 5, "quick"]); act(e, 58, 86, s, f); act(e, 118, 84, h, f, { alt: true }); },
   knock(e, f) { field(e, f); const s = seq([P({ b: [-1, 3], lean: -2, h: [-1, 1], l: [-14, -23], r: [16, -51], eR: 1, mouth: 0, blink: 1, top: 1 }), 12, "soft"], [P({ b: [1, 3], lean: 0, h: [0, 2], l: [-14, -23], r: [16, -50], eR: 1, mouth: 0, top: 1 }), 12, "soft"]), h = seq([P({ b: [0, 0], l: [-19, -50], r: [18, -31], eL: -1, mouth: 0 }), 5, "quick"], [P({ b: [0, 0], l: [-24, -45], r: [18, -31], eL: -1, mouth: 0 }), 5, "quick"]); play(e, 50, 84, s, f); play(e, 112, 84, h, f, { alt: true }); },
   /* attitude */
   talk(e, f, two = true) { field(e, f); const n = f % 72, a = n < 36, A = seq([P({ r: [20, -34] }), 6], [P({ b: [0, 1], r: [16, -28] }), 6]), B = seq([P({ b: [0, 0] }), 12, "soft"], [P({ b: [0, 1], h: [0, 1] }), 6, "back"]); play(e, 42, 84, a ? A : B, f); play(e, 122, 84, a ? B : A, f, { alt: true }); const k = n % 36; if (k > 3 && k < 34) bubble(e, a ? 66 : 84, 12, 24, (X, Y) => { for (let i = 0; i < 3; i++) if (k > 6 + i * 5) e.box(i === 1 ? ORANGE : GREEN_DARK, X + 4 + i * 7, Y + 5, 4, 4); }, !a); },
   highfive(e, f) { field(e, f); const n = f % 48, w = P({ b: [-2, 4], lean: -4, r: [21, -46] }), s = timed([READY, 8], [w, 4, "quick"], [P({ y: 0, b: [4, -1], lean: 4, L: [-9, 0, -4], R: [11, 0, 0], r: [24, -45], mouth: 2 }), 7, "quick"], [P({ b: [0, 2], r: [17, -34], mouth: 2 }), 5, "fall"], [P({ y: -6, L: [-7, 1, -4], R: [8, 1, -4], l: [-21, -47], r: [23, -48], mouth: 2 }), 3, "back"], [P({ b: [0, 5], mouth: 2, ...ARMS }), 2, "back"], [READY, 19, "soft"]); act(e, 50, 84, s, f); act(e, 112, 84, s, f, { alt: true }); if (n >= 12 && n < 17) { const k = n - 11; for (const [dx, dy] of [[0, -1], [1, -.6], [-1, -.6], [.8, .6], [-.8, .6]]) e.box(k % 2 ? YELLOW : CREAM, 81 + dx * (4 + k * 2), 40 + dy * (4 + k * 2), 2, 2); } },
   breathe(e, f) { field(e, f, 0, { goal: true }); const n = f % 64, s = seq([P({ b: [0, 1], l: [-12, -20], r: [14, -21], blink: 1 }), 6, "soft"], [P({ b: [0, -1], h: [0, -1], l: [-19, -36], r: [21, -37], blink: 1 }), 22, "soft"], [P({ b: [0, 2], h: [0, 1], l: [-13, -21], r: [15, -22], blink: 1, mouth: 1 }), 28, "soft"], [P({ mouth: 2 }), 8, "back"]); play(e, 82, 84, s, f); if (n > 28 && n < 54) for (let i = 0; i < 3; i++) { const k = n - 28 - i * 5; if (k > 0 && k < 16) e.box("#eff7e9", 102 + k * 1.6, 36 - i * 3, 7 - Math.floor(k / 4), 2); } },
-  think(e, f) { room(e, f, false); const { box } = e, n = f % 72, w = Math.floor(n / 3) % 2, s = seq([P({ b: [0, 15], lean: 3, h: [1, 1], L: [16, 0, 0], R: [21, 0, 0], l: [14, -21], r: [23, -23], fl: 1, fr: 1 }), 40, "soft"], [P({ b: [0, 14], lean: 0, L: [16, 0, 0], R: [21, 0, 0], l: [14, -20], r: [22, -45], eR: 1, fl: 1, mouth: 2 }), 32, "back"]), p = s(n); if (n < 40) p.r = [22 + w * 2, -23 + w]; box(INK, 52, 74, 26, 4); box("#99502e", 53, 75, 24, 2); box(INK, 54, 78, 3, 12); box(INK, 73, 78, 3, 12); man(e, 66, 88, p, { was: s(n - 1), f, ghost: 1 }); box(INK, 84, 66, 66, 5); box("#99502e", 85, 67, 64, 3); box(INK, 90, 71, 4, 19); box(INK, 141, 71, 4, 19); box(INK, 88, 61, 20, 5); box(CREAM, 89, 62, 18, 3); for (let i = 0; i < Math.min(14, n / 2.6); i++) box(ORANGE, 91 + i, 63);
+  think(e, f) { room(e, f, false); const { box } = e, n = f % 72, w = Math.floor(n / 3) % 2, s = timed([P({ b: [0, 10], lean: 3, h: [1, 1], L: [0, 0, 0], R: [14, 0, 0], kL: 1, l: [3, -29], r: [23, -34] }), 40, "soft"], [P({ b: [0, 9], lean: 0, L: [0, 0, 0], R: [14, 0, 0], kL: 1, l: [3, -29], r: [22, -45], mouth: 2 }), 32, "back"]), p = s(n + e.phase); if (n >= 7 && n < 40) p.r = [22 + w * 2, -34 + w]; box(INK, 52, 74, 26, 4); box("#99502e", 53, 75, 24, 2); box(INK, 54, 78, 3, 12); box(INK, 73, 78, 3, 12); man(e, 66, 88, p, { was: s(n + e.phase - .5), f, ghost: 1 }); box(INK, 84, 66, 66, 5); box("#99502e", 85, 67, 64, 3); box(INK, 90, 71, 4, 19); box(INK, 141, 71, 4, 19); box(INK, 88, 61, 20, 5); box(CREAM, 89, 62, 18, 3); for (let i = 0; i < Math.min(14, n / 2.6); i++) box(ORANGE, 91 + i, 63);
     if (n >= 42) bubble(e, 96, 14, 22, (X, Y) => tick(e, X + 7, Y + 4, ORANGE)); },
-  helpup(e, f) { field(e, f); const n = f % 60, d = P({ b: [0, 17], lean: -3, L: [18, 0, 4], R: [24, 0, 4], l: [-17, -19], r: [16, -30], eL: -1, mouth: 0 }), a = seq([d, 14], [P({ ...d, r: [19, -35], mouth: 1 }), 8, "back"], [P({ b: [2, 8], lean: 5, L: [4, 0, 0], R: [14, 0, 0], r: [20, -38], eR: 1 }), 3, "soft"], [P({ y: 0, b: [1, -1], r: [22, -34], mouth: 2 }), 21, "back"], [P({ b: [0, 1], r: [16, -26] }), 14, "soft"]), h = seq([P({ b: [2, 4], lean: 6, r: [18, -27] }), 14, "soft"], [P({ b: [2, 5], lean: 6, r: [20, -26] }), 8, "back"], [P({ b: [-5, 5], lean: -5, L: [-11, 0, 0], R: [9, 0, 0], r: [21, -33] }), 5, "back"], [P({ b: [0, 0], r: [21, -34], mouth: 2 }), 19, "back"], [READY, 14, "soft"]); play(e, n < 22 ? 100 : 104, 85, a, n, { alt: true, flip: true }); play(e, 56, 84, h, n); },
+  helpup(e, f) { field(e, f); const n = f % 60, d = P({ b: [0, 13], lean: -3, L: [10, 2, 4], R: [23, -3, 4], kL: 1, l: [-17, -17], r: [16, -30], mouth: 0 }), a = timed([d, 14], [P({ ...d, r: [19, -35], mouth: 1 }), 8, "back"], [P({ b: [2, 8], lean: 5, L: [1, 0, 0], R: [15, 0, 0], r: [20, -38] }), 3, "soft"], [P({ y: 0, b: [1, -1], r: [22, -34], mouth: 2 }), 21, "back"], [P({ b: [0, 1], r: [16, -26] }), 14, "soft"]), h = timed([P({ b: [2, 4], lean: 6, r: [18, -27] }), 14, "soft"], [P({ b: [2, 5], lean: 6, r: [20, -26] }), 8, "back"], [P({ b: [-5, 5], lean: -5, L: [-11, 0, 0], R: [9, 0, 0], r: [21, -33] }), 5, "back"], [P({ b: [0, 0], r: [21, -34], mouth: 2 }), 19, "back"], [READY, 14, "soft"]); act(e, n < 22 ? 100 : 104, 85, a, n, { alt: true, flip: true }); act(e, 56, 84, h, n); },
   carry(e, f) { field(e, f, f * 3, { goal: false }); const p = run(f, { lean: -1, amp: .7, lift: .7, fl: 1, fr: 1 }), q = run(f - 1, { lean: -1 }); p.l = [8, -23]; p.r = [17, -23]; p.over = (u, cx, by) => { for (let i = 0; i < 4; i++) { const Y = by - 22 - i * 5; u.box(INK, cx + 6, Y - 2, 15, 6); u.box(i % 2 ? CREAM : ORANGE, cx + 7, Y - 1, 13, 4); } }; p.h = [-3, 0]; man(e, 74, 84, p, { was: q, f }); },
   bag(e, f) { room(e, f, false); const n = f % 60, { box } = e, put = P({ b: [3, 9], lean: 7, L: [-10, 0, 0], R: [11, 0, 0], l: [14, -20], r: [23, -20], fl: 1, fr: 1 }), hold = P({ l: [5, -30], r: [14, -30], fl: 1, fr: 1 }), s = seq([hold, 12, "back"], [put, 12, "soft"], [P({ b: [0, 0], mouth: 2, r: [22, -46], eR: 1 }), 24, "back"], [READY, 12, "soft"]), p = s(n); if (n < 16) p.over = (q, cx, by) => bottle(q, cx + 10, by - 37 + (n > 11 ? 4 : 0)); man(e, 60, 88, p, { was: s(n - 1), f }); box(INK, 88, 70, 38, 20); box(GREEN, 89, 71, 36, 18); box(ORANGE, 89, 77, 36, 3); box(INK, 98, 65, 18, 2); box(INK, 97, 66, 2, 5); box(INK, 115, 66, 2, 5); if (n >= 26 && n < 54) bubble(e, 96, 36, 22, (X, Y) => tick(e, X + 7, Y + 4)); },
   shake(e, f) { field(e, f); const s = seq([READY, 8], [P({ b: [3, 1], lean: 3, r: [22, -31] }), 5, "back"], [P({ b: [3, 2], lean: 3, r: [22, -28], mouth: 2 }), 3, "quick"], [P({ b: [3, 1], lean: 3, r: [22, -33], mouth: 2 }), 3, "quick"], [P({ b: [3, 2], lean: 3, r: [22, -28], mouth: 2 }), 3, "quick"], [P({ b: [3, 1], lean: 3, h: [0, 1], r: [22, -31], mouth: 2 }), 12, "back"], [READY, 14, "soft"]); play(e, 52, 84, s, f); play(e, 112, 84, s, f, { alt: true }); },
@@ -646,16 +656,47 @@ const S: Record<string, Move> = {
     ball(e, 20, 78, .4); cone(e, 148, 82)
   },
 };
-/* On the floor: a straight body from the toes to the shoulders, hands under them. */
-function floor(e: Pixels, { drop = 0, head = drop, y = 0, hip = 0, near = 0, far = 0, blink = 0, mouth = 1 }: Record<string, number>) {
-  const sx = 104, sy = 50 + drop + y, ax = 40, ay = 76, at = (u: number) => [lerp(ax, sx, u), lerp(ay, sy, u) + (u > .3 && u < .8 ? hip : 0)], [hx, hy] = at(.52), [wx, wy] = at(.66), [kx, ky] = at(.24);
-  e.disc(SHADE, 76, 84, 46, 3);
-  const hand = (x: number, u: number) => u ? [lerp(x, 92, u), lerp(80, sy + 3, u)] : [x, 80], A = (x: number, u: number, dx: number) => { const [px_, py] = hand(x, u); const [ex, ey] = ik(sx + dx, sy, px_, py, 16, 15.5, u ? 1 : drop ? 1 : .2); e.stroke(INK, 3, sx + dx, sy, ex, ey, px_, py); e.disc(INK, px_, py, 4); e.stroke(SKIN, 2, sx + dx, sy, ex, ey, px_, py); e.stroke(SKIN_LIGHT, 1, sx + dx - 1, sy, ex - 1, ey, px_ - 1, py); e.disc(SKIN_LIGHT, px_, py, 3); };
-  A(110, far, 3);
-  for (const d of [-3, 2]) { e.stroke(INK, 4, hx, hy, kx + d, ky + 1, ax + d, ay); e.stroke(SKIN, 2, hx, hy, kx + d, ky + 1); e.stroke(CREAM, 2, kx + d, ky + 1, ax + d, ay); e.stroke(GREEN_DARK, 0, kx + d - 6, ky + 1, kx + d - 4, ky + 6); boot(e, ax + d - 1, ay + 1, 0, false, true); }
-  e.stroke(INK, 9, hx, hy, sx, sy); e.stroke(GREEN_DARK, 7, hx, hy, lerp(hx, wx, .8), lerp(hy, wy, .8)); e.stroke(ORANGE, 7, wx, wy, sx, sy); e.stroke(ORANGE_DARK, 0, wx + 1, wy + 7, sx - 1, sy + 7); e.stroke(CREAM, 0, hx - 2, hy - 3, hx + 2, hy + 4);
-  e.local(sx + 20, sy - 9 + (head - drop) * .5, false, () => drawHead(e, false, blink, mouth, 1));
-  A(104, near, 0); e.disc(INK, sx, sy, 6); e.disc(ORANGE, sx, sy, 5); e.stroke(GREEN_DARK, 0, sx - 4, sy + 3, sx - 1, sy + 5);
+/** Side view. Separate the near and far contact points in depth. The toes
+ * and supporting hands stay planted throughout the dip or shoulder tap. */
+function floor(e: Pixels, { drop = 0, tap = 0, blink = 0, mouth = 1 }) {
+  const sx = 99, sy = 56 + drop - Math.abs(tap)
+  const hx = 73, hy = lerp(76, sy, .5)
+  e.disc(SHADE, 76, 84, 46, 3)
+  function foot(depth: number) {
+    const x = 50 + depth * 6, y = 75 + depth * 2
+    const kx = (x + hx) / 2, ky = (y + hy) / 2 + depth * 3
+    e.stroke(INK, 4, hx, hy, kx, ky, x, y)
+    e.stroke(SKIN, 2, hx, hy, kx, ky)
+    e.stroke(CREAM, 2, kx, ky, x, y)
+    for (const dx of [2, 5]) e.stroke(GREEN_DARK, 0, kx - dx, ky - 1, kx - dx + 1, ky + 2)
+    boot(e, x, y, 0, false, true)
+  }
+  function support(side: number) {
+    const up = Math.max(0, tap * side)
+    const x = sx - side * 5, y = sy + side * 2
+    const px = lerp(x + (side > 0 ? 2 : 12), sx + side * 7, up), py = lerp(80 + side, sy + 3, up)
+    const length = side > 0 ? 12 : 14
+    const [elbowX, elbowY] = ik(x, y, px, py, length, length, -side)
+    const ex = lerp(elbowX, x - side * 5, up), ey = lerp(elbowY, y + 12, up)
+    e.stroke(INK, 3, x, y, ex, ey, px, py)
+    e.disc(INK, px, py, 4)
+    e.stroke(SKIN, 2, x, y, ex, ey, px, py)
+    e.stroke(SKIN_LIGHT, 1, x, y - 1, ex, ey - 1, px, py - 1)
+    e.disc(SKIN_LIGHT, px, py, 3)
+    e.disc(INK, x, y, 5)
+    e.disc(ORANGE, x, y, 4)
+    e.stroke(GREEN_DARK, 0, x - 3, y + 2, x, y + 4)
+  }
+  foot(-1)
+  foot(1)
+  if (tap >= 0) support(-1)
+  e.stroke(INK, 9, hx, hy, sx, sy)
+  e.stroke(GREEN_DARK, 7, hx, hy, hx + 7, lerp(hy, sy, .25))
+  e.stroke(ORANGE, 7, hx + 11, lerp(hy, sy, .42), sx, sy)
+  e.stroke(CREAM, 0, hx - 2, hy - 3, hx + 2, hy + 4)
+  e.local(sx + 19, sy - 13, false, () => drawHead(e, false, blink, mouth, 1))
+  support(1)
+  if (tap < 0) support(-1)
 }
 
 /* Which move goes with which topic. */

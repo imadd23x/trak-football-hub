@@ -6,14 +6,16 @@ import { useFamilyFeature } from '@/components/trak/parked'
 import { useMarkHomeworkDone, useMyHomework, type MyHomework } from '@/lib/my-homework'
 import { useAcademyZone } from '@/lib/my-season'
 import { refusalText } from '@/lib/refusal-words'
-import { doneThisWeek, homeworkName, homeworkRuns, homeworkWeek } from '@/lib/training/library/homework'
+import { doneThisWeek, homeworkName, homeworkRuns, homeworkWeek, practiceById } from '@/lib/training/library/homework'
+import { topicPath } from '@/lib/play-it-right-player'
 import { useOnline } from '@/lib/online'
 import { dayIn } from '@/lib/watch-first'
 import { useTranslation } from '@/lib/i18n'
 
 /* TRAK-827 (IDP 17/27, index TRAK-810): the homework a player was given with a report, in their tasks on Home (From
    Coach in the new look, My tasks in the old) and on its own page with the drill's steps. Done counts up to the weekly
-   number, then says "Done for this week"; it runs until the next report day, in the academy's days. */
+   number, then says "Done for this week"; it runs until the next report day, in the academy's days.
+   TRAK-1004: a topic's practice opens its topic, which has the practice in it. */
 
 export const homeworkPath = (id: string) => `/player/home/homework/${encodeURIComponent(id)}`
 
@@ -43,13 +45,13 @@ export function HomeworkDone({ homework, today, wide = false }: { homework: MyHo
     aria-label={`${t('common:taskDone')}: ${homeworkName(homework)}`} onClick={done}>{t('common:taskDone')}</Button>
 }
 
-/** One homework in the player's tasks: the drill (it opens its page), this week's count, and Done. */
+/** One homework in the player's tasks: the drill (it opens its page, or a practice its topic), this week's count, and Done. */
 export function HomeworkRow({ homework, today, line = true }: { homework: MyHomework; today: string; line?: boolean }) {
   const { t } = useTranslation()
   return <article className="grid gap-3 px-5 py-4" style={line ? { borderTop: '1px solid var(--border-subtle)' } : undefined}>
     <div className="grid min-w-0 gap-1.5">
       <h3 className="break-words text-body font-medium text-ink">
-        <Link to={homeworkPath(homework.id)} className="rounded-md underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-brand">
+        <Link to={practiceById(homework.drill) ? topicPath(homework.drill!) : homeworkPath(homework.id)} className="rounded-md underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-brand">
           {homeworkName(homework)}
         </Link>
       </h3>

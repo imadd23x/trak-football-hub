@@ -39,8 +39,8 @@ export const lessonPath = (topicId: string) => `${topicPath(topicId)}/play`
 /** TRAK-1019: the lesson with only the topic's practice in it, to beat their best. */
 export const PRACTICE = 'practice'
 export const practicePath = (topicId: string) => `${lessonPath(topicId)}?${PRACTICE}`
-export const useCurriculum = () =>
-  useQuery({ queryKey: ['play-it-right-curriculum'], queryFn: loadCurriculum, staleTime: Infinity, networkMode: 'always' })
+export const useCurriculum = (enabled = true) =>
+  useQuery({ queryKey: ['play-it-right-curriculum'], enabled, queryFn: loadCurriculum, staleTime: Infinity, networkMode: 'always' })
 
 /** TRAK-1017: what decides which topics they see (maySee): their age, and whether a squad has them as a goalkeeper. */
 export interface TopicPlayer { born: string | null; position: string | null }

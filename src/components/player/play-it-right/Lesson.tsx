@@ -5,6 +5,7 @@ import type { HelpContacts } from '@/lib/help-contacts'
 import { topicDone, type Round, type Topic } from '@/lib/library/curriculum'
 import { minuteStarted } from '@/lib/play-it-right-best'
 import { useTranslation } from '@/lib/i18n'
+import { useLessonBadges } from '@/components/player/Badges'
 import { Foot, LessonBar, LessonBody, LessonTop } from './LessonScreen'
 import { BallBar, PixelArt } from './PixelArt'
 import { Reveal } from './Reveal'
@@ -18,7 +19,7 @@ const SCREEN = 'flex min-h-0 flex-1 flex-col'
 
 /** TRAK-1016: a topic's rounds, one at a time over the whole screen, then the end. It opens on the first round not
  *  played yet, or the first one when the topic is done (Play again); a minute they are counting in comes before both (TRAK-1000).
- *  `practice` (TRAK-1019): only the practice with a number to beat, and no end: its number says it all. */
+ *  `practice` (TRAK-1019): only the practice with a number to beat. Its number says it all, so there is an end only when it won a badge. */
 export function Lesson({ topic, practice, tacticalNote, contacts, played, week = [], markPlayed, onLeave }: {
   topic: Topic; practice?: Round; tacticalNote: string; contacts: HelpContacts; played: ReadonlySet<string>; week?: Topic[]; markPlayed: (id: string) => void; onLeave: () => void
 }) {
@@ -34,6 +35,8 @@ export function Lesson({ topic, practice, tacticalNote, contacts, played, week =
   // TRAK-1002: when this lesson finishes a topic of their week, its end shows the week's bar moving on.
   const [had] = useState(played)
   const [was, n] = [had, played].map(plays => week.filter(t => topicDone(t, plays)).length)
+  // A safety topic counts for no badge, and nothing of Ask for help is asked for.
+  const badges = useLessonBadges(!topic.alwaysOpen)
   // Each screen is a new one: its name has the focus.
   useEffect(toTitle, [at])
   useEffect(() => {
@@ -41,10 +44,13 @@ export function Lesson({ topic, practice, tacticalNote, contacts, played, week =
     const goal = setTimeout(() => { setAt(rounds.length); setScoring(false) }, GOAL)
     return () => clearTimeout(goal)
   }, [scoring, rounds.length])
-  const over = !!practice && at === rounds.length
+  // The new best is saved as its number shows, so the badge is known by the end; one that comes later waits on Home.
+  // Chosen once: a badge that comes as they leave shows no end for a blink.
+  const [over, setOver] = useState(false)
+  if (practice && at === rounds.length && !badges && !over) setOver(true)
   useEffect(() => { if (over) onLeave() }, [over, onLeave])
   const next = () => {
-    if (scoring || over) return
+    if (scoring || at === rounds.length) return
     if (at + 1 === rounds.length && !reduced) setScoring(true)
     else setAt(at + 1)
   }
@@ -63,6 +69,7 @@ export function Lesson({ topic, practice, tacticalNote, contacts, played, week =
           <p className="m-0 text-caption text-ink-3">{t('playItRight:ofThisWeek', { n, total: week.length })}</p>
         </div>}
       </Reveal>
+      {badges}
       {call}
     </LessonBody>
     <Foot><Button size="lg" onClick={onLeave}>{t('playItRight:done')}</Button></Foot>

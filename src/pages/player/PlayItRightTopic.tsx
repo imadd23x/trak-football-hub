@@ -18,6 +18,7 @@ import { NEVER_SAVED, ROUND_TITLE } from '@/components/player/play-it-right/roun
 import { useHelpContacts, type HelpContacts } from '@/lib/help-contacts'
 import { historyIndex } from '@/lib/history-index'
 import { AREA_BAND, maySee, topicById, topicDone, whyBeyondIdea, type Topic } from '@/lib/library/curriculum'
+import { stationOf } from '@/lib/library/play-it-right-stations'
 import { LESSON, PLAY_IT_RIGHT, ageOf, lessonPath, topicPath, unreadOf, usePlayItRight } from '@/lib/play-it-right-player'
 import { AREA_WORD } from '@/lib/rating-areas'
 import { useTranslation } from '@/lib/i18n'
@@ -102,8 +103,8 @@ export default function PlayItRightTopic() {
   const open = topic && (maySee(topic, ANYONE) || (player.data && maySee(topic, ageOf(player.data))))
   // What they played decides Play or Play again, so nothing says one and then the other.
   const known = open && (ready || !saves)
-  // Back to its own area's topics.
-  useFrameTrail(open ? topic.name : '', open ? `${PLAY_IT_RIGHT}?area=${topic.area}` : PLAY_IT_RIGHT, t('playItRight:tab'))
+  // Back to its own station on the pitch.
+  useFrameTrail(open ? topic.name : '', open ? `${PLAY_IT_RIGHT}?area=${topic.area}&station=${stationOf(topic)}` : PLAY_IT_RIGHT, t('playItRight:tab'))
   if (!user) return null
   if (curriculum.data && (!topic || open === false)) return <Navigate to={PLAY_IT_RIGHT} replace />
 

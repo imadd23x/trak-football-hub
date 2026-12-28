@@ -1,15 +1,11 @@
-import { readFileSync } from 'node:fs'
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
 // TRAK-1026: a tablet turned (1180 × 820 to 820 × 1180) crosses the side menu's width. The frame changes around the page,
-// and the page stays: a call made in Play It Right, a lesson part-way through, and text typed and not saved are still
+// and the page stays: a Play It Right lesson part-way through, and text typed and not saved are still
 // there, for a player and a parent, whichever way the tablet starts. Production build, synthetic intercepted backend.
 // TRAK-1027: nor does an open pop-up lose the reason picked in it.
 // Test people are footballers.
 const PLAYER = '97102600-0000-4000-8000-000000000001', PARENT = '97102600-0000-4000-8000-000000000002', CHILD = '97102600-0000-4000-8000-000000000003'
-type Moment = { id: string; sec: string; wk: number; type: string; title: string; opts: string[] }
-const MOMENTS = (JSON.parse(readFileSync('src/lib/library/play-it-right.json', 'utf8')) as { moments: Moment[] }).moments
-  .filter(m => m.sec === 'match' && m.type === 'mcq').sort((a, b) => a.wk - b.wk).slice(5, 10)
 const iso = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10)
 const REPORT_DAY = iso(5)
 const TRAINING = { id: 'ev-1027', event_type: 'training', title: 'Rondos', event_date: iso(2), start_time: '17:30:00', status: 'scheduled', sequence: 1, venue: 'Pitch 2' }
@@ -40,10 +36,6 @@ async function backend(context: BrowserContext, role: 'player' | 'parent') {
     '/rest/v1/rpc/my_session_is_live': true,
     '/rest/v1/rpc/feature_on': false,
     '/rest/v1/rpc/family_academy': [{ name: 'Crescent Park', logo_url: null }],
-    '/rest/v1/rpc/my_play_it_right_homework': [{ part: 'match', moment_ids: MOMENTS.map(m => m.id) }],
-    '/rest/v1/rpc/my_tasks': [{ task_id: 't-1026', title: 'Play It Right: Match day', source_type: 'play_it_right', source_id: 'hw-1026', answer_kind: 'done',
-      due_at: new Date(Date.now() + 3 * 86_400_000).toISOString(), time_zone: 'UTC', answered: false, outdated: false, updated: false,
-      coach_name: 'Xabi Alonso', sent_at: '2026-12-18T09:00:00Z' }],
   }
   const site = new URL(test.info().project.use.baseURL!).origin
   await context.route('**/*', async route => {
@@ -94,15 +86,6 @@ for (const [start, first, other] of [['held sideways', SIDEWAYS, UPRIGHT], ['hel
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
   }
-
-  test(`a player's tablet ${start}, turned both ways: a call made in Play It Right stays`, async ({ page, context }) => {
-    await run(page, context, 'player', `/player/development/play-it-right/homework/t-1026/${MOMENTS[0].id}`,
-      () => page.getByRole('button', { name: MOMENTS[0].opts[1] }).click(),
-      async () => {
-        await expect(page.getByText('What the coach saw')).toBeVisible()
-        await expect(page.getByRole('button', { name: 'Next moment' })).toBeVisible()
-      })
-  })
 
   test(`a player's tablet ${start}, turned both ways: a lesson stays at its round`, async ({ page, context }) => {
     // The lesson covers the frame, so there is no menu to see change.

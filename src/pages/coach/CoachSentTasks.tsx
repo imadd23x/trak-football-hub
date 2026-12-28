@@ -16,8 +16,7 @@ import { useLanguage, useTranslation } from '@/lib/i18n'
 import { CoachTaskCompose } from '@/pages/coach/CoachTaskCompose'
 import { SentHomework } from '@/components/coach/season-plan/HomeworkParts'
 import { useFeature } from '@/components/trak/parked'
-import { usePlayItRightWords } from '@/lib/library/play-it-right-words'
-import { PREFIX, homeworkTitle, topicTitle } from '@/lib/play-it-right-homework'
+import { PREFIX, topicTitle } from '@/lib/play-it-right-homework'
 import { useCurriculum } from '@/lib/play-it-right-player'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
 import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
@@ -48,7 +47,6 @@ export default function CoachSentTasks() {
   // "+" › Send a task on a phone while this page is open: back to the form.
   const state = location.state as { write?: boolean; playItRight?: string } | null
   const fromCreate = state?.write === true
-  const words = usePlayItRightWords()
   // TRAK-1006: a title is stored in English, so only another language needs the topics here.
   const { language } = useLanguage()
   const topics = useCurriculum(language !== 'en' && !!shown?.some(task => task.title.startsWith(PREFIX))).data
@@ -61,7 +59,7 @@ export default function CoachSentTasks() {
   if (sent.isError) list = <LoadError what={t('coachTasks:yourSentTasks')} onRetry={() => void sent.refetch()} retrying={sent.isFetching} />
   else if (!shown) list = <PostsOutline label={t('coachTasks:loadingSent')} />
   else if (!shown.length) list = <EmptyState className="arc" icon={<ClipboardList size={24} strokeWidth={1.5} />} title={t('coachTasks:noneSent')} />
-  else list = shown.map(task => <SentCard key={task.task_id} task={task} title={topicTitle(homeworkTitle(task.title, words.part), topics)} showSquad={coachSquad.everySquad} now={now} />)
+  else list = shown.map(task => <SentCard key={task.task_id} task={task} title={topicTitle(task.title, topics)} showSquad={coachSquad.everySquad} now={now} />)
 
   return (
     <div className="min-h-screen bg-ground pb-24">

@@ -1,7 +1,6 @@
 /* TRAK-996 (Play It Right, new content 1/12, index TRAK-995): Trak's own topics for Play It Right, in four areas, each
    played as short rounds, and the 18-week plan. The content is curriculum.json, loaded only when asked for (it is
-   large). An id is saved with what a player has played, so it never changes once shipped. Nothing shows this yet: the
-   old moments (play-it-right.ts) stay beside it until step 12. */
+   large). An id is saved with what a player has played, so it never changes once shipped. */
 
 import type { Language } from '@/lib/i18n'
 

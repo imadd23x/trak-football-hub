@@ -204,7 +204,7 @@ const settled = async (page: Page) => {
 
 const PAGES: (Open & { who: string; paths: string[] })[] = [
   { who: 'player', role: 'player', framed: true, paths: ['/player/home', '/player/events', '/player/development', '/player/development/reports', '/player/development/reports/ev-3/full',
-    '/player/development/play-it-right', '/player/development/play-it-right/topic/tec03', '/player/development/play-it-right/homework/t-990',
+    '/player/development/play-it-right', '/player/development/play-it-right/topic/tec03',
     `/player/home/self-reflection?day=${day(3)}`, '/player/home/homework/hw-1', '/player/matches', '/player/stats', '/player/card', '/player/profile'] },
   { who: 'player without the player frame', role: 'player', paths: ['/player/home', '/player/matches', '/player/trainings', '/player/season', '/player/event/m-1', '/player/report/ev-3', '/player/feedback/a-3',
     '/player/calendar', '/player/profile', '/player/match/old-0'] },

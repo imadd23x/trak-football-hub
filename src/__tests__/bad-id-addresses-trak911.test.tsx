@@ -85,11 +85,6 @@ describe('TRAK-911: player addresses that are not there', { timeout: 20_000 }, (
     renderApp(`/player/match/${BAD}`)
     await saysNotThere('This match is unavailable.')
   })
-
-  it('Play It Right homework, /player/development/play-it-right/homework/<bad>, isn\'t here', async () => {
-    renderApp(`/player/development/play-it-right/homework/${BAD}`)
-    await saysNotThere('This moment isn’t here.')
-  })
 })
 
 describe('TRAK-911: parent addresses that are not there', { timeout: 20_000 }, () => {

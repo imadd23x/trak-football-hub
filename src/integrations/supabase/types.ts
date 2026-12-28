@@ -3145,16 +3145,6 @@ export type Database = {
           title: string
         }[]
       }
-      create_play_it_right_homework: {
-        Args: {
-          p_due_on: string
-          p_moment_ids: string[]
-          p_part: string
-          p_squad: string
-          p_squad_player_id: string | null
-        }
-        Returns: string
-      }
       send_play_it_right_topic: {
         Args: {
           p_due_on: string

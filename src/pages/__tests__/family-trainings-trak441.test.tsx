@@ -70,9 +70,6 @@ describe('TRAK-441: the player\'s Trainings in the coach\'s look', () => {
     await userEvent.click(within(catalogue).getByRole('link', { name: /Defending/ }))
     const frame = await screen.findByTitle('Coaching Session Catalogue')
     expect(frame).toHaveAttribute('src', `${CATALOGUE}?${new URLSearchParams({ lib: 'Tactical – Defending' })}`)
-    // Coaching sessions stays on the catalogue (all of it); it doesn't fall back to the Trainings page.
-    await userEvent.click(screen.getByRole('tab', { name: 'Coaching sessions' }))
-    expect(await screen.findByTitle('Coaching Session Catalogue')).toHaveAttribute('src', CATALOGUE)
   }, 20_000)
 
   it('All sessions opens the whole catalogue', async () => {
@@ -94,7 +91,6 @@ describe('TRAK-441: the player\'s Trainings in the coach\'s look', () => {
     player({ look: false })
     renderApp('/player/trainings')
     expect(await screen.findByTitle('Coaching Session Catalogue')).toHaveAttribute('src', CATALOGUE)
-    expect(screen.getByRole('tab', { name: 'Coaching sessions' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.queryByRole('region', { name: 'Team training' })).toBeNull()
     expect(screen.queryByRole('region', { name: 'Catalogue' })).toBeNull()
   }, 20_000)

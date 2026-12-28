@@ -60,10 +60,10 @@ async function backend(context: BrowserContext, role: Role, unexpected: string[]
   })
 }
 
-/** Every page with section tabs, by role. The last two player pages are for an academy without the player frame. */
+/** Every page with section tabs, by role. The last player page is for an academy without the player frame. */
 const PAGES: [Role, string, 'no player frame'?][] = [
   ['coach', '/coach/squad'], ['coach', '/coach/training'], ['coach', '/coach/matches/m-1'], ['coach', '/coach/training/t-1'],
-  ['player', '/player/development/objectives'], ['player', '/player/event/ev-match', 'no player frame'], ['player', '/player/trainings?page=sessions', 'no player frame'],
+  ['player', '/player/development/objectives'], ['player', '/player/event/ev-match', 'no player frame'],
   ['parent', '/parent/event/ev-match'],
 ]
 

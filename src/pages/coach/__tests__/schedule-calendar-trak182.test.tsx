@@ -8,6 +8,7 @@ import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { table, rpc, SUPABASE_URL } from '../../../../tests/msw/supabase'
+import { formatEventDay } from '@/lib/coach-events'
 import { localTodayISO, toInstant } from '@/lib/event-time'
 
 /**
@@ -28,6 +29,8 @@ const row = (id: string, date: string, over: Record<string, unknown>) => ({
 })
 const dayName = (iso: string) => format(new Date(`${iso}T12:00:00`), 'EEEE d MMMM')
 const day = (iso: string) => document.querySelector(`[data-day][data-date="${iso}"]`) as HTMLElement
+// The picked day's own list. On a Sunday the other day is yesterday, so today's events are under Coming up as well.
+const dayList = (iso: string) => screen.findByRole('region', { name: formatEventDay(iso) })
 
 // TRAK-255: today's 17:00 and 19:00 events are still to come, so no day reads "needs you" yet.
 afterEach(() => vi.useRealTimers())
@@ -69,8 +72,9 @@ describe('TRAK-182, TRAK-876: the week on Events', () => {
     expect(screen.getByRole('button', { name: 'Today' })).toBeDisabled()
 
     await userEvent.click(day(other))
-    expect(await screen.findByText('Recovery')).toBeInTheDocument()
-    expect(screen.queryByText('Finishing')).toBeNull()
+    const tapped = await dayList(other)
+    expect(await within(tapped).findByText('Recovery')).toBeInTheDocument()
+    expect(within(tapped).queryByText('Finishing')).toBeNull()
 
     // A week on, the same weekday is picked; Today brings it back.
     await userEvent.click(screen.getByRole('button', { name: 'Next week' }))
@@ -78,7 +82,7 @@ describe('TRAK-182, TRAK-876: the week on Events', () => {
     expect(day(weekOn)).toHaveAttribute('aria-pressed', 'true')
     await userEvent.click(screen.getByRole('button', { name: 'Today' }))
     expect(day(today)).toHaveAttribute('aria-pressed', 'true')
-    expect(await screen.findByText('Finishing')).toBeInTheDocument()
+    expect(await within(await dayList(today)).findByText('Finishing')).toBeInTheDocument()
   })
 
   it('lists what comes after the picked day under it, each opening its page; nothing cancelled', async () => {

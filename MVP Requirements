@@ -38,8 +38,8 @@ publish the academy's identity or private meeting links in this repository.
 | 72 | The academy's decision to continue is due |
 
 **Tested:** coach use cases C1–C12, player use cases P1–P10 and family use
-cases F1–F5, on the deployed build. **Not tested:** the academy admin platform,
-and the badges and awards (visible, but no pass mark depends on them).
+cases F1–F5, on the deployed build. **Not tested:** the badges and awards
+(visible, but no pass mark depends on them).
 
 A use case is first tested in the week the plan below gives it, with a Trak
 observer and that week's checklist. The coach's part comes first, at the ground,
@@ -266,9 +266,6 @@ counts report opens.
   before a report day, with the three questions on joining.
 - **B4 Homework in the report:** built (TRAK-824–826), homework done out of set
   for the report's period, on the player's copy.
-- **B5 Academy admin platform:** to build before the pilot starts. Report
-  completion, overdue coach actions and consent status across the academy's
-  squads. Today `/club/*` stays Coming soon.
 - **The new topics in Greek** (TRAK-1006): to build. Until then they show in
   English to everyone.
 
@@ -514,7 +511,7 @@ children's activity.
 
 Real children join only when every gate passes and a founder majority says go:
 
-1. B1–B5 are live, and a one-day dry run of the six weeks' steps passes on the
+1. B1–B4 are live, and a one-day dry run of the six weeks' steps passes on the
    deployed build with a synthetic U16 squad and its families.
 2. G1, G3 to G6 and the Play It Right privacy rule pass against the deployed
    backend.

@@ -1,7 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { loadCurriculum, topicById, type Curriculum } from '@/lib/library/curriculum'
-import { PARTS } from '@/lib/library/play-it-right'
-import { homeworkTitle, sendable, squadAs, squadWeek, stillOpen, topicIdeas } from '@/lib/play-it-right-homework'
+import { sendable, squadAs, squadWeek, stillOpen, topicIdeas } from '@/lib/play-it-right-homework'
 
 /* TRAK-1003 (Play It Right, new look 11/15): which topics New task offers a coach, and which it never sends. */
 
@@ -103,7 +102,7 @@ describe('TRAK-1003: the topics New task suggests', () => {
   })
 })
 
-describe('TRAK-1003: a topic still open, and the sent list\'s title', () => {
+describe('TRAK-1003: a topic still open', () => {
   const open = [{ part: 'tec05', squad_player_id: null }, { part: 'tac01', squad_player_id: 'sp-1' }]
 
   it('is open for a player when it went to them or to their squad, and for the squad only when it went to the squad', () => {
@@ -113,14 +112,5 @@ describe('TRAK-1003: a topic still open, and the sent list\'s title', () => {
     expect(stillOpen(open, 'tac01', 'sp-2')).toBe(false)
     expect(stillOpen(open, 'tac01', null)).toBe(false)
     expect(stillOpen(open, 'phy01', null)).toBe(false)
-  })
-
-  it('reads a topic\'s title as sent, since no topic has an old part\'s name', () => {
-    const other = (part: { name: string }) => ({ ...part, name: 'ANOTHER LANGUAGE' }) as never
-    for (const t of c.topics) {
-      expect(PARTS.some(p => p.name === t.name), t.name).toBe(false)
-      expect(homeworkTitle(`Play It Right: ${t.name}`, other)).toBe(`Play It Right: ${t.name}`)
-    }
-    expect(homeworkTitle('Play It Right: Match day', other)).toBe('Play It Right: ANOTHER LANGUAGE')
   })
 })

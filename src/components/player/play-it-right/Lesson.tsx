@@ -19,9 +19,11 @@ const SCREEN = 'flex min-h-0 flex-1 flex-col'
 
 /** TRAK-1016: a topic's rounds, one at a time over the whole screen, then the end. It opens on the first round not
  *  played yet, or the first one when the topic is done (Play again); a minute they are counting in comes before both (TRAK-1000).
- *  `practice` (TRAK-1019): only the practice with a number to beat. Its number says it all, so there is an end only when it won a badge. */
-export function Lesson({ topic, practice, tacticalNote, contacts, played, week = [], markPlayed, onLeave }: {
+ *  `practice` (TRAK-1019): only the practice with a number to beat. Its number says it all, so there is an end only when it won a badge.
+ *  TRAK-1003: `onEnd` when the topic's last round is finished, before the ball rolls in, so leaving then still counts. A practice alone is not the topic. */
+export function Lesson({ topic, practice, tacticalNote, contacts, played, week = [], markPlayed, onLeave, onEnd }: {
   topic: Topic; practice?: Round; tacticalNote: string; contacts: HelpContacts; played: ReadonlySet<string>; week?: Topic[]; markPlayed: (id: string) => void; onLeave: () => void
+  onEnd?: () => void
 }) {
   const { t } = useTranslation()
   const reduced = useReducedMotion()
@@ -51,6 +53,7 @@ export function Lesson({ topic, practice, tacticalNote, contacts, played, week =
   useEffect(() => { if (over) onLeave() }, [over, onLeave])
   const next = () => {
     if (scoring || at === rounds.length) return
+    if (!practice && at + 1 === rounds.length) onEnd?.()
     if (at + 1 === rounds.length && !reduced) setScoring(true)
     else setAt(at + 1)
   }

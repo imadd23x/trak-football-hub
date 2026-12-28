@@ -16,16 +16,19 @@ import { StationPitch } from '@/components/player/play-it-right/StationPitch'
 import { NEVER_SAVED, ROUND_TITLE } from '@/components/player/play-it-right/round'
 import { AREA_BAND, maySee, topicById, topicDone, type AreaId, type Curriculum, type Topic } from '@/lib/library/curriculum'
 import { STATIONS } from '@/lib/library/play-it-right-stations'
-import { PLAY_IT_RIGHT, ageOf, lessonPath, topicPath, unreadOf, usePlayItRight, type TopicPlayer } from '@/lib/play-it-right-player'
+import { PLAY_IT_RIGHT, ageOf, lessonPath, topicPath, unreadOf, usePlayItRight, useTopicHomework, type TopicHomework, type TopicPlayer } from '@/lib/play-it-right-player'
 import { AREA_WORD } from '@/lib/rating-areas'
 import { useTranslation } from '@/lib/i18n'
+import { fromCoach } from '@/lib/tasks'
+import { TopicHomeworkRow } from '@/components/trak/TaskCard'
 import { cn } from '@/lib/utils'
 
 /* TRAK-1002 (Play It Right, new look 7/15, index TRAK-1011): Development › Play It Right on the new topics, for every
    player. This week: the next topic's art, how far they are on the ball bar, and the week's topics, the next one with
    Play. All topics: an area at a time, its stations on a pitch (TRAK-1018). Beat your best: the practices with a number (TRAK-1019). When you need it: the safety topics, always
    there, even when the player's own data can't be read. A topic is done when all its rounds but the practice are played.
-   Private to the player: nothing here reaches a coach (Kostas, 5 Dec). */
+   Private to the player: nothing here reaches a coach (Kostas, 5 Dec).
+   TRAK-1003: first, the topics a coach sent that wait for them, under From Coach, as on Home. */
 
 type Played = ReadonlySet<string>
 const AREAS = Object.keys(STATIONS) as AreaId[]
@@ -46,6 +49,20 @@ function TopicRow({ topic, done, next = false, line, end }: { topic: Topic; done
     </Link>
     {end}
   </li>
+}
+
+/** The topics a coach sent, not played to their end yet. */
+function FromCoach({ sent, topics }: { sent: TopicHomework[]; topics: Curriculum }) {
+  const { t } = useTranslation()
+  const rows = sent.flatMap(h => { const topic = topicById(topics, h.topic); return topic ? [{ ...h, topic }] : [] })
+  if (!rows.length) return null
+  const names = [...new Set(rows.map(h => h.task.coach_name?.trim()).filter(Boolean))]
+  return <section aria-labelledby="pir-from-coach" className="grid gap-3">
+    <SectionLabel id="pir-from-coach">{names.length > 1 ? t('common:fromYourCoaches') : fromCoach(names[0])}</SectionLabel>
+    <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${CARD_EDGE}`}>
+      {rows.map(h => <li key={h.task.task_id}><TopicHomeworkRow task={h.task} topic={h.topic} why={h.why} line={false} /></li>)}
+    </ul>
+  </section>
 }
 
 function ThisWeek({ week, played }: { week: Topic[]; played: Played }) {
@@ -135,6 +152,7 @@ export default function PlayItRight() {
   const { user } = useAuth()
   const { momentId } = useParams()
   const { curriculum, player, played, week, saved } = usePlayItRight(user)
+  const sent = useTopicHomework(user?.id)
   const unread = unreadOf(curriculum, player, saved)
   if (!user) return null
   // An old moment's address, saved or shared before the new topics.
@@ -144,6 +162,7 @@ export default function PlayItRight() {
       <DevelopmentTabs active="play-it-right" />
       <Arriving outline={<PlayItRightOutline />}>{!unread && !week ? <PlayItRightOutline /> : <div className="grid gap-6 laptop:gap-8">
         {unread ? <LoadError what={t('playItRight:tab')} onRetry={() => void unread.refetch()} retrying={unread.isFetching} /> : <>
+          <FromCoach sent={sent} topics={curriculum.data!} />
           <ThisWeek week={week!} played={played} />
           <AllTopics topics={curriculum.data!} player={player.data!} played={played} next={week!.find(topic => !topicDone(topic, played))} />
           <BestTiles topics={curriculum.data!} player={player.data!} />

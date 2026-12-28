@@ -12,7 +12,7 @@ import { addDays, format, parseISO } from 'date-fns'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
-import { SUPABASE_URL, table, rpc, rpcError, rpcRows } from '../../../../tests/msw/supabase'
+import { parentReports, SUPABASE_URL, table, rpc, rpcError, rpcRows } from '../../../../tests/msw/supabase'
 import { dayInZone } from '@/lib/evaluation'
 import { loadFamilyReports } from '@/lib/player-report'
 
@@ -115,7 +115,7 @@ describe('TRAK-820: the report opens after the self-reflection', () => {
     const signal = new AbortController().signal
     expect((await loadFamilyReports(me.id, true, signal)).map(r => [r.evaluation_id, r.locked])).toEqual([['ev-new', false], ['ev-old', false]])
     let asked = 0
-    server.use(table('report_for_family', [NEW, OLD]), rpc('my_locked_reports', () => { asked++; return ['ev-new'] }))
+    server.use(...parentReports([NEW, OLD]), rpc('my_locked_reports', () => { asked++; return ['ev-new'] }))
     expect((await loadFamilyReports(me.id, false, signal)).map(r => r.locked)).toEqual([false, false])
     expect(asked).toBe(0)
   })

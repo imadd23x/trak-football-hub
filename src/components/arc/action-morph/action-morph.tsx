@@ -171,7 +171,8 @@ export function ActionMorph({ label, rows, faces, view, onViewChange, onSelect, 
       // Trak (TRAK-712): unless focus has moved on to something else since, such as a pop-up the face opened in.
       if (target === FAB) { const active = document.activeElement; if (!active || active === document.body || root?.contains(active)) fabRef.current?.focus({ preventScroll: true }); }
       else if (target === MENU) menuRef.current?.querySelector<HTMLElement>("[role='menuitem']")?.focus({ preventScroll: true });
-      else root?.querySelector<HTMLElement>(`[data-face="${target}"] input, [data-face="${target}"] button[aria-pressed], [data-face="${target}"] [role="radio"]`)?.focus({ preventScroll: true });
+      // Trak (TRAK-1030): unless they are already in the form. On a slow phone these frames come after a tap on Title, and what they typed next went nowhere.
+      else if (!document.activeElement?.closest(`[data-face="${target}"]`)) root?.querySelector<HTMLElement>(`[data-face="${target}"] input, [data-face="${target}"] button[aria-pressed], [data-face="${target}"] [role="radio"]`)?.focus({ preventScroll: true });
     }));
     return () => cancelAnimationFrame(frame);
   }, [shown]);

@@ -8,8 +8,9 @@ import { Arriving } from '@/components/trak/Outline'
 import { HomeOutline } from '@/components/player/PlayerOutlines'
 import { useFamilyFeature } from '@/components/trak/parked'
 import {
-  AfterMatch, FromCoach, HomeLead, MatchdayDetails, NextMatchRow, TodayEvents, WorkingOn, YourSeason, leadOf, useAcademyZone,
+  AfterMatch, FromCoach, HomeLead, MatchdayDetails, NextMatchRow, TodayEvents, WorkingOn, YourSeason, leadOf, useAcademyZone, useHomeworkWaiting,
 } from '@/components/player/HomeLook'
+import { HomePlayItRight } from '@/components/player/HomePlayItRight'
 import { homeDay } from '@/lib/home-day'
 import { usePlayerMatches } from '@/lib/player-matches'
 import { HomeBadges } from '@/components/player/Badges'
@@ -58,7 +59,7 @@ function ConsentCards() {
   </div>
 }
 
-/** TRAK-736: the lead, Today, the consent and invite cards, From Coach, Working on and Your season. TRAK-763: This week
+/** TRAK-736: the lead, Play It Right (TRAK-1020), Today, the consent and invite cards, From Coach, Working on and Your season. TRAK-763: This week
  *  moved to Events (Imad, 5 Dec). */
 function HomeLook({ userId }: { userId: string }) {
   const { t } = useTranslation()
@@ -71,7 +72,10 @@ function HomeLook({ userId }: { userId: string }) {
   const results = matches.data ?? (matches.isError ? [] : undefined)
   const day = upcoming.data && results ? homeDay(upcoming.data, results, new Date(), zone) : undefined
   const lead = day?.kind === 'usual' ? leadOf(upcoming.data!) : undefined
-  const fromCoach = <FromCoach childId={userId} />
+  // TRAK-1020: under From Coach when homework waits there, else under the match (or what leads in its place).
+  const play = <HomePlayItRight />
+  const homework = useHomeworkWaiting() && !!day
+  const fromCoach = <><FromCoach childId={userId} />{homework && play}</>
   // TRAK-832: a squad's first open shows its welcome.
   const joining = useJoining(useFamilyFeature('idp'))
   if (joining && openedAt(userId, userId, 'welcome', joining.squadPlayerId) == null) return <Navigate to={JOINING_WELCOME} replace />
@@ -91,6 +95,7 @@ function HomeLook({ userId }: { userId: string }) {
           {day.next && <NextMatchRow childId={userId} event={day.next} changed={changed} />}
         </>
         : lead && <HomeLead event={lead} childId={userId} zone={zone} />}
+      {!homework && play}
       {day && <TodayEvents childId={userId} events={upcoming.data!} changed={changed}
         leave={day?.kind === 'matchday' ? [day.match.id] : day?.kind === 'after' ? [day.result.event_id, day.next?.id] : [lead?.id]} />}
       <ConsentCards />

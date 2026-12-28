@@ -25,7 +25,22 @@ const Path = () => <span className="grid gap-1.5"><Bone className="h-1.5 w-full"
 /** A count in kit lettering over or under its word. */
 const Count = ({ row = false }: { row?: boolean }) => <Bone className={row ? 'h-[25px] w-14 laptop:h-[29px]' : 'h-11 w-9'} />
 
-/** Home: what's next on its photo, From Coach, Working on, the badges, the season's four counts. */
+/** TRAK-1020: Home's Play It Right card, the art over its words on a phone and beside them on a laptop. As tall with
+ *  the week finished and while it loads. */
+export const HOME_PLAY = `grid overflow-hidden laptop:grid-cols-2 ${CARD_EDGE}`
+export const HOME_PLAY_ART = 'relative block h-[184px] laptop:h-full'
+export const HOME_PLAY_WORDS = 'grid min-h-[220px] content-center gap-3 p-5 laptop:min-h-[244px] laptop:p-6'
+export function HomePlayOutline() {
+  return <div aria-hidden="true" className={HOME_PLAY}>
+    <Bone className={cn('rounded-none', HOME_PLAY_ART)} />
+    <div className={HOME_PLAY_WORDS}>
+      <span className="grid gap-1"><BoneText className="w-32 text-caption" /><BoneText className="w-44 text-heading" /></span>
+      <Bone className="h-14 rounded-xl" /><Bone className="h-11 w-20 rounded-full" />
+    </div>
+  </div>
+}
+
+/** Home: what's next on its photo, Play It Right, From Coach, Working on, the badges, the season's four counts. */
 export function HomeOutline() {
   return <PageOutline className="laptop:gap-6 laptop:pt-6">
     <div className={cn(CARD_EDGE, 'flex min-h-[336px] flex-col justify-between gap-4 p-5 laptop:min-h-[288px] laptop:p-6')}>
@@ -38,6 +53,7 @@ export function HomeOutline() {
         <span className="mt-3 flex gap-2"><Bone className="h-11 w-32 rounded-full" /><Bone className="h-11 w-36 rounded-full" /></span>
       </div>
     </div>
+    <BoneSection link><HomePlayOutline /></BoneSection>
     <BoneSection><div className={cn(LINES, CARD_EDGE)}>
       <div className="grid justify-items-start gap-3 px-5 py-4"><span className="grid gap-1.5"><BoneText className="w-52 text-body" /><BoneText className="w-44 text-caption" /></span>
         <Bone className="h-11 w-24 rounded-full" /></div>

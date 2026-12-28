@@ -5,13 +5,18 @@
    one frame later. Every colour here is the drawing's own and the same in every theme (hard-coded-colours.test.ts).
 
    This file loads only when a page shows the art (PixelArt.tsx). One clock drives every canvas on the page, and a canvas
-   that is off screen or hidden stops drawing. With reduced motion a move holds the frame that says what it is. */
+   that is off screen or hidden stops drawing. With reduced motion a move holds the frame that says what it is.
+
+   TRAK-1034 (mascots 1/7, TRAK-1033): every move shares one set of joints, and a timed sampler draws twice a beat. The
+   dribble and the mascot use it now; the other moves keep their old cues (`seq`, `play`) until their own step. */
 
 type Ctx = CanvasRenderingContext2D
 
 /** Drawing in whole pixels. Everything the players are made of. */
 interface Pixels {
   c: Ctx
+  /** 0 or .5 between beats, for timed moves. Scenery uses whole beats. */
+  phase: number
   box(colour: string, x: number, y: number, w?: number, h?: number): void
   /** A filled ellipse, rx either side of x and ry above and below y. */
   disc(colour: string, x: number, y: number, rx: number, ry?: number): void
@@ -30,7 +35,7 @@ const SKIN_LIGHT = '#ffbb81', SKIN = '#f19358', SKIN_SHADE = '#cc693f', BROWN = 
 const SKY = '#d4e9de'
 const R0 = Math.round
 
-function pixels(c: Ctx): Pixels {
+function pixels(c: Ctx, phase = 0): Pixels {
   const box = (colour: string, x: number, y: number, w = 1, h = 1) => { c.fillStyle = colour; c.fillRect(R0(x), R0(y), R0(w), R0(h)) }
   const disc = (colour: string, x: number, y: number, rx: number, ry = rx) => {
     for (let row = -ry; row <= ry; row++) {
@@ -64,7 +69,7 @@ function pixels(c: Ctx): Pixels {
     if (flip) { c.scale(-1, 1); c.translate(-1, 0) }
     draw(); c.restore()
   }
-  return { c, box, disc, stroke, poly, local }
+  return { c, phase, box, disc, stroke, poly, local }
 }
 
 /** The ball, r wide, its patches turned by `turn`. */
@@ -175,14 +180,17 @@ function drawBallBar(e: Pixels, width: number, at: number, of: number, from: num
 /** A pose. Feet: x, height (minus is up), tip. Hands are measured from the chest. b moves hips and chest. */
 type Pose = {
   x: number; y: number; b: number[]; lean: number; h: number[]; L: number[]; R: number[]; l: number[]; r: number[]
-  kL: number; kR: number; eL: number; eR: number; long?: number
-  blink?: number; mouth?: number; look?: number; turn?: number; fl?: number; fr?: number; top?: number
-  hold?: number[]; has?: number
-  under?: (e: Pixels, cx: number, by: number) => void; over?: (e: Pixels, cx: number, by: number) => void
+  kL: number; kR: number
+  blink?: number; mouth?: number; look?: number; turn?: number; top?: number
+  hold?: number[]
+  over?: (e: Pixels, cx: number, by: number) => void
+  /** Old inputs the shared joints no longer read. Each move drops them in its own step; TRAK-1040 removes them. */
+  eL?: number; eR?: number; long?: number; fl?: number; fr?: number; has?: number
 }
 /** [pose, frames, how it is reached] */
 type Key = [Pose, number, string?]
-type Seq = ((f: number) => Pose) & { total: number }
+type TimedKey = [Pose, number, (keyof typeof transitions)?]
+type Seq = (f: number) => Pose
 type ManOptions = { alt?: boolean; flip?: boolean; was?: Pose; f?: number; ghost?: unknown }
 type RunOptions = Partial<Pose> & { amp?: number; lift?: number }
 type Move = (e: Pixels, f: number, option?: boolean) => void
@@ -198,29 +206,67 @@ function ik(ax: number, ay: number, bx: number, by: number, l1: number, l2: numb
   const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
   return [ax + dx / d * a + dy / d * h * dir, ay + dy / d * a - dx / d * h * dir, ax + dx, ay + dy];
 }
-/* The boot, tipped: p > 0 lifts the toes, p < 0 lifts the heel. */
-function boot(e: Pixels, x: number, y: number, p: number, alt: boolean, turn?: boolean) {
-  const col = alt ? ORANGE : GREEN_DARK, q = (...n: number[]) => n.map((v, i) => i % 2 ? v - R0(p * (n[i - 1] + 3) / 8) : v);
-  const draw = () => {
-    e.poly(INK, ...q(-4, -3, 3, -3, 9, 0, 9, 4, -4, 4));
-    for (let i = -2; i < 7; i++) { const u = -R0(p * (i + 3) / 8); e.box(col, i, (i < 3 ? -2 : 0) + u, 1, i < 3 ? 4 : 2); e.box(PALE, i, 2 + u); }
-    e.box(CREAM, 2, -1 - R0(p * 5 / 8), 1, 2); e.box(CREAM, 4, -R0(p * 7 / 8), 1, 2);
-  };
-  if (!turn) return e.local(x, y, false, draw);
-  e.c.save(); e.c.transform(0, 1, -1, 0, R0(x), R0(y)); draw(); e.c.restore();
+/** A boot turns about the ankle: tip > 0 lifts the toes, tip < 0 the heel. Turning, not shearing, keeps the sole its
+ *  length on a back swing. `vertical` stands it on its toe, for the floor poses. */
+function boot(e: Pixels, x: number, y: number, tip: number, alt: boolean, vertical = false) {
+  const sin = vertical ? -1 : Math.sin(tip / 10), cos = vertical ? 0 : Math.cos(tip / 10)
+  const at = (u: number, v: number): [number, number] => [R0(x + u * cos + v * sin), R0(y + v * cos - u * sin)]
+  const shape = (colour: string, ...points: number[][]) => e.poly(colour, ...points.flat())
+  shape(INK, at(-4, -3), at(3, -3), at(6, -1), at(8, 0), at(8, 4), at(-4, 4))
+  shape(alt ? ORANGE : GREEN_DARK, at(-2, -2), at(2, -2), at(6, 1), at(6, 2), at(-2, 2))
+  e.stroke(PALE, 0, ...at(-2, 2), ...at(6, 2))
+  e.stroke(CREAM, 0, ...at(2, -1), ...at(1, 0))
+  e.box(CREAM, ...at(4, 0))
 }
-function leg(e: Pixels, hx: number, hy: number, [fx, fy, p = 0]: number[], bend: number, alt: boolean) {
-  const [kx, ky, ax, ay] = ik(hx, hy, fx, fy - 5, 9.4, 9.4, bend), col = alt ? ORANGE : GREEN_DARK;
-  e.stroke(INK, 4, hx, hy, kx, ky, ax, ay); e.stroke(SKIN, 2, hx, hy, kx, ky); e.stroke(SKIN_LIGHT, 1, hx + 1, hy, kx + 1, ky);
-  e.stroke(CREAM, 2, kx, ky, ax, ay);
-  for (const f of [.15, .47]) { const x = lerp(kx, ax, f), y = lerp(ky, ay, f); e.stroke(col, 0, x - 2, y - 1, x + 2, y + 1); }
-  boot(e, ax, ay, p, alt);
+
+/** Hip to knee now, behind the shirt. Returns the knee to boot, drawn after the shirt so a raised knee keeps its sock. */
+function leg(e: Pixels, hx: number, hy: number, [fx, fy, tip = 0]: number[], bend: number, alt: boolean) {
+  // A tipped toe or heel is still the contact point: solve the joint for it, so sock, ankle and boot share one end.
+  const sole = 4 * Math.cos(tip / 10) + (tip < 0 ? -8 : 4) * Math.sin(tip / 10)
+  const [kx, ky, ax, ay] = ik(hx, hy, fx, fy - sole, 10, 10, bend)
+  e.stroke(INK, 4, hx, hy, kx, ky, ax, ay)
+  e.stroke(SKIN, 2, hx, hy, kx, ky)
+  e.stroke(SKIN_LIGHT, 1, hx + 1, hy, kx + 1, ky)
+  return () => {
+    e.stroke(INK, 3, kx, ky, ax, ay)
+    e.stroke(CREAM, 2, kx, ky, ax, ay)
+    const dx = (ay - ky) / 5, dy = (kx - ax) / 5
+    for (const f of [.12, .4]) {
+      const x = lerp(kx, ax, f), y = lerp(ky, ay, f)
+      e.stroke(alt ? ORANGE : GREEN_DARK, 0, x - dx, y - dy, x + dx, y + dy)
+    }
+    boot(e, ax, ay, tip, alt)
+  }
 }
-function arm(e: Pixels, sx: number, sy: number, hx: number, hy: number, bend: number, long = 1) {
-  const [ex, ey, x, y] = ik(sx, sy, hx, hy, 9.6 * long, 8.6 * long, bend);
-  e.stroke(INK, 3, sx, sy, ex, ey, x, y); e.disc(INK, x, y, 4);
-  e.stroke(SKIN, 2, sx, sy, ex, ey, x, y); e.stroke(SKIN_LIGHT, 1, sx, sy - 1, ex, ey - 1, x, y - 1);
-  e.disc(SKIN_LIGHT, x, y, 3); e.box(SKIN, x - 1, y + 2, 3);
+
+/** Shoulder to elbow now, behind the shirt; returns the forearm and hand, drawn in front. The elbow always points out
+ *  from its own shoulder, so it never flips sides as the hand passes above or below it. */
+function arm(e: Pixels, cx: number, by: number, side: number, [u, v]: number[]) {
+  // Overhead, the shoulders rise beside the head and the elbows frame the face.
+  const overhead = Math.min(1, Math.max(0, (-v - 47) / 19))
+  const sx = cx + side * (11 + 3 * overhead), sy = by - 35 - 7 * overhead
+  const length = 9 + 4 * overhead
+  const [, , x, y] = ik(sx, sy, cx + u, by + v, length, length, side)
+  const reach = (x - sx) * side, lift = sy - y
+  const outward = Math.min(9, Math.max(3, reach * .5 + 2 + lift * .25))
+  const guideX = sx + side * outward
+  const guideY = sy + Math.min(9, Math.sqrt(81 - outward * outward), 8 - lift * .68)
+  // The preferred elbow, pulled in to where both bones still reach it.
+  const mx = (sx + x) / 2, my = (sy + y) / 2
+  const radius = Math.sqrt(Math.max(0, length * length - (reach * reach + lift * lift) / 4))
+  const bend = Math.min(1, radius / (Math.hypot(guideX - mx, guideY - my) || 1))
+  const ex = lerp(lerp(mx, guideX, bend), cx + side * 18, overhead), ey = lerp(my, guideY, bend)
+  e.stroke(INK, 3, sx, sy, ex, ey)
+  e.stroke(SKIN, 2, sx, sy, ex, ey)
+  e.stroke(SKIN_LIGHT, 1, sx, sy, ex, ey)
+  return () => {
+    e.stroke(INK, 3, ex, ey, x, y)
+    e.disc(INK, x, y, 4)
+    e.stroke(SKIN, 2, lerp(sx, ex, .65), lerp(sy, ey, .65), ex, ey, x, y)
+    e.stroke(SKIN_LIGHT, 1, lerp(sx, ex, .65), lerp(sy, ey, .65), ex, ey - 1, x, y - 1)
+    e.disc(SKIN_LIGHT, x, y, 3)
+    e.box(SKIN, x - 1, y + 2, 3)
+  }
 }
 /* Shirt and shorts, drawn once and then sheared row by row, so a lean stays crisp. */
 let spareCanvas: Pixels | undefined;
@@ -243,10 +289,29 @@ function torso(e: Pixels, x: number, y: number, lean: number, alt: boolean, flip
 }
 
 /* A pose. Feet: x, height (minus is up), tip. Hands are measured from the chest. b moves hips and chest: down bends the knees. */
-const STAND: Pose = { x: 0, y: 0, b: [0, 0], lean: 0, h: [0, 0], L: [-6, 0, 0], R: [8, 0, 0], l: [-13, -24], r: [16, -25], kL: 1, kR: 1, eL: 1, eR: -1 };
+const STAND: Pose = {
+  x: 0, y: 0, b: [0, 0], lean: 0, h: [0, 0],
+  L: [-7, 0, 0], R: [8, 0, 0], kL: -.55, kR: .55,
+  l: [-15, -21], r: [16, -22],
+}
 const P = (o: Partial<Pose>, from: Pose = STAND): Pose => ({ ...from, ...o });
-const mix = (a: Pose, b: Pose, u: number): Pose => { const o: Record<string, unknown> = { ...b }; for (const k in b) { const p = (a as Record<string, unknown>)[k], q = (b as Record<string, unknown>)[k]; if (Array.isArray(q) && Array.isArray(p)) o[k] = q.map((v: number, i) => lerp(p[i] ?? v, v, u)); else if (typeof q === "number" && typeof p === "number" && !/^[ke][LR]$|^(blink|mouth|look|turn|fl|fr)$/.test(k)) o[k] = lerp(p, q, u); } return o as Pose; };
-/* How a pose is reached, frame by frame: past it and back for a snap, slowly for a stretch. */
+
+const wrist = (p: Pose, side: number) => p.hold ? [p.hold[0] + side * 7, p.hold[1] + 1] : side < 0 ? p.l : p.r
+
+/** Grip and release follow the same wrist paths as a free swing. The ball, the face and the flags change on the cue. */
+function mix(a: Pose, b: Pose, u: number): Pose {
+  const pair = (p: number[], q: number[]) => q.map((v, i) => lerp(p[i] ?? 0, v, u))
+  return {
+    ...b, x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), lean: lerp(a.lean, b.lean, u),
+    b: pair(a.b, b.b), h: pair(a.h, b.h), L: pair(a.L, b.L), R: pair(a.R, b.R),
+    kL: lerp(a.kL, b.kL, u), kR: lerp(a.kR, b.kR, u),
+    l: pair(wrist(a, -1), wrist(b, -1)), r: pair(wrist(a, 1), wrist(b, 1)),
+    hold: a.hold && b.hold ? pair(a.hold, b.hold) : b.hold,
+  }
+}
+
+/* Old cues, on whole beats: past the pose and back for a snap, slowly for a stretch. Each move leaves them for `timed`
+   in its own step (TRAK-1035–1040), so a move keeps its timing until then. */
 const EASE: Record<string, number[]> = { back: [.6, 1.16, 1], soft: [.22, .55, .84, 1], hit: [1], quick: [.6, 1], fall: [.3, 1.1, 1] };
 /* keys: [pose, frames, how]. */
 function seq(...keys: Key[]): Seq {
@@ -255,34 +320,88 @@ function seq(...keys: Key[]): Seq {
   return Object.assign(at, { total });
 }
 
-/* One player at x, standing on y. `was` is the pose a frame ago: the head follows it. */
-function man(e: Pixels, x: number, y: number, p: Pose, { alt = false, flip = alt, was = p, f = 0, ghost }: ManOptions = {}) {
-  const lift = -R0(p.y), bx = p.b[0], by = p.b[1], lx = p.lean;
-  if (!ghost) e.disc(SHADE, x + (flip ? -p.x : p.x), y, Math.max(10, 19 - lift * .5), 3);
-  e.local(x + (flip ? -p.x : p.x), y + p.y, flip, () => {
-    const hip = -23 + by, top = p.top;
-    leg(e, bx - 5, hip, p.L, p.kL, alt); leg(e, bx + 5, hip, p.R, p.kR, alt);
-    const cx = bx + lx, H = p.hold, hl = H ? [H[0] - 7, H[1] + 1] : p.l, hr = H ? [H[0] + 7, H[1] + 1] : p.r;
-    const L = () => arm(e, cx - 8, by - 36, cx + hl[0], by + hl[1], p.eL, p.long), R = () => arm(e, cx + 9, by - 36, cx + hr[0], by + hr[1], p.eR, p.long);
-    if (!p.fl && !H) L(); if (!p.fr && !H && !top) R();
-    torso(e, bx, by, lx, alt, flip);
-    p.under?.(e, cx, by);
-    if (H) { L(); R(); if (p.has) ball(e, cx + H[0], by + H[1], 0); for (const d of [-7, 7]) { e.disc(INK, cx + H[0] + d, by + H[1] + 1, 3); e.disc(SKIN_LIGHT, cx + H[0] + d, by + H[1] + 1, 2); } }
-    else { if (p.fl) L(); if (p.fr && !top) R(); }
-    const lag = Math.max(-2, Math.min(2, was.b[1] - by)), hx = was.b[0] + was.lean * 1.25 + p.h[0];
-    const auto = (f + (alt ? 27 : 10)) % 41 < 2;
-    e.local(hx, -56 + by + lag + p.h[1], !!p.turn, () => { drawHead(e, alt, p.blink ?? +auto, p.mouth ?? 1, p.look ?? 1); if (alt && p.mouth === 0) { e.box(SKIN_LIGHT, -3, 9, 12, 3); e.stroke(BROWN, 0, -1, 11, 1, 10, 5, 10, 7, 11); } });
-    if (top) R();
-    p.over?.(e, cx, by);
-  });
+/** Timed cues: each takes a fixed number of 12 Hz beats, sampled half a beat apart, and always reaches its pose. A loop
+ *  starts from its last pose, so pausing or resuming lands on the same joints. */
+const transitions = { hit: 1, quick: 2, back: 4, fall: 3, soft: 7 }
+function timed(...keys: TimedKey[]) {
+  const total = keys.reduce((n, k) => n + k[1], 0)
+  return (frame: number) => {
+    let f = ((frame % total) + total) % total, i = 0
+    while (f >= keys[i][1]) f -= keys[i++][1]
+    const [pose, duration, how = 'back'] = keys[i]
+    const t = Math.min(1, (f + .5) / Math.min(duration, transitions[how]))
+    const u = how === 'fall' ? t * t : how === 'quick' ? t * (2 - t) : t * t * (3 - 2 * t)
+    return mix(keys[(i || keys.length) - 1][0], pose, u)
+  }
 }
-const play = (e: Pixels, x: number, y: number, s: Seq, f: number, o: ManOptions = {}) => man(e, x, y, s(f), { ...o, was: s(f - 1), f });
 
-/* Eight-frame run: contact, down, pass, up, twice. */
-const RX = [11, 6, 0, -7, -11, -9, 1, 9], RY = [-1, 0, 0, 0, -3, -9, -9, -5], RP = [3, 0, 0, -3, -5, -6, -1, 3], RB = [0, 2, 1, -2], RA = [1, .7, 0, -.7, -1, -.7, 0, .7];
-const run = (f: number, { lean = 2, amp = 1, lift = 1, ...o }: RunOptions = {}) => { const i = ((f % 8) + 8) % 8, j = (i + 4) % 8, a = RA[i];
-  return P({ y: i % 4 === 3 ? -2 : 0, b: [0, RB[i % 4]], lean, R: [RX[i] * amp + 2, RY[i] * lift, RP[i]], L: [RX[j] * amp - 2, RY[j] * lift, RP[j]], l: [-9 + 8 * a, -28 - 4 * a], r: [12 - 7 * a, -28 + 4 * a], ...o }); };
-const runAt = (e: Pixels, x: number, y: number, f: number, o: RunOptions = {}, w: ManOptions = {}) => man(e, x, y, run(f, o), { ...w, was: run(f - 1, o), f });
+/* One player at x, standing on y. `was` is the pose a moment ago: the head follows it. */
+function man(e: Pixels, x: number, y: number, p: Pose, { alt = false, flip = alt, was = p, f = 0, ghost }: ManOptions = {}) {
+  const lift = -R0(p.y), [bx, by] = p.b, lx = p.lean
+  if (!ghost) e.disc(SHADE, x + (flip ? -p.x : p.x), y, Math.max(10, 19 - lift * .5), 3)
+  e.local(x + (flip ? -p.x : p.x), y + p.y, flip, () => {
+    const hip = -22 + by, cx = bx + lx
+    const leftSock = leg(e, bx - 5, hip, p.L, p.kL, alt)
+    const rightSock = leg(e, bx + 5, hip, p.R, p.kR, alt)
+    const left = arm(e, cx, by, -1, wrist(p, -1)), right = arm(e, cx, by, 1, wrist(p, 1))
+    torso(e, bx, by, lx, alt, flip)
+    leftSock()
+    rightSock()
+    const raised = p.hold ? p.hold[1] < -39 : p.l[1] < -51
+    if (!raised) left()
+    if (!raised && !p.top) right()
+    const lag = Math.max(-2, Math.min(2, was.b[1] - by))
+    const hx = was.b[0] + was.lean * 1.25 + p.h[0]
+    const auto = (f + (alt ? 27 : 10)) % 41 < 2
+    e.local(hx, -56 + by + lag + p.h[1], !!p.turn, () => {
+      drawHead(e, alt, p.blink ?? +auto, p.mouth ?? 1, p.look ?? 1)
+      if (alt && p.mouth === 0) {
+        e.box(SKIN_LIGHT, -3, 9, 12, 3)
+        e.stroke(BROWN, 0, -1, 11, 1, 10, 5, 10, 7, 11)
+      }
+    })
+    if (raised) left()
+    if (raised || p.top) right()
+    if (p.hold) {
+      const [u, v] = p.hold
+      ball(e, cx + u, by + v, 0)
+      for (const d of [-7, 7]) {
+        e.disc(INK, cx + u + d, by + v + 1, 3)
+        e.disc(SKIN_LIGHT, cx + u + d, by + v + 1, 2)
+      }
+    }
+    p.over?.(e, cx, by)
+  })
+}
+/* Old cues: a whole beat at a time, the head one beat behind. */
+const play = (e: Pixels, x: number, y: number, s: Seq, f: number, o: ManOptions = {}) => man(e, x, y, s(f), { ...o, was: s(f - 1), f });
+/* Timed cues: twice a beat, the head half a beat behind. */
+function act(e: Pixels, x: number, y: number, s: (t: number) => Pose, f: number, o: ManOptions = {}) {
+  const t = f + e.phase
+  man(e, x, y, s(t), { ...o, was: s(t - .5), f })
+}
+
+/** Contact, compression, passing foot, flight; then the same on the other leg. The feet are staggered in depth so the
+ *  boots never pass through each other, and the arms pump against the raised knee. */
+const stride = [
+  P({ L: [-13, -4, -5], R: [13, 0, 2], l: [-13, -30], r: [21, -24] }),
+  P({ L: [-14, -8, -5], R: [10, 0, 0], l: [-13, -28], r: [20, -22], b: [0, 2] }),
+  P({ L: [-11, -8, -3], R: [8, 0, 0], l: [-16, -23], r: [17, -24], b: [0, 1] }),
+  P({ L: [-7, -6, 1], R: [7, 0, -3], l: [-20, -22], r: [15, -30], y: -2 }),
+  P({ L: [-5, 0, 2], R: [8, -4, -5], l: [-22, -24], r: [14, -34] }),
+  P({ L: [-7, 0, 0], R: [8, -8, -5], l: [-20, -22], r: [15, -32], b: [0, 2] }),
+  P({ L: [-10, 0, 0], R: [8, -10, -3], l: [-17, -23], r: [17, -28], b: [0, 1] }),
+  P({ L: [-12, 0, -3], R: [12, -5, 1], l: [-14, -27], r: [20, -24], y: -2 }),
+]
+function run(f: number, { lean = 2, amp = 1, lift = 1, ...o }: RunOptions = {}) {
+  const t = ((f % stride.length) + stride.length) % stride.length, i = Math.floor(t)
+  const p = mix(stride[i], stride[(i + 1) % stride.length], t - i)
+  const step = ([x, y, tip]: number[], lane: number) => [lane + (x - lane) * amp, y * lift, tip]
+  return P({ lean, L: step(p.L, -8), R: step(p.R, 9), kL: .3, kR: .85, ...o }, p)
+}
+function runAt(e: Pixels, x: number, y: number, f: number, o: RunOptions = {}, w: ManOptions = {}) {
+  act(e, x, y, t => run(t, o), f, w)
+}
 
 /* ---------- Places ---------- */
 /* W is the canvas width; the drawing is 164 wide and sits in the middle, so the field runs past it on both sides. */
@@ -326,7 +445,7 @@ const bottle = (e: Pixels, x: number, y: number) => { e.box(INK, x - 4, y - 7, 9
 
 /* ---------- Moves ---------- */
 const ARMS = { l: [-19, -32], r: [21, -34] }, LOW = P({ b: [0, 5], L: [-10, 0, 0], R: [12, 0, 0], l: [-17, -26], r: [18, -28] });
-const READY = P({ b: [0, 1] }), IDLE = seq([P({}), 9, "hit"], [P({ b: [0, 1] }), 9, "hit"]);
+const READY = P({ b: [0, 1] }), IDLE = timed([P({}), 9, "hit"], [P({ b: [0, 1] }), 9, "hit"]);
 const SWING = P({ b: [-1, 1], lean: -2, L: [2, 0, 0], R: [-10, -8, -5], l: [-6, -36], r: [18, -23] }), HIT = P({ b: [1, 1], lean: 2, L: [0, 0, 0], R: [17, -4, 1], l: [-18, -30], r: [10, -26] }), THRU = P({ b: [1, 0], lean: 1, L: [0, 0, -2], R: [19, -11, 2], l: [-19, -33], r: [11, -27] }), TRAP = P({ b: [0, 2], L: [-4, 0, 0], R: [14, -4, 3], ...ARMS });
 const pass = seq([READY, 4], [SWING, 3, "quick"], [HIT, 1, "hit"], [THRU, 5, "back"], [READY, 7, "soft"], [TRAP, 6, "quick"]);
 
@@ -336,7 +455,7 @@ const S: Record<string, Move> = {
     play(e, 74, 84, s, f + 3); ball(e, 93 + k, 64 - arc(i / c, 44), f * .35); },
   taps(e, f) { field(e, f); const i = f % 8, m = i < 4, q = tri(f + 1, 4), s = seq([P({ b: [-2, 2], y: 0, L: [-12, -1, 1], R: [11, 0, 0], ...ARMS }), 2, "quick"], [P({ b: [0, -1], y: -2, L: [-12, 0, 0], R: [12, 0, 0], ...ARMS }), 2, "hit"], [P({ b: [2, 2], L: [-11, 0, 0], R: [13, -1, 1], ...ARMS }), 2, "quick"], [P({ b: [0, -1], y: -2, L: [-12, 0, 0], R: [12, 0, 0], ...ARMS }), 2, "hit"]);
     play(e, 82, 82, s, f); const x = 76 + 14 * q; e.disc(SHADE, x, 85, 6, 1); ball(e, x, 80, x / 7, 6); },
-  dribble(e, f) { field(e, f, f * 4, { goal: false }); const c = 96; for (let k = 0; k < 4; k++) { const x = 190 - ((f * 4 + k * c / 1) % (c * 4)) + 40; cone(e, x, 66); } const u = (f % 8) / 8; runAt(e, 66, 84, f); roll(e, 86 + arc(u, 12)); },
+  dribble(e, f) { field(e, f, f * 4, { goal: false }); const c = 96; for (let k = 0; k < 4; k++) { const x = 190 - ((f * 4 + k * c / 1) % (c * 4)) + 40; cone(e, x, 66); } const u = ((f + e.phase) % 8) / 8; runAt(e, 66, 84, f); roll(e, 86 + arc(u, 12)); },
   feint(e, f) { const n = f % 40, a = n < 14, g = n >= 14 && n < 20, scroll = Math.floor(f / 40) * 188 + (a ? n * 4 : g ? 56 + (n - 14) : 62 + (n - 20) * 6.3), cx = 176 - (scroll - Math.floor(f / 40) * 188);
     field(e, f, scroll, { goal: false }); if (cx > 84) cone(e, cx, 78);
     const dip = seq([P({ b: [-6, 6], lean: -5, L: [-17, 0, 0], R: [7, -1, 0], l: [-24, -28], r: [13, -34], look: 0 }), 40]);
@@ -465,14 +584,15 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 function paint(cv: HTMLCanvasElement, art: Art, f: number) {
   const c = cv.getContext('2d')
   if (!c) return
-  const e = pixels(c)
+  const e = pixels(c, f % 1)
+  f = Math.floor(f)
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height)
   if ('bar' in art) {
     const { at, of, from } = art.bar
     drawBallBar(e, cv.width, at, Math.max(1, of), from, from !== at && !calm() ? f / 25 : 2)
     return
   }
-  if (art.move === 'mini') { c.translate(-51, -9); play(e, 74, 84, IDLE, f); ball(e, 91, 78, 0); return }
+  if (art.move === 'mini') { c.translate(-51, -9); act(e, 74, 84, IDLE, f); ball(e, 91, 78, 0); return }
   // The drawing is 164 by 94 and sits at the foot, in the middle; the field and the sky run on past it.
   W = cv.width; c.translate(Math.ceil((W - 164) / 2), cv.height - 94)
   if (cv.height > 94) { c.fillStyle = SKY; c.fillRect(-W, -200, W * 3, 201) }
@@ -506,8 +626,19 @@ function beat(t: number) {
   for (const [cv, l] of live) {
     if (!l.on || l.f >= l.end || (still && !('bar' in l.art))) continue
     moving = true
-    if (t - l.last < 1000 / l.fps - 2) continue
-    l.last = t; l.f++; paint(cv, l.art, l.f)
+    const step = 1000 / l.fps
+    if ('bar' in l.art) {
+      if (t - l.last < step - 2) continue
+      l.last = t
+      l.f++
+    } else {
+      // Half a beat a step. Keep the fraction across refreshes, but never skip a pose after a slow frame or a pause.
+      if (!l.last) l.last = t
+      if (t - l.last < step - .01) continue
+      l.last = Math.max(l.last + step, t - step / 2)
+      l.f += .5
+    }
+    paint(cv, l.art, l.f)
   }
   if (moving) wake()
 }
@@ -520,11 +651,14 @@ export function animate(cv: HTMLCanvasElement, art: Art): () => void {
   const f = 'bar' in art ? 0 : still ? STILL[art.move] ?? 4 : 0
   // The bar rolls for two seconds at 25 frames a second, then stays where it is.
   const rolls = 'bar' in art && art.bar.from !== art.bar.at && !still
-  live.set(cv, { art, f, on: true, fps: bar ? 25 : FPS, last: 0, end: bar ? (rolls ? 48 : 0) : Infinity })
+  live.set(cv, { art, f, on: true, fps: bar ? 25 : FPS * 2, last: 0, end: bar ? (rolls ? 48 : 0) : Infinity })
   seen ??= new IntersectionObserver(list => {
     for (const { target, isIntersecting } of list) {
       const l = live.get(target as HTMLCanvasElement)
-      if (l) l.on = isIntersecting
+      if (l) {
+        l.on = isIntersecting
+        if (!isIntersecting && 'move' in l.art) l.last = 0
+      }
     }
     wake()
   })

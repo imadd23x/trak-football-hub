@@ -4,8 +4,9 @@ import { useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query
 import { supabase } from '@/integrations/supabase/client'
 import { differenceInCalendarWeeks, startOfWeek } from 'date-fns'
 import { MOMENTS, PARTS, type Moment, type Part } from '@/lib/library/play-it-right'
-import { loadCurriculum, maySee, topicById, topicsOf, weekOf, type Curriculum, type Topic } from '@/lib/library/curriculum'
+import { curriculumQuery, maySee, topicById, topicsOf, weekOf, type Curriculum, type Topic } from '@/lib/library/curriculum'
 import { ageFromDateOfBirth } from '@/lib/consent'
+import { useLanguage } from '@/lib/i18n'
 import { taskGroup, tasksToShow, useMyTasks, type MyTask } from '@/lib/tasks'
 
 /* Play It Right for players, in Development. The plan has 18 weeks; a player's week 1 is the week their account started,
@@ -40,8 +41,11 @@ export const lessonPath = (topicId: string) => `${topicPath(topicId)}/play`
 /** TRAK-1019: the lesson with only the topic's practice in it, to beat their best. */
 export const PRACTICE = 'practice'
 export const practicePath = (topicId: string) => `${lessonPath(topicId)}?${PRACTICE}`
-export const useCurriculum = (enabled = true) =>
-  useQuery({ queryKey: ['play-it-right-curriculum'], enabled, queryFn: loadCurriculum, staleTime: Infinity, networkMode: 'always' })
+/** The topics, in the language showing (TRAK-1006). */
+export function useCurriculum(enabled = true) {
+  const { language } = useLanguage()
+  return useQuery({ ...curriculumQuery(language), enabled })
+}
 
 /** TRAK-1017: what decides which topics they see (maySee): their age, and whether a squad has them as a goalkeeper. */
 export interface TopicPlayer { born: string | null; position: string | null }

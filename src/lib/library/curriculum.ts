@@ -3,6 +3,8 @@
    large). An id is saved with what a player has played, so it never changes once shipped. Nothing shows this yet: the
    old moments (play-it-right.ts) stay beside it until step 12. */
 
+import type { Language } from '@/lib/i18n'
+
 export type AreaId = 'tec' | 'tac' | 'phy' | 'att'
 /** The rating band each area is, for its word in the reader's language (AREA_WORD in rating-areas.ts). */
 export const AREA_BAND = { tec: 'technical', tac: 'tactical', phy: 'physical', att: 'attitude' } as const
@@ -43,6 +45,8 @@ export interface Topic {
   code: string
   area: AreaId
   name: string
+  /** Its English name, when `name` is in another language: a homework's title is stored with it (topicTitle). */
+  english?: string
   idea: string
   why: string
   /** What good looks like. */
@@ -70,8 +74,46 @@ export interface Curriculum {
   plan: { week: number; topics: string[]; keepers?: string; again?: string[] }[]
 }
 
-export const loadCurriculum = (): Promise<Curriculum> =>
-  import('./curriculum.json').then(file => file.default as unknown as Curriculum)
+/* TRAK-1006 (Play It Right, new look 14/15): the words in the reader's language. Greek is a file of its own, by topic id and
+   round id, loaded only for someone reading Greek. It has words only: ages, numbers, spots and which card goes where are
+   curriculum.json's. A word with no Greek shows in English, and so does everything when the file can't load. */
+
+/** What a file of words has: the same shape as the topics, with only the words in it. */
+export interface CurriculumWords { tacticalNote: string; topics: Record<string, object>; rounds: Record<string, object> }
+
+const WORDS: Partial<Record<Language, () => Promise<CurriculumWords>>> = {
+  el: () => import('./curriculum.el.json').then(file => file.default),
+}
+
+/** `base` with each word that `words` has in its place. Lists go by position. */
+function inWords<T>(base: T, words: unknown): T {
+  if (typeof base === 'string') return (typeof words === 'string' && words ? words : base) as T
+  if (!base || typeof base !== 'object' || !words || typeof words !== 'object') return base
+  const own = words as Record<string, unknown>
+  if (Array.isArray(base)) return base.map((item, i) => inWords(item, own[i])) as T
+  return Object.fromEntries(Object.entries(base).map(([key, value]) => [key, inWords(value, own[key])])) as T
+}
+
+/** The topics in these words. */
+export const curriculumIn = (c: Curriculum, words: CurriculumWords): Curriculum => ({
+  ...c,
+  tacticalNote: words.tacticalNote,
+  topics: c.topics.map(topic => ({
+    ...inWords(topic, words.topics[topic.id]),
+    english: topic.name,
+    rounds: topic.rounds.map(round => inWords(round, words.rounds[round.id])),
+  })),
+})
+
+export async function loadCurriculum(language: Language = 'en'): Promise<Curriculum> {
+  const [file, words] = await Promise.all([import('./curriculum.json'), WORDS[language]?.().catch(() => undefined)])
+  const english = file.default as unknown as Curriculum
+  return words ? curriculumIn(english, words) : english
+}
+
+/** One read of the topics for the player's and the coach's pages, a language at a time. */
+export const curriculumQuery = (language: Language) =>
+  ({ queryKey: ['play-it-right-curriculum', language], queryFn: () => loadCurriculum(language), staleTime: Infinity, networkMode: 'always' as const })
 
 export const topicById = (c: Curriculum, id: string | undefined) => c.topics.find(t => t.id === id)
 

@@ -5,7 +5,7 @@ import { usePlayerObjectives } from '@/components/coach/season-plan/usePlayerObj
 import { ageFromDateOfBirth } from '@/lib/consent'
 import { localTodayISO } from '@/lib/event-time'
 import { i18n, useLanguage } from '@/lib/i18n'
-import { loadCurriculum } from '@/lib/library/curriculum'
+import { curriculumQuery } from '@/lib/library/curriculum'
 import { loadObjectiveTopics } from '@/lib/library/objective-topics'
 import { objectiveKey, shownObjective } from '@/lib/objective-words'
 import { squadAs, squadWeek, stillOpen, topicIdeas, type OpenHomework, type SuggestedTopic } from '@/lib/play-it-right-homework'
@@ -23,8 +23,8 @@ export function useTopicIdeas(coachId: string | undefined, squad: string, player
   const { language } = useLanguage()
   const today = localTodayISO()
   const enabled = on && !!coachId && !!squad
-  // The same keys as the player's pages, so the topics are read once.
-  const curriculum = useQuery({ queryKey: ['play-it-right-curriculum'], queryFn: loadCurriculum, staleTime: Infinity, enabled })
+  // The same read as the player's pages, so the topics are read once.
+  const curriculum = useQuery({ ...curriculumQuery(language), enabled })
   const fits = useQuery({ queryKey: ['play-it-right-objective-topics'], queryFn: loadObjectiveTopics, staleTime: Infinity, enabled })
   const plan = useQuery({ queryKey: seasonPlanKey(coachId, squad), queryFn: () => loadSeasonPlan(coachId!, squad), enabled })
   const objectives = usePlayerObjectives(coachId, enabled)

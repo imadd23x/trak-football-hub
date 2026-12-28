@@ -5,14 +5,21 @@ import { planWeek } from '@/lib/play-it-right-player'
 /* Play It Right homework, sent from Tasks › New task (TRAK-893). Since TRAK-1003 one homework is one topic, every
    round of it; the homework sent before that was five "make the call" moments of one of the six parts. */
 
-const PREFIX = 'Play It Right: '
+/** What the database puts before a homework's name in its title. */
+export const PREFIX = 'Play It Right: '
 
 /** The database names the task "Play It Right: Match day" in English; here the part reads in the language showing. A
- *  new topic's name ("Play It Right: First touch", TRAK-1003) reads as sent until the topics have other languages
- *  (TRAK-1006); no topic has a part's name. */
+ *  new topic's name ("Play It Right: First touch", TRAK-1003) is topicTitle's; no topic has a part's name. */
 export function homeworkTitle(title: string, shown: (part: Part) => Part): string {
   const part = title.startsWith(PREFIX) ? PARTS.find(p => p.name === title.slice(PREFIX.length)) : undefined
   return part ? PREFIX + shown(part).name : title
+}
+
+/** TRAK-1006: a topic's title is stored in English too, whatever the coach reads, so everyone sees it in their own
+ *  language: here it is in the language of `c`. As stored when it isn't a topic's, or until the topics are in. */
+export function topicTitle(title: string, c: Curriculum | undefined): string {
+  const topic = title.startsWith(PREFIX) ? c?.topics.find(t => t.english === title.slice(PREFIX.length)) : undefined
+  return topic ? PREFIX + topic.name : title
 }
 
 /* TRAK-1003 (Play It Right, new look 11/15): a coach sends one of the new topics. What New task offers, and what it

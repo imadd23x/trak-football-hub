@@ -2,6 +2,7 @@ import type { Band } from '@/lib/self-reflection'
 import { i18n } from '@/lib/i18n'
 import { maySee } from '@/lib/library/curriculum'
 import PRACTICES_FILE from '@/lib/library/practices.json'
+import PRACTICES_EL from '@/lib/library/practices.el.json'
 import type TEXT from '@/locales/en/homework.json'
 
 /* TRAK-825 (IDP 15/27, index TRAK-810): the homework a coach gives on report day for a band rated low (TRAK-824), from
@@ -47,14 +48,20 @@ export interface Practice { id: string; band: Band; name: string; minAge: number
 export interface HomeworkPlayer { age: number | null; position: string | null }
 
 /** TRAK-1004: what report day offers, each topic that may go to one player (practices.json, written from the topics by
- *  scripts/practices-data.mjs). The topics are in English only for now, so are these. */
+ *  scripts/practices-data.mjs). In English; `shown` puts one in the language showing (TRAK-1006). */
 export const PRACTICES: readonly Practice[] = PRACTICES_FILE.map(({ area, ...p }) => ({ ...p, band: BAND_OF[area as keyof typeof BAND_OF] }))
+
+const PRACTICE_WORDS: Partial<Record<string, Record<string, { name: string; step: string } | undefined>>> = { el: PRACTICES_EL }
+const shown = (p: Practice): Practice => ({ ...p, ...PRACTICE_WORDS[i18n.language]?.[p.id] })
 
 /** A band's practices for this player: the homework opens its topic, so only one they may see (not above their age,
  *  Goalkeeper hands and feet to a goalkeeper). */
-export const homeworkFor = (band: Band, player: HomeworkPlayer) => PRACTICES.filter(p => p.band === band && maySee(p, player))
+export const homeworkFor = (band: Band, player: HomeworkPlayer) => PRACTICES.filter(p => p.band === band && maySee(p, player)).map(shown)
 export const homeworkById = (id: string | undefined) => HOMEWORK.find(h => h.id === id)
-export const practiceById = (id: string | null | undefined) => PRACTICES.find(p => p.id === id)
+export function practiceById(id: string | null | undefined) {
+  const practice = PRACTICES.find(p => p.id === id)
+  return practice && shown(practice)
+}
 /** TRAK-826: a drill's name in the language showing, a practice's topic, or its id for one the app no longer lists. */
 export const drillName = (drill: string) => (homeworkById(drill) ? i18n.t(`homework:${drill as HomeworkId}.name`) : practiceById(drill)?.name ?? drill)
 /** TRAK-841: a homework's name: the coach's own, or the set drill's. */

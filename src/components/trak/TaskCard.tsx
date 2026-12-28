@@ -1,12 +1,12 @@
 import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { Link, useNavigate } from 'react-router-dom'
 import { aboutWord, answerWord, dueLabel, fromCoach, taskGroup, type MyTask } from '@/lib/tasks'
-import { useTranslation } from '@/lib/i18n'
+import { useLanguage, useTranslation } from '@/lib/i18n'
 import { listLine } from '@/lib/list-line'
 import { Button } from '@/components/arc/button/button'
 import { usePlayItRightWords } from '@/lib/library/play-it-right-words'
-import { homeworkTitle } from '@/lib/play-it-right-homework'
-import { homeworkPath, lessonPath, topicPath, useHomeworkTopic } from '@/lib/play-it-right-player'
+import { homeworkTitle, topicTitle } from '@/lib/play-it-right-homework'
+import { homeworkPath, lessonPath, topicPath, useCurriculum, useHomeworkTopic } from '@/lib/play-it-right-player'
 import type { Topic } from '@/lib/library/curriculum'
 import { useAuth } from '@/contexts/AuthContext'
 import { AnswerButton } from './AnswerButton'
@@ -20,10 +20,13 @@ import { AnswerButton } from './AnswerButton'
    TRAK-894 (B1): Play It Right homework opens its five moments (title and Open); Done stays the player's to press.
    TRAK-1003 (Play It Right, new look 11/15): homework that is one of the new topics is TopicHomeworkRow. */
 
-/** "Play It Right: Match day", the part in the reader's language. Its own piece, so only homework loads those words. */
+/** "Play It Right: Match day", the part (or the topic, TRAK-1006) in the reader's language. Its own piece, so only homework
+ *  loads those words. */
 function HomeworkTitle({ title }: { title: string }) {
   const words = usePlayItRightWords()
-  return <>{homeworkTitle(title, words.part)}</>
+  const { language } = useLanguage()
+  const topics = useCurriculum(language !== 'en').data
+  return <>{topicTitle(homeworkTitle(title, words.part), topics)}</>
 }
 
 const LINK = 'rounded-md underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-brand'

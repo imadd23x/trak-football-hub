@@ -24,7 +24,7 @@ const task = (id: string, title: string, answered = false) => ({
 const HOMEWORK: Record<string, { part: string; moment_ids: string[]; why_line: string | null }> = {
   'task-topic': { part: 'tec05', moment_ids: ['tec051', 'tec055', 'tec052', 'tec058', 'tec053', 'tec059'], why_line: LINE },
   'task-done': { part: 'tac01', moment_ids: [], why_line: null },
-  'task-old': { part: 'match-day', moment_ids: [], why_line: null },
+  'task-old': { part: 'match', moment_ids: [], why_line: null },
 }
 
 let n = 0

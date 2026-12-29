@@ -215,6 +215,12 @@ event's pop-up.
 A win, a draw or a loss is `ResultMark`: a small square with its letter. A score in a list leads its row in
 `font-kit kit-row`, with the result as a word in the line under the name.
 
+A player's results (`MatchMonths` in `src/components/player/MatchList.tsx`, TRAK-1091) are a card to each month, so
+that Matches can't be taken for Events. The score leads each row in a 12 px box in `font-kit kit-card`: filled with
+`brand` when they played, a dashed `line-strong` edge with `ink-3` figures when they didn't. What they did is drawn (a
+ball for a goal, a boot for an assist, a green arrow for coming on), so the row's link says it in words. `ResultMark`
+ends the row.
+
 ## Loading, empty and failed
 
 Arc's `skeleton`, `empty-state` and `alert`. The rules are in [Feedback and loading](feedback-and-loading.md).

@@ -70,17 +70,20 @@ describe('TRAK-733: the story\'s steps', () => {
 })
 
 describe('TRAK-733: a report as a story on a phone', () => {
-  it('opens on step 1 and marks it read; Next, a right tap and the arrow key go on; a left tap and Back go back', async () => {
+  // TRAK-1076: the story is chapters now: Overview, then Progress (Your level and Your game), Matchdays, Training (What
+  // you did), Coach's note and Up next, which has Full report and See my card.
+  it('opens on Overview and marks it read; Start my story, a right tap and the arrow key go on; a left tap and Back go back', async () => {
     renderApp('/player/development/reports/ev-nov')
-    expect(await ticks()).toHaveAccessibleName('Step 1 of 4')
+    expect(await ticks()).toHaveAccessibleName('Step 1 of 6')
+    expect(await heading('Your game, Lamine.')).toBeInTheDocument()
+    await waitFor(() => expect(wasOpened(me.id, me.id, 'report', 'ev-nov', '2026-11-30T09:00:00Z')).toBe(true))
+
+    const pop = await dialog()
+    fireEvent.click(within(pop).getByRole('button', { name: 'Start my story' }))
     const level = (await heading('Your level')).closest('section')!
     expect(level).toHaveClass('bg-you')
     expect(within(level).getByText('Good')).toHaveClass('font-kit')
     expect(within(level).getByText('Up from Steady in October')).toBeInTheDocument()
-    await waitFor(() => expect(wasOpened(me.id, me.id, 'report', 'ev-nov', '2026-11-30T09:00:00Z')).toBe(true))
-
-    const pop = await dialog()
-    fireEvent.click(within(pop).getByRole('button', { name: 'Next' }))
     const game = (await heading('Your game')).closest('section')!
     expect(within(game).getByRole('img', { name: 'Work Rate: Good, up' })).toBeInTheDocument()
     expect(within(game).getByText('Moved up').parentElement).toHaveTextContent('Moved upWork RateTacticalAttitudeTechnicalCoachability')
@@ -90,6 +93,8 @@ describe('TRAK-733: a report as a story on a phone', () => {
     const body = within(pop).getByTestId('story-body')
     vi.spyOn(body, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 400, top: 0, height: 600, right: 400, bottom: 600, x: 0, y: 0, toJSON: () => ({}) })
     fireEvent.click(body, { clientX: 300 })
+    expect(await heading('Matchdays')).toBeInTheDocument()
+    fireEvent.click(body, { clientX: 300 })
     const did = (await heading('What you did')).closest('section')!
     expect(within(did).getByText('Match jobs done').parentElement).toHaveTextContent('1of 2')
     expect(within(did).getByText('Trainings attended').parentElement).toHaveTextContent('11of 12')
@@ -98,18 +103,19 @@ describe('TRAK-733: a report as a story on a phone', () => {
     fireEvent.keyDown(window, { key: 'ArrowRight' })
     expect(await heading('From your coach')).toBeInTheDocument()
     expect(within(pop).getByText('You have made the right wing yours this month.')).toBeInTheDocument()
-    expect(within(pop).getByRole('button', { name: 'See my card' })).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    expect(await within(pop).findByRole('button', { name: 'See my card' })).toBeInTheDocument()
     expect(within(pop).getByRole('button', { name: 'Full report' })).toBeInTheDocument()
     expect(within(pop).queryByRole('button', { name: 'Done' })).toBeNull()
-    expect(await ticks()).toHaveAccessibleName('Step 4 of 4')
+    expect(await ticks()).toHaveAccessibleName('Step 6 of 6')
 
-    // A tap on the left half goes back; so does Back.
+    // A tap on the left half goes back; so does Back, and the arrow key.
     fireEvent.click(body, { clientX: 100 })
-    expect(await heading('What you did')).toBeInTheDocument()
+    expect(await heading('From your coach')).toBeInTheDocument()
     fireEvent.click(within(pop).getByRole('button', { name: 'Back' }))
-    expect(await heading('Your game')).toBeInTheDocument()
+    expect(await heading('What you did')).toBeInTheDocument()
     fireEvent.keyDown(window, { key: 'ArrowLeft' })
-    expect(await heading('Your level')).toBeInTheDocument()
+    expect(await heading('Matchdays')).toBeInTheDocument()
   }, 20_000)
 
   it('TRAK-764: fills the screen, no sheet; × closes the story', async () => {
@@ -122,19 +128,19 @@ describe('TRAK-733: a report as a story on a phone', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   }, 20_000)
 
-  it('no coach\'s message: three steps, What you did last with Full report and See my card', async () => {
+  it('no coach\'s message: five chapters, no Coach\'s note, Up next last with Full report and See my card', async () => {
     setUp('')
     renderApp('/player/development/reports/ev-nov')
-    expect(await ticks()).toHaveAccessibleName('Step 1 of 3')
-    fireEvent.keyDown(window, { key: 'ArrowRight' })
-    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    expect(await ticks()).toHaveAccessibleName('Step 1 of 5')
+    for (let i = 0; i < 3; i++) fireEvent.keyDown(window, { key: 'ArrowRight' })
     expect(await heading('What you did')).toBeInTheDocument()
-    expect(await ticks()).toHaveAccessibleName('Step 3 of 3')
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    expect(await ticks()).toHaveAccessibleName('Step 5 of 5')
     const pop = await dialog()
     expect(within(pop).getByRole('button', { name: 'Full report' })).toBeInTheDocument()
     expect(within(pop).getByRole('button', { name: 'See my card' })).toBeInTheDocument()
     fireEvent.keyDown(window, { key: 'ArrowRight' })
-    expect(await heading('What you did')).toBeInTheDocument()
+    expect(await ticks()).toHaveAccessibleName('Step 5 of 5')
     expect(within(pop).queryByRole('heading', { name: 'From your coach' })).toBeNull()
   }, 20_000)
 })

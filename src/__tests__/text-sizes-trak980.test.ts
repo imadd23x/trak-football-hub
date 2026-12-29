@@ -49,7 +49,7 @@ describe('named text sizes (TRAK-980)', () => {
   it('no style attribute sets a size, but for artwork: drawings, the wordmark and the printed passport', () => {
     const artwork = ['components/trak/PitchDiagram.tsx', 'components/trak/AssessmentRadar.tsx', 'components/coach/SquadSwitcher.tsx',
       'components/parent/ParentFamily.tsx', 'components/coach/training/library/DrillPitch.tsx', 'components/player/use-fit.ts',
-      'components/player/play-it-right/SpotRound.tsx', 'components/trak/Wordmark.tsx', 'pages/player/PlayerPassport.tsx']
+      'components/player/play-it-right/SpotRound.tsx', 'components/player/joining/MomentPitch.tsx', 'components/trak/Wordmark.tsx', 'pages/player/PlayerPassport.tsx']
     expect(uses(/fontSize\b/g, artwork)).toEqual([])
   })
 

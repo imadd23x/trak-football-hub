@@ -48,7 +48,8 @@ async function open(page: Page, context: BrowserContext, width: number, height: 
   return { unexpected, errors }
 }
 
-const scrollTop = (page: Page) => page.evaluate(() => document.scrollingElement!.scrollTop)
+// TRAK-1068: on an upright tablet the page scrolls in the frame's own box.
+const scrollTop = (page: Page) => page.evaluate(() => (document.querySelector('[data-page-scroll]') ?? document.scrollingElement!).scrollTop)
 const popUp = (page: Page, row: string) => page.getByRole('dialog', { name: `Row ${row}` })
 
 /** Where the pop-up sits once it has settled: centred in the screen, or a sheet whose top is 8% down (92%). */

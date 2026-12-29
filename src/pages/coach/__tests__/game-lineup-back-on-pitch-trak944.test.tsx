@@ -90,7 +90,7 @@ afterEach(() => { cleanup(); localStorage.clear() })
 
 async function openLineUp(user: ReturnType<typeof userEvent.setup>) {
   renderApp('/coach/matches/g1?tab=plan')
-  await user.click(await screen.findByRole('button', { name: 'Next: Line-up and jobs' }))
+  await user.click(await screen.findByRole('button', { name: 'Next: Line-up & jobs' }))
   return screen.findByRole('group', { name: /^4-4-2, starting players/ })
 }
 const slot = (number: number) => screen.getByRole('button', { name: new RegExp(`slot ${number}(,|$)`, 'i') })

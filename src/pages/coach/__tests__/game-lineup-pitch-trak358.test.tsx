@@ -110,7 +110,7 @@ afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals() })
 
 async function openLineUp(user: ReturnType<typeof userEvent.setup>) {
   renderApp('/coach/matches/g1?tab=plan')
-  await user.click(await screen.findByRole('button', { name: 'Next: Line-up and jobs' }))
+  await user.click(await screen.findByRole('button', { name: 'Next: Line-up & jobs' }))
   await screen.findByRole('group', { name: '4-4-2, starting players. Attacking upwards.' })
 }
 const slot = (number: number) => screen.getByRole('button', { name: new RegExp(`slot ${number}(,|$)`, 'i') })
@@ -143,7 +143,7 @@ function drag(from: HTMLElement, to: HTMLElement) {
 /** What a face draws: its ✓, its i and its ring, which must be the ring's colour (jsdom has no styles, so the token). */
 const marks = (face: HTMLElement) => {
   const ring = face.getAttribute('data-ring')
-  const colour = face.querySelector('[class*="--t-attention"]') ? 'stretch' : face.querySelector('[class*="--t-success"]') ? 'lead' : null
+  const colour = face.querySelector('[class*="--t-attention"]') ? 'stretch' : face.querySelector('[class*="--t-lead"]') ? 'lead' : null
   expect(colour, 'the ring drawn matches the ring said').toBe(ring)
   return { done: !!face.querySelector('[data-mark="done"]'), context: !!face.querySelector('[data-mark="context"]'), ring }
 }
@@ -350,10 +350,10 @@ describe('TRAK-358: the match line-up on Formations\' pitch', { timeout: 30_000 
   })
 })
 
-/* TRAK-513 (Imad, 20 Nov): Line-up and jobs looks and works like Squad › Formations, plus each player's job, context and
+/* TRAK-513 (Imad, 20 Nov): Line-up & jobs looks and works like Squad › Formations, plus each player's job, context and
    expectation: Formations' "Format and shape" picker, the key under the pitch (one word each), the count and Undo
    under it, no helper lines, and the selected player's sheet over the lists, which stay to drop on. */
-describe('TRAK-513: Line-up and jobs as Squad › Formations', { timeout: 30_000 }, () => {
+describe('TRAK-513: Line-up & jobs as Squad › Formations', { timeout: 30_000 }, () => {
   it('has Formations\' picker, a one-word key, the count and no helper lines', async () => {
     const user = userEvent.setup()
     store()

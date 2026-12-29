@@ -836,6 +836,11 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await expect(box.getByText('15 min', { exact: true })).toBeVisible()
     await expect(box.getByText('25 min', { exact: true })).toBeVisible()
     await expect(box.getByText('40 min', { exact: true })).toBeVisible()
+    // TRAK-1058 (Imad, 29 Dec): the plan fills the row, under its words and its step, and no part's name wraps beside its drill.
+    await page.waitForTimeout(400)
+    const [card, row] = await Promise.all([box, item].map(el => el.evaluate(node => { const s = getComputedStyle(node), r = node.getBoundingClientRect(); return { outer: r.width, inner: r.width - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) } })))
+    expect(Math.abs(card.outer - row.inner)).toBeLessThanOrEqual(2)
+    expect(await box.locator('dt').evaluateAll(names => names.filter(name => name.getClientRects().length && name.getBoundingClientRect().height > 1.6 * parseFloat(getComputedStyle(name).lineHeight)).length)).toBe(0)
     await expect(page.getByRole('link', { name: 'Run it' })).toHaveCount(0)
     await page.screenshot({ path: testInfo.outputPath(`home-todo-plan-${width}.png`), fullPage: true })
     expect(await sideways(page)).toBeLessThanOrEqual(0)

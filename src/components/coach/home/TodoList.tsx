@@ -94,11 +94,11 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
     : <span className={`text-caption ${onPine ? 'text-on-brand/75' : 'text-ink-2'} ${LINE}`}>{[showSquad && todo.kind !== 'own' && !onPine ? squadName(todo.squad) : null, line(todo, row, t)].filter(Boolean).join(', ')}</span>
   const preview = ({ todo, row }: HomeTodoEvent, onPine = false) => row && previewOf(todo) && <>
     <PreviewToggle kind={previewOf(todo)!} open={open.has(todo.key)} onPine={onPine} onToggle={() => toggle(todo.key)} />
-    {/* TRAK-947: a match plan in a row opens under the whole row (below), not squeezed beside its step or its tick. */}
-    {(onPine || previewOf(todo) !== 'match-plan') && <PreviewPanel open={open.has(todo.key)} kind={previewOf(todo)!} eventId={row.id} themes={row.training_themes ?? []} />}
+    {onPine && panel({ todo, row })}
   </>
-  const below = ({ todo, row }: HomeTodoEvent) => row && previewOf(todo) === 'match-plan'
-    && <PreviewPanel open={open.has(todo.key)} kind="match-plan" eventId={row.id} themes={[]} />
+  // TRAK-947, TRAK-1058: in a row it opens under the whole row, not squeezed beside its step or its tick.
+  const panel = ({ todo, row }: HomeTodoEvent) => row && previewOf(todo)
+    && <PreviewPanel open={open.has(todo.key)} kind={previewOf(todo)!} eventId={row.id} themes={row.training_themes ?? []} />
   const step = ({ todo, row }: HomeTodoEvent, index: number) => ordering && onMove
     ? <OrderButtons name={title(todo, row, t)} first={index === 0} last={index === pending.length - 1} onMove={by => onMove(todo.key, by)}
       own={todo.kind === 'own' ? { urgent: todo.urgent, onUrgent: () => onSetUrgent?.(todo.key.slice('own:'.length), !todo.urgent),
@@ -161,7 +161,7 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
             </span>
             <span className="ml-auto">{step(item, index + 1)}</span>
             </div>
-            {below(item)}
+            {panel(item)}
           </li>)}
           {/* TRAK-612: the coach adds their own; TRAK-922: above the done ones. */}
           {today && !ordering && <AddTodo today={today} />}
@@ -177,7 +177,7 @@ export function TodoList({ items, failed, onRetry, coachId, showSquad, onChanged
             </span>
             <StatusPill tone="done" size="sm">{t(doneWord(item.todo))}</StatusPill>
             </div>
-            {below(item)}
+            {panel(item)}
           </li>)}
         </ul>
       </div>}
@@ -357,11 +357,10 @@ const TOGGLE: Record<PreviewKind, ['coachHome:previewPlanShow' | 'coachHome:prev
   evaluation: ['coachHome:previewEvaluationShow', 'coachHome:previewEvaluationHide'],
 }
 
-/** TRAK-947: a match plan's preview opens and closes smoothly (its height and a fade, in Arc's motion tokens, under the
- *  standard's 200 ms; at once with reduced motion). The other previews still appear and go at once, as before. */
+/** TRAK-947: a preview opens and closes smoothly (its height and a fade, in Arc's motion tokens, under the standard's
+ *  200 ms; at once with reduced motion). */
 function PreviewPanel({ open, kind, eventId, themes }: { open: boolean; kind: PreviewKind; eventId: string; themes: readonly string[] }) {
   const still = useReducedMotion()
-  if (kind !== 'match-plan') return open ? <TodoPreview kind={kind} eventId={eventId} themes={themes} /> : null
   return <AnimatePresence initial={false}>
     {open && <motion.div key="plan" className="min-w-0" style={{ overflow: 'hidden' }}
       initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1, transitionEnd: { overflow: 'visible' } }}

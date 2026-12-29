@@ -101,7 +101,7 @@ afterEach(() => { cleanup(); localStorage.clear() })
 
 async function openLineUp(user: ReturnType<typeof userEvent.setup>) {
   renderApp('/coach/matches/g1?tab=plan')
-  await user.click(await screen.findByRole('button', { name: 'Next: Line-up and jobs' }))
+  await user.click(await screen.findByRole('button', { name: 'Next: Line-up & jobs' }))
   return screen.findByRole('group', { name: /^4-4-2, starting players/ })
 }
 /** TRAK-878 (4a-11): a job in the coach's own words is Custom at the end of the place's jobs, then the words. */
@@ -237,7 +237,7 @@ describe('TRAK-285: plan step 2, line-up and jobs', { timeout: 30_000 }, () => {
       table('formation_copies', [{ copied_at: '2026-11-07T09:00:00Z', not_coming: 1, skipped: 1, by_default: true, formations: { name: 'Balanced', format: 11 } }]),
     )
     renderApp('/coach/matches/g1?tab=plan')
-    await user.click(await screen.findByRole('button', { name: 'Next: Line-up and jobs' }))
+    await user.click(await screen.findByRole('button', { name: 'Next: Line-up & jobs' }))
     expect(await screen.findByRole('group', { name: /^4-3-3, starting players/ })).toBeInTheDocument()
     expect(slot(2)).toHaveAccessibleName(/^Theodoros Zagorakis, slot 2/)
     expect(await screen.findByText('Balanced loaded: your default for 11 a side.')).toBeInTheDocument()
@@ -245,7 +245,7 @@ describe('TRAK-285: plan step 2, line-up and jobs', { timeout: 30_000 }, () => {
     expect(loads).toBe(1)
     // Back to the first step and in again: it doesn't load a second time.
     await user.click(screen.getByRole('button', { name: 'Back' }))
-    await user.click(await screen.findByRole('button', { name: 'Next: Line-up and jobs' }))
+    await user.click(await screen.findByRole('button', { name: 'Next: Line-up & jobs' }))
     await screen.findByRole('group', { name: /^4-3-3, starting players/ })
     expect(loads).toBe(1)
   })

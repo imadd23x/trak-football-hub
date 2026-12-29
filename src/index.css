@@ -237,6 +237,7 @@
     --t-danger: 185 28 28;
     --t-success: 17 107 57;      /* done, good */
     --t-pitch: 20 61 48;         /* the pitch's fill and markings */
+    --t-lead: 60 203 108;        /* a Lead player's ring: 5.7:1 on the pitch, where success is 1.8:1 */
     --t-info: 29 78 216;
     /* TRAK-903 (Imad, 18 Dec): no amber. Warning is the yellow, as a mark or a fill; words beside or on it are ink. */
     --t-warning: 234 179 8;

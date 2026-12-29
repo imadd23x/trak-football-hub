@@ -158,7 +158,7 @@ describe('TRAK-286, TRAK-332: Review & share', { timeout: 30_000 }, () => {
 
     await user.click(within(card).getByRole('button', { name: 'Edit instructions' }))
     expect(await screen.findByRole('heading', { name: 'Instructions' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Next: Line-up and jobs' }))
+    await user.click(screen.getByRole('button', { name: 'Next: Line-up & jobs' }))
     await user.click(screen.getByRole('button', { name: 'Next: Review & share' }))
     await user.click(within(await screen.findByRole('region', { name: 'Game plan review' })).getByRole('button', { name: 'Edit line-up' }))
     expect(await screen.findByRole('group', { name: /^4-4-2, starting players/ })).toBeInTheDocument()
@@ -203,7 +203,7 @@ describe('TRAK-286, TRAK-332: Review & share', { timeout: 30_000 }, () => {
     const user = userEvent.setup()
     store({ lineUp: [...LINE_UP, row('nikopolidis', { role: 'starter', slot: 1, job: 'Command the box on crosses.' })] })
     renderApp('/coach/matches/g1?tab=plan')
-    await user.click(await screen.findByRole('button', { name: 'Next: Line-up and jobs' }))
+    await user.click(await screen.findByRole('button', { name: 'Next: Line-up & jobs' }))
     // TRAK-358: Everyone's job went; the keeper's face says it, as the pitch always has.
     const keeper = await screen.findByRole('button', { name: /^Antonios Nikopolidis, slot 1/ })
     expect(keeper).toHaveAccessibleName("Antonios Nikopolidis, slot 1, has a job, can't make it")

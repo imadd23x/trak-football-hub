@@ -136,7 +136,7 @@ const headerReview = () => screen.queryAllByRole('button', { name: 'Review & sha
 describe("TRAK-862: one main button on a match's page", { timeout: 30_000 }, () => {
   it('Tactics has the header\'s Review & share; Review & share has its own Share plan and no header one', async () => {
     const first = renderApp('/coach/matches/g1?tab=plan')
-    await screen.findByRole('button', { name: 'Next: Line-up and jobs' })
+    await screen.findByRole('button', { name: 'Next: Line-up & jobs' })
     expect(headerReview()).toHaveLength(1)
     first.unmount()
 

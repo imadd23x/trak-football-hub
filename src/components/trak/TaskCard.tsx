@@ -1,10 +1,11 @@
 import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { Link, useNavigate } from 'react-router-dom'
 import { aboutWord, answerWord, dueLabel, fromCoach, taskGroup, type MyTask } from '@/lib/tasks'
-import { useTranslation } from '@/lib/i18n'
+import { useLanguage, useTranslation } from '@/lib/i18n'
 import { listLine } from '@/lib/list-line'
 import { Button } from '@/components/arc/button/button'
-import { lessonPath, topicPath, useHomeworkTopic } from '@/lib/play-it-right-player'
+import { topicTitle } from '@/lib/play-it-right-homework'
+import { lessonPath, topicPath, useCurriculum, useHomeworkTopic } from '@/lib/play-it-right-player'
 import type { Topic } from '@/lib/library/curriculum'
 import { useAuth } from '@/contexts/AuthContext'
 import { AnswerButton } from './AnswerButton'
@@ -17,6 +18,13 @@ import { AnswerButton } from './AnswerButton'
    every line stays whole on a phone.
    TRAK-1003 (Play It Right, new look 11/15): Play It Right homework is TopicHomeworkRow. Homework sent before the topics
    is a plain row, its title as sent: what it opened is gone (TRAK-1007). */
+
+/** TRAK-1006: "Play It Right: First touch", the topic in the reader's language, while its row isn't in yet. Its own piece,
+ *  so only homework loads the topics. */
+function HomeworkTitle({ title }: { title: string }) {
+  const { language } = useLanguage()
+  return <>{topicTitle(title, useCurriculum(language !== 'en').data)}</>
+}
 
 const LINK = 'rounded-md underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-brand'
 const caption = (task: MyTask) => listLine([fromCoach(task.coach_name), aboutWord(task.source_type), task.due_at && dueLabel(task.due_at, task.time_zone)])
@@ -69,7 +77,8 @@ function Card({ task, offline, onAnswer, line = true, pending = false }: Props &
         {(task.outdated || task.updated) && <StatusPill tone="watch" size="sm">{t('common:updated')}</StatusPill>}
         {/* TRAK-601: a training plan's Got it opens the plan to read first. */}
         <h3 className="text-body font-medium text-ink">{task.source_type === 'training_plan' && task.source_id
-          ? <Link to={`/player/event/${task.source_id}`} state={{ from: '/player/home' }} className={LINK}>{task.title}</Link> : task.title}</h3>
+          ? <Link to={`/player/event/${task.source_id}`} state={{ from: '/player/home' }} className={LINK}>{task.title}</Link>
+          : task.source_type === 'play_it_right' ? <HomeworkTitle title={task.title} /> : task.title}</h3>
         {/* TRAK-684: the coach's name. Kostas, 1 Dec: due today is the one hint of priority; TRAK-903, a yellow box with dark words. */}
         {dueToday
           ? <p className="text-caption text-ink-3">{listLine([fromCoach(task.coach_name), aboutWord(task.source_type)])}, <span

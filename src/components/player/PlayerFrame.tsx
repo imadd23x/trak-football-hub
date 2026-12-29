@@ -1,4 +1,4 @@
-import { createContext, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
+import { createContext, Suspense, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { CalendarDays, ChartColumn, ChevronRight, Ellipsis, House, IdCard, Settings, type LucideIcon } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
@@ -15,7 +15,7 @@ import { FamilyLook, useFamilyAcademy, type FramePage } from '@/components/trak/
 import { FamilyFramed } from '@/components/trak/NavBar'
 import { PagesWide } from '@/components/trak/MobileShell'
 import { OfflineBanner, PageSaysOffline } from '@/components/player/OfflineBanner'
-import { useSideMenuScreen, useUprightTablet } from '@/lib/side-menu-screen'
+import { useUprightTablet } from '@/lib/side-menu-screen'
 import { useUpcomingEvents, type PlayerEvent } from '@/lib/player-events'
 import { useTranslation } from '@/lib/i18n'
 import { bandWord } from '@/lib/band-words'
@@ -24,8 +24,8 @@ import { bandOfScore, overallOf, ratingsOn, useFamilyReports } from '@/lib/playe
 import { useMySeason } from '@/lib/my-season'
 import { ShirtBadge } from '@/components/player/ShirtBadge'
 import { usePageTop } from '@/components/player/use-page-top'
+import { usePlayerLook } from '@/components/player/use-player-look'
 import { BackTrail } from '@/components/trak/standard/BackTrail'
-import { usePlayerPalette, usePlayerTheme } from '@/lib/player-theme'
 import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-695 (Player frame 1/14, index TRAK-690; Imad, 2 Dec): the player app's seven sections in one frame, from
@@ -98,7 +98,7 @@ export function PlayerFrame() {
   const upcoming = useUpcomingEvents(user?.id ?? '')
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const wide = useSideMenuScreen()
+  const wide = usePlayerLook()
   const upright = useUprightTablet() && !wide
   usePageTop(upright)
   const folded = useMedia(FOLDED_BELOW)
@@ -107,36 +107,6 @@ export function PlayerFrame() {
   const [page, setPage] = useState<FramePage | null>(null)
   const [more, setMore] = useState(false)
 
-  // The coach's page widths and laptop sizes (src/index.css), as today's family frame; data-frame lets the player's one
-  // column grow on a big screen (Imad, 6 Dec) and take an upright tablet's width (TRAK-1068).
-  useLayoutEffect(() => {
-    const root = document.documentElement
-    root.dataset.frame = 'player'
-    return () => { delete root.dataset.frame }
-  }, [])
-  useLayoutEffect(() => {
-    if (!wide) return
-    const root = document.documentElement
-    root.dataset.layout = 'coach'
-    return () => { delete root.dataset.layout }
-  }, [wide])
-  // TRAK-724: the look, on <html>, so sheets, dialogs and toasts portalled to <body> take it too; gone when the frame
-  // closes. TRAK-856: always on in the frame (the academy's player_look switch is retired). TRAK-726: data-theme="dark"
-  // gives Arc's own materials (the tab bar's glass, scrims, badges) their dark set; Tailwind's dark: needs .dark, untouched.
-  // The Application theme (Profile, src/lib/player-theme.ts) chooses the colours: Trak, the default, is Pine as
-  // TRAK-723 planned it (.trak-pine); Next-gen, Hellenic Olympic and Gold are .trak-nextgen, the last two with data-palette.
-  // Light, chosen beside it in Profile (TRAK-754), is each theme's look in day colours: Trak's since TRAK-762 (Imad,
-  // 5 Dec), the other three's since TRAK-799 (Kostas, 12 Dec), with data-theme="light" beside the theme's class.
-  const palette = usePlayerPalette()
-  const mode = usePlayerTheme()
-  useLayoutEffect(() => {
-    const root = document.documentElement
-    const theme = palette === 'trak' ? 'trak-pine' : 'trak-nextgen'
-    root.classList.add(theme)
-    root.dataset.theme = mode
-    if (palette === 'hellenic' || palette === 'gold') root.dataset.palette = palette
-    return () => { root.classList.remove(theme); delete root.dataset.theme; delete root.dataset.palette }
-  }, [mode, palette])
   // TRAK-726: in the look the frame carries the player: his shirt number (the badge), squad and academy, and in More his
   // latest level and position.
   const { data: shirt, isError: noShirt } = usePlayerShirt(user?.id)

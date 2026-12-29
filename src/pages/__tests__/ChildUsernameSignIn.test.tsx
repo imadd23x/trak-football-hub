@@ -48,12 +48,13 @@ it('does not send reset mail when a technical child address is pasted with white
 })
 it('routes an unprofiled guardian-created child from sign-in to the existing setup, without setting the password again',async()=>{
  renderApp('/')
- expect(await screen.findByText("You're added as Ana Synthetic.")).toBeInTheDocument()
+ await userEvent.click(await screen.findByRole('button',{name:'Maybe later'})) // TRAK-1052: the welcome, then their name
+ expect(await screen.findByText('Ana Synthetic')).toBeInTheDocument()
  expect(window.location.pathname).toBe('/onboarding/player')
  expect(screen.queryByLabelText('New password')).toBeNull()
  // TRAK-103: the guardian-created child types no name either, and sees the academy's.
  expect(screen.queryByLabelText('Your name')).toBeNull()
- await userEvent.click(screen.getByRole('button',{name:'Finish'}))
+ await userEvent.click(screen.getByRole('button',{name:'Finish setup'}))
  await waitFor(()=>expect(window.location.pathname).toBe('/player/home'))
  expect(profiles).toEqual([{p:{role:'player',player_details:{}}}])
  expect(passwords).toEqual([])
@@ -62,6 +63,7 @@ it('routes an unprofiled guardian-created child from sign-in to the existing set
 it('cannot skip password setup by forging the user-editable metadata marker',async()=>{
  signInAs({id,email:'ordinary@example.test',user_metadata:{trak_child_login:true}})
  renderApp('/onboarding/player')
+ await userEvent.click(await screen.findByRole('button',{name:'Find my focus'}))
  expect(await screen.findByLabelText('New password')).toBeInTheDocument()
  expect(screen.queryByLabelText('Your name')).toBeNull()
 })

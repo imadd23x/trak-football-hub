@@ -271,11 +271,11 @@ export function JoiningOutline() {
 }
 
 /** The welcome to a squad, over the whole screen: the phone with nothing on it yet, the words, the way on and Maybe later. */
-export function WelcomeOutline() {
+export function WelcomeOutline({ top, academy = true }: { top?: ReactNode; academy?: boolean }) {
   const { t } = useTranslation()
-  return <WelcomeShell><Outline label={t('common:loading')} className="grid gap-5">
+  return <WelcomeShell top={top}><Outline label={t('common:loading')} className="grid gap-5">
     <span className="grid justify-items-center gap-3 laptop:justify-items-start">
-      <span className="flex min-h-7 items-center"><BoneText className="w-36 text-caption" /></span>
+      {academy && <span className="flex min-h-7 items-center"><BoneText className="w-36 text-caption" /></span>}
       {[['w-52 text-title', 'w-56 text-title'], ['w-72 text-body leading-snug', 'w-64 text-body leading-snug']].map((lines, i) => <span key={i} className="grid justify-items-center laptop:justify-items-start">
         {lines.map(line => <BoneText key={line} className={line} />)}
       </span>)}

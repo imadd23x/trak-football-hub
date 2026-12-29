@@ -415,5 +415,12 @@
   "chapterCoach": "Coach’s note",
   "chapterNext": "Up next",
   "jerseyOf": "Shirt: {{name}}",
-  "jerseyOfNumber": "Shirt: {{name}}, number {{number}}"
+  "jerseyOfNumber": "Shirt: {{name}}, number {{number}}",
+  "storyStart": "Start my story",
+  "chapterOf": "{{chapter}} · {{n}} of {{total}}",
+  "yourGameName": "Your game, {{name}}.",
+  "storyWelcome": "Here’s how this period went.",
+  "storyMovedUp": "You moved up in {{areas}}.",
+  "storyEnd": "That’s your report. Read it in full or see your card.",
+  "homePracticeDone": "Home practice done"
 }

@@ -1,4 +1,3 @@
-import { cn } from '@/lib/utils'
 import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { ArrowUpDown, Check, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -8,6 +7,7 @@ import { useNavigate } from 'react-router-dom'
 import { format } from 'date-fns'
 import { Button } from '@/components/arc/button/button'
 import { DatePicker } from '@/components/arc/date-picker/date-picker'
+import { Switch } from '@/components/arc/switch/switch'
 import { reelWords } from '@/lib/date-reel-words'
 import { LoadError } from '@/components/trak/LoadError'
 import { Bone, Outline } from '@/components/trak/Outline'
@@ -260,7 +260,8 @@ function UntickButton({ id, name }: { id: string; name: string }) {
 const addDays = (iso: string, days: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10)
 
 /** TRAK-612 (Kostas, 26 Nov): the dotted "Add a to-do" step. It opens in place: the words, Today / Tomorrow / Select a date (TRAK-648),
- *  and Urgent. Not linked to an event and not in + Create; only the coach sees it.
+ *  and Urgent, a switch that says what it does (TRAK-1063, Kostas 29 Dec; it was a pill that read as a fourth date).
+ *  Not linked to an event and not in + Create; only the coach sees it.
  *  TRAK-934 (Imad, 19 Dec): Select a date is Arc's Date reel, as Tasks' Due (TRAK-880), and opens as it is chosen. The
  *  list (data-todo-rest) shows what overflows it while the reel is open, so Done isn't cut off by its rounded edge. */
 function AddTodo({ today }: { today: string }) {
@@ -272,7 +273,7 @@ function AddTodo({ today }: { today: string }) {
   const [date, setDate] = useState(() => addDays(today, 2))
   const [urgent, setUrgent] = useState(false)
   const [note, setNote] = useState<string | null>(null)
-  const dateId = useId()
+  const dateId = useId(), urgentId = useId()
   const dueOn = when === 'today' ? today : when === 'tomorrow' ? addDays(today, 1) : date
   const close = () => { setOpen(false); setText(''); setWhen('today'); setUrgent(false) }
   const submit = (event: FormEvent) => {
@@ -301,9 +302,13 @@ function AddTodo({ today }: { today: string }) {
       {when === 'date' && <DatePicker id={dateId} label={t('coachHome:todoAddDate')} className="arc-trak-field" value={dayAsDate(date)} minDate={dayAsDate(today)}
         onChange={day => day && setDate(dateAsDay(day))} clearable={false} format={{ weekday: 'short', day: 'numeric', month: 'short' }}
         locale={currentLanguage() === 'en' ? 'en-GB' : currentLanguage()} reel={reelWords()} />}
-      <Chip on={urgent} onClick={() => setUrgent(value => !value)} className={cn('flex items-center gap-2 justify-self-start', urgent && URGENT)}>
-        <span aria-hidden className={`size-2.5 rounded-full border-[1.5px] border-attention ${urgent ? 'bg-attention' : ''}`} />{t('coachHome:todoAddUrgent')}
-      </Chip>
+      <div className="flex items-center justify-between gap-4 border-t border-line/60 pt-3">
+        <label htmlFor={urgentId} className="grid min-w-0 flex-1 cursor-pointer gap-0.5">
+          <span className="text-body font-medium text-ink">{t('coachHome:todoAddUrgent')}</span>
+          <span id={`${urgentId}-hint`} className="text-caption text-ink-2">{t('coachHome:todoAddUrgentHint')}</span>
+        </label>
+        <Switch id={urgentId} aria-label={t('coachHome:todoAddUrgent')} aria-describedby={`${urgentId}-hint`} checked={urgent} onCheckedChange={setUrgent} />
+      </div>
       <div className="flex flex-wrap justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={close}>{t('coachHome:todoAddCancel')}</Button>
         <Button type="submit" size="sm" loading={add.isPending} disabled={!text.trim()}>{t('coachHome:todoAddSave')}</Button>
@@ -419,7 +424,8 @@ function line(todo: Todo, row: EventRow | null, t: T): string {
       time?.date && time.date !== localTodayISO() ? evalDay(time.date) : time?.time].filter(Boolean).join(', ')
     case 'reports': return t('coachHome:evaluationDueSince', { day: evalDay(new Date(todo.at).toISOString().slice(0, 10)) })
     case 'next-training': case 'next-match': return dayAtTime(time?.date ? evalDay(time.date) : null, time?.time)
-    case 'own': return t('coachHome:todoAddedByYou')
+    // TRAK-1063: urgent in words too, not only by its place at the top.
+    case 'own': return t(todo.urgent ? 'coachHome:todoAddedByYouUrgent' : 'coachHome:todoAddedByYou')
     default: return event
   }
 }

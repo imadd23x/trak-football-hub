@@ -23,6 +23,7 @@ import { usePlayerShirt } from '@/lib/player-shirt'
 import { bandOfScore, overallOf, ratingsOn, useFamilyReports } from '@/lib/player-report'
 import { useMySeason } from '@/lib/my-season'
 import { ShirtBadge } from '@/components/player/ShirtBadge'
+import { usePageTop } from '@/components/player/use-page-top'
 import { BackTrail } from '@/components/trak/standard/BackTrail'
 import { usePlayerPalette, usePlayerTheme } from '@/lib/player-theme'
 import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
@@ -99,6 +100,7 @@ export function PlayerFrame() {
   const { pathname } = useLocation()
   const wide = useSideMenuScreen()
   const upright = useUprightTablet() && !wide
+  usePageTop(upright)
   const folded = useMedia(FOLDED_BELOW)
   const academy = useFamilyAcademy('player')
   // A page one step in (an event, a match) names itself; the header then leads back to its section (useFrameTrail).

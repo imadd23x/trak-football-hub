@@ -408,6 +408,12 @@
   "assessmentOn": "Αξιολόγηση, {{date}}",
   "latestAssessment": "Τελευταία αξιολόγηση",
   "yourLatestAssessment": "την τελευταία σου αξιολόγηση",
+  "chapterOverview": "Επισκόπηση",
+  "chapterProgress": "Πρόοδος",
+  "chapterMatchdays": "Αγώνες",
+  "chapterTraining": "Προπόνηση",
+  "chapterCoach": "Σημείωμα του προπονητή",
+  "chapterNext": "Επόμενα",
   "jerseyOf": "Φανέλα: {{name}}",
   "jerseyOfNumber": "Φανέλα: {{name}}, αριθμός {{number}}"
 }

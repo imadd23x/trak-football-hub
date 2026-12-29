@@ -408,6 +408,12 @@
   "assessmentOn": "Assessment, {{date}}",
   "latestAssessment": "Latest assessment",
   "yourLatestAssessment": "your latest assessment",
+  "chapterOverview": "Overview",
+  "chapterProgress": "Progress",
+  "chapterMatchdays": "Matchdays",
+  "chapterTraining": "Training",
+  "chapterCoach": "Coach’s note",
+  "chapterNext": "Up next",
   "jerseyOf": "Shirt: {{name}}",
   "jerseyOfNumber": "Shirt: {{name}}, number {{number}}"
 }

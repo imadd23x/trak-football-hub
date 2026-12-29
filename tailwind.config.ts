@@ -173,7 +173,7 @@ export default {
     // TRAK-980: the three sizes of kit lettering, written beside `font-kit`.
     plugin(({ addUtilities }) => addUtilities({
       ".kit-row": { fontSize: "var(--size-kit-row, 22px)" },
-      ".kit-card": { fontSize: "44px" },
+      ".kit-card": { fontSize: "var(--size-kit-card, 44px)" },
       ".kit-hero": { fontSize: "var(--size-kit-hero, 88px)" },
     })),
   ],

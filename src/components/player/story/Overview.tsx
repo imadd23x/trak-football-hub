@@ -1,5 +1,6 @@
 import { useAuth } from '@/contexts/AuthContext'
 import { Jersey } from '@/components/player/Jersey'
+import { useFit } from '@/components/player/use-fit'
 import { CATEGORIES } from '@/components/player/LatestEvaluation'
 import { levelOf, movedUp, ratingsOn, reportPeriod, type FamilyReport } from '@/lib/player-report'
 import { usePlayerShirt } from '@/lib/player-shirt'
@@ -7,7 +8,8 @@ import { i18n, useTranslation } from '@/lib/i18n'
 
 /* TRAK-1076 (Player reports 3/12): the story's first chapter, a poster: the real period, "Your game, Alex.", the
    player's jersey with his roster number now, and one takeaway the report itself supports: the band against the
-   report before, else the areas that moved up, else a plain welcome. Never a made-up insight. */
+   report before, else the areas that moved up, else a plain welcome. Never a made-up insight.
+   TRAK-1089: a word too long for the line ("Konstantinos", Greek's "παιχνίδι") shrinks the title until it fits. */
 
 /** The one line the report supports, or null when it is too thin to say anything: a band that moved, else the areas
  *  that moved up, else a band that held. */
@@ -27,15 +29,18 @@ export function Overview({ one }: { one: FamilyReport }) {
   const { user } = useAuth()
   const shirt = usePlayerShirt(user?.id).data?.shirt
   const first = one.report.player_name.trim().split(/\s+/)[0] ?? ''
+  const title = first ? t('common:yourGameName', { name: first }) : t('common:yourGame')
+  // min-w-0 keeps the long word inside the line, where useFit can see it, instead of widening the card.
+  const titleRef = useFit<HTMLHeadingElement>(undefined, title)
   return <section aria-labelledby="story-overview" data-story="overview"
     className="grid content-start gap-4 rounded-2xl bg-brand p-5 text-on-brand laptop:p-6">
-    <div className="grid gap-3">
+    <div className="grid min-w-0 gap-3">
       <p className="m-0 flex items-center gap-2 text-caption font-medium">
         <span aria-hidden="true" className="h-1 w-6 rounded-full bg-you" />
         {reportPeriod(one.report.period_from, one.report.report_day)}
       </p>
-      <h2 id="story-overview" className="m-0 font-kit kit-hero leading-[0.9] [@media(max-height:700px)]:kit-card [&:lang(el)]:leading-[1.1]">
-        {first ? t('common:yourGameName', { name: first }) : t('common:yourGame')}
+      <h2 ref={titleRef} id="story-overview" className="m-0 min-w-0 font-kit kit-hero leading-[0.9] [@media(max-height:700px)]:kit-card [&:lang(el)]:leading-[1.1]">
+        {title}
       </h2>
       <p className="m-0 text-heading font-medium">{takeaway(one) ?? t('common:storyWelcome')}</p>
     </div>

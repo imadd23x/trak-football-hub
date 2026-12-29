@@ -5,13 +5,15 @@
  * Footballers.
  */
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { table, rpc, rpcRows, SUPABASE_URL } from '../../../../tests/msw/supabase'
+import { TopicOutline } from '@/components/player/PlayerOutlines'
+import { loadCurriculum, topicById } from '@/lib/library/curriculum'
 
 const PLAY_IT_RIGHT = '/player/development/play-it-right'
 /** Born on 1 January, so the age holds all year. */
@@ -126,4 +128,16 @@ describe('TRAK-1019: Beat your best', () => {
     await screen.findByRole('region', { name: 'What good looks like' }, { timeout: 8000 })
     expect(screen.queryByRole('region', { name: 'Beat your best' })).toBeNull()
   }, 30_000)
+
+  it('TRAK-1042: while a topic loads, its outline has a place for the card only where there is a number to beat', async () => {
+    const curriculum = await loadCurriculum()
+    const parts = (id?: string) => {
+      const { unmount } = render(<TopicOutline topic={topicById(curriculum, id)} />)
+      const count = screen.getByRole('status').children.length
+      unmount()
+      return count
+    }
+    // The topic's card and what good looks like; then Beat your best; Running with the ball says what to be careful of too.
+    expect([parts(), parts('tac01'), parts('tec03'), parts('tec02')]).toEqual([2, 2, 3, 4])
+  })
 })

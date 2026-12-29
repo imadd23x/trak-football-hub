@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { Button } from '@/components/arc/button/button'
 import { LoadError } from '@/components/trak/LoadError'
 import { Bone } from '@/components/trak/Outline'
+import { BestOutline } from '@/components/player/PlayerOutlines'
 import { CARD, CARD_EDGE, FOCUS, SectionLabel } from '@/components/trak/standard'
 import { bestRound, maySee, type Curriculum, type Topic } from '@/lib/library/curriculum'
 import { useBests } from '@/lib/play-it-right-best'
@@ -60,7 +61,7 @@ export function BestCard({ topic }: { topic: Topic }) {
   const navigate = useNavigate()
   const round = bestRound(topic)
   if (!round) return null
-  return <Bests outline={<Bone className="h-[86px] rounded-2xl" />}>{({ [round.id]: best }) =>
+  return <Bests outline={<BestOutline />}>{({ [round.id]: best }) =>
     <div className={`${CARD} flex items-center gap-4`}>
       <span data-figure="" className={cn('font-kit kit-card leading-none tabular-nums', best === undefined ? 'text-ink-3' : 'text-ink')}>{best ?? '–'}</span>
       <span className="min-w-0 flex-1 text-body text-ink-2">{t('playItRight:inOneMinute', { count: round.count })}</span>

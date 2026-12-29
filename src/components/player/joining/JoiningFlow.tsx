@@ -13,7 +13,6 @@ import { answerWord, ideaWord, nextChoices, type Joining } from '@/lib/self-refl
 import { BestAt } from './BestAt'
 import { FeelsTricky } from './FeelsTricky'
 import { QUESTIONS, Question } from './Question'
-import { sameSkill } from './Skills'
 import { Welcome } from './Welcome'
 import { WhereDoYouPlay } from './WhereDoYouPlay'
 import { WhereNext } from './WhereNext'
@@ -51,12 +50,12 @@ export function JoiningFlow({ joining, welcome }: { joining: Joining; welcome: b
   const ideas = nextChoices(tricky ? [tricky] : [], position, [])
   const idea = ideas.find(one => one.title === title)
 
-  // Another tricky thing, or another position, brings other ideas, so one is chosen again.
-  const pickTricky = (value: string) => { if (value !== tricky) { setTricky(value); setTitle('') } }
+  // Another tricky thing, or another position, brings other ideas, so one is chosen again; the reason was for the old one.
+  const pickTricky = (value: string) => { if (value !== tricky) { setTricky(value); setWhy(''); setTitle('') } }
   const pickPlays = (value: Position) => { setPlays(value); setTitle('') }
   const pickBest = (values: string[]) => {
     setBest(values)
-    if (tricky && values.some(value => sameSkill(value, tricky))) pickTricky('')
+    if (values.includes(tricky)) pickTricky('')
   }
   const later = () => navigate(HOME, { replace: true })
   const back = () => (at ? setAt(at - 1) : later())
@@ -64,7 +63,7 @@ export function JoiningFlow({ joining, welcome }: { joining: Joining; welcome: b
   const answered = { welcome: true, best: best.length > 0, tricky: !!tricky, position: !!plays, idea: !!next, where: !!next, send: true }[step]
   const send = () => submit(squadPlayerId, null, {
     objectives: [], best: best.map(answerWord), hard: [answerWord(tricky)],
-    ...(young ? { where: where! } : { next: { title: idea!.title, band: idea!.band }, why: why.trim() || undefined }),
+    ...(young ? { where: where! } : { next: { title: idea!.title, band: idea!.band }, why: why ? answerWord(why) : undefined }),
   })
 
   return <>

@@ -65,7 +65,7 @@ export function ReflectionSummary({ young, joining = false, best, hard, why, nex
     {children}
     {words(t(joining ? 'reflection:summaryBestAt' : young ? 'reflection:summaryEnjoyed' : 'reflection:summaryBest'), best)}
     {words(t(joining || young ? 'reflection:summaryTricky' : 'reflection:summaryHard'), hard,
-      !young && why.trim() && <blockquote className="m-0 border-l-2 border-line pl-3 text-body text-ink-2">{why.trim()}</blockquote>)}
+      !young && why && <blockquote className="m-0 border-l-2 border-line pl-3 text-body text-ink-2">{answerWord(why)}</blockquote>)}
     <div className={SUMMARY_ROW}>
       <p className={SUMMARY_LABEL}>{typeof next === 'string' ? t('reflection:nextTime') : t('reflection:summaryNext', { band: t(AREA_WORD[next.band]) })}</p>
       <p className="m-0 text-body font-medium text-ink">{typeof next === 'string' ? t(POSITION_WORD[next]) : next.words}</p>

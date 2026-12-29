@@ -35,9 +35,11 @@ export const ANSWERS = ['a_headers', 'a_tackling', 'a_oneVOne', 'a_weakerFoot', 
 export const YOUNG_ANSWERS = ['y_dribbling', 'y_scoring', 'y_passing', 'y_saving', 'y_tackling', 'y_heading', 'y_weakerFoot', 'y_talking',
   'y_winningBack', 'y_shootingFar', 'y_inGoal', 'y_corners', 'y_throwIns', 'y_friends'] as const
 export type AnswerKey = typeof ANSWERS[number] | typeof YOUNG_ANSWERS[number]
-/** A saved answer is one of those keys, or the player's own words after `own:`. Rows saved before the keys hold the
- *  words themselves; those show as they are. */
-export const OWN = 'own:'
+/** TRAK-1056: why the hard thing is hard: one of these or none, never typed. Keys of reflection.json. */
+export const REASONS = ['r_timing', 'r_how', 'r_when', 'r_practice', 'r_mistake', 'r_comfortable', 'r_match'] as const
+/** The words for one of those keys. What is sent is the words, so a saved answer shows as it is; before TRAK-1056 a
+ *  player could type their own (`own:`). */
+const OWN = 'own:'
 export const answerWord = (value: string): string => value.startsWith(OWN) ? value.slice(OWN.length)
   : i18n.exists(`reflection:${value}`) ? i18n.t(`reflection:${value}` as 'reflection:a_headers') : value
 

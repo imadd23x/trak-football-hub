@@ -101,16 +101,20 @@ for (const [start, first, other] of [['held sideways', SIDEWAYS, UPRIGHT], ['hel
       }, false)
   })
 
-  test(`a player's tablet ${start}, turned both ways: the self-reflection keeps its question and what was typed`, async ({ page, context }) => {
+  test(`a player's tablet ${start}, turned both ways: the self-reflection keeps its question and its answers`, async ({ page, context }) => {
     const next = () => page.getByRole('button', { name: 'Next' }).click()
     await run(page, context, 'player', '/player/home/self-reflection',
       async () => {
         await page.getByRole('radio', { name: /On track/ }).click(); await next()
         await page.getByRole('button', { name: 'Long passing' }).click(); await next()
         await page.getByRole('button', { name: 'Going up for headers' }).click()
-        await page.getByLabel('Why?').fill('Taller players')
+        await page.getByRole('button', { name: 'My timing' }).click()
+        await page.getByLabel('Add a skill').fill('throw')
       },
-      () => expect(page.getByLabel('Why?')).toHaveValue('Taller players'))
+      async () => {
+        await expect(page.getByRole('button', { name: 'My timing' })).toHaveAttribute('aria-pressed', 'true')
+        await expect(page.getByLabel('Add a skill')).toHaveValue('throw')
+      })
   })
 
   test(`a player's tablet ${start}, turned both ways: a shirt number not yet saved stays`, async ({ page, context }) => {

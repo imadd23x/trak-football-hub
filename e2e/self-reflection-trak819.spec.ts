@@ -103,7 +103,24 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     await next()
     await question('What did you find hard, or stay away from?')
     await page.getByRole('button', { name: 'Going up for headers' }).click()
-    await page.getByLabel('Why?').fill('Taller players')
+    // TRAK-1056: any other football skill is searched for, and why is one of seven reasons.
+    await page.getByLabel('Add a skill').fill('wijthne')
+    await expect(page.getByText('No skill found. Try another word.')).toBeVisible()
+    // With the field at the bottom of the screen, what's found still comes clear of the phone's floating bar.
+    await page.getByLabel('Add a skill').evaluate(field => field.scrollIntoView({ block: 'end' }))
+    await page.getByLabel('Add a skill').fill('throw')
+    const last = page.getByRole('status').getByRole('button').last()
+    await expect(last).toHaveText(/Throwing the ball out/)
+    expect(await last.evaluate(chip => { const at = chip.getBoundingClientRect(); return chip.contains(document.elementFromPoint(at.x + at.width / 2, at.bottom - 2)) })).toBe(true)
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    await page.waitForTimeout(600)
+    await page.screenshot({ path: `test-results/trak1056-report-search-${name}.png` })
+    await page.getByRole('button', { name: 'Throw-ins' }).click()
+    await expect(page.getByRole('button', { name: 'Throw-ins' })).toBeFocused()
+    await page.getByRole('group', { name: 'Why?' }).getByRole('button', { name: 'My timing' }).click()
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    await page.waitForTimeout(600)
+    await page.screenshot({ path: `test-results/trak1056-report-why-${name}.png`, fullPage: true })
     await next()
     await question('What do you want to work on next?')
     await page.getByRole('radio', { name: /Wins their headers/ }).click()
@@ -119,7 +136,7 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     await expect(page.getByText('Self-reflection sent')).toBeVisible()
     expect(calls).toEqual([{ p_squad_player_id: 'sq-819', p_report_day: REPORT_DAY, p_answers: {
       objectives: [{ objective_id: 'o1', word: 'on_track' }, { objective_id: 'o2', word: 'not_yet' }],
-      best: ['Long passing', 'Reading the game'], hard: ['Going up for headers'], next: { title: 'Wins their headers', band: 'physical' }, why: 'Taller players',
+      best: ['Long passing', 'Reading the game'], hard: ['Going up for headers', 'Throw-ins'], next: { title: 'Wins their headers', band: 'physical' }, why: 'My timing',
     } }])
     await page.screenshot({ path: `test-results/trak819-sent-${name}.png` })
     expect(unexpected).toEqual([])
@@ -221,8 +238,28 @@ for (const [width, height, name] of [[390, 664, 'phone'], [1280, 800, 'laptop']]
     await go.click()
     await title('What feels tricky?')
     await tap(page, 'Using my weaker foot')
-    // The field it brings is in view, also on a small phone.
-    await expect(page.getByLabel('What makes it tricky? (optional)')).toBeInViewport({ ratio: 1 })
+    // The reasons it brings are in view, all seven, also on a small phone.
+    const reasons = page.getByRole('group', { name: 'What makes it tricky? (optional)' }).locator('label')
+    await expect(reasons).toHaveCount(7)
+    for (const reason of await reasons.all()) await expect(reason).toBeInViewport({ ratio: 1 })
+    await tap(page, 'My timing')
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: `test-results/trak1056-reasons-${name}.png` })
+    await tap(page, 'My timing') // a second tap takes it off
+    await expect(page.getByRole('checkbox', { name: 'My timing' })).not.toBeChecked()
+    // TRAK-1056: what's typed only finds football skills, and what's found is in view.
+    await page.getByRole('button', { name: 'Add my own' }).click()
+    await page.getByLabel('Add a skill').fill('wijthne')
+    await expect(page.getByText('No skill found. Try another word.')).toBeInViewport({ ratio: 1 })
+    await page.getByLabel('Add a skill').fill('goalie')
+    const found = page.getByRole('status').getByRole('button')
+    await expect(found).toHaveCount(4)
+    for (const skill of await found.all()) await expect(skill).toBeInViewport({ ratio: 1 })
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    await page.screenshot({ path: `test-results/trak1056-search-${name}.png` })
+    await page.getByLabel('Add a skill').fill('nutmeg')
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('radio', { name: 'Skill moves' })).toBeChecked()
     await go.click()
     await title('Where do you play?')
     await page.waitForTimeout(400)
@@ -237,7 +274,7 @@ for (const [width, height, name] of [[390, 664, 'phone'], [1280, 800, 'laptop']]
     await page.getByRole('button', { name: 'Send to Coach Xabi Alonso' }).click()
     await expect(page.getByText('Your season')).toBeVisible()
     expect(calls).toEqual([{ p_squad_player_id: 'sq-819', p_report_day: null, p_answers: {
-      objectives: [], best: ['Long passing'], hard: ['Using my weaker foot'], next: { title: expect.any(String), band: 'technical' },
+      objectives: [], best: ['Long passing'], hard: ['Skill moves'], next: { title: expect.any(String), band: 'technical' },
     } }])
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])

@@ -12,6 +12,7 @@ import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { SUPABASE_URL, table, rpc, rpcRows } from '../../../../tests/msw/supabase'
 import { ANSWERS, nextChoices } from '@/lib/self-reflection'
+import { MORE_SKILLS } from '@/lib/skill-search'
 import { objectiveKey } from '@/lib/objective-words'
 import { POSITIONS } from '@/lib/positions'
 import en from '@/locales/en/reflection.json'
@@ -55,6 +56,7 @@ function backend({ squad = 'U16', shared = true, idp = true, consent = false, po
 afterEach(() => { cleanup(); localStorage.clear() })
 
 const question = (name: string) => screen.getByRole('heading', { name })
+const reasonBox = (name: string) => within(screen.getByRole('group', { name: 'What makes it tricky? (optional)' })).getByRole('checkbox', { name })
 const continueButton = () => screen.getByRole('button', { name: 'Continue' })
 
 describe('TRAK-832: joining a squad', () => {
@@ -117,10 +119,10 @@ describe('TRAK-832: joining a squad', () => {
     await user.click(continueButton())
     expect(question('What feels tricky?')).toHaveFocus()
     expect(screen.getByText('Only you and Coach Otto Rehhagel will see your answers.')).toBeInTheDocument()
-    expect(screen.queryByLabelText(/What makes it tricky/)).toBeNull()
+    expect(screen.queryByRole('group', { name: /What makes it tricky/ })).toBeNull()
     await user.click(screen.getByRole('button', { name: 'More skills' }))
     await user.click(screen.getByRole('radio', { name: 'Going up for headers' }))
-    await user.type(screen.getByLabelText('What makes it tricky? (optional)'), 'Taller players')
+    await user.click(reasonBox('My timing'))
     await user.click(continueButton())
     expect(question('What do you want to work on?')).toBeInTheDocument()
     // The mockup's words for an idea; what is sent is the ready-made objective's own title.
@@ -132,7 +134,7 @@ describe('TRAK-832: joining a squad', () => {
     expect(screen.queryByText(/reads this before your report/)).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Send to Coach Otto Rehhagel' }))
     await waitFor(() => expect(calls).toEqual([{ p_squad_player_id: 'sq-832', p_report_day: null, p_answers: {
-      objectives: [], best: ['Long passing'], hard: ['Going up for headers'], next: { title: 'Wins their headers', band: 'physical' }, why: 'Taller players',
+      objectives: [], best: ['Long passing'], hard: ['Going up for headers'], next: { title: 'Wins their headers', band: 'physical' }, why: 'My timing',
     } }]))
     await waitFor(() => expect(window.location.pathname).toBe('/player/home'))
     expect(await screen.findByRole('heading', { name: 'Your season' })).toBeInTheDocument()
@@ -157,7 +159,7 @@ describe('TRAK-832: joining a squad', () => {
     // A parent answers with them, so the screen doesn't say that only the coach sees it; and no why.
     expect(screen.queryByText(/will see your answers/)).toBeNull()
     await user.click(screen.getByRole('radio', { name: 'Heading' }))
-    expect(screen.queryByLabelText(/What makes it tricky/)).toBeNull()
+    expect(screen.queryByRole('group', { name: /What makes it tricky/ })).toBeNull()
     await user.click(continueButton())
     expect(question('Where do you want to play next?')).toBeInTheDocument()
     await user.click(screen.getByRole('radio', { name: 'Defender' }))
@@ -253,31 +255,67 @@ describe('TRAK-1045: the three questions in the new look', () => {
       next: { title: 'Holds the line together', band: 'tactical' } }))
   })
 
-  it('their own words on both questions; one already a strength is refused, in words', async () => {
+  // TRAK-1056: Add my own is a search. What is typed is never added, kept or sent.
+  it('Add my own adds a football skill and nothing else, on both questions; one already a strength is not offered again', async () => {
     const { user, calls } = await open()
-    await user.click(screen.getByRole('button', { name: 'Add my own' }))
-    await user.type(screen.getByLabelText('Add a skill'), '  Free   kicks ')
-    await user.click(screen.getByRole('button', { name: 'Add' }))
-    expect(screen.getByRole('checkbox', { name: 'Free kicks' })).toBeChecked()
-    await user.click(continueButton())
-    await user.click(screen.getByRole('button', { name: 'Add my own' }))
-    await user.type(screen.getByLabelText('Add a skill'), 'free kicks')
-    await user.click(screen.getByRole('button', { name: 'Add' }))
-    expect(screen.getByRole('alert')).toHaveTextContent('You already picked that as a strength.')
+    const search = async (typed: string) => {
+      if (!screen.queryByLabelText('Add a skill')) await user.click(screen.getByRole('button', { name: 'Add my own' }))
+      await user.clear(screen.getByLabelText('Add a skill'))
+      await user.type(screen.getByLabelText('Add a skill'), typed)
+    }
+    await search('wijthne{Enter}')
+    expect(screen.getByRole('status')).toHaveTextContent('No skill found. Try another word.')
+    expect(screen.queryAllByRole('checkbox', { checked: true })).toEqual([])
     expect(continueButton()).toBeDisabled()
-    await user.clear(screen.getByLabelText('Add a skill'))
-    // A skill on the list, typed, is that skill.
-    await user.type(screen.getByLabelText('Add a skill'), 'tackling')
-    await user.click(screen.getByRole('button', { name: 'Add' }))
+    await search('thorw ins')
+    await user.click(screen.getByRole('button', { name: 'Throw-ins' }))
+    expect(screen.getByRole('checkbox', { name: 'Throw-ins' })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'Throw-ins' })).toHaveFocus()
+    expect(screen.queryByLabelText('Add a skill')).toBeNull()
+    await user.click(continueButton())
+
+    await search('throw-ins{Enter}')
+    expect(screen.getByRole('status')).toHaveTextContent('You already picked that.')
+    expect(continueButton()).toBeDisabled()
+    // With more than one found, Go moves to them; with one, it adds it. A skill the question lists already is that one.
+    await search('pass{Enter}')
+    expect(screen.getByRole('button', { name: 'Long passing' })).toHaveFocus()
+    expect(continueButton()).toBeDisabled()
+    await search('tackling{Enter}')
     expect(screen.getByRole('radio', { name: 'Tackling' })).toBeChecked()
     await user.click(continueButton())
     expect(screen.getByRole('radio', { name: 'Step in to win it back' })).toHaveAccessibleDescription('From your answer: Tackling')
     expect(screen.getByRole('radio', { name: 'Win it back in midfield' })).toHaveAccessibleDescription('For midfielders')
     await user.click(screen.getByRole('radio', { name: 'Step in to win it back' }))
-    await user.click(continueButton())
+    // Back and on again, what was added is still there.
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+    expect(screen.getByRole('checkbox', { name: 'Throw-ins' })).toBeChecked()
+    for (let i = 0; i < 3; i++) await user.click(continueButton())
     await user.click(screen.getByRole('button', { name: 'Send to Coach Otto Rehhagel' }))
-    await waitFor(() => expect(calls[0]?.p_answers).toEqual({ objectives: [], best: ['Free kicks'], hard: ['Tackling'],
+    await waitFor(() => expect(calls[0]?.p_answers).toEqual({ objectives: [], best: ['Throw-ins'], hard: ['Tackling'],
       next: { title: 'Steps in to win it the moment we lose it', band: 'tactical' } }))
+  })
+
+  it('what makes it tricky: one reason or none, tapped, never typed; another tricky thing asks again', async () => {
+    const { user } = await open()
+    await user.click(screen.getByRole('checkbox', { name: 'Long passing' }))
+    await user.click(continueButton())
+    await user.click(screen.getByRole('radio', { name: 'Reading the game' }))
+    const reasons = within(screen.getByRole('group', { name: 'What makes it tricky? (optional)' }))
+    expect(reasons.getAllByRole('checkbox').map(reason => reason.closest('label')!.textContent)).toEqual(['My timing', 'I’m not sure how to do it', 'I’m not sure when to do it',
+      'I haven’t practiced it much', 'I worry about making a mistake', 'I’m not comfortable doing it', 'It’s harder in a match than in training'])
+    expect(screen.queryByRole('textbox')).toBeNull()
+    expect(continueButton()).toBeEnabled()
+    await user.click(reasonBox('My timing'))
+    await user.click(reasonBox('I worry about making a mistake'))
+    expect(reasons.getAllByRole('checkbox', { checked: true })).toEqual([reasonBox('I worry about making a mistake')])
+    await user.click(reasonBox('I worry about making a mistake'))
+    expect(reasons.queryAllByRole('checkbox', { checked: true })).toEqual([])
+    await user.click(reasonBox('My timing'))
+    await user.click(screen.getByRole('radio', { name: 'Talking on the pitch' }))
+    expect(within(screen.getByRole('group', { name: 'What makes it tricky? (optional)' })).queryAllByRole('checkbox', { checked: true })).toEqual([])
+    expect(continueButton()).toBeEnabled()
   })
 
   it('no position from the coach: asks where they play before question 3, only to choose the ideas', async () => {
@@ -336,7 +374,7 @@ describe('TRAK-1045: the three questions in the new look', () => {
   })
 
   it('every idea a player can be shown has its words, in both languages', () => {
-    const shown = new Set([...POSITIONS.map(p => p.value), null].flatMap(position => [...ANSWERS, 'own:Throw-ins'].flatMap(answer =>
+    const shown = new Set([...POSITIONS.map(p => p.value), null].flatMap(position => [...ANSWERS, ...MORE_SKILLS].flatMap(answer =>
       nextChoices([answer], position, []).map(choice => `i_${objectiveKey(choice.title)}`))))
     expect([...shown].filter(key => !(key in en) || !(key in el))).toEqual([])
     // And none that nobody can be shown.

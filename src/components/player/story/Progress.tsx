@@ -55,7 +55,8 @@ export function Progress({ one, actions, columns = false }: ChapterProps<'progre
     <Change c={change} />
   </div>
   const bands = <div data-no-swipe="" className="min-w-0">
-    <ReportBands report={one.report} overall={false} pine selected={key} title={area => t('common:areaProgress', { area })}
+    {/* TRAK-1097: the tiles keep a phone's two across; the box is a phone's width on every screen (520–584 px). */}
+    <ReportBands report={one.report} overall={false} pine phone selected={key} title={area => t('common:areaProgress', { area })}
       onSelect={(k: BandKey) => { if (k !== 'overall') pick(k) }} />
   </div>
   return <section aria-labelledby={actions ? 'story-lead' : 'story-progress'} data-story="progress" className={columns

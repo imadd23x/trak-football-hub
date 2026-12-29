@@ -25,7 +25,8 @@ export function ReportPeriods({ current, reports, list, tagOf }: {
   const name = (r: FamilyReport) => t('coachSquad:sentReportName', { month: reportMonth(r.report.report_day) })
   const dated = (r: FamilyReport) => `${name(r)} · ${format(parseISO(r.report.report_day), 'EEE d MMM', { locale: dateLocale() })}`
   const twin = reports.some(r => r !== shown && name(r) === name(shown))
-  return <DropdownMenu label={twin ? dated(shown) : name(shown)} items={reports.map(r => {
+  // TRAK-1090: a flex box keeps the button its label's width; in the locked report's grid it stretched across the card.
+  return <div className="flex"><DropdownMenu label={twin ? dated(shown) : name(shown)} items={reports.map(r => {
     const tag = tagOf(r)
     return {
       label: dated(r), current: r.evaluation_id === current,
@@ -33,5 +34,5 @@ export function ReportPeriods({ current, reports, list, tagOf }: {
       hint: r.locked ? t('reflection:firstReflection') : tag ? t(`common:${tag}`) : undefined,
       onSelect: () => { if (r.evaluation_id !== current) navigate(`${list}/${encodeURIComponent(r.evaluation_id)}`, { replace: true, state }) },
     }
-  })} />
+  })} /></div>
 }

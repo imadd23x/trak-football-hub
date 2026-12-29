@@ -1,6 +1,6 @@
 /**
  * TRAK-612 (New Home 6/8, spec TRAK-606): the coach's own to-dos. A dotted "Add a to-do" step at the end of the To-do
- * opens in place: the words, Today / Tomorrow / Select a date (TRAK-648), and Urgent. Not linked to an event, not in + Create. It
+ * opens in place: the words, Today / Tomorrow / Select a date (TRAK-648), and an Urgent switch. Not linked to an event, not in + Create. It
  * shows "Added by you" and Done; an urgent one goes to the top. Test people are named after footballers. The academy's
  * days are Dubai's (UTC+4); now is Wed 4 Nov at midday.
  */
@@ -143,8 +143,20 @@ describe("TRAK-612: the coach's own to-dos", { timeout: 20_000 }, () => {
     await within(await todo()).findByText("Today's training plan", {}, { timeout: 5000 })
     const form = await openAdd()
     await userEvent.type(within(form).getByRole('textbox', { name: 'What do you need to do?' }), 'Order new bibs')
-    await userEvent.click(within(form).getByRole('button', { name: 'Urgent' }))
-    await userEvent.click(within(form).getByRole('button', { name: 'Add' }))
+    // TRAK-1063: a switch that says what it does; off each time the form opens, and the keyboard turns it on too.
+    const urgent = () => screen.getByRole('switch', { name: 'Urgent' })
+    expect(urgent()).not.toBeChecked()
+    expect(urgent()).toHaveAccessibleDescription('Goes to the top of your list')
+    await userEvent.click(within(form).getByText('Goes to the top of your list'))
+    expect(urgent()).toBeChecked()
+    await userEvent.click(within(form).getByRole('button', { name: 'Cancel' }))
+    const again = await openAdd()
+    expect(urgent()).not.toBeChecked()
+    await userEvent.type(within(again).getByRole('textbox', { name: 'What do you need to do?' }), 'Order new bibs')
+    urgent().focus()
+    await userEvent.keyboard(' ')
+    expect(urgent()).toBeChecked()
+    await userEvent.click(within(again).getByRole('button', { name: 'Add' }))
     await waitFor(() => expect(posted[0]).toMatchObject({ urgent: true }))
     // TRAK-922: the first open to-do is the pine block.
     const first = await waitFor(() => {
@@ -153,6 +165,7 @@ describe("TRAK-612: the coach's own to-dos", { timeout: 20_000 }, () => {
       return item
     })
     expect(within(first).getByText('Urgent:')).toBeInTheDocument()
+    expect(within(first).getByText('Urgent, added by you')).toBeInTheDocument()
   })
 
   // TRAK-922: ticked, it moves down among the done ones, shaded, and the toast can undo it.

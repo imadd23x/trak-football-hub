@@ -422,5 +422,8 @@
   "storyWelcome": "Here’s how this period went.",
   "storyMovedUp": "You moved up in {{areas}}.",
   "storyEnd": "That’s your report. Read it in full or see your card.",
-  "homePracticeDone": "Home practice done"
+  "homePracticeDone": "Home practice done",
+  "chapters": "Chapters",
+  "focusMode": "Focus mode",
+  "exitFocusMode": "Exit focus mode"
 }

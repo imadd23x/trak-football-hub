@@ -83,8 +83,8 @@ describe('TRAK-823: the player reads it as a story', () => {
     expect(await within(pop).findByRole('list', { name: 'Step 1 of 5' }, { timeout: 8000 })).toBeInTheDocument()
     expect(within(pop).getByRole('heading', { level: 2, name: 'Your game, Pedri.' })).toBeInTheDocument()
     fireEvent.click(within(pop).getByRole('button', { name: 'Start my story' }))
-    expect(await within(pop).findByRole('heading', { level: 2, name: 'Your progress' })).toBeInTheDocument()
-    expect(within(pop).getByText('Report period 26 Oct to 6 Dec')).toBeInTheDocument()
+    // TRAK-1078: Progress leads with the area showing; the report period is Overview's.
+    expect(await within(pop).findByRole('heading', { level: 2, name: 'Technical' })).toBeInTheDocument()
     // TRAK-843: the coach's report's tiles and chart, without the overall (the story's first step).
     const bands = within(pop).getByRole('tablist', { name: 'Rating bands' })
     expect(within(bands).getAllByRole('tab').map(tab => tab.textContent)).toEqual([

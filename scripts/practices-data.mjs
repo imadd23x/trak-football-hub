@@ -4,6 +4,7 @@
 // src/lib/library/curriculum.json, to src/lib/library/practices.json: each topic that may go to one player
 // (homework "anyone") with who may see it and its practice's minutes and first step. Run it after the topics change:
 // homework-practices-trak1004.test.tsx fails until the two match.
+// TRAK-1006: practices.el.json has the same practices' names and first steps in Greek, from curriculum.el.json.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -15,3 +16,12 @@ const practices = topics.flatMap(({ id, area, name, homework, minAge, keepersOnl
 })
 writeFileSync(OUT, `${JSON.stringify(practices, null, 1)}\n`)
 console.log(`Wrote ${OUT}: ${practices.length} practices`)
+
+const OUT_EL = resolve('src/lib/library/practices.el.json')
+const greek = JSON.parse(readFileSync(resolve('src/lib/library/curriculum.el.json'), 'utf8'))
+const words = Object.fromEntries(practices.map(({ id }) => {
+  const practice = topics.find(topic => topic.id === id).rounds.find(round => round.type === 'do')
+  return [id, { name: greek.topics[id].name, step: greek.rounds[practice.id].steps[0] }]
+}))
+writeFileSync(OUT_EL, `${JSON.stringify(words, null, 1)}\n`)
+console.log(`Wrote ${OUT_EL}`)

@@ -8,9 +8,8 @@ import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
 import { Avatar } from '@/components/arc/avatar/avatar'
 import { SidebarRail, type RailEntry } from '@/components/arc/blocks/sidebar-rail/sidebar-rail'
-import { GlassTabBar } from '@/components/arc/glass-tabbar/glass-tabbar'
 import { CoachAlertsBell } from '@/components/coach/CoachAlertsBell'
-import { CoachCreate, CoachCreateForms } from '@/components/coach/QuickAdd'
+import { CoachCreate, CoachCreateForms, CoachTabBar } from '@/components/coach/QuickAdd'
 import { CoachFrameContext, useCoachFrame, type CoachFrame as Frame } from '@/components/coach/coach-frame-context'
 import { SquadSwitcher } from '@/components/coach/SquadSwitcher'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
@@ -137,7 +136,7 @@ function Framed({ userId, name }: { userId: string; name: string }) {
     {!wide && !barred && <div data-floating-bar className="arc fixed inset-x-0 z-50 px-3 pointer-events-none" style={{ bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))' }}>
       {/* TRAK-498 (Imad, 20 Nov): a page under a tab (Season plan under Home, a match under Matches) keeps its tab
           marked; tapping that tab goes to the tab's first page, as the laptop's sidebar does. */}
-      <GlassTabBar label={t('nav:coach')} value={screen ?? ''} onValueChange={value => navigate(TO[value as Screen])}
+      <CoachTabBar label={t('nav:coach')} value={screen ?? ''} onValueChange={value => navigate(TO[value as Screen])}
         onReselect={value => { if (pathname !== TO[value as Screen]) navigate(TO[value as Screen]) }}
         style={{ ['--glass-active' as string]: 'rgb(var(--t-brand))' }}
         items={[

@@ -20,6 +20,7 @@ import { DatePicker } from '@/components/arc/date-picker/date-picker'
 import { ChipGroup } from '@/components/arc/chip-group/chip-group'
 import { Switch } from '@/components/arc/switch/switch'
 import { TimePicker } from '@/components/arc/time-picker/time-picker'
+import { GlassTabBar, type GlassTabBarProps } from '@/components/arc/glass-tabbar/glass-tabbar'
 import { ActionMorph, type MorphFace, type MorphRow } from '@/components/arc/action-morph/action-morph'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
@@ -325,6 +326,17 @@ export function CoachCreate({ placement, quiet }: { placement: 'bar' | 'top'; qu
     trigger={bar
       ? <Plus size={22} strokeWidth={2.2} aria-hidden="true" />
       : <><Plus size={16} strokeWidth={2.2} aria-hidden="true" />{t('nav:create')}</>} />
+}
+
+/** TRAK-1061 (Kostas, 29 Dec): the phone's bar stays full size while "+" is open, and grows back if "+" was pressed on a
+ *  scrolled page. The form hangs from "+", which the shrinking bar moves in from the edge: an iPhone scrolls the page when
+ *  its keyboard opens, and the form went off the left of the screen. */
+export function CoachTabBar(props: GlassTabBarProps) {
+  // A form in the laptop's pop-up isn't the button's: its view is then 'fab'.
+  const open = (useContext(CreateContext)?.view ?? 'fab') !== 'fab'
+  const [compact, setCompact] = useState(false)
+  if (open && compact) setCompact(false)
+  return <GlassTabBar {...props} compact={compact} onCompactChange={setCompact} collapseOnScroll={!open} />
 }
 
 /** TRAK-711: Create's pop-up on a laptop, filled with one of its faces. Escape, Close and a press outside shut it,

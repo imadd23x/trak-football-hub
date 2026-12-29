@@ -38,7 +38,8 @@ describe('TRAK-1050: the welcome\'s preview', () => {
     render(<Preview />)
     wait(toPlan)
     press('Pause the preview')
-    wait(LOOP)
+    // Playing, it would be on Home again by now; a whole loop would end where it began.
+    wait(LOOP - toPlan)
     expect(sheet()).toHaveAttribute('data-open')
     press('Play the preview')
     wait(LOOP - toPlan)
@@ -48,7 +49,7 @@ describe('TRAK-1050: the welcome\'s preview', () => {
   it('with motion turned off, stands still until they press Play', () => {
     motion.off = true
     render(<Preview />)
-    wait(LOOP * 2)
+    wait(toPlan)
     expect(sheet()).not.toHaveAttribute('data-open')
     press('Play the preview')
     wait(toPlan)

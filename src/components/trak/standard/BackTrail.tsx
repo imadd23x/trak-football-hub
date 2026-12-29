@@ -31,7 +31,8 @@ export function BackTrail({ crumbs, current, label, className, style }: {
   const tablet = useMedia(TABLET)
   const { t } = useTranslation()
   const up = crumbs.at(-1)
-  const box = ['arc flex items-center gap-2', className].filter(Boolean).join(' ')
+  // TRAK-1071: the trail may be narrower than its words, so it stays on one line.
+  const box = ['arc flex min-w-0 items-center gap-2 [&>nav]:min-w-0', className].filter(Boolean).join(' ')
   if (!tablet) return up ? <div data-trail="" className={box} style={style}>
     {/* The chevron's tip sits on the page's edge; the link's 44 px height overhangs its row, so the title stays put. */}
     <Link to={up.href} onClick={up.onClick}

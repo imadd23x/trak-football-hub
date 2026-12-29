@@ -9,7 +9,7 @@ import { useTranslation } from '@/lib/i18n'
 export function DevelopmentTabs({ active }: { active: 'reports' | 'objectives' | 'play-it-right' }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  return <SectionTabs label={t('nav:development')} value={active} className="tablet:w-[440px]"
+  return <SectionTabs label={t('nav:development')} value={active} className="laptop:w-[440px]"
     onValueChange={tab => navigate(`/player/development/${tab}`, { replace: true })}
     options={[
       { value: 'objectives', label: t('common:objectives') },

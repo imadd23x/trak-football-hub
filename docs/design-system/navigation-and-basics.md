@@ -21,6 +21,9 @@ The same on every role. Pictures: [phone](pictures/page-header-phone.png), [lapt
   page's next step sits at the top right.
 - No centred titles. No "Home > …" trail on a phone.
 
+**On a player's tablet held upright** (TRAK-1068). Every page has 640 px of content, as Play It Right's questions. The
+page scrolls in its own box and the tab bar has its own strip under it, so the bar never covers the page.
+
 **On a laptop.**
 
 - The trail sits in the top bar and each part of it is a link, so there is no back arrow.

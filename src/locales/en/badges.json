@@ -7,6 +7,7 @@
   "of_trainings": "{{n}} of {{total}} trainings",
   "of_weeks": "{{n}} of {{total}} homework weeks",
   "newBadge": "New badge",
+  "awardedOn": "Awarded {{date}}",
   "earned": "Earned",
   "setupComplete": "Setup complete",
   "earnedFirst": "You earned your first badge",

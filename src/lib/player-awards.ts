@@ -17,6 +17,12 @@ export const AWARD_ICON = {
 } satisfies Record<string, LucideIcon>
 export type AwardType = keyof typeof AWARD_ICON
 export const isAwardType = (type: string): type is AwardType => Object.prototype.hasOwnProperty.call(AWARD_ICON, type)
+/** Awards from before the current coach form used player_of_the_week (and the same spelling for other periods). */
+export function canonicalAwardType(type: string): AwardType | undefined {
+  const canonical = type.replace(/^player_of_the_/, 'player_of_')
+  return isAwardType(canonical) ? canonical : undefined
+}
+
 export const awardIcon = (type: string): LucideIcon => (isAwardType(type) ? AWARD_ICON[type] : Award)
 
 /** Give an award, as far as the coach has filled it in; until a squad is selected here it is the one last picked. */
@@ -26,20 +32,27 @@ export const BLANK_AWARD: AwardDraft = { player: '', type: 'player_of_week', why
 /** An award's name in the language showing; a type Trak doesn't know is "Award". */
 export function useAwardName() {
   const { t } = useTranslation()
-  return (type: string) => (isAwardType(type) ? t(`common:award_${type}`) : t('common:award'))
+  return (type: string) => {
+    const canonical = canonicalAwardType(type)
+    return canonical ? t(`common:award_${canonical}`) : t('common:award')
+  }
 }
 
-/** TRAK-748: `at` and `coach` (the name the coach gave it under) are for the bell. */
-export type PlayerAward = { id: string; type: string; why: string | null; match: string | null; at: string | null; coach: string | null }
+type AwardFixture = { id: string; title: string; date: string }
 
-/** "vs Lakeside Athletic, 28 Nov", as My card names its best match. TRAK-413: in the language showing, which is part
- *  of the awards' query key, so another language reads them again. */
-const matchName = (row: Record<string, unknown>) => {
+/** TRAK-748: `at` and `coach` (the name the coach gave it under) are for the bell. */
+export type PlayerAward = {
+  id: string; type: string; why: string | null; match: string | null; at: string | null; coach: string | null
+  fixture?: AwardFixture
+}
+
+/** Use the fixture's player-visible day and opponent, even before its evaluation is shared. */
+const awardFixture = (row: Record<string, unknown>): AwardFixture | null => {
   const e = toPlayerEvent(row)
-  if (!e) return null
-  const name = e.opponent ? i18n.t(e.homeAway === 'away' ? 'common:atOpponent' : 'events:vs', { opponent: e.opponent })
+  if (!e || e.kind !== 'match') return null
+  const title = e.opponent ? i18n.t(e.homeAway === 'away' ? 'common:atOpponent' : 'events:vs', { opponent: e.opponent })
     : shownTitle(e)?.trim() || i18n.t('events:kindMatch')
-  return [e.id, `${name}, ${format(parseISO(e.date), 'd MMM', { locale: dateLocale() })}`] as const
+  return { id: e.id, title, date: e.date }
 }
 
 export async function fetchPlayerAwards(userId: string, signal: AbortSignal): Promise<PlayerAward[]> {
@@ -51,14 +64,23 @@ export async function fetchPlayerAwards(userId: string, signal: AbortSignal): Pr
   if (error) throw error
   const rows = data ?? []
   const ids = [...new Set(rows.map(r => r.event_id).filter((id): id is string => !!id))]
-  let matches = new Map<string, string>()
+  const fixtures = new Map<string, AwardFixture>()
   if (ids.length) {
     const events = await supabase.rpc('child_events', { p_child: userId }).in('id', ids).abortSignal(signal)
     if (events.error) throw events.error
-    matches = new Map((events.data ?? []).map(row => matchName(row as Record<string, unknown>)).filter(pair => !!pair))
+    for (const row of events.data ?? []) {
+      const fixture = awardFixture(row as Record<string, unknown>)
+      if (fixture) fixtures.set(fixture.id, fixture)
+    }
   }
-  return rows.map(r => ({ id: r.id, type: r.award_type, why: r.awarded_for?.trim() || null,
-    match: r.event_id ? matches.get(r.event_id) ?? null : null, at: r.created_at, coach: r.coach_name_snapshot?.trim() || null }))
+  return rows.map(row => {
+    const fixture = row.event_id ? fixtures.get(row.event_id) : undefined
+    return {
+      id: row.id, type: row.award_type, why: row.awarded_for?.trim() || null,
+      match: fixture ? `${fixture.title}, ${format(parseISO(fixture.date), 'd MMM', { locale: dateLocale() })}` : null,
+      at: row.created_at, coach: row.coach_name_snapshot?.trim() || null, fixture,
+    }
+  })
 }
 
 export const usePlayerAwards = (userId: string | undefined) => useQuery({

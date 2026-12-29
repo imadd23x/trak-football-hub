@@ -177,7 +177,7 @@ export function PlayerAlertsBell({ userId, events, news = [], assessment, assess
   for (const award of frame ? awards ?? [] : []) alerts.push({
     id: `award-${award.id}`, date: award.at, title: t('common:newAward', { award: awardName(award.type) }),
     description: [fromCoach(award.coach), award.match ?? award.why].filter(Boolean).join(': '),
-    action: { label: t('common:openAwards'), onSelect: () => navigate('/player/card#awards') },
+    action: { label: t('common:openAwards'), onSelect: () => navigate('/player/card#awards', { state: { awardId: award.id } }) },
   })
   alerts.sort((a, b) => (Date.parse(b.date ?? '') || 0) - (Date.parse(a.date ?? '') || 0))
 

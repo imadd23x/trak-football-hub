@@ -79,13 +79,11 @@ test('phone: a new award rings Home\'s bell, and opens My card at its Awards', a
 
   await panel.getByRole('button', { name: 'See your awards' }).click()
   await expect(page).toHaveURL(/\/player\/card#awards$/)
-  const awards = page.getByRole('heading', { name: 'Awards' })
-  await expect(awards).toBeInViewport()
-  await expect(page.getByRole('region', { name: 'Awards' }).getByRole('listitem')).toContainText('Player of the match')
-  // Straight to the card: "Your card was updated" waits for the next visit.
+  const award = page.getByRole('dialog', { name: 'Awards' })
+  await expect(award.getByText('vs Lakeside Athletic')).toBeVisible()
+  await expect(award.getByText('28 November 2026')).toBeVisible()
+  // Straight to the award badge: "Your card was updated" waits for the next visit.
   await expect(page.getByRole('heading', { name: 'Your card was updated' })).toHaveCount(0)
-  await page.waitForTimeout(500) // the scroll settles
-  await expect(awards).toBeInViewport()
   await page.screenshot({ path: 'test-results/trak748-landed-phone.png' })
   expect(unexpected).toEqual([])
   expect(errors).toEqual([])

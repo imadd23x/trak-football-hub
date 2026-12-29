@@ -192,6 +192,13 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     await question('What do you want to work on?')
     await page.getByRole('radio', { name: 'Read the flight of a cross' }).click()
     await next('idea')
+    // TRAK-1048: the idea as a match moment, only for the player.
+    await question('Read the flight of a cross')
+    await expect(page.getByRole('img', { name: /^Football pitch\. You wear orange/ })).toBeVisible()
+    await page.getByRole('button', { name: 'The runner behind me' }).click()
+    await expect(page.getByRole('group', { name: 'Nice read.' })).toBeFocused()
+    await next('moment')
+    await expect(page.getByText('Your match decision stays private.')).toBeVisible()
     // TRAK-1046: the last look; a pencil opens its question and Done comes back.
     await question('Ready to share?')
     await page.getByRole('button', { name: 'Edit: My strengths' }).click()
@@ -278,6 +285,8 @@ for (const [width, height, name] of [[390, 664, 'phone'], [1280, 800, 'laptop']]
     await expect(page.getByText('For goalkeepers')).toHaveCount(4)
     await page.getByRole('radio', { name: 'Take charge on crosses' }).click()
     expect(await sideways(page)).toBeLessThanOrEqual(0)
+    await go.click()
+    await title('Take charge on crosses') // its match moment (TRAK-1048), left unanswered
     await go.click()
     // TRAK-1046: a send that fails says so in view, above the button, and the answers stay.
     await title('Ready to share?')

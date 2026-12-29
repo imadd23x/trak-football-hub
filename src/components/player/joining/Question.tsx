@@ -7,11 +7,11 @@ import { listLine } from '@/lib/list-line'
 export const QUESTIONS = 3
 
 /** One screen of the questions on joining: which question it is, the question, a line under it, and its answers. It
- *  opens at its top with the focus on the question. `n` left out: the last look before Send. */
-export function Question({ n, young = false, title, sub, children }: { n?: number; young?: boolean; title: string; sub?: string; children: ReactNode }) {
+ *  opens at its top with the focus on the question. `n` left out: the match moment (`over` says so) and the last look before Send. */
+export function Question({ n, over, young = false, title, sub, children }: { n?: number; over?: string; young?: boolean; title: string; sub?: string; children: ReactNode }) {
   const { t } = useTranslation()
   useEffect(toTitle, [])
-  const eyebrow = listLine([young && t('reflection:withParent'), !!n && t('reflection:questionOf', { n, total: QUESTIONS })])
+  const eyebrow = listLine([over, young && t('reflection:withParent'), !!n && t('reflection:questionOf', { n, total: QUESTIONS })])
   return <>
     <div className="grid gap-2">
       {eyebrow && <p className="m-0 text-caption text-ink-2">{eyebrow}</p>}

@@ -36,6 +36,23 @@ export const PITCH = {
   zone: 'rgb(255 255 255 / 0.16)',
   middle: 'rgb(255 255 255 / 0.14)',
 } as const
+/** TRAK-1048: the pitch of a match moment, from the mockup: a pitch is green in every theme, and you are the shirt badge's
+ *  orange in every look, as its words say ("You wear orange"). */
+export const MOMENT_PITCH = {
+  grass: '#174938',
+  stripe: 'rgb(143 189 139 / 0.09)',
+  line: 'rgb(216 228 205 / 0.45)',
+  shadow: 'rgb(8 30 24 / 0.46)',
+  /** Your team, the other team, and the ring round each. */
+  mate: '#F5F3E7',
+  opponent: '#568E75',
+  edge: '#FFFFFF',
+  you: '#FF6B35',
+  youEdge: '#FFDFB5',
+  youGlow: 'rgb(255 107 53 / 0.25)',
+  youInk: '#0F2E24',
+  ballInk: '#122920',
+} as const
 /** TRAK-1018: Play It Right's pitch of stations, from the mockup: its grass, the boot colour of a station's name and the
  *  chalk of its words and ring (pitch-art/ draws with the same two). A pitch is green in every theme. Set on the pitch
  *  as variables, so its classes say var(--pitch-boot) and the like. */

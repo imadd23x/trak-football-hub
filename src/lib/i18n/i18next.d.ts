@@ -17,6 +17,7 @@ import type family from '@/locales/en/family.json'
 import type badges from '@/locales/en/badges.json'
 import type homework from '@/locales/en/homework.json'
 import type howTrakWorks from '@/locales/en/howTrakWorks.json'
+import type moments from '@/locales/en/moments.json'
 import type nav from '@/locales/en/nav.json'
 import type objectives from '@/locales/en/objectives.json'
 import type parked from '@/locales/en/parked.json'
@@ -53,6 +54,7 @@ declare module 'i18next' {
       badges: typeof badges
       homework: typeof homework
       howTrakWorks: typeof howTrakWorks
+      moments: typeof moments
       nav: typeof nav
       objectives: typeof objectives
       parked: typeof parked

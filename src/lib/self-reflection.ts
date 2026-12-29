@@ -41,6 +41,13 @@ export const OWN = 'own:'
 export const answerWord = (value: string): string => value.startsWith(OWN) ? value.slice(OWN.length)
   : i18n.exists(`reflection:${value}`) ? i18n.t(`reflection:${value}` as 'reflection:a_headers') : value
 
+/** TRAK-1045: a ready-made objective as an idea a player chooses on joining, in a few words to the player ("Scan before
+ *  receiving"). What is kept, and what the coach reads, is still the objective's own title. */
+export const ideaWord = (title: string): string => {
+  const key = `reflection:i_${objectiveKey(title)}`
+  return i18n.exists(key) ? i18n.t(key as 'reflection:i_libMidfielder0') : title
+}
+
 /** Each of the 24 ready-made player objectives (objectives.json) in its rating band. Our call (IDP v7). */
 const LIBRARY_BAND: Partial<Record<ObjectiveKey, Band>> = {
   libGoalkeeper0: 'tactical', libGoalkeeper1: 'technical', libGoalkeeper2: 'technical', libGoalkeeper3: 'technical', libGoalkeeper4: 'tactical', libGoalkeeper5: 'physical',
@@ -112,7 +119,7 @@ export function useMyReflections(squadPlayerId: string | undefined) {
   })
 }
 
-/* TRAK-832 (IDP 22/27): joining a squad. The coach's three questions (best at, hard, what to work on), sent as the
+/* TRAK-832 (IDP 22/27): joining a squad. The coach's three questions (best at, tricky, what to work on), sent as the
    self-reflection with no report day. Players read their own squad rows and answers; their coach's name only through
    the shared season plan, so "your coach" until then. */
 export type Joining = { squadPlayerId: string; squad: string; position: Position | null; joinedAt: string; coach: string | null }

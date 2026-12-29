@@ -60,7 +60,7 @@ async function settledBox(page: Page, row: string) {
   return (await dialog.boundingBox())!
 }
 
-const SIZES = [[1440, 900, 'laptop', true], [1024, 768, 'tablet held sideways', true], [834, 1112, 'tablet held upright', false], [390, 844, 'phone', false]] as const
+const SIZES = [[1440, 900, 'laptop', true], [1024, 768, 'tablet held sideways', true], [834, 1112, 'tablet held upright', true], [390, 844, 'phone', false]] as const
 
 for (const [width, height, label, centred] of SIZES) {
   test(`a cold link on a ${label}: the list with the pop-up open, its title focused`, async ({ page, context }) => {

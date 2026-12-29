@@ -144,7 +144,7 @@ function BadgeSheet({ badge, counts, onClose, returnFocusTo }: { badge: Badge | 
   const on = !!badge && earned(badge, counts)
   const steps = badge ? stepsOf(badge, counts) : []
   const need = (by: Step['by']) => steps.find(step => step.by === by)?.of
-  return <BottomSheet className="arc" detents={[0.62]} open={!!badge} onOpenChange={open => { if (!open) onClose() }} returnFocusTo={returnFocusTo} title={badge ? t(`badges:set_${badge.set}`) : ''}>
+  return <BottomSheet className="arc" centred open={!!badge} onOpenChange={open => { if (!open) onClose() }} returnFocusTo={returnFocusTo} title={badge ? t(`badges:set_${badge.set}`) : ''}>
     {badge && <div className="grid justify-items-center gap-3.5 px-2 pb-2.5 pt-5 text-center [perspective:900px]">
       <BadgeMark key={badge.id} badge={badge} on={on} size={176} turn date={earnedOn(badge, counts)} />
       <p className="m-0 font-kit kit-card uppercase leading-none text-ink">{t(name(badge))}</p>
@@ -268,7 +268,7 @@ function AwardBadges({ read, matches }: { read: SectionRead<PlayerAward[]>; matc
         })}
       </ul>}
     </Section>
-    <BottomSheet className="arc" narrow detents={[0.7]} open={ready && !!selected} focusTitle
+    <BottomSheet className="arc" centred narrow open={ready && !!selected} focusTitle
       returnFocusTo={opener.current ? opener : category} onOpenChange={open => { if (!open) close() }} title={t('common:awards')}>
       {selected && <div className="grid justify-items-center gap-2.5 px-2 pb-2.5 pt-4 text-center [perspective:900px]">
         <AwardMark key={selected.id} type={selected.type} large date={day} />
@@ -347,8 +347,7 @@ export function FirstBadge({ returnFocusTo }: { returnFocusTo: RefObject<HTMLEle
   // Its back carries today.
   const [today] = useState(() => { const now = new Date(); return [now.getFullYear(), now.getMonth() + 1, now.getDate()] })
   const first = profile?.full_name?.trim().split(/\s+/)[0]
-  // As tall as what's in it, so the button shows without a scroll.
-  return <BottomSheet className="arc" narrow detents={[Math.min(0.92, 500 / window.innerHeight)]} open={shown} onOpenChange={setOpen}
+  return <BottomSheet className="arc" centred narrow open={shown} onOpenChange={setOpen}
     returnFocusTo={returnFocusTo} title={t('badges:setupComplete')}>
     <div className="pine-buttons grid justify-items-center gap-3.5 text-center [perspective:900px]">
       <BadgeMark badge={BADGES[0]} size={176} turn date={today} />

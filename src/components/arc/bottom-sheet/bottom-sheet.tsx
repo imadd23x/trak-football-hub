@@ -1,7 +1,7 @@
 "use client";
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, FocusEvent, KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode, RefObject, WheelEvent } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, usePresence, useReducedMotion, useTransform } from "motion/react";
 import { X } from "lucide-react";
@@ -35,6 +35,9 @@ export interface BottomSheetProps {
   wide?: boolean;
   /** Trak (TRAK-881, Imad 17 Dec): a 520 px card on a laptop, for a short list or form; a phone's sheet doesn't change. */
   narrow?: boolean;
+  /** Trak (TRAK-1070, Imad 29 Dec): a card in the middle of the screen on a phone too, for a moment to stop at (a badge
+   *  earned), not a list or a form. Its detents don't apply. */
+  centred?: boolean;
   /** Trak (TRAK-650): where focus goes back when a sheet opened without a `trigger` closes. Radix only returns it to a Trigger. */
   returnFocusTo?: RefObject<HTMLElement | null>;
   /** Trak (TRAK-696): focus goes to the title when it opens, as a detail at its own link does (R6), not to the whole sheet. */
@@ -45,6 +48,10 @@ export interface BottomSheetProps {
   roomForPickers?: boolean;
   children: ReactNode;
 }
+
+/** Trak (TRAK-1070, Imad 29 Dec): true where every pop-up is the centred card, as on a laptop: a player's tablet held
+ *  upright (PlayerFrame). There it is as wide as the page, 640 px. */
+export const CentredPopUps = createContext(false);
 
 /** Trak (TRAK-650): on close, focus goes to `returnFocusTo` instead of the page's body. */
 const giveFocusBack = (returnFocusTo?: RefObject<HTMLElement | null>) =>
@@ -102,7 +109,7 @@ function velocityOf(samples: Drag["samples"], now: number) {
   return (last.y - first.y) / ((last.t - first.t) / 1000);
 }
 
-export function BottomSheet({ trigger, open: openProp, defaultOpen = false, onOpenChange, ...props }: BottomSheetProps) {
+export function BottomSheet({ trigger, open: openProp, defaultOpen = false, onOpenChange, centred = false, ...props }: BottomSheetProps) {
   const [uncontrolled, setUncontrolled] = useState(defaultOpen);
   const open = openProp ?? uncontrolled;
   const setOpen = useCallback((next: boolean) => {
@@ -114,9 +121,10 @@ export function BottomSheet({ trigger, open: openProp, defaultOpen = false, onOp
   // one set of margins for all of them, that grows open in place instead of rising from the bottom edge. Phones keep the sheet.
   // TRAK-1027: it keeps the shape it opened with until it closes. A tablet turned would swap one for the other and build
   // the contents again, losing a reason picked or words typed.
-  const laptop = useSideMenuScreen();
-  const [shape, setShape] = useState({ open, card: laptop });
-  if (shape.open !== open) setShape({ open, card: laptop });
+  const laptop = useSideMenuScreen(), tablet = useContext(CentredPopUps);
+  const middle = laptop || tablet || centred;
+  const [shape, setShape] = useState({ open, card: middle });
+  if (shape.open !== open) setShape({ open, card: middle });
   const card = shape.card;
   return <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
     {trigger ? <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger> : null}
@@ -127,7 +135,7 @@ export function BottomSheet({ trigger, open: openProp, defaultOpen = false, onOp
   </DialogPrimitive.Root>;
 }
 
-type CardProps = Omit<BottomSheetProps, "trigger" | "open" | "defaultOpen" | "onOpenChange" | "detents" | "initialDetent" | "onDetentChange"> & { onDismiss: () => void };
+type CardProps = Omit<BottomSheetProps, "trigger" | "open" | "defaultOpen" | "onOpenChange" | "centred" | "detents" | "initialDetent" | "onDetentChange"> & { onDismiss: () => void };
 
 /** Trak (TRAK-450): the laptop's pop-up. Escape and Close shut it; focus goes back to whatever opened it (Radix). */
 function Card({ title, description, aside, closeLabel = "Close", className, wide = false, narrow = false, returnFocusTo, focusTitle, roomForPickers = false, children, onDismiss }: CardProps) {

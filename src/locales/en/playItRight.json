@@ -48,7 +48,7 @@
   "ready": "Ready",
   "nextRound": "Next",
   "roundOf": "Round {{n}} of {{total}}",
-  "artOf": "A player practising: {{name}}",
+  "artOf": "A player practicing: {{name}}",
   "artCheer": "Two players cheering",
   "timesUp": "Time’s up. What would you do?",
   "secondsLeft": "Seconds left",

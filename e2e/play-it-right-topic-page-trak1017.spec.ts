@@ -104,7 +104,7 @@ test('a phone: the art is over the words, Play is on the first screen, and the w
   await page.setViewportSize({ width: 390, height: 844 })
   await backend(context, unexpected)
   await page.goto(`${PLAY_IT_RIGHT}/topic/tec13`)
-  const art = page.getByRole('img', { name: /^A player practising/ }), name = page.getByRole('heading', { name: topic('tec13').name, level: 2 })
+  const art = page.getByRole('img', { name: /^A player practicing/ }), name = page.getByRole('heading', { name: topic('tec13').name, level: 2 })
   await expect(name).toBeVisible({ timeout: 15_000 })
   expect((await art.boundingBox())!.y + (await art.boundingBox())!.height).toBeLessThanOrEqual((await name.boundingBox())!.y)
   const play = (await page.getByRole('button', { name: 'Play', exact: true }).boundingBox())!, menu = (await page.locator('[data-floating-bar]').boundingBox())!
@@ -127,7 +127,7 @@ for (const [width, height, name] of [[1024, 768, 'small-laptop'], [1440, 900, 'l
     await page.goto(`${PLAY_IT_RIGHT}/topic/tec05`)
     const title = page.getByRole('heading', { name: 'First touch', level: 2 })
     await expect(title).toBeVisible({ timeout: 15_000 })
-    const art = (await page.getByRole('img', { name: /^A player practising/ }).boundingBox())!, words = (await title.boundingBox())!, whole = (await card(page, 'tec05').boundingBox())!
+    const art = (await page.getByRole('img', { name: /^A player practicing/ }).boundingBox())!, words = (await title.boundingBox())!, whole = (await card(page, 'tec05').boundingBox())!
     expect(art.x + art.width).toBeLessThan(words.x)
     expect(Math.abs(art.height - whole.height)).toBeLessThanOrEqual(2)
     await expect(card(page, 'tec05').getByText('Done', { exact: true })).toBeVisible()

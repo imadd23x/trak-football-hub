@@ -305,7 +305,7 @@ export function WorkingOn() {
   const { t } = useTranslation()
   const read = useMySeason()
   const open = (read.data?.objectives ?? []).filter(objective => objective.status !== 'met')
-  return <Section label={t('common:workingOnNow')} action={<Link to="/player/development" className={headLink}>{t('nav:development')}</Link>}
+  return <Section label={t('common:workingOnNow')} action={<Link to="/player/development/objectives" className={headLink}>{t('nav:development')}</Link>}
     read={read} empty={t('common:noObjectivesYet')} isEmpty={() => !open.length}>
     {() => <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${CARD_EDGE}`}>
       {open.map(objective => {

@@ -1,7 +1,8 @@
 import { Navigate } from 'react-router-dom'
+import { PLAY_IT_RIGHT } from '@/lib/play-it-right-player'
 
-/* TRAK-775 (Stats and Development 2/6, index TRAK-773): Development (/player/development) opens on Objectives:
-   Development is "what do I do next?". TRAK-856: always, now the player look has no switch. */
+/* Development (/player/development) opens on its first tab: Play It Right (TRAK-1065, Kostas 29 Dec; Objectives before,
+   TRAK-775). */
 export default function PlayerFrameDevelopment() {
-  return <Navigate to="/player/development/objectives" replace />
+  return <Navigate to={PLAY_IT_RIGHT} replace />
 }

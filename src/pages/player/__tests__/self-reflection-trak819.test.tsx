@@ -106,15 +106,35 @@ describe('TRAK-819: the self-reflection', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'What went best?' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Long passing' }))
-    await user.type(screen.getByLabelText('Add your own'), 'Free kicks')
-    await user.click(screen.getByRole('button', { name: 'Add' }))
+    // TRAK-1056: the field searches the football skills; what is typed is never added.
+    await user.type(screen.getByLabelText('Add a skill'), 'wijthne{Enter}')
+    expect(screen.getByRole('status')).toHaveTextContent('No skill found. Try another word.')
+    expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(1)
+    await user.clear(screen.getByLabelText('Add a skill'))
+    await user.type(screen.getByLabelText('Add a skill'), 'free kicks')
+    await user.click(screen.getByRole('button', { name: 'Free kicks' }))
     expect(screen.getByRole('button', { name: 'Free kicks' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Free kicks' })).toHaveFocus()
+    expect(screen.getByLabelText('Add a skill')).toHaveValue('')
     await user.click(screen.getByRole('button', { name: 'Next' }))
 
     expect(screen.getByRole('heading', { level: 1, name: 'What did you find hard, or stay away from?' })).toBeInTheDocument()
-    expect(screen.queryByLabelText('Why?')).toBeNull()
+    expect(screen.queryByRole('group', { name: 'Why?' })).toBeNull()
+    // A strength they added isn't offered again.
+    expect(screen.queryByRole('button', { name: 'Free kicks' })).toBeNull()
+    await user.type(screen.getByLabelText('Add a skill'), 'free kicks')
+    expect(screen.getByRole('status')).toHaveTextContent('You already picked that.')
     await user.click(screen.getByRole('button', { name: 'Going up for headers' }))
-    await user.type(screen.getByLabelText('Why?'), 'Taller players')
+    const why = within(screen.getByRole('group', { name: 'Why?' }))
+    expect(why.getAllByRole('button')).toHaveLength(7)
+    expect(screen.getAllByRole('textbox')).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled()
+    await user.click(why.getByRole('button', { name: 'My timing' }))
+    await user.click(why.getByRole('button', { name: 'I haven’t practiced it much' }))
+    expect(why.getAllByRole('button', { pressed: true })).toHaveLength(1)
+    await user.click(why.getByRole('button', { name: 'I haven’t practiced it much' }))
+    expect(why.queryAllByRole('button', { pressed: true })).toEqual([])
+    await user.click(why.getByRole('button', { name: 'My timing' }))
     await user.click(screen.getByRole('button', { name: 'Next' }))
 
     expect(screen.getByRole('heading', { level: 1, name: 'What do you want to work on next?' })).toBeInTheDocument()
@@ -124,18 +144,18 @@ describe('TRAK-819: the self-reflection', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Send it to Coach Xabi Alonso' })).toBeInTheDocument()
     expect(screen.getByText('You said On track')).toBeInTheDocument()
-    expect(screen.getByText('Taller players')).toBeInTheDocument()
+    expect(screen.getByText('My timing')).toBeInTheDocument()
     expect(screen.getByText('Next: Physical')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Send to Coach Xabi Alonso' }))
 
     await waitFor(() => expect(calls).toEqual([{ p_squad_player_id: 'sq-819', p_report_day: shift(5), p_answers: {
       objectives: [{ objective_id: 'o1', word: 'on_track' }, { objective_id: 'o2', word: 'some_progress' }],
-      best: ['Long passing', 'Free kicks'], hard: ['Going up for headers'], next: { title: 'Wins their headers', band: 'physical' }, why: 'Taller players',
+      best: ['Long passing', 'Free kicks'], hard: ['Going up for headers'], next: { title: 'Wins their headers', band: 'physical' }, why: 'My timing',
     } }]))
     await waitFor(() => expect(window.location.pathname).toBe('/player/home'))
     expect(await screen.findByText('Self-reflection sent')).toBeInTheDocument()
     expect(screen.getByText('Coach Xabi Alonso reads it before your report')).toBeInTheDocument()
-  })
+  }, 15_000)
 
   it('U12 and under answer with a parent and say where they want to play next; no why', async () => {
     const user = userEvent.setup()
@@ -152,14 +172,15 @@ describe('TRAK-819: the self-reflection', () => {
     await user.click(screen.getByRole('button', { name: 'Next' }))
     expect(screen.getByRole('heading', { level: 1, name: 'What felt tricky?' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Heading' }))
-    expect(screen.queryByLabelText('Why?')).toBeNull()
+    expect(screen.queryByRole('group', { name: 'Why?' })).toBeNull()
+    await user.type(screen.getByLabelText('Add a skill'), 'tired{Enter}')
     await user.click(screen.getByRole('button', { name: 'Next' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Where do you want to play next?' })).toBeInTheDocument()
     await user.click(screen.getByRole('radio', { name: 'Defender' }))
     await user.click(screen.getByRole('button', { name: 'Next' }))
     await user.click(screen.getByRole('button', { name: 'Send to Coach Xabi Alonso' }))
     await waitFor(() => expect(calls[0]?.p_answers).toEqual({
-      objectives: [{ objective_id: 'o1', word: 'met' }], best: ['Scoring goals'], hard: ['Heading'], where: 'Defender',
+      objectives: [{ objective_id: 'o1', word: 'met' }], best: ['Scoring goals'], hard: ['Heading', 'Stamina'], where: 'Defender',
     }))
   })
 

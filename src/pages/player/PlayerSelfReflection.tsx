@@ -1,16 +1,15 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { ChevronLeft } from 'lucide-react'
 import { LoadError, MobileShell } from '@/components/trak'
 import { Button } from '@/components/arc/button/button'
 import { ChipGroup } from '@/components/arc/chip-group/chip-group'
-import { Input } from '@/components/arc/input/input'
 import { RadioCards } from '@/components/arc/radio-cards/radio-cards'
-import { Textarea } from '@/components/arc/textarea/textarea'
 import { SectionLabel } from '@/components/trak/standard/SectionLabel'
 import { JoiningOutline, ReflectionOutline, WelcomeOutline } from '@/components/player/PlayerOutlines'
 import { JoiningFlow } from '@/components/player/joining/JoiningFlow'
 import { LessonScreen } from '@/components/player/play-it-right/LessonScreen'
+import { SkillSearch } from '@/components/player/SkillSearch'
 import { NEXT_POSITIONS, PositionCards, ReflectionSummary, SUMMARY_LABEL, SUMMARY_ROW, useNamed, useSubmitReflection } from '@/components/player/ReflectionParts'
 import { useFamilyFeatureState } from '@/components/trak/parked'
 import { PROGRESS_TONE } from '@/components/player/ObjectivePath'
@@ -21,8 +20,8 @@ import { shownObjective } from '@/lib/objective-words'
 import { isPosition, type Position } from '@/lib/positions'
 import { AREA_WORD, youngSquad } from '@/lib/rating-areas'
 import { reportDate } from '@/lib/player-report'
-import { ANSWERS, YOUNG_ANSWERS, nextChoices, nextPeriod, reflectionDay, useJoining, useMyReflections, type Band,
-  type ReflectionAnswers, OWN, answerWord } from '@/lib/self-reflection'
+import { ANSWERS, REASONS, YOUNG_ANSWERS, nextChoices, nextPeriod, reflectionDay, useJoining, useMyReflections, type Band,
+  type ReflectionAnswers, answerWord } from '@/lib/self-reflection'
 import { useTranslation } from '@/lib/i18n'
 import { listLine } from '@/lib/list-line'
 import { TextButton } from '@/components/trak/standard'
@@ -66,8 +65,7 @@ function Flow({ plan, day, after, done }: { plan: MySeason; day: string; after: 
   const [at, setAt] = useState(0)
   const [words, setWords] = useState<Record<string, Progress>>({})
   const [picked, setPicked] = useState<{ best: string[]; hard: string[] }>({ best: [], hard: [] })
-  const [own, setOwn] = useState<string[]>([])
-  const [typed, setTyped] = useState('')
+  const [found, setFound] = useState<string[]>([])
   const [why, setWhy] = useState('')
   const [next, setNext] = useState<number | null>(null)
   const [where, setWhere] = useState<Position | null>(null)
@@ -75,7 +73,7 @@ function Flow({ plan, day, after, done }: { plan: MySeason; day: string; after: 
   const named = useNamed(plan.coach_name)
   const { submit, sending } = useSubmitReflection(plan.coach_name, done)
   const eyebrow = (text?: string) => listLine([young && t('reflection:withParent'), text]) || undefined
-  const keys = young ? YOUNG_ANSWERS : ANSWERS
+  const keys: readonly string[] = young ? YOUNG_ANSWERS : ANSWERS
   const label = answerWord
   const choices = nextChoices(picked.hard, isPosition(plan.position) ? plan.position : null, open.map(o => o.title))
   const choice = next == null ? null : choices[next] ?? null
@@ -88,30 +86,27 @@ function Flow({ plan, day, after, done }: { plan: MySeason; day: string; after: 
     setPicked({ ...picked, [kind]: values })
     if (kind === 'hard') setNext(null)
   }
-  const addOwn = (kind: 'best' | 'hard') => {
-    const text = typed.trim().replace(/\s+/g, ' ').slice(0, 40)
-    if (!text) return
-    const same = [...keys, ...own.map(o => OWN + o)].find(value => label(value).toLocaleLowerCase() === text.toLocaleLowerCase())
-    const value = same ?? OWN + text
-    if (!same) setOwn([...own, text])
-    if (!picked[kind].includes(value)) pick(kind, [...picked[kind], value])
-    setTyped('')
+  // The button that added it goes, so the skill has the focus next.
+  const [added, setAdded] = useState({ skill: '' })
+  const chipList = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (added.skill) [...chipList.current!.querySelectorAll('button')].find(chip => chip.textContent === answerWord(added.skill))?.focus() }, [added])
+  const add = (kind: 'best' | 'hard', skill: string) => {
+    if (![...keys, ...found].includes(skill)) setFound([...found, skill])
+    pick(kind, [...picked[kind], skill])
+    setAdded({ skill })
   }
   const answers = (): ReflectionAnswers => ({
     objectives: open.map(o => ({ objective_id: o.id, word: words[o.id] })),
     best: picked.best.map(label), hard: picked.hard.map(label),
-    ...(young ? { where: where! } : { next: { title: choice!.title, band: choice!.band }, why: why.trim() || undefined }),
+    ...(young ? { where: where! } : { next: { title: choice!.title, band: choice!.band }, why: why ? label(why) : undefined }),
   })
 
   const chips = (kind: 'best' | 'hard') => <>
-    <ChipGroup multiple label={question[kind]}
-      options={[...keys, ...own.map(o => OWN + o)].map(value => ({ value, label: label(value) }))}
-      value={picked[kind]} onValueChange={values => pick(kind, values)} />
-    <form className="flex items-end gap-2" onSubmit={e => { e.preventDefault(); addOwn(kind) }}>
-      <Input label={t('reflection:addOwn')} placeholder={t('reflection:addOwnHint')} maxLength={40} value={typed}
-        onChange={e => setTyped(e.target.value)} className="min-w-0 flex-1" />
-      <Button type="submit" variant="secondary" disabled={!typed.trim()}>{t('reflection:add')}</Button>
-    </form>
+    {/* A strength they added isn't offered again as the hard thing. */}
+    <div ref={chipList}><ChipGroup multiple label={question[kind]}
+      options={[...keys, ...found.filter(skill => kind === 'best' || !picked.best.includes(skill))].map(value => ({ value, label: label(value) }))}
+      value={picked[kind]} onValueChange={values => pick(kind, values)} /></div>
+    <SkillSearch young={young} taken={[...picked.best, ...picked.hard]} disabled={picked[kind].length >= 3} onAdd={skill => add(kind, skill)} />
   </>
 
   let body: ReactNode
@@ -134,8 +129,11 @@ function Flow({ plan, day, after, done }: { plan: MySeason; day: string; after: 
   } else if (step.kind === 'hard') {
     body = <Question eyebrow={eyebrow(t('reflection:upTo3'))} title={question.hard}>
       {chips('hard')}
-      {!young && picked.hard.length > 0 && <Textarea label={t('reflection:why')} placeholder={t('reflection:whyHint')} maxLength={280}
-        value={why} onChange={e => setWhy(e.target.value)} />}
+      {!young && picked.hard.length > 0 && <div className="grid gap-3">
+        <SectionLabel>{t('reflection:why')}</SectionLabel>
+        <ChipGroup multiple={false} label={t('reflection:why')} options={REASONS.map(value => ({ value, label: label(value) }))}
+          value={why ? [why] : []} onValueChange={([reason]) => setWhy(reason ?? '')} />
+      </div>}
       {nextButton(picked.hard.length > 0)}
     </Question>
   } else if (step.kind === 'next') {

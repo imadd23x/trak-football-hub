@@ -413,5 +413,7 @@
   "chapterMatchdays": "Αγώνες",
   "chapterTraining": "Προπόνηση",
   "chapterCoach": "Σημείωμα του προπονητή",
-  "chapterNext": "Επόμενα"
+  "chapterNext": "Επόμενα",
+  "jerseyOf": "Φανέλα: {{name}}",
+  "jerseyOfNumber": "Φανέλα: {{name}}, αριθμός {{number}}"
 }

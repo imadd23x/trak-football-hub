@@ -413,5 +413,7 @@
   "chapterMatchdays": "Matchdays",
   "chapterTraining": "Training",
   "chapterCoach": "Coach’s note",
-  "chapterNext": "Up next"
+  "chapterNext": "Up next",
+  "jerseyOf": "Shirt: {{name}}",
+  "jerseyOfNumber": "Shirt: {{name}}, number {{number}}"
 }

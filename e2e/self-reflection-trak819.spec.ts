@@ -6,6 +6,8 @@ import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 // build, synthetic intercepted backend that remembers what's sent. Test people are footballers.
 // TRAK-832 (IDP 22/27): a player who hasn't answered their coach's three questions on joining: the first Home opens the
 // welcome; Later leaves the questions on Home and in From Coach; Start asks them and Send keeps them with no report day.
+// TRAK-1045: those questions take the whole screen, open as their own outline, and ask where the player plays when the
+// coach hasn't set it.
 const PLAYER = '97819000-0000-4000-8000-000000000001'
 const iso = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10)
 const REPORT_DAY = iso(5)
@@ -17,7 +19,7 @@ const PLAN = {
   objectives: [objective('o1', 'Scans before receiving'), objective('o2', 'Holds the line together')],
 }
 
-async function backend(context: BrowserContext, unexpected: string[], { joined = true, plan = PLAN }: { joined?: boolean; plan?: typeof PLAN } = {}) {
+async function backend(context: BrowserContext, unexpected: string[], { joined = true, plan = PLAN, position = 'Midfielder' }: { joined?: boolean; plan?: typeof PLAN; position?: string | null } = {}) {
   const user = { id: PLAYER, email: 'player@reflect819.test', email_confirmed_at: '2026-10-01T00:00:00Z',
     created_at: '2026-10-01T00:00:00Z', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} }
   const exp = Math.floor(Date.now() / 1000) + 3600
@@ -48,7 +50,7 @@ async function backend(context: BrowserContext, unexpected: string[], { joined =
     if (path === '/rest/v1/rpc/family_feature_on') return json(['events', 'family_look', 'player_frame', 'idp'].includes(req.postDataJSON()?.p_feature))
     if (path === '/rest/v1/player_reflections') return json(sent)
     if (path === '/rest/v1/squad_players') return json([{ id: 'sq-819', coach_user_id: 'coach-819', age_group: 'U16', status: 'active', shirt_number: 8,
-      position: 'Midfielder', created_at: '2026-12-14T08:00:00Z', player_reflections: joined ? [{ report_day: null }] : sent.filter(r => r.report_day === null) }])
+      position, created_at: '2026-12-14T08:00:00Z', player_reflections: joined ? [{ report_day: null }] : sent.filter(r => r.report_day === null) }])
     if (path === '/rest/v1/rpc/send_reflection') {
       const body = req.postDataJSON()
       calls.push(body)
@@ -65,6 +67,8 @@ async function backend(context: BrowserContext, unexpected: string[], { joined =
   return calls
 }
 
+/** The tile or the choice with these words, as a finger taps it. */
+const tap = (page: Page, words: string) => page.locator('label').getByText(words, { exact: true }).click()
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
 
 for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']] as const) {
@@ -151,20 +155,28 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     await expect(page).toHaveURL(/\/player\/home$/)
 
     await page.getByRole('link', { name: 'Start: About your game' }).click()
-    const question = (title: string) => expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
-    const next = () => page.getByRole('button', { name: 'Next' }).click()
+    // TRAK-1045: over the whole screen; the way on is in view without scrolling, and the question has the focus.
+    const question = (title: string) => expect(page.getByRole('heading', { name: title })).toBeFocused()
+    const next = async (shot: string) => {
+      await expect(page.getByRole('button', { name: 'Continue' })).toBeInViewport({ ratio: 1 })
+      expect(await sideways(page)).toBeLessThanOrEqual(0)
+      await page.waitForTimeout(400)
+      await page.screenshot({ path: `test-results/trak1045-${shot}-${name}.png` })
+      await page.getByRole('button', { name: 'Continue' }).click()
+    }
     await question('What are you best at?')
-    await page.getByRole('button', { name: 'Long passing' }).click()
-    await next()
-    await question('What do you find hard, or stay away from?')
-    await page.getByRole('button', { name: 'Going up for headers' }).click()
-    await next()
+    await tap(page, 'Long passing')
+    await next('best')
+    await question('What feels tricky?')
+    await expect(page.getByRole('radio', { name: 'Long passing' })).toHaveCount(0)
+    await page.getByRole('button', { name: 'More skills' }).click()
+    await tap(page, 'Going up for headers')
+    await next('tricky')
     await question('What do you want to work on?')
-    await expect(page.getByText('This season')).toBeVisible()
-    await page.getByRole('radio', { name: /Wins their headers/ }).click()
-    expect(await sideways(page)).toBeLessThanOrEqual(0)
-    await next()
+    await page.getByRole('radio', { name: 'Read the flight of a cross' }).click()
+    await next('idea')
     await question('Send it to Coach Xabi Alonso')
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
     await page.waitForTimeout(600)
     await page.screenshot({ path: `test-results/trak832-send-${name}.png` })
     await page.getByRole('button', { name: 'Send to Coach Xabi Alonso' }).click()
@@ -175,6 +187,57 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     await expect(page.getByText('About your game')).toHaveCount(0)
     expect(calls).toEqual([{ p_squad_player_id: 'sq-819', p_report_day: null, p_answers: {
       objectives: [], best: ['Long passing'], hard: ['Going up for headers'], next: { title: 'Wins their headers', band: 'physical' },
+    } }])
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
+  })
+}
+
+for (const [width, height, name] of [[390, 664, 'phone'], [1280, 800, 'laptop']] as const) {
+  test(`${name}: the questions on joining open as their outline, and a goalkeeper with no position set gets a goalkeeper's ideas`, async ({ page, context }) => {
+    const unexpected: string[] = [], errors: string[] = []
+    page.on('pageerror', error => errors.push(error.message))
+    await page.setViewportSize({ width, height })
+    const calls = await backend(context, unexpected, { joined: false, plan: JOINING_PLAN, position: null })
+    let release = () => {}
+    const held = new Promise<void>(resolve => { release = resolve })
+    await context.route('**/rest/v1/squad_players**', async route => { await held; return route.fallback() })
+    await page.goto('/player/home/self-reflection?joining')
+    const top = async (selector: string) => Math.round((await page.locator(selector).first().boundingBox())!.y)
+    const outline = page.locator('[data-lesson-body] .bone.rounded-2xl')
+    await expect(outline).toHaveCount(6, { timeout: 15_000 })
+    const before = [await top('[data-lesson-body] .bone.rounded-2xl'), await top('[data-lesson-foot] .bone')]
+    await page.screenshot({ path: `test-results/trak1045-outline-${name}.png` })
+    release()
+    const title = (words: string) => expect(page.getByRole('heading', { name: words })).toBeFocused()
+    await title('What are you best at?')
+    await expect(outline).toHaveCount(0)
+    await page.waitForTimeout(400) // it rises in
+    const after = [await top('[data-lesson-body] label'), await top('[data-lesson-foot] button')]
+    expect(after.map((y, i) => Math.abs(y - before[i])).filter(by => by > 4), `${before} to ${after}`).toEqual([])
+
+    const go = page.getByRole('button', { name: 'Continue' })
+    await tap(page, 'Long passing')
+    await go.click()
+    await title('What feels tricky?')
+    await tap(page, 'Using my weaker foot')
+    // The field it brings is in view, also on a small phone.
+    await expect(page.getByLabel('What makes it tricky? (optional)')).toBeInViewport({ ratio: 1 })
+    await go.click()
+    await title('Where do you play?')
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: `test-results/trak1045-position-${name}.png` })
+    await page.getByRole('radio', { name: 'Goalkeeper' }).click()
+    await go.click()
+    await title('What do you want to work on?')
+    await expect(page.getByText('For goalkeepers')).toHaveCount(4)
+    await page.getByRole('radio', { name: 'Take charge on crosses' }).click()
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    await go.click()
+    await page.getByRole('button', { name: 'Send to Coach Xabi Alonso' }).click()
+    await expect(page.getByText('Your season')).toBeVisible()
+    expect(calls).toEqual([{ p_squad_player_id: 'sq-819', p_report_day: null, p_answers: {
+      objectives: [], best: ['Long passing'], hard: ['Using my weaker foot'], next: { title: expect.any(String), band: 'technical' },
     } }])
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])

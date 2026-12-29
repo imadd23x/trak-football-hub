@@ -6,7 +6,7 @@ import { useTranslation } from '@/lib/i18n'
 import { bestRound, type Topic } from '@/lib/library/curriculum'
 import { cn } from '@/lib/utils'
 import { ART } from '@/components/player/play-it-right/round'
-import { LessonBar, LessonBody } from '@/components/player/play-it-right/LessonScreen'
+import { Foot, LessonBar, LessonBody } from '@/components/player/play-it-right/LessonScreen'
 import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-990: each page of the player's frame as its own outline (Arriving, Outline.tsx), in the page's own grid: the
@@ -252,6 +252,21 @@ export function ReflectionOutline() {
       <span className="grid gap-3"><BoneText className="w-32 text-heading" /><span className="grid gap-2">{[0, 1, 2, 3].map(i => <Bone key={i} className="h-[56px] w-full rounded-xl" />)}</span></span>
       <Bone className="h-11 w-24 rounded-full" /></span>
   </PageOutline>
+}
+
+/** TRAK-1045: a question on joining a squad, over the whole screen: the way back, the bar and Later; the question and six
+ *  answers; Continue. */
+export function JoiningOutline() {
+  const { t } = useTranslation()
+  return <>
+    <LessonBar><span className="flex h-14 items-center gap-2"><Bone className="size-6 flex-none" /><Bone className="ml-2 h-1 flex-1" /><BoneText className="ml-2 w-9 text-caption" /></span></LessonBar>
+    <LessonBody><Outline label={t('common:loading')} className="grid gap-5">
+      <span className="grid gap-2"><BoneText className="w-28 text-caption" /><BoneText className="w-64 text-title leading-[1.1]" /><BoneText className="w-72 text-body leading-snug" /></span>
+      <span className="grid gap-3"><BoneText className="w-24 text-caption" />
+        <span className="grid grid-cols-2 gap-2">{[0, 1, 2, 3, 4, 5].map(i => <Bone key={i} className="h-[84px] rounded-2xl" />)}</span></span>
+    </Outline></LessonBody>
+    <Foot><Bone className="h-[50px] w-full rounded-full" /></Foot>
+  </>
 }
 
 /** The welcome to a squad: the first badge, the words, the coach's three questions, Start and Later. */

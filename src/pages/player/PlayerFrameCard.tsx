@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { format, parseISO } from 'date-fns'
 import { useAuth } from '@/contexts/AuthContext'
@@ -31,7 +31,8 @@ import { CARD } from '@/components/trak/standard/SectionCard'
    attended. Flip turns it over. "Your card was updated" shows once, the first visit after a new report changes the
    level; the opened marks remember it, on the account since TRAK-681, so it shows once across devices. Below: the report behind it. No numbers, comparisons, tiers, character values,
    streak or badges (TRAK-691; R1). Switch off: no Card tab (PlayerSection opens Home); /player/passport stays parked.
-   TRAK-1066: coach awards live in the Badges collection, alongside the milestone badges (TRAK-835). */
+   TRAK-1066: coach awards live in the Badges collection, alongside the milestone badges (TRAK-835). TRAK-1092: here
+   that is one row; every one of them is on /player/card/badges (PlayerFrameBadges). */
 
 const link = 'rounded-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
@@ -100,7 +101,7 @@ function LookCard({ who, latest, matches, assessment }: { who: Who; latest?: Fam
         <div className={CARD}><BandBars assessment={now} before={before} steps /></div>
       </section>}
       {assessment}
-      <CardBadges matches={matches} />
+      <CardBadges />
       {best && <section aria-labelledby="best-match" className="grid gap-3">
         <h2 id="best-match" className={`${familyH2} m-0`}>{t('common:bestMatch')}</h2>
         <Link to={`/player/matches/${encodeURIComponent(best.event_id)}`} className={`${CARD} ${link} flex items-center justify-between gap-3 text-body text-ink`}>
@@ -114,13 +115,13 @@ function LookCard({ who, latest, matches, assessment }: { who: Who; latest?: Fam
 function MyCard({ who, latest, matches, readerId, assessment }: { who: Who; latest: FamilyReport; matches: PlayerMatch[]; readerId: string; assessment?: ReactNode }) {
   const { t } = useTranslation()
   // Decided once, on arriving: marking it shown below mustn't swap it for the card before the player moves on.
-  // TRAK-748: not when the bell opens My card at its Awards, nor Home at its assessment (TRAK-974); it waits for the next visit.
+  // Not when Home opens My card at its assessment (TRAK-974); it waits for the next visit.
   const { hash } = useLocation()
-  const [reveal, setReveal] = useState(() => hash !== '#awards' && hash !== '#assessment' && cardUpdateDue(readerId, latest))
+  const [reveal, setReveal] = useState(() => hash !== '#assessment' && cardUpdateDue(readerId, latest))
   useEffect(() => { if (reveal) markOpened(readerId, readerId, 'card', latest.evaluation_id) }, [reveal, readerId, latest.evaluation_id])
   const change = bandChange(latest.report)
 
-  if (reveal && hash !== '#awards' && change) return <div className={`${CARD} grid justify-items-start gap-4`}>
+  if (reveal && change) return <div className={`${CARD} grid justify-items-start gap-4`}>
     <h2 className="m-0 text-card font-medium tracking-[-0.01em] text-ink">{t('common:yourCardUpdated')}</h2>
     <p className="m-0 text-body text-ink-2">{t(change.way === 'up' ? 'common:levelUp' : 'common:levelDown', { band: bandWord(change.before.word), month: change.month })}</p>
     <Button onClick={() => setReveal(false)}>{t('common:seeMyCard')}</Button>
@@ -140,7 +141,10 @@ export default function PlayerFrameCard() {
   const roster = usePlayerShirt(user?.id)
   const wide = useSideMenuScreen()
   const assessmentRead = useLatestAssessment(user?.id)
+  const { hash, state } = useLocation()
   if (!user) return null
+  // TRAK-1092: Awards moved to the badge page; a link from before still finds them.
+  if (hash === '#awards') return <Navigate to="/player/card/badges#awards" state={state} replace />
 
   // One section over two reads: the card shows once all are in, and its Retry reads them all again.
   const read = {

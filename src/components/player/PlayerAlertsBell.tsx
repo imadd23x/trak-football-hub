@@ -172,12 +172,12 @@ export function PlayerAlertsBell({ userId, events, news = [], assessment, assess
         : asks ? { label: answer, name: `${answer}: ${task.title}`, onSelect: () => announcements!.gotIt(task.task_id) } : undefined,
     })
   }
-  // TRAK-748: "New award: Player of the match", then who gave it and its match or why; it opens My card at its Awards.
+  // TRAK-748: "New award: Player of the match", then who gave it and its match or why; it opens the badge page at its Awards.
   // The award leads (the 4 Dec picture): a bell title is one line, and "Coach … named you …" lost the award on a phone.
   for (const award of frame ? awards ?? [] : []) alerts.push({
     id: `award-${award.id}`, date: award.at, title: t('common:newAward', { award: awardName(award.type) }),
     description: [fromCoach(award.coach), award.match ?? award.why].filter(Boolean).join(': '),
-    action: { label: t('common:openAwards'), onSelect: () => navigate('/player/card#awards', { state: { awardId: award.id } }) },
+    action: { label: t('common:openAwards'), onSelect: () => navigate('/player/card/badges#awards', { state: { awardId: award.id } }) },
   })
   alerts.sort((a, b) => (Date.parse(b.date ?? '') || 0) - (Date.parse(a.date ?? '') || 0))
 

@@ -61,7 +61,7 @@ async function backend(context: BrowserContext, unexpected: string[]) {
   })
 }
 
-test('phone: a new award rings Home\'s bell, and opens My card at its Awards', async ({ page, context }) => {
+test('phone: a new award rings Home\'s bell, and opens the badge page at its Awards', async ({ page, context }) => {
   const unexpected: string[] = [], errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.setViewportSize({ width: 390, height: 844 })
@@ -78,7 +78,7 @@ test('phone: a new award rings Home\'s bell, and opens My card at its Awards', a
   await page.screenshot({ path: 'test-results/trak748-bell-phone.png' })
 
   await panel.getByRole('button', { name: 'See your awards' }).click()
-  await expect(page).toHaveURL(/\/player\/card#awards$/)
+  await expect(page).toHaveURL(/\/player\/card\/badges#awards$/)
   const award = page.getByRole('dialog', { name: 'Awards' })
   await expect(award.getByText('vs Lakeside Athletic')).toBeVisible()
   await expect(award.getByText('28 November 2026')).toBeVisible()

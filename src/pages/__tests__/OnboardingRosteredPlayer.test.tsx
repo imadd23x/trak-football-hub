@@ -8,6 +8,7 @@
  */
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import OnboardingPage from '../OnboardingPage'
@@ -21,9 +22,9 @@ const invited = { user: { id: 'invited-child', user_metadata: { invited_as: 'pla
   profile: null, loading: false, refreshProfile: vi.fn() }
 function renderAs(state: Record<string, unknown>) {
   auth.value = state
-  render(<MemoryRouter initialEntries={['/onboarding/player']}><Routes>
+  render(<QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={['/onboarding/player']}><Routes>
     <Route path="/onboarding/:role" element={<OnboardingPage />} />
-  </Routes></MemoryRouter>)
+  </Routes></MemoryRouter></QueryClientProvider>)
 }
 
 describe('no club and no coach code on any player setup (TRAK-53, TRAK-54, TRAK-101)', () => {

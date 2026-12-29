@@ -180,12 +180,10 @@ describe('a player invited by email (TRAK-1052)', () => {
   })
 
   it('with no connection at all it says to check it, and Try again finishes', async () => {
-    let offline = true
-    server.use(http.post(`${SUPABASE_URL}/rest/v1/rpc/provision_my_profile`, () => {
-      if (offline) return HttpResponse.error()
-      provisioned = true
-      return HttpResponse.json({ ok: true })
-    }))
+    // Lost once the password is saved: from then on every call fails, the first one too.
+    let offline = false
+    server.use(http.all(`${SUPABASE_URL}/*`, () => offline ? HttpResponse.error() : undefined))
+    passwordAnswer = () => { offline = true; return undefined }
     renderApp('/onboarding/player')
     await tap('Find my focus')
     await typePassword()

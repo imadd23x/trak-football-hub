@@ -16,7 +16,11 @@ export function DetailLink(props: Omit<LinkProps, 'state'>) {
   return <Link {...props} state={FROM_LIST} />
 }
 
-export function DetailOverList({ list, title, description, children }: { list: string; title: string; description?: string; children?: ReactNode }) {
+export function DetailOverList({ list, title, description, wide = false, children }: {
+  list: string; title: string; description?: string
+  /** TRAK-1077: the pop-up's wide card (BottomSheet's `wide`), for a report told in two columns. */
+  wide?: boolean; children?: ReactNode
+}) {
   const { id } = useParams()
   const { state } = useLocation()
   const navigate = useNavigate()
@@ -30,7 +34,7 @@ export function DetailOverList({ list, title, description, children }: { list: s
   }, [open])
   // Opened from the list: Back. A cold link, or one from elsewhere (Home, the bell): the list takes its place.
   const close = () => (state as typeof FROM_LIST | null)?.overList ? navigate(-1) : navigate(list, { replace: true })
-  return <BottomSheet className="arc" open={open} onOpenChange={next => { if (!next) close() }} title={title} description={description}
+  return <BottomSheet className="arc" open={open} onOpenChange={next => { if (!next) close() }} title={title} description={description} wide={wide}
     detents={[0.92]} focusTitle returnFocusTo={opener}>
     {children}
   </BottomSheet>

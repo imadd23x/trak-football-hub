@@ -392,6 +392,15 @@
   :root[data-layout="coach"] { --size-note: 14px; --size-meta: 15px; --size-caption: 16px; --size-body: 17px; --size-kit-row: 26px; }
 }
 
+/* TRAK-1068 (Imad, 29 Dec): a player's tablet held upright. Every page has 640 px of content, as Play It Right's
+   questions, its sides outside it. The same query as UPRIGHT_QUERY in src/lib/side-menu-screen.ts. The page scrolls in
+   the frame's own box, so it isn't a screen tall itself and leaves no room for a bar over it. */
+@media (min-width: 600px) and (max-width: 1023.98px) and (min-height: 500px) {
+  :root[data-frame="player"] { --page-w: 680px; --read-w: 680px; --wide-w: 680px; }
+  [data-page-scroll] .min-h-screen { min-height: 0; padding-bottom: 12px; }
+}
+@media (min-width: 768px) and (max-width: 1023.98px) and (min-height: 500px) { :root[data-frame="player"] { --wide-w: 704px; } }
+
 /* TRAK-724 (Player look 1/15, index TRAK-723): the player frame in dark Pine; since TRAK-856 always (the
    academy's player_look switch is retired).
    Since 5 Dec it is the Application theme "Trak", the default (src/lib/player-theme.ts); the other themes are

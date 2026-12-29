@@ -1,9 +1,6 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
-// TRAK-747 (Awards 4/5, index TRAK-743): My card's Awards in a real browser on a phone (390×844) and a laptop
-// (1440×900), with player_frame on: under Your game, newest first, each with its icon, name and why;
-// Player of the match names its match; a long reason wraps and nothing scrolls sideways. With none: "Your first award is
-// waiting for you." Production build, synthetic intercepted backend.
+// TRAK-1066: coach awards inside My card → Badges, with the fixture and reason in the pin's sheet.
 const PLAYER = '97747000-0000-4000-8000-000000000001'
 const rated = (day: string, score: number) => ({ id: `a-${day}`, day,
   work_rate: score, tactical: score, attitude: score, technical: score, physical: score, coachability: score })
@@ -73,24 +70,19 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
     const items = region.getByRole('listitem')
     await expect(items).toHaveCount(2, { timeout: 15_000 })
     await expect(items.nth(0)).toContainText('Player of the match')
-    await expect(items.nth(0)).toContainText('vs Lakeside Athletic, 28 Nov')
-    await expect(items.nth(0)).toContainText('pressed their full back')
-    await expect(items.nth(1)).toContainText('Player of the WeekBest in training all week')
-    await expect(region.locator('li svg')).toHaveCount(2)
+    await expect(items.nth(0)).toContainText('vs Lakeside Athletic')
+    await expect(items.nth(1)).toContainText('Player of the Week')
+    const pins = region.locator('li img[src*=".webp"]')
+    await expect(pins).toHaveCount(2)
+    await expect.poll(() => pins.first().evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
 
-    // Under Your game on both (one column), and the long reason wraps inside its card.
-    const [game, box] = [await page.getByRole('region', { name: 'Your game' }).boundingBox(), await region.boundingBox()]
-    expect(box!.y).toBeGreaterThan(game!.y + game!.height)
-    expect(await items.nth(0).evaluate(li => li.scrollWidth - li.clientWidth)).toBeLessThanOrEqual(0)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
-
-    // The picture for the PR: the end of the page, scrolled as a person would (a scripted scroll is reset by the frame).
-    await page.mouse.move(width / 2, height / 2)
-    await page.mouse.wheel(0, 3000)
-    let last = -1 // the wheel scrolls in an animation: wait until two readings agree
-    await expect.poll(async () => { const y = await page.evaluate(() => window.scrollY); const settled = y > 0 && y === last; last = y; return settled },
-      { intervals: [250] }).toBe(true)
-    await page.screenshot({ path: `test-results/trak747-awards-${label}.png` })
+    await items.nth(0).getByRole('button').click()
+    const detail = page.getByRole('dialog', { name: 'Awards' })
+    await expect(detail.getByText('28 November 2026')).toBeVisible()
+    await expect(detail.getByText('pressed their full back', { exact: false })).toBeVisible()
+    await expect(detail.getByRole('link', { name: 'Open match' })).toHaveAttribute('href', '/player/events/ev-lak')
+    await page.keyboard.press('Escape')
+    await expect(items.nth(0).getByRole('button')).toBeFocused()
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
   })

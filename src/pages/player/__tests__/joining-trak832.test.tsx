@@ -4,7 +4,7 @@
  * with no report day, and then nothing asks again. Test people are footballers (Greece, Euro 2004).
  */
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
@@ -48,9 +48,15 @@ function backend({ squad = 'U16', shared = true, idp = true, consent = false, po
     rpcRows('family_academy', [{ name: 'Crescent Park', logo_url: null }]),
     rpc('my_tasks', () => tasks), rpcRows('season_plan_for_player', shared ? [season(squad)] : []),
     http.get(`${SUPABASE_URL}/rest/v1/player_reflections`, () => HttpResponse.json(answers)),
-    rpc('send_reflection', args => { calls.push(args); answers.push({ report_day: null }); return 'r-832' }),
+    // As the database does it: one set on joining, any other is refused (player_reflections_once).
+    http.post(`${SUPABASE_URL}/rest/v1/rpc/send_reflection`, async ({ request }) => {
+      if (answers.length) return HttpResponse.json({ code: '23505', message: 'duplicate key value violates unique constraint "player_reflections_once"' }, { status: 409 })
+      answers.push({ report_day: null })
+      calls.push(await request.json() as Record<string, unknown>)
+      return HttpResponse.json('r-832')
+    }),
   )
-  return { me, calls, reads }
+  return { me, calls, reads, saved: answers }
 }
 
 afterEach(() => { cleanup(); localStorage.clear() })
@@ -58,6 +64,8 @@ afterEach(() => { cleanup(); localStorage.clear() })
 const question = (name: string) => screen.getByRole('heading', { name })
 const reasonBox = (name: string) => within(screen.getByRole('group', { name: 'What makes it tricky? (optional)' })).getByRole('checkbox', { name })
 const continueButton = () => screen.getByRole('button', { name: 'Continue' })
+/** The answers on "Ready to share?", as "My strengths: Long passing". */
+const answers = () => screen.getAllByRole('button', { name: /^Edit: / }).map(pencil => [...pencil.closest('li')!.querySelectorAll('p')].map(p => p.textContent).join(': '))
 
 describe('TRAK-832: joining a squad', () => {
   // TRAK-833 (IDP 23/27): the coach's Remind on joining names the squad row; it rings the bell and opens the questions.
@@ -129,8 +137,8 @@ describe('TRAK-832: joining a squad', () => {
     await user.click(screen.getByRole('radio', { name: 'Read the flight of a cross' }))
     await user.click(continueButton())
 
-    expect(question('Send it to Coach Otto Rehhagel')).toBeInTheDocument()
-    expect(screen.getByText('Best at')).toBeInTheDocument()
+    expect(question('Ready to share?')).toHaveFocus()
+    expect(screen.getByText('My strengths')).toBeInTheDocument()
     expect(screen.queryByText(/reads this before your report/)).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Send to Coach Otto Rehhagel' }))
     await waitFor(() => expect(calls).toEqual([{ p_squad_player_id: 'sq-832', p_report_day: null, p_answers: {
@@ -164,7 +172,9 @@ describe('TRAK-832: joining a squad', () => {
     expect(question('Where do you want to play next?')).toBeInTheDocument()
     await user.click(screen.getByRole('radio', { name: 'Defender' }))
     await user.click(continueButton())
-    expect(question('Send it to your coach')).toBeInTheDocument()
+    expect(question('Ready to share?')).toBeInTheDocument()
+    expect(screen.getByText('Edit anything before you send.')).toBeInTheDocument()
+    expect(answers()).toEqual(['My strengths: Scoring goals', 'What feels tricky: Heading', 'Next time: Defender'])
     await user.click(screen.getByRole('button', { name: 'Send to your coach' }))
     await waitFor(() => expect(calls[0]).toEqual({ p_squad_player_id: 'sq-832', p_report_day: null,
       p_answers: { objectives: [], best: ['Scoring goals'], hard: ['Heading'], where: 'Defender' } }))
@@ -190,10 +200,10 @@ describe('TRAK-832: joining a squad', () => {
 describe('TRAK-1045: the three questions in the new look', () => {
   const open = async (setup: Parameters<typeof backend>[0] = {}) => {
     const user = userEvent.setup()
-    const { calls } = backend(setup)
+    const { calls, saved } = backend(setup)
     renderApp('/player/home/self-reflection?joining')
     await screen.findByRole('heading', { name: 'What are you best at?' }, { timeout: 8000 })
-    return { user, calls }
+    return { user, calls, saved }
   }
   const picks = (role: 'checkbox' | 'radio') => screen.getAllByRole(role).map(pick => pick.closest('label')!.textContent)
 
@@ -371,6 +381,155 @@ describe('TRAK-1045: the three questions in the new look', () => {
     await user.click(screen.getByRole('button', { name: 'Later' }))
     await waitFor(() => expect(window.location.pathname).toBe('/player/home'))
     expect(await screen.findByRole('region', { name: 'Tell Coach Otto Rehhagel about your game' })).toBeInTheDocument()
+  })
+
+  // TRAK-1046 (Player onboarding 2/11): the player checks the answers before they go.
+  const ready = async (setup: Parameters<typeof backend>[0] = {}) => {
+    const { user, calls, saved } = await open(setup)
+    await user.click(screen.getByRole('checkbox', { name: 'Long passing' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Tackling' }))
+    await user.click(continueButton())
+    await user.click(screen.getByRole('radio', { name: 'Reading the game' }))
+    await user.click(reasonBox('My timing'))
+    await user.click(continueButton())
+    if (setup.position === null) {
+      await user.click(screen.getByRole('radio', { name: 'Midfielder' }))
+      await user.click(continueButton())
+    }
+    await user.click(screen.getByRole('radio', { name: 'Scan before receiving' }))
+    await user.click(continueButton())
+    expect(question('Ready to share?')).toHaveFocus()
+    const edit = (what: string) => user.click(screen.getByRole('button', { name: `Edit: ${what}` }))
+    const press = (name: string) => user.click(screen.getByRole('button', { name }))
+    return { user, calls, saved, edit, press }
+  }
+  const READY = ['My strengths: Long passing, Tackling', 'What feels tricky: Reading the game: My timing', 'My first focus: Scan before receiving']
+  const SEND = 'Send to Coach Otto Rehhagel'
+  const sentReady = { objectives: [], best: ['Long passing', 'Tackling'], hard: ['Reading the game'], why: 'My timing',
+    next: { title: 'Scans before receiving', band: 'tactical' } }
+
+  it('Ready to share: the player and the three answers; each pencil opens its question and Done comes back', async () => {
+    const { user, edit, press } = await ready()
+    expect(screen.getByText('Only you and Coach Otto Rehhagel can read these answers. Edit anything before you send.')).toBeInTheDocument()
+    expect(screen.getByText('Angelos Basinas')).toBeInTheDocument()
+    expect(screen.getByText('Midfielder, Crescent Park U16')).toBeInTheDocument()
+    expect(answers()).toEqual(READY)
+
+    await edit('My strengths')
+    expect(question('What are you best at?')).toHaveFocus()
+    expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull()
+    await user.click(screen.getByRole('checkbox', { name: 'Tackling' }))
+    await press('Done')
+    expect(question('Ready to share?')).toHaveFocus()
+    expect(answers()).toEqual(['My strengths: Long passing', ...READY.slice(1)])
+
+    await edit('What feels tricky')
+    expect(screen.getByRole('radio', { name: 'Reading the game' })).toBeChecked()
+    await user.click(reasonBox('My timing'))
+    await press('Done')
+    await edit('My first focus')
+    expect(screen.getByRole('radio', { name: 'Scan before receiving' })).toBeChecked()
+    await user.click(screen.getByRole('radio', { name: 'Win it back in midfield' }))
+    await press('Done')
+    expect(answers()).toEqual(['My strengths: Long passing', 'What feels tricky: Reading the game', 'My first focus: Win it back in midfield'])
+  })
+
+  it('an edit that empties a later answer asks that question again before Send', async () => {
+    const { user, calls, edit, press } = await ready({ position: null })
+    // The position they gave themselves isn't the coach's, so it isn't shown.
+    expect(screen.getByText('Crescent Park U16')).toBeInTheDocument()
+    // Another tricky thing brings other ideas. Where they play was answered, so it isn't asked again.
+    await edit('What feels tricky')
+    await user.click(screen.getByRole('radio', { name: 'Talking on the pitch' }))
+    expect(screen.queryByRole('button', { name: 'Done' })).toBeNull()
+    await press('Continue')
+    expect(question('What do you want to work on?')).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Done' })).toBeDisabled()
+    await user.click(screen.getByRole('radio', { name: 'Keep the back line together' }))
+    await press('Done')
+    expect(answers()).toEqual([READY[0], 'What feels tricky: Talking on the pitch', 'My first focus: Keep the back line together'])
+
+    // The tricky thing becomes a strength: both later answers are asked again.
+    await edit('My strengths')
+    await press('More skills')
+    await user.click(screen.getByRole('checkbox', { name: 'Talking on the pitch' }))
+    await press('Continue')
+    expect(question('What feels tricky?')).toHaveFocus()
+    await user.click(screen.getByRole('radio', { name: 'Reading the game' }))
+    await press('Continue')
+    await user.click(screen.getByRole('radio', { name: 'Scan before receiving' }))
+    await press('Done')
+    await press(SEND)
+    await waitFor(() => expect(calls.map(call => call.p_answers)).toEqual([{ objectives: [], best: ['Long passing', 'Tackling', 'Talking on the pitch'],
+      hard: ['Reading the game'], next: sentReady.next }]))
+  })
+
+  it('Back from an edit leaves the answers as they were, also one question further on', async () => {
+    const { user, edit, press } = await ready()
+    await edit('My strengths')
+    await user.click(screen.getByRole('checkbox', { name: 'Reading the game' })) // the tricky thing
+    await press('Back')
+    expect(answers()).toEqual(READY)
+    await edit('What feels tricky')
+    await user.click(screen.getByRole('radio', { name: 'Receiving under pressure' }))
+    await press('Continue')
+    await press('Back')
+    expect(screen.getByRole('radio', { name: 'Receiving under pressure' })).toBeChecked()
+    await press('Back')
+    expect(answers()).toEqual(READY)
+    // With nothing being edited, Back is the question before.
+    await press('Back')
+    expect(question('What do you want to work on?')).toBeInTheDocument()
+    expect(continueButton()).toBeEnabled()
+  })
+
+  it('a failed send keeps the answers and says so above the button; sending again works', async () => {
+    const { calls, edit, press } = await ready()
+    const down = () => server.use(http.post(`${SUPABASE_URL}/rest/v1/rpc/send_reflection`, () => HttpResponse.json({ code: 'XX000', message: 'down' }, { status: 500 }), { once: true }))
+    down()
+    await press(SEND)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Your answers didn’t send. Try again.')
+    expect(screen.queryByText(/Your self-reflection didn't send/)).toBeNull()
+    expect(answers()).toEqual(READY)
+    // It doesn't follow the player to a question, by a pencil or by Back.
+    await edit('My strengths')
+    expect(screen.queryByRole('alert')).toBeNull()
+    await press('Done')
+    down()
+    await press(SEND)
+    await screen.findByRole('alert')
+    await press('Back')
+    expect(screen.queryByRole('alert')).toBeNull()
+    await press('Continue')
+    await press(SEND)
+    await waitFor(() => expect(window.location.pathname).toBe('/player/home'))
+    expect(calls.map(call => call.p_answers)).toEqual([sentReady])
+  })
+
+  it.each([['two quick taps on Send save one set', false], ['a set already sent from another phone counts as sent', true]])('%s', async (_, elsewhere) => {
+    const { calls, saved } = await ready()
+    if (elsewhere) saved.push({ report_day: null })
+    const send = screen.getByRole('button', { name: SEND })
+    act(() => { send.click(); send.click() })
+    await waitFor(() => expect(window.location.pathname).toBe('/player/home'))
+    expect((await screen.findAllByText('Sent to Coach Otto Rehhagel')).length).toBeGreaterThan(0)
+    expect(screen.queryByText(/didn.t send/)).toBeNull()
+    expect(calls).toHaveLength(elsewhere ? 0 : 1)
+    expect(saved).toHaveLength(1)
+  })
+
+  it('with no coach\'s name on file it says your coach', async () => {
+    const user = userEvent.setup()
+    backend({ shared: false })
+    renderApp('/player/home/self-reflection?joining')
+    await user.click(await screen.findByRole('checkbox', { name: 'Long passing' }, { timeout: 8000 }))
+    await user.click(continueButton())
+    await user.click(screen.getByRole('radio', { name: 'Reading the game' }))
+    await user.click(continueButton())
+    await user.click(screen.getByRole('radio', { name: 'Scan before receiving' }))
+    await user.click(continueButton())
+    expect(screen.getByText('Only you and your coach can read these answers. Edit anything before you send.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Send to your coach' })).toBeEnabled()
   })
 
   it('every idea a player can be shown has its words, in both languages', () => {

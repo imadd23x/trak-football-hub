@@ -10,10 +10,10 @@ import { AREA_WORD } from '@/lib/rating-areas'
 import { answerWord, useSendReflection, type Band, type ReflectionAnswers } from '@/lib/self-reflection'
 
 /* TRAK-1045: what the report day's self-reflection (PlayerSelfReflection) and the questions on joining (joining/) share:
-   the words that name the coach, the positions, what was answered, and Send. */
+   the words that name the coach, the positions, and Send. */
 
 /** The lines that name the coach, each with its unnamed form for a coach with no name on file. */
-type Named = 'readsBefore' | 'sendTitle' | 'send' | 'sentToast' | 'onlyYouSee' | 'talkItOver'
+type Named = 'readsBefore' | 'sendTitle' | 'send' | 'sentToast' | 'onlyYouSee' | 'onlyYouRead' | 'talkItOver'
 
 export function useNamed(coachName: string | null) {
   const { t } = useTranslation()
@@ -21,7 +21,8 @@ export function useNamed(coachName: string | null) {
   return (key: Named): string => (name ? t(`reflection:${key}`, { name }) : t(`reflection:${key}Unnamed`))
 }
 
-/** Sends the answers, says so, and moves on to `done`; on a failure it stays, with the answers kept. */
+/** Sends the answers, says so, and moves on to `done`; on a failure it stays, with the answers kept. A report day says that
+ *  it failed in a toast; the questions on joining show `failed` above their button (TRAK-1046). */
 export function useSubmitReflection(coachName: string | null, done: string) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -29,9 +30,11 @@ export function useSubmitReflection(coachName: string | null, done: string) {
   const named = useNamed(coachName)
   return {
     sending: send.isPending,
+    failed: send.isError,
+    clear: send.reset,
     submit: (squadPlayerId: string, reportDay: string | null, answers: ReflectionAnswers) => send.mutate({ squadPlayerId, reportDay, answers }, {
       onSuccess: () => { toast(named('sentToast')); navigate(done, { replace: true }) },
-      onError: () => toast(t('reflection:didntSend')),
+      onError: () => { if (reportDay) toast(t('reflection:didntSend')) },
     }),
   }
 }
@@ -48,10 +51,10 @@ export function PositionCards({ labelledBy, order, value, onChange }: {
     options={order.map(p => ({ value: p, label: t(POSITION_WORD[p]) }))} onValueChange={next => onChange(next as Position)} />
 }
 
-/** What was answered, before it's sent. `children`: the rows above it (a report day's objectives). `next`: the idea to
+/** What was answered for a report day, before it's sent. `children`: the rows above it (the objectives). `next`: the idea to
  *  work on, in the words it was chosen by, or where to play next. */
-export function ReflectionSummary({ young, joining = false, best, hard, why, next, children }: {
-  young: boolean; joining?: boolean; best: string[]; hard: string[]; why: string; next: { band: Band; words: string } | Position; children?: ReactNode
+export function ReflectionSummary({ young, best, hard, why, next, children }: {
+  young: boolean; best: string[]; hard: string[]; why: string; next: { band: Band; words: string } | Position; children?: ReactNode
 }) {
   const { t } = useTranslation()
   const words = (label: string, values: string[], more?: ReactNode) => <div className={SUMMARY_ROW}>
@@ -63,8 +66,8 @@ export function ReflectionSummary({ young, joining = false, best, hard, why, nex
   </div>
   return <div className={`${CARD_EDGE} divide-y divide-line`}>
     {children}
-    {words(t(joining ? 'reflection:summaryBestAt' : young ? 'reflection:summaryEnjoyed' : 'reflection:summaryBest'), best)}
-    {words(t(joining || young ? 'reflection:summaryTricky' : 'reflection:summaryHard'), hard,
+    {words(t(young ? 'reflection:summaryEnjoyed' : 'reflection:summaryBest'), best)}
+    {words(t(young ? 'reflection:summaryTricky' : 'reflection:summaryHard'), hard,
       !young && why && <blockquote className="m-0 border-l-2 border-line pl-3 text-body text-ink-2">{answerWord(why)}</blockquote>)}
     <div className={SUMMARY_ROW}>
       <p className={SUMMARY_LABEL}>{typeof next === 'string' ? t('reflection:nextTime') : t('reflection:summaryNext', { band: t(AREA_WORD[next.band]) })}</p>

@@ -206,6 +206,7 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     await page.getByRole('button', { name: 'Send to Coach Xabi Alonso' }).click()
 
     await expect(page).toHaveURL(/\/player\/home$/)
+    await expect(page.getByText('Answers sent to Coach Xabi Alonso')).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Your season' })).toBeVisible()
     await expect(ask).toHaveCount(0)
     await expect(page.getByText('About your game')).toHaveCount(0)

@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/arc/button/button'
-import { FirstBadge } from '@/components/player/Badges'
 import { useFamilyAcademy } from '@/components/trak/FamilyFrame'
 import { CARD_EDGE } from '@/components/trak/standard'
 import { useAuth } from '@/contexts/AuthContext'
@@ -23,7 +22,6 @@ export function Welcome({ joining, onStart }: { joining: Joining; onStart: () =>
   const questions = ['reflection:bestAt', 'reflection:feelsTricky', youngSquad(joining.squad) ? 'reflection:whereNext' : 'reflection:workOn'] as const
   useEffect(() => { if (user) markOpened(user.id, user.id, 'welcome', joining.squadPlayerId) }, [user, joining.squadPlayerId])
   return <div className="grid gap-6">
-    <FirstBadge />
     <h1 className="m-0 py-6 text-center font-kit kit-card leading-none text-ink">
       {first ? t('reflection:welcome', { squad, name: first }) : t('reflection:welcomeSquad', { squad })}
     </h1>

@@ -6,7 +6,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
+import { delay, http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
@@ -25,7 +25,8 @@ const season = (squad: string) => ({
 })
 
 let n = 0
-function backend({ squad = 'U16', shared = true, idp = true, consent = false, position = 'Midfielder' as string | null, tasks = [] as Record<string, unknown>[] } = {}) {
+function backend({ squad = 'U16', shared = true, idp = true, consent = false, position = 'Midfielder' as string | null, tasks = [] as Record<string, unknown>[],
+  badges = false, slowTasks = false } = {}) {
   const me = { id: `player-832-${++n}` }
   signInAs(me)
   const calls: Record<string, unknown>[] = []
@@ -40,13 +41,19 @@ function backend({ squad = 'U16', shared = true, idp = true, consent = false, po
       position, status: 'active', created_at: '2026-12-14T08:00:00Z', player_reflections: answers }])
     }),
     table('matches', []), table('coach_assessments', []), table('game_for_family', []), table('game_review_for_family', []),
+    table('play_it_right_played', []), table('play_it_right_best', []),
     table('game_for_player', []), table('event_absences', []), table('report_for_player', []), table('report_for_family', []),
     rpcRows('child_events', []), rpcRows('child_training_attendance', [{ attended: 0, total: 0 }]), rpcRows('child_training_plan', []),
     rpc('family_training_history', () => []), rpc('get_player_invites_for_current_user', () => []), rpcRows('matches_for_player', []),
     rpc('my_consent_status', () => ({ required: consent, invited_parent: null })),
-    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame', ...(idp ? ['idp'] : [])].includes(p_feature as string)),
+    rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame', ...(idp ? ['idp'] : []), ...(badges ? ['badges'] : [])].includes(p_feature as string)),
+    // First match was earned before they joined; "In your words" comes with their answers (TRAK-1047).
+    rpc('my_badge_counts', () => ({ about: answers.length, task1: 0, apps: 1, starts: 0, goals: 0, assists: 0, hat: 0, above: 0, homeaway: 0, tr: 0,
+      fullmonth: 0, ever: 0, met: 0, hw: 0, hwweek: 0, hwall: 0, looks: 0, early: 0, picks: 0, always: 0, bday: 0, opener: 0, moved: 0, pos: 0,
+      moct: 0, mnov: 0, mdec: 0, met_objectives: [] })),
+    rpc('my_month_challenges', () => ({})),
     rpcRows('family_academy', [{ name: 'Crescent Park', logo_url: null }]),
-    rpc('my_tasks', () => tasks), rpcRows('season_plan_for_player', shared ? [season(squad)] : []),
+    http.post(`${SUPABASE_URL}/rest/v1/rpc/my_tasks`, async () => { if (slowTasks && answers.length) await delay(400); return HttpResponse.json(tasks) }), rpcRows('season_plan_for_player', shared ? [season(squad)] : []),
     http.get(`${SUPABASE_URL}/rest/v1/player_reflections`, () => HttpResponse.json(answers)),
     // As the database does it: one set on joining, any other is refused (player_reflections_once).
     http.post(`${SUPABASE_URL}/rest/v1/rpc/send_reflection`, async ({ request }) => {
@@ -512,7 +519,7 @@ describe('TRAK-1045: the three questions in the new look', () => {
     const send = screen.getByRole('button', { name: SEND })
     act(() => { send.click(); send.click() })
     await waitFor(() => expect(window.location.pathname).toBe('/player/home'))
-    expect((await screen.findAllByText('Sent to Coach Otto Rehhagel')).length).toBeGreaterThan(0)
+    expect(await screen.findByText('Answers sent to Coach Otto Rehhagel')).toBeInTheDocument()
     expect(screen.queryByText(/didn.t send/)).toBeNull()
     expect(calls).toHaveLength(elsewhere ? 0 : 1)
     expect(saved).toHaveLength(1)
@@ -538,5 +545,89 @@ describe('TRAK-1045: the three questions in the new look', () => {
     expect([...shown].filter(key => !(key in en) || !(key in el))).toEqual([])
     // And none that nobody can be shown.
     expect(Object.keys(en).filter(key => key.startsWith('i_') && !shown.has(key))).toEqual([])
+  })
+})
+
+describe('TRAK-1047: the Kick-off badge comes after sending', { timeout: 20_000 }, () => {
+  const SENT = 'Answers sent to Coach Otto Rehhagel'
+  /** From the questions' link to a tap on Send. */
+  const sendAll = async (setup: Parameters<typeof backend>[0] = {}, before?: (id: string) => void) => {
+    const user = userEvent.setup()
+    const all = backend({ badges: true, ...setup })
+    before?.(all.me.id)
+    renderApp('/player/home/self-reflection?joining')
+    await user.click(await screen.findByRole('checkbox', { name: 'Long passing' }, { timeout: 8000 }))
+    await user.click(continueButton())
+    await user.click(screen.getByRole('radio', { name: 'Reading the game' }))
+    await user.click(continueButton())
+    await user.click(screen.getByRole('radio', { name: 'Scan before receiving' }))
+    await user.click(continueButton())
+    await user.click(screen.getByRole('button', { name: /^Send to / }))
+    return { user, ...all }
+  }
+  const badge = () => screen.findByRole('dialog', { name: 'Setup complete' }, { timeout: 8000 })
+  const homeShown = () => screen.findByRole('heading', { name: 'Your season' }, { timeout: 8000 })
+
+  it('opens over Home once the answers are sent, then Home says they were sent, on that visit only', async () => {
+    const { user, me } = await sendAll()
+    const dialog = await badge()
+    expect(JSON.parse(localStorage.getItem(`trak:family-news-opened:${me.id}`)!)).toHaveProperty(`${me.id}:badge:kickoff`)
+    expect(window.location.pathname).toBe('/player/home')
+    for (const words of ['You earned your first badge', 'Kick-off', 'You’re all set, Angelos.']) expect(within(dialog).getByText(words)).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Go to Home' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await homeShown()
+    expect(screen.getAllByText(SENT)).toHaveLength(1)
+    // No message pops up as well.
+    expect(screen.queryByText('Sent to Coach Otto Rehhagel')).toBeNull()
+    // Nor after a reload, or on the next visit.
+    expect(window.history.state?.usr ?? null).toBeNull()
+    cleanup()
+    renderApp('/player/home')
+    await homeShown()
+    expect(screen.queryByText(SENT)).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it.each([['the X', 'Close'], ['the Escape key', null]])('closes with %s, and focus goes to what was sent', async (_, close) => {
+    const { user } = await sendAll()
+    const dialog = await badge()
+    if (close) await user.click(within(dialog).getByRole('button', { name: close }))
+    else await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await waitFor(() => expect(screen.getByText(SENT)).toHaveFocus())
+  })
+
+  it('opens too when "answered" is read back before the rest', async () => {
+    await sendAll({ slowTasks: true })
+    await badge()
+  })
+
+  it('leaves "In your words" as the new badge on Home; what was earned before joining is just there', async () => {
+    const { user } = await sendAll()
+    await user.click(within(await badge()).getByRole('button', { name: 'Go to Home' }))
+    const region = await screen.findByRole('region', { name: 'Badges' }, { timeout: 8000 })
+    await waitFor(() => expect(within(region).getAllByRole('button').map(b => b.textContent)).toEqual(['New badgeIn your words']), { timeout: 5000 })
+  })
+
+  it('never opens again: a player who has seen it, answering for another squad, goes straight to Home', async () => {
+    await sendAll({}, id => localStorage.setItem(`trak:family-news-opened:${id}`, JSON.stringify({ [`${id}:badge:kickoff`]: 1 })))
+    await homeShown()
+    expect(screen.getByText(SENT)).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('with badges switched off, straight to Home; with no coach\'s name, your coach', async () => {
+    await sendAll({ badges: false, shared: false })
+    await homeShown()
+    expect(screen.getByText('Answers sent to your coach')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('the welcome shows no badge', async () => {
+    backend({ badges: true })
+    renderApp('/player/home')
+    await screen.findByRole('heading', { level: 1, name: 'Welcome to Crescent Park U16, Angelos' }, { timeout: 8000 })
+    expect(screen.queryByText('Kick-off')).toBeNull()
   })
 })

@@ -13,7 +13,7 @@ import { answerWord, useSendReflection, type Band, type ReflectionAnswers } from
    the words that name the coach, the positions, and Send. */
 
 /** The lines that name the coach, each with its unnamed form for a coach with no name on file. */
-type Named = 'readsBefore' | 'sendTitle' | 'send' | 'sentToast' | 'onlyYouSee' | 'onlyYouRead' | 'talkItOver'
+type Named = 'readsBefore' | 'sendTitle' | 'send' | 'sentToast' | 'answersSent' | 'onlyYouSee' | 'onlyYouRead' | 'talkItOver'
 
 export function useNamed(coachName: string | null) {
   const { t } = useTranslation()
@@ -21,8 +21,11 @@ export function useNamed(coachName: string | null) {
   return (key: Named): string => (name ? t(`reflection:${key}`, { name }) : t(`reflection:${key}Unnamed`))
 }
 
-/** Sends the answers, says so, and moves on to `done`; on a failure it stays, with the answers kept. A report day says that
- *  it failed in a toast; the questions on joining show `failed` above their button (TRAK-1046). */
+/** What Home is told once the answers on joining are sent: the coach's name, null when there's none on file. */
+export type AnswersSent = { answersSentTo?: string | null } | null
+
+/** Sends the answers and moves on to `done`; on a failure it stays, with the answers kept. A report day says how it went in
+ *  a toast; the questions on joining show `failed` above their button (TRAK-1046), and Home says they were sent (TRAK-1047). */
 export function useSubmitReflection(coachName: string | null, done: string) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -33,7 +36,10 @@ export function useSubmitReflection(coachName: string | null, done: string) {
     failed: send.isError,
     clear: send.reset,
     submit: (squadPlayerId: string, reportDay: string | null, answers: ReflectionAnswers) => send.mutate({ squadPlayerId, reportDay, answers }, {
-      onSuccess: () => { toast(named('sentToast')); navigate(done, { replace: true }) },
+      onSuccess: () => {
+        if (reportDay) toast(named('sentToast'))
+        navigate(done, { replace: true, state: reportDay ? null : { answersSentTo: coachName } satisfies AnswersSent })
+      },
       onError: () => { if (reportDay) toast(t('reflection:didntSend')) },
     }),
   }

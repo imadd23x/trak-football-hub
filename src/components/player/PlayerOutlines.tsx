@@ -269,10 +269,9 @@ export function JoiningOutline() {
   </>
 }
 
-/** The welcome to a squad: the first badge, the words, the coach's three questions, Start and Later. */
+/** The welcome to a squad: the words, the coach's three questions, Start and Later. */
 export function WelcomeOutline() {
   return <PageOutline className="laptop:gap-6 laptop:pt-6">
-    <span className="grid justify-items-center gap-3.5 pt-6"><Bone className="size-44 rounded-full" /><BoneText className="w-28 text-caption" /><Bone className="h-11 w-40" /></span>
     <span className="grid justify-items-center gap-2 py-6"><Bone className="h-9 w-64" /><Bone className="h-9 w-44" /></span>
     <div className={CARD_EDGE}><span className="block px-5 pb-2 pt-4"><BoneText className="w-48 text-caption" /></span>
       <span className="grid divide-y divide-line">{[0, 1, 2].map(i => <span key={i} className="flex items-center gap-3 px-5 py-4"><Bone className="size-7 flex-none rounded-full" /><BoneText className={cn('text-body', i % 2 ? 'w-56' : 'w-44')} /></span>)}</span></div>

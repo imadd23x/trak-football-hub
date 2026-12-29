@@ -120,8 +120,9 @@ function MatchList({ id, title, rows, more }: { id?: string; title?: string; row
               <span className="break-words text-body font-medium text-ink">{gameTitle(game)}</span>
               {line && <span className="truncate text-meta tabular-nums text-ink-2">{line}</span>}
             </span>
-            {/* At most 40% of the row, so a long status (Logistics not shared) wraps in its pill and the name keeps its room. */}
-            <StatusPill tone={tone} mark={label !== shown(MATCH_WORD, STATE.plan.label)} className="max-w-[40%]">{label}</StatusPill>
+            {/* At most 45% of the row, so a long status (Changes not shared) wraps in its pill and the name keeps its room;
+                "Not shared" stays on one line at 360 px in Greek too (TRAK-1062). */}
+            <StatusPill tone={tone} mark={label !== shown(MATCH_WORD, STATE.plan.label)} className="max-w-[45%]">{label}</StatusPill>
           </Link>
         </li>)}
       </ul>

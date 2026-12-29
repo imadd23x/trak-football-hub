@@ -286,7 +286,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
   test(`a game's page at ${width} px: Logistics, then Game plan and Evaluation`, async ({ page, context }, testInfo) => {
     const { unexpected, errors } = await open(page, context, '/coach/matches/m-draft', width, height)
     await expect(page.getByRole('heading', { level: 1, name: 'vs Synthetic United U14' })).toBeVisible()
-    await expect(page.getByText('Logistics not shared')).toBeVisible()
+    await expect(page.getByText('Not shared', { exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Publish' })).toBeVisible()
     await page.waitForTimeout(500)
     await page.screenshot({ path: testInfo.outputPath(`game-logistics-${width}.png`), fullPage: true })

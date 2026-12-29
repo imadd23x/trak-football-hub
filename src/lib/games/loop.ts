@@ -19,8 +19,9 @@ export type GameAction = { label: string; tab: GameTab; step?: 'share' }
 export const STATE: Record<GameState, {
   label: string; tone: 'neutral' | 'info' | 'attention' | 'success'; action?: GameAction
 }> = {
-  // Publishing the match in Schedule is "share the logistics" (TRAK-282, step 1).
-  logistics: { label: 'Logistics not shared', tone: 'neutral', action: { label: 'Share logistics', tab: 'logistics' } },
+  // Publishing the match in Schedule is "share the logistics" (TRAK-282, step 1). TRAK-1062 (Kostas, 29 Dec): "Not shared",
+  // short enough for one line in a phone's list.
+  logistics: { label: 'Not shared', tone: 'neutral', action: { label: 'Share logistics', tab: 'logistics' } },
   plan: { label: 'No plan', tone: 'attention', action: { label: 'Write plan', tab: 'plan' } },
   // TRAK-284: a draft only the coach sees. Sharing it (TRAK-286) closes it. TRAK-344 (Imad, 3 Nov): "Draft", not
   // "Plan not shared"; Home's Needs you line still says why the match needs the coach.

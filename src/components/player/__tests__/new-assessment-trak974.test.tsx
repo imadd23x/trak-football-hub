@@ -55,7 +55,7 @@ beforeEach(() => { me = { id: `player-974-${++n}` }; signInAs(me); assessmentUrl
 afterEach(() => { cleanup(); document.documentElement.classList.remove('trak-nextgen'); localStorage.clear() })
 
 const fromCoach = () => screen.findByRole('region', { name: /^From / }, { timeout: 8000 })
-const latestAssessment = () => screen.findByRole('region', { name: 'Latest assessment' }, { timeout: 8000 })
+const yourGame = () => screen.findByRole('region', { name: 'Your game' }, { timeout: 8000 })
 
 describe('TRAK-974: a standalone assessment on Home and My card', () => {
   it("Home: a dated Your new assessment, from its coach, opening My card at it; the report row as before", async () => {
@@ -78,17 +78,14 @@ describe('TRAK-974: a standalone assessment on Home and My card', () => {
     expect(url.searchParams.get('select')).not.toContain('private_note')
   }, 20_000)
 
-  it('My card: Latest assessment under Your game, with its day, bands and the message; once shown, it leaves Home', async () => {
+  it('My card: Your game opens on it, with its day, bands and the message; once shown, it leaves Home', async () => {
     backend()
     renderApp('/player/card#assessment')
-    const region = await latestAssessment()
-    expect(region).toHaveTextContent('20 Dec')
+    const region = await yourGame()
+    expect(within(region).getByRole('button', { pressed: true })).toHaveTextContent('20 Dec')
     expect(within(region).getAllByText('Good').length).toBeGreaterThan(0)
-    expect(within(region).getByText('Steady')).toBeInTheDocument()
-    expect(within(region).getByText('From Coach Xavi Hernández')).toBeInTheDocument()
+    expect(within(region).getByRole('img', { name: 'Physical: Steady' })).toBeInTheDocument()
     expect(region).toHaveTextContent('Great first touch today. Keep scanning before you receive.')
-    const game = screen.getByRole('region', { name: 'Your game' })
-    expect(game.compareDocumentPosition(region) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 
     cleanup()
     renderApp('/player/home')
@@ -106,7 +103,7 @@ describe('TRAK-974: a standalone assessment on Home and My card', () => {
     expect(await within(await fromCoach()).findByText('Your new assessment')).toBeInTheDocument()
   }, 20_000)
 
-  it('a report sent after it replaces it: no row on Home, no Latest assessment on My card', async () => {
+  it('a report sent after it replaces it: no row on Home, only the report on My card', async () => {
     backend({ sentAt: '2026-12-21T18:00:00Z' })
     renderApp('/player/home')
     const from = await fromCoach()
@@ -114,14 +111,13 @@ describe('TRAK-974: a standalone assessment on Home and My card', () => {
     expect(within(from).queryByText('Your new assessment')).toBeNull()
     cleanup()
     renderApp('/player/card')
-    await screen.findByRole('region', { name: 'Your game' }, { timeout: 8000 })
-    expect(screen.queryByRole('region', { name: 'Latest assessment' })).toBeNull()
+    expect(within(await yourGame()).getByRole('list')).not.toHaveTextContent("Coach's update")
   }, 20_000)
 
-  it('a failed read: Retry under Latest assessment, and the card still shows', async () => {
+  it('a failed read: Retry under Your game, and the card still shows', async () => {
     backend({ failed: true })
     renderApp('/player/card')
-    const region = await latestAssessment()
+    const region = await yourGame()
     expect(await within(region).findByRole('button', { name: /Retry/ }, { timeout: 8000 })).toBeInTheDocument()
     expect(region).toHaveTextContent(/your latest assessment/)
     expect(screen.getByRole('region', { name: 'My card' })).toBeInTheDocument()

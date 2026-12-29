@@ -107,7 +107,7 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
 
     const game = page.getByRole('region', { name: 'Your game' })
     await expect(game.getByRole('img', { name: 'Work Rate: Exceptional, up' })).toBeVisible()
-    await expect(game.getByRole('link', { name: 'November report' })).toHaveAttribute('href', '/player/development/reports/ev-nov')
+    await expect(game.getByRole('link', { name: 'Open the report' })).toHaveAttribute('href', '/player/development/reports/ev-nov')
     // One column on both: Your game under the card.
     const [c, g] = [await card.boundingBox(), await game.boundingBox()]
     expect(g!.y).toBeGreaterThan(c!.y + c!.height)

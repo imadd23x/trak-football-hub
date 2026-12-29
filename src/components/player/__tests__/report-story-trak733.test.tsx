@@ -80,14 +80,13 @@ describe('TRAK-733: a report as a story on a phone', () => {
 
     const pop = await dialog()
     fireEvent.click(within(pop).getByRole('button', { name: 'Start my story' }))
-    const level = (await heading('Your level')).closest('section')!
-    expect(level).toHaveClass('bg-you')
-    expect(within(level).getByText('Good')).toHaveClass('font-kit')
-    expect(within(level).getByText('Up from Steady in October')).toBeInTheDocument()
-    const game = (await heading('Your game')).closest('section')!
-    expect(within(game).getByRole('img', { name: 'Work Rate: Good, up' })).toBeInTheDocument()
-    expect(within(game).getByText('Moved up').parentElement).toHaveTextContent('Moved upWork RateTacticalAttitudeTechnicalCoachability')
-    expect(within(game).getByText('Moved down').parentElement).toHaveTextContent('Moved downPhysical')
+    // TRAK-1078: Your level and Your game gave way to one area at a time; the six parts are its tiles, each with its way.
+    const progress = (await heading('Work rate')).closest('section')!
+    expect(within(progress).getByText('Moved up')).toBeInTheDocument()
+    expect(within(within(progress).getByRole('tablist')).getAllByRole('tab').map(tab => tab.textContent)).toEqual([
+      'Work rateUp from SteadyGood', 'TechnicalUp from SteadyGood', 'PhysicalDown from SteadyDeveloping',
+      'CoachabilityUp from SteadyGood', 'AttitudeUp from SteadyGood', 'TacticalUp from SteadyGood',
+    ])
 
     // A tap on the right half goes on.
     const body = within(pop).getByTestId('story-body')

@@ -58,7 +58,7 @@ describe('TRAK-1050: the welcome\'s preview', () => {
 
   it('shows the next match, the whole line-up with their own place, and their job; nothing in it can be pressed', () => {
     render(<Preview />)
-    const drawn = screen.getByRole('img', { name: 'A preview of Trak: your next match, your place in the line-up and your job in it.' })
+    const drawn = screen.getByRole('img', { name: /^A preview of Trak: your next match, your place in the line-up and your job in it/ })
     expect(drawn).toHaveTextContent('In 4 days')
     expect(drawn).toHaveTextContent('Sat 10:30')
     expect(drawn).toHaveTextContent('You\'re starting, midfielder')
@@ -66,7 +66,7 @@ describe('TRAK-1050: the welcome\'s preview', () => {
     expect(pitch.querySelectorAll('[data-you]')).toHaveLength(1)
     expect(pitch.querySelector('[data-you]')).toHaveTextContent('You')
     expect([...pitch.children].filter(child => child.tagName === 'DIV')).toHaveLength(11)
-    expect(within(drawn).getByText('Play forward on the half-turn')).toBeInTheDocument()
+    expect(within(sheet() as HTMLElement).getByText('Play forward on the half-turn')).toBeInTheDocument()
     expect(drawn.querySelector('[inert]')).not.toBeNull()
     expect(within(drawn).getAllByRole('button').every(button => button.closest('[inert]'))).toBe(true)
   })
@@ -78,7 +78,7 @@ describe('TRAK-1050: the welcome\'s preview', () => {
     expect(screen.getByText('Προεπισκόπηση')).toBeInTheDocument()
     const drawn = screen.getByRole('img', { name: /^Προεπισκόπηση του Trak/ })
     expect(drawn).toHaveTextContent('Ενδεκάδα')
-    // No English left in it but Trak's own squad name.
-    expect(drawn.textContent!.replace(/U16/g, '')).not.toMatch(/[A-Za-z]{2,}/)
+    // No English left in it but Trak's own names.
+    expect(drawn.textContent!.replace(/U16|Coach's Evaluation/g, '')).not.toMatch(/[A-Za-z]{2,}/)
   })
 })

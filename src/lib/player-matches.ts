@@ -22,7 +22,7 @@ export const usePlayerMatches = (playerId: string | undefined) => useQuery({
   enabled: !!playerId,
 })
 
-export const matchTitle = (m: PlayerMatch) => (m.opponent ? `${m.home_away === 'away' ? 'at' : 'vs'} ${m.opponent}` : m.title)
+export const matchTitle = (m: PlayerMatch) => (m.opponent ? i18n.t(m.home_away === 'away' ? 'common:atOpponent' : 'coachSchedule:vsOpponent', { opponent: m.opponent }) : m.title)
 export const matchDay = (m: PlayerMatch, pattern: string) => format(parseISO(m.event_date ?? m.starts_at), pattern, { locale: dateLocale() })
 
 /** TRAK-447: no job, no "did the job". */

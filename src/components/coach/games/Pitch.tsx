@@ -13,14 +13,15 @@ import { RowButton } from '@/components/trak/standard'
    portrait and attacking upwards, and a player drags onto a place, onto another face, or onto Bench or Not selected.
    Every face, on the pitch and off it, carries its markers: ✓ bottom right for a job (for a Not selected player, a
    note), i top right for any context, and a ring for the expectation, yellow for Stretch and green for Lead (Tarek,
-   6 Nov: the spec's colours, not TRAK-370's badge colours, which stay on the badges). Coach only, like what they show.
+   6 Nov: the spec's colours, not TRAK-370's badge colours, which stay on the badges); Lead's is the bright --t-lead (TRAK-1058),
+   as success's dark green all but vanished on the pitch. Coach only, like what they show.
    Each marker is said in the face's name too, so colour is never the only signal. */
 
 export type LineUpSpot = `slot:${number}` | `player:${string}` | 'list:bench' | 'list:not_selected' | 'list:not_attending'
 export type LineUpSwap = ReturnType<typeof usePointerSwap<LineUpSpot>>
 export type PitchPlayer = { id: string; name: string; absent: boolean; plan: PlayerPlan; picture?: string }
 
-const RING = { stretch: 'shadow-[0_0_0_3px_rgb(var(--t-attention))]', lead: 'shadow-[0_0_0_3px_rgb(var(--t-success))]' } as const
+const RING = { stretch: 'shadow-[0_0_0_3px_rgb(var(--t-attention))]', lead: 'shadow-[0_0_0_3px_rgb(var(--t-lead))]' } as const
 
 function marks(name: string, plan: PlayerPlan, absent: boolean, picture?: string): FaceMarks {
   const { done, context, ring } = markersOf(plan)
@@ -61,7 +62,7 @@ const KEY_MARK = 'grid size-4 place-items-center rounded-full text-note font-sem
 /** What each marker means, under the pitch. TRAK-513 (Imad, 20 Nov): one word each beside its swatch, in this order. */
 export function MarkersKey() {
   const { t } = useTranslation()
-  return <ul aria-label={t('coachMatches:key')} className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1.5 p-0 text-caption text-ink-3">
+  return <ul aria-label={t('coachMatches:key')} className="m-0 flex list-none flex-wrap justify-center gap-x-4 gap-y-1.5 p-0 text-caption text-ink-3">
     <li className="flex items-center gap-1.5"><span aria-hidden="true" className={`${KEY_MARK} bg-success text-on-brand`}><Check size={10} strokeWidth={3} /></span>
       {t('coachMatches:keyJob')}</li>
     <li className="flex items-center gap-2"><span aria-hidden="true" className={`size-3.5 rounded-full ${RING.stretch}`} />{t('coachMatches:keyStretch')}</li>

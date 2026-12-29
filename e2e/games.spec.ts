@@ -416,7 +416,7 @@ test('the "needs you" chip on a match page: a tint with words that read in light
 
 test("a game's line-up at 390 px: the player's sheet opens, scrolls and closes with Esc and with a swipe", async ({ page, context }, testInfo) => {
   const { unexpected, errors } = await open(page, context, '/coach/matches/m-next?tab=plan', 390, 844)
-  await page.getByRole('button', { name: 'Next: Line-up and jobs' }).click()
+  await page.getByRole('button', { name: 'Next: Line-up & jobs' }).click()
   await expect(page.getByRole('heading', { name: 'Line-up', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Slot 1, empty' }).click()
   const sheet = page.getByRole('dialog')
@@ -465,7 +465,7 @@ test.describe('on an iPhone', () => {
     const { unexpected, errors } = await open(page, context, '/coach/matches/m-next?tab=plan', viewport.width, viewport.height)
     expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches), 'a touch screen').toBe(true)
     const px = (box: Locator) => box.evaluate(el => parseFloat(getComputedStyle(el).fontSize))
-    await page.getByRole('button', { name: 'Next: Line-up and jobs' }).click()
+    await page.getByRole('button', { name: 'Next: Line-up & jobs' }).click()
     await page.getByRole('button', { name: 'Slot 1, empty' }).click()
     const sheet = page.getByRole('dialog')
     const search = sheet.getByRole('combobox', { name: 'Who plays here?' })
@@ -486,7 +486,7 @@ test.describe('on an iPhone', () => {
 test("a game's line-up at 1440 px: the player's card beside the pitch, edited with the pitch in view", async ({ page, context }, testInfo) => {
   const plans: Plans = new Map()
   const { unexpected, errors } = await open(page, context, '/coach/matches/m-next?tab=plan', 1440, 900, plans)
-  await page.getByRole('button', { name: 'Next: Line-up and jobs' }).click()
+  await page.getByRole('button', { name: 'Next: Line-up & jobs' }).click()
   // TRAK-513: one card holds the picker, the pitch and the lists; the pitch itself is what stays in view.
   const pitch = page.getByRole('group', { name: '4-4-2, starting players. Attacking upwards.' })
   await expect(pitch).toBeVisible()
@@ -545,22 +545,28 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     plans.set('line-up:m-next:sq-2', { event_id: 'm-next', squad_player_id: 'sq-2', role: 'starter', slot: 2, job: 'Organise the back four.',
       note: '', context: [], expectation: 'lead' })
     const { unexpected, errors } = await open(page, context, '/coach/matches/m-next?tab=plan', width, height, plans)
-    await page.getByRole('button', { name: 'Next: Line-up and jobs' }).click()
+    await page.getByRole('button', { name: 'Next: Line-up & jobs' }).click()
     const stretch = page.getByRole('button', { name: 'Theodoros Zagorakis, slot 4, stretch, has a job, context: out of position', exact: true })
     const lead = page.getByRole('button', { name: 'Angelos Charisteas, slot 2, lead, has a job', exact: true })
     await expect(stretch).toBeVisible()
     await expect(lead).toBeVisible()
     const ring = (face: ReturnType<Page['getByRole']>) => face.locator('[class*="shadow-"]').first().evaluate(el => getComputedStyle(el).boxShadow)
-    const yellow = await trak(page, '--t-attention'), green = await trak(page, '--t-success')
+    const yellow = await trak(page, '--t-attention'), green = await trak(page, '--t-lead')
     expect(yellow).toBe('rgb(234, 179, 8)') // needs you, #EAB308 in light Pine since TRAK-872
     expect(await ring(stretch)).toContain(yellow)
     expect(await ring(lead)).toContain(green)
+    // TRAK-1058 (Imad, 29 Dec): Lead's ring stands out on the pitch (3:1 or more; success's dark green was 1.8:1).
+    const light = (rgb: string) => { const [r, g, b] = rgb.match(/\d+/g)!.map(v => +v / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
+    expect((light(green) + 0.05) / (light(await trak(page, '--t-pitch')) + 0.05)).toBeGreaterThanOrEqual(3)
     await expect(stretch.locator('[data-mark="done"]')).toBeVisible()
     await expect(stretch.locator('[data-mark="context"]')).toBeVisible()
     await expect(lead.locator('[data-mark="context"]')).toHaveCount(0)
     const key = page.getByRole('list', { name: 'Key' })
     await expect(key.getByText('Stretch', { exact: true })).toBeVisible()
     await expect(key.getByText('Lead', { exact: true })).toBeVisible()
+    // TRAK-1058 (Imad, 29 Dec): the key is centred under the pitch.
+    const [pitchBox, first, last] = await Promise.all([page.getByRole('group', { name: /starting players/ }), key.getByRole('listitem').first(), key.getByRole('listitem').last()].map(async el => (await el.boundingBox())!))
+    expect(Math.abs((first.x + last.x + last.width) / 2 - (pitchBox.x + pitchBox.width / 2))).toBeLessThanOrEqual(2)
     await page.waitForTimeout(400)
     await page.getByRole('region', { name: 'Line-up' }).screenshot({ path: testInfo.outputPath(`rings-pitch-${width}.png`) })
     expect(await sideways(page)).toBeLessThanOrEqual(0)
@@ -809,7 +815,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     const keyboard = await everyControlByKeyboard(page, '[role="tabpanel"]:not([hidden])', true)
     expect(keyboard.count).toBeGreaterThan(3)
     expect(keyboard.missed).toEqual([])
-    await page.getByRole('button', { name: 'Next: Line-up and jobs' }).click()
+    await page.getByRole('button', { name: 'Next: Line-up & jobs' }).click()
     await expect(page.getByText('Tap a player to see their job.')).toHaveCount(0) // TRAK-513: no helper line
     await page.waitForTimeout(400)
     await page.screenshot({ path: testInfo.outputPath(`locked-line-up-${width}.png`) })
@@ -1232,11 +1238,11 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
     if (language === 'el') await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
     const phone = width < 560, shot = (name: string) => testInfo.outputPath(`878-${name}-${width}-${language}.png`)
     const w = language === 'el'
-      ? { save: 'Αποθήκευση πρόχειρου', review: 'Έλεγχος & αποστολή', more: 'Περισσότερες ενέργειες', next: 'Επόμενο: Ενδεκάδα και ρόλοι',
+      ? { save: 'Αποθήκευση πρόχειρου', review: 'Έλεγχος & αποστολή', more: 'Περισσότερες ενέργειες', next: 'Επόμενο: Ενδεκάδα & ρόλοι',
           lineUp: 'Ενδεκάδα', shape: 'Μορφή και διάταξη', instructions: 'Οδηγίες', scouting: 'Σκάουτινγκ', keeper: 'Τερματοφύλακας, θέση 1',
           who: 'Ποιος παίζει εδώ;', job: 'Ρόλος', custom: 'Άλλο', own: 'Ρόλος με δικά σας λόγια',
           ready: 'Βγες μπροστά μόλις χάσουμε την μπάλα', expectation: 'Προσδοκία', lead: 'Ηγέτης' }
-      : { save: 'Save draft', review: 'Review & share', more: 'More actions', next: 'Next: Line-up and jobs',
+      : { save: 'Save draft', review: 'Review & share', more: 'More actions', next: 'Next: Line-up & jobs',
           lineUp: 'Line-up', shape: 'Format and shape', instructions: 'Instructions', scouting: 'Scouting', keeper: 'Goalkeeper, slot 1',
           who: 'Who plays here?', job: 'Job', custom: 'Custom', own: 'Job in your words',
           ready: 'Step in the moment we lose it', expectation: 'Expectation', lead: 'Lead' }
@@ -1268,7 +1274,7 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
     await page.waitForTimeout(400)
     await page.screenshot({ path: shot('tactics'), fullPage: true })
 
-    // Line-up and jobs.
+    // Line-up & jobs.
     await page.getByRole('button', { name: w.next }).click()
     const lineUp = page.getByRole('region', { name: w.lineUp })
     await expect(lineUp.getByRole('combobox', { name: w.shape })).toBeVisible()
@@ -1347,7 +1353,7 @@ test('TRAK-975: on a laptop the header buttons stay put in the pinned title row 
   // The "…" (Schedule share) last, at the column's edge.
   expect(Math.abs(atTop[2].x + atTop[2].width - (header.x + header.width))).toBeLessThanOrEqual(1)
 
-  await page.getByRole('button', { name: 'Next: Line-up and jobs' }).click()
+  await page.getByRole('button', { name: 'Next: Line-up & jobs' }).click()
   await page.getByRole('button', { name: /^Theodoros Zagorakis, slot 4/ }).click()
   await page.getByRole('textbox', { name: 'Job in your words' }).fill('Mark their 7.')
   await page.mouse.wheel(0, 900)

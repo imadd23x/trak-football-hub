@@ -25,20 +25,22 @@ export function TodoPreview({ kind, eventId, themes }: { kind: PreviewKind; even
   return <Evaluation eventId={eventId} />
 }
 
+/** TRAK-1058: a white card as wide as the row, like the match plan's. From a tablet the names share one column as wide as the
+ *  longest, so none wraps and what follows lines up; on a phone each name sits above its value. */
 function Box({ label, children }: { label: string; children: ReactNode }) {
-  return <dl aria-label={label} className="mt-2 grid max-w-[460px] gap-0 rounded-xl border border-line bg-raised px-3 text-caption">{children}</dl>
+  return <dl aria-label={label} className="mt-3 rounded-xl border border-line bg-surface px-4 py-1.5 text-ink tablet:grid tablet:grid-cols-[fit-content(40%)_minmax(0,1fr)_auto] tablet:gap-x-6 laptop:px-5">{children}</dl>
 }
 function Row({ name, value, end }: { name: string; value: ReactNode; end?: ReactNode }) {
-  return <div className="grid grid-cols-[84px_minmax(0,1fr)_auto] items-baseline gap-3 border-t border-line py-2 first:border-t-0">
-    <dt className="text-note font-semibold text-ink-3">{name}</dt>
-    <dd className="min-w-0 text-ink">{value}</dd>
-    {end ? <dd className="text-meta tabular-nums text-ink-3">{end}</dd> : <span />}
+  return <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-t border-line-soft py-2.5 first:border-t-0 tablet:col-span-3 tablet:grid-cols-subgrid tablet:items-baseline tablet:gap-x-6">
+    <dt className="text-caption text-ink-3 [overflow-wrap:anywhere]">{name}</dt>
+    <dd className="col-start-1 min-w-0 font-medium [overflow-wrap:anywhere] tablet:col-start-2">{value}</dd>
+    {end && <dd className="col-start-2 row-span-2 row-start-1 self-center whitespace-nowrap text-right tabular-nums text-ink-2 tablet:col-start-3 tablet:row-span-1 tablet:self-auto">{end}</dd>}
   </div>
 }
 function Waiting({ query, what }: { query: { isError: boolean; refetch: () => unknown }; what: string }) {
   const { t } = useTranslation()
   return query.isError ? <div className="mt-2"><LoadError what={what} onRetry={() => void query.refetch()} /></div>
-    : <LoadingSkeleton label={t('coachHome:previewLoading')} lines={2} className="mt-2 max-w-[460px] rounded-xl bg-raised p-3" />
+    : <LoadingSkeleton label={t('coachHome:previewLoading')} lines={2} className="mt-3 rounded-xl bg-raised p-3" />
 }
 
 function TrainingPlan({ eventId, themes }: { eventId: string; themes: readonly string[] }) {
@@ -51,7 +53,7 @@ function TrainingPlan({ eventId, themes }: { eventId: string; themes: readonly s
   return <Box label={t('coachHome:previewPlan')}>
     {practices.map((practice, i) => <Row key={i} name={practice.part || t('coachHome:previewPart', { n: i + 1 })} value={practice.part ? practice.name : practiceLine(practice)}
       end={t('coachHome:minutes', { count: practice.minutes })} />)}
-    <Row name={t('coachHome:previewTotal')} value={<span className="text-ink-3">{themeWords}</span>} end={t('coachHome:minutes', { count: plannedMinutes(practices) })} />
+    <Row name={t('coachHome:previewTotal')} value={<span className="font-normal text-ink-3">{themeWords}</span>} end={<span className="font-semibold text-ink">{t('coachHome:minutes', { count: plannedMinutes(practices) })}</span>} />
   </Box>
 }
 

@@ -1,6 +1,6 @@
 /**
- * TRAK-775 (Stats and Development 2/6, index TRAK-773): with player_frame on, Development opens on Objectives and its
- * tabs are Objectives, then Reports (the look is always on since TRAK-856). Test people are footballers.
+ * TRAK-1065 (Kostas, 29 Dec): Development opens on Play It Right, and its tabs are Play It Right, Objectives, Reports
+ * (TRAK-775 opened it on Objectives). Test people are footballers.
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, screen, waitFor, within } from '@testing-library/react'
@@ -40,18 +40,24 @@ afterEach(() => { cleanup(); localStorage.clear() })
 
 const tabs = async () => within(await screen.findByRole('tablist', { name: 'Development' }, { timeout: 8000 })).getAllByRole('tab').map(r => [r.textContent, r.getAttribute('aria-selected')])
 
-describe('TRAK-775: Development', () => {
-  it('opens on Objectives, with Objectives first and Reports second', async () => {
+describe('TRAK-1065: Development', () => {
+  it('opens on Play It Right, the first tab', async () => {
     backend()
     renderApp('/player/development')
-    await waitFor(() => expect(window.location.pathname).toBe('/player/development/objectives'), { timeout: 8000 })
-    expect(await tabs()).toEqual([['Objectives', 'true'], ['Play It Right', 'false'], ['Reports', 'false']])
+    await waitFor(() => expect(window.location.pathname).toBe('/player/development/play-it-right'), { timeout: 8000 })
+    expect(await tabs()).toEqual([['Play It Right', 'true'], ['Objectives', 'false'], ['Reports', 'false']])
+  }, 20_000)
+
+  it('Objectives is one press away', async () => {
+    backend()
+    renderApp('/player/development/objectives')
+    expect(await tabs()).toEqual([['Play It Right', 'false'], ['Objectives', 'true'], ['Reports', 'false']])
     expect(await screen.findByText('Press first')).toBeInTheDocument()
   }, 20_000)
 
   it('Reports keeps the same order of tabs', async () => {
     backend()
     renderApp('/player/development/reports')
-    expect(await tabs()).toEqual([['Objectives', 'false'], ['Play It Right', 'false'], ['Reports', 'true']])
+    expect(await tabs()).toEqual([['Play It Right', 'false'], ['Objectives', 'false'], ['Reports', 'true']])
   }, 20_000)
 })

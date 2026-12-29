@@ -102,7 +102,7 @@ for (const [width, height, label] of [[1440, 900, 'laptop'], [390, 844, 'phone']
     await expect(from.getByRole('listitem').nth(1)).toContainText('Your new report')
 
     const working = page.getByRole('region', { name: 'Working on' })
-    await expect(working.getByRole('link', { name: 'Development' })).toHaveAttribute('href', '/player/development')
+    await expect(working.getByRole('link', { name: 'Development' })).toHaveAttribute('href', '/player/development/objectives')
     await expect(working.getByRole('img', { name: /Scan before you receive: On track/ })).toBeVisible()
     const season = page.getByRole('region', { name: 'Your season' })
     await expect(season.getByRole('link', { name: 'Stats' })).toHaveAttribute('href', '/player/stats')

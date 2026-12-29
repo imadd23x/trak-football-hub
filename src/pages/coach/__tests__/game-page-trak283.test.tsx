@@ -145,7 +145,7 @@ describe('TRAK-283: a game\'s page', { timeout: 20_000 }, () => {
     )
     renderApp('/coach/matches/g1')
     expect(await screen.findByText('Draft')).toBeInTheDocument()
-    expect(screen.getByText('Logistics not shared')).toBeInTheDocument()
+    expect(screen.getByText('Not shared')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Publish' }))
     expect(await screen.findByText('Shared')).toBeInTheDocument()
     expect(screen.getByText('No plan')).toBeInTheDocument()

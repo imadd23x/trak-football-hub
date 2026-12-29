@@ -1,44 +1,79 @@
-import { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { lazy, Suspense, useEffect, type ComponentType } from 'react'
+import { differenceInCalendarDays, parseISO } from 'date-fns'
+import { ArrowRight } from 'lucide-react'
+import { Avatar } from '@/components/arc/avatar/avatar'
 import { Button } from '@/components/arc/button/button'
+import { toTitle } from '@/components/player/play-it-right/round'
+import { useNamed } from '@/components/player/ReflectionParts'
 import { useFamilyAcademy } from '@/components/trak/FamilyFrame'
-import { CARD_EDGE } from '@/components/trak/standard'
+import { TextButton } from '@/components/trak/standard'
 import { useAuth } from '@/contexts/AuthContext'
-import { markOpened } from '@/lib/games/news'
 import { useTranslation } from '@/lib/i18n'
+import { useUpcomingEvents, type PlayerEvent } from '@/lib/player-events'
 import { youngSquad } from '@/lib/rating-areas'
 import type { Joining } from '@/lib/self-reflection'
+import { WelcomeShell } from './WelcomeShell'
 
-const HOME = '/player/home'
+/** On its own, so the words and the buttons don't wait for it. If it can't load they are all there is: the phone stays empty. */
+const Preview = lazy<ComponentType>(() => import('./preview/Preview').catch(() => ({ default: () => null })))
 
-/** TRAK-832: the welcome to a squad, its first time: the coach's three questions, Start, and Later back to Home. */
-export function Welcome({ joining, onStart }: { joining: Joining; onStart: () => void }) {
+type Props = {
+  academy?: { name: string; logo_url: string | null } | null
+  squad?: string
+  /** First name. */
+  name?: string
+  coach?: string | null
+  /** The next training's day, e.g. "Tuesday"; null with none near, undefined while it's being read. */
+  training?: string | null
+  onStart: () => void
+  onLater: () => void
+}
+
+/** TRAK-1050 (Player onboarding 6/11, index TRAK-1044; first built in TRAK-832): the welcome to a squad: what Trak is for,
+ *  playing on a phone, and what three answers give the player. Only the two buttons are always known: at sign-up there is no
+ *  coach, squad or training yet. No jersey and no badge here (Imad, 28 Dec). */
+export function Welcome({ academy, squad, name, coach, training, onStart, onLater }: Props) {
   const { t } = useTranslation()
-  const navigate = useNavigate()
-  const { user, profile } = useAuth()
-  const first = profile?.full_name?.trim().split(/\s+/)[0]
-  // "Crescent Park U16": the academy's name, read as the side menu reads it.
-  const squad = [useFamilyAcademy('player')?.name?.trim(), joining.squad].filter(Boolean).join(' ')
-  const questions = ['reflection:bestAt', 'reflection:feelsTricky', youngSquad(joining.squad) ? 'reflection:whereNext' : 'reflection:workOn'] as const
-  useEffect(() => { if (user) markOpened(user.id, user.id, 'welcome', joining.squadPlayerId) }, [user, joining.squadPlayerId])
-  return <div className="grid gap-6">
-    <h1 className="m-0 py-6 text-center font-kit kit-card leading-none text-ink">
-      {first ? t('reflection:welcome', { squad, name: first }) : t('reflection:welcomeSquad', { squad })}
-    </h1>
-    <section aria-labelledby="joining-questions" className={CARD_EDGE}>
-      <h2 id="joining-questions" className="m-0 px-5 pb-2 pt-4 text-caption font-normal text-ink-3">
-        {joining.coach ? t('reflection:wantsToKnow', { name: joining.coach }) : t('reflection:wantsToKnowUnnamed')}
-      </h2>
-      <ol className="m-0 list-none divide-y divide-line p-0">
-        {questions.map((key, i) => <li key={key} className="flex items-center gap-3 px-5 py-4">
-          <span aria-hidden="true" className="grid size-7 flex-none place-items-center rounded-full bg-raised text-caption font-semibold text-ink-2">{i + 1}</span>
-          <span className="text-body font-medium text-ink">{t(key)}</span>
-        </li>)}
-      </ol>
-    </section>
-    <div className="grid gap-2">
-      <Button onClick={onStart}>{t('reflection:start')}</Button>
-      <Button variant="ghost" onClick={() => navigate(HOME, { replace: true })}>{t('reflection:later')}</Button>
+  // U12 and under choose where to play next: no move, and no focus to find.
+  const young = youngSquad(squad)
+  const forCoach = useNamed(coach)('threeFor'), title = useNamed(name)('welcome')
+  useEffect(toTitle, [])
+  return <WelcomeShell phone={<Suspense fallback={null}><Preview /></Suspense>}>
+    <div className="pine-buttons grid gap-5">
+      <div className="grid justify-items-center gap-3 text-center laptop:justify-items-start laptop:text-left">
+        <p className="m-0 flex min-h-7 items-center gap-2 text-caption text-ink-2">
+          {academy?.logo_url && <Avatar name={academy.name} src={academy.logo_url} size="sm" aria-hidden="true" />}
+          {[academy?.name.trim(), squad].filter(Boolean).join(', ')}
+        </p>
+        {/* The id toTitle() looks for. */}
+        <h2 id="round-title" tabIndex={-1} className="m-0 max-w-[16ch] text-balance text-title font-medium text-ink focus:outline-none">{title}</h2>
+        <p className="m-0 max-w-[34ch] text-pretty text-body leading-snug text-ink-2">
+          {forCoach}{!young && <> <span className={training === undefined ? 'invisible' : undefined}>
+            {training ? t('reflection:oneMove', { day: training }) : t('reflection:oneMoveNext')}</span></>}
+        </p>
+      </div>
+      <div className="grid gap-1">
+        <Button size="lg" onClick={onStart}>{t(young ? 'reflection:start' : 'reflection:findMyFocus')}<ArrowRight size={18} aria-hidden="true" /></Button>
+        <TextButton onClick={onLater} className="min-h-11 text-body">{t('reflection:maybeLater')}</TextButton>
+      </div>
     </div>
-  </div>
+  </WelcomeShell>
+}
+
+/** The welcome of a player who has an account and joined a squad. */
+export function JoiningWelcome({ joining, onStart, onLater }: { joining: Joining; onStart: () => void; onLater: () => void }) {
+  const { user, profile } = useAuth()
+  const events = useUpcomingEvents(user?.id ?? '')
+  return <Welcome academy={useFamilyAcademy('player')} squad={joining.squad} name={profile?.full_name?.trim().split(/\s+/)[0]} coach={joining.coach}
+    training={useTrainingDay(events.isPending ? undefined : events.data ?? [])} onStart={onStart} onLater={onLater} />
+}
+
+/** "Tuesday", for the next training one to six days away: today's may be over, and from a week on the day's name is another
+ *  week's too. */
+function useTrainingDay(events: PlayerEvent[] | undefined) {
+  const { t } = useTranslation()
+  if (!events) return undefined
+  const next = events.find(event => event.kind === 'training' && event.status !== 'cancelled')
+  const away = next ? differenceInCalendarDays(parseISO(next.date), new Date()) : 0
+  return next && away >= 1 && away <= 6 ? t(`seasonPlan:onDay_${parseISO(next.date).getDay()}` as 'seasonPlan:onDay_0') : null
 }

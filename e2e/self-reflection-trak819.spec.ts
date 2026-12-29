@@ -154,11 +154,17 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     await page.setViewportSize({ width, height })
     const calls = await backend(context, unexpected, { joined: false, plan: JOINING_PLAN })
     await page.goto('/player/home')
-    await expect(page.getByRole('heading', { level: 1, name: 'Welcome to Crescent Park U16, Pedri' })).toBeVisible({ timeout: 15_000 })
-    await expect(page.getByRole('region', { name: 'Coach Xabi Alonso wants to know' }).getByRole('listitem')).toHaveCount(3)
+    await expect(page.getByRole('heading', { name: 'Welcome to the squad, Pedri.' })).toBeFocused({ timeout: 15_000 })
+    // TRAK-1050: what Trak is for, playing on its own, until it's paused.
+    const plan = page.locator('[data-sheet="plan"]')
+    await expect(plan).toHaveAttribute('data-open', '', { timeout: 10_000 })
+    await page.getByRole('button', { name: 'Pause the preview' }).click()
+    await page.waitForTimeout(6_000)
+    await expect(plan).toHaveAttribute('data-open', '')
+    await expect(page.getByRole('button', { name: 'Find my focus' })).toBeInViewport({ ratio: 1 })
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await page.screenshot({ path: `test-results/trak832-welcome-${name}.png` })
-    await page.getByRole('button', { name: 'Later' }).click()
+    await page.getByRole('button', { name: 'Maybe later' }).click()
 
     await expect(page).toHaveURL(/\/player\/home$/)
     // TRAK-1049: one card asks, with no row of it under From Coach.

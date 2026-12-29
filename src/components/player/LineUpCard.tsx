@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { useTranslation } from '@/lib/i18n'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import type { LineUp } from '@/lib/games/share'
@@ -14,10 +15,14 @@ import { CARD } from '@/components/trak/standard/SectionCard'
 const first = (name: string) => name.split(/\s+/)[0] ?? name
 const chips = 'mt-2 flex flex-wrap gap-2'
 
-/** `look` (TRAK-729, player look): the player's own place in the look's "you" colour, not brand (L4). */
-export function LineUpCard({ lineUp, look = false }: { lineUp: LineUp; look?: boolean }) {
+/** A place's half width and height on a phone, as BoardPitch has them: what keeps it inside the pitch. */
+const PHONE_PLACE = { '--half-w': '28px', '--half-h': '32px' } as CSSProperties
+
+/** `look` (TRAK-729, player look): the player's own place in the look's "you" colour, not brand (L4). `phone`: a phone's
+ *  sizes on any screen, for the phone drawn on the welcome (TRAK-1050). */
+export function LineUpCard({ lineUp, look = false, phone = false }: { lineUp: LineUp; look?: boolean; phone?: boolean }) {
   const { t } = useTranslation()
-  const wide = useSideMenuScreen()
+  const wide = useSideMenuScreen() && !phone
   const { formation, starters, bench } = lineUp
   const shown = (player: { name: string; you: boolean }) => (player.you ? t('common:you') : first(player.name))
   // A shape's numbers are its lines from the back; the keeper comes on top (lib/games/formations).
@@ -30,8 +35,8 @@ export function LineUpCard({ lineUp, look = false }: { lineUp: LineUp; look?: bo
       </div>
       {formation ? <BoardPitch className="mt-3" label={t('common:startingLineUp', { formation })} shape={formation} format={format} place={(slot, at) => {
         const player = starters.get(slot)
-        return player && <div key={slot} style={at}
-          className={`absolute grid w-[56px] -translate-x-1/2 -translate-y-1/2 justify-items-center gap-1 rounded-xl p-1 tablet:w-[76px] ${player.you ? look ? 'bg-you/20 ring-2 ring-you' : 'bg-brand/15 ring-2 ring-brand' : ''}`}>
+        return player && <div key={slot} data-you={player.you ? '' : undefined} style={phone ? { ...at, ...PHONE_PLACE } : at}
+          className={`absolute grid w-[56px] -translate-x-1/2 -translate-y-1/2 justify-items-center gap-1 rounded-xl p-1 ${phone ? '' : 'tablet:w-[76px]'} ${player.you ? look ? 'bg-you/20 ring-2 ring-you' : 'bg-brand/15 ring-2 ring-brand' : ''}`}>
           <BoardFace name={player.name} size={wide ? 'md' : 'sm'} />
           <span className="max-w-full truncate rounded bg-surface/90 px-0.5 text-note font-medium leading-4 text-ink">{shown(player)}</span>
         </div>

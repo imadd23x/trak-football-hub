@@ -8,6 +8,7 @@ import { useNamed, useSubmitReflection } from '@/components/player/ReflectionPar
 import { IconButton, TextButton } from '@/components/trak/standard'
 import { useAuth } from '@/contexts/AuthContext'
 import { useTranslation } from '@/lib/i18n'
+import { markOpened } from '@/lib/games/news'
 import { keepJoining } from '@/lib/joining-kept'
 import { momentOf, type Decision, type MomentKey } from '@/lib/match-moments'
 import { POSITION_WORD } from '@/lib/position-words'
@@ -19,7 +20,7 @@ import { MatchMoment } from './MatchMoment'
 import { QUESTIONS } from './Question'
 import { ReadyToShare, type AnswerRow } from './ReadyToShare'
 import { NO_ANSWERS, startedJoining, type Answers, type Edit, type Started, type Step } from './started'
-import { Welcome } from './Welcome'
+import { JoiningWelcome } from './Welcome'
 import { WhereDoYouPlay } from './WhereDoYouPlay'
 import { WhereNext } from './WhereNext'
 import { WorkOn } from './WorkOn'
@@ -72,6 +73,8 @@ export function JoiningFlow({ joining, welcome }: { joining: Joining; welcome: b
   // Never the match decision.
   useEffect(() => { if (userId && step !== 'welcome') keepJoining(userId, squadPlayerId, { step, answers, edit } satisfies Started) },
     [userId, squadPlayerId, step, answers, edit])
+  // Home opens the welcome once a squad, also for a player who comes back to a question they left.
+  useEffect(() => { if (welcome && userId) markOpened(userId, userId, 'welcome', squadPlayerId) }, [welcome, userId, squadPlayerId])
   const onward = edit ? steps.find(one => one !== step && !answered[one]) ?? 'send' : steps[at + 1]
   const go = (to: Step) => { if (to === 'send') setEdit(null); setStep(to) }
   const open = (to: Step) => { clear(); setEdit({ step: to, was: answers }); go(to) }
@@ -93,9 +96,8 @@ export function JoiningFlow({ joining, welcome }: { joining: Joining; welcome: b
     ...(young ? { where: where! } : { next: { title: idea!.title, band: idea!.band }, why: why ? answerWord(why) : undefined }),
   })
 
-  return <>
-    {welcome && <Welcome joining={joining} onStart={() => go('best')} />}
-    <LessonScreen open={step !== 'welcome'} title={t('reflection:aboutYourGame')} onLeave={later}>
+  return <LessonScreen open title={t('reflection:aboutYourGame')} onLeave={later}>
+    {step === 'welcome' ? <JoiningWelcome joining={joining} onStart={() => go('best')} onLater={later} /> : <>
       <LessonBar>
         <div className="flex items-center gap-2 py-1.5">
           <IconButton label={t('reflection:back')} onClick={back} disabled={sending} className="-ml-3 text-ink"><ArrowLeft size={22} aria-hidden="true" /></IconButton>
@@ -120,8 +122,8 @@ export function JoiningFlow({ joining, welcome }: { joining: Joining; welcome: b
           : <Button size="lg" disabled={!answered[step]} onClick={() => go(onward)}>
             {t(edit && onward === 'send' ? 'common:done' : 'reflection:continue')}<ArrowRight size={18} aria-hidden="true" /></Button>}
       </div></Foot>
-    </LessonScreen>
-  </>
+    </>}
+  </LessonScreen>
 }
 
 /** Which question it is, as three lines. */

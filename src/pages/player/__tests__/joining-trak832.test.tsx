@@ -33,7 +33,7 @@ const season = (squad: string) => ({
 
 let n = 0
 function backend({ squad = 'U16', shared = true, idp = true, consent = false, position = 'Midfielder' as string | null, tasks = [] as Record<string, unknown>[],
-  badges = false, slowTasks = false } = {}) {
+  badges = false, slowTasks = false, events = [] as Record<string, unknown>[] } = {}) {
   const me = { id: `player-832-${++n}` }
   signInAs(me)
   const calls: Record<string, unknown>[] = []
@@ -50,7 +50,7 @@ function backend({ squad = 'U16', shared = true, idp = true, consent = false, po
     table('matches', []), table('coach_assessments', []), table('game_for_family', []), table('game_review_for_family', []),
     table('play_it_right_played', []), table('play_it_right_best', []),
     table('game_for_player', []), table('event_absences', []), table('report_for_player', []), table('report_for_family', []),
-    rpcRows('child_events', []), rpcRows('child_training_attendance', [{ attended: 0, total: 0 }]), rpcRows('child_training_plan', []),
+    rpcRows('child_events', events), rpcRows('child_training_attendance', [{ attended: 0, total: 0 }]), rpcRows('child_training_plan', []),
     rpc('family_training_history', () => []), rpc('get_player_invites_for_current_user', () => []), rpcRows('matches_for_player', []),
     rpc('my_consent_status', () => ({ required: consent, invited_parent: null })),
     rpc('family_feature_on', ({ p_feature }) => ['family_look', 'player_frame', ...(idp ? ['idp'] : []), ...(badges ? ['badges'] : [])].includes(p_feature as string)),
@@ -88,7 +88,7 @@ describe('TRAK-832: joining a squad', () => {
     backend({ tasks: [{ task_id: 't-833', title: 'About your game', source_type: 'reflection', source_id: 'sq-832', answer_kind: 'done',
       answered: false, outdated: false, updated: false, due_at: null, time_zone: 'UTC', coach_name: 'Otto Rehhagel', sent_at: new Date().toISOString() }] })
     renderApp('/player/home')
-    await user.click(await screen.findByRole('button', { name: 'Later' }, { timeout: 8000 }))
+    await user.click(await screen.findByRole('button', { name: 'Maybe later' }, { timeout: 8000 }))
     await user.click(await screen.findByRole('button', { name: /^Alerts/ }))
     const panel = await screen.findByRole('dialog', { name: 'Alerts' })
     expect(within(panel).getByText('About your game, 3 questions')).toBeInTheDocument()
@@ -99,16 +99,17 @@ describe('TRAK-832: joining a squad', () => {
     expect(await screen.findByRole('heading', { name: 'What are you best at?' })).toBeInTheDocument()
   })
 
-  it('the first Home opens the welcome; Later leaves the questions on Home, asked once, and the welcome doesn\'t come back', async () => {
+  it('the first Home opens the welcome; Maybe later leaves the questions on Home, asked once, and the welcome doesn\'t come back', async () => {
     const user = userEvent.setup()
     backend()
     renderApp('/player/home')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Welcome to Crescent Park U16, Angelos' }, { timeout: 8000 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Welcome to the squad, Angelos.' }, { timeout: 8000 })).toHaveFocus()
     expect(window.location.search).toBe('?joining&welcome')
-    const questions = screen.getByRole('region', { name: 'Coach Otto Rehhagel wants to know' })
-    expect(within(questions).getAllByRole('listitem').map(item => item.textContent))
-      .toEqual(['1What are you best at?', '2What feels tricky?', '3What do you want to work on?'])
-    await user.click(screen.getByRole('button', { name: 'Later' }))
+    // TRAK-1050: what Trak is for, and not the questions.
+    expect(await screen.findByText('Crescent Park, U16')).toBeInTheDocument()
+    expect(screen.getByText(/^Answer three questions/)).toHaveTextContent('Answer three questions for Coach Otto Rehhagel. Get one move to try at your next training.')
+    expect(screen.queryByText('What are you best at?')).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Maybe later' }))
     await waitFor(() => expect(window.location.pathname).toBe('/player/home'))
 
     const ask = await screen.findByRole('region', { name: 'Finish setting up' })
@@ -174,8 +175,8 @@ describe('TRAK-832: joining a squad', () => {
     const user = userEvent.setup()
     const { calls } = backend({ squad: 'U12', shared: false })
     renderApp('/player/home')
-    const questions = await screen.findByRole('region', { name: 'Your coach wants to know' }, { timeout: 8000 })
-    expect(within(questions).getAllByRole('listitem').at(-1)).toHaveTextContent('Where do you want to play next?')
+    // TRAK-1050: they choose a position and not a move, so the welcome promises none.
+    expect(await screen.findByText(/^Answer three questions/, {}, { timeout: 8000 })).toHaveTextContent(/^Answer three questions for your coach\.$/)
     await user.click(screen.getByRole('button', { name: 'Start' }))
     expect(await screen.findByText('With a parent, question 1 of 3')).toBeInTheDocument()
     await user.click(screen.getByRole('checkbox', { name: 'Scoring goals' }))
@@ -734,7 +735,7 @@ describe('TRAK-1047: the Kick-off badge comes after sending', { timeout: 20_000 
   it('the welcome shows no badge', async () => {
     backend({ badges: true })
     renderApp('/player/home')
-    await screen.findByRole('heading', { level: 1, name: 'Welcome to Crescent Park U16, Angelos' }, { timeout: 8000 })
+    await screen.findByRole('heading', { name: 'Welcome to the squad, Angelos.' }, { timeout: 8000 })
     expect(screen.queryByText('Kick-off')).toBeNull()
   })
 })
@@ -959,5 +960,62 @@ describe('TRAK-1049: Trak keeps a player\'s place', { timeout: 20_000 }, () => {
     await press(el.continue)
     await shown(el.workOn)
     expect(screen.getByRole('radio', { name: el.i_libMidfielder3 })).toBeChecked()
+  })
+})
+
+describe('TRAK-1050: the new welcome', { timeout: 20_000 }, () => {
+  const inDays = (days: number) => { const day = new Date(); day.setDate(day.getDate() + days); return day }
+  const event = (kind: string, days: number, more = {}) => ({ id: `${kind}-${days}`, event_type: kind, title: null, event_date: inDays(days).toLocaleDateString('en-CA'),
+    start_time: null, starts_at: null, status: 'scheduled', ...more })
+  const promise = async (events: Record<string, unknown>[]) => {
+    backend({ events })
+    renderApp('/player/home/self-reflection?joining&welcome')
+    const words = await screen.findByText(/^Answer three questions/, {}, { timeout: 8000 })
+    await waitFor(() => expect(screen.getByText(/^Get one move/)).toBeVisible())
+    return words.textContent
+  }
+
+  it('names the day of the next training: not a match, not a cancelled one', async () => {
+    const day = inDays(4).toLocaleDateString('en-GB', { weekday: 'long' })
+    expect(await promise([event('match', 1), event('training', 2, { status: 'cancelled' }), event('training', 4), event('training', 6)]))
+      .toBe(`Answer three questions for Coach Otto Rehhagel. Get one move to try at training on ${day}.`)
+  })
+
+  it('today\'s training may be over, and one in a week or more would share its day\'s name: "your next training"', async () => {
+    expect(await promise([event('training', 0)])).toMatch(/at your next training\.$/)
+    cleanup()
+    expect(await promise([event('training', 7)])).toMatch(/at your next training\.$/)
+  })
+
+  it('Find my focus opens the first question, and Back is the welcome again', async () => {
+    const user = userEvent.setup()
+    backend()
+    renderApp('/player/home')
+    await user.click(await screen.findByRole('button', { name: 'Find my focus' }, { timeout: 8000 }))
+    expect(question('What are you best at?')).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+    expect(question('Welcome to the squad, Angelos.')).toHaveFocus()
+  })
+
+  // The coach's Remind opens the questions with no welcome before them.
+  it('a player who began from Remind and left: Home opens their question once, and not again', async () => {
+    const user = userEvent.setup()
+    backend()
+    renderApp('/player/home/self-reflection?joining')
+    await user.click(await screen.findByRole('checkbox', { name: 'Long passing' }, { timeout: 8000 }))
+    await user.click(screen.getByRole('button', { name: 'Later' }))
+    await user.click(await screen.findByRole('button', { name: 'Later' }, { timeout: 8000 }))
+    expect(await screen.findByRole('region', { name: 'Finish setting up' }, { timeout: 8000 })).toBeInTheDocument()
+    expect(window.location.search).toBe('')
+  })
+
+  it('in Greek', async () => {
+    await showLanguage('el')
+    onTestFinished(() => showLanguage('en'))
+    backend({ shared: false })
+    renderApp('/player/home')
+    expect(await screen.findByRole('heading', { name: 'Καλώς ήρθες στην ομάδα, Angelos.' }, { timeout: 8000 })).toBeInTheDocument()
+    expect(screen.getByText(/^Απάντησε/)).toHaveTextContent('Απάντησε σε τρεις ερωτήσεις για τον προπονητή σου. Πάρε μία κίνηση να δοκιμάσεις στην επόμενη προπόνησή σου.')
+    expect(screen.getByRole('button', { name: 'Ίσως αργότερα' })).toBeInTheDocument()
   })
 })

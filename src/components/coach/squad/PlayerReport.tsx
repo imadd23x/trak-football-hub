@@ -321,7 +321,7 @@ function Bar({ done, total }: { done: number; total: number }) {
 
 /** The period's matches with a published evaluation: his job, did the job, against what was expected. Without `jobs`
  *  (a parent), against what was expected alone. */
-function Matches({ report, jobs }: { report: Report; jobs: boolean }) {
+export function Matches({ report, jobs }: { report: Report; jobs: boolean }) {
   const { t } = useTranslation()
   return <ul className="m-0 grid list-none p-0">
     {report.matches.map(m => <li key={m.event_id} className="grid grid-cols-[3.75rem_minmax(0,1fr)_auto] items-baseline gap-3 border-t border-line py-2.5 first:border-t-0 first:pt-0">

@@ -415,5 +415,12 @@
   "chapterCoach": "Σημείωμα του προπονητή",
   "chapterNext": "Επόμενα",
   "jerseyOf": "Φανέλα: {{name}}",
-  "jerseyOfNumber": "Φανέλα: {{name}}, αριθμός {{number}}"
+  "jerseyOfNumber": "Φανέλα: {{name}}, αριθμός {{number}}",
+  "storyStart": "Ξεκίνα την ιστορία μου",
+  "chapterOf": "{{chapter}} · {{n}} από {{total}}",
+  "yourGameName": "Το παιχνίδι σου, {{name}}.",
+  "storyWelcome": "Δες πώς πήγε αυτή η περίοδος.",
+  "storyMovedUp": "Ανέβηκες σε: {{areas}}.",
+  "storyEnd": "Αυτή είναι η αναφορά σου. Διάβασέ την ολόκληρη ή δες την κάρτα σου.",
+  "homePracticeDone": "Εξάσκηση στο σπίτι"
 }

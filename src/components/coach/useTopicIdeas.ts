@@ -15,7 +15,7 @@ import { loadSeasonPlan, seasonPlanKey } from '@/lib/season-plan'
    the squad's week. To one player, the three that fit their first ready-made objective (TRAK-1015), each with its line
    on why it helps; a player with none, or with one in the coach's own words (Trak keeps no rating band for those),
    gets the week's. Nothing above an age, Goalkeeping to a goalkeeper only (play-it-right-homework.ts). `on`: nothing
-   is read until the form is on Play It Right. */
+   is read until the form is on homework (TRAK-1064). */
 
 type Player = Pick<Tables<'squad_players'>, 'id' | 'age' | 'position'>
 

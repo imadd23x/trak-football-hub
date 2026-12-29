@@ -7,7 +7,7 @@ import { toast } from 'sonner'
 import { fetchOwnAbsences } from '@/components/trak/WeekStrip'
 import { TaskCard } from '@/components/trak/TaskCard'
 import { CantMakeItButton } from '@/components/parent/CantMakeIt'
-import { EventHero, YourJob } from '@/components/player/EventPopUpLook'
+import { EventHero, YourJob, HERO_PILL } from '@/components/player/EventPopUpLook'
 import { ScoreTop, YouCard } from '@/components/player/MatchesLook'
 import { EventRow } from '@/components/player/EventRow'
 import { EVENT_LIST } from '@/components/trak/standard/EventRow'
@@ -94,7 +94,7 @@ export function HomeLead({ event, childId, zone, matchday }: { event: PlayerEven
   const label = matchday ? 'common:matchday' : match(event) ? 'common:nextMatch' : 'common:nextUp'
   return <EventHero event={event} childId={childId} label={t(label)} when={when} start={start}>
     {match(event) && plan.data && <Link to={eventPath(event)}
-      className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-6 text-body font-medium text-surface hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary">
+      className={`${HERO_PILL} hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary`}>
       {t('coachHome:gamePlan')}
     </Link>}
     {matchday ? place && <a href={place.mapsUrl} target="_blank" rel="noopener noreferrer"

@@ -241,7 +241,7 @@ test('switch off: no badges on Home, My card or after sending, and no count read
   const calls = await backend(context, unexpected, { badges: false, joining: true })
   await page.goto('/player/home')
   await expect(page).toHaveURL(/self-reflection\?joining&welcome/, { timeout: 15_000 })
-  await expect(page.getByRole('heading', { name: /^Welcome to Crescent Park U16/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^Welcome to the squad/ })).toBeVisible()
   await page.goto('/player/card')
   await expect(page.getByRole('heading', { name: 'Badges' })).toHaveCount(0)
   // Sent, it's straight to Home.

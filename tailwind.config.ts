@@ -174,7 +174,7 @@ export default {
     plugin(({ addUtilities }) => addUtilities({
       ".kit-row": { fontSize: "var(--size-kit-row, 22px)" },
       ".kit-card": { fontSize: "44px" },
-      ".kit-hero": { fontSize: "88px" },
+      ".kit-hero": { fontSize: "var(--size-kit-hero, 88px)" },
     })),
   ],
 } satisfies Config;

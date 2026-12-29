@@ -31,6 +31,7 @@ centred, 640 px wide, never a sheet from the bottom (TRAK-1070).
 - The title, its status and the page's buttons share one row that stays in place when the page scrolls.
 - One line of facts, then the tabs across the full width.
 - A tablet held upright adds a back arrow before the trail.
+- The trail stays on one line. A page's own name is cut short with "…" when it doesn't fit; the title says it in full.
 
 **What to use** (TRAK-982). Don't draw a new one.
 

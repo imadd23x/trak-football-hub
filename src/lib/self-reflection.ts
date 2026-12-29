@@ -179,7 +179,8 @@ export function useSendReflection() {
   return useMutation({
     mutationFn: async ({ squadPlayerId, reportDay, answers }: { squadPlayerId: string; reportDay: string | null; answers: ReflectionAnswers }) => {
       const { error } = await supabase.rpc('send_reflection', { p_squad_player_id: squadPlayerId, p_report_day: reportDay, p_answers: answers as unknown as Json })
-      if (error) throw error
+      // Refused as a second set (player_reflections_once): the first one is there, so it's sent.
+      if (error && error.code !== '23505') throw error
     },
     onSuccess: (_, { squadPlayerId }) => Promise.all([
       client.invalidateQueries({ queryKey: reflectionsKey(user?.id, squadPlayerId) }),

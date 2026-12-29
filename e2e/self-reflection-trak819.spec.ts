@@ -192,7 +192,14 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     await question('What do you want to work on?')
     await page.getByRole('radio', { name: 'Read the flight of a cross' }).click()
     await next('idea')
-    await question('Send it to Coach Xabi Alonso')
+    // TRAK-1046: the last look; a pencil opens its question and Done comes back.
+    await question('Ready to share?')
+    await page.getByRole('button', { name: 'Edit: My strengths' }).click()
+    await question('What are you best at?')
+    await tap(page, 'Tackling')
+    await page.getByRole('button', { name: 'Done' }).click()
+    await question('Ready to share?')
+    await expect(page.getByText('Long passing, Tackling')).toBeVisible()
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await page.waitForTimeout(600)
     await page.screenshot({ path: `test-results/trak832-send-${name}.png` })
@@ -203,7 +210,7 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     await expect(ask).toHaveCount(0)
     await expect(page.getByText('About your game')).toHaveCount(0)
     expect(calls).toEqual([{ p_squad_player_id: 'sq-819', p_report_day: null, p_answers: {
-      objectives: [], best: ['Long passing'], hard: ['Going up for headers'], next: { title: 'Wins their headers', band: 'physical' },
+      objectives: [], best: ['Long passing', 'Tackling'], hard: ['Going up for headers'], next: { title: 'Wins their headers', band: 'physical' },
     } }])
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
@@ -271,7 +278,18 @@ for (const [width, height, name] of [[390, 664, 'phone'], [1280, 800, 'laptop']]
     await page.getByRole('radio', { name: 'Take charge on crosses' }).click()
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await go.click()
-    await page.getByRole('button', { name: 'Send to Coach Xabi Alonso' }).click()
+    // TRAK-1046: a send that fails says so in view, above the button, and the answers stay.
+    await title('Ready to share?')
+    await context.route('**/rest/v1/rpc/send_reflection', route => route.fulfill({ status: 500, json: { message: 'down' } }), { times: 1 })
+    const send = page.getByRole('button', { name: 'Send to Coach Xabi Alonso' })
+    await send.click()
+    await expect(page.getByRole('alert')).toHaveText('Your answers didn’t send. Try again.')
+    await expect(page.getByRole('alert')).toBeInViewport({ ratio: 1 })
+    await expect(send).toBeInViewport({ ratio: 1 })
+    await expect(page.getByText('Take charge on crosses')).toBeVisible()
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: `test-results/trak1046-failed-${name}.png` })
+    await send.click()
     await expect(page.getByText('Your season')).toBeVisible()
     expect(calls).toEqual([{ p_squad_player_id: 'sq-819', p_report_day: null, p_answers: {
       objectives: [], best: ['Long passing'], hard: ['Skill moves'], next: { title: expect.any(String), band: 'technical' },

@@ -102,8 +102,10 @@ export function ReportBands({ report, overall = true, pine = false, title, head,
         return <RowButton key={k} role="tab" id={`${id}-${k}`} data-key={k} aria-selected={k === key} aria-controls={`${id}-chart`}
           tabIndex={k === key ? 0 : -1} onClick={() => pick(k)}
           className={`grid min-w-0 content-start gap-1 bg-surface px-4 py-3 text-left hover:bg-raised aria-selected:shadow-[inset_0_-2px_0_rgb(var(--t-ink))] ${span}`}>
-          <span className="flex items-center justify-between gap-2">
-            <span className="truncate text-meta font-semibold text-ink-3">{label(k)}</span>
+          {/* TRAK-1097: a long name wraps at its space (Φυσική κατάσταση); a word too long for the tile ends in "…".
+              Either way its arrow stays in the tile. */}
+          <span className="flex min-w-0 items-center justify-between gap-2">
+            <span className="min-w-0 overflow-hidden text-ellipsis text-meta font-semibold text-ink-3">{label(k)}</span>
             {change && <WayMark {...change} />}
           </span>
           <span className="truncate text-heading font-semibold text-ink">{word(v)}</span>

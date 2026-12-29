@@ -74,7 +74,7 @@ for (const [width, height, size] of [[390, 844, 'phone'], [1440, 900, 'laptop']]
     await page.setViewportSize({ width, height })
     const sent = await backend(context, 'coach', unexpected)
     await page.goto('/coach/tasks')
-    await page.getByRole('group', { name: 'What' }).getByRole('button', { name: 'Play It Right' }).click()
+    await page.getByRole('button', { name: 'Send homework' }).click()
     await expect(page.getByRole('group', { name: 'This week\'s topics' })).toBeVisible({ timeout: 15_000 })
 
     await page.getByRole('button', { name: 'All topics' }).click()
@@ -144,7 +144,7 @@ for (const [width, height, size] of [[1440, 900, 'laptop']] as const) {
     await page.getByRole('button', { name: 'Create', exact: true }).click()
     await page.getByRole('menu', { name: 'Create' }).getByRole('menuitem', { name: 'Send a task' }).click()
     const popup = page.getByRole('dialog', { name: 'Send a task' })
-    await popup.getByRole('group', { name: 'What' }).getByRole('button', { name: 'Play It Right' }).click()
+    await popup.getByRole('button', { name: 'Send homework' }).click()
     await popup.getByRole('button', { name: 'All topics' }).click()
     const all = page.getByRole('dialog', { name: 'All topics' })
     await expect(all).toBeVisible()

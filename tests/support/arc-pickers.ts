@@ -45,7 +45,8 @@ function turnReel(dialog: HTMLElement, day: string): boolean {
   const parts = { Year: (el: HTMLElement) => Number(el.getAttribute('aria-valuetext')),
     Month: (el: HTMLElement) => Number(el.getAttribute('aria-valuenow')) + 1, Day: (el: HTMLElement) => Number(el.getAttribute('aria-valuetext')) }
   const want = day.split('-').map(Number)
-  Object.entries(parts).forEach(([name, at], i) => {
+  // Twice: on the way to January the month passes February, which cuts a 29, 30 or 31 short before the page says so.
+  for (let round = 0; round < 2; round++) Object.entries(parts).forEach(([name, at], i) => {
     for (let steps = want[i] - at(reel(name)); steps !== 0; steps -= Math.sign(steps))
       fireEvent.keyDown(reel(name), { key: steps > 0 ? 'ArrowDown' : 'ArrowUp' })
   })

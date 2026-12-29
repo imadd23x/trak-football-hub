@@ -10,6 +10,8 @@ const PLAYER = '97100000-0000-4000-8000-000000001017'
 interface Topic { id: string; name: string; idea: string; good: string[]; care?: string; rounds: { id: string; type: string; title?: string }[] }
 const TOPICS = (JSON.parse(readFileSync('src/lib/library/curriculum.json', 'utf8')) as { topics: Topic[] }).topics
 const topic = (id: string) => TOPICS.find(t => t.id === id)!
+// TRAK-1006: the same topics' words in Greek.
+const GREEK = (JSON.parse(readFileSync('src/lib/library/curriculum.el.json', 'utf8')) as { topics: Record<string, Pick<Topic, 'name' | 'idea' | 'good' | 'care'>> }).topics
 const PLAY_IT_RIGHT = '/player/development/play-it-right'
 
 interface Who { born?: string; position?: string; played?: string[]; language?: 'en' | 'el' }
@@ -67,7 +69,7 @@ const wrongs = (page: Page, idea: string) => page.evaluate(said => {
     const r = el.getBoundingClientRect()
     if (r.left < 0 || r.right > innerWidth + 0.5 || el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline') wrong.push(`${el.textContent} is cut`)
   }
-  const words = (s: string) => s.toLowerCase().replace(/[^a-z' ]/g, '').trim()
+  const words = (s: string) => s.toLowerCase().replace(/[^\p{L}' ]/gu, '').trim()
   if (words(document.querySelector('article')!.textContent!).split(words(said)).length !== 2) wrong.push('the idea is said twice')
   return wrong
 }, idea)
@@ -82,9 +84,10 @@ for (const [size, width, height] of [['phone', 360, 640], ['laptop', 1440, 900]]
     await backend(context, unexpected, { language })
     expect(TOPICS).toHaveLength(63)
     await page.goto(`${PLAY_IT_RIGHT}/topic/${TOPICS[0].id}`)
-    for (const { id, idea, good, care } of TOPICS) {
+    for (const { id, ...english } of TOPICS) {
+      const { name, idea, good, care } = language === 'en' ? english : GREEK[id]
       if (id !== TOPICS[0].id) await go(page, id)
-      await expect(card(page, id)).toBeVisible({ timeout: 15_000 })
+      await expect(page.getByRole('article', { name, exact: true })).toBeVisible({ timeout: 15_000 })
       wrong.push(...(await wrongs(page, idea)).map(w => `${id}: ${w}`))
       const list = page.getByRole('region', { name: language === 'en' ? 'What good looks like' : 'Πώς μοιάζει το σωστό' }).getByRole('listitem')
       if (await list.count() !== good.length) wrong.push(`${id}: ${await list.count()} points, not ${good.length}`)

@@ -91,11 +91,11 @@ describe('TRAK-346: the Game plan stepper jumps ahead', { timeout: 30_000 }, () 
     expect(await screen.findByRole('textbox', { name: 'Instruction' })).toHaveValue('Keep the ball Always.')
   })
 
-  it('from the first step, Line-up and jobs opens from the stepper, by keyboard too', async () => {
+  it('from the first step, Line-up & jobs opens from the stepper, by keyboard too', async () => {
     const user = userEvent.setup()
     renderApp('/coach/matches/g1?tab=plan')
     await screen.findByRole('textbox', { name: 'Instruction' })
-    const lineUp = step(/^Line-up and jobs/)
+    const lineUp = step(/^Line-up & jobs/)
     expect(lineUp).not.toHaveAttribute('aria-disabled')
     lineUp.focus()
     await user.keyboard('{Enter}')

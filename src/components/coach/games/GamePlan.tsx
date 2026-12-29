@@ -15,7 +15,7 @@ import { ShareStep } from './ShareStep'
 import { Button } from '@/components/arc/button/button'
 import { Stepper } from '@/components/arc/stepper/stepper'
 
-/* TRAK-284, TRAK-285, TRAK-286 (Games 2 to 4/8): the Game plan tab. Tactics & analysis (TRAK-328), Line-up and jobs,
+/* TRAK-284, TRAK-285, TRAK-286 (Games 2 to 4/8): the Game plan tab. Tactics & analysis (TRAK-328), Line-up & jobs,
    then Share. One draft, only the coach sees it: Save draft keeps both steps, and a failed save keeps everything typed
    and says so, as Schedule's does. Sharing saves what's typed first, so what goes out is what's on screen. The game page holds what's
    typed and the step, above its tabs, so a look at Logistics never loses them. TRAK-287: at kick-off the plan locks; the

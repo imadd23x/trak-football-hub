@@ -7,7 +7,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Stepper } from '../stepper'
 
-const STEPS = [{ id: 'a', label: 'Tactics & analysis' }, { id: 'b', label: 'Line-up and jobs' }, { id: 'c', label: 'Review & share' }]
+const STEPS = [{ id: 'a', label: 'Tactics & analysis' }, { id: 'b', label: 'Line-up & jobs' }, { id: 'c', label: 'Review & share' }]
 afterEach(cleanup)
 
 describe('Arc stepper: jumping ahead (TRAK-346)', () => {
@@ -24,7 +24,7 @@ describe('Arc stepper: jumping ahead (TRAK-346)', () => {
     const user = userEvent.setup()
     const onStepSelect = vi.fn()
     render(<Stepper steps={STEPS} current={1} onStepSelect={onStepSelect} label="Game plan" jumpAhead />)
-    expect(screen.getByRole('button', { name: /^Line-up and jobs/ })).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('button', { name: /^Line-up & jobs/ })).toHaveAttribute('aria-disabled', 'true')
     await user.click(screen.getByRole('button', { name: /^Review & share/ }))
     await user.click(screen.getByRole('button', { name: /^Tactics & analysis/ }))
     expect(onStepSelect.mock.calls).toEqual([[2], [0]])

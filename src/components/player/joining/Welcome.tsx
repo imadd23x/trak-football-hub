@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, type ComponentType } from 'react'
+import { lazy, Suspense, useEffect, type ComponentType, type ReactNode } from 'react'
 import { differenceInCalendarDays, parseISO } from 'date-fns'
 import { ArrowRight } from 'lucide-react'
 import { Avatar } from '@/components/arc/avatar/avatar'
@@ -18,7 +18,10 @@ import { WelcomeShell } from './WelcomeShell'
 const Preview = lazy<ComponentType>(() => import('./preview/Preview').catch(() => ({ default: () => null })))
 
 type Props = {
-  academy?: { name: string; logo_url: string | null } | null
+  /** At sign-up, the language (WelcomeShell). */
+  top?: ReactNode
+  /** Null with none to name (a login a guardian made, at sign-up): no line for it. */
+  academy?: { name: string; logo_url?: string | null } | null
   squad?: string
   /** First name. */
   name?: string
@@ -32,19 +35,19 @@ type Props = {
 /** TRAK-1050 (Player onboarding 6/11, index TRAK-1044; first built in TRAK-832): the welcome to a squad: what Trak is for,
  *  playing on a phone, and what three answers give the player. Only the two buttons are always known: at sign-up there is no
  *  coach, squad or training yet. No jersey and no badge here (Imad, 28 Dec). */
-export function Welcome({ academy, squad, name, coach, training, onStart, onLater }: Props) {
+export function Welcome({ top, academy, squad, name, coach, training, onStart, onLater }: Props) {
   const { t } = useTranslation()
   // U12 and under choose where to play next: no move, and no focus to find.
   const young = youngSquad(squad)
   const forCoach = useNamed(coach)('threeFor'), title = useNamed(name)('welcome')
   useEffect(toTitle, [])
-  return <WelcomeShell phone={<Suspense fallback={null}><Preview /></Suspense>}>
+  return <WelcomeShell top={top} phone={<Suspense fallback={null}><Preview /></Suspense>}>
     <div className="pine-buttons grid gap-5">
       <div className="grid justify-items-center gap-3 text-center laptop:justify-items-start laptop:text-left">
-        <p className="m-0 flex min-h-7 items-center gap-2 text-caption text-ink-2">
+        {(squad || academy !== null) && <p className="m-0 flex min-h-7 items-center gap-2 text-caption text-ink-2">
           {academy?.logo_url && <Avatar name={academy.name} src={academy.logo_url} size="sm" aria-hidden="true" />}
           {[academy?.name.trim(), squad].filter(Boolean).join(', ')}
-        </p>
+        </p>}
         {/* The id toTitle() looks for. */}
         <h2 id="round-title" tabIndex={-1} className="m-0 max-w-[16ch] text-balance text-title font-medium text-ink focus:outline-none">{title}</h2>
         <p className="m-0 max-w-[34ch] text-pretty text-body leading-snug text-ink-2">

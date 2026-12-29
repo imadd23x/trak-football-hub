@@ -7,6 +7,7 @@
  * OnboardingInvitedPlayer.test.tsx.
  */
 import { cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import OnboardingPage from '../OnboardingPage'
@@ -33,9 +34,10 @@ describe('a child never names a guardian (TRAK-18, TRAK-101)', () => {
     expect(screen.queryByLabelText(/parent|guardian/i)).toBeNull()
   })
 
-  it('the invited child\'s setup has no Parent step and no guardian address box', () => {
+  it('the invited child\'s setup has no Parent step and no guardian address box', async () => {
     renderAs(invited)
-    expect(screen.getByRole('heading', { name: 'Welcome, Ana' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Find my focus' }))
+    expect(screen.getByRole('heading', { name: 'Set a password' })).toBeInTheDocument()
     expect(screen.queryByText('Parent')).toBeNull()
     expect(screen.queryByPlaceholderText(/parent|guardian/i)).toBeNull()
     expect(screen.queryByLabelText(/parent|guardian/i)).toBeNull()

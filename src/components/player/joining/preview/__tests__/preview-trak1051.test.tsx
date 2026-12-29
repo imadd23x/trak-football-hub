@@ -58,9 +58,13 @@ describe('TRAK-1051: the preview shows the rest', () => {
     render(<Preview />)
     const sheet = part('evaluation')
     expect(sheet.getByText('at Wrenfold')).toBeInTheDocument()
-    expect(sheet.getByRole('region', { name: 'Score' })).toHaveTextContent(/Fernmoor FC2–1Wrenfold/)
+    expect(sheet.getByText('2–1')).toBeInTheDocument()
+    // In midfield, to match the job, with ten team-mates round them.
+    const you = sheet.getByRole('img', { name: 'You started. 1 goal' })
+    expect(you.querySelectorAll('[data-mate]')).toHaveLength(10)
+    expect(you.querySelector('text')).toHaveTextContent('8')
     expect(sheet.getByRole('region', { name: /^Coach's Evaluation/ })).toHaveTextContent(
-      /Your jobPlay forward on the half-turnYou did your job.*Your normal game\.Went beyond what we asked.*You found the half-turn early and we played through them\./)
+      /You found the half-turn early and we played through them\..*Your jobPlay forward on the half-turnDone.*Your normal gameDone, and more$/)
   })
 
   it('the report: Your progress, with a tile per rating band and the season so far', () => {

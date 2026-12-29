@@ -60,6 +60,23 @@ A big figure with its caption on the baseline, and an optional thin progress bar
 `progress` runs from 0 to 1 and is announced as a progress bar named by the caption. `tone` colours the bar: good
 green, needs yellow (`attention`), neutral ink.
 
+## Jersey
+
+The player's shirt from behind, with the surname above the number, for a report's story, its Full report and My card
+(TRAK-1075).
+
+```tsx
+<Jersey name="Alex Costa" shirt={8} className="w-64" />
+```
+
+One blank illustration (`src/components/player/art/jersey.webp`) with lettering drawn over it, in `on-you` and kit
+lettering, from the name and number passed in. Never bake a name or number into the art. The surname follows My card
+(`surnameOf`: everything after the first name). A long name squeezes to fit the back, and with no number the back
+stays bare. The shirt keeps its proportions at any width and stays upright. Its entry only fades and rises, and reduced
+motion has none. Beside the player's name it is hidden from screen readers. Add `labelled` when it stands alone and
+needs to name itself ("Shirt: Costa, number 8"). The number is the one on the roster now, decoration and never a
+record of a past period.
+
 ## Cards
 
 One card, three named kinds beside it (Imad, 23 Dec). No hand-built shell. A new kind needs the owner's yes.

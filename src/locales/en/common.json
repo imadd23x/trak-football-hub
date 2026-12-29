@@ -407,5 +407,7 @@
   "yourNewAssessment": "Your new assessment",
   "assessmentOn": "Assessment, {{date}}",
   "latestAssessment": "Latest assessment",
-  "yourLatestAssessment": "your latest assessment"
+  "yourLatestAssessment": "your latest assessment",
+  "jerseyOf": "Shirt: {{name}}",
+  "jerseyOfNumber": "Shirt: {{name}}, number {{number}}"
 }

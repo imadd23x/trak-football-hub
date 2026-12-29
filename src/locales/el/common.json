@@ -407,5 +407,7 @@
   "yourNewAssessment": "Η νέα σου αξιολόγηση",
   "assessmentOn": "Αξιολόγηση, {{date}}",
   "latestAssessment": "Τελευταία αξιολόγηση",
-  "yourLatestAssessment": "την τελευταία σου αξιολόγηση"
+  "yourLatestAssessment": "την τελευταία σου αξιολόγηση",
+  "jerseyOf": "Φανέλα: {{name}}",
+  "jerseyOfNumber": "Φανέλα: {{name}}, αριθμός {{number}}"
 }

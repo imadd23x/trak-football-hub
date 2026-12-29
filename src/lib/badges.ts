@@ -185,9 +185,11 @@ export function markBadgesSeen(userId: string, ids: string[], now = Date.now()) 
 }
 
 /** Home's "New badge": earned and not opened yet. None before anything is seen: what's earned when badges first show
- *  is just there (the welcome shows Kick-off). */
-export const freshBadges = (seen: Record<string, number>, counts: BadgeCounts) =>
-  Object.keys(seen).length ? BADGES.filter(badge => earned(badge, counts) && seen[badge.id] === undefined) : []
+ *  is just there (Kick-off opens once the questions on joining are sent), but for `justEarned`. */
+export function freshBadges(seen: Record<string, number>, counts: BadgeCounts, justEarned?: string) {
+  const first = !Object.keys(seen).length
+  return BADGES.filter(badge => earned(badge, counts) && seen[badge.id] === undefined && (!first || badge.id === justEarned))
+}
 
 /** My card's Next up: the three badges with a number to reach that are closest to it. Of the months from January to
  *  September, only the one that's on: another can't be earned today. */

@@ -3,10 +3,10 @@ import { test, expect, type BrowserContext, type Locator, type Page } from '@pla
 // TRAK-835 (IDP 25/27, index TRAK-810): in a real browser on a phone (390 × 844) and a laptop (1280 × 800), with the
 // player look and the badges switch on: a badge earned since the player last looked waits on Home as "New badge" until
 // it's opened, and its opening is saved on the account; My card has how many of all, Next up and every badge by set,
-// each opening its sheet. The first time badges show, what's already earned is just there. The welcome to a squad shows
-// Kick-off. Switch off: no badges anywhere, no count read. Production build, synthetic intercepted backend. Test people
-// are footballers. TRAK-887: each badge is a premium pin (WebGL): still fronts in lists, turning on the sheet and the
-// welcome, still where motion is reduced, and the flat artwork with its CSS turn where there's no WebGL.
+// each opening its sheet. The first time badges show, what's already earned is just there. Kick-off opens over Home once the
+// questions on joining are sent (TRAK-1047). Switch off: no badges anywhere, no count read. Production build, synthetic intercepted backend. Test people
+// are footballers. TRAK-887: each badge is a premium pin (WebGL): still fronts in lists, turning on the sheet and after
+// sending, still where motion is reduced, and the flat artwork with its CSS turn where there's no WebGL.
 const PLAYER = '97835000-0000-4000-8000-000000000001'
 const SEEN = `trak:badges-seen:${PLAYER}`
 const ZERO = Object.fromEntries(['about', 'task1', 'apps', 'starts', 'goals', 'assists', 'hat', 'above', 'homeaway', 'tr', 'fullmonth', 'ever',
@@ -26,11 +26,11 @@ async function backend(context: BrowserContext, unexpected: string[], { badges, 
     localStorage.setItem('sb-xbykbqolvqyqmipikuae-auth-token', JSON.stringify(session))
     if (marks && !sessionStorage.getItem('seeded')) { localStorage.setItem(key as string, JSON.stringify(marks)); sessionStorage.setItem('seeded', '1') }
   }, [{ access_token: token, refresh_token: 'synthetic-badges835-refresh', expires_in: 3600, expires_at: exp, token_type: 'bearer', user }, SEEN, seen ?? null] as const)
-  const calls = { counts: 0, more: {} as Record<string, number>, saved: [] as { mark_key: string; value: Record<string, number> }[] }
+  const calls = { counts: 0, sent: 0, more: {} as Record<string, number>, saved: [] as { mark_key: string; value: Record<string, number> }[] }
   const rows: Record<string, unknown> = {
     '/rest/v1/profiles': [{ user_id: PLAYER, id: PLAYER, role: 'player', full_name: 'Lamine Yamal' }],
-    '/rest/v1/squad_players': [{ id: 'sq-835', coach_user_id: 'coach-835', age_group: 'U16', status: 'active', shirt_number: 19,
-      player_reflections: joining ? [] : [{ report_day: null }] }],
+    '/rest/v1/squad_players': [{ id: 'sq-835', coach_user_id: 'coach-835', age_group: 'U16', position: 'Midfielder', status: 'active', shirt_number: 19,
+      get player_reflections() { return joining && !calls.sent ? [] : [{ report_day: null }] } }],
     '/rest/v1/player_details': { shirt_number: null },
     '/rest/v1/rpc/my_consent_status': { required: false, granted: true, invited_parent: null },
     '/rest/v1/rpc/my_session_is_live': true,
@@ -49,7 +49,8 @@ async function backend(context: BrowserContext, unexpected: string[], { badges, 
     if (path === '/rest/v1/rpc/family_feature_on') {
       return json(['events', 'family_look', 'player_frame', 'idp', ...(badges ? ['badges'] : [])].includes(req.postDataJSON()?.p_feature))
     }
-    if (path === '/rest/v1/rpc/my_badge_counts') { calls.counts++; return json(badges ? { ...COUNTS, ...calls.more } : null) }
+    if (path === '/rest/v1/rpc/my_badge_counts') { calls.counts++; return json(badges ? { ...COUNTS, about: calls.sent, ...calls.more } : null) }
+    if (path === '/rest/v1/rpc/send_reflection') { calls.sent++; return json('r-1047') }
     if (path in rows) return json(rows[path])
     if (path === '/rest/v1/user_seen_marks') {
       if (req.method() === 'GET') return json([])
@@ -173,42 +174,80 @@ test('the first time badges show, what is already earned is just there', async (
   expect(unexpected).toEqual([])
 })
 
-for (const [width, height, device] of [[390, 844, 'phone'], [1280, 800, 'laptop']] as const) {
-  test(`${device}: the welcome to a squad shows Kick-off`, async ({ page, context }) => {
-    const unexpected: string[] = []
+/** The three questions on joining, answered and sent. */
+async function sendAnswers(page: Page) {
+  await page.goto('/player/home/self-reflection?joining')
+  const next = () => page.getByRole('button', { name: 'Continue' }).click()
+  await page.locator('label').getByText('Long passing', { exact: true }).click({ timeout: 15_000 })
+  await next()
+  await page.locator('label').getByText('Reading the game', { exact: true }).click()
+  await next()
+  await page.getByRole('radio', { name: 'Scan before receiving' }).click()
+  await next()
+  await page.getByRole('button', { name: 'Send to your coach' }).click()
+}
+
+// TRAK-1047: the first badge comes after sending, over Home, once; then Home says the answers were sent, on that visit only,
+// and the badge that sending earns is the new one.
+for (const [width, height, device] of [[390, 664, 'phone'], [320, 568, 'small phone'], [1280, 800, 'laptop']] as const) {
+  test(`${device}: Kick-off opens over Home once the answers are sent, and only then`, async ({ page, context }) => {
+    const unexpected: string[] = [], errors: string[] = []
+    page.on('pageerror', error => errors.push(error.message))
     await page.setViewportSize({ width, height })
-    await backend(context, unexpected, { badges: true, joining: true })
-    await page.goto('/player/home')
-    await expect(page).toHaveURL(/self-reflection\?joining&welcome/, { timeout: 15_000 })
-    await expect(page.getByText('Your first badge')).toBeVisible()
-    await expect(page.getByText('Kick-off', { exact: true })).toBeVisible()
-    const image = page.locator('img[src*="kickoff"]')
+    const calls = await backend(context, unexpected, { badges: true, joining: true })
+    await sendAnswers(page)
+    const dialog = page.getByRole('dialog', { name: 'Setup complete' })
+    await expect(dialog).toBeVisible()
+    await expect(page).toHaveURL(/\/player\/home$/)
+    await expect(dialog.getByText('You earned your first badge')).toBeVisible()
+    await expect(dialog.getByText('Kick-off', { exact: true })).toBeVisible()
+    await expect(dialog.getByText('You’re all set, Lamine.')).toBeVisible()
+    const image = dialog.locator('img[src*="kickoff"]')
     await expectPinLoaded(image)
     const pin = image.locator('..')
     await expect(pin).toHaveAttribute('data-pin', 'turning')
     await page.waitForTimeout(1000)
-    await page.screenshot({ path: `test-results/trak835-welcome-${device}.png` })
+    // All of it in view, with nothing to scroll.
+    await expect(dialog.getByRole('button', { name: 'Go to Home' })).toBeInViewport({ ratio: 1 })
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    await page.screenshot({ path: `test-results/trak1047-badge-${device}.png` })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await expect(pin).toHaveAttribute('data-pin', 'still')
     await expect(pin.locator('canvas')).toHaveCount(0)
+
+    await dialog.getByRole('button', { name: 'Go to Home' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    const sent = page.getByText('Answers sent to your coach')
+    await expect(sent).toBeInViewport({ ratio: 1 })
+    await expect(sent).toBeFocused()
+    await expect(page.getByRole('region', { name: 'Badges' }).getByRole('button')).toHaveText([/New badge\s*In your words/])
     expect(await sideways(page)).toBeLessThanOrEqual(0)
+    await page.screenshot({ path: `test-results/trak1047-home-${device}.png` })
+    expect(calls.sent).toBe(1)
+
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Your season' })).toBeVisible({ timeout: 15_000 })
+    await expect(sent).toHaveCount(0)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
     expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
   })
 }
 
-test('switch off: no badges on Home, My card or the welcome, and no count read', async ({ page, context }) => {
+test('switch off: no badges on Home, My card or after sending, and no count read', async ({ page, context }) => {
   const unexpected: string[] = []
   await page.setViewportSize({ width: 390, height: 844 })
   const calls = await backend(context, unexpected, { badges: false, joining: true })
   await page.goto('/player/home')
   await expect(page).toHaveURL(/self-reflection\?joining&welcome/, { timeout: 15_000 })
   await expect(page.getByRole('heading', { name: /^Welcome to Crescent Park U16/ })).toBeVisible()
-  await expect(page.getByText('Your first badge')).toHaveCount(0)
   await page.goto('/player/card')
   await expect(page.getByRole('heading', { name: 'Badges' })).toHaveCount(0)
-  // The welcome has shown once, so Home stays Home.
-  await page.goto('/player/home')
+  // Sent, it's straight to Home.
+  await sendAnswers(page)
+  await expect(page.getByText('Answers sent to your coach')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Working on' })).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByRole('region', { name: 'Badges' })).toHaveCount(0)
   expect(calls.counts).toBe(0)
   expect(unexpected).toEqual([])
@@ -259,9 +298,8 @@ test('no WebGL: the flat artwork turns as it did before', async ({ page, context
   })
   await page.setViewportSize({ width: 390, height: 844 })
   await backend(context, unexpected, { badges: true, joining: true })
-  await page.goto('/player/home')
-  await expect(page).toHaveURL(/self-reflection\?joining&welcome/, { timeout: 15_000 })
-  const image = page.locator('img[src*="kickoff"]')
+  await sendAnswers(page)
+  const image = page.getByRole('dialog', { name: 'Setup complete' }).locator('img[src*="kickoff"]')
   await expectPinLoaded(image)
   const pin = image.locator('..')
   await expect(pin).toHaveAttribute('data-pin', 'flat')

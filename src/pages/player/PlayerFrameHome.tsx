@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { CheckCircle2 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/contexts/AuthContext'
@@ -13,7 +14,8 @@ import {
 import { HomePlayItRight } from '@/components/player/HomePlayItRight'
 import { homeDay } from '@/lib/home-day'
 import { usePlayerMatches } from '@/lib/player-matches'
-import { HomeBadges } from '@/components/player/Badges'
+import { FirstBadge, HomeBadges } from '@/components/player/Badges'
+import { useNamed, type AnswersSent } from '@/components/player/ReflectionParts'
 import { JOINING_WELCOME, JoiningCard, SelfReflectionCard } from '@/components/player/SelfReflectionCard'
 import { OwnConsentCard, WaitingForParent } from '@/components/player/OwnConsentCard'
 import { PlayerParentInviteCard } from '@/components/player/PlayerParentInviteCard'
@@ -59,10 +61,33 @@ function ConsentCards() {
   </div>
 }
 
+/** TRAK-1047: who the answers on joining went to, on the visit that follows sending them; undefined on any other. */
+function useAnswersSent() {
+  const navigate = useNavigate()
+  const told = (useLocation().state as AnswersSent)?.answersSentTo
+  const [to] = useState(told)
+  // The browser keeps it with the page, so a reload or Back would say it again.
+  useEffect(() => { if (told !== undefined) navigate('/player/home', { replace: true, state: null }) }, [told, navigate])
+  return to
+}
+
+/** TRAK-1047: "Answers sent to Coach Sam", under the first badge until that closes. */
+function AnswersSentLine({ to }: { to: string | null }) {
+  const named = useNamed(to)
+  const line = useRef<HTMLParagraphElement>(null)
+  return <>
+    <p ref={line} role="status" tabIndex={-1} className="m-0 flex items-start gap-2 text-caption font-semibold text-success focus:outline-none">
+      <CheckCircle2 size={16} aria-hidden="true" className="mt-0.5 flex-none" />{named('answersSent')}
+    </p>
+    <FirstBadge returnFocusTo={line} />
+  </>
+}
+
 /** TRAK-736: the lead, Play It Right (TRAK-1020), Today, the consent and invite cards, From Coach, Working on and Your season. TRAK-763: This week
  *  moved to Events (Imad, 5 Dec). */
 function HomeLook({ userId }: { userId: string }) {
   const { t } = useTranslation()
+  const sentTo = useAnswersSent()
   const changed = changedEventZones(useMyTasks().data)
   const upcoming = useUpcomingEvents(userId)
   const zone = useAcademyZone()
@@ -81,6 +106,7 @@ function HomeLook({ userId }: { userId: string }) {
   if (joining && openedAt(userId, userId, 'welcome', joining.squadPlayerId) == null) return <Navigate to={JOINING_WELCOME} replace />
   return <MobileShell width="page"><Arriving outline={<HomeOutline />}>
     <div data-home="" className="grid grid-cols-[minmax(0,1fr)] gap-6 pb-4 laptop:pt-6">
+      {sentTo !== undefined && <AnswersSentLine to={sentTo} />}
       <SelfReflectionCard />
       <JoiningCard />
       {upcoming.isError && !upcoming.data ? <LoadError what={t('common:yourEvents')} onRetry={() => { void upcoming.refetch() }} retrying={upcoming.isFetching} />
@@ -102,7 +128,7 @@ function HomeLook({ userId }: { userId: string }) {
       <PlayerParentInviteCard playerUserId={userId} hideWhenLinked />
       {day && day.kind !== 'after' && fromCoach}
       <WorkingOn />
-      <HomeBadges />
+      <HomeBadges answersSent={sentTo !== undefined} />
       <YourSeason childId={userId} />
     </div>
   </Arriving></MobileShell>

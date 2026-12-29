@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
+import { Button } from '@/components/arc/button/button'
 import { headLink } from '@/components/player/HomeLook'
 import { Section } from '@/components/player/Section'
 import { familyH2 } from '@/components/trak/FamilyPage'
@@ -13,6 +14,7 @@ import {
   type Badge, type BadgeCounts, type Step,
 } from '@/lib/badges'
 import { BADGE_EDGE, BADGE_METAL } from '@/lib/fixed-colours'
+import { markOpened, openedAt } from '@/lib/games/news'
 import { frontNow, pinFront, pinsWork, turnPin } from '@/components/player/badge-pin'
 import { Reveal } from '@/components/player/play-it-right/Reveal'
 import { useTranslation } from '@/lib/i18n'
@@ -20,8 +22,9 @@ import { CARD, CARD_EDGE, RowButton } from '@/components/trak/standard'
 
 /* TRAK-835 (IDP 25/27, index TRAK-810): the badges on My card and Home, where the academy's badges switch is on (the
    player only; the counts are TRAK-834's). My card: how many of all, Next up, then every badge by set; a badge opens its
-   sheet. Home: each new badge (earned, not opened yet) until it's opened, else the last four and how many. The welcome to
-   a squad shows Kick-off, and the end of a Play It Right lesson each of its badges the lesson earned (TRAK-1021). */
+   sheet. Home: each new badge (earned, not opened yet) until it's opened, else the last four and how many. Kick-off
+   opens once over Home when a squad's questions are sent (TRAK-1047), and the end of a Play It Right lesson shows each of
+   its badges the lesson earned (TRAK-1021). */
 
 const badgeArt = import.meta.glob<string>(
   ['./badge-art/*.webp', './badge-art/monthly/*.webp'],
@@ -149,8 +152,9 @@ function BadgeSheet({ badge, counts, onClose, returnFocusTo }: { badge: Badge | 
   </BottomSheet>
 }
 
-/** The player's badges where the switch is on. The first time they show, the ones already earned count as seen. */
-function usePlayerBadges(enabled = true) {
+/** The player's badges where the switch is on. The first time they show, the ones already earned count as seen, but for
+ *  `justEarned`. */
+function usePlayerBadges(enabled = true, justEarned?: string) {
   const { user } = useAuth()
   const read = useBadgeCounts(user?.id, useFamilyFeature('badges') && enabled)
   const [open, setOpen] = useState<Badge | null>(null)
@@ -158,22 +162,24 @@ function usePlayerBadges(enabled = true) {
   // ponytail: on a new device whose seen marks haven't arrived yet this counts what's earned as seen, so a badge not yet
   // opened elsewhere loses its "New"; it stays on My card. Wait for pullSeenMarks if that matters.
   useEffect(() => {
-    if (user && counts && !Object.keys(seenBadges(user.id)).length) markBadgesSeen(user.id, BADGES.filter(b => earned(b, counts)).map(b => b.id))
-  }, [user, counts])
+    if (user && counts && !Object.keys(seenBadges(user.id)).length) markBadgesSeen(user.id, BADGES.filter(b => earned(b, counts) && b.id !== justEarned).map(b => b.id))
+  }, [user, counts, justEarned])
   // Only one already earned is seen: a badge looked up before then is still new once it's earned (TRAK-1024).
   const show = (badge: Badge) => { if (user && counts && earned(badge, counts)) markBadgesSeen(user.id, [badge.id]); setOpen(badge) }
   return { userId: user?.id, read, open, show, close: () => setOpen(null) }
 }
 
-/** Home's Badges: each new one until it's opened; else the last four earned and how many, to My card. */
-export function HomeBadges() {
+/** Home's Badges: each new one until it's opened; else the last four earned and how many, to My card. `answersSent`: the
+ *  answers on joining were sent just now, so the badge they earn is new, even on a first visit. */
+export function HomeBadges({ answersSent }: { answersSent?: boolean }) {
   const { t } = useTranslation()
-  const { userId, read, open, show, close } = usePlayerBadges()
+  const justEarned = answersSent ? 'about' : undefined
+  const { userId, read, open, show, close } = usePlayerBadges(true, justEarned)
   if (!userId || read.data === null) return null
   return <Section label={t('badges:title')} action={<Link to="/player/card" className={headLink}>{t('nav:myCard')}</Link>}
     read={{ ...read, data: read.data }} what={t('badges:yours')} empty="" isEmpty={() => false} lines={1}>
     {counts => {
-      const fresh = freshBadges(seenBadges(userId), counts)
+      const fresh = freshBadges(seenBadges(userId), counts, justEarned)
       const got = BADGES.filter(badge => earned(badge, counts)), total = badgesIn(counts).length
       return <>
         {fresh.length ? <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${CARD_EDGE}`}>
@@ -241,15 +247,25 @@ export function useLessonBadges(enabled: boolean) {
   </Reveal>
 }
 
-/** The welcome to a squad: Kick-off, the player's first badge. */
-export function FirstBadge() {
+/** TRAK-1047: Kick-off, the player's first badge, over Home once their answers on joining are sent. It opens once ever. */
+export function FirstBadge({ returnFocusTo }: { returnFocusTo: RefObject<HTMLElement | null> }) {
   const { t } = useTranslation()
-  // Kick-off is earned now: its back carries today.
+  const { user, profile } = useAuth()
+  const [open, setOpen] = useState(() => !!user && openedAt(user.id, user.id, 'badge', 'kickoff') == null)
+  const shown = useFamilyFeature('badges') && open
+  useEffect(() => { if (shown && user) markOpened(user.id, user.id, 'badge', 'kickoff') }, [shown, user])
+  // Its back carries today.
   const [today] = useState(() => { const now = new Date(); return [now.getFullYear(), now.getMonth() + 1, now.getDate()] })
-  if (!useFamilyFeature('badges')) return null
-  return <div className="grid justify-items-center gap-3.5 pt-6 text-center [perspective:900px]">
-    <BadgeMark badge={BADGES[0]} size={176} turn date={today} />
-    <p className="m-0 text-caption text-ink-3">{t('badges:firstBadge')}</p>
-    <p className="m-0 font-kit kit-card uppercase leading-none text-ink">{t('badges:kickoff_name')}</p>
-  </div>
+  const first = profile?.full_name?.trim().split(/\s+/)[0]
+  // As tall as what's in it, so the button shows without a scroll.
+  return <BottomSheet className="arc" narrow detents={[Math.min(0.92, 500 / window.innerHeight)]} open={shown} onOpenChange={setOpen}
+    returnFocusTo={returnFocusTo} title={t('badges:setupComplete')}>
+    <div className="pine-buttons grid justify-items-center gap-3.5 text-center [perspective:900px]">
+      <BadgeMark badge={BADGES[0]} size={176} turn date={today} />
+      <p className="m-0 text-body text-ink-2">{t('badges:earnedFirst')}</p>
+      <p className="m-0 font-kit kit-card uppercase leading-none text-ink">{t('badges:kickoff_name')}</p>
+      <p className="m-0 text-body text-ink-2">{first ? t('badges:allSet', { name: first }) : t('badges:allSetUnnamed')}</p>
+      <Button size="lg" className="mt-1 w-full" onClick={() => setOpen(false)}>{t('badges:goHome')}</Button>
+    </div>
+  </BottomSheet>
 }

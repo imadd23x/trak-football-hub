@@ -20,7 +20,7 @@ import { shownObjective } from '@/lib/objective-words'
 import { isPosition, type Position } from '@/lib/positions'
 import { AREA_WORD, youngSquad } from '@/lib/rating-areas'
 import { reportDate } from '@/lib/player-report'
-import { ANSWERS, REASONS, YOUNG_ANSWERS, nextChoices, nextPeriod, reflectionDay, useJoining, useMyReflections, type Band,
+import { ANSWERS, REASONS, YOUNG_ANSWERS, nextChoices, nextPeriod, reflectionDay, useJoining, useMyReflections, type Band, type Joining,
   type ReflectionAnswers, answerWord } from '@/lib/self-reflection'
 import { useTranslation } from '@/lib/i18n'
 import { listLine } from '@/lib/list-line'
@@ -186,7 +186,12 @@ export default function PlayerSelfReflection() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const onJoining = params.has('joining')
-  const joining = useJoining(idp && onJoining)
+  const waiting = useJoining(idp && onJoining)
+  // TRAK-1047: once open, the questions leave by themselves (sent, or Later). The read that says "answered" can come back
+  // before the send is done; going Home on it would lose what Home shows next.
+  const open = useRef<Joining | null>(null)
+  if (waiting) open.current = waiting
+  const joining = open.current ?? waiting
   const plan = useMySeason()
   const asked = params.get('day'), report = params.get('report')
   const day = onJoining ? null : asked && /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : reflectionDay(plan.data)

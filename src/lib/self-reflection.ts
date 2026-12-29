@@ -189,6 +189,8 @@ export function useSendReflection() {
       client.invalidateQueries({ queryKey: mySeasonKey(user?.id) }),
       // TRAK-820: the report waiting for it opens, before the flow moves on to it.
       client.invalidateQueries({ queryKey: familyReportsKey(user?.id ?? '', true), refetchType: 'all' }),
+      // TRAK-1047: sending earns a badge.
+      client.invalidateQueries({ queryKey: ['badge-counts', user?.id] }),
     ]),
   })
 }

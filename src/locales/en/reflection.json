@@ -44,6 +44,8 @@
   "sendUnnamed": "Send to your coach",
   "sentToast": "Sent to Coach {{name}}",
   "sentToastUnnamed": "Sent to your coach",
+  "answersSent": "Answers sent to Coach {{name}}",
+  "answersSentUnnamed": "Answers sent to your coach",
   "didntSend": "Your self-reflection didn't send. Try again.",
   "open": "Open",
   "bestAt": "What are you best at?",

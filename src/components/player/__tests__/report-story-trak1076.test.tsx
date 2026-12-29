@@ -89,7 +89,7 @@ describe('TRAK-1076: turning the chapters', () => {
     const pop = await dialog()
     await user.click(within(pop).getByRole('button', { name: /Start my story/ }))
     expect(await at()).toBe('progress')
-    expect(within(pop).getByRole('heading', { name: 'Your level' })).toBeInTheDocument()
+    expect(within(pop).getByRole('heading', { name: 'Work rate' })).toBeInTheDocument()
     await user.click(within(pop).getByRole('button', { name: /^Matchdays/ }))
     expect(await at()).toBe('matchdays')
     expect(within(pop).getByText(/Palm City/)).toBeInTheDocument()

@@ -184,6 +184,7 @@ async function sendAnswers(page: Page) {
   await next()
   await page.getByRole('radio', { name: 'Scan before receiving' }).click()
   await next()
+  await next() // its match moment (TRAK-1048), left unanswered
   await page.getByRole('button', { name: 'Send to your coach' }).click()
 }
 

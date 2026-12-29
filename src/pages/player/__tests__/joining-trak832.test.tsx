@@ -3,7 +3,7 @@
  * three questions; Later leaves them on Home and in From your coach until answered; the answers go to send_reflection()
  * with no report day, and then nothing asks again. Test people are footballers (Greece, Euro 2004).
  */
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
@@ -14,9 +14,15 @@ import { SUPABASE_URL, table, rpc, rpcRows } from '../../../../tests/msw/supabas
 import { ANSWERS, nextChoices } from '@/lib/self-reflection'
 import { MORE_SKILLS } from '@/lib/skill-search'
 import { objectiveKey } from '@/lib/objective-words'
+import { momentOf } from '@/lib/match-moments'
 import { POSITIONS } from '@/lib/positions'
 import en from '@/locales/en/reflection.json'
 import el from '@/locales/el/reflection.json'
+
+vi.mock('@/lib/match-moments', async original => {
+  const real = await original<typeof import('@/lib/match-moments')>()
+  return { ...real, momentOf: vi.fn(real.momentOf) }
+})
 
 const season = (squad: string) => ({
   squad, squad_player_id: 'sq-832', coach_name: 'Otto Rehhagel', position: 'Midfielder', roles: [], also_plays: [], is_new: false,
@@ -143,6 +149,7 @@ describe('TRAK-832: joining a squad', () => {
     // The mockup's words for an idea; what is sent is the ready-made objective's own title.
     await user.click(screen.getByRole('radio', { name: 'Read the flight of a cross' }))
     await user.click(continueButton())
+    await user.click(continueButton()) // its match moment, left unanswered
 
     expect(question('Ready to share?')).toHaveFocus()
     expect(screen.getByText('My strengths')).toBeInTheDocument()
@@ -267,6 +274,7 @@ describe('TRAK-1045: the three questions in the new look', () => {
     expect(continueButton()).toBeDisabled()
     await user.click(screen.getByRole('radio', { name: 'Keep the back line together' }))
     await user.click(continueButton())
+    await user.click(continueButton()) // its match moment, left unanswered
     await user.click(screen.getByRole('button', { name: 'Send to Coach Otto Rehhagel' }))
     await waitFor(() => expect(calls[0]?.p_answers).toEqual({ objectives: [], best: ['Long passing', 'Reading the game'], hard: ['Talking on the pitch'],
       next: { title: 'Holds the line together', band: 'tactical' } }))
@@ -308,7 +316,7 @@ describe('TRAK-1045: the three questions in the new look', () => {
     await user.click(screen.getByRole('button', { name: 'Back' }))
     await user.click(screen.getByRole('button', { name: 'Back' }))
     expect(screen.getByRole('checkbox', { name: 'Throw-ins' })).toBeChecked()
-    for (let i = 0; i < 3; i++) await user.click(continueButton())
+    for (let i = 0; i < 4; i++) await user.click(continueButton()) // the last is the match moment
     await user.click(screen.getByRole('button', { name: 'Send to Coach Otto Rehhagel' }))
     await waitFor(() => expect(calls[0]?.p_answers).toEqual({ objectives: [], best: ['Throw-ins'], hard: ['Tackling'],
       next: { title: 'Steps in to win it the moment we lose it', band: 'tactical' } }))
@@ -363,6 +371,7 @@ describe('TRAK-1045: the three questions in the new look', () => {
     expect(continueButton()).toBeDisabled()
     await user.click(screen.getByRole('radio', { name: 'Press the centre backs' }))
     await user.click(continueButton())
+    await user.click(continueButton()) // its match moment, left unanswered
     await user.click(screen.getByRole('button', { name: 'Send to Coach Otto Rehhagel' }))
     // The position isn't sent: the coach sets it.
     await waitFor(() => expect(calls[0]?.p_answers).toEqual({ objectives: [], best: ['Long passing'], hard: ['Using my weaker foot'],
@@ -391,7 +400,7 @@ describe('TRAK-1045: the three questions in the new look', () => {
   })
 
   // TRAK-1046 (Player onboarding 2/11): the player checks the answers before they go.
-  const ready = async (setup: Parameters<typeof backend>[0] = {}) => {
+  const toMoment = async (setup: Parameters<typeof backend>[0] = {}) => {
     const { user, calls, saved } = await open(setup)
     await user.click(screen.getByRole('checkbox', { name: 'Long passing' }))
     await user.click(screen.getByRole('checkbox', { name: 'Tackling' }))
@@ -405,10 +414,15 @@ describe('TRAK-1045: the three questions in the new look', () => {
     }
     await user.click(screen.getByRole('radio', { name: 'Scan before receiving' }))
     await user.click(continueButton())
-    expect(question('Ready to share?')).toHaveFocus()
     const edit = (what: string) => user.click(screen.getByRole('button', { name: `Edit: ${what}` }))
     const press = (name: string) => user.click(screen.getByRole('button', { name }))
     return { user, calls, saved, edit, press }
+  }
+  const ready = async (setup: Parameters<typeof backend>[0] = {}) => {
+    const all = await toMoment(setup)
+    await all.press('Continue') // its match moment, left unanswered
+    expect(question('Ready to share?')).toHaveFocus()
+    return all
   }
   const READY = ['My strengths: Long passing, Tackling', 'What feels tricky: Reading the game: My timing', 'My first focus: Scan before receiving']
   const SEND = 'Send to Coach Otto Rehhagel'
@@ -484,7 +498,8 @@ describe('TRAK-1045: the three questions in the new look', () => {
     expect(screen.getByRole('radio', { name: 'Receiving under pressure' })).toBeChecked()
     await press('Back')
     expect(answers()).toEqual(READY)
-    // With nothing being edited, Back is the question before.
+    // With nothing being edited, Back is the match moment, then the question before.
+    await press('Back')
     await press('Back')
     expect(question('What do you want to work on?')).toBeInTheDocument()
     expect(continueButton()).toBeEnabled()
@@ -525,6 +540,94 @@ describe('TRAK-1045: the three questions in the new look', () => {
     expect(saved).toHaveLength(1)
   })
 
+  // TRAK-1048 (Player onboarding 4/11): the chosen idea as one moment in a match, only for the player.
+  const GOOD = 'Before the ball arrives', OTHER = 'After my first touch', PRIVATE = 'Your match decision stays private.'
+  const choices = () => within(screen.getByRole('list', { name: /When do you look behind you/ })).getAllByRole('button').map(choice => choice.textContent!.slice(1)).sort()
+
+  it('the match moment: the chosen idea\'s own question and two choices; both answers say why; nothing of it is sent', async () => {
+    const { calls, press } = await toMoment()
+    expect(question('Scan before receiving')).toHaveFocus()
+    expect(screen.getByText('Match moment, just for you')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Football pitch. You wear orange, your team wears white and the other team wears green.' })).toBeInTheDocument()
+    expect(screen.getByText('A teammate is about to pass to you. When do you look behind you?')).toBeInTheDocument()
+    expect(choices()).toEqual([OTHER, GOOD])
+    expect(continueButton()).toBeEnabled()
+
+    const why = 'A quick look over your shoulder gives you time to see pressure and plan your first touch.'
+    await press(OTHER)
+    expect(screen.getByRole('group', { name: 'Another option to try' })).toHaveFocus()
+    expect(screen.getByRole('group', { name: 'Another option to try' })).toHaveAccessibleDescription(why)
+    expect(screen.getByText(`You chose “${OTHER}”`)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: GOOD })).toBeNull()
+
+    await press('Try again')
+    expect(question('Scan before receiving')).toHaveFocus()
+    expect(choices()).toEqual([OTHER, GOOD])
+    await press(GOOD)
+    expect(screen.getByRole('group', { name: 'Nice read.' })).toHaveAccessibleDescription(why)
+
+    await press('Continue')
+    expect(question('Ready to share?')).toHaveFocus()
+    expect(screen.getByText(PRIVATE)).toBeInTheDocument()
+    expect(answers()).toEqual(READY)
+    // Back shows it as they left it.
+    await press('Back')
+    expect(question('Scan before receiving')).toHaveFocus()
+    expect(screen.getByRole('group', { name: 'Nice read.' })).toBeInTheDocument()
+    await press('Continue')
+    await press(SEND)
+    await waitFor(() => expect(calls).toEqual([{ p_squad_player_id: 'sq-832', p_report_day: null, p_answers: sentReady }]))
+    expect(JSON.stringify({ ...localStorage })).not.toMatch(/Before the ball|decision|moment/i)
+  })
+
+  it('the match moment is answered with the keyboard, or left; left, the last look says nothing of it', async () => {
+    const { user, press } = await toMoment()
+    await press('Continue')
+    expect(screen.queryByText(PRIVATE)).toBeNull()
+    await press('Back')
+    // From the title: the first choice, then the second.
+    await user.tab()
+    const first = document.activeElement!.textContent!.slice(1)
+    await user.tab()
+    expect([first, document.activeElement!.textContent!.slice(1)].sort()).toEqual([OTHER, GOOD])
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('group')).toHaveFocus()
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Try again' })).toHaveFocus()
+  })
+
+  it('another idea has its own match moment, not answered yet; Back from the edit keeps the first one\'s', async () => {
+    const { user, edit, press } = await toMoment()
+    await press(GOOD)
+    await press('Continue')
+    // Back from an edit that emptied the idea: the last look again, with the decision.
+    await edit('What feels tricky')
+    await user.click(screen.getByRole('radio', { name: 'Talking on the pitch' }))
+    await press('Back')
+    expect(question('Ready to share?')).toBeInTheDocument()
+    expect(screen.getByText(PRIVATE)).toBeInTheDocument()
+
+    await edit('My first focus')
+    await user.click(screen.getByRole('radio', { name: 'Win it back in midfield' }))
+    await press('Done')
+    expect(question('Ready to share?')).toBeInTheDocument()
+    expect(screen.queryByText(PRIVATE)).toBeNull()
+    await press('Back')
+    expect(question('Win it back in midfield')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Close down the ball' })).toBeInTheDocument()
+  })
+
+  it('an idea with no match moment goes from question 3 to the last look', async () => {
+    const real = vi.mocked(momentOf).getMockImplementation()!
+    vi.mocked(momentOf).mockReturnValue(undefined)
+    try {
+      const { press } = await toMoment()
+      expect(question('Ready to share?')).toHaveFocus()
+      await press('Back')
+      expect(question('What do you want to work on?')).toBeInTheDocument()
+    } finally { vi.mocked(momentOf).mockImplementation(real) }
+  })
+
   it('with no coach\'s name on file it says your coach', async () => {
     const user = userEvent.setup()
     backend({ shared: false })
@@ -535,6 +638,7 @@ describe('TRAK-1045: the three questions in the new look', () => {
     await user.click(continueButton())
     await user.click(screen.getByRole('radio', { name: 'Scan before receiving' }))
     await user.click(continueButton())
+    await user.click(continueButton()) // its match moment, left unanswered
     expect(screen.getByText('Only you and your coach can read these answers. Edit anything before you send.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Send to your coach' })).toBeEnabled()
   })
@@ -562,6 +666,7 @@ describe('TRAK-1047: the Kick-off badge comes after sending', { timeout: 20_000 
     await user.click(continueButton())
     await user.click(screen.getByRole('radio', { name: 'Scan before receiving' }))
     await user.click(continueButton())
+    await user.click(continueButton()) // its match moment, left unanswered
     await user.click(screen.getByRole('button', { name: /^Send to / }))
     return { user, ...all }
   }

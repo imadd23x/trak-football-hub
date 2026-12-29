@@ -1,0 +1,135 @@
+{
+  "libGoalkeeper0": {
+    "ask": "Your back line is high. A long ball drops behind them and you can get there first. What now?",
+    "good": "Come out early and clear it",
+    "other": "Wait on my goal line",
+    "why": "Starting a few steps off your line gets you there before their striker. If you can’t be first, stay and protect the goal.",
+    "cue": "When our back line pushes up, take a few steps off my line."
+  },
+  "libGoalkeeper1": {
+    "ask": "One defender is marked, the other has room. Who gives us a way out?",
+    "good": "The free defender",
+    "other": "The player next to their forward",
+    "why": "The free defender has time to turn. Play towards their open foot.",
+    "cue": "Before playing out, look for the defender with room to turn."
+  },
+  "libGoalkeeper2": {
+    "ask": "You catch a cross. Most of their team is still in your box and your winger is free. What’s next?",
+    "good": "Throw it out to the winger early",
+    "other": "Hold it until everyone is back",
+    "why": "Their players still have to run back, so your winger has room. Throw it in front of them, so they can run onto it.",
+    "cue": "When I catch the ball, look for a free winger first."
+  },
+  "libGoalkeeper3": {
+    "ask": "A cross is in reach and you decide to claim it. When do you call?",
+    "good": "Early, as I come out",
+    "other": "After I’ve caught it",
+    "why": "An early, clear call lets defenders know what you’re doing.",
+    "cue": "When I decide to claim a cross, call early and clearly."
+  },
+  "libDefender0": {
+    "ask": "We lose the ball and it rolls loose near you. A teammate covers behind. What now?",
+    "good": "Step in while it’s loose",
+    "other": "Give them time to turn",
+    "why": "When you have cover, moving quickly can stop an attack before it starts.",
+    "cue": "When the ball breaks loose and I have cover, step in."
+  },
+  "libDefender1": {
+    "ask": "A gap opens in their press. Your midfielder is free behind it. Where do you pass?",
+    "good": "Through the gap into midfield",
+    "other": "Back towards our corner",
+    "why": "A firm pass through that gap gets the ball past their first line of pressure.",
+    "cue": "When I see a gap in the press, look for a free midfielder."
+  },
+  "libDefender2": {
+    "ask": "Your winger cuts inside and their defender follows. Where’s the space for you?",
+    "good": "Outside them, up the wing",
+    "other": "Inside, next to the winger",
+    "why": "When the defender goes inside, the wing is empty. Run past on the outside and your winger has someone to pass to.",
+    "cue": "When our winger comes inside and I have cover, run past on the outside."
+  },
+  "libDefender3": {
+    "ask": "Your line steps up. One teammate stays deep. What could help?",
+    "good": "Call their name and point up",
+    "other": "Move without saying anything",
+    "why": "A name and a clear direction help the line move as one.",
+    "cue": "When our line moves, call out a teammate’s name and the direction."
+  },
+  "libDefender4": {
+    "ask": "A cross is about to come in. What do you check as well as the ball?",
+    "good": "The runner behind me",
+    "other": "Only the near post",
+    "why": "A shoulder check helps you get between the runner and the goal.",
+    "cue": "Before a cross comes in, check where the runner is."
+  },
+  "libDefender5": {
+    "ask": "The winger is running at you. There’s cover inside. Where do you steer them?",
+    "good": "Towards the touchline",
+    "other": "Towards the middle of goal",
+    "why": "Approach at an angle. The touchline limits where the winger can go.",
+    "cue": "As the winger comes towards me, angle my body to show them wide."
+  },
+  "libMidfielder0": {
+    "ask": "You lose the ball. You’re closest and a teammate is covering. What’s your first move?",
+    "good": "Close down the ball",
+    "other": "Wait for someone else",
+    "why": "Getting close quickly gives the other player less time to look up. Slow down as you reach them.",
+    "cue": "When we lose the ball and I have cover, close down the player on it."
+  },
+  "libMidfielder1": {
+    "ask": "A pass is coming. You’ve seen space over your right shoulder. How do you receive it?",
+    "good": "Open up towards the space",
+    "other": "Face the passer square on",
+    "why": "A half-turn lets you see the passer and your next option. Take your first touch into the space.",
+    "cue": "When the pass comes, open up and take your first touch into space."
+  },
+  "libMidfielder2": {
+    "ask": "Three defenders crowd your side. Where’s the space?",
+    "good": "Out wide on the far side",
+    "other": "Straight up this wing",
+    "why": "The far winger has room to take a touch. Look across the pitch before the ball reaches you.",
+    "cue": "When my side gets crowded, look for the winger on the far side."
+  },
+  "libMidfielder3": {
+    "ask": "A teammate is about to pass to you. When do you look behind you?",
+    "good": "Before the ball arrives",
+    "other": "After my first touch",
+    "why": "A quick look over your shoulder gives you time to see pressure and plan your first touch.",
+    "cue": "As my teammate looks up to pass, check over my shoulder."
+  },
+  "libAttacker0": {
+    "ask": "Their defender takes a heavy touch. Your team is set to press. What’s your move?",
+    "good": "Press as the ball gets away",
+    "other": "Let them settle the ball",
+    "why": "A loose touch is a chance to get close before the defender can look up.",
+    "cue": "When their defender takes a loose touch, press with my team."
+  },
+  "libAttacker1": {
+    "ask": "Your midfielder has no forward pass. There’s a gap between the lines. Where do you go?",
+    "good": "Drop into the gap",
+    "other": "Stay next to the defender",
+    "why": "Moving into the gap gives your midfielder an angle to pass. Check who’s behind you first.",
+    "cue": "When our midfielder needs an option, drop into a free space."
+  },
+  "libAttacker2": {
+    "ask": "One defender blocks your path. Their teammate is racing back. When do you attack the gap?",
+    "good": "While it’s still one on one",
+    "other": "When the second player arrives",
+    "why": "Move before the second defender arrives. Change speed when you get past the first.",
+    "cue": "When I’m one on one with space behind, change pace to go past."
+  },
+  "libAttacker3": {
+    "ask": "Your winger is about to cross. A defender stands between you and the goal. What’s your move?",
+    "good": "Sprint across them to the near post",
+    "other": "Stand still and wait for the ball",
+    "why": "Getting across the defender means you reach the ball first. Go as the winger looks up, not before.",
+    "cue": "When our winger looks up to cross, sprint across my defender to the near post."
+  },
+  "libAttacker5": {
+    "ask": "Their back line steps up. Your teammate lifts their head. How do you time your run?",
+    "good": "Start onside and run as they pass",
+    "other": "Wait until the defender turns",
+    "why": "Starting level and moving as the pass is played can give you a head start.",
+    "cue": "When the passer looks up, check the line and time my run."
+  }
+}

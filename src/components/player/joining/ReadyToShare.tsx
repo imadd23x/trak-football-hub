@@ -1,3 +1,4 @@
+import { Lock } from 'lucide-react'
 import { useNamed } from '@/components/player/ReflectionParts'
 import { useFamilyAcademy } from '@/components/trak/FamilyFrame'
 import { EditIcon } from '@/components/trak/IconAction'
@@ -12,8 +13,9 @@ import { Question } from './Question'
 export type AnswerRow = { name: string; answer: string; more?: string; onEdit: () => void }
 
 /** TRAK-1046 (Player onboarding 2/11): the last look before Send, the player's own card with the three answers on it. A
- *  pencil opens that question again. U12 and under answer with a parent, so it doesn't tell them that only the coach reads it. */
-export function ReadyToShare({ joining, rows, sending }: { joining: Joining; rows: AnswerRow[]; sending: boolean }) {
+ *  pencil opens that question again. U12 and under answer with a parent, so it doesn't tell them that only the coach reads it.
+ *  `decided`: they answered the match moment, which isn't among the answers (TRAK-1048). */
+export function ReadyToShare({ joining, rows, decided, sending }: { joining: Joining; rows: AnswerRow[]; decided: boolean; sending: boolean }) {
   const { t } = useTranslation()
   const { user, profile } = useAuth()
   const named = useNamed(joining.coach)
@@ -41,5 +43,6 @@ export function ReadyToShare({ joining, rows, sending }: { joining: Joining; row
         </li>)}
       </ul>
     </div>
+    {decided && <p className="m-0 flex items-center gap-2 text-caption text-ink-2"><Lock size={16} aria-hidden="true" className="flex-none" />{t('reflection:decisionPrivate')}</p>}
   </Question>
 }

@@ -29,6 +29,8 @@ export const JOINING = `${SELF_REFLECTION}?joining`
 export const JOINING_WELCOME = `${JOINING}&welcome`
 /** TRAK-1053: the match moment of the idea they chose, again. */
 export const MOMENT_REPLAY = `${SELF_REFLECTION}?moment`
+/** TRAK-1054: "Did you get to try it?", after training. */
+export const CHECK_IN = `${SELF_REFLECTION}?check-in`
 export const reportPath = (id: string) => `/player/development/reports/${encodeURIComponent(id)}`
 
 const coachOf = (one: FamilyReport) => {

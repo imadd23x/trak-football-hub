@@ -130,7 +130,7 @@ export type Joining = { squadPlayerId: string; squad: string; position: Position
 const joiningKey = (userId: string | undefined) => ['my-joining', userId] as const
 
 /** A coach's name to show, or null: none on file, or the "Coach" placeholder. */
-const coachName = (name: string | null | undefined) => {
+export const coachName = (name: string | null | undefined) => {
   const named = name?.trim()
   return named && named !== 'Coach' ? named : null
 }
@@ -144,7 +144,7 @@ function useSquadRows(enabled: boolean) {
     queryKey: joiningKey(user?.id),
     enabled: enabled && !!user,
     queryFn: async () => {
-      const { data, error } = await supabase.from('squad_players').select('id, age_group, position, player_reflections(report_day, next_title)')
+      const { data, error } = await supabase.from('squad_players').select('id, age_group, position, player_reflections(report_day, next_title, sent_at)')
         .eq('linked_player_id', user!.id).eq('status', 'active').order('created_at')
       if (error) throw error
       // TRAK-1049: answered, here or on another device: nothing half-finished stays on this one.
@@ -154,13 +154,18 @@ function useSquadRows(enabled: boolean) {
   })
 }
 
-/** TRAK-1053: the idea the player chose to work on when they joined, in the words it was sent. Null without one (U12 and
- *  under choose a position), or when `enabled` is false (the idp switch); undefined while it's read. */
-export function useMyIdea(enabled: boolean): string | null | undefined {
+/** TRAK-1053: the idea the player chose to work on when they joined, in the words it was sent, and when that was. */
+export type Focus = { idea: string; squadPlayerId: string; sentAt: string }
+
+/** Null without one (U12 and under choose a position), or when `enabled` is false (the idp switch); undefined while it's read. */
+export function useMyFocus(enabled: boolean): Focus | null | undefined {
   const rows = useSquadRows(enabled)
   if (!enabled) return null
   if (!rows.data) return rows.isError ? null : undefined
-  return rows.data.flatMap(row => row.player_reflections).find(sent => sent.report_day == null && sent.next_title)?.next_title ?? null
+  for (const row of rows.data) for (const sent of row.player_reflections) {
+    if (sent.report_day == null && sent.next_title) return { idea: sent.next_title, squadPlayerId: row.id, sentAt: sent.sent_at }
+  }
+  return null
 }
 
 /** The squad still waiting for the player's answers: their oldest active squad row with none. Null with none, when

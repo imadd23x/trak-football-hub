@@ -1081,7 +1081,7 @@
        "why": "They left their place to follow you. That place is now free."
       },
       {
-       "text": "Turn anyway, you practised it all week",
+       "text": "Turn anyway, you practiced it all week",
        "why": "It is a good turn with nobody there. With a marker this close, it is a lost ball."
       },
       {
@@ -1652,7 +1652,7 @@
    ],
    "minAge": 12,
    "homework": "none",
-   "care": "Practise headers only at training, with your coach. Never at home.",
+   "care": "Practice headers only at training, with your coach. Never at home.",
    "rounds": [
     {
      "id": "tec111",
@@ -1729,7 +1729,7 @@
      "ask": "What do you do?",
      "options": [
       {
-       "text": "Practise your jump, without a ball",
+       "text": "Practice your jump, without a ball",
        "why": "Timing and a good jump win headers, and both are safe at home. The headers themselves wait for training."
       },
       {
@@ -1745,7 +1745,7 @@
     {
      "id": "tec118",
      "type": "fill",
-     "line": "Heading is something you practise ___.",
+     "line": "Heading is something you practice ___.",
      "words": [
       "at training",
       "at home",
@@ -5279,7 +5279,7 @@
       },
       {
        "text": "Do more of them, a bit faster each time",
-       "why": "You practise the wobble, not the balance."
+       "why": "You practice the wobble, not the balance."
       },
       {
        "text": "Swap to your better leg",
@@ -5707,10 +5707,10 @@
       {
        "text": "You do twenty sprints with no rest",
        "right": false,
-       "why": "By the fifth one you are practising slow running."
+       "why": "By the fifth one you are practicing slow running."
       },
       {
-       "text": "You practise stopping quickly",
+       "text": "You practice stopping quickly",
        "right": true,
        "why": "Brake well and you can turn and go again."
       },
@@ -6724,7 +6724,7 @@
        "why": "Give it a few weeks. Your touch catches up with your legs."
       },
       {
-       "text": "Stop practising until it feels normal",
+       "text": "Stop practicing until it feels normal",
        "why": "It needs more easy touches, not fewer."
       },
       {
@@ -7247,7 +7247,7 @@
      "type": "call",
      "title": "No better",
      "scene": [
-      "You have practised for two weeks.",
+      "You have practiced for two weeks.",
       "You feel no better."
      ],
      "ask": "What do you do?",
@@ -7311,7 +7311,7 @@
        "why": "Bigger words, same problem. What do you do on Monday?"
       },
       {
-       "text": "\"Practise my passing every day until I am the best\"",
+       "text": "\"Practice my passing every day until I am the best\"",
        "why": "It lasts until the first busy day."
       }
      ]
@@ -7832,7 +7832,7 @@
       "Choose your corner",
       "Go, and do not change your mind"
      ],
-     "why": "Any order you practise can work. What helps is doing the same thing every time."
+     "why": "Any order you practice can work. What helps is doing the same thing every time."
     },
     {
      "id": "att053",
@@ -8014,8 +8014,8 @@
    "code": "A7",
    "area": "att",
    "name": "Use your mistakes",
-   "idea": "A mistake tells you what to practise.",
-   "why": "A mistake tells you what to practise.",
+   "idea": "A mistake tells you what to practice.",
+   "why": "A mistake tells you what to practice.",
    "good": [
     "reacts, then thinks later",
     "asks what happened",
@@ -8081,7 +8081,7 @@
        "why": "They can explain it when it is quiet."
       },
       {
-       "text": "Practise that pass again",
+       "text": "Practice that pass again",
        "right": false,
        "why": "Training is the place for that."
       }

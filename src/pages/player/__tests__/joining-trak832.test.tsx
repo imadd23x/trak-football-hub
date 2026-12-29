@@ -11,6 +11,11 @@ import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { SUPABASE_URL, table, rpc, rpcRows } from '../../../../tests/msw/supabase'
+import { ANSWERS, nextChoices } from '@/lib/self-reflection'
+import { objectiveKey } from '@/lib/objective-words'
+import { POSITIONS } from '@/lib/positions'
+import en from '@/locales/en/reflection.json'
+import el from '@/locales/el/reflection.json'
 
 const season = (squad: string) => ({
   squad, squad_player_id: 'sq-832', coach_name: 'Otto Rehhagel', position: 'Midfielder', roles: [], also_plays: [], is_new: false,
@@ -19,7 +24,7 @@ const season = (squad: string) => ({
 })
 
 let n = 0
-function backend({ squad = 'U16', shared = true, idp = true, consent = false, tasks = [] as Record<string, unknown>[] } = {}) {
+function backend({ squad = 'U16', shared = true, idp = true, consent = false, position = 'Midfielder' as string | null, tasks = [] as Record<string, unknown>[] } = {}) {
   const me = { id: `player-832-${++n}` }
   signInAs(me)
   const calls: Record<string, unknown>[] = []
@@ -31,7 +36,7 @@ function backend({ squad = 'U16', shared = true, idp = true, consent = false, ta
     http.get(`${SUPABASE_URL}/rest/v1/squad_players`, ({ request }) => {
       if (new URL(request.url).searchParams.get('select')?.includes('player_reflections')) reads.push('joining')
       return HttpResponse.json([{ id: 'sq-832', coach_user_id: 'coach-832', age_group: squad,
-      position: 'Midfielder', status: 'active', created_at: '2026-12-14T08:00:00Z', player_reflections: answers }])
+      position, status: 'active', created_at: '2026-12-14T08:00:00Z', player_reflections: answers }])
     }),
     table('matches', []), table('coach_assessments', []), table('game_for_family', []), table('game_review_for_family', []),
     table('game_for_player', []), table('event_absences', []), table('report_for_player', []), table('report_for_family', []),
@@ -48,6 +53,9 @@ function backend({ squad = 'U16', shared = true, idp = true, consent = false, ta
 }
 
 afterEach(() => { cleanup(); localStorage.clear() })
+
+const question = (name: string) => screen.getByRole('heading', { name })
+const continueButton = () => screen.getByRole('button', { name: 'Continue' })
 
 describe('TRAK-832: joining a squad', () => {
   // TRAK-833 (IDP 23/27): the coach's Remind on joining names the squad row; it rings the bell and opens the questions.
@@ -75,7 +83,7 @@ describe('TRAK-832: joining a squad', () => {
     expect(window.location.search).toBe('?joining&welcome')
     const questions = screen.getByRole('region', { name: 'Coach Otto Rehhagel wants to know' })
     expect(within(questions).getAllByRole('listitem').map(item => item.textContent))
-      .toEqual(['1What are you best at?', '2What do you find hard, or stay away from?', '3What do you want to work on?'])
+      .toEqual(['1What are you best at?', '2What feels tricky?', '3What do you want to work on?'])
     await user.click(screen.getByRole('button', { name: 'Later' }))
     await waitFor(() => expect(window.location.pathname).toBe('/player/home'))
 
@@ -102,20 +110,24 @@ describe('TRAK-832: joining a squad', () => {
     await user.click(within(ask).getByRole('button', { name: 'Start' }))
     await waitFor(() => expect(window.location.search).toBe('?joining'))
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'What are you best at?' })).toBeInTheDocument()
-    expect(screen.getByText('1 of 4')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Long passing' }))
-    await user.click(screen.getByRole('button', { name: 'Next' }))
-    expect(screen.getByRole('heading', { level: 1, name: 'What do you find hard, or stay away from?' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Going up for headers' }))
-    await user.type(screen.getByLabelText('Why?'), 'Taller players')
-    await user.click(screen.getByRole('button', { name: 'Next' }))
-    expect(screen.getByRole('heading', { level: 1, name: 'What do you want to work on?' })).toBeInTheDocument()
-    expect(screen.getByText('This season')).toBeInTheDocument()
-    await user.click(screen.getByRole('radio', { name: /Wins their headers/ }))
-    await user.click(screen.getByRole('button', { name: 'Next' }))
+    expect(await screen.findByRole('heading', { name: 'What are you best at?' })).toBeInTheDocument()
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', 'Question 1 of 3')
+    expect(continueButton()).toBeDisabled()
+    await user.click(screen.getByRole('checkbox', { name: 'Long passing' }))
+    await user.click(continueButton())
+    expect(question('What feels tricky?')).toHaveFocus()
+    expect(screen.getByText('Only you and Coach Otto Rehhagel will see your answers.')).toBeInTheDocument()
+    expect(screen.queryByLabelText(/What makes it tricky/)).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'More skills' }))
+    await user.click(screen.getByRole('radio', { name: 'Going up for headers' }))
+    await user.type(screen.getByLabelText('What makes it tricky? (optional)'), 'Taller players')
+    await user.click(continueButton())
+    expect(question('What do you want to work on?')).toBeInTheDocument()
+    // The mockup's words for an idea; what is sent is the ready-made objective's own title.
+    await user.click(screen.getByRole('radio', { name: 'Read the flight of a cross' }))
+    await user.click(continueButton())
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Send it to Coach Otto Rehhagel' })).toBeInTheDocument()
+    expect(question('Send it to Coach Otto Rehhagel')).toBeInTheDocument()
     expect(screen.getByText('Best at')).toBeInTheDocument()
     expect(screen.queryByText(/reads this before your report/)).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Send to Coach Otto Rehhagel' }))
@@ -139,14 +151,18 @@ describe('TRAK-832: joining a squad', () => {
     const questions = await screen.findByRole('region', { name: 'Your coach wants to know' }, { timeout: 8000 })
     expect(within(questions).getAllByRole('listitem').at(-1)).toHaveTextContent('Where do you want to play next?')
     await user.click(screen.getByRole('button', { name: 'Start' }))
-    expect(await screen.findByText('With a parent, select up to 3')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Scoring goals' }))
-    await user.click(screen.getByRole('button', { name: 'Next' }))
-    await user.click(screen.getByRole('button', { name: 'Heading' }))
-    await user.click(screen.getByRole('button', { name: 'Next' }))
+    expect(await screen.findByText('With a parent, question 1 of 3')).toBeInTheDocument()
+    await user.click(screen.getByRole('checkbox', { name: 'Scoring goals' }))
+    await user.click(continueButton())
+    // A parent answers with them, so the screen doesn't say that only the coach sees it; and no why.
+    expect(screen.queryByText(/will see your answers/)).toBeNull()
+    await user.click(screen.getByRole('radio', { name: 'Heading' }))
+    expect(screen.queryByLabelText(/What makes it tricky/)).toBeNull()
+    await user.click(continueButton())
+    expect(question('Where do you want to play next?')).toBeInTheDocument()
     await user.click(screen.getByRole('radio', { name: 'Defender' }))
-    await user.click(screen.getByRole('button', { name: 'Next' }))
-    expect(screen.getByRole('heading', { level: 1, name: 'Send it to your coach' })).toBeInTheDocument()
+    await user.click(continueButton())
+    expect(question('Send it to your coach')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Send to your coach' }))
     await waitFor(() => expect(calls[0]).toEqual({ p_squad_player_id: 'sq-832', p_report_day: null,
       p_answers: { objectives: [], best: ['Scoring goals'], hard: ['Heading'], where: 'Defender' } }))
@@ -166,5 +182,164 @@ describe('TRAK-832: joining a squad', () => {
     await waitFor(() => expect(window.location.pathname).toBe('/player/home'), { timeout: 8000 })
     expect(await screen.findByRole('heading', { name: 'Your season' })).toBeInTheDocument()
     expect(screen.queryByText(/about your game/i)).toBeNull()
+  })
+})
+
+describe('TRAK-1045: the three questions in the new look', () => {
+  const open = async (setup: Parameters<typeof backend>[0] = {}) => {
+    const user = userEvent.setup()
+    const { calls } = backend(setup)
+    renderApp('/player/home/self-reflection?joining')
+    await screen.findByRole('heading', { name: 'What are you best at?' }, { timeout: 8000 })
+    return { user, calls }
+  }
+  const picks = (role: 'checkbox' | 'radio') => screen.getAllByRole(role).map(pick => pick.closest('label')!.textContent)
+
+  it('six answers first and the rest behind More skills; a picked one stays when they fold', async () => {
+    const { user } = await open()
+    expect(picks('checkbox')).toEqual(['Playing forward', 'Long passing', 'Reading the game', 'Receiving under pressure', 'Tackling', 'Dribbling at a defender'])
+    await user.click(screen.getByRole('button', { name: 'More skills' }))
+    expect(picks('checkbox')).toHaveLength(ANSWERS.length)
+    await user.click(screen.getByRole('checkbox', { name: 'Shooting' }))
+    await user.click(screen.getByRole('button', { name: 'Show fewer' }))
+    expect(picks('checkbox')).toHaveLength(7)
+    expect(screen.getByRole('checkbox', { name: 'Shooting' })).toBeChecked()
+  })
+
+  it('up to three strengths, counted; the fourth is off until one is taken back', async () => {
+    const { user } = await open()
+    expect(screen.getByText('0 of 3')).toBeInTheDocument()
+    for (const name of ['Playing forward', 'Long passing', 'Tackling']) await user.click(screen.getByRole('checkbox', { name }))
+    expect(screen.getByText('3 of 3')).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: 'Reading the game' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Add my own' })).toBeDisabled()
+    await user.click(screen.getByRole('checkbox', { name: 'Tackling' }))
+    expect(screen.getByRole('checkbox', { name: 'Reading the game' })).toBeEnabled()
+  })
+
+  it('one tricky thing, never a strength; still six to choose from', async () => {
+    const { user } = await open()
+    await user.click(screen.getByRole('checkbox', { name: 'Long passing' }))
+    await user.click(continueButton())
+    expect(picks('radio')).toHaveLength(6)
+    await user.click(screen.getByRole('button', { name: 'More skills' }))
+    expect(screen.queryByRole('radio', { name: 'Long passing' })).toBeNull()
+    await user.click(screen.getByRole('radio', { name: '1v1 defending' }))
+    await user.click(screen.getByRole('radio', { name: 'Talking on the pitch' }))
+    expect(screen.getByRole('radio', { name: '1v1 defending' })).not.toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Talking on the pitch' })).toBeChecked()
+  })
+
+  it('a tricky thing that becomes a strength has to be answered again, and so has the idea it brought', async () => {
+    const { user, calls } = await open()
+    await user.click(screen.getByRole('checkbox', { name: 'Long passing' }))
+    await user.click(continueButton())
+    await user.click(screen.getByRole('radio', { name: 'Reading the game' }))
+    await user.click(continueButton())
+    await user.click(screen.getByRole('radio', { name: 'Scan before receiving' }))
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+    expect(screen.getByRole('checkbox', { name: 'Long passing' })).toBeChecked()
+    await user.click(screen.getByRole('checkbox', { name: 'Reading the game' }))
+    await user.click(continueButton())
+    expect(continueButton()).toBeDisabled()
+    await user.click(screen.getByRole('radio', { name: 'Talking on the pitch' }))
+    await user.click(continueButton())
+    expect(continueButton()).toBeDisabled()
+    await user.click(screen.getByRole('radio', { name: 'Keep the back line together' }))
+    await user.click(continueButton())
+    await user.click(screen.getByRole('button', { name: 'Send to Coach Otto Rehhagel' }))
+    await waitFor(() => expect(calls[0]?.p_answers).toEqual({ objectives: [], best: ['Long passing', 'Reading the game'], hard: ['Talking on the pitch'],
+      next: { title: 'Holds the line together', band: 'tactical' } }))
+  })
+
+  it('their own words on both questions; one already a strength is refused, in words', async () => {
+    const { user, calls } = await open()
+    await user.click(screen.getByRole('button', { name: 'Add my own' }))
+    await user.type(screen.getByLabelText('Add a skill'), '  Free   kicks ')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    expect(screen.getByRole('checkbox', { name: 'Free kicks' })).toBeChecked()
+    await user.click(continueButton())
+    await user.click(screen.getByRole('button', { name: 'Add my own' }))
+    await user.type(screen.getByLabelText('Add a skill'), 'free kicks')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('You already picked that as a strength.')
+    expect(continueButton()).toBeDisabled()
+    await user.clear(screen.getByLabelText('Add a skill'))
+    // A skill on the list, typed, is that skill.
+    await user.type(screen.getByLabelText('Add a skill'), 'tackling')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    expect(screen.getByRole('radio', { name: 'Tackling' })).toBeChecked()
+    await user.click(continueButton())
+    expect(screen.getByRole('radio', { name: 'Step in to win it back' })).toHaveAccessibleDescription('From your answer: Tackling')
+    expect(screen.getByRole('radio', { name: 'Win it back in midfield' })).toHaveAccessibleDescription('For midfielders')
+    await user.click(screen.getByRole('radio', { name: 'Step in to win it back' }))
+    await user.click(continueButton())
+    await user.click(screen.getByRole('button', { name: 'Send to Coach Otto Rehhagel' }))
+    await waitFor(() => expect(calls[0]?.p_answers).toEqual({ objectives: [], best: ['Free kicks'], hard: ['Tackling'],
+      next: { title: 'Steps in to win it the moment we lose it', band: 'tactical' } }))
+  })
+
+  it('no position from the coach: asks where they play before question 3, only to choose the ideas', async () => {
+    const { user, calls } = await open({ position: null })
+    await user.click(screen.getByRole('checkbox', { name: 'Long passing' }))
+    await user.click(continueButton())
+    await user.click(screen.getByRole('radio', { name: 'Using my weaker foot' }))
+    await user.click(continueButton())
+    expect(question('Where do you play?')).toHaveFocus()
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', 'Question 3 of 3')
+    expect(screen.getAllByRole('radio').map(radio => radio.textContent)).toEqual(['Goalkeeper', 'Defender', 'Midfielder', 'Attacker'])
+    expect(continueButton()).toBeDisabled()
+    await user.click(screen.getByRole('radio', { name: 'Goalkeeper' }))
+    await user.click(continueButton())
+    expect(question('What do you want to work on?')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Play out from the back' })).toHaveAccessibleDescription('For goalkeepers')
+    expect(screen.queryByRole('radio', { name: 'Win it back in midfield' })).toBeNull()
+    await user.click(screen.getByRole('radio', { name: 'Play out from the back' }))
+
+    // Back asks it again with the answer kept; another position brings other ideas, so one is chosen again.
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+    expect(screen.getByRole('radio', { name: 'Goalkeeper' })).toBeChecked()
+    await user.click(continueButton())
+    expect(screen.getByRole('radio', { name: 'Play out from the back' })).toBeChecked()
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+    await user.click(screen.getByRole('radio', { name: 'Attacker' }))
+    await user.click(continueButton())
+    expect(continueButton()).toBeDisabled()
+    await user.click(screen.getByRole('radio', { name: 'Press the centre backs' }))
+    await user.click(continueButton())
+    await user.click(screen.getByRole('button', { name: 'Send to Coach Otto Rehhagel' }))
+    // The position isn't sent: the coach sets it.
+    await waitFor(() => expect(calls[0]?.p_answers).toEqual({ objectives: [], best: ['Long passing'], hard: ['Using my weaker foot'],
+      next: { title: 'Presses their centre backs first', band: 'tactical' } }))
+  })
+
+  it('U12 and under are never asked where they play', async () => {
+    const { user } = await open({ squad: 'U12', position: null })
+    await user.click(screen.getByRole('checkbox', { name: 'Scoring goals' }))
+    await user.click(continueButton())
+    await user.click(screen.getByRole('radio', { name: 'Heading' }))
+    await user.click(continueButton())
+    expect(question('Where do you want to play next?')).toBeInTheDocument()
+  })
+
+  it('Later goes Home from any question', async () => {
+    const user = userEvent.setup()
+    const { me } = backend()
+    // Home doesn't open the welcome again.
+    localStorage.setItem(`trak:family-news-opened:${me.id}`, JSON.stringify({ [`${me.id}:welcome:sq-832`]: 1 }))
+    renderApp('/player/home/self-reflection?joining')
+    await screen.findByRole('heading', { name: 'What are you best at?' }, { timeout: 8000 })
+    await user.click(screen.getByRole('button', { name: 'Later' }))
+    await waitFor(() => expect(window.location.pathname).toBe('/player/home'))
+    expect(await screen.findByRole('region', { name: 'Tell Coach Otto Rehhagel about your game' })).toBeInTheDocument()
+  })
+
+  it('every idea a player can be shown has its words, in both languages', () => {
+    const shown = new Set([...POSITIONS.map(p => p.value), null].flatMap(position => [...ANSWERS, 'own:Throw-ins'].flatMap(answer =>
+      nextChoices([answer], position, []).map(choice => `i_${objectiveKey(choice.title)}`))))
+    expect([...shown].filter(key => !(key in en) || !(key in el))).toEqual([])
+    // And none that nobody can be shown.
+    expect(Object.keys(en).filter(key => key.startsWith('i_') && !shown.has(key))).toEqual([])
   })
 })

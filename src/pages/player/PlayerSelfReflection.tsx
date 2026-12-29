@@ -1,7 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { ChevronLeft } from 'lucide-react'
-import { toast } from 'sonner'
 import { LoadError, MobileShell } from '@/components/trak'
 import { Button } from '@/components/arc/button/button'
 import { ChipGroup } from '@/components/arc/chip-group/chip-group'
@@ -9,44 +8,35 @@ import { Input } from '@/components/arc/input/input'
 import { RadioCards } from '@/components/arc/radio-cards/radio-cards'
 import { Textarea } from '@/components/arc/textarea/textarea'
 import { SectionLabel } from '@/components/trak/standard/SectionLabel'
-import { ReflectionOutline, WelcomeOutline } from '@/components/player/PlayerOutlines'
+import { JoiningOutline, ReflectionOutline, WelcomeOutline } from '@/components/player/PlayerOutlines'
+import { JoiningFlow } from '@/components/player/joining/JoiningFlow'
+import { LessonScreen } from '@/components/player/play-it-right/LessonScreen'
+import { NEXT_POSITIONS, PositionCards, ReflectionSummary, SUMMARY_LABEL, SUMMARY_ROW, useNamed, useSubmitReflection } from '@/components/player/ReflectionParts'
 import { useFamilyFeatureState } from '@/components/trak/parked'
-import { useFamilyAcademy } from '@/components/trak/FamilyFrame'
 import { PROGRESS_TONE } from '@/components/player/ObjectivePath'
 import { reportPath } from '@/components/player/SelfReflectionCard'
-import { FirstBadge } from '@/components/player/Badges'
-import { useAuth } from '@/contexts/AuthContext'
-import { markOpened } from '@/lib/games/news'
 import { useMySeason, type MyObjective, type MySeason } from '@/lib/my-season'
 import { PROGRESS_OPTIONS, progressLabel, type Progress } from '@/lib/objective-progress'
 import { shownObjective } from '@/lib/objective-words'
 import { isPosition, type Position } from '@/lib/positions'
 import { AREA_WORD, youngSquad } from '@/lib/rating-areas'
 import { reportDate } from '@/lib/player-report'
-import { ANSWERS, YOUNG_ANSWERS, nextChoices, nextPeriod, reflectionDay, useJoining, useMyReflections, useSendReflection, type Band, type Joining,
+import { ANSWERS, YOUNG_ANSWERS, nextChoices, nextPeriod, reflectionDay, useJoining, useMyReflections, type Band,
   type ReflectionAnswers, OWN, answerWord } from '@/lib/self-reflection'
 import { useTranslation } from '@/lib/i18n'
 import { listLine } from '@/lib/list-line'
-import { CARD_EDGE, TextButton } from '@/components/trak/standard'
+import { TextButton } from '@/components/trak/standard'
 
 /* TRAK-819 (IDP 9/27, index TRAK-810): the self-reflection, one question a screen (IDP v7 mockup): a word for each open
    objective, what went best, what was hard (and why, from U13), what to work on next (U12 and under: where to play
    next), then Send. A U12 player answers with a parent, on the child's own login. Only with the idp switch on, for the
    report day Home is asking about; sent once, it goes back to Home.
-   TRAK-832 (IDP 22/27): `?joining` asks a squad's three questions on joining instead (no objectives, no report day),
-   after the welcome with `&welcome`, which Home opens once per squad. */
+   TRAK-832 (IDP 22/27): `?joining` asks a squad's three questions on joining instead (JoiningFlow, TRAK-1045), after the
+   welcome with `&welcome`, which Home opens once per squad. */
 
 const HOME = '/player/home'
-const POSITION_ORDER: Position[] = ['Attacker', 'Midfielder', 'Defender', 'Goalkeeper']
-const POSITION_WORD = {
-  Goalkeeper: 'coachSquad:positionGoalkeeper', Defender: 'coachSquad:positionDefender', Midfielder: 'coachSquad:positionMidfielder', Attacker: 'coachSquad:positionAttacker',
-} as const satisfies Record<Position, string>
-/** The lines that name the coach, each with its unnamed form for a coach with no name on file. */
-type Named = 'readsBefore' | 'sendTitle' | 'send' | 'sentToast'
 
 type Step = { kind: 'objective'; objective: MyObjective; n: number } | { kind: 'best' | 'hard' | 'next' | 'where' | 'send' }
-/** Who answers: the season plan, or on joining their squad row. */
-type Asker = Pick<MySeason, 'squad_player_id' | 'squad' | 'position' | 'coach_name' | 'objectives'>
 
 /** The four steps of a word, filled to the word, as the objective's path draws them. */
 function WordSteps({ word }: { word: Progress }) {
@@ -66,13 +56,10 @@ function Question({ eyebrow, title, children }: { eyebrow?: string; title: strin
   </section>
 }
 
-/** `day` null: the questions on joining, with no next period. */
-function Flow({ plan, day, after, done }: { plan: Asker; day: string | null; after: { from: string; to: string } | null; done: string }) {
+function Flow({ plan, day, after, done }: { plan: MySeason; day: string; after: { from: string; to: string } | null; done: string }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const send = useSendReflection()
   const young = youngSquad(plan.squad)
-  const joining = day === null
   const open = plan.objectives.filter(o => o.status === 'open')
   const steps: Step[] = [...open.map((objective, i) => ({ kind: 'objective' as const, objective, n: i + 1 })),
     { kind: 'best' }, { kind: 'hard' }, { kind: young ? 'where' : 'next' }, { kind: 'send' }]
@@ -85,16 +72,15 @@ function Flow({ plan, day, after, done }: { plan: Asker; day: string | null; aft
   const [next, setNext] = useState<number | null>(null)
   const [where, setWhere] = useState<Position | null>(null)
   const step = steps[at]
-  const coach = plan.coach_name?.trim()
-  const named = (key: Named): string => (coach ? t(`reflection:${key}`, { name: coach }) : t(`reflection:${key}Unnamed`))
+  const named = useNamed(plan.coach_name)
+  const { submit, sending } = useSubmitReflection(plan.coach_name, done)
   const eyebrow = (text?: string) => listLine([young && t('reflection:withParent'), text]) || undefined
   const keys = young ? YOUNG_ANSWERS : ANSWERS
   const label = answerWord
   const choices = nextChoices(picked.hard, isPosition(plan.position) ? plan.position : null, open.map(o => o.title))
   const choice = next == null ? null : choices[next] ?? null
   const bandWord = (band: Band) => t(AREA_WORD[band])
-  const question = { best: t(joining ? 'reflection:bestAt' : young ? 'reflection:enjoyedMost' : 'reflection:wentBest'),
-    hard: t(joining ? 'reflection:hardOrAvoid' : young ? 'reflection:feltTricky' : 'reflection:foundHard') }
+  const question = { best: t(young ? 'reflection:enjoyedMost' : 'reflection:wentBest'), hard: t(young ? 'reflection:feltTricky' : 'reflection:foundHard') }
   const nextButton = (ready: boolean) => <div><Button disabled={!ready} onClick={() => setAt(at + 1)}>{t('reflection:next')}</Button></div>
 
   const pick = (kind: 'best' | 'hard', values: string[]) => {
@@ -115,10 +101,6 @@ function Flow({ plan, day, after, done }: { plan: Asker; day: string | null; aft
     objectives: open.map(o => ({ objective_id: o.id, word: words[o.id] })),
     best: picked.best.map(label), hard: picked.hard.map(label),
     ...(young ? { where: where! } : { next: { title: choice!.title, band: choice!.band }, why: why.trim() || undefined }),
-  })
-  const submit = () => send.mutate({ squadPlayerId: plan.squad_player_id, reportDay: day, answers: answers() }, {
-    onSuccess: () => { toast(named('sentToast')); navigate(done, { replace: true }) },
-    onError: () => toast(t('reflection:didntSend')),
   })
 
   const chips = (kind: 'best' | 'hard') => <>
@@ -157,8 +139,8 @@ function Flow({ plan, day, after, done }: { plan: Asker; day: string | null; aft
       {nextButton(picked.hard.length > 0)}
     </Question>
   } else if (step.kind === 'next') {
-    body = <Question eyebrow={joining ? t('reflection:thisSeason') : after ? t('reflection:nextPeriod', { from: reportDate(after.from), to: reportDate(after.to) }) : undefined}
-      title={t(joining ? 'reflection:workOn' : 'reflection:workOnNext')}>
+    body = <Question eyebrow={after ? t('reflection:nextPeriod', { from: reportDate(after.from), to: reportDate(after.to) }) : undefined}
+      title={t('reflection:workOnNext')}>
       <RadioCards aria-labelledby="reflection-question" layout="list" value={next == null ? null : String(next)}
         options={choices.map((c, i) => ({ value: String(i), label: c.title,
           description: c.fromAnswers ? t('reflection:fromYourAnswers', { band: bandWord(c.band) }) : bandWord(c.band) }))}
@@ -167,33 +149,18 @@ function Flow({ plan, day, after, done }: { plan: Asker; day: string | null; aft
     </Question>
   } else if (step.kind === 'where') {
     body = <Question eyebrow={eyebrow(t('reflection:nextTime'))} title={t('reflection:whereNext')}>
-      <RadioCards aria-labelledby="reflection-question" layout="grid" minColumnWidth={140} value={where}
-        options={POSITION_ORDER.map(p => ({ value: p, label: t(POSITION_WORD[p]) }))} onValueChange={value => setWhere(value as Position)} />
+      <PositionCards labelledBy="reflection-question" order={NEXT_POSITIONS} value={where} onChange={setWhere} />
       {nextButton(!!where)}
     </Question>
   } else {
-    const row = 'grid gap-2 px-5 py-4'
-    const lab = 'm-0 text-caption text-ink-3'
-    const chipList = (values: string[]) => <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-      {values.map(v => <li key={v} className="rounded-full border border-line px-3 py-1 text-caption text-ink">{label(v)}</li>)}
-    </ul>
-    body = <Question eyebrow={eyebrow(joining ? undefined : named('readsBefore'))} title={named('sendTitle')}>
-      <div className={`${CARD_EDGE} divide-y divide-line`}>
-        {open.map(o => <div key={o.id} className={row}>
+    body = <Question eyebrow={eyebrow(named('readsBefore'))} title={named('sendTitle')}>
+      <ReflectionSummary young={young} best={picked.best} hard={picked.hard} why={why} next={young ? where! : { band: choice!.band, words: choice!.title }}>
+        {open.map(o => <div key={o.id} className={SUMMARY_ROW}>
           <p className="m-0 text-body font-medium text-ink">{shownObjective(o.title)}</p>
-          <p className={lab}>{t('reflection:youSaid', { word: progressLabel(words[o.id]) })}</p>
+          <p className={SUMMARY_LABEL}>{t('reflection:youSaid', { word: progressLabel(words[o.id]) })}</p>
         </div>)}
-        <div className={row}><p className={lab}>{t(joining ? 'reflection:summaryBestAt' : young ? 'reflection:summaryEnjoyed' : 'reflection:summaryBest')}</p>{chipList(picked.best)}</div>
-        <div className={row}>
-          <p className={lab}>{t(young ? 'reflection:summaryTricky' : 'reflection:summaryHard')}</p>{chipList(picked.hard)}
-          {!young && why.trim() && <blockquote className="m-0 border-l-2 border-line pl-3 text-body text-ink-2">{why.trim()}</blockquote>}
-        </div>
-        <div className={row}>
-          <p className={lab}>{young ? t('reflection:nextTime') : t('reflection:summaryNext', { band: bandWord(choice!.band) })}</p>
-          <p className="m-0 text-body font-medium text-ink">{young ? t(POSITION_WORD[where!]) : choice!.title}</p>
-        </div>
-      </div>
-      <div><Button loading={send.isPending} onClick={submit}>{named('send')}</Button></div>
+      </ReflectionSummary>
+      <div><Button loading={sending} onClick={() => submit(plan.squad_player_id, day, answers())}>{named('send')}</Button></div>
     </Question>
   }
 
@@ -214,50 +181,11 @@ function Flow({ plan, day, after, done }: { plan: Asker; day: string | null; aft
   </div>
 }
 
-/** TRAK-832: the welcome to a squad, its first time: the coach's three questions, Start, and Later back to Home. */
-function Welcome({ joining, onStart }: { joining: Joining; onStart: () => void }) {
-  const { t } = useTranslation()
-  const navigate = useNavigate()
-  const { user, profile } = useAuth()
-  const first = profile?.full_name?.trim().split(/\s+/)[0]
-  // "Crescent Park U16": the academy's name, read as the side menu reads it.
-  const squad = [useFamilyAcademy('player')?.name?.trim(), joining.squad].filter(Boolean).join(' ')
-  const questions = ['reflection:bestAt', 'reflection:hardOrAvoid', youngSquad(joining.squad) ? 'reflection:whereNext' : 'reflection:workOn'] as const
-  useEffect(() => { if (user) markOpened(user.id, user.id, 'welcome', joining.squadPlayerId) }, [user, joining.squadPlayerId])
-  return <div className="grid gap-6">
-    <FirstBadge />
-    <h1 className="m-0 py-6 text-center font-kit kit-card leading-none text-ink">
-      {first ? t('reflection:welcome', { squad, name: first }) : t('reflection:welcomeSquad', { squad })}
-    </h1>
-    <section aria-labelledby="joining-questions" className={CARD_EDGE}>
-      <h2 id="joining-questions" className="m-0 px-5 pb-2 pt-4 text-caption font-normal text-ink-3">
-        {joining.coach ? t('reflection:wantsToKnow', { name: joining.coach }) : t('reflection:wantsToKnowUnnamed')}
-      </h2>
-      <ol className="m-0 list-none divide-y divide-line p-0">
-        {questions.map((key, i) => <li key={key} className="flex items-center gap-3 px-5 py-4">
-          <span aria-hidden="true" className="grid size-7 flex-none place-items-center rounded-full bg-raised text-caption font-semibold text-ink-2">{i + 1}</span>
-          <span className="text-body font-medium text-ink">{t(key)}</span>
-        </li>)}
-      </ol>
-    </section>
-    <div className="grid gap-2">
-      <Button onClick={onStart}>{t('reflection:start')}</Button>
-      <Button variant="ghost" onClick={() => navigate(HOME, { replace: true })}>{t('reflection:later')}</Button>
-    </div>
-  </div>
-}
-
-function JoiningFlow({ joining, welcome }: { joining: Joining; welcome: boolean }) {
-  const [intro, setIntro] = useState(welcome)
-  if (intro) return <Welcome joining={joining} onStart={() => setIntro(false)} />
-  return <Flow plan={{ squad_player_id: joining.squadPlayerId, squad: joining.squad, position: joining.position, coach_name: joining.coach ?? '', objectives: [] }}
-    day={null} after={null} done={HOME} />
-}
-
 /** TRAK-820: from a report's lock, `?day=` is that report's day and `&report=` the report, which opens once it's sent. */
 export default function PlayerSelfReflection() {
   const { t } = useTranslation()
   const { on: idp, known } = useFamilyFeatureState('idp')
+  const navigate = useNavigate()
   const [params] = useSearchParams()
   const onJoining = params.has('joining')
   const joining = useJoining(idp && onJoining)
@@ -270,7 +198,8 @@ export default function PlayerSelfReflection() {
   // TRAK-990: with the switch off, or a read that failed, the page doesn't stay an outline.
   if (known && !idp) return <Navigate to={HOME} replace />
   if (onJoining) {
-    if (!idp || joining === undefined) return shell(params.has('welcome') ? <WelcomeOutline /> : <ReflectionOutline />)
+    if (!idp || joining === undefined) return shell(params.has('welcome') ? <WelcomeOutline />
+      : <LessonScreen open title={t('reflection:aboutYourGame')} onLeave={() => navigate(HOME, { replace: true })}><JoiningOutline /></LessonScreen>)
     return joining ? shell(<JoiningFlow joining={joining} welcome={params.has('welcome')} />) : <Navigate to={HOME} replace />
   }
   const failed = !plan.data && plan.isError ? plan : day && !sent.data && sent.isError ? sent : null

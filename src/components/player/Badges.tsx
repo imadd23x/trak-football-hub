@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { Link } from 'react-router-dom'
-import { ChevronRight } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Award, ChevronRight } from 'lucide-react'
+import { format, isValid, parseISO } from 'date-fns'
 import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { Button } from '@/components/arc/button/button'
 import { headLink } from '@/components/player/HomeLook'
-import { Section } from '@/components/player/Section'
+import { Section, type SectionRead } from '@/components/player/Section'
+import { useArrived } from '@/components/trak/Outline'
 import { familyH2 } from '@/components/trak/FamilyPage'
 import { useFamilyFeature } from '@/components/trak/parked'
 import { useAuth } from '@/contexts/AuthContext'
@@ -17,7 +19,9 @@ import { BADGE_EDGE, BADGE_METAL } from '@/lib/fixed-colours'
 import { markOpened, openedAt } from '@/lib/games/news'
 import { frontNow, pinFront, pinsWork, turnPin } from '@/components/player/badge-pin'
 import { Reveal } from '@/components/player/play-it-right/Reveal'
-import { useTranslation } from '@/lib/i18n'
+import { dateLocale, useTranslation } from '@/lib/i18n'
+import { canonicalAwardType, useAwardName, usePlayerAwards, type PlayerAward } from '@/lib/player-awards'
+import type { PlayerMatch } from '@/lib/player-matches'
 import { CARD, CARD_EDGE, RowButton } from '@/components/trak/standard'
 
 /* TRAK-835 (IDP 25/27, index TRAK-810): the badges on My card and Home, where the academy's badges switch is on (the
@@ -27,7 +31,7 @@ import { CARD, CARD_EDGE, RowButton } from '@/components/trak/standard'
    its badges the lesson earned (TRAK-1021). */
 
 const badgeArt = import.meta.glob<string>(
-  ['./badge-art/*.webp', './badge-art/monthly/*.webp'],
+  ['./badge-art/*.webp', './badge-art/monthly/*.webp', './badge-art/awards/*.webp'],
   { eager: true, import: 'default', query: '?url&no-inline' },
 )
 
@@ -39,9 +43,9 @@ const name = (badge: Badge) => `badges:${badge.id}_name` as 'badges:kickoff_name
 /** TRAK-887: the premium pin (badge-pin.ts), turning where `turn` asks and motion is allowed, else its still front;
  *  the flat artwork where pins can't be drawn. The same pin in both states, with a muted metal finish until earned. */
 function BadgeMark({ badge, on = true, size = 72, turn, lazy, date }: {
-  badge: Badge; on?: boolean; size?: number; turn?: boolean; lazy?: boolean; date?: readonly number[]
+  badge: { id: string; set: Badge['set'] | 'awards' }; on?: boolean; size?: number; turn?: boolean; lazy?: boolean; date?: readonly number[]
 }) {
-  const folder = badge.set === 'month' ? './badge-art/monthly' : './badge-art'
+  const folder = badge.set === 'month' ? './badge-art/monthly' : badge.set === 'awards' ? './badge-art/awards' : './badge-art'
   const src = badgeArt[`${folder}/${badge.id}.webp`]
   const centreTop = centreMarkTop[badge.id]
   const [loadedArt, setLoadedArt] = useState<string>()
@@ -140,7 +144,7 @@ function BadgeSheet({ badge, counts, onClose, returnFocusTo }: { badge: Badge | 
   const on = !!badge && earned(badge, counts)
   const steps = badge ? stepsOf(badge, counts) : []
   const need = (by: Step['by']) => steps.find(step => step.by === by)?.of
-  return <BottomSheet className="arc" detents={[0.62]} open={!!badge} onOpenChange={open => { if (!open) onClose() }} returnFocusTo={returnFocusTo} title={badge ? t(`badges:set_${badge.set}`) : ''}>
+  return <BottomSheet className="arc" centred open={!!badge} onOpenChange={open => { if (!open) onClose() }} returnFocusTo={returnFocusTo} title={badge ? t(`badges:set_${badge.set}`) : ''}>
     {badge && <div className="grid justify-items-center gap-3.5 px-2 pb-2.5 pt-5 text-center [perspective:900px]">
       <BadgeMark key={badge.id} badge={badge} on={on} size={176} turn date={earnedOn(badge, counts)} />
       <p className="m-0 font-kit kit-card uppercase leading-none text-ink">{t(name(badge))}</p>
@@ -198,19 +202,105 @@ export function HomeBadges({ answersSent }: { answersSent?: boolean }) {
   </Section>
 }
 
-/** My card's Badges: how many of all, Next up, then every badge by set. */
-export function CardBadges() {
+function AwardMark({ type, large, date }: { type: string; large?: boolean; date?: Date }) {
+  const id = canonicalAwardType(type)
+  const size = large ? 176 : 72
+  if (!id) return <span aria-hidden="true" className="grid place-items-center rounded-xl bg-raised text-brand" style={{ width: size, height: size }}>
+    <Award size={large ? 56 : 32} />
+  </span>
+  return <BadgeMark badge={{ id, set: 'awards' }} size={size} lazy={!large} turn={large}
+    date={date && [date.getFullYear(), date.getMonth() + 1, date.getDate()]} />
+}
+
+function awardDay(award: PlayerAward) {
+  const value = award.fixture?.date ?? award.at
+  const day = value ? parseISO(value) : undefined
+  return day && isValid(day) ? day : undefined
+}
+
+function AwardBadges({ read, matches }: { read: SectionRead<PlayerAward[]>; matches: readonly PlayerMatch[] }) {
+  const { t } = useTranslation()
+  const awardName = useAwardName()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const arrived = useArrived()
+  const category = useRef<HTMLHeadingElement>(null)
+  const opener = useRef<HTMLElement | null>(null)
+  const [selectedId, select] = useState<string>()
+  const linkedId = location.hash === '#awards' ? location.state?.awardId : undefined
+  const selected = read.data?.find(award => award.id === (selectedId ?? linkedId))
+  const ready = arrived && (read.data !== undefined || read.isError)
+  useEffect(() => {
+    if (location.hash !== '#awards' || !ready) return
+    // Let My card finish its own arrival and scroll before taking the player to the category.
+    const frame = requestAnimationFrame(() => category.current?.scrollIntoView?.({ block: 'start' }))
+    return () => cancelAnimationFrame(frame)
+  }, [location.hash, location.key, ready])
+
+  const close = () => {
+    select(undefined)
+    if (linkedId) navigate({ pathname: location.pathname, search: location.search, hash: location.hash }, { replace: true })
+  }
+  const fixture = selected?.fixture
+  const day = selected && awardDay(selected)
+  const matchHref = fixture && (matches.some(match => match.event_id === fixture.id)
+    ? `/player/matches/${encodeURIComponent(fixture.id)}`
+    : `/player/events/${encodeURIComponent(fixture.id)}`)
+  return <section aria-labelledby="awards" className={`${CARD} grid gap-3`}>
+    <h3 id="awards" ref={category} tabIndex={-1} className="m-0 scroll-mt-4 text-caption font-normal text-ink-3">{t('common:awards')}</h3>
+    <Section read={read} what={t('common:yourAwards')} empty={t('common:firstAwardWaiting')}>
+      {awards => <ul className="m-0 grid list-none grid-cols-3 gap-x-2 gap-y-5 p-0 laptop:grid-cols-6">
+        {awards.map(award => {
+          const title = awardName(award.type)
+          const date = awardDay(award)
+          const context = award.fixture?.title
+          const shortDay = date && format(date, 'd MMM', { locale: dateLocale() })
+          return <li key={award.id} className="min-w-0">
+            <RowButton label={[title, award.match ?? shortDay].filter(Boolean).join(', ')}
+              onClick={event => { opener.current = event.currentTarget; select(award.id) }}
+              className="flex w-full min-w-0 flex-col items-center gap-1 rounded-xl text-center">
+              <AwardMark type={award.type} />
+              <span className="text-meta font-semibold leading-tight text-ink">{title}</span>
+              {context && <span className="w-full break-words text-note leading-tight text-ink-2">{context}</span>}
+              {shortDay && <span className="text-note leading-tight text-ink-3">{shortDay}</span>}
+            </RowButton>
+          </li>
+        })}
+      </ul>}
+    </Section>
+    <BottomSheet className="arc" centred narrow open={ready && !!selected} focusTitle
+      returnFocusTo={opener.current ? opener : category} onOpenChange={open => { if (!open) close() }} title={t('common:awards')}>
+      {selected && <div className="grid justify-items-center gap-2.5 px-2 pb-2.5 pt-4 text-center [perspective:900px]">
+        <AwardMark key={selected.id} type={selected.type} large date={day} />
+        <p className="m-0 font-kit kit-card uppercase leading-none text-ink">{awardName(selected.type)}</p>
+        {(fixture || selected.match) && <p className="m-0 break-words text-body font-semibold text-ink">{fixture?.title ?? selected.match}</p>}
+        {fixture && day && <p className="m-0 text-caption text-ink-2">{format(day, 'd MMMM yyyy', { locale: dateLocale() })}</p>}
+        {selected.why && <p className="m-0 max-w-full break-words text-body text-ink-2">{selected.why}</p>}
+        {!fixture && day && <p className="m-0 text-caption text-ink-3">{t('badges:awardedOn', { date: format(day, 'd MMMM yyyy', { locale: dateLocale() }) })}</p>}
+        {matchHref && <Link to={matchHref} className={`${headLink} flex min-h-11 items-center gap-1.5`}>
+          {t('common:openMatch')} <ChevronRight size={16} aria-hidden="true" />
+        </Link>}
+      </div>}
+    </BottomSheet>
+  </section>
+}
+
+/** My card's collection combines coach awards and milestone badges, each under its own academy switch. */
+export function CardBadges({ matches = [] }: { matches?: readonly PlayerMatch[] }) {
   const { t } = useTranslation()
   const { userId, read, open, show, close } = usePlayerBadges()
+  const awardsOn = useFamilyFeature('awards')
+  const awards = usePlayerAwards(awardsOn ? userId : undefined)
   const counts = read.data
-  if (!userId || counts === null) return null
+  if (!userId || (!awardsOn && counts === null)) return null
   const box = `${CARD} grid`
   return <section aria-labelledby="badges" className="grid gap-3">
     <div className="flex items-baseline justify-between gap-3">
       <h2 id="badges" className={`${familyH2} m-0`}>{t('badges:title')}</h2>
       {counts && <span className="text-caption text-ink-3">{t('badges:of', { n: BADGES.filter(badge => earned(badge, counts)).length, total: badgesIn(counts).length })}</span>}
     </div>
-    <Section read={{ ...read, data: counts }} what={t('badges:yours')} empty="" isEmpty={() => false} lines={6}>
+    {awardsOn && <AwardBadges read={awards} matches={matches} />}
+    {counts !== null && <Section read={{ ...read, data: counts }} what={t('badges:yours')} empty="" isEmpty={() => false} lines={6}>
       {counts => <div className="grid gap-3">
         {nextUp(counts).length > 0 && <div className={`${box} gap-3.5`}>
           <h3 className="m-0 text-caption font-normal text-ink-3">{t('badges:nextUp')}</h3>
@@ -224,7 +314,7 @@ export function CardBadges() {
         </div>
         <BadgeSheet badge={open} counts={counts} onClose={close} />
       </div>}
-    </Section>
+    </Section>}
   </section>
 }
 
@@ -257,8 +347,7 @@ export function FirstBadge({ returnFocusTo }: { returnFocusTo: RefObject<HTMLEle
   // Its back carries today.
   const [today] = useState(() => { const now = new Date(); return [now.getFullYear(), now.getMonth() + 1, now.getDate()] })
   const first = profile?.full_name?.trim().split(/\s+/)[0]
-  // As tall as what's in it, so the button shows without a scroll.
-  return <BottomSheet className="arc" narrow detents={[Math.min(0.92, 500 / window.innerHeight)]} open={shown} onOpenChange={setOpen}
+  return <BottomSheet className="arc" centred narrow open={shown} onOpenChange={setOpen}
     returnFocusTo={returnFocusTo} title={t('badges:setupComplete')}>
     <div className="pine-buttons grid justify-items-center gap-3.5 text-center [perspective:900px]">
       <BadgeMark badge={BADGES[0]} size={176} turn date={today} />

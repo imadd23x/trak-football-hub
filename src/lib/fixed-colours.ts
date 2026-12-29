@@ -53,6 +53,9 @@ export const MOMENT_PITCH = {
   youInk: '#0F2E24',
   ballInk: '#122920',
 } as const
+/** TRAK-1050: the phone drawn on the welcome to a squad, from the mockup: its case and the word on it are the same in every
+ *  look. What is on its screen follows the player's look. */
+export const PREVIEW_PHONE = { case: '#0C241C', word: '#DFE8E1' } as const
 /** TRAK-1018: Play It Right's pitch of stations, from the mockup: its grass, the boot colour of a station's name and the
  *  chalk of its words and ring (pitch-art/ draws with the same two). A pitch is green in every theme. Set on the pitch
  *  as variables, so its classes say var(--pitch-boot) and the like. */

@@ -48,7 +48,8 @@ async function open(page: Page, context: BrowserContext, width: number, height: 
   return { unexpected, errors }
 }
 
-const scrollTop = (page: Page) => page.evaluate(() => document.scrollingElement!.scrollTop)
+// TRAK-1068: on an upright tablet the page scrolls in the frame's own box.
+const scrollTop = (page: Page) => page.evaluate(() => (document.querySelector('[data-page-scroll]') ?? document.scrollingElement!).scrollTop)
 const popUp = (page: Page, row: string) => page.getByRole('dialog', { name: `Row ${row}` })
 
 /** Where the pop-up sits once it has settled: centred in the screen, or a sheet whose top is 8% down (92%). */
@@ -59,7 +60,7 @@ async function settledBox(page: Page, row: string) {
   return (await dialog.boundingBox())!
 }
 
-const SIZES = [[1440, 900, 'laptop', true], [1024, 768, 'tablet held sideways', true], [834, 1112, 'tablet held upright', false], [390, 844, 'phone', false]] as const
+const SIZES = [[1440, 900, 'laptop', true], [1024, 768, 'tablet held sideways', true], [834, 1112, 'tablet held upright', true], [390, 844, 'phone', false]] as const
 
 for (const [width, height, label, centred] of SIZES) {
   test(`a cold link on a ${label}: the list with the pop-up open, its title focused`, async ({ page, context }) => {

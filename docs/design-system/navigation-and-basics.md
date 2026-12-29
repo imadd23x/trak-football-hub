@@ -21,12 +21,17 @@ The same on every role. Pictures: [phone](pictures/page-header-phone.png), [lapt
   page's next step sits at the top right.
 - No centred titles. No "Home > …" trail on a phone.
 
+**On a player's tablet held upright** (TRAK-1068). Every page has 640 px of content, as Play It Right's questions. The
+page scrolls in its own box and the tab bar has its own strip under it, so the bar never covers the page. Every pop-up is
+centred, 640 px wide, never a sheet from the bottom (TRAK-1070).
+
 **On a laptop.**
 
 - The trail sits in the top bar and each part of it is a link, so there is no back arrow.
 - The title, its status and the page's buttons share one row that stays in place when the page scrolls.
 - One line of facts, then the tabs across the full width.
 - A tablet held upright adds a back arrow before the trail.
+- The trail stays on one line. A page's own name is cut short with "…" when it doesn't fit; the title says it in full.
 
 **What to use** (TRAK-982). Don't draw a new one.
 
@@ -44,6 +49,7 @@ filter a list. The pieces are in [Components](components.md).
 
 - Back sits at the top left.
 - Close sits at the top right of a sheet or a pop-up.
+- A badge opens in the middle of the screen on every size, a phone too: `BottomSheet`'s `centred` (TRAK-1070).
 - The main action sits at the foot of a form or a sheet, and at the top right of a page.
 - Delete never sits where the main action sits, and asks once before it deletes.
 

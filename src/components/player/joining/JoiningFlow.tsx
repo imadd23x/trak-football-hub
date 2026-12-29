@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Send } from 'lucide-react'
 import { Button } from '@/components/arc/button/button'
@@ -6,10 +6,12 @@ import { Foot, LessonBar, LessonBody, LessonScreen } from '@/components/player/p
 import { Reveal } from '@/components/player/play-it-right/Reveal'
 import { useNamed, useSubmitReflection } from '@/components/player/ReflectionParts'
 import { IconButton, TextButton } from '@/components/trak/standard'
+import { useAuth } from '@/contexts/AuthContext'
 import { useTranslation } from '@/lib/i18n'
+import { markOpened } from '@/lib/games/news'
+import { keepJoining } from '@/lib/joining-kept'
 import { momentOf, type Decision, type MomentKey } from '@/lib/match-moments'
 import { POSITION_WORD } from '@/lib/position-words'
-import type { Position } from '@/lib/positions'
 import { youngSquad } from '@/lib/rating-areas'
 import { answerWord, ideaWord, nextChoices, type Joining } from '@/lib/self-reflection'
 import { BestAt } from './BestAt'
@@ -17,7 +19,8 @@ import { FeelsTricky } from './FeelsTricky'
 import { MatchMoment } from './MatchMoment'
 import { QUESTIONS } from './Question'
 import { ReadyToShare, type AnswerRow } from './ReadyToShare'
-import { Welcome } from './Welcome'
+import { NO_ANSWERS, startedJoining, type Answers, type Edit, type Started, type Step } from './started'
+import { JoiningWelcome } from './Welcome'
 import { WhereDoYouPlay } from './WhereDoYouPlay'
 import { WhereNext } from './WhereNext'
 import { WorkOn } from './WorkOn'
@@ -26,24 +29,24 @@ import { WorkOn } from './WorkOn'
    squad, over the whole screen: up to three strengths, one tricky thing, one idea to work on (U12 and under: where to
    play next), then a last look at the answers and Send (TRAK-1046). With no position from the coach it asks where they
    play before the ideas. The idea chosen is shown as a match moment, if it has one, only for the player (TRAK-1048).
-   What moves between them is the question; the bar and the button stay. */
+   What moves between them is the question; the bar and the button stay. Where the player is stays on this device until
+   they send, so Later, a closed tab and a refresh all come back to the same screen (TRAK-1049). */
 
 const HOME = '/player/home'
-
-type Step = 'welcome' | 'best' | 'tricky' | 'position' | 'idea' | 'moment' | 'where' | 'send'
-type Answers = { best: string[]; tricky: string; why: string; plays: Position | null; title: string; where: Position | null }
 
 export function JoiningFlow({ joining, welcome }: { joining: Joining; welcome: boolean }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { coach, squadPlayerId } = joining
+  const userId = useAuth().user?.id
   const young = youngSquad(joining.squad)
   const named = useNamed(coach)
   const { submit, sending, failed, clear } = useSubmitReflection(coach, HOME)
   // As it was when the questions opened: a coach who sets it meanwhile doesn't move the player to another question.
   const [coachs] = useState(joining.position)
-  const [step, setStep] = useState<Step>(welcome ? 'welcome' : 'best')
-  const [answers, setAnswers] = useState<Answers>({ best: [], tricky: '', why: '', plays: null, title: '', where: null })
+  const [started] = useState(() => startedJoining(userId, joining))
+  const [last, setStep] = useState<Step>(started?.step ?? (welcome ? 'welcome' : 'best'))
+  const [answers, setAnswers] = useState<Answers>(started?.answers ?? NO_ANSWERS)
   const change = (some: Partial<Answers>) => setAnswers(was => ({ ...was, ...some }))
   const { best, tricky, why, plays, title, where } = answers
   const position = coachs ?? plays
@@ -55,16 +58,23 @@ export function JoiningFlow({ joining, welcome }: { joining: Joining; welcome: b
   const decision = moment && decided?.moment === moment ? decided.decision : null
   const steps: Step[] = [...(welcome ? ['welcome' as const] : []), 'best', 'tricky',
     ...(young ? ['where' as const] : [...(coachs ? [] : ['position' as const]), 'idea' as const, ...(moment ? ['moment' as const] : [])]), 'send']
-  const at = steps.indexOf(step)
 
   // Another tricky thing, or another position, brings other ideas, so one is chosen again; the reason was for the old one.
   const pickTricky = (value: string) => { if (value !== tricky) change({ tricky: value, why: '', title: '' }) }
   const pickBest = (values: string[]) => change({ best: values, ...(values.includes(tricky) && { tricky: '', why: '', title: '' }) })
   const answered: Record<Step, boolean> = { welcome: true, best: best.length > 0, tricky: !!tricky, position: !!plays, idea: !!idea, moment: true, where: !!where, send: true }
+  // Every question before the one showing is answered. One left earlier may not be any more: that one is asked first.
+  const step = steps.find(one => one === last || !answered[one]) ?? 'send'
+  const at = steps.indexOf(step)
 
-  // The question a pencil opened, and the answers as they were. From it the way on is the last look again, or first any
-  // question the change emptied; Back from it puts the answers back.
-  const [edit, setEdit] = useState<{ step: Step; was: Answers } | null>(null)
+  // From the question a pencil opened, the way on is the last look again, or first any question the change emptied;
+  // Back from it puts the answers back.
+  const [edit, setEdit] = useState<Edit | null>(started?.edit ?? null)
+  // Never the match decision.
+  useEffect(() => { if (userId && step !== 'welcome') keepJoining(userId, squadPlayerId, { step, answers, edit } satisfies Started) },
+    [userId, squadPlayerId, step, answers, edit])
+  // Home opens the welcome once a squad, also for a player who comes back to a question they left.
+  useEffect(() => { if (welcome && userId) markOpened(userId, userId, 'welcome', squadPlayerId) }, [welcome, userId, squadPlayerId])
   const onward = edit ? steps.find(one => one !== step && !answered[one]) ?? 'send' : steps[at + 1]
   const go = (to: Step) => { if (to === 'send') setEdit(null); setStep(to) }
   const open = (to: Step) => { clear(); setEdit({ step: to, was: answers }); go(to) }
@@ -86,9 +96,8 @@ export function JoiningFlow({ joining, welcome }: { joining: Joining; welcome: b
     ...(young ? { where: where! } : { next: { title: idea!.title, band: idea!.band }, why: why ? answerWord(why) : undefined }),
   })
 
-  return <>
-    {welcome && <Welcome joining={joining} onStart={() => go('best')} />}
-    <LessonScreen open={step !== 'welcome'} title={t('reflection:aboutYourGame')} onLeave={later}>
+  return <LessonScreen open title={t('reflection:aboutYourGame')} onLeave={later}>
+    {step === 'welcome' ? <JoiningWelcome joining={joining} onStart={() => go('best')} onLater={later} /> : <>
       <LessonBar>
         <div className="flex items-center gap-2 py-1.5">
           <IconButton label={t('reflection:back')} onClick={back} disabled={sending} className="-ml-3 text-ink"><ArrowLeft size={22} aria-hidden="true" /></IconButton>
@@ -113,8 +122,8 @@ export function JoiningFlow({ joining, welcome }: { joining: Joining; welcome: b
           : <Button size="lg" disabled={!answered[step]} onClick={() => go(onward)}>
             {t(edit && onward === 'send' ? 'common:done' : 'reflection:continue')}<ArrowRight size={18} aria-hidden="true" /></Button>}
       </div></Foot>
-    </LessonScreen>
-  </>
+    </>}
+  </LessonScreen>
 }
 
 /** Which question it is, as three lines. */

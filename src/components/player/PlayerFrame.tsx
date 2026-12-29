@@ -5,7 +5,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useMedia } from '@/hooks/use-media'
 import { SidebarRail } from '@/components/arc/blocks/sidebar-rail/sidebar-rail'
 import { GlassTabBar } from '@/components/arc/glass-tabbar/glass-tabbar'
-import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
+import { BottomSheet, CentredPopUps } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { Avatar } from '@/components/arc/avatar/avatar'
 import { PitchIcon } from '@/components/icons/PitchIcon'
 import { PlayerRunIcon } from '@/components/icons/PlayerRunIcon'
@@ -15,7 +15,7 @@ import { FamilyLook, useFamilyAcademy, type FramePage } from '@/components/trak/
 import { FamilyFramed } from '@/components/trak/NavBar'
 import { PagesWide } from '@/components/trak/MobileShell'
 import { OfflineBanner, PageSaysOffline } from '@/components/player/OfflineBanner'
-import { useSideMenuScreen } from '@/lib/side-menu-screen'
+import { useSideMenuScreen, useUprightTablet } from '@/lib/side-menu-screen'
 import { useUpcomingEvents, type PlayerEvent } from '@/lib/player-events'
 import { useTranslation } from '@/lib/i18n'
 import { bandWord } from '@/lib/band-words'
@@ -23,6 +23,7 @@ import { usePlayerShirt } from '@/lib/player-shirt'
 import { bandOfScore, overallOf, ratingsOn, useFamilyReports } from '@/lib/player-report'
 import { useMySeason } from '@/lib/my-season'
 import { ShirtBadge } from '@/components/player/ShirtBadge'
+import { usePageTop } from '@/components/player/use-page-top'
 import { BackTrail } from '@/components/trak/standard/BackTrail'
 import { usePlayerPalette, usePlayerTheme } from '@/lib/player-theme'
 import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
@@ -33,7 +34,8 @@ import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
    - a laptop: the side menu with all seven, the academy at the top, the player at the bottom, the bell in the top bar;
    - a tablet held sideways (1,024–1,279 px): the same menu, starting folded to its icon rail;
    - a tablet held upright and a phone: Home, Events, Development and Matches in the tab bar, and More, a sheet with
-     Stats, My card and Profile. More stays marked on those three.
+     Stats, My card and Profile. More stays marked on those three. TRAK-1068: on the tablet the page takes 640 px and
+     scrolls in its own box above the bar, so the bar never covers it and never moves.
    The sections themselves are Phase 2 (slices 4–13): until then each page is only its title. */
 
 export type PlayerSectionId = 'home' | 'events' | 'development' | 'matches' | 'stats' | 'card' | 'profile'
@@ -97,6 +99,8 @@ export function PlayerFrame() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const wide = useSideMenuScreen()
+  const upright = useUprightTablet() && !wide
+  usePageTop(upright)
   const folded = useMedia(FOLDED_BELOW)
   const academy = useFamilyAcademy('player')
   // A page one step in (an event, a match) names itself; the header then leads back to its section (useFrameTrail).
@@ -104,13 +108,17 @@ export function PlayerFrame() {
   const [more, setMore] = useState(false)
 
   // The coach's page widths and laptop sizes (src/index.css), as today's family frame; data-frame lets the player's one
-  // column grow on a big screen (Imad, 6 Dec).
+  // column grow on a big screen (Imad, 6 Dec) and take an upright tablet's width (TRAK-1068).
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    root.dataset.frame = 'player'
+    return () => { delete root.dataset.frame }
+  }, [])
   useLayoutEffect(() => {
     if (!wide) return
     const root = document.documentElement
     root.dataset.layout = 'coach'
-    root.dataset.frame = 'player'
-    return () => { delete root.dataset.layout; delete root.dataset.frame }
+    return () => { delete root.dataset.layout }
   }, [wide])
   // TRAK-724: the look, on <html>, so sheets, dialogs and toasts portalled to <body> take it too; gone when the frame
   // closes. TRAK-856: always on in the frame (the academy's player_look switch is retired). TRAK-726: data-theme="dark"
@@ -197,7 +205,10 @@ export function PlayerFrame() {
   const items = PLAYER_SECTIONS.map(section => ({ id: section.id, label: label(section), icon: section.Icon }))
   // TRAK-1026: one tree for both widths, as the coach's frame (TRAK-301). The page sits at the same place in it on a phone
   // and a laptop, and only the parts around it come and go, so a tablet turned keeps a call made and words not yet saved.
-  return <InPlayerFrame.Provider value={true}><FamilyFramed.Provider value={true}><FamilyLook.Provider value={context}>
+  // TRAK-1068: an upright tablet is a column as tall as the screen: the page, which scrolls, then the bar.
+  // TRAK-1070: there every pop-up is centred too, as wide as the page.
+  return <InPlayerFrame.Provider value={true}><FamilyFramed.Provider value={true}><FamilyLook.Provider value={context}><CentredPopUps.Provider value={upright}>
+    <div className={upright ? 'flex h-dvh flex-col' : 'contents'}>
     <SidebarRail label={t('nav:player')} title={title} narrow={!wide} onWidthChange={setRail} startFolded={folded}
       trail={page?.title || parent ? [<Link key={current.id} to={current.path}>{label(current)}</Link>,
         ...(parent && page!.title ? [<Link key="parent" to={back.to}>{back.label}</Link>] : [])] : undefined}
@@ -206,16 +217,16 @@ export function PlayerFrame() {
       // TRAK-804: the menu's top already names the academy, so the foot says only his squad.
       profile={{ name, detail: shirt?.squad || t('nav:player'), avatar: badge(true) }}
       active={active} onSelect={go} actions={<div className="flex items-center gap-2">{bell}</div>}>
-      <div className={wide ? 'contents' : 'min-h-screen bg-ground pb-28'}>
+      <div data-page-scroll={upright ? '' : undefined} className={wide ? 'contents' : upright ? 'relative min-h-0 flex-1 overflow-y-auto overscroll-contain' : 'min-h-screen bg-ground pb-28'}>
         {/* A laptop's top bar shows the title; the page still has its one heading. */}
         {wide ? !page?.own && <h1 className="sr-only">{parent ?? title}</h1> : header}
         {/* TRAK-782: every tab takes My card's wide page beside the menu, not a phone-like column. */}
         <PagesWide.Provider value={wide}>{body}</PagesWide.Provider>
       </div>
     </SidebarRail>
-    {!wide && <div data-floating-bar className="arc fixed inset-x-0 z-50 px-3 pointer-events-none" style={{ bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))' }}>
-      <div className="mx-auto max-w-[406px]">
-        <GlassTabBar label={t('nav:player')} value={inMore ? 'more' : active}
+    {!wide && <div data-floating-bar className={upright ? 'arc flex-none px-5 pb-[calc(12px+env(safe-area-inset-bottom,0px))] pt-3' : 'arc fixed inset-x-0 bottom-[calc(12px+env(safe-area-inset-bottom,0px))] z-50 px-3 pointer-events-none'}>
+      <div className={`mx-auto ${upright ? 'max-w-[640px]' : 'max-w-[406px]'}`}>
+        <GlassTabBar label={t('nav:player')} collapseOnScroll={!upright} value={inMore ? 'more' : active}
           onValueChange={value => value === 'more' ? setMore(true) : go(value)}
           onReselect={value => value === 'more' ? setMore(true) : pathname !== current.path && go(value)}
           style={{ ['--glass-active' as string]: 'rgb(var(--t-brand))' }}
@@ -225,6 +236,7 @@ export function PlayerFrame() {
           ]} />
       </div>
     </div>}
+    </div>
     {!wide && <BottomSheet className="arc" open={more} onOpenChange={setMore} title={t('nav:more')}>
       <ul className={`divide-y divide-line overflow-hidden ${CARD_EDGE} mb-4`}>
         {rest.map(section => <li key={section.id}>
@@ -242,5 +254,5 @@ export function PlayerFrame() {
         </li>)}
       </ul>
     </BottomSheet>}
-  </FamilyLook.Provider></FamilyFramed.Provider></InPlayerFrame.Provider>
+  </CentredPopUps.Provider></FamilyLook.Provider></FamilyFramed.Provider></InPlayerFrame.Provider>
 }

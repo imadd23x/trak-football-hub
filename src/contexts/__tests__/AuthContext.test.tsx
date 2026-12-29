@@ -315,6 +315,21 @@ describe('account-bound onboarding and auth lifecycle', () => {
     expect(remembered('coach-squad', 'a')).toBeUndefined()
   })
 
+  // TRAK-1049: on a shared phone, nobody's half-finished answers outlive a sign-out or a switch of account.
+  it.each([['sign-out', null], ['a switch to another account', 'b']])('deletes half-finished answers on %s', async (_, next) => {
+    api.session = session('a')
+    mount()
+    await waitFor(() => expect(screen.getByTestId('identity')).toHaveTextContent('a:a'))
+    localStorage.setItem('trak:joining:a:squad-row', '{}')
+    localStorage.setItem('trak:badges-seen:a', '{}')
+    if (next) await emit('SIGNED_IN', session(next))
+    else fireEvent.click(screen.getByText('Sign out'))
+    await waitFor(() => expect(screen.getByTestId('identity')).toHaveTextContent(next ? 'b:b' : '-:-'))
+    expect(localStorage.getItem('trak:joining:a:squad-row')).toBeNull()
+    expect(localStorage.getItem('trak:badges-seen:a')).toBe('{}')
+    localStorage.removeItem('trak:badges-seen:a')
+  })
+
   it('does not restore an initial cached session after sign-out starts', async () => {
     const initial = deferred<{ data: { session: Session | null } }>()
     const logout = deferred<{ error: null }>()

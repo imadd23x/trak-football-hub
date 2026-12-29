@@ -154,16 +154,24 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     await page.setViewportSize({ width, height })
     const calls = await backend(context, unexpected, { joined: false, plan: JOINING_PLAN })
     await page.goto('/player/home')
-    await expect(page.getByRole('heading', { level: 1, name: 'Welcome to Crescent Park U16, Pedri' })).toBeVisible({ timeout: 15_000 })
-    await expect(page.getByRole('region', { name: 'Coach Xabi Alonso wants to know' }).getByRole('listitem')).toHaveCount(3)
+    await expect(page.getByRole('heading', { name: 'Welcome to the squad, Pedri.' })).toBeFocused({ timeout: 15_000 })
+    // TRAK-1050: what Trak is for, playing on its own, until it's paused.
+    const plan = page.locator('[data-sheet="plan"]')
+    await expect(plan).toHaveAttribute('data-open', '', { timeout: 10_000 })
+    await page.getByRole('button', { name: 'Pause the preview' }).click()
+    await page.waitForTimeout(6_000)
+    await expect(plan).toHaveAttribute('data-open', '')
+    await expect(page.getByRole('button', { name: 'Find my focus' })).toBeInViewport({ ratio: 1 })
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await page.screenshot({ path: `test-results/trak832-welcome-${name}.png` })
-    await page.getByRole('button', { name: 'Later' }).click()
+    await page.getByRole('button', { name: 'Maybe later' }).click()
 
     await expect(page).toHaveURL(/\/player\/home$/)
-    const ask = page.getByRole('region', { name: 'Tell Coach Xabi Alonso about your game' })
+    // TRAK-1049: one card asks, with no row of it under From Coach.
+    const ask = page.getByRole('region', { name: 'Finish setting up' })
     await expect(ask).toBeVisible()
-    await expect(page.getByRole('region', { name: /^From Coach Xabi Alonso/ }).getByText('3 questions')).toBeVisible()
+    await expect(page.getByText('Nothing sent to Coach Xabi Alonso yet.')).toBeVisible()
+    await expect(page.getByText('About your game')).toHaveCount(0)
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await page.screenshot({ path: `test-results/trak832-home-${name}.png` })
     // Seen once: Home again stays Home.
@@ -171,7 +179,7 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     await expect(ask).toBeVisible({ timeout: 15_000 })
     await expect(page).toHaveURL(/\/player\/home$/)
 
-    await page.getByRole('link', { name: 'Start: About your game' }).click()
+    await ask.getByRole('button', { name: 'Find my focus' }).click()
     // TRAK-1045: over the whole screen; the way on is in view without scrolling, and the question has the focus.
     const question = (title: string) => expect(page.getByRole('heading', { name: title })).toBeFocused()
     const next = async (shot: string) => {
@@ -189,7 +197,17 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     await page.getByRole('button', { name: 'More skills' }).click()
     await tap(page, 'Going up for headers')
     await next('tricky')
+    // TRAK-1049: Later, then a refresh: Continue opens the question they left, with its answers.
     await question('What do you want to work on?')
+    await page.getByRole('radio', { name: 'Read the flight of a cross' }).click()
+    await page.getByRole('button', { name: 'Later' }).click()
+    await expect(ask.getByText('3 of 3 answered')).toBeVisible()
+    await page.reload()
+    await expect(ask.getByText('3 of 3 answered')).toBeVisible({ timeout: 15_000 })
+    await page.screenshot({ path: `test-results/trak1049-home-${name}.png` })
+    await ask.getByRole('button', { name: 'Continue' }).click()
+    await question('What do you want to work on?')
+    await expect(page.getByRole('radio', { name: 'Read the flight of a cross' })).toBeChecked()
     await page.getByRole('radio', { name: 'Read the flight of a cross' }).click()
     await next('idea')
     // TRAK-1048: the idea as a match moment, only for the player.
@@ -216,7 +234,7 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     await expect(page.getByText('Answers sent to Coach Xabi Alonso')).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Your season' })).toBeVisible()
     await expect(ask).toHaveCount(0)
-    await expect(page.getByText('About your game')).toHaveCount(0)
+    expect(await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('trak:joining:')))).toEqual([])
     expect(calls).toEqual([{ p_squad_player_id: 'sq-819', p_report_day: null, p_answers: {
       objectives: [], best: ['Long passing', 'Tackling'], hard: ['Going up for headers'], next: { title: 'Wins their headers', band: 'physical' },
     } }])

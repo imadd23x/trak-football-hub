@@ -16,7 +16,7 @@ const AWARDS: PlayerAward[] = [
   { id: 'aw-2', type: 'player_of_match', why: 'Two assists', match: 'vs Lakeside Athletic, 28 Nov', at: '2026-12-02T16:00:00Z', coach: 'Xabi Alonso' },
   { id: 'aw-1', type: 'player_of_week', why: 'Best in training all week', match: null, at: '2026-12-01T16:00:00Z', coach: null },
 ]
-function Where() { const { pathname, hash } = useLocation(); return <output data-testid="at">{pathname + hash}</output> }
+function Where() { const { pathname, hash, state } = useLocation(); return <output data-testid="at" data-award-id={state?.awardId}>{pathname + hash}</output> }
 function bell(frame: boolean) {
   render(<MemoryRouter initialEntries={['/player/home']}>
     <PlayerAlertsBell userId="player-748" events={[]} frame={frame} awards={AWARDS} />
@@ -43,6 +43,7 @@ describe("TRAK-748: the player's bell", () => {
     await userEvent.click(within(panel).getByRole('button', { name: /^New award: Player of the match.*Show details$/ }))
     await userEvent.click(within(panel).getByRole('button', { name: 'See your awards' }))
     expect(screen.getByTestId('at')).toHaveTextContent('/player/card#awards')
+    expect(screen.getByTestId('at')).toHaveAttribute('data-award-id', 'aw-2')
     expect(screen.queryByRole('dialog', { name: 'Alerts' })).toBeNull()
   })
 

@@ -2,12 +2,12 @@ import { useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { differenceInCalendarDays, format, parseISO } from 'date-fns'
-import { ChartLine, ChevronRight, ClipboardCheck, Clock, Eye, MapPin, MessageCircleQuestion, Shirt } from 'lucide-react'
+import { ChartLine, ChevronRight, ClipboardCheck, Clock, Eye, MapPin, Shirt } from 'lucide-react'
 import { toast } from 'sonner'
 import { fetchOwnAbsences } from '@/components/trak/WeekStrip'
 import { TaskCard } from '@/components/trak/TaskCard'
 import { CantMakeItButton } from '@/components/parent/CantMakeIt'
-import { EventHero, YourJob } from '@/components/player/EventPopUpLook'
+import { EventHero, YourJob, HERO_PILL } from '@/components/player/EventPopUpLook'
 import { ScoreTop, YouCard } from '@/components/player/MatchesLook'
 import { EventRow } from '@/components/player/EventRow'
 import { EVENT_LIST } from '@/components/trak/standard/EventRow'
@@ -27,15 +27,13 @@ import { meetText, useReportsOwnAbsence, type PlayerEvent } from '@/lib/player-e
 import { shownEventKit, slotKitWord } from '@/lib/kit-templates'
 import { venueParts } from '@/lib/venue-link'
 import { HomeworkRow, useRunningHomework } from '@/components/player/Homework'
-import { JOINING } from '@/components/player/SelfReflectionCard'
-import { useFamilyFeature } from '@/components/trak/parked'
-import { useJoining } from '@/lib/self-reflection'
 import { doneThisWeek } from '@/lib/training/library/homework'
 import { fromCoach, taskGroup, tasksToShow, useAnswerTask, useMyTasks, type MyTask } from '@/lib/tasks'
 import { useOnline } from '@/lib/online'
 import { useSeenMarks } from '@/lib/seen-marks'
 import { updatedWords } from '@/components/trak/UpdatedBadge'
 import { dateLocale, useTranslation } from '@/lib/i18n'
+import type { Progress } from '@/lib/objective-progress'
 import { shownObjective } from '@/lib/objective-words'
 import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
@@ -97,7 +95,7 @@ export function HomeLead({ event, childId, zone, matchday }: { event: PlayerEven
   const label = matchday ? 'common:matchday' : match(event) ? 'common:nextMatch' : 'common:nextUp'
   return <EventHero event={event} childId={childId} label={t(label)} when={when} start={start}>
     {match(event) && plan.data && <Link to={eventPath(event)}
-      className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-6 text-body font-medium text-surface hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary">
+      className={`${HERO_PILL} hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary`}>
       {t('coachHome:gamePlan')}
     </Link>}
     {matchday ? place && <a href={place.mapsUrl} target="_blank" rel="noopener noreferrer"
@@ -172,20 +170,41 @@ export function WeekDayRows({ childId, events, changed }: { childId: string; eve
 
 type Waiting = { at: string; key: string; node: ReactNode; /** Still waits for an answer here (Done, Got it). */ asks?: boolean }
 
-/** One thing waiting that opens elsewhere: its icon, what it is, a line under it, and Open. */
-function OpenRow({ icon, title, line, to, label, action }: { icon: ReactNode; title: string; line: string; to: string; label: string; action?: string }) {
-  const { t } = useTranslation()
+/** Open, at the right of a row. */
+export const OPEN_PILL = 'inline-flex min-h-9 items-center rounded-full bg-ink px-4 text-caption font-medium text-surface'
+
+/** One thing waiting, as it is drawn: its icon, what it is, a line under it, and its button. The welcome's preview shows
+ *  invented ones, and the parts below too (TRAK-1051). */
+export function WaitingRow({ icon, title, line, children }: { icon: ReactNode; title: string; line: string; children: ReactNode }) {
   return <div className="flex items-center gap-3 px-5 py-4">
     <span aria-hidden="true" className="grid size-10 flex-none place-items-center rounded-xl bg-raised text-ink-2">{icon}</span>
     <span className="grid min-w-0 flex-1">
       <span className="text-body font-medium text-ink">{title}</span>
       <span className="text-caption text-ink-3">{line}</span>
     </span>
-    <Link to={to} aria-label={`${action ?? t('coachHome:open')}: ${label}`}
-      className="inline-flex min-h-9 items-center rounded-full bg-ink px-4 text-caption font-medium text-surface hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary">
-      {action ?? t('coachHome:open')}
-    </Link>
+    {children}
   </div>
+}
+
+/** One that opens elsewhere: Open. */
+function OpenRow({ to, label, ...row }: { icon: ReactNode; title: string; line: string; to: string; label: string }) {
+  const { t } = useTranslation()
+  return <WaitingRow {...row}>
+    <Link to={to} aria-label={`${t('coachHome:open')}: ${label}`} className={`${OPEN_PILL} hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary`}>
+      {t('coachHome:open')}
+    </Link>
+  </WaitingRow>
+}
+
+/** "From Coach Sam", with how many wait. */
+export function WaitingLabel({ id, count, children }: { id?: string; count: number; children: ReactNode }) {
+  const { t } = useTranslation()
+  return <SectionLabel id={id}><span className="inline-flex items-center gap-2">
+    {children}
+    <span aria-label={t('common:waitingCount', { count })} className="grid min-w-5 place-items-center rounded-full bg-ink px-1.5 text-note font-semibold tracking-normal text-surface">
+      {count}
+    </span>
+  </span></SectionLabel>
 }
 
 /** TRAK-737: the newest match's Coach's Evaluation, while unopened, for a player who played and when the coach wrote
@@ -196,8 +215,7 @@ const unopenedEvaluation = (childId: string, latest: PlayerMatch | undefined) =>
 
 /** What the coach sent that's waiting, newest first: the latest report while unopened, a newer standalone assessment
  *  until My card has shown it (TRAK-974), the newest match's Coach's Evaluation while unopened (TRAK-737), the tasks not
- *  answered yet, the homework not done for this week (TRAK-827) and the questions on joining the squad until answered
- *  (TRAK-832).
+ *  answered yet and the homework not done for this week (TRAK-827). The questions on joining are Home's card (TRAK-1049).
  *  A task answered here stays, with its Undo, until the tasks change or Home opens again (as My tasks keeps it). With
  *  nothing waiting, nothing. */
 export function FromCoach({ childId }: { childId: string }) {
@@ -216,7 +234,6 @@ export function FromCoach({ childId }: { childId: string }) {
   const { running, today } = useRunningHomework()
   // Homework comes from the squad's coach.
   const coach = useMySeason().data?.coach_name
-  const joining = useJoining(useFamilyFeature('idp'))
   // The tasks and homework waiting when the list last changed; one answered or done since keeps its place.
   const ids = [...all.map(task => task.task_id), ...running.map(h => h.id)].sort().join(',')
   const kept = useRef<{ ids: string; waiting: Set<string> }>()
@@ -246,22 +263,14 @@ export function FromCoach({ childId }: { childId: string }) {
       asks: !task.answered || task.outdated,
       node: <TaskCard task={task} offline={!online} line={false} onAnswer={undo => send(task, undo)} /> })),
     ...homework.map(h => ({ at: h.starts_on, key: `homework-${h.id}`, asks: doneThisWeek(h, today) < h.per_week, node: <HomeworkRow homework={h} today={today} line={false} /> })),
-    ...(joining ? [{ at: joining.joinedAt, key: `joining-${joining.squadPlayerId}`, node: <OpenRow icon={<MessageCircleQuestion size={18} />}
-      title={t('reflection:aboutYourGame')} line={t('reflection:threeQuestions')} to={JOINING} label={t('reflection:aboutYourGame')}
-      action={t('reflection:start')} /> }] : []),
   ].sort((a, b) => b.at.localeCompare(a.at))
   if (!items.length) return null
   // TRAK-984: the first row still to answer has Home's main button; the rows under it are pine.
   const next = items.findIndex(item => item.asks)
-  const names = [...new Set([fresh?.coachName, newAssessment?.coach, evaluation?.coach_name, ...waiting.map(task => task.coach_name), homework.length ? coach : undefined, joining?.coach].map(name => name?.trim()).filter(Boolean))]
+  const names = [...new Set([fresh?.coachName, newAssessment?.coach, evaluation?.coach_name, ...waiting.map(task => task.coach_name), homework.length ? coach : undefined].map(name => name?.trim()).filter(Boolean))]
   const heading = names.length > 1 ? t('common:fromYourCoaches') : fromCoach(names[0])
   return <section data-from-coach="" aria-labelledby="home-from-coach" className="arc grid gap-3">
-    <SectionLabel id="home-from-coach"><span className="inline-flex items-center gap-2">
-      {heading}
-      <span aria-label={t('common:waitingCount', { count: items.length })} className="grid min-w-5 place-items-center rounded-full bg-ink px-1.5 text-note font-semibold tracking-normal text-surface">
-        {items.length}
-      </span>
-    </span></SectionLabel>
+    <WaitingLabel id="home-from-coach" count={items.length}>{heading}</WaitingLabel>
     <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${CARD_EDGE}`}>
       {items.map((item, index) => <li key={item.key} className={index === next ? undefined : 'pine-buttons'}>{item.node}</li>)}
     </ul>
@@ -281,6 +290,16 @@ export function useHomeworkWaiting() {
   return waiting || waited
 }
 
+/** An open objective, as it is drawn: its name and its path. */
+export function ObjectiveLook({ title, now, before }: { title: string; now: Progress | null; before: Progress | null }) {
+  return <>
+    <span className="flex items-center justify-between gap-3 text-body font-medium text-ink">
+      {title}<ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
+    </span>
+    <ObjectivePath label={title} now={now} before={before} />
+  </>
+}
+
 /** The open objectives, each as its path; one opens its pop-up in Development › Objectives. */
 export function WorkingOn() {
   const { t } = useTranslation()
@@ -294,10 +313,7 @@ export function WorkingOn() {
         return <li key={objective.id}>
           <Link to={`/player/development/objectives/${encodeURIComponent(objective.id)}`}
             className="grid gap-3 px-5 py-4 hover:bg-raised focus-visible:bg-raised">
-            <span className="flex items-center justify-between gap-3 text-body font-medium text-ink">
-              {shownObjective(objective.title)}<ChevronRight size={16} aria-hidden="true" className="flex-none text-ink-3" />
-            </span>
-            <ObjectivePath label={shownObjective(objective.title)} now={now} before={before} />
+            <ObjectiveLook title={shownObjective(objective.title)} now={now} before={before} />
           </Link>
         </li>
       })}
@@ -305,9 +321,21 @@ export function WorkingOn() {
   </Section>
 }
 
-/** Matches played, goals, assists and trainings attended, in kit lettering: one card of four even tiles, each count
- *  centred. The tiles sit 5 px inside the card, so their corner follows it (TRAK-758 corner rule: 16 − 1 − 5 = 10,
- *  --radius-menu-item's sum); two to a row on a phone, where "Προπονήσεις" doesn't fit a quarter. */
+/** The season's four counts, as they are drawn, in kit lettering: one card of four even tiles, each count centred. The
+ *  tiles sit 5 px inside the card, so their corner follows it (TRAK-758 corner rule: 16 − 1 − 5 = 10,
+ *  --radius-menu-item's sum); two to a row on a phone, where "Προπονήσεις" doesn't fit a quarter. `phone`: also on a
+ *  wider screen, for the phone drawn on the welcome. */
+export function SeasonCounts({ played, goals, assists, trainings, phone = false }: { played: number; goals: number; assists: number; trainings: number; phone?: boolean }) {
+  const { t } = useTranslation()
+  const counts: [string, number][] = [[t('nav:matches'), played], [t('common:goals'), goals], [t('common:assists'), assists], [t('nav:trainings'), trainings]]
+  return <dl className={`m-0 grid grid-cols-2 gap-[5px] p-[5px] ${phone ? '' : 'tablet:grid-cols-4'} ${CARD_EDGE}`}>{counts.map(([label, value]) =>
+    <div key={label} className="flex flex-col-reverse items-center gap-1 rounded-[var(--radius-menu-item)] bg-raised px-3 py-4 text-center">
+      <dt className="text-caption text-ink-3">{label}</dt>
+      <dd data-figure="" className="m-0 font-kit kit-card leading-none text-ink">{value}</dd>
+    </div>)}</dl>
+}
+
+/** Matches played, goals, assists and trainings attended. */
 export function YourSeason({ childId }: { childId: string }) {
   const { t } = useTranslation()
   const matches = usePlayerMatches(childId)
@@ -321,14 +349,8 @@ export function YourSeason({ childId }: { childId: string }) {
   return <Section label={t('common:yourSeasonNow')} action={<Link to="/player/stats" className={headLink}>{t('nav:stats')}</Link>}
     read={read} empty="" isEmpty={() => false} lines={2}>
     {({ matches, training }) => {
-      const c = seasonTotals(matches)
-      const counts: [string, number][] = [[t('nav:matches'), c.played], [t('common:goals'), c.goals], [t('common:assists'), c.assists],
-        [t('nav:trainings'), training?.attended ?? 0]]
-      return <dl className={`m-0 grid grid-cols-2 gap-[5px] p-[5px] tablet:grid-cols-4 ${CARD_EDGE}`}>{counts.map(([label, value]) =>
-        <div key={label} className="flex flex-col-reverse items-center gap-1 rounded-[var(--radius-menu-item)] bg-raised px-3 py-4 text-center">
-        <dt className="text-caption text-ink-3">{label}</dt>
-        <dd data-figure="" className="m-0 font-kit kit-card leading-none text-ink">{value}</dd>
-      </div>)}</dl>
+      const { played, goals, assists } = seasonTotals(matches)
+      return <SeasonCounts played={played} goals={goals} assists={assists} trainings={training?.attended ?? 0} />
     }}
   </Section>
 }

@@ -7,6 +7,7 @@ import { bestRound, type Topic } from '@/lib/library/curriculum'
 import { cn } from '@/lib/utils'
 import { ART } from '@/components/player/play-it-right/round'
 import { Foot, LessonBar, LessonBody } from '@/components/player/play-it-right/LessonScreen'
+import { WelcomeShell } from '@/components/player/joining/WelcomeShell'
 import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-990: each page of the player's frame as its own outline (Arriving, Outline.tsx), in the page's own grid: the
@@ -269,12 +270,16 @@ export function JoiningOutline() {
   </>
 }
 
-/** The welcome to a squad: the words, the coach's three questions, Start and Later. */
+/** The welcome to a squad, over the whole screen: the phone with nothing on it yet, the words, the way on and Maybe later. */
 export function WelcomeOutline() {
-  return <PageOutline className="laptop:gap-6 laptop:pt-6">
-    <span className="grid justify-items-center gap-2 py-6"><Bone className="h-9 w-64" /><Bone className="h-9 w-44" /></span>
-    <div className={CARD_EDGE}><span className="block px-5 pb-2 pt-4"><BoneText className="w-48 text-caption" /></span>
-      <span className="grid divide-y divide-line">{[0, 1, 2].map(i => <span key={i} className="flex items-center gap-3 px-5 py-4"><Bone className="size-7 flex-none rounded-full" /><BoneText className={cn('text-body', i % 2 ? 'w-56' : 'w-44')} /></span>)}</span></div>
-    <span className="grid gap-2"><Bone className="h-[50px] w-full rounded-full" /><Bone className="h-[50px] w-full rounded-full" /></span>
-  </PageOutline>
+  const { t } = useTranslation()
+  return <WelcomeShell><Outline label={t('common:loading')} className="grid gap-5">
+    <span className="grid justify-items-center gap-3 laptop:justify-items-start">
+      <span className="flex min-h-7 items-center"><BoneText className="w-36 text-caption" /></span>
+      {[['w-52 text-title', 'w-56 text-title'], ['w-72 text-body leading-snug', 'w-64 text-body leading-snug']].map((lines, i) => <span key={i} className="grid justify-items-center laptop:justify-items-start">
+        {lines.map(line => <BoneText key={line} className={line} />)}
+      </span>)}
+    </span>
+    <span className="grid gap-1"><Bone className="h-[50px] w-full rounded-full" /><span className="grid h-11 place-items-center"><BoneText className="w-24 text-body" /></span></span>
+  </Outline></WelcomeShell>
 }

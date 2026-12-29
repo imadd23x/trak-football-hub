@@ -9,11 +9,13 @@ import { signInAddress, isTechnicalChildAddress } from '@/lib/child-login';
 import { currentLanguage, i18n } from '@/lib/i18n';
 import { refusalText } from '@/lib/refusal-words';
 import { forgetScreens } from '@/lib/screen-memory';
+import { forgetJoining } from '@/lib/joining-kept';
 
-// An account's cached reads and its screens' memory (TRAK-180) go together.
+// An account's cached reads, its screens' memory (TRAK-180) and its half-finished answers (TRAK-1049) go together.
 function clearAccountData(queryClient: QueryClient) {
   queryClient.clear();
   forgetScreens();
+  forgetJoining();
 }
 
 // provision_my_profile's refusal for an email the academy roster does not name.

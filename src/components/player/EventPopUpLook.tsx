@@ -45,22 +45,34 @@ function useWhen(date: string) {
   return when ? t('common:dayWhen', { day, when: when.toLocaleLowerCase() }) : day
 }
 
+type HeroProps = { event: PlayerEvent; updated?: ReactNode; label?: string; when?: string; start?: string; children?: ReactNode }
+
 /** The top: the event's photo with its kind, its day and start, and for a match the opponent and your place.
  *  TRAK-736: Home's lead passes its own `label`, `when` ("In 4 days") and `start` ("Sun 16:00"), and its buttons. */
-export function EventHero({ event, childId, updated, label, when: whenWords, start, children }: {
-  event: PlayerEvent; childId: string; updated?: ReactNode; label?: string; when?: string; start?: string; children?: ReactNode
+export function EventHero({ childId, updated, ...hero }: HeroProps & { childId: string }) {
+  const { t } = useTranslation()
+  const plan = useSharedPlan(hero.event, childId, true)
+  const planUpdated = plan.data && planBadge(plan.data.plan.updated, hero.event) === 'updated'
+  return <EventHeroLook {...hero} role={plan.data?.plan.role} slot={ownSlot(plan.data?.lineUp)}
+    updated={updated ?? (planUpdated && <StatusPill tone="watch" size="sm">{t('common:updated')}</StatusPill>)} />
+}
+
+/** A button on the photo: Game plan. */
+export const HERO_PILL = 'inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-6 text-body font-medium text-surface'
+
+/** The top as it is drawn, from what it is given: the welcome's preview shows an invented match in it (TRAK-1050). */
+export function EventHeroLook({ event, role, slot, updated, label, when: whenWords, start, children }: HeroProps & {
+  role?: string; slot?: { formation: string; slot: number }
 }) {
   const { t } = useTranslation()
   const when = useWhen(event.date)
-  const plan = useSharedPlan(event, childId, true)
   const match = event.kind === 'match' || event.kind === 'tournament'
   const versus = match && event.opponent
     ? event.homeAway === 'away' ? t('common:atOpponent', { opponent: event.opponent }) : t('coachSchedule:vsOpponent', { opponent: event.opponent })
     : null
   // A training names its place under the time; any other event, its title (the pop-up's own title is the heading).
   const line = versus ?? (event.kind === 'training' ? venueParts(event.venue ?? '')?.text || eventHeading(event) : eventHeading(event))
-  const place = match ? placeWords(plan.data?.plan.role, ownSlot(plan.data?.lineUp)) : null
-  const planUpdated = plan.data && planBadge(plan.data.plan.updated, event) === 'updated'
+  const place = match ? placeWords(role, slot) : null
   const photo = PHOTO[event.kind]
   return <section aria-label={label ?? t('common:eventTop')} data-event-photo
     className="relative isolate flex min-h-[248px] flex-col justify-between overflow-hidden rounded-2xl p-5 laptop:min-h-[288px] laptop:p-6">
@@ -69,7 +81,7 @@ export function EventHero({ event, childId, updated, label, when: whenWords, sta
     {/* TRAK-955 (avoid list): no kind chip with a dot on the photo; the updated and home/away tags stay top right. */}
     <div className="relative z-10 flex flex-wrap items-start justify-end gap-2">
       <span className="flex flex-wrap items-center gap-2">
-        {updated ?? (planUpdated && <StatusPill tone="watch" size="sm">{t('common:updated')}</StatusPill>)}
+        {updated}
         {match && event.homeAway && <StatusPill tone="fact" size="sm">{t(`coachSchedule:${event.homeAway}`)}</StatusPill>}
       </span>
     </div>
@@ -77,7 +89,7 @@ export function EventHero({ event, childId, updated, label, when: whenWords, sta
       <p className="m-0 text-caption text-ink-2">{whenWords ?? when}</p>
       <p className="m-0 font-kit kit-hero leading-[0.9] text-ink">{start ?? event.time ?? '–'}</p>
       <p className="m-0 text-card font-medium text-ink">{line}</p>
-      {place && <p className="m-0 mt-2"><YouPill role={plan.data?.plan.role}>{place}</YouPill></p>}
+      {place && <p className="m-0 mt-2"><YouPill role={role}>{place}</YouPill></p>}
       {children && <div className="arc mt-3 flex flex-wrap items-center gap-2">{children}</div>}
     </div>
   </section>

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Check } from 'lucide-react'
 import { toast } from 'sonner'
@@ -47,16 +48,20 @@ export function HomeworkDone({ homework, today, wide = false }: { homework: MyHo
 
 /** One homework in the player's tasks: the drill (it opens its page, or a practice its topic), this week's count, and Done. */
 export function HomeworkRow({ homework, today, line = true }: { homework: MyHomework; today: string; line?: boolean }) {
+  return <HomeworkLook line={line} done={doneThisWeek(homework, today)} times={homework.per_week}
+    name={<Link to={practiceById(homework.drill) ? topicPath(homework.drill!) : homeworkPath(homework.id)} className="rounded-md underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-brand">
+      {homeworkName(homework)}
+    </Link>}><HomeworkDone homework={homework} today={today} /></HomeworkLook>
+}
+
+/** The row as it is drawn, from what it is given: the welcome's preview shows an invented one in it (TRAK-1051). */
+export function HomeworkLook({ name, done, times, line, children }: { name: ReactNode; done: number; times: number; line?: boolean; children: ReactNode }) {
   const { t } = useTranslation()
   return <article className="grid gap-3 px-5 py-4" style={line ? { borderTop: '1px solid var(--border-subtle)' } : undefined}>
     <div className="grid min-w-0 gap-1.5">
-      <h3 className="break-words text-body font-medium text-ink">
-        <Link to={practiceById(homework.drill) ? topicPath(homework.drill!) : homeworkPath(homework.id)} className="rounded-md underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-brand">
-          {homeworkName(homework)}
-        </Link>
-      </h3>
-      <p className="text-caption text-ink-3">{t('common:homeworkWeekLine', { done: doneThisWeek(homework, today), times: homework.per_week })}</p>
+      <h3 className="break-words text-body font-medium text-ink">{name}</h3>
+      <p className="text-caption text-ink-3">{t('common:homeworkWeekLine', { done, times })}</p>
     </div>
-    <div><HomeworkDone homework={homework} today={today} /></div>
+    <div>{children}</div>
   </article>
 }

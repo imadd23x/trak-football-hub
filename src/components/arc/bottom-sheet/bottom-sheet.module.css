@@ -93,6 +93,9 @@
 }
 .card.wide { width: min(100%, 64rem); }
 .card.narrow { width: min(100%, 32.5rem); }
+/* TRAK-1070: a player's tablet held upright (UPRIGHT_QUERY in src/lib/side-menu-screen.ts): every pop-up is as wide as
+   the page. */
+@media (min-width: 600px) and (max-width: 1023.98px) and (min-height: 500px) { .card, .card.wide, .card.narrow { width: min(100%, 40rem); } }
 .cardHeader { position: relative; flex: none; padding: var(--space-6) var(--space-6) var(--space-4); }
 .cardHeader::after { position: absolute; right: 0; bottom: 0; left: 0; height: 1px; background: var(--border); content: ""; opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
 .card[data-scrolled] .cardHeader::after { opacity: 1; }
@@ -104,6 +107,8 @@
 @media (max-width: 40rem) {
   .header { padding-inline: var(--space-4); }
   .body { padding-inline: var(--space-4); }
+  /* TRAK-1070: a phone's centred card (a badge) stands on the page's own 20 px edges. */
+  .cardFrame { padding: 1.25rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

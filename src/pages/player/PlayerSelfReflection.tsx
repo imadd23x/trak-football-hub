@@ -201,8 +201,9 @@ export default function PlayerSelfReflection() {
   // TRAK-990: with the switch off, or a read that failed, the page doesn't stay an outline.
   if (known && !idp) return <Navigate to={HOME} replace />
   if (onJoining) {
-    if (!idp || joining === undefined) return shell(params.has('welcome') ? <WelcomeOutline />
-      : <LessonScreen open title={t('reflection:aboutYourGame')} onLeave={() => navigate(HOME, { replace: true })}><JoiningOutline /></LessonScreen>)
+    if (!idp || joining === undefined) return shell(<LessonScreen open title={t('reflection:aboutYourGame')} onLeave={() => navigate(HOME, { replace: true })}>
+      {params.has('welcome') ? <WelcomeOutline /> : <JoiningOutline />}
+    </LessonScreen>)
     return joining ? shell(<JoiningFlow joining={joining} welcome={params.has('welcome')} />) : <Navigate to={HOME} replace />
   }
   const failed = !plan.data && plan.isError ? plan : day && !sent.data && sent.isError ? sent : null

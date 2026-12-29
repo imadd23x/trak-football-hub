@@ -5,8 +5,8 @@ import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 /* TRAK-696 (Player frame 2/14, R6 on TRAK-690; Imad, 2 Dec): an event, report, objective or match opens over its list,
    at a link of its own (modal.js in player_app_proposal_gold.html). The list's route ends in `/:id?`, so the list stays
    drawn, at its scroll, while the pop-up opens over it; a cold link draws the same. Close, Escape, a click outside and
-   Back return to the list. A laptop and a tablet held sideways get the centred pop-up, a tablet held upright and a phone
-   the 92% sheet (BottomSheet, TRAK-450/566). The bell panel and More are layers of their own, so Escape shuts the top one
+   Back return to the list. A laptop and a tablet, either way up (TRAK-1070), get the centred pop-up, a phone the 92% sheet
+   (BottomSheet, TRAK-450/566). The bell panel and More are layers of their own, so Escape shuts the top one
    first. What each pop-up shows is slices 6–9. */
 
 export const FROM_LIST = { overList: true }

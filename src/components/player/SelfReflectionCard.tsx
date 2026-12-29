@@ -1,9 +1,12 @@
 import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { useNavigate } from 'react-router-dom'
 import { format, parseISO } from 'date-fns'
-import { CheckCircle2, ChevronRight, Lock, Users } from 'lucide-react'
+import { ArrowRight, CheckCircle2, ChevronRight, Lock, Users } from 'lucide-react'
 import { Button } from '@/components/arc/button/button'
 import { DetailLink } from '@/components/player/DetailOverList'
+import { QUESTIONS } from '@/components/player/joining/Question'
+import { answeredCount, startedJoining } from '@/components/player/joining/started'
+import { useNamed } from '@/components/player/ReflectionParts'
 import { useFamilyFeature } from '@/components/trak/parked'
 import { useAuth } from '@/contexts/AuthContext'
 import { useMySeason } from '@/lib/my-season'
@@ -100,17 +103,28 @@ export function SelfReflectionCard() {
   </section>
 }
 
-/** TRAK-832 (IDP 22/27): Home's ask until the player answers their coach's three questions on joining the squad. */
+/** TRAK-832 (IDP 22/27): Home's one ask until the player answers their coach's three questions on joining the squad.
+ *  TRAK-1049: how far they are, and Continue to the screen they left. */
 export function JoiningCard() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const { user } = useAuth()
   const joining = useJoining(useFamilyFeature('idp'))
+  const named = useNamed(joining?.coach ?? null)
   if (!joining) return null
-  return <section data-lead="" aria-labelledby="home-joining" className={`arc grid gap-3.5 ${CARD}`}>
-    <p className="m-0 text-caption text-ink-3">{t('reflection:threeQuestions')}</p>
-    <h2 id="home-joining" className="m-0 text-card font-medium leading-tight text-ink">
-      {joining.coach ? t('reflection:tellCoach', { name: joining.coach }) : t('reflection:tellCoachUnnamed')}
-    </h2>
-    <Button onClick={() => navigate(JOINING)}>{t('reflection:start')}</Button>
-  </section>
+  const young = youngSquad(joining.squad)
+  const started = startedJoining(user?.id, joining), n = started ? answeredCount(started.answers, young) : 0
+  return <div data-lead="" className="arc grid gap-3">
+    <section aria-labelledby="home-joining" className={`grid gap-3.5 ${CARD}`}>
+      <div className="grid gap-1">
+        <h2 id="home-joining" className="m-0 text-card font-medium leading-tight text-ink">{t('reflection:finishSettingUp')}</h2>
+        {n > 0 && <p className="m-0 text-caption text-ink-3">{t('reflection:answeredCount', { n, total: QUESTIONS })}</p>}
+      </div>
+      {/* U12 and under say where they want to play next; they have no focus to find. */}
+      <Button onClick={() => navigate(JOINING)}>
+        {t(n ? 'reflection:continue' : young ? 'reflection:start' : 'reflection:findMyFocus')}<ArrowRight size={18} aria-hidden="true" />
+      </Button>
+    </section>
+    <p className="m-0 flex items-start gap-2 text-caption text-ink-3"><Lock size={16} aria-hidden="true" className="mt-0.5 flex-none" />{named('nothingSent')}</p>
+  </div>
 }

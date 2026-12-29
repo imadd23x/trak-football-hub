@@ -46,16 +46,12 @@ describe('TRAK-1051: the preview shows the rest', () => {
     }
   })
 
-  it('from the coach: the evaluation, the homework done once more, the report', () => {
+  it('from the coach, as Home has it (TRAK-1087): the homework done once more, the evaluation, the report', () => {
     render(<Preview />)
-    expect(part('coach').getByText('From Coach Sam')).toBeInTheDocument()
-    expect(part('coach').getAllByRole('listitem').map(row => row.textContent)).toEqual([
-      "Coach's Evaluation is inHow you did against WrenfoldOpen",
-      expect.stringMatching(/^Wall passes, weaker foot.*1 of 3 this week.*Done$/),
-      'Your new reportSun 3 JanOpen',
-    ])
+    expect(document.querySelector('[data-part="coach"]')).toHaveTextContent(
+      /^To do0 of 1 doneWall passes, weaker foot.*1 of 3 this weekDoneCoach's Evaluation2–1at Wrenfold3 JanYour new report$/)
     wait(13_100 + 500)
-    expect(part('coach').getAllByRole('listitem')[1]).toHaveTextContent('2 of 3 this week')
+    expect(part('coach').getByRole('listitem')).toHaveTextContent('2 of 3 this week')
   })
 
   it('the Coach\'s Evaluation of a played match, as the match page shows it', () => {

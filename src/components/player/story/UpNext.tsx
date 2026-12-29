@@ -1,4 +1,4 @@
-import { Homework, Next } from '@/components/player/story/steps'
+import { Homework, Next, StepHeading } from '@/components/player/story/steps'
 import { useTranslation } from '@/lib/i18n'
 import type { ChapterProps } from '@/components/player/story/chapters'
 
@@ -12,7 +12,7 @@ export function UpNext({ one, chapter }: ChapterProps<'next'>) {
     {homework && <Homework one={one} />}
     {next && <Next one={one} />}
     {!homework && !next && <section aria-labelledby="story-next-up" data-story="next-up" className="grid content-start gap-3">
-      <h2 id="story-next-up" className="m-0 text-title font-medium leading-tight text-ink">{chapter.label}</h2>
+      <StepHeading><span id="story-next-up">{chapter.label}</span></StepHeading>
       <p className="m-0 text-body text-ink-2">{t('common:storyEnd')}</p>
     </section>}
   </div>

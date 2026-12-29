@@ -21,7 +21,7 @@ import { SECTION_LABEL } from '@/components/trak/standard/SectionLabel'
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]!.toUpperCase()).join('')
 const dayOf = (iso: string) => format(parseISO(iso), 'EEE d MMM', { locale: dateLocale() })
 
-function StepHeading({ children }: { children: ReactNode }) {
+export function StepHeading({ children }: { children: ReactNode }) {
   return <h2 className="m-0 text-title font-medium leading-tight text-ink">{children}</h2>
 }
 

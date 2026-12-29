@@ -5,7 +5,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useMedia } from '@/hooks/use-media'
 import { SidebarRail } from '@/components/arc/blocks/sidebar-rail/sidebar-rail'
 import { GlassTabBar } from '@/components/arc/glass-tabbar/glass-tabbar'
-import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
+import { BottomSheet, CentredPopUps } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { Avatar } from '@/components/arc/avatar/avatar'
 import { PitchIcon } from '@/components/icons/PitchIcon'
 import { PlayerRunIcon } from '@/components/icons/PlayerRunIcon'
@@ -206,7 +206,8 @@ export function PlayerFrame() {
   // TRAK-1026: one tree for both widths, as the coach's frame (TRAK-301). The page sits at the same place in it on a phone
   // and a laptop, and only the parts around it come and go, so a tablet turned keeps a call made and words not yet saved.
   // TRAK-1068: an upright tablet is a column as tall as the screen: the page, which scrolls, then the bar.
-  return <InPlayerFrame.Provider value={true}><FamilyFramed.Provider value={true}><FamilyLook.Provider value={context}>
+  // TRAK-1070: there every pop-up is centred too, as wide as the page.
+  return <InPlayerFrame.Provider value={true}><FamilyFramed.Provider value={true}><FamilyLook.Provider value={context}><CentredPopUps.Provider value={upright}>
     <div className={upright ? 'flex h-dvh flex-col' : 'contents'}>
     <SidebarRail label={t('nav:player')} title={title} narrow={!wide} onWidthChange={setRail} startFolded={folded}
       trail={page?.title || parent ? [<Link key={current.id} to={current.path}>{label(current)}</Link>,
@@ -253,5 +254,5 @@ export function PlayerFrame() {
         </li>)}
       </ul>
     </BottomSheet>}
-  </FamilyLook.Provider></FamilyFramed.Provider></InPlayerFrame.Provider>
+  </CentredPopUps.Provider></FamilyLook.Provider></FamilyFramed.Provider></InPlayerFrame.Provider>
 }

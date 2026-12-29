@@ -22,7 +22,8 @@ The same on every role. Pictures: [phone](pictures/page-header-phone.png), [lapt
 - No centred titles. No "Home > …" trail on a phone.
 
 **On a player's tablet held upright** (TRAK-1068). Every page has 640 px of content, as Play It Right's questions. The
-page scrolls in its own box and the tab bar has its own strip under it, so the bar never covers the page.
+page scrolls in its own box and the tab bar has its own strip under it, so the bar never covers the page. Every pop-up is
+centred, 640 px wide, never a sheet from the bottom (TRAK-1070).
 
 **On a laptop.**
 
@@ -48,6 +49,7 @@ filter a list. The pieces are in [Components](components.md).
 
 - Back sits at the top left.
 - Close sits at the top right of a sheet or a pop-up.
+- A badge opens in the middle of the screen on every size, a phone too: `BottomSheet`'s `centred` (TRAK-1070).
 - The main action sits at the foot of a form or a sheet, and at the top right of a page.
 - Delete never sits where the main action sits, and asks once before it deletes.
 

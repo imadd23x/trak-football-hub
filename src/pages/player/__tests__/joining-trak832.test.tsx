@@ -1,9 +1,9 @@
 /**
  * TRAK-832 (IDP 22/27, index TRAK-810): joining a squad. The first Home in a squad opens its welcome and the coach's
- * three questions; Later leaves them on Home and in From your coach until answered; the answers go to send_reflection()
+ * three questions; Later leaves them on Home until answered (TRAK-1049); the answers go to send_reflection()
  * with no report day, and then nothing asks again. Test people are footballers (Greece, Euro 2004).
  */
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
@@ -15,6 +15,7 @@ import { ANSWERS, nextChoices } from '@/lib/self-reflection'
 import { MORE_SKILLS } from '@/lib/skill-search'
 import { objectiveKey } from '@/lib/objective-words'
 import { momentOf } from '@/lib/match-moments'
+import { showLanguage } from '@/lib/i18n'
 import { POSITIONS } from '@/lib/positions'
 import en from '@/locales/en/reflection.json'
 import el from '@/locales/el/reflection.json'
@@ -98,7 +99,7 @@ describe('TRAK-832: joining a squad', () => {
     expect(await screen.findByRole('heading', { name: 'What are you best at?' })).toBeInTheDocument()
   })
 
-  it('the first Home opens the welcome; Later leaves the questions on Home and in From Coach, and the welcome doesn\'t come back', async () => {
+  it('the first Home opens the welcome; Later leaves the questions on Home, asked once, and the welcome doesn\'t come back', async () => {
     const user = userEvent.setup()
     backend()
     renderApp('/player/home')
@@ -110,27 +111,28 @@ describe('TRAK-832: joining a squad', () => {
     await user.click(screen.getByRole('button', { name: 'Later' }))
     await waitFor(() => expect(window.location.pathname).toBe('/player/home'))
 
-    const ask = await screen.findByRole('region', { name: 'Tell Coach Otto Rehhagel about your game' })
-    expect(ask).toHaveTextContent('3 questions')
-    const waiting = await screen.findByRole('region', { name: /^From Coach Otto Rehhagel/ })
-    expect(within(waiting).getByText('About your game')).toBeInTheDocument()
-    expect(within(waiting).getByText('3 questions')).toBeInTheDocument()
-    expect(within(waiting).getByRole('link', { name: 'Start: About your game' })).toHaveAttribute('href', '/player/home/self-reflection?joining')
+    const ask = await screen.findByRole('region', { name: 'Finish setting up' })
+    expect(ask).toHaveTextContent(/^Finish setting upFind my focus$/)
+    expect(screen.getByText('Nothing sent to Coach Otto Rehhagel yet.')).toBeInTheDocument()
+    // TRAK-1049: once. No row of it under From Coach, which has nothing else to show.
+    expect(await screen.findByRole('heading', { name: 'Your season' })).toBeInTheDocument()
+    expect(screen.queryByText('About your game')).toBeNull()
+    expect(screen.queryByRole('region', { name: /^From Coach/ })).toBeNull()
 
     // Home again: the welcome was seen for this squad.
     cleanup()
     renderApp('/player/home')
-    expect(await screen.findByRole('region', { name: 'Tell Coach Otto Rehhagel about your game' }, { timeout: 8000 })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Finish setting up' }, { timeout: 8000 })).toBeInTheDocument()
     expect(window.location.pathname).toBe('/player/home')
   })
 
-  it('Start asks the three questions, sends them with no report day, and then nothing asks again', async () => {
+  it('Find my focus asks the three questions, sends them with no report day, and then nothing asks again', async () => {
     const user = userEvent.setup()
     const { me, calls } = backend()
     localStorage.setItem(`trak:family-news-opened:${me.id}`, JSON.stringify({ [`${me.id}:welcome:sq-832`]: 1 }))
     renderApp('/player/home')
-    const ask = await screen.findByRole('region', { name: 'Tell Coach Otto Rehhagel about your game' }, { timeout: 8000 })
-    await user.click(within(ask).getByRole('button', { name: 'Start' }))
+    const ask = await screen.findByRole('region', { name: 'Finish setting up' }, { timeout: 8000 })
+    await user.click(within(ask).getByRole('button', { name: 'Find my focus' }))
     await waitFor(() => expect(window.location.search).toBe('?joining'))
 
     expect(await screen.findByRole('heading', { name: 'What are you best at?' })).toBeInTheDocument()
@@ -160,7 +162,7 @@ describe('TRAK-832: joining a squad', () => {
     } }]))
     await waitFor(() => expect(window.location.pathname).toBe('/player/home'))
     expect(await screen.findByRole('heading', { name: 'Your season' })).toBeInTheDocument()
-    expect(screen.queryByText(/about your game/i)).toBeNull()
+    expect(screen.queryByText('Finish setting up')).toBeNull()
 
     // Answered: the questions' link goes Home.
     cleanup()
@@ -200,14 +202,14 @@ describe('TRAK-832: joining a squad', () => {
     expect(await screen.findByRole('heading', { name: 'Your season' }, { timeout: 8000 })).toBeInTheDocument()
     expect(reads).toEqual([])
     expect(window.location.pathname).toBe('/player/home')
-    expect(screen.queryByText(/about your game/i)).toBeNull()
+    expect(screen.queryByText('Finish setting up')).toBeNull()
     cleanup()
     // The questions' page goes Home only once it knows there's nothing to ask.
     backend({ consent: true })
     renderApp('/player/home/self-reflection?joining')
     await waitFor(() => expect(window.location.pathname).toBe('/player/home'), { timeout: 8000 })
     expect(await screen.findByRole('heading', { name: 'Your season' })).toBeInTheDocument()
-    expect(screen.queryByText(/about your game/i)).toBeNull()
+    expect(screen.queryByText('Finish setting up')).toBeNull()
   })
 })
 
@@ -396,7 +398,7 @@ describe('TRAK-1045: the three questions in the new look', () => {
     await screen.findByRole('heading', { name: 'What are you best at?' }, { timeout: 8000 })
     await user.click(screen.getByRole('button', { name: 'Later' }))
     await waitFor(() => expect(window.location.pathname).toBe('/player/home'))
-    expect(await screen.findByRole('region', { name: 'Tell Coach Otto Rehhagel about your game' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Finish setting up' })).toBeInTheDocument()
   })
 
   // TRAK-1046 (Player onboarding 2/11): the player checks the answers before they go.
@@ -734,5 +736,228 @@ describe('TRAK-1047: the Kick-off badge comes after sending', { timeout: 20_000 
     renderApp('/player/home')
     await screen.findByRole('heading', { level: 1, name: 'Welcome to Crescent Park U16, Angelos' }, { timeout: 8000 })
     expect(screen.queryByText('Kick-off')).toBeNull()
+  })
+})
+
+describe('TRAK-1049: Trak keeps a player\'s place', { timeout: 20_000 }, () => {
+  const LINK = '/player/home/self-reflection?joining'
+  const kept = () => Object.keys(localStorage).filter(key => key.startsWith('trak:joining:'))
+  /** The questions open for a player whose welcome has been shown, so Home asks and doesn't open it. */
+  const begin = async (setup: Parameters<typeof backend>[0] = {}) => {
+    const user = userEvent.setup()
+    const all = backend(setup)
+    localStorage.setItem(`trak:family-news-opened:${all.me.id}`, JSON.stringify({ [`${all.me.id}:welcome:sq-832`]: 1 }))
+    renderApp(LINK)
+    await screen.findByRole('heading', { name: 'What are you best at?' }, { timeout: 8000 })
+    const press = (name: string) => user.click(screen.getByRole('button', { name }))
+    const tap = (role: 'checkbox' | 'radio', name: string) => user.click(screen.getByRole(role, { name }))
+    return { user, press, tap, ...all }
+  }
+  /** A closed tab or a refresh, then `route` again. */
+  const again = (route = LINK) => { cleanup(); renderApp(route) }
+  const shown = (name: string) => screen.findByRole('heading', { name }, { timeout: 8000 })
+  const card = () => screen.findByRole('region', { name: 'Finish setting up' }, { timeout: 8000 })
+
+  it('every screen comes back after a refresh, with the same answers; the match decision is never kept', async () => {
+    const { press, tap, calls } = await begin({ position: null })
+    await tap('checkbox', 'Long passing')
+    await tap('checkbox', 'Tackling')
+    again()
+    await shown('What are you best at?')
+    expect(screen.getAllByRole('checkbox', { checked: true }).map(box => box.closest('label')!.textContent)).toEqual(['Long passing', 'Tackling'])
+    await press('Continue')
+    await tap('radio', 'Reading the game')
+    await userEvent.click(reasonBox('My timing'))
+    again()
+    await shown('What feels tricky?')
+    expect(screen.getByRole('radio', { name: 'Reading the game' })).toBeChecked()
+    expect(reasonBox('My timing')).toBeChecked()
+    await press('Continue')
+    // Their position: only here, with the half-finished answers.
+    await tap('radio', 'Midfielder')
+    again()
+    await shown('Where do you play?')
+    expect(screen.getByRole('radio', { name: 'Midfielder' })).toBeChecked()
+    await press('Continue')
+    await tap('radio', 'Scan before receiving')
+    again()
+    await shown('What do you want to work on?')
+    expect(screen.getByRole('radio', { name: 'Scan before receiving' })).toBeChecked()
+    await press('Continue')
+    await press('Before the ball arrives')
+    again()
+    await shown('Scan before receiving')
+    expect(screen.getByRole('button', { name: /Before the ball arrives$/ })).toBeInTheDocument()
+    expect(screen.queryByText(/You chose/)).toBeNull()
+    expect(JSON.stringify(localStorage)).not.toMatch(/good|other/)
+    await press('Continue')
+    again()
+    await shown('Ready to share?')
+    expect(answers()).toEqual(['My strengths: Long passing, Tackling', 'What feels tricky: Reading the game: My timing', 'My first focus: Scan before receiving'])
+    await press('Send to Coach Otto Rehhagel')
+    await waitFor(() => expect(calls[0]?.p_answers).toEqual({ objectives: [], best: ['Long passing', 'Tackling'], hard: ['Reading the game'], why: 'My timing',
+      next: { title: 'Scans before receiving', band: 'tactical' } }))
+    // Sent: nothing half-finished stays on the phone.
+    await waitFor(() => expect(kept()).toEqual([]))
+  })
+
+  it('Later leaves one card on Home that says how far they are; Continue opens the screen they left', async () => {
+    const { press, tap } = await begin()
+    await press('Later')
+    expect(await card()).toHaveTextContent(/^Finish setting upFind my focus$/)
+    await press('Find my focus')
+    await tap('checkbox', 'Long passing')
+    await press('Later')
+    expect(await card()).toHaveTextContent(/^Finish setting up1 of 3 answeredContinue$/)
+    expect(screen.getByText('Nothing sent to Coach Otto Rehhagel yet.')).toBeInTheDocument()
+    await press('Continue')
+    expect(await shown('What are you best at?')).toHaveFocus()
+    await press('Continue')
+    await tap('radio', 'Reading the game')
+    await press('Continue')
+    await press('Later')
+    expect(await card()).toHaveTextContent('2 of 3 answered')
+    await press('Continue')
+    expect(await shown('What do you want to work on?')).toHaveFocus()
+    await tap('radio', 'Scan before receiving')
+    await press('Continue')
+    await press('Continue') // its match moment, left unanswered
+    // Back twice, to the question before the last: that is the screen they leave.
+    await press('Back')
+    await press('Back')
+    await press('Later')
+    expect(await card()).toHaveTextContent('3 of 3 answered')
+    await press('Continue')
+    expect(await shown('What do you want to work on?')).toBeInTheDocument()
+  })
+
+  it('an answer being edited comes back as an edit: Done goes to the last look, Back puts the old answers back', async () => {
+    const { press, tap } = await begin()
+    await tap('checkbox', 'Long passing')
+    await press('Continue')
+    await tap('radio', 'Reading the game')
+    await press('Continue')
+    await tap('radio', 'Scan before receiving')
+    await press('Continue')
+    await press('Continue')
+    await press('Edit: My strengths')
+    await tap('checkbox', 'Tackling')
+    again()
+    await shown('What are you best at?')
+    await press('Done')
+    expect(answers()[0]).toBe('My strengths: Long passing, Tackling')
+    await press('Edit: My strengths')
+    await tap('checkbox', 'Long passing')
+    expect(screen.getByRole('checkbox', { name: 'Long passing' })).not.toBeChecked()
+    again()
+    await shown('What are you best at?')
+    await press('Back')
+    expect(answers()[0]).toBe('My strengths: Long passing, Tackling')
+  })
+
+  it('U12 and under too, with where to play next as the third answer', async () => {
+    const { press, tap } = await begin({ squad: 'U12' })
+    await press('Later')
+    // They have no focus to find.
+    expect(await card()).toHaveTextContent(/^Finish setting upStart$/)
+    await press('Start')
+    await tap('checkbox', 'Scoring goals')
+    await press('Continue')
+    await tap('radio', 'Heading')
+    await press('Continue')
+    await tap('radio', 'Defender')
+    again('/player/home')
+    expect(await card()).toHaveTextContent('3 of 3 answered')
+    await press('Continue')
+    await shown('Where do you want to play next?')
+    expect(screen.getByRole('radio', { name: 'Defender' })).toBeChecked()
+  })
+
+  it('a coach who set the position meanwhile: where they play is no longer asked, and an idea for another position is chosen again', async () => {
+    const { press, tap, me } = await begin({ position: null })
+    await tap('checkbox', 'Long passing')
+    await press('Continue')
+    await tap('radio', 'Using my weaker foot')
+    await press('Continue')
+    await tap('radio', 'Attacker')
+    await press('Continue')
+    await tap('radio', 'Press the centre backs')
+    await press('Continue')
+    // The same player, now a goalkeeper to their coach.
+    const left = localStorage.getItem(kept()[0])!
+    cleanup()
+    const now = backend({ position: 'Goalkeeper' })
+    localStorage.setItem(kept()[0].replace(me.id, now.me.id), left)
+    renderApp(LINK)
+    await shown('What do you want to work on?')
+    expect(screen.queryByRole('radio', { name: 'Press the centre backs' })).toBeNull()
+    expect(continueButton()).toBeDisabled()
+    await press('Back')
+    expect(question('What feels tricky?')).toBeInTheDocument()
+  })
+
+  it('another account on the same phone starts from question 1', async () => {
+    const { press, tap } = await begin()
+    await tap('checkbox', 'Long passing')
+    await press('Later')
+    await card()
+    cleanup()
+    await begin()
+    expect(screen.queryAllByRole('checkbox', { checked: true })).toEqual([])
+  })
+
+  it('answered on another phone: what was half-finished here goes', async () => {
+    const { me, saved } = backend()
+    saved.push({ report_day: null })
+    localStorage.setItem(`trak:joining:${me.id}:sq-832`, JSON.stringify({ step: 'tricky', answers: { best: ['a_longPassing'], tricky: '', why: '', plays: null, title: '', where: null }, edit: null }))
+    renderApp('/player/home')
+    await shown('Your season')
+    await waitFor(() => expect(kept()).toEqual([]))
+    expect(screen.queryByText('Finish setting up')).toBeNull()
+  })
+
+  it.each([['nonsense', '{"step":'], ['answers no longer offered', JSON.stringify({ step: 'send', answers: { best: ['a_gone'], tricky: 'a_gone', why: 'r_gone', plays: 'Sweeper', title: 'Gone', where: 'Gone' }, edit: null })]])('%s on the phone starts over', async (_, value) => {
+    const { me } = await begin()
+    cleanup()
+    localStorage.setItem(`trak:joining:${me.id}:sq-832`, value)
+    renderApp(LINK)
+    await shown('What are you best at?')
+    expect(screen.queryAllByRole('checkbox', { checked: true })).toEqual([])
+    expect(continueButton()).toBeDisabled()
+  })
+
+  it('a private window that keeps nothing: the questions work, and a refresh starts over', async () => {
+    const real = Storage.prototype.setItem
+    const refuse = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key: string, value: string) {
+      if (key.startsWith('trak:joining:')) throw new DOMException('QuotaExceededError')
+      real.call(this, key, value)
+    })
+    try {
+      const { press, tap } = await begin()
+      await tap('checkbox', 'Long passing')
+      await press('Continue')
+      expect(question('What feels tricky?')).toBeInTheDocument()
+      again()
+      await shown('What are you best at?')
+      expect(screen.queryAllByRole('checkbox', { checked: true })).toEqual([])
+    } finally { refuse.mockRestore() }
+  })
+
+  it('in Greek, an idea kept in English is still the one chosen', async () => {
+    const { press, tap } = await begin()
+    await tap('checkbox', 'Long passing')
+    await press('Continue')
+    await tap('radio', 'Reading the game')
+    await press('Continue')
+    await tap('radio', 'Scan before receiving')
+    cleanup()
+    await showLanguage('el')
+    onTestFinished(async () => { cleanup(); await showLanguage('en') })
+    renderApp('/player/home')
+    const ask = await screen.findByRole('region', { name: el.finishSettingUp }, { timeout: 8000 })
+    expect(ask).toHaveTextContent(el.answeredCount.replace('{{n}}', '3').replace('{{total}}', '3'))
+    await press(el.continue)
+    await shown(el.workOn)
+    expect(screen.getByRole('radio', { name: el.i_libMidfielder3 })).toBeChecked()
   })
 })

@@ -11,6 +11,7 @@ import type { Progress } from '@/lib/objective-progress'
 import { isPosition, type Position } from '@/lib/positions'
 import { useAuth } from '@/contexts/AuthContext'
 import { i18n } from '@/lib/i18n'
+import { forgetJoining } from '@/lib/joining-kept'
 
 /* TRAK-819 (IDP 9/27, index TRAK-810; spec docs/superpowers/specs/2026-12-14-idp-v7-design.md): the player's
    self-reflection, one question a screen. In the week before a report day (and until the coach sends that day's reports)
@@ -124,7 +125,7 @@ export function useMyReflections(squadPlayerId: string | undefined) {
 /* TRAK-832 (IDP 22/27): joining a squad. The coach's three questions (best at, tricky, what to work on), sent as the
    self-reflection with no report day. Players read their own squad rows and answers; their coach's name only through
    the shared season plan, so "your coach" until then. */
-export type Joining = { squadPlayerId: string; squad: string; position: Position | null; joinedAt: string; coach: string | null }
+export type Joining = { squadPlayerId: string; squad: string; position: Position | null; coach: string | null }
 
 const joiningKey = (userId: string | undefined) => ['my-joining', userId] as const
 
@@ -133,6 +134,8 @@ const coachName = (name: string | null | undefined) => {
   const named = name?.trim()
   return named && named !== 'Coach' ? named : null
 }
+
+const answeredJoining = (row: { player_reflections: { report_day: string | null }[] }) => row.player_reflections.some(answer => answer.report_day == null)
 
 /** The squad still waiting for the player's answers: their oldest active squad row with none. Null with none, when
  *  `enabled` is false (the idp switch) or while consent is needed; undefined while it's read. */
@@ -153,9 +156,11 @@ export function useJoining(enabled: boolean): Joining | null | undefined {
     queryKey: joiningKey(user?.id),
     enabled: on,
     queryFn: async () => {
-      const { data, error } = await supabase.from('squad_players').select('id, age_group, position, created_at, player_reflections(report_day)')
+      const { data, error } = await supabase.from('squad_players').select('id, age_group, position, player_reflections(report_day)')
         .eq('linked_player_id', user!.id).eq('status', 'active').order('created_at')
       if (error) throw error
+      // TRAK-1049: answered, here or on another device: nothing half-finished stays on this one.
+      for (const row of data) if (answeredJoining(row)) forgetJoining(user!.id, row.id)
       return data
     },
   })
@@ -163,11 +168,11 @@ export function useJoining(enabled: boolean): Joining | null | undefined {
   if (!on || consent.isError || rows.isError) return null
   if (!consent.data || !rows.data) return consent.data === null ? null : undefined
   if (consent.data.required !== false) return null
-  const row = rows.data.find(r => !r.player_reflections.some(answer => answer.report_day == null))
+  const row = rows.data.find(r => !answeredJoining(r))
   if (!row) return null
   return {
     squadPlayerId: row.id, squad: row.age_group?.trim() ?? '', position: isPosition(row.position) ? row.position : null,
-    joinedAt: row.created_at ?? '', coach: plan?.squad_player_id === row.id ? coachName(plan.coach_name) : null,
+    coach: plan?.squad_player_id === row.id ? coachName(plan.coach_name) : null,
   }
 }
 
@@ -181,6 +186,7 @@ export function useSendReflection() {
       const { error } = await supabase.rpc('send_reflection', { p_squad_player_id: squadPlayerId, p_report_day: reportDay, p_answers: answers as unknown as Json })
       // Refused as a second set (player_reflections_once): the first one is there, so it's sent.
       if (error && error.code !== '23505') throw error
+      if (reportDay == null) forgetJoining(user!.id, squadPlayerId)
     },
     onSuccess: (_, { squadPlayerId }) => Promise.all([
       client.invalidateQueries({ queryKey: reflectionsKey(user?.id, squadPlayerId) }),

@@ -294,14 +294,16 @@
   "find_m_goalKicks": "goalkeeper keeper goalie kicking",
   "find_m_throwingOut": "throw distribution goalkeeper keeper goalie",
   "preview": "Preview",
-  "previewShows": "A preview of Trak: your next match, your place in the line-up and your job in it.",
+  "previewShows": "A preview of Trak: your next match, your place in the line-up and your job in it, your coach’s evaluation after a match, your homework, your report, what you are working on and your season.",
   "previewPause": "Pause the preview",
   "previewPlay": "Play the preview",
   "previewPlayer": "Alex",
   "previewAcademy": "Fernmoor FC",
   "previewOpponent": "Larkmere",
+  "previewPlayed": "Wrenfold",
   "previewCoach": "Sam",
   "previewStarters": "Ben O, Leo H, Theo G, Kai M, Finn D, Jay P, Alex M, Omar H, Luca R, Eli B, Zak T",
   "previewBench": "Max, Noah, Ravi, Tom",
-  "previewNote": "Scan before the pass comes."
+  "previewNote": "Scan before the pass comes.",
+  "previewAfter": "You found the half-turn early and we played through them."
 }

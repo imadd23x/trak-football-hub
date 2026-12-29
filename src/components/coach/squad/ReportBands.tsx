@@ -30,8 +30,9 @@ const valueIn = (a: ReportAssessment | null, key: Key): number | null => {
 
 /** `overall` false where the page shows the overall already (the player's story and Full report, the report's tiles);
  *  `pine` for the player look's band colours; `title` names the chart where the page has its own Season so far;
- *  `head` is a title over the bands (TRAK-883: each of the report's cards has one). */
-export function ReportBands({ report, overall = true, pine = false, title, head }: { report: PlayerReport; overall?: boolean; pine?: boolean; title?: string; head?: ReactNode }) {
+ *  `head` is a title over the bands (TRAK-883: each of the report's cards has one); `phone` keeps a phone's layout on any
+ *  screen, for the phone drawn on the welcome (TRAK-1051). */
+export function ReportBands({ report, overall = true, pine = false, title, head, phone = false }: { report: PlayerReport; overall?: boolean; pine?: boolean; title?: string; head?: ReactNode; phone?: boolean }) {
   const { t } = useTranslation()
   const id = useId()
   const [picked, pick] = useState<Key | null>(null)
@@ -86,7 +87,7 @@ export function ReportBands({ report, overall = true, pine = false, title, head 
   return <section aria-label={t('coachSquad:reportRatings')} className={`overflow-hidden ${CARD_EDGE}`}>
     {head && <div className="border-b border-line p-5 laptop:px-6">{head}</div>}
     <div role="tablist" aria-label={t('coachSquad:reportBands')} onKeyDown={onKeys}
-      className={`grid grid-cols-2 gap-px border-b border-line bg-line ${seven ? 'tablet:grid-cols-4' : 'tablet:grid-flow-col tablet:auto-cols-fr tablet:grid-cols-none'}`}>
+      className={`grid grid-cols-2 gap-px border-b border-line bg-line ${phone ? '' : seven ? 'tablet:grid-cols-4' : 'tablet:grid-flow-col tablet:auto-cols-fr tablet:grid-cols-none'}`}>
       {keys.map((k, i) => {
         const v = valueIn(now, k)!
         const change = wayOf(k)
@@ -123,7 +124,7 @@ export function ReportBands({ report, overall = true, pine = false, title, head 
         {/* Every day's date from a tablet up; a phone keeps the first and the last. */}
         <div aria-hidden="true" className="relative h-6">
           {days.map((d, i) => <span key={d} style={{ left: `${x(i)}%` }}
-            className={`absolute top-1.5 -translate-x-1/2 whitespace-nowrap text-note ${d === report.report_day ? 'font-semibold text-ink' : 'text-ink-3'} ${i === 0 || i === days.length - 1 ? '' : 'hidden tablet:block'}`}>
+            className={`absolute top-1.5 -translate-x-1/2 whitespace-nowrap text-note ${d === report.report_day ? 'font-semibold text-ink' : 'text-ink-3'} ${i === 0 || i === days.length - 1 ? '' : phone ? 'hidden' : 'hidden tablet:block'}`}>
             {reportDate(d)}
           </span>)}
         </div>

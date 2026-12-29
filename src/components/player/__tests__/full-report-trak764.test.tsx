@@ -79,8 +79,9 @@ describe('TRAK-764: the Full report', () => {
 
   it("the story's last step opens it", async () => {
     renderApp('/player/development/reports/ev-nov')
-    await screen.findByRole('list', { name: 'Step 1 of 4' }, { timeout: 8000 })
-    for (let i = 0; i < 3; i++) fireEvent.keyDown(window, { key: 'ArrowRight' })
+    // TRAK-1076: the story's last chapter is Up next; extra arrows stay on it.
+    await screen.findByRole('list', { name: /^Step 1 of \d$/ }, { timeout: 8000 })
+    for (let i = 0; i < 6; i++) fireEvent.keyDown(window, { key: 'ArrowRight' })
     fireEvent.click(await screen.findByRole('button', { name: 'Full report' }))
     expect(await page()).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).toBeNull()

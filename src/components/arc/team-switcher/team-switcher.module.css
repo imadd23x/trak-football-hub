@@ -233,10 +233,9 @@
 .trigger[data-size="compact"] { grid-template-columns: 28px minmax(0, 1fr) 16px; gap: 10px; height: 44px; padding: 0 12px 0 8px; border-radius: 12px; }
 .trigger[data-size="compact"] .triggerTile { width: 28px; height: 28px; }
 .trigger[data-size="compact"] .tile { background: var(--foreground); color: var(--surface); box-shadow: none; }
-/* The name truncates; the count after it always shows. 14 px, as the rail's rows. */
+/* The name alone, truncating (TRAK-1060: the size is in the open list). 14 px, as the rail's rows. */
 .compactLine { display: flex; min-width: 0; align-items: baseline; font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pillName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pillCount { flex: none; }
 /* Trak (TRAK-657): the compact pill's list opens inside the 192 px rail, which clips anything wider, so its rows give
    the name the room: 8 px gaps, a 16 px tick column (the tick is 16 px) and 14 px names, as the pill. With 12 px gaps
    and a 40 px tick column the name had 38 px, and "All squads" read "All …". */

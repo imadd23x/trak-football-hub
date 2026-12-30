@@ -62,7 +62,7 @@ export const RULES = [
     find: all(/<(?:motion\.)?button\b|components\/ui\/button['"]/g) },
   { name: 'Cards', ceiling: 0, use: 'SectionCard, or its class CARD or CARD_EDGE on a list, a link or an article', skip: [STANDARD, 'components/coach/PhotoCard.tsx'],
     find: classes(cls('rounded-[23]xl'), cls('border|border-2'), cls('bg-surface|bg-card')) },
-  { name: 'Status', ceiling: 12, use: 'StatusPill, if it says a status', skip: [STANDARD],
+  { name: 'Status', ceiling: 11, use: 'StatusPill, if it says a status', skip: [STANDARD],
     // A pill 36 px or taller is pressed or typed in, so it says no status.
     find: classes(cls('rounded-full'), cls('text-(?:note|meta|caption)'), cls('px-[\\d.]+'), cls('(?:border|bg)(?:-[\\w/-]+)?'), /^(?!.*\bh-(?:9|1\d)\b)/s) },
   { name: 'Corners', ceiling: 0, use: 'rounded-2xl, rounded-xl, rounded-sm or rounded, or write the sum beside it (spacing-and-corners.md)',

@@ -77,9 +77,9 @@ const CLUB_DRILLS = ['Third man runs', 'Two against one', 'Press from the front'
   watch: ['The first touch.'], pictures: [], position: i }))
 
 /** `draft`: a coach whose season plan isn't shared yet, so its steps are open. `fifteen`: a squad of 15. */
-interface Open { role: Role; framed?: boolean; draft?: boolean; fifteen?: boolean }
+interface Open { role: Role; framed?: boolean; draft?: boolean; fifteen?: boolean; homework?: boolean }
 
-async function backend(context: BrowserContext, { role, framed, draft, fifteen }: Open, unexpected: string[]) {
+async function backend(context: BrowserContext, { role, framed, draft, fifteen, homework = true }: Open, unexpected: string[]) {
   let release!: () => void
   const held = new Promise<void>(resolve => { release = resolve })
   const id = ID[role]
@@ -142,7 +142,7 @@ async function backend(context: BrowserContext, { role, framed, draft, fifteen }
       '/rest/v1/rpc/my_tasks': () => role === 'player' || role === 'parent' ? [TASK] : [],
       '/rest/v1/report_for_player': () => REPORTS,
       '/rest/v1/report_for_family': () => REPORTS,
-      '/rest/v1/player_homework': () => [HOMEWORK],
+      '/rest/v1/player_homework': () => homework ? [HOMEWORK] : [],
       '/rest/v1/rpc/my_play_it_right_homework': () => [{ part: 'commit', moment_ids: ['c1', 'c4', 'c6', 'c7', 'c8'] }],
       // A coach's squad rates six areas, a family reads the four rating bands.
       '/rest/v1/coach_assessments': () => only(role === 'coach' ? ASSESSMENTS.map(row => ({ ...row, work_rate: 6, coachability: 6 })) : ASSESSMENTS),
@@ -203,7 +203,10 @@ const settled = async (page: Page) => {
 }
 
 const PAGES: (Open & { who: string; paths: string[] })[] = [
-  { who: 'player', role: 'player', framed: true, paths: ['/player/home', '/player/events', '/player/development', '/player/development/reports', '/player/development/reports/ev-3/full',
+  // Home's outline is the usual Home; homework waiting (TRAK-1087) puts To do before Play It Right, which nothing tells
+  // before it has come. home-play-it-right-trak1020 checks that one stays still.
+  { who: 'player', role: 'player', framed: true, homework: false, paths: ['/player/home'] },
+  { who: 'player', role: 'player', framed: true, paths: ['/player/events', '/player/development', '/player/development/reports', '/player/development/reports/ev-3/full',
     '/player/development/play-it-right', '/player/development/play-it-right/topic/tec03',
     `/player/home/self-reflection?day=${day(3)}`, '/player/home/homework/hw-1', '/player/matches', '/player/stats', '/player/card', '/player/profile'] },
   { who: 'player without the player frame', role: 'player', paths: ['/player/home', '/player/matches', '/player/trainings', '/player/season', '/player/event/m-1', '/player/report/ev-3', '/player/feedback/a-3',

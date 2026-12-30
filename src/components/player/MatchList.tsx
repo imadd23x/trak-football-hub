@@ -18,7 +18,7 @@ import { useSeenMarks } from '@/lib/seen-marks'
 /* TRAK-1091 (Imad, 29 Dec): Matches, so that it can't be taken for Events. The next match is Home's photo card, with
    how it went last time against them. Then a card to each month, newest first, with a row to each match: the score in a
    box, full when the player played and an empty, dashed one when they didn't, and what they did as marks: a ball for a
-   goal, a boot for an assist, a green arrow for coming on. What a match opens is MatchDetailLook. */
+   goal, a boot for an assist, a green arrow for coming on. What a match opens is MatchOpened. */
 
 const score = (m: PlayerMatch) => `${m.our_score}–${m.their_score}`
 
@@ -42,7 +42,8 @@ export function NextMatch({ me, matches = [] }: { me: string; matches?: PlayerMa
   </div>
 }
 
-function Ball() {
+/** A goal. */
+export function Ball() {
   return <svg viewBox="0 0 24 24" className="size-5 flex-none" stroke={MATCH_MARK.ink} strokeWidth="1.6">
     <circle cx="12" cy="12" r="10.8" fill={MATCH_MARK.fill} />
     <path d="m12 7.4 4.4 3.2-1.7 5.2H9.3l-1.7-5.2Z" fill={MATCH_MARK.ink} stroke="none" />
@@ -50,7 +51,8 @@ function Ball() {
   </svg>
 }
 
-function Boot() {
+/** An assist. */
+export function Boot() {
   return <svg viewBox="0 0 36 24" className="h-5 w-[30px] flex-none" fill="none" stroke={MATCH_MARK.ink} strokeWidth="1.7">
     <path d="M5 18h5l-1.3 4.5H6.3ZM11.5 18h5l-1.3 4.5h-2.4ZM22 18h5l-1.3 4.5h-2.4ZM28 18h5l-1.7 4.5h-1.9Z" fill="currentColor" stroke="none" />
     <path d="M4.3 2.6C4 7 2 10 2 14.6 2 17 3.2 18.2 5.2 18.2h25.6c2.7 0 3.8-1.6 3-3.7-1-2.6-4.4-3.5-8.7-4.7-4.3-1.2-7-3.6-8.8-7.8-1.9 1.7-3.6 2.3-6 2.3-2.2 0-4-.6-6-1.7Z" fill={MATCH_MARK.fill} strokeLinejoin="round" />

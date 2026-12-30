@@ -11,6 +11,7 @@ import { i18n } from '@/lib/i18n'
 const FORMATION = '4-3-3'
 /** The player's own place: the midfielder in the middle. */
 export const OWN = { formation: FORMATION, slot: 7 }
+export const SHIRT = 8
 
 const names = (key: 'previewStarters' | 'previewBench') => i18n.t(`reflection:${key}`).split(', ')
 

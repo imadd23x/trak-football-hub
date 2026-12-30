@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
-import { format, parseISO } from 'date-fns'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell } from '@/components/trak'
 import { Button } from '@/components/arc/button/button'
@@ -11,15 +10,15 @@ import { ShirtCard } from '@/components/player/ShirtCard'
 import { CardBadges } from '@/components/player/Badges'
 import { Arriving } from '@/components/trak/Outline'
 import { CardOutline } from '@/components/player/PlayerOutlines'
-import { Section, type SectionRead } from '@/components/player/Section'
-import { BandBars } from '@/components/player/LatestEvaluation'
+import { Section } from '@/components/player/Section'
+import { YourGame } from '@/components/player/YourGame'
 import { markOpened, openedAt } from '@/lib/games/news'
 import { seasonYears, useMySeason } from '@/lib/my-season'
 import { againstOf, matchDay, matchTitle, seasonTotals, usePlayerMatches, type PlayerMatch } from '@/lib/player-matches'
-import { bandChange, overallOf, reportMonth, reportSummary, useFamilyReports, type FamilyReport } from '@/lib/player-report'
-import { dateLocale, useTranslation } from '@/lib/i18n'
+import { bandChange, overallOf, reportSummary, useFamilyReports, type FamilyReport } from '@/lib/player-report'
+import { useTranslation } from '@/lib/i18n'
 import { bandWord } from '@/lib/band-words'
-import { newerThanReport, useLatestAssessment, type PlayerAssessment } from '@/lib/player-assessment'
+import { useLatestAssessment } from '@/lib/player-assessment'
 import { usePlayerShirt } from '@/lib/player-shirt'
 import { useSideMenuScreen } from '@/lib/side-menu-screen'
 import { CARD } from '@/components/trak/standard/SectionCard'
@@ -45,61 +44,19 @@ function cardUpdateDue(readerId: string, latest: FamilyReport) {
   return (way === 'up' || way === 'down') && openedAt(readerId, readerId, 'card', latest.evaluation_id) === undefined
 }
 
-
-/** TRAK-974: the latest standalone assessment, under Your game while it's newer than the latest report: its day, its
- *  bands and the coach's message. Shown here is opened (Home's row goes). Home's row opens it at #assessment, as the
- *  bell opens Awards. Its own read: a failure says so here and leaves the card alone. */
-function LatestAssessment({ read, readerId }: { read: SectionRead<PlayerAssessment | null>; readerId: string }) {
-  const { t } = useTranslation()
-  const { hash, key } = useLocation()
-  const shown = read.data
-  useEffect(() => { if (shown) markOpened(readerId, readerId, 'evaluation', shown.id) }, [shown, readerId])
-  const ready = read.data !== undefined || read.isError
-  useEffect(() => {
-    if (hash !== '#assessment' || !ready) return
-    const frame = requestAnimationFrame(() => document.getElementById('assessment')?.scrollIntoView?.({ block: 'start' }))
-    return () => cancelAnimationFrame(frame)
-  }, [hash, key, ready])
-  if (!shown && !read.isError) return null
-  return <section aria-labelledby="assessment" className="grid gap-3">
-    <div className="flex items-baseline justify-between gap-3">
-      <h2 id="assessment" className={`${familyH2} m-0`}>{t('common:latestAssessment')}</h2>
-      {shown && <span className="text-caption text-ink-2">{format(parseISO(shown.published_at), 'd MMM', { locale: dateLocale() })}</span>}
-    </div>
-    <Section read={read} what={t('common:yourLatestAssessment')} empty="" isEmpty={() => false}>
-      {a => a && <div className={`${CARD} grid gap-5`}>
-        <BandBars assessment={a} steps />
-        {a.message && <div className="grid gap-1 border-t border-line pt-4">
-          <p className="m-0 text-caption font-medium text-ink-2">{a.coach ? t('common:fromCoach', { name: a.coach }) : t('common:fromYourCoach')}</p>
-          <p className="m-0 whitespace-pre-wrap break-words text-body text-ink-2">{a.message}</p>
-        </div>}
-      </div>}
-    </Section>
-  </section>
-}
-
-/** TRAK-727 (player look 4/15): the card as the back of the shirt, then Your game (the latest report's six parts in
- *  steps; its name opens it), Badges and Best match, under it on every screen (TRAK-752). No flip; trainings
+/** TRAK-727 (player look 4/15): the card as the back of the shirt, then Your game (YourGame, TRAK-1088: the latest
+ *  report and the coach's update since), Badges and Best match, under it on every screen (TRAK-752). No flip; trainings
  *  are in Stats. Before the first report: the card with no level, Badges and Best match. */
-function LookCard({ who, latest, matches, assessment }: { who: Who; latest?: FamilyReport; matches: PlayerMatch[]; assessment?: ReactNode }) {
+function LookCard({ who, latest, matches, game }: { who: Who; latest?: FamilyReport; matches: PlayerMatch[]; game: ReactNode }) {
   const { t } = useTranslation()
-  const { now, before } = latest ? reportSummary(latest.report) : { now: null, before: null }
+  const now = latest && reportSummary(latest.report).now
   const best = matches.find(m => againstOf(m) === 'above')
   const c = seasonTotals(matches)
   return <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
     <ShirtCard name={who.name} academy={who.academy} squad={who.squad} shirt={who.shirt} position={who.position}
       level={(now && overallOf(now)) ?? undefined} counts={{ matches: c.played, goals: c.goals, assists: c.assists }} />
     <div className="grid gap-6">
-      {latest && now && <section aria-labelledby="your-game" className="grid gap-3">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id="your-game" className={`${familyH2} m-0`}>{t('common:yourGame')}</h2>
-          <Link to={`/player/development/reports/${encodeURIComponent(latest.evaluation_id)}`} className={`${link} inline-flex min-h-11 items-center text-caption text-ink-2 hover:underline`}>
-            {t('coachSquad:sentReportName', { month: reportMonth(latest.report.report_day) })}
-          </Link>
-        </div>
-        <div className={CARD}><BandBars assessment={now} before={before} steps /></div>
-      </section>}
-      {assessment}
+      {game}
       <CardBadges matches={matches} />
       {best && <section aria-labelledby="best-match" className="grid gap-3">
         <h2 id="best-match" className={`${familyH2} m-0`}>{t('common:bestMatch')}</h2>
@@ -111,7 +68,7 @@ function LookCard({ who, latest, matches, assessment }: { who: Who; latest?: Fam
   </div>
 }
 
-function MyCard({ who, latest, matches, readerId, assessment }: { who: Who; latest: FamilyReport; matches: PlayerMatch[]; readerId: string; assessment?: ReactNode }) {
+function MyCard({ who, latest, matches, readerId, game }: { who: Who; latest: FamilyReport; matches: PlayerMatch[]; readerId: string; game: ReactNode }) {
   const { t } = useTranslation()
   // Decided once, on arriving: marking it shown below mustn't swap it for the card before the player moves on.
   // TRAK-748: not when the bell opens My card at its Awards, nor Home at its assessment (TRAK-974); it waits for the next visit.
@@ -126,7 +83,7 @@ function MyCard({ who, latest, matches, readerId, assessment }: { who: Who; late
     <Button onClick={() => setReveal(false)}>{t('common:seeMyCard')}</Button>
   </div>
 
-  return <LookCard who={who} latest={latest} matches={matches} assessment={assessment} />
+  return <LookCard who={who} latest={latest} matches={matches} game={game} />
 }
 
 export default function PlayerFrameCard() {
@@ -139,7 +96,7 @@ export default function PlayerFrameCard() {
   // TRAK-726: the same number as the frame's badge: the roster's, else the one given at sign-up.
   const roster = usePlayerShirt(user?.id)
   const wide = useSideMenuScreen()
-  const assessmentRead = useLatestAssessment(user?.id)
+  const updates = useLatestAssessment(user?.id)
   if (!user) return null
 
   // One section over two reads: the card shows once all are in, and its Retry reads them all again.
@@ -159,12 +116,10 @@ export default function PlayerFrameCard() {
       <Section read={read} empty={t('common:noReportYet')} isEmpty={() => false} lines={6}>
         {/* Keyed by the report, so a newer one arriving while open is decided afresh. */}
         {data => {
-          const assessment = <LatestAssessment readerId={user.id}
-            read={{ data: assessmentRead.data === undefined ? undefined : newerThanReport(assessmentRead.data, data.reports[0]?.sent_at),
-              isError: assessmentRead.isError, isFetching: assessmentRead.isFetching, refetch: assessmentRead.refetch }} />
+          const game = <YourGame latest={data.reports[0]} updates={updates} readerId={user.id} />
           return data.reports[0]
-            ? <MyCard key={data.reports[0].evaluation_id} who={who} latest={data.reports[0]} matches={data.matches} readerId={user.id} assessment={assessment} />
-            : <LookCard who={who} matches={data.matches} assessment={assessment} />
+            ? <MyCard key={data.reports[0].evaluation_id} who={who} latest={data.reports[0]} matches={data.matches} readerId={user.id} game={game} />
+            : <LookCard who={who} matches={data.matches} game={game} />
         }}
       </Section>
     </div></Arriving>

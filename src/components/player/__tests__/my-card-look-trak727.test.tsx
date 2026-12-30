@@ -2,7 +2,7 @@
  * TRAK-727 (Player look 4/15, index TRAK-723): with player_frame on, My card is the back of the shirt:
  * the surname and number in kit lettering (a long surname shrinks to its line, never cut; no number, the surname takes
  * the space), the position and level (none before the first report), this season's matches, goals and assists. Under it
- * Your game (the six parts in steps, the report's name opens it) and Best match. No flip, no trainings. "Your card was
+ * Your game (the six parts in steps, and Open the report, TRAK-1088) and Best match. No flip, no trainings. "Your card was
  * updated" as TRAK-706 built it. Test people are footballers.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -109,10 +109,10 @@ describe('TRAK-727: My card with the look on', () => {
     expect([...card.querySelectorAll('dl > div')].map(row => row.textContent)).toEqual(['Matches2', 'Goals2', 'Assists1'])
 
     const game = screen.getByRole('region', { name: 'Your game' })
-    expect(within(game).getByRole('img', { name: 'Work Rate: Good, up' })).toBeInTheDocument()
-    expect(within(game).getByRole('img', { name: 'Tactical: Developing, down' })).toBeInTheDocument()
+    expect(within(game).getByRole('img', { name: 'Work Rate: Good, up from Steady' })).toBeInTheDocument()
+    expect(within(game).getByRole('img', { name: 'Tactical: Developing, down from Steady' })).toBeInTheDocument()
     expect(within(game).getByRole('img', { name: 'Physical: Steady' })).toBeInTheDocument()
-    expect(within(game).getByRole('link', { name: 'November report' })).toHaveAttribute('href', '/player/development/reports/ev-nov')
+    expect(within(game).getByRole('link', { name: 'Open the report' })).toHaveAttribute('href', '/player/development/reports/ev-nov')
 
     const best = screen.getByRole('region', { name: 'Best match' })
     expect(within(best).getByRole('link', { name: 'vs Germany, 15 Nov' })).toHaveAttribute('href', '/player/matches/ev-ger')

@@ -79,13 +79,14 @@ record of a past period.
 
 ## Cards
 
-One card, three named kinds beside it (Imad, 23 Dec). No hand-built shell. A new kind needs the owner's yes.
+One card, four named kinds beside it (Imad, 23 Dec; the notice, 29 Dec). No hand-built shell. A new kind needs the owner's yes.
 Picture: [cards, by job](pictures/cards-by-job.png).
 
 | Kind | What it is | How many |
 |---|---|---|
 | Card (`SectionCard`) | The default and the only shell: white, a 1 px `line` edge, 16 px corners, 20 px inside (24 on a laptop). Rows, forms, lists and pop-ups sit in it | any |
 | Photo card (`src/components/coach/PhotoCard.tsx`) | The next match and the next training, on a dark photo | one a page |
+| Notice (`Notice`, `src/components/player/FromCoach.tsx`) | A message from the coach on a player's Home, whole, on `brand` (TRAK-1087) | one a message |
 | Next-step card (`NextStepCard`) | The pine block on Home with the one orange button | one a page |
 | Tile (`Tile`, inside a `<dl>`) | A kit-lettered figure with its label | any |
 

@@ -127,7 +127,7 @@ export function SeenOnOpen({ eventId }: { eventId: string }) {
   return null
 }
 
-const dueMs = (t: MyTask) => (t.due_at ? Date.parse(t.due_at) : Infinity)
+export const dueMs = (t: MyTask) => (t.due_at ? Date.parse(t.due_at) : Infinity)
 
 /** Kostas, 1 Dec: where a task stands by date: its last day on the academy's clock (today, tomorrow, later, no due day),
  *  or answered. A Got it the coach changed (Updated) asks again, so it counts as still to answer. My tasks lists what's
@@ -155,11 +155,11 @@ export function tasksToShow(tasks: MyTask[], now: number): MyTask[] {
 
 /** "Due today" or "Due Sun 29 Nov", on the academy's clock: the last day it can be answered. A coach's task closes at
  *  the academy's midnight after its day (P18), so the day named is the one just before the closing moment.
- *  TRAK-677: in the language showing ("Έως Κυρ 29 Νοε"). */
-export function dueLabel(dueAt: string, timeZone: string, now = Date.now()): string {
+ *  TRAK-677: in the language showing ("Έως Κυρ 29 Νοε"). TRAK-1087: `taskBy` for Home's To do, "By Sun 29 Nov". */
+export function dueLabel(dueAt: string, timeZone: string, now = Date.now(), words: 'taskDueOn' | 'taskBy' = 'taskDueOn'): string {
   const last = Date.parse(dueAt) - 1
   const day = (ms: number) => new Date(ms).toLocaleDateString('en-CA', { timeZone })
   if (day(last) === day(now)) return i18n.t('common:taskDueToday')
   const locale = currentLanguage() === 'el' ? 'el-GR' : 'en-GB'
-  return i18n.t('common:taskDueOn', { day: new Date(last).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone }) })
+  return i18n.t(`common:${words}`, { day: new Date(last).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone }) })
 }

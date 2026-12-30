@@ -1,27 +1,25 @@
 import type { ReactNode } from 'react'
 import { format, parseISO } from 'date-fns'
-import { Bell, ChartLine, Eye } from 'lucide-react'
+import { Bell, TrafficCone } from 'lucide-react'
 import { motion } from 'motion/react'
 import { Button } from '@/components/arc/button/button'
 import { motionTokens } from '@/components/arc/lib/motion-tokens'
 import { EventHeroLook, HERO_PILL } from '@/components/player/EventPopUpLook'
-import { ObjectiveLook, OPEN_PILL, SeasonCounts, WaitingLabel, WaitingRow } from '@/components/player/HomeLook'
-import { HomeworkLook } from '@/components/player/Homework'
+import { Mark, PhotoCard, photoDay, TO_DO, ToDoLabel, ToDoRow } from '@/components/player/FromCoach'
+import { ObjectiveLook, SeasonCounts } from '@/components/player/HomeLook'
 import { ShirtBadge } from '@/components/player/ShirtBadge'
-import { CARD_EDGE, IconButton, SectionLabel } from '@/components/trak/standard'
+import { IconButton, SectionLabel } from '@/components/trak/standard'
 import { dateLocale, useTranslation } from '@/lib/i18n'
-import { fromCoach } from '@/lib/tasks'
+import { matchTitle } from '@/lib/player-matches'
 import { drillName } from '@/lib/training/library/homework'
 import type { Beat, Press } from './beats'
 import { OWN, REPORT_DAY, sampleMatch, samplePlayed, SEASON } from './sample'
-
-const ROWS = `m-0 list-none divide-y divide-line overflow-hidden p-0 ${CARD_EDGE}`
 
 /** Home as its player sees it (HomeLook): who they are, the bell, the next match with its Game plan, what the coach sent,
  *  the objectives and the season. `tapped`: the button a thumb is on. */
 export function HomeScene({ tapped, did, up }: { tapped?: Beat['see'] } & Pick<Beat, 'did' | 'up'>) {
   const { t } = useTranslation()
-  const match = sampleMatch(), player = t('reflection:previewPlayer')
+  const match = sampleMatch(), played = samplePlayed(), player = t('reflection:previewPlayer')
   const away = t('common:inDays', { count: 4 })
   const button = (name: Press, look: string, children: ReactNode) => <span className={`relative ${look}`}>
     {children}{tapped === name && <Thumb />}
@@ -44,23 +42,24 @@ export function HomeScene({ tapped, did, up }: { tapped?: Beat['see'] } & Pick<B
         <Button variant="danger" size="sm" data-cant-make-it="">{t('family:cantMakeIt_you')}</Button>
       </EventHeroLook>
     </div>
-    <div data-part="coach" className="grid gap-3">
-      <WaitingLabel count={3}>{fromCoach(t('reflection:previewCoach'))}</WaitingLabel>
-      <ul className={ROWS}>
-        <li data-see="evaluation"><WaitingRow icon={<Eye size={18} />} title={t('common:evaluationIsIn')} line={t('common:howYouDidAgainst', { opponent: samplePlayed().opponent })}>
-          {button('evaluation', OPEN_PILL, t('coachHome:open'))}
-        </WaitingRow></li>
-        <li data-see="homework"><HomeworkLook name={drillName('wall-passes')} done={did ? 2 : 1} times={3}>
-          {button('homework', 'inline-flex', <Button size="sm">{t('common:taskDone')}</Button>)}
-        </HomeworkLook></li>
-        <li data-see="report"><WaitingRow icon={<ChartLine size={18} />} title={t('common:yourNewReport')} line={format(parseISO(REPORT_DAY), 'EEE d MMM', { locale: dateLocale() })}>
-          {button('report', OPEN_PILL, t('coachHome:open'))}
-        </WaitingRow></li>
-      </ul>
+    <div data-part="coach" className="grid gap-6">
+      <div className="grid gap-3">
+        <ToDoLabel done={0} total={1} />
+        <ul className={TO_DO}>
+          <li data-see="homework"><ToDoRow picture={<Mark icon={TrafficCone} />} name={drillName('wall-passes')} line={t('common:homeworkWeekLine', { done: did ? 2 : 1, times: 3 })}>
+            {button('homework', 'inline-flex', <Button size="sm">{t('common:taskDone')}</Button>)}
+          </ToDoRow></li>
+        </ul>
+      </div>
+      <div className="grid gap-3">
+        <SectionLabel>{t('common:coachsEvaluation')}</SectionLabel>
+        <div data-see="evaluation">{button('evaluation', 'block', <PhotoCard figure={`${played.our_score}–${played.their_score}`} words={matchTitle(played)} />)}</div>
+      </div>
+      <div data-see="report">{button('report', 'block', <PhotoCard figure={photoDay(REPORT_DAY)} words={t('common:yourNewReport')} />)}</div>
     </div>
     <div data-part="working" className="grid gap-3">
       <SectionLabel action={<More>{t('nav:development')}</More>}>{t('common:workingOnNow')}</SectionLabel>
-      <ul data-see="objectives" className={ROWS}>
+      <ul data-see="objectives" className={TO_DO}>
         <li className="grid gap-3 px-5 py-4 [&_[aria-hidden]>div]:transition-colors [&_[aria-hidden]>div]:duration-300">
           <ObjectiveLook title={t('objectives:libMidfielder1')} now={up ? 'on_track' : 'some_progress'} before={up ? 'some_progress' : null} />
         </li>

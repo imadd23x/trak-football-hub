@@ -70,25 +70,21 @@ describe('TRAK-727: the card', () => {
     expect(surnameOf('Pelé')).toBe('Pelé')
   })
 
-  it('a long surname shrinks to fit its line, whole; the number is drawn as big as the card allows', () => {
-    // The line is 300 px wide; at its full size the surname would be 600.
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300)
-    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (this: HTMLElement) {
-      return this.textContent === 'ALEXANDER-ARNOLD' ? 600 : 100
-    })
+  // TRAK-1082: the surname and number are the report cover's jersey now, which squeezes a long name into its back.
+  it('a long surname is the jersey\'s, whole, with the number under it', () => {
     render(<ShirtCard name="Trent Alexander-Arnold" shirt={66} counts={{ matches: 0, goals: 0, assists: 0 }} />)
     const surname = screen.getByText('ALEXANDER-ARNOLD')
-    expect(surname.style.fontSize).toBe('28px')
+    expect(surname.closest('[data-jersey]')).not.toBeNull()
     expect(surname).not.toHaveClass('truncate')
-    expect(screen.getByText('66').style.fontSize).toBe('200px')
+    expect(screen.getByRole('img', { name: 'Shirt: Alexander-Arnold, number 66' })).toBeInTheDocument()
   })
 
-  it('no number: the surname takes its space, and there is no face', () => {
+  it('no number: a bare back, and there is no face', () => {
     render(<ShirtCard name="Paolo Maldini" shirt={null} position="Defender" counts={{ matches: 9, goals: 0, assists: 1 }} />)
     const card = screen.getByRole('region', { name: 'My card' })
-    expect(screen.getByText('MALDINI').style.fontSize).toBe('96px')
+    expect(within(card).getByRole('img', { name: 'Shirt: Maldini' })).toBeInTheDocument()
     expect(card.querySelector('[data-shirt]')).toBeNull()
-    expect(card.querySelector('img, svg')).toBeNull()
+    expect(card.querySelector('img')).toBeNull()
   })
 })
 
@@ -101,7 +97,8 @@ describe('TRAK-727: My card with the look on', () => {
     expect(card).toHaveClass('bg-you')
     expect(card).toHaveTextContent('Trak Test Academy')
     expect(card).toHaveTextContent('U18')
-    expect(within(card).getByText('VAN DIJK')).toHaveClass('font-kit')
+    // TRAK-1082: on the jersey.
+    expect(within(card).getByRole('img', { name: 'Shirt: van Dijk, number 4' })).toBeInTheDocument()
     expect(card.querySelector('[data-shirt]')?.textContent).toBe('4')
     expect(card).toHaveTextContent('Defender')
     expect(within(card).getByRole('img', { name: 'Level: Steady' })).toBeInTheDocument()

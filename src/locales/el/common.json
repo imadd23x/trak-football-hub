@@ -426,6 +426,7 @@
   "yourGameName": "Το παιχνίδι σου, {{name}}.",
   "storyWelcome": "Δες πώς πήγε αυτή η περίοδος.",
   "storyMovedUp": "Ανέβηκες σε: {{areas}}.",
+  "storyMovedUpName": "{{name}}: ανέβηκε σε {{areas}}.",
   "storyEnd": "Αυτή είναι η αναφορά σου. Διάβασέ την ολόκληρη ή δες την κάρτα σου.",
   "homePracticeDone": "Εξάσκηση στο σπίτι",
   "chapters": "Κεφάλαια",

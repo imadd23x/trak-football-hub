@@ -14,8 +14,9 @@ import { i18n, useTranslation } from '@/lib/i18n'
    TRAK-1077: a wide story shows the words and its next step beside the jersey, in the one card. */
 
 /** The one line the report supports, or null when it is too thin to say anything: a band that moved, else the areas
- *  that moved up, else a band that held. */
-export function takeaway(one: FamilyReport): string | null {
+ *  that moved up, else a band that held. TRAK-1084: `who`, the player's first name, words it for the coach and the
+ *  family ("Alex moved up in …"); without it, to the player. */
+export function takeaway(one: Pick<FamilyReport, 'report'>, who?: string): string | null {
   const level = levelOf([one])
   if (level?.line && level.way !== 'same') return level.line
   const r = one.report
@@ -23,11 +24,11 @@ export function takeaway(one: FamilyReport): string | null {
   const up = now ? movedUp(now, r.last_report_day ? ratingsOn(r, r.last_report_day) : null) : []
   if (!up.length) return level?.line ?? null
   const words = CATEGORIES.filter(([, key]) => up.includes(key)).map(([word]) => i18n.t(word))
-  return i18n.t('common:storyMovedUp', { areas: words.join(', ') })
+  return who ? i18n.t('common:storyMovedUpName', { name: who, areas: words.join(', ') }) : i18n.t('common:storyMovedUp', { areas: words.join(', ') })
 }
 
 /** The words: the period, "Your game, Alex." and the takeaway. */
-function Lead({ one }: { one: FamilyReport }) {
+function Lead({ one }: { one: Pick<FamilyReport, 'report'> }) {
   const { t } = useTranslation()
   const first = one.report.player_name.trim().split(/\s+/)[0] ?? ''
   const title = first ? t('common:yourGameName', { name: first }) : t('common:yourGame')
@@ -45,7 +46,7 @@ function Lead({ one }: { one: FamilyReport }) {
   </div>
 }
 
-function Shirt({ one, className }: { one: FamilyReport; className: string }) {
+function Shirt({ one, className }: { one: Pick<FamilyReport, 'report'>; className: string }) {
   const { user } = useAuth()
   const shirt = usePlayerShirt(user?.id).data?.shirt
   return <Jersey name={one.report.player_name} shirt={shirt} className={className} />
@@ -53,7 +54,7 @@ function Shirt({ one, className }: { one: FamilyReport; className: string }) {
 
 /** A phone's Overview: the words over the jersey. With `actions` (TRAK-1077, a wide story), the words and the
  *  story's next step beside the jersey. */
-export function Overview({ one, actions }: { one: FamilyReport; actions?: ReactNode }) {
+export function Overview({ one, actions }: { one: Pick<FamilyReport, 'report'>; actions?: ReactNode }) {
   if (actions !== undefined) return <section aria-labelledby="story-overview" data-story="overview"
     className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-center gap-6 rounded-2xl bg-brand p-5 text-on-brand laptop:p-6">
     <div className="grid min-w-0 content-center gap-6"><Lead one={one} />{actions}</div>

@@ -20,7 +20,7 @@ import { useTranslation } from '@/lib/i18n'
 import { bandWord } from '@/lib/band-words'
 import { homeworkName } from '@/lib/training/library/homework'
 import {
-  bandChange, loadPlayerReport, loadSentReports, playerReportKey, reportDate, reportDayOf, reportMonth, reportPeriod, reportSummary,
+  bandChange, loadPlayerReport, loadSentReports, matchResult, playerReportKey, reportDate, reportDayOf, reportMonth, reportPeriod, reportSummary,
   sentReportsKey, withEntry,
   type PlayerReport as Report, type ReportRatings } from '@/lib/player-report'
 import { shownObjective } from '@/lib/objective-words'
@@ -218,8 +218,7 @@ function Tiles({ report, jobs }: { report: Report; jobs: boolean }) {
   const played = report.matches.filter(m => m.played).length
   const last = (report.last_homework ?? []).filter(h => h.total > 0)
   const hw = { done: last.reduce((n, h) => n + h.done, 0), total: last.reduce((n, h) => n + h.total, 0) }
-  const results = report.matches.flatMap(m => m.our_score == null || m.their_score == null ? []
-    : [{ id: m.event_id, letter: m.our_score > m.their_score ? 'W' as const : m.our_score < m.their_score ? 'L' as const : 'D' as const }])
+  const results = report.matches.flatMap(m => { const letter = matchResult(m); return letter ? [{ id: m.event_id, letter }] : [] })
   const Way = change && { up: ArrowUp, down: ArrowDown, same: Minus }[change.way]
   const tiles = [
     s.overall && <Tile key="overall" id={`overall-tile-${report.squad_player_id}`} icon={Star} title={t('coachSquad:reportOverall')}>

@@ -47,10 +47,10 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.useRealTimers(); document.
 describe('TRAK-940: an event that has ended or started', () => {
   it("Matches: the ended match leaves Next; the next one is there with Can't make it", async () => {
     renderApp('/player/matches')
-    const next = await screen.findByRole('region', { name: 'Next' }, { timeout: 8000 })
-    const later = await within(next).findByRole('article', { name: /Palm City/ }, { timeout: 8000 })
-    expect(await within(later).findByRole('button', { name: "Can't make it" }, { timeout: 8000 })).toBeInTheDocument()
-    expect(within(next).queryByRole('article', { name: /Harbour Town/ })).toBeNull()
+    const next = await screen.findByRole('region', { name: 'Next match' }, { timeout: 8000 })
+    expect(within(next).getByText('at Palm City')).toBeInTheDocument()
+    expect(await within(next).findByRole('button', { name: "Can't make it" }, { timeout: 8000 })).toBeInTheDocument()
+    expect(screen.queryByText(/Harbour Town/)).toBeNull()
   }, 20_000)
 
   it("Events: today's ended match and started training stay in the day, without Can't make it", async () => {

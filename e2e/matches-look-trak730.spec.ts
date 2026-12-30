@@ -1,8 +1,8 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
 // TRAK-730 (Player look 7/15, index TRAK-723): with player_frame on, Matches in a real browser on a
-// phone (390×844) and a laptop (1440×900): the season on top (Won, Drew, Lost in kit lettering, the last five), Next
-// with your place, Played with each row's line; a played match opens its pop-up at its own link with the score, the
+// phone (390×844) and a laptop (1440×900): the next match on its photo with your place and the last time against them, then
+// the month's matches (TRAK-1091); a played match opens its pop-up at its own link with the score, the
 // "you" card, Coach's Evaluation and Your objectives. One column at both sizes (TRAK-752).
 // Production build, synthetic intercepted backend. Footballers' names.
 const PLAYER = '97730000-0000-4000-8000-000000000001'
@@ -73,6 +73,9 @@ async function backend(context: BrowserContext, unexpected: string[]) {
     if (path === '/auth/v1/user') return json(user)
     if (path === '/rest/v1/telemetry_events') return route.fulfill({ status: 201, body: '' })
     if (path === '/rest/v1/rpc/family_feature_on') return json(features.includes(req.postDataJSON()?.p_feature))
+    // One match's plan copy is read with .maybeSingle().
+    const event = url.searchParams.get('event_id')
+    if (path === '/rest/v1/game_for_family' && event?.startsWith('eq.')) return json((rows[path] as { event_id: string }[]).filter(row => event === `eq.${row.event_id}`))
     if (path in rows) return json(rows[path])
     // Every other read is empty.
     if (path.startsWith('/rest/v1/')) return json(req.method() === 'GET' || path.startsWith('/rest/v1/rpc/') ? [] : null)
@@ -93,21 +96,17 @@ async function open(page: Page, context: BrowserContext, width: number, height: 
 }
 
 for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']] as const) {
-  test(`${label}: the season, Next, Played; a played match opens its pop-up`, async ({ page, context }, info) => {
+  test(`${label}: the next match, the month; a played match opens its pop-up`, async ({ page, context }, info) => {
     const { unexpected, errors } = await open(page, context, width, height)
-    const season = page.getByRole('region', { name: 'This season', exact: true })
-    await expect(season.getByText('Won', { exact: true })).toBeVisible({ timeout: 15_000 })
+    const next = page.getByRole('region', { name: 'Next match' })
+    await expect(next.getByText(/^You're starting/)).toBeVisible({ timeout: 15_000 })
     await page.evaluate(() => document.fonts.ready)
-    expect(await season.locator('dd').first().evaluate(el => getComputedStyle(el).fontFamily)).toContain('Big Shoulders')
-    await expect(season.getByRole('list', { name: 'Last five' }).getByRole('listitem')).toHaveCount(4)
+    await expect(next.getByText('Last time')).toBeVisible()
+    await expect(next.getByText('0–1')).toBeVisible()
 
-    const next = page.getByRole('article', { name: 'vs Palm City' })
-    await expect(next.getByText(/^You're starting/)).toBeVisible()
-
-    const played = page.getByRole('list', { name: 'Played' })
-    const lake = played.getByRole('link', { name: 'vs Lakeside Athletic' })
-    await expect(lake).toContainText('Started. You did your job. 1 goal, 1 assist.')
-    await expect(played.getByRole('link', { name: 'at Palm City' })).toContainText('Not in the squad.')
+    const lake = page.getByRole('link', { name: 'vs Lakeside Athletic, 3–1. Started, 1 goal, 1 assist. New' })
+    expect(await lake.getByText('3–1').evaluate(el => getComputedStyle(el).fontFamily)).toContain('Big Shoulders')
+    await expect(page.getByRole('link', { name: 'at Palm City, 0–1. Not in the squad' })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
     await page.screenshot({ path: info.outputPath(`matches-look-on-${label}.png`), fullPage: true })
 

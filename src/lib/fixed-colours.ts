@@ -53,6 +53,8 @@ export const MOMENT_PITCH = {
   youInk: '#0F2E24',
   ballInk: '#122920',
 } as const
+/** TRAK-1091: a ball for a goal and a boot for an assist, from the mockup: a ball is white in every look. */
+export const MATCH_MARK = { fill: '#FFFFFF', ink: '#143D30' } as const
 /** TRAK-1050: the phone drawn on the welcome to a squad, from the mockup: its case and the word on it are the same in every
  *  look. What is on its screen follows the player's look. */
 export const PREVIEW_PHONE = { case: '#0C241C', word: '#DFE8E1' } as const

@@ -42,19 +42,24 @@ export function HomePlayOutline({ picture = true }: { picture?: boolean }) {
   </div>
 }
 
+/** What's next, on its photo (HomeLead). */
+function LeadOutline() {
+  return <div className={cn(CARD_EDGE, 'flex min-h-[336px] flex-col justify-between gap-4 p-5 laptop:min-h-[288px] laptop:p-6')}>
+    <Bone className="h-[22px] w-14 self-end rounded-full" />
+    <div className="grid justify-items-start gap-1">
+      <BoneText className="w-20 text-caption" />
+      {/* The day and the start: a line each on a phone. */}
+      <Bone className="my-1 h-[132px] w-44 rounded-xl laptop:h-[71px] laptop:w-80" />
+      <BoneText className="w-48 text-card" />
+      <span className="mt-3 flex gap-2"><Bone className="h-11 w-32 rounded-full" /><Bone className="h-11 w-36 rounded-full" /></span>
+    </div>
+  </div>
+}
+
 /** Home: what's next on its photo, Play It Right, From Coach, Working on, the badges, the season's four counts. */
 export function HomeOutline() {
   return <PageOutline className="laptop:gap-6 laptop:pt-6">
-    <div className={cn(CARD_EDGE, 'flex min-h-[336px] flex-col justify-between gap-4 p-5 laptop:min-h-[288px] laptop:p-6')}>
-      <Bone className="h-[22px] w-14 self-end rounded-full" />
-      <div className="grid justify-items-start gap-1">
-        <BoneText className="w-20 text-caption" />
-        {/* The day and the start: a line each on a phone. */}
-        <Bone className="my-1 h-[132px] w-44 rounded-xl laptop:h-[71px] laptop:w-80" />
-        <BoneText className="w-48 text-card" />
-        <span className="mt-3 flex gap-2"><Bone className="h-11 w-32 rounded-full" /><Bone className="h-11 w-36 rounded-full" /></span>
-      </div>
-    </div>
+    <LeadOutline />
     <BoneSection link><HomePlayOutline /></BoneSection>
     <BoneSection><div className={cn(LINES, CARD_EDGE)}>
       {[0, 1].map(i => <div key={i} className="flex items-center gap-4 p-4 tablet:px-5"><Bone className="size-16 flex-none rounded-xl" />
@@ -170,19 +175,14 @@ export function LessonOutline() {
   </>
 }
 
-/** Matches: the squad's season, the next one, then those played. */
+/** Matches: the next one on its photo, then a month's matches, each with its score in its box. */
 export function MatchesOutline() {
   return <PageOutline>
-    <BoneSection><div className={cn(CARD, 'grid gap-4')}>
-      <span className="grid grid-cols-3 gap-3">{[0, 1, 2].map(i => <span key={i} className="grid justify-items-center"><Count /><BoneText className="w-12 text-caption" /></span>)}</span>
-      <span className="flex items-center justify-between gap-3 border-t border-line pt-4"><BoneText className="w-16 text-caption" />
-        <span className="flex gap-1.5">{[0, 1, 2].map(i => <Bone key={i} className="size-7 rounded-md" />)}</span></span>
-    </div></BoneSection>
-    <BoneSection><BoneEvents rows={1} end="button" /></BoneSection>
-    <BoneSection><div className={cn(LINES, CARD_EDGE)}>{[0, 1, 2, 3].map(i => <div key={i} className="grid gap-2 px-4 py-3.5 laptop:px-5">
-      <span className="flex items-center gap-3"><span className="w-[4.75rem] flex-none"><Count row /></span>
-        <span className="grid min-w-0 flex-1 gap-0.5"><BoneText className={cn('text-body', i % 2 ? 'w-32' : 'w-40')} /><BoneText className="w-28 text-caption" /></span></span>
-      <BoneText className="w-48 text-caption" />
+    <BoneSection><LeadOutline /></BoneSection>
+    <BoneSection link><div className={cn(LINES, CARD_EDGE)}>{[0, 1, 2, 3].map(i => <div key={i} className="flex items-center gap-4 p-3 pr-4">
+      <Bone className="h-14 w-24 flex-none rounded-xl" />
+      <span className="grid min-w-0 flex-1 gap-1"><BoneText className={cn('text-body', i % 2 ? 'w-32' : 'w-40')} /><Bone className="h-5 w-16" /></span>
+      <Bone className="size-7 flex-none rounded-md" />
     </div>)}</div></BoneSection>
   </PageOutline>
 }

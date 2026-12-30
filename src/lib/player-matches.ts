@@ -66,29 +66,33 @@ export type Letter = 'W' | 'D' | 'L'
 export const letterOf = (m: Pick<PlayerMatch, 'our_score' | 'their_score'>): Letter =>
   (m.our_score > m.their_score ? 'W' : m.our_score === m.their_score ? 'D' : 'L')
 
-/** The squad's season: won, drawn and lost, and the last five results oldest first (so the newest is on the right).
- *  The matches come newest first. Same one-season shortcut as matchCounts. */
-export function seasonRecord(matches: PlayerMatch[]) {
-  const letters = matches.map(letterOf)
-  return {
-    won: letters.filter(l => l === 'W').length,
-    drew: letters.filter(l => l === 'D').length,
-    lost: letters.filter(l => l === 'L').length,
-    lastFive: matches.slice(0, 5).reverse().map(m => ({ id: m.event_id, letter: letterOf(m) })),
+/* TRAK-1091: Matches as a fixture list. */
+
+/** The matches by month, in the order they come (newest first). */
+export function matchMonths(matches: PlayerMatch[]) {
+  const months: { key: string; matches: PlayerMatch[] }[] = []
+  for (const m of matches) {
+    const key = matchDay(m, 'yyyy-MM'), last = months[months.length - 1]
+    if (last?.key === key) last.matches.push(m); else months.push({ key, matches: [m] })
   }
+  return months
 }
 
-/** A played row's one line about the player: "Started. You did your job. 1 goal, 1 assist." Left out of the squad:
- *  "Not in the squad." Otherwise not played: "Didn't play." `role` is their place in the shared plan, when known. */
-export function matchLine(m: PlayerMatch, role: string | undefined, didJobWords: Record<string, string>) {
-  if (!m.played) return i18n.t(role === 'not_selected' ? 'common:lineNotInSquad' : 'common:lineDidntPlay')
-  const did = didJobOf(m)
-  const scored = [
+/** The last time the squad played this event's opponent, from the matches newest first. */
+export function lastAgainst(matches: PlayerMatch[], event: { id: string; opponent?: string | null }) {
+  const name = (opponent?: string | null) => opponent?.trim().toLocaleLowerCase()
+  return name(event.opponent) ? matches.find(m => m.event_id !== event.id && name(m.opponent) === name(event.opponent)) : undefined
+}
+
+/** What the player did in a match, in words: "Came on, 1 goal". Not played: "Not in the squad" or "Didn't play".
+ *  `role` is their place in the shared plan, when known. */
+export function matchWords(m: PlayerMatch, role: string | undefined) {
+  if (!m.played) return i18n.t(role === 'not_selected' ? 'common:notInSquad' : 'common:didntPlay')
+  return [
+    i18n.t(m.started ? 'common:lineStarted' : 'common:lineCameOn'),
     m.goals > 0 ? i18n.t('common:goalsCount', { count: m.goals }) : null,
     m.assists > 0 ? i18n.t('common:assistsCount', { count: m.assists }) : null,
   ].filter(Boolean).join(', ')
-  return [i18n.t(m.started ? 'common:lineStarted' : 'common:lineCameOn'), did ? `${didJobWords[did]}.` : null, scored ? `${scored}.` : null]
-    .filter(Boolean).join(' ')
 }
 
 /** The player's objectives as the evaluation on or before the match's day left them: the latest status by then and the

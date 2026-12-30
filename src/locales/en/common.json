@@ -444,5 +444,9 @@
   "progressDownNext": "Ask your coach what will help next.",
   "selectMatch": "Select a match",
   "matchScoreUnknown": "Score not recorded",
-  "matchNoEvaluation": "No evaluation for you in this match."
+  "matchNoEvaluation": "No evaluation for you in this match.",
+  "trainingsAttended": "Trainings attended",
+  "trainingsNone": "No trainings in this period.",
+  "practiceNotSet": "No home practice was set for this period.",
+  "practiceUnavailable": "Home practice isn’t in this report."
 }

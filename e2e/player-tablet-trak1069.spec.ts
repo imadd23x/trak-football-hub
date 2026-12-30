@@ -22,7 +22,8 @@ for (const [name, size] of [['a phone', PHONE], ['an upright iPad', IPAD], ['a l
     await expect(page.getByText(/Lakeside 1\b/).first()).toBeVisible()
     expect(await at(page)).toBe(0)
 
-    // A match over the list, opened from down the page and closed: the list hasn't moved.
+    // A match over the list, opened from down the page and closed: the list hasn't moved, nor the months shown (TRAK-1091).
+    await page.getByRole('button', { name: 'Show more' }).click()
     const row = page.getByRole('link', { name: /Lakeside 9\b/ })
     await row.scrollIntoViewIfNeeded()
     const list = await at(page)
@@ -47,6 +48,7 @@ for (const [name, size] of [['a phone', PHONE], ['an upright iPad', IPAD], ['a l
 test('a tablet turned and turned back keeps the page’s place', async ({ page, context }) => {
   await openPlayer(page, context, IPAD, '/player/matches')
   await expect(page.getByText(/Lakeside 1\b/).first()).toBeVisible({ timeout: 15_000 })
+  await page.getByRole('button', { name: 'Show more' }).click()
   await scrollTo(page, 300)
   await page.setViewportSize({ width: 1180, height: 820 })
   await expect(page.locator('[data-page-scroll]')).toHaveCount(0)

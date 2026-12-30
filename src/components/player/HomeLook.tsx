@@ -4,15 +4,16 @@ import { useQuery } from '@tanstack/react-query'
 import { differenceInCalendarDays, format, parseISO } from 'date-fns'
 import { ChevronRight, Clock, MapPin, Shirt } from 'lucide-react'
 import { fetchOwnAbsences } from '@/components/trak/WeekStrip'
-import { CantMakeItButton } from '@/components/parent/CantMakeIt'
+import { CantMakeItButton, UndoCantMakeIt, closed } from '@/components/parent/CantMakeIt'
 import { EventHero, YourJob, HERO_PILL } from '@/components/player/EventPopUpLook'
 import { ScoreTop, YouCard } from '@/components/player/MatchesLook'
-import { EventRow } from '@/components/player/EventRow'
+import { EventRow, absentWords } from '@/components/player/EventRow'
 import { EVENT_LIST } from '@/components/trak/standard/EventRow'
 import { ObjectivePath } from '@/components/player/ObjectivePath'
 import { useTrainingAttendance } from '@/components/player/SeasonSoFar'
 import { Section } from '@/components/player/Section'
 import { SectionLabel } from '@/components/trak/standard/SectionLabel'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { useOwnSlots, useSharedPlan, useSharedRoles } from '@/lib/games/shared-plans'
 import { dayInZone } from '@/lib/evaluation'
 import { objectiveSteps, useMySeason } from '@/lib/my-season'
@@ -65,8 +66,9 @@ export function useEventRows(childId: string, events: PlayerEvent[], part: strin
 
 /** The lead: the event's photo, how far off it is on the academy's clock, the day and start in kit lettering, and for
  *  a match the player's place, Game plan once the plan is shared, and Can't make it. TRAK-737: on matchday, Directions
- *  in Can't make it's place (it stays in the event's pop-up). */
-export function HomeLead({ event, childId, zone, matchday }: { event: PlayerEvent; childId: string; zone: string; matchday?: boolean }) {
+ *  in Can't make it's place (it stays in the event's pop-up). TRAK-1091: Matches shows the same card, with `children`
+ *  after the buttons; once the player can't make it, the card says so, with Undo. */
+export function HomeLead({ event, childId, zone, matchday, children }: { event: PlayerEvent; childId: string; zone: string; matchday?: boolean; children?: ReactNode }) {
   const { t } = useTranslation()
   const self = useReportsOwnAbsence(childId)
   const plan = useSharedPlan(event, childId, true)
@@ -91,7 +93,12 @@ export function HomeLead({ event, childId, zone, matchday }: { event: PlayerEven
       className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink/15 px-5 text-body font-medium text-ink hover:bg-ink/25 focus-visible:ring-2 focus-visible:ring-primary">
       <MapPin size={16} aria-hidden="true" />{t('common:directions')}
     </a>
-      : self && absence.data && <CantMakeItButton event={{ ...event, absent: absence.data.has(event.id) }} child={{ id: childId, name: 'you' }} self />}
+      : absence.data?.has(event.id) ? !closed(event) && <>
+        <StatusPill tone="fact" size="sm">{absentWords(absence.data.get(event.id) ?? null)}</StatusPill>
+        {self && <UndoCantMakeIt event={event} child={{ id: childId }} label={t('common:undoAnswer')} />}
+      </>
+      : self && absence.data && <CantMakeItButton event={event} child={{ id: childId, name: 'you' }} self />}
+    {children}
   </EventHero>
 }
 

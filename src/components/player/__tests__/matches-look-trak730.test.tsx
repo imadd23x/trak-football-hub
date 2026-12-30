@@ -1,9 +1,6 @@
 /**
- * TRAK-730 (Player look 7/15, index TRAK-723): with player_frame on, Matches leads with the score. The
- * squad's season (Won, Drew, Lost in kit lettering, the last five as W/D/L, the newest on the right); the next match as
- * Events' row with the player's place; Played newest first, each with the score in kit lettering and one line about the
- * player: a starter, a substitute, a player left out and one who didn't play. A played match's pop-up: the score, the
- * "you" card (started or came on, goals and assists), Coach's Evaluation with a lock (the job and how it went, what was
+ * TRAK-730 (Player look 7/15, index TRAK-723): a played match's pop-up leads with the score (the list it opens over is
+ * matches-list-trak1091.test.tsx): the score, the "you" card (started or came on, goals and assists), Coach's Evaluation with a lock (the job and how it went, what was
  * asked and how it went, the note), Your objectives as their paths. Not played: the score and "Didn't play", no card.
  * Test people are footballers.
  */
@@ -14,8 +11,7 @@ import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { table, rpc, rpcRows } from '../../../../tests/msw/supabase'
 import { localTodayISO } from '@/lib/event-time'
-import { didJobWords } from '@/lib/games/reviews'
-import { matchLine, objectivesAt, seasonRecord, type PlayerMatch } from '@/lib/player-matches'
+import { objectivesAt, type PlayerMatch } from '@/lib/player-matches'
 
 const match = (over: Partial<PlayerMatch>): PlayerMatch => ({
   event_id: 'm', event_date: '2026-11-28', starts_at: '2026-11-28T15:00:00Z', title: 'Match', opponent: 'Lakeside Athletic', home_away: 'home',
@@ -80,22 +76,7 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); document.documentElement.clas
 
 const region = (name: string) => screen.findByRole('region', { name }, { timeout: 8000 })
 
-describe('TRAK-730: the season and a row\'s line', () => {
-  it('Won, Drew, Lost, and the last five oldest first', () => {
-    const record = seasonRecord(MATCHES)
-    expect([record.won, record.drew, record.lost]).toEqual([3, 1, 2])
-    expect(record.lastFive.map(r => r.letter)).toEqual(['W', 'L', 'W', 'D', 'W'])
-    expect(seasonRecord([])).toEqual({ won: 0, drew: 0, lost: 0, lastFive: [] })
-  })
-
-  it('a starter, a substitute, a player left out, a player who didn\'t play', () => {
-    expect(matchLine(LAKESIDE, 'starter', didJobWords())).toBe('Started. You did your job. 1 goal, 1 assist.')
-    expect(matchLine(MARINA, 'bench', didJobWords())).toBe('Came on. You did part of your job. 1 assist.')
-    expect(matchLine(PALM, 'not_selected', didJobWords())).toBe('Not in the squad.')
-    expect(matchLine(HARBOUR, 'bench', didJobWords())).toBe("Didn't play.")
-    expect(matchLine(HARBOUR, undefined, didJobWords())).toBe("Didn't play.")
-  })
-
+describe('TRAK-730: Your objectives in a match', () => {
   it('objectives as the evaluation on or before the match left them', () => {
     const objectives = [{ id: 'a', title: 'Scan', history: [{ due_on: '2026-10-01', status: 'some_progress' as const }, { due_on: '2026-11-01', status: 'on_track' as const }] },
       { id: 'b', title: 'Weak foot', history: [{ due_on: '2026-12-01', status: 'not_yet' as const }] }]
@@ -104,31 +85,7 @@ describe('TRAK-730: the season and a row\'s line', () => {
   })
 })
 
-describe('TRAK-730: Matches in the player look', () => {
-  it('the season on top, Next with your place, then Played with each line', async () => {
-    renderApp('/player/matches')
-    const season = await region('This season')
-    expect(await within(season).findByText('3', {}, { timeout: 8000 })).toHaveClass('font-kit')
-    expect(within(within(season).getByRole('list', { name: 'Last five' })).getAllByRole('img').map(mark => mark.getAttribute('aria-label')))
-      .toEqual(['Won', 'Lost', 'Won', 'Drew', 'Won'])
-
-    const next = await screen.findByRole('article', { name: 'vs Palm City' }, { timeout: 8000 })
-    expect((await within(next).findByText("You're starting, forward")).closest('[data-status]')).toHaveAttribute('data-status', 'good')
-    expect(within(next).getByRole('link').getAttribute('href')).toBe('/player/events/ev-next')
-
-    const played = within(await region('Played')).getByRole('list', { name: 'Played' })
-    const rows = within(played).getAllByRole('link')
-    expect(rows.map(r => r.getAttribute('aria-label'))).toEqual(['vs Lakeside Athletic', 'at Marina United', 'vs Harbour Town', 'at Palm City', 'vs River Rovers', 'vs Old Boys'])
-    expect(within(rows[0]).getByText('3–1')).toHaveClass('font-kit')
-    expect(rows[0]).toHaveTextContent('Started. You did your job. 1 goal, 1 assist.')
-    expect(rows[0]).toHaveTextContent('New')
-    expect(rows[1]).toHaveTextContent('Came on. You did part of your job. 1 assist.')
-    expect(await within(rows[3]).findByText('Not in the squad.')).toBeInTheDocument()
-    expect(rows[2]).toHaveTextContent("Didn't play.")
-    // TRAK-702's three counts move to Stats.
-    expect(screen.queryByText('Matches played')).toBeNull()
-  }, 20_000)
-
+describe('TRAK-730: a match\'s pop-up', () => {
   it('a played match: the score, the you card, Coach\'s Evaluation with a lock, Your objectives', async () => {
     renderApp('/player/matches/ev-lake')
     const pop = await screen.findByRole('dialog', {}, { timeout: 8000 })

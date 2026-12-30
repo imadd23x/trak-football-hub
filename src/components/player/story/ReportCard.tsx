@@ -7,7 +7,7 @@ import { Button } from '@/components/arc/button/button'
 import { useFamilyAcademy } from '@/components/trak/FamilyFrame'
 import { ShirtCard } from '@/components/player/ShirtCard'
 import { CARD, StatusPill } from '@/components/trak/standard'
-import { fullReportPath, overallOf, reportPeriod, reportSummary, useFamilyReports, type FamilyReport } from '@/lib/player-report'
+import { overallOf, reportPeriod, reportSummary, useFamilyReports, type FamilyReport } from '@/lib/player-report'
 import { useReportFocus } from '@/lib/report-focus'
 import { useMySeason } from '@/lib/my-season'
 import { usePlayerShirt } from '@/lib/player-shirt'
@@ -20,7 +20,7 @@ import { useTranslation } from '@/lib/i18n'
    the period's. From it the report in full, or the regular My card (/player/card, today's). Close (×, Escape) goes
    back to the same chapter, focus on See my card. Reads nothing new until opened. */
 
-function CardBody({ one }: { one: FamilyReport }) {
+function CardBody({ one, onFullReport }: { one: FamilyReport; onFullReport: () => void }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { user } = useAuth()
@@ -40,17 +40,17 @@ function CardBody({ one }: { one: FamilyReport }) {
       <span className="break-words text-body font-medium text-ink">{shownObjective(focus.title)}</span>
     </div>}
     <div className="grid gap-2">
-      <Button className="w-full" onClick={() => navigate(fullReportPath(one.evaluation_id))}><FileText size={16} aria-hidden="true" />{t('common:fullReport')}</Button>
+      <Button className="w-full" onClick={onFullReport}><FileText size={16} aria-hidden="true" />{t('common:fullReport')}</Button>
       <Button variant="secondary" className="w-full" onClick={() => navigate('/player/card')}><IdCard size={16} aria-hidden="true" />{t('common:myCurrentCard')}</Button>
     </div>
   </div>
 }
 
-/** `trigger`: See my card. Radix gives focus back to it on close. */
-export function ReportCard({ one, trigger }: { one: FamilyReport; trigger: ReactElement }) {
+/** `trigger`: See my card. Radix gives focus back to it on close. `onFullReport`: the story's way to the Full report. */
+export function ReportCard({ one, trigger, onFullReport }: { one: FamilyReport; trigger: ReactElement; onFullReport: () => void }) {
   const { t } = useTranslation()
   return <BottomSheet className="arc" trigger={trigger} overScreen detents={[0.92]} title={t('common:myCard')}
     description={reportPeriod(one.report.period_from, one.report.report_day)} closeLabel={t('coachSchedule:close')}>
-    <CardBody one={one} />
+    <CardBody one={one} onFullReport={onFullReport} />
   </BottomSheet>
 }

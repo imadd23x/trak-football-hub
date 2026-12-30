@@ -1,6 +1,6 @@
 import { useAuth } from '@/contexts/AuthContext'
 import { NextObjectives, ReportHomework, readerOf } from '@/components/player/ReportIdp'
-import { StepHeading } from '@/components/player/story/steps'
+import { StepHeading } from '@/components/player/story/StepHeading'
 import type { ChapterProps } from '@/components/player/story/chapters'
 import { CARD, SECTION_LABEL } from '@/components/trak/standard'
 import { reportDate } from '@/lib/player-report'

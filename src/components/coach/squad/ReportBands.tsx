@@ -13,7 +13,8 @@ import { CARD_EDGE, RowButton } from '@/components/trak/standard'
    level against the last report. Under them one chart, the season so far: a point per report day in the selected
    tile's band. Words, never a score. */
 
-type Key = AreaKey | 'overall'
+export type BandKey = AreaKey | 'overall'
+type Key = BandKey
 type Way = 'up' | 'down' | 'same'
 
 /** The days the chart plots, up to this report: the season's report days as the report kept them; on a report sent
@@ -31,11 +32,17 @@ const valueIn = (a: ReportAssessment | null, key: Key): number | null => {
 /** `overall` false where the page shows the overall already (the player's story and Full report, the report's tiles);
  *  `pine` for the player look's band colours; `title` names the chart where the page has its own Season so far;
  *  `head` is a title over the bands (TRAK-883: each of the report's cards has one); `phone` keeps a phone's layout on any
- *  screen, for the phone drawn on the welcome (TRAK-1051). */
-export function ReportBands({ report, overall = true, pine = false, title, head, phone = false }: { report: PlayerReport; overall?: boolean; pine?: boolean; title?: string; head?: ReactNode; phone?: boolean }) {
+ *  screen, for the phone drawn on the welcome (TRAK-1051). TRAK-1078: `selected` and `onSelect` let the story's
+ *  Progress lead with the tile showing (its name and what changed), and `title(area)` names the chart for it. */
+export function ReportBands({ report, overall = true, pine = false, title, head, phone = false, selected, onSelect }: {
+  report: PlayerReport; overall?: boolean; pine?: boolean; title?: string | ((area: string) => string); head?: ReactNode; phone?: boolean
+  selected?: Key; onSelect?: (key: Key) => void
+}) {
   const { t } = useTranslation()
   const id = useId()
-  const [picked, pick] = useState<Key | null>(null)
+  const [own, setOwn] = useState<Key | null>(null)
+  const picked = selected ?? own
+  const pick = (k: Key) => { setOwn(k); onSelect?.(k) }
   const now = ratingsOn(report, report.report_day)
   if (!now) return null
   // TRAK-814: stages (U12 and under) have three steps and no overall.
@@ -95,8 +102,10 @@ export function ReportBands({ report, overall = true, pine = false, title, head,
         return <RowButton key={k} role="tab" id={`${id}-${k}`} data-key={k} aria-selected={k === key} aria-controls={`${id}-chart`}
           tabIndex={k === key ? 0 : -1} onClick={() => pick(k)}
           className={`grid min-w-0 content-start gap-1 bg-surface px-4 py-3 text-left hover:bg-raised aria-selected:shadow-[inset_0_-2px_0_rgb(var(--t-ink))] ${span}`}>
-          <span className="flex items-center justify-between gap-2">
-            <span className="truncate text-meta font-semibold text-ink-3">{label(k)}</span>
+          {/* TRAK-1097: a long name wraps at its space (Φυσική κατάσταση); a word too long for the tile ends in "…".
+              Either way its arrow stays in the tile. */}
+          <span className="flex min-w-0 items-center justify-between gap-2">
+            <span className="min-w-0 overflow-hidden text-ellipsis text-meta font-semibold text-ink-3">{label(k)}</span>
             {change && <WayMark {...change} />}
           </span>
           <span className="truncate text-heading font-semibold text-ink">{word(v)}</span>
@@ -104,7 +113,7 @@ export function ReportBands({ report, overall = true, pine = false, title, head,
       })}
     </div>
     <div role="tabpanel" id={`${id}-chart`} aria-labelledby={`${id}-${key}`} className="grid gap-3 p-5 laptop:p-6">
-      <h3 className="text-body font-semibold text-ink">{title ?? t('coachSquad:seasonSoFar')}</h3>
+      <h3 className="text-body font-semibold text-ink">{typeof title === 'function' ? title(label(key)) : title ?? t('coachSquad:seasonSoFar')}</h3>
       <div role="img" aria-label={t('coachSquad:reportChart', { area: label(key), points: points.map(p => `${reportDate(p.d)} ${word(p.v)}`).join(', ') })}
         className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
         <div aria-hidden="true">

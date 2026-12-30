@@ -9,7 +9,7 @@ import { BANDS, bandConfig, type BandConfig } from '@/lib/types'
 import { evaluationDates, rhythmOf, type EvaluationDue } from '@/lib/evaluation'
 import type { Progress } from '@/lib/objective-progress'
 import type { AttributeKey } from '@/lib/squad/attributes'
-import { areasOf, overallOfRow, type Scale } from '@/lib/rating-areas'
+import { STAGES, areasOf, isStage, overallOfRow, type AreaKey, type Scale } from '@/lib/rating-areas'
 import { fetchCoachNames } from '@/lib/parent-assessments'
 import { markOpened, wasOpened } from '@/lib/games/news'
 import { trackEvent } from '@/lib/telemetry'
@@ -283,6 +283,33 @@ export function seasonColumns(reports: FamilyReport[]) {
 
 /** TRAK-733: the areas whose band went down since the last report, in the radar's order. None at the first report. */
 export const movedDown = (now: ReportRatings, before: ReportRatings | null): AttributeKey[] => moved(now, before, -1)
+
+/** TRAK-1078 (Player reports 5/12): one area's recorded change, for the story's Progress, in words only: its word now
+ *  and, on the same scale, its word on the last report day. The first report, or an area the last report didn't rate,
+ *  is a first result, never a fall; the other scale (stages or bands) is never compared. A stage adds what it means. */
+export type ProgressChange = { way: 'first' | 'rescaled'; now: string; hint?: string }
+  | { way: 'up' | 'same' | 'down'; now: string; was: string; since: string; hint?: string }
+
+const rated = (a: ReportAssessment | null, key: AreaKey) => {
+  const v = a?.[key]
+  return typeof v === 'number' && Number.isFinite(v) && (!inStages(a) || isStage(v)) ? v : null
+}
+
+export function progressChange(report: PlayerReport, key: AreaKey): ProgressChange | null {
+  const now = ratingsOn(report, report.report_day), v = rated(now, key)
+  if (v == null) return null
+  const stages = inStages(now)
+  const word = (x: number) => (stages ? i18n.t(STAGES[x]!.word) : bandWord(bandOfScore(x).word))
+  const hint = stages ? { hint: i18n.t(STAGES[v]!.hint) } : {}
+  const since = report.last_report_day
+  const was = since ? ratingsOn(report, since) : null
+  if (was && inStages(was) !== stages) return { way: 'rescaled', now: word(v), ...hint }
+  const b = rated(was, key)
+  if (b == null || !since) return { way: 'first', now: word(v), ...hint }
+  const level = (x: number) => (stages ? x : bandOfScore(x).minScore)
+  const way = level(v) > level(b) ? 'up' : level(v) < level(b) ? 'down' : 'same'
+  return { way, now: word(v), was: word(b), since, ...hint }
+}
 
 /** TRAK-733 (Player look 10/15): a report's story on a phone: Your level, Your game, What you did, then From your coach
  *  when the coach wrote a message. */

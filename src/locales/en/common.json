@@ -424,5 +424,16 @@
   "homePracticeDone": "Home practice done",
   "chapters": "Chapters",
   "focusMode": "Focus mode",
-  "exitFocusMode": "Exit focus mode"
+  "exitFocusMode": "Exit focus mode",
+  "areaProgress": "{{area}} progress",
+  "progressWay_first": "First result",
+  "progressWay_rescaled": "New scale",
+  "progressWay_up": "Moved up",
+  "progressWay_same": "No change",
+  "progressWay_down": "Moved down",
+  "progressFirst": "{{now}}. Each report from here adds a point to your chart.",
+  "progressRescaled": "{{now}}. Your earlier results used another scale, so they aren't compared.",
+  "progressMoved": "{{day}}: {{was}}. Now: {{now}}.",
+  "progressSame": "{{day}} and now: {{now}}. Keeping your level counts too.",
+  "progressDownNext": "Ask your coach what will help next."
 }

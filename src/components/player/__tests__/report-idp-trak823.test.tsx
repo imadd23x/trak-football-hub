@@ -106,10 +106,11 @@ describe('TRAK-823: the player reads it as a story', () => {
     expect(await within(pop).findByText('Brave on the ball all month.')).toBeInTheDocument()
 
     fireEvent.click(within(pop).getByRole('button', { name: 'Up next' }))
-    const next = (await within(pop).findByRole('heading', { level: 2, name: 'Next period’s objectives' })).closest('section')!
-    expect(within(next).getByText('7 Dec to 17 Jan')).toBeInTheDocument()
+    // TRAK-1081: Up next is one page: its dates, then the objectives under their own heading, the new one marked.
+    const next = (await within(pop).findByRole('heading', { level: 2, name: 'Up next' })).closest('section')!
+    expect(within(next).getByText('Next period: 7 Dec to 17 Jan')).toBeInTheDocument()
     const list = within(next).getByRole('list', { name: 'Next period’s objectives' })
-    expect(within(list).getAllByRole('listitem').map(li => li.textContent)).toEqual(['Scan before you receive', 'Win the first headerYour choice'])
+    expect(within(list).getAllByRole('listitem').map(li => li.textContent)).toEqual(['Scan before you receive', 'Win the first headerNewYour choice'])
     expect(within(pop).getByRole('button', { name: 'Full report' })).toBeInTheDocument()
   }, 20_000)
 
@@ -158,9 +159,10 @@ describe('TRAK-827: the story shows the homework', () => {
     for (let i = 0; i < 3; i++) fireEvent.keyDown(window, { key: 'ArrowRight' })
     expect(await within(pop).findByText('Brave on the ball all month.')).toBeInTheDocument()
     fireEvent.keyDown(window, { key: 'ArrowRight' })
-    const homework = (await within(pop).findByRole('heading', { level: 2, name: 'Homework' })).closest('section')!
-    expect(within(homework).getByRole('list', { name: 'Homework' })).toHaveTextContent('PhysicalHop and stick2× a week until Sun 17 Jan')
-    expect(within(pop).getByRole('heading', { level: 2, name: 'Next period’s objectives' })).toBeInTheDocument()
+    // TRAK-1081: under Home practice on the Up next page, then the objectives.
+    expect(await within(pop).findByRole('heading', { level: 3, name: 'Home practice' })).toBeInTheDocument()
+    expect(within(pop).getByRole('list', { name: 'Homework' })).toHaveTextContent('PhysicalHop and stick2× a week until Sun 17 Jan')
+    expect(within(pop).getByRole('heading', { level: 3, name: 'Next period’s objectives' })).toBeInTheDocument()
   }, 20_000)
 })
 

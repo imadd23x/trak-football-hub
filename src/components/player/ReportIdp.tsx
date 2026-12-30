@@ -56,24 +56,31 @@ export function nextDates(report: PlayerReport): string | null {
   return p && report.next_objectives?.length ? i18n.t('common:periodDates', { from: reportDate(p.from), to: reportDate(p.to) }) : null
 }
 
-/** The objectives carried into the next period, each with "Your choice" where it is. */
+/** The objectives going into the next period, each with "Your choice" where it is. TRAK-1081: one this period didn't
+ *  have is marked New; the rest are carried on. */
 export function NextObjectives({ report, reader }: { report: PlayerReport; reader: Reader }) {
   const { t } = useTranslation()
+  const carried = new Set(report.objectives.map(o => o.id))
   return <ul aria-label={t('common:nextObjectives')} className="m-0 grid list-none divide-y divide-line p-0">
     {(report.next_objectives ?? []).map(o => <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0">
       <span className="min-w-0 break-words text-body font-medium text-ink">{shownObjective(o.title)}</span>
-      <ChoiceTag o={o} reader={reader} />
+      <span className="flex flex-wrap gap-2">
+        {!carried.has(o.id) && <StatusPill tone="fact" size="sm">{t('common:new')}</StatusPill>}
+        <ChoiceTag o={o} reader={reader} />
+      </span>
     </li>)}
   </ul>
 }
 
-/** TRAK-826: the homework given with this report: its band, the drill, and how often until the next report day. */
+/** TRAK-826: the homework given with this report: its band, the drill, and how often until the next report day.
+ *  TRAK-1081: a coach's own homework shows its steps, as the coach wrote them. */
 export function ReportHomework({ report }: { report: PlayerReport }) {
   const { t } = useTranslation()
   return <ul aria-label={t('common:homework')} className="m-0 grid list-none divide-y divide-line p-0">
     {(report.homework ?? []).map(h => <li key={h.id} className="grid gap-0.5 py-3 first:pt-0 last:pb-0">
       <span className="text-caption text-ink-3">{t(AREA_WORD[h.area as AreaKey])}</span>
       <span className="break-words text-body font-medium text-ink">{homeworkName(h)}</span>
+      {h.steps?.trim() && <span className="whitespace-pre-line break-words text-caption text-ink-2">{h.steps.trim()}</span>}
       <span className="text-caption text-ink-3">{t('common:homeworkOften', { times: h.per_week, date: evalDay(h.ends_on) })}</span>
     </li>)}
   </ul>

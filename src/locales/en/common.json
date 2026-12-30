@@ -448,5 +448,11 @@
   "trainingsAttended": "Trainings attended",
   "trainingsNone": "No trainings in this period.",
   "practiceNotSet": "No home practice was set for this period.",
-  "practiceUnavailable": "Home practice isn’t in this report."
+  "practiceUnavailable": "Home practice isn’t in this report.",
+  "homePractice": "Home practice",
+  "nextPeriodDates": "Next period: {{dates}}",
+  "nextSessionAsk": "What can I try at the next session?",
+  "nextNothingSet": "No objectives or home practice were set for the next period.",
+  "nextSeasonDone": "That was your last report of the season.",
+  "replayStory": "Replay story"
 }

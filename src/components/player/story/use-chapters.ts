@@ -23,5 +23,10 @@ export function useChapters(one: FamilyReport, at: number, setAt: Dispatch<SetSt
   // The switch can answer after the story opened, with fewer chapters: stay within them.
   const i = Math.min(at, chapters.length - 1)
   const chapter = chapters[i]
-  return { idp, chapters, i, chapter, go, last: !!chapter && i === chapters.length - 1 }
+  // TRAK-1081: Replay story's button goes with the last chapter, so focus moves to the story rather than the page.
+  const replay = () => {
+    setAt(0)
+    requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-story-focus]')?.focus({ preventScroll: true }))
+  }
+  return { idp, chapters, i, chapter, go, replay, last: !!chapter && i === chapters.length - 1 }
 }

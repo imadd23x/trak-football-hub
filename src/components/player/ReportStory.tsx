@@ -1,6 +1,6 @@
 import { useRef, type Dispatch, type MouseEvent, type ReactNode, type SetStateAction, type TouchEvent } from 'react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { ArrowLeft, ArrowRight, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, RotateCcw, X } from 'lucide-react'
 import { Button } from '@/components/arc/button/button'
 import { DropdownMenu } from '@/components/arc/dropdown-menu/dropdown-menu'
 import type { FamilyReport } from '@/lib/player-report'
@@ -46,7 +46,7 @@ export function ReportStory({ one, onClose, at, setAt, periods }: {
   periods?: ReactNode
 }) {
   const { t } = useTranslation()
-  const { idp, chapters, i, chapter, go, last } = useChapters(one, at, setAt)
+  const { idp, chapters, i, chapter, go, replay, last } = useChapters(one, at, setAt)
   const start = useRef<{ x: number; y: number } | null>(null)
   const swiped = useRef(false)
   const touchStart = (e: TouchEvent<HTMLDivElement>) => {
@@ -101,9 +101,11 @@ export function ReportStory({ one, onClose, at, setAt, periods }: {
       {last && <Finish one={one} />}
       <div className="flex gap-3">
         {i > 0 && <Button variant="secondary" aria-label={t('common:storyBack')} onClick={() => go(-1)}><ArrowLeft size={18} aria-hidden="true" /></Button>}
-        {!last && <Button className="flex-1" onClick={() => go(1)}>
-          {i === 0 ? t('common:storyStart') : chapters[i + 1]!.label}<ArrowRight size={16} aria-hidden="true" />
-        </Button>}
+        {/* TRAK-1081: on the last chapter, Replay story in the next step's place: back to Overview, nothing sent or saved again. */}
+        {last ? <Button variant="ghost" className="flex-1" onClick={replay}><RotateCcw size={16} aria-hidden="true" />{t('common:replayStory')}</Button>
+          : <Button className="flex-1" onClick={() => go(1)}>
+            {i === 0 ? t('common:storyStart') : chapters[i + 1]!.label}<ArrowRight size={16} aria-hidden="true" />
+          </Button>}
       </div>
     </div>}
   </div>

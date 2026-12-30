@@ -1,5 +1,5 @@
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
-import { ArrowLeft, ArrowRight, Maximize2, Minimize2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, RotateCcw, Maximize2, Minimize2 } from 'lucide-react'
 import { Button } from '@/components/arc/button/button'
 import { RowButton } from '@/components/trak/standard'
 import { useFit } from '@/components/player/use-fit'
@@ -55,15 +55,17 @@ export function WideStory({ one, at, setAt, columns, focus, onFocus, periods }: 
   periods?: ReactNode
 }) {
   const { t } = useTranslation()
-  const { idp, chapters, i, chapter, go, last } = useChapters(one, at, setAt)
+  const { idp, chapters, i, chapter, go, replay, last } = useChapters(one, at, setAt)
   const Chapter = chapter && (CHAPTERS[chapter.key] as (props: ChapterProps) => ReactNode)
   const actions = chapter && <div className="grid gap-3">
     {last && <Finish one={one} side />}
     <div className="flex gap-3">
       {i > 0 && <Button variant="secondary" aria-label={t('common:storyBack')} onClick={() => go(-1)}><ArrowLeft size={18} aria-hidden="true" /></Button>}
-      {!last && <Button className="flex-1" onClick={() => go(1)}>
-        {i === 0 ? t('common:storyStart') : chapters[i + 1]!.label}<ArrowRight size={16} aria-hidden="true" />
-      </Button>}
+      {/* TRAK-1081: on the last chapter, Replay story in the next step's place: back to Overview, nothing sent or saved again. */}
+      {last ? <Button variant="ghost" className="flex-1" onClick={replay}><RotateCcw size={16} aria-hidden="true" />{t('common:replayStory')}</Button>
+        : <Button className="flex-1" onClick={() => go(1)}>
+          {i === 0 ? t('common:storyStart') : chapters[i + 1]!.label}<ArrowRight size={16} aria-hidden="true" />
+        </Button>}
     </div>
   </div>
   // TRAK-1078: Progress leads with the area showing, not the chapter's name, so it lays out its own headline.

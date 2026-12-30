@@ -22,7 +22,8 @@ type ShirtCardProps = {
   position?: string | null
   /** The latest report's overall score; none before the first report. */
   level?: number
-  counts: { matches: number; goals: number; assists: number }
+  /** This season's; TRAK-1083: none on a report's own card (ReportCard), whose period they aren't. */
+  counts?: { matches: number; goals: number; assists: number }
 }
 
 export function ShirtCard({ name, academy, squad, shirt, position, level, counts }: ShirtCardProps) {
@@ -47,12 +48,12 @@ export function ShirtCard({ name, academy, squad, shirt, position, level, counts
         </span>
       </span>}
     </div>}
-    <dl className="m-0 mt-4 grid grid-cols-3 border-t border-on-you/20 pt-4 text-center">
+    {counts && <dl className="m-0 mt-4 grid grid-cols-3 border-t border-on-you/20 pt-4 text-center">
       {([['nav:matches', counts.matches], ['common:goals', counts.goals], ['common:assists', counts.assists]] as const).map(([word, n]) =>
         <div key={word} className="flex flex-col-reverse gap-1">
           <dt className="text-caption font-medium">{t(word)}</dt>
           <dd className="m-0 font-kit kit-card leading-none">{n}</dd>
         </div>)}
-    </dl>
+    </dl>}
   </section>
 }

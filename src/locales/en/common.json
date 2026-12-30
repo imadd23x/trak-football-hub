@@ -454,5 +454,10 @@
   "nextSessionAsk": "What can I try at the next session?",
   "nextNothingSet": "No objectives or home practice were set for the next period.",
   "nextSeasonDone": "That was your last report of the season.",
-  "replayStory": "Replay story"
+  "replayStory": "Replay story",
+  "focusSelect": "Select one to work on first. It goes on your card.",
+  "focusAdded": "Added to your card: {{title}}",
+  "myNextFocus": "My next focus",
+  "earlierReport": "Earlier report",
+  "myCurrentCard": "My current card"
 }

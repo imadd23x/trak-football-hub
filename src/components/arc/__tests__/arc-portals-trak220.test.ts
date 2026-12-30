@@ -72,6 +72,7 @@ describe('TRAK-220: every Arc panel opened into <body> carries the arc class', (
       'src/components/player/Badges.tsx', // TRAK-835: a badge on My card or Home.
       'src/components/player/DetailOverList.tsx', // TRAK-696: a detail over its list, at its own link.
       'src/components/player/PlayerFrame.tsx', // TRAK-695: the player frame's More.
+      'src/components/player/story/ReportCard.tsx', // TRAK-1083: a report's card, over its story.
       'src/components/trak/EventSheet.tsx',
       'src/pages/coach/training/CoachTraining.tsx']) // TRAK-584: the Next training card's Notes.
     for (const file of files) {

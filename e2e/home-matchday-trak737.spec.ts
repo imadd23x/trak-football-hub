@@ -131,11 +131,9 @@ test("Home after a match, on a phone: the score, the orange card, Coach's Evalua
   await expect(you.locator('dd')).toHaveText(['1', '1'])
   await expect(you).not.toContainText('Player of the match')
 
-  const from = page.getByRole('region', { name: /From Coach Xabi Alonso/ })
-  await expect(from.getByLabel('1 waiting')).toHaveText('1')
-  await expect(from).toContainText("Coach's Evaluation is in")
-  await expect(from).toContainText('How you did against Lakeside Athletic')
-  const open = from.getByRole('link', { name: "Open: Coach's Evaluation" })
+  // TRAK-1087: the score on the stadium's photo; the whole card opens the match.
+  const from = page.getByRole('region', { name: "Coach's Evaluation" })
+  const open = from.getByRole('link', { name: "Coach's Evaluation: 3–1 vs Lakeside Athletic" })
   await expect(open).toHaveAttribute('href', '/player/matches/ev-played')
 
   const next = page.getByRole('region', { name: 'Next match' })

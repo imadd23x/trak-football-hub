@@ -427,5 +427,16 @@
   "homePracticeDone": "Εξάσκηση στο σπίτι",
   "chapters": "Κεφάλαια",
   "focusMode": "Λειτουργία εστίασης",
-  "exitFocusMode": "Έξοδος από την εστίαση"
+  "exitFocusMode": "Έξοδος από την εστίαση",
+  "areaProgress": "Πρόοδος: {{area}}",
+  "progressWay_first": "Πρώτο αποτέλεσμα",
+  "progressWay_rescaled": "Νέα κλίμακα",
+  "progressWay_up": "Ανέβηκε",
+  "progressWay_same": "Χωρίς αλλαγή",
+  "progressWay_down": "Έπεσε",
+  "progressFirst": "{{now}}. Κάθε επόμενη αναφορά προσθέτει ένα σημείο στο γράφημά σου.",
+  "progressRescaled": "{{now}}. Τα προηγούμενα αποτελέσματά σου είχαν άλλη κλίμακα, γι' αυτό δεν συγκρίνονται.",
+  "progressMoved": "{{day}}: {{was}}. Τώρα: {{now}}.",
+  "progressSame": "{{day}} και τώρα: {{now}}. Το να κρατάς το επίπεδό σου μετράει κι αυτό.",
+  "progressDownNext": "Ρώτα τον προπονητή σου τι θα σε βοηθήσει στη συνέχεια."
 }

@@ -436,5 +436,8 @@
   "progressRescaled": "{{now}}. Your earlier results used another scale, so they aren't compared.",
   "progressMoved": "{{day}}: {{was}}. Now: {{now}}.",
   "progressSame": "{{day}} and now: {{now}}. Keeping your level counts too.",
-  "progressDownNext": "Ask your coach what will help next."
+  "progressDownNext": "Ask your coach what will help next.",
+  "selectMatch": "Select a match",
+  "matchScoreUnknown": "Score not recorded",
+  "matchNoEvaluation": "No evaluation for you in this match."
 }

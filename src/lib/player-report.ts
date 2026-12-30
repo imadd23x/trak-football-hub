@@ -61,6 +61,10 @@ export async function loadPlayerReport(playerId: string, reportDay: string, last
   return data as unknown as PlayerReport
 }
 
+/** TRAK-1079: a match's result from both scores: W, D or L; null while either is missing, never a 0–0. */
+export const matchResult = (m: Pick<ReportMatch, 'our_score' | 'their_score'>) => m.our_score == null || m.their_score == null ? null
+  : m.our_score > m.their_score ? 'W' as const : m.our_score < m.their_score ? 'L' as const : 'D' as const
+
 /** TRAK-528 (Reports 5/10): a report as it was sent, the coach's copy (report_for_player). */
 export type SentReport = { evaluation_id: string; sent_at: string; report: PlayerReport; note: string }
 

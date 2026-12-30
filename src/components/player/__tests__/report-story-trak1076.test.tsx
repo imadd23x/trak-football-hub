@@ -92,7 +92,7 @@ describe('TRAK-1076: turning the chapters', () => {
     expect(within(pop).getByRole('heading', { name: 'Work rate' })).toBeInTheDocument()
     await user.click(within(pop).getByRole('button', { name: /^Matchdays/ }))
     expect(await at()).toBe('matchdays')
-    expect(within(pop).getByText(/Palm City/)).toBeInTheDocument()
+    expect(within(pop).getByRole('heading', { level: 3, name: 'Palm City' })).toBeInTheDocument()
     await user.click(within(pop).getByRole('button', { name: 'Back' }))
     expect(await at()).toBe('progress')
     fireEvent.keyDown(window, { key: 'ArrowRight' })

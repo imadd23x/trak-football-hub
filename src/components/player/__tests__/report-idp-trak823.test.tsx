@@ -94,11 +94,12 @@ describe('TRAK-823: the player reads it as a story', () => {
     expect(within(pop).queryByText('Then and now')).toBeNull()
 
     fireEvent.click(within(pop).getByRole('button', { name: 'Training' }))
-    const objectives = (await within(pop).findByRole('heading', { level: 2, name: 'Your objectives' })).closest('section')!
+    const objectives = (await within(pop).findByRole('heading', { level: 3, name: 'Your objectives' })).closest('section')!
     expect(within(objectives).getByRole('img', { name: /^Coach Xabi Alonso: Scan before you receive: On track/ })).toBeInTheDocument()
     expect(within(objectives).getByRole('img', { name: /^You: Scan before you receive: Some progress/ })).toBeInTheDocument()
-    // No word of his yet: the coach's path alone, and it was his own choice.
-    expect(within(objectives).getByRole('img', { name: /^Play forward on the half-turn: Not yet/ })).toBeInTheDocument()
+    // No word of his yet: the coach's path alone, and it was his own choice. TRAK-1080: it opens on a tap.
+    fireEvent.click(within(objectives).getByRole('button', { name: /Play forward on the half-turn/ }))
+    expect(within(objectives).getByRole('img', { name: /^Coach Xabi Alonso: Play forward on the half-turn: Not yet/ })).toBeInTheDocument()
     expect(within(objectives).getAllByText('Your choice')).toHaveLength(1)
 
     fireEvent.click(within(pop).getByRole('button', { name: 'Coach’s note' }))

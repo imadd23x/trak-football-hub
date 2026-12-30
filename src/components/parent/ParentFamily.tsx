@@ -94,7 +94,13 @@ export function ChildSwitcher() {
   if (loading) return <Bone className="h-11 w-full rounded-xl" />
   if (!selectedChild) return null
   const initials = (name: string) => name.split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase()
-  return <TeamSwitcher className="arc" size="compact" manage={false} noun={{ one: t('family:childOne'), many: t('family:childMany') }} searchLabel={t('family:findChild')} value={selectedChild.id} onSwitch={async () => {}}
+  return <TeamSwitcher className="arc" size="compact" manage={false} noun={{ one: t('family:childOne'), many: t('family:childMany') }} searchLabel={t('family:findChild')}
+    words={{
+      menu: t('family:pickerMenu'), current: t('family:pickerCurrent'), noMatch: query => t('family:pickerNoMatch', { query }),
+      switching: t('family:pickerSwitching'), switchingTo: name => t('family:pickerSwitchingTo', { name }),
+      switchedTo: name => t('family:pickerSwitchedTo', { name }), failed: t('family:pickerFailed'), failedTo: name => t('family:pickerFailedTo', { name }),
+    }}
+    value={selectedChild.id} onSwitch={async () => {}}
     onValueChange={selectChild} workspaces={children.map(child => ({ id: child.id, name: child.name,
       logo: <span aria-hidden="true" style={{ fontSize: '.4em', fontWeight: 500 }}>{initials(child.name)}</span> }))} />
 }

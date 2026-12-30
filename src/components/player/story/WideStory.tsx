@@ -9,6 +9,7 @@ import { useTranslation } from '@/lib/i18n'
 import { CHAPTERS, type ChapterProps } from './chapters'
 import { Finish } from './Finish'
 import { Overview } from './Overview'
+import { Progress } from './Progress'
 import { useChapters } from './use-chapters'
 
 /* TRAK-1077 (Player reports 4/12, index TRAK-1073): the story on a tablet and a laptop, in place of TRAK-823's long
@@ -65,8 +66,10 @@ export function WideStory({ one, at, setAt, columns, focus, onFocus, periods }: 
       </Button>}
     </div>
   </div>
+  // TRAK-1078: Progress leads with the area showing, not the chapter's name, so it lays out its own headline.
   const body = chapter && Chapter && (chapter.key === 'overview'
     ? columns ? <Overview one={one} actions={actions} /> : <div className="grid gap-6"><Overview one={one} />{actions}</div>
+    : chapter.key === 'progress' ? <Progress one={one} chapter={chapter} idp={idp.on} actions={actions} columns={columns} />
     : columns ? <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-8">
       <div className="grid min-w-0 content-start gap-6"><Lead label={chapter.label} />{actions}</div>
       <Chapter one={one} chapter={chapter} idp={idp.on} headed />

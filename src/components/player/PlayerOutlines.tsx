@@ -32,9 +32,9 @@ const Count = ({ row = false }: { row?: boolean }) => <Bone className={row ? 'h-
 export const HOME_PLAY = `grid overflow-hidden laptop:grid-cols-2 ${CARD_EDGE}`
 export const HOME_PLAY_ART = 'relative block h-[184px] laptop:h-full'
 export const HOME_PLAY_WORDS = 'grid min-h-[220px] content-center gap-3 p-5 laptop:min-h-[244px] laptop:p-6'
-export function HomePlayOutline() {
-  return <div aria-hidden="true" className={HOME_PLAY}>
-    <Bone className={cn('rounded-none', HOME_PLAY_ART)} />
+export function HomePlayOutline({ picture = true }: { picture?: boolean }) {
+  return <div aria-hidden="true" className={cn(HOME_PLAY, !picture && 'laptop:grid-cols-1')}>
+    {picture && <Bone className={cn('rounded-none', HOME_PLAY_ART)} />}
     <div className={HOME_PLAY_WORDS}>
       <span className="grid gap-1"><BoneText className="w-32 text-caption" /><BoneText className="w-44 text-heading" /></span>
       <Bone className="h-14 rounded-xl" /><Bone className="h-11 w-20 rounded-full" />
@@ -57,10 +57,8 @@ export function HomeOutline() {
     </div>
     <BoneSection link><HomePlayOutline /></BoneSection>
     <BoneSection><div className={cn(LINES, CARD_EDGE)}>
-      <div className="grid justify-items-start gap-3 px-5 py-4"><span className="grid gap-1.5"><BoneText className="w-52 text-body" /><BoneText className="w-44 text-caption" /></span>
-        <Bone className="h-11 w-24 rounded-full" /></div>
-      <div className="flex items-center gap-3 px-5 py-4"><Bone className="size-10 flex-none rounded-xl" />
-        <span className="grid min-w-0 flex-1"><BoneText className="w-36 text-body" /><BoneText className="w-24 text-caption" /></span><Bone className="h-9 w-16 flex-none rounded-full" /></div>
+      {[0, 1].map(i => <div key={i} className="flex items-center gap-4 p-4 tablet:px-5"><Bone className="size-16 flex-none rounded-xl" />
+        <span className="grid min-w-0 flex-1 gap-0.5"><BoneText className="w-32 text-heading" /><BoneText className="w-24 text-caption" /></span><Bone className="h-11 w-20 flex-none rounded-full" /></div>)}
     </div></BoneSection>
     <BoneSection link><div className={cn(LINES, CARD_EDGE)}>
       {[0, 1].map(i => <div key={i} className="grid gap-3 px-5 py-4"><BoneText className={cn('text-body', i ? 'w-44' : 'w-52')} /><Path /></div>)}
@@ -223,10 +221,10 @@ export function CardOutline() {
       <span className="mt-4 grid justify-items-center gap-1"><BoneText className="w-24 text-body" /><BoneText className="w-36 text-body" /></span>
       <span className="mt-4 grid w-full grid-cols-3 border-t border-line pt-4">{[0, 1, 2].map(i => <span key={i} className="grid justify-items-center gap-1"><Count /><BoneText className="w-14 text-caption" /></span>)}</span>
     </div>
-    <div className="grid gap-3">
-      <span className="flex h-11 items-center justify-between gap-3"><BoneText className="w-28 text-heading" /><BoneText className="w-32 text-caption" /></span>
-      <div className={cn(CARD, 'grid gap-4')}>{[0, 1, 2, 3].map(i => <span key={i} className="grid h-8 content-between"><BoneText className={cn('text-caption', i % 2 ? 'w-24' : 'w-32')} /><Bone className="h-1.5 w-full" /></span>)}</div>
-    </div>
+    <BoneSection><div className={cn(CARD, 'grid gap-6')}>
+      <span className="grid grid-cols-3">{[0, 1, 2].map(i => <span key={i} className="grid justify-items-center gap-1.5 py-1"><Bone className="size-6 rounded-full" /><BoneText className="w-16 text-meta tablet:text-body" /><BoneText className="w-14 leading-none kit-row" /></span>)}</span>
+      <div className="grid gap-5 border-t border-line pt-5">{[0, 1, 2, 3].map(i => <span key={i} className="grid gap-2"><span className="flex h-8 items-center justify-between"><BoneText className={cn('text-heading', i % 2 ? 'w-24' : 'w-32')} /><BoneText className="w-16 text-body" /></span><Bone className="h-2.5 w-full rounded-full" /></span>)}</div>
+    </div></BoneSection>
     <BoneSection link><div className={cn(CARD_EDGE, 'flex gap-2 overflow-hidden p-5')}>
       {Array.from({ length: 9 }, (_, i) => <span key={i} className="grid w-28 flex-none content-start justify-items-center gap-2"><Bone className="size-[84px] rounded-full" /><BoneText className="w-20 text-meta leading-tight" /></span>)}
     </div></BoneSection>

@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Check } from 'lucide-react'
 import { toast } from 'sonner'
@@ -19,6 +18,8 @@ import { useTranslation } from '@/lib/i18n'
    TRAK-1004: a topic's practice opens its topic, which has the practice in it. */
 
 export const homeworkPath = (id: string) => `/player/home/homework/${encodeURIComponent(id)}`
+/** Where a homework's name leads: its own page, or a practice's topic. */
+export const homeworkLink = (h: MyHomework) => (practiceById(h.drill) ? topicPath(h.drill!) : homeworkPath(h.id))
 
 /** The academy's today, and the homework running on it; none with idp off. */
 export function useRunningHomework() {
@@ -46,22 +47,16 @@ export function HomeworkDone({ homework, today, wide = false }: { homework: MyHo
     aria-label={`${t('common:taskDone')}: ${homeworkName(homework)}`} onClick={done}>{t('common:taskDone')}</Button>
 }
 
-/** One homework in the player's tasks: the drill (it opens its page, or a practice its topic), this week's count, and Done. */
-export function HomeworkRow({ homework, today, line = true }: { homework: MyHomework; today: string; line?: boolean }) {
-  return <HomeworkLook line={line} done={doneThisWeek(homework, today)} times={homework.per_week}
-    name={<Link to={practiceById(homework.drill) ? topicPath(homework.drill!) : homeworkPath(homework.id)} className="rounded-md underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-brand">
-      {homeworkName(homework)}
-    </Link>}><HomeworkDone homework={homework} today={today} /></HomeworkLook>
-}
-
-/** The row as it is drawn, from what it is given: the welcome's preview shows an invented one in it (TRAK-1051). */
-export function HomeworkLook({ name, done, times, line, children }: { name: ReactNode; done: number; times: number; line?: boolean; children: ReactNode }) {
+/** One homework in My tasks: the drill (it opens its page, or a practice its topic), this week's count, and Done. */
+export function HomeworkRow({ homework, today }: { homework: MyHomework; today: string }) {
   const { t } = useTranslation()
-  return <article className="grid gap-3 px-5 py-4" style={line ? { borderTop: '1px solid var(--border-subtle)' } : undefined}>
+  return <article className="grid gap-3 px-5 py-4" style={{ borderTop: '1px solid var(--border-subtle)' }}>
     <div className="grid min-w-0 gap-1.5">
-      <h3 className="break-words text-body font-medium text-ink">{name}</h3>
-      <p className="text-caption text-ink-3">{t('common:homeworkWeekLine', { done, times })}</p>
+      <h3 className="break-words text-body font-medium text-ink">
+        <Link to={homeworkLink(homework)} className="rounded-md underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-brand">{homeworkName(homework)}</Link>
+      </h3>
+      <p className="text-caption text-ink-3">{t('common:homeworkWeekLine', { done: doneThisWeek(homework, today), times: homework.per_week })}</p>
     </div>
-    <div>{children}</div>
+    <div><HomeworkDone homework={homework} today={today} /></div>
   </article>
 }

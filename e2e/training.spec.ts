@@ -204,6 +204,28 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     expect(errors).toEqual([])
   })
 
+  // TRAK-1096: every word in the squad switcher is in the language showing, and none is cut off.
+  test(`Age groups in Greek at ${width} px: no English word in the switcher`, async ({ page, context }, testInfo) => {
+    await context.addInitScript(() => localStorage.setItem('trak.language', 'el'))
+    const { unexpected, errors } = await open(page, context, '/coach/training', width, height)
+    if (width < 1024) await page.getByRole('button', { name: 'Άνοιγμα μενού' }).click()
+    const trigger = page.getByRole('button', { name: /^Ομάδα: Όλες οι ομάδες\. \d+ παίκτ/ })
+    await trigger.click()
+    const panel = page.getByRole('dialog', { name: 'Αλλαγή ομάδας' })
+    await expect(panel.getByRole('option')).toHaveCount(3)
+    expect(await trigger.innerText()).not.toMatch(/[A-Za-z]{2,}/)
+    expect(await panel.innerText()).not.toMatch(/[A-Za-z]{2,}/)
+    expect(await panel.getByRole('option').evaluateAll(rows => rows.flatMap(row => [...row.querySelectorAll<HTMLElement>('[class*="rowName"], [class*="rowMeta"]')])
+      .filter(line => line.scrollWidth > line.clientWidth).length)).toBe(0)
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: testInfo.outputPath(`squad-switcher-greek-${width}.png`) })
+    await panel.getByRole('combobox', { name: 'Βρείτε ομάδα' }).fill('ζζ')
+    await expect(panel.getByText('Καμία ομάδα για «ζζ»')).toBeVisible()
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
+  })
+
   // TRAK-305, TRAK-324: one squad switcher (the sidebar on a laptop; TRAK-376, the side menu on a phone, opened by the
   // page's avatar); the pick holds.
   test(`Age groups at ${width} px: picked once in the switcher, kept after a reload`, async ({ page, context }, testInfo) => {

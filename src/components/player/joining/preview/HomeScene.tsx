@@ -13,7 +13,7 @@ import { dateLocale, useTranslation } from '@/lib/i18n'
 import { matchTitle } from '@/lib/player-matches'
 import { drillName } from '@/lib/training/library/homework'
 import type { Beat, Press } from './beats'
-import { OWN, REPORT_DAY, sampleMatch, samplePlayed, SEASON } from './sample'
+import { OWN, REPORT_DAY, sampleMatch, samplePlayed, SEASON, SHIRT } from './sample'
 
 /** Home as its player sees it (HomeLook): who they are, the bell, the next match with its Game plan, what the coach sent,
  *  the objectives and the season. `tapped`: the button a thumb is on. */
@@ -28,7 +28,7 @@ export function HomeScene({ tapped, did, up }: { tapped?: Beat['see'] } & Pick<B
     <div className="grid gap-4">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <ShirtBadge shirt={8} name={player} />
+          <ShirtBadge shirt={SHIRT} name={player} />
           <div className="min-w-0">
             <p className="m-0 truncate text-heading font-semibold text-ink">{player}</p>
             <p className="m-0 truncate text-caption text-ink-2">U16, {t('reflection:previewAcademy')}</p>

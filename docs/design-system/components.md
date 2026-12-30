@@ -222,6 +222,13 @@ that Matches can't be taken for Events. The score leads each row in a 12 px box 
 ball for a goal, a boot for an assist, a green arrow for coming on), so the row's link says it in words. `ResultMark`
 ends the row.
 
+A match, opened from there (`src/components/player/MatchOpened.tsx`, TRAK-1094), leads with what the player did, not with
+the score they have just seen: the day and the score in one line (`kit-row`), then the orange `you` card, with their shirt
+on a `pitch` where they started and "Started" or "Came on" in `font-kit kit-card`. The coach's note is on `brand`. What
+was asked is a label, the words, then how it went: a `success` tick or arrow, an `attention` dash, or a dashed ring for
+"Not yet", always beside its word. A match not played is a dashed box, then the next match. The welcome's preview draws
+the same parts.
+
 ## Loading, empty and failed
 
 Arc's `skeleton`, `empty-state` and `alert`. The rules are in [Feedback and loading](feedback-and-loading.md).

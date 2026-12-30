@@ -4,7 +4,6 @@ import { supabase } from '@/integrations/supabase/client'
 import type { Database } from '@/integrations/supabase/types'
 import type { Against, DidJob } from '@/lib/games/evaluation'
 import { dateLocale, i18n } from '@/lib/i18n'
-import type { Progress } from '@/lib/objective-progress'
 
 /* TRAK-702 (Player frame 9/14, index TRAK-690): the player's own matches, newest first: each published evaluation of
    their squad's matches, played or not (matches_for_player, the caller's rows only). Stats (TRAK-705) and My card
@@ -24,6 +23,9 @@ export const usePlayerMatches = (playerId: string | undefined) => useQuery({
 
 export const matchTitle = (m: PlayerMatch) => (m.opponent ? i18n.t(m.home_away === 'away' ? 'common:atOpponent' : 'coachSchedule:vsOpponent', { opponent: m.opponent }) : m.title)
 export const matchDay = (m: PlayerMatch, pattern: string) => format(parseISO(m.event_date ?? m.starts_at), pattern, { locale: dateLocale() })
+/** "Sat 19 Dec, away": a match's day, and home or away when it is known. */
+export const dayAndSide = (m: PlayerMatch) => [matchDay(m, 'EEE d MMM'),
+  m.home_away === 'home' || m.home_away === 'away' ? i18n.t(`coachSchedule:${m.home_away}`).toLocaleLowerCase() : null].filter(Boolean).join(', ')
 
 /** TRAK-447: no job, no "did the job". */
 export const didJobOf = (match: PlayerMatch) => (match.played && match.job?.trim() ? match.did_job as DidJob | null : null)
@@ -93,13 +95,4 @@ export function matchWords(m: PlayerMatch, role: string | undefined) {
     m.goals > 0 ? i18n.t('common:goalsCount', { count: m.goals }) : null,
     m.assists > 0 ? i18n.t('common:assistsCount', { count: m.assists }) : null,
   ].filter(Boolean).join(', ')
-}
-
-/** The player's objectives as the evaluation on or before the match's day left them: the latest status by then and the
- *  one before it. An objective with no status by then is left out. */
-export function objectivesAt<O extends { id: string; title: string; history: { due_on: string; status: Progress }[] }>(objectives: O[], day: string) {
-  return objectives.flatMap(o => {
-    const by = o.history.filter(h => h.due_on <= day).sort((a, b) => b.due_on.localeCompare(a.due_on))
-    return by.length ? [{ id: o.id, title: o.title, now: by[0].status, before: by[1]?.status ?? null }] : []
-  })
 }

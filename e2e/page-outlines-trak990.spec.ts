@@ -208,7 +208,7 @@ const PAGES: (Open & { who: string; paths: string[] })[] = [
   { who: 'player', role: 'player', framed: true, homework: false, paths: ['/player/home'] },
   { who: 'player', role: 'player', framed: true, paths: ['/player/events', '/player/development', '/player/development/reports', '/player/development/reports/ev-3/full',
     '/player/development/play-it-right', '/player/development/play-it-right/topic/tec03',
-    `/player/home/self-reflection?day=${day(3)}`, '/player/home/homework/hw-1', '/player/matches', '/player/stats', '/player/card', '/player/profile'] },
+    `/player/home/self-reflection?day=${day(3)}`, '/player/home/homework/hw-1', '/player/matches', '/player/stats', '/player/card', '/player/card/badges', '/player/profile'] },
   { who: 'player without the player frame', role: 'player', paths: ['/player/home', '/player/matches', '/player/trainings', '/player/season', '/player/event/m-1', '/player/report/ev-3', '/player/feedback/a-3',
     '/player/calendar', '/player/profile', '/player/match/old-0'] },
   { who: 'parent', role: 'parent', paths: ['/parent/home', '/parent/matches', '/parent/season', '/parent/profile', `/parent/profile/child/${ID.player}`, '/parent/assessments', '/parent/assessment/a-3', '/parent/report/ev-3',

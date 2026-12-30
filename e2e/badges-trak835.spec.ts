@@ -2,7 +2,7 @@ import { test, expect, type BrowserContext, type Locator, type Page } from '@pla
 
 // TRAK-835 (IDP 25/27, index TRAK-810): in a real browser on a phone (390 × 844) and a laptop (1280 × 800), with the
 // player look and the badges switch on: a badge earned since the player last looked waits on Home as "New badge" until
-// it's opened, and its opening is saved on the account; My card has how many of all, Next up and every badge by set,
+// it's opened, and its opening is saved on the account; the badge page (TRAK-1092) has how many of all, Next up and every badge by set,
 // each opening its sheet. The first time badges show, what's already earned is just there. Kick-off opens over Home once the
 // questions on joining are sent (TRAK-1047). Switch off: no badges anywhere, no count read. Production build, synthetic intercepted backend. Test people
 // are footballers. TRAK-887: each badge is a premium pin (WebGL): still fronts in lists, turning on the sheet and after
@@ -73,7 +73,7 @@ const sideways = (page: Page) => page.evaluate(() => document.documentElement.sc
 const seenHere = (page: Page) => page.evaluate(key => Object.keys(JSON.parse(localStorage.getItem(key) ?? '{}')).sort(), SEEN)
 
 for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']] as const) {
-  test(`${name}: a new badge waits on Home until it's opened; My card has Next up and every badge`, async ({ page, context }) => {
+  test(`${name}: a new badge waits on Home until it's opened; the badge page has Next up and every badge`, async ({ page, context }) => {
     const unexpected: string[] = [], errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     await page.setViewportSize({ width, height })
@@ -107,13 +107,13 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
     await page.reload()
     await expect(page.getByRole('region', { name: 'Badges' }).getByRole('link', { name: 'Badges, 3 of 52' })).toBeVisible({ timeout: 15_000 })
 
-    await page.goto('/player/card')
-    const card = page.getByRole('region', { name: 'Badges' })
+    await page.goto('/player/card/badges')
+    const card = page.locator('#root')
     await expect(card).toContainText('3 of 52', { timeout: 15_000 })
-    const next = card.getByRole('heading', { name: 'Next up' }).locator('..')
+    const next = card.getByRole('region', { name: 'Next up' })
     await expect(next.getByRole('button')).toHaveText([/10 trainings\s*9 of 10/, /October\s*2 of 3/, /5 starts\s*3 of 5/])
     for (const set of ['Getting started', 'Matches', 'Training', 'Objectives', 'Homework', 'Play It Right', 'Self-reflection', 'Moments', 'Monthly challenges']) {
-      await expect(card.getByRole('heading', { name: set, level: 3 })).toBeVisible()
+      await expect(card.getByRole('heading', { name: set, level: 2 })).toBeVisible()
     }
     await expect(card.getByRole('button', { name: 'Kick-off, Earned' })).toBeVisible()
     await expect(card.getByRole('button', { name: /^Hat-trick$/ })).toBeVisible()
@@ -127,7 +127,7 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
       return urls
     })
     expect(sources).toHaveLength(52)
-    const monthly = card.getByRole('heading', { name: 'Monthly challenges' }).locator('..')
+    const monthly = card.getByRole('region', { name: 'Monthly challenges' })
     await expect(monthly.getByRole('button')).toHaveText([/^October/, /^November/, /^December/])
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     // TRAK-887: every pin is drawn, not only those scrolled into view.
@@ -153,8 +153,8 @@ for (const [width, height, name] of [[390, 844, 'phone'], [1280, 800, 'laptop']]
 
 test('a badge looked up before it is earned is still new once it is', async ({ page, context }) => {
   const calls = await backend(context, [], { badges: true, seen: { kickoff: 1, debut: 1, goal1: 1 } })
-  await page.goto('/player/card')
-  await page.getByRole('region', { name: 'Badges' }).getByRole('button', { name: /^10 trainings/ }).first().click({ timeout: 15_000 })
+  await page.goto('/player/card/badges')
+  await page.getByRole('button', { name: /^10 trainings/ }).first().click({ timeout: 15_000 })
   await expect(page.getByRole('dialog', { name: 'Training' })).toContainText('9 of 10')
   calls.more = { tr: 10 }
   await page.goto('/player/home')

@@ -225,12 +225,21 @@ export function CardOutline() {
       <span className="grid grid-cols-3">{[0, 1, 2].map(i => <span key={i} className="grid justify-items-center gap-1.5 py-1"><Bone className="size-6 rounded-full" /><BoneText className="w-16 text-meta tablet:text-body" /><BoneText className="w-14 leading-none kit-row" /></span>)}</span>
       <div className="grid gap-5 border-t border-line pt-5">{[0, 1, 2, 3].map(i => <span key={i} className="grid gap-2"><span className="flex h-8 items-center justify-between"><BoneText className={cn('text-heading', i % 2 ? 'w-24' : 'w-32')} /><BoneText className="w-16 text-body" /></span><Bone className="h-2.5 w-full rounded-full" /></span>)}</div>
     </div></BoneSection>
-    <BoneSection link><div className={cn(CARD, 'grid gap-3.5')}>
-      <BoneText className="w-20 text-caption" />
-      <span className="grid grid-cols-3 gap-2">{[0, 1, 2].map(i => <span key={i} className="grid justify-items-center gap-2"><Bone className="size-[72px] rounded-full" /><BoneText className="w-20 text-meta leading-tight" />
-        <span className="grid w-[72px] justify-items-center gap-1.5"><Bone className="h-1.5 w-full" /><BoneText className="w-9 text-note" /></span></span>)}</span>
+    <BoneSection link><div className={cn(CARD_EDGE, 'flex gap-2 overflow-hidden p-5')}>
+      {Array.from({ length: 9 }, (_, i) => <span key={i} className="grid w-28 flex-none content-start justify-items-center gap-2"><Bone className="size-[84px] rounded-full" /><BoneText className="w-20 text-meta leading-tight" /></span>)}
     </div></BoneSection>
   </Outline>
+}
+
+/** Every badge and award (TRAK-1092): Next up, then a card to each set. */
+export function BadgesOutline({ from }: { from: { label: string; href: string } }) {
+  return <FamilyPageOutline from={from}><div className="grid gap-4">
+    {[3, 4, 10].map((many, card) => <div key={card} className={cn(CARD, 'grid gap-6')}>
+      <span className="flex items-center justify-between"><BoneText className="w-28 text-card" />{card > 0 && <BoneText className="w-12 text-caption" />}</span>
+      <span className="grid grid-cols-3 gap-x-2 gap-y-5 tablet:grid-cols-5 laptop:grid-cols-6">{Array.from({ length: many }, (_, i) => <span key={i} className="grid justify-items-center gap-2"><Bone className="size-[72px] rounded-full" /><BoneText className="w-20 text-meta leading-tight" />
+        {card === 0 && <span className="grid w-[72px] justify-items-center gap-1.5"><Bone className="h-1.5 w-full" /><BoneText className="w-9 text-note" /></span>}</span>)}</span>
+    </div>)}
+  </div></FamilyPageOutline>
 }
 
 /** A homework: its header (TRAK-982: FamilyPage's), the steps, this week's count, Done. */

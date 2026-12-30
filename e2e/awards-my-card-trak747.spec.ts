@@ -59,12 +59,12 @@ async function open(page: Page, context: BrowserContext, width: number, height: 
   page.on('pageerror', error => errors.push(error.message))
   await page.setViewportSize({ width, height })
   await backend(context, unexpected, awards)
-  await page.goto('/player/card')
+  await page.goto('/player/card/badges')
   return { unexpected, errors }
 }
 
 for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']] as const) {
-  test(`${label}: Awards under Your game, newest first, Player of the match names its match`, async ({ page, context }) => {
+  test(`${label}: Awards on the badge page, newest first, Player of the match names its match`, async ({ page, context }) => {
     const { unexpected, errors } = await open(page, context, width, height)
     const region = page.getByRole('region', { name: 'Awards' })
     const items = region.getByRole('listitem')

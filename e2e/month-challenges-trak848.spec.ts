@@ -63,19 +63,19 @@ const words = {
 } as const
 
 for (const language of ['en', 'el'] as const) for (const [width, height, device] of [[390, 844, 'phone'], [1280, 800, 'laptop']] as const) {
-  test(`${device}, ${language}: the year of monthly challenges on My card`, async ({ page, context }) => {
+  test(`${device}, ${language}: the year of monthly challenges on the badge page`, async ({ page, context }) => {
     const w = words[language], unexpected: string[] = [], errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     await page.setViewportSize({ width, height })
     await backend(context, unexpected, language)
-    await page.goto('/player/card')
-    const card = page.getByRole('region', { name: w.badges })
+    await page.goto('/player/card/badges')
+    const card = page.locator('#root')
     await expect(card).toContainText(w.total, { timeout: 15_000 })
     // February by its closest way; January is earned and March isn't on.
-    const next = card.getByRole('heading', { name: w.next }).locator('..')
+    const next = card.getByRole('region', { name: w.next })
     await expect(next.getByRole('button', { name: w.feb })).toBeVisible()
     await expect(next.getByRole('button')).toHaveCount(3)
-    const months = card.getByRole('heading', { name: w.months }).locator('..')
+    const months = card.getByRole('region', { name: w.months })
     await expect(months.getByRole('button')).toHaveCount(12)
     await expect(months.getByRole('button', { name: w.jan })).toBeVisible()
     await expect.poll(() => months.locator('img').evaluateAll((all: HTMLImageElement[]) => Promise.all(all.map(async img => {

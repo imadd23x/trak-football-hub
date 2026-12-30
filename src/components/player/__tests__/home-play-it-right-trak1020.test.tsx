@@ -97,12 +97,12 @@ describe('TRAK-1020: Play It Right on Home', () => {
 
   it('it sits under the match; under From Coach while homework waits there, and not for another task', async () => {
     await home({ tasks: [task('manual')] })
-    const play = await card(), match = screen.getByRole('region', { name: 'Next match' }), coach = screen.getByRole('region', { name: /From Coach/ })
+    const play = await card(), match = screen.getByRole('region', { name: 'Next match' }), coach = screen.getByRole('region', { name: 'To do' })
     expect(above(match, play) && above(play, coach)).toBe(true)
     cleanup()
     await home({ tasks: [task('play_it_right')] })
     const under = await card()
-    expect(above(screen.getByRole('region', { name: /From Coach/ }), under)).toBe(true)
+    expect(above(screen.getByRole('region', { name: 'To do' }), under)).toBe(true)
     expect(screen.getAllByRole('region', { name: 'Play It Right' })).toHaveLength(1)
   }, 30_000)
 

@@ -79,6 +79,7 @@ export function ReportStory({ one, onClose, at, setAt, periods }: {
           {chapters.map((c, n) => <li key={c.key} aria-current={n === i ? 'step' : undefined} data-done={n <= i ? '' : undefined}
             className={`h-1 rounded-full ${n <= i ? 'bg-ink' : 'bg-line'}`} />)}
         </ol> : <div className="flex-1" />}
+        {chapter && !last && <FullReportButton id={one.evaluation_id} from={chapter.key} icon />}
         <IconButton onClick={onClose} label={t('coachSchedule:close')} className="-mr-2 text-ink">
           <X size={22} aria-hidden="true" />
         </IconButton>
@@ -87,7 +88,6 @@ export function ReportStory({ one, onClose, at, setAt, periods }: {
         <DropdownMenu label={t('common:chapterOf', { chapter: chapter.label, n: i + 1, total: chapters.length })}
           items={chapters.map((c, n) => ({ label: c.label, onSelect: () => setAt(n) }))} />
         {periods}
-        {!last && <FullReportButton id={one.evaluation_id} from={chapter.key} />}
       </div>}
     </div>
     {/* A tap or a swipe anywhere but a control moves; the keyboard and a screen reader use the buttons below. */}

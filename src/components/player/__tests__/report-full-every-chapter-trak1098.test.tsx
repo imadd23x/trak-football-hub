@@ -1,6 +1,6 @@
 /**
- * TRAK-1098 (Tarek, 31 Dec): Full report on every chapter of the story, as the reference mockup has it. Phones: in the
- * story's header, after the chapter and period menus; tablets and laptops: beside the period menu. The last chapter
+ * TRAK-1098 (Tarek, 31 Dec): Full report on every chapter of the story, as the reference mockup has it. Phones: an icon
+ * beside the story's ×, so the header keeps its height; tablets and laptops: beside the period menu. The last chapter
  * already leads with Full report, so it has that one only. Opened from any chapter, Back comes back to it (TRAK-1085).
  * Footballers' names, synthetic records.
  */
@@ -87,7 +87,7 @@ const fullButtons = () => screen.getAllByRole('button', { name: /Full report/ })
 const CHAPTERS = ['overview', 'progress', 'matchdays', 'training', 'coach', 'next']
 
 describe('TRAK-1098: Full report on every chapter', () => {
-  it('a phone: one Full report on each chapter; from Matchdays, Back comes back to Matchdays', async () => {
+  it('a phone: one Full report on each chapter, beside ×; from Matchdays, Back comes back to Matchdays', async () => {
     kind = 'phone'
     const user = userEvent.setup()
     renderApp(`${LIST}/ev-dec`)
@@ -97,6 +97,7 @@ describe('TRAK-1098: Full report on every chapter', () => {
       if (i) await user.keyboard('{ArrowRight}')
       expect(at()).toBe(chapter)
       expect(fullButtons()).toHaveLength(1)
+      if (chapter !== 'next') expect(fullButtons()[0]!.parentElement).toContainElement(screen.getByRole('button', { name: 'Close' }))
     }
     for (let i = 0; i < 3; i++) await user.keyboard('{ArrowLeft}')
     expect(at()).toBe('matchdays')

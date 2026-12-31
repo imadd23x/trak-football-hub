@@ -1,6 +1,7 @@
 import { BANDS } from '@/lib/types'
 import { bandOfScore } from '@/lib/player-report'
 import { bandWord } from '@/lib/band-words'
+import { lineWord } from '@/lib/position-words'
 import { Jersey } from '@/components/player/Jersey'
 import { useTranslation } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -40,7 +41,7 @@ export function ShirtCard({ name, academy, squad, shirt, position, level, counts
       <Jersey name={name} shirt={shirt} labelled className="mx-auto block w-[min(100%,18rem,36svh)]" />
     </div>
     {(position || band) && <div className="mt-4 grid justify-items-center gap-1 text-center text-body font-semibold">
-      {position && <span>{position}</span>}
+      {position && <span>{lineWord(position)}</span>}
       {band && <span role="img" aria-label={`${t('common:level')}: ${bandWord(band.word)}`} className="inline-flex items-center gap-2">
         <span aria-hidden="true">{bandWord(band.word)}</span>
         <span aria-hidden="true" className="flex gap-1">

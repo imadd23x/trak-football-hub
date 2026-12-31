@@ -1289,7 +1289,7 @@ for (const [width, height, language] of [[390, 844, 'en'], [390, 844, 'el'], [14
     }
     // Theodoros, slot 4 (a defender's place): his saved job is his coach's own words, so it reads Custom.
     await page.getByRole('button', { name: new RegExp(`^Theodoros Zagorakis, ${language === 'el' ? 'θέση' : 'slot'} 4`) }).click()
-    if (phone) await page.getByRole('button', { name: 'Expand sheet' }).click()
+    if (phone) await page.getByRole('button', { name: language === 'el' ? 'Ανάπτυξη παραθύρου' : 'Expand sheet' }).click()
     const job = page.getByRole('combobox', { name: w.job, exact: true })
     await expect(job).toContainText(w.custom)
     await expect(page.getByRole('textbox', { name: w.own })).toHaveValue('Stay tight to their winger.')

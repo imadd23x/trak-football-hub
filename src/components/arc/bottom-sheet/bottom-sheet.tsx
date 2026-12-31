@@ -217,6 +217,7 @@ function Card({ title, description, aside, closeLabel, className, wide = false, 
 
 function Sheet({ title, description, aside, detents = [.45, .92], initialDetent = 0, onDetentChange, closeLabel, className, wide = false, returnFocusTo, focusTitle, overScreen = false, children, onDismiss }: Omit<BottomSheetProps, "trigger" | "open" | "defaultOpen" | "onOpenChange"> & { onDismiss: () => void }) {
   const [isPresent, safeToRemove] = usePresence();
+  const { t } = useTranslation();
   const reduced = useReducedMotion() ?? false;
   const detentKey = detents.join(",");
   const stops = useMemo(() => detentKey.split(",").map(Number).filter(stop => stop > 0).sort((a, b) => a - b), [detentKey]);
@@ -268,13 +269,14 @@ function Sheet({ title, description, aside, detents = [.45, .92], initialDetent 
       detentRef.current = stop;
       setDetent(stop);
       onDetentChange?.(stop);
-      setAnnouncement(stop === top ? "Sheet expanded" : stop === 0 ? "Sheet collapsed" : `Sheet at ${Math.round(stops[stop]! * 100)} percent height`);
+      // Trak (TRAK-1103): in the language showing, as the × is (TRAK-1101).
+      setAnnouncement(stop === top ? t("nav:sheetExpanded") : stop === 0 ? t("nav:sheetCollapsed") : t("nav:sheetAtPercent", { percent: Math.round(stops[stop]! * 100) }));
     }
     // Collapsing takes the content back to its start, so the peek always shows the top of it.
     const body = bodyRef.current;
     if (stop !== top && body && body.scrollTop > 0) body.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
     go(stop, velocity);
-  }, [go, onDetentChange, reduced, stops, top]);
+  }, [go, onDetentChange, reduced, stops, t, top]);
 
   // Enter, leave, and a reopen caught mid-exit all retarget the same motion value from wherever it is.
   useLayoutEffect(() => {
@@ -501,7 +503,7 @@ function Sheet({ title, description, aside, detents = [.45, .92], initialDetent 
     >
       <motion.div ref={sheetRef} className={cx(styles.sheet, wide && styles.wide, overScreen && styles.overScreen, className)} style={style} data-expanded={expanded ? "" : undefined} onKeyDown={sheetKey}>
         <div className={styles.header} onPointerDown={headerDown} onPointerMove={headerMove} onPointerUp={headerUp} onPointerCancel={headerUp}>
-          <button type="button" className={styles.grabber} data-grabber="" aria-label={expanded ? "Collapse sheet" : "Expand sheet"} aria-expanded={expanded} onClick={grabberClick} onKeyDown={grabberKey}>
+          <button type="button" className={styles.grabber} data-grabber="" aria-label={expanded ? t("nav:collapseSheet") : t("nav:expandSheet")} aria-expanded={expanded} onClick={grabberClick} onKeyDown={grabberKey}>
             <span className={styles.grabberBar} aria-hidden="true" />
           </button>
           <div className={styles.headRow}>

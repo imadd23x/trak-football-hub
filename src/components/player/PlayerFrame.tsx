@@ -19,6 +19,7 @@ import { useSideMenuScreen, useUprightTablet } from '@/lib/side-menu-screen'
 import { useUpcomingEvents, type PlayerEvent } from '@/lib/player-events'
 import { useTranslation } from '@/lib/i18n'
 import { bandWord } from '@/lib/band-words'
+import { lineWord } from '@/lib/position-words'
 import { usePlayerShirt } from '@/lib/player-shirt'
 import { bandOfScore, overallOf, ratingsOn, useFamilyReports } from '@/lib/player-report'
 import { useMySeason } from '@/lib/my-season'
@@ -141,7 +142,9 @@ export function PlayerFrame() {
   // latest level and position.
   const { data: shirt, isError: noShirt } = usePlayerShirt(user?.id)
   const latest = useFamilyReports(user?.id, true).data?.[0]
-  const position = useMySeason(undefined, true).data?.position
+  const saved = useMySeason(undefined, true).data?.position
+  // TRAK-1102: the season plan saves the position in English; it shows in the language showing.
+  const position = saved ? lineWord(saved) : saved
   const setRail = useCallback((width: number) => document.documentElement.style.setProperty('--rail-w', `${width}px`), [])
   useEffect(() => { if (!wide) document.documentElement.style.removeProperty('--rail-w') }, [wide])
   useEffect(() => () => { document.documentElement.style.removeProperty('--rail-w') }, [])

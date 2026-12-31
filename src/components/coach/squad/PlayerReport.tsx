@@ -1,6 +1,7 @@
 import { ResultMark } from '@/components/trak/standard/ResultMark'
 import type { ComponentType, ReactNode } from 'react'
-import { ArrowDown, ArrowUp, ChartColumn, FileText, Flag, House, Minus, Star, Target, TrafficCone, type LucideProps } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ArrowDown, ArrowUp, ArrowUpRight, ChartColumn, FileText, Flag, House, Minus, Star, Target, TrafficCone, type LucideProps } from 'lucide-react'
 import { PitchIcon } from '@/components/icons/PitchIcon'
 import { SECTION_LABEL } from '@/components/trak/standard'
 import { useQuery } from '@tanstack/react-query'
@@ -26,6 +27,7 @@ import {
   sentReportsKey, withEntry,
   type PlayerReport as Report, type ReportRatings } from '@/lib/player-report'
 import { shownObjective } from '@/lib/objective-words'
+import type { ChapterKey } from '@/lib/report-chapters'
 import { CARD, CARD_EDGE } from '@/components/trak/standard/SectionCard'
 
 /* TRAK-527 (Reports 4/10, Imad 21 Nov): Squad › a player's page › View report. The report the squad's plan is working
@@ -38,11 +40,13 @@ const REPORT_CARD = `grid content-start gap-4 ${CARD}`
 type Icon = ComponentType<LucideProps>
 
 /** TRAK-883 (coach mockup 12/13, Imad 17 Dec: "i have to squint to see that the headers of each card are the actual
- *  headers"): a card's title is bold, with its icon before it and its count at the right. */
-function CardHead({ id, icon: Icon, title, end }: { id: string; icon: Icon; title: string; end?: ReactNode }) {
+ *  headers"): a card's title is bold, with its icon before it and its count at the right. TRAK-1085: `explore`, the way
+ *  into the part's chapter of the story, beside its title. */
+function CardHead({ id, icon: Icon, title, end, explore }: { id: string; icon: Icon; title: string; end?: ReactNode; explore?: ReactNode }) {
   return <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
     <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-xl bg-raised text-ink"><Icon size={18} strokeWidth={1.75} /></span>
     <h3 id={id} className="min-w-0 break-words text-heading font-semibold text-ink">{title}</h3>
+    {explore}
     {end && <span className="ml-auto text-caption text-ink-2">{end}</span>}
   </div>
 }
@@ -117,10 +121,12 @@ export type ReportReader = 'coach' | 'player' | 'parent'
  *  player's under his period and jersey, as the story opens), Progress, then Matchdays (every match's ticket, across the
  *  page), Training (the objectives and the last homework done), the coach's note and Up next (the next objectives and
  *  the homework set). The parents' copy never shows a job, "Did the job?" or homework, whatever the copy holds. */
-export function ReportBody({ report, name, sentAt, note, reader = 'coach', idp = false, coach, bare = false }: {
+export function ReportBody({ report, name, sentAt, note, reader = 'coach', idp = false, coach, bare = false, explore }: {
   report: Report; name: string; sentAt?: string; note?: string; reader?: ReportReader; idp?: boolean; coach?: string | null
   /** TRAK-908: in a pop-up whose head already says whose report it is, the period and the Sent date. */
   bare?: boolean
+  /** TRAK-1085, the player's Full report only: where a part's chapter opens in the story; null where it has none. */
+  explore?: (chapter: ChapterKey) => string | null
 }) {
   const { t } = useTranslation()
   const first = name.split(' ')[0]
@@ -134,10 +140,16 @@ export function ReportBody({ report, name, sentAt, note, reader = 'coach', idp =
   const line = takeaway({ report }, reader === 'player' ? undefined : first)
   const given = jobs ? report.homework ?? [] : []
   const done = jobs ? (report.last_homework ?? []).filter(h => h.total > 0) : []
-  const part = (key: string, icon: Icon, title: string, end: string | null, body: ReactNode) => {
+  const exploreOf = (chapter: ChapterKey, label: string) => {
+    const to = explore?.(chapter)
+    return to ? <Link to={to} aria-label={t('common:storyExploreName', { chapter: label })}
+      className="-my-1 inline-flex min-h-11 items-center gap-1 rounded-md text-caption font-medium text-ink-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      {t('common:storyExplore')}<ArrowUpRight size={16} aria-hidden="true" /></Link> : null
+  }
+  const part = (key: ChapterKey, icon: Icon, title: string, end: string | null, body: ReactNode, label = title) => {
     const id = `${key}-${report.squad_player_id}`
     return <section key={key} aria-labelledby={id} className={REPORT_CARD}>
-      <CardHead id={id} icon={icon} title={title} end={end} />
+      <CardHead id={id} icon={icon} title={title} end={end} explore={exploreOf(key, label)} />
       {body}
     </section>
   }
@@ -153,8 +165,8 @@ export function ReportBody({ report, name, sentAt, note, reader = 'coach', idp =
       report.objectives.length ? t('coachSquad:reportOnTrackOf', { n: s.objectives.onTrack, total: s.objectives.total }) : null,
       lists([t('coachSquad:reportObjectivesTitle'), report.objectives.length > 0 && <Objectives report={report} words={words} />],
         [t('common:homePracticeDone'), done.length > 0 && <HomeworkDone done={done} />])),
-    said && part('note', FileText, reader === 'player' ? t('common:fromYourCoach') : t('common:chapterCoach'), null,
-      <p className="whitespace-pre-line break-words text-body leading-relaxed text-ink">{said}</p>),
+    said && part('coach', FileText, reader === 'player' ? t('common:fromYourCoach') : t('common:chapterCoach'), null,
+      <p className="whitespace-pre-line break-words text-body leading-relaxed text-ink">{said}</p>, t('common:chapterCoach')),
     ((dates && words) || given.length > 0) && part('next', Flag, t('common:chapterNext'), dates,
       lists([t('common:nextObjectives'), !!dates && !!words && <NextObjectives report={report} reader={words} />],
         [t('coachSquad:reportHomeworkGiven'), given.length > 0 && <ReportHomework report={report} />])),
@@ -179,8 +191,9 @@ export function ReportBody({ report, name, sentAt, note, reader = 'coach', idp =
       : (reader === 'parent' || bare) && line && <p className="m-0 text-heading font-medium text-ink">{line}</p>}
     <Tiles report={report} jobs={jobs} />
     <ReportBands report={report} overall={false}
-      head={<CardHead id={`bands-${report.squad_player_id}`} icon={ChartColumn} title={t('common:chapterProgress')} />} />
-    {report.matches.length > 0 && part('matches', PitchIcon, t('common:chapterMatchdays'), null,
+      head={<CardHead id={`bands-${report.squad_player_id}`} icon={ChartColumn} title={t('common:chapterProgress')}
+        explore={exploreOf('progress', t('common:chapterProgress'))} />} />
+    {report.matches.length > 0 && part('matchdays', PitchIcon, t('common:chapterMatchdays'), null,
       <ul className="m-0 grid list-none gap-3 p-0 tablet:grid-cols-2 xl:grid-cols-3">
         {report.matches.map(m => <li key={m.event_id} className="grid content-start rounded-xl border border-line">
           <MatchTicket m={m} jobs={jobs} reader={reader} as="h4" compact />

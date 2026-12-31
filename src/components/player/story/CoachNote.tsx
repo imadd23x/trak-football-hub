@@ -1,4 +1,4 @@
-import { StepHeading } from '@/components/player/story/steps'
+import { StepHeading } from '@/components/player/story/StepHeading'
 import type { ChapterProps } from '@/components/player/story/chapters'
 import { CARD } from '@/components/trak/standard'
 import { useTranslation } from '@/lib/i18n'

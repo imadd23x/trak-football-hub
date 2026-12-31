@@ -98,7 +98,7 @@ export function ReportStory({ one, onClose, at, setAt, periods }: {
     </div>
     {/* Pinned to the foot while a tall chapter scrolls, so Back and the next step are always in reach. */}
     {chapter && <div className="sticky bottom-0 grid gap-3 bg-ground pt-2">
-      {last && <Finish one={one} />}
+      {last && <Finish one={one} from={chapter.key} />}
       <div className="flex gap-3">
         {i > 0 && <Button variant="secondary" aria-label={t('common:storyBack')} onClick={() => go(-1)}><ArrowLeft size={18} aria-hidden="true" /></Button>}
         {/* TRAK-1081: on the last chapter, Replay story in the next step's place: back to Overview, nothing sent or saved again. */}

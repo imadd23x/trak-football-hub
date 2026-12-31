@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent } from 'react'
 import { CARD_EDGE, ResultMark, RowButton, SECTION_LABEL, StatusPill } from '@/components/trak/standard'
-import { StepHeading } from '@/components/player/story/steps'
+import { StepHeading } from '@/components/player/story/StepHeading'
 import type { ChapterProps } from '@/components/player/story/chapters'
 import { matchResult, reportDate, type ReportMatch } from '@/lib/player-report'
 import { shownJob } from '@/lib/games/job-words'

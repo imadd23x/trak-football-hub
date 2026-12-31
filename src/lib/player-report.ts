@@ -13,6 +13,7 @@ import { STAGES, areasOf, isStage, overallOfRow, type AreaKey, type Scale } from
 import { fetchCoachNames } from '@/lib/parent-assessments'
 import { markOpened, wasOpened } from '@/lib/games/news'
 import { trackEvent } from '@/lib/telemetry'
+import type { ChapterKey } from '@/lib/report-chapters'
 
 /* TRAK-527 (Reports 4/10, Imad 21 Nov): one player's report for one report day, for the coach. Report days cut the
    season into periods: the season plan's evaluation dates (evaluation.ts), the first period from the season's first
@@ -245,8 +246,13 @@ export function bandChange(report: PlayerReport): { way: 'up' | 'down' | 'same';
   return { way, before: overallBefore, month: reportMonth(report.last_report_day) }
 }
 
-/** TRAK-764: a report's Full report, the coach's report as sent, the player's copy. */
-export const fullReportPath = (id: string) => `/player/development/reports/${encodeURIComponent(id)}/full`
+/** TRAK-1085: a report's story, opening on `chapter` (Overview when the report has no such chapter). */
+export const storyPath = (id: string, chapter?: ChapterKey) =>
+  `/player/development/reports/${encodeURIComponent(id)}${chapter ? `?chapter=${chapter}` : ''}`
+/** TRAK-764: a report's Full report, the coach's report as sent, the player's copy. TRAK-1085: `from`, the story's
+ *  chapter it was opened on, which its Back returns to. */
+export const fullReportPath = (id: string, from?: ChapterKey) =>
+  `/player/development/reports/${encodeURIComponent(id)}/full${from ? `?chapter=${from}` : ''}`
 
 /** The month a report is named for (the report day's), and a day as the report shows it ("29 Nov"). */
 export const reportMonth = (day: string) => format(parseISO(day), 'LLLL', { locale: dateLocale() })

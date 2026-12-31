@@ -8,7 +8,7 @@ import { Training } from '@/components/player/story/Training'
 import { CoachNote } from '@/components/player/story/CoachNote'
 import { UpNext } from '@/components/player/story/UpNext'
 
-/* TRAK-1076 (Player reports 3/12): one module per chapter, so TRAK-1078–1083 each replace their own. */
+/* TRAK-1076 (Player reports 3/12): one module per chapter. */
 
 export type ChapterProps<K extends ChapterKey = ChapterKey> = { one: FamilyReport; chapter: Extract<ReportChapter, { key: K }>; idp: boolean
   /** TRAK-1077: the wide story already shows the chapter's name beside it (its heading `story-lead`), so a chapter whose

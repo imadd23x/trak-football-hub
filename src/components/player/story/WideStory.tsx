@@ -58,7 +58,7 @@ export function WideStory({ one, at, setAt, columns, focus, onFocus, periods }: 
   const { idp, chapters, i, chapter, go, replay, last } = useChapters(one, at, setAt)
   const Chapter = chapter && (CHAPTERS[chapter.key] as (props: ChapterProps) => ReactNode)
   const actions = chapter && <div className="grid gap-3">
-    {last && <Finish one={one} side />}
+    {last && <Finish one={one} from={chapter.key} side />}
     <div className="flex gap-3">
       {i > 0 && <Button variant="secondary" aria-label={t('common:storyBack')} onClick={() => go(-1)}><ArrowLeft size={18} aria-hidden="true" /></Button>}
       {/* TRAK-1081: on the last chapter, Replay story in the next step's place: back to Overview, nothing sent or saved again. */}

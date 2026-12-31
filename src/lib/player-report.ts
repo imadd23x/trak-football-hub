@@ -10,7 +10,6 @@ import { evaluationDates, rhythmOf, type EvaluationDue } from '@/lib/evaluation'
 import type { Progress } from '@/lib/objective-progress'
 import type { AttributeKey } from '@/lib/squad/attributes'
 import { STAGES, areasOf, isStage, overallOfRow, type AreaKey, type Scale } from '@/lib/rating-areas'
-import { fetchCoachNames } from '@/lib/parent-assessments'
 import { markOpened, wasOpened } from '@/lib/games/news'
 import { trackEvent } from '@/lib/telemetry'
 import type { ChapterKey } from '@/lib/report-chapters'
@@ -91,11 +90,24 @@ async function lockedReports(signal: AbortSignal): Promise<Set<string>> {
   }
 }
 
+const sentBy = (evaluationId: string, squadPlayerId: string) => `${evaluationId} ${squadPlayerId}`
+
+/** TRAK-1099: the coach's name as each report's assessment kept it (sending the report makes one per player, with the
+ *  name). A player can't read the coach's profile (players get no rule on profiles, TRAK-300), but reads his own
+ *  assessments, as a guardian does. */
+async function sentByNames(sent: SentReport[], squads: string[], signal: AbortSignal): Promise<Map<string, string>> {
+  if (!sent.length) return new Map()
+  const { data, error } = await supabase.from('coach_assessments').select('evaluation_id, squad_player_id, coach_name_snapshot')
+    .in('evaluation_id', [...new Set(sent.map(r => r.evaluation_id))]).in('squad_player_id', squads).abortSignal(signal).retry(false)
+  if (error) throw error
+  return new Map((data ?? []).flatMap(a => a.evaluation_id && a.coach_name_snapshot?.trim()
+    ? [[sentBy(a.evaluation_id, a.squad_player_id), a.coach_name_snapshot.trim()] as const] : []))
+}
+
 export async function loadFamilyReports(childId: string, asPlayer: boolean, signal: AbortSignal): Promise<FamilyReport[]> {
-  const squads = await supabase.from('squad_players').select('id, coach_user_id').eq('linked_player_id', childId).abortSignal(signal)
+  const squads = await supabase.from('squad_players').select('id').eq('linked_player_id', childId).abortSignal(signal)
   if (squads.error) throw squads.error
-  const coachOf = new Map((squads.data ?? []).map(row => [row.id, row.coach_user_id as string | null]))
-  const ids = [...coachOf.keys()]
+  const ids = (squads.data ?? []).map(row => row.id)
   if (!ids.length) return []
   const [{ data, error }, locked] = await Promise.all([asPlayer
     ? supabase.from('report_for_player').select('evaluation_id, sent_at, report, note').in('squad_player_id', ids).abortSignal(signal)
@@ -103,10 +115,9 @@ export async function loadFamilyReports(childId: string, asPlayer: boolean, sign
   asPlayer ? lockedReports(signal) : new Set<string>()])
   if (error) throw error
   const sent = latestFirst(data as unknown as SentReport[])
-  const coaches = sent.map(r => coachOf.get(r.report.squad_player_id)).filter((id): id is string => !!id)
-  // The name only words the bell; a failed read of it leaves "your coach", never hides a report.
-  const names = await fetchCoachNames(coaches, signal).catch(() => ({} as Record<string, string>))
-  return sent.map(r => ({ ...r, coachName: names[coachOf.get(r.report.squad_player_id) ?? ''] ?? null, locked: locked.has(r.evaluation_id) }))
+  // A failed read of the name leaves "your coach", never hides a report.
+  const names = await sentByNames(sent, ids, signal).catch(() => new Map<string, string>())
+  return sent.map(r => ({ ...r, coachName: names.get(sentBy(r.evaluation_id, r.report.squad_player_id)) ?? null, locked: locked.has(r.evaluation_id) }))
 }
 
 /** TRAK-530: the bell's title for a sent report, as for an assessment (TRAK-202). */

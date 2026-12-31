@@ -41,6 +41,19 @@ export function table(name: string, rows: Record<string, unknown>[]): HttpHandle
   )
 }
 
+/** TRAK-1099: the reports' read of the coach's name: every sent report asked for has its assessment, which kept `name()`
+ *  (none when it's null). Other reads of coach_assessments fall through to the test's own handler. */
+export function reportCoachName(name: () => string | null): HttpHandler {
+  return http.get(`${SUPABASE_URL}/rest/v1/coach_assessments`, ({ request }) => {
+    const params = new URL(request.url).searchParams
+    if (params.get('select') !== 'evaluation_id,squad_player_id,coach_name_snapshot') return undefined
+    const ids = (key: string) => (params.get(key) ?? '').replace(/^in\.\(|\)$/g, '').split(',').filter(Boolean)
+    const coach = name()
+    return HttpResponse.json(coach ? ids('evaluation_id').flatMap(evaluation_id => ids('squad_player_id')
+      .map(squad_player_id => ({ evaluation_id, squad_player_id, coach_name_snapshot: coach }))) : [])
+  })
+}
+
 /** A set-returning RPC answered like a table read (one row for .maybeSingle()). */
 export function rpcRows(name: string, rows: Record<string, unknown>[]): HttpHandler {
   return http.post(`${SUPABASE_URL}/rest/v1/rpc/${name}`, ({ request }) =>

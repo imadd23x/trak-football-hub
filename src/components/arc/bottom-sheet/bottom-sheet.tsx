@@ -7,6 +7,7 @@ import { AnimatePresence, animate, motion, useMotionValue, usePresence, useReduc
 import { X } from "lucide-react";
 import { motionTokens } from "../lib/motion-tokens";
 import { useSideMenuScreen } from "@/lib/side-menu-screen";
+import { useTranslation } from "@/lib/i18n";
 import styles from "./bottom-sheet.module.css";
 
 /**
@@ -113,7 +114,10 @@ function velocityOf(samples: Drag["samples"], now: number) {
   return (last.y - first.y) / ((last.t - first.t) / 1000);
 }
 
-export function BottomSheet({ trigger, open: openProp, defaultOpen = false, onOpenChange, centred = false, ...props }: BottomSheetProps) {
+export function BottomSheet({ trigger, open: openProp, defaultOpen = false, onOpenChange, centred = false, closeLabel, ...rest }: BottomSheetProps) {
+  // Trak (TRAK-1101): the × is named in the language showing unless the screen passes its own name.
+  const { t } = useTranslation();
+  const props = { ...rest, closeLabel: closeLabel ?? t("coachSchedule:close") };
   const [uncontrolled, setUncontrolled] = useState(defaultOpen);
   const open = openProp ?? uncontrolled;
   const setOpen = useCallback((next: boolean) => {
@@ -142,7 +146,7 @@ export function BottomSheet({ trigger, open: openProp, defaultOpen = false, onOp
 type CardProps = Omit<BottomSheetProps, "trigger" | "open" | "defaultOpen" | "onOpenChange" | "centred" | "detents" | "initialDetent" | "onDetentChange"> & { onDismiss: () => void };
 
 /** Trak (TRAK-450): the laptop's pop-up. Escape and Close shut it; focus goes back to whatever opened it (Radix). */
-function Card({ title, description, aside, closeLabel = "Close", className, wide = false, narrow = false, returnFocusTo, focusTitle, roomForPickers = false, overScreen = false, children, onDismiss }: CardProps) {
+function Card({ title, description, aside, closeLabel, className, wide = false, narrow = false, returnFocusTo, focusTitle, roomForPickers = false, overScreen = false, children, onDismiss }: CardProps) {
   const reduced = useReducedMotion() ?? false;
   const cardRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -211,7 +215,7 @@ function Card({ title, description, aside, closeLabel = "Close", className, wide
   </>;
 }
 
-function Sheet({ title, description, aside, detents = [.45, .92], initialDetent = 0, onDetentChange, closeLabel = "Close", className, wide = false, returnFocusTo, focusTitle, overScreen = false, children, onDismiss }: Omit<BottomSheetProps, "trigger" | "open" | "defaultOpen" | "onOpenChange"> & { onDismiss: () => void }) {
+function Sheet({ title, description, aside, detents = [.45, .92], initialDetent = 0, onDetentChange, closeLabel, className, wide = false, returnFocusTo, focusTitle, overScreen = false, children, onDismiss }: Omit<BottomSheetProps, "trigger" | "open" | "defaultOpen" | "onOpenChange"> & { onDismiss: () => void }) {
   const [isPresent, safeToRemove] = usePresence();
   const reduced = useReducedMotion() ?? false;
   const detentKey = detents.join(",");

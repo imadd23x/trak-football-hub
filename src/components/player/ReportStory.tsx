@@ -7,7 +7,7 @@ import type { FamilyReport } from '@/lib/player-report'
 import { useTranslation } from '@/lib/i18n'
 import { IconButton } from '@/components/trak/standard'
 import { CHAPTERS, type ChapterProps } from '@/components/player/story/chapters'
-import { Finish } from '@/components/player/story/Finish'
+import { Finish, FullReportButton } from '@/components/player/story/Finish'
 import { useChapters } from '@/components/player/story/use-chapters'
 
 /* TRAK-733 (Player look 10/15, index TRAK-723): a report in the player look, told one thing at a time on a phone.
@@ -87,6 +87,7 @@ export function ReportStory({ one, onClose, at, setAt, periods }: {
         <DropdownMenu label={t('common:chapterOf', { chapter: chapter.label, n: i + 1, total: chapters.length })}
           items={chapters.map((c, n) => ({ label: c.label, onSelect: () => setAt(n) }))} />
         {periods}
+        {!last && <FullReportButton id={one.evaluation_id} from={chapter.key} />}
       </div>}
     </div>
     {/* A tap or a swipe anywhere but a control moves; the keyboard and a screen reader use the buttons below. */}

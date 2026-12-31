@@ -7,7 +7,7 @@ import type { FamilyReport } from '@/lib/player-report'
 import type { ReportChapter } from '@/lib/report-chapters'
 import { useTranslation } from '@/lib/i18n'
 import { CHAPTERS, type ChapterProps } from './chapters'
-import { Finish } from './Finish'
+import { Finish, FullReportButton } from './Finish'
 import { Overview } from './Overview'
 import { Progress } from './Progress'
 import { useChapters } from './use-chapters'
@@ -80,6 +80,7 @@ export function WideStory({ one, at, setAt, columns, focus, onFocus, periods }: 
   return <div className="grid content-start gap-6">
     <div className="flex flex-wrap items-center gap-3">
       {periods}
+      {chapter && !last && <FullReportButton id={one.evaluation_id} from={chapter.key} />}
       <Button variant="secondary" className="ml-auto" data-focus-toggle="" onClick={onFocus}>
         {focus ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
         {focus ? t('common:exitFocusMode') : t('common:focusMode')}

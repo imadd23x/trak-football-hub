@@ -17,6 +17,14 @@ function useOpenFullReport(id: string, from: ChapterKey) {
   }
 }
 
+/** TRAK-1098 (Tarek, 31 Dec): Full report on every chapter but the last (whose Finish leads with it), beside the report
+ *  period menu, in the story's header on a phone. Back comes back to `from`. */
+export function FullReportButton({ id, from }: { id: string; from: ChapterKey }) {
+  const { t } = useTranslation()
+  const full = useOpenFullReport(id, from)
+  return <Button variant="secondary" size="sm" onClick={full}><FileText size={16} aria-hidden="true" />{t('common:fullReport')}</Button>
+}
+
 /** TRAK-764, moved out of ReportStory.tsx by TRAK-1077: Full report (the main button) and See my card, on the story's
  *  last chapter (`from`). One under the other on a phone, side by side beside a wide chapter. TRAK-1083: See my card
  *  opens this report's card over the story (ReportCard), which leads on to the regular My card. */

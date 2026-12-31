@@ -7,7 +7,7 @@ import type { FamilyReport } from '@/lib/player-report'
 import { useTranslation } from '@/lib/i18n'
 import { IconButton } from '@/components/trak/standard'
 import { CHAPTERS, type ChapterProps } from '@/components/player/story/chapters'
-import { Finish } from '@/components/player/story/Finish'
+import { Finish, FullReportButton } from '@/components/player/story/Finish'
 import { useChapters } from '@/components/player/story/use-chapters'
 
 /* TRAK-733 (Player look 10/15, index TRAK-723): a report in the player look, told one thing at a time on a phone.
@@ -79,6 +79,7 @@ export function ReportStory({ one, onClose, at, setAt, periods }: {
           {chapters.map((c, n) => <li key={c.key} aria-current={n === i ? 'step' : undefined} data-done={n <= i ? '' : undefined}
             className={`h-1 rounded-full ${n <= i ? 'bg-ink' : 'bg-line'}`} />)}
         </ol> : <div className="flex-1" />}
+        {chapter && !last && <FullReportButton id={one.evaluation_id} from={chapter.key} icon />}
         <IconButton onClick={onClose} label={t('coachSchedule:close')} className="-mr-2 text-ink">
           <X size={22} aria-hidden="true" />
         </IconButton>

@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { FileText, IdCard } from 'lucide-react'
 import { Button } from '@/components/arc/button/button'
+import { IconButton } from '@/components/trak/standard'
 import { ReportCard } from '@/components/player/story/ReportCard'
 import { fullReportPath, storyPath, type FamilyReport } from '@/lib/player-report'
 import type { ChapterKey } from '@/lib/report-chapters'
@@ -15,6 +16,16 @@ function useOpenFullReport(id: string, from: ChapterKey) {
     navigate(storyPath(id, from), { replace: true, state })
     navigate(fullReportPath(id, from))
   }
+}
+
+/** TRAK-1098 (Tarek, 31 Dec): Full report on every chapter but the last (whose Finish leads with it): beside the report
+ *  period menu on a tablet or laptop; on a phone an `icon` beside ×, so the story's header keeps its height. Back comes
+ *  back to `from`. */
+export function FullReportButton({ id, from, icon = false }: { id: string; from: ChapterKey; icon?: boolean }) {
+  const { t } = useTranslation()
+  const full = useOpenFullReport(id, from)
+  return icon ? <IconButton onClick={full} label={t('common:fullReport')} className="text-ink"><FileText size={20} aria-hidden="true" /></IconButton>
+    : <Button variant="secondary" size="sm" onClick={full}><FileText size={16} aria-hidden="true" />{t('common:fullReport')}</Button>
 }
 
 /** TRAK-764, moved out of ReportStory.tsx by TRAK-1077: Full report (the main button) and See my card, on the story's

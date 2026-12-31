@@ -27,8 +27,6 @@ export function Matchdays({ one, chapter, headed }: ChapterProps<'matchdays'>) {
   const jobs = chapter.jobs !== null
   const id = `match-${one.evaluation_id}`
   const opponent = (x: ReportMatch) => x.opponent ?? t('coachSquad:reportOpponent')
-  const result = matchResult(m)
-
   const onKeys = (e: KeyboardEvent<HTMLDivElement>) => {
     const at = matches.indexOf(m)
     const next = ({ ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: matches.length - 1 } as Record<string, number>)[e.key]
@@ -58,36 +56,57 @@ export function Matchdays({ one, chapter, headed }: ChapterProps<'matchdays'>) {
     </div>}
     <div id={`${id}-ticket`} role={many ? 'tabpanel' : undefined} aria-labelledby={many ? `${id}-${m.event_id}` : undefined}
       className={`grid ${CARD_EDGE}`}>
-      {/* The team's result. */}
-      <div className="grid gap-3 p-5 laptop:p-6">
-        <p className="m-0 flex justify-between gap-3 text-caption text-ink-3">
-          <span>{reportDate(m.day)}</span>
-          {(m.home_away === 'home' || m.home_away === 'away') && <span>{t(`coachSchedule:${m.home_away}`)}</span>}
-        </p>
-        <h3 className={`m-0 break-words ${SECTION_LABEL}`}>{opponent(m)}</h3>
-        {result ? <p className="m-0 flex flex-wrap items-center gap-3">
-          <span className="font-kit kit-card leading-none text-ink">{`${m.our_score}–${m.their_score}`}</span>
-          <span className="flex items-center gap-2 text-caption font-medium text-ink">
-            <span aria-hidden="true"><ResultMark letter={result} /></span>{t(OUTCOME[result])}
-          </span>
-        </p> : <p className="m-0 text-body text-ink-2">{t('common:matchScoreUnknown')}</p>}
-      </div>
-      {/* His own part, apart from the team's. */}
-      {!m.played ? <div className="grid gap-1 border-t border-dashed border-line p-5 laptop:p-6">
-        <p className="m-0 text-heading font-medium text-ink">{t('common:youDidntPlay')}</p>
-        <p className="m-0 text-body text-ink-2">{t('common:matchNoEvaluation')}</p>
-      </div> : (jobs || m.against_expectation) && <div className="grid gap-4 border-t border-dashed border-line p-5 laptop:p-6">
-        {jobs && <div className="grid gap-1">
-          <p className={LABEL}>{t('common:yourJob')}</p>
-          {m.job ? <p className="m-0 whitespace-pre-line break-words text-heading font-medium text-ink">{shownJob(m.job)}</p>
-            : <p className="m-0 text-body text-ink-2">{t('common:noJobGiven')}</p>}
-          {m.did_job && <StatusPill tone={m.did_job === 'yes' ? 'done' : 'fact'} className="mt-1">{t(`common:didJob_${m.did_job}`)}</StatusPill>}
-        </div>}
-        {m.against_expectation && <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className={LABEL}>{t('common:againstExpected')}</p>
-          <StatusPill tone={m.against_expectation === 'above' ? 'good' : 'fact'}>{t(`coachMatches:against_${m.against_expectation}`)}</StatusPill>
-        </div>}
-      </div>}
+      <MatchTicket m={m} jobs={jobs} reader="player" />
     </div>
   </section>
+}
+
+/** TRAK-1084: one match's ticket, the story's and the full report's: the team's result, then apart the player's own
+ *  part (his job and whether he did it where the copy holds them, against what was expected), or that he didn't play.
+ *  Worded for its reader: "Your job" to the player; to the coach and the family, the player in the third person.
+ *  `as` the opponent's heading level; `compact` a ticket inside a card. */
+export function MatchTicket({ m, jobs, reader, as: Heading = 'h3', compact = false }: {
+  m: ReportMatch; jobs: boolean; reader: 'coach' | 'player' | 'parent'; as?: 'h3' | 'h4'; compact?: boolean
+}) {
+  const { t } = useTranslation()
+  const you = reader === 'player'
+  const result = matchResult(m)
+  const pad = compact ? 'p-4' : 'p-5 laptop:p-6'
+  return <>
+    {/* The team's result. */}
+    <div className={`grid gap-3 ${pad}`}>
+      <p className="m-0 flex justify-between gap-3 text-caption text-ink-3">
+        <span>{reportDate(m.day)}</span>
+        {(m.home_away === 'home' || m.home_away === 'away') && <span>{t(`coachSchedule:${m.home_away}`)}</span>}
+      </p>
+      <Heading className={`m-0 break-words ${SECTION_LABEL}`}>{m.opponent ?? t('coachSquad:reportOpponent')}</Heading>
+      {result ? <p className="m-0 flex flex-wrap items-center gap-3">
+        <span className="font-kit kit-card leading-none text-ink">{`${m.our_score}–${m.their_score}`}</span>
+        <span className="flex items-center gap-2 text-caption font-medium text-ink">
+          <span aria-hidden="true"><ResultMark letter={result} /></span>{t(OUTCOME[result])}
+        </span>
+      </p> : <p className="m-0 text-body text-ink-2">{t('common:matchScoreUnknown')}</p>}
+    </div>
+    {/* His own part, apart from the team's. */}
+    {!m.played ? <div className={`grid gap-1 border-t border-dashed border-line ${pad}`}>
+      <p className="m-0 text-heading font-medium text-ink">{t(you ? 'common:youDidntPlay' : 'coachSquad:reportDidntPlay')}</p>
+      {you && <p className="m-0 text-body text-ink-2">{t('common:matchNoEvaluation')}</p>}
+    </div> : (jobs || m.against_expectation) && <div className={`grid gap-4 border-t border-dashed border-line ${pad}`}>
+      {jobs && <div className="grid gap-1">
+        <p className={LABEL}>{t(you ? 'common:yourJob' : 'coachMatches:jobLabel')}</p>
+        {m.job ? <p className="m-0 whitespace-pre-line break-words text-heading font-medium text-ink">{shownJob(m.job)}</p>
+          : <p className="m-0 text-body text-ink-2">{t('common:noJobGiven')}</p>}
+        {m.did_job && (you
+          ? <StatusPill tone={m.did_job === 'yes' ? 'done' : 'fact'} className="mt-1">{t(`common:didJob_${m.did_job}`)}</StatusPill>
+          : <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+            <p className={LABEL}>{t('coachMatches:didTheJob')}</p>
+            <StatusPill tone={m.did_job === 'yes' ? 'done' : 'fact'}>{t(`coachMatches:didJob_${m.did_job}`)}</StatusPill>
+          </div>)}
+      </div>}
+      {m.against_expectation && <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className={LABEL}>{t('common:againstExpected')}</p>
+        <StatusPill tone={m.against_expectation === 'above' ? 'good' : 'fact'}>{t(`coachMatches:against_${m.against_expectation}`)}</StatusPill>
+      </div>}
+    </div>}
+  </>
 }

@@ -5,7 +5,7 @@ import { Arriving } from '@/components/trak/Outline'
 import { FamilyPage, FamilyPageOutline } from '@/components/trak/FamilyPage'
 import { useFamilyFeature } from '@/components/trak/parked'
 import { ReportBody, ReportOutline } from '@/components/coach/squad/PlayerReport'
-import { reportMonth, reportPeriod, useFamilyReports, useReportShown, type FamilyReport } from '@/lib/player-report'
+import { reportDate, reportMonth, useFamilyReports, useReportShown, type FamilyReport } from '@/lib/player-report'
 import { useTranslation } from '@/lib/i18n'
 
 /* TRAK-764 (Imad, 5 Dec): the Full report, the player's own copy of the coach's report as sent, in the player look.
@@ -24,7 +24,8 @@ function Shown({ one, readerId, from }: { one: FamilyReport; readerId: string; f
   const { report } = one
   const title = t('coachSquad:sentReportName', { month: reportMonth(report.report_day) })
   return <article aria-label={title}>
-    <FamilyPage title={title} from={from} details={<span>{reportPeriod(report.period_from, report.report_day)}</span>}>
+    {/* TRAK-1084: the period opens the report, over the jersey (Overview); the page's head says when it came. */}
+    <FamilyPage title={title} from={from} details={<span>{t('coachSquad:reportSent', { date: reportDate(one.sent_at) })}</span>}>
       <ReportBody report={report} name={report.player_name} note={one.note} reader="player" idp={idp} coach={one.coachName} />
     </FamilyPage>
   </article>

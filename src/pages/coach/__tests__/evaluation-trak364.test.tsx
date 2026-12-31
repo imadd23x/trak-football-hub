@@ -429,7 +429,7 @@ describe('TRAK-531 report day', () => {
     const popup = await screen.findByRole('dialog')
     expect(within(popup).getByRole('heading', { name: /^Pat’s \w+ report$/ })).toBeInTheDocument()
     expect(await within(popup).findByText(/^Sent \d+ \w{3}$/)).toBeInTheDocument()
-    expect(within(popup).getByRole('region', { name: 'Note from the coach' })).toHaveTextContent('Well done.')
+    expect(within(popup).getByRole('region', { name: 'Coach’s note' })).toHaveTextContent('Well done.')
     await closePopup()
 
     await user().click(within(list).getByRole('button', { name: /^Quinn Synthetic/ }))
@@ -465,7 +465,7 @@ describe('TRAK-531 report day', () => {
     await user().type(screen.getByLabelText('Note to Pat and parents'), 'Keep scanning.')
     await user().click(screen.getByRole('button', { name: 'Preview' }))
     expect(await screen.findByRole('heading', { name: /^Pat’s \w+ report$/ })).toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'Note from the coach' })).toHaveTextContent('Keep scanning.')
+    expect(screen.getByRole('region', { name: 'Coach’s note' })).toHaveTextContent('Keep scanning.')
     // TRAK-908: a pop-up over his sheet; Close returns to it with nothing lost.
     await closePopup()
     expect(screen.getByLabelText('Note to Pat and parents')).toHaveValue('Keep scanning.')

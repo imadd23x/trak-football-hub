@@ -261,7 +261,7 @@ export const periodFrom = (lastReportDay: string | null, seasonStart: string) =>
 
 /** The latest report with ratings (they come newest first): its band, and the line against the report before ("Up from
  *  Steady in October"), or null at the first report. */
-export function levelOf(reports: FamilyReport[]) {
+export function levelOf(reports: Pick<FamilyReport, 'report'>[]) {
   const latest = reports.find(r => ratingsOn(r.report, r.report.report_day))
   // TRAK-814: stages have no band, so no level.
   const band = latest ? reportSummary(latest.report).overall : null

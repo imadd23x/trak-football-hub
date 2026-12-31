@@ -11,7 +11,7 @@ import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
-import { rpc, rpcRows, table, SUPABASE_URL } from '../../../../tests/msw/supabase'
+import { rpc, rpcRows, table, SUPABASE_URL, reportCoachName } from '../../../../tests/msw/supabase'
 import { storySteps, withEntry, type PlayerReport, type ReportAssessment } from '@/lib/player-report'
 
 const four = (day: string, technical: number, tactical: number, physical: number, attitude: number): ReportAssessment =>
@@ -68,7 +68,7 @@ describe('TRAK-823: the player reads it as a story', () => {
     common([{ id: 'p', user_id: me.id, role: 'player', full_name: 'Pedri González' }])
     server.use(
       table('player_details', [{ current_club: null, age_group: 'U16' }]),
-      table('matches', []), table('coach_assessments', []), table('game_for_family', []), table('game_review_for_family', []),
+      table('matches', []), reportCoachName(() => 'Xabi Alonso'), table('coach_assessments', []), table('game_for_family', []), table('game_review_for_family', []),
       table('game_for_player', []), table('event_absences', []), table('player_reflections', []),
       rpcRows('child_events', []), rpcRows('child_training_attendance', [{ attended: 0, total: 0 }]), rpcRows('child_training_plan', []),
       rpc('family_training_history', () => []), rpc('get_player_invites_for_current_user', () => []), rpcRows('matches_for_player', []),

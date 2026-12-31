@@ -13,7 +13,7 @@ import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
-import { table, rpc, rpcRows, SUPABASE_URL } from '../../../../tests/msw/supabase'
+import { table, rpc, rpcRows, SUPABASE_URL, reportCoachName } from '../../../../tests/msw/supabase'
 import type { PlayerReport } from '@/lib/player-report'
 
 const NOTE = `${'You read the game early and talk to the players around you. '.repeat(5).trim()}\n\n${'Keep your body open when you receive the ball. '.repeat(7).trim()}`
@@ -47,7 +47,7 @@ beforeEach(() => {
       : { id: 'p', user_id: me.id, role: 'player', full_name: 'Lamine Yamal' })),
     table('player_details', [{ current_club: null, age_group: 'U16' }]),
     table('squad_players', [{ id: 'sq-1081', coach_user_id: 'coach-1081', age_group: 'U16', status: 'active', shirt_number: 19 }]),
-    table('matches', []), table('coach_assessments', []),
+    table('matches', []), reportCoachName(() => named ? 'Xabi Alonso' : null), table('coach_assessments', []),
     table('game_for_family', []), table('game_review_for_family', []), table('game_for_player', []), table('event_absences', []),
     rpcRows('child_events', []), rpcRows('child_training_attendance', [{ attended: 0, total: 0 }]), rpcRows('child_training_plan', []),
     rpc('family_training_history', () => []), rpc('get_player_invites_for_current_user', () => []),

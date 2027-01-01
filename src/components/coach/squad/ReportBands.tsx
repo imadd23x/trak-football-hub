@@ -13,7 +13,8 @@ import { CARD_EDGE, RowButton } from '@/components/trak/standard'
    level against the last report. Under them one chart, the season so far: a point per report day in the selected
    tile's band. Words, never a score. */
 
-type Key = AreaKey | 'overall'
+export type BandKey = AreaKey | 'overall'
+type Key = BandKey
 type Way = 'up' | 'down' | 'same'
 
 /** The days the chart plots, up to this report: the season's report days as the report kept them; on a report sent
@@ -31,11 +32,17 @@ const valueIn = (a: ReportAssessment | null, key: Key): number | null => {
 /** `overall` false where the page shows the overall already (the player's story and Full report, the report's tiles);
  *  `pine` for the player look's band colours; `title` names the chart where the page has its own Season so far;
  *  `head` is a title over the bands (TRAK-883: each of the report's cards has one); `phone` keeps a phone's layout on any
- *  screen, for the phone drawn on the welcome (TRAK-1051). */
-export function ReportBands({ report, overall = true, pine = false, title, head, phone = false }: { report: PlayerReport; overall?: boolean; pine?: boolean; title?: string; head?: ReactNode; phone?: boolean }) {
+ *  screen, for the phone drawn on the welcome (TRAK-1051). TRAK-1078: `selected` and `onSelect` let the story's
+ *  Progress lead with the tile showing (its name and what changed), and `title(area)` names the chart for it. */
+export function ReportBands({ report, overall = true, pine = false, title, head, phone = false, selected, onSelect }: {
+  report: PlayerReport; overall?: boolean; pine?: boolean; title?: string | ((area: string) => string); head?: ReactNode; phone?: boolean
+  selected?: Key; onSelect?: (key: Key) => void
+}) {
   const { t } = useTranslation()
   const id = useId()
-  const [picked, pick] = useState<Key | null>(null)
+  const [own, setOwn] = useState<Key | null>(null)
+  const picked = selected ?? own
+  const pick = (k: Key) => { setOwn(k); onSelect?.(k) }
   const now = ratingsOn(report, report.report_day)
   if (!now) return null
   // TRAK-814: stages (U12 and under) have three steps and no overall.
@@ -81,22 +88,24 @@ export function ReportBands({ report, overall = true, pine = false, title, head,
     e.currentTarget.querySelector<HTMLElement>(`[data-key="${k}"]`)?.focus()
   }
 
-  // A phone has two columns, the overall across the top when the count is odd. Wider, one row; an older report's
-  // seven tiles go four across, the overall two rows tall, so no row is left short.
-  const seven = keys.length === 7
-  return <section aria-label={t('coachSquad:reportRatings')} className={`overflow-hidden ${CARD_EDGE}`}>
+  // Two columns, the overall across the top when the count is odd; wider, the layout ACROSS gives this count.
+  const across = phone ? null : ACROSS[keys.length]
+  return <section aria-label={t('coachSquad:reportRatings')} className={`overflow-hidden ${CARD_EDGE} [container-type:inline-size]`}>
     {head && <div className="border-b border-line p-5 laptop:px-6">{head}</div>}
     <div role="tablist" aria-label={t('coachSquad:reportBands')} onKeyDown={onKeys}
-      className={`grid grid-cols-2 gap-px border-b border-line bg-line ${phone ? '' : seven ? 'tablet:grid-cols-4' : 'tablet:grid-flow-col tablet:auto-cols-fr tablet:grid-cols-none'}`}>
+      className={`grid grid-cols-2 gap-px border-b border-line bg-line ${across?.grid ?? ''}`}>
       {keys.map((k, i) => {
         const v = valueIn(now, k)!
         const change = wayOf(k)
-        const span = i === 0 && keys.length % 2 ? `col-span-2 tablet:col-span-1 ${seven ? 'tablet:row-span-2' : ''}` : ''
+        const span = i === 0 && keys.length % 2 ? `col-span-2 ${across?.first ?? ''}` : ''
         return <RowButton key={k} role="tab" id={`${id}-${k}`} data-key={k} aria-selected={k === key} aria-controls={`${id}-chart`}
           tabIndex={k === key ? 0 : -1} onClick={() => pick(k)}
-          className={`grid min-w-0 content-start gap-1 bg-surface px-4 py-3 text-left hover:bg-raised aria-selected:shadow-[inset_0_-2px_0_rgb(var(--t-ink))] ${span}`}>
-          <span className="flex items-center justify-between gap-2">
-            <span className="truncate text-meta font-semibold text-ink-3">{label(k)}</span>
+          className={`grid min-w-0 content-start gap-1 bg-surface px-3 py-3 text-left hover:bg-raised aria-selected:shadow-[inset_0_-2px_0_rgb(var(--t-ink))] [@container_(min-width:19rem)]:px-4 ${span}`}>
+          {/* TRAK-1097: a long name wraps at its space (Φυσική κατάσταση), its arrow in the tile. TRAK-1100: the whole name,
+              never "…": the tiles are laid out so the longest word fits (a phone's card narrower than 19rem gives them
+              12 px sides, not 16); on a screen narrower still, a word breaks with a hyphen. */}
+          <span className="flex min-w-0 items-center justify-between gap-2">
+            <span className="min-w-0 hyphens-auto break-words text-meta font-semibold text-ink-3">{label(k)}</span>
             {change && <WayMark {...change} />}
           </span>
           <span className="truncate text-heading font-semibold text-ink">{word(v)}</span>
@@ -104,7 +113,7 @@ export function ReportBands({ report, overall = true, pine = false, title, head,
       })}
     </div>
     <div role="tabpanel" id={`${id}-chart`} aria-labelledby={`${id}-${key}`} className="grid gap-3 p-5 laptop:p-6">
-      <h3 className="text-body font-semibold text-ink">{title ?? t('coachSquad:seasonSoFar')}</h3>
+      <h3 className="text-body font-semibold text-ink">{typeof title === 'function' ? title(label(key)) : title ?? t('coachSquad:seasonSoFar')}</h3>
       <div role="img" aria-label={t('coachSquad:reportChart', { area: label(key), points: points.map(p => `${reportDate(p.d)} ${word(p.v)}`).join(', ') })}
         className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
         <div aria-hidden="true">
@@ -131,6 +140,18 @@ export function ReportBands({ report, overall = true, pine = false, title, head,
       </div>
     </div>
   </section>
+}
+
+/** TRAK-1100: the tiles' layout by how many there are, from the card's own width, not the screen's (a parent's page
+ *  on a tablet is a phone's column). One row only where each tile gets 10rem, room for the longest Greek name
+ *  (Εργατικότητα), its arrow and its sides at a laptop's size; before that, six go three across. An older report's
+ *  seven go four across, the overall two rows tall, so no row is left short. `first` is the odd count's first tile. */
+const ACROSS: Record<number, { grid: string; first?: string }> = {
+  3: { grid: '[@container_(min-width:30rem)]:grid-cols-3', first: '[@container_(min-width:30rem)]:col-span-1' },
+  4: { grid: '[@container_(min-width:40rem)]:grid-cols-4' },
+  5: { grid: '[@container_(min-width:50rem)]:grid-cols-5', first: '[@container_(min-width:50rem)]:col-span-1' },
+  6: { grid: '[@container_(min-width:30rem)]:grid-cols-3 [@container_(min-width:60rem)]:grid-cols-6' },
+  7: { grid: '[@container_(min-width:40rem)]:grid-cols-4', first: '[@container_(min-width:40rem)]:col-span-1 [@container_(min-width:40rem)]:row-span-2' },
 }
 
 const MARK = { up: ArrowUp, down: ArrowDown, same: Minus } as const

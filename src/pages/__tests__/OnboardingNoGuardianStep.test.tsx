@@ -7,6 +7,8 @@
  * OnboardingInvitedPlayer.test.tsx.
  */
 import { cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import OnboardingPage from '../OnboardingPage'
@@ -20,9 +22,9 @@ const invited = { user: { id: 'invited-child', user_metadata: { invited_as: 'pla
   profile: null, loading: false, refreshProfile: vi.fn() }
 function renderAs(state: Record<string, unknown>) {
   auth.value = state
-  render(<MemoryRouter initialEntries={['/onboarding/player']}><Routes>
+  render(<QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={['/onboarding/player']}><Routes>
     <Route path="/onboarding/:role" element={<OnboardingPage />} />
-  </Routes></MemoryRouter>)
+  </Routes></MemoryRouter></QueryClientProvider>)
 }
 
 describe('a child never names a guardian (TRAK-18, TRAK-101)', () => {
@@ -33,9 +35,10 @@ describe('a child never names a guardian (TRAK-18, TRAK-101)', () => {
     expect(screen.queryByLabelText(/parent|guardian/i)).toBeNull()
   })
 
-  it('the invited child\'s setup has no Parent step and no guardian address box', () => {
+  it('the invited child\'s setup has no Parent step and no guardian address box', async () => {
     renderAs(invited)
-    expect(screen.getByRole('heading', { name: 'Welcome, Ana' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Find my focus' }))
+    expect(screen.getByRole('heading', { name: 'Set a password' })).toBeInTheDocument()
     expect(screen.queryByText('Parent')).toBeNull()
     expect(screen.queryByPlaceholderText(/parent|guardian/i)).toBeNull()
     expect(screen.queryByLabelText(/parent|guardian/i)).toBeNull()

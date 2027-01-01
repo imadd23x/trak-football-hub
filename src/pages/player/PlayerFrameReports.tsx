@@ -1,4 +1,5 @@
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useRef, useState, type SetStateAction } from 'react'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell, LoadError } from '@/components/trak'
 import { Skeleton } from '@/components/arc/skeleton/skeleton'
@@ -7,12 +8,17 @@ import { ReportsOutline } from '@/components/player/PlayerOutlines'
 import { Section } from '@/components/player/Section'
 import { DetailOverList } from '@/components/player/DetailOverList'
 import { DevelopmentTabs } from '@/components/player/DevelopmentTabs'
-import { useSideMenuScreen } from '@/lib/side-menu-screen'
+import { useSideMenuScreen, useUprightTablet } from '@/lib/side-menu-screen'
+import { useMedia } from '@/hooks/use-media'
 import { openedAt } from '@/lib/games/news'
 import { reportMonth, useFamilyReports, useLockedReports, useReportShown, type FamilyReport } from '@/lib/player-report'
 import { useTranslation } from '@/lib/i18n'
+import { reportChapters } from '@/lib/report-chapters'
+import { useFamilyFeatureState } from '@/components/trak/parked'
 import { ReportRowsLook } from '@/components/player/ReportsLook'
-import { ReportPage, ReportStory, StoryScreen } from '@/components/player/ReportStory'
+import { ReportStory, StoryScreen } from '@/components/player/ReportStory'
+import { WideStory } from '@/components/player/story/WideStory'
+import { ReportPeriods } from '@/components/player/story/ReportPeriods'
 import { ReportGate, ReportWaitingCard } from '@/components/player/SelfReflectionCard'
 
 /* TRAK-700 (Player frame 7/14, index TRAK-690; Imad, 2 Dec): Development › Reports in the player frame, from
@@ -24,7 +30,13 @@ import { ReportGate, ReportWaitingCard } from '@/components/player/SelfReflectio
    answers, and a link to Objectives. Structure only (R1); bands as CategoryBar, never pills. Switch off: Home, and
    /player/report/<id> stays today's page. TRAK-732: the look's list (ReportsLook).
    TRAK-764: a phone's report opens as a story over the whole screen (StoryScreen), not in the sheet.
-   TRAK-775: Reports is the list alone: Your level and This season moved to Stats (TRAK-774). */
+   TRAK-775: Reports is the list alone: Your level and This season moved to Stats (TRAK-774).
+   TRAK-1077 (Player reports 4/12): a tablet and a laptop tell the story wide (WideStory) in the centred pop-up, the
+   laptop's wide card; Focus mode fills the screen with it. Every width has the report period menu. The chapter is this
+   page's, kept for its report, so turning a tablet or leaving focus mode keeps it, and focus follows the story to its
+   new layer; another report opens on Overview. A report counts as opened once when shown, not again on each change.
+   TRAK-1085 (Player reports 12/12): an address may name the chapter to open on (?chapter=, storyPath): the one the Full
+   report was opened from, for its Back, or the one its Explore opens. A chapter this report doesn't have opens Overview. */
 
 const LIST = '/player/development/reports'
 /** New until this device has shown it; Updated when the coach sent it again after it was shown (a report keeps one
@@ -41,21 +53,51 @@ function useCloseReport() {
   return () => (state as { overList?: boolean } | null)?.overList ? navigate(-1) : navigate(LIST, { replace: true })
 }
 
-/** TRAK-733: a report in the look: a story of steps on a phone, one page on a laptop. Opening it marks it read, as
- *  TRAK-700's does. × on the story closes it (TRAK-764). */
-function LookReport({ one, readerId, wide }: { one: FamilyReport; readerId: string; wide: boolean }) {
-  useReportShown(one, readerId, readerId, 'player')
-  const close = useCloseReport()
-  return wide ? <ReportPage one={one} /> : <ReportStory key={one.evaluation_id} one={one} onClose={close} />
+/** TRAK-1077: two columns in focus mode once the screen is a tablet's or wider. */
+const TWO_COLUMNS = '(min-width: 768px) and (min-height: 500px)'
+type Layout = 'phone' | 'card' | 'focus'
+
+/** A turned tablet or a change of focus mode draws the story on another layer: focus goes after it, to Focus mode (or
+ *  Exit focus mode), else the story itself. */
+function useFocusFollows(layout: Layout) {
+  const was = useRef(layout)
+  useEffect(() => {
+    if (was.current === layout) return
+    was.current = layout
+    const frame = requestAnimationFrame(() => (document.querySelector<HTMLElement>('[data-focus-toggle]')
+      ?? document.querySelector<HTMLElement>('[data-story-focus]'))?.focus({ preventScroll: true }))
+    return () => cancelAnimationFrame(frame)
+  }, [layout])
 }
 
 export default function PlayerFrameReports() {
   const { t } = useTranslation()
   const { user } = useAuth()
-  const wide = useSideMenuScreen()
+  const laptop = useSideMenuScreen()
+  const upright = useUprightTablet()
+  const twoColumns = useMedia(TWO_COLUMNS)
   const { id } = useParams()
   const reports = useFamilyReports(user?.id, true)
   const shown = id ? reports.data?.find(r => r.evaluation_id === id) : undefined
+  // TRAK-733: opening it marks it read, as TRAK-700's does; here, so a new layer doesn't count it again.
+  useReportShown(shown, user?.id ?? '', user?.id ?? '', 'player')
+  const [focusMode, setFocus] = useState(false)
+  // Back from focus mode leaves the report: the next one opens in the pop-up.
+  if (!id && focusMode) setFocus(false)
+  const layout: Layout = !(laptop || upright) ? 'phone' : focusMode ? 'focus' : 'card'
+  useFocusFollows(layout)
+  // The chapter belongs to its report: another report opens on Overview, without a step on the last one's chapter,
+  // or on the chapter its address names. Until the reader moves, that follows the chapters as they become known.
+  const [params] = useSearchParams()
+  const idp = useFamilyFeatureState('idp')
+  const named = params.get('chapter')
+  const start = shown && named ? Math.max(0, reportChapters(shown, idp).findIndex(c => c.key === named)) : 0
+  const [place, setPlace] = useState<{ id?: string; at: number }>({ at: 0 })
+  const at = place.id === id ? place.at : start
+  const setAt = (next: SetStateAction<number>) => setPlace(p => {
+    const now = p.id === id ? p.at : start
+    return { id, at: typeof next === 'function' ? next(now) : next }
+  })
   // TRAK-820: a report waiting for the self-reflection shows locked, above the list and when opened.
   const locked = useLockedReports(user?.id).data ?? []
   const gated = id && !shown ? locked.find(r => r.evaluation_id === id) : undefined
@@ -77,14 +119,25 @@ export default function PlayerFrameReports() {
     {(() => {
       const one = shown ?? gated
       const title = one ? t('coachSquad:sentReportName', { month: reportMonth(one.report.report_day) }) : t('common:reports')
-      const body = shown ? <LookReport one={shown} readerId={user.id} wide={wide} />
-        : gated ? <ReportGate one={gated} />
+      // TRAK-1077: every sent report, the ones waiting for the self-reflection too, newest first.
+      const all = [...(reports.data ?? []), ...locked]
+        .sort((a, b) => b.report.report_day.localeCompare(a.report.report_day) || b.sent_at.localeCompare(a.sent_at))
+      const periods = id && <ReportPeriods current={id} reports={all} list={LIST} tagOf={r => tagOf(user.id, r)} />
+      const body = shown ? layout === 'phone'
+        ? <ReportStory key={shown.evaluation_id} one={shown} onClose={close} at={at} setAt={setAt} periods={periods} />
+        : <WideStory key={shown.evaluation_id} one={shown} at={at} setAt={setAt} columns={layout === 'focus' ? twoColumns : laptop}
+          focus={layout === 'focus'} onFocus={() => setFocus(!focusMode)} periods={periods} />
+        : gated ? <div className="grid content-start gap-6">{periods}<ReportGate one={gated} /></div>
         : reports.isError ? <LoadError what={t('common:yourReports')} onRetry={() => { void reports.refetch() }} retrying={reports.isFetching} />
           : reports.data === undefined ? <Skeleton loading lines={4} label={t('common:loadingReport')}>{null}</Skeleton>
             : <p className="m-0 pb-6 text-body text-ink-2">{t('coachSquad:reportNotFound')}</p>
       // TRAK-764: a phone's story fills the screen. Until it's read (or if it can't be), the same screen says so.
-      return !wide ? <StoryScreen open={!!id} title={title} onClose={close} withClose={!shown}>{body}</StoryScreen>
-        : <DetailOverList list={LIST} title={title}>{body}</DetailOverList>
+      if (layout === 'phone') return <StoryScreen open={!!id} title={title} onClose={close} withClose={!shown}>{body}</StoryScreen>
+      // Escape and × in focus mode leave focus mode, not the report.
+      if (layout === 'focus') return <StoryScreen open={!!id} title={title} onClose={() => setFocus(false)} withClose={!shown}>
+        <div className="mx-auto grid w-full max-w-6xl content-start py-4 laptop:px-4 laptop:py-8">{body}</div>
+      </StoryScreen>
+      return <DetailOverList list={LIST} title={title} wide>{body}</DetailOverList>
     })()}
   </MobileShell>
 }

@@ -10,7 +10,7 @@ import { Arriving } from '@/components/trak/Outline'
 import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { ReportBody, ReportBones } from '@/components/coach/squad/PlayerReport'
 import { useFamilyFeature } from '@/components/trak/parked'
-import { reportMonth, reportPeriod, useFamilyReports, useReportShown } from '@/lib/player-report'
+import { reportDate, reportMonth, reportPeriod, useFamilyReports, useReportShown } from '@/lib/player-report'
 import { wasOpened } from '@/lib/games/news'
 import { firstName } from '@/lib/parent-data'
 import { useTranslation } from '@/lib/i18n'
@@ -39,8 +39,10 @@ function Report({ as, childId, readerId, childName }: { as: As; childId: string;
   return <FamilyPage title={title} from={{ label: t('nav:home'), href: `/${as}/home` }}
     status={fresh.current ? <StatusPill tone="needs" on="page">{t('common:new')}</StatusPill> : undefined}
     details={one && <>
-      <span><strong>{reportPeriod(one.report.period_from, one.report.report_day)}</strong></span>
+      {/* TRAK-1084: the player's period opens his report, over his jersey (Overview). */}
+      {as === 'parent' && <span><strong>{reportPeriod(one.report.period_from, one.report.report_day)}</strong></span>}
       {childName && <span><UserRound size={14} strokeWidth={1.75} aria-hidden="true" />{childName}</span>}
+      <span>{t('coachSquad:reportSent', { date: reportDate(one.sent_at) })}</span>
     </>}>
     {reports.isError ? <LoadAlert title={t('common:couldntLoadReport')} onRetry={() => { void reports.refetch() }} retrying={reports.isFetching} />
       : one ? <ReportBody report={one.report} name={one.report.player_name} note={one.note} reader={as} idp={idp} coach={one.coachName} />

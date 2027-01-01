@@ -10,6 +10,7 @@ import styles from "./date-reel.module.css";
 /* Trak (TRAK-880, Imad 17 Dec): Answer by and Due use the reel in date mode. Adapted:
    - Date mode puts its reels in the locale's order: day, month, year in Greek and British English.
    - In date mode the month and day reels loop, so a day before minDate or after maxDate springs back to it.
+   - TRAK-1095: turning to a month that is over this year moves the year on, and back again with the month.
    - A reel that isn't on screen lands at once. It only animated while in view, so a change made while it was hidden
      never came to rest and never counted (and a test page, with no layout, never shows it).
    - The confirm button's hidden words (Saving, Saved, Try again) are hidden from screen readers too, so it reads one. */
@@ -311,6 +312,8 @@ export function DateReel({
   /** While the reels spin on their own (intro, quick pick, outside value), the summary shows where they will land instead of every entry they pass. */
   const pinned = useRef<Date | null>(null);
   const committedRef = useRef(committed);
+  /** Trak: the year went on by itself, because the month turned to was over this year. */
+  const yearMovedOn = useRef(false);
   const drag = useRef<{ col: number; pointer: number; y: number; p: number; moved: boolean } | null>(null);
   const typed = useRef({ text: "", at: 0 });
   const wheelTimers = useRef<number[]>([]);
@@ -392,8 +395,18 @@ export function DateReel({
         if (still) { reel.p = target; reel.target = target; paint(); }
         else { reel.target = target; reel.mode = Mode.Spring; reel.stiff = 300; reel.damp = 2 * Math.sqrt(300); dirty.current = true; start(); return; }
       }
-      // Trak: a day out of range springs back to the nearest day allowed.
       const day = startOfDay(build(liveIndexes(), committedRef.current)), { min: lo, max: hi } = live.current;
+      // Trak: a month already over this year is next year's, so January turned to in December doesn't spring back to today.
+      // Back on a month this year still has, this year returns, unless the year was turned by hand.
+      const inFirstYear = day.getFullYear() === lo.getFullYear(), over = day.getMonth() < lo.getMonth();
+      if (day.getFullYear() !== lo.getFullYear() + 1) yearMovedOn.current = false;
+      const years = inFirstYear && over ? 1 : yearMovedOn.current && !over ? -1 : 0;
+      if (years) {
+        const year = day.getFullYear() + years;
+        const moved = new Date(year, day.getMonth(), Math.min(day.getDate(), daysIn(year, day.getMonth())));
+        if (moved <= hi) { yearMovedOn.current = years > 0; goTo(moved); return; }
+      }
+      // Trak: a day out of range springs back to the nearest day allowed.
       if (day < lo || day > hi) { goTo(new Date(clamp(day.getTime(), lo.getTime(), hi.getTime()))); return; }
     }
     const next = build(liveIndexes(), committedRef.current);

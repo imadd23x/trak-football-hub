@@ -4,7 +4,6 @@ import { supabase } from '@/integrations/supabase/client'
 import type { Database } from '@/integrations/supabase/types'
 import type { Against, DidJob } from '@/lib/games/evaluation'
 import { dateLocale, i18n } from '@/lib/i18n'
-import type { Progress } from '@/lib/objective-progress'
 
 /* TRAK-702 (Player frame 9/14, index TRAK-690): the player's own matches, newest first: each published evaluation of
    their squad's matches, played or not (matches_for_player, the caller's rows only). Stats (TRAK-705) and My card
@@ -24,6 +23,9 @@ export const usePlayerMatches = (playerId: string | undefined) => useQuery({
 
 export const matchTitle = (m: PlayerMatch) => (m.opponent ? i18n.t(m.home_away === 'away' ? 'common:atOpponent' : 'coachSchedule:vsOpponent', { opponent: m.opponent }) : m.title)
 export const matchDay = (m: PlayerMatch, pattern: string) => format(parseISO(m.event_date ?? m.starts_at), pattern, { locale: dateLocale() })
+/** "Sat 19 Dec, away": a match's day, and home or away when it is known. */
+export const dayAndSide = (m: PlayerMatch) => [matchDay(m, 'EEE d MMM'),
+  m.home_away === 'home' || m.home_away === 'away' ? i18n.t(`coachSchedule:${m.home_away}`).toLocaleLowerCase() : null].filter(Boolean).join(', ')
 
 /** TRAK-447: no job, no "did the job". */
 export const didJobOf = (match: PlayerMatch) => (match.played && match.job?.trim() ? match.did_job as DidJob | null : null)
@@ -66,36 +68,31 @@ export type Letter = 'W' | 'D' | 'L'
 export const letterOf = (m: Pick<PlayerMatch, 'our_score' | 'their_score'>): Letter =>
   (m.our_score > m.their_score ? 'W' : m.our_score === m.their_score ? 'D' : 'L')
 
-/** The squad's season: won, drawn and lost, and the last five results oldest first (so the newest is on the right).
- *  The matches come newest first. Same one-season shortcut as matchCounts. */
-export function seasonRecord(matches: PlayerMatch[]) {
-  const letters = matches.map(letterOf)
-  return {
-    won: letters.filter(l => l === 'W').length,
-    drew: letters.filter(l => l === 'D').length,
-    lost: letters.filter(l => l === 'L').length,
-    lastFive: matches.slice(0, 5).reverse().map(m => ({ id: m.event_id, letter: letterOf(m) })),
+/* TRAK-1091: Matches as a fixture list. */
+
+/** The matches by month, in the order they come (newest first). */
+export function matchMonths(matches: PlayerMatch[]) {
+  const months: { key: string; matches: PlayerMatch[] }[] = []
+  for (const m of matches) {
+    const key = matchDay(m, 'yyyy-MM'), last = months[months.length - 1]
+    if (last?.key === key) last.matches.push(m); else months.push({ key, matches: [m] })
   }
+  return months
 }
 
-/** A played row's one line about the player: "Started. You did your job. 1 goal, 1 assist." Left out of the squad:
- *  "Not in the squad." Otherwise not played: "Didn't play." `role` is their place in the shared plan, when known. */
-export function matchLine(m: PlayerMatch, role: string | undefined, didJobWords: Record<string, string>) {
-  if (!m.played) return i18n.t(role === 'not_selected' ? 'common:lineNotInSquad' : 'common:lineDidntPlay')
-  const did = didJobOf(m)
-  const scored = [
+/** The last time the squad played this event's opponent, from the matches newest first. */
+export function lastAgainst(matches: PlayerMatch[], event: { id: string; opponent?: string | null }) {
+  const name = (opponent?: string | null) => opponent?.trim().toLocaleLowerCase()
+  return name(event.opponent) ? matches.find(m => m.event_id !== event.id && name(m.opponent) === name(event.opponent)) : undefined
+}
+
+/** What the player did in a match, in words: "Came on, 1 goal". Not played: "Not in the squad" or "Didn't play".
+ *  `role` is their place in the shared plan, when known. */
+export function matchWords(m: PlayerMatch, role: string | undefined) {
+  if (!m.played) return i18n.t(role === 'not_selected' ? 'common:notInSquad' : 'common:didntPlay')
+  return [
+    i18n.t(m.started ? 'common:lineStarted' : 'common:lineCameOn'),
     m.goals > 0 ? i18n.t('common:goalsCount', { count: m.goals }) : null,
     m.assists > 0 ? i18n.t('common:assistsCount', { count: m.assists }) : null,
   ].filter(Boolean).join(', ')
-  return [i18n.t(m.started ? 'common:lineStarted' : 'common:lineCameOn'), did ? `${didJobWords[did]}.` : null, scored ? `${scored}.` : null]
-    .filter(Boolean).join(' ')
-}
-
-/** The player's objectives as the evaluation on or before the match's day left them: the latest status by then and the
- *  one before it. An objective with no status by then is left out. */
-export function objectivesAt<O extends { id: string; title: string; history: { due_on: string; status: Progress }[] }>(objectives: O[], day: string) {
-  return objectives.flatMap(o => {
-    const by = o.history.filter(h => h.due_on <= day).sort((a, b) => b.due_on.localeCompare(a.due_on))
-    return by.length ? [{ id: o.id, title: o.title, now: by[0].status, before: by[1]?.status ?? null }] : []
-  })
 }

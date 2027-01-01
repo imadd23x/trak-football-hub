@@ -10,7 +10,7 @@ const COACH = '97130000-0000-4000-8000-000000000880'
 const NOW = new Date('2026-12-18T10:00:00')
 
 type Posted = { path: string; body: Record<string, unknown> }
-async function open(page: Page, context: BrowserContext, path: string, width: number, height: number, language: 'en' | 'el') {
+async function open(page: Page, context: BrowserContext, path: string, width: number, height: number, language: 'en' | 'el', now = NOW) {
   const posted: Posted[] = [], unexpected: string[] = [], errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   const user = { id: COACH, email: 'coach@e880.test', email_confirmed_at: '2026-10-01T00:00:00Z',
@@ -46,7 +46,7 @@ async function open(page: Page, context: BrowserContext, path: string, width: nu
     unexpected.push(`${req.method()} ${path}`)
     return route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"Unmocked request blocked"}' })
   })
-  await page.clock.setFixedTime(NOW)
+  await page.clock.setFixedTime(now)
   await page.setViewportSize({ width, height })
   await page.goto(path)
   return { posted, unexpected, errors }
@@ -200,3 +200,66 @@ for (const [path, region, name, tick] of [['/coach/tasks', 'New task', 'Due', nu
     expect(errors).toEqual([])
   })
 }
+
+// TRAK-1095: on 29 December, January is next January. It was January 2026, over long ago, so the reel sprang back to today.
+const NEW_YEAR = new Date('2026-12-29T10:00:00')
+const shows = (page: Page, name: string, ...parts: string[]) => expect.poll(() => reelOf(page, name).getByRole('spinbutton').evaluateAll(els => els.map(el => el.getAttribute('aria-valuetext')))).toEqual(parts)
+
+test('TRAK-1095: in December, Due turned to January is next January, and back in December it is this one', async ({ page, context }, testInfo) => {
+  const { posted, unexpected, errors } = await open(page, context, '/coach/tasks', 390, 844, 'en', NEW_YEAR)
+  const form = page.getByRole('region', { name: 'New task' })
+  await form.getByRole('textbox', { name: 'What to do' }).fill('Bring your shin pads')
+  await field(form, 'Due').click()
+  await shows(page, 'Due', '30', 'December', '2026')
+  await reelOf(page, 'Due').getByRole('spinbutton', { name: 'Month' }).focus()
+  await page.keyboard.press('ArrowDown')
+  await shows(page, 'Due', '30', 'January', '2027')
+  await page.keyboard.press('ArrowUp')
+  await shows(page, 'Due', '30', 'December', '2026')
+  await page.keyboard.press('ArrowDown')
+  await shows(page, 'Due', '30', 'January', '2027')
+  await page.waitForTimeout(500)
+  await page.screenshot({ path: testInfo.outputPath('1095-january-390.png') })
+  await reelOf(page, 'Due').getByRole('button', { name: 'Done', exact: true }).click()
+  await form.getByRole('button', { name: 'Send', exact: true }).click()
+  await expect.poll(() => posted.find(p => p.path.endsWith('create_task'))?.body.p_due_on).toBe('2027-01-30')
+  expect(unexpected).toEqual([])
+  expect(errors).toEqual([])
+})
+
+test('TRAK-1095: by mouse on a laptop, Answer by dragged one month on is next January', async ({ page, context }) => {
+  const { unexpected, errors } = await open(page, context, '/coach/announcements', 1440, 900, 'en', NEW_YEAR)
+  const form = page.getByRole('region', { name: 'New announcement' })
+  await form.getByRole('checkbox', { name: 'Ask for confirmation', exact: true }).click()
+  await field(form, 'Answer by').click()
+  await shows(page, 'Answer by', '30', 'December', '2026')
+  const month = reelOf(page, 'Answer by').getByRole('spinbutton', { name: 'Month' })
+  await page.waitForTimeout(500) // the pop-up has opened
+  const row = (await month.locator('[data-row]').boundingBox())!.height, box = (await month.boundingBox())!
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  for (let i = 1; i <= 10; i++) await page.mouse.move(x, y - (row * i) / 10)
+  await page.waitForTimeout(200) // still before letting go: no fling
+  await page.mouse.up()
+  await shows(page, 'Answer by', '30', 'January', '2027')
+  expect(unexpected).toEqual([])
+  expect(errors).toEqual([])
+})
+
+test.describe('on a touch screen, at the new year', () => {
+  test.use({ hasTouch: true })
+  test('TRAK-1095: a tap on the month under the lens is next January, in Greek', async ({ page, context }) => {
+    const { unexpected, errors } = await open(page, context, '/coach/tasks', 390, 844, 'el', NEW_YEAR)
+    await field(page.getByRole('region', { name: 'Νέα εργασία' }), 'Έως').tap()
+    await expect(dayShown(page, 'Έως')).toHaveAttribute('aria-valuetext', '30')
+    await page.waitForTimeout(500) // the pop-up has opened
+    const month = reelOf(page, 'Έως').getByRole('spinbutton', { name: 'Μήνας' })
+    const row = (await month.locator('[data-row]').boundingBox())!.height, box = (await month.boundingBox())!
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2 + row)
+    await expect(month).toHaveAttribute('aria-valuenow', '0')
+    await expect(reelOf(page, 'Έως').getByRole('spinbutton', { name: 'Έτος' })).toHaveAttribute('aria-valuetext', '2027')
+    expect(unexpected).toEqual([])
+    expect(errors).toEqual([])
+  })
+})

@@ -1,4 +1,4 @@
-/** TRAK-1066: award records appear as collectible pins in the player's badge collection. */
+/** TRAK-1066: award records appear as collectible pins in the player's badge collection, on its own page since TRAK-1092. */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -56,13 +56,12 @@ afterEach(() => { cleanup(); document.documentElement.classList.remove('trak-nex
 
 const awardsRegion = () => screen.findByRole('region', { name: 'Awards' }, { timeout: 8000 })
 
-describe('TRAK-1066: award badges on My card', () => {
+describe('TRAK-1066: award badges on the badge page', () => {
   it('renders distinct match wins and a legacy award inside Badges, and opens the right detail', async () => {
     backend()
-    renderApp('/player/card')
+    renderApp('/player/card/badges')
     const region = await awardsRegion()
     const items = await within(region).findAllByRole('listitem')
-    expect(screen.getByRole('region', { name: 'Badges' })).toContainElement(region)
     expect(items).toHaveLength(4)
     expect(items[0]).toHaveTextContent('vs Lakeside Athletic')
     expect(items[1]).toHaveTextContent('at Northbank')
@@ -83,7 +82,7 @@ describe('TRAK-1066: award badges on My card', () => {
   it('shows a monthly award’s supplied performance and grant date', async () => {
     backend({ awards: [{ id: 'aw-month', award_type: 'player_of_month', awarded_for: '7 goals and 2 assists',
       created_at: '2026-12-04T12:00:00Z', event_id: null }] })
-    renderApp('/player/card#awards')
+    renderApp('/player/card/badges#awards')
     const region = await awardsRegion()
     await userEvent.click(await within(region).findByRole('button', { name: /Player of the Month/ }))
     const detail = await screen.findByRole('dialog', { name: 'Awards' })
@@ -94,19 +93,18 @@ describe('TRAK-1066: award badges on My card', () => {
 
   it('none: "Your first award is waiting for you."', async () => {
     backend({ awards: [] })
-    renderApp('/player/card')
+    renderApp('/player/card/badges')
     const region = await awardsRegion()
     expect(await within(region).findByText('Your first award is waiting for you.')).toBeInTheDocument()
     expect(within(region).queryByRole('list')).toBeNull()
   }, 20_000)
 
-  it('a failed read: Retry for your awards, and the card still shows', async () => {
+  it('a failed read: Retry for your awards, and the badges still show', async () => {
     backend({ failed: true, badgesOn: true })
-    renderApp('/player/card')
+    renderApp('/player/card/badges')
     const region = await awardsRegion()
     expect(await within(region).findByRole('button', { name: /Retry/ }, { timeout: 8000 })).toBeInTheDocument()
     expect(region).toHaveTextContent(/your awards/)
-    expect(screen.getByRole('region', { name: 'My card' })).toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'Getting started' })).toBeInTheDocument()
   }, 20_000)
 

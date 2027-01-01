@@ -34,6 +34,12 @@ export function FamilyEventRow({ event, open, status, action }: {
 /** The player's answer on an event: going (null), can't make it with its reason ('' for none), or not known yet. */
 export type Absence = string | null | undefined
 
+/** "You can't make it", with its reason when there is one. */
+export function absentWords(absence: string | null) {
+  const reason = absence ? absenceReasonWord(absence) : null
+  return reason ? i18n.t('common:youCantMakeItWhy', { reason: reason.toLocaleLowerCase() }) : i18n.t('common:youCantMakeIt')
+}
+
 /** A player's event. The answer: Can't make it while they are going; once they can't, that with its reason and Undo.
  *  Below the academy's consent age (`self` false) the answer is words alone. */
 export function EventRow({ event, to, childId, self, absence, role, slot, updated }: {
@@ -53,10 +59,8 @@ export function EventRow({ event, to, childId, self, absence, role, slot, update
 }) {
   const { t } = useTranslation()
   const answer = !closed(event) && absence !== undefined
-  const reason = absence ? absenceReasonWord(absence) : null
   const place = role === 'not_selected' ? t('common:you_not_selected') : placeWords(role, slot)
-  const said = !answer ? null : absence !== null
-    ? reason ? t('common:youCantMakeItWhy', { reason: reason.toLocaleLowerCase() }) : t('common:youCantMakeIt')
+  const said = !answer ? null : absence !== null ? absentWords(absence)
     : self ? null : t('common:youreGoing')
   return <FamilyEventRow event={event} open={props => <DetailLink to={to} {...props} />}
     status={(updated || place || said) && <>

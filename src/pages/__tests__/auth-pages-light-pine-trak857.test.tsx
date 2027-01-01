@@ -24,7 +24,7 @@ const at = (path: string, route: string, page: JSX.Element) =>
   render(<MemoryRouter initialEntries={[path]}><Routes><Route path={route} element={page} /></Routes></MemoryRouter>)
 
 describe('code, onboarding and invitation pages (TRAK-857)', () => {
-  it.each(['pages/AuthCode.tsx', 'pages/OnboardingPage.tsx', 'pages/ParentOnboarding.tsx', 'components/player/InvitedPlayerSetup.tsx'])(
+  it.each(['pages/AuthCode.tsx', 'pages/OnboardingPage.tsx', 'pages/ParentOnboarding.tsx', 'components/parent/InvitedGuardianSetup.tsx', 'components/player/setup/SetupStep.tsx'])(
     '%s uses Arc\'s Button, not the old 40 px one', file => {
       expect(source(file)).not.toMatch(/@\/components\/ui\/button/)
       expect(source(file)).toMatch(/@\/components\/arc\/button\/button/)

@@ -1,10 +1,12 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useState } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { AuthChangeEvent, Session, User } from '@supabase/supabase-js'
 import { AuthProvider, useAuth } from '../AuthContext'
 import { forgetScreens, remember, remembered } from '@/lib/screen-memory'
+import { useReportFocus } from '@/lib/report-focus'
+import type { PlayerReport } from '@/lib/player-report'
 
 const api = vi.hoisted(() => ({
   session: null as Session | null,
@@ -328,6 +330,22 @@ describe('account-bound onboarding and auth lifecycle', () => {
     expect(localStorage.getItem('trak:joining:a:squad-row')).toBeNull()
     expect(localStorage.getItem('trak:badges-seen:a')).toBe('{}')
     localStorage.removeItem('trak:badges-seen:a')
+  })
+
+  // TRAK-1083: the focus a player selected in a report is this session's, never the next account's on the same phone.
+  it.each([['sign-out', null], ['a switch to another account', 'b']])('forgets the focus selected in a report on %s', async (_, next) => {
+    const one = { evaluation_id: 'ev', sent_at: '2026-11-30T09:00:00Z',
+      report: { next_objectives: [{ id: 'o9', title: 'Win the first header', source: 'player' }] } as PlayerReport }
+    const focus = renderHook(() => useReportFocus('a', one)).result
+    api.session = session('a')
+    mount()
+    await waitFor(() => expect(screen.getByTestId('identity')).toHaveTextContent('a:a'))
+    act(() => focus.current.select('o9'))
+    expect(focus.current.focus?.id).toBe('o9')
+    if (next) await emit('SIGNED_IN', session(next))
+    else fireEvent.click(screen.getByText('Sign out'))
+    await waitFor(() => expect(screen.getByTestId('identity')).toHaveTextContent(next ? 'b:b' : '-:-'))
+    expect(focus.current.focus).toBeUndefined()
   })
 
   it('does not restore an initial cached session after sign-out starts', async () => {

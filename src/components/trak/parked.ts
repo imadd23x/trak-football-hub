@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, type QueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/integrations/supabase/client'
@@ -39,19 +39,24 @@ export function useFeature(feature?: Feature): boolean {
   return useFeatureState(feature).on
 }
 
+const featureQuery = (userId: string | undefined, feature: Feature | undefined) => ({
+  queryKey: ['feature', userId, feature],
+  queryFn: async () => {
+    const { data, error } = await supabase.rpc(feature === 'family_look' || feature === 'player_frame' ? 'family_feature_on' : 'feature_on', { p_feature: feature! })
+    if (error) throw error
+    return data === true
+  },
+})
+
+/** TRAK-1052: the switch every player page waits for, read before the first one opens. Only for a player who is on a
+ *  squad: before that the answer is off. A failed read is left to the page. */
+export const readPlayerFrame = (queries: QueryClient, userId: string) => queries.prefetchQuery(featureQuery(userId, 'player_frame'))
+
 /** TRAK-350: also whether the switch has answered, for a screen that must not treat "not known yet" as off. A failed
  *  read counts as known, and off. */
 export function useFeatureState(feature?: Feature): { on: boolean; known: boolean } {
   const { user } = useAuth()
-  const { data, isSuccess, isError } = useQuery({
-    queryKey: ['feature', user?.id, feature],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc(feature === 'family_look' || feature === 'player_frame' ? 'family_feature_on' : 'feature_on', { p_feature: feature! })
-      if (error) throw error
-      return data === true
-    },
-    enabled: !!feature && !!user,
-  })
+  const { data, isSuccess, isError } = useQuery({ ...featureQuery(user?.id, feature), enabled: !!feature && !!user })
   return { on: data === true, known: isSuccess || isError }
 }
 

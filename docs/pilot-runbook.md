@@ -256,7 +256,8 @@ UPDATE squad_players SET player_name = '<right name>' WHERE id = '<squad player 
 ```
 
 Only the operator does this; no coach screen edits a name. The child sees
-the name at setup ("You're added as …"), so ask families to report a wrong one.
+the name at setup ("You're added as …", or "Is this you?" with a guardian-made
+login), so ask families to report a wrong one.
 
 
 ## J7 — weekly measurement

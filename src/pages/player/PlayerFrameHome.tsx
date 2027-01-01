@@ -25,7 +25,7 @@ import { changedEventZones, useMyTasks } from '@/lib/tasks'
 import { useUpcomingEvents } from '@/lib/player-events'
 import { openedAt } from '@/lib/games/news'
 import { useMySeason } from '@/lib/my-season'
-import { useJoining, useMyIdea } from '@/lib/self-reflection'
+import { useJoining, useMyFocus } from '@/lib/self-reflection'
 import { useTranslation } from '@/lib/i18n'
 
 /* TRAK-698 (Player frame 4/14, index TRAK-690; Imad, 2 Dec): Home inside the player frame, in home.js's order: today's
@@ -110,8 +110,8 @@ function HomeLook({ userId }: { userId: string }) {
   const joining = useJoining(idp)
   // TRAK-1053: what the player chose, until the coach gives them an objective; never both lists, so neither shows while
   // it isn't known which.
-  const idea = useMyIdea(idp), plan = useMySeason().data
-  const focus = plan === undefined || plan?.objectives.length ? null : idea
+  const chosen = useMyFocus(idp), plan = useMySeason().data
+  const focus = plan === undefined || plan?.objectives.length ? null : chosen
   if (joining && openedAt(userId, userId, 'welcome', joining.squadPlayerId) == null) return <Navigate to={JOINING_WELCOME} replace />
   return <MobileShell width="page"><Arriving outline={<HomeOutline />}>
     <div data-home="" className="grid grid-cols-[minmax(0,1fr)] gap-6 pb-4 laptop:pt-6">
@@ -136,7 +136,7 @@ function HomeLook({ userId }: { userId: string }) {
       <ConsentCards />
       <PlayerParentInviteCard playerUserId={userId} hideWhenLinked />
       {day && day.kind !== 'after' && fromCoach}
-      {focus === null ? <WorkingOn /> : focus && <MyFocus idea={focus} />}
+      {focus === null ? <WorkingOn /> : focus && <MyFocus focus={focus} />}
       <HomeBadges answersSent={sentTo !== undefined} />
       <YourSeason childId={userId} />
     </div>

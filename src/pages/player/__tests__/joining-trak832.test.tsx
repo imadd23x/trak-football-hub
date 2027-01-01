@@ -6,11 +6,14 @@
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { format } from 'date-fns'
 import { delay, http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
 import { SUPABASE_URL, table, rpc, rpcRows } from '../../../../tests/msw/supabase'
+import { focusTrainings } from '@/lib/check-in'
+import { forgetJoining, keepTried, keptTried } from '@/lib/joining-kept'
 import { ANSWERS, nextChoices } from '@/lib/self-reflection'
 import { MORE_SKILLS } from '@/lib/skill-search'
 import { objectiveKey } from '@/lib/objective-words'
@@ -22,6 +25,7 @@ import el from '@/locales/el/reflection.json'
 import elMoments from '@/locales/el/moments.json'
 import elObjectives from '@/locales/el/objectives.json'
 import enObjectives from '@/locales/en/objectives.json'
+import elSeasonPlan from '@/locales/el/seasonPlan.json'
 
 vi.mock('@/lib/match-moments', async original => {
   const real = await original<typeof import('@/lib/match-moments')>()
@@ -36,13 +40,13 @@ const season = (squad: string, objectives: Record<string, unknown>[] = []) => ({
 
 let n = 0
 function backend({ squad = 'U16', shared = true, idp = true, consent = false, position = 'Midfielder' as string | null, tasks = [] as Record<string, unknown>[],
-  badges = false, slowTasks = false, events = [] as Record<string, unknown>[], sent = undefined as { next_title: string | null } | undefined,
+  badges = false, slowTasks = false, events = [] as Record<string, unknown>[], sent = undefined as { next_title: string | null; sent_at?: string } | undefined,
   objectives = [] as Record<string, unknown>[] } = {}) {
   const me = { id: `player-832-${++n}` }
   signInAs(me)
   const calls: Record<string, unknown>[] = []
   // `sent`: they answered on joining before this visit.
-  const answers: { report_day: string | null; next_title?: string | null }[] = sent ? [{ report_day: null, ...sent }] : []
+  const answers: { report_day: string | null; next_title?: string | null; sent_at?: string }[] = sent ? [{ report_day: null, sent_at: '2026-12-14T09:00:00Z', ...sent }] : []
   const reads: string[] = []
   server.use(
     table('profiles', [{ id: 'p', user_id: me.id, role: 'player', full_name: 'Angelos Basinas' }]),
@@ -72,7 +76,7 @@ function backend({ squad = 'U16', shared = true, idp = true, consent = false, po
     // As the database does it: one set on joining, any other is refused (player_reflections_once).
     http.post(`${SUPABASE_URL}/rest/v1/rpc/send_reflection`, async ({ request }) => {
       if (answers.length) return HttpResponse.json({ code: '23505', message: 'duplicate key value violates unique constraint "player_reflections_once"' }, { status: 409 })
-      const answer: (typeof answers)[number] = { report_day: null }
+      const answer: (typeof answers)[number] = { report_day: null, sent_at: new Date().toISOString() }
       answers.push(answer)
       const call = await request.json() as { p_answers: { next?: { title: string } } }
       answer.next_title = call.p_answers.next?.title ?? null
@@ -1176,5 +1180,168 @@ describe('TRAK-1053: My focus on Home', { timeout: 20_000 }, () => {
       expect((await screen.findByRole('region', { name: el.homeFocus }, { timeout: 8000 })).textContent).toBe(el.homeFocus + shown)
       cleanup()
     }
+  })
+})
+
+describe('TRAK-1054: after training, "Did you get to try it?"', { timeout: 20_000 }, () => {
+  const HOUR = 3_600_000, DAY = 24 * HOUR
+  const CHECK_IN = '/player/home/self-reflection?check-in'
+  const COME_BACK = 'After training, come back here to check in.', ASK = 'Did you get to try it?'
+  const at = (away: number) => new Date(Date.now() + away)
+  /** 90 minutes long; it ends `ends` from now. */
+  const training = (ends: number, more: Record<string, unknown> = {}) => {
+    const start = at(ends - 1.5 * HOUR)
+    return { id: `t${ends}`, event_type: 'training', title: 'Training', event_date: format(start, 'yyyy-MM-dd'), start_time: format(start, 'HH:mm:ss'),
+      starts_at: start.toISOString(), ends_at: at(ends).toISOString(), status: 'scheduled', sequence: 1, ...more }
+  }
+  const dayOf = (event: { starts_at: string }) => format(new Date(event.starts_at), 'EEEE')
+  const SENT = { next_title: 'Scans before receiving', sent_at: at(-5 * DAY).toISOString() }
+  const PAST = training(-2 * DAY), NEXT = training(2 * DAY)
+  const open = async (path: string, setup: Parameters<typeof backend>[0] = {}) => {
+    const all = backend({ sent: SENT, ...setup })
+    renderApp(path)
+    return all
+  }
+  const card = () => screen.findByRole('region', { name: 'My focus' }, { timeout: 8000 })
+  /** The card, once Home can be seen. */
+  const home = async (setup: Parameters<typeof backend>[0] = {}) => {
+    const all = await open('/player/home', setup)
+    const focus = await card()
+    await waitFor(() => expect(focus.closest('.invisible')).toBeNull(), { timeout: 8000 })
+    return { ...all, focus }
+  }
+  const where = () => window.location.pathname + window.location.search
+
+  it.each([['the next training', NEXT], ['one going on now', training(0.5 * HOUR)]])('before %s has ended, the card says to come back and asks nothing', async (_, event) => {
+    const { focus } = await home({ events: [event] })
+    expect(within(focus).getByText(COME_BACK)).toBeInTheDocument()
+    expect(within(focus).queryByText(ASK)).toBeNull()
+    cleanup()
+    // Nor from the check-in's own address.
+    await open(CHECK_IN, { events: [event] })
+    await waitFor(() => expect(where()).toBe('/player/home'), { timeout: 8000 })
+  })
+
+  it.each([
+    ['no training', []],
+    ['only one that ended before they sent their answers', [training(-6 * DAY)]],
+    ['only cancelled ones, past and to come', [{ ...PAST, status: 'cancelled' }, { ...NEXT, status: 'cancelled' }]],
+    ['only a match', [{ ...PAST, event_type: 'match' }]],
+  ])('with %s, the card says nothing about training', async (_, events) => {
+    const { focus } = await home({ events })
+    expect(within(focus).queryByText(COME_BACK)).toBeNull()
+    expect(within(focus).getAllByRole('link').map(link => link.textContent)).toEqual(['Replay the moment'])
+  })
+
+  it('once it has ended the card asks; yes stays on this device, and nothing is sent', async () => {
+    const user = userEvent.setup()
+    const { focus, calls, me } = await home({ events: [PAST, NEXT] })
+    expect(within(focus).queryByText(COME_BACK)).toBeNull()
+    await user.click(within(focus).getByRole('link', { name: ASK }))
+    await waitFor(() => expect(where()).toBe(CHECK_IN))
+    expect(await screen.findByRole('heading', { name: ASK }, { timeout: 8000 })).toHaveFocus()
+    expect(screen.getByText(`${dayOf(PAST)}, after training`)).toBeInTheDocument()
+    expect(screen.getByText('Scan before receiving')).toBeInTheDocument()
+    expect(screen.getByText('Only you can see this check-in.')).toBeInTheDocument()
+
+    const asked: string[] = []
+    const note = ({ request }: { request: Request }) => { asked.push(request.url) }
+    server.events.on('request:start', note)
+    onTestFinished(() => server.events.removeListener('request:start', note))
+    await user.click(screen.getByRole('button', { name: 'Yes, I tried it' }))
+    expect(await screen.findByRole('heading', { name: 'You gave it a go.' })).toHaveFocus()
+    expect(screen.getByText('Think of one moment that felt easier. You can tell Coach Otto Rehhagel next time.')).toBeInTheDocument()
+    expect(asked).toEqual([])
+    expect(calls).toEqual([])
+    expect(Object.entries({ ...localStorage }).filter(([, value]) => value === 'yes')).toEqual([[`trak:joining:tried:${me.id}:sq-832`, 'yes']])
+
+    await user.click(screen.getByRole('button', { name: 'Back to Home' }))
+    await waitFor(() => expect(where()).toBe('/player/home'))
+    const after = await card()
+    expect(within(after).getByRole('link', { name: `Tried on ${dayOf(PAST)}` })).toBeInTheDocument()
+    expect(within(after).queryByText(ASK)).toBeNull()
+  })
+
+  it('"Not this time" is no failure, and the answer can be changed', async () => {
+    const user = userEvent.setup()
+    await open(CHECK_IN, { events: [PAST, NEXT] })
+    await user.click(await screen.findByRole('button', { name: 'Not this time' }, { timeout: 8000 }))
+    expect(await screen.findByRole('heading', { name: `There’s always ${dayOf(NEXT)}.` })).toHaveFocus()
+    expect(screen.getByText('Keep this focus for your next session. One chance to try it is enough.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Back to Home' }))
+    await user.click(await within(await card()).findByRole('link', { name: `Keep trying on ${dayOf(NEXT)}` }))
+
+    await user.click(await screen.findByRole('button', { name: 'Change my answer' }, { timeout: 8000 }))
+    expect(await screen.findByRole('heading', { name: ASK })).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Yes, I tried it' }))
+    await user.click(await screen.findByRole('button', { name: 'Back to Home' }))
+    expect(await within(await card()).findByRole('link', { name: `Tried on ${dayOf(PAST)}` })).toBeInTheDocument()
+  })
+
+  it.each(['Maybe later', 'Back'])('left with "%s", nothing is kept and the card still asks, with no reminder', async button => {
+    const user = userEvent.setup()
+    await open(CHECK_IN, { events: [PAST] })
+    await screen.findByRole('heading', { name: ASK }, { timeout: 8000 })
+    await user.click(screen.getByRole('button', { name: button }))
+    await waitFor(() => expect(where()).toBe('/player/home'))
+    expect(await within(await card()).findByRole('link', { name: ASK })).toBeInTheDocument()
+    expect(Object.keys(localStorage).filter(key => key.includes('tried'))).toEqual([])
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('signing out deletes the answer, and another player on the same device is asked for themselves', async () => {
+    const { me } = await home({ events: [PAST] })
+    keepTried(me.id, 'sq-832', 'yes')
+    cleanup()
+    const { focus } = await home({ events: [PAST] })
+    expect(within(focus).getByRole('link', { name: ASK })).toBeInTheDocument()
+    forgetJoining() // what signing out calls (AuthContext)
+    expect(keptTried(me.id, 'sq-832')).toBeNull()
+  })
+
+  it('Home left open before training asks when the player comes back to it', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    onTestFinished(() => { vi.useRealTimers() })
+    const { focus } = await home({ events: [training(HOUR / 6)] })
+    expect(within(focus).getByText(COME_BACK)).toBeInTheDocument()
+    vi.setSystemTime(at(HOUR / 4))
+    act(() => { document.dispatchEvent(new Event('visibilitychange', { bubbles: true })) }) // as a browser's does
+    expect(await within(focus).findByRole('link', { name: ASK })).toBeInTheDocument()
+    expect(within(focus).queryByText(COME_BACK)).toBeNull()
+  })
+
+  it('from a week away on, no day is named: it would be another week\'s too', async () => {
+    const user = userEvent.setup()
+    await open(CHECK_IN, { sent: { ...SENT, sent_at: at(-20 * DAY).toISOString() }, events: [training(-9 * DAY), training(9 * DAY)] })
+    expect(await screen.findByText('After training', {}, { timeout: 8000 })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Not this time' }))
+    expect(await screen.findByRole('heading', { name: 'There’s always next time.' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Back to Home' }))
+    expect(await within(await card()).findByRole('link', { name: 'Keep trying' })).toBeInTheDocument()
+  })
+
+  it('in Greek the day has its article', async () => {
+    onTestFinished(async () => { cleanup(); await showLanguage('en') })
+    await showLanguage('el')
+    const { me } = backend({ sent: SENT, events: [PAST] })
+    keepTried(me.id, 'sq-832', 'yes')
+    renderApp('/player/home')
+    const day = elSeasonPlan[`onDay_${new Date(PAST.starts_at).getDay()}` as 'onDay_0']
+    expect(await screen.findByRole('link', { name: `Το δοκίμασες ${day}` }, { timeout: 8000 })).toBeInTheDocument()
+  })
+
+  // The end as the database keeps it: an instant, set on the academy's clock.
+  it('a training with no end lasts 90 minutes, one with no time its whole day, and the first after the answers counts', () => {
+    const now = Date.parse('2026-12-29T20:00:00Z'), sentAt = '2026-12-29T10:00:00Z'
+    const row = (id: string, day: string, start_time: string | null, starts_at: string, ends_at: string | null = null) =>
+      ({ id, event_type: 'training', status: 'scheduled', event_date: day, start_time, starts_at, ends_at })
+    const nine = row('a', '2026-12-29', '09:00:00', '2026-12-29T09:00:00Z') // going on as they sent: over at 10:30
+    const whole = row('b', '2026-12-29', null, '2026-12-29T00:00:00Z')
+    const late = row('c', '2026-12-29', '19:00:00', '2026-12-29T19:00:00Z')
+    const next = row('d', '2026-12-31', '18:00:00', '2026-12-31T18:00:00Z', '2026-12-31T19:30:00Z')
+    expect(focusTrainings([next, nine], sentAt, now)).toEqual({ over: '2026-12-29', ahead: '2026-12-31' })
+    expect(focusTrainings([whole], sentAt, now)).toEqual({ over: null, ahead: '2026-12-29' })
+    expect(focusTrainings([late], sentAt, now)).toEqual({ over: null, ahead: '2026-12-29' })
+    expect(focusTrainings([late, next], sentAt, now + HOUR)).toEqual({ over: '2026-12-29', ahead: '2026-12-31' })
   })
 })

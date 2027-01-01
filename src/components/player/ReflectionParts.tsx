@@ -13,7 +13,7 @@ import { answerWord, useSendReflection, type Band, type ReflectionAnswers } from
    the words that name the coach, the positions, and Send. */
 
 /** The lines that name the coach, each with its unnamed form for a coach with no name on file. */
-type Named = 'readsBefore' | 'sendTitle' | 'send' | 'sentToast' | 'answersSent' | 'onlyYouSee' | 'onlyYouRead' | 'talkItOver' | 'nothingSent' | 'welcome' | 'threeFor'
+type Named = 'readsBefore' | 'sendTitle' | 'send' | 'sentToast' | 'answersSent' | 'onlyYouSee' | 'onlyYouRead' | 'talkItOver' | 'nothingSent' | 'welcome' | 'threeFor' | 'tellCoach'
 
 export function useNamed(coachName: string | null | undefined) {
   const { t } = useTranslation()

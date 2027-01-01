@@ -83,8 +83,9 @@ export function ReportStory({ one, onClose, at, setAt, periods }: {
         <div className="grid min-w-0 content-start motion-safe:animate-in motion-safe:slide-in-from-right-4 motion-safe:duration-200">
           <Chapter one={one} chapter={chapter} idp={idp.on} />
         </div>
-        {/* Pinned to the screen's foot while a tall chapter scrolls, so Back and the next step are always in reach. */}
-        <div className="sticky bottom-0 -mx-[clamp(16px,5.4cqw,34px)] bg-inherit px-[clamp(16px,5.4cqw,34px)] py-2">
+        {/* Pinned to the screen's foot while a tall chapter scrolls, so Back and the next step are always in reach. As wide
+            as the slide, it takes the slide's whole background, Overview's gradient too, so it shows no band (TRAK-1111). */}
+        <div className="sticky bottom-0 -mx-[clamp(16px,5.4cqw,34px)] px-[clamp(16px,5.4cqw,34px)] py-2 [background:inherit]">
           <StoryActions one={one} chapters={chapters} i={i} go={go} replay={replay} />
         </div>
       </ChapterSlide>}

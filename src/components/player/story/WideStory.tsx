@@ -17,7 +17,8 @@ import { useChapters } from './use-chapters'
    TRAK-1110 (Report look 3/11): the report mockup's reader (Reader.tsx), as its own page, not a pop-up: the masthead
    (Trak, the report menu, focus mode, Full report, the shirt badge that opens the player card, ×), the chapter on its
    colour with its next step inside, and the chapter strip under it (sticker, number, name; read ones filled, this one
-   orange) in place of the rail over it. Focus mode widens it to the window and leaves the strip out. */
+   orange) in place of the rail over it. Focus mode widens it to the window and leaves the strip out.
+   TRAK-1111: Overview lays out its own cover by the story's width, Start my story included, on a tablet too. */
 
 /** The chapter's name, as big as its column allows (TRAK-1089's fit, for a long Greek word). */
 function Lead({ label }: { label: string }) {
@@ -40,7 +41,7 @@ export function WideStory({ one, at, setAt, columns, focus, onFocus, onClose, pe
   const actions = chapter && <StoryActions one={one} chapters={chapters} i={i} go={go} replay={replay} wide />
   // TRAK-1078: Progress leads with the area showing, not the chapter's name, so it lays out its own headline.
   const body = chapter && Chapter && (chapter.key === 'overview'
-    ? columns ? <Overview one={one} actions={actions} /> : <div className="grid gap-6"><Overview one={one} />{actions}</div>
+    ? <Overview one={one} actions={actions} />
     : chapter.key === 'progress' ? <Progress one={one} chapter={chapter} idp={idp.on} actions={actions} columns={columns} />
     : columns ? <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-8">
       <div className="grid min-w-0 content-start gap-6"><Lead label={chapter.label} />{actions}</div>

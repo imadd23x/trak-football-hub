@@ -67,7 +67,7 @@ report rhythm: every 6 weeks.
 |---|---|---|
 | Anchor to the game model | Up to 3 squad objectives in the season plan, each with a phase of play and "what it looks like" | Built |
 | At most 1–2 priorities | Up to 2 objectives per player with an observable "what it looks like"; the app caps it at 2 | Built |
-| Starting point | On joining, the player says what they do best, what they find hard and what they want to work on. The coach sees the answers on Assess player | Built (TRAK-818–821, TRAK-888) |
+| Starting point | On joining, after the welcome and their password, the player says what they do best, what feels tricky and what they want to work on (where to play next for U12 and younger), checks the answers and sends them. Every answer is tapped, never typed. From U13, the chosen idea opens as a match moment that only the player sees, and stays on Home as "My focus" until the coach sets an objective; after the next training it asks if they got to try it, for the player only. The coach sees the answers on Assess player and in the season plan | Built (TRAK-818–821, TRAK-888, TRAK-1044) |
 | Assess over weeks | Week 1 is observe only; every later score cites what the coach saw, in the private note | Built (process rule) |
 | Growth-spurt context | Growth stage (before, during or after PHV) in the private note; a Physical score during the spurt is tracking only, never a selection concern | Built (private note) |
 | Review cycle | Season-plan rhythm every 6 weeks, counted back from the last day: one report day, on day 42 | Built |
@@ -146,8 +146,10 @@ workaround is not a pass.
 - **P2 Training plan:** open the shared plan and drills, Got it; asked again
   after a change.
 - **P3 Squad objectives:** read them and what each looks like.
-- **P4 Starting point and assessment:** answer the three questions on joining,
-  then read the overall band and the four rating bands, never the private note.
+- **P4 Starting point and assessment:** open the welcome, set a password (or
+  confirm the name on a guardian-made login), answer the three questions and send
+  them, or come back later to where they stopped; then read the overall band and
+  the four rating bands, never the private note.
 - **P5 Read my priorities:** Development › Objectives with the 1–2 objectives,
   what each looks like and the latest progress.
 - **P6 Do Play It Right homework:** the row opens the topic; playing it to the

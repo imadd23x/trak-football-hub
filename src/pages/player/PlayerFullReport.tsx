@@ -1,4 +1,5 @@
-import { useParams, useSearchParams } from 'react-router-dom'
+import { useEffect } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { LoadError, MobileShell } from '@/components/trak'
 import { Arriving } from '@/components/trak/Outline'
@@ -29,6 +30,15 @@ function Shown({ one, readerId }: { one: FamilyReport; readerId: string }) {
   const [params] = useSearchParams()
   const opened = keys.find(key => key === params.get('chapter'))
   const from = { label: t('common:reports'), href: opened ? storyPath(one.evaluation_id, opened) : LIST }
+  // TRAK-1110: Escape leaves it as Back does, unless a pop-up or menu over it takes the Escape.
+  const navigate = useNavigate()
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('[role="dialog"], [role="menu"]')) navigate(from.href)
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [from.href, navigate])
   const { report } = one
   const title = t('coachSquad:sentReportName', { month: reportMonth(report.report_day) })
   return <article aria-label={title}>

@@ -49,7 +49,7 @@ function CardBody({ one, onFullReport }: { one: FamilyReport; onFullReport: () =
 /** `trigger`: See my card. Radix gives focus back to it on close. `onFullReport`: the story's way to the Full report. */
 export function ReportCard({ one, trigger, onFullReport }: { one: FamilyReport; trigger: ReactElement; onFullReport: () => void }) {
   const { t } = useTranslation()
-  return <BottomSheet className="arc" trigger={trigger} overScreen detents={[0.92]} title={t('common:myCard')}
+  return <BottomSheet className="arc report-palette" trigger={trigger} overScreen detents={[0.92]} title={t('common:myCard')}
     description={reportPeriod(one.report.period_from, one.report.report_day)} closeLabel={t('coachSchedule:close')}>
     <CardBody one={one} onFullReport={onFullReport} />
   </BottomSheet>

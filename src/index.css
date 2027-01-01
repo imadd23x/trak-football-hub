@@ -474,6 +474,38 @@
    (pop-ups, sheets, menus, pickers) take --surface-raised, which is the chip colour here: a grey pop-up with white
    boxes in it. Chips and tracks (--surface-muted) keep the chip colour. */
 :root:not([data-theme="dark"]):not(.trak-nextgen) .arc { --surface-raised: rgb(var(--t-surface)); }
+/* TRAK-1110 (Tarek, 1 Jan: a report always takes the report mockup's palette, whatever the player's look): inside a
+   report's reader and the sheets it opens (report-palette), the role colours are light Pine's again, as the match photo
+   keeps its own above, so a chapter's words read on its colour in Dark and every theme too. The font and the main
+   button are set again here: <body> and :root resolved them from the look. */
+.report-palette {
+  color-scheme: light;
+  --t-ground: 238 242 236; --t-surface: 255 255 255; --t-raised: 227 234 228; --t-rail: 255 255 255;
+  --t-ink: 20 61 48; --t-ink-2: 74 102 89; --t-ink-3: 83 110 97;
+  --t-line: 211 221 214; --t-line-soft: 230 236 231; --t-line-strong: 111 136 124;
+  --t-brand: 20 61 48; --t-on-brand: 238 242 236; --t-you: 255 107 53; --t-on-you: 15 46 36;
+  --t-danger: 185 28 28; --t-success: 17 107 57; --t-pitch: 20 61 48; --t-info: 29 78 216;
+  --t-warning: 234 179 8; --t-attention: 234 179 8; --t-orange: 154 52 18; --t-on-bright: 255 255 255;
+  --t-band-exceptional: 109 40 217; --t-band-exceptional-text: 109 40 217;
+  --t-band-good: 21 128 61; --t-band-good-text: 22 101 52;
+  --t-band-steady: 234 179 8; --t-band-steady-text: 46 36 0;
+  --t-band-developing: 217 80 11; --t-band-developing-text: 178 63 6;
+  --t-band-difficult: 220 38 38; --t-band-difficult-text: 185 28 28;
+  --t-event-training: 77 140 15; --t-event-match: 105 21 194; --t-event-other: 11 127 124;
+  --background: 100 18.7% 93.7%; --foreground: 161 50.6% 15.9%;
+  --card: 0 0% 100%; --card-foreground: 161 50.6% 15.9%; --popover: 0 0% 100%; --popover-foreground: 161 50.6% 15.9%;
+  --primary: 161 50.6% 15.9%; --primary-foreground: 100 18.7% 93.7%;
+  --secondary: 128.6 14.3% 90.4%; --secondary-foreground: 161 50.6% 15.9%;
+  --muted: 128.6 14.3% 90.4%; --muted-foreground: 152.1 15.9% 34.5%;
+  --accent: 161 50.6% 15.9%; --accent-foreground: 100 18.7% 93.7%;
+  --destructive: 0 73.7% 41.8%; --destructive-foreground: 0 0% 100%;
+  --border: 138 12.8% 84.7%; --input: 151.2 10.1% 48.4%; --ring: 161 50.6% 15.9%;
+  --t-font: 'Instrument Sans', 'Inter', system-ui, sans-serif;
+  --button-main: rgb(var(--t-you)); --button-main-ink: rgb(var(--t-on-you));
+  font-family: var(--t-font);
+  color: rgb(var(--t-ink));
+}
+.report-palette.arc, .report-palette .arc { --surface-raised: rgb(var(--t-surface)); }
 /* TRAK-862, TRAK-985 (Imad, 22 Dec): every role's buttons are pills, and a solid one is the orange of the one thing to
    do next, with pine words on it (5.2:1). TRAK-984: in a player's Next-gen, Hellenic Olympic and Gold it is the look's
    main colour, brighter on an event's photo, which stays dark in Light.

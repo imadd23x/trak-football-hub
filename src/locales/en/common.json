@@ -424,6 +424,8 @@
   "jerseyOfNumber": "Shirt: {{name}}, number {{number}}",
   "storyStart": "Start my story",
   "chapterOf": "{{chapter}} · {{n}} of {{total}}",
+  "chapterAnnounce": "Chapter {{n}} of {{total}}, {{chapter}}",
+  "myReports": "My reports",
   "yourGameName": "Your game, {{name}}.",
   "storyWelcome": "Here’s how this period went.",
   "storyMovedUp": "You moved up in {{areas}}.",

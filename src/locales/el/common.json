@@ -424,6 +424,8 @@
   "jerseyOfNumber": "Φανέλα: {{name}}, αριθμός {{number}}",
   "storyStart": "Ξεκίνα την ιστορία μου",
   "chapterOf": "{{chapter}} · {{n}} από {{total}}",
+  "chapterAnnounce": "Κεφάλαιο {{n}} από {{total}}, {{chapter}}",
+  "myReports": "Οι αναφορές μου",
   "yourGameName": "Το παιχνίδι σου, {{name}}.",
   "storyWelcome": "Δες πώς πήγε αυτή η περίοδος.",
   "storyMovedUp": "Ανέβηκες σε: {{areas}}.",

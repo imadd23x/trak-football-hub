@@ -1,7 +1,7 @@
 /**
  * TRAK-1083 (Player reports 10/12, index TRAK-1073): in Up next the player may select one of the next objectives to
  * work on first, and a second selection replaces it. See my card opens this report's card over the story: its period,
- * Latest report or Earlier report, the jersey, the level this report gave and that focus; from it the full report or
+ * Latest report or Earlier report, the surname and number (TRAK-1106), the level this report gave and that focus; from it the full report or
  * the regular My card. Close goes back to the same chapter. The choice is this session's: one for each account, report
  * and sending, and nothing is written. Synthetic records.
  */
@@ -77,7 +77,7 @@ const objective = (pop: ReturnType<typeof within>, name: string) =>
 const card = () => screen.findByRole('dialog', { name: 'My card' })
 
 describe('TRAK-1083: a first focus, on this report’s card', () => {
-  it('selects one, a second replaces it; the card shows period, jersey, level and focus; Close is back on Up next; nothing written', async () => {
+  it('selects one, a second replaces it; the card shows period, surname and number, level and focus; Close is back on Up next; nothing written', async () => {
     const user = userEvent.setup()
     const pop = await upNext('ev-nov')
     await waitFor(() => expect(writes).toContain('POST /rest/v1/telemetry_events'))
@@ -98,7 +98,8 @@ describe('TRAK-1083: a first focus, on this report’s card', () => {
     const mine = within(await card())
     expect(mine.getByText('Report period 26 Oct to 29 Nov')).toBeInTheDocument()
     expect(mine.getByText('Latest report')).toBeInTheDocument()
-    expect(mine.getByRole('img', { name: 'Shirt: Yamal, number 19' })).toBeInTheDocument()
+    expect(mine.getByText('YAMAL')).toHaveClass('font-kit')
+    expect(mine.getByText('19')).toHaveAttribute('data-shirt', '19')
     expect(mine.getByRole('img', { name: 'Level: Good' })).toBeInTheDocument()
     expect(mine.getByText('My next focus').nextElementSibling).toHaveTextContent('Play through the middle')
     // This season's counts are today's, not the period's.
@@ -167,7 +168,8 @@ describe('TRAK-1083: a first focus, on this report’s card', () => {
     expect(pop.queryByText('Select one to work on first. It goes on your card.')).toBeNull()
     await user.click(pop.getByRole('button', { name: 'See my card' }))
     const mine = within(await card())
-    expect(mine.getByRole('img', { name: 'Shirt: Yamal, number 19' })).toBeInTheDocument()
+    expect(mine.getByText('YAMAL')).toHaveClass('font-kit')
+    expect(mine.getByText('19')).toHaveAttribute('data-shirt', '19')
     expect(mine.queryByText('My next focus')).toBeNull()
     expect(mine.getByRole('button', { name: 'My current card' })).toBeInTheDocument()
   }, 20_000)

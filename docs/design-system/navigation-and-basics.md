@@ -50,6 +50,8 @@ filter a list. The pieces are in [Components](components.md).
 - Back sits at the top left.
 - Close sits at the top right of a sheet or a pop-up.
 - A badge opens in the middle of the screen on every size, a phone too: `BottomSheet`'s `centred` (TRAK-1070).
+- My card shows the badges and awards a player has as one row that swipes sideways, newest first; "See all" opens every
+  one on `/player/card/badges`, a set to a card (TRAK-1092).
 - The main action sits at the foot of a form or a sheet, and at the top right of a page.
 - Delete never sits where the main action sits, and asks once before it deletes.
 

@@ -85,7 +85,7 @@ const WORDS = {
 } as const
 
 for (const [width, height, device] of [[390, 844, 'phone'], [1440, 900, 'laptop']] as const) for (const language of ['en', 'el'] as const) {
-  test(`${device}, ${language}: earned ones wait on Home as new; My card has the set, each opening its sheet`, async ({ page, context }) => {
+  test(`${device}, ${language}: earned ones wait on Home as new; the badge page has the set, each opening its sheet`, async ({ page, context }) => {
     const unexpected: string[] = [], errors: string[] = [], w = WORDS[language]
     page.on('pageerror', error => errors.push(error.message))
     await page.setViewportSize({ width, height })
@@ -98,10 +98,10 @@ for (const [width, height, device] of [[390, 844, 'phone'], [1440, 900, 'laptop'
     expect(await sideways(page)).toBeLessThanOrEqual(0)
     await page.screenshot({ path: `test-results/trak1021-home-${device}-${language}.png` })
 
-    await page.goto('/player/card')
-    const card = page.getByRole('region', { name: w.badges })
+    await page.goto('/player/card/badges')
+    const card = page.locator('#root')
     await expect(card).toContainText(w.total, { timeout: 15_000 })
-    const set = card.getByRole('heading', { name: 'Play It Right', level: 3 }).locator('..')
+    const set = card.getByRole('region', { name: 'Play It Right' })
     await expect(set.getByRole('button')).toHaveCount(9)
     await expect(set.getByRole('button', { name: `, ${w.earned}` })).toHaveCount(4)
     await expect(set.getByRole('button').filter({ hasText: w.tech })).toBeVisible()
@@ -123,8 +123,8 @@ for (const [width, height, device] of [[390, 844, 'phone'], [1440, 900, 'laptop'
 
 test('a badge opened before it is earned is still new once it is', async ({ page, context }) => {
   const now = await backend(context, [], {})
-  await page.goto('/player/card')
-  const card = page.getByRole('region', { name: 'Badges' })
+  await page.goto('/player/card/badges')
+  const card = page.locator('#root')
   await card.getByRole('button', { name: /^First topic$/ }).click({ timeout: 15_000 })
   await expect(page.getByRole('dialog', { name: 'Play It Right' })).toContainText('Finish your first topic.')
   expect(await seenHere(page)).toEqual(['kickoff'])
@@ -137,14 +137,14 @@ test('a badge opened before it is earned is still new once it is', async ({ page
 
 test('a goalkeeper has Goalkeeping in All Technical', async ({ page, context }) => {
   await backend(context, [], { position: 'Goalkeeper' })
-  await page.goto('/player/card')
-  await expect(page.getByRole('region', { name: 'Badges' }).getByRole('button').filter({ hasText: /^All Technical\s*0 of 13$/ })).toBeVisible({ timeout: 15_000 })
+  await page.goto('/player/card/badges')
+  await expect(page.getByRole('button').filter({ hasText: /^All Technical\s*0 of 13$/ })).toBeVisible({ timeout: 15_000 })
 })
 
 test("while Play It Right can't be read its badges aren't there; the others are", async ({ page, context }) => {
   await backend(context, [], { broken: true })
-  await page.goto('/player/card')
-  const card = page.getByRole('region', { name: 'Badges' })
+  await page.goto('/player/card/badges')
+  const card = page.locator('#root')
   await expect(card).toContainText('1 of 43', { timeout: 30_000 })
   await expect(card.getByRole('button', { name: 'Kick-off, Earned' })).toBeVisible()
   await expect(card.getByRole('button', { name: 'First topic' })).toHaveCount(0)
@@ -217,8 +217,8 @@ for (const [width, height, device] of [[360, 640, 'small phone'], [390, 844, 'ph
     await page.screenshot({ path: `test-results/trak1021-full-week-${device.replace(' ', '-')}.png` })
     expect(await lesson.locator('[data-lesson-body]').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
     await press(page, 'Done')
-    await page.goto('/player/card')
-    const card = page.getByRole('region', { name: 'Badges' })
+    await page.goto('/player/card/badges')
+    const card = page.locator('#root')
     await expect(card.getByRole('button', { name: 'Full week, Earned' })).toBeVisible({ timeout: 15_000 })
     // In its set, and the closest to being earned, so in Next up too.
     await expect(card.getByRole('button').filter({ hasText: /^5 full weeks\s*1 of 5$/ })).toHaveCount(2)

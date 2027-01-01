@@ -79,13 +79,14 @@ record of a past period.
 
 ## Cards
 
-One card, three named kinds beside it (Imad, 23 Dec). No hand-built shell. A new kind needs the owner's yes.
+One card, four named kinds beside it (Imad, 23 Dec; the notice, 29 Dec). No hand-built shell. A new kind needs the owner's yes.
 Picture: [cards, by job](pictures/cards-by-job.png).
 
 | Kind | What it is | How many |
 |---|---|---|
 | Card (`SectionCard`) | The default and the only shell: white, a 1 px `line` edge, 16 px corners, 20 px inside (24 on a laptop). Rows, forms, lists and pop-ups sit in it | any |
 | Photo card (`src/components/coach/PhotoCard.tsx`) | The next match and the next training, on a dark photo | one a page |
+| Notice (`Notice`, `src/components/player/FromCoach.tsx`) | A message from the coach on a player's Home, whole, on `brand` (TRAK-1087) | one a message |
 | Next-step card (`NextStepCard`) | The pine block on Home with the one orange button | one a page |
 | Tile (`Tile`, inside a `<dl>`) | A kit-lettered figure with its label | any |
 
@@ -214,6 +215,19 @@ event's pop-up.
 
 A win, a draw or a loss is `ResultMark`: a small square with its letter. A score in a list leads its row in
 `font-kit kit-row`, with the result as a word in the line under the name.
+
+A player's results (`MatchMonths` in `src/components/player/MatchList.tsx`, TRAK-1091) are a card to each month, so
+that Matches can't be taken for Events. The score leads each row in a 12 px box in `font-kit kit-card`: filled with
+`brand` when they played, a dashed `line-strong` edge with `ink-3` figures when they didn't. What they did is drawn (a
+ball for a goal, a boot for an assist, a green arrow for coming on), so the row's link says it in words. `ResultMark`
+ends the row.
+
+A match, opened from there (`src/components/player/MatchOpened.tsx`, TRAK-1094), leads with what the player did, not with
+the score they have just seen: the day and the score in one line (`kit-row`), then the orange `you` card, with their shirt
+on a `pitch` where they started and "Started" or "Came on" in `font-kit kit-card`. The coach's note is on `brand`. What
+was asked is a label, the words, then how it went: a `success` tick or arrow, an `attention` dash, or a dashed ring for
+"Not yet", always beside its word. A match not played is a dashed box, then the next match. The welcome's preview draws
+the same parts.
 
 ## Loading, empty and failed
 

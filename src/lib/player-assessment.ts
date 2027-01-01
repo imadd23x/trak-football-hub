@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client'
 import type { Tables } from '@/integrations/supabase/types'
 
 /* TRAK-974 (Imad, 22 Dec, on TRAK-946): the player's newest published assessment that wasn't sent in a report (report
-   day's own rows carry evaluation_id), for Home's "Your new assessment" and My card's Latest assessment. Read through the
+   day's own rows carry evaluation_id), for Home's "Your new assessment" and My card's Your game (TRAK-1088). Read through the
    player's roster rows, as awards are; the player reads the bands and the coach's message (TRAK-585), never the private
    note. A later report replaces it: it shows only while newer than the latest sent report. */
 export type PlayerAssessment = Pick<Tables<'coach_assessments'>, 'id' | 'work_rate' | 'tactical' | 'attitude' | 'technical' | 'physical' | 'coachability' | 'scale'>

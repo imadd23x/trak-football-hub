@@ -90,7 +90,7 @@ export function EventHeroLook({ event, role, slot, updated, label, when: whenWor
       <p className="m-0 font-kit kit-hero leading-[0.9] text-ink">{start ?? event.time ?? '–'}</p>
       <p className="m-0 text-card font-medium text-ink">{line}</p>
       {place && <p className="m-0 mt-2"><YouPill role={role}>{place}</YouPill></p>}
-      {children && <div className="arc mt-3 flex flex-wrap items-center gap-2">{children}</div>}
+      {children && <div className="arc mt-3 flex w-full flex-wrap items-center gap-2">{children}</div>}
     </div>
   </section>
 }

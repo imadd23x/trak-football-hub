@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type SetStateAction } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell, LoadError } from '@/components/trak'
 import { Skeleton } from '@/components/arc/skeleton/skeleton'
@@ -13,6 +13,8 @@ import { useMedia } from '@/hooks/use-media'
 import { openedAt } from '@/lib/games/news'
 import { reportMonth, useFamilyReports, useLockedReports, useReportShown, type FamilyReport } from '@/lib/player-report'
 import { useTranslation } from '@/lib/i18n'
+import { reportChapters } from '@/lib/report-chapters'
+import { useFamilyFeatureState } from '@/components/trak/parked'
 import { ReportRowsLook } from '@/components/player/ReportsLook'
 import { ReportStory, StoryScreen } from '@/components/player/ReportStory'
 import { WideStory } from '@/components/player/story/WideStory'
@@ -32,7 +34,9 @@ import { ReportGate, ReportWaitingCard } from '@/components/player/SelfReflectio
    TRAK-1077 (Player reports 4/12): a tablet and a laptop tell the story wide (WideStory) in the centred pop-up, the
    laptop's wide card; Focus mode fills the screen with it. Every width has the report period menu. The chapter is this
    page's, kept for its report, so turning a tablet or leaving focus mode keeps it, and focus follows the story to its
-   new layer; another report opens on Overview. A report counts as opened once when shown, not again on each change. */
+   new layer; another report opens on Overview. A report counts as opened once when shown, not again on each change.
+   TRAK-1085 (Player reports 12/12): an address may name the chapter to open on (?chapter=, storyPath): the one the Full
+   report was opened from, for its Back, or the one its Explore opens. A chapter this report doesn't have opens Overview. */
 
 const LIST = '/player/development/reports'
 /** New until this device has shown it; Updated when the coach sent it again after it was shown (a report keeps one
@@ -82,11 +86,16 @@ export default function PlayerFrameReports() {
   if (!id && focusMode) setFocus(false)
   const layout: Layout = !(laptop || upright) ? 'phone' : focusMode ? 'focus' : 'card'
   useFocusFollows(layout)
-  // The chapter belongs to its report: another report opens on Overview, without a step on the last one's chapter.
-  const [place, setPlace] = useState({ id, at: 0 })
-  const at = place.id === id ? place.at : 0
+  // The chapter belongs to its report: another report opens on Overview, without a step on the last one's chapter,
+  // or on the chapter its address names. Until the reader moves, that follows the chapters as they become known.
+  const [params] = useSearchParams()
+  const idp = useFamilyFeatureState('idp')
+  const named = params.get('chapter')
+  const start = shown && named ? Math.max(0, reportChapters(shown, idp).findIndex(c => c.key === named)) : 0
+  const [place, setPlace] = useState<{ id?: string; at: number }>({ at: 0 })
+  const at = place.id === id ? place.at : start
   const setAt = (next: SetStateAction<number>) => setPlace(p => {
-    const now = p.id === id ? p.at : 0
+    const now = p.id === id ? p.at : start
     return { id, at: typeof next === 'function' ? next(now) : next }
   })
   // TRAK-820: a report waiting for the self-reflection shows locked, above the list and when opened.

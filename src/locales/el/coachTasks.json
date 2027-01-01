@@ -1,9 +1,8 @@
 {
   "sendTask": "Αποστολή εργασίας",
-  "sendWhat": "Τι",
-  "kindTask": "Εργασία",
-  "kindPlayItRight": "Play It Right",
-  "thisWeeksTopics": "Τα θέματα της εβδομάδας",
+  "sendHomework": "Άσκηση για το σπίτι",
+  "writeTask": "Γράψτε εργασία",
+  "thisWeeksTopics": "Θέματα της εβδομάδας",
   "forObjective": "Για τον στόχο: {{objective}}",
   "areaSent": "{{area}}, έχει ήδη σταλεί",
   "readTopic": "Διαβάστε το θέμα",

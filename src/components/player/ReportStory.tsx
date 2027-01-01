@@ -1,13 +1,13 @@
 import { useRef, type Dispatch, type MouseEvent, type ReactNode, type SetStateAction, type TouchEvent } from 'react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { ArrowLeft, ArrowRight, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, RotateCcw, X } from 'lucide-react'
 import { Button } from '@/components/arc/button/button'
 import { DropdownMenu } from '@/components/arc/dropdown-menu/dropdown-menu'
 import type { FamilyReport } from '@/lib/player-report'
 import { useTranslation } from '@/lib/i18n'
 import { IconButton } from '@/components/trak/standard'
 import { CHAPTERS, type ChapterProps } from '@/components/player/story/chapters'
-import { Finish } from '@/components/player/story/Finish'
+import { Finish, FullReportButton } from '@/components/player/story/Finish'
 import { useChapters } from '@/components/player/story/use-chapters'
 
 /* TRAK-733 (Player look 10/15, index TRAK-723): a report in the player look, told one thing at a time on a phone.
@@ -46,7 +46,7 @@ export function ReportStory({ one, onClose, at, setAt, periods }: {
   periods?: ReactNode
 }) {
   const { t } = useTranslation()
-  const { idp, chapters, i, chapter, go, last } = useChapters(one, at, setAt)
+  const { idp, chapters, i, chapter, go, replay, last } = useChapters(one, at, setAt)
   const start = useRef<{ x: number; y: number } | null>(null)
   const swiped = useRef(false)
   const touchStart = (e: TouchEvent<HTMLDivElement>) => {
@@ -79,6 +79,7 @@ export function ReportStory({ one, onClose, at, setAt, periods }: {
           {chapters.map((c, n) => <li key={c.key} aria-current={n === i ? 'step' : undefined} data-done={n <= i ? '' : undefined}
             className={`h-1 rounded-full ${n <= i ? 'bg-ink' : 'bg-line'}`} />)}
         </ol> : <div className="flex-1" />}
+        {chapter && !last && <FullReportButton id={one.evaluation_id} from={chapter.key} icon />}
         <IconButton onClick={onClose} label={t('coachSchedule:close')} className="-mr-2 text-ink">
           <X size={22} aria-hidden="true" />
         </IconButton>
@@ -98,12 +99,14 @@ export function ReportStory({ one, onClose, at, setAt, periods }: {
     </div>
     {/* Pinned to the foot while a tall chapter scrolls, so Back and the next step are always in reach. */}
     {chapter && <div className="sticky bottom-0 grid gap-3 bg-ground pt-2">
-      {last && <Finish one={one} />}
+      {last && <Finish one={one} from={chapter.key} />}
       <div className="flex gap-3">
         {i > 0 && <Button variant="secondary" aria-label={t('common:storyBack')} onClick={() => go(-1)}><ArrowLeft size={18} aria-hidden="true" /></Button>}
-        {!last && <Button className="flex-1" onClick={() => go(1)}>
-          {i === 0 ? t('common:storyStart') : chapters[i + 1]!.label}<ArrowRight size={16} aria-hidden="true" />
-        </Button>}
+        {/* TRAK-1081: on the last chapter, Replay story in the next step's place: back to Overview, nothing sent or saved again. */}
+        {last ? <Button variant="ghost" className="flex-1" onClick={replay}><RotateCcw size={16} aria-hidden="true" />{t('common:replayStory')}</Button>
+          : <Button className="flex-1" onClick={() => go(1)}>
+            {i === 0 ? t('common:storyStart') : chapters[i + 1]!.label}<ArrowRight size={16} aria-hidden="true" />
+          </Button>}
       </div>
     </div>}
   </div>

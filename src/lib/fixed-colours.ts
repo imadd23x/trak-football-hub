@@ -20,7 +20,8 @@ export const ON_TINT_BUTTON = 'rgb(255 255 255 / 0.7)'
 export const ON_COLOUR_TRAIL = { '--text-secondary': ON_LIBRARY, '--text-muted': ON_LIBRARY, '--accent-strong': ON_LIBRARY, '--border-strong': ON_LIBRARY_RING } as CSSProperties
 /** TRAK-349: the hair on a player's drawn face (lib/player-face.ts), from the mockup. Hair is hair in every theme. */
 export const HAIR_COLOURS = ['#1F1A17', '#3B2A1F', '#6B4428', '#A8763E', '#2B2B2B'] as const
-/** TRAK-386: the Drill Library's pitch picture, from the 8 Nov mockup. Grass is green and bibs are bibs in every theme:
+/** TRAK-386: the Drill Library's pitch picture, from the 8 Nov mockup, and the markings of an opened match's (TRAK-1094).
+ *  Grass is green and bibs are bibs in every theme:
  *  white for our team or the attackers, orange for the other team or the defenders, yellow for keepers, spare players,
  *  targets and cones. */
 export const PITCH = {
@@ -53,6 +54,8 @@ export const MOMENT_PITCH = {
   youInk: '#0F2E24',
   ballInk: '#122920',
 } as const
+/** TRAK-1091: a ball for a goal and a boot for an assist, from the mockup: a ball is white in every look. */
+export const MATCH_MARK = { fill: '#FFFFFF', ink: '#143D30' } as const
 /** TRAK-1050: the phone drawn on the welcome to a squad, from the mockup: its case and the word on it are the same in every
  *  look. What is on its screen follows the player's look. */
 export const PREVIEW_PHONE = { case: '#0C241C', word: '#DFE8E1' } as const

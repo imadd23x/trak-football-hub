@@ -1,11 +1,12 @@
-import { useParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { LoadError, MobileShell } from '@/components/trak'
 import { Arriving } from '@/components/trak/Outline'
 import { FamilyPage, FamilyPageOutline } from '@/components/trak/FamilyPage'
-import { useFamilyFeature } from '@/components/trak/parked'
+import { useFamilyFeatureState } from '@/components/trak/parked'
 import { ReportBody, ReportOutline } from '@/components/coach/squad/PlayerReport'
-import { reportMonth, reportPeriod, useFamilyReports, useReportShown, type FamilyReport } from '@/lib/player-report'
+import { reportDate, reportMonth, storyPath, useFamilyReports, useReportShown, type FamilyReport } from '@/lib/player-report'
+import { reportChapters } from '@/lib/report-chapters'
 import { useTranslation } from '@/lib/i18n'
 
 /* TRAK-764 (Imad, 5 Dec): the Full report, the player's own copy of the coach's report as sent, in the player look.
@@ -13,19 +14,28 @@ import { useTranslation } from '@/lib/i18n'
    Opening it marks the report read, as the story does.
    TRAK-901 (Imad, 18 Dec: "the reports need to look the same for every academy, for all coaches, players, and
    parents"): under its name and period, the same report (ReportBody) the coach and the family pages show.
-   TRAK-982: its name and way back are the header every opened page has. */
+   TRAK-982: its name and way back are the header every opened page has.
+   TRAK-1085 (Player reports 12/12): opened from the story, Back returns to the chapter it was opened on (?chapter=,
+   fullReportPath); opened any other way (the old address, a bookmark), to Reports. Each part with a chapter in the story
+   explores it there: the story opens on that chapter. The player's alone: the coach's and the family's pages have none. */
 
 const LIST = '/player/development/reports'
 
-function Shown({ one, readerId, from }: { one: FamilyReport; readerId: string; from: { label: string; href: string } }) {
+function Shown({ one, readerId }: { one: FamilyReport; readerId: string }) {
   const { t } = useTranslation()
   useReportShown(one, readerId, readerId, 'player')
-  const idp = useFamilyFeature('idp')
+  const idp = useFamilyFeatureState('idp')
+  const keys = reportChapters(one, idp).map(c => c.key)
+  const [params] = useSearchParams()
+  const opened = keys.find(key => key === params.get('chapter'))
+  const from = { label: t('common:reports'), href: opened ? storyPath(one.evaluation_id, opened) : LIST }
   const { report } = one
   const title = t('coachSquad:sentReportName', { month: reportMonth(report.report_day) })
   return <article aria-label={title}>
-    <FamilyPage title={title} from={from} details={<span>{reportPeriod(report.period_from, report.report_day)}</span>}>
-      <ReportBody report={report} name={report.player_name} note={one.note} reader="player" idp={idp} coach={one.coachName} />
+    {/* TRAK-1084: the period opens the report, over the jersey (Overview); the page's head says when it came. */}
+    <FamilyPage title={title} from={from} details={<span>{t('coachSquad:reportSent', { date: reportDate(one.sent_at) })}</span>}>
+      <ReportBody report={report} name={report.player_name} sentAt={one.sent_at} note={one.note} reader="player" idp={idp.on} coach={one.coachName}
+        explore={key => keys.includes(key) ? storyPath(one.evaluation_id, key) : null} />
     </FamilyPage>
   </article>
 }
@@ -41,7 +51,7 @@ export default function PlayerFullReport() {
   const outline = <FamilyPageOutline from={from} facts={1}><ReportOutline bare label={t('common:loadingReport')} /></FamilyPageOutline>
   return <MobileShell width="page">
     <div className="arc pb-4">
-      <Arriving outline={outline}>{one ? <Shown one={one} readerId={user.id} from={from} />
+      <Arriving outline={outline}>{one ? <Shown one={one} readerId={user.id} />
         : reports.data === undefined && !reports.isError ? outline
           : <FamilyPage title={t('coachSquad:report')} from={from}>
             {reports.isError ? <LoadError what={t('common:yourReports')} onRetry={() => { void reports.refetch() }} retrying={reports.isFetching} />

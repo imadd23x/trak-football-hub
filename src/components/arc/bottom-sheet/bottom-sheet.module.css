@@ -114,3 +114,7 @@
 @media (prefers-reduced-motion: reduce) {
   .header::after, .cardHeader::after, .grabberBar, .close { transition: none; }
 }
+
+/* Trak (TRAK-1083): a pop-up over a layer that fills the screen (a report's story, z 60, above the page header and the
+   rail): on its level, so what opened last is on top, and a menu inside it (60) still opens over it. */
+.overlay.overScreen, .sheet.overScreen, .cardFrame.overScreen { z-index: 60; }

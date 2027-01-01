@@ -21,7 +21,7 @@ import { AnswerButton } from './AnswerButton'
 
 /** TRAK-1006: "Play It Right: First touch", the topic in the reader's language, while its row isn't in yet. Its own piece,
  *  so only homework loads the topics. */
-function HomeworkTitle({ title }: { title: string }) {
+export function HomeworkTitle({ title }: { title: string }) {
   const { language } = useLanguage()
   return <>{topicTitle(title, useCurriculum(language !== 'en').data)}</>
 }

@@ -59,9 +59,9 @@ beforeEach(() => {
 })
 afterEach(async () => { cleanup(); await i18n.changeLanguage('en') })
 
-async function openPlayItRight() {
+async function openHomework() {
   renderApp('/coach/tasks')
-  await userEvent.click(within(await screen.findByRole('group', { name: 'What' })).getByRole('button', { name: 'Play It Right' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Send homework' }))
 }
 const toPlayer = async (player: string) => {
   await userEvent.click(screen.getByRole('combobox', { name: 'To' }))
@@ -74,7 +74,7 @@ const why = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Why it 
 
 describe('TRAK-1003: a coach sends a topic', { timeout: 20_000 }, () => {
   it('sends the squad one of its week\'s four, with its rounds and its line', async () => {
-    await openPlayItRight()
+    await openHomework()
     const radios = await offered('This week\'s topics')
     expect(names(radios)).toEqual(['tec05', 'tac01', 'phy01', 'att02'].map(name))
     // The first is selected, with its line; the old parts are gone.
@@ -98,7 +98,7 @@ describe('TRAK-1003: a coach sends a topic', { timeout: 20_000 }, () => {
 
   it('offers one player the three of their objective, and sends the line as the coach left it', async () => {
     squad({ goals: [{ id: 'o-1', squad_player_id: 'sp-1', title: objectives.libDefender0, source: 'library', season_objective_id: null, created_at: '2026-09-01T10:00:00Z', status: 'open', retired_at: null, slot: 1 }] })
-    await openPlayItRight()
+    await openHomework()
     await toPlayer('Angelos Charisteas')
     const radios = await offered(`For the objective: ${objectives.libDefender0}`)
     expect(names(radios)).toEqual(fits.libDefender0.map(fit => name(fit.topic)))
@@ -117,14 +117,14 @@ describe('TRAK-1003: a coach sends a topic', { timeout: 20_000 }, () => {
 
   it('gives a player whose objective is in the coach\'s own words this week\'s topics', async () => {
     squad({ goals: [{ id: 'o-1', squad_player_id: 'sp-1', title: 'Talk to your full-back all game', source: 'own', season_objective_id: null, created_at: '2026-09-01T10:00:00Z', status: 'open', retired_at: null, slot: 1 }] })
-    await openPlayItRight()
+    await openHomework()
     await toPlayer('Angelos Charisteas')
     expect(names(await offered('This week\'s topics'))).toEqual(['tec05', 'tac01', 'phy01', 'att02'].map(name))
   })
 
   it('switches off a topic whose day hasn\'t passed and selects the next, with no line when the coach clears it', async () => {
     squad({ open: [{ part: 'tec05', squad_player_id: null }] })
-    await openPlayItRight()
+    await openHomework()
     const radios = await offered('This week\'s topics')
     expect(radios[0]).toBeDisabled()
     expect(radios[0]!.closest('label')).toHaveTextContent('Technical, already sent')
@@ -141,7 +141,7 @@ describe('TRAK-1003: a coach sends a topic', { timeout: 20_000 }, () => {
     // The sixth week of the season; Traianos is nine on the academy's roster.
     squad({ plan: [{ id: 'plan-1', squad: 'U16', starts_on: day(-35), ends_on: day(200), unshared_parts: [], unshared_players: [] }],
       born: [{ squad_player_id: 'sp-2', date_of_birth: years(9) }] })
-    await openPlayItRight()
+    await openHomework()
     expect(names(await offered('This week\'s topics'))).toEqual(['phy11', 'att08'].map(name))
     // Angelos, 15, gets all four of the week.
     await toPlayer('Angelos Charisteas')
@@ -150,7 +150,7 @@ describe('TRAK-1003: a coach sends a topic', { timeout: 20_000 }, () => {
 
   it('All topics: what one player can be sent, by station; one that can\'t go says why; a topic picked is selected with its idea', async () => {
     squad({ open: [{ part: 'phy01', squad_player_id: null }] })
-    await openPlayItRight()
+    await openHomework()
     await toPlayer('Angelos Charisteas')
     await offered('This week\'s topics')
     await userEvent.click(screen.getByRole('button', { name: 'All topics' }))
@@ -172,7 +172,7 @@ describe('TRAK-1003: a coach sends a topic', { timeout: 20_000 }, () => {
   })
 
   it('Read the topic: all of it, every round with the best answer', async () => {
-    await openPlayItRight()
+    await openHomework()
     await offered('This week\'s topics')
     await userEvent.click(screen.getByRole('button', { name: 'Read the topic' }))
     const sheet = within(await screen.findByRole('dialog', { name: name('tec05') }))
@@ -186,7 +186,7 @@ describe('TRAK-1003: a coach sends a topic', { timeout: 20_000 }, () => {
 
   it('says why when the database refuses a third homework that week', async () => {
     refuse = 'This squad has two homework items that week'
-    await openPlayItRight()
+    await openHomework()
     await offered('This week\'s topics')
     await pickDate(userEvent.setup(), 'Due', localTodayISO())
     await userEvent.click(screen.getByRole('button', { name: 'Send' }))

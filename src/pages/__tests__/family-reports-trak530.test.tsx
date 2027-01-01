@@ -10,7 +10,7 @@ import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../tests/support/render-app'
 import { signInAs } from '../../../tests/support/session'
 import { server } from '../../../tests/msw/server'
-import { rpc, rpcRows, table, SUPABASE_URL } from '../../../tests/msw/supabase'
+import { rpc, rpcRows, table, SUPABASE_URL, reportCoachName } from '../../../tests/msw/supabase'
 
 let n = 0
 let READER = { id: 'reader-530' }
@@ -77,7 +77,7 @@ beforeEach(() => {
   events = []
   server.use(
     table('squad_players', [{ id: 'sq-530', coach_user_id: COACH }]),
-    table('coach_assessments', [ASSESSMENT]), table('recognition_awards', []), table('matches', []),
+    reportCoachName(() => 'Carlo Ancelotti'), table('coach_assessments', [ASSESSMENT]), table('recognition_awards', []), table('matches', []),
     table('game_for_family', []), table('game_review_for_family', []), table('event_absences', []),
     table('notification_settings', []), table('player_parent_links', []),
     reports('report_for_player'), reports('report_for_family'),

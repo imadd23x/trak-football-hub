@@ -5,7 +5,7 @@ import { Ask } from '@/components/player/play-it-right/parts'
 import { BODY, answerShape, toTitle, useShown, useShuffled } from '@/components/player/play-it-right/round'
 import { RowButton, TextButton } from '@/components/trak/standard'
 import { useTranslation } from '@/lib/i18n'
-import type { Decision, MomentKey } from '@/lib/match-moments'
+import { MOMENT_PITCHES, type Decision, type MomentKey } from '@/lib/match-moments'
 import { MomentPitch } from './MomentPitch'
 import { Question } from './Question'
 
@@ -25,7 +25,7 @@ export function MatchMoment({ moment, title, decision, onDecide }: {
   const outcome = useShown<HTMLDivElement>(now)
   const decide = (choice: Decision | null) => { onDecide(choice); setNow(!!choice); if (!choice) toTitle() }
   return <Question over={t('reflection:matchMoment')} title={title}>
-    <MomentPitch moment={moment} answered={!!decision} />
+    <MomentPitch pitch={MOMENT_PITCHES[moment]} answered={!!decision} />
     {!decision ? <>
       <Ask>{words.ask}</Ask>
       <ul aria-label={words.ask} className="m-0 grid list-none gap-2 p-0">

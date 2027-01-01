@@ -96,7 +96,7 @@ describe('TRAK-1077: the story on a laptop and a tablet', () => {
     const cover = (await screen.findByRole('heading', { name: 'Your game, Lamine.' })).closest('section')!
     await user.click(within(cover).getByRole('button', { name: /Start my story/ }))
     expect(at()).toBe('progress')
-    expect(screen.getByRole('heading', { name: 'Progress', level: 2 })).toHaveAttribute('id', 'story-lead')
+    expect(screen.getByRole('heading', { name: 'Work rate', level: 2 })).toHaveAttribute('id', 'story-lead')
     expect(within(chapters).getByRole('button', { name: 'Progress' })).toHaveAttribute('aria-current', 'step')
     expect(within(chapters).getByRole('list')).toHaveAccessibleName('Step 2 of 6')
     // Matchdays says its name once, beside the matches.

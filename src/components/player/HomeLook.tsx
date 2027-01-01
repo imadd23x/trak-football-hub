@@ -1,36 +1,27 @@
-import { useRef, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { differenceInCalendarDays, format, parseISO } from 'date-fns'
-import { ChartLine, ChevronRight, ClipboardCheck, Clock, Eye, MapPin, Shirt } from 'lucide-react'
-import { toast } from 'sonner'
+import { ChevronRight, Clock, MapPin, Shirt } from 'lucide-react'
 import { fetchOwnAbsences } from '@/components/trak/WeekStrip'
-import { TaskCard } from '@/components/trak/TaskCard'
-import { CantMakeItButton } from '@/components/parent/CantMakeIt'
+import { CantMakeItButton, UndoCantMakeIt, closed } from '@/components/parent/CantMakeIt'
 import { EventHero, YourJob, HERO_PILL } from '@/components/player/EventPopUpLook'
 import { ScoreTop, YouCard } from '@/components/player/MatchesLook'
-import { EventRow } from '@/components/player/EventRow'
+import { EventRow, absentWords } from '@/components/player/EventRow'
 import { EVENT_LIST } from '@/components/trak/standard/EventRow'
 import { ObjectivePath } from '@/components/player/ObjectivePath'
 import { useTrainingAttendance } from '@/components/player/SeasonSoFar'
 import { Section } from '@/components/player/Section'
 import { SectionLabel } from '@/components/trak/standard/SectionLabel'
+import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { useOwnSlots, useSharedPlan, useSharedRoles } from '@/lib/games/shared-plans'
-import { wasOpened } from '@/lib/games/news'
 import { dayInZone } from '@/lib/evaluation'
 import { objectiveSteps, useMySeason } from '@/lib/my-season'
 import { localTodayISO } from '@/lib/event-time'
 import { matchDay, seasonTotals, usePlayerMatches, type PlayerMatch } from '@/lib/player-matches'
-import { reportDate, useFamilyReports } from '@/lib/player-report'
-import { newerThanReport, useLatestAssessment } from '@/lib/player-assessment'
 import { meetText, useReportsOwnAbsence, type PlayerEvent } from '@/lib/player-events'
 import { shownEventKit, slotKitWord } from '@/lib/kit-templates'
 import { venueParts } from '@/lib/venue-link'
-import { HomeworkRow, useRunningHomework } from '@/components/player/Homework'
-import { doneThisWeek } from '@/lib/training/library/homework'
-import { fromCoach, taskGroup, tasksToShow, useAnswerTask, useMyTasks, type MyTask } from '@/lib/tasks'
-import { useOnline } from '@/lib/online'
-import { useSeenMarks } from '@/lib/seen-marks'
 import { updatedWords } from '@/components/trak/UpdatedBadge'
 import { dateLocale, useTranslation } from '@/lib/i18n'
 import type { Progress } from '@/lib/objective-progress'
@@ -40,8 +31,7 @@ import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
 /* TRAK-736 (Player look 13/15, index TRAK-723): Home in the player look, answering "what's next for me?" first. The
    parts, in this order on phone and laptop (L13): the next match on the stadium photo (else the next event of any kind
    on its own photo; nothing with no event), Today or Tonight's other events as slice 5's rows, This week (the strip,
-   its key and the chosen day's rows), the consent and parent invite cards, From Coach (an unopened report and the
-   tasks waiting, newest first), Working on (the open objectives' paths) and Your season (four counts in kit
+   its key and the chosen day's rows), the consent and parent invite cards, From Coach (FromCoach.tsx), Working on (the open objectives' paths) and Your season (four counts in kit
    lettering). The face, name and level block leaves Home: the top bar and the card carry them. */
 
 export const eventPath = (event: { id: string }) => `/player/events/${encodeURIComponent(event.id)}`
@@ -76,8 +66,9 @@ export function useEventRows(childId: string, events: PlayerEvent[], part: strin
 
 /** The lead: the event's photo, how far off it is on the academy's clock, the day and start in kit lettering, and for
  *  a match the player's place, Game plan once the plan is shared, and Can't make it. TRAK-737: on matchday, Directions
- *  in Can't make it's place (it stays in the event's pop-up). */
-export function HomeLead({ event, childId, zone, matchday }: { event: PlayerEvent; childId: string; zone: string; matchday?: boolean }) {
+ *  in Can't make it's place (it stays in the event's pop-up). TRAK-1091: Matches shows the same card, with `children`
+ *  after the buttons; once the player can't make it, the card says so, with Undo. */
+export function HomeLead({ event, childId, zone, matchday, children }: { event: PlayerEvent; childId: string; zone: string; matchday?: boolean; children?: ReactNode }) {
   const { t } = useTranslation()
   const self = useReportsOwnAbsence(childId)
   const plan = useSharedPlan(event, childId, true)
@@ -102,7 +93,12 @@ export function HomeLead({ event, childId, zone, matchday }: { event: PlayerEven
       className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink/15 px-5 text-body font-medium text-ink hover:bg-ink/25 focus-visible:ring-2 focus-visible:ring-primary">
       <MapPin size={16} aria-hidden="true" />{t('common:directions')}
     </a>
-      : self && absence.data && <CantMakeItButton event={{ ...event, absent: absence.data.has(event.id) }} child={{ id: childId, name: 'you' }} self />}
+      : absence.data?.has(event.id) ? !closed(event) && <>
+        <StatusPill tone="fact" size="sm">{absentWords(absence.data.get(event.id) ?? null)}</StatusPill>
+        {self && <UndoCantMakeIt event={event} child={{ id: childId }} label={t('common:undoAnswer')} />}
+      </>
+      : self && absence.data && <CantMakeItButton event={event} child={{ id: childId, name: 'you' }} self />}
+    {children}
   </EventHero>
 }
 
@@ -166,128 +162,6 @@ export function WeekDayRows({ childId, events, changed }: { childId: string; eve
   const row = useEventRows(childId, events, 'week-day', changed)
   return events.length ? <div className="px-4 pb-4 laptop:px-5 laptop:pb-5"><ul className={EVENT_LIST}>{events.map(event => <li key={event.id}>{row(event)}</li>)}</ul></div>
     : <p className="m-0 px-5 pb-5 text-caption text-ink-3">{t('coachHome:nothingPlanned')}</p>
-}
-
-type Waiting = { at: string; key: string; node: ReactNode; /** Still waits for an answer here (Done, Got it). */ asks?: boolean }
-
-/** Open, at the right of a row. */
-export const OPEN_PILL = 'inline-flex min-h-9 items-center rounded-full bg-ink px-4 text-caption font-medium text-surface'
-
-/** One thing waiting, as it is drawn: its icon, what it is, a line under it, and its button. The welcome's preview shows
- *  invented ones, and the parts below too (TRAK-1051). */
-export function WaitingRow({ icon, title, line, children }: { icon: ReactNode; title: string; line: string; children: ReactNode }) {
-  return <div className="flex items-center gap-3 px-5 py-4">
-    <span aria-hidden="true" className="grid size-10 flex-none place-items-center rounded-xl bg-raised text-ink-2">{icon}</span>
-    <span className="grid min-w-0 flex-1">
-      <span className="text-body font-medium text-ink">{title}</span>
-      <span className="text-caption text-ink-3">{line}</span>
-    </span>
-    {children}
-  </div>
-}
-
-/** One that opens elsewhere: Open. */
-function OpenRow({ to, label, ...row }: { icon: ReactNode; title: string; line: string; to: string; label: string }) {
-  const { t } = useTranslation()
-  return <WaitingRow {...row}>
-    <Link to={to} aria-label={`${t('coachHome:open')}: ${label}`} className={`${OPEN_PILL} hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary`}>
-      {t('coachHome:open')}
-    </Link>
-  </WaitingRow>
-}
-
-/** "From Coach Sam", with how many wait. */
-export function WaitingLabel({ id, count, children }: { id?: string; count: number; children: ReactNode }) {
-  const { t } = useTranslation()
-  return <SectionLabel id={id}><span className="inline-flex items-center gap-2">
-    {children}
-    <span aria-label={t('common:waitingCount', { count })} className="grid min-w-5 place-items-center rounded-full bg-ink px-1.5 text-note font-semibold tracking-normal text-surface">
-      {count}
-    </span>
-  </span></SectionLabel>
-}
-
-/** TRAK-737: the newest match's Coach's Evaluation, while unopened, for a player who played and when the coach wrote
- *  one (the pop-up shows the same: the job, what was asked, the note). Opened in the match's pop-up (Matches' New). */
-const unopenedEvaluation = (childId: string, latest: PlayerMatch | undefined) =>
-  latest?.played && (latest.job?.trim() || latest.against_expectation || latest.note?.trim())
-    && !wasOpened(childId, childId, 'review', latest.event_id, new Date(0).toISOString()) ? latest : null
-
-/** What the coach sent that's waiting, newest first: the latest report while unopened, a newer standalone assessment
- *  until My card has shown it (TRAK-974), the newest match's Coach's Evaluation while unopened (TRAK-737), the tasks not
- *  answered yet and the homework not done for this week (TRAK-827). The questions on joining are Home's card (TRAK-1049).
- *  A task answered here stays, with its Undo, until the tasks change or Home opens again (as My tasks keeps it). With
- *  nothing waiting, nothing. */
-export function FromCoach({ childId }: { childId: string }) {
-  // TRAK-681 fix 11: draw again when what was seen arrives from the account.
-  useSeenMarks()
-  const { t } = useTranslation()
-  const reports = useFamilyReports(childId, true)
-  const assessment = useLatestAssessment(childId)
-  const evaluation = unopenedEvaluation(childId, usePlayerMatches(childId).data?.[0])
-  const tasks = useMyTasks()
-  const answer = useAnswerTask()
-  const online = useOnline()
-  const now = Date.now()
-  // TRAK-819: a Remind for the self-reflection is Home's card, not a second row here.
-  const all = tasksToShow(tasks.data ?? [], now).filter(task => task.source_type !== 'reflection')
-  const { running, today } = useRunningHomework()
-  // Homework comes from the squad's coach.
-  const coach = useMySeason().data?.coach_name
-  // The tasks and homework waiting when the list last changed; one answered or done since keeps its place.
-  const ids = [...all.map(task => task.task_id), ...running.map(h => h.id)].sort().join(',')
-  const kept = useRef<{ ids: string; waiting: Set<string> }>()
-  if (kept.current?.ids !== ids) kept.current = { ids, waiting: new Set([...all.filter(task => taskGroup(task, now) !== 'answered').map(task => task.task_id),
-    ...running.filter(h => doneThisWeek(h, today) < h.per_week).map(h => h.id)]) }
-  const waiting = all.filter(task => kept.current!.waiting.has(task.task_id))
-  const homework = running.filter(h => kept.current!.waiting.has(h.id))
-  const latest = reports.data?.[0]
-  const fresh = latest && !wasOpened(childId, childId, 'report', latest.evaluation_id, latest.sent_at) ? latest : null
-  // TRAK-974: a standalone assessment newer than the latest report, until My card (or its own page) has shown it.
-  const shown = newerThanReport(assessment.data, latest?.sent_at)
-  const newAssessment = shown && reports.data && !wasOpened(childId, childId, 'evaluation', shown.id, shown.published_at) ? shown : null
-  const send = (task: MyTask, undo: boolean) => answer.mutate({ taskId: task.task_id, undo }, { onError: () => toast(t('common:taskDidntSave')) })
-  const items: Waiting[] = [
-    ...(fresh ? [{ at: fresh.sent_at, key: `report-${fresh.evaluation_id}`, node: <OpenRow icon={<ChartLine size={18} />}
-      title={t('common:yourNewReport')} line={format(parseISO(fresh.report.report_day), 'EEE d MMM', { locale: dateLocale() })}
-      to={`/player/development/reports/${encodeURIComponent(fresh.evaluation_id)}`}
-      label={t('common:reportOn', { date: reportDate(fresh.report.report_day) })} /> }] : []),
-    ...(newAssessment ? [{ at: newAssessment.published_at, key: `assessment-${newAssessment.id}`, node: <OpenRow icon={<ClipboardCheck size={18} />}
-      title={t('common:yourNewAssessment')} line={format(parseISO(newAssessment.published_at), 'EEE d MMM', { locale: dateLocale() })}
-      to="/player/card#assessment" label={t('common:assessmentOn', { date: format(parseISO(newAssessment.published_at), 'd MMM', { locale: dateLocale() }) })} /> }] : []),
-    ...(evaluation ? [{ at: evaluation.published_at, key: `evaluation-${evaluation.event_id}`, node: <OpenRow icon={<Eye size={18} />}
-      title={t('common:evaluationIsIn')}
-      line={evaluation.opponent ? t('common:howYouDidAgainst', { opponent: evaluation.opponent }) : matchDay(evaluation, 'EEE d MMM')}
-      to={`/player/matches/${encodeURIComponent(evaluation.event_id)}`} label={t('common:coachsEvaluation')} /> }] : []),
-    ...waiting.map(task => ({ at: task.sent_at, key: `task-${task.task_id}`,
-      asks: !task.answered || task.outdated,
-      node: <TaskCard task={task} offline={!online} line={false} onAnswer={undo => send(task, undo)} /> })),
-    ...homework.map(h => ({ at: h.starts_on, key: `homework-${h.id}`, asks: doneThisWeek(h, today) < h.per_week, node: <HomeworkRow homework={h} today={today} line={false} /> })),
-  ].sort((a, b) => b.at.localeCompare(a.at))
-  if (!items.length) return null
-  // TRAK-984: the first row still to answer has Home's main button; the rows under it are pine.
-  const next = items.findIndex(item => item.asks)
-  const names = [...new Set([fresh?.coachName, newAssessment?.coach, evaluation?.coach_name, ...waiting.map(task => task.coach_name), homework.length ? coach : undefined].map(name => name?.trim()).filter(Boolean))]
-  const heading = names.length > 1 ? t('common:fromYourCoaches') : fromCoach(names[0])
-  return <section data-from-coach="" aria-labelledby="home-from-coach" className="arc grid gap-3">
-    <WaitingLabel id="home-from-coach" count={items.length}>{heading}</WaitingLabel>
-    <ul className={`m-0 list-none divide-y divide-line overflow-hidden p-0 ${CARD_EDGE}`}>
-      {items.map((item, index) => <li key={item.key} className={index === next ? undefined : 'pine-buttons'}>{item.node}</li>)}
-    </ul>
-  </section>
-}
-
-/** TRAK-1020: whether homework from the coach waits in From Coach. Homework done on this visit keeps its row there, so
- *  this stays true for the visit too, and what sits under it doesn't move. */
-export function useHomeworkWaiting() {
-  const { running, today } = useRunningHomework()
-  const tasks = useMyTasks().data ?? []
-  const now = Date.now()
-  const waiting = running.some(h => doneThisWeek(h, today) < h.per_week)
-    || tasksToShow(tasks, now).some(task => task.source_type === 'play_it_right' && taskGroup(task, now) !== 'answered')
-  const [waited, setWaited] = useState(waiting)
-  if (waiting && !waited) setWaited(true)
-  return waiting || waited
 }
 
 /** An open objective, as it is drawn: its name and its path. */

@@ -11,7 +11,7 @@ import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
-import { rpc, rpcRows, table, SUPABASE_URL } from '../../../../tests/msw/supabase'
+import { rpc, rpcRows, table, SUPABASE_URL, reportCoachName } from '../../../../tests/msw/supabase'
 import { storySteps, withEntry, type PlayerReport, type ReportAssessment } from '@/lib/player-report'
 
 const four = (day: string, technical: number, tactical: number, physical: number, attitude: number): ReportAssessment =>
@@ -68,7 +68,7 @@ describe('TRAK-823: the player reads it as a story', () => {
     common([{ id: 'p', user_id: me.id, role: 'player', full_name: 'Pedri González' }])
     server.use(
       table('player_details', [{ current_club: null, age_group: 'U16' }]),
-      table('matches', []), table('coach_assessments', []), table('game_for_family', []), table('game_review_for_family', []),
+      table('matches', []), reportCoachName(() => 'Xabi Alonso'), table('coach_assessments', []), table('game_for_family', []), table('game_review_for_family', []),
       table('game_for_player', []), table('event_absences', []), table('player_reflections', []),
       rpcRows('child_events', []), rpcRows('child_training_attendance', [{ attended: 0, total: 0 }]), rpcRows('child_training_plan', []),
       rpc('family_training_history', () => []), rpc('get_player_invites_for_current_user', () => []), rpcRows('matches_for_player', []),
@@ -83,8 +83,8 @@ describe('TRAK-823: the player reads it as a story', () => {
     expect(await within(pop).findByRole('list', { name: 'Step 1 of 5' }, { timeout: 8000 })).toBeInTheDocument()
     expect(within(pop).getByRole('heading', { level: 2, name: 'Your game, Pedri.' })).toBeInTheDocument()
     fireEvent.click(within(pop).getByRole('button', { name: 'Start my story' }))
-    expect(await within(pop).findByRole('heading', { level: 2, name: 'Your progress' })).toBeInTheDocument()
-    expect(within(pop).getByText('Report period 26 Oct to 6 Dec')).toBeInTheDocument()
+    // TRAK-1078: Progress leads with the area showing; the report period is Overview's.
+    expect(await within(pop).findByRole('heading', { level: 2, name: 'Technical' })).toBeInTheDocument()
     // TRAK-843: the coach's report's tiles and chart, without the overall (the story's first step).
     const bands = within(pop).getByRole('tablist', { name: 'Rating bands' })
     expect(within(bands).getAllByRole('tab').map(tab => tab.textContent)).toEqual([
@@ -94,21 +94,23 @@ describe('TRAK-823: the player reads it as a story', () => {
     expect(within(pop).queryByText('Then and now')).toBeNull()
 
     fireEvent.click(within(pop).getByRole('button', { name: 'Training' }))
-    const objectives = (await within(pop).findByRole('heading', { level: 2, name: 'Your objectives' })).closest('section')!
+    const objectives = (await within(pop).findByRole('heading', { level: 3, name: 'Your objectives' })).closest('section')!
     expect(within(objectives).getByRole('img', { name: /^Coach Xabi Alonso: Scan before you receive: On track/ })).toBeInTheDocument()
     expect(within(objectives).getByRole('img', { name: /^You: Scan before you receive: Some progress/ })).toBeInTheDocument()
-    // No word of his yet: the coach's path alone, and it was his own choice.
-    expect(within(objectives).getByRole('img', { name: /^Play forward on the half-turn: Not yet/ })).toBeInTheDocument()
+    // No word of his yet: the coach's path alone, and it was his own choice. TRAK-1080: it opens on a tap.
+    fireEvent.click(within(objectives).getByRole('button', { name: /Play forward on the half-turn/ }))
+    expect(within(objectives).getByRole('img', { name: /^Coach Xabi Alonso: Play forward on the half-turn: Not yet/ })).toBeInTheDocument()
     expect(within(objectives).getAllByText('Your choice')).toHaveLength(1)
 
     fireEvent.click(within(pop).getByRole('button', { name: 'Coach’s note' }))
     expect(await within(pop).findByText('Brave on the ball all month.')).toBeInTheDocument()
 
     fireEvent.click(within(pop).getByRole('button', { name: 'Up next' }))
-    const next = (await within(pop).findByRole('heading', { level: 2, name: 'Next period’s objectives' })).closest('section')!
-    expect(within(next).getByText('7 Dec to 17 Jan')).toBeInTheDocument()
+    // TRAK-1081: Up next is one page: its dates, then the objectives under their own heading, the new one marked.
+    const next = (await within(pop).findByRole('heading', { level: 2, name: 'Up next' })).closest('section')!
+    expect(within(next).getByText('Next period: 7 Dec to 17 Jan')).toBeInTheDocument()
     const list = within(next).getByRole('list', { name: 'Next period’s objectives' })
-    expect(within(list).getAllByRole('listitem').map(li => li.textContent)).toEqual(['Scan before you receive', 'Win the first headerYour choice'])
+    expect(within(list).getAllByRole('listitem').map(li => li.textContent)).toEqual(['Scan before you receive', 'Win the first headerNewYour choice'])
     expect(within(pop).getByRole('button', { name: 'Full report' })).toBeInTheDocument()
   }, 20_000)
 
@@ -157,9 +159,10 @@ describe('TRAK-827: the story shows the homework', () => {
     for (let i = 0; i < 3; i++) fireEvent.keyDown(window, { key: 'ArrowRight' })
     expect(await within(pop).findByText('Brave on the ball all month.')).toBeInTheDocument()
     fireEvent.keyDown(window, { key: 'ArrowRight' })
-    const homework = (await within(pop).findByRole('heading', { level: 2, name: 'Homework' })).closest('section')!
-    expect(within(homework).getByRole('list', { name: 'Homework' })).toHaveTextContent('PhysicalHop and stick2× a week until Sun 17 Jan')
-    expect(within(pop).getByRole('heading', { level: 2, name: 'Next period’s objectives' })).toBeInTheDocument()
+    // TRAK-1081: under Home practice on the Up next page, then the objectives.
+    expect(await within(pop).findByRole('heading', { level: 3, name: 'Home practice' })).toBeInTheDocument()
+    expect(within(pop).getByRole('list', { name: 'Homework' })).toHaveTextContent('PhysicalHop and stick2× a week until Sun 17 Jan')
+    expect(within(pop).getByRole('heading', { level: 3, name: 'Next period’s objectives' })).toBeInTheDocument()
   }, 20_000)
 })
 
@@ -190,12 +193,12 @@ describe('TRAK-823: a parent reads the same report', () => {
     expect(within(ratings).getByRole('img', { name: /, season so far: 25 Oct \w+, 6 Dec \w+$/ })).toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'Overall' })).toHaveTextContent(/^OverallGoodUp from Steady$/)
     expect(screen.queryByRole('region', { name: 'Then and now' })).toBeNull()
-    const objectives = screen.getByRole('region', { name: 'Objectives' })
+    const objectives = screen.getByRole('region', { name: 'Training' })
     expect(within(objectives).getByRole('img', { name: /^Pedri: Scan before you receive: Some progress/ })).toBeInTheDocument()
     expect(within(objectives).getByText('Pedri’s choice')).toBeInTheDocument()
     // TRAK-852 (Imad, 16 Dec; fault F4): a quiet chip, where it was blue. TRAK-967: a Mist fact pill.
     expect(within(objectives).getByText('Pedri’s choice').closest('[data-status]')).toHaveAttribute('data-status', 'fact')
-    const next = screen.getByRole('region', { name: 'Next period’s objectives' })
+    const next = screen.getByRole('region', { name: 'Up next' })
     expect(within(next).getByText('7 Dec to 17 Jan')).toBeInTheDocument()
     expect(within(next).getByText('Win the first header')).toBeInTheDocument()
   }, 20_000)

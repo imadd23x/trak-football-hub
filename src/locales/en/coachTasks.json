@@ -1,8 +1,7 @@
 {
   "sendTask": "Send a task",
-  "sendWhat": "What",
-  "kindTask": "Task",
-  "kindPlayItRight": "Play It Right",
+  "sendHomework": "Send homework",
+  "writeTask": "Write a task",
   "thisWeeksTopics": "This week's topics",
   "forObjective": "For the objective: {{objective}}",
   "areaSent": "{{area}}, already sent",

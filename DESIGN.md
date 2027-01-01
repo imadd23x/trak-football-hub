@@ -76,7 +76,9 @@ What that means here:
 - **Fast and familiar.** Every tap answers at once (`feedback-and-loading.md`). Basic tasks follow the pattern
   people know from other apps (`navigation-and-basics.md`). Trak is original in reports, assessments, objectives,
   the match plan and its evaluation, the player's card and badges. Kit lettering, the shirt badge, the pitch and
-  the event photos carry Trak's character. Everything else stays plain.
+  the event photos carry Trak's character. Everything else stays plain. The report palette (`report-*`, TRAK-1108)
+  is used only inside a report's story, the player card inside a report and the Full report
+  (`docs/design-system/colour-and-type.md`, "Reports").
 
 ## §2 References
 

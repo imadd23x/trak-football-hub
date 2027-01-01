@@ -83,7 +83,7 @@ stands alone or starts a row, such as the time at the start of a schedule row. F
 
 ### Sizes
 
-Eight named text sizes and three kit-lettering sizes (Imad, 23 Dec). No `text-[Npx]`. Nothing under 12 px. Picture:
+Eight named text sizes and three kit-lettering sizes (Imad, 23 Dec), and a report's two headline sizes (TRAK-1108). No `text-[Npx]`. Nothing under 12 px. Picture:
 [text sizes](pictures/text-sizes.png).
 
 | Name | Size | Style | For |
@@ -99,6 +99,8 @@ Eight named text sizes and three kit-lettering sizes (Imad, 23 Dec). No `text-[N
 | `font-kit kit-row` | 22 px | kit lettering | a time or a score in a list |
 | `font-kit kit-card` | 44 px | kit lettering | a figure on a card or a tile |
 | `font-kit kit-hero` | 88 px | kit lettering | a figure on a photo, a player's level |
+| `font-kit kit-headline` | 35–66 px on a phone, 60–95 px from 740 px wide | kit lettering in capitals, lines at 0.99 | a report chapter's headline (see "Reports") |
+| `font-kit kit-cover` | 62–97 px on a phone, 82–128 px from 740 px wide | kit lettering in capitals, lines at 0.94 | a report's cover, on Overview |
 
 The names are set once, in `tailwind.config.ts` (TRAK-980). `font-kit` gives the letters and a `kit-` name gives their
 size, so kit lettering always has both. `text-sizes-trak980.test.ts` fails on any other size, in a class or in a
@@ -151,3 +153,43 @@ own colours in `src/index.css`.
 
 A look changes colours only (TRAK-984): the font, the sizes, the corners and the pieces are Trak's in all eight. The
 main button is a pill in the look's colour. `e2e/player-look-colours-trak984.spec.ts` compares every player page.
+
+## Reports
+
+A player report has a palette of its own (Tarek, 1 Jan 2027; TRAK-1108, index TRAK-1107), from the report mockup in
+[mockups/player-report](mockups/player-report/). It is used only inside a report's story, the player card inside a
+report and the Full report. Every other screen keeps the role tokens above.
+
+**The same in every look.** The report tokens are set once, in the base `:root` of `src/index.css`, and no player look
+redefines them: a report reads the same in Dark and Light and in all four themes. `design-standard-tokens.test.ts`
+pins the values, checks the contrast below and fails if a look sets one.
+
+| Tailwind | Token | Role | Value |
+|---|---|---|---|
+| `report-pine` → `report-pine-2` | `--t-report-pine`, `--t-report-pine-2` | Overview's canvas, a gradient from one to the other | #103D2F (16 61 47) → #1A543D (26 84 61) |
+| `report-mint` | `--t-report-mint` | Progress's canvas | #ADEACB (173 234 203) |
+| `report-sky` | `--t-report-sky` | Matchdays' canvas | #B5DBFA (181 219 250) |
+| `report-peach` | `--t-report-peach` | Training's canvas | #FFD8B5 (255 216 181) |
+| `report-iris` | `--t-report-iris` | the Coach's note canvas | #D6C5F9 (214 197 249) |
+| `report-lime` | `--t-report-lime` | Up next's canvas; the player's name on Overview | #D9FC81 (217 252 129) |
+| `report-paper` | `--t-report-paper` | cards on a chapter; words and the shirt's letters on pine | cream #FFFBED (255 251 237) |
+| `report-ink` | `--t-report-ink` | words on a chapter colour and on paper | pine #143D30 (20 61 48) |
+| `report-deep` | `--t-report-deep` | the shirt letters' outline and hard shadow | #0F2E24 (15 46 36) |
+| `report-orange` | `--t-report-orange` | Overview's kicker mark | #FF6B35 (255 107 53) |
+| `report-peach-mark` | `--t-report-peach-mark` | Training's kicker mark | #E8521D (232 82 29) |
+| `report-iris-mark` | `--t-report-iris-mark` | the Coach's note kicker mark | #5B4288 (91 66 136) |
+
+Progress, Matchdays and Up next take `report-ink` for their kicker mark. A kicker mark is decoration, never words.
+
+Contrast, all at least 4.5:1: `report-ink` on mint 8.9, sky 8.3, peach 9.0, iris 7.6, lime 10.5 and paper 11.7;
+`report-paper` on pine 11.7 and pine-2 8.5; `report-lime` on pine 10.5 and pine-2 7.6.
+
+**Headlines are capitals.** A chapter's headline is `font-kit kit-headline`, the cover's is `font-kit kit-cover`: kit
+lettering, extra-bold, tight lines, tracking −0.025em, balanced lines. The browser sets the capitals
+(`text-transform: uppercase`), never the code, so Greek capitals carry no accents: the app puts `lang="el"` on
+`<html>` in Greek, and "Το παιχνίδι σου" prints ΤΟ ΠΑΙΧΝΙΔΙ ΣΟΥ. Write the words in normal case in the translation
+files. The sizes follow the story's width (`cqw`), so the story sets `container-type: inline-size`; they step up from
+740 px. Big Shoulders has no Greek letters, so Greek falls back to the look's text font in extra-bold.
+
+**The shirt's letters** are cream (`report-paper`) with a `report-deep` outline and a hard `report-deep` shadow, a
+one-digit number stretched wide and two digits narrowed, as in the mockup ([Components](components.md), "Jersey").

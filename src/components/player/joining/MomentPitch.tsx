@@ -2,7 +2,7 @@ import { useId } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { MOMENT_PITCH as C } from '@/lib/fixed-colours'
 import { useTranslation } from '@/lib/i18n'
-import { MOMENT_PITCHES, type MomentKey } from '@/lib/match-moments'
+import type { MomentPitch as Pitch } from '@/lib/match-moments'
 import { usePlayerShirt } from '@/lib/player-shirt'
 
 /** The mown stripes, also over the grass beside the pitch where the box is wider than the drawing. */
@@ -13,11 +13,11 @@ const Player = ({ at: [x, y], fill }: { at: [number, number]; fill: string }) =>
 
 /** TRAK-1048: a match moment's half of a pitch, the goal at the top: you with your shirt number, both teams and the ball.
  *  Its words name the colours; the question under it says what is happening. `answered` adds the good choice's way.
- *  Never so high that a choice under it is off a phone or a laptop. */
-export function MomentPitch({ moment, answered }: { moment: MomentKey; answered: boolean }) {
+ *  Never so high that a choice under it is off a phone or a laptop. TRAK-1104: also a ready-made job's drawing. */
+export function MomentPitch({ pitch, answered }: { pitch: Pitch; answered: boolean }) {
   const { t } = useTranslation()
   const shirt = usePlayerShirt(useAuth().user?.id).data?.shirt
-  const { you: [x, y], opponents, mates, ball, pass, move } = MOMENT_PITCHES[moment]
+  const { you: [x, y], opponents, mates, ball, pass, move } = pitch
   const tip = `moment-tip-${useId().replace(/:/g, '')}`
   const way = { fill: 'none', stroke: C.edge, strokeWidth: 2.5, strokeDasharray: '6 4', markerEnd: `url(#${tip})` }
   const who = [[t('playItRight:you'), C.you], [t('playItRight:yourTeam'), C.mate], [t('playItRight:otherTeam'), C.opponent]]

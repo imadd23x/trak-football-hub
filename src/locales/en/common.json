@@ -348,6 +348,7 @@
   "wentBeyond": "Went beyond what we asked",
   "objectivesOnTrack": "Objectives on track",
   "noJobGiven": "No job given",
+  "jobIllustration": "Illustration, not from your match",
   "noMatchesPlayedYet": "No matches played yet",
   "jobSquare": "{{match}}, {{day}}: {{how}}",
   "awards": "Awards",

@@ -22,6 +22,7 @@ import type nav from '@/locales/en/nav.json'
 import type objectives from '@/locales/en/objectives.json'
 import type parked from '@/locales/en/parked.json'
 import type jobs from '@/locales/en/jobs.json'
+import type jobSteps from '@/locales/en/jobSteps.json'
 import type playItRight from '@/locales/en/playItRight.json'
 import type reflection from '@/locales/en/reflection.json'
 import type refusals from '@/locales/en/refusals.json'
@@ -59,6 +60,7 @@ declare module 'i18next' {
       objectives: typeof objectives
       parked: typeof parked
       jobs: typeof jobs
+      jobSteps: typeof jobSteps
       playItRight: typeof playItRight
       reflection: typeof reflection
       refusals: typeof refusals

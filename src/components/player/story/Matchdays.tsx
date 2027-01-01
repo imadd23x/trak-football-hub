@@ -1,16 +1,19 @@
-import { useState, type KeyboardEvent } from 'react'
+import { useId, useState, type KeyboardEvent } from 'react'
 import { CARD_EDGE, ResultMark, RowButton, SECTION_LABEL, StatusPill } from '@/components/trak/standard'
 import { StepHeading } from '@/components/player/story/StepHeading'
 import type { ChapterProps } from '@/components/player/story/chapters'
 import { matchResult, reportDate, type ReportMatch } from '@/lib/player-report'
-import { shownJob } from '@/lib/games/job-words'
+import { shownJob, type JobKey } from '@/lib/games/job-words'
+import { JOB_PITCHES, drawnJob } from '@/lib/games/job-drawings'
+import { MomentPitch } from '@/components/player/joining/MomentPitch'
 import { useTranslation } from '@/lib/i18n'
 
 /* TRAK-1079 (Player reports 6/12, index TRAK-1073): "What was my job and how did it go?", one match at a time. The
    period's matches as the report holds them (published evaluations, in date order) are tabs; the one selected shows
    its ticket: the team's result (date, home or away when known, opponent, the score and its result, or that the score
    wasn't recorded, never a 0–0). Under it, apart, the player's own part: his job, whether he did it and against what was
-   expected; or that he didn't play, with no evaluation. Only what the report holds: no moments, paths or replays.
+   expected; or that he didn't play, with no evaluation. Only what the report holds: no moments, paths or replays from the
+   match (TRAK-1104 draws a ready-made job, labelled as an illustration).
    "Did the job?" only where the copy holds it (TRAK-531). The tabs' arrow keys only move between matches, and a tap or
    a swipe on them never turns the chapter (data-no-swipe). */
 
@@ -56,7 +59,7 @@ export function Matchdays({ one, chapter, headed }: ChapterProps<'matchdays'>) {
     </div>}
     <div id={`${id}-ticket`} role={many ? 'tabpanel' : undefined} aria-labelledby={many ? `${id}-${m.event_id}` : undefined}
       className={`grid ${CARD_EDGE}`}>
-      <MatchTicket m={m} jobs={jobs} reader="player" />
+      <MatchTicket m={m} jobs={jobs} reader="player" sentAt={one.sent_at} />
     </div>
   </section>
 }
@@ -64,12 +67,14 @@ export function Matchdays({ one, chapter, headed }: ChapterProps<'matchdays'>) {
 /** TRAK-1084: one match's ticket, the story's and the full report's: the team's result, then apart the player's own
  *  part (his job and whether he did it where the copy holds them, against what was expected), or that he didn't play.
  *  Worded for its reader: "Your job" to the player; to the coach and the family, the player in the third person.
- *  `as` the opponent's heading level; `compact` a ticket inside a card. */
-export function MatchTicket({ m, jobs, reader, as: Heading = 'h3', compact = false }: {
-  m: ReportMatch; jobs: boolean; reader: 'coach' | 'player' | 'parent'; as?: 'h3' | 'h4'; compact?: boolean
+ *  `as` the opponent's heading level; `compact` a ticket inside a card. `sentAt`, when the report was sent: TRAK-1104's
+ *  drawing of a ready-made job shows only in the player's own copy of a report sent after it came. */
+export function MatchTicket({ m, jobs, reader, sentAt, as: Heading = 'h3', compact = false }: {
+  m: ReportMatch; jobs: boolean; reader: 'coach' | 'player' | 'parent'; sentAt?: string; as?: 'h3' | 'h4'; compact?: boolean
 }) {
   const { t } = useTranslation()
   const you = reader === 'player'
+  const drawn = you && jobs ? drawnJob(m.job, sentAt) : null
   const result = matchResult(m)
   const pad = compact ? 'p-4' : 'p-5 laptop:p-6'
   return <>
@@ -103,10 +108,26 @@ export function MatchTicket({ m, jobs, reader, as: Heading = 'h3', compact = fal
             <StatusPill tone={m.did_job === 'yes' ? 'done' : 'fact'}>{t(`coachMatches:didJob_${m.did_job}`)}</StatusPill>
           </div>)}
       </div>}
+      {drawn && <JobDrawing job={drawn} />}
       {m.against_expectation && <div className="flex flex-wrap items-center justify-between gap-2">
         <p className={LABEL}>{t('common:againstExpected')}</p>
         <StatusPill tone={m.against_expectation === 'above' ? 'good' : 'fact'}>{t(`coachMatches:against_${m.against_expectation}`)}</StatusPill>
       </div>}
     </div>}
   </>
+}
+
+const STEPS = [1, 2, 3] as const
+
+/** TRAK-1104: how a ready-made job looks, as a drawing and its steps, said first to be an illustration: never his match. */
+function JobDrawing({ job }: { job: JobKey }) {
+  const { t } = useTranslation()
+  const caption = useId()
+  return <figure aria-labelledby={caption} className="m-0 grid gap-3">
+    <figcaption id={caption} className={LABEL}>{t('common:jobIllustration')}</figcaption>
+    <MomentPitch pitch={JOB_PITCHES[job]} answered />
+    <ol className="m-0 grid list-decimal gap-1 pl-5 text-body text-ink-2">
+      {STEPS.map(n => <li key={n}>{t(`jobSteps:${job}_step${n}`)}</li>)}
+    </ol>
+  </figure>
 }

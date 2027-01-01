@@ -196,7 +196,7 @@ export function ReportBody({ report, name, sentAt, note, reader = 'coach', idp =
     {report.matches.length > 0 && part('matchdays', PitchIcon, t('common:chapterMatchdays'), null,
       <ul className="m-0 grid list-none gap-3 p-0 tablet:grid-cols-2 xl:grid-cols-3">
         {report.matches.map(m => <li key={m.event_id} className="grid content-start rounded-xl border border-line">
-          <MatchTicket m={m} jobs={jobs} reader={reader} as="h4" compact />
+          <MatchTicket m={m} jobs={jobs} reader={reader} sentAt={sentAt} as="h4" compact />
         </li>)}
       </ul>)}
     {parts.length > 0 && <div className="grid gap-4 laptop:grid-cols-2 laptop:[&>*:last-child:nth-child(odd)]:col-span-2">{parts}</div>}

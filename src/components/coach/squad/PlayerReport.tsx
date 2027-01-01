@@ -187,7 +187,7 @@ export function ReportBody({ report, name, sentAt, note, reader = 'coach', idp =
       </div>
       {line && <p className="m-0 text-body font-medium text-ink">{line}</p>}
     </article>}
-    {reader === 'player' ? <Overview one={{ report }} actions={null} />
+    {reader === 'player' ? <Overview one={{ report }} card />
       : (reader === 'parent' || bare) && line && <p className="m-0 text-heading font-medium text-ink">{line}</p>}
     <Tiles report={report} jobs={jobs} />
     <ReportBands report={report} overall={false}

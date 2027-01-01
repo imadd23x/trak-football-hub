@@ -428,6 +428,7 @@
   "myReports": "My reports",
   "yourGameName": "Your game, {{name}}.",
   "storyWelcome": "Here’s how this period went.",
+  "storyHeld": "You held your level this period.",
   "storyMovedUp": "You moved up in {{areas}}.",
   "storyMovedUpName": "{{name}} moved up in {{areas}}.",
   "storyEnd": "That’s your report. Read it in full or see your card.",

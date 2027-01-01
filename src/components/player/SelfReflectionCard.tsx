@@ -28,6 +28,8 @@ export const SELF_REFLECTION = '/player/home/self-reflection'
 /** TRAK-832: the questions on joining a squad, and the same after its welcome. */
 export const JOINING = `${SELF_REFLECTION}?joining`
 export const JOINING_WELCOME = `${JOINING}&welcome`
+/** TRAK-1053: the match moment of the idea they chose, again. */
+export const MOMENT_REPLAY = `${SELF_REFLECTION}?moment`
 export const reportPath = (id: string) => `/player/development/reports/${encodeURIComponent(id)}`
 
 const coachOf = (one: FamilyReport) => {

@@ -373,8 +373,9 @@ export function useLessonBadges(enabled: boolean) {
   </Reveal>
 }
 
-/** TRAK-1047: Kick-off, the player's first badge, over Home once their answers on joining are sent. It opens once ever. */
-export function FirstBadge({ returnFocusTo }: { returnFocusTo: RefObject<HTMLElement | null> }) {
+/** TRAK-1047: Kick-off, the player's first badge, over Home once their answers on joining are sent. It opens once ever.
+ *  `focus`: Home under it shows My focus (TRAK-1053). */
+export function FirstBadge({ returnFocusTo, focus }: { returnFocusTo: RefObject<HTMLElement | null>; focus: boolean }) {
   const { t } = useTranslation()
   const { user, profile } = useAuth()
   const [open, setOpen] = useState(() => !!user && openedAt(user.id, user.id, 'badge', 'kickoff') == null)
@@ -389,7 +390,7 @@ export function FirstBadge({ returnFocusTo }: { returnFocusTo: RefObject<HTMLEle
       <BadgeMark badge={BADGES[0]} size={176} turn date={today} />
       <p className="m-0 text-body text-ink-2">{t('badges:earnedFirst')}</p>
       <p className="m-0 font-kit kit-card uppercase leading-none text-ink">{t('badges:kickoff_name')}</p>
-      <p className="m-0 text-body text-ink-2">{first ? t('badges:allSet', { name: first }) : t('badges:allSetUnnamed')}</p>
+      <p className="m-0 text-body text-ink-2">{first ? t('badges:allSet', { name: first }) : t('badges:allSetUnnamed')}{focus && ` ${t('badges:focusWaiting')}`}</p>
       <Button size="lg" className="mt-1 w-full" onClick={() => setOpen(false)}>{t('badges:goHome')}</Button>
     </div>
   </BottomSheet>

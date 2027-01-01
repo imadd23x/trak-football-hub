@@ -19,25 +19,30 @@ import { showLanguage } from '@/lib/i18n'
 import { POSITIONS } from '@/lib/positions'
 import en from '@/locales/en/reflection.json'
 import el from '@/locales/el/reflection.json'
+import elMoments from '@/locales/el/moments.json'
+import elObjectives from '@/locales/el/objectives.json'
+import enObjectives from '@/locales/en/objectives.json'
 
 vi.mock('@/lib/match-moments', async original => {
   const real = await original<typeof import('@/lib/match-moments')>()
   return { ...real, momentOf: vi.fn(real.momentOf) }
 })
 
-const season = (squad: string) => ({
+const season = (squad: string, objectives: Record<string, unknown>[] = []) => ({
   squad, squad_player_id: 'sq-832', coach_name: 'Otto Rehhagel', position: 'Midfielder', roles: [], also_plays: [], is_new: false,
   starts_on: '2027-01-03', ends_on: '2027-06-27', shared_at: '2026-12-10T09:00:00Z', eval_every: '6w', eval_day: null,
-  last_evaluation_on: null, time_zone: 'UTC', objectives: [], season_objectives: [],
+  last_evaluation_on: null, time_zone: 'UTC', objectives, season_objectives: [],
 })
 
 let n = 0
 function backend({ squad = 'U16', shared = true, idp = true, consent = false, position = 'Midfielder' as string | null, tasks = [] as Record<string, unknown>[],
-  badges = false, slowTasks = false, events = [] as Record<string, unknown>[] } = {}) {
+  badges = false, slowTasks = false, events = [] as Record<string, unknown>[], sent = undefined as { next_title: string | null } | undefined,
+  objectives = [] as Record<string, unknown>[] } = {}) {
   const me = { id: `player-832-${++n}` }
   signInAs(me)
   const calls: Record<string, unknown>[] = []
-  const answers: { report_day: string | null }[] = []
+  // `sent`: they answered on joining before this visit.
+  const answers: { report_day: string | null; next_title?: string | null }[] = sent ? [{ report_day: null, ...sent }] : []
   const reads: string[] = []
   server.use(
     table('profiles', [{ id: 'p', user_id: me.id, role: 'player', full_name: 'Angelos Basinas' }]),
@@ -49,6 +54,8 @@ function backend({ squad = 'U16', shared = true, idp = true, consent = false, po
     }),
     table('matches', []), table('coach_assessments', []), table('game_for_family', []), table('game_review_for_family', []),
     table('play_it_right_played', []), table('play_it_right_best', []),
+    // Unanswered, these are asked again for seven seconds, and Home waits for them.
+    table('player_homework', []), table('game_lineup_for_players', []), rpc('my_locked_reports', () => []),
     table('game_for_player', []), table('event_absences', []), table('report_for_player', []), table('report_for_family', []),
     rpcRows('child_events', events), rpcRows('child_training_attendance', [{ attended: 0, total: 0 }]), rpcRows('child_training_plan', []),
     rpc('family_training_history', () => []), rpc('get_player_invites_for_current_user', () => []), rpcRows('matches_for_player', []),
@@ -60,13 +67,16 @@ function backend({ squad = 'U16', shared = true, idp = true, consent = false, po
       moct: 0, mnov: 0, mdec: 0, met_objectives: [] })),
     rpc('my_month_challenges', () => ({})),
     rpcRows('family_academy', [{ name: 'Crescent Park', logo_url: null }]),
-    http.post(`${SUPABASE_URL}/rest/v1/rpc/my_tasks`, async () => { if (slowTasks && answers.length) await delay(400); return HttpResponse.json(tasks) }), rpcRows('season_plan_for_player', shared ? [season(squad)] : []),
+    http.post(`${SUPABASE_URL}/rest/v1/rpc/my_tasks`, async () => { if (slowTasks && answers.length) await delay(400); return HttpResponse.json(tasks) }), rpcRows('season_plan_for_player', shared ? [season(squad, objectives)] : []),
     http.get(`${SUPABASE_URL}/rest/v1/player_reflections`, () => HttpResponse.json(answers)),
     // As the database does it: one set on joining, any other is refused (player_reflections_once).
     http.post(`${SUPABASE_URL}/rest/v1/rpc/send_reflection`, async ({ request }) => {
       if (answers.length) return HttpResponse.json({ code: '23505', message: 'duplicate key value violates unique constraint "player_reflections_once"' }, { status: 409 })
-      answers.push({ report_day: null })
-      calls.push(await request.json() as Record<string, unknown>)
+      const answer: (typeof answers)[number] = { report_day: null }
+      answers.push(answer)
+      const call = await request.json() as { p_answers: { next?: { title: string } } }
+      answer.next_title = call.p_answers.next?.title ?? null
+      calls.push(call)
       return HttpResponse.json('r-832')
     }),
   )
@@ -681,7 +691,7 @@ describe('TRAK-1047: the Kick-off badge comes after sending', { timeout: 20_000 
     const dialog = await badge()
     expect(JSON.parse(localStorage.getItem(`trak:family-news-opened:${me.id}`)!)).toHaveProperty(`${me.id}:badge:kickoff`)
     expect(window.location.pathname).toBe('/player/home')
-    for (const words of ['You earned your first badge', 'Kick-off', 'You’re all set, Angelos.']) expect(within(dialog).getByText(words)).toBeInTheDocument()
+    for (const words of ['You earned your first badge', 'Kick-off', 'You’re all set, Angelos. Your first training focus is waiting on Home.']) expect(within(dialog).getByText(words)).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Go to Home' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     await homeShown()
@@ -1017,5 +1027,154 @@ describe('TRAK-1050: the new welcome', { timeout: 20_000 }, () => {
     expect(await screen.findByRole('heading', { name: 'Καλώς ήρθες στην ομάδα, Angelos.' }, { timeout: 8000 })).toBeInTheDocument()
     expect(screen.getByText(/^Απάντησε/)).toHaveTextContent('Απάντησε σε τρεις ερωτήσεις για τον προπονητή σου. Πάρε μία κίνηση να δοκιμάσεις στην επόμενη προπόνησή σου.')
     expect(screen.getByRole('button', { name: 'Ίσως αργότερα' })).toBeInTheDocument()
+  })
+})
+
+describe('TRAK-1053: My focus on Home', { timeout: 20_000 }, () => {
+  const CUE = 'As my teammate looks up to pass, check over my shoulder.'
+  const REPLAY = '/player/home/self-reflection?moment'
+  const SCAN = { next_title: 'Scans before receiving' }
+  const objective = (status: 'open' | 'met') => ({ id: `o-${status}`, slot: 1, title: 'Wins their headers', status, current: null, supports: null, history: [] })
+  const home = async (setup: Parameters<typeof backend>[0] = {}) => {
+    const all = backend({ sent: SCAN, ...setup })
+    renderApp('/player/home')
+    await shown()
+    return all
+  }
+  /** Home can be seen: every part of it is in. */
+  const shown = () => waitFor(() => {
+    const page = document.querySelector('[data-home]')
+    expect(page).not.toBeNull()
+    expect(page!.closest('.invisible')).toBeNull()
+  }, { timeout: 8000 })
+  const focus = () => screen.queryByRole('region', { name: 'My focus' })
+  const workingOn = () => screen.queryByRole('region', { name: 'Working on' })
+
+  it('shows what the player sent, from the account: the idea, the line for training and the moment, in place of Working on', async () => {
+    await home()
+    expect(Object.keys(localStorage).filter(key => /joining|focus/.test(key))).toEqual([])
+    expect(focus()).toHaveTextContent(`My focusScan before receiving${CUE}Replay the moment`)
+    expect(workingOn()).toBeNull()
+  })
+
+  it('also before the coach has shared a season plan', async () => {
+    await home({ shared: false })
+    expect(focus()).toBeInTheDocument()
+    expect(workingOn()).toBeNull()
+  })
+
+  it.each(['open', 'met'] as const)('goes once the coach has given an objective (%s), and Working on is back', async status => {
+    await home({ objectives: [objective(status)] })
+    expect(focus()).toBeNull()
+    expect(workingOn()).toBeInTheDocument()
+  })
+
+  it('Replay the moment plays it and comes back to Home; nothing of it is kept or sent', async () => {
+    const { calls } = await home()
+    const user = userEvent.setup()
+    const before = JSON.stringify({ ...localStorage })
+    await user.click(screen.getByRole('link', { name: 'Replay the moment' }))
+    await waitFor(() => expect(window.location.pathname + window.location.search).toBe(REPLAY))
+    expect(await screen.findByRole('heading', { name: 'Scan before receiving' }, { timeout: 8000 })).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: /Before the ball/ }))
+    expect(screen.getByRole('group', { name: 'Nice read.' })).toHaveFocus()
+    // Not one of the questions: nothing to go on to, or to leave for later.
+    expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Later' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Back to Home' }))
+    await waitFor(() => expect(window.location.pathname + window.location.search).toBe('/player/home'))
+    expect(await screen.findByRole('region', { name: 'My focus' }, { timeout: 8000 })).toBeInTheDocument()
+    expect(calls).toEqual([])
+    expect(JSON.stringify({ ...localStorage })).toBe(before)
+  })
+
+  it.each([['the arrow', 'Back'], ['Escape', null]])('the replay opened from its own address goes Home with %s', async (_, button) => {
+    const user = userEvent.setup()
+    backend({ sent: SCAN })
+    // Where they were before Trak: not somewhere to go back to.
+    window.history.pushState(null, '', '/elsewhere')
+    renderApp(REPLAY)
+    await screen.findByRole('heading', { name: 'Scan before receiving' }, { timeout: 8000 })
+    if (button) await user.click(screen.getByRole('button', { name: button }))
+    else await user.keyboard('{Escape}')
+    await waitFor(() => expect(window.location.pathname + window.location.search).toBe('/player/home'))
+  })
+
+  it('an idea with no moment shows its name only, and has nothing to replay', async () => {
+    await home({ sent: { next_title: 'Screens the back four' } })
+    expect(focus()).toHaveTextContent(/^My focusScreens the back four$/)
+    cleanup()
+    renderApp(REPLAY)
+    await waitFor(() => expect(window.location.pathname + window.location.search).toBe('/player/home'), { timeout: 8000 })
+  })
+
+  it('no card for U12 and under, with nothing sent yet, or with the idp switch off', async () => {
+    for (const setup of [{ squad: 'U12', sent: { next_title: null } }, { idp: false }]) {
+      await home(setup)
+      expect(focus()).toBeNull()
+      expect(workingOn()).toBeInTheDocument()
+      cleanup()
+    }
+    const { me } = backend()
+    localStorage.setItem(`trak:family-news-opened:${me.id}`, JSON.stringify({ [`${me.id}:welcome:sq-832`]: 1 }))
+    renderApp('/player/home')
+    await shown()
+    expect(screen.getByRole('region', { name: 'Finish setting up' })).toBeInTheDocument()
+    expect(focus()).toBeNull()
+  })
+
+  it('only what was sent on joining: a report day\'s next thing is not the focus', async () => {
+    const { saved } = backend({ sent: { next_title: null } })
+    saved.push({ report_day: '2026-12-20', next_title: 'Scans before receiving' })
+    renderApp('/player/home')
+    await shown()
+    expect(workingOn()).toBeInTheDocument()
+    expect(focus()).toBeNull()
+  })
+
+  it('on a slow connection neither shows until it\'s known which', async () => {
+    const { me } = backend({ sent: SCAN })
+    let arrive = () => {}
+    const slow = new Promise<void>(resolve => { arrive = resolve })
+    server.use(http.get(`${SUPABASE_URL}/rest/v1/squad_players`, async () => {
+      await slow
+      return HttpResponse.json([{ id: 'sq-832', linked_player_id: me.id, age_group: 'U16', position: null, status: 'active', player_reflections: [{ report_day: null, ...SCAN }] }])
+    }))
+    renderApp('/player/home')
+    expect(await screen.findByText('Your season', {}, { timeout: 8000 })).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByText('Working on')).toBeNull())
+    expect(screen.queryByText('My focus')).toBeNull()
+    arrive()
+    expect(await screen.findByRole('region', { name: 'My focus' })).toBeInTheDocument()
+  })
+
+  it('the first badge promises a focus only when Home shows one', async () => {
+    const user = userEvent.setup()
+    backend({ badges: true, squad: 'U12' })
+    renderApp('/player/home/self-reflection?joining')
+    await user.click(await screen.findByRole('checkbox', { name: 'Scoring goals' }, { timeout: 8000 }))
+    await user.click(continueButton())
+    await user.click(screen.getByRole('radio', { name: 'Heading' }))
+    await user.click(continueButton())
+    await user.click(screen.getByRole('radio', { name: 'Defender' }))
+    await user.click(continueButton())
+    await user.click(screen.getByRole('button', { name: /^Send to / }))
+    const dialog = await screen.findByRole('dialog', { name: 'Setup complete' }, { timeout: 8000 })
+    expect(within(dialog).getByText('You’re all set, Angelos.')).toBeInTheDocument()
+  })
+
+  it('sent in one language, read in the other, both ways', async () => {
+    onTestFinished(async () => { cleanup(); await showLanguage('en') })
+    await home({ sent: { next_title: elObjectives.libMidfielder3 } })
+    expect(focus()).toHaveTextContent(`My focusScan before receiving${CUE}`)
+    cleanup()
+    await showLanguage('el')
+    for (const [title, shown] of [[enObjectives.libMidfielder3, el.i_libMidfielder3 + elMoments.libMidfielder3.cue + el.replayMoment],
+      [enObjectives.libMidfielder5, elObjectives.libMidfielder5]]) {
+      backend({ sent: { next_title: title } })
+      renderApp('/player/home')
+      expect((await screen.findByRole('region', { name: el.homeFocus }, { timeout: 8000 })).textContent).toBe(el.homeFocus + shown)
+      cleanup()
+    }
   })
 })

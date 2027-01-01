@@ -1,16 +1,14 @@
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode, type TouchEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useRef, type Dispatch, type MouseEvent, type ReactNode, type SetStateAction, type TouchEvent } from 'react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { ArrowLeft, ArrowRight, FileText, IdCard, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, RotateCcw, X } from 'lucide-react'
 import { Button } from '@/components/arc/button/button'
 import { DropdownMenu } from '@/components/arc/dropdown-menu/dropdown-menu'
-import { useFamilyFeatureState } from '@/components/trak/parked'
-import { fullReportPath, stepAfter, storySteps, type FamilyReport } from '@/lib/player-report'
-import { reportChapters } from '@/lib/report-chapters'
+import type { FamilyReport } from '@/lib/player-report'
 import { useTranslation } from '@/lib/i18n'
 import { IconButton } from '@/components/trak/standard'
-import { STEPS } from '@/components/player/story/steps'
 import { CHAPTERS, type ChapterProps } from '@/components/player/story/chapters'
+import { Finish, FullReportButton } from '@/components/player/story/Finish'
+import { useChapters } from '@/components/player/story/use-chapters'
 
 /* TRAK-733 (Player look 10/15, index TRAK-723): a report in the player look, told one thing at a time on a phone.
    1 Your level: the band in kit lettering on the "you" colour, the change from the report before, the band in five
@@ -31,17 +29,10 @@ import { CHAPTERS, type ChapterProps } from '@/components/player/story/chapters'
    each its own module in story/, opening on Overview. Across the top the chapter ticks, the chapter menu and ×; at the
    foot Back and the next chapter's name ("Start my story" on Overview), then Full report and See my card on the last.
    A tap on either half, a sideways swipe or an arrow key turns the chapter; none of them from a control inside it, and
-   a swipe that is mostly up or down is a scroll. The laptop page keeps TRAK-823's steps until TRAK-1077. */
-
-/** Full report (the main button) and See my card: one under the other in the story, side by side on a laptop. */
-function Finish({ one, side = false }: { one: FamilyReport; side?: boolean }) {
-  const { t } = useTranslation()
-  const navigate = useNavigate()
-  return <div className={side ? 'grid grid-cols-2 gap-3' : 'grid gap-2'}>
-    <Button className="w-full" onClick={() => navigate(fullReportPath(one.evaluation_id))}><FileText size={16} aria-hidden="true" />{t('common:fullReport')}</Button>
-    <Button variant="secondary" className="w-full" onClick={() => navigate('/player/card')}><IdCard size={16} aria-hidden="true" />{t('common:seeMyCard')}</Button>
-  </div>
-}
+   a swipe that is mostly up or down is a scroll.
+   TRAK-1077 (Player reports 4/12): the report period menu sits beside the chapter menu, and the chapter is the report
+   page's, so turning a phone into a tablet keeps it. A tablet and a laptop tell the same chapters wide (WideStory);
+   TRAK-823's long laptop page is gone. */
 
 /** What a tap or a swipe never turns the chapter from: the chapter's own controls. */
 const NESTED = 'button, a, input, select, textarea, label, [role="slider"], [role="tab"], [data-no-swipe]'
@@ -49,23 +40,13 @@ const NESTED = 'button, a, input, select, textarea, label, [role="slider"], [rol
 const SWIPE = 48
 
 /** A phone's story. Taps on the chapter's own controls do what they say; anywhere else, right half on, left half back. */
-export function ReportStory({ one, onClose }: { one: FamilyReport; onClose: () => void }) {
+export function ReportStory({ one, onClose, at, setAt, periods }: {
+  one: FamilyReport; onClose: () => void; at: number; setAt: Dispatch<SetStateAction<number>>
+  /** The report period menu (ReportPeriods). */
+  periods?: ReactNode
+}) {
   const { t } = useTranslation()
-  // TRAK-823: no chapters until the idp switch answers, or the old story shows first (live check, 15 Dec).
-  const idp = useFamilyFeatureState('idp')
-  const chapters = reportChapters(one, idp)
-  const [at, setAt] = useState(0)
-  const go = (way: 1 | -1) => setAt(now => stepAfter(now, way, chapters.length))
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      // TRAK-843: the arrows that moved between the rating tiles don't turn the chapter too.
-      if (e.defaultPrevented) return
-      if (e.key === 'ArrowRight') { e.preventDefault(); go(1) }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1) }
-    }
-    window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
-  }, [chapters.length]) // eslint-disable-line react-hooks/exhaustive-deps
+  const { idp, chapters, i, chapter, go, replay, last } = useChapters(one, at, setAt)
   const start = useRef<{ x: number; y: number } | null>(null)
   const swiped = useRef(false)
   const touchStart = (e: TouchEvent<HTMLDivElement>) => {
@@ -88,11 +69,7 @@ export function ReportStory({ one, onClose }: { one: FamilyReport; onClose: () =
     const box = e.currentTarget.getBoundingClientRect()
     go(e.clientX - box.left < box.width / 2 ? -1 : 1)
   }
-  // The switch can answer after the story opened, with fewer chapters: stay within them.
-  const i = Math.min(at, chapters.length - 1)
-  const chapter = chapters[i]
   const Chapter = chapter && (CHAPTERS[chapter.key] as (props: ChapterProps) => ReactNode)
-  const last = !!chapter && i === chapters.length - 1
   return <div className="grid h-full grid-rows-[auto_1fr_auto] gap-4">
     <div className="grid gap-3">
       <div className="flex items-center gap-3">
@@ -102,41 +79,36 @@ export function ReportStory({ one, onClose }: { one: FamilyReport; onClose: () =
           {chapters.map((c, n) => <li key={c.key} aria-current={n === i ? 'step' : undefined} data-done={n <= i ? '' : undefined}
             className={`h-1 rounded-full ${n <= i ? 'bg-ink' : 'bg-line'}`} />)}
         </ol> : <div className="flex-1" />}
+        {chapter && !last && <FullReportButton id={one.evaluation_id} from={chapter.key} icon />}
         <IconButton onClick={onClose} label={t('coachSchedule:close')} className="-mr-2 text-ink">
           <X size={22} aria-hidden="true" />
         </IconButton>
       </div>
-      {chapter && <div className="justify-self-start">
+      {chapter && <div className="flex flex-wrap items-center gap-2">
         <DropdownMenu label={t('common:chapterOf', { chapter: chapter.label, n: i + 1, total: chapters.length })}
           items={chapters.map((c, n) => ({ label: c.label, onSelect: () => setAt(n) }))} />
+        {periods}
       </div>}
     </div>
     {/* A tap or a swipe anywhere but a control moves; the keyboard and a screen reader use the buttons below. */}
     <div onClick={tap} onTouchStart={touchStart} onTouchEnd={touchEnd} data-testid="story-body" data-chapter={chapter?.key}
-      aria-busy={!Chapter} className="grid cursor-pointer touch-pan-y select-none">
+      data-story-focus="" tabIndex={-1} aria-busy={!Chapter} className="grid cursor-pointer touch-pan-y select-none outline-none">
       {Chapter && <div key={chapter.key} className="grid motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-4 motion-safe:duration-200">
         <Chapter one={one} chapter={chapter} idp={idp.on} />
       </div>}
     </div>
     {/* Pinned to the foot while a tall chapter scrolls, so Back and the next step are always in reach. */}
     {chapter && <div className="sticky bottom-0 grid gap-3 bg-ground pt-2">
-      {last && <Finish one={one} />}
+      {last && <Finish one={one} from={chapter.key} />}
       <div className="flex gap-3">
         {i > 0 && <Button variant="secondary" aria-label={t('common:storyBack')} onClick={() => go(-1)}><ArrowLeft size={18} aria-hidden="true" /></Button>}
-        {!last && <Button className="flex-1" onClick={() => go(1)}>
-          {i === 0 ? t('common:storyStart') : chapters[i + 1]!.label}<ArrowRight size={16} aria-hidden="true" />
-        </Button>}
+        {/* TRAK-1081: on the last chapter, Replay story in the next step's place: back to Overview, nothing sent or saved again. */}
+        {last ? <Button variant="ghost" className="flex-1" onClick={replay}><RotateCcw size={16} aria-hidden="true" />{t('common:replayStory')}</Button>
+          : <Button className="flex-1" onClick={() => go(1)}>
+            {i === 0 ? t('common:storyStart') : chapters[i + 1]!.label}<ArrowRight size={16} aria-hidden="true" />
+          </Button>}
       </div>
     </div>}
-  </div>
-}
-
-/** A laptop's page: everything at once, in one column. */
-export function ReportPage({ one }: { one: FamilyReport }) {
-  const idp = useFamilyFeatureState('idp')
-  return <div className="grid gap-6 pb-6" aria-busy={!idp.known}>
-    {idp.known && storySteps(one.note, idp.on ? one.report : undefined).map(s => { const Step = STEPS[s]; return <Step key={s} one={one} heading={false} /> })}
-    <Finish one={one} side />
   </div>
 }
 

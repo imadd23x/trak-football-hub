@@ -9,10 +9,10 @@ import { BANDS, bandConfig, type BandConfig } from '@/lib/types'
 import { evaluationDates, rhythmOf, type EvaluationDue } from '@/lib/evaluation'
 import type { Progress } from '@/lib/objective-progress'
 import type { AttributeKey } from '@/lib/squad/attributes'
-import { areasOf, overallOfRow, type Scale } from '@/lib/rating-areas'
-import { fetchCoachNames } from '@/lib/parent-assessments'
+import { STAGES, areasOf, isStage, overallOfRow, type AreaKey, type Scale } from '@/lib/rating-areas'
 import { markOpened, wasOpened } from '@/lib/games/news'
 import { trackEvent } from '@/lib/telemetry'
+import type { ChapterKey } from '@/lib/report-chapters'
 
 /* TRAK-527 (Reports 4/10, Imad 21 Nov): one player's report for one report day, for the coach. Report days cut the
    season into periods: the season plan's evaluation dates (evaluation.ts), the first period from the season's first
@@ -61,6 +61,10 @@ export async function loadPlayerReport(playerId: string, reportDay: string, last
   return data as unknown as PlayerReport
 }
 
+/** TRAK-1079: a match's result from both scores: W, D or L; null while either is missing, never a 0–0. */
+export const matchResult = (m: Pick<ReportMatch, 'our_score' | 'their_score'>) => m.our_score == null || m.their_score == null ? null
+  : m.our_score > m.their_score ? 'W' as const : m.our_score < m.their_score ? 'L' as const : 'D' as const
+
 /** TRAK-528 (Reports 5/10): a report as it was sent, the coach's copy (report_for_player). */
 export type SentReport = { evaluation_id: string; sent_at: string; report: PlayerReport; note: string }
 
@@ -86,11 +90,24 @@ async function lockedReports(signal: AbortSignal): Promise<Set<string>> {
   }
 }
 
+const sentBy = (evaluationId: string, squadPlayerId: string) => `${evaluationId} ${squadPlayerId}`
+
+/** TRAK-1099: the coach's name as each report's assessment kept it (sending the report makes one per player, with the
+ *  name). A player can't read the coach's profile (players get no rule on profiles, TRAK-300), but reads his own
+ *  assessments, as a guardian does. */
+async function sentByNames(sent: SentReport[], squads: string[], signal: AbortSignal): Promise<Map<string, string>> {
+  if (!sent.length) return new Map()
+  const { data, error } = await supabase.from('coach_assessments').select('evaluation_id, squad_player_id, coach_name_snapshot')
+    .in('evaluation_id', [...new Set(sent.map(r => r.evaluation_id))]).in('squad_player_id', squads).abortSignal(signal).retry(false)
+  if (error) throw error
+  return new Map((data ?? []).flatMap(a => a.evaluation_id && a.coach_name_snapshot?.trim()
+    ? [[sentBy(a.evaluation_id, a.squad_player_id), a.coach_name_snapshot.trim()] as const] : []))
+}
+
 export async function loadFamilyReports(childId: string, asPlayer: boolean, signal: AbortSignal): Promise<FamilyReport[]> {
-  const squads = await supabase.from('squad_players').select('id, coach_user_id').eq('linked_player_id', childId).abortSignal(signal)
+  const squads = await supabase.from('squad_players').select('id').eq('linked_player_id', childId).abortSignal(signal)
   if (squads.error) throw squads.error
-  const coachOf = new Map((squads.data ?? []).map(row => [row.id, row.coach_user_id as string | null]))
-  const ids = [...coachOf.keys()]
+  const ids = (squads.data ?? []).map(row => row.id)
   if (!ids.length) return []
   const [{ data, error }, locked] = await Promise.all([asPlayer
     ? supabase.from('report_for_player').select('evaluation_id, sent_at, report, note').in('squad_player_id', ids).abortSignal(signal)
@@ -98,10 +115,9 @@ export async function loadFamilyReports(childId: string, asPlayer: boolean, sign
   asPlayer ? lockedReports(signal) : new Set<string>()])
   if (error) throw error
   const sent = latestFirst(data as unknown as SentReport[])
-  const coaches = sent.map(r => coachOf.get(r.report.squad_player_id)).filter((id): id is string => !!id)
-  // The name only words the bell; a failed read of it leaves "your coach", never hides a report.
-  const names = await fetchCoachNames(coaches, signal).catch(() => ({} as Record<string, string>))
-  return sent.map(r => ({ ...r, coachName: names[coachOf.get(r.report.squad_player_id) ?? ''] ?? null, locked: locked.has(r.evaluation_id) }))
+  // A failed read of the name leaves "your coach", never hides a report.
+  const names = await sentByNames(sent, ids, signal).catch(() => new Map<string, string>())
+  return sent.map(r => ({ ...r, coachName: names.get(sentBy(r.evaluation_id, r.report.squad_player_id)) ?? null, locked: locked.has(r.evaluation_id) }))
 }
 
 /** TRAK-530: the bell's title for a sent report, as for an assessment (TRAK-202). */
@@ -241,8 +257,13 @@ export function bandChange(report: PlayerReport): { way: 'up' | 'down' | 'same';
   return { way, before: overallBefore, month: reportMonth(report.last_report_day) }
 }
 
-/** TRAK-764: a report's Full report, the coach's report as sent, the player's copy. */
-export const fullReportPath = (id: string) => `/player/development/reports/${encodeURIComponent(id)}/full`
+/** TRAK-1085: a report's story, opening on `chapter` (Overview when the report has no such chapter). */
+export const storyPath = (id: string, chapter?: ChapterKey) =>
+  `/player/development/reports/${encodeURIComponent(id)}${chapter ? `?chapter=${chapter}` : ''}`
+/** TRAK-764: a report's Full report, the coach's report as sent, the player's copy. TRAK-1085: `from`, the story's
+ *  chapter it was opened on, which its Back returns to. */
+export const fullReportPath = (id: string, from?: ChapterKey) =>
+  `/player/development/reports/${encodeURIComponent(id)}/full${from ? `?chapter=${from}` : ''}`
 
 /** The month a report is named for (the report day's), and a day as the report shows it ("29 Nov"). */
 export const reportMonth = (day: string) => format(parseISO(day), 'LLLL', { locale: dateLocale() })
@@ -257,7 +278,7 @@ export const periodFrom = (lastReportDay: string | null, seasonStart: string) =>
 
 /** The latest report with ratings (they come newest first): its band, and the line against the report before ("Up from
  *  Steady in October"), or null at the first report. */
-export function levelOf(reports: FamilyReport[]) {
+export function levelOf(reports: Pick<FamilyReport, 'report'>[]) {
   const latest = reports.find(r => ratingsOn(r.report, r.report.report_day))
   // TRAK-814: stages have no band, so no level.
   const band = latest ? reportSummary(latest.report).overall : null
@@ -283,6 +304,33 @@ export function seasonColumns(reports: FamilyReport[]) {
 
 /** TRAK-733: the areas whose band went down since the last report, in the radar's order. None at the first report. */
 export const movedDown = (now: ReportRatings, before: ReportRatings | null): AttributeKey[] => moved(now, before, -1)
+
+/** TRAK-1078 (Player reports 5/12): one area's recorded change, for the story's Progress, in words only: its word now
+ *  and, on the same scale, its word on the last report day. The first report, or an area the last report didn't rate,
+ *  is a first result, never a fall; the other scale (stages or bands) is never compared. A stage adds what it means. */
+export type ProgressChange = { way: 'first' | 'rescaled'; now: string; hint?: string }
+  | { way: 'up' | 'same' | 'down'; now: string; was: string; since: string; hint?: string }
+
+const rated = (a: ReportAssessment | null, key: AreaKey) => {
+  const v = a?.[key]
+  return typeof v === 'number' && Number.isFinite(v) && (!inStages(a) || isStage(v)) ? v : null
+}
+
+export function progressChange(report: PlayerReport, key: AreaKey): ProgressChange | null {
+  const now = ratingsOn(report, report.report_day), v = rated(now, key)
+  if (v == null) return null
+  const stages = inStages(now)
+  const word = (x: number) => (stages ? i18n.t(STAGES[x]!.word) : bandWord(bandOfScore(x).word))
+  const hint = stages ? { hint: i18n.t(STAGES[v]!.hint) } : {}
+  const since = report.last_report_day
+  const was = since ? ratingsOn(report, since) : null
+  if (was && inStages(was) !== stages) return { way: 'rescaled', now: word(v), ...hint }
+  const b = rated(was, key)
+  if (b == null || !since) return { way: 'first', now: word(v), ...hint }
+  const level = (x: number) => (stages ? x : bandOfScore(x).minScore)
+  const way = level(v) > level(b) ? 'up' : level(v) < level(b) ? 'down' : 'same'
+  return { way, now: word(v), was: word(b), since, ...hint }
+}
 
 /** TRAK-733 (Player look 10/15): a report's story on a phone: Your level, Your game, What you did, then From your coach
  *  when the coach wrote a message. */

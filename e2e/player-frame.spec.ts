@@ -67,8 +67,8 @@ for (const [width, height, label, folded] of [[1440, 900, 'laptop', false], [102
     await expect(fold).toHaveAttribute('aria-expanded', folded ? 'false' : 'true')
     await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--rail-w').trim())).toBe(folded ? '68px' : '192px')
     await menu.getByRole('button', { name: /^Development/ }).click()
-    // TRAK-856: the player look is always on, so Development opens on Objectives.
-    await expect(page).toHaveURL(/\/player\/development\/objectives$/)
+    // TRAK-1065: Development opens on Play It Right.
+    await expect(page).toHaveURL(/\/player\/development\/play-it-right$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Development' })).toBeAttached()
     await expect(menu.getByRole('button', { name: /^Development/ })).toHaveAttribute('aria-current', 'page')
     expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0)

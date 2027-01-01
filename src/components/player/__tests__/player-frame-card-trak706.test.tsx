@@ -72,7 +72,7 @@ describe('TRAK-706: My card in the player frame', () => {
     expect(shown).toHaveTextContent('Trak Test Academy')
     expect(shown).toHaveTextContent('U18')
     expect(shown).toHaveTextContent('Attacker')
-    expect(within(screen.getByRole('region', { name: 'Your game' })).getByRole('link', { name: 'November report' }))
+    expect(within(screen.getByRole('region', { name: 'Your game' })).getByRole('link', { name: 'Open the report' }))
       .toHaveAttribute('href', '/player/development/reports/ev-nov')
 
     // The next visit, on this device: the card straight away.

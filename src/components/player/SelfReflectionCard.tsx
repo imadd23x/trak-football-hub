@@ -4,6 +4,7 @@ import { format, parseISO } from 'date-fns'
 import { ArrowRight, CheckCircle2, ChevronRight, Lock, Users } from 'lucide-react'
 import { Button } from '@/components/arc/button/button'
 import { DetailLink } from '@/components/player/DetailOverList'
+import { useFit } from '@/components/player/use-fit'
 import { QUESTIONS } from '@/components/player/joining/Question'
 import { answeredCount, startedJoining } from '@/components/player/joining/started'
 import { useNamed } from '@/components/player/ReflectionParts'
@@ -62,10 +63,14 @@ export function ReportGate({ one }: { one: FamilyReport }) {
   const navigate = useNavigate()
   const coach = coachOf(one)
   const period = { from: reportDate(one.report.period_from), to: reportDate(one.report.report_day) }
-  return <div className="arc grid content-start gap-6 pb-6">
-    <div className="grid justify-items-center gap-4 py-6 text-center">
+  const title = t('reflection:firstReflection')
+  // TRAK-1093: the heading spans the line and shrinks to fit Greek's "αυτοαξιολόγηση"; min-w-0 keeps the word from
+  // widening the gate past a phone's screen instead.
+  const titleRef = useFit<HTMLHeadingElement>(undefined, title)
+  return <div className="arc grid min-w-0 content-start gap-6 pb-6">
+    <div className="grid min-w-0 justify-items-center gap-4 py-6 text-center">
       <span aria-hidden="true" className="grid size-24 place-items-center rounded-full border border-line bg-surface text-ink-2"><Lock size={40} /></span>
-      <h2 className="m-0 font-kit kit-card leading-none text-ink">{t('reflection:firstReflection')}</h2>
+      <h2 ref={titleRef} className="m-0 w-full min-w-0 font-kit kit-card leading-none text-ink">{title}</h2>
       <p className="m-0 max-w-sm text-heading text-ink-2">
         {coach ? t('reflection:thenRead', { ...period, name: coach }) : t('reflection:thenReadUnnamed', period)}
       </p>

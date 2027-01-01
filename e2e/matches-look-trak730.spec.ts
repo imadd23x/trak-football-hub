@@ -1,9 +1,9 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
 // TRAK-730 (Player look 7/15, index TRAK-723): with player_frame on, Matches in a real browser on a
-// phone (390×844) and a laptop (1440×900): the season on top (Won, Drew, Lost in kit lettering, the last five), Next
-// with your place, Played with each row's line; a played match opens its pop-up at its own link with the score, the
-// "you" card, Coach's Evaluation and Your objectives. One column at both sizes (TRAK-752).
+// phone (390×844) and a laptop (1440×900): the next match on its photo with your place and the last time against them, then
+// the month's matches (TRAK-1091); a played match opens its pop-up at its own link with a small score, where the player
+// started and what they did, then the Coach's Evaluation (TRAK-1094). One column at both sizes (TRAK-752).
 // Production build, synthetic intercepted backend. Footballers' names.
 const PLAYER = '97730000-0000-4000-8000-000000000001'
 const ORIGIN = 'http://127.0.0.1:4189'
@@ -38,7 +38,8 @@ async function backend(context: BrowserContext, unexpected: string[]) {
     '/rest/v1/player_details': { shirt_number: null },
     '/rest/v1/game_for_family': [{ event_id: 'ev-palm', role: 'not_selected', squad_player_id: 'sq-730' },
       { event_id: 'ev-next', role: 'starter', squad_player_id: 'sq-730', changed_at: null, coach_name: 'Xabi Alonso' }],
-    '/rest/v1/game_lineup_for_players': [{ event_id: 'ev-next', slot: 11, formation: '4-3-3', role: 'starter', squad_player_id: 'sq-730', name: 'Lamine Yamal' }],
+    '/rest/v1/game_lineup_for_players': [{ event_id: 'ev-next', slot: 11, formation: '4-3-3', role: 'starter', squad_player_id: 'sq-730', name: 'Lamine Yamal' },
+      { event_id: 'ev-lake', slot: 11, formation: '4-3-3', role: 'starter', squad_player_id: 'sq-730', name: 'Lamine Yamal' }],
     '/rest/v1/game_review_for_family': [{ squad_player_id: 'sq-730', event_id: 'ev-lake', session_id: null, our_score: 3, their_score: 1,
       expectation: 'stretch', context: [], against_expectation: 'above', coach_name: 'Xabi Alonso' }],
     '/rest/v1/game_review_for_player': [{ note: 'Best you have pressed all season.', job: 'Stay wide and take on your full-back.', did_job: 'yes' }],
@@ -48,17 +49,6 @@ async function backend(context: BrowserContext, unexpected: string[]) {
     '/rest/v1/rpc/my_session_is_live': true,
     '/rest/v1/rpc/feature_on': false,
     '/rest/v1/rpc/family_academy': [{ name: 'Crescent Park', logo_url: null }],
-    '/rest/v1/rpc/season_plan_for_player': [{
-      squad_player_id: 'sq-730', squad: 'U16', coach_name: 'Xabi Alonso', time_zone: 'Europe/London', starts_on: '2026-08-01',
-      ends_on: '2027-05-31', eval_every: 'month', eval_day: 0, last_evaluation_on: '2026-11-01', position: 'Attacker', also_plays: [], roles: [],
-      season_objectives: [], is_new: false, shared_at: '2026-08-01T10:00:00Z',
-      objectives: [
-        { id: 'ob-scan', slot: 1, title: 'Scan before you receive', status: 'open', current: 'on_track', supports: null,
-          history: [{ due_on: '2026-10-01', status: 'some_progress' }, { due_on: '2026-11-01', status: 'on_track' }] },
-        { id: 'ob-weak', slot: 2, title: 'Weak-foot passing', status: 'open', current: 'some_progress', supports: null,
-          history: [{ due_on: '2026-11-01', status: 'some_progress' }] },
-      ],
-    }],
   }
   await context.route('**/*', async route => {
     const req = route.request(), url = new URL(req.url())
@@ -73,6 +63,9 @@ async function backend(context: BrowserContext, unexpected: string[]) {
     if (path === '/auth/v1/user') return json(user)
     if (path === '/rest/v1/telemetry_events') return route.fulfill({ status: 201, body: '' })
     if (path === '/rest/v1/rpc/family_feature_on') return json(features.includes(req.postDataJSON()?.p_feature))
+    // One match's plan copy is read with .maybeSingle().
+    const event = url.searchParams.get('event_id')
+    if (path === '/rest/v1/game_for_family' && event?.startsWith('eq.')) return json((rows[path] as { event_id: string }[]).filter(row => event === `eq.${row.event_id}`))
     if (path in rows) return json(rows[path])
     // Every other read is empty.
     if (path.startsWith('/rest/v1/')) return json(req.method() === 'GET' || path.startsWith('/rest/v1/rpc/') ? [] : null)
@@ -93,34 +86,36 @@ async function open(page: Page, context: BrowserContext, width: number, height: 
 }
 
 for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']] as const) {
-  test(`${label}: the season, Next, Played; a played match opens its pop-up`, async ({ page, context }, info) => {
+  test(`${label}: the next match, the month; a played match opens its pop-up`, async ({ page, context }, info) => {
     const { unexpected, errors } = await open(page, context, width, height)
-    const season = page.getByRole('region', { name: 'This season', exact: true })
-    await expect(season.getByText('Won', { exact: true })).toBeVisible({ timeout: 15_000 })
+    const next = page.getByRole('region', { name: 'Next match' })
+    await expect(next.getByText(/^You're starting/)).toBeVisible({ timeout: 15_000 })
     await page.evaluate(() => document.fonts.ready)
-    expect(await season.locator('dd').first().evaluate(el => getComputedStyle(el).fontFamily)).toContain('Big Shoulders')
-    await expect(season.getByRole('list', { name: 'Last five' }).getByRole('listitem')).toHaveCount(4)
+    await expect(next.getByText('Last time')).toBeVisible()
+    await expect(next.getByText('0–1')).toBeVisible()
 
-    const next = page.getByRole('article', { name: 'vs Palm City' })
-    await expect(next.getByText(/^You're starting/)).toBeVisible()
-
-    const played = page.getByRole('list', { name: 'Played' })
-    const lake = played.getByRole('link', { name: 'vs Lakeside Athletic' })
-    await expect(lake).toContainText('Started. You did your job. 1 goal, 1 assist.')
-    await expect(played.getByRole('link', { name: 'at Palm City' })).toContainText('Not in the squad.')
+    const lake = page.getByRole('link', { name: 'vs Lakeside Athletic, 3–1. Started, 1 goal, 1 assist. New' })
+    expect(await lake.getByText('3–1').evaluate(el => getComputedStyle(el).fontFamily)).toContain('Big Shoulders')
+    await expect(page.getByRole('link', { name: 'at Palm City, 0–1. Not in the squad' })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
     await page.screenshot({ path: info.outputPath(`matches-look-on-${label}.png`), fullPage: true })
 
     await lake.click()
     await expect(page).toHaveURL(/\/player\/matches\/ev-lake$/)
     const pop = page.getByRole('dialog')
-    await expect(pop.getByRole('region', { name: 'Score' })).toContainText('Crescent Park')
-    await expect(pop.getByRole('region', { name: 'You started' })).toContainText('Goal')
-    await expect(pop.getByText('Went beyond what we asked')).toBeVisible()
-    await expect(pop.getByText('A big ask today. A solid job is a good game.')).toBeVisible()
-    await expect(pop.getByRole('region', { name: 'Your objectives' }).getByRole('img', { name: /Scan before you receive: On track/ })).toBeAttached()
+    await expect(pop.getByText('Sat 28 Nov, home')).toBeVisible()
+    const you = pop.getByRole('img', { name: 'You started. 1 goal, 1 assist' })
+    await expect(you.locator('[data-pitch] text')).toHaveText('19')
+    // The pitch is beside the words on a laptop, above them on a phone.
+    const pitch = (await you.locator('[data-pitch]').boundingBox())!, word = (await you.getByText('Started').boundingBox())!
+    expect(word.y > pitch.y + pitch.height).toBe(label === 'phone')
+    const said = pop.getByRole('region', { name: /^Coach's Evaluation/ })
+    await expect(said).toContainText(/look up before you cross\.Coach Xabi Alonso.*Stay wide and take on your full-back\.Done.*A big ask today\. A solid job is a good gameDone, and more/)
     await page.waitForTimeout(400)
     await page.screenshot({ path: info.outputPath(`matches-look-popup-${label}.png`) })
+    // Opened, so no longer New.
+    await pop.getByRole('button', { name: 'Close' }).click()
+    await expect(page.getByRole('link', { name: 'vs Lakeside Athletic, 3–1. Started, 1 goal, 1 assist', exact: true })).toBeVisible()
     expect(errors).toEqual([])
     expect(unexpected).toEqual([])
   })

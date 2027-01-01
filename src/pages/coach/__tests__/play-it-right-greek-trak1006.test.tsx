@@ -46,7 +46,7 @@ describe('TRAK-1006: a coach reading Greek', { timeout: 30_000 }, () => {
     expect(await screen.findByText(`Play It Right: ${topicById(el, 'tac01')!.name}`, {}, { timeout: 8000 })).toBeInTheDocument()
     expect(screen.queryByText(new RegExp(SENT.name))).toBeNull()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Play It Right' }))
+    await userEvent.click(await screen.findByRole('button', { name: words.sendHomework }))
     const radios = within(await screen.findByRole('group', { name: words.thisWeeksTopics })).getAllByRole('radio')
     expect(radios.map(r => r.closest('label')!.querySelector('strong')!.textContent)).toEqual(['tec05', 'tac01', 'phy01', 'att02'].map(id => topicById(el, id)!.name))
     // pickDate reads English names only.

@@ -2,8 +2,8 @@ import { test, expect, type BrowserContext } from '@playwright/test'
 
 // TRAK-773 (Stats and Development, steps TRAK-774–779): with player_frame on, in a real browser on a
 // phone (390×844) and a laptop (1440×900). Stats: Your level first, This season last, no Objectives on track.
-// Development opens on Objectives with the tabs Objectives, Play It Right, Reports; Reports is the list alone. Play It
-// Right: this week's topics (TRAK-1002); the old Play It Right address lands there. Nothing scrolls sideways.
+// Development opens on Play It Right with the tabs Play It Right, Objectives, Reports (TRAK-1065); Reports is the list
+// alone. Play It Right: this week's topics (TRAK-1002); the old Play It Right address lands there. Nothing scrolls sideways.
 // Production build, synthetic intercepted backend. Footballers' names.
 const PLAYER = '97773000-0000-4000-8000-000000000001'
 const ORIGIN = 'http://127.0.0.1:4189'
@@ -88,10 +88,11 @@ for (const [width, height, label] of [[390, 844, 'phone'], [1440, 900, 'laptop']
     await sideways()
     await page.screenshot({ path: info.outputPath(`1-stats-${label}.png`), fullPage: true })
 
-    // Development opens on Objectives; three tabs.
+    // Development opens on Play It Right; three tabs (TRAK-1065).
     await page.goto('/player/development')
-    await expect(page).toHaveURL(/\/player\/development\/objectives$/, { timeout: 15_000 })
-    await expect(page.getByRole('tablist', { name: 'Development' }).getByRole('tab')).toHaveText(['Objectives', 'Play It Right', 'Reports'])
+    await expect(page).toHaveURL(/\/player\/development\/play-it-right$/, { timeout: 15_000 })
+    await expect(page.getByRole('tablist', { name: 'Development' }).getByRole('tab')).toHaveText(['Play It Right', 'Objectives', 'Reports'])
+    await page.getByRole('tab', { name: 'Objectives' }).click()
     await expect(page.getByText('Track back after losing the ball')).toBeVisible()
     await page.screenshot({ path: info.outputPath(`2-objectives-${label}.png`), fullPage: true })
 

@@ -40,7 +40,7 @@ describe('the home page sends an unfinished roster invitee back to their setup (
     signInWithoutProfile('player')
     renderApp('/')
     await waitFor(() => expect(window.location.pathname).toBe('/onboarding/player'))
-    expect(await screen.findByRole('heading', { name: 'Welcome, Ana' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Welcome to the squad, Ana.' })).toBeInTheDocument()
   })
 
   it('an invited guardian goes to the guardian setup, not the parent invitation page', async () => {

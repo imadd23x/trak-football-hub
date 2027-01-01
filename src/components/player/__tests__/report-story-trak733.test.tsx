@@ -80,14 +80,13 @@ describe('TRAK-733: a report as a story on a phone', () => {
 
     const pop = await dialog()
     fireEvent.click(within(pop).getByRole('button', { name: 'Start my story' }))
-    const level = (await heading('Your level')).closest('section')!
-    expect(level).toHaveClass('bg-you')
-    expect(within(level).getByText('Good')).toHaveClass('font-kit')
-    expect(within(level).getByText('Up from Steady in October')).toBeInTheDocument()
-    const game = (await heading('Your game')).closest('section')!
-    expect(within(game).getByRole('img', { name: 'Work Rate: Good, up' })).toBeInTheDocument()
-    expect(within(game).getByText('Moved up').parentElement).toHaveTextContent('Moved upWork RateTacticalAttitudeTechnicalCoachability')
-    expect(within(game).getByText('Moved down').parentElement).toHaveTextContent('Moved downPhysical')
+    // TRAK-1078: Your level and Your game gave way to one area at a time; the six parts are its tiles, each with its way.
+    const progress = (await heading('Work rate')).closest('section')!
+    expect(within(progress).getByText('Moved up')).toBeInTheDocument()
+    expect(within(within(progress).getByRole('tablist')).getAllByRole('tab').map(tab => tab.textContent)).toEqual([
+      'Work rateUp from SteadyGood', 'TechnicalUp from SteadyGood', 'PhysicalDown from SteadyDeveloping',
+      'CoachabilityUp from SteadyGood', 'AttitudeUp from SteadyGood', 'TacticalUp from SteadyGood',
+    ])
 
     // A tap on the right half goes on.
     const body = within(pop).getByTestId('story-body')
@@ -95,10 +94,10 @@ describe('TRAK-733: a report as a story on a phone', () => {
     fireEvent.click(body, { clientX: 300 })
     expect(await heading('Matchdays')).toBeInTheDocument()
     fireEvent.click(body, { clientX: 300 })
-    const did = (await heading('What you did')).closest('section')!
-    expect(within(did).getByText('Match jobs done').parentElement).toHaveTextContent('1of 2')
-    expect(within(did).getByText('Trainings attended').parentElement).toHaveTextContent('11of 12')
-    expect(within(did).getByRole('img', { name: /^Scan before you receive: On track/ })).toBeInTheDocument()
+    // TRAK-1080: Training is its own chapter now; match jobs are Matchdays'.
+    const did = (await heading('Training')).closest('section')!
+    expect(within(did).getByText('Trainings attended').parentElement).toHaveTextContent('11 of 12')
+    expect(within(did).getByRole('img', { name: /: Scan before you receive: On track/ })).toBeInTheDocument()
 
     fireEvent.keyDown(window, { key: 'ArrowRight' })
     expect(await heading('From your coach')).toBeInTheDocument()
@@ -113,7 +112,7 @@ describe('TRAK-733: a report as a story on a phone', () => {
     fireEvent.click(body, { clientX: 100 })
     expect(await heading('From your coach')).toBeInTheDocument()
     fireEvent.click(within(pop).getByRole('button', { name: 'Back' }))
-    expect(await heading('What you did')).toBeInTheDocument()
+    expect(await heading('Training')).toBeInTheDocument()
     fireEvent.keyDown(window, { key: 'ArrowLeft' })
     expect(await heading('Matchdays')).toBeInTheDocument()
   }, 20_000)
@@ -133,7 +132,7 @@ describe('TRAK-733: a report as a story on a phone', () => {
     renderApp('/player/development/reports/ev-nov')
     expect(await ticks()).toHaveAccessibleName('Step 1 of 5')
     for (let i = 0; i < 3; i++) fireEvent.keyDown(window, { key: 'ArrowRight' })
-    expect(await heading('What you did')).toBeInTheDocument()
+    expect(await heading('Training')).toBeInTheDocument()
     fireEvent.keyDown(window, { key: 'ArrowRight' })
     expect(await ticks()).toHaveAccessibleName('Step 5 of 5')
     const pop = await dialog()

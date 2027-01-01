@@ -1,6 +1,6 @@
 /**
  * TRAK-827 (IDP 17/27, index TRAK-810): the player does homework. It arrives with the report and runs until the next
- * report day; on Home it waits in From Coach with this week's count and Done, and opens the
+ * report day; on Home it waits in To do (TRAK-1087) with this week's count and Done, and opens the
  * drill page with its steps. Done counts up to the weekly number, then says "Done for this week". The report's story
  * shows it after the coach's message. Test people are footballers.
  */
@@ -82,16 +82,15 @@ function backend({ rows = [running()], idp = true, refuse = false }: { rows?: Ro
 afterEach(() => { cleanup(); localStorage.clear() })
 
 describe('TRAK-827: on Home', () => {
-  it('waits in From Coach with the week\'s count; Done counts it, then "Done for this week" stays until Home opens again', async () => {
+  it('waits in To do with the week\'s count; Done counts it, then its tick stays until Home opens again', async () => {
     const user = userEvent.setup()
     const ended = { ...running(), id: 'hw-old', drill: 'skipping', starts_on: shift(-38), ends_on: shift(-10) }
     const later = { ...running(), id: 'hw-later', drill: 'quick-feet', starts_on: shift(1) }
     const done = backend({ rows: [running(), ended, later] })
     renderApp('/player/home')
     const link = await screen.findByRole('link', { name: 'Hop and stick' }, { timeout: 8000 })
-    const box = link.closest('section')!
-    expect(box.querySelector('#home-from-coach')).toHaveTextContent('From Coach Xabi Alonso')
-    const row = link.closest('article')!
+    const box = screen.getByRole('region', { name: 'To do' })
+    const row = link.closest('li')!
     expect(row).toHaveTextContent('Homework: 1 of 2 this week')
     expect(within(box).queryByRole('link', { name: 'Skipping' })).toBeNull()
     expect(within(box).queryByRole('link', { name: 'Quick feet' })).toBeNull()

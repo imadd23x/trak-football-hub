@@ -14,13 +14,13 @@ export type Beat = {
   /** The homework is marked done; the first objective is a step up. */
   did?: boolean; up?: boolean
   /** What is open over Home. It opens at its top; then the part named comes up. */
-  sheet?: Sheet; read?: 'you' | 'job' | 'score' | 'evaluation' | 'asked' | 'note' | 'bands' | 'chart'
+  sheet?: Sheet; read?: 'you' | 'job' | 'played' | 'evaluation' | 'asked' | 'bands' | 'chart'
 }
 
 /** Where what a moment reads is in its sheet: brought to the top, or just until it shows. */
 export const READ: Record<NonNullable<Beat['read']>, { first?: string; shows?: string }> = {
   you: { first: '[data-you]' }, job: { first: '[aria-labelledby="your-job"]' },
-  score: { shows: 'section' }, evaluation: { first: '[aria-labelledby="coach-evaluation"]' }, asked: { shows: '[aria-labelledby="coach-evaluation"] .divide-y > :nth-child(2)' }, note: { first: 'blockquote' },
+  played: { shows: '[data-you]' }, evaluation: { first: '[aria-labelledby="coach-evaluation"]' }, asked: { shows: '[aria-labelledby="coach-evaluation"] .divide-y > :nth-child(2)' },
   bands: { first: '[role="tablist"]' }, chart: { first: '[role="tabpanel"]' },
 }
 
@@ -30,10 +30,10 @@ export const BEATS: Beat[] = [
   // Before a match: the Game plan, their own place in it, their job.
   { ms: 1400 }, { ms: 500, see: 'plan' }, { ms: 450, see: 'plan', tap: true },
   { ms: 1200, sheet: 'plan' }, { ms: 2000, sheet: 'plan', read: 'you' }, { ms: 1900, sheet: 'plan', read: 'job' },
-  // After one: the Coach's Evaluation.
+  // After one: where they played and what they did, the coach's note, then the job and what was asked.
   { ms: 1100, ...coach }, { ms: 450, ...coach, see: 'evaluation', tap: true },
-  { ms: 500, ...coach, sheet: 'evaluation' }, { ms: 700, ...coach, sheet: 'evaluation', read: 'score' },
-  { ms: 800, ...coach, sheet: 'evaluation', read: 'evaluation' }, { ms: 600, ...coach, sheet: 'evaluation', read: 'asked' }, { ms: 1500, ...coach, sheet: 'evaluation', read: 'note' },
+  { ms: 900, ...coach, sheet: 'evaluation' }, { ms: 700, ...coach, sheet: 'evaluation', read: 'played' },
+  { ms: 1300, ...coach, sheet: 'evaluation', read: 'evaluation' }, { ms: 1200, ...coach, sheet: 'evaluation', read: 'asked' },
   // Homework, done.
   { ms: 500, ...coach, see: 'homework', tap: true }, { ms: 1500, ...did, see: 'homework' },
   // The report: the rating bands, then the season so far.

@@ -9,8 +9,9 @@ import { Arriving } from '@/components/trak/Outline'
 import { HomeOutline } from '@/components/player/PlayerOutlines'
 import { useFamilyFeature } from '@/components/trak/parked'
 import {
-  AfterMatch, FromCoach, HomeLead, MatchdayDetails, NextMatchRow, TodayEvents, WorkingOn, YourSeason, leadOf, useAcademyZone, useHomeworkWaiting,
+  AfterMatch, HomeLead, MatchdayDetails, NextMatchRow, TodayEvents, WorkingOn, YourSeason, leadOf, useAcademyZone,
 } from '@/components/player/HomeLook'
+import { FromCoach, useHomeworkWaiting } from '@/components/player/FromCoach'
 import { HomePlayItRight } from '@/components/player/HomePlayItRight'
 import { MyFocus } from '@/components/player/MyFocus'
 import { homeDay } from '@/lib/home-day'
@@ -99,9 +100,10 @@ function HomeLook({ userId }: { userId: string }) {
   const results = matches.data ?? (matches.isError ? [] : undefined)
   const day = upcoming.data && results ? homeDay(upcoming.data, results, new Date(), zone) : undefined
   const lead = day?.kind === 'usual' ? leadOf(upcoming.data!) : undefined
-  // TRAK-1020: under From Coach when homework waits there, else under the match (or what leads in its place).
-  const play = <HomePlayItRight />
+  // TRAK-1020: under From Coach when homework waits there, else under the match (or what leads in its place). TRAK-1087:
+  // the homework has its own picture, so the card under it has none.
   const homework = useHomeworkWaiting() && !!day
+  const play = <HomePlayItRight picture={!homework} />
   const fromCoach = <><FromCoach childId={userId} />{homework && play}</>
   // TRAK-832: a squad's first open shows its welcome.
   const idp = useFamilyFeature('idp')

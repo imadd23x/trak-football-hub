@@ -7,6 +7,7 @@ import { AnimatePresence, animate, motion, useMotionValue, usePresence, useReduc
 import { X } from "lucide-react";
 import { motionTokens } from "../lib/motion-tokens";
 import { useSideMenuScreen } from "@/lib/side-menu-screen";
+import { useTranslation } from "@/lib/i18n";
 import styles from "./bottom-sheet.module.css";
 
 /**
@@ -46,8 +47,12 @@ export interface BottomSheetProps {
    *  still centred across, and clips nothing, so a picker opens below its field, over the card's edge. A phone's sheet
    *  doesn't change. */
   roomForPickers?: boolean;
+  /** Trak (TRAK-1083): opened over a layer that fills the screen (a report's story), so it sits on that layer's level. */
+  overScreen?: boolean;
   children: ReactNode;
 }
+
+const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
 
 /** Trak (TRAK-1070, Imad 29 Dec): true where every pop-up is the centred card, as on a laptop: a player's tablet held
  *  upright (PlayerFrame). There it is as wide as the page, 640 px. */
@@ -109,7 +114,10 @@ function velocityOf(samples: Drag["samples"], now: number) {
   return (last.y - first.y) / ((last.t - first.t) / 1000);
 }
 
-export function BottomSheet({ trigger, open: openProp, defaultOpen = false, onOpenChange, centred = false, ...props }: BottomSheetProps) {
+export function BottomSheet({ trigger, open: openProp, defaultOpen = false, onOpenChange, centred = false, closeLabel, ...rest }: BottomSheetProps) {
+  // Trak (TRAK-1101): the × is named in the language showing unless the screen passes its own name.
+  const { t } = useTranslation();
+  const props = { ...rest, closeLabel: closeLabel ?? t("coachSchedule:close") };
   const [uncontrolled, setUncontrolled] = useState(defaultOpen);
   const open = openProp ?? uncontrolled;
   const setOpen = useCallback((next: boolean) => {
@@ -138,7 +146,7 @@ export function BottomSheet({ trigger, open: openProp, defaultOpen = false, onOp
 type CardProps = Omit<BottomSheetProps, "trigger" | "open" | "defaultOpen" | "onOpenChange" | "centred" | "detents" | "initialDetent" | "onDetentChange"> & { onDismiss: () => void };
 
 /** Trak (TRAK-450): the laptop's pop-up. Escape and Close shut it; focus goes back to whatever opened it (Radix). */
-function Card({ title, description, aside, closeLabel = "Close", className, wide = false, narrow = false, returnFocusTo, focusTitle, roomForPickers = false, children, onDismiss }: CardProps) {
+function Card({ title, description, aside, closeLabel, className, wide = false, narrow = false, returnFocusTo, focusTitle, roomForPickers = false, overScreen = false, children, onDismiss }: CardProps) {
   const reduced = useReducedMotion() ?? false;
   const cardRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -174,9 +182,9 @@ function Card({ title, description, aside, closeLabel = "Close", className, wide
   const small = reduced ? { opacity: 0 } : { opacity: 0, scale: .96, y: 8 };
   return <>
     <DialogPrimitive.Overlay asChild forceMount>
-      <motion.div className={styles.overlay} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade} />
+      <motion.div className={cx(styles.overlay, overScreen && styles.overScreen)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade} />
     </DialogPrimitive.Overlay>
-    <div className={styles.cardFrame} data-room-for-pickers={(roomForPickers && fits) || undefined}>
+    <div className={cx(styles.cardFrame, overScreen && styles.overScreen)} data-room-for-pickers={(roomForPickers && fits) || undefined}>
       <DialogPrimitive.Content
         asChild
         forceMount
@@ -207,8 +215,9 @@ function Card({ title, description, aside, closeLabel = "Close", className, wide
   </>;
 }
 
-function Sheet({ title, description, aside, detents = [.45, .92], initialDetent = 0, onDetentChange, closeLabel = "Close", className, wide = false, returnFocusTo, focusTitle, children, onDismiss }: Omit<BottomSheetProps, "trigger" | "open" | "defaultOpen" | "onOpenChange"> & { onDismiss: () => void }) {
+function Sheet({ title, description, aside, detents = [.45, .92], initialDetent = 0, onDetentChange, closeLabel, className, wide = false, returnFocusTo, focusTitle, overScreen = false, children, onDismiss }: Omit<BottomSheetProps, "trigger" | "open" | "defaultOpen" | "onOpenChange"> & { onDismiss: () => void }) {
   const [isPresent, safeToRemove] = usePresence();
+  const { t } = useTranslation();
   const reduced = useReducedMotion() ?? false;
   const detentKey = detents.join(",");
   const stops = useMemo(() => detentKey.split(",").map(Number).filter(stop => stop > 0).sort((a, b) => a - b), [detentKey]);
@@ -260,13 +269,14 @@ function Sheet({ title, description, aside, detents = [.45, .92], initialDetent 
       detentRef.current = stop;
       setDetent(stop);
       onDetentChange?.(stop);
-      setAnnouncement(stop === top ? "Sheet expanded" : stop === 0 ? "Sheet collapsed" : `Sheet at ${Math.round(stops[stop]! * 100)} percent height`);
+      // Trak (TRAK-1103): in the language showing, as the × is (TRAK-1101).
+      setAnnouncement(stop === top ? t("nav:sheetExpanded") : stop === 0 ? t("nav:sheetCollapsed") : t("nav:sheetAtPercent", { percent: Math.round(stops[stop]! * 100) }));
     }
     // Collapsing takes the content back to its start, so the peek always shows the top of it.
     const body = bodyRef.current;
     if (stop !== top && body && body.scrollTop > 0) body.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
     go(stop, velocity);
-  }, [go, onDetentChange, reduced, stops, top]);
+  }, [go, onDetentChange, reduced, stops, t, top]);
 
   // Enter, leave, and a reopen caught mid-exit all retarget the same motion value from wherever it is.
   useLayoutEffect(() => {
@@ -480,7 +490,7 @@ function Sheet({ title, description, aside, detents = [.45, .92], initialDetent 
 
   return <>
     <DialogPrimitive.Overlay asChild forceMount>
-      <motion.div className={styles.overlay} style={{ opacity: backdrop }} />
+      <motion.div className={cx(styles.overlay, overScreen && styles.overScreen)} style={{ opacity: backdrop }} />
     </DialogPrimitive.Overlay>
     <DialogPrimitive.Content
       asChild
@@ -491,9 +501,9 @@ function Sheet({ title, description, aside, detents = [.45, .92], initialDetent 
       // Radix waits for the click before treating a press as outside. A press on the trigger while the sheet leaves reopens it first, so that press must not close it again.
       onPointerDownOutside={event => { const { present, at } = presenceChange.current; if (!present || event.detail.originalEvent.timeStamp < at) event.preventDefault(); }}
     >
-      <motion.div ref={sheetRef} className={[styles.sheet, wide ? styles.wide : undefined, className].filter(Boolean).join(" ")} style={style} data-expanded={expanded ? "" : undefined} onKeyDown={sheetKey}>
+      <motion.div ref={sheetRef} className={cx(styles.sheet, wide && styles.wide, overScreen && styles.overScreen, className)} style={style} data-expanded={expanded ? "" : undefined} onKeyDown={sheetKey}>
         <div className={styles.header} onPointerDown={headerDown} onPointerMove={headerMove} onPointerUp={headerUp} onPointerCancel={headerUp}>
-          <button type="button" className={styles.grabber} data-grabber="" aria-label={expanded ? "Collapse sheet" : "Expand sheet"} aria-expanded={expanded} onClick={grabberClick} onKeyDown={grabberKey}>
+          <button type="button" className={styles.grabber} data-grabber="" aria-label={expanded ? t("nav:collapseSheet") : t("nav:expandSheet")} aria-expanded={expanded} onClick={grabberClick} onKeyDown={grabberKey}>
             <span className={styles.grabberBar} aria-hidden="true" />
           </button>
           <div className={styles.headRow}>

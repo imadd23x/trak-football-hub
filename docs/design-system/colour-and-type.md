@@ -73,7 +73,8 @@ Latin and Latin-ext, Inter in Latin, Latin-ext and Greek. Headings use the text 
 
 **Kit lettering** (`font-kit`) is Big Shoulders, extra-bold (800), in Latin and Latin-ext. It has no Greek, so a Greek
 name falls back to Inter, extra-bold. It is for shirt numbers, the surname on a player's card, clock times, scores and
-big counts, on every role, parents included. Win, draw and loss marks have one shape.
+big counts, on every role, parents included; and for the one word on an opened match's orange card, "Started" or "Came
+on". Win, draw and loss marks have one shape.
 
 Figures that line up (dates, counts, scores, minutes) use `tabular-nums`. Big Shoulders has no equal-width digits (its
 "1" is about half as wide as the others, and `tabular-nums` does nothing in it). So kit lettering is for a figure that

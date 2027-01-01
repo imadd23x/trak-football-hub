@@ -2,18 +2,18 @@ import { BANDS } from '@/lib/types'
 import { bandOfScore } from '@/lib/player-report'
 import { bandWord } from '@/lib/band-words'
 import { lineWord } from '@/lib/position-words'
-import { Jersey } from '@/components/player/Jersey'
+import { surnameOf } from '@/components/player/Jersey'
+import { useFit } from '@/components/player/use-fit'
 import { useTranslation } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
-export { surnameOf } from '@/components/player/Jersey'
+export { surnameOf }
 
 /* TRAK-727 (player look 4/15): My card as the back of the player's shirt, orange ("you") with dark text: the academy and
-   squad, the surname and shirt number, the position and level, this season's matches, goals and assists. No face, no
-   photo. Home on a laptop shows the same card (TRAK-736).
-   TRAK-1082 (Player reports 9/12, index TRAK-1073): the surname and number are the report cover's upright jersey
-   (Jersey: the surname in capitals above the roster's number, a bare back without one), not kit lettering of their
-   own. The jersey art is always orange, so it sits on a pine box inside the card, as it does on the cover. */
+   squad, the surname and shirt number in kit lettering, the position and level, this season's matches, goals and
+   assists. No face, no photo. My card and a report's own card (TRAK-1083) show it.
+   TRAK-1106 (Tarek, 1 Jan): back to the kit-lettered surname and number; the jersey picture TRAK-1082 put here stays
+   on the report cover only. */
 
 type ShirtCardProps = {
   name: string
@@ -29,6 +29,10 @@ type ShirtCardProps = {
 
 export function ShirtCard({ name, academy, squad, shirt, position, level, counts }: ShirtCardProps) {
   const { t } = useTranslation()
+  const surname = surnameOf(name).toUpperCase()
+  // With no number, the surname takes its space.
+  const surnameRef = useFit<HTMLParagraphElement>(shirt == null ? 96 : 56, surname)
+  const shirtRef = useFit<HTMLParagraphElement>(200, String(shirt ?? ''))
   const band = level == null ? null : bandOfScore(level)
   const filled = band ? BANDS.length - BANDS.indexOf(band) : 0
   return <section aria-label={t('nav:myCard')} className="grid grid-cols-[minmax(0,1fr)] rounded-2xl bg-you p-5 text-on-you laptop:p-6">
@@ -36,10 +40,8 @@ export function ShirtCard({ name, academy, squad, shirt, position, level, counts
     {(academy || squad) && <p className="m-0 flex justify-center gap-1.5 text-caption font-semibold">
       {academy && <span className="min-w-0 truncate">{academy}</span>}{squad && <span className="shrink-0">{squad}</span>}
     </p>}
-    {/* The card's only name: the jersey names itself. Capped by the height too, so a short phone still shows the level. */}
-    <div className="mt-4 rounded-xl bg-brand p-3">
-      <Jersey name={name} shirt={shirt} labelled className="mx-auto block w-[min(100%,18rem,36svh)]" />
-    </div>
+    <p ref={surnameRef} className="m-0 mt-4 whitespace-nowrap text-center font-kit leading-none">{surname}</p>
+    {shirt != null && <p ref={shirtRef} data-shirt={shirt} className="m-0 whitespace-nowrap text-center font-kit leading-[0.85]">{shirt}</p>}
     {(position || band) && <div className="mt-4 grid justify-items-center gap-1 text-center text-body font-semibold">
       {position && <span>{lineWord(position)}</span>}
       {band && <span role="img" aria-label={`${t('common:level')}: ${bandWord(band.word)}`} className="inline-flex items-center gap-2">

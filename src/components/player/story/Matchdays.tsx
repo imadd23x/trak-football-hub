@@ -1,34 +1,44 @@
-import { useId, useState, type KeyboardEvent } from 'react'
-import { CARD_EDGE, ResultMark, RowButton, SECTION_LABEL, StatusPill } from '@/components/trak/standard'
-import { StepHeading } from '@/components/player/story/StepHeading'
+import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { ResultMark, RowButton, SECTION_LABEL, StatusPill } from '@/components/trak/standard'
+import { useFamilyAcademy } from '@/components/trak/FamilyFrame'
 import type { ChapterProps } from '@/components/player/story/chapters'
+import { ChapterHeadline, ChapterKicker, ChapterSticker, ReportCrest } from '@/components/player/story/ReportArt'
 import { matchResult, reportDate, type ReportMatch } from '@/lib/player-report'
 import { shownJob, type JobKey } from '@/lib/games/job-words'
 import { JOB_PITCHES, drawnJob } from '@/lib/games/job-drawings'
 import { MomentPitch } from '@/components/player/joining/MomentPitch'
-import { useTranslation } from '@/lib/i18n'
+import { i18n, useTranslation } from '@/lib/i18n'
 
-/* TRAK-1079 (Player reports 6/12, index TRAK-1073): "What was my job and how did it go?", one match at a time. The
-   period's matches as the report holds them (published evaluations, in date order) are tabs; the one selected shows
-   its ticket: the team's result (date, home or away when known, opponent, the score and its result, or that the score
-   wasn't recorded, never a 0–0). Under it, apart, the player's own part: his job, whether he did it and against what was
-   expected; or that he didn't play, with no evaluation. Only what the report holds: no moments, paths or replays from the
-   match (TRAK-1104 draws a ready-made job, labelled as an illustration).
-   "Did the job?" only where the copy holds it (TRAK-531). The tabs' arrow keys only move between matches, and a tap or
-   a swipe on them never turns the chapter (data-no-swipe). */
+/* TRAK-1079 (Player reports 6/12, index TRAK-1073): "What was my job and how did it go?", one match at a time, only
+   what the report holds (published evaluations, in date order): no moments, paths or replays from the match (TRAK-1104
+   draws a ready-made job, labelled as an illustration). "Did the job?" only where the copy holds it (TRAK-531). A tap,
+   a swipe or the arrow keys on the matches never turn the chapter (data-no-swipe).
+   TRAK-1113 (Report look 6/11): the report mockup's Matchdays on the sky slide. The kicker, "ON THE PITCH." and a
+   button per match (date and opponent; pressed toggles, as TRAK-983 keeps tab rows to the coach's report; many scroll
+   sideways). Under them the job as a heading, a set phrase from the job's result and the expectation, and both as
+   pills. Beside them from 740 px, under them on a phone, the ticket: on paper the date, home or away, both crests with
+   names (the academy's from family_academy, else the squad), the score and Win, Draw or Loss (never "–": a missing
+   score says so), the ticket's notches; on pine the job's drawing, or its name, or that he didn't play. */
 
 const OUTCOME = { W: 'coachMatches:outcomeWon', D: 'coachMatches:outcomeDrew', L: 'coachMatches:outcomeLost' } as const
 const LABEL = 'm-0 text-caption text-ink-3'
+const PRESSED = 'border-report-pine bg-report-pine text-report-paper'
 
-export function Matchdays({ one, chapter, headed }: ChapterProps<'matchdays'>) {
+/** The set phrase under the job: what the report's two marks say, the job's result and the expectation, and no more. */
+function matchLine(m: ReportMatch, jobs: boolean) {
+  return [jobs && m.did_job && i18n.t(`common:matchJobLine_${m.did_job}`),
+    m.against_expectation && i18n.t(`common:matchExpectLine_${m.against_expectation}`)].filter(Boolean).join(' ')
+}
+
+export function Matchdays({ one, chapter, actions }: ChapterProps<'matchdays'> & { actions?: ReactNode }) {
   const { t } = useTranslation()
+  const id = useId()
+  const academy = useFamilyAcademy('player')
   const { matches } = one.report
   const [picked, pick] = useState<string>()
   const m = matches.find(x => x.event_id === picked) ?? matches[0]
   if (!m) return null
-  const many = matches.length > 1
   const jobs = chapter.jobs !== null
-  const id = `match-${one.evaluation_id}`
   const opponent = (x: ReportMatch) => x.opponent ?? t('coachSquad:reportOpponent')
   const onKeys = (e: KeyboardEvent<HTMLDivElement>) => {
     const at = matches.indexOf(m)
@@ -39,29 +49,100 @@ export function Matchdays({ one, chapter, headed }: ChapterProps<'matchdays'>) {
     pick(to.event_id)
     e.currentTarget.querySelector<HTMLElement>(`[data-match="${to.event_id}"]`)?.focus()
   }
+  const heading = !m.played ? t('common:youDidntPlay') : jobs ? (m.job ? shownJob(m.job) : t('common:noJobGiven')) : null
+  const line = m.played ? matchLine(m, jobs) : ''
+  const pill = m.played && jobs ? m.did_job : null
 
-  return <section aria-labelledby={headed ? 'story-lead' : 'story-matchdays'} data-story="matchdays" className="grid min-w-0 content-start gap-4">
-    {!headed && <StepHeading><span id="story-matchdays">{chapter.label}</span></StepHeading>}
-    {/* As many as fit, in a row that scrolls sideways; a long name takes two lines, then "…". */}
-    {many && <div role="tablist" aria-label={t('common:selectMatch')} onKeyDown={onKeys} data-no-swipe=""
-      className="-m-1 flex gap-2 overflow-x-auto p-1">
-      {matches.map(x => {
-        const on = x === m
-        return <RowButton key={x.event_id} role="tab" id={`${id}-${x.event_id}`} data-match={x.event_id} aria-selected={on}
-          aria-controls={`${id}-ticket`} tabIndex={on ? 0 : -1} onClick={() => pick(x.event_id)}
-          label={`${reportDate(x.day)}, ${t(x.home_away === 'away' ? 'coachSquad:reportAt' : 'coachSquad:reportVs', { opponent: opponent(x) })}`}
-          className={`grid min-w-36 flex-1 content-start gap-0.5 rounded-xl border px-3.5 py-2.5 text-left ${on
-            ? 'border-brand bg-brand text-on-brand' : 'border-line bg-surface text-ink hover:border-line-strong'}`}>
-          <span className={`text-note ${on ? '' : 'text-ink-3'}`}>{reportDate(x.day)}</span>
-          <span className="line-clamp-2 break-words text-caption font-medium">{opponent(x)}</span>
-        </RowButton>
-      })}
-    </div>}
-    <div id={`${id}-ticket`} role={many ? 'tabpanel' : undefined} aria-labelledby={many ? `${id}-${m.event_id}` : undefined}
-      className={`grid ${CARD_EDGE}`}>
-      <MatchTicket m={m} jobs={jobs} reader="player" sentAt={one.sent_at} />
+  return <section aria-labelledby={`${id}-kicker`} data-story="matchdays"
+    className="grid min-w-0 gap-3.5 [@container(min-width:740px)]:grid-cols-[48%_48%] [@container(min-width:740px)]:grid-rows-[1fr_auto_auto_1fr] [@container(min-width:740px)]:justify-between [@container(min-width:740px)]:gap-0">
+    <div className="grid min-w-0 content-start [@container(min-width:740px)]:col-start-1 [@container(min-width:740px)]:row-start-2">
+      <ChapterKicker chapter="matchdays" id={`${id}-kicker`}>{chapter.label}</ChapterKicker>
+      <ChapterHeadline text={t('common:onThePitch')} className="[@container(min-width:740px)]:whitespace-nowrap" />
+      {matches.length > 1 && <div role="group" aria-label={t('common:selectMatch')} onKeyDown={onKeys} data-no-swipe=""
+        className="-mx-1 my-2 flex gap-1.5 overflow-x-auto p-1 [@container(min-width:740px)]:my-5">
+        {matches.map(x => {
+          const on = x === m
+          return <RowButton key={x.event_id} data-match={x.event_id} aria-pressed={on} aria-controls={`${id}-ticket`}
+            onClick={() => pick(x.event_id)}
+            label={`${reportDate(x.day)}, ${t(x.home_away === 'away' ? 'coachSquad:reportAt' : 'coachSquad:reportVs', { opponent: opponent(x) })}`}
+            className={`grid min-h-11 min-w-[6.25rem] flex-1 content-start gap-0.5 rounded-xl border px-[9px] py-2 text-left [@container(min-width:740px)]:px-3 [@container(min-width:740px)]:py-3 ${on
+              ? PRESSED : 'border-report-ink/20 bg-report-paper/40 text-report-ink hover:border-report-pine'}`}>
+            <span className="text-note font-medium [@container(min-width:740px)]:text-meta">{reportDate(x.day)}</span>
+            <span className="line-clamp-2 break-words text-caption font-semibold">{opponent(x)}</span>
+          </RowButton>
+        })}
+      </div>}
+      <div aria-live="polite" className={matches.length > 1 ? '' : 'mt-3 [@container(min-width:740px)]:mt-5'}>
+        <div key={m.event_id} className="grid min-w-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300">
+          {heading && <h3 className="m-0 whitespace-pre-line break-words text-heading font-semibold leading-[1.12] tracking-[-.035em] text-report-ink [@container(min-width:740px)]:text-card [@container(min-width:740px)]:text-report-ink">{heading}</h3>}
+          {line && <p className="m-0 mt-1.5 max-w-[44ch] text-body leading-[1.4] [text-wrap:pretty] [@container(min-width:740px)]:mt-2.5">{line}</p>}
+          {(pill || (m.played && m.against_expectation)) && <p className="m-0 mt-2.5 flex flex-wrap items-center gap-2 text-meta [@container(min-width:740px)]:mt-3.5 [@container(min-width:740px)]:gap-3 [@container(min-width:740px)]:text-body">
+            {pill && <strong className="rounded-full bg-report-paper/60 px-3 py-1 text-meta font-semibold text-report-pine [@container(min-width:740px)]:text-caption">{t(`common:jobPill_${pill}`)}</strong>}
+            {m.against_expectation && <span>{t(`common:expectations_${m.against_expectation}`)}</span>}
+          </p>}
+        </div>
+      </div>
     </div>
+    <Ticket id={`${id}-ticket`} m={m} jobs={jobs} sentAt={one.sent_at} home={academy?.name ?? one.report.squad} logo={academy?.logo_url} opponent={opponent(m)} />
+    {actions && <div className="[@container(min-width:740px)]:col-start-1 [@container(min-width:740px)]:row-start-3 [@container(min-width:740px)]:mt-[clamp(26px,3cqw,46px)]">{actions}</div>}
   </section>
+}
+
+/** A club on the ticket: its crest over its name. */
+function Club({ name, crest }: { name: string; crest: ReactNode }) {
+  return <div className="grid w-[32%] min-w-0 justify-items-center gap-[3px] text-caption font-semibold tracking-[-.025em] [@container(min-width:740px)]:gap-[5px] [@container(min-width:740px)]:text-heading">
+    {crest}<span className="max-w-full [overflow-wrap:anywhere]">{name}</span>
+  </div>
+}
+
+const CREST = 'w-[38px] [@container(min-width:740px)]:w-[clamp(44px,4.4cqw,65px)]'
+
+/** The story's ticket, as the mockup's: the team's result on paper, the player's own part on pine. */
+function Ticket({ id, m, jobs, sentAt, home, logo, opponent }: {
+  id: string; m: ReportMatch; jobs: boolean; sentAt: string; home: string; logo?: string | null; opponent: string
+}) {
+  const { t } = useTranslation()
+  const result = matchResult(m)
+  const drawn = jobs && m.played ? drawnJob(m.job, sentAt) : null
+  const part = !m.played ? <Plate title={t('common:ticketDidntPlay')} line={t('common:noIndividualRating')} />
+    : drawn ? <JobDrawing job={drawn} />
+    : <Plate label={jobs ? t('common:yourJob') : undefined} title={jobs ? (m.job ? shownJob(m.job) : t('common:noJobGiven')) : undefined} />
+  return <div id={id} data-ticket="" className="min-w-0 overflow-hidden rounded-2xl bg-report-pine text-report-paper shadow-[0_6px_0_rgb(var(--t-report-ink)/0.12)] [@container(min-width:740px)]:col-start-2 [@container(min-width:740px)]:row-span-full [@container(min-width:740px)]:w-full [@container(min-width:740px)]:max-w-[510px] [@container(min-width:740px)]:rotate-1 [@container(min-width:740px)]:self-center [@container(min-width:740px)]:justify-self-center">
+    <div className="relative bg-report-paper text-report-pine">
+      <p className="m-0 flex justify-between gap-3 px-[18px] pt-3 text-note font-semibold uppercase tracking-[.1em] [@container(min-width:740px)]:px-[8%] [@container(min-width:740px)]:pt-[17px]">
+        <span>{`${reportDate(m.day)} ${m.day.slice(0, 4)}`}</span>
+        {(m.home_away === 'home' || m.home_away === 'away') && <span>{t(`common:${m.home_away}Match`)}</span>}
+      </p>
+      <div className="flex items-center justify-around px-[3%] pb-3 pt-1.5 text-center [@container(min-width:740px)]:pb-6 [@container(min-width:740px)]:pt-[13px]">
+        <Club name={home} crest={<ReportCrest home name={home} logo={logo} className={CREST} />} />
+        <div className="grid w-[34%] justify-items-center gap-1">
+          {result ? <>
+            <span className="whitespace-nowrap font-kit kit-card leading-none">{m.our_score}<span className="mx-1.5 [@container(min-width:740px)]:mx-2">–</span>{m.their_score}</span>
+            <span className="rounded-full bg-report-pine/10 px-2 py-px text-note font-medium [@container(min-width:740px)]:px-[13px] [@container(min-width:740px)]:py-[3px] [@container(min-width:740px)]:text-caption">{t(`common:matchResult_${result}`)}</span>
+          </> : <span className="text-caption font-medium">{t('common:matchScoreUnknown')}</span>}
+        </div>
+        <Club name={opponent} crest={<ReportCrest name={opponent} className={CREST} />} />
+      </div>
+      {/* The ticket's notches, in the slide's sky. */}
+      <i aria-hidden="true" className="absolute -bottom-3 -left-3 size-6 rounded-full bg-report-sky" />
+      <i aria-hidden="true" className="absolute -bottom-3 -right-3 size-6 rounded-full bg-report-sky" />
+    </div>
+    {/* On pine, the drawing's grey words (MomentPitch's legend, the caption, the steps) take the ticket's light colours;
+        the pitch is as high as the mockup's, so the ticket stays in a laptop's window. */}
+    <div className="[&_svg[role=img]]:max-h-[min(24vh,270px)] px-[18px] pb-4 pt-5 [--t-ink-2:var(--t-report-paper)] [--t-ink-3:var(--t-report-lime)] [@container(min-width:740px)]:px-[8%] [@container(min-width:740px)]:pb-6 [@container(min-width:740px)]:pt-7">
+      {part}
+    </div>
+  </div>
+}
+
+/** The pine half without a drawing: the ticket sticker, then what the report says of his part. */
+function Plate({ label, title, line }: { label?: string; title?: string; line?: string }) {
+  return <div className="grid min-h-[150px] content-center justify-items-center gap-2 text-center [@container(min-width:740px)]:min-h-[220px]">
+    <ChapterSticker chapter="matchdays" className="w-[60px] [@container(min-width:740px)]:w-[72px]" />
+    {label && <p className="m-0 text-note font-semibold uppercase tracking-[.1em] text-report-lime">{label}</p>}
+    {title && <p className="m-0 whitespace-pre-line break-words text-card font-semibold text-report-paper">{title}</p>}
+    {line && <p className="m-0 text-body opacity-80">{line}</p>}
+  </div>
 }
 
 /** TRAK-1084: one match's ticket, the story's and the full report's: the team's result, then apart the player's own

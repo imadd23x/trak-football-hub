@@ -2,6 +2,7 @@ import { useId, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import type { ChapterKey } from '@/lib/report-chapters'
 import { Jersey, useSqueeze } from '@/components/player/Jersey'
+import { useFit } from '@/components/player/use-fit'
 import board from '@/components/player/art/clipboard.webp'
 
 /* TRAK-1109 (Report look 2/11, index TRAK-1107): the report mockup's drawn pieces
@@ -132,6 +133,13 @@ export function ChapterKicker({ chapter, id, children }: { chapter: ChapterKey; 
     <KickerMark chapter={chapter} className="h-[13px] [@container(min-width:740px)]:h-4" />
     {children}
   </p>
+}
+
+/** A chapter's capital headline (TRAK-1112 Progress, TRAK-1113 Matchdays): TRAK-1089's fit shrinks a long Greek word
+ *  to the line instead of widening the slide. */
+export function ChapterHeadline({ text, id, className }: { text: string; id?: string; className?: string }) {
+  const ref = useFit<HTMLHeadingElement>(undefined, text)
+  return <h2 ref={ref} id={id} className={cn('m-0 mt-3 min-w-0 font-kit kit-headline [@container(min-width:740px)]:mt-5', className)}>{text}</h2>
 }
 
 const CLUB_WORD = /^(?:FC|AC|AFC|CF|SC|FK|CD|SV|ΠΑΕ|ΑΟ|ΑΕ|ΓΣ|ΠΣ)$/u

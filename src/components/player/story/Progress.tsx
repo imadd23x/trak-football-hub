@@ -1,7 +1,6 @@
 import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { chartDays } from '@/components/coach/squad/ReportBands'
-import { useFit } from '@/components/player/use-fit'
 import type { ChapterProps } from '@/components/player/story/chapters'
 import { RowButton } from '@/components/trak/standard'
 import { bandWord } from '@/lib/band-words'
@@ -11,7 +10,7 @@ import { ATTRIBUTE_WORD } from '@/lib/squad/attribute-words'
 import { BANDS, PINE_BANDS } from '@/lib/types'
 import { i18n, useTranslation } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { ChapterKicker, ChapterSticker } from './ReportArt'
+import { ChapterHeadline, ChapterKicker, ChapterSticker } from './ReportArt'
 
 /* TRAK-1078 (Player reports 5/12, index TRAK-1073): "What's changing in my game?", one area at a time: what its
    recorded word did since the last report day (progressChange: the words as recorded, never a reading of the score),
@@ -50,12 +49,6 @@ function words(skill: Skill, stages: boolean) {
   if (!('since' in c)) return { head, line: i18n.t(`common:progressLine_${c.way}`) }
   const base = stages ? 'common:progressLineStage' : 'common:progressLine'
   return { head, line: i18n.t(`${base}_${c.way}`, { subject: i18n.t(`common:skillYour_${skill.key}`), day: reportDate(c.since), count: skill.steps }) }
-}
-
-function Headline({ text }: { text: string }) {
-  // TRAK-1089's fit: a long Greek word shrinks to the line instead of widening the slide.
-  const ref = useFit<HTMLHeadingElement>(undefined, text)
-  return <h2 ref={ref} id="story-progress" className="m-0 mt-3 min-w-0 font-kit kit-headline [@container(min-width:740px)]:mt-5">{text}</h2>
 }
 
 /** "Overall Steady → Good", the band now in a pine pill; only the band when it held or there's none before. Stages have
@@ -173,7 +166,7 @@ export function Progress({ one, actions }: ChapterProps<'progress'> & { actions?
       <ChapterKicker chapter="progress" id={`${id}-kicker`}>{t('common:howYoureGrowing')}</ChapterKicker>
       <div aria-live="polite">
         <div key={skill.key} className="grid min-w-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300">
-          <Headline text={said.head} />
+          <ChapterHeadline id="story-progress" text={said.head} />
           <p className="m-0 mt-2.5 max-w-[44ch] text-body leading-[1.4] [text-wrap:pretty] [@container(min-width:740px)]:mt-[22px] [@container(min-width:740px)]:max-w-[39ch] [@container(min-width:740px)]:text-heading [@container(min-width:740px)]:leading-[1.45]">{said.line}</p>
           {skill.change.hint && <p className="m-0 mt-1.5 text-caption opacity-80">{skill.change.hint}</p>}
         </div>

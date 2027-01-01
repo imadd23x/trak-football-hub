@@ -19,7 +19,7 @@ type Way = 'up' | 'down' | 'same'
 
 /** The days the chart plots, up to this report: the season's report days as the report kept them; on a report sent
  *  before TRAK-823, which kept none, the days of its assessments. */
-function chartDays(report: PlayerReport): string[] {
+export function chartDays(report: PlayerReport): string[] {
   const kept = report.report_days?.length ? report.report_days : report.assessments.map(a => a.day)
   return [...new Set([...kept, report.report_day])].filter(d => d <= report.report_day).sort()
 }

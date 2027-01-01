@@ -95,8 +95,8 @@ export function ReportPoster(props: PosterProps) {
 /** TRAK-1110: Trak's mark at the start of the reader's masthead, the mockup's: three orange bars and TRAK, slanted. */
 export function ReportMark({ label }: { label: string }) {
   return <span role="img" aria-label={label} data-report-mark=""
-    className="flex flex-none -skew-x-[9deg] select-none items-center gap-1 text-[23px] font-bold leading-none tracking-[-.065em] text-report-ink max-[379px]:text-[21px] laptop:text-[30px]">
-    <svg viewBox="0 0 36 30" aria-hidden="true" focusable="false" className="w-[21px] max-[379px]:w-[18px] laptop:w-[30px]">
+    className="flex flex-none -skew-x-[9deg] select-none items-center gap-1 text-card font-extrabold leading-none tracking-[-.065em] text-report-ink laptop:text-title">
+    <svg viewBox="0 0 36 30" aria-hidden="true" focusable="false" className="w-[21px] [@media(max-width:379px)]:w-[18px] laptop:w-[30px]">
       <path className="fill-report-orange" d="M0 2h35l-4 7H0zm8 10h20l-4 7H8zm8 10h6l-4 7h-2z" />
     </svg>
     <span aria-hidden="true">TRAK</span>
@@ -123,6 +123,15 @@ export function KickerMark({ chapter, className }: { chapter: ChapterKey; classN
     className={cn('h-4 w-auto shrink-0', KICKER_ACCENT[chapter], className)}>
     <path fill="currentColor" d="M5.8 0h5L5 16H0zm8 0h5L13 16H8zm8 0h5L21 16h-5z" />
   </svg>
+}
+
+/** A chapter's kicker, as the mockup sets it: the mark, then small bold capitals (TRAK-1112: Overview's period,
+ *  Progress's "How you're growing"), a little larger from 740 px of story. */
+export function ChapterKicker({ chapter, id, children }: { chapter: ChapterKey; id?: string; children: ReactNode }) {
+  return <p id={id} className="m-0 flex items-center gap-2.5 text-note font-semibold uppercase leading-tight tracking-[.085em] [@container(min-width:740px)]:gap-[13px] [@container(min-width:740px)]:text-meta [@container(min-width:740px)]:tracking-[.115em]">
+    <KickerMark chapter={chapter} className="h-[13px] [@container(min-width:740px)]:h-4" />
+    {children}
+  </p>
 }
 
 const CLUB_WORD = /^(?:FC|AC|AFC|CF|SC|FK|CD|SV|ΠΑΕ|ΑΟ|ΑΕ|ΓΣ|ΠΣ)$/u

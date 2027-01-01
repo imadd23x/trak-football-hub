@@ -1,7 +1,8 @@
 /**
- * TRAK-1082 (Player reports 9/12, index TRAK-1073): My card wears the report cover's upright jersey, the surname in
- * capitals above the roster's number (a bare back without one), on a pine box inside the player's own colour. No second
- * giant number or surname, no photo; the academy, squad, position, level and this season's counts stay. Footballers.
+ * TRAK-1106 (Tarek, 1 Jan): My card is back to the surname in capitals and the shirt number in kit lettering, straight
+ * on the player's own colour, as TRAK-727 drew it. The jersey picture TRAK-1082 put here (and its pine box) is gone;
+ * without a number the surname takes its space. The academy, squad, position, level and this season's counts stay.
+ * Footballers.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, screen, within } from '@testing-library/react'
@@ -46,18 +47,18 @@ beforeEach(() => backend(4))
 afterEach(() => { cleanup(); localStorage.clear() })
 const card = () => screen.findByRole('region', { name: 'My card' }, { timeout: 8000 })
 
-describe('TRAK-1082: the jersey on My card', () => {
-  it('the jersey names the player and the number once, on a pine box; the card keeps the rest and has no photo', async () => {
+describe('TRAK-1106: the surname and number on My card', () => {
+  it('the surname and number once each, in kit lettering on the card itself; no jersey, no pine box, no photo', async () => {
     renderApp('/player/card')
     const mine = await card()
     expect(mine).toHaveClass('bg-you')
-    const jersey = within(mine).getByRole('img', { name: 'Shirt: van Dijk, number 4' })
-    expect(jersey.parentElement).toHaveClass('bg-brand')
-    // One surname and one number on the card, both the jersey's.
     expect(within(mine).getAllByText('VAN DIJK')).toHaveLength(1)
+    expect(within(mine).getByText('VAN DIJK')).toHaveClass('font-kit')
     expect(mine.querySelectorAll('[data-shirt]')).toHaveLength(1)
-    expect(jersey.contains(mine.querySelector('[data-shirt]'))).toBe(true)
-    expect(mine.querySelector('img')).toBeNull()
+    expect(mine.querySelector('[data-shirt]')).toHaveTextContent('4')
+    expect(mine.querySelector('[data-shirt]')).toHaveClass('font-kit')
+    expect(mine.querySelector('[data-jersey], .bg-brand, img')).toBeNull()
+    expect(within(mine).queryByRole('img', { name: /^Shirt/ })).toBeNull()
     expect(mine).toHaveTextContent('Trak Test Academy')
     expect(mine).toHaveTextContent('U18')
     expect(mine).toHaveTextContent('Defender')
@@ -65,11 +66,11 @@ describe('TRAK-1082: the jersey on My card', () => {
     expect([...mine.querySelectorAll('dl > div')].map(row => row.textContent)).toEqual(['Matches1', 'Goals2', 'Assists1'])
   }, 20_000)
 
-  it('no number on the roster: the jersey’s back stays bare', async () => {
+  it('no number on the roster: the surname alone, drawn bigger to take the space', async () => {
     backend(null)
     renderApp('/player/card')
     const mine = await card()
-    expect(within(mine).getByRole('img', { name: 'Shirt: van Dijk' })).toBeInTheDocument()
-    expect(mine.querySelector('[data-shirt]')).toBeNull()
+    expect(within(mine).getByText('VAN DIJK')).toHaveClass('font-kit')
+    expect(mine.querySelector('[data-shirt], [data-jersey]')).toBeNull()
   }, 20_000)
 })

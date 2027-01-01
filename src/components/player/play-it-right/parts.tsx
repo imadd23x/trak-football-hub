@@ -7,6 +7,7 @@ import { Foot } from './LessonScreen'
 import { Reveal } from './Reveal'
 import { ROUND_TITLE, answerShape } from './round'
 import { CARD_EDGE } from '@/components/trak/standard/SectionCard'
+import { cn } from '@/lib/utils'
 
 /* The parts the rounds are made of (TRAK-998; in their own file since TRAK-1000). */
 
@@ -23,7 +24,7 @@ export function Scene({ lines }: { lines: SceneLine[] }) {
     </p>)}</div>
 }
 
-export const Ask = ({ children }: { children: ReactNode }) => <h3 className="m-0 text-heading font-medium leading-snug text-ink">{children}</h3>
+export const Ask = ({ children, className }: { children: ReactNode; className?: string }) => <h3 className={cn('m-0 text-heading font-medium leading-snug text-ink', className)}>{children}</h3>
 
 /** What to be careful of. On a safety topic it is a warning. */
 export function Care({ topic }: { topic: Topic }) {

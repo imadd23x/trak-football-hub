@@ -10,6 +10,9 @@ import { MomentPitch } from './MomentPitch'
 import { Question } from './Question'
 
 const CHOICES: Decision[] = ['good', 'other']
+/** Around it: on the smallest phone everything down to both choices is on the screen (the title takes `text-card`'s size, the question
+ *  the answers'). */
+export const MOMENT_ROOM = 'grid gap-5 [@media(max-height:700px)]:gap-3 [@media(max-height:600px)]:[--size-title:20px]'
 
 /** TRAK-1048 (Player onboarding 4/11): the idea they chose, as one moment in a match. Two choices; either one says why, and
  *  can be tried again. It is only for the player: the choice stays on this screen, and Continue doesn't wait for it. */
@@ -25,9 +28,9 @@ export function MatchMoment({ moment, title, decision, onDecide }: {
   const outcome = useShown<HTMLDivElement>(now)
   const decide = (choice: Decision | null) => { onDecide(choice); setNow(!!choice); if (!choice) toTitle() }
   return <Question over={t('reflection:matchMoment')} title={title}>
-    <MomentPitch pitch={MOMENT_PITCHES[moment]} answered={!!decision} />
+    <MomentPitch pitch={MOMENT_PITCHES[moment]} answered={!!decision} choices />
     {!decision ? <>
-      <Ask>{words.ask}</Ask>
+      <Ask className="[@media(max-height:600px)]:text-body">{words.ask}</Ask>
       <ul aria-label={words.ask} className="m-0 grid list-none gap-2 p-0">
         {order.map((choice, i) => <li key={choice}>
           <RowButton onClick={() => decide(CHOICES[choice])} className={`${answerShape()} flex items-center gap-4 border-line font-semibold hover:bg-raised active:bg-raised [@media(max-height:700px)]:py-2`}>

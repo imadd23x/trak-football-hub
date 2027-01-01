@@ -16,7 +16,7 @@ import { youngSquad } from '@/lib/rating-areas'
 import { answerWord, ideaWord, nextChoices, type Joining } from '@/lib/self-reflection'
 import { BestAt } from './BestAt'
 import { FeelsTricky } from './FeelsTricky'
-import { MatchMoment } from './MatchMoment'
+import { MOMENT_ROOM, MatchMoment } from './MatchMoment'
 import { QUESTIONS } from './Question'
 import { ReadyToShare, type AnswerRow } from './ReadyToShare'
 import { NO_ANSWERS, startedJoining, type Answers, type Edit, type Started, type Step } from './started'
@@ -106,7 +106,7 @@ export function JoiningFlow({ joining, welcome }: { joining: Joining; welcome: b
         </div>
       </LessonBar>
       <LessonBody>
-        <Reveal key={step} className={`grid gap-5 ${step === 'moment' ? '[@media(max-height:700px)]:gap-3' : ''}`}>
+        <Reveal key={step} className={step === 'moment' ? MOMENT_ROOM : 'grid gap-5'}>
           {step === 'best' ? <BestAt young={young} picked={best} onPick={pickBest} />
             : step === 'tricky' ? <FeelsTricky young={young} coach={coach} strengths={best} picked={tricky} onPick={pickTricky} why={why} onWhy={value => change({ why: value })} />
             : step === 'position' ? <WhereDoYouPlay picked={plays} onPick={value => change({ plays: value, title: '' })} />

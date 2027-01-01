@@ -1,4 +1,6 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
+import moments from '../src/locales/en/moments.json' with { type: 'json' }
+import objectives from '../src/locales/en/objectives.json' with { type: 'json' }
 
 // TRAK-819 (IDP 9/27, index TRAK-810): in a real browser on a phone (390 × 844) and a laptop (1280 × 800), with the
 // player look and the idp switch on: Home asks for the self-reflection five days before a report day; Start opens it,
@@ -324,5 +326,28 @@ for (const [width, height, name] of [[390, 664, 'phone'], [1280, 800, 'laptop']]
     } }])
     expect(unexpected).toEqual([])
     expect(errors).toEqual([])
+  })
+}
+
+// TRAK-1048: on the smallest phone both choices of every match moment are on the screen without scrolling, in both languages.
+for (const language of ['en', 'el'] as const) {
+  test(`small phone, ${language}: both choices of every match moment are in view`, async ({ page, context }) => {
+    test.setTimeout(120_000)
+    await page.setViewportSize({ width: 375, height: 553 })
+    await backend(context, [])
+    await context.addInitScript(lang => localStorage.setItem('trak.language', lang), language)
+    const short: string[] = []
+    for (const key of Object.keys(moments) as (keyof typeof moments)[]) {
+      await context.route('**/rest/v1/squad_players**', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify([{
+        id: 'sq-819', coach_user_id: 'coach-819', age_group: 'U16', status: 'active', shirt_number: 8, position: 'Midfielder', created_at: '2026-12-14T08:00:00Z',
+        player_reflections: [{ report_day: null, next_title: objectives[key], sent_at: '2026-12-29T10:00:00Z' }] }]) }))
+      await page.goto('/player/home/self-reflection?moment')
+      const choices = page.locator('[data-lesson-body] li button')
+      await expect(choices).toHaveCount(2, { timeout: 15_000 })
+      const over = await page.evaluate(() => Math.round(document.querySelector('[data-lesson-body] li:last-child button')!.getBoundingClientRect().bottom
+        - document.querySelector('[data-lesson-body]')!.getBoundingClientRect().bottom))
+      if (over > 0) short.push(`${key} ${over}`)
+    }
+    expect(short).toEqual([])
   })
 }

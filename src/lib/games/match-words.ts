@@ -3,7 +3,7 @@ import { i18n } from '@/lib/i18n'
 /* TRAK-407: a match's state and next action are kept in English in lib/games/loop (STATE); these give the word shown
    for each, shown(MATCH_WORD, label). A label with no entry ("Shares Thu 19:30") is already in the language showing. */
 export const MATCH_WORD: Readonly<Record<string, string>> = {
-  'Logistics not shared': 'coachMatches:stateLogistics',
+  'Not shared': 'coachMatches:stateLogistics',
   'Share logistics': 'coachMatches:actShareLogistics',
   'No plan': 'coachMatches:statePlan',
   'Write plan': 'coachMatches:actWritePlan',

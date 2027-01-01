@@ -132,7 +132,7 @@ describe('TRAK-283: Games home', { timeout: 20_000 }, () => {
     eventsRead([match('soon', 'U16', kickOff, { opponent: 'Parkview Athletic', published: false })])
     renderApp('/coach/matches')
     const next = await screen.findByRole('region', { name: 'Next match' })
-    expect(within(next).getByText('Logistics not shared')).toBeInTheDocument()
+    expect(within(next).getByText('Not shared')).toBeInTheDocument()
     expect(within(next).getByRole('button', { name: 'Share logistics' })).toBeInTheDocument()
     await waitFor(() => expect(within(next).getByRole('timer', { name: 'Kick-off in' })).toHaveTextContent(/3 days, 2 hours, [45] minutes/))
     const at = athens(kickOff)

@@ -103,8 +103,8 @@ describe('TRAK-695: the player frame', () => {
   it('a phone: four tabs and More; More lists My card, Stats and Settings (TRAK-992), and stays marked on them', async () => {
     screenIs('phone')
     renderApp('/player/development')
-    // TRAK-856: the look is always on, so Development opens on Objectives; that move would close a More opened before it
-    await waitFor(() => expect(window.location.pathname).toBe('/player/development/objectives'), { timeout: 5000 })
+    // Development opens on Play It Right (TRAK-1065); that move would close a More opened before it
+    await waitFor(() => expect(window.location.pathname).toBe('/player/development/play-it-right'), { timeout: 5000 })
     const bar = await screen.findByRole('tablist', { name: 'Player' }, { timeout: 5000 })
     expect(within(bar).getAllByRole('tab').map(tab => tab.textContent?.trim())).toEqual(['Home', 'Events', 'Development', 'Matches', 'More'])
     expect(within(bar).getByRole('tab', { name: 'Development' })).toHaveAttribute('aria-selected', 'true')

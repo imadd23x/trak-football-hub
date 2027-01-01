@@ -46,25 +46,25 @@ describe('TRAK-1051: the preview shows the rest', () => {
     }
   })
 
-  it('from the coach: the evaluation, the homework done once more, the report', () => {
+  it('from the coach, as Home has it (TRAK-1087): the homework done once more, the evaluation, the report', () => {
     render(<Preview />)
-    expect(part('coach').getByText('From Coach Sam')).toBeInTheDocument()
-    expect(part('coach').getAllByRole('listitem').map(row => row.textContent)).toEqual([
-      "Coach's Evaluation is inHow you did against WrenfoldOpen",
-      expect.stringMatching(/^Wall passes, weaker foot.*1 of 3 this week.*Done$/),
-      'Your new reportSun 3 JanOpen',
-    ])
+    expect(document.querySelector('[data-part="coach"]')).toHaveTextContent(
+      /^To do0 of 1 doneWall passes, weaker foot.*1 of 3 this weekDoneCoach's Evaluation2–1at Wrenfold3 JanYour new report$/)
     wait(13_100 + 500)
-    expect(part('coach').getAllByRole('listitem')[1]).toHaveTextContent('2 of 3 this week')
+    expect(part('coach').getByRole('listitem')).toHaveTextContent('2 of 3 this week')
   })
 
   it('the Coach\'s Evaluation of a played match, as the match page shows it', () => {
     render(<Preview />)
     const sheet = part('evaluation')
     expect(sheet.getByText('at Wrenfold')).toBeInTheDocument()
-    expect(sheet.getByRole('region', { name: 'Score' })).toHaveTextContent(/Fernmoor FC2–1Wrenfold/)
+    expect(sheet.getByText('2–1')).toBeInTheDocument()
+    // In midfield, to match the job, with ten team-mates round them.
+    const you = sheet.getByRole('img', { name: 'You started. 1 goal' })
+    expect(you.querySelectorAll('[data-mate]')).toHaveLength(10)
+    expect(you.querySelector('text')).toHaveTextContent('8')
     expect(sheet.getByRole('region', { name: /^Coach's Evaluation/ })).toHaveTextContent(
-      /Your jobPlay forward on the half-turnYou did your job.*Your normal game\.Went beyond what we asked.*You found the half-turn early and we played through them\./)
+      /You found the half-turn early and we played through them\..*Your jobPlay forward on the half-turnDone.*Your normal gameDone, and more$/)
   })
 
   it('the report: Your progress, with a tile per rating band and the season so far', () => {

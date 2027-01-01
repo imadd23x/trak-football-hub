@@ -76,7 +76,7 @@ describe('TRAK-989: scores and counts for a parent', () => {
     render(<>{(['W', 'D', 'L'] as const).map(l => <ResultMark key={l} letter={l} />)}</>)
     const marks = ['Won', 'Drew', 'Lost'].map(word => screen.getByRole('img', { name: word }))
     expect(new Set(marks.map(mark => mark.className)).size).toBe(1)
-    for (const path of ['src/components/coach/squad/PlayerReport.tsx', 'src/components/player/MatchesLook.tsx', 'src/pages/player/PlayerMatchDetail.tsx']) {
+    for (const path of ['src/components/coach/squad/PlayerReport.tsx', 'src/components/player/MatchList.tsx', 'src/pages/player/PlayerMatchDetail.tsx']) {
       expect(source(path), path).toContain('<ResultMark')
       expect(source(path), path).not.toContain('RESULT_COLOURS')
     }

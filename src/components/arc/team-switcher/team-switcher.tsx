@@ -47,9 +47,38 @@ export interface TeamSwitcherProps {
   noun?: { one: string; many: string };
   /** Trak (TRAK-855): the search field's words, in the page's language. Defaults to "Find a" and the noun. */
   searchLabel?: string;
+  /** Trak (TRAK-1096): every other word, seen or spoken, in the page's language. Defaults to English with the noun. */
+  words?: Partial<SwitcherWords>;
   /** Trak (TRAK-769, design standard): 'compact' is a 44 px pill on one line (each workspace's `short`, or its name). */
   size?: "default" | "compact";
 }
+
+/** Trak (TRAK-1096): the switcher's words, whole sentences so each language can order and bend them. */
+export interface SwitcherWords {
+  /** The menu's name: "Switch squad". */
+  menu: string;
+  /** The tick beside the one showing: "Current squad". */
+  current: string;
+  /** A search that finds nothing. */
+  noMatch: (query: string) => string;
+  /** While a switch loads: on the pill, then spoken. */
+  switching: string;
+  switchingTo: (name: string) => string;
+  switchedTo: (name: string) => string;
+  failed: string;
+  failedTo: (name: string) => string;
+}
+
+const englishWords = (noun: { one: string; many: string }): SwitcherWords => ({
+  menu: `Switch ${noun.one}`,
+  current: `Current ${noun.one}`,
+  noMatch: query => `No ${noun.many.toLowerCase()} match “${query}”`,
+  switching: `Switching ${noun.one}`,
+  switchingTo: name => `Switching to ${name}`,
+  switchedTo: name => `Switched to ${name}.`,
+  failed: "Couldn't switch, try again",
+  failedTo: name => `Couldn't switch to ${name}.`,
+});
 
 type Status = "idle" | "switching" | "error";
 type View = "list" | "create" | "join";
@@ -118,9 +147,13 @@ function Swap({ k, children, className, reduced }: { k: string; children: ReactN
 export function TeamSwitcher({
   workspaces: workspacesProp, value, defaultValue, onValueChange, onSwitch, onCreateWorkspace, onJoinWorkspace,
   open: openProp, defaultOpen = false, onOpenChange, globalShortcuts = false, simulatedDelay = 650, disabled = false, className,
-  manage = true, noun = { one: "squad", many: "Squads" }, searchLabel = `Find a ${noun.one}`, size = "default",
+  manage = true, noun = { one: "squad", many: "Squads" }, searchLabel = `Find a ${noun.one}`, words, size = "default",
 }: TeamSwitcherProps) {
   const One = noun.one.charAt(0).toUpperCase() + noun.one.slice(1);
+  const say = { ...englishWords(noun), ...words };
+  // Read when a switch ends, so the words needn't be stable from one render to the next.
+  const sayRef = useRef(say);
+  sayRef.current = say;
   const reduced = useReducedMotion() ?? false;
   const uid = useId();
   const panelId = `${uid}-panel`;
@@ -205,7 +238,7 @@ export function TeamSwitcher({
     switchAbort.current = controller;
     setPendingId(target.id);
     setStatus("switching");
-    setLive(`${prefix}Switching to ${target.name}`);
+    setLive(`${prefix}${sayRef.current.switchingTo(target.name)}`);
     try {
       if (onSwitch) await onSwitch(target, controller.signal);
       else await wait(simulatedDelay, controller.signal);
@@ -214,13 +247,13 @@ export function TeamSwitcher({
       onValueChange?.(target.id, target);
       setPendingId(null);
       setStatus("idle");
-      setLive(`${prefix}Switched to ${target.name}.${onSwitch ? "" : " Simulated, nothing was loaded."}`);
+      setLive(`${prefix}${sayRef.current.switchedTo(target.name)}${onSwitch ? "" : " Simulated, nothing was loaded."}`);
     } catch (error) {
       if (controller.signal.aborted) return;
       setPendingId(null);
       setStatus("error");
-      setErrorText(error instanceof Error && error.message ? error.message : "Couldn't switch, try again");
-      setLive(`Couldn't switch to ${target.name}.`);
+      setErrorText(error instanceof Error && error.message ? error.message : sayRef.current.failed);
+      setLive(sayRef.current.failedTo(target.name));
     }
   }, [currentId, status, onSwitch, simulatedDelay, value, onValueChange]);
 
@@ -421,7 +454,7 @@ export function TeamSwitcher({
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         aria-busy={status === "switching" || undefined}
-        aria-label={`${One}: ${shown?.name ?? "none"}. ${status === "switching" ? "Switching." : metaOf(shown ?? { id: "", name: "" })}`}
+        aria-label={`${One}: ${shown?.name ?? "none"}. ${status === "switching" ? `${say.switching}.` : metaOf(shown ?? { id: "", name: "" })}`}
         disabled={disabled}
         data-open={open || undefined}
         data-size={size === "compact" ? "compact" : undefined}
@@ -434,7 +467,7 @@ export function TeamSwitcher({
           : <span className={styles.triggerText}>
           <Swap k={shown?.id ?? "none"} reduced={reduced} className={styles.triggerName}><span className={styles.truncate}>{shown?.name}</span></Swap>
           <Swap k={`${triggerStatus}:${shown?.id}`} reduced={reduced} className={styles.triggerMeta}>
-            {triggerStatus === "switching" ? <TextShimmer className={styles.truncate}>Switching squad</TextShimmer>
+            {triggerStatus === "switching" ? <TextShimmer className={styles.truncate}>{say.switching}</TextShimmer>
               : triggerStatus === "error" ? <span className={styles.errorLine}><CircleAlert size={14} aria-hidden="true" /><span className={styles.truncate}>{errorText}</span></span>
               : <span className={styles.truncate}>{shown ? metaOf(shown) : ""}</span>}
           </Swap>
@@ -446,7 +479,7 @@ export function TeamSwitcher({
 
       <AnimatePresence>
         {open && (
-          <motion.div key="panel" id={panelId} role="dialog" aria-label={`Switch ${noun.one}`} className={styles.panel} data-frame-keep="" {...panelMotion}>
+          <motion.div key="panel" id={panelId} role="dialog" aria-label={say.menu} className={styles.panel} data-frame-keep="" {...panelMotion}>
             <AnimatePresence initial={false}>
               {view === "list" ? (
                 <motion.div key="list" className={styles.view} {...viewMotion(-1)}>
@@ -506,7 +539,7 @@ export function TeamSwitcher({
                             </span>
                             {ws.role && <span className={styles.role}>{ws.role}</span>}
                             <span className={styles.slot}>
-                              {current ? <Check size={16} className={styles.check} aria-label={`Current ${noun.one}`} />
+                              {current ? <Check size={16} className={styles.check} aria-label={say.current} />
                                 : manage && index < 9 ? <Kbd keys={`mod+${index + 1}`} size="sm" pressed={pressed === key} aria-hidden="true" /> : null}
                             </span>
                           </div>
@@ -514,7 +547,7 @@ export function TeamSwitcher({
                       })}
                       {!filtered.length && (
                         <div className={styles.empty} role="presentation">
-                          <span className={styles.emptyTitle}>No squads match “{query.trim()}”</span>
+                          <span className={styles.emptyTitle}>{say.noMatch(query.trim())}</span>
                           {manage && <span className={styles.emptyHint}>Press Enter to create it</span>}
                         </div>
                       )}

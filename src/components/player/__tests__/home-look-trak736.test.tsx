@@ -1,7 +1,8 @@
 /**
  * TRAK-736 (Player look 13/15): with player_frame on, Home leads with what's next. The next match leads
  * on the stadium photo; with none coming, the next event of any kind on its own photo; with nothing coming, no lead.
- * From Coach lists what's waiting (an unopened report, a task not answered), and is left out with nothing waiting.
+ * From Coach has what's waiting (an unopened report, a task not answered), and is left out with nothing waiting. Its
+ * order and look are TRAK-1087's (from-coach-board-trak1087.test.tsx).
  * TRAK-763: the week picker left Home for Events.
  * Test people are footballers.
  */
@@ -92,11 +93,11 @@ describe('TRAK-736: what leads Home', () => {
   }, 15_000)
 
   it('nothing coming: no lead', async () => {
-    // A task, so From Coach shows once Home has worked out its day.
+    // A task, so To do shows once Home has worked out its day.
     tasks = [TASK]
     renderApp('/player/home')
     await screen.findByRole('region', { name: 'Your season' }, { timeout: 8000 })
-    await screen.findByRole('region', { name: /From Coach Xabi Alonso/ }, { timeout: 8000 })
+    await screen.findByRole('region', { name: 'To do' }, { timeout: 8000 })
     expect(screen.queryByRole('region', { name: 'Next match' })).toBeNull()
     expect(screen.queryByRole('region', { name: 'Next' })).toBeNull()
     expect(document.querySelector('[data-event-photo]')).toBeNull()
@@ -104,25 +105,16 @@ describe('TRAK-736: what leads Home', () => {
 })
 
 describe('TRAK-736: From Coach', () => {
-  it('a new report and a task, newest first, under the coach\'s name with the count', async () => {
+  it('a task to do, then the new report', async () => {
     server.use(table('report_for_player', [REPORT]))
     tasks = [TASK]
     renderApp('/player/home')
-    const from = await screen.findByRole('region', { name: /From Coach Xabi Alonso/ }, { timeout: 8000 })
-    expect(within(from).getByLabelText('2 waiting')).toHaveTextContent('2')
-    const items = within(from).getAllByRole('listitem')
-    expect(items[0]).toHaveTextContent('Bring both kits on Sunday')
-    expect(within(items[0]).getByRole('button', { name: /Got it/ })).toBeInTheDocument()
-    expect(items[1]).toHaveTextContent('Your new report')
-    expect(within(items[1]).getByRole('link', { name: /Open/ })).toHaveAttribute('href', '/player/development/reports/ev-nov')
-  }, 15_000)
-
-  it('a task alone', async () => {
-    tasks = [TASK]
-    renderApp('/player/home')
-    const from = await screen.findByRole('region', { name: /From Coach Xabi Alonso/ }, { timeout: 8000 })
-    expect(within(from).getAllByRole('listitem')).toHaveLength(1)
-    expect(within(from).queryByText('Your new report')).toBeNull()
+    const todo = await screen.findByRole('region', { name: 'To do' }, { timeout: 8000 })
+    expect(within(todo).getAllByRole('listitem')).toHaveLength(1)
+    expect(within(todo).getByRole('button', { name: 'Got it: Bring both kits on Sunday' })).toBeInTheDocument()
+    const report = screen.getByRole('link', { name: /Your new report/ })
+    expect(report).toHaveAttribute('href', '/player/development/reports/ev-nov')
+    expect(!!(todo.compareDocumentPosition(report) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true)
   }, 15_000)
 
   it('nothing waiting: no From Coach', async () => {
@@ -132,6 +124,6 @@ describe('TRAK-736: From Coach', () => {
     renderApp('/player/home')
     await screen.findByRole('region', { name: 'Your season' }, { timeout: 8000 })
     await screen.findByRole('region', { name: 'Next' }, { timeout: 8000 })
-    expect(screen.queryByRole('region', { name: /^From / })).toBeNull()
+    expect(document.querySelector('[data-from-coach]')).toBeNull()
   }, 15_000)
 })

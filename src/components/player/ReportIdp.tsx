@@ -1,4 +1,6 @@
+import { Check } from 'lucide-react'
 import { StatusPill } from '@/components/trak/standard/StatusPill'
+import { RowButton } from '@/components/trak/standard/pressable'
 import { ObjectivePath } from '@/components/player/ObjectivePath'
 import { AREA_WORD, type AreaKey } from '@/lib/rating-areas'
 import { evalDay } from '@/lib/evaluation'
@@ -56,24 +58,46 @@ export function nextDates(report: PlayerReport): string | null {
   return p && report.next_objectives?.length ? i18n.t('common:periodDates', { from: reportDate(p.from), to: reportDate(p.to) }) : null
 }
 
-/** The objectives carried into the next period, each with "Your choice" where it is. */
-export function NextObjectives({ report, reader }: { report: PlayerReport; reader: Reader }) {
+/** The objectives going into the next period, each with "Your choice" where it is. TRAK-1081: one this period didn't
+ *  have is marked New; the rest are carried on. TRAK-1083: with `focus`, the player's story, each is a button that
+ *  selects it to work on first, the one selected ticked; selecting another replaces it. */
+export function NextObjectives({ report, reader, focus }: { report: PlayerReport; reader: Reader
+  focus?: { id?: string; select: (id: string) => void } }) {
   const { t } = useTranslation()
+  const carried = new Set(report.objectives.map(o => o.id))
+  const row = 'flex flex-wrap items-center justify-between gap-2'
   return <ul aria-label={t('common:nextObjectives')} className="m-0 grid list-none divide-y divide-line p-0">
-    {(report.next_objectives ?? []).map(o => <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0">
-      <span className="min-w-0 break-words text-body font-medium text-ink">{shownObjective(o.title)}</span>
-      <ChoiceTag o={o} reader={reader} />
-    </li>)}
+    {(report.next_objectives ?? []).map(o => {
+      const words = <>
+        <span className="min-w-0 break-words text-body font-medium text-ink">{shownObjective(o.title)}</span>
+        <span className="flex flex-wrap gap-2">
+          {!carried.has(o.id) && <StatusPill tone="fact" size="sm">{t('common:new')}</StatusPill>}
+          <ChoiceTag o={o} reader={reader} />
+        </span>
+      </>
+      if (!focus) return <li key={o.id} className={`${row} py-3 first:pt-0 last:pb-0`}>{words}</li>
+      const on = focus.id === o.id
+      return <li key={o.id} className="py-1 first:pt-0 last:pb-0">
+        <RowButton aria-pressed={on} onClick={() => focus.select(o.id)} className="flex min-h-11 w-full items-center gap-3 rounded-xl py-2 text-left">
+          <span aria-hidden="true" className={`grid size-6 flex-none place-items-center rounded-full border ${on ? 'border-brand bg-brand text-on-brand' : 'border-line-strong'}`}>
+            {on && <Check size={14} strokeWidth={3} />}
+          </span>
+          <span className={`${row} min-w-0 flex-1`}>{words}</span>
+        </RowButton>
+      </li>
+    })}
   </ul>
 }
 
-/** TRAK-826: the homework given with this report: its band, the drill, and how often until the next report day. */
+/** TRAK-826: the homework given with this report: its band, the drill, and how often until the next report day.
+ *  TRAK-1081: a coach's own homework shows its steps, as the coach wrote them. */
 export function ReportHomework({ report }: { report: PlayerReport }) {
   const { t } = useTranslation()
   return <ul aria-label={t('common:homework')} className="m-0 grid list-none divide-y divide-line p-0">
     {(report.homework ?? []).map(h => <li key={h.id} className="grid gap-0.5 py-3 first:pt-0 last:pb-0">
       <span className="text-caption text-ink-3">{t(AREA_WORD[h.area as AreaKey])}</span>
       <span className="break-words text-body font-medium text-ink">{homeworkName(h)}</span>
+      {h.steps?.trim() && <span className="whitespace-pre-line break-words text-caption text-ink-2">{h.steps.trim()}</span>}
       <span className="text-caption text-ink-3">{t('common:homeworkOften', { times: h.per_week, date: evalDay(h.ends_on) })}</span>
     </li>)}
   </ul>

@@ -42,7 +42,7 @@ describe("TRAK-748: the player's bell", () => {
     expect(within(panel).getByText('From Coach: Best in training all week')).toBeInTheDocument()
     await userEvent.click(within(panel).getByRole('button', { name: /^New award: Player of the match.*Show details$/ }))
     await userEvent.click(within(panel).getByRole('button', { name: 'See your awards' }))
-    expect(screen.getByTestId('at')).toHaveTextContent('/player/card#awards')
+    expect(screen.getByTestId('at')).toHaveTextContent('/player/card/badges#awards')
     expect(screen.getByTestId('at')).toHaveAttribute('data-award-id', 'aw-2')
     expect(screen.queryByRole('dialog', { name: 'Alerts' })).toBeNull()
   })

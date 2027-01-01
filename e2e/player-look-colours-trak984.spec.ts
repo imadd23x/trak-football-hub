@@ -99,7 +99,7 @@ const PAGES: { name: string; path: string; ready: RegExp; main?: string | RegExp
   { name: 'events', path: '/player/events', ready: /Transition games/ },
   { name: 'event', path: '/player/events/ev-match', ready: /Palm City/ },
   { name: 'cant-make-it', path: '/player/events/ev-tonight', ready: /Transition games/ },
-  { name: 'development', path: '/player/development', ready: /Scan before you receive/ },
+  { name: 'development', path: '/player/development', ready: /This week/i },
   { name: 'reports', path: '/player/development/reports', ready: /Nov/ },
   { name: 'report', path: '/player/development/reports/ev-nov', ready: /November report/ },
   { name: 'full-report', path: '/player/development/reports/ev-nov/full', ready: /Nov/ },

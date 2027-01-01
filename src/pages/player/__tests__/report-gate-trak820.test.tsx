@@ -12,7 +12,7 @@ import { addDays, format, parseISO } from 'date-fns'
 import { renderApp } from '../../../../tests/support/render-app'
 import { signInAs } from '../../../../tests/support/session'
 import { server } from '../../../../tests/msw/server'
-import { SUPABASE_URL, table, rpc, rpcError, rpcRows } from '../../../../tests/msw/supabase'
+import { SUPABASE_URL, table, rpc, rpcError, rpcRows, reportCoachName } from '../../../../tests/msw/supabase'
 import { dayInZone } from '@/lib/evaluation'
 import { loadFamilyReports } from '@/lib/player-report'
 
@@ -42,7 +42,7 @@ function backend(locked: string[] | 'fails' = ['ev-new']) {
       ? [{ user_id: 'coach-820', full_name: 'Xabi Alonso' }] : [{ id: 'p', user_id: me.id, role: 'player', full_name: 'Pedri González' }])),
     table('player_details', [{ current_club: null, age_group: 'U16' }]),
     table('squad_players', [{ id: 'sq-820', coach_user_id: 'coach-820', age_group: 'U16', status: 'active', player_reflections: [{ report_day: null }] }]),
-    table('matches', []), table('coach_assessments', []), table('game_for_family', []), table('game_review_for_family', []),
+    table('matches', []), reportCoachName(() => 'Xabi Alonso'), table('coach_assessments', []), table('game_for_family', []), table('game_review_for_family', []),
     table('game_for_player', []), table('event_absences', []), table('report_for_player', [NEW, OLD]), table('report_for_family', []),
     rpcRows('child_events', []), rpcRows('child_training_attendance', [{ attended: 0, total: 0 }]), rpcRows('child_training_plan', []),
     rpc('family_training_history', () => []), rpc('get_player_invites_for_current_user', () => []), rpcRows('matches_for_player', []),
@@ -76,7 +76,7 @@ describe('TRAK-820: the report opens after the self-reflection', () => {
 
     expect(await screen.findByRole('heading', { name: 'Self-reflection first' })).toBeInTheDocument()
     expect(screen.getByText(/^How did .+ go\? Then read Coach Xabi Alonso's report\.$/)).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Your progress' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Your game, Pedri.' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Start' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'What went best?' })).toBeInTheDocument()
@@ -88,7 +88,8 @@ describe('TRAK-820: the report opens after the self-reflection', () => {
     await user.click(screen.getByRole('button', { name: 'Next' }))
     await user.click(screen.getByRole('button', { name: 'Send to Coach Xabi Alonso' }))
 
-    expect(await screen.findByRole('heading', { name: 'Your progress' }, { timeout: 8000 })).toBeInTheDocument()
+    // TRAK-1076: the story opens on Overview.
+    expect(await screen.findByRole('heading', { name: 'Your game, Pedri.' }, { timeout: 8000 })).toBeInTheDocument()
     expect(sends).toHaveLength(1)
     expect(sends[0]).toMatchObject({ p_squad_player_id: 'sq-820', p_report_day: NEW.report.report_day })
     expect(screen.queryByText('Self-reflection first')).not.toBeInTheDocument()

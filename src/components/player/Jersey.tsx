@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef } from 'react'
-import { surnameOf } from '@/components/player/ShirtCard'
 import { useTranslation } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import jersey from './art/jersey.webp'
@@ -9,6 +8,12 @@ import jersey from './art/jersey.webp'
    drawn over it from props, so it is never baked in. Everything is in the drawing's own units, so it keeps its
    proportions at any size. Upright always: the entry only fades and rises, and reduced motion has none. The lettering
    is on-you, the standard's words on the player's colour (cream, as in the mockup, would need a token of its own). */
+
+/** Everything after the first name ("van Dijk", "De Bruyne"); a one-word name whole. No surname is stored. */
+export const surnameOf = (name: string) => {
+  const words = name.trim().split(/\s+/)
+  return (words.length > 1 ? words.slice(1) : words).join(' ')
+}
 
 const SIZE = 1254
 /** The flat back between the seams, where lettering can go. */

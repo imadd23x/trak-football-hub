@@ -77,7 +77,7 @@ describe('TRAK-528 a player\'s sent reports', () => {
     expect(within(card).getByText(/^Report period 28 Sept? to 25 Oct$/)).toBeInTheDocument()
     expect(within(card).getByText('Sent 25 Oct')).toBeInTheDocument()
     expect(within(card).queryByText(/In progress/)).toBeNull()
-    expect(within(screen.getByRole('region', { name: 'Match by match' })).getByText('Job: Press their left back')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Matchdays' })).getByText('Press their left back')).toBeInTheDocument()
   })
 
   it('shows no Reports list before the first report is sent', async () => {

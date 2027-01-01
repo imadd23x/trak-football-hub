@@ -67,11 +67,11 @@ describe('TRAK-764: the Full report', () => {
     expect(within(full).getByText('Report period 31 Oct to 30 Nov')).toBeInTheDocument()
     const heads = within(full).getAllByRole('heading', { level: 3 }).map(h => h.textContent)
     // Season so far is the Rating bands chart's own title, as on every copy; the old page's Season so far columns are gone.
-    expect(heads).toEqual(['Overall', 'Trainings', 'Matches', 'Rating bands', 'Season so far', 'Objectives', 'Match by match', 'From your coach'])
+    expect(heads).toEqual(['Overall', 'Trainings', 'Matches', 'Progress', 'Season so far', 'Matchdays', 'Training', 'From your coach'])
     expect(within(full).queryByRole('list', { name: 'This season' })).toBeNull()
     expect(within(full).queryByText(/Then and now|Match jobs done/)).toBeNull()
     // The player's own copy: his match jobs and the coach's note.
-    expect(within(full).getByText('Job: Stay wide and take on your full-back.')).toBeInTheDocument()
+    expect(within(full).getByText('Stay wide and take on your full-back.')).toBeInTheDocument()
     expect(within(full).getByText('You have made the right wing yours this month.')).toBeInTheDocument()
     await waitFor(() => expect(wasOpened(me.id, me.id, 'report', 'ev-nov', '2026-11-30T09:00:00Z')).toBe(true))
     expect(screen.getByRole('link', { name: 'Reports' })).toHaveAttribute('href', '/player/development/reports')
@@ -79,8 +79,9 @@ describe('TRAK-764: the Full report', () => {
 
   it("the story's last step opens it", async () => {
     renderApp('/player/development/reports/ev-nov')
-    await screen.findByRole('list', { name: 'Step 1 of 4' }, { timeout: 8000 })
-    for (let i = 0; i < 3; i++) fireEvent.keyDown(window, { key: 'ArrowRight' })
+    // TRAK-1076: the story's last chapter is Up next; extra arrows stay on it.
+    await screen.findByRole('list', { name: /^Step 1 of \d$/ }, { timeout: 8000 })
+    for (let i = 0; i < 6; i++) fireEvent.keyDown(window, { key: 'ArrowRight' })
     fireEvent.click(await screen.findByRole('button', { name: 'Full report' }))
     expect(await page()).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).toBeNull()

@@ -10,12 +10,15 @@ import { currentLanguage, i18n } from '@/lib/i18n';
 import { refusalText } from '@/lib/refusal-words';
 import { forgetScreens } from '@/lib/screen-memory';
 import { forgetJoining } from '@/lib/joining-kept';
+import { forgetFocuses } from '@/lib/report-focus';
 
-// An account's cached reads, its screens' memory (TRAK-180) and its half-finished answers (TRAK-1049) go together.
+// An account's cached reads, its screens' memory (TRAK-180), its half-finished answers (TRAK-1049) and the focus it
+// selected in a report (TRAK-1083) go together.
 function clearAccountData(queryClient: QueryClient) {
   queryClient.clear();
   forgetScreens();
   forgetJoining();
+  forgetFocuses();
 }
 
 // provision_my_profile's refusal for an email the academy roster does not name.

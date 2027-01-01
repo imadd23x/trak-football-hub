@@ -1,13 +1,11 @@
 import { useRef, type Dispatch, type MouseEvent, type ReactNode, type SetStateAction, type TouchEvent } from 'react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { ArrowLeft, ArrowRight, RotateCcw, X } from 'lucide-react'
-import { Button } from '@/components/arc/button/button'
-import { DropdownMenu } from '@/components/arc/dropdown-menu/dropdown-menu'
+import { X } from 'lucide-react'
 import type { FamilyReport } from '@/lib/player-report'
 import { useTranslation } from '@/lib/i18n'
 import { IconButton } from '@/components/trak/standard'
 import { CHAPTERS, type ChapterProps } from '@/components/player/story/chapters'
-import { Finish, FullReportButton } from '@/components/player/story/Finish'
+import { ChapterAnnounce, ChapterContents, ChapterSlide, ChapterTracks, ReportMasthead, StoryActions } from '@/components/player/story/Reader'
 import { useChapters } from '@/components/player/story/use-chapters'
 
 /* TRAK-733 (Player look 10/15, index TRAK-723): a report in the player look, told one thing at a time on a phone.
@@ -32,7 +30,12 @@ import { useChapters } from '@/components/player/story/use-chapters'
    a swipe that is mostly up or down is a scroll.
    TRAK-1077 (Player reports 4/12): the report period menu sits beside the chapter menu, and the chapter is the report
    page's, so turning a phone into a tablet keeps it. A tablet and a laptop tell the same chapters wide (WideStory);
-   TRAK-823's long laptop page is gone. */
+   TRAK-823's long laptop page is gone.
+   TRAK-1110 (Report look 3/11): the report mockup's reader (story/Reader.tsx). The masthead (Trak, the report menu,
+   Full report, ×), the thin progress bar, the chapter on its colour filling the screen with Back and Next inside it,
+   and at the foot the contents button ("Overview 01 / 06"), which opens the chapter list. On the last chapter See my
+   card is the main button, beside Replay story. Every width is this one screen now (StoryScreen), in the report
+   palette whatever the player's look. */
 
 /** What a tap or a swipe never turns the chapter from: the chapter's own controls. */
 const NESTED = 'button, a, input, select, textarea, label, [role="slider"], [role="tab"], [data-no-swipe]'
@@ -45,8 +48,7 @@ export function ReportStory({ one, onClose, at, setAt, periods }: {
   /** The report period menu (ReportPeriods). */
   periods?: ReactNode
 }) {
-  const { t } = useTranslation()
-  const { idp, chapters, i, chapter, go, replay, last } = useChapters(one, at, setAt)
+  const { idp, chapters, i, chapter, go, replay } = useChapters(one, at, setAt)
   const start = useRef<{ x: number; y: number } | null>(null)
   const swiped = useRef(false)
   const touchStart = (e: TouchEvent<HTMLDivElement>) => {
@@ -70,50 +72,31 @@ export function ReportStory({ one, onClose, at, setAt, periods }: {
     go(e.clientX - box.left < box.width / 2 ? -1 : 1)
   }
   const Chapter = chapter && (CHAPTERS[chapter.key] as (props: ChapterProps) => ReactNode)
-  return <div className="grid h-full grid-rows-[auto_1fr_auto] gap-4">
-    <div className="grid gap-3">
-      <div className="flex items-center gap-3">
-        {/* TRAK-856: no ticks until the chapters are known, so it never says "Step 1 of 0". */}
-        {chapters.length > 0 ? <ol aria-label={t('common:storyStep', { n: i + 1, total: chapters.length })} className="m-0 grid flex-1 list-none gap-1 p-0"
-          style={{ gridTemplateColumns: `repeat(${chapters.length}, minmax(0, 1fr))` }}>
-          {chapters.map((c, n) => <li key={c.key} aria-current={n === i ? 'step' : undefined} data-done={n <= i ? '' : undefined}
-            className={`h-1 rounded-full ${n <= i ? 'bg-ink' : 'bg-line'}`} />)}
-        </ol> : <div className="flex-1" />}
-        {chapter && !last && <FullReportButton id={one.evaluation_id} from={chapter.key} icon />}
-        <IconButton onClick={onClose} label={t('coachSchedule:close')} className="-mr-2 text-ink">
-          <X size={22} aria-hidden="true" />
-        </IconButton>
-      </div>
-      {chapter && <div className="flex flex-wrap items-center gap-2">
-        <DropdownMenu label={t('common:chapterOf', { chapter: chapter.label, n: i + 1, total: chapters.length })}
-          items={chapters.map((c, n) => ({ label: c.label, onSelect: () => setAt(n) }))} />
-        {periods}
-      </div>}
-    </div>
-    {/* A tap or a swipe anywhere but a control moves; the keyboard and a screen reader use the buttons below. */}
+  return <div className="grid min-h-full grid-rows-[auto_auto_1fr_auto]">
+    <ReportMasthead one={one} chapter={chapter?.key} periods={periods} onClose={onClose} />
+    {/* TRAK-856: no bar until the chapters are known, so it never shows "Step 1 of 0". */}
+    {chapters.length > 0 ? <ChapterTracks chapters={chapters} i={i} /> : <div />}
+    {/* A tap or a swipe anywhere but a control moves; the keyboard and a screen reader use the buttons. */}
     <div onClick={tap} onTouchStart={touchStart} onTouchEnd={touchEnd} data-testid="story-body" data-chapter={chapter?.key}
       data-story-focus="" tabIndex={-1} aria-busy={!Chapter} className="grid cursor-pointer touch-pan-y select-none outline-none">
-      {Chapter && <div key={chapter.key} className="grid motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-4 motion-safe:duration-200">
-        <Chapter one={one} chapter={chapter} idp={idp.on} />
-      </div>}
+      {Chapter && <ChapterSlide key={chapter.key} chapter={chapter.key} phone>
+        <div className="grid min-w-0 content-start motion-safe:animate-in motion-safe:slide-in-from-right-4 motion-safe:duration-200">
+          <Chapter one={one} chapter={chapter} idp={idp.on} />
+        </div>
+        {/* Pinned to the screen's foot while a tall chapter scrolls, so Back and the next step are always in reach. */}
+        <div className="sticky bottom-0 -mx-[clamp(16px,5.4cqw,34px)] bg-inherit px-[clamp(16px,5.4cqw,34px)] py-2">
+          <StoryActions one={one} chapters={chapters} i={i} go={go} replay={replay} />
+        </div>
+      </ChapterSlide>}
     </div>
-    {/* Pinned to the foot while a tall chapter scrolls, so Back and the next step are always in reach. */}
-    {chapter && <div className="sticky bottom-0 grid gap-3 bg-ground pt-2">
-      {last && <Finish one={one} from={chapter.key} />}
-      <div className="flex gap-3">
-        {i > 0 && <Button variant="secondary" aria-label={t('common:storyBack')} onClick={() => go(-1)}><ArrowLeft size={18} aria-hidden="true" /></Button>}
-        {/* TRAK-1081: on the last chapter, Replay story in the next step's place: back to Overview, nothing sent or saved again. */}
-        {last ? <Button variant="ghost" className="flex-1" onClick={replay}><RotateCcw size={16} aria-hidden="true" />{t('common:replayStory')}</Button>
-          : <Button className="flex-1" onClick={() => go(1)}>
-            {i === 0 ? t('common:storyStart') : chapters[i + 1]!.label}<ArrowRight size={16} aria-hidden="true" />
-          </Button>}
-      </div>
-    </div>}
+    {chapter && <ChapterContents chapters={chapters} i={i} onSelect={setAt} />}
+    <ChapterAnnounce chapters={chapters} i={i} />
   </div>
 }
 
 /** TRAK-764: a phone's story over the whole screen: no sheet, and no page showing behind it. Escape, × and Back close
- *  it; focus stays inside while it's open. `children` is the story, or what shows while it reads. */
+ *  it; focus stays inside while it's open. `children` is the story, or what shows while it reads. TRAK-1110: a
+ *  tablet's and a laptop's report too, as its own page; the story's width is its container (kit-headline). */
 export function StoryScreen({ open, title, onClose, withClose = false, children }: {
   open: boolean; title: string; onClose: () => void; children: ReactNode
   /** For what shows before the story (loading, a failed read): the story has its own ×. */
@@ -122,8 +105,12 @@ export function StoryScreen({ open, title, onClose, withClose = false, children 
   const { t } = useTranslation()
   return <DialogPrimitive.Root open={open} onOpenChange={next => { if (!next) onClose() }}>
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Content aria-describedby={undefined} data-story-screen=""
-        className="arc fixed inset-0 z-[60] grid overflow-y-auto bg-ground px-4 text-ink outline-none"
+      {/* TRAK-1110: focus opens on the chapter, as the mockup's does, not on the masthead's first button. */}
+      <DialogPrimitive.Content aria-describedby={undefined} data-story-screen="" onOpenAutoFocus={e => {
+        const story = document.querySelector<HTMLElement>('[data-story-screen] [data-story-focus]')
+        if (story) { e.preventDefault(); story.focus({ preventScroll: true }) }
+      }}
+        className="arc report-palette fixed inset-0 z-[60] grid overflow-y-auto bg-ground px-3 text-ink outline-none [container-type:inline-size]"
         style={{ paddingTop: 'calc(12px + env(safe-area-inset-top, 0px))', paddingBottom: 'calc(16px + env(safe-area-inset-bottom, 0px))' }}>
         <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>
         {withClose ? <div className="grid content-start gap-4">

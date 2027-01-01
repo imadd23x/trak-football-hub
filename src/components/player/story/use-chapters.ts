@@ -14,6 +14,8 @@ export function useChapters(one: FamilyReport, at: number, setAt: Dispatch<SetSt
     const key = (e: KeyboardEvent) => {
       // TRAK-843: the arrows that moved between the rating tiles don't turn the chapter too.
       if (e.defaultPrevented) return
+      // TRAK-1110: not under a sheet the reader opened (My reports, the chapter list, the player card).
+      if ((e.target as Element | null)?.closest?.('[role="dialog"]:not([data-story-screen])')) return
       if (e.key === 'ArrowRight') { e.preventDefault(); go(1) }
       if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1) }
     }

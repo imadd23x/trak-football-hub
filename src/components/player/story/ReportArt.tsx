@@ -92,6 +92,17 @@ export function ReportPoster(props: PosterProps) {
   </div>
 }
 
+/** TRAK-1110: Trak's mark at the start of the reader's masthead, the mockup's: three orange bars and TRAK, slanted. */
+export function ReportMark({ label }: { label: string }) {
+  return <span role="img" aria-label={label} data-report-mark=""
+    className="flex flex-none -skew-x-[9deg] select-none items-center gap-1 text-[23px] font-bold leading-none tracking-[-.065em] text-report-ink max-[379px]:text-[21px] laptop:text-[30px]">
+    <svg viewBox="0 0 36 30" aria-hidden="true" focusable="false" className="w-[21px] max-[379px]:w-[18px] laptop:w-[30px]">
+      <path className="fill-report-orange" d="M0 2h35l-4 7H0zm8 10h20l-4 7H8zm8 10h6l-4 7h-2z" />
+    </svg>
+    <span aria-hidden="true">TRAK</span>
+  </span>
+}
+
 /** The orange stroke under the player's first name on Overview. Put it inside the name's `relative` span. */
 export function Scribble({ className }: { className?: string }) {
   return <svg viewBox="0 0 315 26" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-scribble=""

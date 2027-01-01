@@ -121,12 +121,16 @@ test('a guardian-created child finishes first run without setting the password a
   const fixture = await loginFixture(page, context, 'player')
   await page.goto('/')
   await expect(page).toHaveURL(`${appOrigin}/onboarding/player`)
+  // TRAK-1052: the welcome first, by the roster's name; "Maybe later" leaves the questions, not the setup.
+  await expect(page.getByRole('heading', { name: 'Welcome to the squad, Ana.' })).toBeVisible()
+  await page.getByRole('button', { name: 'Maybe later' }).click()
+  await expect(page.getByRole('heading', { name: 'Is this you?' })).toBeVisible()
   await expect(page.getByLabel('New password')).toHaveCount(0)
   // TRAK-103: the academy's roster name is the child's name; no name box.
   await expect(page.getByLabel('Your name')).toHaveCount(0)
-  await expect(page.getByText("You're added as Ana Synthetic.")).toBeVisible()
+  await expect(page.getByText('Ana Synthetic', { exact: true })).toBeVisible()
   await page.screenshot({ path: testInfo.outputPath('child-first-run-local.png'), fullPage: true })
-  await page.getByRole('button', { name: 'Finish', exact: true }).click()
+  await page.getByRole('button', { name: 'Finish setup' }).click()
   await expect(page).toHaveURL(`${appOrigin}/player/home`)
   await expect(page.locator('body')).not.toContainText('child.trakfootball.com')
   expect(fixture.writes.some(r => ['/auth/v1/user', '/auth/v1/recover', '/auth/v1/invite', '/auth/v1/otp', '/functions/v1/send-roster-invites'].includes(r.path))).toBe(false)

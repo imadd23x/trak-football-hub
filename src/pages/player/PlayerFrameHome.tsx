@@ -13,6 +13,7 @@ import {
 } from '@/components/player/HomeLook'
 import { FromCoach, useHomeworkWaiting } from '@/components/player/FromCoach'
 import { HomePlayItRight } from '@/components/player/HomePlayItRight'
+import { MyFocus } from '@/components/player/MyFocus'
 import { homeDay } from '@/lib/home-day'
 import { usePlayerMatches } from '@/lib/player-matches'
 import { FirstBadge, HomeBadges } from '@/components/player/Badges'
@@ -23,7 +24,8 @@ import { PlayerParentInviteCard } from '@/components/player/PlayerParentInviteCa
 import { changedEventZones, useMyTasks } from '@/lib/tasks'
 import { useUpcomingEvents } from '@/lib/player-events'
 import { openedAt } from '@/lib/games/news'
-import { useJoining } from '@/lib/self-reflection'
+import { useMySeason } from '@/lib/my-season'
+import { useJoining, useMyIdea } from '@/lib/self-reflection'
 import { useTranslation } from '@/lib/i18n'
 
 /* TRAK-698 (Player frame 4/14, index TRAK-690; Imad, 2 Dec): Home inside the player frame, in home.js's order: today's
@@ -73,18 +75,18 @@ function useAnswersSent() {
 }
 
 /** TRAK-1047: "Answers sent to Coach Sam", under the first badge until that closes. */
-function AnswersSentLine({ to }: { to: string | null }) {
+function AnswersSentLine({ to, focus }: { to: string | null; focus: boolean }) {
   const named = useNamed(to)
   const line = useRef<HTMLParagraphElement>(null)
   return <>
     <p ref={line} role="status" tabIndex={-1} className="m-0 flex items-start gap-2 text-caption font-semibold text-success focus:outline-none">
       <CheckCircle2 size={16} aria-hidden="true" className="mt-0.5 flex-none" />{named('answersSent')}
     </p>
-    <FirstBadge returnFocusTo={line} />
+    <FirstBadge returnFocusTo={line} focus={focus} />
   </>
 }
 
-/** TRAK-736: the lead, Play It Right (TRAK-1020), Today, the consent and invite cards, From Coach, Working on and Your season. TRAK-763: This week
+/** TRAK-736: the lead, Play It Right (TRAK-1020), Today, the consent and invite cards, From Coach, Working on (My focus until the coach gives an objective, TRAK-1053) and Your season. TRAK-763: This week
  *  moved to Events (Imad, 5 Dec). */
 function HomeLook({ userId }: { userId: string }) {
   const { t } = useTranslation()
@@ -104,11 +106,16 @@ function HomeLook({ userId }: { userId: string }) {
   const play = <HomePlayItRight picture={!homework} />
   const fromCoach = <><FromCoach childId={userId} />{homework && play}</>
   // TRAK-832: a squad's first open shows its welcome.
-  const joining = useJoining(useFamilyFeature('idp'))
+  const idp = useFamilyFeature('idp')
+  const joining = useJoining(idp)
+  // TRAK-1053: what the player chose, until the coach gives them an objective; never both lists, so neither shows while
+  // it isn't known which.
+  const idea = useMyIdea(idp), plan = useMySeason().data
+  const focus = plan === undefined || plan?.objectives.length ? null : idea
   if (joining && openedAt(userId, userId, 'welcome', joining.squadPlayerId) == null) return <Navigate to={JOINING_WELCOME} replace />
   return <MobileShell width="page"><Arriving outline={<HomeOutline />}>
     <div data-home="" className="grid grid-cols-[minmax(0,1fr)] gap-6 pb-4 laptop:pt-6">
-      {sentTo !== undefined && <AnswersSentLine to={sentTo} />}
+      {sentTo !== undefined && <AnswersSentLine to={sentTo} focus={!!focus} />}
       <SelfReflectionCard />
       <JoiningCard />
       {upcoming.isError && !upcoming.data ? <LoadError what={t('common:yourEvents')} onRetry={() => { void upcoming.refetch() }} retrying={upcoming.isFetching} />
@@ -129,7 +136,7 @@ function HomeLook({ userId }: { userId: string }) {
       <ConsentCards />
       <PlayerParentInviteCard playerUserId={userId} hideWhenLinked />
       {day && day.kind !== 'after' && fromCoach}
-      <WorkingOn />
+      {focus === null ? <WorkingOn /> : focus && <MyFocus idea={focus} />}
       <HomeBadges answersSent={sentTo !== undefined} />
       <YourSeason childId={userId} />
     </div>

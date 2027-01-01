@@ -8,19 +8,22 @@ import { RadioCards } from '@/components/arc/radio-cards/radio-cards'
 import { SectionLabel } from '@/components/trak/standard/SectionLabel'
 import { JoiningOutline, ReflectionOutline, WelcomeOutline } from '@/components/player/PlayerOutlines'
 import { JoiningFlow } from '@/components/player/joining/JoiningFlow'
+import { MomentReplay } from '@/components/player/joining/MomentReplay'
 import { LessonScreen } from '@/components/player/play-it-right/LessonScreen'
 import { SkillSearch } from '@/components/player/SkillSearch'
 import { NEXT_POSITIONS, PositionCards, ReflectionSummary, SUMMARY_LABEL, SUMMARY_ROW, useNamed, useSubmitReflection } from '@/components/player/ReflectionParts'
 import { useFamilyFeatureState } from '@/components/trak/parked'
 import { PROGRESS_TONE } from '@/components/player/ObjectivePath'
 import { reportPath } from '@/components/player/SelfReflectionCard'
+import { useLeave } from '@/components/player/use-leave'
+import { momentOf } from '@/lib/match-moments'
 import { useMySeason, type MyObjective, type MySeason } from '@/lib/my-season'
 import { PROGRESS_OPTIONS, progressLabel, type Progress } from '@/lib/objective-progress'
 import { shownObjective } from '@/lib/objective-words'
 import { isPosition, type Position } from '@/lib/positions'
 import { AREA_WORD, youngSquad } from '@/lib/rating-areas'
 import { reportDate } from '@/lib/player-report'
-import { ANSWERS, REASONS, YOUNG_ANSWERS, nextChoices, nextPeriod, reflectionDay, useJoining, useMyReflections, type Band, type Joining,
+import { ANSWERS, REASONS, YOUNG_ANSWERS, ideaWord, nextChoices, nextPeriod, reflectionDay, useJoining, useMyIdea, useMyReflections, type Band, type Joining,
   type ReflectionAnswers, answerWord } from '@/lib/self-reflection'
 import { useTranslation } from '@/lib/i18n'
 import { listLine } from '@/lib/list-line'
@@ -31,7 +34,8 @@ import { TextButton } from '@/components/trak/standard'
    next), then Send. A U12 player answers with a parent, on the child's own login. Only with the idp switch on, for the
    report day Home is asking about; sent once, it goes back to Home.
    TRAK-832 (IDP 22/27): `?joining` asks a squad's three questions on joining instead (JoiningFlow, TRAK-1045), after the
-   welcome with `&welcome`, which Home opens once per squad. */
+   welcome with `&welcome`, which Home opens once per squad.
+   TRAK-1053: `?moment` plays the match moment of the idea they chose then, once more, and goes back to Home. */
 
 const HOME = '/player/home'
 
@@ -192,6 +196,9 @@ export default function PlayerSelfReflection() {
   const open = useRef<Joining | null>(null)
   if (waiting) open.current = waiting
   const joining = open.current ?? waiting
+  const again = params.has('moment')
+  const idea = useMyIdea(idp && again)
+  const leave = useLeave(HOME)
   const plan = useMySeason()
   const asked = params.get('day'), report = params.get('report')
   const day = onJoining ? null : asked && /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : reflectionDay(plan.data)
@@ -205,6 +212,11 @@ export default function PlayerSelfReflection() {
       {params.has('welcome') ? <WelcomeOutline /> : <JoiningOutline />}
     </LessonScreen>)
     return joining ? shell(<JoiningFlow joining={joining} welcome={params.has('welcome')} />) : <Navigate to={HOME} replace />
+  }
+  if (again) {
+    if (!idp || idea === undefined) return shell(<LessonScreen open title={t('reflection:homeFocus')} onLeave={leave}><JoiningOutline /></LessonScreen>)
+    const moment = idea ? momentOf(idea) : undefined
+    return idea && moment ? shell(<MomentReplay moment={moment} title={ideaWord(idea)} onLeave={leave} />) : <Navigate to={HOME} replace />
   }
   const failed = !plan.data && plan.isError ? plan : day && !sent.data && sent.isError ? sent : null
   if (failed) return shell(<LoadError what={t('reflection:yours')} onRetry={() => { void failed.refetch() }} retrying={failed.isFetching} />)

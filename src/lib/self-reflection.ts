@@ -48,7 +48,7 @@ export const answerWord = (value: string): string => value.startsWith(OWN) ? val
  *  receiving"). What is kept, and what the coach reads, is still the objective's own title. */
 export const ideaWord = (title: string): string => {
   const key = `reflection:i_${objectiveKey(title)}`
-  return i18n.exists(key) ? i18n.t(key as 'reflection:i_libMidfielder0') : title
+  return i18n.exists(key) ? i18n.t(key as 'reflection:i_libMidfielder0') : shownObjective(title)
 }
 
 /** Each of the 24 ready-made player objectives (objectives.json) in its rating band. Our call (IDP v7). */
@@ -137,6 +137,32 @@ const coachName = (name: string | null | undefined) => {
 
 const answeredJoining = (row: { player_reflections: { report_day: string | null }[] }) => row.player_reflections.some(answer => answer.report_day == null)
 
+/** The player's active squad rows, the oldest first, each with what they have sent. */
+function useSquadRows(enabled: boolean) {
+  const { user } = useAuth()
+  return useQuery({
+    queryKey: joiningKey(user?.id),
+    enabled: enabled && !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('squad_players').select('id, age_group, position, player_reflections(report_day, next_title)')
+        .eq('linked_player_id', user!.id).eq('status', 'active').order('created_at')
+      if (error) throw error
+      // TRAK-1049: answered, here or on another device: nothing half-finished stays on this one.
+      for (const row of data) if (answeredJoining(row)) forgetJoining(user!.id, row.id)
+      return data
+    },
+  })
+}
+
+/** TRAK-1053: the idea the player chose to work on when they joined, in the words it was sent. Null without one (U12 and
+ *  under choose a position), or when `enabled` is false (the idp switch); undefined while it's read. */
+export function useMyIdea(enabled: boolean): string | null | undefined {
+  const rows = useSquadRows(enabled)
+  if (!enabled) return null
+  if (!rows.data) return rows.isError ? null : undefined
+  return rows.data.flatMap(row => row.player_reflections).find(sent => sent.report_day == null && sent.next_title)?.next_title ?? null
+}
+
 /** The squad still waiting for the player's answers: their oldest active squad row with none. Null with none, when
  *  `enabled` is false (the idp switch) or while consent is needed; undefined while it's read. */
 export function useJoining(enabled: boolean): Joining | null | undefined {
@@ -152,18 +178,7 @@ export function useJoining(enabled: boolean): Joining | null | undefined {
       return data as { required?: boolean } | null
     },
   })
-  const rows = useQuery({
-    queryKey: joiningKey(user?.id),
-    enabled: on,
-    queryFn: async () => {
-      const { data, error } = await supabase.from('squad_players').select('id, age_group, position, player_reflections(report_day)')
-        .eq('linked_player_id', user!.id).eq('status', 'active').order('created_at')
-      if (error) throw error
-      // TRAK-1049: answered, here or on another device: nothing half-finished stays on this one.
-      for (const row of data) if (answeredJoining(row)) forgetJoining(user!.id, row.id)
-      return data
-    },
-  })
+  const rows = useSquadRows(enabled)
   const plan = useMySeason(undefined, on).data
   if (!on || consent.isError || rows.isError) return null
   if (!consent.data || !rows.data) return consent.data === null ? null : undefined

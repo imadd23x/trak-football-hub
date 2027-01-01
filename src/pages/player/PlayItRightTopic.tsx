@@ -1,6 +1,5 @@
-import { useEffect, useRef } from 'react'
 import { toast } from 'sonner'
-import { Navigate, useLocation, useMatch, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Navigate, useMatch, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Check } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { MobileShell } from '@/components/trak'
@@ -17,8 +16,8 @@ import { PixelArt } from '@/components/player/play-it-right/PixelArt'
 import { WhoToCall } from '@/components/player/play-it-right/WhoToCall'
 import { Care } from '@/components/player/play-it-right/parts'
 import { NEVER_SAVED, ROUND_TITLE } from '@/components/player/play-it-right/round'
+import { useLeave } from '@/components/player/use-leave'
 import { useHelpContacts, type HelpContacts } from '@/lib/help-contacts'
-import { historyIndex } from '@/lib/history-index'
 import { AREA_BAND, bestRound, maySee, topicById, topicDone, whyBeyondIdea, type Topic } from '@/lib/library/curriculum'
 import { stationOf } from '@/lib/library/play-it-right-stations'
 import { LESSON, PLAY_IT_RIGHT, PRACTICE, ageOf, lessonPath, topicPath, unreadOf, usePlayItRight, useTopicHomework, type TopicHomework } from '@/lib/play-it-right-player'
@@ -84,21 +83,6 @@ function TopicPage({ topic, contacts, done, playing, sent }: { topic: Topic; con
   </div>
 }
 
-/** Out of the lesson, to where the player came from; to the topic's page when the lesson was the first thing opened. */
-function useLeave(topicId = '') {
-  const navigate = useNavigate()
-  const { key } = useLocation()
-  // Going back takes a moment: a second press in it would go back twice.
-  const left = useRef(false)
-  useEffect(() => { left.current = false }, [key])
-  return () => {
-    if (left.current) return
-    left.current = true
-    if (historyIndex()) navigate(-1)
-    else navigate(topicPath(topicId), { replace: true })
-  }
-}
-
 export default function PlayItRightTopic() {
   const { t } = useTranslation()
   const { user } = useAuth()
@@ -106,7 +90,7 @@ export default function PlayItRightTopic() {
   const playing = !!useMatch(LESSON)
   // TRAK-1019: only its practice, to beat their best.
   const [params] = useSearchParams()
-  const leave = useLeave(topicId)
+  const leave = useLeave(topicPath(topicId ?? ''))
   const contacts = useHelpContacts(user?.id)
   // Nothing of Ask for help is ever saved, not even that it was opened, and what was played is never asked for.
   const saves = topicId !== NEVER_SAVED

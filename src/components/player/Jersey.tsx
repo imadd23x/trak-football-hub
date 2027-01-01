@@ -28,7 +28,7 @@ const shadow = (x: number, y: number) => ({ filter: `drop-shadow(${x}px ${y}px 0
 
 /** Squeezes a line into `max` drawing units when it is wider: never cut, never on two lines. Again once the font has
  *  loaded. */
-function useSqueeze(max: number, text: string) {
+export function useSqueeze(max: number, text: string) {
   const ref = useRef<SVGTextElement>(null)
   useLayoutEffect(() => {
     const el = ref.current

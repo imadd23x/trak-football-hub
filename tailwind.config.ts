@@ -92,6 +92,20 @@ export default {
         // TRAK-724: the player's own colour, and the words on it.
         "you": "rgb(var(--t-you) / <alpha-value>)",
         "on-you": "rgb(var(--t-on-you) / <alpha-value>)",
+        // TRAK-1108: the report palette, the same in every look (docs/design-system/colour-and-type.md, "Reports").
+        "report-pine": "rgb(var(--t-report-pine) / <alpha-value>)",
+        "report-pine-2": "rgb(var(--t-report-pine-2) / <alpha-value>)",
+        "report-mint": "rgb(var(--t-report-mint) / <alpha-value>)",
+        "report-sky": "rgb(var(--t-report-sky) / <alpha-value>)",
+        "report-peach": "rgb(var(--t-report-peach) / <alpha-value>)",
+        "report-iris": "rgb(var(--t-report-iris) / <alpha-value>)",
+        "report-lime": "rgb(var(--t-report-lime) / <alpha-value>)",
+        "report-paper": "rgb(var(--t-report-paper) / <alpha-value>)",
+        "report-ink": "rgb(var(--t-report-ink) / <alpha-value>)",
+        "report-deep": "rgb(var(--t-report-deep) / <alpha-value>)",
+        "report-orange": "rgb(var(--t-report-orange) / <alpha-value>)",
+        "report-peach-mark": "rgb(var(--t-report-peach-mark) / <alpha-value>)",
+        "report-iris-mark": "rgb(var(--t-report-iris-mark) / <alpha-value>)",
         "coach-orange": "hsl(var(--coach-orange))",
         "training-blue": "hsl(var(--training-blue))",
         gold: "hsl(var(--gold))",
@@ -175,6 +189,16 @@ export default {
       ".kit-row": { fontSize: "var(--size-kit-row, 22px)" },
       ".kit-card": { fontSize: "var(--size-kit-card, 44px)" },
       ".kit-hero": { fontSize: "var(--size-kit-hero, 88px)" },
+      // TRAK-1108: a report's headline and its cover, in capitals (Greek ones lose their accents, as <html lang="el">
+      // tells the browser), sized to the story's width: a phone's, then from 740 px (the report mockup's h1).
+      ".kit-headline": {
+        fontSize: "clamp(35px, 11.3cqw, 66px)", lineHeight: "0.99", letterSpacing: "-0.025em", textTransform: "uppercase",
+        textWrap: "balance", "@container (min-width: 740px)": { fontSize: "clamp(60px, 6.6cqw, 95px)" },
+      },
+      ".kit-cover": {
+        fontSize: "clamp(62px, min(18.2cqw, 9.2svh), 97px)", lineHeight: "0.94", letterSpacing: "-0.025em",
+        textTransform: "uppercase", textWrap: "balance", "@container (min-width: 740px)": { fontSize: "clamp(82px, 8.8cqw, 128px)" },
+      },
     })),
   ],
 } satisfies Config;

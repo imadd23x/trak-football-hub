@@ -7,7 +7,7 @@ const twMerge = extendTailwindMerge<"kit-size">({
   extend: {
     classGroups: {
       "font-size": [{ text: ["note", "meta", "caption", "body", "heading", "card", "title", "figure"] }],
-      "kit-size": [{ kit: ["row", "card", "hero"] }],
+      "kit-size": [{ kit: ["row", "card", "hero", "headline", "cover"] }],
     },
     conflictingClassGroups: { "font-size": ["kit-size"], "kit-size": ["font-size"] },
   },

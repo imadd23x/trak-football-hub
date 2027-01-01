@@ -251,6 +251,22 @@
     /* TRAK-724: "you", the player's own colour (their card, their row), and the words on it. */
     --t-you: 255 107 53;
     --t-on-you: 15 46 36;
+    /* TRAK-1108 (Tarek, 1 Jan): the report palette, from the report mockup (docs/design-system/mockups/player-report).
+       Set here only, so it is the same in every player look, dark or light: no look below may redefine a --t-report-.
+       Used only inside a report's story, the player card inside a report and the Full report. */
+    --t-report-pine: 16 61 47;      /* Overview's canvas, from here... */
+    --t-report-pine-2: 26 84 61;    /* ...to here */
+    --t-report-mint: 173 234 203;   /* Progress */
+    --t-report-sky: 181 219 250;    /* Matchdays */
+    --t-report-peach: 255 216 181;  /* Training */
+    --t-report-iris: 214 197 249;   /* Coach's note */
+    --t-report-lime: 217 252 129;   /* Up next; the player's name on Overview */
+    --t-report-paper: 255 251 237;  /* cards on a chapter; words and the shirt's letters on pine */
+    --t-report-ink: 20 61 48;       /* words on a chapter colour and on paper */
+    --t-report-deep: 15 46 36;      /* the shirt letters' outline and hard shadow */
+    --t-report-orange: 255 107 53;  /* Overview's kicker mark */
+    --t-report-peach-mark: 232 82 29;  /* Training's kicker mark */
+    --t-report-iris-mark: 91 66 136;   /* the Coach's note kicker mark */
     /* TRAK-725: Instrument Sans; Greek letters fall back to Inter. */
     --t-font: 'Instrument Sans', 'Inter', system-ui, sans-serif;
     --t-font-mono: 'Instrument Sans', 'Inter', system-ui, sans-serif;

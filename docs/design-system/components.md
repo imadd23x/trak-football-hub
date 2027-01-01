@@ -62,15 +62,16 @@ green, needs yellow (`attention`), neutral ink.
 
 ## Jersey
 
-The player's shirt from behind, with the surname above the number, for a report's story, its Full report and My card
-(TRAK-1075).
+The player's shirt from behind, with the surname above the number, for a report's story and its Full report
+(TRAK-1075). My card shows the name and number without it (TRAK-1106).
 
 ```tsx
 <Jersey name="Alex Costa" shirt={8} className="w-64" />
 ```
 
-One blank illustration (`src/components/player/art/jersey.webp`) with lettering drawn over it, in `on-you` and kit
-lettering, from the name and number passed in. Never bake a name or number into the art. The surname follows My card
+One blank illustration (`src/components/player/art/jersey.webp`) with kit lettering drawn over it from the name and
+number passed in, printed as in the report mockup: cream with a pine outline and a hard pine shadow, in the report
+tokens (TRAK-1108, [Colour and type](colour-and-type.md), "Reports"). Never bake a name or number into the art. The surname follows My card
 (`surnameOf`: everything after the first name). A long name squeezes to fit the back, and with no number the back
 stays bare. The shirt keeps its proportions at any width and stays upright. Its entry only fades and rises, and reduced
 motion has none. Beside the player's name it is hidden from screen readers. Add `labelled` when it stands alone and

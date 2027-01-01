@@ -5,7 +5,10 @@
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import postcss from 'postcss'
+import tailwind from 'tailwindcss'
 import { describe, expect, it } from 'vitest'
+import config from '../../tailwind.config'
 
 const ROOT = join(__dirname, '..', '..')
 const css = readFileSync(join(ROOT, 'src', 'index.css'), 'utf8')
@@ -73,5 +76,57 @@ describe('design standard: palette tokens', () => {
     expect(arc).toContain('--info: rgb(var(--t-info))')
     expect(arc).toContain('--series-1: rgb(var(--t-success))')
     expect(arc).toContain('--control-height-sm: 2.75rem')
+  })
+})
+
+// TRAK-1108 (Tarek, 1 Jan): the report palette, from the report mockup (docs/design-system/mockups/player-report), the
+// same in every player look, dark or light.
+const REPORT = {
+  pine: '16 61 47', 'pine-2': '26 84 61', mint: '173 234 203', sky: '181 219 250', peach: '255 216 181',
+  iris: '214 197 249', lime: '217 252 129', paper: '255 251 237', ink: '20 61 48', deep: '15 46 36',
+  orange: '255 107 53', 'peach-mark': '232 82 29', 'iris-mark': '91 66 136',
+}
+const report = (name: string) => tokens[`report-${name}`]
+
+describe('the report palette (TRAK-1108)', () => {
+  it("sets each report token to the mockup's value", () => {
+    for (const [name, value] of Object.entries(REPORT)) expect([name, report(name)]).toEqual([name, value])
+  })
+
+  it('reads: pine words on every chapter colour and on paper, cream and lime on pine', () => {
+    for (const bg of ['mint', 'sky', 'peach', 'iris', 'lime', 'paper'])
+      expect(['ink', bg, contrast(report('ink'), report(bg)) >= 4.5]).toEqual(['ink', bg, true])
+    for (const text of ['paper', 'lime']) for (const bg of ['pine', 'pine-2'])
+      expect([text, bg, contrast(report(text), report(bg)) >= 4.5]).toEqual([text, bg, true])
+  })
+
+  it('is the same in every look: only the base sets a report token', () => {
+    expect(css.match(/--t-report-[\w-]+:/g)).toHaveLength(Object.keys(REPORT).length)
+  })
+
+  it('Tailwind knows every report colour', () => {
+    const source = readFileSync(join(ROOT, 'tailwind.config.ts'), 'utf8')
+    for (const name of Object.keys(REPORT))
+      expect(source).toContain(`"report-${name}": "rgb(var(--t-report-${name}) / <alpha-value>)"`)
+  })
+
+  it("names the headline and the cover: capitals set by the browser, so Greek ones lose their accents", async () => {
+    const { root } = await postcss([tailwind({ ...config, content: [{ raw: '<h1 class="kit-headline kit-cover">' }] })])
+      .process('@tailwind utilities', { from: undefined })
+    const rules: Record<string, Record<string, string>> = {}
+    root.walkDecls(decl => {
+      const rule = decl.parent as postcss.Rule
+      const parent = rule.parent as postcss.AtRule
+      const at = parent?.type === 'atrule' ? `@${parent.name} ${parent.params} ` : ''
+      ;(rules[at + rule.selector] ??= {})[decl.prop] = decl.value
+    })
+    for (const name of ['kit-headline', 'kit-cover']) {
+      expect(rules[`.${name}`]).toMatchObject({ 'text-transform': 'uppercase', 'text-wrap': 'balance', 'letter-spacing': '-0.025em' })
+      expect(rules[`@container (min-width: 740px) .${name}`]?.['font-size']).toMatch(/^clamp\(/)
+    }
+    expect(rules['.kit-headline']).toMatchObject({ 'font-size': 'clamp(35px, 11.3cqw, 66px)', 'line-height': '0.99' })
+    expect(rules['@container (min-width: 740px) .kit-headline']['font-size']).toBe('clamp(60px, 6.6cqw, 95px)')
+    expect(rules['.kit-cover']['line-height']).toBe('0.94')
+    expect(rules['@container (min-width: 740px) .kit-cover']['font-size']).toBe('clamp(82px, 8.8cqw, 128px)')
   })
 })

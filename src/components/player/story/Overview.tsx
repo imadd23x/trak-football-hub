@@ -7,7 +7,7 @@ import { levelOf, movedUp, ratingsOn, reportDate, reportPeriod, type FamilyRepor
 import { usePlayerShirt } from '@/lib/player-shirt'
 import { dateLocale, i18n, useTranslation } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { KickerMark, ReportPoster, Scribble } from './ReportArt'
+import { ChapterKicker, ReportPoster, Scribble } from './ReportArt'
 
 /* TRAK-1076 (Player reports 3/12): the story's first chapter, a poster: the real period, "Your game, Alex.", the
    player's jersey with his roster number now, and one takeaway the report itself supports: the band against the
@@ -76,13 +76,12 @@ export function Overview({ one, actions, card = false }: { one: Pick<FamilyRepor
       // Its own container, so the cover lays out by the card's width; relative, so the poster keeps to the card.
       card && 'relative isolate overflow-clip rounded-2xl bg-report-pine bg-gradient-to-r from-report-pine from-10% to-report-pine-2 p-5 [container-type:inline-size] laptop:p-6')}>
     <div className="relative z-[2] grid min-w-0 content-start">
-      <p className="m-0 flex items-center gap-2.5 text-[12px] font-bold uppercase leading-tight tracking-[.085em] [@container(min-width:740px)]:gap-[13px] [@container(min-width:740px)]:text-[13px] [@container(min-width:740px)]:tracking-[.115em]">
-        <KickerMark chapter="overview" className="h-[13px] [@container(min-width:740px)]:h-4" />
+      <ChapterKicker chapter="overview">
         <span aria-hidden="true">{periodDates(r.period_from, r.report_day)}</span>
         <span className="sr-only">{reportPeriod(r.period_from, r.report_day)}</span>
-      </p>
+      </ChapterKicker>
       <Headline first={first} />
-      <p className="m-0 mt-[22px] max-w-[33ch] text-[16px] leading-[1.4] tracking-[-.012em] [text-wrap:pretty] [@container(min-width:740px)]:mt-[clamp(28px,2.7cqw,48px)] [@container(min-width:740px)]:max-w-[35ch] [@container(min-width:740px)]:text-[clamp(17px,1.45cqw,21px)] [@container(min-width:740px)]:leading-[1.45]">
+      <p className="m-0 mt-[22px] max-w-[33ch] text-body leading-[1.4] tracking-[-.012em] [text-wrap:pretty] [@container(min-width:740px)]:mt-[clamp(28px,2.7cqw,48px)] [@container(min-width:740px)]:max-w-[35ch] [@container(min-width:740px)]:text-heading [@container(min-width:740px)]:leading-[1.45]">
         {takeaway(one) ?? t('common:storyWelcome')}
       </p>
     </div>

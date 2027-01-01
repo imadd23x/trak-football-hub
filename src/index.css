@@ -500,7 +500,6 @@
   --accent: 161 50.6% 15.9%; --accent-foreground: 100 18.7% 93.7%;
   --destructive: 0 73.7% 41.8%; --destructive-foreground: 0 0% 100%;
   --border: 138 12.8% 84.7%; --input: 151.2 10.1% 48.4%; --ring: 161 50.6% 15.9%;
-  --t-font: 'Instrument Sans', 'Inter', system-ui, sans-serif;
   --button-main: rgb(var(--t-you)); --button-main-ink: rgb(var(--t-on-you));
   font-family: var(--t-font);
   color: rgb(var(--t-ink));

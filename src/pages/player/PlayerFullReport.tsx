@@ -34,7 +34,7 @@ function Shown({ one, readerId }: { one: FamilyReport; readerId: string }) {
   return <article aria-label={title}>
     {/* TRAK-1084: the period opens the report, over the jersey (Overview); the page's head says when it came. */}
     <FamilyPage title={title} from={from} details={<span>{t('coachSquad:reportSent', { date: reportDate(one.sent_at) })}</span>}>
-      <ReportBody report={report} name={report.player_name} note={one.note} reader="player" idp={idp.on} coach={one.coachName}
+      <ReportBody report={report} name={report.player_name} sentAt={one.sent_at} note={one.note} reader="player" idp={idp.on} coach={one.coachName}
         explore={key => keys.includes(key) ? storyPath(one.evaluation_id, key) : null} />
     </FamilyPage>
   </article>

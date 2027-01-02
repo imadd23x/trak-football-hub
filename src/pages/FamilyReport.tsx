@@ -31,9 +31,9 @@ function Report({ as, childId, readerId, childName }: { as: As; childId: string;
   const reports = useFamilyReports(childId, as === 'player')
   const idp = useFamilyFeature('idp')
   const one = reports.data?.find(r => r.evaluation_id === evaluationId)
-  // TRAK-1118: the report's head; a parent has no read of the roster's number, so a parent's jersey has none.
+  // TRAK-1118: the report's head. TRAK-1119: a parent reads the child's number too (the parents' RLS rules on both tables).
   const about = { academy: useFamilyAcademy(as)?.name, position: useMySeason(as === 'parent' ? childId : undefined).data?.position,
-    shirt: usePlayerShirt(as === 'player' ? childId : undefined).data?.shirt }
+    shirt: usePlayerShirt(childId).data?.shirt }
   // "New" as the page opened: showing it marks it opened for Home's card, and New stays for this visit. Marked no
   // earlier than its sending, so a phone whose clock runs slow still clears it.
   const fresh = useRef<boolean>()

@@ -5,7 +5,8 @@ import { rosterSquad } from '@/lib/roster-squad'
 /* TRAK-726 (player look 3/15): the player's shirt number and squad, for the frame's badge and My card. The number is the
    one on the coach's roster (an active row); with none there, the one the player gave at sign-up (player_details). The
    squad is the roster's only, as on Home and Profile. RLS
-   lets a player read his own rows of both ("Players read own squad record", "Players can read own details"). */
+   lets a player read his own rows of both ("Players read own squad record", "Players can read own details"), and a
+   linked parent the child's (TRAK-1119: "Parents read squad players for child", "Parents can read linked child details"). */
 
 export type PlayerShirt = { shirt: number | null; squad: string | null }
 

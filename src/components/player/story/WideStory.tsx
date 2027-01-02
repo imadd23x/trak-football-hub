@@ -7,6 +7,7 @@ import { Overview } from './Overview'
 import { Progress } from './Progress'
 import { Matchdays } from './Matchdays'
 import { Training } from './Training'
+import { CoachNote } from './CoachNote'
 import { useChapters } from './use-chapters'
 
 /* TRAK-1077 (Player reports 4/12, index TRAK-1073): the story on a tablet and a laptop, in place of TRAK-823's long
@@ -21,7 +22,7 @@ import { useChapters } from './use-chapters'
    colour with its next step inside, and the chapter strip under it (sticker, number, name; read ones filled, this one
    orange) in place of the rail over it. Focus mode widens it to the window and leaves the strip out.
    TRAK-1111: Overview lays out its own cover by the story's width, Start my story included, on a tablet too; TRAK-1112,
-   Progress too; TRAK-1113, Matchdays; TRAK-1114, Training. */
+   Progress too; TRAK-1113, Matchdays; TRAK-1114, Training; TRAK-1115, the Coach's note. */
 
 /** The chapter's name, as big as its column allows (TRAK-1089's fit, for a long Greek word). */
 function Lead({ label }: { label: string }) {
@@ -43,12 +44,13 @@ export function WideStory({ one, at, setAt, columns, focus, onFocus, onClose, pe
   const Chapter = chapter && (CHAPTERS[chapter.key] as (props: ChapterProps) => ReactNode)
   const actions = chapter && <StoryActions one={one} chapters={chapters} i={i} go={go} replay={replay} wide />
   // TRAK-1078: Progress leads with the skill showing, not the chapter's name, so it lays out its own headline (TRAK-1113:
-  // Matchdays too, TRAK-1114 Training).
+  // Matchdays too, TRAK-1114 Training, TRAK-1115 the Coach's note).
   const body = chapter && Chapter && (chapter.key === 'overview'
     ? <Overview one={one} actions={actions} />
     : chapter.key === 'progress' ? <Progress one={one} chapter={chapter} idp={idp.on} actions={actions} />
     : chapter.key === 'matchdays' ? <Matchdays one={one} chapter={chapter} idp={idp.on} actions={actions} />
     : chapter.key === 'training' ? <Training one={one} chapter={chapter} idp={idp.on} actions={actions} />
+    : chapter.key === 'coach' ? <CoachNote one={one} chapter={chapter} idp={idp.on} actions={actions} />
     : columns ? <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-8">
       <div className="grid min-w-0 content-start gap-6"><Lead label={chapter.label} />{actions}</div>
       <Chapter one={one} chapter={chapter} idp={idp.on} headed />

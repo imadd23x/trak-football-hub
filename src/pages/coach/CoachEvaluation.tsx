@@ -109,7 +109,7 @@ export default function CoachEvaluation() {
     const inSquad = roster.players.filter(p => p.age_group?.trim() === squad)
     const ageOf = (id: string) => { const born = facts.data?.get(id)?.born; return born ? ageFromDateOfBirth(born) : null }
     const players = inSquad.filter(p => !roster.consentPending.has(p.id))
-      .map(p => ({ id: p.id, name: p.player_name, age: ageOf(p.id), position: p.position, detail: [p.position ? lineWord(p.position) : null, p.shirt_number != null ? `#${p.shirt_number}` : null].filter(Boolean).join(', ') }))
+      .map(p => ({ id: p.id, name: p.player_name, age: ageOf(p.id), position: p.position, shirt: p.shirt_number, detail: [p.position ? lineWord(p.position) : null, p.shirt_number != null ? `#${p.shirt_number}` : null].filter(Boolean).join(', ') }))
     const waiting = inSquad.filter(p => roster.consentPending.has(p.id)).map(p => p.player_name)
     body = <div className={`grid gap-4 ${ARRIVE}`}>
       <EvaluationSteps key={`${plan.id}:${due.dueOn}:${scheme.keys.length}${scheme.scale}`} coachId={user!.id} planId={plan.id} squad={squad} dueOn={due.dueOn}

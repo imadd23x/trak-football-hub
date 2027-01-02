@@ -56,9 +56,11 @@ export type ReportEntry = {
 /** TRAK-908 (Reports 4/4): report day's pop-up, a card on a laptop and the whole screen on a phone. With `entry`, Preview:
  *  the report as Send will store it. Without, the report sent on `reportDay`, with its Sent date. The pop-up's head says
  *  whose report it is and its period, so the report starts at its tiles. */
-export function ReportPopup({ open, onClose, playerId, name, coachId, reportDay, lastReportDay, entry }: {
+export function ReportPopup({ open, onClose, playerId, name, coachId, reportDay, lastReportDay, entry, about }: {
   open: boolean; onClose: () => void; playerId: string; name: string; coachId: string; reportDay: string; lastReportDay: string | null
   entry?: ReportEntry
+  /** TRAK-1120: the player's position and number from report day's roster, for the report's head, as on Squad. */
+  about?: ReportAbout
 }) {
   const { t } = useTranslation()
   const first = name.split(' ')[0]
@@ -76,7 +78,7 @@ export function ReportPopup({ open, onClose, playerId, name, coachId, reportDay,
     aside={one && <StatusPill tone="done">{t('coachSquad:reportSent', { date: reportDate(one.sent_at) })}</StatusPill>}>
     {query.isError ? <LoadError what={t('coachSquad:reportWhat', { name: first })} onRetry={() => { void query.refetch() }} />
       : !query.data ? <ReportOutline label={t('coachSquad:loadingReport', { name: first })} />
-      : report ? <ReportBody report={report} name={name} sentAt={one?.sent_at} note={entry ? entry.note : one?.note} idp={idp} coach={coach} about={{ academy }} bare />
+      : report ? <ReportBody report={report} name={name} sentAt={one?.sent_at} note={entry ? entry.note : one?.note} idp={idp} coach={coach} about={{ academy, ...about }} bare />
       : <p className="text-caption text-ink-2">{t('coachSquad:reportNotFound')}</p>}
   </BottomSheet>
 }

@@ -71,7 +71,7 @@ const REPORTS = '/coach/evaluation'
 
 const first = (name: string) => name.trim().split(/\s+/)[0] || name
 
-export type EvaluationPlayer = { id: string; name: string; detail: string } & HomeworkPlayer
+export type EvaluationPlayer = { id: string; name: string; detail: string; shirt?: number | null } & HomeworkPlayer
 
 /** Last time's value of one rating band: "6 · Steady", or its stage. */
 function lastValue(value: number | undefined, scheme: Scheme): string | null {
@@ -241,8 +241,10 @@ export function EvaluationSteps({ coachId, planId, squad, dueOn, lastReportDay, 
       choice: reflections?.get(id)?.next_title,
       homework: homeworkUntil ? homeworkToSend(objectives, lowOf(id)).map(h => ({ ...h, id: h.area, ends_on: homeworkUntil })) : undefined }
   }
+  const who = shown && players.find(p => p.id === shown.id)
   const popup = shown && <ReportPopup open={showing} onClose={() => setShowing(false)} playerId={shown.id} name={shown.name} coachId={coachId}
-    reportDay={dueOn} lastReportDay={lastReportDay} entry={shown.sent ? undefined : previewOf(shown.id)} />
+    reportDay={dueOn} lastReportDay={lastReportDay} entry={shown.sent ? undefined : previewOf(shown.id)}
+    about={{ position: who?.position ?? null, shirt: who?.shirt ?? null }} />
 
   let player = null
   if (open) {

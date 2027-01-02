@@ -10,7 +10,10 @@ import { Arriving } from '@/components/trak/Outline'
 import { StatusPill } from '@/components/trak/standard/StatusPill'
 import { ReportBody, ReportBones } from '@/components/coach/squad/PlayerReport'
 import { useFamilyFeature } from '@/components/trak/parked'
-import { reportDate, reportMonth, reportPeriod, useFamilyReports, useReportShown } from '@/lib/player-report'
+import { useFamilyAcademy } from '@/components/trak/FamilyFrame'
+import { useMySeason } from '@/lib/my-season'
+import { usePlayerShirt } from '@/lib/player-shirt'
+import { reportDate, reportMonth, useFamilyReports, useReportShown } from '@/lib/player-report'
 import { wasOpened } from '@/lib/games/news'
 import { firstName } from '@/lib/parent-data'
 import { useTranslation } from '@/lib/i18n'
@@ -28,6 +31,9 @@ function Report({ as, childId, readerId, childName }: { as: As; childId: string;
   const reports = useFamilyReports(childId, as === 'player')
   const idp = useFamilyFeature('idp')
   const one = reports.data?.find(r => r.evaluation_id === evaluationId)
+  // TRAK-1118: the report's head; a parent has no read of the roster's number, so a parent's jersey has none.
+  const about = { academy: useFamilyAcademy(as)?.name, position: useMySeason(as === 'parent' ? childId : undefined).data?.position,
+    shirt: usePlayerShirt(as === 'player' ? childId : undefined).data?.shirt }
   // "New" as the page opened: showing it marks it opened for Home's card, and New stays for this visit. Marked no
   // earlier than its sending, so a phone whose clock runs slow still clears it.
   const fresh = useRef<boolean>()
@@ -39,13 +45,12 @@ function Report({ as, childId, readerId, childName }: { as: As; childId: string;
   return <FamilyPage title={title} from={{ label: t('nav:home'), href: `/${as}/home` }}
     status={fresh.current ? <StatusPill tone="needs" on="page">{t('common:new')}</StatusPill> : undefined}
     details={one && <>
-      {/* TRAK-1084: the player's period opens his report, over his jersey (Overview). */}
-      {as === 'parent' && <span><strong>{reportPeriod(one.report.period_from, one.report.report_day)}</strong></span>}
+      {/* TRAK-1118: the period opens the report, in its head, for every reader. */}
       {childName && <span><UserRound size={14} strokeWidth={1.75} aria-hidden="true" />{childName}</span>}
       <span>{t('coachSquad:reportSent', { date: reportDate(one.sent_at) })}</span>
     </>}>
     {reports.isError ? <LoadAlert title={t('common:couldntLoadReport')} onRetry={() => { void reports.refetch() }} retrying={reports.isFetching} />
-      : one ? <ReportBody report={one.report} name={one.report.player_name} note={one.note} reader={as} idp={idp} coach={one.coachName} />
+      : one ? <ReportBody report={one.report} name={one.report.player_name} note={one.note} reader={as} idp={idp} coach={one.coachName} about={about} />
       : <p className="text-body text-ink-2">{t('coachSquad:reportNotFound')}</p>}
   </FamilyPage>
 }

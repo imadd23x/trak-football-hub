@@ -516,5 +516,14 @@
   "myNextFocus": "My next focus",
   "earlierReport": "Earlier report",
   "myCurrentCard": "My current card",
-  "myPlayerCard": "My player card"
+  "myPlayerCard": "My player card",
+  "seeMatches": "See matches",
+  "selectAFocus": "Select a focus",
+  "atHome": "At home",
+  "playedInMatches_one": "You played in {{played}} of {{count}} match.",
+  "playedInMatches_other": "You played in {{played}} of {{count}} matches.",
+  "namePlayedInMatches_one": "{{name}} played in {{played}} of {{count}} match.",
+  "namePlayedInMatches_other": "{{name}} played in {{played}} of {{count}} matches.",
+  "whatYouWorkedOn": "What you worked on",
+  "whatNameWorkedOn": "What {{name}} worked on"
 }

@@ -201,7 +201,7 @@ export function MatchTicket({ m, jobs, reader, sentAt, as: Heading = 'h3', compa
 const STEPS = [1, 2, 3] as const
 
 /** TRAK-1104: how a ready-made job looks, as a drawing and its steps, said first to be an illustration: never his match. */
-function JobDrawing({ job }: { job: JobKey }) {
+export function JobDrawing({ job }: { job: JobKey }) {
   const { t } = useTranslation()
   const caption = useId()
   return <figure aria-labelledby={caption} className="m-0 grid gap-3">

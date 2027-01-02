@@ -8,7 +8,6 @@ import { ReportsOutline } from '@/components/player/PlayerOutlines'
 import { Section } from '@/components/player/Section'
 import { DevelopmentTabs } from '@/components/player/DevelopmentTabs'
 import { useSideMenuScreen, useUprightTablet } from '@/lib/side-menu-screen'
-import { useMedia } from '@/hooks/use-media'
 import { openedAt } from '@/lib/games/news'
 import { reportMonth, useFamilyReports, useLockedReports, useReportShown, type FamilyReport } from '@/lib/player-report'
 import { useTranslation } from '@/lib/i18n'
@@ -55,8 +54,6 @@ function useCloseReport() {
   return () => (state as { overList?: boolean } | null)?.overList ? navigate(-1) : navigate(LIST, { replace: true })
 }
 
-/** TRAK-1077: two columns in focus mode once the screen is a tablet's or wider. */
-const TWO_COLUMNS = '(min-width: 768px) and (min-height: 500px)'
 type Layout = 'phone' | 'page' | 'focus'
 
 /** A turned tablet draws the story anew (the phone's or the wide one): focus goes after it, to Focus mode (or Exit
@@ -77,7 +74,6 @@ export default function PlayerFrameReports() {
   const { user } = useAuth()
   const laptop = useSideMenuScreen()
   const upright = useUprightTablet()
-  const twoColumns = useMedia(TWO_COLUMNS)
   const { id } = useParams()
   const reports = useFamilyReports(user?.id, true)
   const shown = id ? reports.data?.find(r => r.evaluation_id === id) : undefined
@@ -127,7 +123,7 @@ export default function PlayerFrameReports() {
       const periods = id && <ReportPeriods current={id} reports={all} list={LIST} tagOf={r => tagOf(user.id, r)} />
       const body = shown ? layout === 'phone'
         ? <ReportStory key={shown.evaluation_id} one={shown} onClose={close} at={at} setAt={setAt} periods={periods} />
-        : <WideStory key={shown.evaluation_id} one={shown} at={at} setAt={setAt} columns={layout === 'focus' ? twoColumns : laptop}
+        : <WideStory key={shown.evaluation_id} one={shown} at={at} setAt={setAt}
           focus={layout === 'focus'} onFocus={() => setFocus(!focusMode)} onClose={close} periods={periods} />
         : gated ? <div className="grid content-start gap-6"><div className="flex items-center gap-1"><ReportMark label={t('nav:trak')} />{periods}</div><ReportGate one={gated} /></div>
         : reports.isError ? <LoadError what={t('common:yourReports')} onRetry={() => { void reports.refetch() }} retrying={reports.isFetching} />

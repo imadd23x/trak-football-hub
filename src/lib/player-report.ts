@@ -271,6 +271,12 @@ export const reportDate = (day: string) => format(parseISO(day), 'd MMM', { loca
 /** TRAK-817 (IDP 7/27): "Report period 9 Nov to 20 Dec". A period runs from the day after the last report day, or the
  *  season's first day, to this report day, as coach_player_report() counts it. */
 export const reportPeriod = (from: string, to: string) => i18n.t('common:reportPeriod', { from: reportDate(from), to: reportDate(to) })
+/** TRAK-1111: a report kicker's dates, as the mockup writes them: "26 Oct – 6 Dec 2026" (the start's year too when it
+ *  differs). Overview's period, Up next's next period (TRAK-1116). */
+export function periodDates(from: string, to: string) {
+  const year = (day: string) => format(parseISO(day), 'yyyy', { locale: dateLocale() })
+  return `${reportDate(from)}${year(from) === year(to) ? '' : ` ${year(from)}`} – ${reportDate(to)} ${year(to)}`
+}
 export const periodFrom = (lastReportDay: string | null, seasonStart: string) =>
   lastReportDay ? format(addDays(parseISO(lastReportDay), 1), 'yyyy-MM-dd') : seasonStart
 

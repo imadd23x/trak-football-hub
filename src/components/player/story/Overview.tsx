@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react'
-import { format, parseISO } from 'date-fns'
 import { useAuth } from '@/contexts/AuthContext'
 import { useFit } from '@/components/player/use-fit'
 import { CATEGORIES } from '@/components/player/LatestEvaluation'
-import { levelOf, movedUp, ratingsOn, reportDate, reportPeriod, type FamilyReport } from '@/lib/player-report'
+import { levelOf, movedUp, periodDates, ratingsOn, reportPeriod, type FamilyReport } from '@/lib/player-report'
 import { usePlayerShirt } from '@/lib/player-shirt'
-import { dateLocale, i18n, useTranslation } from '@/lib/i18n'
+import { i18n, useTranslation } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { ChapterKicker, ReportPoster, Scribble } from './ReportArt'
 
@@ -32,11 +31,6 @@ export function takeaway(one: Pick<FamilyReport, 'report'>, who?: string): strin
   return who ? i18n.t('common:storyMovedUpName', { name: who, areas: words.join(', ') }) : i18n.t('common:storyMovedUp', { areas: words.join(', ') })
 }
 
-/** The kicker's dates, as the mockup writes them: "26 Oct – 6 Dec 2026" (the start's year too when it differs). */
-function periodDates(from: string, to: string) {
-  const year = (day: string) => format(parseISO(day), 'yyyy', { locale: dateLocale() })
-  return `${reportDate(from)}${year(from) === year(to) ? '' : ` ${year(from)}`} – ${reportDate(to)} ${year(to)}`
-}
 
 /** "Your game," then the name on its own line, in lime over the scribble. Said as one line ("Your game, Alex."). */
 function Headline({ first }: { first: string }) {

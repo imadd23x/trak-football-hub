@@ -1,13 +1,7 @@
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
-import { useFit } from '@/components/player/use-fit'
 import type { FamilyReport } from '@/lib/player-report'
 import { CHAPTERS, type ChapterProps } from './chapters'
 import { ChapterAnnounce, ChapterSlide, ChapterStrip, ReportMasthead, StoryActions } from './Reader'
-import { Overview } from './Overview'
-import { Progress } from './Progress'
-import { Matchdays } from './Matchdays'
-import { Training } from './Training'
-import { CoachNote } from './CoachNote'
 import { useChapters } from './use-chapters'
 
 /* TRAK-1077 (Player reports 4/12, index TRAK-1073): the story on a tablet and a laptop, in place of TRAK-823's long
@@ -22,18 +16,10 @@ import { useChapters } from './use-chapters'
    colour with its next step inside, and the chapter strip under it (sticker, number, name; read ones filled, this one
    orange) in place of the rail over it. Focus mode widens it to the window and leaves the strip out.
    TRAK-1111: Overview lays out its own cover by the story's width, Start my story included, on a tablet too; TRAK-1112,
-   Progress too; TRAK-1113, Matchdays; TRAK-1114, Training; TRAK-1115, the Coach's note. */
+   Progress too; TRAK-1113, Matchdays; TRAK-1114, Training; TRAK-1115, the Coach's note; TRAK-1116, Up next. */
 
-/** The chapter's name, as big as its column allows (TRAK-1089's fit, for a long Greek word). */
-function Lead({ label }: { label: string }) {
-  const ref = useFit<HTMLHeadingElement>(undefined, label)
-  return <h2 ref={ref} id="story-lead" className="m-0 min-w-0 font-kit kit-hero leading-[0.9] text-ink [&:lang(el)]:leading-[1.1]">{label}</h2>
-}
-
-export function WideStory({ one, at, setAt, columns, focus, onFocus, onClose, periods }: {
+export function WideStory({ one, at, setAt, focus, onFocus, onClose, periods }: {
   one: FamilyReport; at: number; setAt: Dispatch<SetStateAction<number>>
-  /** The chapter's name and next step beside it (a laptop, or focus mode on a tablet); else one under the other. */
-  columns: boolean
   focus: boolean; onFocus: () => void
   /** Leaves the report (the masthead's ×). */
   onClose: () => void
@@ -43,19 +29,8 @@ export function WideStory({ one, at, setAt, columns, focus, onFocus, onClose, pe
   const { idp, chapters, i, chapter, go, replay } = useChapters(one, at, setAt)
   const Chapter = chapter && (CHAPTERS[chapter.key] as (props: ChapterProps) => ReactNode)
   const actions = chapter && <StoryActions one={one} chapters={chapters} i={i} go={go} replay={replay} wide />
-  // TRAK-1078: Progress leads with the skill showing, not the chapter's name, so it lays out its own headline (TRAK-1113:
-  // Matchdays too, TRAK-1114 Training, TRAK-1115 the Coach's note).
-  const body = chapter && Chapter && (chapter.key === 'overview'
-    ? <Overview one={one} actions={actions} />
-    : chapter.key === 'progress' ? <Progress one={one} chapter={chapter} idp={idp.on} actions={actions} />
-    : chapter.key === 'matchdays' ? <Matchdays one={one} chapter={chapter} idp={idp.on} actions={actions} />
-    : chapter.key === 'training' ? <Training one={one} chapter={chapter} idp={idp.on} actions={actions} />
-    : chapter.key === 'coach' ? <CoachNote one={one} chapter={chapter} idp={idp.on} actions={actions} />
-    : columns ? <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-8">
-      <div className="grid min-w-0 content-start gap-6"><Lead label={chapter.label} />{actions}</div>
-      <Chapter one={one} chapter={chapter} idp={idp.on} headed />
-    </div>
-      : <div className="grid gap-6"><Lead label={chapter.label} /><Chapter one={one} chapter={chapter} idp={idp.on} headed />{actions}</div>)
+  // Every chapter lays out its own headline, art and next step by the story's width (TRAK-1111–1116).
+  const body = chapter && Chapter && <Chapter one={one} chapter={chapter} idp={idp.on} actions={actions} />
   return <div className="grid content-start pb-4">
     <ReportMasthead one={one} chapter={chapter?.key} periods={periods} onClose={onClose} wide focus={focus} onFocus={onFocus} />
     <div data-testid="story-body" data-chapter={chapter?.key} data-story-focus="" tabIndex={-1} aria-busy={!body} className="grid outline-none">

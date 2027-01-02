@@ -515,5 +515,6 @@
   "focusAdded": "Προστέθηκε στην κάρτα σου: {{title}}",
   "myNextFocus": "Ο επόμενος στόχος μου",
   "earlierReport": "Προηγούμενη αναφορά",
-  "myCurrentCard": "Η τωρινή μου κάρτα"
+  "myCurrentCard": "Η τωρινή μου κάρτα",
+  "myPlayerCard": "Η κάρτα παίκτη μου"
 }

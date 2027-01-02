@@ -515,5 +515,6 @@
   "focusAdded": "Added to your card: {{title}}",
   "myNextFocus": "My next focus",
   "earlierReport": "Earlier report",
-  "myCurrentCard": "My current card"
+  "myCurrentCard": "My current card",
+  "myPlayerCard": "My player card"
 }

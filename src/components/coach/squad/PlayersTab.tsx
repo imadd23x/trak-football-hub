@@ -110,6 +110,8 @@ export function PlayersTab({ roster, openId = null, report = false, sent = null,
   const detail = (id: string) => { const role = roles.of(id).roles[0]; return role ? shown(ROLE_WORD, role) : positionWords.get(id) ?? '' }
 
   const open = openId == null ? undefined : players.find(player => player.id === openId)
+  // TRAK-1118: the report's head names the position as saved and the roster's number.
+  const about = open && { position: roster.players.find(p => p.id === open.id)?.position ?? null, shirt: open.shirt }
   return <>
     <div hidden={openId != null} className={grid.known ? ARRIVE : undefined}>
       {!grid.known ? <SquadOutline label={t('coachSchedule:loadingSquad')} /> : grid.on
@@ -136,8 +138,8 @@ export function PlayersTab({ roster, openId = null, report = false, sent = null,
       {/* TRAK-451: the page's card puts the standard room between its parts (TRAK-464). */}
       {/* TRAK-527: the report has a page of its own, where the player's page was. The report's title is its heading. */}
       {open && user && report ? (open.waiting ? <p className="text-caption text-ink-2">{t('coachSquad:waitingConsentBody', { name: open.name.split(' ')[0] })}</p>
-        : sent ? <SentReport playerId={open.id} evaluationId={sent} name={open.name} coachId={user.id} />
-        : <PlayerReport playerId={open.id} name={open.name} squad={squadOf.get(open.id) ?? squadLabel} coachId={user.id} />)
+        : sent ? <SentReport playerId={open.id} evaluationId={sent} name={open.name} coachId={user.id} about={about} />
+        : <PlayerReport playerId={open.id} name={open.name} squad={squadOf.get(open.id) ?? squadLabel} coachId={user.id} about={about} />)
       : open && user ? <article aria-label={`${open.name}, ${open.position || t('coachSquad:noPositionYetLower')}`} className="grid gap-6 sm:gap-7">
         <PlayerProfile player={open} squad={squadOf.get(open.id) ?? squadLabel} coachId={user.id} picture={picturesOn ? pictures.get(open.id) ?? null : undefined}
           facts={facts.data?.get(open.id)} factsFailed={facts.isError} onRetryFacts={() => { void facts.refetch() }}

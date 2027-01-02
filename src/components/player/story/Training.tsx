@@ -31,7 +31,7 @@ function Marks({ done, of }: Count) {
 }
 
 /** "9 / 12" in kit lettering, its name, then its ticks; read as "Trainings attended, 9 of 12". */
-function Tally({ label, count }: { label: string; count: Count }) {
+export function Tally({ label, count }: { label: string; count: Count }) {
   const { t } = useTranslation()
   return <div className="grid min-w-0 flex-1 content-start gap-1.5">
     <dt className="text-meta font-semibold">{label}</dt>
@@ -44,7 +44,7 @@ function Tally({ label, count }: { label: string; count: Count }) {
 }
 
 /** The coach's word (with its change since the last report) on green, then the player's own on peach; each named. */
-function Voices({ o, reader, own }: { o: ReportObjective; reader: Reader; own: boolean }) {
+export function Voices({ o, reader, own }: { o: ReportObjective; reader: Reader; own: boolean }) {
   const { t } = useTranslation()
   const voices = [{ name: reader.coach, now: o.now, before: o.at_last_report, tone: 'bg-report-mint/50' },
     ...(own && o.player_word ? [{ name: reader.who, now: o.player_word, before: null, tone: 'bg-report-peach/50' }] : [])]

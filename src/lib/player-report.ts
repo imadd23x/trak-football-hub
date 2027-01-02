@@ -5,11 +5,11 @@ import { supabase } from '@/integrations/supabase/client'
 import { dateLocale, i18n } from '@/lib/i18n'
 import { bandWord } from '@/lib/band-words'
 import { scoreToBand } from '@/lib/rating-engine'
-import { BANDS, bandConfig, type BandConfig } from '@/lib/types'
+import { BANDS, PINE_BANDS, bandConfig, type BandConfig } from '@/lib/types'
 import { evaluationDates, rhythmOf, type EvaluationDue } from '@/lib/evaluation'
 import type { Progress } from '@/lib/objective-progress'
 import type { AttributeKey } from '@/lib/squad/attributes'
-import { STAGES, areasOf, isStage, overallOfRow, type AreaKey, type Scale } from '@/lib/rating-areas'
+import { STAGES, areasOf, isStage, overallOfRow, stageColours, type AreaKey, type Scale } from '@/lib/rating-areas'
 import { markOpened, wasOpened } from '@/lib/games/news'
 import { trackEvent } from '@/lib/telemetry'
 import type { ChapterKey } from '@/lib/report-chapters'
@@ -336,6 +336,20 @@ export function progressChange(report: PlayerReport, key: AreaKey): ProgressChan
   const level = (x: number) => (stages ? x : bandOfScore(x).minScore)
   const way = level(v) > level(b) ? 'up' : level(v) < level(b) ? 'down' : 'same'
   return { way, now: word(v), was: word(b), since, ...hint }
+}
+
+/** TRAK-1117, TRAK-1118: each skill this report rated, in the radar's order: its change (progressChange, its word now
+ *  and before) and its band's (or U12 stage's) dot colour. The report's card and the Full report's Progress. */
+export function skillBands(report: PlayerReport) {
+  const now = ratingsOn(report, report.report_day)
+  if (!now) return []
+  const stages = inStages(now)
+  return areasOf(now).flatMap(key => {
+    const change = progressChange(report, key), v = now[key]
+    if (!change || typeof v !== 'number') return []
+    const band = (stages ? stageColours(v) : bandOfScore(v)).word as keyof typeof PINE_BANDS
+    return [{ key, change, colour: PINE_BANDS[band].color }]
+  })
 }
 
 /** TRAK-733 (Player look 10/15): a report's story on a phone: Your level, Your game, What you did, then From your coach

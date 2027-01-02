@@ -6,15 +6,13 @@ import { Button } from '@/components/arc/button/button'
 import { useFamilyAcademy } from '@/components/trak/FamilyFrame'
 import { Jersey } from '@/components/player/Jersey'
 import { useFit } from '@/components/player/use-fit'
-import { bandOfScore, inStages, progressChange, ratingsOn, reportPeriod, type FamilyReport } from '@/lib/player-report'
+import { reportPeriod, skillBands, type FamilyReport } from '@/lib/player-report'
 import { useReportFocus } from '@/lib/report-focus'
 import { useMySeason } from '@/lib/my-season'
 import { usePlayerShirt } from '@/lib/player-shirt'
 import { shownObjective } from '@/lib/objective-words'
 import { lineWord } from '@/lib/position-words'
-import { areasOf, stageColours } from '@/lib/rating-areas'
 import { ATTRIBUTE_WORD } from '@/lib/squad/attribute-words'
-import { PINE_BANDS } from '@/lib/types'
 import { useTranslation } from '@/lib/i18n'
 import { ChapterSticker, ReportCrest } from './ReportArt'
 
@@ -26,20 +24,6 @@ import { ChapterSticker, ReportCrest } from './ReportArt'
    with its dot, the focus selected in Up next, if any, then the Full report. My card in the menu (ShirtCard) keeps the
    kit-lettered surname and number (TRAK-1106). No season counts: they are today's, not the period's. */
 
-/** Each skill this report rated, in the radar's order: its name, its band (or U12 stage) and that band's dot colour. */
-function skillsOf(one: FamilyReport) {
-  const r = one.report
-  const now = ratingsOn(r, r.report_day)
-  if (!now) return []
-  const stages = inStages(now)
-  return areasOf(now).flatMap(key => {
-    const change = progressChange(r, key), v = now[key]
-    if (!change || typeof v !== 'number') return []
-    const band = (stages ? stageColours(v) : bandOfScore(v)).word as keyof typeof PINE_BANDS
-    return [{ key, word: change.now, colour: PINE_BANDS[band].color }]
-  })
-}
-
 function CardBody({ one, onFullReport }: { one: FamilyReport; onFullReport: () => void }) {
   const { t } = useTranslation()
   const id = useId()
@@ -48,7 +32,7 @@ function CardBody({ one, onFullReport }: { one: FamilyReport; onFullReport: () =
   const academy = useFamilyAcademy('player')
   const position = useMySeason().data?.position
   const shirt = usePlayerShirt(user?.id).data?.shirt
-  const skills = skillsOf(one)
+  const skills = skillBands(one.report)
   const nameRef = useFit<HTMLHeadingElement>(undefined, one.report.player_name)
   const club = academy?.name ?? one.report.squad
   return <div className="grid gap-3 pb-2">
@@ -66,7 +50,7 @@ function CardBody({ one, onFullReport }: { one: FamilyReport; onFullReport: () =
             <dt className="mb-[3px] break-words text-meta">{t(ATTRIBUTE_WORD[s.key])}</dt>
             <dd className="m-0 flex min-w-0 items-center justify-center gap-2 text-body font-semibold tracking-[-.025em]">
               <i aria-hidden="true" className="size-2.5 shrink-0 rounded-full shadow-[0_0_0_1.4px_rgb(var(--t-report-paper))]" style={{ background: s.colour }} />
-              <span className="min-w-0 break-words">{s.word}</span>
+              <span className="min-w-0 break-words">{s.change.now}</span>
             </dd>
           </div>)}
         </dl>}

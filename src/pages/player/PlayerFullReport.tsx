@@ -8,6 +8,9 @@ import { useFamilyFeatureState } from '@/components/trak/parked'
 import { ReportBody, ReportOutline } from '@/components/coach/squad/PlayerReport'
 import { reportDate, reportMonth, storyPath, useFamilyReports, useReportShown, type FamilyReport } from '@/lib/player-report'
 import { reportChapters } from '@/lib/report-chapters'
+import { useFamilyAcademy } from '@/components/trak/FamilyFrame'
+import { useMySeason } from '@/lib/my-season'
+import { usePlayerShirt } from '@/lib/player-shirt'
 import { useTranslation } from '@/lib/i18n'
 
 /* TRAK-764 (Imad, 5 Dec): the Full report, the player's own copy of the coach's report as sent, in the player look.
@@ -29,6 +32,7 @@ function Shown({ one, readerId }: { one: FamilyReport; readerId: string }) {
   const keys = reportChapters(one, idp).map(c => c.key)
   const [params] = useSearchParams()
   const opened = keys.find(key => key === params.get('chapter'))
+  const about = { academy: useFamilyAcademy('player')?.name, position: useMySeason().data?.position, shirt: usePlayerShirt(readerId).data?.shirt }
   const from = { label: t('common:reports'), href: opened ? storyPath(one.evaluation_id, opened) : LIST }
   // TRAK-1110: Escape leaves it as Back does, unless a pop-up or menu over it takes the Escape.
   const navigate = useNavigate()
@@ -42,10 +46,10 @@ function Shown({ one, readerId }: { one: FamilyReport; readerId: string }) {
   const { report } = one
   const title = t('coachSquad:sentReportName', { month: reportMonth(report.report_day) })
   return <article aria-label={title}>
-    {/* TRAK-1084: the period opens the report, over the jersey (Overview); the page's head says when it came. */}
+    {/* TRAK-1118: the period opens the report, in its head over the jersey; the page's head says when it came. */}
     <FamilyPage title={title} from={from} details={<span>{t('coachSquad:reportSent', { date: reportDate(one.sent_at) })}</span>}>
       <ReportBody report={report} name={report.player_name} sentAt={one.sent_at} note={one.note} reader="player" idp={idp.on} coach={one.coachName}
-        explore={key => keys.includes(key) ? storyPath(one.evaluation_id, key) : null} />
+        explore={key => keys.includes(key) ? storyPath(one.evaluation_id, key) : null} about={about} />
     </FamilyPage>
   </article>
 }

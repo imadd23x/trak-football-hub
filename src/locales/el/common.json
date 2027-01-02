@@ -516,5 +516,14 @@
   "myNextFocus": "Ο επόμενος στόχος μου",
   "earlierReport": "Προηγούμενη αναφορά",
   "myCurrentCard": "Η τωρινή μου κάρτα",
-  "myPlayerCard": "Η κάρτα παίκτη μου"
+  "myPlayerCard": "Η κάρτα παίκτη μου",
+  "seeMatches": "Δες τους αγώνες",
+  "selectAFocus": "Επίλεξε στόχο",
+  "atHome": "Στο σπίτι",
+  "playedInMatches_one": "Έπαιξες σε {{played}} από {{count}} αγώνα.",
+  "playedInMatches_other": "Έπαιξες σε {{played}} από {{count}} αγώνες.",
+  "namePlayedInMatches_one": "{{name}}: έπαιξε σε {{played}} από {{count}} αγώνα.",
+  "namePlayedInMatches_other": "{{name}}: έπαιξε σε {{played}} από {{count}} αγώνες.",
+  "whatYouWorkedOn": "Πάνω σε τι δούλεψες",
+  "whatNameWorkedOn": "{{name}}: πάνω σε τι δούλεψε"
 }

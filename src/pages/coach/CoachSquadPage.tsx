@@ -90,7 +90,7 @@ export default function CoachSquadPage() {
         <section aria-label={t([...TABS, ...SEASON_PLAN_TABS].find(tab => tab.id === active)!.label)} className="pb-8">
           {/* TRAK-368: a player's page stays up when only the assessments failed, and says so there. */}
           {(openId != null && active === 'players' ? roster.rosterError : roster.error) ? <SquadLoadError onRetry={roster.retry} />
-            : roster.isPending ? (openId != null && active === 'players' ? <PlayerPageOutline report={reportOf != null} /> : active === 'formations' ? <FormationsOutline label={t('coachSchedule:loadingSquad')} /> : <SquadOutline label={t('coachSchedule:loadingSquad')} />)
+            : roster.isPending ? (openId != null && active === 'players' ? <PlayerPageOutline report={reportOf != null} sent={sentOf?.sent != null} /> : active === 'formations' ? <FormationsOutline label={t('coachSchedule:loadingSquad')} /> : <SquadOutline label={t('coachSchedule:loadingSquad')} />)
             : roster.players.length === 0 ? <PreparingSquad />
             : active === 'players' ? <PlayersTab roster={roster} openId={openId} report={reportOf != null} sent={sentOf?.sent ?? null} onOpen={openPlayer}
                 onReport={id => navigate(`/coach/squad/player/${id}/report`)}

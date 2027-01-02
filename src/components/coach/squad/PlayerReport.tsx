@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { SECTION_LABEL } from '@/components/trak/standard'
 import { StatusPill } from '@/components/trak/standard/StatusPill'
@@ -41,7 +42,7 @@ export function PlayerReport({ playerId, name, squad, coachId, about }: { player
 
   if (evaluations.failed || report.isError) return <LoadError what={t('coachSquad:reportWhat', { name: first })}
     onRetry={() => { evaluations.retry(); void report.refetch() }} />
-  if (!evaluations.ready || (days && !report.data)) return <ReportOutline label={t('coachSquad:loadingReport', { name: first })} />
+  if (!evaluations.ready || (days && !report.data)) return <ReportOutline note={false} label={t('coachSquad:loadingReport', { name: first })} />
   // Reports follow the evaluation: a squad whose plan isn't shared, or has no dates, has no report.
   if (!days || !report.data) return <p className="text-caption text-ink-2">{t('coachSquad:noReportYet')}</p>
   return <ReportBody report={report.data} name={name} idp={idp} coach={coach} about={{ academy, ...about }} />
@@ -74,10 +75,11 @@ export function ReportPopup({ open, onClose, playerId, name, coachId, reportDay,
   const report = entry ? draft.data && withEntry(draft.data, entry.ratings, entry.progress, entry.add ?? [], entry.choice, entry.homework) : one?.report
   return <BottomSheet className="arc" open={open} onOpenChange={next => { if (!next) onClose() }} wide detents={[1]}
     title={t('coachSquad:reportOf', { name: first, month: reportMonth(reportDay) })}
-    description={report ? reportPeriod(report.period_from, report.report_day) : undefined}
+    // TRAK-1121: while it loads, the period's line is held, so the report doesn't drop by it when it comes.
+    description={report ? reportPeriod(report.period_from, report.report_day) : query.isPending ? ' ' : undefined}
     aside={one && <StatusPill tone="done">{t('coachSquad:reportSent', { date: reportDate(one.sent_at) })}</StatusPill>}>
     {query.isError ? <LoadError what={t('coachSquad:reportWhat', { name: first })} onRetry={() => { void query.refetch() }} />
-      : !query.data ? <ReportOutline label={t('coachSquad:loadingReport', { name: first })} />
+      : !query.data ? <ReportOutline bare note={entry ? !!entry.note.trim() : true} label={t('coachSquad:loadingReport', { name: first })} />
       : report ? <ReportBody report={report} name={name} sentAt={one?.sent_at} note={entry ? entry.note : one?.note} idp={idp} coach={coach} about={{ academy, ...about }} bare />
       : <p className="text-caption text-ink-2">{t('coachSquad:reportNotFound')}</p>}
   </BottomSheet>
@@ -161,38 +163,49 @@ export function SentReport({ playerId, evaluationId, name, coachId, about }: { p
     : <p className="text-caption text-ink-2">{t('coachSquad:reportNotFound')}</p>
 }
 
-const TILE_GRID = 'grid grid-cols-2 gap-3 tablet:gap-4 [&>*:last-child:nth-child(odd)]:col-span-2 xl:auto-cols-fr xl:grid-flow-col xl:grid-cols-none xl:[&>*:last-child:nth-child(odd)]:col-span-1'
-
-/** TRAK-884: the report's outline while it loads: its header card, the four tiles, Rating bands, then its cards in pairs.
- *  `bare`: without the header card, where the page has its own (ReportBody's `bare`). */
-export const ReportOutline = ({ label, bare }: { label: string; bare?: boolean }) => <Outline label={label}><ReportBones bare={bare} /></Outline>
-/** Its blocks alone, for a page whose header has its own (FamilyPageOutline). `tiles`: three without homework, as on a
- *  parent's copy. */
-export function ReportBones({ bare = false, tiles = 4 }: { bare?: boolean; tiles?: number }) {
-  const head = <div className="flex items-center gap-3"><Bone className="size-9 flex-none rounded-xl" /><BoneText className="w-40 text-heading" /></div>
-  // Overall, trainings, matches (with its results' squares) and homework.
-  const tile = (i: number) => <div key={i} className={`grid content-start gap-3 ${CARD}`}>
-    <div className="grid justify-items-start gap-2 tablet:flex tablet:items-center tablet:gap-2.5"><Bone className="size-8 rounded-xl" /><BoneText className="w-20 text-body" /></div>
-    {i ? <Bone className="h-[45px] w-20" /> : <BoneText className="w-24 text-title leading-tight" />}
-    {i === 2 ? <span className="flex gap-1">{[0, 1, 2].map(n => <Bone key={n} className="size-7 rounded-md" />)}</span> : i > 0 && <Bone className="h-1.5 w-full" />}
-    <BoneText className="w-24 text-caption" />
+/** TRAK-884: the report's outline while it loads. TRAK-1121: in TRAK-1118's shape. `bare`: without the Sent pill, where
+ *  the page's own header says it (ReportBody's `bare`). */
+export const ReportOutline = ({ label, bare, note }: { label: string; bare?: boolean; note?: boolean }) =>
+  <Outline label={label}><ReportBones bare={bare} note={note} /></Outline>
+/** Its blocks alone, for a page whose header has its own (FamilyPageOutline): the head on pine, the coach's quote, then
+ *  the paper cards, two columns from 640 px of report with Next up across both, sized as FullReport.tsx sizes them.
+ *  `homework`: the drill and At home lines, which a parent's copy never has. `note`: the coach's quote; a sent report
+ *  usually has one, a report still being written (Squad's, an empty Preview) has none. */
+export function ReportBones({ bare = false, homework = true, note = true }: { bare?: boolean; homework?: boolean; note?: boolean }) {
+  const sheet = (key: string, rows: ReactNode, wide = false) => <div key={key}
+    className={`${CARD} min-w-0 ${wide ? '[@container(min-width:640px)]:col-span-2' : ''}`}>
+    <div className="mb-3 flex min-h-11 items-center"><BoneText className="w-32 text-card" /></div>
+    {rows}
   </div>
-  return <div className="grid gap-4">
-    {!bare && <div className={`${CARD} flex flex-wrap items-center gap-4`}>
-      <Bone className="size-14 flex-none rounded-full" />
-      <div className="grid min-w-0 flex-1 gap-2"><Bone className="h-6 w-64 max-w-full" /><Bone className="h-4 w-44" /></div>
-      <div className="w-full laptop:w-auto"><Bone className="h-7 w-24 rounded-full" /></div>
-    </div>}
-    <div className={TILE_GRID}>{[0, 1, 2, 3].slice(0, tiles).map(tile)}</div>
-    <div className={`overflow-hidden ${CARD_EDGE}`}>
-      <div className="border-b border-line p-5 laptop:px-6">{head}</div>
-      <div className="grid grid-cols-2 gap-px border-b border-line bg-line tablet:auto-cols-fr tablet:grid-flow-col tablet:grid-cols-none">
-        {[0, 1, 2, 3].map(i => <div key={i} className="grid gap-1 bg-surface px-4 py-3"><BoneText className="w-20 text-meta" /><BoneText className="w-24 text-heading" /></div>)}
+  const line = (i: number) => <div key={i} className="mt-4 grid gap-2 border-t border-line pt-4"><BoneText className="w-44 text-body" /><BoneText className="w-56 text-caption" /></div>
+  return <div className="grid min-w-0 gap-4 [container-type:inline-size]">
+    {!bare && <Bone className="h-7 w-44 rounded-full" />}
+    <div className={`${CARD_EDGE} flex min-h-[182px] items-center p-5 [container-type:inline-size] laptop:min-h-[240px] laptop:px-[5%] laptop:py-10`}>
+      <div className="grid w-[62%] laptop:w-[52%]">
+        <BoneText className="w-32 text-note leading-tight" />
+        {/* In the head's 62% on a phone, a name and its facts each fill two lines; on a laptop, one. */}
+        <BoneText className="mt-3 w-full font-kit kit-headline laptop:mt-5" /><BoneText className="w-4/5 font-kit kit-headline laptop:hidden" />
+        <BoneText className="mt-2 w-full text-caption laptop:text-body" /><BoneText className="w-1/2 text-caption laptop:hidden" />
       </div>
-      <div className="grid gap-3 p-5 laptop:p-6"><BoneText className="w-32 text-body" /><Bone className="h-[184px] w-full" /></div>
     </div>
-    <div className="grid gap-4 laptop:grid-cols-2">{[0, 1, 2, 3].map(i => <div key={i} className={`${CARD} grid content-start gap-4`}>
-      {head}{[0, 1].map(j => <div key={j} className="grid gap-2"><BoneText className={`text-body ${j ? 'w-40' : 'w-52'}`} /><Bone className="h-1.5 w-full" /><BoneText className="w-44 text-caption" /></div>)}
-    </div>)}</div>
+    {note && <div className={`${CARD_EDGE} flex items-center gap-4 p-5 laptop:gap-6 laptop:px-[5%] laptop:py-[30px]`}>
+      <Bone className="size-[52px] shrink-0 rounded-xl laptop:size-16" />
+      <div className="grid min-w-0 flex-1 gap-2">
+        <BoneText className="w-full text-heading leading-[1.35]" />
+        <BoneText className="w-28 text-caption" />
+      </div>
+    </div>}
+    <div className="grid gap-4 [@container(min-width:640px)]:grid-cols-2">
+      {sheet('progress', [0, 1, 2, 3, 4].map(i => <div key={i} className="flex items-center justify-between gap-3 border-t border-line py-3">
+        <BoneText className="w-24 text-body" /><BoneText className="w-20 text-body" /></div>))}
+      {sheet('training', <>
+        {/* Trainings attended: the count, its words, its ticks across the card. */}
+        <div className="grid gap-2"><Bone className="h-10 w-16" /><BoneText className="w-32 text-caption" /><Bone className="h-3 w-full" /></div>
+        {homework && <BoneText className="mt-3.5 w-4/5 text-body" />}
+      </>)}
+      {sheet('matchdays', <><BoneText className="w-52 text-body" />{[0, 1].map(line)}</>)}
+      {sheet('worked', [0, 1].map(line))}
+      {sheet('next', <><BoneText className="mb-3 w-44 text-body" />{[0, 1].map(line)}{homework && <BoneText className="mt-4 w-3/5 text-body" />}</>, true)}
+    </div>
   </div>
 }

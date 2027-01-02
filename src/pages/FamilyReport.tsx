@@ -57,7 +57,7 @@ function Report({ as, childId, readerId, childName }: { as: As; childId: string;
 
 function ReportPageOutline({ as }: { as: As }) {
   const { t } = useTranslation()
-  return <FamilyPageOutline from={{ label: t('nav:home'), href: `/${as}/home` }} facts={1}><ReportBones bare tiles={3} /></FamilyPageOutline>
+  return <FamilyPageOutline from={{ label: t('nav:home'), href: `/${as}/home` }} facts={1}><ReportBones bare homework={as === 'player'} /></FamilyPageOutline>
 }
 
 function PlayerReportPage() {

@@ -32,10 +32,10 @@ import { useFeature, useFeatureState } from '@/components/trak/parked'
 const GROUP: Record<string, PositionGroup> = { Goalkeeper: 'GK', Defender: 'DEF', Midfielder: 'MID', Attacker: 'ATT', Forward: 'ATT' }
 
 /** A player's page or report while it's read (TRAK-990): the way back where it will be, then the page's outline. */
-export function PlayerPageOutline({ report }: { report: boolean }) {
+export function PlayerPageOutline({ report, sent = false }: { report: boolean; sent?: boolean }) {
   const { t } = useTranslation()
   return <div className="grid gap-4 laptop:pt-4"><div className="flex h-11 items-center laptop:hidden"><Bone className="h-5 w-20" /></div>
-    {report ? <ReportOutline label={t('coachSchedule:loadingSquad')} /> : <PlayerOutline label={t('coachSchedule:loadingSquad')} />}</div>
+    {report ? <ReportOutline note={sent} label={t('coachSchedule:loadingSquad')} /> : <PlayerOutline label={t('coachSchedule:loadingSquad')} />}</div>
 }
 
 /**
@@ -130,7 +130,7 @@ export function PlayersTab({ roster, openId = null, report = false, sent = null,
       </div>}
     </div>
     {/* TRAK-990: only the open page waits for its parts; the list behind it stays, with its filter. */}
-    {openId != null && <Arriving key={`${openId}:${report}:${sent ?? ''}`} outline={<PlayerPageOutline report={report} />}><div className="grid gap-4 pt-4">
+    {openId != null && <Arriving key={`${openId}:${report}:${sent ?? ''}`} outline={<PlayerPageOutline report={report} sent={sent != null} />}><div className="grid gap-4 pt-4">
       {/* TRAK-428: a player who isn't found still has the way back (TRAK-982: the trail, at every size); the page is "Player", as in the laptop's top bar. */}
       <CoachTrail current={report ? t('coachSquad:report') : open?.name ?? t('nav:player')} />
       {/* TRAK-368: the page's title, as the older player page had it; the card's name is the visible one. */}
